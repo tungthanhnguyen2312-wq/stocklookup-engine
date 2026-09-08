@@ -1,5 +1,89 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-08 - Core Decision Health Reassessment: Stale-Evidence Corrective V1
+
+`CORE_DECISION_HEALTH_REASSESSMENT_STALE_EVIDENCE_CORRECTIVE_V1 = COMPLETE` (`push = NO`), started
+from HEAD `d023c33a67c093cc7ca92cd610024f093812b600`. Corrects a misclassification in the immediately
+preceding entry (below), which treated a pre-corrective, already-superseded 2026-09-08
+production-acceptance failure as current source state without first checking git lineage. The
+original record is retained, not deleted; only the conclusion is corrected.
+
+1. **Ordering defect reclassified: `RESOLVED_SOURCE_DEFECT / HISTORICAL_FAILED_OPERATION_RETAINED`,
+   not P0.** `f8532b7678f3f17b1a13c357c787fd1fde453c72` (`fix(daily): build integrated decision
+   before operation`, 2026-09-08T17:32:37+07:00) is a confirmed ancestor of HEAD. Live inspection of
+   `canonical_daily_operation.run_canonical_daily_operation` at current HEAD shows the corrected
+   order: freeze -> `build_enrichment_components` -> `_integrated_delivery_for_session` validation ->
+   `run_daily_producer` receives the Integrated Decision explicitly before the immutable operation
+   materializes. The retained isolated replay
+   (`operations-review/canonical-daily-integrated-decision-pre-operation-ordering-corrective-v1-
+   20260908/`) reused the exact frozen 2026-09-08 registered inputs against this corrected order and
+   reports denominator 1,683 / residual 0, AI bundle overlay present for all 1,683 rows, cockpit
+   `decision_card_v1` present for 11/11 watchlist, 0 future-session leak. The genuinely-open item is
+   the separate `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE` proof (a live natural session, not yet run
+   against this corrected order), not a code defect.
+2. **Participation-narrative defect (ABI/DHB/NTP): reproduced from frozen evidence and fixed at
+   source.** Root cause confirmed by direct source read:
+   `integrated_investment_decision_product.decide_research_action_posture` gated its "supportive
+   participation" narrative clause on its own local volume-threshold proxy
+   (`volume_acceleration_ratio <= 0.60`), computed independently of the `PARTICIPATION_CONFIRMATION`
+   evidence axis (`tactical_confirmation_context/v1`). All three tickers' real
+   `volume_acceleration_ratio` (0.62/0.63/0.62) sits just above that local cutoff, so the proxy never
+   fired even though the independently-computed axis correctly reported
+   `CONTRADICTED`/`PRICE_VOLUME_CONTRADICTION`. Fix: `decide_research_action_posture` gained one new
+   optional `confirmation_state` parameter (threaded from the real `tactical_confirmation_record`
+   already in scope at its call site); when `CONTRADICTED`, the narrative now reads "...with an
+   unresolved participation signal..." instead of "...and supportive participation...". Posture is
+   explicitly unchanged (a pre-existing, deliberately tested invariant that
+   `tactical_confirmation_context` is additive-only and never moves `research_action_posture`,
+   `trigger`, or `invalidation`); the pre-existing local volume-contradiction gate, which does route
+   to `WAIT_FOR_CONFIRMATION` when it fires, is untouched. One pre-existing test
+   (`test_posture_identical_with_and_without_momentum_confirmation`) that asserted `why_now` was
+   byte-identical across confirmation states encoded the defect itself and was corrected, not
+   weakened, to assert posture stays identical while the participation clause is the one deliberate
+   exception. Three new focused tests (`TestContradictedParticipationNarrative`) cover the exact
+   near-threshold shape, the unaffected local gate, and the unchanged baseline. A dedicated frozen
+   2026-09-08 reproduction script
+   (`operations-review/core-decision-health-reassessment-stale-evidence-corrective-v1-20260908/
+   reproduce_participation_narrative_defect.py`) independently confirms, from the real retained raw
+   tactical/participation/confirmation artifacts (not a synthetic fixture): defect reproduced for all
+   3 tickers from frozen evidence; current source preserves posture and removes the false claim for
+   all 3; an unrelated real control ticker (BMI) is byte-identical before/after; denominator 1,683 /
+   residual 0 / 0 future-session (2026-09-09) hits. 62/62 tests pass in
+   `tests/test_integrated_investment_decision_product.py`.
+3. **`ENTITY_CLASS_UNRESOLVED` (986/1,507) reassessed: real, precisely root-caused, not
+   implemented.** Traced `market_wide_current_valuation_input_scaleout.build_current_valuation_
+   artifact`'s entity resolution to its actual production caller,
+   `tools/derive_market_wide_current_valuation_input_scaleout.py`, whose `DEFAULT_FUNDAMENTAL`
+   points at a single, never-refreshed `market-wide-current-fundamental-research-v1-20260823`
+   snapshot (`requested_at: 2026-08-23T00:00:00+00:00`); its `artifact_identity` hash matches the
+   `source_artifacts.fundamental` field recorded inside the real 2026-09-08 valuation artifact
+   exactly, confirming this 16-day-stale snapshot was the actual input used. It predates
+   `canonical_daily_financial_v2_materialization.py`'s already-working
+   `entity_classification_contract.load_layered_entity_profiles()` layering, which feeds the
+   Integrated Decision's own `FUNDAMENTAL` axis to a far healthier 1,363/1,683 usable state.
+   Classification: real, fixable, stale-input wiring defect -- not an evidence ceiling, not an
+   expected sector/applicability state, and not a metric-name mismatch (`entity_class` is the
+   correct, correctly-read field name; the artifact supplying it is simply stale). No fix
+   implemented and no tool re-run, per this milestone's explicit scope boundary; flagged as the next
+   well-diagnosed P1.
+4. **Corrected roadmap conclusion.** `CORE_PRODUCT_HEALTH: CORE_CORRECTIVE_REQUIRED ->
+   HEALTHY_WITH_EXPLICIT_PARTIALS` (no P0 remains). `PORTFOLIO_AWARE_DECISION_AND_RISK_SIZING_V1:
+   DEFERRED_BY_CORE_BLOCKER -> READY_AFTER_NEXT_SESSION_PROOF` (no real current core blocker gates
+   it; only the separate, unrelated `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE` live-session proof
+   remains open). `PRIMARY_NEXT_IMPLEMENTATION_PRIORITY:
+   CURRENT_RESEARCH_COVERAGE_EXPANSION_VALUATION_ENTITY_CLASSIFICATION_INPUT_FRESHNESS` -- a
+   bounded default-input-path correction plus one re-run of the existing valuation scaleout tool,
+   not a broad entity-classification rebuild, and not itself gated by the pending production-
+   acceptance proof. All price/technical, financial, monetary-basis, share-basis, and
+   corporate-freshness findings from the prior entry are unchanged and remain valid. Recorded
+   recommendation only; per `docs/AI_RULES.md` rule 11 no milestone may start without an explicit,
+   recorded owner override, and `docs/ROADMAP_STATE.json` `queued_next` remains empty.
+
+No database, provider, Daily run, publication, push, or unrelated authority-promotion change
+occurred. The pre-existing unrelated local modification to
+`config/daily_research_session_input_registry.json` was left untouched throughout and is not part
+of this milestone's commit.
+
 ## 2026-09-08 - Core Decision Data Basis And Roadmap Priority Reassessment V1
 
 `CORE_DECISION_DATA_BASIS_AND_ROADMAP_PRIORITY_REASSESSMENT_V1 = COMPLETE / READ_ONLY_ASSESSMENT`

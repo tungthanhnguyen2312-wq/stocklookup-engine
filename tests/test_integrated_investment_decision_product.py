@@ -700,6 +700,10 @@ class TestMomentumParticipationConfirmationAdditive:
         )
 
     def test_posture_identical_with_and_without_momentum_confirmation(self) -> None:
+        """research_action_posture stays additive-only. why_now's participation clause is the one
+        deliberate exception (CORE_DECISION_HEALTH_REASSESSMENT_STALE_EVIDENCE_CORRECTIVE_V1,
+        2026-09-08): a CONTRADICTED PARTICIPATION_CONFIRMATION axis must never be narrated as
+        "supportive participation", so why_now legitimately differs only in that one case."""
         without = self._decision()
         confirmed = self._decision(
             momentum_record={"eligibility": {"status": "ELIGIBLE"}, "rsi": {"status": "AVAILABLE", "direction": "RISING"}},
@@ -710,7 +714,11 @@ class TestMomentumParticipationConfirmationAdditive:
             tactical_confirmation_record={"tactical_confirmation_state": "CONTRADICTED", "contradicting_reasons": ["MOMENTUM_DIRECTION_MISALIGNED"]},
         )
         assert without["research_action_posture"] == confirmed["research_action_posture"] == contradicted["research_action_posture"]
-        assert without["why_now"] == confirmed["why_now"] == contradicted["why_now"]
+        assert without["why_now"] == confirmed["why_now"]
+        assert "supportive participation" not in contradicted["why_now"]
+        assert "unresolved participation signal" in contradicted["why_now"]
+        # Only the participation clause differs; every other word of the narrative is unchanged.
+        assert contradicted["why_now"].replace("with an unresolved participation signal", "and supportive participation") == without["why_now"]
 
     def test_momentum_and_confirmation_pass_through_when_provided(self) -> None:
         dec = self._decision(
@@ -747,6 +755,75 @@ class TestMomentumParticipationConfirmationAdditive:
         assert art["coverage"]["momentum_context_available"] == 1
         assert art["source_artifacts"]["momentum"] == "tactical_momentum_context:fake"
         assert art["source_artifacts"]["tactical_confirmation"] == "tactical_confirmation_context:fake"
+
+
+class TestContradictedParticipationNarrative:
+    """CORE_DECISION_HEALTH_REASSESSMENT_STALE_EVIDENCE_CORRECTIVE_V1 (2026-09-08): the real
+    ABI/DHB/NTP 2026-09-08 records had volume_acceleration_ratio just above this function's own
+    0.60 local-proxy threshold (~0.62), so the local part_contradiction check never fired, while
+    the independently-computed PARTICIPATION_CONFIRMATION axis (tactical_confirmation_context/v1)
+    correctly reported CONTRADICTED/PRICE_VOLUME_CONTRADICTION for the same session. The result
+    was an INITIATE_ON_BREAKOUT posture whose own narrative falsely claimed "supportive
+    participation". These tests reproduce that exact near-threshold shape synthetically."""
+
+    def _decide(self, *, vol_accel: float, confirmation_state: str | None) -> dict:
+        tac = _sample_tactical_record(
+            market_structure_state="UPTREND",
+            breakout_state_v3="BREAKOUT",
+            trigger_state="TRIGGERED",
+            trigger_type="PIVOT_BREAKOUT_TRIGGER",
+        )
+        rvol = {
+            "status": "AVAILABLE",
+            "volume_acceleration_ratio": vol_accel,
+            "relative_volume_percentile": 0.65,  # above the 0.25 local-proxy cutoff too
+        }
+        confirmation = (
+            {"tactical_confirmation_state": confirmation_state, "contradicting_reasons": ["PRICE_VOLUME_CONTRADICTION"]}
+            if confirmation_state == "CONTRADICTED"
+            else {"tactical_confirmation_state": confirmation_state} if confirmation_state else None
+        )
+        return iidp.build_ticker_integrated_decision(
+            ticker="ABI",
+            as_of_session="2026-09-08",
+            tactical_record=tac,
+            financial_record=_sample_financial_record(),
+            valuation_record=_sample_valuation_record(),
+            relative_volume_record=rvol,
+            market_sector_record=None,
+            tactical_confirmation_record=confirmation,
+        )
+
+    def test_contradicted_axis_corrects_narrative_but_preserves_initiate_posture(self) -> None:
+        """The exact ABI/DHB/NTP shape: vol_accel=0.62 is above the 0.60 local threshold, so the
+        pre-existing local part_contradiction gate does not fire on its own. The axis-level
+        CONTRADICTED signal must still stop the narrative from claiming supportive participation,
+        without changing the posture (posture rules are preserved -- only the false claim is
+        removed)."""
+        dec = self._decide(vol_accel=0.62, confirmation_state="CONTRADICTED")
+        assert dec["research_action_posture"] == iidp.POSTURE_INITIATE_ON_BREAKOUT
+        assert "supportive participation" not in dec["why_now"]
+        assert "unresolved participation signal" in dec["why_now"]
+
+    def test_local_volume_contradiction_gate_is_unaffected_by_confirmation_state(self) -> None:
+        """When the pre-existing local proxy already detects contradiction (vol_accel <= 0.60),
+        the existing WAIT_FOR_CONFIRMATION routing and its own narrative are unchanged regardless
+        of confirmation_state -- this corrective does not touch that gate."""
+        without_axis = self._decide(vol_accel=0.45, confirmation_state=None)
+        with_axis_contradicted = self._decide(vol_accel=0.45, confirmation_state="CONTRADICTED")
+        assert without_axis["research_action_posture"] == iidp.POSTURE_WAIT_FOR_CONFIRMATION
+        assert with_axis_contradicted["research_action_posture"] == iidp.POSTURE_WAIT_FOR_CONFIRMATION
+        assert without_axis["why_now"] == with_axis_contradicted["why_now"]
+        assert "volume contradiction" in without_axis["why_now"]
+
+    def test_confirmed_or_absent_confirmation_state_still_claims_supportive_participation(self) -> None:
+        """Baseline is unchanged: with no axis-level contradiction, the narrative still describes
+        supportive participation exactly as before this corrective."""
+        confirmed = self._decide(vol_accel=0.62, confirmation_state="CONFIRMED")
+        absent = self._decide(vol_accel=0.62, confirmation_state=None)
+        assert confirmed["research_action_posture"] == absent["research_action_posture"] == iidp.POSTURE_INITIATE_ON_BREAKOUT
+        assert "supportive participation" in confirmed["why_now"]
+        assert confirmed["why_now"] == absent["why_now"]
 
 
 class TestEvidenceAxisCoherence:

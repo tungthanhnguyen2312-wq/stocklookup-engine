@@ -1,5 +1,31 @@
 # Stock Lookup — Architecture & Roadmap
 
+**Core decision health reassessment: stale-evidence corrective V1 (2026-09-08):**
+`CORE_DECISION_HEALTH_REASSESSMENT_STALE_EVIDENCE_CORRECTIVE_V1 = COMPLETE`, started from
+`d023c33a67c093cc7ca92cd610024f093812b600`. Corrects the immediately preceding entry below: its P0
+"delivery ordering defect" was real for the pre-corrective operation it cited, but that operation
+predates fix commit `f8532b7678f3f17b1a13c357c787fd1fde453c72` (confirmed an ancestor of HEAD), which
+current source already carries verified. See `docs/STATE.md` (same date) for the full verification,
+the participation-narrative fix (ABI/DHB/NTP, source-level fixed in this milestone), and the
+`ENTITY_CLASS_UNRESOLVED` root-cause reassessment (a stale default fundamental-input path, not an
+evidence ceiling).
+
+**Corrected finding: no core blocker currently supersedes Portfolio V2 on evidence-of-defect
+grounds.** `CORE_PRODUCT_HEALTH = HEALTHY_WITH_EXPLICIT_PARTIALS` (no P0). `PORTFOLIO_AWARE_
+DECISION_AND_RISK_SIZING_V1 = READY_AFTER_NEXT_SESSION_PROOF`, not deferred by a core blocker; the
+one remaining gate is the separate `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE` proof (a live natural
+session exercising the already-corrected delivery ordering end-to-end -- distinct from the isolated
+replay already retained as evidence that the corrected code path itself works).
+
+**Assessed primary next implementation priority (recorded, not queued/authorized):**
+`CURRENT_RESEARCH_COVERAGE_EXPANSION_VALUATION_ENTITY_CLASSIFICATION_INPUT_FRESHNESS`. Scope (not
+implemented here): point `tools/derive_market_wide_current_valuation_input_scaleout.py`'s fundamental
+input at a current Financial V2-derived artifact instead of its permanently-stale
+`DEFAULT_FUNDAMENTAL` (`market-wide-current-fundamental-research-v1-20260823`, never refreshed), then
+re-run the existing, unmodified valuation scaleout tool. No broad entity-classification rebuild. Per
+`docs/AI_RULES.md` rule 11 this is a recorded recommendation only; `queued_next` in
+`docs/ROADMAP_STATE.json` remains empty.
+
 **Core decision data basis and roadmap priority reassessment V1 (2026-09-08):**
 `CORE_DECISION_DATA_BASIS_AND_ROADMAP_PRIORITY_REASSESSMENT_V1 = COMPLETE / READ_ONLY_ASSESSMENT` at
 HEAD `c7097946f9af1e0a1271ee6fd924c3ff642b58e8`, unchanged by this milestone. Read-only assessment of

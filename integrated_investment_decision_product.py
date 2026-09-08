@@ -941,6 +941,7 @@ def decide_research_action_posture(
     part_counters: list[str],
     participation_summary: Mapping[str, Any] | None = None,
     market_sector_summary: Mapping[str, Any] | None = None,
+    confirmation_state: str | None = None,
 ) -> tuple[str, str, str]:
     """Pure deterministic research policy mapping explicit evidence into research_action_posture.
 
@@ -1041,7 +1042,16 @@ def decide_research_action_posture(
             return POSTURE_WAIT_FOR_CONFIRMATION, why, EFFECT_DOES_NOT_BLOCK
 
         lead_note = " with supportive sector leadership" if is_sector_leader else ""
-        why = f"{ticker}: Valid structural breakout trigger fired at pivot level with non-conflicting fundamentals and supportive participation{lead_note}; actionable initiation setup."
+        # The PARTICIPATION_CONFIRMATION evidence axis (tactical_confirmation_context/v1) is computed
+        # independently of this function's own part_contradiction proxy above and can disagree with
+        # it. The posture rule and its threshold-based part_contradiction gate are unchanged -- only
+        # the descriptive clause is corrected so a record whose own axis already reports CONTRADICTED
+        # is never narrated as having "supportive participation".
+        participation_clause = (
+            "with an unresolved participation signal" if confirmation_state == "CONTRADICTED"
+            else "and supportive participation"
+        )
+        why = f"{ticker}: Valid structural breakout trigger fired at pivot level with non-conflicting fundamentals {participation_clause}{lead_note}; actionable initiation setup."
         return POSTURE_INITIATE_ON_BREAKOUT, why, EFFECT_DOES_NOT_BLOCK
 
     # 5. RETEST OF BROKEN PIVOT -> ACCUMULATE_ON_RETEST
@@ -1221,6 +1231,7 @@ def build_ticker_integrated_decision(
         part_counters=part_count,
         participation_summary=part_summary,
         market_sector_summary=mkt_summary,
+        confirmation_state=confirmation.get("tactical_confirmation_state"),
     )
     priority_posture = _priority_posture_reconciliation(
         priority_queue_record, posture=posture, tactical=tactical, why_now=why_now,
