@@ -1,5 +1,86 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-09 - Portfolio-Aware Decision And Risk Sizing V1
+
+`PORTFOLIO_AWARE_DECISION_AND_RISK_SIZING_V1 = COMPLETE / LOCAL_ONLY_ISOLATED_WORKTREE_NOT_MERGED`
+on `feature/portfolio-aware-decision-risk-sizing-v1`, commit `2ba145f`, rooted at `bf11dbf` (the
+frozen `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE_20260909` candidate on `main`; that gate is a
+separate live proof, unaffected by this branch), under an explicit owner-delivered EXECUTOR/PROGRAM
+directive (`OWNER_AUTHORIZATION_2026_09_09_PORTFOLIO_AWARE_DECISION_AND_RISK_SIZING_V1`). This is
+the named successor scope `private_portfolio_context.py` itself already recorded
+(`docs/DECISIONS.md`, 2026-09-08 Foundation entry; code `authority_boundary.decision_and_risk_
+sizing_are_successor_scope`).
+
+1. **Security attractiveness stays strictly separate from portfolio fit.** The new
+   `portfolio_aware_investment_decision/v1` product (`portfolio_aware_investment_decision.py`)
+   consumes `integrated_investment_decision_product/v1`'s per-ticker `research_action_posture`,
+   `trigger`, and `invalidation` read-only; it never recomputes or mutates them, and never creates
+   a competing security-recommendation engine. `current_portfolio_risk_envelope.py` and
+   `research_liquidity_portfolio.py` were reviewed as reuse candidates and rejected as direct
+   callees only because both require whole market-wide raw evidence artifacts the Integrated
+   Decision has already synthesized -- their vocabulary and constraint-checking pattern (weight =
+   exposure / NAV, `LIMIT_BREACH`/`WITHIN_LIMIT`, permanently fail-closed sizing boundary) is
+   reused directly.
+2. **No forced liquidation exists anywhere in the taxonomy.** An existing position above a policy
+   cap always resolves to `OVER_LIMIT_REVIEW`, never a sell/reduce instruction, matching the
+   Foundation's own retained `policy_cap_excess_is_not_an_automatic_sell_instruction` boundary.
+3. **Deterministic incremental risk sizing, never a fabricated stop.** `portfolio_risk_quantity_
+   ceiling = floor(risk_budget_amount / per_share_downside)`, bounded by remaining single-position,
+   sector, and gross-exposure capacity. Missing `invalidation_level` makes sizing explicitly
+   `UNAVAILABLE_MISSING_INVALIDATION` (`portfolio_action_research = ADD_ELIGIBLE_SIZING_
+   UNAVAILABLE`) -- no stop price is ever invented. `execution_qualified_quantity` stays
+   permanently `NOT_EVALUATED` / `NOT_AUTHORIZED`, consistent with `docs/STATE.md` Section 3
+   Invariant 2 (`QUALIFIED_LIQUIDITY_INPUTS = NO`, `POSITION_SIZING_IS_SAFE = NO`); this milestone
+   does not touch or promote that boundary.
+4. **Margin capacity and margin economic justification are kept separate, and V1 has no
+   `JUSTIFIED` state.** `margin_available_minimum`/`_maximum` are reported distinctly (never
+   collapsed, never treated as absence-of-debt). `NEW_MARGIN_ECONOMIC_STATUS` resolves through
+   `NOT_APPLICABLE_NO_MARGIN_CAPACITY` / `UNQUALIFIED_NO_RATE_BASIS` / `RATE_EXCEEDS_POLICY_NOT_
+   JUSTIFIED` / `UNQUALIFIED_NO_REWARD_BASIS` -- deliberately no `MARGIN_JUSTIFIED` terminal value,
+   because no qualified numeric reward/upside basis exists anywhere upstream in this repository to
+   weigh against financing cost. Cash-funded action is never blocked merely because margin
+   economics are unqualified (proven by test).
+5. **Core/tactical overlay without hard-coded ticker identities.** A caller-supplied, optional
+   `position_lanes` map splits one ticker's single tracked quantity into a `CORE`/`TACTICAL`/
+   `UNSPECIFIED` research label; omitted tickers default entirely to `UNSPECIFIED`. Full current
+   quantity plus any contemplated incremental quantity still counts toward every concentration and
+   risk-budget constraint regardless of lane.
+6. **Feature-local fail-closed, not global over-blocking.** A missing sector map makes only that
+   ticker's `sector_constraint` `UNCONSTRAINED`; missing margin data makes only margin fields
+   `UNAVAILABLE` while cash-funded analysis proceeds; an absent private portfolio snapshot
+   (`OWNER_INPUT_NOT_PRESENT`) makes every ticker `NOT_EVALUATED` explicitly rather than raising or
+   silently defaulting -- proven by dedicated tests for each case.
+7. **Isolated Daily-path adapter, not a pipeline change.** `project_portfolio_fit_for_integrated_
+   decision()` shapes portfolio state into the ad hoc `portfolio_record` shape `build_ticker_
+   integrated_decision()` already accepts for its existing `PORTFOLIO_FIT` evidence axis.
+   `canonical_post_close_pipeline.py` was inspected directly and confirmed to never pass
+   `portfolio_record=` in its automatic `_integrated_investment_decision_product()` closure (zero
+   `portfolio` references in that file) -- so `PORTFOLIO_FIT` remains `NOT_PROVIDED` in production
+   today, unchanged by this milestone. The adapter is exercised only by an isolated test; no frozen
+   `main` file was edited.
+8. **Validation.** 46 focused tests (`tests/test_portfolio_aware_investment_decision.py`: 20
+   synthetic scenarios named in the program brief plus determinism/no-forced-liquidation/no-
+   fabricated-margin-justification checks; `tests/test_portfolio_aware_investment_decision_
+   20260908_demonstration.py`: real retained PUBLIC 2026-09-08 Integrated Decision evidence for
+   FPT/DCM/PNJ/QNS/HPG/VNM against six synthetic portfolio scenarios, proving the same attractive
+   security -- FPT, `ACCUMULATE_ON_RETEST`, trigger 73.2, invalidation 70.7 -- yields different
+   `portfolio_action_research` outcomes under low/high concentration, cash-rich/constrained, and
+   margin-expensive/within-policy conditions purely from portfolio-side changes). Adjacent
+   regressions re-run clean: `test_private_portfolio_context.py` (14/14), `test_integrated_
+   investment_decision_product.py` (62/62); `test_current_portfolio_risk_envelope.py` has 2
+   pre-existing environmental failures (a gitignored evidence fixture absent from this worktree,
+   unrelated to and unmodified by this change). `py_compile`, `git diff --check`, and
+   `tools/stocklookup_roadmap.py --check` (`ON_TRACK`, drift check `PASS`) all clean. No real
+   private portfolio value appears anywhere in source, tests, or docs -- the real owner workbook
+   remains `REAL_PRIVATE_IMPORT_STATUS = OWNER_INPUT_NOT_PRESENT`; real PUBLIC retained producer
+   evidence and synthetic account/portfolio data are never combined with real private values.
+
+No provider acquisition, Daily run, Dashboard/AI-handoff publication, database write, registry
+mutation, push, deploy, or authority promotion occurred. Full design rationale, taxonomy, and
+worked formulas: `docs/portfolio_aware_decision_and_risk_contract.md`. This entry, `docs/STATE.md`
+(same date), and `docs/ROADMAP_STATE.json` live only on this feature branch; the primary mainline
+gate `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE_20260909` on `main` is unaffected.
+
 ## 2026-09-08 - Current Research Core Hardening Overnight V1
 
 `CURRENT_RESEARCH_CORE_HARDENING_OVERNIGHT_V1 = COMPLETE / LOCAL_ONLY_FROZEN_REPLAY` at local

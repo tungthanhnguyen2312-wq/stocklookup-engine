@@ -1,5 +1,47 @@
 # Stock Lookup — Operational State
 
+**Portfolio-Aware Decision And Risk Sizing V1 (2026-09-09):**
+`PORTFOLIO_AWARE_DECISION_AND_RISK_SIZING_V1 = COMPLETE / LOCAL_ONLY_ISOLATED_WORKTREE_NOT_MERGED`
+on `feature/portfolio-aware-decision-risk-sizing-v1`, commit `2ba145f`, rooted at `bf11dbf` -- the
+frozen `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE_20260909` candidate on `main`, which this branch does
+not touch; that gate remains a separate live proof. Explicit owner-delivered EXECUTOR/PROGRAM
+directive (`OWNER_AUTHORIZATION_2026_09_09_PORTFOLIO_AWARE_DECISION_AND_RISK_SIZING_V1`), the named
+successor scope `private_portfolio_context.py` already recorded for itself. New
+`portfolio_aware_investment_decision/v1` product (`portfolio_aware_investment_decision.py`) joins
+`private_portfolio_context.py`'s `portfolio_snapshot/v1` (real workbook still
+`REAL_PRIVATE_IMPORT_STATUS = OWNER_INPUT_NOT_PRESENT`) against `integrated_investment_decision_
+product/v1`'s per-ticker record, read-only -- `research_action_posture`/`trigger`/`invalidation`
+are never recomputed or mutated (security attractiveness stays strictly separate from portfolio
+fit). Deterministic incremental risk sizing (`portfolio_risk_quantity_ceiling = floor(risk_budget_
+amount / per_share_downside)`, bounded by remaining single-position/sector/gross-exposure capacity)
+is explicitly `UNAVAILABLE`, never a fabricated stop price, when `invalidation_level` is missing.
+Five independent constraints (single-position, sector, gross-exposure, cash-reserve, margin-debt)
+each fail closed locally without blocking the rest of the record. An existing position above a
+policy cap always resolves to `OVER_LIMIT_REVIEW`, never a forced sell/reduce -- no such state
+exists in the taxonomy. `NEW_MARGIN_ECONOMIC_STATUS` has no `MARGIN_JUSTIFIED` terminal value in V1
+(no qualified numeric reward/upside basis exists upstream in this repository); cash-funded action is
+never blocked merely because margin economics are unqualified. `execution_qualified_quantity` stays
+permanently `NOT_EVALUATED`, consistent with Section 3 Invariant 2 below
+(`QUALIFIED_LIQUIDITY_INPUTS = NO`, `POSITION_SIZING_IS_SAFE = NO`), which this milestone does not
+touch or promote. An isolated, never-wired adapter (`project_portfolio_fit_for_integrated_decision`)
+demonstrates the join into the existing `PORTFOLIO_FIT` evidence axis without editing
+`canonical_post_close_pipeline.py`, confirmed by inspection to still never pass `portfolio_record=`
+in production today. 46 focused tests pass, including 20 synthetic scenarios from the program brief,
+determinism (input-record-ordering independence; portfolio-state and security-decision change
+sensitivity), and a demonstration suite joining real retained PUBLIC 2026-09-08 Integrated Decision
+evidence (FPT `ACCUMULATE_ON_RETEST`, trigger 73.2, invalidation 70.7) against six synthetic
+portfolio scenarios, proving the same attractive security yields different `portfolio_action_
+research` outcomes under low/high concentration, cash-rich/constrained, and margin-expensive/
+within-policy conditions purely from portfolio-side changes. `py_compile`, `git diff --check`, and
+`tools/stocklookup_roadmap.py --check` (`ON_TRACK`, drift check `PASS`) all clean; adjacent
+regressions (`test_private_portfolio_context.py` 14/14, `test_integrated_investment_decision_
+product.py` 62/62) unaffected. No real private portfolio value anywhere in source, tests, or docs.
+Full contract: `docs/portfolio_aware_decision_and_risk_contract.md`; full decision record:
+`docs/DECISIONS.md` (same date). No provider call, Daily run, Dashboard/AI-handoff publication,
+database write, registry mutation, push, deploy, or authority promotion. This entry and the
+corresponding `docs/DECISIONS.md`/`docs/ROADMAP_STATE.json` updates live only on this feature
+branch.
+
 **Current Research Core Hardening Overnight V1 (2026-09-08):**
 `CURRENT_RESEARCH_CORE_HARDENING_OVERNIGHT_V1 = COMPLETE / LOCAL_ONLY_FROZEN_REPLAY` at source
 checkpoint `c88db84ac269effc18e64ecd0c2243c386074e16`, explicitly owner-authorized despite
