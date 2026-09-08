@@ -55,6 +55,39 @@ def _identity(payload: Mapping[str, Any]) -> dict[str, str]:
     return {"artifact_sha256": digest, "artifact_identity": f"{CONTRACT_VERSION}:{digest}"}
 
 
+def verify_session_artifact(
+    artifact: Mapping[str, Any], *, decision_session: str,
+) -> Mapping[str, Any]:
+    """Validate a Financial V2 delivery wrapper before consuming its classification surface.
+
+    Financial evidence itself is periodic, but this wrapper is intentionally bound to one
+    decision session. Consumers therefore verify both immutable content and the exact requested
+    session. Returning only the compact product keeps raw Financial V2 statement records out of
+    the valuation-input lane.
+    """
+    if artifact.get("contract_version") != CONTRACT_VERSION:
+        raise CanonicalFinancialV2MaterializationError("FINANCIAL_V2_SESSION_CONTRACT_UNRECOGNIZED")
+    expected = _identity(artifact)
+    if artifact.get("artifact_sha256") != expected["artifact_sha256"] or artifact.get("artifact_identity") != expected["artifact_identity"]:
+        raise CanonicalFinancialV2MaterializationError("FINANCIAL_V2_SESSION_IDENTITY_INVALID")
+    if artifact.get("decision_session") != decision_session:
+        raise CanonicalFinancialV2MaterializationError(
+            "FINANCIAL_V2_DECISION_SESSION_MISMATCH:"
+            f"expected={decision_session}:observed={artifact.get('decision_session')}"
+        )
+    compact = artifact.get("financial_analysis_product")
+    if not isinstance(compact, Mapping) or compact.get("contract_version") != product_projection.INTEGRATION_CONTRACT:
+        raise CanonicalFinancialV2MaterializationError("FINANCIAL_V2_COMPACT_PRODUCT_UNRECOGNIZED")
+    compact_expected = product_projection._identity(compact, product_projection.INTEGRATION_CONTRACT)
+    if compact.get("artifact_sha256") != compact_expected["artifact_sha256"] or compact.get("artifact_identity") != compact_expected["artifact_identity"]:
+        raise CanonicalFinancialV2MaterializationError("FINANCIAL_V2_COMPACT_PRODUCT_IDENTITY_INVALID")
+    if compact.get("source_context_identity") != artifact.get("financial_v2_engine_identity"):
+        raise CanonicalFinancialV2MaterializationError("FINANCIAL_V2_COMPACT_ENGINE_LINEAGE_MISMATCH")
+    if not isinstance(compact.get("records"), Mapping):
+        raise CanonicalFinancialV2MaterializationError("FINANCIAL_V2_COMPACT_RECORDS_UNAVAILABLE")
+    return compact
+
+
 def load_semantic_rows(authority: input_authority.FinancialV2InputAuthority) -> tuple[list[dict], dict]:
     artifact = json.loads(authority.semantics_artifact_path.read_text(encoding="utf-8"))
     input_authority.verify_identity(

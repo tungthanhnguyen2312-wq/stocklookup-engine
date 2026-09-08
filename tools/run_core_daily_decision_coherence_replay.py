@@ -141,9 +141,19 @@ def run(*, runtime_root: Path, output_dir: Path, session: str = PRIMARY_SESSION)
     queue = _priority_queue(session)
     requested_at = "2026-09-05T00:00:00+07:00"
 
+    authority = financial_authority.resolve(ROOT)
+    engine = financial_materialization.build_engine_artifact(root=ROOT, requested_at=requested_at, authority=authority)
+    financial = financial_materialization.build_session_artifact(
+        root=ROOT, decision_session=session, product_tickers=sorted(snapshot.get("records") or {}),
+        requested_at=requested_at, authority=authority, engine_artifact=engine,
+    )
+    financial_path = output_dir / "primary_20260904_financial_analysis_product_artifact.json"
+    _write(financial_path, financial)
     raw_path = output_dir / "primary_20260904_raw_valuation_artifact.json"
     raw = materialize(
         raw_path, runtime_root=runtime_root, price=snapshot_path, expected_session=session,
+        fundamental=ROOT / "operations-review/market-wide-current-fundamental-research-v1-20260823/market_wide_current_fundamental_research_artifact.json",
+        financial_v2=financial_path,
         report=output_dir / "primary_20260904_raw_valuation_report.json",
     )
     technical = structure.build_artifact(
@@ -154,12 +164,6 @@ def run(*, runtime_root: Path, output_dir: Path, session: str = PRIMARY_SESSION)
     tickers = sorted(snapshot.get("records") or {})
     relative = relative_volume.build_artifact(
         candidates=tickers, records=snapshot.get("records") or {}, session=session, requested_at=requested_at,
-    )
-    authority = financial_authority.resolve(ROOT)
-    engine = financial_materialization.build_engine_artifact(root=ROOT, requested_at=requested_at, authority=authority)
-    financial = financial_materialization.build_session_artifact(
-        root=ROOT, decision_session=session, product_tickers=tickers, requested_at=requested_at,
-        authority=authority, engine_artifact=engine,
     )
     readiness = financial_materialization.build_calculation_readiness_context(
         runtime_root=runtime_root, decision_session=session, raw_valuation_artifact=raw,

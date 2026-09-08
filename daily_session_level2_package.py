@@ -231,22 +231,25 @@ def _source_identities(payload: Mapping[str, Any] | None) -> dict[str, Any]:
     return {}
 
 
-def _latest_official_event_context_dir(ops: Path) -> str:
-    """Resolve the most recently materialized current_official_event_context snapshot directory.
+def _latest_official_event_context_dir(ops: Path, session: str) -> str:
+    """Resolve the latest current_official_event_context snapshot no later than ``session``.
 
     tools/run_current_official_event_context.py writes a new dated
     current-official-event-context-integration-v1-{date} directory each time it is re-run.
-    Picking the lexicographically latest (YYYYMMDD sorts correctly as a string) means a future
-    fresh materialization is picked up automatically, with no hardcoded literal to update by
-    hand -- the CORPORATE_EVENT_CANONICAL_DATA_REFRESH_AND_LEDGER_CONSOLIDATION_V1 fix for
-    LATEST_POINTER_STALE. Falls back to the one known-retained directory when no dated snapshot
-    exists yet (identical to the previous hardcoded literal, so existing callers over a root with
-    no such directory see no behavior change).
+    Directory dates are materialization metadata, not authority by themselves. They can select a
+    current retained artifact only when they are no later than the target session; otherwise a
+    historical replay could admit a future materialization merely because it is lexicographically
+    latest. The eligible candidates are still sorted lexically because YYYYMMDD is chronological.
+    Falls back to the one known-retained directory when no eligible dated snapshot exists yet.
     """
     prefix = "current-official-event-context-integration-v1-"
+    session_token = session.replace("-", "")
     candidates = sorted(
         candidate.name for candidate in ops.glob(f"{prefix}*")
-        if candidate.is_dir() and (candidate / "current_official_event_context_artifact.json").exists()
+        if candidate.is_dir()
+        and (candidate / "current_official_event_context_artifact.json").exists()
+        and candidate.name.removeprefix(prefix).isdigit()
+        and candidate.name.removeprefix(prefix) <= session_token
     )
     return candidates[-1] if candidates else f"{prefix}20260824"
 
@@ -281,7 +284,7 @@ def session_artifact_paths(root: Path, session: str) -> dict[str, Path]:
         "technical_coverage_disposition": ops / f"same-session-technical-coverage-recovery-v1-{nodash}" / "same_session_technical_coverage_disposition_artifact.json",
         "fundamental": ops / "market-wide-current-fundamental-research-v1-20260823" / "market_wide_current_fundamental_research_artifact.json",
         "official_universe": ops / "current-official-market-universe-integration-v1-20260824" / "current_official_market_universe_artifact.json",
-        "official_event_context": ops / _latest_official_event_context_dir(ops) / "current_official_event_context_artifact.json",
+        "official_event_context": ops / _latest_official_event_context_dir(ops, session) / "current_official_event_context_artifact.json",
         "catalyst": ops / "catalyst-event-research-context-v1-20260820" / "catalyst_event_research_context_artifact.json",
         "historical_context": ops / "market-wide-historical-research-context-v1-20260824" / "market_wide_historical_research_context_artifact.json",
         "financial_momentum": ops / "current-financial-momentum-context-v1" / "current_financial_momentum_context_artifact.json",
@@ -1468,10 +1471,37 @@ def materialize_independent_components(
     val_out = paths["valuation"]
     val_dir = val_out.parent
     if not val_out.exists():
+        # The legacy fundamental artifact remains the narrow absolute-fact gate for the
+        # established valuation formulas. Entity applicability must instead come from the current
+        # session-bound Financial V2 compact product, never a dated default snapshot. Build that
+        # existing canonical wrapper over this exact snapshot before invoking raw valuation; the
+        # post-close enrichment step later reuses the same deterministic Financial V2 builders.
+        financial_v2_out = paths["financial_analysis_product"]
+        if not financial_v2_out.exists():
+            import canonical_daily_financial_v2_materialization as financial_v2_materialization
+            import financial_v2_current_input_authority as financial_v2_authority
+
+            valuation_requested_at = f"{session}T15:00:00+07:00"
+            financial_authority = financial_v2_authority.resolve(execution_root)
+            financial_engine = financial_v2_materialization.build_engine_artifact(
+                root=execution_root, requested_at=valuation_requested_at, authority=financial_authority,
+            )
+            financial_session = financial_v2_materialization.build_session_artifact(
+                root=execution_root, decision_session=session,
+                product_tickers=sorted((_load(p3f9b_snapshot) or {}).get("records") or {}),
+                requested_at=valuation_requested_at, authority=financial_authority,
+                engine_artifact=financial_engine,
+            )
+            financial_v2_out.parent.mkdir(parents=True, exist_ok=True)
+            financial_v2_out.write_text(
+                json.dumps(financial_session, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8",
+            )
         run_cmd(execution_root, [
             "tools/derive_market_wide_current_valuation_input_scaleout.py",
             "--runtime-root", str(runtime_root), "--price", str(p3f9b_snapshot),
             "--expected-session", session,
+            "--fundamental", str(fundamental_retained), "--financial-v2", str(financial_v2_out),
             "--output", str(val_out), "--report", str(val_dir / "market_wide_current_valuation_research_scaleout_report.json"),
         ])
     leadership_out = paths["sector_leadership"]

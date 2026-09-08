@@ -789,6 +789,17 @@ def test_official_event_context_resolves_latest_dated_snapshot(tmp_path):
     assert paths["official_event_context"] == newer / "current_official_event_context_artifact.json"
 
 
+def test_official_event_context_never_selects_a_future_dated_materialization(tmp_path):
+    ops = tmp_path / "operations-review"
+    older = ops / "current-official-event-context-integration-v1-20260908"
+    future = ops / "current-official-event-context-integration-v1-20260909"
+    for directory in (older, future):
+        directory.mkdir(parents=True)
+        (directory / "current_official_event_context_artifact.json").write_text("{}", encoding="utf-8")
+    paths = level2.session_artifact_paths(tmp_path, "2026-09-08")
+    assert paths["official_event_context"] == older / "current_official_event_context_artifact.json"
+
+
 def test_official_event_context_falls_back_when_no_dated_snapshot_exists(tmp_path):
     """No dated snapshot directory (e.g. a fresh tmp_path, as in every other test in this file)
     must resolve to the one known-retained literal, unchanged from before this fix."""
@@ -797,3 +808,14 @@ def test_official_event_context_falls_back_when_no_dated_snapshot_exists(tmp_pat
         tmp_path / "operations-review" / "current-official-event-context-integration-v1-20260824"
         / "current_official_event_context_artifact.json"
     )
+
+
+def test_raw_valuation_is_wired_to_current_session_financial_v2_not_a_default_snapshot():
+    source = (Path(__file__).resolve().parents[1] / "daily_session_level2_package.py").read_text(encoding="utf-8")
+    start = source.index("def materialize_independent_components")
+    end = source.index("\ndef maybe_build_triage_dependent", start)
+    body = source[start:end]
+    assert 'financial_v2_out = paths["financial_analysis_product"]' in body
+    assert "build_session_artifact(" in body
+    assert '"--financial-v2", str(financial_v2_out)' in body
+    assert '"--fundamental", str(fundamental_retained)' in body

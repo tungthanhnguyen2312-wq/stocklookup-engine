@@ -87,6 +87,27 @@ def _artifact(**kwargs):
     )
 
 
+def _financial_v2_wrapper(*, session="2026-08-21", ticker="AAA", issuer_type="securities"):
+    """Minimal content-addressed Financial V2 public wrapper for valuation-input tests."""
+    import canonical_daily_financial_v2_materialization as materialization
+    import financial_analysis_product_projection as projection
+
+    compact = {
+        "contract_version": projection.INTEGRATION_CONTRACT,
+        "source_context_identity": "financial_analysis_context/v2:synthetic",
+        "records": {ticker: {"status": "AVAILABLE", "issuer_type": issuer_type}},
+    }
+    compact.update(projection._identity(compact, projection.INTEGRATION_CONTRACT))
+    wrapper = {
+        "contract_version": materialization.CONTRACT_VERSION,
+        "decision_session": session,
+        "financial_v2_engine_identity": "financial_analysis_context/v2:synthetic",
+        "financial_analysis_product": compact,
+    }
+    wrapper.update(materialization._identity(wrapper))
+    return wrapper
+
+
 def test_deterministic_and_lagged_shares_are_research_usable_not_ready():
     first = _artifact()
     second = _artifact()
@@ -106,6 +127,36 @@ def test_deterministic_and_lagged_shares_are_research_usable_not_ready():
     assert "EXACT_EBITDA_COMPARABILITY_NOT_RETAINED" in aaa["metrics"]["EV/EBITDA"]["blocked_reasons"]
     assert aaa["value_strategy"]["status"] == "BLOCKED"
     assert first["value_strategy_readiness"]["eligible"] == 0
+
+
+def test_current_financial_v2_entity_classification_overrides_stale_legacy_routing_only():
+    """A current Financial V2 issuer type changes applicability, never financial authority."""
+    prices, fundamentals, shares, p3e = _inputs()
+    fundamentals["records"]["AAA"]["entity_class"] = "unknown"
+    artifact = build_current_valuation_artifact(
+        price_snapshot=prices, fundamental_artifact=fundamentals, share_promotion_artifact=shares,
+        p3e_artifact=p3e, financial_v2_artifact=_financial_v2_wrapper(),
+    )
+    row = artifact["records"]["AAA"]
+    assert row["entity_class"] == "securities"
+    assert row["entity_class_source"]["source"] == "FINANCIAL_V2_CURRENT_SESSION_COMPACT_PRODUCT"
+    assert row["entity_class_source"]["decision_session"] == "2026-08-21"
+    assert row["metrics"]["P/S"]["status"] == "NOT_APPLICABLE"
+    # The absolute fact gate is still the unchanged legacy/P3E authority lane.
+    assert row["financial_input"]["authority"] == "OFFICIAL_QUALIFIED"
+    assert artifact["source_artifacts"]["financial_v2_entity_classification"] == _financial_v2_wrapper()["artifact_identity"]
+
+
+def test_financial_v2_entity_classification_rejects_cross_session_wrapper():
+    prices, fundamentals, shares, p3e = _inputs()
+    try:
+        build_current_valuation_artifact(
+            price_snapshot=prices, fundamental_artifact=fundamentals, share_promotion_artifact=shares,
+            p3e_artifact=p3e, financial_v2_artifact=_financial_v2_wrapper(session="2026-08-20"),
+        )
+        raise AssertionError("cross-session Financial V2 wrapper must be rejected")
+    except Exception as exc:
+        assert "FINANCIAL_V2_DECISION_SESSION_MISMATCH" in str(exc)
 
 
 def test_market_cap_carries_an_honest_unknown_monetary_basis_by_default():
@@ -451,13 +502,16 @@ def test_no_network_in_valuation_session_native_path():
             assert token not in text, f"{rel} contains {token}"
 
 
-def test_price_required_on_derive_cli_and_no_hardcoded_20260821_default():
+def test_derive_cli_requires_explicit_current_financial_inputs_and_no_hardcoded_price_default():
     import inspect
     from tools import derive_market_wide_current_valuation_input_scaleout as runner
     source = inspect.getsource(runner)
     assert 'required=True' in inspect.getsource(runner.main)
     assert 'p3f9b-market-wide-exact-session-scaleout-20260821' not in source
     assert 'DEFAULT_PRICE' not in source
+    assert 'DEFAULT_FUNDAMENTAL' not in source
+    assert 'parser.add_argument("--fundamental", type=Path, required=True' in source
+    assert 'parser.add_argument("--financial-v2", type=Path, required=True' in source
 
 
 def test_frozen_session_identities_unchanged_and_output_refuse_path():

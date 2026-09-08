@@ -148,6 +148,27 @@ def test_session_artifact_binds_decision_session_distinct_from_financial_evidenc
     assert session_artifact["temporal_semantics"]["financial_evidence_is_periodic"] is True
 
 
+def test_session_artifact_verification_requires_content_identity_and_exact_decision_session(engine_artifact):
+    session_artifact = materialization.build_session_artifact(
+        root=ROOT, decision_session="2026-09-08", product_tickers=["HPG", "VCB"],
+        requested_at=REQUESTED_AT, engine_artifact=engine_artifact,
+    )
+    compact = materialization.verify_session_artifact(session_artifact, decision_session="2026-09-08")
+    assert compact["artifact_identity"] == session_artifact["financial_analysis_product"]["artifact_identity"]
+    try:
+        materialization.verify_session_artifact(session_artifact, decision_session="2026-09-07")
+        raise AssertionError("cross-session wrapper must be rejected")
+    except materialization.CanonicalFinancialV2MaterializationError as exc:
+        assert "FINANCIAL_V2_DECISION_SESSION_MISMATCH" in str(exc)
+    corrupted = dict(session_artifact)
+    corrupted["artifact_sha256"] = "corrupted"
+    try:
+        materialization.verify_session_artifact(corrupted, decision_session="2026-09-08")
+        raise AssertionError("modified wrapper must be rejected")
+    except materialization.CanonicalFinancialV2MaterializationError as exc:
+        assert "FINANCIAL_V2_SESSION_IDENTITY_INVALID" in str(exc)
+
+
 def test_financial_evidence_identity_stable_but_wrapper_identity_differs_across_sessions(engine_artifact):
     """Section 20: financial evidence can legitimately be identical across sessions while the
     decision-session-bound wrapper's own identity still changes."""

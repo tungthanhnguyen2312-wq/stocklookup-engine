@@ -752,6 +752,50 @@ def evaluate_value_strategy_readiness(artifact: Mapping[str, Any]) -> dict[str, 
     }
 
 
+def _current_financial_v2_entity_classes(
+    financial_v2_artifact: Mapping[str, Any] | None, *, session: str,
+) -> tuple[Mapping[str, Any] | None, Mapping[str, Any] | None]:
+    """Return validated Financial V2 compact records used only for entity applicability.
+
+    This deliberately reads just ``issuer_type`` from the product-safe compact projection. The
+    legacy fundamental/P3E route below remains the absolute-financial-fact gate, so a current
+    classification can neither promote provider data nor change established valuation formulas.
+    """
+    if financial_v2_artifact is None:
+        return None, None
+    from canonical_daily_financial_v2_materialization import verify_session_artifact
+
+    compact = verify_session_artifact(financial_v2_artifact, decision_session=session)
+    return compact.get("records") or {}, {
+        "source": "FINANCIAL_V2_CURRENT_SESSION_COMPACT_PRODUCT",
+        "financial_v2_session_identity": financial_v2_artifact.get("artifact_identity"),
+        "financial_v2_engine_identity": financial_v2_artifact.get("financial_v2_engine_identity"),
+        "financial_analysis_product_identity": compact.get("artifact_identity"),
+        "decision_session": session,
+    }
+
+
+def _resolve_entity_class(
+    *, fundamental: Mapping[str, Any] | None,
+    financial_v2_record: Mapping[str, Any] | None, financial_v2_provenance: Mapping[str, Any] | None,
+    issuer: Mapping[str, Any] | None,
+) -> tuple[str, Mapping[str, Any] | None]:
+    """Prefer current Financial V2 issuer classification and retain explicit fallbacks."""
+    if isinstance(financial_v2_record, Mapping) and financial_v2_record.get("status") == "AVAILABLE":
+        entity = str(financial_v2_record.get("issuer_type") or "unknown")
+        return entity, dict(financial_v2_provenance or {}) | {
+            "record_status": "AVAILABLE", "entity_class": entity,
+        }
+    if fundamental and fundamental.get("entity_class"):
+        return str(fundamental["entity_class"]), (fundamental.get("entity_class_provenance") or {
+            "source": "EXPLICIT_FUNDAMENTAL_ARTIFACT",
+        })
+    if issuer:
+        entity = str((issuer.get("issuer_identity") or {}).get("entity_type") or "unknown")
+        return entity, {"source": "P3E_ISSUER_IDENTITY", "entity_class": entity}
+    return "unknown", {"source": "NO_ENTITY_CLASSIFICATION_AVAILABLE", "entity_class": "unknown"}
+
+
 def build_current_valuation_artifact(
     *,
     price_snapshot: Mapping[str, Any],
@@ -762,8 +806,12 @@ def build_current_valuation_artifact(
     p3e_artifact: Mapping[str, Any] | None = None,
     authoritative_share_states: Mapping[str, Mapping[str, Any]] | None = None,
     share_authority_artifact: Mapping[str, Any] | None = None,
+    financial_v2_artifact: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Materialize one record per research-universe ticker without imputation."""
+    financial_v2_records, financial_v2_provenance = _current_financial_v2_entity_classes(
+        financial_v2_artifact, session=str(price_snapshot.get("resolved_completed_session") or ""),
+    )
     records: dict[str, Any] = {}
     fundamentals = fundamental_artifact.get("records") or {}
     resolved_tickers = ((share_resolution or {}).get("tickers") or {})
@@ -777,7 +825,12 @@ def build_current_valuation_artifact(
     universe = official_tickers if official_tickers is not None else sorted(price_records)
     for ticker in universe:
         fundamental = fundamentals.get(ticker)
-        entity = str((fundamental or {}).get("entity_class") or (issuers.get(ticker) or {}).get("issuer_identity", {}).get("entity_type") or "unknown")
+        entity, entity_source = _resolve_entity_class(
+            fundamental=fundamental,
+            financial_v2_record=(financial_v2_records or {}).get(ticker),
+            financial_v2_provenance=financial_v2_provenance,
+            issuer=issuers.get(ticker),
+        )
         price = _price_input(price_records.get(ticker, {"disposition": "NOT_IN_PRICE_SNAPSHOT"}), price_snapshot)
         share = _share_disposition(
             ticker, share_promotion_artifact,
@@ -798,7 +851,7 @@ def build_current_valuation_artifact(
         row = {
             "ticker": ticker,
             "entity_class": entity,
-            "entity_class_source": (fundamental or {}).get("entity_class_provenance"),
+            "entity_class_source": entity_source,
             "in_official_research_universe": official_tickers is None or ticker in official_tickers,
             "price_input": price,
             "share_basis_input": share,
@@ -844,6 +897,11 @@ def build_current_valuation_artifact(
         "source_artifacts": {
             "current_price": price_snapshot.get("snapshot_identity"),
             "fundamental": fundamental_artifact.get("artifact_identity"),
+            "financial_v2_entity_classification": (financial_v2_artifact or {}).get("artifact_identity"),
+            "financial_v2_engine": (financial_v2_artifact or {}).get("financial_v2_engine_identity"),
+            "financial_v2_compact_product": (
+                ((financial_v2_artifact or {}).get("financial_analysis_product") or {}).get("artifact_identity")
+            ),
             "share_basis": share_promotion_artifact.get("artifact_identity"),
             "official_universe": (official_universe or {}).get("artifact_identity"),
             "official_financial_panel": (p3e_artifact or {}).get("artifact_identity"),
