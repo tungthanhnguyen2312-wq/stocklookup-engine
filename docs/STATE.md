@@ -1,5 +1,29 @@
 # Stock Lookup — Operational State
 
+**Current Research Core Hardening Overnight V1 (2026-09-08):**
+`CURRENT_RESEARCH_CORE_HARDENING_OVERNIGHT_V1 = COMPLETE / LOCAL_ONLY_FROZEN_REPLAY` at source
+checkpoint `c88db84ac269effc18e64ecd0c2243c386074e16`, explicitly owner-authorized despite
+`queued_next=[]`. It fixes the confirmed stale valuation entity-class wiring without changing
+valuation formulas, absolute-financial authority, share/monetary-basis gates, posture policy, or
+providers. The canonical raw valuation derivation no longer defaults to the dated
+`market-wide-current-fundamental-research-v1-20260823` artifact: `--fundamental` is explicit for
+the existing absolute-fact gate and an exact-session, content-validated Financial V2 wrapper is
+now required for entity applicability only. Frozen 2026-09-08 retained replay reduced
+`ENTITY_CLASS_UNRESOLVED` from **986** to **161** of 1,507 valuation records; 161 are explicit
+Financial V2-ABSENT/current-classification-unavailable rows, never guessed fallbacks. The rebuilt
+Integrated Decision has denominator **1,683**, residual **0**, and no research-action-posture,
+tactical-phase, or evidence-coherence record change. A pure isolated delivery projection confirms
+the new Integrated identity flows to the AI overlay (1,683 rows), `decision_card_v1` (11/11), a
+same-identity Daily Brief, and a prospective snapshot; it creates no Daily operation and does not
+alter the original 2026-09-08 operation. Stage-C inspection also found and fixed one P1 temporal
+selector: dated official-event contexts are now selected only at or before the target session,
+preventing a future materialization from being chosen in a historical replay. No provider/network
+call, Daily run, registry/runtime mutation, publication, database write, authority promotion,
+deployment, or push occurred. The protected registry remains an unstaged pre-existing diff.
+Evidence: `operations-review/current-research-core-hardening-overnight-v1-20260908/`. The next
+separate operational gate is `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE_20260909`; no successor
+milestone starts here.
+
 **Core decision health reassessment: stale-evidence corrective V1 (2026-09-08):**
 `CORE_DECISION_HEALTH_REASSESSMENT_STALE_EVIDENCE_CORRECTIVE_V1 = COMPLETE` at local checkpoint (see
 `docs/ROADMAP_STATE.json`), started from HEAD `d023c33a67c093cc7ca92cd610024f093812b600`. This entry

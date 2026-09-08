@@ -1,5 +1,32 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-08 - Current Research Core Hardening Overnight V1
+
+`CURRENT_RESEARCH_CORE_HARDENING_OVERNIGHT_V1 = COMPLETE / LOCAL_ONLY_FROZEN_REPLAY` at local
+source checkpoint `c88db84ac269effc18e64ecd0c2243c386074e16`, under explicit owner override.
+
+1. **Current Financial V2 owns valuation entity applicability.** The raw valuation materializer
+   now requires an explicit legacy fundamental artifact for its unchanged absolute-fact gate and
+   a content-addressed, exact-decision-session Financial V2 wrapper for `issuer_type` only. The
+   wrapper and compact-product identities are verified before use; a mismatched session or altered
+   wrapper fails closed. This is classification routing, not financial-authority promotion or a
+   valuation formula change.
+2. **Frozen evidence result.** On retained 2026-09-08 inputs, unresolved entity class fell
+   986 -> 161 of 1,507. The rebuilt Integrated Decision is 1,683/1,683, residual 0, with no
+   posture/tactical-phase/evidence-coherence change. Isolated pure delivery projects the new
+   identity into all 1,683 AI-overlay rows and 11/11 cockpit cards; its companion Brief and
+   prospective snapshot bind the same identity. No immutable production operation was created or
+   altered.
+3. **Additional temporal correction.** The official-event dated-directory resolver now filters
+   candidates to `<= target session`; lexical “latest” can no longer admit future materialization
+   into a historical session. This is a P1 current-path temporal-safety fix, covered by a focused
+   synthetic test.
+
+No provider acquisition, Daily run, runtime/registry mutation, publication, push, deployment,
+database write, policy change, or authority promotion occurred. Evidence is local-only at
+`operations-review/current-research-core-hardening-overnight-v1-20260908/`. The next independent
+gate is `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE_20260909`; this entry does not start it.
+
 ## 2026-09-08 - Core Decision Health Reassessment: Stale-Evidence Corrective V1
 
 `CORE_DECISION_HEALTH_REASSESSMENT_STALE_EVIDENCE_CORRECTIVE_V1 = COMPLETE` (`push = NO`), started
