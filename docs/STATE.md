@@ -1,5 +1,79 @@
 # Stock Lookup — Operational State
 
+**Core decision data basis and roadmap priority reassessment V1 (2026-09-08):**
+`CORE_DECISION_DATA_BASIS_AND_ROADMAP_PRIORITY_REASSESSMENT_V1 = COMPLETE / READ_ONLY_ASSESSMENT` at
+repository HEAD `c7097946f9af1e0a1271ee6fd924c3ff642b58e8` (unchanged by this milestone; this entry's
+own docs/state checkpoint commit is created from that HEAD). Read-only core-product health
+assessment: no network calls, no data acquisition, no analytical recomputation, no source-logic
+changes, no Daily run, no database write, no Dashboard publish, no push, no authority promotion.
+Full evidence: `operations-review/core-decision-data-basis-roadmap-priority-reassessment-v1-20260908/`
+(REPORT.md plus 10 JSON domain files, local-only, gitignored).
+
+Measured the full 1,683-ticker current governed universe against the 2026-09-08 session using only
+retained artifacts (no recomputation): exact-session price 856/1,683 (50.9%), same-session technical
+852/1,683 (50.6%, trigger 852/invalidation 846), fundamental/financial usable state 1,363/1,683
+(81.0%), market_cap valuation 854/1,683 (50.7%) but standard multiples (P/E, P/B, P/S, EV/Sales,
+EV/EBITDA) only 0-6 tickers each RESEARCH_USABLE and the new `EV/EBITDA_CALC_READY` method 52
+tickers, corporate intelligence 1,507/1,683 (89.5%) evaluated but uniformly stale (frozen since the
+last incremental acquisition on 2026-09-05, 3 sessions old), and the Integrated Decision itself
+1,683/1,683 with 0 residual. All of these are well-diagnosed coverage limitations or already-known
+evidence ceilings (exact-session price gaps split transparently 597 nearby-observed vs 51
+never-observed; 173/179 provider rejections cross-provider corroborated delisted) -- **except two
+concrete, newly-found correctness defects**, both confirmed by direct source/artifact inspection,
+not inference:
+
+1. **Daily producer / Integrated Decision delivery ordering defect (the top blocker).** The
+   milestone's own `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE` operational gate had already been run
+   for 2026-09-08 (`operations-review/next-completed-daily-production-acceptance-20260908-v1/`,
+   status `NEW_SESSION_SOURCE_DEFECT`, discovered by a prior session, independently re-read and
+   confirmed here) before this assessment began. The Integrated Decision computation is healthy
+   (1,683/1,683, 0 residual) and the Daily Integrated Decision Brief correctly binds to it (11/11
+   watchlist, `PASS`), but `canonical_daily_operation.run_canonical_daily_operation` calls
+   `run_daily_producer` **before** `build_enrichment_components`, so the Integrated Decision --
+   materialized later in the same run -- never reaches the already-immutable Daily producer
+   operation. Both consumer-facing delivery surfaces fail for the current session: the AI research
+   handoff bundle has no `integrated_decision_overlay_v1` and the Dashboard decision cockpit has
+   neither `integrated_decision_overlay_v1` nor `decision_card_v1` (0/11 watchlist decision cards
+   present). This is a delivery/wiring defect, not a data-evidence ceiling, and per the mission's
+   own governing rule for this gate ("if it fails with a real source defect, it becomes P0
+   immediately"), it is now the top-ranked blocker.
+2. **Aggressive-posture / participation-contradiction narrative mismatch (3 tickers, independently
+   confirmed).** For ABI, DHB, and NTP, `integrated_investment_decision_product.py`'s
+   `decide_research_action_posture` issues an actionable `INITIATE_ON_BREAKOUT` posture whose
+   auto-generated `why_now` narrative asserts "supportive participation," while the same record's
+   own `PARTICIPATION_CONFIRMATION` evidence axis (computed independently by
+   `tactical_confirmation_context.py`) reports `CONTRADICTED` / `PRICE_VOLUME_CONTRADICTION` for
+   the same session. Root cause, confirmed by direct source inspection
+   (`integrated_investment_decision_product.py` lines ~964-1044): `decide_research_action_posture`
+   recomputes its own local participation-contradiction proxy from raw volume-acceleration/
+   percentile thresholds rather than consulting the already-computed axis, and the two disagree for
+   these 3 records (and, without the narrative-text falsehood, for 11 further `ACCUMULATE_ON_RETEST`
+   tickers with the same underlying policy gap).
+
+Everything else reviewed -- valuation's dominant blocker (`ENTITY_CLASS_UNRESOLVED`, 986/1,507 =
+65.4% of the official research universe, the single highest-leverage lever for expanding standard
+valuation-multiple coverage), share-basis (1/1,683 `QUALIFIED_OFFICIAL` but 1,505/1,683 = 89.4%
+correctly research-eligible via the labelled proxy tier, not the binding valuation constraint),
+monetary basis (15/1,683 = 0.89% isolated currency/scale blocks, correct fail-closed behavior, not
+systemic) -- is COVERAGE_GAP or EXPLICIT_EVIDENCE_CEILING, not a new correctness problem.
+
+**Roadmap decision: `PORTFOLIO_AWARE_DECISION_AND_RISK_SIZING_V1` does NOT become the primary next
+implementation priority.** It is not rejected or demoted -- `PRIVATE_PORTFOLIO_CONTEXT_FOUNDATION_V1`
+remains `COMPLETE` and unaffected -- but it is `DEFERRED_BY_CORE_BLOCKER`: a portfolio-aware layer
+would sit beside or consume the AI handoff and Dashboard cockpit, both of which currently carry no
+Integrated Decision content for the current session. The assessed primary next implementation
+priority is `CORE_DATA_BASIS_CORRECTIVE_DAILY_PRODUCER_INTEGRATED_DECISION_DELIVERY_ORDERING`: fix
+the call order in `canonical_daily_operation.run_canonical_daily_operation` so the Integrated
+Decision reaches the immutable Daily producer operation, AI bundle, and Dashboard cockpit, and in
+the same bounded corrective align the posture-decision participation-contradiction check with the
+`PARTICIPATION_CONFIRMATION` axis. This is a recorded assessment/recommendation only; per
+`docs/AI_RULES.md` rule 11, no roadmap milestone may start without an explicit, recorded owner
+override, and none is queued by this entry (`docs/ROADMAP_STATE.json` `queued_next` remains empty).
+The separate `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE` operational gate should be re-run on the next
+completed session after the corrective lands. The pre-existing unrelated local modification to
+`config/daily_research_session_input_registry.json` was left untouched throughout and is not part
+of this milestone's commit.
+
 **Liquidity evidence ceiling closeout and state synchronization V1 (2026-09-08):**
 `LIQUIDITY_EVIDENCE_CEILING_CLOSEOUT_AND_STATE_SYNC_V1 = COMPLETE / TERMINAL_STATE_SYNC_ONLY` at
 repository HEAD `0a0fd2d3cf39ff8bf8d3783c3ad494c540f67752` (== origin/main; unchanged by this

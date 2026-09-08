@@ -1,5 +1,69 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-08 - Core Decision Data Basis And Roadmap Priority Reassessment V1
+
+`CORE_DECISION_DATA_BASIS_AND_ROADMAP_PRIORITY_REASSESSMENT_V1 = COMPLETE / READ_ONLY_ASSESSMENT`
+(`push = NO`, HEAD unchanged at `c7097946f9af1e0a1271ee6fd924c3ff642b58e8`). Read-only core-product
+health assessment measuring the full 1,683-ticker 2026-09-08 universe against 8 decision domains
+using only retained artifacts (no recomputation, no new acquisition). Full evidence:
+`operations-review/core-decision-data-basis-roadmap-priority-reassessment-v1-20260908/` (local-only,
+gitignored).
+
+1. **Top blocker: Daily producer / Integrated Decision delivery ordering defect (P0).** The
+   milestone's own `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE` gate had already been run for 2026-09-08
+   by a prior session (`operations-review/next-completed-daily-production-acceptance-20260908-v1/`,
+   status `NEW_SESSION_SOURCE_DEFECT`) and was independently re-read and confirmed here, not taken on
+   faith. The Integrated Decision computes correctly (1,683/1,683, 0 residual) and the Daily
+   Integrated Decision Brief correctly binds to it (11/11 watchlist, `PASS`), but
+   `canonical_daily_operation.run_canonical_daily_operation` calls `run_daily_producer` before
+   `build_enrichment_components`, so the AI research handoff bundle (no
+   `integrated_decision_overlay_v1`) and the Dashboard decision cockpit (no
+   `integrated_decision_overlay_v1`, no `decision_card_v1`, 0/11 watchlist cards) both `FAIL` to
+   carry any Integrated Decision content for the current session. Delivery/wiring defect, not a data
+   ceiling. Per the mission's own rule for this gate, a real source defect on the natural production
+   run makes this P0.
+2. **Second confirmed defect: aggressive-posture participation-contradiction mismatch (P1, 3
+   tickers).** Direct inspection of `integrated_investment_decision_product_artifact.json` and
+   `integrated_investment_decision_product.py` (lines ~964-1044) found that for ABI, DHB, and NTP,
+   `decide_research_action_posture` issues `INITIATE_ON_BREAKOUT` with a narrative claiming
+   "supportive participation" while the same record's independently-computed
+   `PARTICIPATION_CONFIRMATION` axis reports `CONTRADICTED` / `PRICE_VOLUME_CONTRADICTION`. Root
+   cause: the posture function recomputes its own local volume-threshold proxy instead of consulting
+   the already-computed axis; 11 further `ACCUMULATE_ON_RETEST` tickers share the same underlying
+   policy gap without the narrative-text falsehood.
+3. **Dominant fixable valuation lever identified (P1, not fixed): entity classification.**
+   `ENTITY_CLASS_UNRESOLVED` blocks 986/1,507 (65.4%) of the official research universe and is the
+   largest first-blocker count (2,040 hits) across every standard valuation multiple except
+   `market_cap`. Flagged for a scoped investigation (a related fix was already recorded complete
+   2026-08-27 for a different consumer, `financial_fact_coverage_recovery`; the two may be
+   unconverged call sites of entity classification, not independently confirmed here).
+4. **Everything else measured is coverage limitation or already-known evidence ceiling, not new
+   correctness risk.** Exact-session price 856/1,683 (50.9%, 173/179 provider rejections
+   cross-provider corroborated delisted); technical/trigger/invalidation 852/852/846; fundamental
+   usable state 1,363/1,683 (81.0%); market_cap valuation 854/1,683 (50.7%) with the new
+   `EV/EBITDA_CALC_READY` method at 52/1,683; corporate intelligence 1,507/1,683 (89.5%) evaluated
+   but uniformly stale (3 sessions since the last incremental acquisition, 2026-09-05); share basis
+   1,505/1,683 (89.4%) research-eligible via the correctly-labelled proxy tier (not the binding
+   valuation constraint); monetary basis 15/1,683 (0.89%) isolated, correct fail-closed. Liquidity/
+   position-sizing authority and RAW_AS_TRADED/PIT remain the already-confirmed terminal ceilings
+   from `LIQUIDITY_EVIDENCE_CEILING_CLOSEOUT_AND_STATE_SYNC_V1` (2026-09-08) and are **not reopened**
+   here.
+5. **Roadmap decision: `PORTFOLIO_AWARE_DECISION_AND_RISK_SIZING_V1` is `DEFERRED_BY_CORE_BLOCKER`,
+   not rejected or demoted.** `PRIVATE_PORTFOLIO_CONTEXT_FOUNDATION_V1` remains `COMPLETE` and
+   unaffected. The assessed `PRIMARY_NEXT_IMPLEMENTATION_PRIORITY` is
+   `CORE_DATA_BASIS_CORRECTIVE_DAILY_PRODUCER_INTEGRATED_DECISION_DELIVERY_ORDERING`: reorder
+   `canonical_daily_operation.run_canonical_daily_operation`'s two calls, and in the same bounded
+   corrective align the posture-decision participation-contradiction check with the
+   `PARTICIPATION_CONFIRMATION` axis. This is a recorded recommendation only; per
+   `docs/AI_RULES.md` rule 11 no milestone may start without an explicit, recorded owner override,
+   and `docs/ROADMAP_STATE.json` `queued_next` remains empty. `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE`
+   remains the separate operational gate and should be re-run clean on the next completed session
+   after the corrective lands.
+
+No source, database, provider, Daily run, publication, push, or authority-promotion change occurred.
+The pre-existing unrelated local modification to `config/daily_research_session_input_registry.json`
+was left untouched throughout and is not part of this milestone's commit.
+
 ## 2026-09-08 - Liquidity Evidence Ceiling Closeout And State Synchronization V1
 
 `LIQUIDITY_EVIDENCE_CEILING_CLOSEOUT_AND_STATE_SYNC_V1 = COMPLETE / TERMINAL_STATE_SYNC_ONLY`

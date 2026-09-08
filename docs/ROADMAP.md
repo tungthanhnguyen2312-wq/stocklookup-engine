@@ -1,5 +1,37 @@
 # Stock Lookup — Architecture & Roadmap
 
+**Core decision data basis and roadmap priority reassessment V1 (2026-09-08):**
+`CORE_DECISION_DATA_BASIS_AND_ROADMAP_PRIORITY_REASSESSMENT_V1 = COMPLETE / READ_ONLY_ASSESSMENT` at
+HEAD `c7097946f9af1e0a1271ee6fd924c3ff642b58e8`, unchanged by this milestone. Read-only assessment of
+whether any core-product blocker should supersede `PORTFOLIO_AWARE_DECISION_AND_RISK_SIZING_V1` on
+this roadmap; full detail in `docs/STATE.md` (same date) and
+`operations-review/core-decision-data-basis-roadmap-priority-reassessment-v1-20260908/`.
+
+**Finding: yes, a core blocker supersedes it.** The Integrated Investment Decision computation is
+healthy (1,683/1,683, 0 residual), but the milestone's own `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE`
+gate, already run for 2026-09-08, recorded `NEW_SESSION_SOURCE_DEFECT`:
+`canonical_daily_operation.run_canonical_daily_operation` calls `run_daily_producer` before
+`build_enrichment_components`, so the Integrated Decision never reaches the AI research handoff
+bundle or the Dashboard decision cockpit for the current session (0/11 watchlist decision cards). A
+second, smaller confirmed defect (3 tickers -- ABI, DHB, NTP -- carry an actionable
+`INITIATE_ON_BREAKOUT` posture with a narrative that falsely claims "supportive participation" while
+the record's own `PARTICIPATION_CONFIRMATION` axis independently reports `CONTRADICTED`) was also
+found and precisely root-caused. Both are small, bounded, same-repository engineering fixes -- not
+data ceilings and not a reason to reopen historical PIT, liquidity, or provider questions.
+
+**Assessed primary next implementation priority (recorded, not queued/authorized):**
+`CORE_DATA_BASIS_CORRECTIVE_DAILY_PRODUCER_INTEGRATED_DECISION_DELIVERY_ORDERING`. Scope: reorder
+`canonical_daily_operation.run_canonical_daily_operation`'s two calls so the Integrated Decision
+reaches the immutable Daily producer operation, AI bundle, and Dashboard cockpit; align
+`decide_research_action_posture`'s local participation-contradiction proxy with the
+`PARTICIPATION_CONFIRMATION` evidence axis in the same bounded corrective.
+`PORTFOLIO_AWARE_DECISION_AND_RISK_SIZING_V1` is **not rejected or demoted** -- it becomes
+`READY_FOR_IMPLEMENTATION` once the corrective above lands and the production-acceptance gate is
+re-run clean on a subsequent natural session -- but it is `DEFERRED_BY_CORE_BLOCKER` today, since it
+would sit beside/consume the same two delivery surfaces that currently carry no Integrated Decision
+content. Per `docs/AI_RULES.md` rule 11 this is a recorded recommendation only; `queued_next` in
+`docs/ROADMAP_STATE.json` remains empty pending explicit owner authorization.
+
 **Liquidity evidence ceiling closeout and state synchronization V1 (2026-09-08):**
 `LIQUIDITY_EVIDENCE_CEILING_CLOSEOUT_AND_STATE_SYNC_V1 = COMPLETE / TERMINAL_STATE_SYNC_ONLY` at
 repository HEAD `0a0fd2d3cf39ff8bf8d3783c3ad494c540f67752` (== origin/main; unchanged). Doc/state
