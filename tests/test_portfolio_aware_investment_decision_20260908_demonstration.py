@@ -94,10 +94,70 @@ class TestSameSecurityDifferentPortfolioActions20260908(unittest.TestCase):
         return pad.build_ticker_portfolio_aware_decision(ticker="FPT", portfolio_state=state, security_decision=self.fpt)
 
     def test_low_concentration_allows_the_add(self):
+        # Scenario A: low concentration + known (governed) sector.
         snapshot = _snapshot(account={"cash_available": "5000000000", "net_asset_value": "5000000000"})
-        record = self._decide(snapshot)
+        record = self._decide(snapshot, sector_by_ticker={"FPT": "TECHNOLOGY"})
         self.assertEqual(record["portfolio_action_research"], "ADD_WITHIN_RISK_CEILING")
+        self.assertEqual(record["portfolio_constraint_completeness"], "FULL")
         self.assertGreater(record["portfolio_risk_quantity_ceiling"], 0)
+
+    def test_sector_missing_is_explicit_partial_not_unconstrained(self):
+        # Scenario D: sector genuinely unavailable -- proves the output is explicit partial
+        # constraint qualification, never described as "unconstrained" or fully qualified.
+        snapshot = _snapshot(account={"cash_available": "5000000000", "net_asset_value": "5000000000"})
+        record = self._decide(snapshot)  # no sector_by_ticker, no governed_sector_snapshot
+        self.assertEqual(record["sector_constraint"]["status"], "NOT_EVALUATED_MISSING_SECTOR")
+        self.assertNotEqual(record["sector_constraint"]["status"], "UNCONSTRAINED")
+        self.assertEqual(record["portfolio_constraint_completeness"], "PARTIAL")
+        self.assertEqual(record["constraints_not_evaluated"], ["SECTOR"])
+        self.assertEqual(record["portfolio_action_research"], "ADD_WITHIN_EVALUATED_CONSTRAINTS")
+        self.assertNotEqual(record["portfolio_action_research"], "ADD_WITHIN_RISK_CEILING")
+        # Independently evaluable constraints (single-position, cash reserve, risk budget) are untouched.
+        self.assertEqual(record["single_position_constraint"]["status"], "WITHIN_LIMIT")
+        self.assertGreater(record["portfolio_risk_quantity_ceiling"], 0)
+
+    def test_sector_cap_binding_blocks_the_add(self):
+        # Scenario C: sector cap binding -- FPT is added to an already sector-saturated book.
+        snapshot = _snapshot(
+            positions=[_position("CTG", 40_000_000)],  # a synthetic same-sector holding for this scenario only
+            account={"cash_available": "5000000000", "net_asset_value": "5000000000"},
+        )
+        record = self._decide(
+            snapshot, prices={"CTG": 90}, sector_by_ticker={"FPT": "TECHNOLOGY", "CTG": "TECHNOLOGY"},
+        )
+        self.assertEqual(record["sector_constraint"]["status"], "LIMIT_BREACH")
+        self.assertEqual(record["portfolio_action_research"], "NO_ADD")
+        self.assertEqual(record["binding_constraint"], "SECTOR")
+
+    def test_core_holding_plus_tactical_add_respects_total_concentration(self):
+        # Scenario G: an existing CORE holding plus a contemplated TACTICAL add on the same
+        # ticker -- both lanes are represented, but total exposure still counts toward the
+        # single-position cap (never collapsed, never exempted).
+        snapshot = _snapshot(
+            positions=[_position("FPT", 10_000_000)],
+            account={"cash_available": "5000000000", "net_asset_value": "5000000000"},
+        )
+        record = self._decide(
+            snapshot, prices={"FPT": 73.2}, sector_by_ticker={"FPT": "TECHNOLOGY"},
+            position_lanes={"FPT": {"CORE": 10_000_000}},
+        )
+        self.assertEqual(record["existing_position_lane_context"], {"CORE": 10_000_000.0})
+        self.assertEqual(record["position_lane"], "TACTICAL")
+        self.assertEqual(record["current_quantity"], 10_000_000)  # full existing exposure still counted
+        # Tactical invalidation (from the security decision) does not redefine the core thesis --
+        # the core holding's own lane label is untouched by the tactical add's risk sizing.
+        self.assertIn("CORE", record["existing_position_lane_context"])
+        self.assertGreater(record["single_position_constraint"]["observed_weight"], 0)
+
+    def test_excluded_inactive_holding_does_not_participate(self):
+        # Scenario H: an excluded/inactive holding never enters an active-portfolio decision.
+        snapshot = _snapshot(
+            positions=[_position("FPT", 1_000_000)],
+            account={"cash_available": "5000000000", "net_asset_value": "5000000000"},
+        )
+        record = self._decide(snapshot, prices={"FPT": 73.2}, excluded_tickers=["FPT"])
+        self.assertEqual(record["position_state"], "EXCLUDED_INACTIVE")
+        self.assertEqual(record["portfolio_action_research"], "EXCLUDED_FROM_ACTIVE_PORTFOLIO")
 
     def test_high_concentration_blocks_the_same_security(self):
         # Already holding FPT at ~35% of NAV (24,000,000 shares * 73.2 / 5,000,000,000) --
@@ -113,7 +173,7 @@ class TestSameSecurityDifferentPortfolioActions20260908(unittest.TestCase):
 
     def test_cash_rich_allows_full_cash_funding_of_the_ceiling(self):
         snapshot = _snapshot(account={"cash_available": "5000000000", "net_asset_value": "5000000000"})
-        record = self._decide(snapshot)
+        record = self._decide(snapshot, sector_by_ticker={"FPT": "TECHNOLOGY"})
         self.assertEqual(record["portfolio_action_research"], "ADD_WITHIN_RISK_CEILING")
         capacity = record["cash_funding_capacity"]
         self.assertEqual(capacity["status"], "AVAILABLE")
@@ -133,18 +193,19 @@ class TestSameSecurityDifferentPortfolioActions20260908(unittest.TestCase):
             "margin_available_minimum": "200000000", "margin_available_maximum": "500000000",
             "annual_margin_rate_percent": "20.0",  # above the 15% policy ceiling
         })
-        record = self._decide(snapshot)
+        record = self._decide(snapshot, sector_by_ticker={"FPT": "TECHNOLOGY"})
         self.assertEqual(record["new_margin_economic_status"], "RATE_EXCEEDS_POLICY_NOT_JUSTIFIED")
         # Cash-funded action is still not blocked merely because leverage economics are unqualified.
         self.assertEqual(record["portfolio_action_research"], "ADD_WITHIN_RISK_CEILING")
 
     def test_margin_within_policy_still_never_declared_justified(self):
+        # Scenario F: margin capacity available but economics unqualified.
         snapshot = _snapshot(account={
             "cash_available": "5000000000", "net_asset_value": "5000000000",
             "margin_available_minimum": "200000000", "margin_available_maximum": "500000000",
             "annual_margin_rate_percent": "12.0",  # within the 15% policy ceiling
         })
-        record = self._decide(snapshot)
+        record = self._decide(snapshot, sector_by_ticker={"FPT": "TECHNOLOGY"})
         self.assertEqual(record["new_margin_economic_status"], "UNQUALIFIED_NO_REWARD_BASIS")
         self.assertNotIn("JUSTIFIED", record["new_margin_economic_status"].replace("NOT_JUSTIFIED", ""))
         self.assertEqual(record["margin_capacity_minimum"], 200000000)

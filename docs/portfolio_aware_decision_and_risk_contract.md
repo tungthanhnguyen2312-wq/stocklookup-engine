@@ -34,8 +34,13 @@ architecturally incompatible (parquet strategy-store era, no longer present) —
 noted as prior art, not extended.
 
 `private_portfolio_context.py` is consumed read-only, as its own doc says it must be:
-this module never writes to `%USERPROFILE%\.stocklookup\portfolio\`, never re-parses
-a workbook, and never fabricates an owner value it does not have.
+this module never writes to the workbook-derived portion of
+`%USERPROFILE%\.stocklookup\portfolio\` (the ledger/snapshot/policy/manifest
+directories `import_workbook()` owns), never re-parses a workbook, and never
+fabricates an owner value it does not have. This module's own generated output
+(`portfolio_aware_investment_decision/v1` artifacts) reuses that same approved private
+root under its own `portfolio_aware_decisions\` subdirectory -- see "Private/public
+architecture boundary" below -- never `operations-review/` or any tracked path.
 
 ## Architecture
 
@@ -76,7 +81,8 @@ itself) plus optional public market context:
 |---|---|---|
 | `portfolio_snapshot` | `private_portfolio_context.portfolio_snapshot/v1` | Required. `status: "NOT_IMPORTED"` (or `None`) is the honest `OWNER_INPUT_NOT_PRESENT` case -- `derive_portfolio_state` returns `{"status": "NOT_PROVIDED", ...}` rather than raising, so a caller with no workbook still gets a well-formed, explicitly-unavailable state. |
 | `prices` | Optional `{ticker: Decimal-like}` public current price | Used only for mark-to-market weight/exposure and as an `entry_reference_price` fallback. Never sourced from `private_portfolio_context`. |
-| `sector_by_ticker` | Optional `{ticker: sector}` governed map | Missing/partial coverage degrades only the `sector_constraint` for the affected tickers (feature-local fail-closed), never the whole state. |
+| `sector_by_ticker` | Optional explicit `{ticker: sector}` governed map, highest precedence | Missing/partial coverage degrades only the `sector_constraint` for the affected tickers (feature-local fail-closed), never the whole state. See "Sector resolution" below for the full precedence order and why missing sector is never treated as unconstrained. |
+| `governed_sector_snapshot` | Optional already-loaded `exchange_industry_classification` snapshot (`records`/`records_fingerprint`) | Second-precedence sector source, read only through that module's own `industry_index()` -- reuses the market-wide ICB level-2 sector sync Financial V2 already consumes (`canonical_daily_financial_v2_materialization.load_industry_by_ticker`); never a second sector-classification engine. |
 | `position_lanes` | Optional `{ticker: {"CORE": qty, "TACTICAL": qty, ...}}` | A caller-supplied research label splitting one ticker's single tracked `current_quantity` into lanes for thesis/horizon purposes. `private_portfolio_context` has no lane concept in its data model (one quantity, one weighted-average cost per ticker); this module never invents a split. Omitted tickers default entirely to `UNSPECIFIED`. Lane quantities that do not sum to `current_quantity` are recorded with `lane_reconciliation: "PARTIAL_OR_INCONSISTENT"` and the unexplained remainder is folded into `UNSPECIFIED`, never dropped. |
 | `excluded_tickers` | Optional set of tickers | Explicitly marks a held ticker `EXCLUDED_INACTIVE` -- no active-portfolio constraint or sizing considers it, per the Foundation's "excluded inactive assets do not participate in active portfolio decisions" invariant. |
 
@@ -132,17 +138,22 @@ margin_capacity_minimum, margin_capacity_maximum, margin_capacity_status
 new_margin_economic_status               # see taxonomy below -- never "JUSTIFIED" in V1
 single_position_constraint, sector_constraint, gross_exposure_constraint,
   cash_reserve_constraint, margin_debt_constraint, risk_budget_constraint
+  # sector_constraint additionally carries sector_source: CALLER_SUPPLIED_GOVERNED_SECTOR |
+  # EXCHANGE_INDUSTRY_CLASSIFICATION_SNAPSHOT | NOT_EVALUATED_MISSING_SECTOR
 binding_constraint
+portfolio_constraint_completeness        # FULL | PARTIAL | INSUFFICIENT | NOT_APPLICABLE -- see below
+constraints_evaluated, constraints_not_evaluated   # lists drawn from {SINGLE_POSITION, SECTOR, GROSS_EXPOSURE, CASH_RESERVE, RISK_BUDGET}
 trigger, invalidation                    # verbatim pass-through from the security decision
 security_counter_thesis                  # verbatim pass-through (security-level)
 portfolio_thesis_support, portfolio_counter_thesis, material_uncertainties, what_would_change_view
-evidence_lineage                         # {portfolio_state_identity, security_decision_identity}
+evidence_lineage                         # {portfolio_state_identity, security_decision_identity, governed_sector_snapshot_identity}
 authority_boundary
 portfolio_decision_identity
 ```
 
 `build_artifact(...)` additionally emits `coverage` (counts by `portfolio_action_
-research` and by `binding_constraint`) and its own `content_identity`.
+research`, `binding_constraint`, and `portfolio_constraint_completeness`) and its own
+`content_identity`.
 
 ## Taxonomy: `PORTFOLIO_ACTION_RESEARCH`
 
@@ -177,18 +188,92 @@ Deterministic, priority-ordered (first match wins) in
      **`ADD_ELIGIBLE_SIZING_UNAVAILABLE`** -- distinct from `NO_ADD`: nothing
      *blocks* the add, the ceiling is simply not computable. Never a stop price is
      invented to force a number here.
-   - Otherwise -> **`ADD_WITHIN_RISK_CEILING`**, `portfolio_risk_quantity_ceiling >
-     0`.
+   - Otherwise, everything evaluable clears and `portfolio_risk_quantity_ceiling > 0`:
+     - `constraints_not_evaluated` is empty (every gating constraint -- `SINGLE_
+       POSITION`, `SECTOR`, `GROSS_EXPOSURE`, `CASH_RESERVE`, `RISK_BUDGET` --
+       actually resolved) -> **`ADD_WITHIN_RISK_CEILING`**.
+     - `constraints_not_evaluated` is non-empty (most commonly: `SECTOR`, when no
+       explicit or governed sector classification resolved) -> **`ADD_WITHIN_
+       EVALUATED_CONSTRAINTS`** -- the add is allowed by everything that *could* be
+       evaluated, but the result is never described as fully constraint-qualified
+       when it was not. See "Sector resolution and constraint completeness" below.
 
 No forced-liquidation state exists anywhere in this taxonomy. An existing position
 above a policy cap always resolves to `OVER_LIMIT_REVIEW`, never a sell/reduce
 instruction, per the explicit program requirement and the Foundation's own retained
 `policy_cap_excess_is_not_an_automatic_sell_instruction` boundary.
 
+## Sector resolution and constraint completeness
+
+Missing sector evidence is never treated as evidence of zero sector exposure, and it
+is never described as `UNCONSTRAINED`. `resolve_sector_by_ticker()` (called inside
+`derive_portfolio_state()`) resolves each ticker's governed sector in this order,
+recording the winning source as `sector_source` on every position and on the
+resulting `sector_constraint`:
+
+1. `sector_by_ticker` -- an explicit, caller-supplied governed sector
+   (`CALLER_SUPPLIED_GOVERNED_SECTOR`).
+2. `governed_sector_snapshot` -- an already-loaded `exchange_industry_classification`
+   snapshot, read only through that module's own `industry_index()`
+   (`EXCHANGE_INDUSTRY_CLASSIFICATION_SNAPSHOT`). This reuses the same market-wide ICB
+   level-2 sector sync Financial V2 already consumes
+   (`canonical_daily_financial_v2_materialization.load_industry_by_ticker`) -- not a
+   second sector-classification engine, no ticker hard-coding, no fuzzy name
+   inference, and no stale mtime/latest-file scan: the caller (e.g.
+   `tools/run_portfolio_aware_decision.py --use-financial-v2-sector-snapshot`) resolves
+   exactly which pinned, identity-verified session artifact to read via
+   `financial_v2_current_input_authority.resolve()`, never a directory scan.
+3. Neither resolves -> `sector_constraint.status = "NOT_EVALUATED_MISSING_SECTOR"`
+   (`sector_source = "NOT_EVALUATED_MISSING_SECTOR"`), distinct from the pre-existing
+   `"UNAVAILABLE"` status a *known* sector with no policy cap field would produce.
+   `remaining_quantity` stays `None` either way, so a not-evaluated sector never
+   narrows `portfolio_risk_quantity_ceiling` merely because it could not be evaluated,
+   and it never fabricates a `LIMIT_BREACH` either.
+
+`portfolio_constraint_completeness` (`FULL` / `PARTIAL` / `INSUFFICIENT` /
+`NOT_APPLICABLE`) and the paired `constraints_evaluated` / `constraints_not_evaluated`
+lists are computed by `_constraint_completeness()` over the five constraints capable
+of gating or sizing a specific add: `SINGLE_POSITION`, `SECTOR`, `GROSS_EXPOSURE`,
+`CASH_RESERVE`, `RISK_BUDGET`. A constraint counts as evaluated when its status is one
+of `WITHIN_LIMIT` / `AT_LIMIT` / `LIMIT_BREACH` / `AVAILABLE`. `MARGIN_DEBT` is
+deliberately excluded from this set -- it is always descriptive-only (see "Funding:
+cash vs. margin" below) and never gates a specific add by itself, so its own
+availability does not bear on completeness. `FULL` means every one of the five
+resolved; `PARTIAL` means some did and some did not; `INSUFFICIENT` means none did
+(cannot occur on the `ADD_WITHIN_*` path, since that path is only reached once
+`RISK_BUDGET` itself resolved to `AVAILABLE`); `NOT_APPLICABLE` is the placeholder
+value used only when `portfolio_state.status != "AVAILABLE"` (the whole-portfolio
+`NOT_EVALUATED` case, mirroring `incremental_action_state`'s own `NOT_APPLICABLE`
+convention there). These fields are computed for every ticker once portfolio state is
+available, regardless of `portfolio_action_research` -- including
+`EXCLUDED_INACTIVE`, `HOLD_EXISTING_NO_ACTION`, and `OVER_LIMIT_REVIEW` records, whose
+underlying constraint dicts are still populated even though completeness is not the
+deciding factor for those particular states -- so every record reports which
+constraints were actually evaluated for diagnostic transparency, not only the
+`ADD_WITHIN_*` ones.
+
 ## Risk sizing (deterministic, per ticker)
 
 Only computed when `security_research_action_posture` is add-eligible and
 `portfolio_state.status == "AVAILABLE"`.
+
+**`portfolio_risk_quantity_ceiling` is the maximum INCREMENTAL quantity for the
+proposed add, never a total target position quantity**, unless a future contract
+version says otherwise explicitly. For an existing `HELD` position
+(`CORE_LONG_TERM_WITH_TACTICAL_OVERLAY` and similar), the ceiling bounds only the new
+quantity this decision could add; the existing quantity is not re-sized, re-stopped,
+or folded into the ceiling itself. Total post-add exposure (existing quantity plus the
+incremental add) is still bounded separately by `single_position_constraint`,
+`sector_constraint` (when evaluated), `gross_exposure_constraint`, and
+`cash_reserve_constraint`/margin capacity -- every one of those is computed against
+the ticker's and portfolio's full **current** state (`current_weight`,
+`gross_exposure_weight`, etc. all already include the existing holding), so an
+existing core position's size still counts toward concentration/gross limits even
+though its own thesis and any tactical add's invalidation level are represented
+separately (`position_lane` / `existing_position_lane_context`; see "Core / tactical
+overlay" below). The tactical add's own risk sizing never forces the pre-existing core
+quantity to adopt the tactical stop, and a tactical invalidation level never redefines
+or removes the core holding's own lane label.
 
 ```
 entry_price      = trigger.trigger_level, else caller-supplied current_price
@@ -209,10 +294,13 @@ risk_budget_quantity        = floor(risk_budget_amount / per_share_downside)
 single_position_remaining_quantity = floor(max(0, max_single_position_weight * NAV
                                        - current_position_notional) / entry_price)
 sector_remaining_quantity          = same shape, sector cap and sector current weight
-                                      (UNCONSTRAINED, not UNAVAILABLE, when sector
-                                      map/policy field absent -- it does not narrow
-                                      the ceiling merely because it cannot be
-                                      evaluated; recorded explicitly as such)
+                                      (None -- not a fabricated 0 or an unbounded
+                                      value -- when the sector itself is genuinely
+                                      unresolved: status NOT_EVALUATED_MISSING_SECTOR,
+                                      never UNCONSTRAINED. It does not narrow the
+                                      ceiling merely because it cannot be evaluated;
+                                      see "Sector resolution and constraint
+                                      completeness" above)
 gross_exposure_remaining_quantity  = same shape, gross exposure cap and current
                                       total exposure weight
 
@@ -327,6 +415,73 @@ possible and correct without editing `canonical_post_close_pipeline.py` or any
 frozen `main` file. Wiring it into the automatic pipeline is a separate, explicitly
 out-of-scope decision for this V1.
 
+## Private/public architecture boundary
+
+Portfolio state is PRIVATE OWNER DATA (real holdings, quantities, weights, NAV, cash,
+margin balances, policy overrides, private cost basis). `integrated_investment_
+decision_product/v1` is a research product that can flow to the Daily Brief, AI
+handoff, Git-backed artifacts, and Dashboard/publication paths -- so this boundary is
+mandatory, not stylistic:
+
+```
+PUBLIC / RESEARCH SIDE                    PRIVATE OWNER SIDE
+integrated_investment_decision_product    private_portfolio_context.portfolio_snapshot/v1
+  -> security posture, trigger/               +
+     invalidation, evidence axes           public integrated_investment_decision_product
+                                                v
+                                          portfolio_aware_investment_decision
+                                                v
+                                          private local artifact/surface only
+```
+
+- **The public security decision's identity never depends on real portfolio state.**
+  `build_ticker_portfolio_aware_decision()` and `build_artifact()` only ever *read*
+  `integrated_decision_artifact` / its per-ticker records; nothing in this module
+  writes back into that object or recomputes any of its fields. A change in owner
+  cash/holdings changes `portfolio_decision_identity` (this module's own identity) and
+  never `integrated_investment_decision_product`'s `decision_identity`
+  (`test_owner_portfolio_change_does_not_alter_public_integrated_decision_identity`).
+- **The existing `PORTFOLIO_FIT` axis stays a placeholder, not a private-data channel.**
+  `project_portfolio_fit_for_integrated_decision()` -- the only bridge back toward the
+  public side -- emits exactly `{status, is_held, concentration_flag, sector_overlap}`:
+  three booleans plus a status string, drawn from a fixed vocabulary. No quantity,
+  weight, NAV, cash, margin, or policy value is ever included
+  (`test_private_values_never_appear_in_the_public_portfolio_fit_projection`). Allowed
+  public state is `PORTFOLIO_CONTEXT_NOT_PROVIDED` (i.e. `status: "NOT_PROVIDED"`) or
+  the three-boolean `AVAILABLE` shape above -- nothing else.
+- **Private output storage.** `default_private_output_root()` returns
+  `private_portfolio_context.default_portfolio_root() / "portfolio_aware_decisions"`
+  (`%USERPROFILE%\.stocklookup\portfolio\portfolio_aware_decisions\`) -- reusing the
+  Foundation's own approved private boundary rather than inventing a second one.
+  `tools/run_portfolio_aware_decision.py` defaults its `--output` there; it never
+  writes under `operations-review/` (gitignored but already carries hundreds of
+  force-tracked files -- not a safe default for real owner figures), the repository
+  source tree, or the AI-handoff/Dashboard publication repositories. No raw private
+  value is embedded in a filename either way (the default filename is the session date
+  plus a fixed suffix only).
+
+## Optional Daily integration boundary (demonstration only, not wired)
+
+`build_private_overlay_or_skip(...)` shows the intended shape of a future local Daily
+integration -- PUBLIC Current Research Daily -> Integrated Investment Decision -> *if*
+private portfolio context exists, build a PRIVATE overlay locally; *else* skip
+cleanly:
+
+```
+if portfolio_snapshot is None (or has no "positions"):
+    return None                          # OWNER_INPUT_NOT_PRESENT -- skip cleanly
+else:
+    derive_portfolio_state(...) -> build_artifact(...)   # private overlay, new object
+```
+
+`integrated_decision_artifact` is only ever read; the returned overlay is always a
+*separate* object, so the public Daily operation, AI handoff, and Dashboard artifact
+are provably byte-identical whether or not this function is called at all
+(`test_private_overlay_boundary_never_mutates_the_public_artifact_either_way`,
+`test_private_overlay_boundary_skips_cleanly_when_owner_input_absent`). Not wired into
+`canonical_post_close_pipeline.py` or any other frozen production path in this
+milestone -- a real future local Daily wiring decision remains separately scoped.
+
 ## Explicitly not built
 
 - No execution engine, no order routing, no changed `research_action_posture`.
@@ -337,3 +492,9 @@ out-of-scope decision for this V1.
   authority -- both are always reported.
 - No mutation of `canonical_post_close_pipeline.py` or any other frozen `main` file.
 - No Daily run, no Dashboard/AI-handoff publication, no registry change.
+- No second sector-classification engine -- missing sector resolves through existing
+  authority (`sector_by_ticker`, then `exchange_industry_classification` via a
+  caller-supplied snapshot) or is left `NOT_EVALUATED_MISSING_SECTOR`, never guessed
+  and never treated as `UNCONSTRAINED`.
+- No writing of real private portfolio-aware output under `operations-review/`, Git,
+  the Dashboard publication repository, or the AI-handoff repository by default.

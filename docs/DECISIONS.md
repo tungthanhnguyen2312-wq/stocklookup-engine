@@ -46,7 +46,9 @@ sizing_are_successor_scope`).
    quantity plus any contemplated incremental quantity still counts toward every concentration and
    risk-budget constraint regardless of lane.
 6. **Feature-local fail-closed, not global over-blocking.** A missing sector map makes only that
-   ticker's `sector_constraint` `UNCONSTRAINED`; missing margin data makes only margin fields
+   ticker's `sector_constraint` explicitly `NOT_EVALUATED_MISSING_SECTOR` (corrected from an
+   initial `UNCONSTRAINED` value by the same-session corrective in item 9 below -- missing evidence
+   is not evidence of zero sector exposure); missing margin data makes only margin fields
    `UNAVAILABLE` while cash-funded analysis proceeds; an absent private portfolio snapshot
    (`OWNER_INPUT_NOT_PRESENT`) makes every ticker `NOT_EVALUATED` explicitly rather than raising or
    silently defaulting -- proven by dedicated tests for each case.
@@ -58,28 +60,71 @@ sizing_are_successor_scope`).
    `portfolio` references in that file) -- so `PORTFOLIO_FIT` remains `NOT_PROVIDED` in production
    today, unchanged by this milestone. The adapter is exercised only by an isolated test; no frozen
    `main` file was edited.
-8. **Validation.** 46 focused tests (`tests/test_portfolio_aware_investment_decision.py`: 20
-   synthetic scenarios named in the program brief plus determinism/no-forced-liquidation/no-
-   fabricated-margin-justification checks; `tests/test_portfolio_aware_investment_decision_
-   20260908_demonstration.py`: real retained PUBLIC 2026-09-08 Integrated Decision evidence for
-   FPT/DCM/PNJ/QNS/HPG/VNM against six synthetic portfolio scenarios, proving the same attractive
-   security -- FPT, `ACCUMULATE_ON_RETEST`, trigger 73.2, invalidation 70.7 -- yields different
-   `portfolio_action_research` outcomes under low/high concentration, cash-rich/constrained, and
-   margin-expensive/within-policy conditions purely from portfolio-side changes). Adjacent
-   regressions re-run clean: `test_private_portfolio_context.py` (14/14), `test_integrated_
-   investment_decision_product.py` (62/62); `test_current_portfolio_risk_envelope.py` has 2
-   pre-existing environmental failures (a gitignored evidence fixture absent from this worktree,
-   unrelated to and unmodified by this change). `py_compile`, `git diff --check`, and
-   `tools/stocklookup_roadmap.py --check` (`ON_TRACK`, drift check `PASS`) all clean. No real
-   private portfolio value appears anywhere in source, tests, or docs -- the real owner workbook
-   remains `REAL_PRIVATE_IMPORT_STATUS = OWNER_INPUT_NOT_PRESENT`; real PUBLIC retained producer
-   evidence and synthetic account/portfolio data are never combined with real private values.
+8. **Validation (initial pass, at commit `2ba145f`).** 46 focused tests (`tests/test_portfolio_
+   aware_investment_decision.py`: 20 synthetic scenarios named in the program brief plus
+   determinism/no-forced-liquidation/no-fabricated-margin-justification checks; `tests/test_
+   portfolio_aware_investment_decision_20260908_demonstration.py`: real retained PUBLIC 2026-09-08
+   Integrated Decision evidence for FPT/DCM/PNJ/QNS/HPG/VNM against six synthetic portfolio
+   scenarios, proving the same attractive security -- FPT, `ACCUMULATE_ON_RETEST`, trigger 73.2,
+   invalidation 70.7 -- yields different `portfolio_action_research` outcomes under low/high
+   concentration, cash-rich/constrained, and margin-expensive/within-policy conditions purely from
+   portfolio-side changes). Adjacent regressions re-run clean: `test_private_portfolio_context.py`
+   (14/14), `test_integrated_investment_decision_product.py` (62/62); `test_current_portfolio_risk_
+   envelope.py` has 2 pre-existing environmental failures (a gitignored evidence fixture absent
+   from this worktree, unrelated to and unmodified by this change). `py_compile`, `git diff
+   --check`, and `tools/stocklookup_roadmap.py --check` (`ON_TRACK`, drift check `PASS`) all clean.
+   No real private portfolio value appears anywhere in source, tests, or docs -- the real owner
+   workbook remains `REAL_PRIVATE_IMPORT_STATUS = OWNER_INPUT_NOT_PRESENT`; real PUBLIC retained
+   producer evidence and synthetic account/portfolio data are never combined with real private
+   values.
+9. **Semantic-hardening and private-integration-boundary corrective (same session, one additional
+   local commit).** A follow-up owner-delivered EXECUTOR/PROGRAM directive reviewed the initial
+   pass and required two fixes before merge review, both applied on this same branch atop
+   `2ba145f`/`6db62eb`:
+   - **Sector semantics.** `sector_constraint.status = "UNCONSTRAINED"` read as "no sector limit
+     applies," indistinguishable from a governed sector that actually clears its cap -- missing
+     evidence is not evidence of zero sector exposure. Fixed to the explicit `NOT_EVALUATED_
+     MISSING_SECTOR`. New `resolve_sector_by_ticker()` resolves sector through explicit caller
+     input first, then an already-loaded `exchange_industry_classification` snapshot -- the same
+     market-wide ICB level-2 sector sync `canonical_daily_financial_v2_materialization.
+     load_industry_by_ticker` already consumes for Financial V2, reused rather than re-implemented,
+     with no ticker hard-coding, fuzzy name inference, or filesystem-latest scan (the caller
+     resolves the exact pinned artifact via `financial_v2_current_input_authority.resolve()`) --
+     else the explicit not-evaluated state. Independently evaluable constraints (single-position,
+     gross-exposure, cash-reserve, risk-budget) are proven unaffected by the missing sector. A new
+     `portfolio_constraint_completeness` (`FULL`/`PARTIAL`/`INSUFFICIENT`/`NOT_APPLICABLE`) plus
+     `constraints_evaluated`/`constraints_not_evaluated` fields, and a new taxonomy value
+     `ADD_WITHIN_EVALUATED_CONSTRAINTS` distinct from `ADD_WITHIN_RISK_CEILING`, ensure a
+     sector-unevaluated add is never described as fully constraint-qualified.
+   - **Private artifact storage.** `tools/run_portfolio_aware_decision.py` defaulted its
+     `--output` under this repository's `operations-review/` -- gitignored, but already carrying
+     hundreds of force-tracked files, and not the approved private boundary this program requires.
+     Fixed to default under a new `pad.default_private_output_root()`
+     (`%USERPROFILE%\.stocklookup\portfolio\portfolio_aware_decisions\`), reusing `private_
+     portfolio_context.default_portfolio_root()` rather than inventing a second private root. The
+     public/private architecture boundary itself (public `integrated_investment_decision_product`
+     identity never depends on real portfolio state; `project_portfolio_fit_for_integrated_
+     decision`'s bridge to the public `PORTFOLIO_FIT` axis carries only three booleans plus a
+     status string, never a raw owner value) was reviewed against the directive's explicit
+     checklist and confirmed already correct -- not changed. A new `build_private_overlay_or_
+     skip()` demonstrates the intended future local-Daily integration shape (build the private
+     overlay locally when owner input exists; return `None` -- skip cleanly -- when it does not)
+     without touching `canonical_post_close_pipeline.py` or any other frozen path; a direct test
+     proves the public artifact stays byte-identical whether or not it is called.
+   - **Validation.** 12 new focused tests (8 main suite, 4 demonstration suite) plus 13 pre-existing
+     tests updated (9 main suite, 4 demonstration) to either supply a known sector where that was
+     incidental to what they actually tested, or assert the corrected sector semantics directly.
+     Main suite 46/46 (was 38), demonstration suite 12/12 (was 8); the same adjacent regressions
+     (`test_private_portfolio_context.py` 14/14, `test_integrated_investment_decision_product.py`
+     62/62) re-run clean. `py_compile`, `git diff --check`, and `tools/stocklookup_roadmap.py
+     --check` (drift `PASS`) all clean. No real private value anywhere in source, tests, or docs.
 
 No provider acquisition, Daily run, Dashboard/AI-handoff publication, database write, registry
-mutation, push, deploy, or authority promotion occurred. Full design rationale, taxonomy, and
-worked formulas: `docs/portfolio_aware_decision_and_risk_contract.md`. This entry, `docs/STATE.md`
-(same date), and `docs/ROADMAP_STATE.json` live only on this feature branch; the primary mainline
-gate `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE_20260909` on `main` is unaffected.
+mutation, push, deploy, or authority promotion occurred at any point across either pass. Full
+design rationale, taxonomy, and worked formulas: `docs/portfolio_aware_decision_and_risk_contract.
+md`. This entry, `docs/STATE.md` (same date), and `docs/ROADMAP_STATE.json` live only on this
+feature branch; the primary mainline gate `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE_20260909` on
+`main` is unaffected by either pass.
 
 ## 2026-09-08 - Current Research Core Hardening Overnight V1
 

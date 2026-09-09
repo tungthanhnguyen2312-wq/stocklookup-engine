@@ -42,6 +42,48 @@ database write, registry mutation, push, deploy, or authority promotion. This en
 corresponding `docs/DECISIONS.md`/`docs/ROADMAP_STATE.json` updates live only on this feature
 branch.
 
+**Portfolio-Aware Decision And Risk Sizing V1 -- semantic hardening + private integration
+boundary corrective (same session, 2026-09-09):** Same milestone, same branch, one additional
+local commit atop `2ba145f`/`6db62eb`. Two architecture gaps found in the initial pass are fixed:
+(1) missing sector was previously reported as `sector_constraint.status = "UNCONSTRAINED"`, which
+reads as "no sector limit applies" -- indistinguishable from a governed sector actually clearing
+its cap. Fixed to the explicit `NOT_EVALUATED_MISSING_SECTOR`; a new `resolve_sector_by_ticker()`
+resolves sector through explicit caller input, else an already-loaded `exchange_industry_
+classification` snapshot (the same market-wide ICB sync Financial V2 already consumes via
+`canonical_daily_financial_v2_materialization.load_industry_by_ticker` -- reused, not a second
+classification engine), else the explicit not-evaluated state; independently evaluable
+constraints (single-position, gross-exposure, cash-reserve, risk-budget) are provably unaffected.
+A new `portfolio_constraint_completeness` (`FULL`/`PARTIAL`/`INSUFFICIENT`/`NOT_APPLICABLE`) plus
+`constraints_evaluated`/`constraints_not_evaluated` fields, and a new taxonomy value
+`ADD_WITHIN_EVALUATED_CONSTRAINTS` (distinct from `ADD_WITHIN_RISK_CEILING`), stop the module from
+ever describing a sector-unevaluated add as fully constraint-qualified. (2) The operator tool
+(`tools/run_portfolio_aware_decision.py`) defaulted its `--output` under this repository's
+`operations-review/` -- gitignored but already carrying hundreds of force-tracked files, not the
+approved private boundary -- risking real owner figures landing near tracked paths. Fixed to
+default under a new `pad.default_private_output_root()`
+(`%USERPROFILE%\.stocklookup\portfolio\portfolio_aware_decisions\`), reusing `private_portfolio_
+context.default_portfolio_root()` rather than inventing a second private root; the public/private
+architecture boundary itself (public `integrated_investment_decision_product` identity never
+depends on real portfolio state; `project_portfolio_fit_for_integrated_decision`'s bridge back to
+the public `PORTFOLIO_FIT` axis carries only three booleans plus a status, never a raw value) was
+reviewed and confirmed already correct, not changed. A new `build_private_overlay_or_skip()`
+demonstrates the intended future local-Daily integration shape (build the private overlay when
+owner input exists, skip cleanly -- return `None` -- when it does not) without touching
+`canonical_post_close_pipeline.py` or any other frozen path; a direct test proves the public
+artifact is byte-identical whether or not it is called. 12 new focused tests (8 in the main
+synthetic suite, 4 in the demonstration suite) cover sector not-evaluated-vs-unconstrained,
+governed-sector reuse via both explicit and snapshot precedence with explicit precedence over the
+snapshot, constraint completeness, sector-cap-binding and core+tactical/excluded-inactive
+demonstration scenarios, and the private/public boundary (owner-portfolio-change identity
+isolation, no private value in the public projection, overlay skip-cleanly and non-mutation); 13
+pre-existing tests (9 main suite, 4 demonstration) updated only to supply a known sector where that
+was incidental to what they actually tested, or to assert the corrected sector semantics directly.
+Main suite 46/46 (was 38), demonstration suite 12/12 (was 8) pass; adjacent regressions
+(`test_private_portfolio_context.py` 14/14, `test_integrated_investment_decision_product.py`
+62/62) unaffected. `py_compile`, `git diff --check`, and `tools/stocklookup_roadmap.py --check`
+(drift `PASS`) all clean. No real private portfolio value anywhere in source, tests, or docs; no
+push, no merge, no Daily run, no mutation of the frozen `main` candidate at `bf11dbf`.
+
 **Current Research Core Hardening Overnight V1 (2026-09-08):**
 `CURRENT_RESEARCH_CORE_HARDENING_OVERNIGHT_V1 = COMPLETE / LOCAL_ONLY_FROZEN_REPLAY` at source
 checkpoint `c88db84ac269effc18e64ecd0c2243c386074e16`, explicitly owner-authorized despite

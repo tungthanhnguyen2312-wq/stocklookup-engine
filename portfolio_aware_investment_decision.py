@@ -19,7 +19,11 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from pathlib import Path
 from typing import Any, Mapping, Sequence
+
+import exchange_industry_classification as _industry_classification
+import private_portfolio_context as _private_portfolio_context
 
 CONTRACT_VERSION = "portfolio_aware_investment_decision/v1"
 PORTFOLIO_STATE_CONTRACT = "portfolio_state/v1"
@@ -29,6 +33,13 @@ POSITION_STATES = frozenset({"NOT_HELD", "HELD", "HELD_ABOVE_POLICY_CAP", "EXCLU
 POSITION_LANES = frozenset({"CORE", "TACTICAL", "UNSPECIFIED"})
 ADD_ELIGIBLE_POSTURES = frozenset({"INITIATE_ON_BREAKOUT", "ACCUMULATE_ON_RETEST"})
 AVOID_LIKE_POSTURES = frozenset({"AVOID", "REDUCE"})
+
+#: Sector-resolution lineage tags. `NOT_EVALUATED_MISSING_SECTOR` is the honest terminal state when
+#: neither an explicit caller-supplied sector nor an already-existing current-session governed
+#: classification names one -- missing evidence is never treated as evidence of zero sector exposure.
+SECTOR_SOURCE_CALLER_SUPPLIED = "CALLER_SUPPLIED_GOVERNED_SECTOR"
+SECTOR_SOURCE_EXCHANGE_INDUSTRY_CLASSIFICATION = "EXCHANGE_INDUSTRY_CLASSIFICATION_SNAPSHOT"
+SECTOR_SOURCE_NOT_EVALUATED = "NOT_EVALUATED_MISSING_SECTOR"
 
 PORTFOLIO_ACTION_RESEARCH_STATES = frozenset({
     "NOT_EVALUATED",
@@ -40,7 +51,15 @@ PORTFOLIO_ACTION_RESEARCH_STATES = frozenset({
     "NO_ADD",
     "ADD_ELIGIBLE_SIZING_UNAVAILABLE",
     "ADD_WITHIN_RISK_CEILING",
+    "ADD_WITHIN_EVALUATED_CONSTRAINTS",
 })
+
+#: The constraint dimensions that can gate/size a specific add. MARGIN_DEBT is deliberately excluded --
+#: it is always descriptive-only (see BINDING_CONSTRAINT_PRIORITY below) and its availability never
+#: bears on whether the *other* constraints were fully evaluated for this ticker's own add decision.
+_GATING_CONSTRAINT_NAMES = ("SINGLE_POSITION", "SECTOR", "GROSS_EXPOSURE", "CASH_RESERVE", "RISK_BUDGET")
+_EVALUATED_CONSTRAINT_STATUSES = frozenset({"WITHIN_LIMIT", "AT_LIMIT", "LIMIT_BREACH", "AVAILABLE"})
+PORTFOLIO_CONSTRAINT_COMPLETENESS_STATES = frozenset({"FULL", "PARTIAL", "INSUFFICIENT", "NOT_APPLICABLE"})
 
 # First-match-wins priority for `binding_constraint`. MARGIN_DEBT is deliberately
 # never a binding_constraint value in V1: an existing margin-debt breach is a
@@ -95,6 +114,8 @@ def _decision_identity(record: Mapping[str, Any]) -> str:
         "position_lane": record.get("position_lane"),
         "portfolio_risk_quantity_ceiling": record.get("portfolio_risk_quantity_ceiling"),
         "binding_constraint": record.get("binding_constraint"),
+        "portfolio_constraint_completeness": record.get("portfolio_constraint_completeness"),
+        "constraints_not_evaluated": record.get("constraints_not_evaluated"),
         "evidence_lineage": record.get("evidence_lineage"),
     }
     return f"portfolio_decision:{record.get('ticker')}:{_sha256(fields)[:16]}"
@@ -107,6 +128,90 @@ def _num(value: Any) -> float | None:
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def default_private_output_root() -> Path:
+    """The sole default local storage root for this module's own output artifacts.
+
+    Reuses ``private_portfolio_context.default_portfolio_root()`` (``%USERPROFILE%
+    \\.stocklookup\\portfolio``) rather than inventing a second private boundary; this
+    module never writes to ``operations-review/``, Git, the Dashboard/AI-handoff
+    repositories, or any other tracked path. Callers still choose their own filename;
+    this only fixes the parent directory.
+    """
+    return _private_portfolio_context.default_portfolio_root() / "portfolio_aware_decisions"
+
+
+def resolve_sector_by_ticker(
+    *, explicit_sector_by_ticker: Mapping[str, Any] | None = None,
+    governed_sector_snapshot: Mapping[str, Any] | None = None,
+) -> tuple[dict[str, str], dict[str, str], str | None]:
+    """Resolve a ticker -> governed sector map, with explicit lineage per ticker.
+
+    Reuses existing authority only -- this is not a new sector-classification engine.
+    Preferred resolution order (never a fuzzy name match, never a stale mtime/latest
+    filesystem scan; the caller supplies exactly which already-identified session
+    artifact, if any, to read):
+
+      1. ``explicit_sector_by_ticker`` -- an explicit, caller-supplied governed sector
+         (e.g. threaded through from the same session's Integrated Decision context).
+      2. ``governed_sector_snapshot`` -- an already-loaded ``exchange_industry_
+         classification`` snapshot (the market-wide ICB level-2 sector sync Financial V2
+         also consumes via ``canonical_daily_financial_v2_materialization.
+         load_industry_by_ticker``); read only through that module's own
+         ``industry_index()``, never re-derived here.
+      3. Neither resolves a given ticker -> absent from the returned maps. Callers
+         record this as ``NOT_EVALUATED_MISSING_SECTOR``, never ``UNCONSTRAINED``.
+
+    Returns ``(sector_by_ticker, sector_source_by_ticker, governed_snapshot_identity)``.
+    """
+    explicit = {
+        str(ticker).upper(): sector for ticker, sector in (explicit_sector_by_ticker or {}).items()
+        if isinstance(sector, str) and sector.strip()
+    }
+    index = _industry_classification.industry_index(governed_sector_snapshot)
+    snapshot_identity = governed_sector_snapshot.get("records_fingerprint") if isinstance(governed_sector_snapshot, Mapping) else None
+
+    sector_by_ticker: dict[str, str] = {}
+    sector_source_by_ticker: dict[str, str] = {}
+    for ticker in set(explicit) | set(index):
+        if ticker in explicit:
+            sector_by_ticker[ticker] = explicit[ticker]
+            sector_source_by_ticker[ticker] = SECTOR_SOURCE_CALLER_SUPPLIED
+            continue
+        label = (index.get(ticker) or {}).get("icb_level_2_label")
+        if isinstance(label, str) and label.strip():
+            sector_by_ticker[ticker] = label
+            sector_source_by_ticker[ticker] = SECTOR_SOURCE_EXCHANGE_INDUSTRY_CLASSIFICATION
+    return sector_by_ticker, sector_source_by_ticker, snapshot_identity
+
+
+def _constraint_completeness(
+    *, single_constraint: Mapping[str, Any], sector_constraint: Mapping[str, Any], gross_constraint: Mapping[str, Any],
+    cash_reserve_constraint: Mapping[str, Any], risk_sizing: Mapping[str, Any],
+) -> tuple[str, list[str], list[str]]:
+    """Which of the constraints capable of gating/sizing a specific add were actually evaluated.
+
+    ``MARGIN_DEBT`` is deliberately not one of these -- it is always descriptive-only (see
+    ``BINDING_CONSTRAINT_PRIORITY``) and never blocks a specific add by itself, so its own
+    availability does not bear on completeness here.
+    """
+    status_by_name = {
+        "SINGLE_POSITION": single_constraint.get("status"),
+        "SECTOR": sector_constraint.get("status"),
+        "GROSS_EXPOSURE": gross_constraint.get("status"),
+        "CASH_RESERVE": cash_reserve_constraint.get("status"),
+        "RISK_BUDGET": risk_sizing.get("status"),
+    }
+    evaluated = [name for name in _GATING_CONSTRAINT_NAMES if status_by_name[name] in _EVALUATED_CONSTRAINT_STATUSES]
+    not_evaluated = [name for name in _GATING_CONSTRAINT_NAMES if name not in evaluated]
+    if not not_evaluated:
+        completeness = "FULL"
+    elif evaluated:
+        completeness = "PARTIAL"
+    else:
+        completeness = "INSUFFICIENT"
+    return completeness, evaluated, not_evaluated
 
 
 # ── Portfolio state derivation (PRIVATE PORTFOLIO STATE box) ──────────────────
@@ -137,6 +242,7 @@ def derive_portfolio_state(
     portfolio_snapshot: Mapping[str, Any] | None,
     prices: Mapping[str, Any] | None = None,
     sector_by_ticker: Mapping[str, Any] | None = None,
+    governed_sector_snapshot: Mapping[str, Any] | None = None,
     position_lanes: Mapping[str, Mapping[str, Any]] | None = None,
     excluded_tickers: Sequence[str] | None = None,
 ) -> dict[str, Any]:
@@ -147,9 +253,16 @@ def derive_portfolio_state(
     sub-contracts. A missing or not-yet-imported snapshot (the honest
     ``OWNER_INPUT_NOT_PRESENT`` case) returns ``status: "NOT_PROVIDED"`` rather than
     raising, so a caller with no real workbook still gets a well-formed state.
+
+    ``sector_by_ticker`` (explicit) takes precedence over ``governed_sector_snapshot`` (an
+    already-loaded ``exchange_industry_classification`` snapshot); see
+    ``resolve_sector_by_ticker`` for the full resolution order. A ticker resolved by
+    neither is genuinely ``NOT_EVALUATED_MISSING_SECTOR`` -- never treated as unconstrained.
     """
     prices_map = {str(ticker).upper(): _num(value) for ticker, value in (prices or {}).items()}
-    sectors = {str(ticker).upper(): sector for ticker, sector in (sector_by_ticker or {}).items()}
+    sectors, sector_sources, governed_sector_snapshot_identity = resolve_sector_by_ticker(
+        explicit_sector_by_ticker=sector_by_ticker, governed_sector_snapshot=governed_sector_snapshot,
+    )
     lanes_by_ticker = position_lanes or {}
     excluded = {str(ticker).upper() for ticker in (excluded_tickers or [])}
 
@@ -163,6 +276,7 @@ def derive_portfolio_state(
             "positions": {},
             "prices": prices_map,
             "sector_by_ticker": sectors,
+            "sector_source_by_ticker": sector_sources,
             "effective_nav": None,
             "nav_basis": "UNAVAILABLE",
             "nav_reconciliation": None,
@@ -175,7 +289,7 @@ def derive_portfolio_state(
             "effective_policy": {},
             "sector_weights": {},
             "gross_exposure_weight": None,
-            "source_identities": {"portfolio_snapshot_identity": None},
+            "source_identities": {"portfolio_snapshot_identity": None, "governed_sector_snapshot_identity": governed_sector_snapshot_identity},
         }
 
     account_fields = ((portfolio_snapshot.get("account_snapshot") or {}).get("fields")) or {}
@@ -209,6 +323,7 @@ def derive_portfolio_state(
             "current_market_value": market_value,
             "cost_basis_per_share": _num(row.get("current_position_cost_basis_per_share")),
             "sector": sectors.get(ticker),
+            "sector_source": sector_sources.get(ticker, SECTOR_SOURCE_NOT_EVALUATED),
             "is_active": ticker not in excluded,
             "existing_position_lane_context": lane_context,
             "lane_reconciliation": lane_reconciliation,
@@ -258,6 +373,7 @@ def derive_portfolio_state(
         "positions": positions,
         "prices": prices_map,
         "sector_by_ticker": sectors,
+        "sector_source_by_ticker": sector_sources,
         "effective_nav": effective_nav,
         "nav_basis": nav_basis,
         "nav_reconciliation": nav_reconciliation,
@@ -270,7 +386,10 @@ def derive_portfolio_state(
         "effective_policy": effective_policy,
         "sector_weights": sector_weights,
         "gross_exposure_weight": gross_exposure_weight,
-        "source_identities": {"portfolio_snapshot_identity": portfolio_snapshot.get("artifact_identity")},
+        "source_identities": {
+            "portfolio_snapshot_identity": portfolio_snapshot.get("artifact_identity"),
+            "governed_sector_snapshot_identity": governed_sector_snapshot_identity,
+        },
     }
 
 
@@ -364,6 +483,7 @@ def _decide_portfolio_action_research(
     single_constraint: Mapping[str, Any], sector_constraint: Mapping[str, Any], gross_constraint: Mapping[str, Any],
     cash_reserve_constraint: Mapping[str, Any], risk_sizing: Mapping[str, Any],
     portfolio_risk_quantity_ceiling: int | None, tightest_name: str | None,
+    constraints_not_evaluated: Sequence[str] = (),
 ) -> tuple[str, str, str]:
     if position_state == "EXCLUDED_INACTIVE":
         return "EXCLUDED_FROM_ACTIVE_PORTFOLIO", "NOT_APPLICABLE", "NONE"
@@ -405,6 +525,13 @@ def _decide_portfolio_action_research(
         binding = tightest_name if tightest_name in BINDING_CONSTRAINT_PRIORITY else "RISK_BUDGET"
         return "NO_ADD", "BLOCKED_BY_CONSTRAINT", binding
 
+    # Everything evaluable allows the add, but at least one gating constraint (most commonly
+    # SECTOR, when no governed classification resolved it) was never evaluated at all -- this
+    # is never described as fully constraint-qualified. Missing evidence is not the same as a
+    # cleared constraint.
+    if constraints_not_evaluated:
+        return "ADD_WITHIN_EVALUATED_CONSTRAINTS", "ELIGIBLE_TO_SIZE", "NONE"
+
     return "ADD_WITHIN_RISK_CEILING", "ELIGIBLE_TO_SIZE", "NONE"
 
 
@@ -429,9 +556,15 @@ def _build_narrative(
         counter.append("SINGLE_POSITION_CAP_BREACHED")
         would_change.append("Single-position weight dropping back under the policy cap would clear this constraint.")
 
-    if sector_constraint.get("status") == "UNCONSTRAINED":
-        uncertainties.append("SECTOR_MAP_OR_POLICY_UNAVAILABLE")
-        would_change.append("A governed sector mapping and a sector policy cap would allow the sector constraint to be evaluated.")
+    if sector_constraint.get("status") == "NOT_EVALUATED_MISSING_SECTOR":
+        uncertainties.append("SECTOR_NOT_EVALUATED_MISSING_GOVERNED_CLASSIFICATION")
+        would_change.append(
+            "An explicit or governed sector classification (e.g. the exchange industry-classification "
+            "snapshot Financial V2 already consumes) would allow the sector constraint to be evaluated."
+        )
+    elif sector_constraint.get("status") == "UNAVAILABLE":
+        uncertainties.append("SECTOR_POLICY_CAP_UNAVAILABLE")
+        would_change.append("A sector policy cap (effective_policy.max_sector_weight) would allow the sector constraint to be evaluated.")
     elif sector_constraint.get("status") == "LIMIT_BREACH":
         counter.append("SECTOR_CAP_BREACHED")
         would_change.append("Sector weight dropping back under the policy cap would clear this constraint.")
@@ -538,6 +671,9 @@ def _not_evaluated_record(*, ticker: str, security_decision: Mapping[str, Any], 
         "risk_budget_constraint": {"status": "UNAVAILABLE_PORTFOLIO_STATE_NOT_PROVIDED", "risk_budget_fraction": None,
                                     "risk_budget_amount": None, "per_share_downside": None, "remaining_quantity": None},
         "binding_constraint": "NONE",
+        "portfolio_constraint_completeness": "NOT_APPLICABLE",
+        "constraints_evaluated": [],
+        "constraints_not_evaluated": [],
         "trigger": trigger,
         "invalidation": invalidation,
         "security_counter_thesis": security_decision.get("counter_thesis") or [],
@@ -547,7 +683,10 @@ def _not_evaluated_record(*, ticker: str, security_decision: Mapping[str, Any], 
         "what_would_change_view": [
             "Importing a portfolio workbook (private_portfolio_context.import_workbook) would make portfolio-aware evaluation possible.",
         ],
-        "evidence_lineage": {"portfolio_state_identity": None, "security_decision_identity": security_decision.get("decision_identity")},
+        "evidence_lineage": {
+            "portfolio_state_identity": None, "security_decision_identity": security_decision.get("decision_identity"),
+            "governed_sector_snapshot_identity": None,
+        },
         "authority_boundary": dict(_AUTHORITY_BOUNDARY),
     }
 
@@ -573,6 +712,7 @@ def build_ticker_portfolio_aware_decision(
         "current_market_value": 0.0, "current_weight": 0.0 if portfolio_state.get("effective_nav") else None,
         "current_weight_status": "AVAILABLE" if portfolio_state.get("effective_nav") else "UNAVAILABLE_NO_PRICE_OR_NAV",
         "sector": (portfolio_state.get("sector_by_ticker") or {}).get(ticker),
+        "sector_source": (portfolio_state.get("sector_source_by_ticker") or {}).get(ticker, SECTOR_SOURCE_NOT_EVALUATED),
         "is_active": True, "existing_position_lane_context": {}, "lane_reconciliation": "NO_LANE_INPUT_ALL_UNSPECIFIED",
     }
     pos = (portfolio_state.get("positions") or {}).get(ticker) or default_pos
@@ -610,13 +750,21 @@ def build_ticker_portfolio_aware_decision(
     single_constraint = _weight_constraint(observed_weight=pos.get("current_weight"), limit=max_single, effective_nav=effective_nav, entry_price=entry_price)
 
     sector = pos.get("sector")
-    if sector is None or max_sector is None:
-        sector_constraint = {"status": "UNCONSTRAINED", "reason": "SECTOR_MAP_OR_POLICY_UNAVAILABLE",
-                              "observed_weight": None, "limit": max_sector,
+    sector_source = pos.get("sector_source", SECTOR_SOURCE_NOT_EVALUATED)
+    if sector is None:
+        # Missing evidence is not evidence of zero sector exposure: this is an explicit
+        # not-evaluated state, never UNCONSTRAINED. It does not by itself narrow the risk
+        # ceiling (remaining_quantity stays None, so it never enters ceiling_candidates
+        # below), and it does not fabricate a breach either.
+        sector_constraint = {"status": "NOT_EVALUATED_MISSING_SECTOR", "reason": "GOVERNED_SECTOR_CLASSIFICATION_NOT_AVAILABLE",
+                              "observed_weight": None, "limit": max_sector, "sector_source": sector_source,
                               "remaining_weight": None, "remaining_notional": None, "remaining_quantity": None}
     else:
         sector_weight = (portfolio_state.get("sector_weights") or {}).get(sector, 0.0)
-        sector_constraint = _weight_constraint(observed_weight=sector_weight, limit=max_sector, effective_nav=effective_nav, entry_price=entry_price)
+        sector_constraint = {
+            **_weight_constraint(observed_weight=sector_weight, limit=max_sector, effective_nav=effective_nav, entry_price=entry_price),
+            "sector_source": sector_source,
+        }
 
     gross_constraint = _weight_constraint(observed_weight=portfolio_state.get("gross_exposure_weight"), limit=max_gross, effective_nav=effective_nav, entry_price=entry_price)
     cash_reserve_constraint = _floor_amount_constraint(observed_amount=portfolio_state.get("cash_available"), floor_fraction=min_cash_reserve, effective_nav=effective_nav)
@@ -669,11 +817,17 @@ def build_ticker_portfolio_aware_decision(
             "basis": "DESCRIPTIVE_ONLY_NOT_ECONOMIC_JUSTIFICATION",
         }
 
+    portfolio_constraint_completeness, constraints_evaluated, constraints_not_evaluated = _constraint_completeness(
+        single_constraint=single_constraint, sector_constraint=sector_constraint, gross_constraint=gross_constraint,
+        cash_reserve_constraint=cash_reserve_constraint, risk_sizing=risk_sizing,
+    )
+
     portfolio_action_research, incremental_action_state, binding_constraint = _decide_portfolio_action_research(
         posture=posture, position_state=position_state, add_eligible=add_eligible,
         single_constraint=single_constraint, sector_constraint=sector_constraint, gross_constraint=gross_constraint,
         cash_reserve_constraint=cash_reserve_constraint, risk_sizing=risk_sizing,
         portfolio_risk_quantity_ceiling=portfolio_risk_quantity_ceiling, tightest_name=tightest_name,
+        constraints_not_evaluated=constraints_not_evaluated,
     )
 
     lane = position_lane if position_lane in POSITION_LANES else ("TACTICAL" if add_eligible else "UNSPECIFIED")
@@ -722,6 +876,9 @@ def build_ticker_portfolio_aware_decision(
             "remaining_quantity": risk_sizing.get("risk_budget_quantity"),
         },
         "binding_constraint": binding_constraint,
+        "portfolio_constraint_completeness": portfolio_constraint_completeness,
+        "constraints_evaluated": constraints_evaluated,
+        "constraints_not_evaluated": constraints_not_evaluated,
         "trigger": trigger,
         "invalidation": invalidation,
         "security_counter_thesis": security_decision.get("counter_thesis") or [],
@@ -732,6 +889,7 @@ def build_ticker_portfolio_aware_decision(
         "evidence_lineage": {
             "portfolio_state_identity": (portfolio_state.get("source_identities") or {}).get("portfolio_snapshot_identity"),
             "security_decision_identity": security_decision.get("decision_identity"),
+            "governed_sector_snapshot_identity": (portfolio_state.get("source_identities") or {}).get("governed_sector_snapshot_identity"),
         },
         "authority_boundary": dict(_AUTHORITY_BOUNDARY),
     }
@@ -750,6 +908,7 @@ def build_artifact(
     records: dict[str, Any] = {}
     action_counts: dict[str, int] = {}
     binding_counts: dict[str, int] = {}
+    completeness_counts: dict[str, int] = {}
     for ticker in sorted(records_in):
         record = build_ticker_portfolio_aware_decision(
             ticker=ticker, portfolio_state=portfolio_state, security_decision=records_in[ticker],
@@ -758,8 +917,10 @@ def build_artifact(
         records[ticker] = record
         action = record["portfolio_action_research"]
         binding = record["binding_constraint"]
+        completeness = record["portfolio_constraint_completeness"]
         action_counts[action] = action_counts.get(action, 0) + 1
         binding_counts[binding] = binding_counts.get(binding, 0) + 1
+        completeness_counts[completeness] = completeness_counts.get(completeness, 0) + 1
 
     artifact: dict[str, Any] = {
         "schema_version": "1.0.0",
@@ -773,6 +934,7 @@ def build_artifact(
             "portfolio_state_status": portfolio_state.get("status"),
             "by_portfolio_action_research": dict(sorted(action_counts.items())),
             "by_binding_constraint": dict(sorted(binding_counts.items())),
+            "by_portfolio_constraint_completeness": dict(sorted(completeness_counts.items())),
         },
         "source_artifact_identities": {
             "portfolio_state_identity": (portfolio_state.get("source_identities") or {}).get("portfolio_snapshot_identity"),
@@ -786,6 +948,42 @@ def build_artifact(
     }
     artifact.update(content_identity(artifact))
     return artifact
+
+
+# ── Optional local Daily integration boundary (demonstration only; never imported by
+# canonical_post_close_pipeline.py or any other frozen production path) ───────────────
+
+def build_private_overlay_or_skip(
+    *, session: str, requested_at: str, portfolio_snapshot: Mapping[str, Any] | None,
+    integrated_decision_artifact: Mapping[str, Any], prices: Mapping[str, Any] | None = None,
+    sector_by_ticker: Mapping[str, Any] | None = None, governed_sector_snapshot: Mapping[str, Any] | None = None,
+    position_lanes: Mapping[str, Mapping[str, Any]] | None = None, excluded_tickers: Sequence[str] | None = None,
+    position_lanes_by_ticker: Mapping[str, str] | None = None,
+) -> dict[str, Any] | None:
+    """Shows the intended shape of a future local Daily integration: PUBLIC Current
+    Research Daily -> Integrated Investment Decision -> (if private portfolio context
+    exists) build a PRIVATE portfolio-aware overlay locally, else skip cleanly.
+
+    Returns ``None`` -- ``OWNER_INPUT_NOT_PRESENT``, skip cleanly -- when no private
+    portfolio snapshot is supplied (the honest default on a machine that has never run
+    ``portfolio import``). ``integrated_decision_artifact`` is only ever read, never
+    mutated, in either branch: the public Daily operation, AI handoff, and Dashboard
+    artifact all stay valid and byte-identical whether or not this function is called at
+    all. Not wired into ``canonical_post_close_pipeline.py`` or any other frozen
+    production path in this milestone -- an isolated integration test exercises this
+    boundary directly; a real future local Daily wiring decision is separately scoped.
+    """
+    if not isinstance(portfolio_snapshot, Mapping) or "positions" not in portfolio_snapshot:
+        return None
+    portfolio_state = derive_portfolio_state(
+        portfolio_snapshot=portfolio_snapshot, prices=prices, sector_by_ticker=sector_by_ticker,
+        governed_sector_snapshot=governed_sector_snapshot, position_lanes=position_lanes,
+        excluded_tickers=excluded_tickers,
+    )
+    return build_artifact(
+        session=session, requested_at=requested_at, portfolio_state=portfolio_state,
+        integrated_decision_artifact=integrated_decision_artifact, position_lanes_by_ticker=position_lanes_by_ticker,
+    )
 
 
 # ── Isolated Daily-path adapter (demonstration only; never imported by canonical_post_close_pipeline.py) ──

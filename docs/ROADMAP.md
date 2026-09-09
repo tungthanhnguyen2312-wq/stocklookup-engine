@@ -4,10 +4,15 @@
 `PORTFOLIO_AWARE_DECISION_AND_RISK_SIZING_V1 = COMPLETE / LOCAL_ONLY_ISOLATED_WORKTREE_NOT_MERGED`
 on `feature/portfolio-aware-decision-risk-sizing-v1` (commit `2ba145f`, rooted at `bf11dbf`), under
 explicit owner-delivered EXECUTOR/PROGRAM authorization. This branch does not touch the frozen
-`main` candidate or its `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE_20260909` gate. Full detail:
-`docs/STATE.md` and `docs/DECISIONS.md` (same date), `docs/portfolio_aware_decision_and_risk_
-contract.md`. Merging this branch into `main` is a separate, not-yet-made owner decision; this
-entry records local completion only.
+`main` candidate or its `NEXT_NEW_SESSION_PRODUCTION_ACCEPTANCE_20260909` gate. A same-session
+semantic-hardening + private-integration-boundary corrective (one additional local commit atop
+`2ba145f`/`6db62eb`) fixed the initial pass's sector semantics (`UNCONSTRAINED` -> explicit
+`NOT_EVALUATED_MISSING_SECTOR`, with governed-sector reuse via `exchange_industry_classification`)
+and the operator tool's private-output default (`operations-review/` -> the approved
+`%USERPROFILE%\.stocklookup\portfolio\` boundary); see `docs/STATE.md`/`docs/DECISIONS.md` item 9
+(same date) for the full corrective record. Full detail: `docs/STATE.md` and `docs/DECISIONS.md`
+(same date), `docs/portfolio_aware_decision_and_risk_contract.md`. Merging this branch into `main`
+is a separate, not-yet-made owner decision; this entry records local completion only.
 
 **Core decision health reassessment: stale-evidence corrective V1 (2026-09-08):**
 `CORE_DECISION_HEALTH_REASSESSMENT_STALE_EVIDENCE_CORRECTIVE_V1 = COMPLETE`, started from
