@@ -76,3 +76,31 @@ status and lineage that bounds it.
     NEXT/ALLOWED, except an explicit, recorded owner override -- never inferred from a Git
     commit, a completed dependency alone, or an agent's own judgment that a milestone is ready.
     It supplements `docs/ROADMAP.md`/`docs/STATE.md`/`docs/DECISIONS.md` and never overrides them.
+
+## Anti-loop / milestone-selection rule (binding)
+
+See `docs/PRODUCT_NORTH_STAR.md` Section 12 for the full rule with rationale; this is the
+concise, binding form:
+
+12. **Duplicate-capability check first.** Before naming a new milestone, search
+    `docs/STATE.md`, `docs/ROADMAP_STATE.json`, `docs/SYSTEM_MAP.md`, the relevant
+    module/contract, and tests, and ask "does this capability already exist?" If yes, use,
+    modify, or fix it -- do not open another milestone under a new name.
+13. **Classify the blocker type before assigning implementation work.** CODE/CONTRACT,
+    DATA/EVIDENCE, TIME/MATURATION, EXTERNAL_PROVIDER, PRESENTATION, or
+    AUTHORITY/GOVERNANCE. An evidence or time blocker is never resolved by writing more
+    code; do not retry exhausted evidence merely to appear active.
+14. **Reuse existing capability rather than sibling reinvention.** A new module/engine is
+    justified only when an existing one is contractually unsuitable (different, frozen, or
+    incompatible input contract) -- not merely because it would be convenient to start fresh.
+15. **No automatic second audit/replay/checkpoint job without contradictory evidence.** One
+    substantial milestone normally bundles trace, implementation, fixes, targeted regression,
+    and terminal docs/state into one checkpoint. Do not spin up a second generic audit,
+    confidence replay, or sibling V2 milestone unless concrete contradictory evidence exists.
+16. **Current STATE/North-Star priority outranks inertia from the most recent technical
+    thread.** A rebaselined architecture or priority stack does not by itself reopen a
+    completed historical milestone, and the most recently touched code path is not by itself
+    a reason to keep extending it.
+
+These rules narrow how and when a milestone may be opened; they do not relax any authority,
+owner-approval, or evidence-qualification rule elsewhere in this document.

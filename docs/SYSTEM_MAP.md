@@ -64,7 +64,12 @@ stocklookup.ps1
 ### 9. Investment Decision Workspace
 - **Responsibility:** Multi-axis decision convergence joining Opportunity Context, Tactical V2, Financial V2, liquidity research proxy, and research stances into unified per-ticker decision records.
 - **Primary Entry Module:** [`investment_decision_workspace_projection.py`](../investment_decision_workspace_projection.py)
-- **Key Output Contract:** `investment_decision_workspace_dashboard_projection/v1` (`investment_decision_workspace_dashboard_projection_artifact.json`, `decision_workspace_cards.json`).
+- **Key Output Contract:** `investment_decision_workspace_projection/v1` (`CONTRACT_VERSION` in that module; `investment_decision_workspace_projection.json`, `decision_workspace_cards.json`). The Dashboard-side publish gate (`publish_dashboard.py` `WORKSPACE_SCHEMA`) currently validates a differently-named `investment_decision_workspace_dashboard_projection/v1` string on the published payload; treat that as a distinct publish-envelope check, not the Producer module's own contract identity, until traced and reconciled.
+
+### 9a. Canonical Current Product Projections (orchestration boundary)
+- **Responsibility:** Session-parametric, zero-search, zero-hardcoded-session materialization boundary for the recurring current Workspace and Screener Master products; joins already-resolved same-session inputs (tactical, valuation, event context, official universe) with deterministically-pathed supplementary inputs (liquidity, sector leadership, Financial V2) with no glob/mtime discovery.
+- **Primary Entry Module:** [`canonical_current_product_projections.py`](../canonical_current_product_projections.py)
+- **Key Output Contract:** Wired into `daily_producer_pipeline.py::run_daily_producer()` immediately after `run_session_operation()`; writes into the same Daily Research Session Operation directory `dashboard_release_publisher.py` reads from. A missing optional axis is `None` (legitimately unavailable), never a stale fallback.
 
 ### 10. Screener Master Projection
 - **Responsibility:** Presentation read-model joining the canonical screening snapshot with Decision Workspace cards, Financial V2 compact states, VCI sector labels, and tactical/liquidity fields.

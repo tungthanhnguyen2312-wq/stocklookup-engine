@@ -1,5 +1,59 @@
 # Stock Lookup — Operational State
 
+## 0. Current release & production-acceptance truth (2026-09-13 rebaseline)
+
+> This section is the concise top current-truth summary added by
+> `PRODUCT_NORTH_STAR_AND_GOVERNANCE_REBASELINE_V1`. It does not replace the dated
+> narrative log below or Sections 1-5; it is a navigation aid to the same facts.
+> See `docs/PRODUCT_NORTH_STAR.md` for the strategic model this state serves.
+
+**1. Producer released baseline.** `origin/main = 325a26657ad9b5e96e3bcf3529f01bca98b1720d`
+(commit subject: "fix(research): align event catalyst decision semantics"). Producer hosted
+CI was green at this SHA.
+
+**2. Dashboard current release.** Latest public Dashboard release commit
+`2fb6949b1ca80951372e679b3676c526df29d461`. Hosted Dashboard CI `34740213057 = success`;
+Deploy Pages `34740223470 = success`. Current public product identities: Workspace =
+`investment_decision_workspace_projection/v1:3b9d3f4e9034d96916653a1179944fafd14d7ec69e917f01845522b59696db91`;
+Screener = `screener_master_projection/v1:5d230427354a546876428233554c41db8f532e62039c4aa2b285669f13a74785`.
+Current session `2026-09-11`; release facts: denominator 1683, Financial V2 1476, price
+952, sector 1678, tactical 951. This is external/public release state; it is not a
+Producer Git checkpoint and does not by itself promote any Producer authority.
+
+**3. Tactical/session-date convergence:** `FULL_RELEASE_COMPLETE`.
+
+**4. Production-acceptance status.** `DAILY_BRIEF_PRESEAL_CORRECTIVE_NEW_SESSION_
+PRODUCTION_ACCEPTANCE` remains `DEFERRED / NOT_FAILED`. The prior disposition wording
+`EXECUTION_ENVIRONMENT_QUALIFICATION_REQUIRED` is now stale and superseded: environment
+qualification already passed via `DAILY_PRODUCTION_EXECUTION_ENVIRONMENT_GUARD_V1`
+(COMPLETE), the exact released Producer SHA is qualified, the four roots resolve
+correctly, the target session resolved correctly to 2026-09-11, the exact-session
+snapshot qualified, canonical Daily reached `LOCAL_COMPLETE`, and registry/comparison
+semantics worked with no manual data repair. The 2026-09-11 pre-seal attempt correctly
+returned `IMMUTABLE_SESSION_OPERATION_CONTENT_CONFLICT` (2026-09-11 was already sealed
+with a different Brief identity — correct immutable behavior, not a defect); the next
+attempt resolved no later session and correctly returned `WAIT_FOR_NEW_COMPLETED_
+SESSION`. Current disposition/reason is therefore `WAIT_FOR_NEW_COMPLETED_SESSION`: the
+next execution must use the first canonical completed session strictly later than
+2026-09-11. This is neither PASS nor FAILED. See `docs/ROADMAP_STATE.json` for the
+machine-readable record.
+
+**5. Current priority stack:** `docs/PRODUCT_NORTH_STAR.md` Section 11
+(P0 governance → P1-TIME production acceptance → P2 current-research coverage quality →
+P3 corporate-event/financial currentness → P4 deterministic scenario/thesis quality →
+P5 prospective learning → P6 exact-authority hardening).
+
+**Historical-entry supersession note.** Many dated entries below (and in Sections 1-5)
+record `COMPLETE_LOCAL` / local-only / not-pushed status as of their own date. Those
+entries remain valid historical event records of what was implemented and verified at
+the time. Where a later release fact recorded above (or a later dated entry) establishes
+that the same code/capability is now part of the released Producer baseline or the
+published Dashboard, the later release evidence supersedes the older entry's
+local/unpushed status for **current operational status** purposes; the historical entry
+itself is not rewritten or deleted.
+
+---
+
 **Current event catalyst decision semantics corrective V1 (2026-09-13):**
 `CURRENT_EVENT_CATALYST_DECISION_SEMANTICS_CORRECTIVE_V1 = COMPLETE_LOCAL`. Canonical Daily's
 registry `event_context` is `current_official_event_context/v1`, which owns `event_state`, not

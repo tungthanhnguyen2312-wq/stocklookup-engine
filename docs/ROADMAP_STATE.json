@@ -1,7 +1,7 @@
 {
   "schema_version": "stocklookup_roadmap_execution_state/1.0.0",
   "roadmap_id": "stock-core-private",
-  "roadmap_version": "2026.09.13.2",
+  "roadmap_version": "2026.09.13.3",
   "narrative_authority": {
     "strategic_roadmap": "docs/ROADMAP.md",
     "operational_narrative": "docs/STATE.md",
@@ -15,7 +15,7 @@
     "config/daily_research_session_input_registry.json"
   ],
   "current": {
-    "milestone": "CURRENT_EVENT_CATALYST_DECISION_SEMANTICS_CORRECTIVE_V1",
+    "milestone": "PRODUCT_NORTH_STAR_AND_GOVERNANCE_REBASELINE_V1",
     "state": "COMPLETE"
   },
   "queued_next": [],
@@ -89,17 +89,17 @@
     {
       "milestone_id": "DAILY_BRIEF_PRESEAL_CORRECTIVE_NEW_SESSION_PRODUCTION_ACCEPTANCE",
       "state": "DEFERRED",
-      "narrative_disposition": "NOT_FAILED / EXECUTION_ENVIRONMENT_QUALIFICATION_REQUIRED",
+      "narrative_disposition": "NOT_FAILED / WAIT_FOR_NEW_COMPLETED_SESSION",
       "dependencies": [
         "DAILY_PRODUCTION_EXECUTION_ENVIRONMENT_GUARD_V1"
       ],
       "unlocks": [],
       "authority_effect": "NONE / ACCEPTANCE_NOT_YET_PROVEN",
       "owner_authorized": true,
-      "source_doc": "Owner acceptance directives (2026-09-10)",
+      "source_doc": "Owner acceptance directives (2026-09-10); disposition updated by PRODUCT_NORTH_STAR_AND_GOVERNANCE_REBASELINE_V1 (2026-09-13)",
       "state_history": [],
       "owner_override": "OWNER_AUTHORIZATION_2026_09_10_DAILY_PRODUCTION_EXECUTION_ENVIRONMENT_GUARD_V1",
-      "notes": "DEFERRED / NOT_FAILED. The stale bf11dbf run produced valid 2026-09-10 session data but cannot serve as release-acceptance evidence. The clean release run proved a valid exact-session snapshot but exposed execution-environment qualification defects. No Daily Brief production-acceptance PASS is recorded; a later owner-authorized execution may resume only under the guarded contract."
+      "notes": "DEFERRED / NOT_FAILED. The stale bf11dbf run produced valid 2026-09-10 session data but cannot serve as release-acceptance evidence. The clean release run proved a valid exact-session snapshot; the prior disposition wording EXECUTION_ENVIRONMENT_QUALIFICATION_REQUIRED is now stale and superseded (2026-09-13): DAILY_PRODUCTION_EXECUTION_ENVIRONMENT_GUARD_V1 is COMPLETE, the exact released Producer SHA (325a26657ad9b5e96e3bcf3529f01bca98b1720d) is qualified, the four roots resolve correctly, the target session resolved correctly to 2026-09-11, the exact-session snapshot qualified, canonical Daily reached LOCAL_COMPLETE, and registry/comparison semantics worked with no manual data repair. The 2026-09-11 pre-seal attempt correctly returned IMMUTABLE_SESSION_OPERATION_CONTENT_CONFLICT because 2026-09-11 had already been sealed with a different Brief identity -- correct immutable behavior, not a code defect. The next attempt resolved no later session and correctly returned WAIT_FOR_NEW_COMPLETED_SESSION. No Daily Brief production-acceptance PASS is recorded; this milestone is not PASS and not FAILED. A later owner-authorized execution may resume only once the resolved completed session is strictly later than 2026-09-11."
     },
     {
       "milestone_id": "PORTFOLIO_AWARE_OPPORTUNITY_SHORTLIST_V1",
@@ -1542,6 +1542,20 @@
       "state_history": [],
       "owner_override": "OWNER_AUTHORIZATION_2026_09_13_CURRENT_EVENT_CATALYST_DECISION_SEMANTICS_CORRECTIVE_V1",
       "notes": "COMPLETE_LOCAL, local checkpoint only, not pushed. The production Daily event input is current_official_event_context/v1, which owns event_state rather than the legacy event_status field. current_event_catalyst_classification/v1 is now the version-aware compatibility boundary shared by thesis and opportunity/security integration. Official current/recent price/share events require price/share materiality and official ex-date qualification; governance events are neutral, past events ineligible, and incomplete/unknown temporal state unresolved. Legacy CANCELLED/CONFLICTING_EVIDENCE remain adverse/superseded, never active positive catalysts. The official contract has no separate supersession field; none was invented. Retained 2026-09-11 replay used registry event identity current_official_event_context:98c83c3c180fe28c98719b4b83a214570629ea5f491fd05feb3d6d28f5261391 from source research session 2026-09-05: 4,444 events classified 112 positive, 44 neutral, 4,282 ineligible, 6 unresolved, and 0 negative; 108 Daily tickers have eligible catalysts, and no source-event identities duplicated. 1,683-ticker denominator remains complete, with thesis eligible coverage 1,361 -> 1,385 and no security recommendation-policy change. The retained source's publication timing and stale source-session limits remain explicit. Focused tests pass (127 passed, 1 skipped); no network, database write, publication, deployment, source, RAW_AS_TRADED, PIT, valuation, liquidity, sizing, or execution authority changed. See docs/current_event_catalyst_decision_semantics_replay_20260913.md."
+    },
+    {
+      "milestone_id": "PRODUCT_NORTH_STAR_AND_GOVERNANCE_REBASELINE_V1",
+      "state": "COMPLETE",
+      "narrative_disposition": "COMPLETE / GOVERNANCE_AND_DOCUMENTATION_ALIGNMENT_ONLY",
+      "checkpoint": "HEAD",
+      "dependencies": [],
+      "unlocks": [],
+      "authority_effect": "NONE / GOVERNANCE_AND_DOCUMENTATION_ALIGNMENT_ONLY",
+      "owner_authorized": true,
+      "source_doc": "Owner-directed PRODUCT_NORTH_STAR_AND_GOVERNANCE_REBASELINE_V1 brief (2026-09-13), delivered directly in chat.",
+      "state_history": [],
+      "owner_override": "OWNER_AUTHORIZATION_2026_09_13_PRODUCT_NORTH_STAR_AND_GOVERNANCE_REBASELINE_V1",
+      "notes": "COMPLETE, docs/governance-only rebaseline performed in a dedicated worktree/branch from origin/main (325a26657ad9b5e96e3bcf3529f01bca98b1720d), local checkpoint only, not pushed, no merge into the primary checkout. Installed docs/PRODUCT_NORTH_STAR.md as a new navigation/priority lens (never a sixth authority) over STATE/ROADMAP/ROADMAP_STATE/DECISIONS/DATA_FIRST_DOCTRINE. Reconciled release truth: Producer origin/main=325a26657ad9b5e96e3bcf3529f01bca98b1720d (CI green); Dashboard release 2fb6949b1ca80951372e679b3676c526df29d461 (CI 34740213057 success, Pages 34740223470 success), session 2026-09-11, Workspace investment_decision_workspace_projection/v1, Screener screener_master_projection/v1, denominator 1683/Financial V2 1476/price 952/sector 1678/tactical 951, tactical/session convergence FULL_RELEASE_COMPLETE. Updated this milestone's own sibling entry (DAILY_BRIEF_PRESEAL_CORRECTIVE_NEW_SESSION_PRODUCTION_ACCEPTANCE) from stale EXECUTION_ENVIRONMENT_QUALIFICATION_REQUIRED wording to WAIT_FOR_NEW_COMPLETED_SESSION (state remains DEFERRED, not PASS, not FAILED). Corrected docs/SYSTEM_MAP.md's stale investment_decision_workspace_dashboard_projection/v1 Workspace-contract description to the module's actual investment_decision_workspace_projection/v1 CONTRACT_VERSION, and flagged (not fixed) a possible naming mismatch against publish_dashboard.py's WORKSPACE_SCHEMA validation constant for separate investigation. Marked docs/ANALYTICS_AND_DECISION_FEATURE_SPEC.md's original milestone-chain status as historical (all three milestones are COMPLETE, not queued). Installed the anti-loop/duplicate-capability guard in docs/PRODUCT_NORTH_STAR.md Section 12 and docs/AI_RULES.md rules 12-16, and the P0-P6 current priority stack in docs/PRODUCT_NORTH_STAR.md Section 11, AGENTS.md, and docs/ROADMAP.md. queued_next remains []; no blocked_capabilities entry weakened. No Python source, test, config, generated-artifact, operations-review, runtime, or database file changed; no push, merge, provider acquisition, runtime write, or Dashboard-repo change. `python tools/stocklookup_roadmap.py --check` reported PASS at completion."
     }
   ],
   "blocked_capabilities": [

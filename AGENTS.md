@@ -1,12 +1,44 @@
 # Repository guardrails
 
+See [`docs/PRODUCT_NORTH_STAR.md`](docs/PRODUCT_NORTH_STAR.md) for the durable strategic
+navigation / operating-model document (mission, target questions, authority layering,
+canonical architecture, DO NOT RECREATE capability list, blocker classification, current
+priority stack, and the anti-loop milestone-selection rule). It supplements — and never
+supersedes — this file, `docs/DATA_FIRST_DOCTRINE.md`, `docs/STATE.md`,
+`docs/ROADMAP.md`, and `docs/DECISIONS.md`.
+
 ## Current direction
 
-**CURRENT DEVELOPMENT PRIORITY — CORE ANALYTICAL PRODUCT COMPLETION.** Stock Lookup
-optimizes **product-critical analytical completeness** for Current Research / Product
-Mode: fundamental context, valuation/peer context, tactical market structure, and
-integrated investment decision. This is **PRODUCT-CRITICAL FEATURE EXPANSION ONLY**.
-It is not a feature freeze, not a market-wide coverage-expansion program, and not a
+**CURRENT DEVELOPMENT PRIORITY — PRODUCT INTEGRITY, CURRENT-RESEARCH COVERAGE, AND
+PROSPECTIVE LEARNING** (supersedes the prior `CORE ANALYTICAL PRODUCT COMPLETION`
+framing as of the 2026-09-13 `PRODUCT_NORTH_STAR_AND_GOVERNANCE_REBASELINE_V1`; the
+original milestone chain below is preserved as completed history, not reopened).
+Explicit current sequence:
+
+```
+production acceptance
+→ current-research coverage semantics
+→ product-critical financial/event gaps
+→ deterministic decision-quality expansion
+→ prospective learning
+→ exact-authority hardening only when evidence supports reopening
+```
+
+Concretely: no code work starts until the first-new-session production acceptance
+resolves (`docs/ROADMAP_STATE.json` `DAILY_BRIEF_PRESEAL_CORRECTIVE_NEW_SESSION_
+PRODUCTION_ACCEPTANCE`, currently `DEFERRED` waiting on the first canonical completed
+session strictly after 2026-09-11); after that, priority is current-research coverage
+quality, then product-critical Corporate Intelligence/Financial gaps, then deterministic
+scenario/thesis quality, then prospective learning, then exact-authority hardening. See
+`docs/PRODUCT_NORTH_STAR.md` Section 11 for the full P0-P6 priority stack and Section 12
+for the anti-loop rule that must be applied before opening any new milestone.
+
+**Completed core-analytical milestone chain (2026-09-02 through 2026-09-05 rebaseline;
+preserved as history, not a current work queue):**
+Stock Lookup optimized **product-critical analytical completeness** for Current Research /
+Product Mode: fundamental context, valuation/peer context, tactical market structure, and
+integrated investment decision. This was **PRODUCT-CRITICAL FEATURE EXPANSION ONLY**.
+It was not a feature freeze, not a market-wide coverage-expansion program, and not a
 specialist-micro-milestone program.
 
 `SUPERSEDED_AS_DEFAULT_WORKFLOW`: ticker-by-ticker qualification before raw ingestion.

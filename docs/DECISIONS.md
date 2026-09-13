@@ -1,5 +1,81 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-13 - Product North Star And Governance Rebaseline V1
+
+`PRODUCT_NORTH_STAR_AND_GOVERNANCE_REBASELINE_V1 = COMPLETE`, local checkpoint only, not
+pushed, docs/governance only (no source, test, config, or generated-artifact change).
+Owner-authorized one-time rebaseline to prevent roadmap drift and duplicate work.
+
+1. **Decision: why this was needed.** `docs/ROADMAP_STATE.json`'s production-acceptance
+   disposition (`EXECUTION_ENVIRONMENT_QUALIFICATION_REQUIRED`) was stale: environment
+   qualification had already passed via `DAILY_PRODUCTION_EXECUTION_ENVIRONMENT_GUARD_V1`,
+   and the real blocker is now purely time-gated (waiting for a completed session strictly
+   after 2026-09-11), not an unresolved environment defect. `docs/SYSTEM_MAP.md` described
+   the current Investment Decision Workspace contract as
+   `investment_decision_workspace_dashboard_projection/v1`, but the Producer module's own
+   `CONTRACT_VERSION` is `investment_decision_workspace_projection/v1` (matching the
+   owner-supplied current release identity); the dashboard-projection name is a separately
+   named `publish_dashboard.py` validation constant, not the module's own current output
+   contract identity, and is now flagged as a possible reconciliation gap rather than left
+   asserted as current in the navigation doc. `docs/ANALYTICS_AND_DECISION_FEATURE_SPEC.md`
+   still described its own milestone chain as queued/not started when all three milestones
+   are in fact COMPLETE per `docs/ROADMAP_STATE.json` and `AGENTS.md`. No single document
+   stated the released Producer SHA, the released Dashboard SHA/CI/Pages result, or the
+   current public Workspace/Screener identities in one place.
+
+2. **Decision: install `docs/PRODUCT_NORTH_STAR.md` as a navigation/priority lens, not a
+   sixth authority.** It explicitly does not replace `docs/STATE.md` (current truth),
+   `docs/ROADMAP.md` (sequencing), `docs/ROADMAP_STATE.json` (execution state),
+   `docs/DECISIONS.md` (decision history), or `docs/DATA_FIRST_DOCTRINE.md` (doctrine); a
+   conflict between it and any of those five is a conflict to surface, never a silent
+   override in either direction.
+
+3. **Decision: current priority stack is P0-P6.** Governance clarity (this milestone) →
+   first-new-session production acceptance (time-gated, no code work until it resolves) →
+   current-research coverage quality → corporate-event/financial currentness →
+   deterministic scenario/thesis quality → prospective learning → exact-authority
+   hardening only when genuinely new evidence exists. Installed in
+   `docs/PRODUCT_NORTH_STAR.md` Section 11, `AGENTS.md`, and `docs/ROADMAP.md`.
+
+4. **Decision: install a duplicate-capability / anti-loop guard.** Before naming a new
+   milestone: check whether the capability already exists (`docs/STATE.md`,
+   `docs/ROADMAP_STATE.json`, `docs/SYSTEM_MAP.md`, code, tests); classify the blocker type
+   (code/data/time/provider/presentation/authority) before assigning implementation work;
+   evidence/time blockers are never solved with more code; no automatic second
+   audit/replay/checkpoint without contradictory evidence. Installed in
+   `docs/PRODUCT_NORTH_STAR.md` Section 12 and `docs/AI_RULES.md` rules 12-16. This rule
+   would have prevented the unnecessary recent Price Basis and Portfolio loops.
+
+5. **Decision: record released Producer/Dashboard state as current truth.** Producer
+   `origin/main = 325a26657ad9b5e96e3bcf3529f01bca98b1720d` (CI green). Dashboard release
+   `2fb6949b1ca80951372e679b3676c526df29d461` (CI `34740213057` success, Pages
+   `34740223470` success), current session 2026-09-11, Workspace
+   `investment_decision_workspace_projection/v1`, Screener `screener_master_projection/v1`,
+   denominator 1683 / Financial V2 1476 / price 952 / sector 1678 / tactical 951,
+   tactical/session-date convergence `FULL_RELEASE_COMPLETE`. Recorded in `docs/STATE.md`
+   Section 0 as current truth; this does not add the Dashboard release commit to Producer
+   Git history and grants no authority promotion.
+
+6. **Decision: production acceptance stays `DEFERRED`, reason updated, not marked PASS or
+   FAILED.** New disposition: `WAIT_FOR_NEW_COMPLETED_SESSION`, exact condition: the
+   resolved completed session must be strictly later than 2026-09-11. The 2026-09-11
+   pre-seal attempt's `IMMUTABLE_SESSION_OPERATION_CONTENT_CONFLICT` is correct immutable
+   behavior (already sealed with a different Brief identity), not a code defect. Recorded
+   in `docs/ROADMAP_STATE.json`.
+
+7. **Decision: prior `COMPLETE_LOCAL` / not-pushed entries remain valid historical
+   records, explicitly superseded for current release status only.** Nothing in the
+   historical narrative log (`docs/STATE.md`, this file, `docs/ROADMAP.md`) is rewritten or
+   deleted. Where a later release fact establishes that the same capability is now part of
+   the released Producer baseline or published Dashboard, that later fact governs current
+   operational status; the historical entry remains an accurate record of what was true
+   and verified on its own date. See `docs/STATE.md` Section 0's supersession note.
+
+8. **Authority effect: `NONE / GOVERNANCE_AND_DOCUMENTATION_ALIGNMENT_ONLY`.** No source,
+   data, runtime, provider, RAW_AS_TRADED/PIT, liquidity/sizing, or Dashboard-repo change.
+   All previously blocked capabilities and their reopen gates are preserved unchanged (see
+   `docs/ROADMAP_STATE.json` `blocked_capabilities`).
+
 ## 2026-09-13 - Current Event Catalyst Decision Semantics Corrective V1
 
 `CURRENT_EVENT_CATALYST_DECISION_SEMANTICS_CORRECTIVE_V1 = COMPLETE_LOCAL`, local checkpoint

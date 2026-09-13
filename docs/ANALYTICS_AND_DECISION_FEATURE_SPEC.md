@@ -5,17 +5,30 @@
 > Execution state remains `docs/ROADMAP_STATE.json`. Doctrine remains
 > `docs/DATA_FIRST_DOCTRINE.md`. This spec must not silently redefine any of them.
 
-**Status:** APPLIED as layout. Milestone 1 COMPLETE. Milestones 2–3 queued, not started.
+> **CURRENT STATUS (2026-09-13 rebaseline): this milestone chain is COMPLETE /
+> HISTORICAL DESIGN BASELINE.** All three milestones below (`CORE_FUNDAMENTAL_
+> VALUATION_AND_PEER_CONTEXT_V1`, `TACTICAL_MARKET_STRUCTURE_AND_BREAKOUT_V3`,
+> `INTEGRATED_INVESTMENT_DECISION_PRODUCT_V1`) are COMPLETE, per
+> `docs/ROADMAP_STATE.json` and `AGENTS.md`. The "queued, not started" status line
+> immediately below and the per-milestone "QUEUED_NEXT"/"QUEUED_AFTER_TACTICAL"
+> lines are stale as of that rebaseline and are preserved here only as the original
+> historical design-time status. Current priorities are governed by
+> `docs/PRODUCT_NORTH_STAR.md`, `docs/STATE.md`, `docs/ROADMAP.md`, and
+> `docs/ROADMAP_STATE.json` — read those, not the status line below, for what to do
+> next. The detailed feature layout in the rest of this document remains valid
+> design reference and is preserved, not deleted.
+
+**Status (historical, at original authoring):** APPLIED as layout. Milestone 1 COMPLETE. Milestones 2–3 queued, not started.
 **Mode:** Current Research / Product Mode, not Audit / PIT / Exact Mode.
 **Expansion rule:** PRODUCT-CRITICAL FEATURE EXPANSION ONLY. Not a feature freeze.
 **Scoring:** No universal scoring system is required. Threshold values are not data authority.
 **UI:** Frozen until `INTEGRATED_INVESTMENT_DECISION_PRODUCT_V1`.
 
-Near-term implementation order:
+Near-term implementation order (historical; all three are now COMPLETE, see status note above):
 
 1. `CORE_FUNDAMENTAL_VALUATION_AND_PEER_CONTEXT_V1` — COMPLETE / COHERENT_PARTIAL_BY_RETAINED_EVIDENCE (checkpoint `5e58d79f69810d6800d1f58244c421acb0e4230f`, closeout `14cc93ccc5cec97c1de865b69eba958f5f18ee7a`)
-2. `TACTICAL_MARKET_STRUCTURE_AND_BREAKOUT_V3` — QUEUED_NEXT, not started
-3. `INTEGRATED_INVESTMENT_DECISION_PRODUCT_V1` — QUEUED_AFTER_TACTICAL, not started
+2. `TACTICAL_MARKET_STRUCTURE_AND_BREAKOUT_V3` — COMPLETE (superseded this line was originally QUEUED_NEXT at authoring time)
+3. `INTEGRATED_INVESTMENT_DECISION_PRODUCT_V1` — COMPLETE (superseded this line was originally QUEUED_AFTER_TACTICAL at authoring time)
 
 Queued does not mean started. Do not start a later milestone merely because the
 current one is ready.

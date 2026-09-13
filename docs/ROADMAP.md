@@ -1,5 +1,34 @@
 # Stock Lookup — Architecture & Roadmap
 
+## Current roadmap / rebaseline (2026-09-13)
+
+`PRODUCT_NORTH_STAR_AND_GOVERNANCE_REBASELINE_V1 = COMPLETE`. See
+`docs/PRODUCT_NORTH_STAR.md` for the durable strategic model and
+`docs/ROADMAP_STATE.json` for machine-readable execution state. Current program-phase
+sequence:
+
+```
+PRODUCT_NORTH_STAR_AND_GOVERNANCE_REBASELINE_V1
+→ FIRST_NEW_SESSION_PRODUCTION_ACCEPTANCE [TIME-GATED]
+→ CURRENT_RESEARCH_COVERAGE_QUALITY
+→ CORPORATE_EVENT_AND_FINANCIAL_CURRENTNESS
+→ DETERMINISTIC_SCENARIO_AND_THESIS_QUALITY
+→ PROSPECTIVE_LEARNING
+→ EXACT_AUTHORITY_HARDENING_WHEN_EVIDENCE_REOPENS
+```
+
+These are program **phases**, not authorization to start a specific implementation
+milestone within a phase. `docs/ROADMAP_STATE.json` `queued_next` remains `[]`; a phase
+label here is never itself a hidden authorization queue. `FIRST_NEW_SESSION_PRODUCTION_
+ACCEPTANCE` is `DEFERRED`, waiting on the first canonical completed session strictly
+after 2026-09-11 (see `docs/STATE.md` Section 0 and `docs/ROADMAP_STATE.json`
+`DAILY_BRIEF_PRESEAL_CORRECTIVE_NEW_SESSION_PRODUCTION_ACCEPTANCE`). Strong preference:
+keep the Producer released code baseline unchanged until that acceptance executes. Before
+opening any milestone under a later phase, apply the anti-loop rule in
+`docs/PRODUCT_NORTH_STAR.md` Section 12 / `docs/AI_RULES.md`.
+
+---
+
 **Historical tactical replay evidence foundation V1 (2026-09-10):**
 `HISTORICAL_TACTICAL_REPLAY_EVIDENCE_FOUNDATION_V1 = COMPLETE /
 RETROSPECTIVE_RESEARCH_REPLAY_READY / PIT_AUTHORITY_UNCHANGED`. The bounded local foundation
