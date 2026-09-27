@@ -31,6 +31,7 @@ from typing import Any, Mapping, Sequence
 
 import current_research_decision_input as decision_input
 import financial_analysis_product_projection as fa_product_projection
+import fundamental_signal_consumption_contract as fundamental_signals
 import operational_fundamental_context_integration as operational_fundamental
 
 CONTRACT_VERSION = "integrated_investment_decision_product/v1"
@@ -75,12 +76,14 @@ RESEARCH_ACTION_POSTURES = frozenset({
 })
 
 # ── Fundamental Direction Taxonomy ───────────────────────────────────────────
-FUNDAMENTAL_IMPROVING = "IMPROVING"
-FUNDAMENTAL_STABLE = "STABLE"
-FUNDAMENTAL_MIXED = "MIXED"
-FUNDAMENTAL_DETERIORATING = "DETERIORATING"
-FUNDAMENTAL_TURNAROUND = "TURNAROUND"
-FUNDAMENTAL_INSUFFICIENT = "INSUFFICIENT"
+# Owned by the fundamental signal consumption contract, which derives it from explicit
+# level/direction/transition components (INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1).
+FUNDAMENTAL_IMPROVING = fundamental_signals.FUNDAMENTAL_IMPROVING
+FUNDAMENTAL_STABLE = fundamental_signals.FUNDAMENTAL_STABLE
+FUNDAMENTAL_MIXED = fundamental_signals.FUNDAMENTAL_MIXED
+FUNDAMENTAL_DETERIORATING = fundamental_signals.FUNDAMENTAL_DETERIORATING
+FUNDAMENTAL_TURNAROUND = fundamental_signals.FUNDAMENTAL_TURNAROUND
+FUNDAMENTAL_INSUFFICIENT = fundamental_signals.FUNDAMENTAL_INSUFFICIENT
 
 FUNDAMENTAL_STATES = frozenset({
     FUNDAMENTAL_IMPROVING,
@@ -380,100 +383,41 @@ def decision_identity(record: Mapping[str, Any]) -> str:
 
 # ── Fundamental Direction Evaluator ───────────────────────────────────────────
 
-def evaluate_fundamental_direction(fa_context: Mapping[str, Any] | None) -> tuple[str, list[str], list[str]]:
-    """Determine compact fundamental state and specific support/counter points."""
-    if not isinstance(fa_context, Mapping) or fa_context.get("status") in (None, "ABSENT", "NOT_SUPPLIED"):
-        return FUNDAMENTAL_INSUFFICIENT, [], ["FUNDAMENTAL_CONTEXT_ABSENT"]
+def evaluate_fundamental_synthesis(fa_context: Mapping[str, Any] | None, *, decision_session: str | None = None,
+                                   dialect: str | None = None) -> dict[str, Any]:
+    """The multi-dimensional fundamental synthesis for one producer record.
 
-    supports: list[str] = []
-    counters: list[str] = []
-
-    prof = fa_context.get("profitability_state")
-    turnaround = fa_context.get("earnings_turnaround_state")
-    margin = fa_context.get("margin_state")
-    growth = fa_context.get("growth_state")
-    cash = fa_context.get("cash_conversion_state")
-    balance = fa_context.get("balance_sheet_state")
-    leverage = fa_context.get("leverage_state")
-    wc_traj = fa_context.get("working_capital_trajectory_state")
-    gm_traj = fa_context.get("gross_margin_trajectory_state")
-
-    # Specialist states
-    bank_asset = fa_context.get("bank_asset_quality_state")
-    bank_fund = fa_context.get("bank_funding_state")
-    sec_brokerage = fa_context.get("brokerage_mix_trajectory_state")
-
-    if prof == "PROFITABLE":
-        supports.append("PROFITABLE_CORE_OPERATIONS")
-    elif prof == "LOSS_MAKING":
-        counters.append("OBSERVED_LOSS_MAKING")
-    elif prof == "TURNAROUND_CONTEXT" or turnaround == "TURNAROUND":
-        supports.append("EARNINGS_TURNAROUND_DETECTED")
-
-    if margin == "MARGIN_EXPANDING" or gm_traj == "IMPROVING":
-        supports.append("MARGIN_EXPANSION")
-    elif margin == "MARGIN_COMPRESSING" or gm_traj == "WORSENING":
-        counters.append("MARGIN_COMPRESSION")
-
-    if growth in ("ACCELERATING", "EXPANDING"):
-        supports.append("REVENUE_GROWTH_EXPANDING")
-    elif growth == "CONTRACTING":
-        counters.append("REVENUE_CONTRACTION")
-
-    if cash == "HEALTHY":
-        supports.append("POSITIVE_CASH_CONVERSION_PROXY")
-    elif cash == "WEAK":
-        counters.append("WEAK_CASH_CONVERSION_PROXY")
-
-    if balance == "STRENGTHENING":
-        supports.append("BALANCE_SHEET_STRENGTHENING")
-    elif balance == "DETERIORATING":
-        counters.append("BALANCE_SHEET_DETERIORATING")
-
-    if leverage == "SAFE":
-        supports.append("CONSERVATIVE_LEVERAGE")
-    elif leverage == "STRESSED":
-        counters.append("ELEVATED_LEVERAGE_STRESS")
-
-    if wc_traj == "IMPROVING":
-        supports.append("WORKING_CAPITAL_IMPROVING")
-    elif wc_traj == "WORSENING":
-        counters.append("WORKING_CAPITAL_WORSENING")
-
-    if bank_asset in ("STRONG", "IMPROVING"):
-        supports.append(f"BANK_ASSET_QUALITY_{bank_asset}")
-    elif bank_asset in ("WEAK", "DETERIORATING"):
-        counters.append(f"BANK_ASSET_QUALITY_{bank_asset}")
-
-    if sec_brokerage == "BROKERAGE_MIX_RISING":
-        supports.append("SECURITIES_BROKERAGE_MIX_EXPANDING")
-
-    # Synthesize fundamental_state
-    if prof == "TURNAROUND_CONTEXT" or turnaround == "TURNAROUND":
-        state = FUNDAMENTAL_TURNAROUND
-    elif len(counters) > len(supports) and (prof == "LOSS_MAKING" or growth == "CONTRACTING" or balance == "DETERIORATING"):
-        state = FUNDAMENTAL_DETERIORATING
-    elif len(supports) > 0 and len(counters) == 0:
-        state = FUNDAMENTAL_IMPROVING if (growth in ("ACCELERATING", "EXPANDING") or margin == "MARGIN_EXPANDING" or wc_traj == "IMPROVING") else FUNDAMENTAL_STABLE
-    elif len(supports) > 0 and len(counters) > 0:
-        state = FUNDAMENTAL_MIXED
-    elif prof == "PROFITABLE":
-        state = FUNDAMENTAL_STABLE
-    else:
-        state = FUNDAMENTAL_INSUFFICIENT
-
-    return state, supports, counters
+    ``fundamental_signal_consumption_contract`` maps the producer's own vocabulary to separate
+    level, direction and transition components (with applicability and fitness) and derives the
+    compatible ``fundamental_state`` from their dimension votes under the standing policy: a
+    current loss-to-profit transition on a same-quarter YoY or TTM basis is TURNAROUND; more adverse than
+    favorable votes with loss-making, contracting growth or a worsening capital structure is
+    DETERIORATING; favorable only is IMPROVING (growth, margins or liquidity improving) or
+    STABLE; both is MIXED. ``decision_session`` gates freshness: a period after the session never
+    enters the synthesis; a stale period stays labelled.
+    """
+    return fundamental_signals.evaluate(fa_context, decision_session=decision_session, dialect=dialect)
 
 
-def operational_fundamental_bridge_eligible(financial_record: Mapping[str, Any] | None) -> bool:
+def evaluate_fundamental_direction(fa_context: Mapping[str, Any] | None, *,
+                                   decision_session: str | None = None) -> tuple[str, list[str], list[str]]:
+    """Compact fundamental state and its support/counter reason codes (see the synthesis above)."""
+    synthesis = evaluate_fundamental_synthesis(fa_context, decision_session=decision_session)
+    return (synthesis["fundamental_state"], list(synthesis["supporting_reason_codes"]),
+            list(synthesis["contradicting_reason_codes"]))
+
+
+def operational_fundamental_bridge_eligible(financial_record: Mapping[str, Any] | None, *,
+                                            decision_session: str | None = None) -> bool:
     """Whether the operational fundamental bridge may be consulted for this Financial V2 record.
 
     Only an INSUFFICIENT direction with no conflicting/blocked Financial V2 evidence qualifies:
     a proxy never overrides a stronger financial read or a stronger conflict. The Daily binding
-    selects its candidates with this same predicate, so selection and consumption cannot drift.
+    selects its candidates with this same predicate and session, so selection and consumption
+    cannot drift.
     """
     financial = financial_record or {}
-    state, _supports, _counters = evaluate_fundamental_direction(financial)
+    state, _supports, _counters = evaluate_fundamental_direction(financial, decision_session=decision_session)
     return (state == FUNDAMENTAL_INSUFFICIENT
             and financial.get("status") not in {"CONFLICTED", "BLOCKED"}
             and not financial.get("conflicting_evidence"))
@@ -620,6 +564,7 @@ def build_evidence_axes(
     portfolio_summary: Mapping[str, Any], source_artifact_identities: Mapping[str, Any] | None = None,
     corporate_intelligence_summary: Mapping[str, Any] | None = None,
     operational_fundamental_context: Mapping[str, Any] | None = None,
+    fundamental_synthesis: Mapping[str, Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Expose standing decision evidence as distinct, source-preserving axes.
 
@@ -644,6 +589,14 @@ def build_evidence_axes(
     sector_fitness = "AVAILABLE" if market_context_provided and sector_context not in (None, "IN_LINE") else (
         "PARTIAL" if market_context_provided else "UNAVAILABLE"
     )
+    derivation = (fundamental_synthesis or {}).get("derivation") or {}
+    fundamental_context = {
+        "synthesis_contract": fundamental_signals.CONTRACT_VERSION,
+        "favorable_votes": list(derivation.get("favorable_votes") or []),
+        "adverse_votes": list(derivation.get("adverse_votes") or []),
+        "stale_votes": list(derivation.get("stale_votes") or []),
+        "turnaround_triggered": bool((derivation.get("turnaround") or {}).get("triggered")),
+    } if fundamental_synthesis is not None else None
 
     return {
         "FUNDAMENTAL": _axis(
@@ -656,6 +609,7 @@ def build_evidence_axes(
                 **({"source_financial_analysis_identity": identities.get("financial_analysis"),
                     "source_feature_ids": sorted((operational_fundamental_context or {}).get("usable_features") or {})}
                    if operational_used else {})},
+            context=fundamental_context,
         ),
         "VALUATION": _axis(
             state=valuation_status, fitness=valuation_status, supporting=val_supports, contradicting=val_counters,
@@ -1400,20 +1354,25 @@ def build_ticker_integrated_decision(
     momentum = momentum_record or {}
     confirmation = tactical_confirmation_record or {}
 
-    # 1. Fundamental
-    fund_state, fund_supp, fund_count = evaluate_fundamental_direction(financial)
+    # 1. Fundamental: explicit level/direction/transition components, freshness-gated against the
+    # decision session; fundamental_state is derived from them and they stay on the record.
+    fund_synthesis = evaluate_fundamental_synthesis(financial, decision_session=as_of_session)
     applied_operational_context = None
     # The bridge is consulted only where Financial V2 leaves the direction insufficient and not
     # conflicted; a record supplied for any other ticker is ignored and never attached.
     bridge_consulted = (operational_fundamental_context_record is not None
-                        and operational_fundamental_bridge_eligible(financial))
+                        and operational_fundamental_bridge_eligible(financial, decision_session=as_of_session))
     if bridge_consulted and operational_fundamental_context_record.get("status") == "RESEARCH_USABLE":
-        candidate_state, candidate_support, candidate_counter = evaluate_fundamental_direction(
-            (operational_fundamental_context_record or {}).get("financial_context")
+        candidate = evaluate_fundamental_synthesis(
+            operational_fundamental_context_record, decision_session=as_of_session,
+            dialect=fundamental_signals.DIALECT_OPERATIONAL_BRIDGE,
         )
-        if candidate_state != FUNDAMENTAL_INSUFFICIENT:
-            fund_state, fund_supp, fund_count = candidate_state, candidate_support, candidate_counter
+        if candidate["fundamental_state"] != FUNDAMENTAL_INSUFFICIENT:
+            fund_synthesis = candidate
             applied_operational_context = operational_fundamental_context_record
+    fund_state = fund_synthesis["fundamental_state"]
+    fund_supp = list(fund_synthesis["supporting_reason_codes"])
+    fund_count = list(fund_synthesis["contradicting_reason_codes"])
 
     # 2. Tactical
     tac_phase, tac_supp, tac_count = evaluate_tactical_phase(tactical)
@@ -1563,6 +1522,7 @@ def build_ticker_integrated_decision(
         portfolio_summary=portfolio_summary, source_artifact_identities=producer_artifact_identities,
         corporate_intelligence_summary=corporate_intelligence_summary,
         operational_fundamental_context=applied_operational_context,
+        fundamental_synthesis=fund_synthesis,
     )
     evidence_axis_coherence = evaluate_evidence_axis_coherence(evidence_axes)
 
@@ -1588,6 +1548,8 @@ def build_ticker_integrated_decision(
         # Orthogonal inspection axis; never part of the action label or decision_identity.
         "opportunity_priority": opportunity_priority_view(priority_queue_record),
         "fundamental_state": fund_state,
+        # The components fundamental_state is derived from, never collapsed into it.
+        "fundamental_synthesis": fund_synthesis,
         "tactical_phase": tac_phase,
         "market_structure_state": tactical.get("market_structure_state", "INSUFFICIENT_HISTORY"),
         "breakout_state_v3": tactical.get("breakout_state_v3", "NO_VALID_PIVOT"),
@@ -1959,6 +1921,8 @@ def build_artifact(
             (record.get("evidence_axes") or {}).get("FUNDAMENTAL", {}).get("method") == operational_fundamental.CONTRACT_VERSION
             for record in records.values()
         )
+    coverage["fundamental_signal_consumption"] = fundamental_signals.coverage(
+        [record.get("fundamental_synthesis") or {} for record in records.values()])
     coverage["current_research_decision_input"] = decision_input.coverage(records)
 
     payload: dict[str, Any] = {

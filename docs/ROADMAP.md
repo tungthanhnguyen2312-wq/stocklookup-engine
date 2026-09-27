@@ -4,6 +4,7 @@
 |---|---|---|---|
 | `CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1` | `COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED` | Retained 2026-09-24: 738 usable official P/B; valuation `AVAILABLE` 55 → 739; zero posture changes | `FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1` |
 | `FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1` | `COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED` | Retained 2026-09-24, official scope: gross margin 0 → 1,212, FCF proxy 0 → 262, D/E 0 → 1,172; P/B 738 unchanged, peer-ready 728 → 347 (UNKNOWN scope not peer-comparable); zero posture changes | `INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1` (owner policy decision required) |
+| `INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1` | `COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED` | Retained 2026-09-24, official scope: `fundamental_signal_consumption/v1`; leverage, NWC and current-ratio direction 0 → 1,085 each, earnings transitions 0 → 82 consumed; `fundamental_state` changed 550; 34 posture transitions, all attributed; valuation byte-identical | `LEGACY_FINANCIAL_REFRESH_DEPENDENCY_MIGRATION_V1` |
 
 Each row's `queued_next` supersedes the one before it. The recorded next milestone has not
 started; M1 stays ACTIVE.

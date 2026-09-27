@@ -15,6 +15,7 @@ from collections import Counter
 import re
 from typing import Any, Iterable, Mapping
 
+import fundamental_signal_consumption_contract as fundamental_signals
 from operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
 from opportunity_axis_freshness import STALE_BUT_RESEARCH_USABLE, classify_financial_period_freshness
 
@@ -192,6 +193,10 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
     freshness["stale_but_research_usable_metrics"] = sorted(
         key for key, period in metric_periods.items()
         if period and _period_freshness(period, session)["freshness_status"] == STALE_BUT_RESEARCH_USABLE) if available else []
+    synthesis = record.get("fundamental_synthesis")
+    if isinstance(synthesis, Mapping):
+        # The freshness of the signals that actually decided the direction, per signal.
+        freshness["decision_signal_freshness"] = dict(synthesis.get("decision_signal_freshness") or {})
     if operational_context is None:
         bridge_state = "NOT_CONSULTED"
     elif bridge_applied:
@@ -212,6 +217,8 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
         "state": AVAILABLE if available else BLOCKED,
         "authority": authority if available else NO_AUTHORITY,
         "direction": state,
+        # Level, direction and transition per dimension, kept apart (never one collapsed label).
+        "components": fundamental_signals.compact_components(synthesis) if isinstance(synthesis, Mapping) else None,
         "method": method if available else None,
         "operational_bridge": {"state": bridge_state, "primary_reason": bridge.get("primary_reason")},
         "entity_applicability": dict(entity),

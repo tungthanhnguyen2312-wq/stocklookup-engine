@@ -1,5 +1,58 @@
 # Stock Lookup — Operational State
 
+**Integrated fundamental state consumption reconciliation V1 (2026-09-27, retained-evidence local proof):**
+`INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`.
+Consumer-side semantic contract only: the Financial V2 engine, its pinned input authority
+`2026-09-05.1` and the posture policy are unchanged; no data was acquired and no provider called.
+
+- **What was wrong.** `evaluate_fundamental_direction` (written 2026-09-02) compared values the engine
+  (vocabulary fixed 2026-09-01) never emitted: `SAFE`/`STRESSED` leverage, `EXPANDING` growth, a bare
+  `TURNAROUND`, un-prefixed `IMPROVING`/`WORSENING` trajectories. Leverage direction, working-capital
+  and current-ratio trajectories, `GROWING`, gross-margin trajectory and every earnings sign transition
+  never reached `fundamental_state`.
+- **What governs consumption now.** `fundamental_signal_consumption/v1`
+  (`fundamental_signal_consumption_contract.py`; spec §6.5) maps each producer state to one signal on a
+  LEVEL, DIRECTION, TRANSITION or COMPOSITION axis, with applicability and fitness (source feature,
+  period, basis, `financial_period_freshness/v1`). Direction never implies level: no producer classifies
+  a leverage or margin level, so those stay `UNAVAILABLE`. One dimension votes once; disagreeing
+  measurements are shown as a conflict. `fundamental_state` is derived from the votes by the unchanged
+  policy, and `fundamental_synthesis` (strengths, weaknesses, improving, deteriorating, transitions,
+  stale, excluded, missing, non-applicable) stays on the record.
+- **Consumed** (official scope 1,507; present → decision after): leverage (D/E) direction 0 → 1,085;
+  NWC direction 0 → 1,085; current-ratio direction 0 → 1,085; `GROWING` 0 → 84 (`CONTRACTING` 132 kept);
+  gross-margin direction 0 → 38 (37 stale); earnings transitions 0 → 82 (77 QoQ, 5 same-quarter YoY).
+  Evidence only: FCF proxy direction 242 (engine: never a decision input), NWC sign 1,172 (descriptive),
+  resilience 2 (composite). Excluded: 5 profitability and 4 net-margin signals labelled after the
+  decision session; 2 cash-conversion signals whose CFO/NI sign is undefined without positive
+  same-period earnings.
+- **Fundamental synthesis** (official): IMPROVING 36 → 344, STABLE 536 → 206, MIXED 535 → 460,
+  DETERIORATING 215 → 314, TURNAROUND 3 → 0, INSUFFICIENT 182 → 183. 550 changed; causes: restored
+  signal 520 (NWC/current ratio 499, growth 28, gross margin 17, transitions 8), within-dimension
+  conflict 111 (D/E against equity/assets), freshness gate 4. The three former TURNAROUNDs were
+  same-quarter YoY transitions from stale periods (as old as 2017→2018); `TURNAROUND` now requires a
+  current transition, and they stay labelled votes.
+- **Downstream** (official): financial composite follows the state; evidence coherence 62 transitions (34 newly CONTRADICTED, fundamentals deteriorating under constructive structure);
+  counter-thesis gains `CURRENT_RATIO_WORSENING` 490, `DEBT_TO_EQUITY_INCREASING` 428,
+  `WORKING_CAPITAL_WORSENING` 384, `EARNINGS_LOSS_WIDENING` 26, `GROSS_MARGIN_COMPRESSION` 16. Evidence
+  classes: FULL 739 → 738, PARTIAL 63 → 64 (one adverse-only record without a deterioration gate
+  resolves INSUFFICIENT under the unchanged policy). Research action posture: 34 transitions under the
+  existing branches (MIXED → DETERIORATING into bearish structure or blocked early watch; conflict
+  removals into HOLD), each attributed to its signal; none unexplained.
+- **Valuation regression.** The evaluated valuation artifact is byte-identical: 738
+  `P/B_CURRENT_RESEARCH`, exact P/B, market cap, P/E/P/S TTM, NCI limitation, VCI verdict, and
+  UNKNOWN-scope `NOT_COMPARABLE` (385) unchanged.
+- **Proof.** Real Daily assembly over byte-copied retained inputs: baseline `488eaf1` reproduces the
+  input-integrity checkpoint (decision, valuation, compact product, map); after equals rerun; zero
+  network events, provider calls, runtime-store reads and write violations.
+  - Proof: `integrated_fundamental_state_consumption_reconciliation/v1:9cca020cd8b78c0d6c4decacc45ff5de8d711fe4a5a522917869e1e5d824e348`.
+  - Integrated Decision: `integrated_investment_decision_product/v1:799833acf4c7302a9cb613fcbab7393eb9e9fc9f3fb19dd595aaf13cb91f369e`.
+  - Outputs (untracked): `operations-review/integrated-fundamental-state-consumption-reconciliation-v1-20260924/`.
+- **Open.** Absolute leverage/margin levels are unclassified (TH1 reads IMPROVING at D/E 35×);
+  working-capital polarity (NWC up = improving) drives most changes; stale-but-usable evidence has no
+  age bound (a 2012 profitability sign still votes); statement freshness is the binding constraint
+  (legacy financial-refresh dependency migration incomplete; vnstock stays disabled).
+- **Authority.** None promoted. M1 stays ACTIVE; no Daily, publication, push or merge.
+
 **Financial V2 analysis-input integrity V1 (2026-09-27, retained-evidence local proof):**
 `FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`.
 This milestone is a consumer-side integrity fix only: no data was acquired, no provider was called,

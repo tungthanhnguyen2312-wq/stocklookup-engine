@@ -1,5 +1,65 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-27 - INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1 (owner-directed; local, not promoted)
+
+Consumer-side semantic contract. The Financial V2 engine, its pinned input authority `2026-09-05.1`,
+the valuation path and the research-action-posture thresholds and branches are unchanged.
+
+Reproduced on retained 2026-09-24: the Integrated Decision's fundamental reader (9160188, 2026-09-02)
+compared a hypothesised vocabulary that the engine (vocabulary fixed de2df6b, 2026-09-01) never
+emitted. Leverage `SAFE`/`STRESSED` has no producer at all; growth `EXPANDING`/`ACCELERATING`, a bare
+`TURNAROUND`, and un-prefixed `IMPROVING`/`WORSENING` trajectories never matched `GROWING`,
+`LOSS_TO_PROFIT`/`LOSS_NARROWED`/`LOSS_WIDENED`, `GROSS_MARGIN_*` or `WORKING_CAPITAL_*`. The
+operational bridge reported turned-to-loss / loss-widened earnings as growth `CONTRACTING`.
+
+Decision (`fundamental_signal_consumption/v1`, `fundamental_signal_consumption_contract.py`):
+
+- **One adapter, explicit axes.** Every consumed producer state maps, by the producer's own
+  vocabulary, to one signal on LEVEL, DIRECTION, TRANSITION or COMPOSITION. Any other value is
+  `UNKNOWN` and never votes. Each signal keeps its producer field/value, applicability (the
+  producer's entity gating) and fitness: qualification, source feature, as-of period, basis and
+  `financial_period_freshness/v1`. The compact product carries each feature's categorical
+  `semantic_transition` and `growth_basis` (never a value) so the source is exact.
+- **Direction never implies level.** A level is asserted only where a producer classifies one
+  (profitability sign; cash conversion over positive same-period earnings). No producer classifies a
+  leverage or margin level; those stay `UNAVAILABLE` with a reason. A stressed level and an improving
+  direction coexist.
+- **Transitions stay transitions.** Negative-base sign transitions keep their source feature and
+  basis and never become growth; growth consensus reads positive-base features only. `TURNAROUND`
+  requires a `CURRENT` same-quarter YoY or TTM `LOSS_TO_PROFIT` (the engine's own
+  `TURNAROUND_CONTEXT` basis): it asserts a current event. A QoQ or stale transition is a labelled vote.
+- **Freshness.** A period after the decision session, or no period, never enters the synthesis; a
+  stale-but-usable signal votes and is labelled; within a dimension a current measurement supersedes a
+  stale one.
+- **One dimension, one vote.** Correlated measurements (equity/assets and debt/equity; NWC and current
+  ratio; net and gross margin) vote once when they agree; disagreement is shown as a conflict and does
+  not vote. Codes of both sides stay visible.
+- **Evidence only**, by producer contract: FCF proxy direction, NWC sign, the resilience composite and
+  securities composition trajectories (no producer polarity).
+- **`fundamental_state` is derived, not replaced.** The standing policy runs over dimension votes
+  (TURNAROUND; DETERIORATING = adverse > favorable with loss-making, contracting growth or worsening
+  capital structure; IMPROVING/STABLE = favorable only; MIXED = both; else INSUFFICIENT). The record
+  keeps `fundamental_synthesis`; the FUNDAMENTAL axis and decision input carry its components; the
+  bridge selection uses the same session-gated predicate.
+
+Retained proof
+`integrated_fundamental_state_consumption_reconciliation/v1:9cca020cd8b78c0d6c4decacc45ff5de8d711fe4a5a522917869e1e5d824e348`
+(official scope 1,507; baseline 488eaf1 reproduced exactly):
+
+- **Consumed.** Leverage, NWC and current-ratio direction 0 → 1,085 each; `GROWING` 0 → 84; gross-margin
+  direction 0 → 38; earnings transitions 0 → 82.
+- **Synthesis.** 550 `fundamental_state` changes (restored signal 520, within-dimension conflict 111,
+  freshness gate 4); TURNAROUND 3 → 0 (all stale transitions).
+- **Posture.** 34 transitions, each attributed to the restored or conflicting signal; none unexplained.
+- **Valuation.** Evaluated valuation byte-identical (P/B 738, market cap, exact P/B, P/E/P/S TTM).
+- **Guards.** Zero network events, provider calls and write violations; after equals rerun.
+
+Open owner-policy items (not decided here): a governed absolute leverage/margin level classification;
+the working-capital polarity (NWC growth read as improving) that drives most transitions; an age
+bound for stale-but-usable evidence; adverse-only evidence without a deterioration gate resolving
+INSUFFICIENT. `PROFIT_TO_LOSS` is unreachable in the engine and flow bridge (sign classes only when
+the prior value is <= 0); a profit-to-loss swing is ordinary growth below -100%.
+
 ## 2026-09-27 - FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1 (owner-directed; local, not promoted)
 
 Retained-evidence integrity only: no acquisition, no provider call, no pinned-evidence change.

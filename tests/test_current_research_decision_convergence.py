@@ -102,10 +102,15 @@ def _tactical(eligible: bool = True) -> dict:
 
 
 def _financial(*, current_research_ready: bool = True) -> dict:
-    return {"status": "AVAILABLE", "profitability_state": "PROFITABLE", "growth_state": "EXPANDING",
-            "analysis_family": "INDUSTRIAL", "as_of_financial_period": "2026-Q2",
+    # Engine vocabulary: GROWING (never the hypothesised EXPANDING), with each state's source feature
+    # and period, which the fundamental signal contract gates against the decision session.
+    return {"status": "AVAILABLE", "profitability_state": "PROFITABLE", "growth_state": "GROWING",
+            "analysis_family": "INDUSTRIAL_FINANCIAL_ANALYSIS", "issuer_type": "corporate",
+            "as_of_financial_period": "2026-Q2",
             "current_research_ready": current_research_ready,
-            "feature_fitness": {"net_margin": {"fitness": "READY", "reason_codes": []},
+            "feature_fitness": {"net_income_sign": {"fitness": "READY", "reason_codes": [], "as_of_period": "2026-Q2"},
+                                "revenue_qoq": {"fitness": "READY", "reason_codes": [], "as_of_period": "2026-Q2"},
+                                "net_margin": {"fitness": "READY", "reason_codes": []},
                                 "equity_yoy": {"fitness": "RESEARCH_PROXY", "reason_codes": ["SAME_NATIVE_SERIES_ONLY"]},
                                 "bank_asset_quality": {"fitness": "NOT_APPLICABLE", "reason_codes": []},
                                 "working_capital_ratio": {"fitness": "BLOCKED_BY_EVIDENCE",
@@ -456,7 +461,8 @@ def test_execution_liquidity_blocker_does_not_erase_research_liquidity() -> None
 def test_missing_specialist_metric_does_not_erase_unrelated_valid_fundamental_metrics() -> None:
     dim = _decision(financial=_financial(), disposition=CURRENT)["current_research_decision_input"]["dimensions"]["FUNDAMENTAL"]
     assert dim["state"] == decision_input.AVAILABLE and dim["authority"] == decision_input.RESEARCH_QUALIFIED
-    assert dim["metrics"]["qualified"] == ["net_margin"] and dim["metrics"]["proxy"] == ["equity_yoy"]
+    assert dim["metrics"]["qualified"] == ["net_income_sign", "net_margin", "revenue_qoq"]
+    assert dim["metrics"]["proxy"] == ["equity_yoy"]
     assert dim["metrics"]["non_applicable"] == ["bank_asset_quality"]
     assert dim["metrics"]["blocked"] == {"working_capital_ratio": ["BLOCKED_BY_EVIDENCE", "MISSING_POINT_IN_TIME_CURRENT_ASSETS"]}
 

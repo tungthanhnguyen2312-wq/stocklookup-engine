@@ -966,7 +966,7 @@ def build_enrichment_components(
             fa_product = financial_session_artifact["financial_analysis_product"]
             candidates = sorted(
                 ticker for ticker, fa_record in (fa_product.get("records") or {}).items()
-                if integrated_contract.operational_fundamental_bridge_eligible(fa_record)
+                if integrated_contract.operational_fundamental_bridge_eligible(fa_record, decision_session=session)
             )
             operational_integration = operational_fundamental.build_daily_artifact(
                 session=session, candidate_tickers=candidates,

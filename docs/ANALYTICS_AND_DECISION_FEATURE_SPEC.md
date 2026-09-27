@@ -425,6 +425,54 @@ codes. Rules that are not negotiable:
   `action_posture_gated_by_current_evidence` marks records whose posture waits on current
   technical evidence while financial research evidence remains.
 
+### 6.5 Fundamental signal consumption (`fundamental_signal_consumption/v1`)
+
+Added by `INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1` (2026-09-27, local, not
+promoted). `fundamental_signal_consumption_contract.py` is the one adapter from the fundamental
+producers (the Financial V2 compact product and the operational bridge's `financial_context`) to
+the Integrated Decision. Each producer state becomes one signal on exactly one axis:
+
+| Axis | Meaning | Examples |
+|---|---|---|
+| LEVEL | An absolute condition, only where a producer classifies one | profitability `HEALTHY`/`STRESSED`; cash conversion |
+| DIRECTION | Change, never quality | growth, net/gross margin, equity/assets, debt/equity, NWC, current ratio |
+| TRANSITION | Negative-base earnings sign transition, never growth | `LOSS_TO_PROFIT`, `LOSS_NARROWED`, `LOSS_WIDENED`, `PROFIT_TO_LOSS` |
+| COMPOSITION | Mix trajectory with no producer polarity | securities FVTPL / margin-lending / brokerage mix |
+
+Each signal keeps its producer field and value, applicability (`APPLICABLE` / `NON_APPLICABLE` /
+`UNRESOLVED`, from the producer's own entity gating) and fitness: qualification, source feature,
+as-of period, basis and `financial_period_freshness/v1` status. Rules that are not negotiable:
+
+- **Direction never implies level.** No producer classifies an absolute leverage or margin level,
+  so those levels stay `UNAVAILABLE` (`NO_PRODUCER_*_LEVEL_CLASSIFICATION`); an improving
+  debt/equity ratio is never a safe debt level. A stressed level and an improving direction are
+  carried together, never collapsed.
+- **Transitions stay transitions.** A sign transition names its source feature and basis. Only a
+  `CURRENT` same-quarter YoY or TTM `LOSS_TO_PROFIT` is the `TURNAROUND` state (the engine's own
+  `TURNAROUND_CONTEXT` basis; `TURNAROUND` asserts a current event). A sequential (QoQ) flip or a
+  stale transition is a labelled transition vote. Growth consensus reads positive-base growth
+  features only.
+- **Unknown stays unknown.** A value outside a producer's vocabulary is `UNKNOWN` and never votes.
+- **Freshness.** A period after the decision session, or none, never enters the synthesis.
+  `STALE_BUT_RESEARCH_USABLE` signals may vote, labelled per signal and in `stale_votes`; within
+  one dimension a `CURRENT` measurement supersedes a stale one.
+- **One dimension, one vote.** Dimensions are profitability, growth, margins, cash quality, capital
+  structure, liquidity and the bank families. Agreeing measurements (equity/assets and
+  debt/equity; NWC and current ratio; net and gross margin) vote once; disagreeing ones are shown
+  as a conflict and do not vote. Their reason codes stay visible either way.
+- **Evidence only.** The FCF proxy direction (the engine declares it never affects decisions), the
+  net-working-capital sign (descriptive), the resilience composite (it restates other signals) and
+  securities composition trajectories are shown, never voted. A CFO/net-income sign is a cash
+  level only over positive same-period earnings.
+- **`fundamental_state` is derived, not replaced.** The standing policy runs over dimension votes:
+  `TURNAROUND` (qualified transition); `DETERIORATING` (more adverse than favorable votes with
+  profitability `STRESSED`, growth `WORSENING` or capital structure `WORSENING`); `IMPROVING`
+  (favorable only, with growth, margins or liquidity improving); `STABLE` (favorable only);
+  `MIXED` (both); otherwise `INSUFFICIENT`. The record carries `fundamental_synthesis` (strengths,
+  weaknesses, improving, deteriorating, transitions, context, stale, excluded, missing,
+  non-applicable, derivation) beside it; the FUNDAMENTAL axis and decision input carry compact
+  components. Posture thresholds and branches are unchanged.
+
 ---
 
 ## 7. UI / Dashboard freeze
