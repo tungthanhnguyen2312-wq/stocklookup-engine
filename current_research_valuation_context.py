@@ -16,7 +16,7 @@ from current_market_sector_leadership_context import _percentile
 import monetary_basis_contract as basis_contract
 from market_wide_current_valuation_input_scaleout import RESEARCH_SHARE_AUTHORITIES, _applicability, _market_cap_monetary_basis
 from operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
-from opportunity_axis_freshness import UNAVAILABLE, axis_is_research_usable, classify_axis_freshness
+from opportunity_axis_freshness import UNAVAILABLE, axis_is_research_usable, classify_axis_freshness, completed_quarter_lag
 from sector_relative_research_context import MIN_COHORT_MEMBERS
 
 CONTRACT_VERSION = "current_research_valuation_context/v1"
@@ -381,18 +381,12 @@ def readiness_period_blocker(reporting_period: Any, decision_session: str | None
     """
     if not decision_session:
         return None
-    match = re.fullmatch(r"(\d{4})-Q([1-4])", str(reporting_period or ""))
-    if not match:
+    lag, _, blocker = completed_quarter_lag(reporting_period, decision_session)
+    if blocker == "FINANCIAL_SOURCE_PERIOD_UNRESOLVED":
         return "CALCULATION_READINESS_PERIOD_UNRESOLVED"
-    period_index = int(match[1]) * 4 + int(match[2])
-    day = date.fromisoformat(str(decision_session)[:10])
-    quarter = (day.month - 1) // 3 + 1
-    session_index = day.year * 4 + quarter
-    quarter_end = date(day.year, quarter * 3, calendar.monthrange(day.year, quarter * 3)[1])
-    last_completed = session_index if day >= quarter_end else session_index - 1
-    if period_index > last_completed:
+    if blocker:
         return "CALCULATION_READINESS_PERIOD_AFTER_DECISION_SESSION"
-    if session_index - period_index > MAX_COMPLETED_QUARTER_LAG:
+    if lag > MAX_COMPLETED_QUARTER_LAG:
         return "CALCULATION_READINESS_PERIOD_STALE"
     return None
 
@@ -722,10 +716,21 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
     }
 
 
+#: A statement scope the source never labelled. Two such rows are not proven to share a
+#: consolidated/separate basis, so they never enter a cross-issuer peer cohort; the row's own
+#: value stays usable (FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1).
+UNPROVEN_STATEMENT_SCOPES = frozenset({None, "", "unknown", "UNKNOWN"})
+SCOPE_NOT_PEER_COMPARABLE = "STATEMENT_SCOPE_UNKNOWN_NOT_PEER_COMPARABLE"
+
+
+def _scope_blocks_peers(method: Mapping[str, Any]) -> bool:
+    return "statement_scope" in method and method.get("statement_scope") in UNPROVEN_STATEMENT_SCOPES
+
+
 def _peer_key(row: Mapping[str, Any], method: Mapping[str, Any]) -> tuple[Any, ...] | None:
     if method.get("status") not in {"RESEARCH_USABLE", "READY"} or not _numeric(method.get("value")):
         return None
-    if method.get("applicability") != APPLICABLE:
+    if method.get("applicability") != APPLICABLE or _scope_blocks_peers(method):
         return None
     periods = tuple(method.get("input_periods") or [])
     latest = periods[-1] if periods else method.get("period_basis")
@@ -755,7 +760,9 @@ def attach_peer_relative(rows: Mapping[str, Mapping[str, Any]]) -> dict[str, Any
             if key is None:
                 relatives[method_id] = {
                     "status": "NOT_COMPARABLE",
-                    "reason": method.get("status") if method.get("status") != "RESEARCH_USABLE" else "INCOMPATIBLE_OR_UNAVAILABLE_BASIS",
+                    "reason": (method.get("status") if method.get("status") != "RESEARCH_USABLE"
+                               else SCOPE_NOT_PEER_COMPARABLE if _scope_blocks_peers(method)
+                               else "INCOMPATIBLE_OR_UNAVAILABLE_BASIS"),
                     "peer_count": 0, "peer_median": None, "percentile": None,
                     "premium_or_discount_to_peer_median": None,
                     "methodology": "same_method_same_basis_peer_cohort/v1",
@@ -922,7 +929,7 @@ def _engine_peer_key(cohort_id: str, feature: Mapping[str, Any], feature_id: str
         return None
     periods = tuple(feature.get("period_identity") or [])
     latest = periods[-1] if periods else None
-    if not latest:
+    if not latest or not feature.get("scope") or any(scope in UNPROVEN_STATEMENT_SCOPES for scope in feature["scope"]):
         return None
     return (feature_id, cohort_id, feature.get("method"), tuple(feature.get("scope") or []),
             feature.get("currency"), feature.get("scale"), latest)
@@ -958,8 +965,11 @@ def attach_engine_fundamental_peers(engine_records: Mapping[str, Mapping[str, An
             feature = _engine_feature(record, feature_id)
             key = _engine_peer_key(cohort_id, feature, feature_id)
             if key is None:
+                scope_unproven = (feature.get("fitness") == "READY" and _numeric(feature.get("value"))
+                                  and any(scope in UNPROVEN_STATEMENT_SCOPES for scope in (feature.get("scope") or [None])))
                 relatives[feature_id] = {
-                    "status": "NOT_COMPARABLE", "reason": list(feature.get("reason_codes") or ["FEATURE_NOT_COMPARABLE"]),
+                    "status": "NOT_COMPARABLE",
+                    "reason": [SCOPE_NOT_PEER_COMPARABLE] if scope_unproven else list(feature.get("reason_codes") or ["FEATURE_NOT_COMPARABLE"]),
                     "peer_count": 0, "cohort_id": cohort_id, "cohort_level": cohort_level,
                     "method": feature.get("method"), "minimum_peer_count": MIN_COHORT_MEMBERS,
                 }

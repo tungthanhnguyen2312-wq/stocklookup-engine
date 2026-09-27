@@ -19,7 +19,7 @@
     "state": "ACTIVE"
   },
   "queued_next": [
-    "FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1"
+    "INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1"
   ],
   "milestones": [
     {
@@ -2085,7 +2085,7 @@
       "state": "COMPLETE_LOCAL",
       "narrative_disposition": "COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED / OWNER_REVIEW_FOR_SEQUENCING_WITH_M1",
       "starting_checkpoint": "36e85255dd77d8476800e51f69f920f90354aa0b",
-      "checkpoint": "HEAD",
+      "checkpoint": "df6c01882989450ce1293c6962131fe77409cbba",
       "dependencies": [],
       "unlocks": [],
       "authority_effect": "NONE / CURRENT_RESEARCH_FITNESS_FOR_USE_AND_EXPLAINABILITY_ONLY",
@@ -2100,7 +2100,7 @@
       "state": "COMPLETE_LOCAL",
       "narrative_disposition": "COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED",
       "starting_checkpoint": "df6c01882989450ce1293c6962131fe77409cbba",
-      "checkpoint": "HEAD",
+      "checkpoint": "4c46328ad1949c9643afee746eacabf0c16745c8",
       "dependencies": [],
       "unlocks": [],
       "authority_effect": "NONE / RESEARCH_CONTRACT_QUALIFIED_MONETARY_BASIS_ONLY",
@@ -2112,18 +2112,33 @@
     },
     {
       "milestone_id": "FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1",
+      "state": "COMPLETE_LOCAL",
+      "narrative_disposition": "COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED",
+      "starting_checkpoint": "4c46328ad1949c9643afee746eacabf0c16745c8",
+      "checkpoint": "HEAD",
+      "dependencies": [],
+      "unlocks": [],
+      "authority_effect": "NONE",
+      "owner_authorized": true,
+      "source_doc": "Owner-issued FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1 directive (2026-09-27): reproduce and repair Financial V2 Current Research analysis-input integrity on retained evidence only; P/B as regression surface; no acquisition. docs/DECISIONS.md 2026-09-27.",
+      "state_history": [],
+      "owner_override": "OWNER_AUTHORIZATION_2026_09_27_FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1",
+      "notes": "Branch feature/financial-v2-analysis-input-integrity-v1 over 4c46328. Consumer-side only: pinned Financial V2 input authority 2026-09-05.1 unchanged (the recorded new-authority requirement proved unnecessary; no retained fact changed). Defects reproduced on retained 2026-09-24: source_file-keyed engine series split bridge from raw quarters (gross margin/FCF 0 market-wide), bridge relabelled partial operands provider_reported, composed debt lost lineage. YTD YoY is evidence-absent, not a join defect. Official scope (1,507): gross margin 0->1,212, FCF proxy 0->262, D/E 0->1,172; OCF sign 271->264 fail-closed. Zero posture transitions; fundamental_state and evidence classes unchanged. P/B 738 byte-identical; UNKNOWN-scope P/B no longer peer-compared (peer-ready 728->347). Freshness explicit (CURRENT 1,132 / STALE_BUT_RESEARCH_USABLE 185 / UNAVAILABLE 8). Parent-attributable P/B (NCI metric) and currency-aware citation handling from the original NEXT note are not part of this owner scope and remain open. M1 remains ACTIVE. No Daily, provider call, publication, push, merge or authority promotion."
+    },
+    {
+      "milestone_id": "INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1",
       "state": "NEXT",
-      "narrative_disposition": "RECORDED_ONLY / NOT_STARTED / NEW_PINNED_FINANCIAL_V2_INPUT_AUTHORITY_REQUIRED",
+      "narrative_disposition": "RECORDED_ONLY / NOT_STARTED / OWNER_POLICY_DECISION_REQUIRED",
       "starting_checkpoint": null,
       "checkpoint": null,
       "dependencies": [],
       "unlocks": [],
-      "authority_effect": "NONE_PENDING_EVIDENCE_REVIEW",
+      "authority_effect": "NONE_PENDING_OWNER_POLICY_DECISION",
       "owner_authorized": false,
-      "source_doc": "CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1 directive section 9 (2026-09-27): record only, do not start.",
+      "source_doc": "FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1 finding (2026-09-27): record only, do not start.",
       "state_history": [],
       "owner_override": null,
-      "notes": "Same-provider Financial V2 analysis integrity: bridge source-file identity prevents gross-margin/FCF/YTD pairings; composed debt facts lack lineage; parent-attributable P/B lacks non-controlling-interests metric; non-VND citation conflicts need currency-aware fact handling. Requires a new pinned input authority version, never in-place edits. Recorded only; no work started."
+      "notes": "integrated_investment_decision_product.evaluate_fundamental_direction reads SAFE/STRESSED leverage, ACCELERATING/EXPANDING growth, IMPROVING/WORSENING gross-margin and working-capital trajectories and TURNAROUND, while financial_analysis_context/v2 emits IMPROVING/WORSENING/STABLE leverage direction, GROWING, GROSS_MARGIN_*, WORKING_CAPITAL_* and LOSS_TO_PROFIT/LOSS_NARROWED/LOSS_WIDENED. On retained 2026-09-24 (attempted engine cohort) 1,160 leverage, 1,160 working-capital, 109 GROWING, 45 gross-margin and 120 turnaround states never reach fundamental_state. Closing it changes fundamental_state and possibly posture, so the mapping (direction vs level semantics) is an owner policy decision; thresholds stay unchanged. Recorded only; no work started."
     }
   ],
   "blocked_capabilities": [

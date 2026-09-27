@@ -15,7 +15,12 @@ from collections import Counter
 import re
 from typing import Any, Iterable, Mapping
 
+from operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
+from opportunity_axis_freshness import STALE_BUT_RESEARCH_USABLE, classify_financial_period_freshness
+
 CONTRACT_VERSION = "current_research_decision_input/v1"
+#: Every market-wide count this contract emits is over all Integrated Decision records.
+COVERAGE_DENOMINATOR = "ATTEMPTED_COHORT"
 
 AVAILABLE = "AVAILABLE"
 PARTIAL = "PARTIAL"
@@ -142,8 +147,14 @@ def _technical(record: Mapping[str, Any], disposition: Mapping[str, Any] | None,
     }
 
 
+def _period_freshness(period: Any, session: str) -> dict[str, Any]:
+    return classify_financial_period_freshness(source_period=period, decision_session=session,
+                                               maximum_completed_quarter_lag=MAX_COMPLETED_QUARTER_LAG)
+
+
 def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
-                 operational_context: Mapping[str, Any] | None, entity: Mapping[str, Any]) -> dict[str, Any]:
+                 operational_context: Mapping[str, Any] | None, entity: Mapping[str, Any],
+                 session: str) -> dict[str, Any]:
     financial = financial or {}
     axis = (record.get("evidence_axes") or {}).get("FUNDAMENTAL") or {}
     state = record.get("fundamental_state")
@@ -160,6 +171,8 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
         periods = sorted({period for item in (bridge.get("usable_features") or {}).values()
                           for period in (item.get("input_periods") or [])})
         as_of = periods[-1] if periods else None
+        metric_periods = {key: max(item.get("input_periods") or [None], key=str)
+                          for key, item in (bridge.get("usable_features") or {}).items()}
         authority = RESEARCH_PROXY
         method = _OPERATIONAL_BRIDGE_CONTRACT
     else:
@@ -170,8 +183,15 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
                    for key, item in sorted(fitness.items())
                    if (item or {}).get("fitness") not in ("READY", "RESEARCH_PROXY", "NOT_APPLICABLE")}
         as_of = financial.get("as_of_financial_period")
+        metric_periods = {key: (fitness.get(key) or {}).get("as_of_period") for key in qualified + proxy}
         authority = RESEARCH_QUALIFIED if financial.get("current_research_ready") is True else RESEARCH_PROXY
         method = axis.get("method") or "financial_analysis_product_integration/v1"
+    # Periodic evidence is labelled, never dropped: a valid metric beyond the completed-quarter
+    # window stays in its list and is named here as stale-but-usable research context.
+    freshness = _period_freshness(as_of, session)
+    freshness["stale_but_research_usable_metrics"] = sorted(
+        key for key, period in metric_periods.items()
+        if period and _period_freshness(period, session)["freshness_status"] == STALE_BUT_RESEARCH_USABLE) if available else []
     if operational_context is None:
         bridge_state = "NOT_CONSULTED"
     elif bridge_applied:
@@ -197,6 +217,7 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
         "entity_applicability": dict(entity),
         "analysis_family": financial.get("analysis_family"),
         "as_of_financial_period": as_of,
+        "freshness": freshness,
         "metrics": {"qualified": qualified if available else [], "proxy": proxy if available else [],
                     "non_applicable": non_applicable, "blocked": blocked},
         "reason_codes": reasons,
@@ -376,7 +397,7 @@ def build_ticker_decision_input(
     dimensions = {
         "MARKET": _market(record, disposition_record, session),
         "TECHNICAL": _technical(record, disposition_record, sector_context),
-        "FUNDAMENTAL": _fundamental(record, financial_record, operational_context, entity),
+        "FUNDAMENTAL": _fundamental(record, financial_record, operational_context, entity, session),
         "VALUATION": _valuation(record, valuation_record, entity),
         "CORPORATE": _corporate(record),
         "LIQUIDITY": _liquidity(record, liquidity_record),
@@ -424,6 +445,7 @@ def build_ticker_decision_input(
                 "evidence_currency": record.get("evidence_currency"),
                 "technical_feature_as_of_session": (disposition_record or {}).get("feature_as_of_session"),
                 "financial_as_of_period": dimensions["FUNDAMENTAL"]["as_of_financial_period"],
+                "financial_freshness_status": dimensions["FUNDAMENTAL"]["freshness"]["freshness_status"],
                 "corporate_evidence_session": dimensions["CORPORATE"]["evidence_session"],
             },
             "warnings": _codes(record.get("material_uncertainties")),
@@ -445,6 +467,11 @@ def coverage(records: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     inputs = [record.get("current_research_decision_input") or {} for record in records.values()]
     return {
         "contract_version": CONTRACT_VERSION,
+        "denominator": COVERAGE_DENOMINATOR,
+        "denominator_count": len(inputs),
+        "fundamental_freshness_distribution": dict(sorted(Counter(
+            str((((item.get("dimensions") or {}).get("FUNDAMENTAL") or {}).get("freshness") or {}).get("freshness_status"))
+            for item in inputs).items())),
         "evidence_class_distribution": {name: sum(item.get("evidence_class") == name for item in inputs)
                                         for name in EVIDENCE_CLASSES},
         "dimension_state_distribution": {

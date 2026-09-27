@@ -1,5 +1,79 @@
 # Stock Lookup — Operational State
 
+**Financial V2 analysis-input integrity V1 (2026-09-27, retained-evidence local proof):**
+`FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`.
+This milestone is a consumer-side integrity fix only: no data was acquired, no provider was called,
+and the pinned Financial V2 input authority `2026-09-05.1` is unchanged.
+
+Each count below names its population: attempted cohort 1,683; official research scope 1,507;
+priced official scope 842.
+
+- **What was wrong.** The engine keyed its series on `source_file`. Since the 09-05 flow-bridge
+  activation, that split bridge quarters from raw quarters of the same retained statement. The
+  bridge also relabelled `partial` operands as `provider_reported`, and registry-composed debt
+  lost its lineage.
+- **What governs the input now.** Financial V2 inputs join on `financial_v2_semantic_observation_key/v1`:
+  ticker, provider, scope, currency, scale and statement family. `source_file` is kept as
+  provenance only. Repeated observations collapse deterministically, and conflicting values fail
+  closed.
+- **Recovered features** (official scope, attempted cohort in parentheses):
+
+  | Feature | Before → after |
+  |---|---|
+  | Gross margin | 0 → 1,212 (1,283) |
+  | Gross-margin direction | 0 → 38 (45) |
+  | FCF proxy | 0 → 262 (319) |
+  | FCF proxy direction | 0 → 242 (284) |
+  | D/E and D/A | 0 → 1,172 each (1,276) |
+  | D/E direction | 0 → 1,085 (1,160) |
+
+  1,259 official corporate issuers gained at least one feature. Composed debt is bound by exact
+  component linkage (9,936 facts).
+- **Fail-closed reductions** (`partial` operands no longer pass the engine gate):
+  - OCF sign 271 → 264;
+  - OCF TTM YoY 179 → 169;
+  - CFO/NI 8 → 4 (FIR's 32× and KTT's 707% margin came from partial rows).
+- **Still blocked.** YTD YoY stays 0: no retained revenue or net-income row carries YTD
+  semantics, so this is not a join defect. P/E TTM and P/S TTM statuses and values are unchanged.
+- **Decision impact.** Research action posture: zero transitions. `fundamental_state`, evidence
+  classes and the decision-readiness map are unchanged:
+  - official scope: FULL 739, PARTIAL 63, TECHNICAL 40, FINANCIAL 523, INSUFFICIENT 142;
+  - priced official scope: FULL 739.
+
+  Restored features reach the decision input's qualified-metric lists and own-history context,
+  and 21 own-history states moved. They do not reach `fundamental_state`: the Integrated
+  Decision's synthesis vocabulary (`SAFE`/`STRESSED`, `EXPANDING`, `IMPROVING`) never matches
+  the engine's direction values. That gap is recorded, not fixed here, because closing it is a
+  policy decision.
+- **P/B regression.** All 738 `P/B_CURRENT_RESEARCH` rows are byte-identical (353 consolidated,
+  385 unknown scope). NCI remains included and the VCI balance-sheet verdict is unchanged. Market
+  cap and exact P/B show zero differences.
+  - UNKNOWN-scope rows had been peer-compared with each other. They are now
+    `STATEMENT_SCOPE_UNKNOWN_NOT_PEER_COMPARABLE`, so P/B peer-ready moves 728 → 347.
+  - As a result, 346 valuation rows move to "without peer context", 94 lose the expensive-peer
+    counter-thesis tag, and 50 financial-composite labels change.
+  - Valuation `AVAILABLE` stays 739.
+- **Freshness.** Freshness is now explicit in the FUNDAMENTAL dimension (official scope, 1,325
+  with fundamentals available):
+  - `CURRENT` 1,132, within four completed quarters;
+  - `STALE_BUT_RESEARCH_USABLE` 185, with periods back to 2012, labelled and never dropped;
+  - `UNAVAILABLE` 8, native labels 2026-Q3/Q4 after the decision session (non-calendar fiscal
+    labels).
+- **Proof.** Real Daily assembly over byte-copied retained inputs, with baseline `4c46328`, after
+  and rerun under the write guard and a network audit. The baseline reproduces the P/B
+  checkpoint decision, valuation and map exactly. There were zero network events, provider calls,
+  runtime-store reads and write violations, and the after and rerun identities are equal.
+  - Proof identity:
+    `financial_v2_analysis_input_integrity_proof/v1:051dd106d5d2ac78429b48d47b351c70f677284fb57ea38d82fa1d2dc9d5cdbe`.
+  - Integrated Decision:
+    `integrated_investment_decision_product/v1:69c791d63ae0d8f5cc21f54f76bf0611aa75bd330bdabfce27598fe40d56756f`.
+  - Engine: `financial_analysis_context/v2:62572bfc5aceb8833e4752ae76796f99828c6b309ea91d2b926c71a0035d72fa`.
+  - Capability map:
+    `current_research_capability_map/v1:9d1a1213483f2ecc5f19930d6f4433deb54d52a7f0793c0559472771c81dd266`.
+  - Outputs (untracked): `operations-review/financial-v2-analysis-input-integrity-v1-20260924/`.
+- **Authority.** None promoted. M1 stays ACTIVE, and no Daily, publication, push or merge took
+  place.
+
 **Current Research book-value valuation V1 (2026-09-27, retained-evidence local proof):**
 `CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`.
 The VCI balance-sheet monetary shape qualifies for VND-unit research use from 13 exact or

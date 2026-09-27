@@ -132,6 +132,21 @@ closeout facts, not a license to freeze those exact numbers forever.
   KBS-income / VCI-balance-sheet split; mixed-provider ROA is `RESEARCH_PROXY`;
   `VCI_PERIOD_DURATION_REMAINS_UNKNOWN`; FCF is a provider-native signed proxy,
   not authoritative free cash flow.
+- Input identity (`financial_v2_semantic_observation_key/v1`, 2026-09-27): engine series
+  join on ticker, provider, statement scope, currency, scale and statement family, never on
+  `source_file`, which stays provenance on every feature. One series key, metric, period and
+  period semantic is one observation: equal repeats collapse deterministically, different
+  values drop that period (fail closed). Bridge-qualified quarters keep their operands' own
+  source status (a `partial` operand is never engine-READY) and real payload provenance.
+  A registry-composed fact (e.g. `total_interest_bearing_debt`) regains lineage only by
+  exact component linkage (`exact_component_observation_linkage/v1`).
+- Freshness: the Current Research FUNDAMENTAL dimension carries
+  `financial_period_freshness/v1` in the `opportunity_axis_freshness` vocabulary. Within
+  `MAX_COMPLETED_QUARTER_LAG` it is `CURRENT`; beyond it valid evidence stays
+  `STALE_BUT_RESEARCH_USABLE` with its stale metrics named, never dropped or rewritten.
+- Peers: a row whose statement scope was never labelled (`unknown`) keeps its own
+  research value but never enters a cross-issuer peer cohort
+  (`STATEMENT_SCOPE_UNKNOWN_NOT_PEER_COMPARABLE`).
 
 ### 3.2 Valuation and peer context
 

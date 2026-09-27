@@ -1,5 +1,86 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-27 - FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1 (owner-directed; local, not promoted)
+
+Retained-evidence integrity only: no acquisition, no provider call, no pinned-evidence change.
+The pinned Financial V2 input authority (`2026-09-05.1`) stays as it is. The earlier NEXT note
+said this work would need a new authority version, but no retained fact changes here. Every
+fix is in how the engine consumes the pinned rows.
+
+Reproduced on the retained 2026-09-24 inputs:
+
+- **Defect 1: path identity in the join.** `financial_analysis_engine_v2._source_key` keyed
+  series on `source_file`. Since the 09-05 flow-bridge activation, bridge rows carried the adapter
+  name `qualified_standalone_flow_bridge/v2`, while `gross_profit` and `capital_expenditure`
+  stayed raw rows of the same retained statement file. Same-statement pairs therefore never met.
+  - Gross margin, gross-margin direction, the FCF proxy and its direction went to zero
+    market-wide.
+  - Without the bridge they are 1,283 / 45 / 319 / 284, so the attribution is exact.
+  - Every raw (ticker, provider, statement family) has exactly one retained file, and no
+    duplicate semantic observations exist. `source_file` therefore never discriminated between
+    raw rows.
+- **Defect 2: status relabelling.** `engine_rows_from_artifact` stamped every bridge quarter
+  `provider_reported`, admitting `partial` operands the engine gate rejects:
+  - 102 VCI OCF quarters marked `cash_flow_period_attribution_unverifiable`;
+  - two concept-substituted KBS revenue rows (KTT's net margin read 7.07).
+- **Defect 3: lineage lost on composed facts.** Registry-composed facts lose
+  provider/file/sha in the semantic projection, so the 9,936 value-bearing
+  `total_interest_bearing_debt` rows were never usable for D/E. Every one of them has exact
+  component linkage.
+- **Not reproduced: YTD YoY.** No retained revenue or net-income row carries YTD semantics,
+  with or without the bridge. It stays blocked by evidence.
+
+Decision (`financial_v2_semantic_observation_key/v1`):
+
+- **Series key.** Engine series join on ticker, provider, statement scope, currency, scale and
+  statement family. Cross-statement arithmetic uses the representation without the family.
+  `source_file` is provenance only.
+- **One observation per key.** One key, metric, period and period semantic is one observation.
+  Equal repeats collapse to the lowest fact id, so results do not depend on row order. Different
+  values drop that period (`SEMANTIC_OBSERVATION_VALUE_CONFLICT_UNRECONCILED`).
+- **Bridge rows.** They keep their weakest operand status, statement family and real payload
+  provenance, and name the adapter in `lineage_method`.
+- **Composed facts.** A registry-composed fact regains lineage only by exact linkage
+  (`exact_component_observation_linkage/v1`). All of these must hold:
+  - every component is present once and usable;
+  - all components share one provider, payload, family, scope, semantic and unit with the
+    composed fact;
+  - the composed fact's observation ids equal the components' union;
+  - the component values reproduce its value.
+
+  Anything else stays unbound.
+- **Peers.** A row with an unlabelled (`unknown`) statement scope keeps its research value but
+  never enters a cross-issuer peer cohort (`STATEMENT_SCOPE_UNKNOWN_NOT_PEER_COMPARABLE`). This
+  applies to the P/B research method and to engine fundamental peers. Before this change,
+  UNKNOWN-scope P/B rows were never pooled with consolidated ones, but they were pooled with each
+  other.
+- **Freshness.** The Current Research FUNDAMENTAL dimension carries `financial_period_freshness/v1`
+  in the existing `opportunity_axis_freshness` vocabulary and governed four-completed-quarter
+  window (`readiness_period_blocker` now delegates to the same lag function). Stale valid
+  evidence is labelled `STALE_BUT_RESEARCH_USABLE` with its metrics named; it is never dropped or
+  demoted. Periods labelled after the decision session are `UNAVAILABLE`.
+- **Denominators.** Every market-wide count names its population: `ATTEMPTED_COHORT`,
+  `OFFICIAL_RESEARCH_SCOPE` or `PRICED_OFFICIAL_SCOPE`.
+
+The research-action-posture thresholds and mapping are unchanged. A known vocabulary gap remains
+out of scope because closing it is a policy decision. The Integrated Decision's fundamental
+synthesis reads `SAFE`/`STRESSED`, `EXPANDING`, `IMPROVING` and `TURNAROUND`, while the engine
+emits direction values (`IMPROVING`/`WORSENING`, `GROWING`, `GROSS_MARGIN_*`,
+`WORKING_CAPITAL_*`, `LOSS_TO_PROFIT`). Restored leverage and gross-margin states therefore reach
+the decision input's metric lists but not `fundamental_state`.
+
+Retained proof
+`financial_v2_analysis_input_integrity_proof/v1:051dd106d5d2ac78429b48d47b351c70f677284fb57ea38d82fa1d2dc9d5cdbe`
+(official scope 1,507):
+
+- **Recovered.** Gross margin 0 → 1,212, FCF proxy 0 → 262, D/E 0 → 1,172.
+- **Reduced, fail closed.** OCF sign 271 → 264.
+- **Decisions.** Posture has zero transitions, and `fundamental_state` and evidence classes are
+  unchanged.
+- **P/B.** Values are byte-identical; peer-ready moves 728 → 347.
+- **Freshness.** CURRENT 1,132, STALE_BUT_RESEARCH_USABLE 185, UNAVAILABLE 8.
+- **Guards.** Zero network events and zero write violations.
+
 ## 2026-09-27 - CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1 (local, not promoted)
 
 The retained VCI balance-sheet shape is now a non-authoritative VND-unit research input.

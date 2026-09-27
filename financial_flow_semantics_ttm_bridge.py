@@ -121,6 +121,15 @@ def _same_representation(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
     return all(a.get(field) == b.get(field) for field in fields)
 
 
+def _combined_status(inputs: Sequence[Mapping[str, Any]]) -> Any:
+    """The weakest source status among a quarter's operands: a quarter derived from a `partial`
+    fact is itself partial, never relabelled as the stronger operand's status."""
+    statuses = {item.get("status") for item in inputs}
+    if len(statuses) == 1:
+        return next(iter(statuses))
+    return "partial" if "partial" in statuses else "provider_reported"
+
+
 def _quarter_record(fact: Mapping[str, Any], semantic: Mapping[str, Any], value: float,
                     method: str, inputs: Sequence[Mapping[str, Any]], quarter_override: int | None = None) -> dict[str, Any]:
     return {
@@ -128,8 +137,10 @@ def _quarter_record(fact: Mapping[str, Any], semantic: Mapping[str, Any], value:
         "reporting_period": fact.get("reporting_period"), "fiscal_year": _year(fact.get("reporting_period")),
         "quarter": quarter_override or (_period_key(fact.get("reporting_period")) or (None, None))[1],
         "value": value, "provider": fact.get("provider"), "statement_scope": fact.get("statement_scope"),
+        "statement_family": fact.get("statement_family"),
         "currency": fact.get("currency"), "scale": fact.get("scale"),
-        "source_file": fact.get("source_file"), "source_status": fact.get("status"),
+        "source_file": fact.get("source_file"), "source_sha256": fact.get("source_sha256"),
+        "source_status": _combined_status(inputs),
         "flow_period_basis": "STANDALONE_QUARTER", "derivation_method": method,
         "derived": method != "DIRECT_STANDALONE_QUARTER", "operands": [item.get("fact_id") for item in inputs],
         "semantic_evidence": semantic.get("evidence"),
@@ -455,23 +466,29 @@ def facts_from_structured_semantic_rows(rows: Sequence[Mapping[str, Any]]) -> di
 
 
 def engine_rows_from_artifact(artifact: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """Expose bridge-qualified quarters in the existing V2 row contract, without values from unqualified facts."""
+    """Expose bridge-qualified quarters in the existing V2 row contract, without values from unqualified facts.
+
+    Each row keeps its operands' own source status, statement family and retained payload
+    provenance. The engine joins on semantic identity, never on ``source_file``, so the real file
+    stays provenance; the adapter is named by ``lineage_method`` (FINANCIAL_V2_ANALYSIS_INPUT_
+    INTEGRITY_V1: an adapter file name here split bridge quarters from raw quarters of the same
+    statement, and a blanket ``provider_reported`` let `partial` operands past the engine gate).
+    """
     rows: list[dict[str, Any]] = []
     for record in (artifact.get("records") or {}).values():
         for row in record.get("standalone_quarters", []):
+            operands = [str(item) for item in row.get("source_fact_ids") or []]
             rows.append({"ticker": row.get("ticker"), "canonical_metric": row.get("canonical_metric"),
                          "reported_value": row.get("value"), "native_period_label": row.get("reporting_period"),
                          "period_end": row.get("reporting_period"), "period_semantic_state": "STANDALONE_QUARTER",
-                         "source_status": "provider_reported", "lineage_complete": True, "source_conflicts": [],
-                         "statement_scope": row.get("statement_scope"),
+                         "source_status": row.get("source_status"), "lineage_complete": True, "source_conflicts": [],
+                         "statement_scope": row.get("statement_scope"), "statement_family": row.get("statement_family"),
                          "normalized_candidate_unit": {"currency": row.get("currency"), "scale": row.get("scale")},
-                         # Source-file names distinguish retained payload instances, not a
-                         # financial representation.  The bridge has already enforced the
-                         # provider/scope/currency/scale contract, so use its stable adapter
-                         # identity while retaining every source hash/fact id below.
-                         "source_lineage": {"provider": row.get("provider"), "source_file": "qualified_standalone_flow_bridge/v2",
-                                            "source_sha256": (row.get("source_sha256s") or [None])[0],
-                                            "fact_id": ":".join(str(item) for item in row.get("source_fact_ids") or []) or "bridge"},
+                         "source_lineage": {"provider": row.get("provider"), "source_file": row.get("source_file"),
+                                            "source_sha256": row.get("source_sha256") or (row.get("source_sha256s") or [None])[0],
+                                            "fact_id": ":".join(operands) or None,
+                                            "lineage_method": f"{CONTRACT_VERSION}:{row.get('derivation_method')}",
+                                            "operand_fact_ids": operands},
                          "bridge_qualified": True})
     return rows
 

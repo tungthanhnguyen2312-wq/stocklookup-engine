@@ -221,8 +221,12 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
                                      "status": dentity.get("applicability_status", "NOT_AVAILABLE_IN_SOURCE"),
                                      "authority_tier": dentity.get("authority_tier"),
                                      "authority_scope": dentity.get("authority_scope")},
+            "research_market_cap_usable": (src["valuation_methods"].get("market_cap") or {}).get("status") in {"RESEARCH_USABLE", "READY"},
             "decision_input": {"evidence_class": dinput.get("evidence_class", "NOT_AVAILABLE_IN_SOURCE"),
                                "dimension_states": {name: item.get("state") for name, item in sorted(ddims.items())},
+                               "fundamental_as_of_period": (ddims.get("FUNDAMENTAL") or {}).get("as_of_financial_period"),
+                               "fundamental_freshness": ((ddims.get("FUNDAMENTAL") or {}).get("freshness") or {}).get(
+                                   "freshness_status", "NOT_AVAILABLE_IN_SOURCE"),
                                "fundamental_method": (ddims.get("FUNDAMENTAL") or {}).get("method"),
                                "fundamental_authority": (ddims.get("FUNDAMENTAL") or {}).get("authority"),
                                "operational_bridge": ((ddims.get("FUNDAMENTAL") or {}).get("operational_bridge") or {}).get("state"),
@@ -249,6 +253,22 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
     official_rows = [row for row in rows.values() if row["universe_status"] == "OFFICIAL_RESEARCH_SCOPE"]
     if len(official_rows) != technical["official_research_universe"]["count"]:
         raise ValueError("official scope denominator mismatch")
+    priced_rows = [row for row in official_rows if row["research_market_cap_usable"]]
+    denominators = {
+        "ATTEMPTED_COHORT": total, "OFFICIAL_RESEARCH_SCOPE": len(official_rows), "PRICED_OFFICIAL_SCOPE": len(priced_rows),
+        "definitions": {
+            "ATTEMPTED_COHORT": "Every Integrated Decision record of the session",
+            "OFFICIAL_RESEARCH_SCOPE": "Attempted records inside the official research universe",
+            "PRICED_OFFICIAL_SCOPE": "Official-scope records with a research-usable market capitalisation (every price-based multiple's size input)",
+        },
+        # Which population each market-wide count below is over; no count is published without one.
+        "count_denominators": {
+            "coverage.*.count": "ATTEMPTED_COHORT", "coverage.*.official_scope_count": "OFFICIAL_RESEARCH_SCOPE",
+            "decision_readiness": "ATTEMPTED_COHORT", "current_research_decision_input": "OFFICIAL_RESEARCH_SCOPE",
+            "current_research_decision_input.priced_official_scope": "PRICED_OFFICIAL_SCOPE",
+            "breakdown": "ATTEMPTED_COHORT_AND_OFFICIAL_RESEARCH_SCOPE_PER_GROUP", "blocker_impact": "ATTEMPTED_COHORT",
+        },
+    }
     metrics = {
         "official_research_scope": len(official_rows), "attempted": total,
         "exact_session_price": sum(r["price_fitness"] == "EXACT_SESSION_DESCRIPTIVE" for r in rows.values()),
@@ -356,6 +376,19 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
             "authority_tier": dict(sorted(Counter(str(r["entity_applicability"]["authority_tier"]) for r in official_rows).items())),
             "upstream_exact_lane_unknown_but_governed_resolved": exact_lane_only_unresolved,
             "authority_scope": "CURRENT_STATE_ONLY_NOT_HISTORICAL_PIT"},
+        "fundamental_freshness_distribution": dict(sorted(Counter(
+            str(r["decision_input"]["fundamental_freshness"]) for r in official_rows).items())),
+        "fundamental_as_of_period_distribution": dict(sorted(Counter(
+            str(r["decision_input"]["fundamental_as_of_period"]) for r in official_rows
+            if r["decision_input"]["dimension_states"].get("FUNDAMENTAL") == "AVAILABLE").items())),
+        "priced_official_scope": {
+            "denominator": "PRICED_OFFICIAL_SCOPE", "count": len(priced_rows),
+            "evidence_class_distribution": dict(sorted(Counter(r["decision_input"]["evidence_class"] for r in priced_rows).items())),
+            "valuation_state_distribution": dict(sorted(Counter(
+                str(r["decision_input"]["dimension_states"].get("VALUATION")) for r in priced_rows).items())),
+            "valuation_evidence_class_distribution": dict(sorted(Counter(
+                r["valuation_detail"]["current_research_evidence_class"] for r in priced_rows).items())),
+        },
         "action_posture_gated_by_current_evidence": official_count(
             lambda r: r["decision_input"]["action_posture_gated_by_current_evidence"] is True),
         "relative_strength_available": official_count(relative_strength_available),
@@ -429,7 +462,7 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
               "authority_boundary": {"current_research_only": True, "historical_pit_qualified": False,
                                      "execution_qualified": False, "is_actionable": False,
                                      "decision_fitness_is_buy_sell": False},
-              "sources": sources, "coverage": metrics, "decision_readiness": readiness,
+              "sources": sources, "denominators": denominators, "coverage": metrics, "decision_readiness": readiness,
               "current_research_decision_input": decision_input_section,
               "breakdown": groups, "blocker_impact": blocker_impact, "next_milestone_decision_matrix": decision_matrix,
               "overblocking": overblocking,
@@ -443,8 +476,12 @@ def summary(artifact: dict) -> str:
     c = artifact["coverage"]
     lines = ["# Current Research capability coverage", "", f"Session: {artifact['session']}",
              f"Identity: `{artifact['artifact_identity']}`", "",
-             f"Attempted: {c['attempted']}; official research scope: {c['official_research_scope']}.", "",
-             "## Capability coverage", ""]
+             f"Attempted: {c['attempted']}; official research scope: {c['official_research_scope']}.", ""]
+    denominators = artifact.get("denominators") or {}
+    if denominators:
+        lines += ["Denominators: " + "; ".join(f"{name} = {denominators[name]}" for name in
+                                             ("ATTEMPTED_COHORT", "OFFICIAL_RESEARCH_SCOPE", "PRICED_OFFICIAL_SCOPE")) + ".", ""]
+    lines += ["## Capability coverage", ""]
     for key, value in c.items():
         if isinstance(value, dict):
             lines.append(f"- {key}: {value['count']} ({value['pct_attempted']}% attempted; {value['pct_official_scope']}% official-scope denominator)")
@@ -465,8 +502,13 @@ def summary(artifact: dict) -> str:
                   f"Relative strength exposed: {decision_input.get('relative_strength_available')}; research liquidity: "
                   f"{decision_input.get('liquidity_research_available')}; execution liquidity: {decision_input.get('liquidity_execution_available')}",
                   f"Action posture gated by current technical evidence while research evidence remains: "
-                  f"{decision_input.get('action_posture_gated_by_current_evidence')}"]
-    lines += ["", "## Decision fitness (v1 rule, for continuity)", ""]
+                  f"{decision_input.get('action_posture_gated_by_current_evidence')}",
+                  f"Fundamental freshness (official scope): {decision_input.get('fundamental_freshness_distribution')}"]
+        priced = decision_input.get("priced_official_scope") or {}
+        if priced:
+            lines += [f"Priced official scope ({priced['count']}): evidence classes {priced['evidence_class_distribution']}; "
+                      f"valuation {priced['valuation_state_distribution']}"]
+    lines += ["", "## Decision fitness (v1 rule, attempted-cohort denominator)", ""]
     for key, count in artifact["decision_readiness"].items():
         lines.append(f"- {key}: {count} ({_pct(count, c['attempted'])}% attempted)")
     lines += ["", "## Material integration gap", "",

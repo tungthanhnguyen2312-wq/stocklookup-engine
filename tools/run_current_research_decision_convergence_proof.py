@@ -42,6 +42,8 @@ FROZEN_INTEGRATION_IDENTITY = (
     "entity_aware_operational_fundamental_context_integration/v1:"
     "965f158241b09f6beea67914b3028fb6388dbfcff8b6a51cbd95e27606a0b055"
 )
+NETWORK_AUDIT_EVENTS = frozenset({"socket.connect", "socket.getaddrinfo", "socket.gethostbyname", "socket.sendto",
+                                  "http.client.connect", "urllib.Request"})
 TECHNICAL_FIELDS = ("tactical_phase", "market_structure_state", "breakout_state_v3", "trigger", "invalidation",
                     "evidence_currency", "participation")
 SAMPLE_TICKERS = ("FPT", "HPG", "VCB", "SSI", "BVH", "F88", "A32", "AAA")
@@ -154,6 +156,15 @@ def assemble(args: argparse.Namespace) -> None:
                  code_root / "operations-review", code_root / "data",
                  TOOL_ROOT / "operations-review", TOOL_ROOT / "data"]
     guard.install(protected)
+    # Every provider call needs the network: count the interpreter's own network audit events so
+    # "zero provider calls" is measured, not asserted.
+    network = Counter()
+
+    def network_audit(event: str, _args: tuple) -> None:
+        if event in NETWORK_AUDIT_EVENTS:
+            network[event] += 1
+
+    sys.addaudithook(network_audit)
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(code_root))
     import canonical_daily_financial_v2_materialization as fin_v2_material
@@ -204,6 +215,9 @@ def assemble(args: argparse.Namespace) -> None:
         if captured.get(key) is not None:
             write(outputs / name, captured[key])
             extra[key] = captured[key].get("artifact_identity")
+    if captured.get("financial_analysis_artifact") is not None:
+        # The compact Financial V2 product the decision read; feature-level proofs diff it.
+        write(outputs / "financial_analysis_product.json", captured["financial_analysis_artifact"])
     if captured.get("operational_fundamental_integration_artifact") is not None:
         binding_off = original_build(**{key: value for key, value in captured.items()
                                         if key != "operational_fundamental_integration_artifact"})
@@ -225,7 +239,8 @@ def assemble(args: argparse.Namespace) -> None:
         "financial_analysis_identity": (captured.get("financial_analysis_artifact") or {}).get("artifact_identity"),
         "captured_identities": extra,
         "write_guard": {"protected_roots": guard.protected_roots(), "violations": violations},
-        "provider_calls": 0, "runtime_store_reads": 0, "publication": "NONE",
+        "network_audit_events": dict(sorted(network.items())),
+        "provider_calls": sum(network.values()), "runtime_store_reads": 0, "publication": "NONE",
     }
     write(outputs / "assembly_result.json", result)
     print(json.dumps({"integrated_identity": result["integrated_identity"],

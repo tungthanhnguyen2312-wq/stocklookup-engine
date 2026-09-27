@@ -3,9 +3,10 @@
 | Local milestone | State | Evidence | Next recorded, not started |
 |---|---|---|---|
 | `CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1` | `COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED` | Retained 2026-09-24: 738 usable official P/B; valuation `AVAILABLE` 55 → 739; zero posture changes | `FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1` |
+| `FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1` | `COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED` | Retained 2026-09-24, official scope: gross margin 0 → 1,212, FCF proxy 0 → 262, D/E 0 → 1,172; P/B 738 unchanged, peer-ready 728 → 347 (UNKNOWN scope not peer-comparable); zero posture changes | `INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1` (owner policy decision required) |
 
-The recorded `queued_next` above supersedes the earlier convergence entry's historical
-`queued_next`-empty state. The next milestone has not started; M1 stays ACTIVE.
+Each row's `queued_next` supersedes the one before it. The recorded next milestone has not
+started; M1 stays ACTIVE.
 
 **Roadmap sync for CURRENT_RESEARCH_DECISION_CONVERGENCE_V1 (2026-09-27, owner-directed, local):**
 - `COMPLETE_LOCAL` on branch `feature/current-research-decision-convergence-v1` (not pushed, merged or
