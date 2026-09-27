@@ -1,5 +1,26 @@
 # Stock Lookup — Operational State
 
+**Entity-aware operational fundamental context integration V1 (2026-09-27, local retained replay):**
+`ENTITY_AWARE_OPERATIONAL_FUNDAMENTAL_CONTEXT_INTEGRATION_V1 = COMPLETE_LOCALLY / CURRENT_RESEARCH_PROXY_ONLY`.
+The frozen 2026-09-24 capability-map cohort contains exactly 104 official-scope tickers from
+`current_research_capability_map/v1:ac1240dff8bca998d8c322bccd4c469f0318204cd90f10213f1272d246cfd734`.
+An opt-in integrated-decision seam consumes the existing, source-preserving operational feature
+contract only for those 104. It qualifies 82 (bank, securities, insurance, and finance-company
+research context) and leaves 22 blocked: 21 `MISSING_STANDALONE_QUARTER_EARNINGS`, one
+`FEATURE_STALE`. Official-scope integrated fundamental coverage is 1,243 → 1,325; the four
+Current Research decision-fitness classes across the 1,683 attempted cohort are
+`CURRENT_RESEARCH_READY` 729 → 799, `PARTIAL_RESEARCH_READY` 624 → 566,
+`TECHNICAL_RESEARCH_ONLY` 2 → 0, and `INSUFFICIENT_CURRENT_EVIDENCE` 328 → 318.
+The 70 partial-to-ready transitions are measured, not inferred from the prior 72-ticker upper
+bound. The same retained inputs reproduce the baseline fundamental state, posture, currency,
+tactical, valuation, participation, and corporate summaries; the shared corporate-axis file's
+artifact identity has changed since the frozen original product, so the replay records that
+source-identity difference explicitly. Original feature methods, periods, relative scope,
+provider lineage, proxy fitness, source blockers, and non-applicable metrics are preserved.
+Ordinary Daily remains unchanged; the integration is an opt-in, cohort-scoped local replay and
+has not been published. No official financial, historical PIT, exact valuation, liquidity,
+execution, or recommendation authority is promoted. The active M1 status below is unchanged.
+
 **DNSE-first Daily and recovery infrastructure corrective (2026-09-26, owner rebaseline):**
 `CURRENT_DECISION_SURFACE_CONVERGENCE_V1 = ACTIVE / DNSE_FIRST_CORRECTIVE_IN_REVIEW / LIVE_ACCEPTANCE_PENDING_QUALIFYING_ORDINARY_DAILY`.
 M1 is **not** closed and not marked complete.

@@ -30,6 +30,7 @@ from collections import Counter
 from typing import Any, Mapping, Sequence
 
 import financial_analysis_product_projection as fa_product_projection
+import operational_fundamental_context_integration as operational_fundamental
 
 CONTRACT_VERSION = "integrated_investment_decision_product/v1"
 MILESTONE = "INTEGRATED_INVESTMENT_DECISION_PRODUCT_V1"
@@ -598,6 +599,7 @@ def build_evidence_axes(
     market_context_provided: bool, priority_record: Mapping[str, Any] | None,
     portfolio_summary: Mapping[str, Any], source_artifact_identities: Mapping[str, Any] | None = None,
     corporate_intelligence_summary: Mapping[str, Any] | None = None,
+    operational_fundamental_context: Mapping[str, Any] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Expose standing decision evidence as distinct, source-preserving axes.
 
@@ -608,6 +610,9 @@ def build_evidence_axes(
     financial_status = financial.get("status") or (
         "AVAILABLE" if fund_state != FUNDAMENTAL_INSUFFICIENT else "UNAVAILABLE"
     )
+    operational_used = (operational_fundamental_context or {}).get("status") == "RESEARCH_USABLE" and fund_state != FUNDAMENTAL_INSUFFICIENT
+    if operational_used:
+        financial_status = "RESEARCH_PROXY_CONTEXT"
     valuation_status = val_summary.get("status") or valuation.get("status") or "UNAVAILABLE"
     technical_fitness = "AVAILABLE" if tactical.get("eligible") else "INSUFFICIENT_EVIDENCE"
     momentum_fitness = (momentum.get("eligibility") or {}).get("status") or momentum.get("status") or "UNAVAILABLE"
@@ -624,8 +629,13 @@ def build_evidence_axes(
         "FUNDAMENTAL": _axis(
             state=fund_state, fitness=financial_status, supporting=fund_supports, contradicting=fund_counters,
             blockers=["FUNDAMENTAL_CONTEXT_ABSENT"] if fund_state == FUNDAMENTAL_INSUFFICIENT else [],
-            method="financial_analysis_product_integration/v1",
-            lineage={"source_artifact_identity": identities.get("financial_analysis") or financial.get("source_context_identity") or financial.get("artifact_identity")},
+            method=(operational_fundamental.CONTRACT_VERSION if operational_used else "financial_analysis_product_integration/v1"),
+            lineage={"source_artifact_identity": (
+                identities.get("operational_fundamental_integration") if operational_used else
+                identities.get("financial_analysis") or financial.get("source_context_identity") or financial.get("artifact_identity")),
+                **({"source_financial_analysis_identity": identities.get("financial_analysis"),
+                    "source_feature_ids": sorted((operational_fundamental_context or {}).get("usable_features") or {})}
+                   if operational_used else {})},
         ),
         "VALUATION": _axis(
             state=valuation_status, fitness=valuation_status, supporting=val_supports, contradicting=val_counters,
@@ -1298,6 +1308,7 @@ def build_ticker_integrated_decision(
     corporate_intelligence_record: Mapping[str, Any] | None = None,
     producer_artifact_identities: Mapping[str, Any] | None = None,
     technical_coverage_disposition_record: Mapping[str, Any] | None = None,
+    operational_fundamental_context_record: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Assemble one complete, self-contained integrated investment decision record.
 
@@ -1315,6 +1326,17 @@ def build_ticker_integrated_decision(
 
     # 1. Fundamental
     fund_state, fund_supp, fund_count = evaluate_fundamental_direction(financial)
+    applied_operational_context = None
+    if (fund_state == FUNDAMENTAL_INSUFFICIENT
+            and financial.get("status") not in {"CONFLICTED", "BLOCKED"}
+            and not financial.get("conflicting_evidence")
+            and (operational_fundamental_context_record or {}).get("status") == "RESEARCH_USABLE"):
+        candidate_state, candidate_support, candidate_counter = evaluate_fundamental_direction(
+            (operational_fundamental_context_record or {}).get("financial_context")
+        )
+        if candidate_state != FUNDAMENTAL_INSUFFICIENT:
+            fund_state, fund_supp, fund_count = candidate_state, candidate_support, candidate_counter
+            applied_operational_context = operational_fundamental_context_record
 
     # 2. Tactical
     tac_phase, tac_supp, tac_count = evaluate_tactical_phase(tactical)
@@ -1463,6 +1485,7 @@ def build_ticker_integrated_decision(
         market_context_provided=market_context_provided, priority_record=priority_queue_record,
         portfolio_summary=portfolio_summary, source_artifact_identities=producer_artifact_identities,
         corporate_intelligence_summary=corporate_intelligence_summary,
+        operational_fundamental_context=applied_operational_context,
     )
     evidence_axis_coherence = evaluate_evidence_axis_coherence(evidence_axes)
 
@@ -1544,6 +1567,12 @@ def build_ticker_integrated_decision(
         },
     }
     record["decision_identity"] = decision_identity(record)
+    if operational_fundamental_context_record is not None:
+        record["operational_fundamental_context"] = copy.deepcopy(dict(operational_fundamental_context_record))
+        record["source_identities"]["operational_fundamental_integration_identity"] = (
+            (producer_artifact_identities or {}).get("operational_fundamental_integration")
+        )
+        record["decision_identity"] = decision_identity(record)
     return record
 
 
@@ -1566,6 +1595,7 @@ def build_artifact(
     tactical_boundaries_artifact: Mapping[str, Any] | None = None,
     corporate_intelligence_artifact: Mapping[str, Any] | None = None,
     technical_coverage_disposition_artifact: Mapping[str, Any] | None = None,
+    operational_fundamental_integration_artifact: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build the market-wide integrated investment decision product artifact.
 
@@ -1582,6 +1612,26 @@ def build_artifact(
         )
     tac_records = technical_structure_artifact.get("records") or {}
     fa_records = (financial_analysis_artifact or {}).get("records") or {}
+    operational_records: Mapping[str, Any] = {}
+    if operational_fundamental_integration_artifact is not None:
+        integration = operational_fundamental_integration_artifact
+        authority = integration.get("authority_boundary") or {}
+        if (integration.get("contract_version") != operational_fundamental.CONTRACT_VERSION
+                or integration.get("session") != session
+                or operational_fundamental.content_identity(integration).get("artifact_identity") != integration.get("artifact_identity")
+                or (integration.get("source_artifact_identities") or {}).get("financial_analysis") != (financial_analysis_artifact or {}).get("artifact_identity")
+                or not (integration.get("source_artifact_identities") or {}).get("fundamental_feature_store")
+                or authority.get("current_research_only") is not True
+                or authority.get("source_authority_tier") != "OPERATIONAL_PROVIDER_RESEARCH_ONLY"
+                or authority.get("authoritative_financial_eligible") is not False
+                or authority.get("pit_backtest_eligible") is not False
+                or authority.get("valuation_authority") is not False
+                or authority.get("execution_authority") is not False
+                or authority.get("is_actionable") is not False):
+            raise IntegratedDecisionProductError("OPERATIONAL_FUNDAMENTAL_INTEGRATION_CONTRACT_INVALID")
+        operational_records = integration.get("records") or {}
+        if set(operational_records) != set(integration.get("cohort_tickers") or []):
+            raise IntegratedDecisionProductError("OPERATIONAL_FUNDAMENTAL_COHORT_MISMATCH")
     val_records = (current_valuation_artifact or {}).get("records") or {}
     rvol_records = (relative_volume_artifact or {}).get("records") or {}
     legacy_records = (legacy_decision_artifact or {}).get("records") or {}
@@ -1605,6 +1655,8 @@ def build_artifact(
     all_tickers = sorted(set(tac_records.keys()) | set(fa_records.keys()))
     if not all_tickers:
         raise IntegratedDecisionProductError("EMPTY_UNIVERSE_IN_INPUT_ARTIFACTS")
+    if not set(operational_records) <= set(all_tickers):
+        raise IntegratedDecisionProductError("OPERATIONAL_FUNDAMENTAL_TICKER_OUTSIDE_UNIVERSE")
 
     records: dict[str, Any] = {}
     posture_counts: dict[str, int] = {}
@@ -1674,8 +1726,11 @@ def build_artifact(
                 "tactical_confirmation": (tactical_confirmation_artifact or {}).get("artifact_identity"),
                 "tactical_boundaries": (tactical_boundaries_artifact or {}).get("artifact_identity"),
                 "corporate_intelligence": (corporate_intelligence_artifact or {}).get("artifact_identity"),
+                **({"operational_fundamental_integration": operational_fundamental_integration_artifact.get("artifact_identity")}
+                   if operational_fundamental_integration_artifact is not None else {}),
             },
             technical_coverage_disposition_record=disposition_records.get(ticker),
+            operational_fundamental_context_record=operational_records.get(ticker),
         )
         records[ticker] = dec
         currency_counts[evidence_currency_class(dec["evidence_currency"])] += 1
@@ -1782,6 +1837,12 @@ def build_artifact(
     }
     if coverage["no_current_evidence_wait_count"]:
         raise IntegratedDecisionProductError("INVARIANT_VIOLATION:NO_CURRENT_EVIDENCE_WAIT_FOR_CONFIRMATION")
+    if operational_fundamental_integration_artifact is not None:
+        coverage["operational_fundamental_integration_cohort"] = len(operational_records)
+        coverage["operational_fundamental_integration_usable"] = sum(
+            (record.get("evidence_axes") or {}).get("FUNDAMENTAL", {}).get("method") == operational_fundamental.CONTRACT_VERSION
+            for record in records.values()
+        )
 
     payload: dict[str, Any] = {
         "schema_version": "integrated_investment_decision_product/1.0.0",
@@ -1804,6 +1865,8 @@ def build_artifact(
             "technical_coverage_disposition": (
                 (technical_coverage_disposition_artifact or {}).get("artifact_identity") if disposition_records else None
             ),
+            **({"operational_fundamental_integration": operational_fundamental_integration_artifact.get("artifact_identity")}
+               if operational_fundamental_integration_artifact is not None else {}),
         },
         "decision_authority": {
             "primary_action_decision_field": "research_action_posture",
