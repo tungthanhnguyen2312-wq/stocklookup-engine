@@ -1,5 +1,14 @@
 # Stock Lookup — Architecture & Roadmap
 
+**2026-09-27 local next-session preparation (owner-directed, complete):**
+`NEXT_SESSION_DECISION_PREP_2026_09_28_V1` projects the verified 25/09 historical-backfill evidence
+into a conditional 28/09 research watchlist and three-branch market checklist. It reuses existing
+tactical and relative-strength rules; creates no new source, strategy authority, production Daily,
+publication, or roadmap dependency. The full 1,683-name eligibility ledger and the selective
+watchlist are local session artifacts. `CURRENT_DECISION_SURFACE_CONVERGENCE_V1` stays ACTIVE;
+only its qualifying Ordinary Daily live acceptance waits for the next session. Next bounded action:
+compare that Ordinary Daily's qualified 28/09 evidence with these predeclared conditions.
+
 **Roadmap sync after PR #8 merge and the 2026-09-25 backfill (2026-09-27):**
 - PR #8 is merged (`6c40644`). Gates 1-5 of the sequence below are done: corrective, exact-head
   review, isolated 2026-09-25 recovery, package review, merge.

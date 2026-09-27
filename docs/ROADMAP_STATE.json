@@ -19,6 +19,27 @@
     "state": "ACTIVE"
   },
   "queued_next": [],
+  "latest_local_preparation": {
+    "milestone_id": "NEXT_SESSION_DECISION_PREP_2026_09_28_V1",
+    "state": "COMPLETE_LOCAL_ONLY",
+    "checkpoint": "HEAD",
+    "baseline_session": "2026-09-25",
+    "intended_next_session": "2026-09-28",
+    "baseline_mode": "HISTORICAL_BACKFILL",
+    "pit_status": "NOT_PIT_QUALIFIED",
+    "source_checkpoint": "9c7f1507af60b6cc4c547f5a0b34c16569ea0aa3",
+    "local_output_root": "recovery-replay/historical-backfill/2026-09-25/next-session-2026-09-28",
+    "coverage": {
+      "attempted": 1683,
+      "exact_session": 918,
+      "technically_analyzable": 911,
+      "preparation_eligible": 741
+    },
+    "provider_calls": 0,
+    "publication": "LOCAL_ONLY",
+    "authority_effect": "NONE",
+    "m1_live_acceptance_effect": "NONE_PENDING_QUALIFYING_ORDINARY_DAILY"
+  },
   "milestones": [
     {
       "milestone_id": "FLOW_PRICE_CANONICAL_SOURCE_BACKFILL_AND_PRESENTATION_CORRECTIVE_V1",

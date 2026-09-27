@@ -1,5 +1,31 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-27 - 2026-09-28 next-session decision preparation (local research projection)
+
+Owner directive `NEXT_SESSION_DECISION_PREP_2026_09_28_V1` continues from local backfill checkpoint
+`9c7f150`. The verified 25/09 backfill is a retrospective, non-PIT market baseline, not a historical
+Friday decision record. No provider call, production pointer, publication or authority promotion is
+part of this projection.
+
+- Reuse `watchlist_tactical_entry_classifier._entry_state_rule` and the existing market/sector
+  relative-momentum percentile/bucket convention. Map qualified tactical states to six preparation
+  concepts only; keep the primary `research_action_posture` unissued. No score, probability, price
+  target, fixed stop percentage or sizing rule is introduced.
+- Require an exact 25/09 bar, adjacent prior close, MA20/20-session momentum, relative volume and
+  valid session bar before a ticker receives a preparation state. The 765 non-exact names are
+  explicitly excluded. Current industry labels remain `CURRENT_OVERLAY_NOT_PIT`.
+- A conditional early probe requires the existing `EARLY_REVERSAL_CANDIDATE` rule plus a positive
+  baseline session; falling-knife and rebound wording follows the tactical state and observed return.
+  Numeric future checks use the observed 25/09 low/high/MA20 and the existing cohort-median relative-
+  volume convention. They require matching adjusted-price semantics on 28/09 and are research checks,
+  never executable orders.
+- Cross-sectional volatility needed for canonical `BASE_BUILDING` or `BREAKOUT_READY` is unavailable
+  in the retained backfill, so neither state is asserted. The market playbook compares breadth,
+  above-MA20 and positive-momentum shares, and median RVOL with qualified 28/09 evidence when it
+  exists. Missing future axes remain unknown.
+- Output is write-once beneath the local backfill/session namespace. M1 live acceptance still
+  requires a real qualifying `ORDINARY_DAILY`.
+
 ## 2026-09-27 - Execution-mode reconciliation and 2026-09-25 HISTORICAL_BACKFILL (M1; local checkpoint, not pushed)
 
 Context: PR #8 was merged (`6c40644`) and the isolated 2026-09-25 `RECOVERY_REPLAY` was COMPLETE.

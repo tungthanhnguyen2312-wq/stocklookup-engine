@@ -1,5 +1,33 @@
 # Stock Lookup — Operational State
 
+**Next-session decision preparation for 2026-09-28 (2026-09-27, local only):**
+`NEXT_SESSION_DECISION_PREP_2026_09_28_V1 = COMPLETE_LOCAL_ONLY`. It uses the verified 2026-09-25
+`HISTORICAL_BACKFILL` at `recovery-replay/historical-backfill/2026-09-25` as its baseline. It does
+not revise the backfill, make a provider call, publish, update a latest pointer, or satisfy M1.
+
+- `next_session_preparation.py` rechecks the backfill analysis/manifest, five retained source-file
+  hashes, session artifact identities/lineage, mode, temporal status and exact-ticker partition.
+  It reuses the existing tactical entry rule and relative-momentum percentile/bucket conventions.
+  Cross-sectional volatility is absent, so canonical `BASE_BUILDING` and `BREAKOUT_READY` states
+  are not claimed here.
+- Coverage: 1,683 attempted; 918 exact-session; 911 technically analyzable; 741 preparation-eligible.
+  Exclusions: 536 prior-only, 180 provider-rejected, 49 no-history, 173 non-adjacent prior closes,
+  and 4 without MA20/momentum. Every excluded ticker remains `INSUFFICIENT_EVIDENCE` in the machine
+  artifact. No current overlay rescues missing exact-session evidence.
+- Preparation states over the eligible cohort: 10 conditional early-bottom probes, 53 relative-
+  strength leaders, 442 confirmation-required, 164 weak/oversold-unconfirmed, and 72 falling-knife
+  avoid-for-now. The human report selects at most five per category; all names remain in JSON.
+- Session baseline: 319 up / 395 down / 204 unchanged among 918 recovered comparable names; median
+  RVOL 0.65x; 288/911 above MA20 and 264/911 positive 20-session momentum. Trend and momentum
+  breadth are negative, participation narrow. Current industry overlays are not Friday PIT knowledge.
+- Local outputs: `next-session-2026-09-28/next_session_preparation.json` (all candidates),
+  `next_session_watchlist.json` (selective display), and `next_session_market_playbook.md` under the
+  same backfill root. Recovery-confirmation, weak-rebound and breakdown-continuation branches are
+  predeclared for comparison with a future qualified 28/09 Ordinary Daily. Numeric levels are
+  DNSE adjusted retrospective source units, not executable prices.
+- M1 remains `ACTIVE / LIVE_ACCEPTANCE_PENDING_QUALIFYING_ORDINARY_DAILY`. The preparation is
+  research-only and `NOT_PIT_QUALIFIED`; it is no substitute for that live acceptance.
+
 **2026-09-25 recovery + historical backfill; execution-mode architecture (2026-09-27):**
 `CURRENT_DECISION_SURFACE_CONVERGENCE_V1 = ACTIVE / PR8_MERGED / LIVE_ACCEPTANCE_PENDING_QUALIFYING_ORDINARY_DAILY`.
 M1 is **not** closed. This entry supersedes the "Draft PR / not promoted / next gate" wording in the
