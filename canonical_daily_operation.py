@@ -157,12 +157,16 @@ POST_ACQUISITION_NOT_READY_STAGES = frozenset({
 })
 NOT_READY_STAGES = PRE_ACQUISITION_NOT_READY_STAGES | POST_ACQUISITION_NOT_READY_STAGES
 
-OPERATING_MODE_ORDINARY_DAILY = "ORDINARY_DAILY"
+from execution_context import (
+    ORDINARY_DAILY as OPERATING_MODE_ORDINARY_DAILY,
+    HISTORICAL_BACKFILL as OPERATING_MODE_HISTORICAL_BACKFILL,
+    RECOVERY_REPLAY as OPERATING_MODE_RECOVERY_REPLAY,
+    DIAGNOSTIC_OVERRIDE as OPERATING_MODE_DIAGNOSTIC,
+)
 # Any explicit diagnostic/override invocation of the canonical operation (retained-evidence/output
 # root overrides, --no-new-provider-acquisition, offline working dates, a pinned requested-at).
-OPERATING_MODE_DIAGNOSTIC = "DIAGNOSTIC_OVERRIDE"
-# tools/run_recovery_replay.py -- never runs through this module's operation at all.
-OPERATING_MODE_RECOVERY_REPLAY = "RECOVERY_REPLAY"
+# Historical backfill and recovery have their own qualification boundaries and never run the
+# ordinary Daily publisher or register a completed Daily operation.
 CANONICAL_OPERATION_MODES = frozenset({OPERATING_MODE_ORDINARY_DAILY, OPERATING_MODE_DIAGNOSTIC})
 
 

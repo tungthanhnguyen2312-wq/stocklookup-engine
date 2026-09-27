@@ -1,5 +1,58 @@
 # Stock Lookup — Operational State
 
+**2026-09-25 recovery + historical backfill; execution-mode architecture (2026-09-27):**
+`CURRENT_DECISION_SURFACE_CONVERGENCE_V1 = ACTIVE / PR8_MERGED / LIVE_ACCEPTANCE_PENDING_QUALIFYING_ORDINARY_DAILY`.
+M1 is **not** closed. This entry supersedes the "Draft PR / not promoted / next gate" wording in the
+2026-09-26 entry below.
+
+- **PR #8 is merged** to `main` as `6c406447e5e9d86c2e4485d0cfa860c865d52e8f` (2026-09-27), after the
+  exact-head review of `65e845e` and the isolated 2026-09-25 recovery exposed no implementation blocker.
+  Gates 1-5 of the old sequence are done. **Remaining for M1:** the next qualifying `ORDINARY_DAILY`
+  and its live acceptance. Development is not blocked waiting for that session.
+- **2026-09-25 RECOVERY_REPLAY = COMPLETE** (reviewed RC `65e845e`, acquired 2026-09-27 08:21-08:51 +07:00).
+  - Identity: `recovery_session_market_reconstruction:b84f7b4a…c4563`.
+  - Cohort: 1,683 attempted candidates, which is not an official universe (ACTIVE_UNIVERSE UNKNOWN).
+  - Dispositions: 918 `EXACT_SESSION_OBSERVED`, 536 prior-session-only, 180 provider-rejected,
+    49 no-history, 0 transport/rate-limit/unknown.
+  - Integrity: 0 raw conflicts; 11/11 foreign-flow chains complete.
+- **Execution modes (`execution_context.py`).**
+  - `ORDINARY_DAILY` is the only mode that acquires the current session, publishes, and can satisfy
+    M1 (`canonical_daily_operation.m1_live_acceptance_eligible`). This path is unchanged.
+  - `HISTORICAL_BACKFILL` (`tools/run_historical_backfill.py`) is first-class analysis of an
+    already-completed target session.
+    - It consumes verified `RECOVERY_REPLAY` evidence through a qualification boundary. Every raw
+      byte, journal and foreign-flow chain is re-verified, and the recovery quality/reconstruction
+      artifacts are rebuilt byte-identically. It fails closed otherwise.
+    - It makes 0 provider calls and runs no canonical Daily.
+    - It carries `target_session` separately from `executed_at`, and keeps per-observation
+      `acquired_at` / `knowledge_available_at`.
+    - It is always `NOT_PIT_QUALIFIED` with `known_on_target_session = false`.
+    - Publication is `LOCAL_SESSION_ARTIFACTS_ONLY`: no Dashboard/AI-handoff push and no latest pointer.
+    - Writes are write-once/idempotent; different content fails closed.
+  - `RECOVERY_REPLAY` stays a forensic, isolated mechanism with publication `FORBIDDEN` and
+    unchanged integrity contracts.
+  - Flow: `RECOVERY_REPLAY → qualification boundary → HISTORICAL_BACKFILL → deterministic analysis`.
+    Recovery never becomes an ordinary Daily.
+- **Surface fitness for a backfilled session:**
+  - Eligible (historical descriptive): market session, breadth/returns, bar structure, relative
+    volume, technical, and regime descriptors (the existing `market_regime_breadth_context/v1` rule).
+  - Sector overlay: `CURRENT_OVERLAY_NOT_PIT`.
+  - Foreign flow: qualified chain cohort only.
+  - Blocked for target-session PIT: Integrated Decision, research action posture, corporate context.
+  - Fundamentals/valuation are current overlay only and are not attached.
+  - M1: `NOT_ELIGIBLE`.
+- **2026-09-25 backfill result.** Artifacts are local-only, outside the repository
+  (`recovery-replay/historical-backfill/2026-09-25`). Canonical content sha256 `92be8a2a…4517`.
+  - Breadth over the recovered comparable cohort (n=918): 319 up / 395 down / 204 unchanged; median
+    return 0.00%, mean −0.10%.
+  - Relative volume: median 0.65x (narrow participation).
+  - Technical: 288/911 above MA20. Descriptors are trend `BREADTH_NEGATIVE`, momentum
+    `MOMENTUM_BREADTH_NEGATIVE`, participation `NARROW`.
+  - Groups: negative breadth is broad across groups.
+  - Foreign flow on the 11-name watchlist: net −150.30 bn VND (3 buy / 8 sell).
+- **Owner gate (separate from this milestone):** `PRIVATE_NAMED_REPOSITORY_PUBLIC_VISIBILITY`.
+  GitHub reports `stock-core-private` and `ai-core-private` as PUBLIC. Visibility was not changed.
+
 **DNSE-first Daily and recovery infrastructure corrective (2026-09-26, owner rebaseline):**
 `CURRENT_DECISION_SURFACE_CONVERGENCE_V1 = ACTIVE / DNSE_FIRST_CORRECTIVE_IN_REVIEW / LIVE_ACCEPTANCE_PENDING_QUALIFYING_ORDINARY_DAILY`.
 M1 is **not** closed and not marked complete.
@@ -14,8 +67,9 @@ M1 is **not** closed and not marked complete.
   Windows OS containment is implemented, host-provisioned, qualified 18/18 and merged. The Vnstock
   runtime stays uninstalled, unapproved and unlaunched (policy `SECURITY_REVIEW_BLOCKED`).
   Operationalizing it is no longer on the M1 critical path.
-- **Corrective (branch `claude/dnse-first-daily-recovery-corrective-v1`, Draft PR, not promoted).**
-  Until it is merged, `main` still ends every ordinary Daily at `BLOCKED_SUPPLEMENTAL_PROVIDER_RUNTIME`.
+- **Corrective (branch `claude/dnse-first-daily-recovery-corrective-v1`; MERGED 2026-09-27 as PR #8
+  `6c40644` — see the entry above).** Before that merge, `main` ended every ordinary Daily at
+  `BLOCKED_SUPPLEMENTAL_PROVIDER_RUNTIME`.
   - An unavailable supplemental runtime is an explicit capability state, not a Daily-invalidating
     event. `dnse_quality_license` carries three separate predicates, never aliased:
     - `qualifies_for_ordinary_daily`: qualified source health (unchanged set).
@@ -57,7 +111,7 @@ M1 is **not** closed and not marked complete.
   - Ordinary reuse refuses any companion-less snapshot. Legacy compatibility is scoped to an
     explicit no-new-acquisition diagnostic replay.
   - Every foreign-flow cursor chain carries a `chain_sha256`.
-- **Next gate (one authoritative sequence; `docs/ROADMAP.md` and `docs/ROADMAP_STATE.json` agree):**
+- **Next gate (historical, 2026-09-27 morning; gates 1-5 are now DONE, see the entry above):**
   1. implementation corrective (PR #8);
   2. exact-head implementation self-review and readiness validation of that RC;
   3. run the isolated 2026-09-25 RECOVERY_REPLAY on that reviewed exact RC, before merge;

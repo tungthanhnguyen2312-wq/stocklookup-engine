@@ -1,5 +1,19 @@
 # Stock Lookup — Architecture & Roadmap
 
+**Roadmap sync after PR #8 merge and the 2026-09-25 backfill (2026-09-27):**
+- PR #8 is merged (`6c40644`). Gates 1-5 of the sequence below are done: corrective, exact-head
+  review, isolated 2026-09-25 recovery, package review, merge.
+- `CURRENT_DECISION_SURFACE_CONVERGENCE_V1` stays `ACTIVE`. The only remaining M1 gates are:
+  6. the next valid `ORDINARY_DAILY`;
+  7. M1 live acceptance on it.
+- Execution-mode reconciliation lands inside M1, not as a new lane:
+  - `ORDINARY_DAILY` is the only mode eligible for M1.
+  - `HISTORICAL_BACKFILL` is first-class, local-only and `NOT_PIT_QUALIFIED`. It consumes verified
+    recovery evidence.
+  - `RECOVERY_REPLAY` is forensic and publication-forbidden.
+- The 2026-09-25 session is analysed as `HISTORICAL_BACKFILL`; see `docs/STATE.md`.
+- Development does not wait on the next session. Only M1 live acceptance does.
+
 **Roadmap sync for the DNSE-first rebaseline (2026-09-26):**
 - Owner decision: DNSE/Livespeed stays primary. `VNSTOCK_KBS_VCI` is `OPTIONAL_SUPPLEMENTAL /
   DEFERRED_NON_CRITICAL` for current M1 execution. No Vnstock terms acceptance, runtime

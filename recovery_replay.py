@@ -50,10 +50,11 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from vn_time import VN_TZ, vn_now
+from execution_context import RECOVERY_REPLAY
 
 ROOT = Path(__file__).resolve().parent
 
-OPERATING_MODE = "RECOVERY_REPLAY"
+OPERATING_MODE = RECOVERY_REPLAY
 RECONSTRUCTION_CONTRACT = "recovery_session_market_reconstruction/v1"
 PARTIAL_DIAGNOSTIC_CONTRACT = "recovery_partial_diagnostic/v1"
 PLAN_CONTRACT = "recovery_acquisition_plan/v1"

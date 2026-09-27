@@ -1,5 +1,58 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-27 - Execution-mode reconciliation and 2026-09-25 HISTORICAL_BACKFILL (M1; local checkpoint, not pushed)
+
+Context: PR #8 was merged (`6c40644`) and the isolated 2026-09-25 `RECOVERY_REPLAY` was COMPLETE.
+Codex began the separation and was interrupted by quota. The job was resumed in place in branch
+`feature/historical-backfill-20260925`; no WIP was discarded.
+
+Decisions:
+- **Three explicit modes** (`execution_context.py`, `ExecutionContext`):
+  - `ORDINARY_DAILY` is the only M1-eligible mode. `canonical_daily_operation.CANONICAL_OPERATION_MODES`
+    and `m1_live_acceptance_eligible` keep their behaviour; only the mode constants moved.
+  - `HISTORICAL_BACKFILL`:
+    - requires `acquired_at` and `knowledge_available_at` (knowledge never earlier than acquisition);
+    - requires `pit_status = NOT_PIT_QUALIFIED` (a PIT claim needs a separate qualification);
+    - requires `LOCAL_SESSION_ARTIFACTS_ONLY`;
+    - `known_on_target_session` is false.
+  - `RECOVERY_REPLAY` is publication `FORBIDDEN`. Its integrity contracts are untouched; the only
+    change to `recovery_replay.py` is importing the shared constant.
+- **One qualification boundary, no second Daily.**
+  - `historical_backfill_market_analysis.build_analysis` re-verifies every recovery journal, raw
+    attempt and foreign-flow chain.
+  - It rebuilds the recovery quality/reconstruction artifacts with the checkout's own
+    `recovery_replay` and requires identical identities before any analysis. Anything else raises
+    `EvidenceIntegrityError`.
+  - Analytics reuse existing helpers: `session_bar_integrity`, `tactical_reference_window`,
+    `technical_structure_context`, `tactical_momentum_context`, and the
+    `market_regime_breadth_context/v1` descriptor rule/threshold. No new technical threshold is added.
+  - The target session, recovery root and foreign-flow cohort are parameters. The interrupted WIP's
+    module-level globals were removed.
+- **Temporal truth.** Execution time, target session and per-observation `acquired_at` /
+  `knowledge_available_at` are separate fields. Nothing is labelled `KNOWN_AS_OF_<target>`.
+- **Surface fitness, not whole-session failure.**
+  - Session, technical and regime-descriptor surfaces are eligible as historical descriptive.
+  - Foreign flow covers the qualified chain cohort only. Sector labels are a current overlay.
+  - Integrated Decision, research action posture and corporate context are
+    `BLOCKED_FOR_TARGET_SESSION_PIT`. Fundamentals/valuation are current overlay only and not attached.
+- **Write-once delivery.**
+  - `tools/run_historical_backfill.py` writes only to an isolated root that may not overlap
+    production or the retained recovery evidence.
+  - Output: analysis JSON/MD + manifest, an evidence packet, a descriptive posture, a local AI
+    research handoff, a session dashboard payload (`is_ordinary_daily = false`,
+    `latest_pointer = NOT_UPDATED`) and a research summary.
+  - A rerun keeps the retained bytes (including the original `generated_at`); different content
+    fails closed.
+- Interrupted-WIP correction: the Markdown is rendered from the key-normalized retained form, so an
+  idempotent rerun can re-derive it byte-identically.
+
+Result (2026-09-25; local, outside the repository):
+- Canonical content sha256 `92be8a2a66b8586e5556b0b0e7c9d6bbeadf8345e79db9644623cc7d6ac24517`;
+  0 provider calls.
+- Breadth over the recovered comparable cohort: 319 up / 395 down / 204 unchanged.
+- The retained recovery evidence and production roots were verified unchanged.
+- No push, merge, publication or authority promotion. M1 still awaits a qualifying `ORDINARY_DAILY`.
+
 ## 2026-09-27 - PR #8 recovery-integrity blocking corrective (M1; same branch, not promoted)
 
 An independent Codex promotion review of PR #8 at `69b8dba` returned `PROMOTION_REVIEW_FAIL`. The
