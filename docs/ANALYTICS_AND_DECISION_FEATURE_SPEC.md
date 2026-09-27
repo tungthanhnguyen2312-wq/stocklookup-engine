@@ -368,6 +368,47 @@ coverage is reported as empty, not as a 0% error rate.
 Prospective false-negative/false-positive review is a **core product
 capability** even while genuine T0 coverage is zero.
 
+### 6.4 Current Research decision input (`current_research_decision_input/v1`)
+
+Added by `CURRENT_RESEARCH_DECISION_CONVERGENCE_V1` (2026-09-27, local, not promoted). Every
+Integrated Decision record carries one Producer-owned `current_research_decision_input`: a pure
+restatement of that record's own evidence. It computes no indicator, threshold, score, rank,
+target or probability, is built after posture/trigger/invalidation, and never enters
+`decision_identity`.
+
+| Dimension | AVAILABLE when | Authority tier |
+|---|---|---|
+| MARKET | Exact-session bar retained for the decision session | `CURRENT_DESCRIPTIVE_ONLY` (RAW_AS_TRADED not promoted; PIT blocked) |
+| TECHNICAL | Current-session tactical structure eligible (trend, momentum, relative strength, BOS/CHoCH, participation, trigger, invalidation as components) | `RESEARCH_QUALIFIED` deterministic inference |
+| FUNDAMENTAL | Financial V2 direction, or the operational bridge where V2 is insufficient | `RESEARCH_QUALIFIED` (V2 READY) or `RESEARCH_PROXY` |
+| VALUATION | At least one usable relative multiple or a producer peer-relative verdict | `EXACT_QUALIFIED` (READY method) or `RESEARCH_PROXY` |
+| CORPORATE | Corporate-intelligence context evaluated (`PARTIAL` when its evidence session is stale) | `RESEARCH_QUALIFIED` |
+| LIQUIDITY | Same-session descriptive liquidity research eligible; execution stays a separate sub-state | `CURRENT_DESCRIPTIVE_ONLY`; execution `NONE` |
+
+States are `AVAILABLE` / `PARTIAL` / `BLOCKED` / `NON_APPLICABLE`, each with machine reason
+codes. Rules that are not negotiable:
+
+- **Market capitalisation is size context, never valuation.** A record whose only usable method is
+  market cap has valuation `PARTIAL` (`SIZE_CONTEXT_ONLY`) and the Integrated Decision valuation
+  summary is `UNAVAILABLE` with its causes named. A P/E that is not meaningful (negative/zero
+  earnings) is `PARTIAL`, not a usable factor.
+- **Readiness-engine multiples are single-period ratios.** `EV/EBITDA_CALC_READY` divides by one
+  reporting period's EBITDA (never annualised); it is labelled
+  `SINGLE_REPORTING_PERIOD_NOT_ANNUALIZED`, compared only within a same-period peer cohort, and
+  blocked when that period is more than four completed quarters before the decision session. The
+  engine's `pe`/`pb` stay reconciliation-only for the same reason.
+- **Entity applicability** for fundamental and valuation methods reads the governed
+  `current_research_entity_applicability/v1` (layered seed / promoted / legacy-recovery /
+  scale-out authority, `CURRENT_STATE_ONLY`, historical PIT `NOT_ESTABLISHED`). A cross-source
+  disagreement fails closed; unclassified issuers stay unresolved. The upstream exact-valuation
+  lane keeps its own narrower entity verdict.
+- **Evidence class** (research coverage, never an action posture): `FULL_CURRENT_RESEARCH`
+  (technical + fundamental + valuation), `PARTIAL_MULTI_FACTOR_RESEARCH` (two of three),
+  `TECHNICAL_MARKET_RESEARCH`, `FINANCIAL_RESEARCH_ONLY`, `INSUFFICIENT_CURRENT_EVIDENCE`,
+  `OUTSIDE_CURRENT_RESEARCH_SCOPE`. `research_action_posture` remains the sole action authority;
+  `action_posture_gated_by_current_evidence` marks records whose posture waits on current
+  technical evidence while financial research evidence remains.
+
 ---
 
 ## 7. UI / Dashboard freeze

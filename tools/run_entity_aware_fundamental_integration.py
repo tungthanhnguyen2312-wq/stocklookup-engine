@@ -130,6 +130,15 @@ def retained_integrated_inputs(primary_root: Path, original: dict) -> tuple[dict
                   "replay_corporate_identity": args["corporate_intelligence_artifact"]["artifact_identity"]}
 
 
+# CURRENT_RESEARCH_DECISION_CONVERGENCE_V1 deliberately corrected how the Integrated Decision
+# interprets the (identity-verified, unchanged) valuation input: market cap is size context, the
+# producer's peer-relative verdict is read, and method applicability uses the governed entity
+# class. The frozen original's valuation summary therefore predates that interpretation; every
+# valuation input is still identity-checked in retained_integrated_inputs, and validate_after still
+# requires the valuation summary to be identical between baseline and after (same code).
+REVISED_INTERPRETATION_FIELDS = frozenset({"valuation_context_summary"})
+
+
 def validate_baseline_replay(original: dict, baseline: dict) -> None:
     if set(original["records"]) != set(baseline["records"]):
         raise ValueError("BASELINE_REPLAY_TICKER_SET_CHANGED")
@@ -137,6 +146,8 @@ def validate_baseline_replay(original: dict, baseline: dict) -> None:
         replay = baseline["records"][ticker]
         for key in ("fundamental_state", "research_action_posture", "evidence_currency", "tactical_phase",
                     "valuation_context_summary", "corporate_intelligence_context", "participation"):
+            if key in REVISED_INTERPRETATION_FIELDS:
+                continue
             if source[key] != replay[key]:
                 raise ValueError(f"BASELINE_REPLAY_DECISION_DRIFT:{ticker}:{key}")
 
@@ -222,10 +233,15 @@ def run(primary_root: Path, before_map_path: Path, output_dir: Path) -> dict:
         raise ValueError("AFTER_MAP_DENOMINATOR_CHANGED")
     if after_map["coverage"]["integrated_fundamental"]["count"] - before["coverage"]["integrated_fundamental"]["count"] != uplift["integrated_fundamental_uplift"]:
         raise ValueError("AFTER_MAP_FUNDAMENTAL_UPLIFT_MISMATCH")
-    transitions = Counter((before["records"][ticker]["decision_fitness"], after_map["records"][ticker]["decision_fitness"])
-                          for ticker in before["records"] if before["records"][ticker]["decision_fitness"] != after_map["records"][ticker]["decision_fitness"])
-    if any(ticker not in cohort for ticker in before["records"]
-           if before["records"][ticker]["decision_fitness"] != after_map["records"][ticker]["decision_fitness"]):
+    # Readiness transitions are attributed against a map of this run's own baseline replay (same
+    # code and valuation interpretation as the after map), not the frozen map: the frozen map
+    # predates CURRENT_RESEARCH_DECISION_CONVERGENCE_V1's valuation interpretation.
+    write(output_dir / "baseline_replay_integrated_investment_decision_product.json", baseline)
+    reference = capability.build(source_root, SESSION, {"integrated": output_dir / "baseline_replay_integrated_investment_decision_product.json"})
+    transitions = Counter((reference["records"][ticker]["decision_fitness"], after_map["records"][ticker]["decision_fitness"])
+                          for ticker in reference["records"] if reference["records"][ticker]["decision_fitness"] != after_map["records"][ticker]["decision_fitness"])
+    if any(ticker not in cohort for ticker in reference["records"]
+           if reference["records"][ticker]["decision_fitness"] != after_map["records"][ticker]["decision_fitness"]):
         raise ValueError("NON_COHORT_CAPABILITY_READINESS_CHANGED")
     result = {"cohort": manifest, "integration": integration_result, "before_map": before,
               "after_map": after_map, "after_integrated": after_integrated,

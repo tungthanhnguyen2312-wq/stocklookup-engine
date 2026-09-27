@@ -5,13 +5,17 @@ semantics. It does not invent DCF, fair-value, consensus, target prices, or prob
 """
 from __future__ import annotations
 
+import calendar
 from collections import defaultdict
+from datetime import date
+import re
 from statistics import median
 from typing import Any, Mapping, Sequence
 
 from current_market_sector_leadership_context import _percentile
 import monetary_basis_contract as basis_contract
 from market_wide_current_valuation_input_scaleout import RESEARCH_SHARE_AUTHORITIES, _applicability
+from operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
 from opportunity_axis_freshness import UNAVAILABLE, axis_is_research_usable, classify_axis_freshness
 from sector_relative_research_context import MIN_COHORT_MEMBERS
 
@@ -171,12 +175,35 @@ def _monetary_basis_compatible(ttm: Mapping[str, Any], market_cap: Mapping[str, 
     return basis_contract.compatible(ttm_basis, _market_cap_basis_envelope(market_cap))
 
 
-def _entity(feature_record: Mapping[str, Any] | None, valuation_record: Mapping[str, Any] | None) -> str:
-    for source in (valuation_record, feature_record):
-        entity = (source or {}).get("entity_class") or (source or {}).get("entity_type")
-        if isinstance(entity, str) and entity and entity != "unknown":
-            return entity
-    return "unknown"
+def _entity(feature_record: Mapping[str, Any] | None, valuation_record: Mapping[str, Any] | None,
+            entity_applicability: Mapping[str, Any] | None = None) -> tuple[str, dict[str, Any]]:
+    """Resolve method applicability's entity class from every supplied surface.
+
+    The upstream valuation lane's class comes from its own narrower issuer panel, so it is often
+    ``unknown`` for issuers the governed current-state authority already classifies. Any known
+    class may resolve; two known classes that disagree fail closed as a conflict.
+    """
+    upstream = (valuation_record or {}).get("entity_class") or (valuation_record or {}).get("entity_type")
+    feature = (feature_record or {}).get("entity_class") or (feature_record or {}).get("entity_type")
+    governed_status = (entity_applicability or {}).get("applicability_status")
+    governed = (entity_applicability or {}).get("entity_class") if governed_status == "RESOLVED" else None
+    known = {
+        source: value for source, value in (
+            ("UPSTREAM_VALUATION_LANE", upstream), ("FEATURE_STORE_RECORD", feature),
+            ("GOVERNED_CURRENT_STATE_AUTHORITY", governed),
+        ) if isinstance(value, str) and value and value != "unknown"
+    }
+    detail = {
+        "upstream_valuation_lane_entity_class": upstream if isinstance(upstream, str) and upstream else "unknown",
+        "governed_applicability_status": governed_status or "NOT_SUPPLIED",
+        "governed_authority_tier": (entity_applicability or {}).get("authority_tier"),
+        "authority_scope": "CURRENT_STATE_ONLY", "historical_pit_authority": "NOT_ESTABLISHED",
+    }
+    if governed_status == "CONFLICT" or len(set(known.values())) > 1:
+        return "unknown", {**detail, "status": "CONFLICT", "sources": sorted(known), "reason_codes": ["ENTITY_CLASS_CONFLICT"]}
+    if known:
+        return next(iter(known.values())), {**detail, "status": "RESOLVED", "sources": sorted(known), "reason_codes": []}
+    return "unknown", {**detail, "status": "UNRESOLVED", "sources": [], "reason_codes": ["ENTITY_CLASS_UNRESOLVED"]}
 
 
 def _method_applicability(entity: str, method_id: str) -> str:
@@ -343,9 +370,35 @@ def _latest_readiness_period(calculation_readiness_record: Mapping[str, Any] | N
     return latest if isinstance(latest, Mapping) else None
 
 
+def readiness_period_blocker(reporting_period: Any, decision_session: str | None) -> str | None:
+    """Temporal fitness of a readiness denominator's reporting period for a decision session.
+
+    A current enterprise value divided by a fundamental from years earlier is not a current
+    valuation. The bound is the one the operational fundamental bridge already applies
+    (``operational_fundamental_context_integration.MAX_COMPLETED_QUARTER_LAG``); a period that ends
+    after the decision session is never admitted. ``None`` session keeps the legacy (ungated) call.
+    """
+    if not decision_session:
+        return None
+    match = re.fullmatch(r"(\d{4})-Q([1-4])", str(reporting_period or ""))
+    if not match:
+        return "CALCULATION_READINESS_PERIOD_UNRESOLVED"
+    period_index = int(match[1]) * 4 + int(match[2])
+    day = date.fromisoformat(str(decision_session)[:10])
+    quarter = (day.month - 1) // 3 + 1
+    session_index = day.year * 4 + quarter
+    quarter_end = date(day.year, quarter * 3, calendar.monthrange(day.year, quarter * 3)[1])
+    last_completed = session_index if day >= quarter_end else session_index - 1
+    if period_index > last_completed:
+        return "CALCULATION_READINESS_PERIOD_AFTER_DECISION_SESSION"
+    if session_index - period_index > MAX_COMPLETED_QUARTER_LAG:
+        return "CALCULATION_READINESS_PERIOD_STALE"
+    return None
+
+
 def _calculation_readiness_method(
     *, capability: str, method_id: str, applicability_method_id: str, entity: str,
-    calculation_readiness_record: Mapping[str, Any] | None,
+    calculation_readiness_record: Mapping[str, Any] | None, decision_session: str | None = None,
 ) -> dict[str, Any]:
     """A method sourced directly from `market_wide_calculation_readiness.py`'s per-period
     verdict -- never re-deriving the formula, only projecting its already-computed value.
@@ -354,6 +407,10 @@ def _calculation_readiness_method(
     as the pre-existing `EV_EBITDA` method) rather than a second, independent entity-class
     call, so the two EV/EBITDA method identities can never silently disagree on WHICH entities
     the metric applies to -- only on whether a usable number exists for one that does.
+
+    The engine's denominator is ONE reporting period (quarterly payloads, never annualised --
+    multiplying a quarter would manufacture a TTM figure), so a usable value is labelled as a
+    single-period ratio: comparable only within a same-period peer cohort, not to a TTM multiple.
     """
     applicability = _method_applicability(entity, applicability_method_id)
     period = _latest_readiness_period(calculation_readiness_record)
@@ -361,6 +418,7 @@ def _calculation_readiness_method(
         "period_basis": period.get("reporting_period") if period else None,
         "source": "market_wide_calculation_readiness/v1",
         "required_semantics": "SIGN_AWARE_CROSS_STATEMENT_COHERENT_CALCULATION_READINESS",
+        "denominator_period_semantics": "SINGLE_REPORTING_PERIOD_NOT_ANNUALIZED",
     }
     if applicability == NOT_APPLICABLE:
         return _method_shell(method_id, applicability=NOT_APPLICABLE, status=NOT_APPLICABLE,
@@ -376,6 +434,10 @@ def _calculation_readiness_method(
     if verdict.get("readiness") != "ready" or not _numeric(verdict.get("value")):
         return _method_shell(method_id, applicability=applicability, status=INPUT_BLOCKED,
                              blockers=list(verdict.get("blocked_by") or ["CALCULATION_READINESS_NOT_READY"]), extra=extra)
+    period_blocker = readiness_period_blocker(extra["period_basis"], decision_session)
+    if period_blocker:
+        return _method_shell(method_id, applicability=applicability, status=INPUT_BLOCKED,
+                             blockers=[period_blocker], extra={**extra, "decision_session": decision_session})
     return _method_shell(
         method_id, applicability=applicability, status="RESEARCH_USABLE", value=verdict["value"],
         extra={**extra, "readiness_status": verdict.get("status"),
@@ -388,7 +450,8 @@ def _calculation_readiness_method(
                "own_history_status": "UNAVAILABLE_LATEST_PERIOD_ONLY_PIPELINE",
                "limitations": ["CURRENT_RESEARCH_ONLY", "NOT_AUTHORITATIVE", "NOT_FOR_TARGET_PRICE",
                                "PROVIDER_REPORTED_PRICE_BASIS_NOT_INDEPENDENTLY_VERIFIED",
-                               "OWN_HISTORY_UNAVAILABLE_LATEST_PERIOD_ONLY_PIPELINE"]},
+                               "OWN_HISTORY_UNAVAILABLE_LATEST_PERIOD_ONLY_PIPELINE",
+                               "SINGLE_REPORTING_PERIOD_DENOMINATOR_NOT_TTM"]},
     )
 
 
@@ -468,8 +531,10 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
                               valuation_record: Mapping[str, Any] | None,
                               financial_analysis_record: Mapping[str, Any] | None = None,
                               financial_analysis_context_identity: str | None = None,
-                              calculation_readiness_record: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    entity = _entity(feature_record, valuation_record)
+                              calculation_readiness_record: Mapping[str, Any] | None = None,
+                              entity_applicability: Mapping[str, Any] | None = None,
+                              decision_session: str | None = None) -> dict[str, Any]:
+    entity, entity_detail = _entity(feature_record, valuation_record, entity_applicability)
     share = (valuation_record or {}).get("share_basis_input") or {}
     share_class = share_basis_class(share)
     metrics = (valuation_record or {}).get("metrics") or {}
@@ -492,7 +557,8 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
         EV_EBITDA: _ev_ebitda(entity, metrics.get("EV/EBITDA")),
         EV_EBITDA_CALC_READY: _calculation_readiness_method(
             capability="ev_ebitda", method_id=EV_EBITDA_CALC_READY, applicability_method_id=EV_EBITDA,
-            entity=entity, calculation_readiness_record=calculation_readiness_record),
+            entity=entity, calculation_readiness_record=calculation_readiness_record,
+            decision_session=decision_session),
         MARKET_CAP: _existing_method(MARKET_CAP, market_cap, entity=entity, share_class=share_class),
     }
     readiness_reconciliation = _calculation_readiness_reconciliation(methods, calculation_readiness_record)
@@ -514,7 +580,7 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
     # not a wiring/join task. Reported as a named, honest residual rather than fabricated.
     fcf_yield_ttm = {"status": "BLOCKED", "value": None, "blocker_reason_codes": ["FCF_TTM_NOT_RETAINED_STANDALONE_QUARTER_PROXY_ONLY"]}
     return {
-        "ticker": ticker, "entity_class": entity, "share_basis": share_class,
+        "ticker": ticker, "entity_class": entity, "entity_applicability": entity_detail, "share_basis": share_class,
         "share_authority": share.get("authority"), "share_status": share.get("status"),
         "share_concept": share.get("share_concept"),
         "authoritative_current_market_cap_eligible": bool(share.get("authoritative_current_market_cap_eligible")),
@@ -659,7 +725,7 @@ def attach_fundamental_peers(feature_records: Mapping[str, Mapping[str, Any]],
     """Same-method fundamental relative context; ROE/ROA stay excluded unless method identity matches."""
     cohorts: dict[tuple[Any, ...], list[tuple[str, float]]] = defaultdict(list)
     for ticker, record in feature_records.items():
-        entity = _entity(record, (valuation_rows.get(ticker) if valuation_rows else None))
+        entity = _entity(record, (valuation_rows.get(ticker) if valuation_rows else None))[0]
         envelope = {"entity_class": entity}
         for feature_id in FUNDAMENTAL_PEER_FEATURES:
             feature = _feature(record, feature_id)
@@ -668,7 +734,7 @@ def attach_fundamental_peers(feature_records: Mapping[str, Mapping[str, Any]],
                 cohorts[key].append((ticker, float(feature["value"])))
     out: dict[str, dict[str, Any]] = {}
     for ticker, record in feature_records.items():
-        entity = _entity(record, (valuation_rows.get(ticker) if valuation_rows else None))
+        entity = _entity(record, (valuation_rows.get(ticker) if valuation_rows else None))[0]
         envelope = {"entity_class": entity}
         relatives: dict[str, Any] = {}
         for feature_id in FUNDAMENTAL_PEER_FEATURES:

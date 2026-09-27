@@ -116,7 +116,13 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
         integrated_methods = {key: {"status": item["status"], "applicability": item.get("applicability"),
                                     "reason_codes": _reason_codes(item.get("blocker_reason_codes"))}
                               for key, item in sorted(src["valuation_methods"].items())
-                              if key in {"P/E", "P/B", "P/S", "EV/Sales", "EV/EBITDA", "market_cap", "P/E_TTM", "P/S_TTM"}}
+                              if key in {"P/E", "P/B", "P/S", "EV/Sales", "EV/EBITDA", "EV/EBITDA_CALC_READY",
+                                         "market_cap", "P/E_TTM", "P/S_TTM"}}
+        # The Producer-owned Current Research decision input (absent on records produced before
+        # CURRENT_RESEARCH_DECISION_CONVERGENCE_V1); projected, never re-derived here.
+        dinput = src.get("current_research_decision_input") or {}
+        ddims = dinput.get("dimensions") or {}
+        dentity = (ddims.get("FUNDAMENTAL") or {}).get("entity_applicability") or {}
         fsummary = {
             "availability": fcontext.get("availability", "NOT_IN_FEATURE_STORE"),
             "ready_feature_count": fcontext.get("ready_feature_count", 0),
@@ -200,20 +206,38 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
                                  "technical_support": src.get("technical_support", []),
                                  "trigger_available": src.get("trigger", {}).get("trigger_state") is not None,
                                  "invalidation_available": src.get("invalidation", {}).get("invalidation_level") is not None,
-                                 "relative_strength": "NOT_EXPOSED_IN_INTEGRATED_RECORD"},
+                                 "relative_strength": (((ddims.get("TECHNICAL") or {}).get("components") or {}).get("relative_strength")
+                                                       or "NOT_EXPOSED_IN_INTEGRATED_RECORD")},
             "valuation_detail": {"entity_class": val.get("entity_class"),
                                  "share_basis_status": val.get("share_basis_input", {}).get("status"),
                                  "exact_market_cap_status": methods.get("market_cap", {}).get("status", "NOT_IN_VALUATION_SCOPE"),
                                  "peer_relative_state": src.get("valuation_context_summary", {}).get("peer_relative_state"),
                                  "own_history_state": src.get("valuation_context_summary", {}).get("own_history_state"),
+                                 "current_research_state": (ddims.get("VALUATION") or {}).get("state", "NOT_AVAILABLE_IN_SOURCE"),
+                                 "current_research_evidence_class": (ddims.get("VALUATION") or {}).get("evidence_class", "NOT_AVAILABLE_IN_SOURCE"),
+                                 "current_research_reason_codes": (ddims.get("VALUATION") or {}).get("reason_codes", []),
                                  "current_research_methods": integrated_methods, "exact_metric_methods": methods},
+            "entity_applicability": {"entity_class": dentity.get("entity_class"),
+                                     "status": dentity.get("applicability_status", "NOT_AVAILABLE_IN_SOURCE"),
+                                     "authority_tier": dentity.get("authority_tier"),
+                                     "authority_scope": dentity.get("authority_scope")},
+            "decision_input": {"evidence_class": dinput.get("evidence_class", "NOT_AVAILABLE_IN_SOURCE"),
+                               "dimension_states": {name: item.get("state") for name, item in sorted(ddims.items())},
+                               "fundamental_method": (ddims.get("FUNDAMENTAL") or {}).get("method"),
+                               "fundamental_authority": (ddims.get("FUNDAMENTAL") or {}).get("authority"),
+                               "operational_bridge": ((ddims.get("FUNDAMENTAL") or {}).get("operational_bridge") or {}).get("state"),
+                               "missing_primary_factors": (dinput.get("synthesis") or {}).get("missing_primary_factors", {}),
+                               "action_posture_gated_by_current_evidence": (dinput.get("synthesis") or {}).get(
+                                   "action_posture_gated_by_current_evidence")},
             "corporate_detail": {"axis_state": axes["CORPORATE_INTELLIGENCE"]["state"],
                                  "evidence_session": src["corporate_intelligence_context"].get("evidence_session"),
                                  "evidence_session_stale": src["corporate_intelligence_context"].get("evidence_session_stale"),
                                  "material_event_count": src["corporate_intelligence_context"].get("material_event_count")},
             "liquidity_detail": {"descriptive_state": screen["liquidity"].get("descriptive_state"),
                                  "numeric_adv20_available": screen["liquidity"].get("research_value") is not None,
-                                 "execution_capacity_qualified": False},
+                                 "execution_capacity_qualified": False,
+                                 "decision_input_research_state": ((ddims.get("LIQUIDITY") or {}).get("research") or {}).get("state"),
+                                 "decision_input_execution_state": ((ddims.get("LIQUIDITY") or {}).get("execution") or {}).get("state")},
             "available_capabilities": available, "blocked_capabilities": blocked,
             "primary_blocker": primary, "secondary_blockers": [name for name in rank if name in blocked and name != primary],
             "reason_codes": all_reasons,
@@ -290,6 +314,56 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
     entity_mapping_candidates = sum(r["valuation_detail"]["entity_class"] == "unknown"
                                     and r["entity_class"] not in {"unknown", None}
                                     for r in rows.values())
+    exact_lane_only_unresolved = sum(r["valuation_detail"]["entity_class"] == "unknown"
+                                     and r["entity_applicability"]["status"] == "RESOLVED" for r in official_rows)
+    governed_unresolved = sum(r["entity_applicability"]["status"] in {"UNRESOLVED", "CONFLICT"} for r in official_rows)
+    governed_resolved = sum(r["entity_applicability"]["status"] == "RESOLVED" for r in official_rows)
+    size_only = sum(r["valuation_detail"]["current_research_evidence_class"] == "SIZE_CONTEXT_ONLY" for r in official_rows)
+    relative_valuation = sum(r["valuation_detail"]["current_research_evidence_class"] in {
+        "RELATIVE_MULTIPLE_WITH_PEER_CONTEXT", "RELATIVE_MULTIPLE_WITHOUT_PEER_CONTEXT"} for r in official_rows)
+
+    def affected(code: str) -> int:
+        return (blocker_impact.get(code) or {}).get("tickers_affected", 0)
+
+    def official_count(test) -> int:
+        return sum(bool(test(r)) for r in official_rows)
+
+    def relative_strength_available(row: dict) -> bool:
+        detail = row["technical_detail"]["relative_strength"]
+        return isinstance(detail, dict) and detail.get("state") == "AVAILABLE"
+
+    valuation_blocker_causes = Counter(code for r in official_rows
+                                       if r["valuation_detail"]["current_research_state"] != "AVAILABLE"
+                                       for code in r["valuation_detail"]["current_research_reason_codes"])
+    dimension_names = ("MARKET", "TECHNICAL", "FUNDAMENTAL", "VALUATION", "CORPORATE", "LIQUIDITY")
+    decision_input_section = {
+        "contract_version": "current_research_decision_input/v1",
+        "denominator": "OFFICIAL_RESEARCH_SCOPE",
+        "evidence_class_distribution": dict(sorted(Counter(r["decision_input"]["evidence_class"] for r in official_rows).items())),
+        "dimension_state_distribution": {
+            name: dict(sorted(Counter(str(r["decision_input"]["dimension_states"].get(name)) for r in official_rows).items()))
+            for name in dimension_names},
+        "valuation_evidence_class_distribution": dict(sorted(Counter(
+            r["valuation_detail"]["current_research_evidence_class"] for r in official_rows).items())),
+        "valuation_blocker_cause_ticker_counts": dict(sorted(valuation_blocker_causes.items())),
+        "fundamental_method_distribution": dict(sorted(Counter(
+            "{}|{}".format(r["decision_input"]["fundamental_method"], r["decision_input"]["fundamental_authority"])
+            for r in official_rows).items())),
+        "operational_bridge_distribution": dict(sorted(Counter(
+            str(r["decision_input"]["operational_bridge"]) for r in official_rows).items())),
+        "entity_applicability": {
+            "status": dict(sorted(Counter(r["entity_applicability"]["status"] for r in official_rows).items())),
+            "authority_tier": dict(sorted(Counter(str(r["entity_applicability"]["authority_tier"]) for r in official_rows).items())),
+            "upstream_exact_lane_unknown_but_governed_resolved": exact_lane_only_unresolved,
+            "authority_scope": "CURRENT_STATE_ONLY_NOT_HISTORICAL_PIT"},
+        "action_posture_gated_by_current_evidence": official_count(
+            lambda r: r["decision_input"]["action_posture_gated_by_current_evidence"] is True),
+        "relative_strength_available": official_count(relative_strength_available),
+        "liquidity_research_available": official_count(
+            lambda r: r["liquidity_detail"]["decision_input_research_state"] == "AVAILABLE"),
+        "liquidity_execution_available": official_count(
+            lambda r: r["liquidity_detail"]["decision_input_execution_state"] == "AVAILABLE"),
+    }
     overblocking = {"fundamental_feature_ready_but_integrated_insufficient": {
         "ticker_count": len(gap_tickers),
         "potential_multifactor_uplift": sum(r["universe_status"] == "OFFICIAL_RESEARCH_SCOPE"
@@ -300,33 +374,54 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
         "entity_classes": dict(sorted(Counter(r["entity_class"] or "UNKNOWN" for r in gap_tickers).items())),
         "tickers": [r["ticker"] for r in gap_tickers],
         "effect": "Retained operational proxy features are usable for their own research methods; integrated fundamental axis remains insufficient. This is an integration candidate, not automatic authority promotion."},
-        "valuation_entity_identity_gap": {"valuation_unknown_with_screener_entity_candidate": entity_mapping_candidates,
-                                          "effect": "Screener entity type is present while valuation class is unresolved; method applicability may be qualified after source/semantic review, without asserting numeric valuation readiness."}}
+        "valuation_entity_identity_gap": {
+            "valuation_unknown_with_screener_entity_candidate": entity_mapping_candidates,
+            "upstream_exact_lane_unknown_but_governed_resolved": exact_lane_only_unresolved,
+            "effect": ("The upstream exact-valuation lane derives entity class from its own narrower issuer panel. "
+                       "Current Research method applicability reads the governed current-state authority; the exact "
+                       "lane's own ENTITY_CLASS_UNRESOLVED stays its own verdict.")},
+        "valuation_size_context_only": {
+            "official_scope_count": size_only,
+            "effect": "Market capitalisation is size context, never a valuation multiple; these rows carry no usable price-to-fundamental method."}}
     decision_matrix = [
-        {"blocker": "FUNDAMENTAL_CONTEXT_ABSENT", "tickers_affected": blocker_impact["FUNDAMENTAL_CONTEXT_ABSENT"]["tickers_affected"],
-         "product_capability_blocked": "Integrated fundamental decision context; retained product-ready operational features are available on official-scope rows",
-         "existing_fallback": "Operational feature context remains separately usable; technical/valuation evidence is retained",
-         "actionable_now": True, "likely_implementation_class": "INTEGRATION",
-         "expected_unlock": f"At most {overblocking['fundamental_feature_ready_but_integrated_insufficient']['ticker_count']} official-scope integrated fundamental rows; {overblocking['fundamental_feature_ready_but_integrated_insufficient']['potential_multifactor_uplift']} have current technical, participation, and valuation context and could become multi-factor ready after entity-specific qualification"},
-        {"blocker": "ENTITY_CLASS_UNRESOLVED", "tickers_affected": blocker_impact["ENTITY_CLASS_UNRESOLVED"]["tickers_affected"],
-         "product_capability_blocked": "Entity-specific applicability for six valuation metrics",
-         "existing_fallback": "Integrated valuation context or technical/fundamental research may remain; screener identity is separately retained",
-         "actionable_now": True, "likely_implementation_class": "SEMANTIC_MAPPING",
-         "expected_unlock": f"Up to {entity_mapping_candidates} valuation-unknown rows have retained screener entity candidates; applicability requires qualification and numeric metrics still require separate financial/share/price inputs"},
-        {"blocker": "STALE_PRIOR_SESSION_FEATURE_NOT_SAME_SESSION", "tickers_affected": blocker_impact["STALE_PRIOR_SESSION_FEATURE_NOT_SAME_SESSION"]["tickers_affected"],
-         "product_capability_blocked": "Exact-session price, technical, and participation research",
-         "existing_fallback": "Prior-session context, fundamentals, or valuation can support partial research where qualified",
+        {"blocker": "FUNDAMENTAL_CONTEXT_ABSENT", "tickers_affected": affected("FUNDAMENTAL_CONTEXT_ABSENT"),
+         "product_capability_blocked": "Integrated fundamental decision context",
+         "existing_fallback": "Technical, valuation, and corporate context remain separately usable",
+         "actionable_now": len(gap_tickers) > 0,
+         "likely_implementation_class": "INTEGRATION" if gap_tickers else "EVIDENCE_WAIT",
+         "expected_unlock": (f"{len(gap_tickers)} rows still retain product-ready operational features without integrated "
+                             "fundamental context; the remainder lack retained or current fundamental evidence")},
+        {"blocker": "ENTITY_CLASS_UNRESOLVED", "tickers_affected": affected("ENTITY_CLASS_UNRESOLVED"),
+         "product_capability_blocked": ("Upstream exact-valuation lane method evaluation and, where the governed tier is "
+                                        "also unresolved, entity-specific Current Research applicability"),
+         "existing_fallback": (f"Governed current-state entity applicability resolves {governed_resolved} official-scope "
+                               f"issuers ({exact_lane_only_unresolved} unresolved only on the upstream exact lane)"),
          "actionable_now": False, "likely_implementation_class": "EVIDENCE_WAIT",
-         "expected_unlock": "Up to 482 affected tickers only if exact-session observations are obtained; no substitute bar is authorized"},
+         "expected_unlock": (f"{governed_unresolved} official-scope issuers have no qualified classification at any governed "
+                             "tier; the exact lane additionally needs official qualified financial facts")},
+        {"blocker": "VALUATION_NO_USABLE_RELATIVE_METHOD", "tickers_affected": affected("VALUATION_NO_USABLE_RELATIVE_METHOD"),
+         "product_capability_blocked": "Current Research valuation multiples and peer-relative valuation",
+         "existing_fallback": (f"{relative_valuation} official-scope rows carry a usable relative multiple; "
+                               f"{size_only} carry size context only"),
+         "actionable_now": False, "likely_implementation_class": "SEMANTIC_QUALIFICATION",
+         "expected_unlock": "Requires an exact-session price plus a monetary-basis-compatible financial denominator; neither is manufactured"},
+        {"blocker": "STALE_PRIOR_SESSION_FEATURE_NOT_SAME_SESSION",
+         "tickers_affected": affected("STALE_PRIOR_SESSION_FEATURE_NOT_SAME_SESSION"),
+         "product_capability_blocked": "Exact-session price, technical, and participation research",
+         "existing_fallback": "Fundamental, valuation, and corporate context can support partial research where qualified",
+         "actionable_now": False, "likely_implementation_class": "EVIDENCE_WAIT",
+         "expected_unlock": (f"Up to {affected('STALE_PRIOR_SESSION_FEATURE_NOT_SAME_SESSION')} affected tickers only if "
+                             "exact-session observations are obtained; no substitute bar is authorized")},
         {"blocker": "CURRENT_COMMON_OUTSTANDING_COVERAGE_NOT_PROVEN_THROUGH_PRICE_SESSION",
-         "tickers_affected": blocker_impact["CURRENT_COMMON_OUTSTANDING_COVERAGE_NOT_PROVEN_THROUGH_PRICE_SESSION"]["tickers_affected"],
+         "tickers_affected": affected("CURRENT_COMMON_OUTSTANDING_COVERAGE_NOT_PROVEN_THROUGH_PRICE_SESSION"),
          "product_capability_blocked": "Exact market cap and share-dependent authoritative valuation",
          "existing_fallback": "Current-share research proxy is explicitly labeled where qualified; technical and fundamentals remain",
          "actionable_now": False, "likely_implementation_class": "EXTERNAL_OWNER_GATE",
-         "expected_unlock": "Up to 842 exact-session priced tickers need qualified current common outstanding evidence and continuity; no authority is inferred from lagged proxy"},
-        {"blocker": "NO_QUALIFIED_MARKET_WIDE_NUMERIC_ADV20", "tickers_affected": blocker_impact["NO_QUALIFIED_MARKET_WIDE_NUMERIC_ADV20"]["tickers_affected"],
+         "expected_unlock": (f"Up to {metrics['exact_session_price']['count']} exact-session priced tickers need qualified "
+                             "current common outstanding evidence and continuity; no authority is inferred from lagged proxy")},
+        {"blocker": "NO_QUALIFIED_MARKET_WIDE_NUMERIC_ADV20", "tickers_affected": affected("NO_QUALIFIED_MARKET_WIDE_NUMERIC_ADV20"),
          "product_capability_blocked": "Execution sizing/capacity, not Current Research decisions",
-         "existing_fallback": "823 descriptive research liquidity proxies remain valid",
+         "existing_fallback": f"{metrics['liquidity_research_proxy']['count']} descriptive research liquidity proxies remain valid",
          "actionable_now": False, "likely_implementation_class": "DATA_ACQUISITION",
          "expected_unlock": "Execution capacity only after qualified numeric history and contract; no decision-readiness uplift assumed"},
     ]
@@ -335,6 +430,7 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
                                      "execution_qualified": False, "is_actionable": False,
                                      "decision_fitness_is_buy_sell": False},
               "sources": sources, "coverage": metrics, "decision_readiness": readiness,
+              "current_research_decision_input": decision_input_section,
               "breakdown": groups, "blocker_impact": blocker_impact, "next_milestone_decision_matrix": decision_matrix,
               "overblocking": overblocking,
               "records": rows}
@@ -352,7 +448,25 @@ def summary(artifact: dict) -> str:
     for key, value in c.items():
         if isinstance(value, dict):
             lines.append(f"- {key}: {value['count']} ({value['pct_attempted']}% attempted; {value['pct_official_scope']}% official-scope denominator)")
-    lines += ["", "## Decision fitness", ""]
+    decision_input = artifact.get("current_research_decision_input") or {}
+    if decision_input:
+        official = c["official_research_scope"]
+        lines += ["", "## Current Research decision input (official-scope denominator)", "",
+                  "Producer-owned `current_research_decision_input/v1` evidence classes; a coverage class, never an action posture.", ""]
+        for key, count in decision_input.get("evidence_class_distribution", {}).items():
+            lines.append(f"- {key}: {count} ({_pct(count, official)}%)")
+        lines += ["", "Dimension states:", ""]
+        for name, states in decision_input.get("dimension_state_distribution", {}).items():
+            lines.append(f"- {name}: {states}")
+        lines += ["", f"Valuation evidence classes: {decision_input.get('valuation_evidence_class_distribution')}",
+                  f"Entity applicability (governed, current-state only): {decision_input.get('entity_applicability', {}).get('status')}; "
+                  f"tiers {decision_input.get('entity_applicability', {}).get('authority_tier')}",
+                  f"Fundamental method|authority: {decision_input.get('fundamental_method_distribution')}",
+                  f"Relative strength exposed: {decision_input.get('relative_strength_available')}; research liquidity: "
+                  f"{decision_input.get('liquidity_research_available')}; execution liquidity: {decision_input.get('liquidity_execution_available')}",
+                  f"Action posture gated by current technical evidence while research evidence remains: "
+                  f"{decision_input.get('action_posture_gated_by_current_evidence')}"]
+    lines += ["", "## Decision fitness (v1 rule, for continuity)", ""]
     for key, count in artifact["decision_readiness"].items():
         lines.append(f"- {key}: {count} ({_pct(count, c['attempted'])}% attempted)")
     lines += ["", "## Material integration gap", "",

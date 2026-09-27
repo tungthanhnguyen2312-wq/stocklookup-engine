@@ -1,5 +1,89 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-27 - CURRENT_RESEARCH_DECISION_CONVERGENCE_V1 (owner-directed; local branch, not promoted)
+
+Owner directive (2026-09-27): assemble the existing Current Research capabilities coherently and
+deterministically, without unnecessary blocking, and without promoting any authority. Branch
+`feature/current-research-decision-convergence-v1` rooted at `36e8525` (entity-aware fundamental
+integration) → `ffc75d7` (capability map) → origin/main `6c40644`. M1 (`CURRENT_DECISION_SURFACE_CONVERGENCE_V1`)
+stays ACTIVE and its PR #8 sequence is unchanged.
+
+1. **One Current Research decision-input contract, not a new store.** `current_research_decision_input/v1`
+   (`current_research_decision_input.py`) restates each Integrated Decision record's own evidence as six
+   dimensions (MARKET, TECHNICAL, FUNDAMENTAL, VALUATION, CORPORATE, LIQUIDITY), each
+   `AVAILABLE`/`PARTIAL`/`BLOCKED`/`NON_APPLICABLE` with an authority tier (`EXACT_QUALIFIED`,
+   `RESEARCH_QUALIFIED`, `RESEARCH_PROXY`, `CURRENT_DESCRIPTIVE_ONLY`, `NONE`) and machine reason codes, plus
+   a research evidence class (`FULL_CURRENT_RESEARCH`, `PARTIAL_MULTI_FACTOR_RESEARCH`,
+   `TECHNICAL_MARKET_RESEARCH`, `FINANCIAL_RESEARCH_ONLY`, `INSUFFICIENT_CURRENT_EVIDENCE`,
+   `OUTSIDE_CURRENT_RESEARCH_SCOPE`). It is built last, never enters `decision_identity`, and never feeds
+   `decide_research_action_posture`; posture thresholds and mapping are unchanged. The AI delivery
+   projection passes it through; the M1 verifier rebuilds the same projection, so parity is by construction.
+2. **Governed current-state entity applicability for Current Research.**
+   `entity_classification_contract.resolve_current_research_entity_applicability` resolves the existing
+   layered authority (seed → promoted → legacy recovery → scale-out) once per Daily denominator
+   (`current_research_entity_applicability/v1`, `CURRENT_STATE_ONLY`, historical PIT `NOT_ESTABLISHED`).
+   The prior map's "screener entity candidates" are this governed tier (1,346 of 1,347 official matches), not
+   unqualified candidates. Current Research valuation method applicability previously read only the upstream
+   valuation lane's issuer panel, so 826 official issuers the governed tier classifies were entity-`unknown`
+   (methods `INPUT_BLOCKED`, excluded from peer cohorts) and 14 financial issuers showed industrial EV/EBITDA
+   as applicable. Valuation now reads the governed record; any cross-source disagreement fails closed as
+   `ENTITY_CLASS_CONFLICT`; 160 issuers with no qualified record at any tier stay `UNRESOLVED`. The upstream
+   exact lane keeps its own entity verdict: its multiples require official qualified P3E facts, so resolving
+   its entity alone would unlock nothing.
+3. **Valuation interpretation corrected (a demonstrated defect, not a policy retune).**
+   (a) The Integrated Decision read `peer_relative_context`, but the Daily valuation producer
+   (`attach_peer_relative`) writes top-level `relative_research_state` / per-method `peer_relative`; producer
+   peer verdicts never reached any decision since the Integrated Decision shipped. The producer verdict is now
+   passed through (no second threshold); `IN_LINE` maps to `MID_RANGE_VS_PEERS`.
+   (b) Market capitalisation alone made valuation context `AVAILABLE`, contradicting the standing invariant that
+   market cap is size context, never a relative-value input. 775 of 877 official-scope "valuation context"
+   rows had no valuation multiple. Market cap is now `size_context`; an unavailable valuation names its causes
+   (method blockers plus the size input's, e.g. `PRICE_SESSION_MISSING`).
+   (c) The VALUATION axis blockers were monetary-basis uncertainties only; they now include the real causes.
+   (d) `EV/EBITDA_CALC_READY` (already live, and the method behind most usable Current Research multiples)
+   divides current enterprise value by ONE reporting period's EBITDA (median 34× on 2026-09-24, roughly four
+   times an annual multiple) and used whatever period was latest, including 2018–2022 EBITDA against a 2026
+   price. A readiness denominator must now lie within the four-completed-quarter bound the operational bridge
+   already applies (`CALCULATION_READINESS_PERIOD_STALE` / `_AFTER_DECISION_SESSION` / `_UNRESOLVED`
+   otherwise), and a usable value is labelled `SINGLE_REPORTING_PERIOD_NOT_ANNUALIZED`: comparable only within
+   its same-period peer cohort (the peer key already includes the period), never to a TTM multiple. Nothing is
+   annualised.
+4. **Ordinary Daily binds the operational fundamental bridge generically.**
+   `operational_fundamental_context_integration.build_daily_artifact` applies the frozen replay's per-ticker
+   qualification to candidates selected by `integrated_investment_decision_product.operational_fundamental_bridge_eligible`
+   (Financial V2 direction insufficient, not conflicted/blocked) — the same predicate the Integrated Decision
+   uses to consult it. It consumes the same feature-store build the Daily Producer retains (identical records,
+   `requested_at`-independent identity), verifies every source identity (failing closed), and is
+   component-local: a failure builds the decision without the bridge. The frozen 104-ticker cohort is
+   regression evidence only; `build_artifact` is unchanged and still reproduces `965f158…`.
+5. **Readiness-engine `pe`/`pb` deliberately not surfaced.** `market_wide_calculation_readiness` computes them for
+   one reporting period (quarterly payloads, cumulative basis often unknown; AAA "pe" = 47.8 on a single
+   quarter) and `evaluate_price_ratio` performs no monetary-basis check. Surfacing them would manufacture a
+   multiple and bypass the monetary-basis contract; they stay reconciliation-only.
+6. **Regression tooling.** `tools/run_entity_aware_fundamental_integration.py` excludes
+   `valuation_context_summary` from its original-vs-replay equality (interpretation deliberately revised; inputs
+   still identity-verified) and attributes readiness transitions against a same-code baseline replay map.
+   `tools/run_current_research_decision_convergence_proof.py` runs the real Daily enrichment on isolated,
+   byte-verified copies under the audit-hook write guard, with a same-inputs `36e8525` baseline.
+7. **Unchanged boundaries.** RAW_AS_TRADED/PIT, exact valuation and share authority, liquidity/sizing/execution,
+   ACTIVE_UNIVERSE and recommendation authority are not promoted. No provider call, Daily, publication or
+   pointer change happened.
+
+8. **Measured on retained 2026-09-24 evidence** (official scope 1,507; same-inputs baseline = `36e8525` code
+   through the real `build_enrichment_components`). Evidence classes: FULL 55, PARTIAL multi-factor 747,
+   TECHNICAL 40, FINANCIAL-only 523, INSUFFICIENT 142. Integrated fundamental 1,243 → 1,325 (the frozen 82,
+   reproduced exactly; integration `965f158…` unchanged). Usable relative valuation 55 (48 with peer context);
+   778 size-only; 44 P/E-not-meaningful; 14 non-applicable; 627 blocked (mostly no exact-session price). Entity
+   applicability 1,347 resolved / 160 unresolved. Technical fields identical baseline→after; all 15 posture
+   changes follow the 82 bridge fundamental changes; the v1 map rule moves `CURRENT_RESEARCH_READY` 799 → 63.
+   Proof `current_research_decision_convergence_proof/v1:af1cd38db8bd8f44ae1636616838a876ea140710570906b3ba8772a4d5afc2fa`;
+   after Integrated Decision `3d663aff…` (rerun identical); after map `f27b4a37…`; write-guard violations 0;
+   provider calls 0.
+9. **Next valuation lever is semantic, not integration.** Valuation multiples stay blocked mainly by
+   denominator semantics (`TTM_INPUT_UNAVAILABLE` 1,381, `ebitda_not_ready` 1,128, single-period readiness
+   ratios, provider financials not authorized for absolute valuation 474) and by missing exact-session prices
+   (665 official tickers, evidence wait).
+
 ## 2026-09-27 - PR #8 recovery-integrity blocking corrective (M1; same branch, not promoted)
 
 An independent Codex promotion review of PR #8 at `69b8dba` returned `PROMOTION_REVIEW_FAIL`. The

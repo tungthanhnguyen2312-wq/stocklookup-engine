@@ -225,6 +225,7 @@ def build_evaluated_valuation_artifact(
     *, engine_artifact: Mapping[str, Any], raw_valuation_artifact: Mapping[str, Any] | None,
     product_tickers: Sequence[str], requested_at: str,
     calculation_readiness_context: Mapping[str, Any] | None = None,
+    entity_applicability_artifact: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Evaluate the raw ``market_wide_current_valuation_input_scaleout`` per-ticker records
     into the ``current_research_valuation_context/v1`` shape (``methods``, ``peer_relative_
@@ -236,9 +237,15 @@ def build_evaluated_valuation_artifact(
     ``derive_market_wide_current_valuation_input_scaleout.py`` produces each session is NOT
     itself the shape the decision engine needs; it must first pass through
     ``evaluate_ticker_valuation``/``attach_peer_relative``.
+
+    ``entity_applicability_artifact`` is the governed current-state entity applicability
+    (``entity_classification_contract.resolve_current_research_entity_applicability``). The raw
+    valuation lane derives its own class from a much narrower issuer panel; without the governed
+    record a classified issuer's methods stay entity-``unknown`` and never reach a peer cohort.
     """
     engine_records = engine_artifact.get("records") or {}
     valuation_records = (raw_valuation_artifact or {}).get("records") or {}
+    applicability_records = (entity_applicability_artifact or {}).get("records") or {}
     rows = {
         ticker: valuation_context.evaluate_ticker_valuation(
             ticker=ticker, feature_record=None,
@@ -246,6 +253,10 @@ def build_evaluated_valuation_artifact(
             financial_analysis_record=engine_records.get(ticker),
             financial_analysis_context_identity=engine_artifact.get("artifact_identity"),
             calculation_readiness_record=((calculation_readiness_context or {}).get("records") or {}).get(ticker),
+            entity_applicability=applicability_records.get(ticker),
+            # The readiness context names its own decision session; a denominator period stale
+            # against it is never a current valuation input.
+            decision_session=(calculation_readiness_context or {}).get("decision_session"),
         )
         for ticker in product_tickers
     }
@@ -258,6 +269,8 @@ def build_evaluated_valuation_artifact(
         "source_calculation_readiness_identity": (calculation_readiness_context or {}).get("artifact_identity"),
         "records": rows,
     }
+    if entity_applicability_artifact is not None:
+        payload["source_entity_applicability_identity"] = entity_applicability_artifact.get("artifact_identity")
     payload.update(_identity(payload))
     return payload
 

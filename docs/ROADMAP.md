@@ -1,5 +1,16 @@
 # Stock Lookup — Architecture & Roadmap
 
+**Roadmap sync for CURRENT_RESEARCH_DECISION_CONVERGENCE_V1 (2026-09-27, owner-directed, local):**
+- `COMPLETE_LOCAL` on branch `feature/current-research-decision-convergence-v1` (not pushed, merged or
+  published). `CURRENT_DECISION_SURFACE_CONVERGENCE_V1` stays the current `ACTIVE` milestone and its
+  PR #8 → recovery → ordinary Daily → live-acceptance sequence below is unchanged. Merging this branch
+  before M1 live acceptance would change that Daily's Integrated Decision content, so its sequencing is an
+  owner decision. `queued_next` stays empty.
+- It binds the entity-aware operational fundamental bridge into Ordinary Daily, adds the
+  `current_research_decision_input/v1` contract, resolves Current Research entity applicability from the
+  governed layered authority, and corrects valuation interpretation (market cap is size context; producer
+  peer verdicts reach the decision). See `docs/STATE.md` and `docs/DECISIONS.md` (2026-09-27).
+
 **Roadmap sync for the DNSE-first rebaseline (2026-09-26):**
 - Owner decision: DNSE/Livespeed stays primary. `VNSTOCK_KBS_VCI` is `OPTIONAL_SUPPLEMENTAL /
   DEFERRED_NON_CRITICAL` for current M1 execution. No Vnstock terms acceptance, runtime

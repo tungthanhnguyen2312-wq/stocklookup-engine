@@ -1,5 +1,60 @@
 # Stock Lookup — Operational State
 
+**Current Research decision convergence V1 (2026-09-27, owner-directed, local retained-evidence proof):**
+`CURRENT_RESEARCH_DECISION_CONVERGENCE_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`.
+Branch `feature/current-research-decision-convergence-v1`, rooted at `36e8525` → `ffc75d7` → origin/main
+`6c40644`. Nothing was pushed, merged, published or run as a Daily; the active M1 status and its PR #8
+sequence below are unchanged. Merging this branch before M1 live acceptance would change that Daily's
+Integrated Decision content (valuation interpretation, decision input, bridge binding), so sequencing it
+is an owner decision. The entity-aware entry below ("Ordinary Daily remains unchanged") is superseded on
+this branch only. See `docs/DECISIONS.md` 2026-09-27 (CURRENT_RESEARCH_DECISION_CONVERGENCE_V1).
+
+- **What Current Research means.** Every Integrated Decision record carries one Producer-owned
+  `current_research_decision_input/v1`: six dimensions (MARKET, TECHNICAL, FUNDAMENTAL, VALUATION,
+  CORPORATE, LIQUIDITY), each `AVAILABLE`/`PARTIAL`/`BLOCKED`/`NON_APPLICABLE`, with an authority tier
+  (`EXACT_QUALIFIED`, `RESEARCH_QUALIFIED`, `RESEARCH_PROXY`, `CURRENT_DESCRIPTIVE_ONLY`, `NONE`) and
+  reason codes, plus one research evidence class. The class is coverage, never an action posture;
+  `research_action_posture` stays the sole action authority with unchanged thresholds and mapping.
+- **Ordinary Daily binding.** `build_enrichment_components` binds the entity-aware operational
+  fundamental bridge over a generic predicate (Financial V2 direction insufficient and not conflicted),
+  using the same feature-store build the Producer retains and the governed entity applicability. On
+  2026-09-24 it selects 320 candidates and reproduces the frozen cohort's 82 usable exactly (22
+  residual: 21 `MISSING_STANDALONE_QUARTER_EARNINGS`, 1 `FEATURE_STALE`); the other 216 stay blocked
+  (207 `FEATURE_STORE_RECORD_ABSENT`, 7 `MISSING_STANDALONE_QUARTER_EARNINGS`, 2 `ENTITY_CLASS_UNRESOLVED`).
+- **Over-blocking fixed.** (1) Valuation method applicability ignored the governed current-state entity
+  authority: 826 official issuers were entity-`unknown` for valuation. It now reads
+  `current_research_entity_applicability/v1` (1,347 resolved / 160 unresolved; conflicts fail closed);
+  14 financial issuers correctly lose industrial EV/EBITDA and P/S applicability. (2) Producer
+  peer-relative verdicts never reached the decision (key mismatch since the Integrated Decision shipped);
+  48 official tickers now carry them (12 cheap, 12 expensive, 24 in-line). (3) Relative strength, already
+  supplied, is exposed (842).
+- **Over-claiming corrected.** Of 877 official "valuation context" rows, 775 had market cap alone (size,
+  not valuation) and 3 divided a 2026 EV by EBITDA four or more years stale. Market cap is now size
+  context; readiness denominators must be within four completed quarters and are labelled single-period
+  (never annualised); unavailable valuation names its causes. Usable relative valuation: 55 official
+  (48 with peer context); 44 P/E-not-meaningful; 778 size-only.
+- **Coverage (official scope 1,507).** Evidence classes: FULL 55, PARTIAL multi-factor 747, TECHNICAL 40,
+  FINANCIAL-only 523, INSUFFICIENT 142. Fundamental 1,243 → 1,325; technical 842; exact price 844;
+  research liquidity 823; execution liquidity 0. Under the v1 map rule `CURRENT_RESEARCH_READY` moves
+  799 → 63 (attempted) — a correction of what counted as valuation, not a regression of evidence.
+- **Still evidence-blocked (not coded around).** 665 official tickers without an exact-session bar;
+  valuation denominators (`TTM_INPUT_UNAVAILABLE` 1,381, `ebitda_not_ready` 1,128, provider financials
+  not authorized for absolute valuation 474, unproven price/share basis in the readiness engine 531);
+  current common-share continuity for exact market cap; RAW_AS_TRADED/PIT; qualified liquidity inputs;
+  160 issuers without any qualified classification; the frozen 22 residuals.
+- **Authority.** No RAW_AS_TRADED/PIT, exact valuation, share, liquidity/sizing/execution,
+  ACTIVE_UNIVERSE or recommendation authority is promoted.
+- **Proof** (`tools/run_current_research_decision_convergence_proof.py prove`; retained evidence only,
+  isolated byte-verified copies, audit-hook write guard: 0 violations, 0 provider calls, 0 runtime-store
+  reads). Same-inputs baseline (`36e8525` code) reproduces the retained evaluated valuation
+  `canonical_daily_financial_v2_materialization/v1:0a41716d…` byte-identically. After: Integrated Decision
+  `integrated_investment_decision_product/v1:3d663aff03940a4993c568353c17d65e2f0aeec8fe4ae9dc3887b29e31991fcd`
+  (rerun identical); capability map
+  `current_research_capability_map/v1:f27b4a3740cdd3ef2333240f8edd2cc9af048b0311a8c1a606fe0c8f4b454f45`;
+  proof `current_research_decision_convergence_proof/v1:af1cd38db8bd8f44ae1636616838a876ea140710570906b3ba8772a4d5afc2fa`.
+  Technical fields identical baseline→after; all 15 posture changes follow the 82 bridge fundamental
+  changes. Outputs (workspace-level, untracked): `operations-review/current-research-decision-convergence-v1-20260924/`.
+
 **Entity-aware operational fundamental context integration V1 (2026-09-27, local retained replay):**
 `ENTITY_AWARE_OPERATIONAL_FUNDAMENTAL_CONTEXT_INTEGRATION_V1 = COMPLETE_LOCALLY / CURRENT_RESEARCH_PROXY_ONLY`.
 The frozen 2026-09-24 capability-map cohort contains exactly 104 official-scope tickers from

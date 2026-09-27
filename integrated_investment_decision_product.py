@@ -29,11 +29,17 @@ import json
 from collections import Counter
 from typing import Any, Mapping, Sequence
 
+import current_research_decision_input as decision_input
 import financial_analysis_product_projection as fa_product_projection
 import operational_fundamental_context_integration as operational_fundamental
 
 CONTRACT_VERSION = "integrated_investment_decision_product/v1"
 MILESTONE = "INTEGRATED_INVESTMENT_DECISION_PRODUCT_V1"
+
+# Size context (market capitalisation) is reported separately and never counts as valuation
+# evidence on its own; see evaluate_valuation_context.
+_SIZE_CONTEXT_METHODS = ("market_cap",)
+LIQUIDITY_RESEARCH_CONTRACT = "market_wide_current_liquidity_research/v1"
 
 # The one shape evaluate_fundamental_direction()/build_ticker_integrated_decision() actually
 # read: financial_analysis_product_projection's compact, flat financial_analysis_product_
@@ -459,6 +465,20 @@ def evaluate_fundamental_direction(fa_context: Mapping[str, Any] | None) -> tupl
     return state, supports, counters
 
 
+def operational_fundamental_bridge_eligible(financial_record: Mapping[str, Any] | None) -> bool:
+    """Whether the operational fundamental bridge may be consulted for this Financial V2 record.
+
+    Only an INSUFFICIENT direction with no conflicting/blocked Financial V2 evidence qualifies:
+    a proxy never overrides a stronger financial read or a stronger conflict. The Daily binding
+    selects its candidates with this same predicate, so selection and consumption cannot drift.
+    """
+    financial = financial_record or {}
+    state, _supports, _counters = evaluate_fundamental_direction(financial)
+    return (state == FUNDAMENTAL_INSUFFICIENT
+            and financial.get("status") not in {"CONFLICTED", "BLOCKED"}
+            and not financial.get("conflicting_evidence"))
+
+
 # ── Financial Composite Context Evaluator (section 14) ────────────────────────
 
 def evaluate_financial_composite_context(
@@ -639,12 +659,15 @@ def build_evidence_axes(
         ),
         "VALUATION": _axis(
             state=valuation_status, fitness=valuation_status, supporting=val_supports, contradicting=val_counters,
-            blockers=val_uncertainties,
+            # Monetary-basis uncertainties stay first; an unavailable valuation additionally names
+            # its own method-level causes, so the reason is never left to be reverse-engineered.
+            blockers=list(val_uncertainties) + list(val_summary.get("unavailable_reason_codes") or []),
             method="current_research_valuation_context/v1",
             lineage={"source_artifact_identity": identities.get("current_valuation") or valuation.get("artifact_identity")},
             context={
                 "peer_relative_state": val_summary.get("peer_relative_state"),
                 "own_history_state": val_summary.get("own_history_state"),
+                "size_context_status": (val_summary.get("size_context") or {}).get("status"),
                 "method_statuses": {
                     str(method_id): (method or {}).get("status")
                     for method_id, method in (valuation.get("methods") or {}).items()
@@ -966,9 +989,20 @@ def evaluate_valuation_context(
     ps_val = val_rec.get("ps") or ps_item.get("value")
     ev_ebitda_val = ev_ebitda_item.get("value") if ev_ebitda_item.get("status") in {"RESEARCH_USABLE", "READY"} else None
 
+    # current_research_valuation_context.attach_peer_relative (the only producer the Daily path
+    # feeds here) writes the synthesized verdict at the row's top level as
+    # ``relative_research_state`` plus per-method ``peer_relative`` detail; only the
+    # opportunity-axis view wraps it as ``peer_relative_context``. Reading solely the wrapped key
+    # meant a real producer verdict never reached this record. The producer's own verdict is
+    # passed through, never re-thresholded here.
     peer_rel = (val_rec.get("peer_relative_context") or {})
-    rel_state = peer_rel.get("relative_research_state")
+    rel_state = peer_rel.get("relative_research_state") if peer_rel else val_rec.get("relative_research_state")
     peer_pctl = peer_rel.get("peer_relative_percentile") or pe_item.get("peer_percentile") or pb_item.get("peer_percentile") or ps_item.get("peer_percentile")
+    peer_basis = {
+        method_id: {"percentile": detail.get("percentile"), "peer_count": detail.get("peer_count")}
+        for method_id, detail in sorted((val_rec.get("peer_relative") or {}).items())
+        if isinstance(detail, Mapping) and detail.get("status") == "READY_RESEARCH_ONLY" and method_id not in _SIZE_CONTEXT_METHODS
+    }
 
     # Own-history context from FA V2
     hist_ctx = fa_context.get("history_context") or {}
@@ -990,6 +1024,9 @@ def evaluate_valuation_context(
     elif rel_state == "EXPENSIVE_RELATIVE_RESEARCH":
         peer_interpretation = "EXPENSIVE_VS_PEERS"
         counters.append("EXPENSIVE_RELATIVE_RESEARCH_PEER_VALUATION")
+    elif rel_state == "IN_LINE_RELATIVE_RESEARCH":
+        peer_interpretation = "MID_RANGE_VS_PEERS"
+        supports.append("VALUATION_IN_LINE_WITH_PEERS")
 
     # Own history interpretation. `financial_analysis_engine_v2._history_entry()` (the sole
     # producer of this shape, passed through verbatim by financial_analysis_product_projection)
@@ -1023,28 +1060,62 @@ def evaluate_valuation_context(
     exact_status = val_rec.get("status")
     if exact_status == "INPUT_BLOCKED":
         uncertainties.append("EXACT_VALUATION_INPUT_BLOCKED_MONETARY_BASIS")
+    if ev_ebitda_val is not None and ev_ebitda_item.get("denominator_period_semantics") == "SINGLE_REPORTING_PERIOD_NOT_ANNUALIZED":
+        # Readiness-engine EV/EBITDA divides by one reporting period's EBITDA; it is comparable
+        # within a same-period peer cohort only, never to a TTM multiple.
+        uncertainties.append("EV_EBITDA_SINGLE_REPORTING_PERIOD_NOT_TTM")
 
-    has_usable_metrics = (
-        val_rec.get("research_usable") is True
-        or val_rec.get("has_usable_method") is True
-        or (val_rec.get("usable_relative_method_count") or 0) > 0
-        or any(m.get("status") in ("RESEARCH_USABLE", "READY") for m in methods.values() if isinstance(m, Mapping))
-        or pe_val is not None
-        or pb_val is not None
-        or ps_val is not None
-    )
+    method_rows = {key: item for key, item in methods.items() if isinstance(item, Mapping)}
+    if method_rows:
+        # Market capitalisation is size context, never a valuation multiple -- the same invariant
+        # attach_peer_relative already enforces for relative state. A row whose only usable
+        # method is market cap has no price-to-fundamental relationship to interpret.
+        has_usable_metrics = (
+            any(item.get("status") in ("RESEARCH_USABLE", "READY")
+                for key, item in method_rows.items() if key not in _SIZE_CONTEXT_METHODS)
+            or any(item.get("status") == "PE_NOT_MEANINGFUL" for item in method_rows.values())
+            or val_rec.get("pe_not_meaningful") is True
+        )
+    else:
+        # Compact records without per-method detail keep their own declared usability.
+        has_usable_metrics = (
+            val_rec.get("research_usable") is True
+            or val_rec.get("has_usable_method") is True
+            or (val_rec.get("usable_relative_method_count") or 0) > 0
+            or pe_val is not None
+            or pb_val is not None
+            or ps_val is not None
+        )
+    size_method = next((method_rows[key] for key in _SIZE_CONTEXT_METHODS if key in method_rows), None)
+    status = "AVAILABLE" if (peer_interpretation != "NOT_APPLICABLE" or has_usable_metrics) else "UNAVAILABLE"
+    unavailable_reasons: list[str] = []
+    if status == "UNAVAILABLE":
+        # A blocked size input (no exact-session price, no qualified share basis) blocks every
+        # price-based multiple, so its own causes are named alongside the method-level ones.
+        unavailable_reasons = sorted({
+            str(code) for key, item in method_rows.items()
+            if item.get("status") not in ("NOT_APPLICABLE", "RESEARCH_USABLE", "READY")
+            for code in (item.get("blocker_reason_codes") or [])
+        } | {"VALUATION_NO_USABLE_RELATIVE_METHOD" if method_rows else "VALUATION_CONTEXT_NOT_PROVIDED"})
 
     summary = {
-        "status": "AVAILABLE" if (peer_interpretation != "NOT_APPLICABLE" or has_usable_metrics) else "UNAVAILABLE",
+        "status": status,
         "peer_relative_state": peer_interpretation,
         "own_history_state": own_history_interpretation,
         "peer_percentile": peer_pctl,
+        "peer_relative_basis": peer_basis,
         "share_basis": share_basis,
         "pe_multiple": pe_val,
         "pb_multiple": pb_val,
         "ps_multiple": ps_val,
         "ev_ebitda_multiple": ev_ebitda_val,
         "earnings_state": val_rec.get("earnings_state"),
+        "size_context": {
+            "status": ("AVAILABLE" if (size_method or {}).get("status") in ("RESEARCH_USABLE", "READY")
+                       else "UNAVAILABLE" if size_method is not None else "NOT_PROVIDED"),
+            "method": "market_cap", "role": "SIZE_CONTEXT_NOT_A_VALUATION_MULTIPLE",
+        },
+        "unavailable_reason_codes": unavailable_reasons,
         "limitations": uncertainties,
         "valuation_method_reconciliation": val_rec.get("valuation_method_reconciliation") or {},
     }
@@ -1309,12 +1380,16 @@ def build_ticker_integrated_decision(
     producer_artifact_identities: Mapping[str, Any] | None = None,
     technical_coverage_disposition_record: Mapping[str, Any] | None = None,
     operational_fundamental_context_record: Mapping[str, Any] | None = None,
+    liquidity_research_record: Mapping[str, Any] | None = None,
+    entity_applicability_record: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Assemble one complete, self-contained integrated investment decision record.
 
     ``technical_coverage_disposition_record`` is this ticker's retained same-session technical
     coverage disposition (see ``resolve_evidence_currency``); absent, evidence currency fails
-    closed to NO_CURRENT_EVIDENCE.
+    closed to NO_CURRENT_EVIDENCE. ``liquidity_research_record`` and
+    ``entity_applicability_record`` only feed the descriptive Current Research decision input;
+    neither can move posture.
     """
     tactical = tactical_record or {}
     financial = financial_record or {}
@@ -1327,10 +1402,11 @@ def build_ticker_integrated_decision(
     # 1. Fundamental
     fund_state, fund_supp, fund_count = evaluate_fundamental_direction(financial)
     applied_operational_context = None
-    if (fund_state == FUNDAMENTAL_INSUFFICIENT
-            and financial.get("status") not in {"CONFLICTED", "BLOCKED"}
-            and not financial.get("conflicting_evidence")
-            and (operational_fundamental_context_record or {}).get("status") == "RESEARCH_USABLE"):
+    # The bridge is consulted only where Financial V2 leaves the direction insufficient and not
+    # conflicted; a record supplied for any other ticker is ignored and never attached.
+    bridge_consulted = (operational_fundamental_context_record is not None
+                        and operational_fundamental_bridge_eligible(financial))
+    if bridge_consulted and operational_fundamental_context_record.get("status") == "RESEARCH_USABLE":
         candidate_state, candidate_support, candidate_counter = evaluate_fundamental_direction(
             (operational_fundamental_context_record or {}).get("financial_context")
         )
@@ -1567,12 +1643,21 @@ def build_ticker_integrated_decision(
         },
     }
     record["decision_identity"] = decision_identity(record)
-    if operational_fundamental_context_record is not None:
+    if bridge_consulted:
         record["operational_fundamental_context"] = copy.deepcopy(dict(operational_fundamental_context_record))
         record["source_identities"]["operational_fundamental_integration_identity"] = (
             (producer_artifact_identities or {}).get("operational_fundamental_integration")
         )
         record["decision_identity"] = decision_identity(record)
+    # CURRENT_RESEARCH_DECISION_CONVERGENCE_V1: a pure restatement of the record's own evidence,
+    # built last so it can neither move posture nor enter decision_identity.
+    record["current_research_decision_input"] = decision_input.build_ticker_decision_input(
+        session=as_of_session, record=record, financial_record=financial, valuation_record=valuation,
+        disposition_record=technical_coverage_disposition_record,
+        sector_context=((market.get("ticker_contexts") or {}).get(ticker) if market_context_provided else None),
+        liquidity_record=liquidity_research_record, entity_applicability_record=entity_applicability_record,
+        operational_context=operational_fundamental_context_record if bridge_consulted else None,
+    )
     return record
 
 
@@ -1596,6 +1681,8 @@ def build_artifact(
     corporate_intelligence_artifact: Mapping[str, Any] | None = None,
     technical_coverage_disposition_artifact: Mapping[str, Any] | None = None,
     operational_fundamental_integration_artifact: Mapping[str, Any] | None = None,
+    liquidity_research_artifact: Mapping[str, Any] | None = None,
+    entity_applicability_artifact: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build the market-wide integrated investment decision product artifact.
 
@@ -1603,6 +1690,9 @@ def build_artifact(
     (strictly session/identity checked). ``priority_queue_artifact``, when supplied, must be the
     same session's ``daily_opportunity_decision_queue/v1``; it only populates the orthogonal
     OPPORTUNITY_PRIORITY inspection fields and can never change posture or decision identity.
+    ``liquidity_research_artifact`` (same-session descriptive liquidity research) and
+    ``entity_applicability_artifact`` (governed current-state entity applicability) feed only the
+    per-ticker Current Research decision input.
     """
     fa_contract = (financial_analysis_artifact or {}).get("contract_version")
     if fa_contract is not None and fa_contract != FINANCIAL_ANALYSIS_COMPACT_CONTRACT:
@@ -1632,6 +1722,29 @@ def build_artifact(
         operational_records = integration.get("records") or {}
         if set(operational_records) != set(integration.get("cohort_tickers") or []):
             raise IntegratedDecisionProductError("OPERATIONAL_FUNDAMENTAL_COHORT_MISMATCH")
+    liquidity_records: Mapping[str, Any] = {}
+    if liquidity_research_artifact is not None:
+        if liquidity_research_artifact.get("contract_version") != LIQUIDITY_RESEARCH_CONTRACT:
+            raise IntegratedDecisionProductError("LIQUIDITY_RESEARCH_CONTRACT_MISMATCH")
+        if liquidity_research_artifact.get("resolved_completed_session") != session:
+            raise IntegratedDecisionProductError(
+                "LIQUIDITY_RESEARCH_SESSION_MISMATCH:expected="
+                f"{session}:observed={liquidity_research_artifact.get('resolved_completed_session')}"
+            )
+        liquidity_records = liquidity_research_artifact.get("records") or {}
+    applicability_records: Mapping[str, Any] = {}
+    if entity_applicability_artifact is not None:
+        import entity_classification_contract as entity_contract
+        if (entity_applicability_artifact.get("contract_version") != entity_contract.CURRENT_RESEARCH_ENTITY_APPLICABILITY_CONTRACT
+                or entity_contract.entity_applicability_content_identity(entity_applicability_artifact)
+                != entity_applicability_artifact.get("artifact_identity")
+                or entity_applicability_artifact.get("historical_pit_authority") != "NOT_ESTABLISHED"):
+            raise IntegratedDecisionProductError("ENTITY_APPLICABILITY_CONTRACT_INVALID")
+        applicability_records = entity_applicability_artifact.get("records") or {}
+        if (operational_fundamental_integration_artifact is not None
+                and (operational_fundamental_integration_artifact.get("source_artifact_identities") or {}).get("entity_applicability")
+                not in (None, entity_applicability_artifact.get("artifact_identity"))):
+            raise IntegratedDecisionProductError("OPERATIONAL_FUNDAMENTAL_ENTITY_APPLICABILITY_IDENTITY_MISMATCH")
     val_records = (current_valuation_artifact or {}).get("records") or {}
     rvol_records = (relative_volume_artifact or {}).get("records") or {}
     legacy_records = (legacy_decision_artifact or {}).get("records") or {}
@@ -1731,6 +1844,8 @@ def build_artifact(
             },
             technical_coverage_disposition_record=disposition_records.get(ticker),
             operational_fundamental_context_record=operational_records.get(ticker),
+            liquidity_research_record=liquidity_records.get(ticker),
+            entity_applicability_record=applicability_records.get(ticker),
         )
         records[ticker] = dec
         currency_counts[evidence_currency_class(dec["evidence_currency"])] += 1
@@ -1843,6 +1958,7 @@ def build_artifact(
             (record.get("evidence_axes") or {}).get("FUNDAMENTAL", {}).get("method") == operational_fundamental.CONTRACT_VERSION
             for record in records.values()
         )
+    coverage["current_research_decision_input"] = decision_input.coverage(records)
 
     payload: dict[str, Any] = {
         "schema_version": "integrated_investment_decision_product/1.0.0",
@@ -1867,12 +1983,18 @@ def build_artifact(
             ),
             **({"operational_fundamental_integration": operational_fundamental_integration_artifact.get("artifact_identity")}
                if operational_fundamental_integration_artifact is not None else {}),
+            **({"liquidity_research": liquidity_research_artifact.get("artifact_identity")}
+               if liquidity_research_artifact is not None else {}),
+            **({"entity_applicability": entity_applicability_artifact.get("artifact_identity")}
+               if entity_applicability_artifact is not None else {}),
         },
         "decision_authority": {
             "primary_action_decision_field": "research_action_posture",
             "evidence_currency_field": "evidence_currency",
             "evidence_currency_source_contract": EVIDENCE_CURRENCY_SOURCE_CONTRACT,
             "opportunity_priority_role": "ORTHOGONAL_INSPECTION_AXIS_NEVER_ALTERS_POSTURE_OR_DECISION_IDENTITY",
+            "current_research_decision_input_contract": decision_input.CONTRACT_VERSION,
+            "evidence_class_role": "RESEARCH_COVERAGE_CLASS_NEVER_AN_ACTION_POSTURE",
         },
         "authority_boundary": {
             "is_actionable": False,
