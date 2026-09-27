@@ -976,7 +976,8 @@ def evaluate_valuation_context(
 
     methods = val_rec.get("methods") or {}
     pe_item = methods.get("P/E") or methods.get("P/E_TTM") or {}
-    pb_item = methods.get("P/B") or {}
+    research_pb = methods.get("P/B_CURRENT_RESEARCH") or {}
+    pb_item = research_pb if research_pb.get("status") in {"RESEARCH_USABLE", "READY"} else (methods.get("P/B") or {})
     ps_item = methods.get("P/S") or methods.get("P/S_TTM") or {}
     # EV/EBITDA_CALC_READY (MARKET_WIDE_FUNDAMENTAL_VALUATION_ANALYTICAL_PRODUCT_V1) is the
     # genuinely computable EV/EBITDA method; the older "EV/EBITDA" method_id is retained for

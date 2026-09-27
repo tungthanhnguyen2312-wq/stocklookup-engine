@@ -921,7 +921,9 @@ def build_enrichment_components(
         # tools/run_integrated_investment_decision_replay.py's own proven wiring, the one place both
         # correct shapes are established end to end.
         fin_authority = fin_v2_authority.resolve(retained_evidence_root)
-        engine_artifact = fin_v2_material.build_engine_artifact(root=retained_evidence_root, requested_at=requested_at, authority=fin_authority)
+        semantic_rows: list[dict] = []
+        engine_artifact = fin_v2_material.build_engine_artifact(root=retained_evidence_root, requested_at=requested_at, authority=fin_authority,
+                                                               semantic_rows_out=semantic_rows)
         financial_session_artifact = fin_v2_material.build_session_artifact(
             root=retained_evidence_root, decision_session=session, product_tickers=daily_denominator,
             requested_at=requested_at, authority=fin_authority, engine_artifact=engine_artifact,
@@ -943,6 +945,7 @@ def build_enrichment_components(
             product_tickers=daily_denominator, requested_at=requested_at,
             calculation_readiness_context=readiness_context,
             entity_applicability_artifact=entity_applicability,
+            semantic_rows=semantic_rows,
         )
         _write_json(paths["financial_analysis_product"], financial_session_artifact)
         _write_json(paths["current_valuation_evaluated"], evaluated_valuation)

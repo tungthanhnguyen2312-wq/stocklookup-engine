@@ -1,5 +1,27 @@
 # Stock Lookup — Operational State
 
+**Current Research book-value valuation V1 (2026-09-27, retained-evidence local proof):**
+`CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`.
+The VCI balance-sheet monetary shape qualifies for VND-unit research use from 13 exact or
+display-rounded retained anchors across seven issuers and a discriminating magnitude range.
+Two PVD USD citations are ineligible without an FX contract; VNM's equity is a reported
+same-scale value deviation, not a reconciled value. Every other provider/statement shape
+remains unresolved or not applicable. The pinned, force-tracked verdict is read by identity;
+an absent or changed verdict blocks the distinct `P/B_CURRENT_RESEARCH` method only.
+The already-applied DNSE `kvnd_to_vnd` price representation times an explicitly typed share
+count now carries a research-qualified VND monetary envelope; market-cap values are unchanged.
+On the retained 2026-09-24 official scope (1,507), 842 have a usable market cap and 738 have
+usable P/B from non-conflicted VCI point-in-time shareholders' equity within four completed
+quarters. The denominator is total owners' equity as reported, with NCI not deducted and no
+claim of independent per-fact value reconciliation. Official Current Research valuation
+`AVAILABLE` moves 55 → 739; `FULL_CURRENT_RESEARCH` moves 55 → 739; attempted capability-map
+`CURRENT_RESEARCH_READY` moves 63 → 747. Exact-lane P/B and existing P/E/P/S method statuses
+are unchanged; technical/fundamental fields and research posture are unchanged. Proof runs
+the real Daily assembly over isolated byte-copied inputs, with zero provider calls, runtime
+store reads, or evidence-write violations. M1 remains ACTIVE, and no Daily was run or published.
+No official financial, exact valuation, share, historical PIT, RAW_AS_TRADED, liquidity,
+sizing, execution, ACTIVE_UNIVERSE, target-price, or action authority was promoted.
+
 **Current Research decision convergence V1 (2026-09-27, owner-directed, local retained-evidence proof):**
 `CURRENT_RESEARCH_DECISION_CONVERGENCE_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`.
 Branch `feature/current-research-decision-convergence-v1`, rooted at `36e8525` → `ffc75d7` → origin/main

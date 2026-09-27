@@ -90,6 +90,7 @@ def load_industry_by_ticker(authority: input_authority.FinancialV2InputAuthority
 
 def build_engine_artifact(
     *, root: Path, requested_at: str, authority: input_authority.FinancialV2InputAuthority | None = None,
+    semantic_rows_out: list[dict] | None = None,
 ) -> dict[str, Any]:
     """Build the raw ``financial_analysis_context/v2`` engine artifact from the pinned
     Financial V2 input authority.
@@ -101,6 +102,8 @@ def build_engine_artifact(
     """
     authority = authority or input_authority.resolve(root)
     rows, semantics_artifact = load_semantic_rows(authority)
+    if semantic_rows_out is not None:
+        semantic_rows_out.extend(rows)
     classification = load_classification_diagnostics(authority)
     records, feature_store_artifact = scaleout.load_feature_store(
         authority.feature_store_artifact_path, authority.feature_store_records_path,
@@ -226,6 +229,7 @@ def build_evaluated_valuation_artifact(
     product_tickers: Sequence[str], requested_at: str,
     calculation_readiness_context: Mapping[str, Any] | None = None,
     entity_applicability_artifact: Mapping[str, Any] | None = None,
+    semantic_rows: Sequence[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Evaluate the raw ``market_wide_current_valuation_input_scaleout`` per-ticker records
     into the ``current_research_valuation_context/v1`` shape (``methods``, ``peer_relative_
@@ -246,6 +250,18 @@ def build_evaluated_valuation_artifact(
     engine_records = engine_artifact.get("records") or {}
     valuation_records = (raw_valuation_artifact or {}).get("records") or {}
     applicability_records = (entity_applicability_artifact or {}).get("records") or {}
+    from collections import defaultdict
+    import provider_financial_monetary_basis_verdict as monetary_verdict
+    equity_by_ticker: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for row in semantic_rows or ():
+        if (row.get("canonical_metric") == "shareholders_equity"
+                and (row.get("source_lineage") or {}).get("provider") == "VCI"
+                and row.get("period_semantic_state") == "POINT_IN_TIME_BALANCE_SHEET"):
+            equity_by_ticker[str(row.get("ticker"))].append(row)
+    try:
+        verdict = monetary_verdict.resolve(Path(__file__).resolve().parent)
+    except monetary_verdict.MonetaryBasisVerdictUnavailable:
+        verdict = None  # component-local fail-closed; the decision still builds
     rows = {
         ticker: valuation_context.evaluate_ticker_valuation(
             ticker=ticker, feature_record=None,
@@ -257,6 +273,7 @@ def build_evaluated_valuation_artifact(
             # The readiness context names its own decision session; a denominator period stale
             # against it is never a current valuation input.
             decision_session=(calculation_readiness_context or {}).get("decision_session"),
+            book_equity_rows=equity_by_ticker.get(ticker), monetary_basis_verdict=verdict,
         )
         for ticker in product_tickers
     }

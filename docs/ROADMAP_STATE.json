@@ -18,7 +18,9 @@
     "milestone": "CURRENT_DECISION_SURFACE_CONVERGENCE_V1",
     "state": "ACTIVE"
   },
-  "queued_next": [],
+  "queued_next": [
+    "FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1"
+  ],
   "milestones": [
     {
       "milestone_id": "FLOW_PRICE_CANONICAL_SOURCE_BACKFILL_AND_PRESENTATION_CORRECTIVE_V1",
@@ -2092,6 +2094,36 @@
       "state_history": [],
       "owner_override": "OWNER_AUTHORIZATION_2026_09_27_CURRENT_RESEARCH_DECISION_CONVERGENCE_V1",
       "notes": "Local branch feature/current-research-decision-convergence-v1 over 36e8525 (entity-aware operational fundamental integration) and ffc75d7 (Current Research capability map), both owner-directed and recorded in docs/STATE.md only. M1 stays the current ACTIVE milestone; this entry does not change its PR #8 sequence, and merging before M1 live acceptance would change that Daily's Integrated Decision content, so sequencing is an owner decision. Results on retained 2026-09-24 evidence: Ordinary Daily binds the operational fundamental bridge (320 generic candidates, the frozen 82 reproduced exactly); governed current-state entity applicability 1,347 resolved / 160 unresolved; market cap reclassified as size context and stale single-period readiness denominators blocked (778 of 877 official valuation-context rows had no usable multiple); producer peer-relative verdicts reach the decision (48); evidence classes FULL 55 / PARTIAL 747 / TECHNICAL 40 / FINANCIAL-only 523 / INSUFFICIENT 142. Proof current_research_decision_convergence_proof/v1:af1cd38db8bd8f44ae1636616838a876ea140710570906b3ba8772a4d5afc2fa. No authority promoted."
+    },
+    {
+      "milestone_id": "CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1",
+      "state": "COMPLETE_LOCAL",
+      "narrative_disposition": "COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED",
+      "starting_checkpoint": "df6c01882989450ce1293c6962131fe77409cbba",
+      "checkpoint": "HEAD",
+      "dependencies": [],
+      "unlocks": [],
+      "authority_effect": "NONE / RESEARCH_CONTRACT_QUALIFIED_MONETARY_BASIS_ONLY",
+      "owner_authorized": true,
+      "source_doc": "Owner-issued CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1 directive (2026-09-27): corrected official-anchor scale reconciliation, pinned VCI balance-sheet research verdict, explicit DNSE market-cap basis, and distinct research P/B. docs/DECISIONS.md 2026-09-27.",
+      "state_history": [],
+      "owner_override": "OWNER_AUTHORIZATION_2026_09_27_CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1",
+      "notes": "Local retained 2026-09-24 proof over df6c018: 738 usable official-scope P/B_CURRENT_RESEARCH from 842 priced; median 0.895; valuation AVAILABLE 55->739 and FULL_CURRENT_RESEARCH 55->739, no posture changes. Only VCI balance_sheet gains VND-unit research shape qualification; PVD USD citations ineligible, VNM individual value not reconciled. Pinned verdict identity and evidence hashes checked. M1 remains ACTIVE. No Daily, provider call, DB, publication, push, merge or authority promotion."
+    },
+    {
+      "milestone_id": "FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1",
+      "state": "NEXT",
+      "narrative_disposition": "RECORDED_ONLY / NOT_STARTED / NEW_PINNED_FINANCIAL_V2_INPUT_AUTHORITY_REQUIRED",
+      "starting_checkpoint": null,
+      "checkpoint": null,
+      "dependencies": [],
+      "unlocks": [],
+      "authority_effect": "NONE_PENDING_EVIDENCE_REVIEW",
+      "owner_authorized": false,
+      "source_doc": "CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1 directive section 9 (2026-09-27): record only, do not start.",
+      "state_history": [],
+      "owner_override": null,
+      "notes": "Same-provider Financial V2 analysis integrity: bridge source-file identity prevents gross-margin/FCF/YTD pairings; composed debt facts lack lineage; parent-attributable P/B lacks non-controlling-interests metric; non-VND citation conflicts need currency-aware fact handling. Requires a new pinned input authority version, never in-place edits. Recorded only; no work started."
     }
   ],
   "blocked_capabilities": [

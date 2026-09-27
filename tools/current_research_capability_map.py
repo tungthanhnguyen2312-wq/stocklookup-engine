@@ -116,7 +116,7 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
         integrated_methods = {key: {"status": item["status"], "applicability": item.get("applicability"),
                                     "reason_codes": _reason_codes(item.get("blocker_reason_codes"))}
                               for key, item in sorted(src["valuation_methods"].items())
-                              if key in {"P/E", "P/B", "P/S", "EV/Sales", "EV/EBITDA", "EV/EBITDA_CALC_READY",
+                              if key in {"P/E", "P/B", "P/B_CURRENT_RESEARCH", "P/S", "EV/Sales", "EV/EBITDA", "EV/EBITDA_CALC_READY",
                                          "market_cap", "P/E_TTM", "P/S_TTM"}}
         # The Producer-owned Current Research decision input (absent on records produced before
         # CURRENT_RESEARCH_DECISION_CONVERGENCE_V1); projected, never re-derived here.

@@ -14,7 +14,7 @@ from typing import Any, Mapping, Sequence
 
 from current_market_sector_leadership_context import _percentile
 import monetary_basis_contract as basis_contract
-from market_wide_current_valuation_input_scaleout import RESEARCH_SHARE_AUTHORITIES, _applicability
+from market_wide_current_valuation_input_scaleout import RESEARCH_SHARE_AUTHORITIES, _applicability, _market_cap_monetary_basis
 from operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
 from opportunity_axis_freshness import UNAVAILABLE, axis_is_research_usable, classify_axis_freshness
 from sector_relative_research_context import MIN_COHORT_MEMBERS
@@ -23,6 +23,7 @@ CONTRACT_VERSION = "current_research_valuation_context/v1"
 PE_TTM = "P/E_TTM"
 PS_TTM = "P/S_TTM"
 PB = "P/B"
+PB_CURRENT_RESEARCH = "P/B_CURRENT_RESEARCH"
 PE_EXISTING = "P/E"
 PS_EXISTING = "P/S"
 EV_EBITDA = "EV/EBITDA"
@@ -39,7 +40,7 @@ EV_EBITDA_CALC_READY = "EV/EBITDA_CALC_READY"
 TTM_METHODS = (PE_TTM, PS_TTM)
 EXISTING_MULTIPLES = (PE_EXISTING, PS_EXISTING, PB, EV_SALES, EV_EBITDA)
 CALCULATION_READINESS_METHODS = (EV_EBITDA_CALC_READY,)
-RELATIVE_METHODS = (PE_TTM, PS_TTM, PE_EXISTING, PS_EXISTING, PB, EV_SALES, EV_EBITDA, EV_EBITDA_CALC_READY)
+RELATIVE_METHODS = (PE_TTM, PS_TTM, PE_EXISTING, PS_EXISTING, PB, PB_CURRENT_RESEARCH, EV_SALES, EV_EBITDA, EV_EBITDA_CALC_READY)
 APPLICABLE = "APPLICABLE"
 NOT_APPLICABLE = "NOT_APPLICABLE"
 INPUT_BLOCKED = "INPUT_BLOCKED"
@@ -95,11 +96,10 @@ def _known_basis(value: Any) -> bool:
 
 
 def _ttm_monetary_basis(*, currency: Any, scale: Any, feature_id: str, provider: Any) -> dict[str, Any]:
-    """A qualified-financial-analysis-v2 TTM feature's basis: never official, at most
-    RESEARCH_CONTRACT_QUALIFIED (see `provider_financial_semantic_basis.py` -- no
-    (provider, statement_family) shape reaches market-wide-generalized currency/scale
-    today, so this is `UNKNOWN` for every ticker until a real shape or per-fact
-    citation-backed proof exists; the code path stays correct for when one does).
+    """TTM flow basis is never official and lacks retained unit-scale proof.
+
+    The VCI balance-sheet stock verdict does not qualify income-statement flows.
+    Retained TTM inputs remain UNKNOWN without their own monetary proof.
     """
     return basis_contract.build_basis(
         currency=currency, scale=scale,
@@ -213,7 +213,7 @@ def _method_applicability(entity: str, method_id: str) -> str:
         mapped = _applicability(entity, "P/E")
     elif method_id in {PS_TTM, PS_EXISTING}:
         mapped = _applicability(entity, "P/S")
-    elif method_id == PB:
+    elif method_id in {PB, PB_CURRENT_RESEARCH}:
         mapped = _applicability(entity, "P/B")
     elif method_id == EV_EBITDA:
         mapped = _applicability(entity, "EV/EBITDA")
@@ -336,6 +336,7 @@ def _existing_method(method_id: str, metric: Mapping[str, Any], *, entity: str, 
         "price_representation": metric.get("price_representation"),
         "monetary_compatibility": metric.get("monetary_compatibility"),
         "price_session": metric.get("price_session"),
+        "monetary_basis": metric.get("monetary_basis"),
     }
     source_status = metric.get("status")
     if applicability == NOT_APPLICABLE or source_status == "NOT_APPLICABLE":
@@ -527,18 +528,128 @@ def _calculation_readiness_reconciliation(
     return out
 
 
+def _book_value_method(
+    *, ticker: str, entity: str, share_class: str, market_cap: Mapping[str, Any],
+    equity_rows: Sequence[Mapping[str, Any]] | None, decision_session: str | None,
+    verdict: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Current-research P/B using a pinned VCI unit verdict and one typed equity stock."""
+    applicability = _method_applicability(entity, PB_CURRENT_RESEARCH)
+    extra: dict[str, Any] = {"share_basis": share_class,
+                             "equity_definition": "TOTAL_OWNERS_EQUITY_AS_REPORTED_INCLUDES_NCI_WHERE_PRESENT",
+                             "period_basis": "POINT_IN_TIME_BALANCE_SHEET",
+                             "source": "FINANCIAL_V2_PINNED_SEMANTIC_ROWS",
+                             "monetary_basis_verdict_identity": (verdict or {}).get("artifact_identity"),
+                             "market_cap_monetary_basis": _market_cap_basis_envelope(market_cap)}
+    if applicability == NOT_APPLICABLE:
+        return _method_shell(PB_CURRENT_RESEARCH, applicability=NOT_APPLICABLE, status=NOT_APPLICABLE,
+                             blockers=["SECTOR_ENTITY_METHOD_NOT_SUPPORTED"], extra=extra)
+    if applicability == INPUT_BLOCKED:
+        return _method_shell(PB_CURRENT_RESEARCH, applicability=INPUT_BLOCKED, status=INPUT_BLOCKED,
+                             blockers=["ENTITY_CLASS_UNRESOLVED"], extra=extra)
+    contract = ((verdict or {}).get("semantic_basis_registry") or {}).get("contracts", {}).get("VCI:balance_sheet") or {}
+    if (contract.get("verdict") != "PROVIDER_ABSOLUTE_RESEARCH_QUALIFIED"
+            or contract.get("currency") != "VND" or contract.get("scale") != "units"
+            or contract.get("multiplier_to_vnd") != 1):
+        return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status=INPUT_BLOCKED,
+                             blockers=["MONETARY_BASIS_VERDICT_UNAVAILABLE"], extra=extra)
+    if market_cap.get("status") not in {"RESEARCH_USABLE", "READY"} or not _numeric(market_cap.get("value")):
+        return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status=INPUT_BLOCKED,
+                             blockers=["MARKET_CAP_RESEARCH_INPUT_UNAVAILABLE"], extra=extra)
+    if share_class == SHARE_UNAVAILABLE:
+        return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status=INPUT_BLOCKED,
+                             blockers=["SHARE_BASIS_UNAVAILABLE"], extra=extra)
+    if not decision_session:
+        return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status=INPUT_BLOCKED,
+                             blockers=["BOOK_EQUITY_DECISION_SESSION_UNAVAILABLE"], extra=extra)
+    day = date.fromisoformat(decision_session[:10])
+    quarter = (day.month - 1) // 3 + 1
+    session_index = day.year * 4 + quarter
+    candidates: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    for row in equity_rows or ():
+        period = str(row.get("native_period_label") or "")
+        if (row.get("canonical_metric") == "shareholders_equity"
+                and (row.get("source_lineage") or {}).get("provider") == "VCI"
+                and row.get("period_semantic_state") == "POINT_IN_TIME_BALANCE_SHEET"
+                and re.fullmatch(r"\d{4}-Q[1-4]", period)
+                and row.get("period_end") and str(row["period_end"]) <= decision_session[:10]):
+            candidates[period].append(row)
+    if not candidates:
+        return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status=INPUT_BLOCKED,
+                             blockers=["BOOK_EQUITY_UNAVAILABLE"], extra=extra)
+    chosen = None
+    chosen_period = None
+    latest_period = max(candidates)
+    for period in sorted(candidates, reverse=True):
+        if readiness_period_blocker(period, decision_session):
+            continue
+        rows = candidates[period]
+        usable = [row for row in rows if (row.get("source_status") == "provider_reported"
+                  and row.get("lineage_complete") is True and not row.get("source_conflicts")
+                  and _numeric(row.get("reported_value"))
+                  and (row.get("source_lineage") or {}).get("source_sha256")
+                  and (row.get("source_lineage") or {}).get("source_file"))]
+        if len(rows) == 1 and len(usable) == 1:
+            chosen, chosen_period = usable[0], period
+            break
+    if chosen is None:
+        reason = "BOOK_EQUITY_PERIOD_STALE" if all(readiness_period_blocker(period, decision_session)
+                                                     for period in candidates) else "BOOK_EQUITY_SOURCE_CONFLICT_OR_INCOMPLETE"
+        return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status=INPUT_BLOCKED,
+                             blockers=[reason], extra=extra)
+    lag = session_index - (int(chosen_period[:4]) * 4 + int(chosen_period[-1]))
+    equity_basis = basis_contract.build_basis(
+        currency="VND", scale="units", basis_status=basis_contract.RESEARCH_CONTRACT_QUALIFIED,
+        multiplier_to_vnd=1, normalized_unit="VND",
+        basis_source=f"{verdict['artifact_identity']}:VCI:balance_sheet")
+    extra.update({"book_period": chosen_period, "book_period_lag_quarters": lag,
+                  "input_periods": [chosen_period], "statement_scope": chosen.get("statement_scope"),
+                  "equity_monetary_basis": equity_basis,
+                  "equity_lineage": dict(chosen.get("source_lineage") or {}),
+                  "equity_source_status": chosen.get("source_status"),
+                  "ttm_compatibility_class": f"VCI_TOTAL_OWNERS_EQUITY_CURRENT_RESEARCH:{chosen.get('statement_scope')}"})
+    warning = ["LATEST_BALANCE_SHEET_PERIOD_UNUSABLE_EARLIER_PERIOD_USED"] if chosen_period != latest_period else []
+    if chosen["reported_value"] <= 0:
+        return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status="PB_NOT_MEANINGFUL",
+                             blockers=["NON_POSITIVE_BOOK_EQUITY"], extra={**extra, "warnings": warning})
+    compatible, blocker = basis_contract.compatible(equity_basis, _market_cap_basis_envelope(market_cap))
+    if not compatible:
+        return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status=INPUT_BLOCKED,
+                             blockers=[blocker or "MONETARY_BASIS_INCOMPATIBLE"], extra=extra)
+    exact_anchor = any(anchor.get("ticker") == ticker and anchor.get("canonical_metric") == "shareholders_equity"
+                       and anchor.get("reporting_period") == chosen_period
+                       and anchor.get("classification") == "EXACT_OR_DISPLAY_ROUNDED"
+                       for anchor in ((verdict.get("source_reconciliation") or {}).get("shapes") or {}).get("('VCI', 'balance_sheet')", {}).get("anchors", []))
+    limitations = ["CURRENT_RESEARCH_ONLY", "NOT_AUTHORITATIVE", "NOT_FOR_TARGET_PRICE",
+                   "NCI_NOT_DEDUCTED", "SHARE_BASIS=" + share_class]
+    if not exact_anchor:
+        limitations.append("PROVIDER_EQUITY_VALUE_NOT_INDEPENDENTLY_RECONCILED")
+    value = (basis_contract.normalize_value(market_cap["value"], _market_cap_basis_envelope(market_cap)) /
+             basis_contract.normalize_value(chosen["reported_value"], equity_basis))
+    return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status="RESEARCH_USABLE",
+                         value=value, extra={**extra, "formula": "research_usable_market_cap / VCI_total_owners_equity",
+                                             "warnings": warning, "limitations": limitations})
+
+
 def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] | None,
                               valuation_record: Mapping[str, Any] | None,
                               financial_analysis_record: Mapping[str, Any] | None = None,
                               financial_analysis_context_identity: str | None = None,
                               calculation_readiness_record: Mapping[str, Any] | None = None,
                               entity_applicability: Mapping[str, Any] | None = None,
-                              decision_session: str | None = None) -> dict[str, Any]:
+                              decision_session: str | None = None,
+                              book_equity_rows: Sequence[Mapping[str, Any]] | None = None,
+                              monetary_basis_verdict: Mapping[str, Any] | None = None) -> dict[str, Any]:
     entity, entity_detail = _entity(feature_record, valuation_record, entity_applicability)
     share = (valuation_record or {}).get("share_basis_input") or {}
     share_class = share_basis_class(share)
     metrics = (valuation_record or {}).get("metrics") or {}
-    market_cap = metrics.get(MARKET_CAP) or {}
+    market_cap = dict(metrics.get(MARKET_CAP) or {})
+    if valuation_record and market_cap and valuation_record.get("price_input") and valuation_record.get("share_basis_input"):
+        cap_basis = _market_cap_monetary_basis((valuation_record or {}).get("price_input") or {}, share)
+        market_cap.update({"monetary_basis": cap_basis, "monetary_basis_status": cap_basis["basis_status"],
+                           "monetary_basis_source": cap_basis["basis_source"],
+                           "currency": cap_basis["currency"], "scale": cap_basis["native_scale"]})
     ttm_ni = _select_ttm(old=_feature(feature_record, "net_income_ttm_sum"),
                          qualified=_qualified_ttm("net_income_ttm", financial_analysis_record, financial_analysis_context_identity))
     ttm_rev = _select_ttm(old=_feature(feature_record, "revenue_ttm_sum"),
@@ -553,6 +664,10 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
         PE_EXISTING: _existing_method(PE_EXISTING, metrics.get("P/E") or {}, entity=entity, share_class=share_class),
         PS_EXISTING: _existing_method(PS_EXISTING, metrics.get("P/S") or {}, entity=entity, share_class=share_class),
         PB: _existing_method(PB, metrics.get("P/B") or {}, entity=entity, share_class=share_class),
+        PB_CURRENT_RESEARCH: _book_value_method(
+            ticker=ticker, entity=entity, share_class=share_class, market_cap=market_cap,
+            equity_rows=book_equity_rows, decision_session=decision_session,
+            verdict=monetary_basis_verdict),
         EV_SALES: _existing_method(EV_SALES, metrics.get("EV/Sales") or {}, entity=entity, share_class=share_class),
         EV_EBITDA: _ev_ebitda(entity, metrics.get("EV/EBITDA")),
         EV_EBITDA_CALC_READY: _calculation_readiness_method(
@@ -952,6 +1067,12 @@ def valuation_axis(*, ticker: str, decision_session: str, valuation_artifact: Ma
             "ttm_source_conflict": method.get("ttm_source_conflict"),
             "ttm_monetary_basis": method.get("ttm_monetary_basis"),
             "market_cap_monetary_basis": method.get("market_cap_monetary_basis"),
+            "equity_monetary_basis": method.get("equity_monetary_basis"),
+            "book_period": method.get("book_period"),
+            "book_period_lag_quarters": method.get("book_period_lag_quarters"),
+            "equity_definition": method.get("equity_definition"),
+            "statement_scope": method.get("statement_scope"),
+            "limitations": method.get("limitations"),
             "peer_relative": (row.get("peer_relative") or {}).get(method_id),
             "availability_state": method_availability_state(method, (row.get("peer_relative") or {}).get(method_id)),
         }

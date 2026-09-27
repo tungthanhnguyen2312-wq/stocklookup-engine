@@ -1,5 +1,12 @@
 # Stock Lookup — Architecture & Roadmap
 
+| Local milestone | State | Evidence | Next recorded, not started |
+|---|---|---|---|
+| `CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1` | `COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED` | Retained 2026-09-24: 738 usable official P/B; valuation `AVAILABLE` 55 → 739; zero posture changes | `FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1` |
+
+The recorded `queued_next` above supersedes the earlier convergence entry's historical
+`queued_next`-empty state. The next milestone has not started; M1 stays ACTIVE.
+
 **Roadmap sync for CURRENT_RESEARCH_DECISION_CONVERGENCE_V1 (2026-09-27, owner-directed, local):**
 - `COMPLETE_LOCAL` on branch `feature/current-research-decision-convergence-v1` (not pushed, merged or
   published). `CURRENT_DECISION_SURFACE_CONVERGENCE_V1` stays the current `ACTIVE` milestone and its

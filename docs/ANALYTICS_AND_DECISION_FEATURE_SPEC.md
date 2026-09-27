@@ -136,7 +136,8 @@ closeout facts, not a license to freeze those exact numbers forever.
 ### 3.2 Valuation and peer context
 
 - `current_research_valuation_context.py`: method-level `P/E_TTM`, `P/S_TTM`,
-  `P/B`, `P/E`, `P/S`, `EV/EBITDA`, `EV/Sales`; entity-class applicability;
+  exact-lane `P/B`, distinct research-only `P/B_CURRENT_RESEARCH`, `P/E`, `P/S`,
+  `EV/EBITDA`, `EV/Sales`; entity-class applicability;
   explicit share-basis class; same-method peer percentile; milestone 1
   `attach_engine_fundamental_peers`.
 - `QUALIFIED_TTM_VALUATION_RESEARCH_INTEGRATION_V1` prefers Financial V2 READY
@@ -216,7 +217,7 @@ rebaseline does not add Insurance or Interest Coverage families.
 |---|---|---|---|
 | P/E | Method-level P/E and P/E-TTM | Cheap/expensive language only against a declared comparable cohort or history | Negative/zero earnings → `PE_NOT_MEANINGFUL`. Do not block P/S merely because P/E is not meaningful. |
 | P/S | Method-level P/S and P/S-TTM | Same | Entity-class applicability: industrial EV/P/S contracts do not gate banks/securities. |
-| P/B | Method-level P/B | Same | Share-basis class must be explicit. |
+| P/B | Exact-lane P/B and distinct `P/B_CURRENT_RESEARCH` over pinned VCI balance-sheet equity | Same | Research method requires a typed market-cap basis, non-conflicted VCI point-in-time equity within four completed quarters, explicit share class and NCI limitation; it grants no exact or target-price authority. |
 | EV family | EV/Sales, EV/EBITDA where entity class applies | Same | Do not force industrial EV onto banks/securities. |
 | Peer percentile | Same-method, same-provider-class, same-scope, same-entity-class, same-share-basis cohort; median and tie-aware percentile | Premium/discount as research context | Minimum cohort members remain governed (`MIN_COHORT_MEMBERS=5` unless an owner decision changes it). Incompatible units excluded, never rescaled by magnitude. |
 | Own-history context | Milestone 1 same-ticker, same-method trailing distribution over retained compatible observations | Versus own history as research context | No PIT membership claim. Missing history is `INSUFFICIENT_HISTORY`, not zero. |

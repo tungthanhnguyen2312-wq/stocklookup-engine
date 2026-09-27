@@ -1,5 +1,32 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-27 - CURRENT_RESEARCH_BOOK_VALUE_VALUATION_V1 (local, not promoted)
+
+The retained VCI balance-sheet shape is now a non-authoritative VND-unit research input.
+Reconciliation excludes non-VND official citations (PVD's USD values) without FX conversion,
+classifies VNM's 2024 equity as a same-scale value deviation, and requires at least five
+distinct exact/display-rounded VND issuers over a discriminating magnitude range with no
+scale or unexplained contradiction. Canonical fact statuses and individual citation conflicts
+are unchanged; this shape verdict cannot make PVD/VNM facts independently reconciled.
+The verdict is built read-only from retained canonical facts and official citations, pinned
+to one force-tracked identity, and never discovered by a latest-file search.
+
+The DNSE close representation's already-applied `kvnd_to_vnd` contract and a typed share count
+now label market cap as research-contract-qualified VND units, without changing its numeric
+value or claiming current common outstanding shares. `P/B_CURRENT_RESEARCH` is a separate
+method from exact-lane `P/B`: it uses identity-verified Financial V2 VCI equity stock rows,
+rejects conflicts and stale/future periods, requires compatible monetary envelopes, and
+reports total owners' equity including NCI where present. Same-method peers remain separated
+by entity, period, share class, and scope. Missing pinned verdict blocks this method locally;
+the decision build continues. Existing action-posture thresholds and mapping are unchanged.
+
+Retained 2026-09-24 proof: 738 usable P/B of 842 priced official-scope tickers; median 0.895.
+Current Research valuation `AVAILABLE` 55 → 739; FULL evidence class 55 → 739; no posture
+transition. Baseline, changed branch, and rerun use byte-identical staged inputs under an
+evidence-write guard, with zero provider calls. No Daily, publication, merge, push, or
+authority promotion. `FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1` is recorded as next only;
+it has not started and requires a new pinned Financial V2 input-authority version.
+
 ## 2026-09-27 - CURRENT_RESEARCH_DECISION_CONVERGENCE_V1 (owner-directed; local branch, not promoted)
 
 Owner directive (2026-09-27): assemble the existing Current Research capabilities coherently and
