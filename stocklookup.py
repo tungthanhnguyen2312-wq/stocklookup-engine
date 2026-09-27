@@ -241,6 +241,15 @@ def main(argv=None) -> int:
             "prevents. Local canonical artifacts, tests, and validation still run normally."
         ),
     )
+    backfill = sub.add_parser("backfill", help="Analyze one explicit completed historical session from retained recovery evidence; local only.")
+    backfill.add_argument("--session", help="Required explicit historical target YYYY-MM-DD.")
+    backfill.add_argument("--recovery-root", type=Path, default=None, help="Explicit retained recovery root override.")
+    backfill.add_argument("--backfill-root", type=Path, default=None, help="Explicit local backfill output root override.")
+    preparation = sub.add_parser("prepare-next-session", help="Project a completed historical backfill into local next-session research checks.")
+    preparation.add_argument("--baseline", help="Required completed historical backfill session YYYY-MM-DD.")
+    preparation.add_argument("--next-session", help="Required intended next session YYYY-MM-DD.")
+    preparation.add_argument("--recovery-root", type=Path, default=None, help="Explicit retained recovery root override.")
+    preparation.add_argument("--backfill-root", type=Path, default=None, help="Explicit completed backfill root override.")
     sub.add_parser("roadmap")
     portfolio = sub.add_parser("portfolio", help="Private local-only workbook import and status; never enters Daily.")
     portfolio_sub = portfolio.add_subparsers(dest="portfolio_action", required=True)
@@ -296,6 +305,14 @@ def main(argv=None) -> int:
     action_center.add_argument("--portfolio-root", type=Path, default=None, help="Private local artifact root (default: %%USERPROFILE%%\\.stocklookup\\portfolio).")
     action_center.add_argument("--action-center-root", type=Path, default=None, help="Local output root (default: %%USERPROFILE%%\\.stocklookup\\action_center).")
     a = p.parse_args(argv)
+
+    if a.command in {"backfill", "prepare-next-session"}:
+        from tools.owner_historical_workflow import run_backfill, run_preparation
+        if a.command == "backfill":
+            return run_backfill(a.session or "", recovery_root=a.recovery_root, backfill_root=a.backfill_root,
+                                code_root=ROOT)
+        return run_preparation(a.baseline or "", a.next_session, recovery_root=a.recovery_root,
+                               backfill_root=a.backfill_root, code_root=ROOT)
 
     if a.command == "roadmap":
         return subprocess.run([sys.executable, str(ROOT / "tools/stocklookup_roadmap.py")]).returncode

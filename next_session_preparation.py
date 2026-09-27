@@ -198,6 +198,8 @@ def build(baseline: Mapping[str, Any], intended_next_session: str) -> dict[str, 
     session = analysis["target_session"]
     if date.fromisoformat(intended_next_session) <= date.fromisoformat(session):
         raise ValueError("NEXT_SESSION_MUST_FOLLOW_BASELINE")
+    baseline_label = date.fromisoformat(session).strftime("%d/%m")
+    next_label = date.fromisoformat(intended_next_session).strftime("%d/%m")
     content = analysis["content"]
     rows = content["per_ticker"]
     by_disposition = {ticker: disposition for disposition, names in quality["disposition_tickers"].items() for ticker in names}
@@ -262,22 +264,22 @@ def build(baseline: Mapping[str, Any], intended_next_session: str) -> dict[str, 
     }
     playbook = {
         "recovery_confirmation": [
-            "28/09 advancers exceed decliners over a qualified exact-session comparable cohort",
-            "above-MA20 count and positive-20-session-momentum count exceed 25/09 baselines on comparable denominators",
-            "median relative volume exceeds the 25/09 baseline without down-session concentration",
-            "leadership broadens beyond the 25/09 stronger industry overlays; candidate lows hold and MA20/pivot checks pass",
+            f"{next_label} advancers exceed decliners over a qualified exact-session comparable cohort",
+            f"above-MA20 count and positive-20-session-momentum count exceed {baseline_label} baselines on comparable denominators",
+            f"median relative volume exceeds the {baseline_label} baseline without down-session concentration",
+            f"leadership broadens beyond the {baseline_label} stronger industry overlays; candidate lows hold and MA20/pivot checks pass",
         ],
         "weak_rebound": [
-            "28/09 advancers exceed decliners but above-MA20 or positive-momentum participation does not improve",
-            "median relative volume remains at or below the 25/09 baseline, or strength stays concentrated in a few groups",
-            "price rebounds fail MA20/pivot confirmation while 25/09 lows hold",
+            f"{next_label} advancers exceed decliners but above-MA20 or positive-momentum participation does not improve",
+            f"median relative volume remains at or below the {baseline_label} baseline, or strength stays concentrated in a few groups",
+            f"price rebounds fail MA20/pivot confirmation while {baseline_label} lows hold",
         ],
         "breakdown_continuation": [
-            "28/09 decliners exceed advancers with lower above-MA20 and positive-momentum counts",
-            "25/09 lows break among prepared names with above-median relative volume",
-            "previous leaders lose MA20 or their 25/09 lows; risk posture requires fresh Ordinary Daily evidence",
+            f"{next_label} decliners exceed advancers with lower above-MA20 and positive-momentum counts",
+            f"{baseline_label} lows break among prepared names with above-median relative volume",
+            f"previous leaders lose MA20 or their {baseline_label} lows; risk posture requires fresh Ordinary Daily evidence",
         ],
-        "comparison_rule": "Compare only qualified same-method, same-basis and cohort-labelled 28/09 observations; missing axes remain UNKNOWN.",
+        "comparison_rule": f"Compare only qualified same-method, same-basis and cohort-labelled {next_label} observations; missing axes remain UNKNOWN.",
         "machine_checks": {
             "recovery_confirmation": {"all": [
                 {"future_metric": "advancing", "operator": ">", "other_future_metric": "declining"},
@@ -349,7 +351,9 @@ def shortlist(product: Mapping[str, Any]) -> dict[str, Any]:
 
 def render_markdown(product: Mapping[str, Any], watch: Mapping[str, Any]) -> str:
     market, coverage = product["baseline_market"], product["coverage"]
-    lines = [f"# 28/09 next-session preparation from {product['baseline_session']}", "",
+    baseline_label = date.fromisoformat(product["baseline_session"]).strftime("%d/%m")
+    next_label = date.fromisoformat(product["intended_next_session"]).strftime("%d/%m")
+    lines = [f"# {next_label} next-session preparation from {product['baseline_session']}", "",
              "Historical backfill; retrospective and not PIT qualified. Research checks only.", "",
              "Numeric levels use DNSE adjusted retrospective source units, not executable trade prices; compare only on a matching basis.", "",
              "## MARKET SETUP", "",
@@ -375,12 +379,12 @@ def render_markdown(product: Mapping[str, Any], watch: Mapping[str, Any]) -> str
                 return f"{v:.6g}" if isinstance(v, float) else str(v)
             confirm = "; ".join(f"{c['future_metric']} {c['operator']} {value(c)}" for c in row["confirmation_conditions"])
             invalidate = "; ".join(f"{c['future_metric']} {c['operator']} {value(c)}" for c in row["invalidation_conditions"])
-            lines += [f"- **{row['ticker']}** — {row['tactical_state']} ({row['tactical_rule_id']}); 25/09 return {features['session_return']:+.2%}, momentum20 {features['momentum_20d']:+.2%}, RVOL {row['participation_context']['rvol20']:.2f}x.",
-                      f"  - 28/09 {'reconsider' if row['confirmation_semantics'] == 'RECONSIDER_ONLY_NOT_ENTRY' else 'confirm'}: {confirm}.", f"  - Invalidate/review: {invalidate}."]
+            lines += [f"- **{row['ticker']}** — {row['tactical_state']} ({row['tactical_rule_id']}); {baseline_label} return {features['session_return']:+.2%}, momentum20 {features['momentum_20d']:+.2%}, RVOL {row['participation_context']['rvol20']:.2f}x.",
+                      f"  - {next_label} {'reconsider' if row['confirmation_semantics'] == 'RECONSIDER_ONLY_NOT_ENTRY' else 'confirm'}: {confirm}.", f"  - Invalidate/review: {invalidate}."]
             if row["rebound_assessment"] == "TECHNICAL_REBOUND_UNCONFIRMED":
                 lines.append("  - Technical rebound only; reversal is unconfirmed.")
         lines.append("")
-    lines += ["## 28/09 CONFIRMATION CHECKLIST", ""]
+    lines += [f"## {next_label} CONFIRMATION CHECKLIST", ""]
     for key, title in (("recovery_confirmation", "Recovery confirmation"), ("weak_rebound", "Weak rebound"),
                        ("breakdown_continuation", "Breakdown continuation")):
         lines.append(f"### {title}")

@@ -1,5 +1,34 @@
 # Stock Lookup — Operational State
 
+**Owner historical workflow (2026-09-27, local only):**
+`HISTORICAL_BACKFILL_OWNER_WORKFLOW_V1 = COMPLETE_LOCAL_ONLY`. The normal `stocklookup.ps1`
+entrypoint now accepts `backfill --session YYYY-MM-DD` and
+`prepare-next-session --baseline YYYY-MM-DD --next-session YYYY-MM-DD`; Python dispatch in
+`stocklookup.py` uses `tools/owner_historical_workflow.py`. The default session-addressed roots
+are `recovery-replay/<session>` and `recovery-replay/historical-backfill/<session>` in the
+workspace beside the primary checkout (or its `worktrees/` directory). Explicit absolute
+`--recovery-root` and `--backfill-root` overrides are supported.
+
+- `backfill` requires a closed past weekday, rejects known non-trading dates inside the bounded
+  governed trading calendar, and requires a COMPLETE retained `RECOVERY_REPLAY` with at least one
+  exact-session bar as proof of a real session. The governed calendar currently ends 2026-09-04;
+  absence after that date is not non-trading proof. A missing replay gives an explicit separate
+  recovery action, never an implicit provider call. Existing 25/09 output is re-used only after
+  full raw/journal/chain qualification and backfill artifact/lineage checks. New sessions use
+  `historical_backfill_market_analysis.build_analysis` and `historical_backfill_delivery.deliver`.
+- `prepare-next-session` requires a completed, verified backfill and a later intended weekday.
+  `next_session_preparation.py` derives all date labels from the supplied sessions. It remains a
+  deterministic research projection, not a new recommendation or acquisition engine.
+- Commands print machine JSON followed by a short operator result. Exit codes: 0 success,
+  2 missing evidence, 3 integrity failure, 4 invalid/non-trading session or unsafe root,
+  5 incomplete retained analysis, 1 unexpected operational failure. Output names coverage,
+  artifact paths, observation/execution/acquisition/knowledge times, source provenance,
+  `NOT_PIT_QUALIFIED`, M1 ineligibility and local publication state.
+- `ORDINARY_DAILY` remains the new-session production workflow; `RECOVERY_REPLAY` remains forensic
+  and publication-forbidden; `HISTORICAL_BACKFILL` is explicit closed-session analysis;
+  `NEXT_SESSION_PREPARATION` consumes completed session analysis. `M1_LIVE_ACCEPTANCE_PENDING`
+  does not mean `DEVELOPMENT_BLOCKED`. Only a qualifying Ordinary Daily can satisfy M1.
+
 **Next-session decision preparation for 2026-09-28 (2026-09-27, local only):**
 `NEXT_SESSION_DECISION_PREP_2026_09_28_V1 = COMPLETE_LOCAL_ONLY`. It uses the verified 2026-09-25
 `HISTORICAL_BACKFILL` at `recovery-replay/historical-backfill/2026-09-25` as its baseline. It does

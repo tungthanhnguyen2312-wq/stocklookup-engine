@@ -1,5 +1,11 @@
 # Stock Lookup — Architecture & Roadmap
 
+**2026-09-27 local owner workflow:** `HISTORICAL_BACKFILL_OWNER_WORKFLOW_V1` is complete on the
+isolated feature branch. Owners can invoke closed-session backfill and preparation through the
+normal CLI. This is operational reuse of the existing M1-adjacent architecture, not a new roadmap
+lane. M1 live acceptance remains pending a qualifying Ordinary Daily; deterministic development
+is not blocked by that gate.
+
 **2026-09-27 local next-session preparation (owner-directed, complete):**
 `NEXT_SESSION_DECISION_PREP_2026_09_28_V1` projects the verified 25/09 historical-backfill evidence
 into a conditional 28/09 research watchlist and three-branch market checklist. It reuses existing

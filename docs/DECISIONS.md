@@ -1,5 +1,21 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-27 - Owner CLI for retained historical sessions
+
+`HISTORICAL_BACKFILL_OWNER_WORKFLOW_V1` exposes the already-qualified Historical Backfill and
+Next-Session Preparation through `stocklookup.ps1`. The CLI resolves explicit session-addressed
+local evidence/output roots, validates a closed historical target, and dispatches only to the
+existing engines. A bounded governed calendar rejects known non-trading dates; outside its range,
+verified exact-session recovery bars prove the requested session. Absence without evidence is
+reported as missing, never inferred to be a holiday.
+
+An existing completed backfill is retained byte-for-byte after full recovery qualification and
+session-artifact verification. Its source-code commit may differ from the currently running CLI;
+that change does not invalidate the already-verified canonical analysis. New targets run the
+existing analysis/delivery path. Preparation is parameterized by baseline/intended session while
+preserving the prior 25/09 and 28/09 content and identities. No acquisition, latest-pointer write,
+Dashboard/AI publication, Ordinary Daily impersonation, M1 promotion, or new roadmap lane occurs.
+
 ## 2026-09-27 - 2026-09-28 next-session decision preparation (local research projection)
 
 Owner directive `NEXT_SESSION_DECISION_PREP_2026_09_28_V1` continues from local backfill checkpoint
