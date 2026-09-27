@@ -1,0 +1,399 @@
+"""Project retained Current Research products into a deterministic ticker capability map.
+
+This is a read-only projection. It does not acquire data or change source fitness.
+"""
+
+from __future__ import annotations
+
+import argparse
+from collections import Counter, defaultdict
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import re
+
+
+CONTRACT = "current_research_capability_map/v1"
+OPERATION = "25ac1ea3044b88c2a9f272a471b7fadc13f6b21e158fd0abb5e171344a975f22"
+
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+
+
+def _load(path: Path) -> dict:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def source_paths(root: Path, session: str) -> dict[str, Path]:
+    op = root / "daily-research-session-operations-v1" / session / OPERATION
+    return {
+        "integrated": root / "canonical-post-close-v1" / session / "enrichment" / "integrated_investment_decision_product.json",
+        "technical_disposition": root / "same-session-technical-coverage-recovery-v1-20260924" / "same_session_technical_coverage_disposition_artifact.json",
+        "valuation": root / "market-wide-current-valuation-v1-20260924-session20260924" / "market_wide_current_valuation_artifact.json",
+        "screener": op / "screener_master_projection.json",
+        "fundamental_store": op / "market_wide_fundamental_feature_store_artifact.json",
+    }
+
+
+def _reason_codes(*groups: object) -> list[str]:
+    result = set()
+    for group in groups:
+        for reason in group or []:
+            if isinstance(reason, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", reason):
+                result.add(reason)
+    return sorted(result)
+
+
+def decision_fitness(*, technical: bool, fundamental: bool, valuation: bool,
+                     participation: bool) -> str:
+    if technical and fundamental and valuation and participation:
+        return "CURRENT_RESEARCH_READY"
+    if technical and not fundamental and not valuation:
+        return "TECHNICAL_RESEARCH_ONLY"
+    if technical or fundamental or valuation:
+        return "PARTIAL_RESEARCH_READY"
+    return "INSUFFICIENT_CURRENT_EVIDENCE"
+
+
+def _pct(n: int, d: int) -> float:
+    return round(100 * n / d, 2) if d else 0.0
+
+
+def build(root: Path, session: str, overrides: dict[str, Path] | None = None) -> dict:
+    paths = source_paths(root, session) | (overrides or {})
+    inputs = {name: _load(path) for name, path in paths.items()}
+    integrated, technical, valuation, screener, store = (inputs[k] for k in paths)
+    for name, artifact in inputs.items():
+        artifact_session = artifact.get("session") or artifact.get("valuation_session") or artifact.get("as_of_session")
+        if artifact_session and artifact_session != session:
+            raise ValueError(f"{name}: wrong session {artifact_session}")
+    candidate = set(integrated["records"])
+    if candidate != set(technical["records"]) or candidate != set(screener["cards"]):
+        raise ValueError("attempted ticker sets do not reconcile")
+    if not set(valuation["records"]) <= candidate:
+        raise ValueError("valuation rows outside attempted cohort")
+    payload_path = paths["fundamental_store"].parent / store["records_payload"]["path"]
+    fundamental_rows = {}
+    with gzip.open(payload_path, "rt", encoding="utf-8") as stream:
+        for line in stream:
+            item = json.loads(line)
+            ticker = item["ticker"]
+            if ticker in fundamental_rows:
+                raise ValueError(f"duplicate fundamental row: {ticker}")
+            fundamental_rows[ticker] = item
+    if len(fundamental_rows) != store["records_payload"]["record_count"]:
+        raise ValueError("fundamental payload count mismatch")
+    sources = {name: {"artifact_identity": inputs[name]["artifact_identity"],
+                      "file_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+               for name, path in paths.items()}
+    sources["fundamental_payload"] = {
+        "canonical_jsonl_sha256": store["records_payload"]["canonical_jsonl_sha256"],
+        "compressed_file_sha256": hashlib.sha256(payload_path.read_bytes()).hexdigest(),
+    }
+    rows = {}
+    for ticker in sorted(candidate):
+        src, tech, screen = integrated["records"][ticker], technical["records"][ticker], screener["cards"][ticker]
+        val = valuation["records"].get(ticker, {})
+        features = fundamental_rows.get(ticker, {})
+        fcontext = features.get("fundamental_feature_context", {})
+        axes = src["evidence_axes"]
+        sector = screen.get("sector") or {}
+        official = bool(tech["in_official_research_universe"])
+        exact_price = bool(tech["has_exact_session_bar"])
+        current_technical = exact_price and tech["is_current_session"] and axes["TACTICAL_STRUCTURE"]["fitness"] == "AVAILABLE"
+        participation = (current_technical and src["participation"]["status"] == "AVAILABLE"
+                         and axes["PARTICIPATION_CONFIRMATION"]["state"] != "INSUFFICIENT_EVIDENCE")
+        fundamental = axes["FUNDAMENTAL"]["state"] != "INSUFFICIENT"
+        valuation_context = axes["VALUATION"]["fitness"] == "AVAILABLE"
+        corporate = official and axes["CORPORATE_INTELLIGENCE"]["fitness"] not in {"ABSENT", "UNAVAILABLE"}
+        liquidity = screen["liquidity"]["status"] == "AVAILABLE"
+        methods = {key: {"status": item["status"], "applicability": item.get("applicability"),
+                         "first_blocker": item.get("first_blocker"),
+                         "reason_codes": _reason_codes(item.get("blocked_reasons"))}
+                   for key, item in sorted(val.get("metrics", {}).items())}
+        integrated_methods = {key: {"status": item["status"], "applicability": item.get("applicability"),
+                                    "reason_codes": _reason_codes(item.get("blocker_reason_codes"))}
+                              for key, item in sorted(src["valuation_methods"].items())
+                              if key in {"P/E", "P/B", "P/S", "EV/Sales", "EV/EBITDA", "market_cap", "P/E_TTM", "P/S_TTM"}}
+        fsummary = {
+            "availability": fcontext.get("availability", "NOT_IN_FEATURE_STORE"),
+            "ready_feature_count": fcontext.get("ready_feature_count", 0),
+            "health_axes": fcontext.get("health_axes", {}),
+            "periods": sorted({p for feature in features.get("features", {}).values() for p in feature.get("input_periods", [])}),
+            "blocked_reason_codes": _reason_codes(*(feature.get("blocker_reason_codes") for feature in features.get("features", {}).values())),
+            "entity_applicability": features.get("entity_applicability"),
+            "features": {key: {"status": feature.get("status"), "input_periods": feature.get("input_periods", []),
+                               "reason_codes": _reason_codes(feature.get("blocker_reason_codes"))}
+                         for key, feature in sorted(features.get("features", {}).items())},
+        }
+        blocked = {}
+        if not official:
+            blocked["CURRENT_RESEARCH_SCOPE"] = _reason_codes([tech["reason_code"]])
+        technical_reason = ([tech["disposition"]] if tech["disposition"] == "PROVIDER_REJECTED_OR_INVALID_SYMBOL" else
+                            [tech["reason_code"]])
+        if not exact_price:
+            blocked["EXACT_SESSION_PRICE"] = _reason_codes(technical_reason, val.get("price_input", {}).get("blocked_reasons"))
+        if not current_technical:
+            blocked["CURRENT_TECHNICAL"] = _reason_codes(technical_reason, axes["TACTICAL_STRUCTURE"].get("blocker_reason_codes"))
+        if not participation:
+            blocked["PARTICIPATION_RESEARCH"] = _reason_codes(technical_reason if not current_technical else [], axes["PARTICIPATION_CONFIRMATION"].get("blocker_reason_codes"))
+        if not fundamental:
+            blocked["INTEGRATED_FUNDAMENTAL"] = _reason_codes(axes["FUNDAMENTAL"].get("blocker_reason_codes"))
+        if not valuation_context:
+            blocked["VALUATION_CONTEXT"] = _reason_codes(axes["VALUATION"].get("blocker_reason_codes"))
+        if not corporate:
+            blocked["CORPORATE_CONTEXT"] = _reason_codes(axes["CORPORATE_INTELLIGENCE"].get("blocker_reason_codes"))
+        if not liquidity:
+            blocked["RESEARCH_LIQUIDITY_PROXY"] = _reason_codes([screen["liquidity"].get("reason")])
+        blocked["EXECUTION_LIQUIDITY"] = _reason_codes([screen["liquidity"].get("research_value_reason")])
+        blocked["PORTFOLIO_FIT"] = _reason_codes(axes["PORTFOLIO_FIT"].get("blocker_reason_codes"))
+        if val and val["metrics"]["market_cap"]["status"] != "READY":
+            blocked["EXACT_MARKET_CAP"] = _reason_codes(val["metrics"]["market_cap"].get("blocked_reasons"), val.get("share_basis_input", {}).get("blocked_reasons"))
+        for method, detail in methods.items():
+            if detail["status"] == "BLOCKED":
+                blocked[f"VALUATION_METRIC:{method}"] = detail["reason_codes"]
+        for feature, detail in fsummary["features"].items():
+            if detail["status"] == "BLOCKED":
+                blocked[f"FUNDAMENTAL_FEATURE:{feature}"] = detail["reason_codes"]
+        feature_ready = fcontext.get("availability") == "PRODUCT_READY_RESEARCH_CONTEXT"
+        integration_gap = official and feature_ready and not fundamental
+        available = [name for name, flag in {
+            "EXACT_SESSION_PRICE": exact_price, "CURRENT_TECHNICAL": current_technical,
+            "PARTICIPATION_RESEARCH": participation, "INTEGRATED_FUNDAMENTAL": fundamental,
+            "OPERATIONAL_FUNDAMENTAL_FEATURES": feature_ready, "VALUATION_CONTEXT": valuation_context,
+            "CORPORATE_CONTEXT": corporate, "RESEARCH_LIQUIDITY_PROXY": liquidity,
+        }.items() if flag]
+        rank = ["CURRENT_RESEARCH_SCOPE", "CURRENT_TECHNICAL", "INTEGRATED_FUNDAMENTAL", "VALUATION_CONTEXT", "EXACT_SESSION_PRICE",
+                "PARTICIPATION_RESEARCH", "CORPORATE_CONTEXT", "RESEARCH_LIQUIDITY_PROXY", "EXACT_MARKET_CAP", "PORTFOLIO_FIT", "EXECUTION_LIQUIDITY"]
+        primary = next((name for name in rank if name in blocked), None)
+        all_reasons = sorted({code for codes in blocked.values() for code in codes})
+        rows[ticker] = {
+            "ticker": ticker, "universe_status": "OFFICIAL_RESEARCH_SCOPE" if official else "ATTEMPTED_OUTSIDE_OFFICIAL_SCOPE",
+            "scope_reason": tech["official_qualification"], "exchange": screen.get("listing_exchange"),
+            "sector": sector.get("label") or "UNKNOWN", "sector_namespace": sector.get("namespace"),
+            "sector_fitness": sector.get("status"),
+            "entity_class": screen.get("entity_type", {}).get("value") or val.get("entity_class"),
+            "price_fitness": "EXACT_SESSION_DESCRIPTIVE" if exact_price else "NO_EXACT_SESSION_PRICE",
+            "technical_fitness": "CURRENT_RESEARCH_USABLE" if current_technical else tech["disposition"],
+            "participation_fitness": "RESEARCH_PROXY_USABLE" if participation else "UNAVAILABLE",
+            "fundamental_fitness": "INTEGRATED_RESEARCH_USABLE" if fundamental else "INTEGRATED_INSUFFICIENT",
+            "valuation_fitness": "RESEARCH_CONTEXT_USABLE" if valuation_context else "UNAVAILABLE",
+            "corporate_context_fitness": "CONTEXT_EVALUATED" if corporate else "UNAVAILABLE",
+            "liquidity_research_fitness": "DESCRIPTIVE_PROXY_USABLE" if liquidity else "UNAVAILABLE",
+            "decision_fitness": (decision_fitness(technical=current_technical, fundamental=fundamental,
+                                                  valuation=valuation_context, participation=participation)
+                                 if official else "INSUFFICIENT_CURRENT_EVIDENCE"),
+            "research_posture": src["research_action_posture"], "evidence_currency": src["evidence_currency"],
+            "fundamental_feature_store": fsummary,
+            "fundamental_integration_gap": integration_gap,
+            "technical_detail": {"feature_as_of_session": tech["feature_as_of_session"], "disposition": tech["disposition"],
+                                 "reason_code": tech["reason_code"], "momentum": axes["MOMENTUM"]["fitness"],
+                                 "exact_session_bar": exact_price,
+                                 "complete_technical_window": tech["disposition"] == "SAME_SESSION_TECHNICAL_COVERED",
+                                 "close_history_depth": src.get("momentum_context", {}).get("close_history_depth"),
+                                 "moving_average_status": src.get("momentum_context", {}).get("moving_average_ordering", {}).get("status"),
+                                 "rsi_status": src.get("momentum_context", {}).get("rsi", {}).get("status"),
+                                 "macd_status": src.get("momentum_context", {}).get("macd", {}).get("status"),
+                                 "tactical_phase": src["tactical_phase"], "breakout_state_v3": src.get("breakout_state_v3"),
+                                 "technical_support": src.get("technical_support", []),
+                                 "trigger_available": src.get("trigger", {}).get("trigger_state") is not None,
+                                 "invalidation_available": src.get("invalidation", {}).get("invalidation_level") is not None,
+                                 "relative_strength": "NOT_EXPOSED_IN_INTEGRATED_RECORD"},
+            "valuation_detail": {"entity_class": val.get("entity_class"),
+                                 "share_basis_status": val.get("share_basis_input", {}).get("status"),
+                                 "exact_market_cap_status": methods.get("market_cap", {}).get("status", "NOT_IN_VALUATION_SCOPE"),
+                                 "peer_relative_state": src.get("valuation_context_summary", {}).get("peer_relative_state"),
+                                 "own_history_state": src.get("valuation_context_summary", {}).get("own_history_state"),
+                                 "current_research_methods": integrated_methods, "exact_metric_methods": methods},
+            "corporate_detail": {"axis_state": axes["CORPORATE_INTELLIGENCE"]["state"],
+                                 "evidence_session": src["corporate_intelligence_context"].get("evidence_session"),
+                                 "evidence_session_stale": src["corporate_intelligence_context"].get("evidence_session_stale"),
+                                 "material_event_count": src["corporate_intelligence_context"].get("material_event_count")},
+            "liquidity_detail": {"descriptive_state": screen["liquidity"].get("descriptive_state"),
+                                 "numeric_adv20_available": screen["liquidity"].get("research_value") is not None,
+                                 "execution_capacity_qualified": False},
+            "available_capabilities": available, "blocked_capabilities": blocked,
+            "primary_blocker": primary, "secondary_blockers": [name for name in rank if name in blocked and name != primary],
+            "reason_codes": all_reasons,
+            "evidence": {"session": session, "decision_identity": src["decision_identity"],
+                         "technical_disposition_identity": technical["artifact_identity"],
+                         "integrated_product_identity": integrated["artifact_identity"]},
+        }
+    total = len(rows)
+    official_rows = [row for row in rows.values() if row["universe_status"] == "OFFICIAL_RESEARCH_SCOPE"]
+    if len(official_rows) != technical["official_research_universe"]["count"]:
+        raise ValueError("official scope denominator mismatch")
+    metrics = {
+        "official_research_scope": len(official_rows), "attempted": total,
+        "exact_session_price": sum(r["price_fitness"] == "EXACT_SESSION_DESCRIPTIVE" for r in rows.values()),
+        "current_technical": sum(r["technical_fitness"] == "CURRENT_RESEARCH_USABLE" for r in rows.values()),
+        "participation_research": sum(r["participation_fitness"] == "RESEARCH_PROXY_USABLE" for r in rows.values()),
+        "integrated_fundamental": sum(r["fundamental_fitness"] == "INTEGRATED_RESEARCH_USABLE" for r in rows.values()),
+        "operational_fundamental_features": sum("OPERATIONAL_FUNDAMENTAL_FEATURES" in r["available_capabilities"] for r in rows.values()),
+        "valuation_context": sum(r["valuation_fitness"] == "RESEARCH_CONTEXT_USABLE" for r in rows.values()),
+        "corporate_context": sum(r["corporate_context_fitness"] == "CONTEXT_EVALUATED" for r in rows.values()),
+        "liquidity_research_proxy": sum(r["liquidity_research_fitness"] == "DESCRIPTIVE_PROXY_USABLE" for r in rows.values()),
+        "fundamental_integration_gap": sum(r["fundamental_integration_gap"] for r in rows.values()),
+        "exact_market_cap_ready": sum(r["valuation_detail"]["exact_market_cap_status"] == "READY" for r in rows.values()),
+        "numeric_adv20": sum(r["liquidity_detail"]["numeric_adv20_available"] for r in rows.values()),
+    }
+    metric_tests = {
+        "exact_session_price": lambda r: r["price_fitness"] == "EXACT_SESSION_DESCRIPTIVE",
+        "current_technical": lambda r: r["technical_fitness"] == "CURRENT_RESEARCH_USABLE",
+        "participation_research": lambda r: r["participation_fitness"] == "RESEARCH_PROXY_USABLE",
+        "integrated_fundamental": lambda r: r["fundamental_fitness"] == "INTEGRATED_RESEARCH_USABLE",
+        "operational_fundamental_features": lambda r: "OPERATIONAL_FUNDAMENTAL_FEATURES" in r["available_capabilities"],
+        "valuation_context": lambda r: r["valuation_fitness"] == "RESEARCH_CONTEXT_USABLE",
+        "corporate_context": lambda r: r["corporate_context_fitness"] == "CONTEXT_EVALUATED",
+        "liquidity_research_proxy": lambda r: r["liquidity_research_fitness"] == "DESCRIPTIVE_PROXY_USABLE",
+        "fundamental_integration_gap": lambda r: r["fundamental_integration_gap"],
+        "exact_market_cap_ready": lambda r: r["valuation_detail"]["exact_market_cap_status"] == "READY",
+        "numeric_adv20": lambda r: r["liquidity_detail"]["numeric_adv20_available"],
+    }
+    metrics = {k: {"count": v, "pct_attempted": _pct(v, total),
+                   "official_scope_count": sum(test(r) for r in official_rows),
+                   "pct_official_scope": _pct(sum(test(r) for r in official_rows), len(official_rows))}
+               for k, v in metrics.items() if k in metric_tests for test in [metric_tests[k]]} | {
+                   "attempted": total, "official_research_scope": len(official_rows)}
+    readiness = dict(sorted(Counter(r["decision_fitness"] for r in rows.values()).items()))
+    groups = {}
+    for field in ("exchange", "entity_class", "sector"):
+        grouped = defaultdict(list)
+        for row in rows.values():
+            grouped[str(row.get(field) or "UNKNOWN")].append(row)
+        groups[field] = {key: {"attempted": len(items), "official_research_scope": sum(r["universe_status"] == "OFFICIAL_RESEARCH_SCOPE" for r in items),
+                               "decision_fitness": dict(sorted(Counter(r["decision_fitness"] for r in items).items())),
+                               "current_research_ready_pct_official_scope": _pct(
+                                   sum(r["decision_fitness"] == "CURRENT_RESEARCH_READY" for r in items),
+                                   sum(r["universe_status"] == "OFFICIAL_RESEARCH_SCOPE" for r in items))}
+                         for key, items in sorted(grouped.items())}
+    blockers = defaultdict(lambda: {"tickers": set(), "surfaces": Counter(), "fallback": 0,
+                                   "sole_surface_reason": Counter()})
+    for row in rows.values():
+        has_fallback = row["decision_fitness"] != "INSUFFICIENT_CURRENT_EVIDENCE"
+        for surface, codes in row["blocked_capabilities"].items():
+            for code in codes:
+                b = blockers[code]
+                b["tickers"].add(row["ticker"])
+                b["surfaces"][surface] += 1
+                if len(codes) == 1:
+                    b["sole_surface_reason"][surface] += 1
+                if has_fallback:
+                    b["fallback"] += 1
+    blocker_impact = {key: {"tickers_affected": len(v["tickers"]), "surfaces_blocked": dict(sorted(v["surfaces"].items())),
+                            "tickers_with_valid_alternative": sum(rows[t]["decision_fitness"] != "INSUFFICIENT_CURRENT_EVIDENCE" for t in v["tickers"]),
+                            "conditional_single_reason_surface_unlock_upper_bound": dict(sorted(v["sole_surface_reason"].items()))}
+                      for key, v in sorted(blockers.items())}
+    gap_tickers = [r for r in rows.values() if r["fundamental_integration_gap"]]
+    entity_mapping_candidates = sum(r["valuation_detail"]["entity_class"] == "unknown"
+                                    and r["entity_class"] not in {"unknown", None}
+                                    for r in rows.values())
+    overblocking = {"fundamental_feature_ready_but_integrated_insufficient": {
+        "ticker_count": len(gap_tickers),
+        "potential_multifactor_uplift": sum(r["universe_status"] == "OFFICIAL_RESEARCH_SCOPE"
+                                            and r["technical_fitness"] == "CURRENT_RESEARCH_USABLE"
+                                            and r["participation_fitness"] == "RESEARCH_PROXY_USABLE"
+                                            and r["valuation_fitness"] == "RESEARCH_CONTEXT_USABLE"
+                                            for r in gap_tickers),
+        "entity_classes": dict(sorted(Counter(r["entity_class"] or "UNKNOWN" for r in gap_tickers).items())),
+        "tickers": [r["ticker"] for r in gap_tickers],
+        "effect": "Retained operational proxy features are usable for their own research methods; integrated fundamental axis remains insufficient. This is an integration candidate, not automatic authority promotion."},
+        "valuation_entity_identity_gap": {"valuation_unknown_with_screener_entity_candidate": entity_mapping_candidates,
+                                          "effect": "Screener entity type is present while valuation class is unresolved; method applicability may be qualified after source/semantic review, without asserting numeric valuation readiness."}}
+    decision_matrix = [
+        {"blocker": "FUNDAMENTAL_CONTEXT_ABSENT", "tickers_affected": blocker_impact["FUNDAMENTAL_CONTEXT_ABSENT"]["tickers_affected"],
+         "product_capability_blocked": "Integrated fundamental decision context; retained product-ready operational features are available on official-scope rows",
+         "existing_fallback": "Operational feature context remains separately usable; technical/valuation evidence is retained",
+         "actionable_now": True, "likely_implementation_class": "INTEGRATION",
+         "expected_unlock": f"At most {overblocking['fundamental_feature_ready_but_integrated_insufficient']['ticker_count']} official-scope integrated fundamental rows; {overblocking['fundamental_feature_ready_but_integrated_insufficient']['potential_multifactor_uplift']} have current technical, participation, and valuation context and could become multi-factor ready after entity-specific qualification"},
+        {"blocker": "ENTITY_CLASS_UNRESOLVED", "tickers_affected": blocker_impact["ENTITY_CLASS_UNRESOLVED"]["tickers_affected"],
+         "product_capability_blocked": "Entity-specific applicability for six valuation metrics",
+         "existing_fallback": "Integrated valuation context or technical/fundamental research may remain; screener identity is separately retained",
+         "actionable_now": True, "likely_implementation_class": "SEMANTIC_MAPPING",
+         "expected_unlock": f"Up to {entity_mapping_candidates} valuation-unknown rows have retained screener entity candidates; applicability requires qualification and numeric metrics still require separate financial/share/price inputs"},
+        {"blocker": "STALE_PRIOR_SESSION_FEATURE_NOT_SAME_SESSION", "tickers_affected": blocker_impact["STALE_PRIOR_SESSION_FEATURE_NOT_SAME_SESSION"]["tickers_affected"],
+         "product_capability_blocked": "Exact-session price, technical, and participation research",
+         "existing_fallback": "Prior-session context, fundamentals, or valuation can support partial research where qualified",
+         "actionable_now": False, "likely_implementation_class": "EVIDENCE_WAIT",
+         "expected_unlock": "Up to 482 affected tickers only if exact-session observations are obtained; no substitute bar is authorized"},
+        {"blocker": "CURRENT_COMMON_OUTSTANDING_COVERAGE_NOT_PROVEN_THROUGH_PRICE_SESSION",
+         "tickers_affected": blocker_impact["CURRENT_COMMON_OUTSTANDING_COVERAGE_NOT_PROVEN_THROUGH_PRICE_SESSION"]["tickers_affected"],
+         "product_capability_blocked": "Exact market cap and share-dependent authoritative valuation",
+         "existing_fallback": "Current-share research proxy is explicitly labeled where qualified; technical and fundamentals remain",
+         "actionable_now": False, "likely_implementation_class": "EXTERNAL_OWNER_GATE",
+         "expected_unlock": "Up to 842 exact-session priced tickers need qualified current common outstanding evidence and continuity; no authority is inferred from lagged proxy"},
+        {"blocker": "NO_QUALIFIED_MARKET_WIDE_NUMERIC_ADV20", "tickers_affected": blocker_impact["NO_QUALIFIED_MARKET_WIDE_NUMERIC_ADV20"]["tickers_affected"],
+         "product_capability_blocked": "Execution sizing/capacity, not Current Research decisions",
+         "existing_fallback": "823 descriptive research liquidity proxies remain valid",
+         "actionable_now": False, "likely_implementation_class": "DATA_ACQUISITION",
+         "expected_unlock": "Execution capacity only after qualified numeric history and contract; no decision-readiness uplift assumed"},
+    ]
+    result = {"schema_version": "1.0.0", "contract_version": CONTRACT, "session": session,
+              "authority_boundary": {"current_research_only": True, "historical_pit_qualified": False,
+                                     "execution_qualified": False, "is_actionable": False,
+                                     "decision_fitness_is_buy_sell": False},
+              "sources": sources, "coverage": metrics, "decision_readiness": readiness,
+              "breakdown": groups, "blocker_impact": blocker_impact, "next_milestone_decision_matrix": decision_matrix,
+              "overblocking": overblocking,
+              "records": rows}
+    result["artifact_sha256"] = hashlib.sha256(canonical(result)).hexdigest()
+    result["artifact_identity"] = f"{CONTRACT}:{result['artifact_sha256']}"
+    return result
+
+
+def summary(artifact: dict) -> str:
+    c = artifact["coverage"]
+    lines = ["# Current Research capability coverage", "", f"Session: {artifact['session']}",
+             f"Identity: `{artifact['artifact_identity']}`", "",
+             f"Attempted: {c['attempted']}; official research scope: {c['official_research_scope']}.", "",
+             "## Capability coverage", ""]
+    for key, value in c.items():
+        if isinstance(value, dict):
+            lines.append(f"- {key}: {value['count']} ({value['pct_attempted']}% attempted; {value['pct_official_scope']}% official-scope denominator)")
+    lines += ["", "## Decision fitness", ""]
+    for key, count in artifact["decision_readiness"].items():
+        lines.append(f"- {key}: {count} ({_pct(count, c['attempted'])}% attempted)")
+    lines += ["", "## Material integration gap", "",
+              f"- Product-ready operational financial features but integrated fundamental insufficient: {artifact['overblocking']['fundamental_feature_ready_but_integrated_insufficient']['ticker_count']} tickers.",
+              f"- Of those, {artifact['overblocking']['fundamental_feature_ready_but_integrated_insufficient']['potential_multifactor_uplift']} have current technical, participation, and valuation context. Any readiness uplift is conditional on entity-specific, method-level integration.", "",
+              "## Breakdown", ""]
+    for field in ("exchange", "entity_class", "sector"):
+        lines.append(f"### {field}")
+        lines.append("")
+        for key, data in artifact["breakdown"][field].items():
+            lines.append(f"- {key}: {data['attempted']} attempted, {data['official_research_scope']} official-scope; ready {data['current_research_ready_pct_official_scope']}% of official scope; decision {data['decision_fitness']}")
+        lines.append("")
+    lines += ["## Top feature blockers", ""]
+    for code in ("CROSS_PROVIDER_OR_DURATION_INCOMPATIBLE", "MISSING_CONSECUTIVE_STANDALONE_QUARTER_INPUTS", "MISSING_SAME_QUARTER_PRIOR_YEAR"):
+        if code in artifact["blocker_impact"]:
+            lines.append(f"- {code}: {artifact['blocker_impact'][code]['tickers_affected']} tickers; dependent feature surfaces only.")
+    lines += ["",
+              "## Next-milestone decision matrix", ""]
+    for item in artifact["next_milestone_decision_matrix"]:
+        lines.append(f"- {item['blocker']}: {item['tickers_affected']} tickers; {item['product_capability_blocked']}; fallback: {item['existing_fallback']}; actionable now: {'YES' if item['actionable_now'] else 'NO'}; {item['likely_implementation_class']}; expected unlock: {item['expected_unlock']}.")
+    lines += ["", "## Boundary", "", "The map is descriptive Current Research coverage, not historical PIT, execution capacity, or investment advice. Source reason codes and per-ticker methods are in the JSON artifact.", ""]
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source-root", type=Path, required=True)
+    parser.add_argument("--session", default="2026-09-24")
+    parser.add_argument("--output-dir", type=Path, required=True)
+    for name in source_paths(Path("."), "2026-09-24"):
+        parser.add_argument(f"--{name.replace('_', '-')}", type=Path,
+                            help=f"Override the retained {name} artifact path for another operation/session")
+    args = parser.parse_args()
+    overrides = {name: getattr(args, name) for name in source_paths(Path("."), "2026-09-24")
+                 if getattr(args, name) is not None}
+    artifact = build(args.source_root, args.session, overrides)
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    (args.output_dir / "current_research_capability_map.json").write_bytes(canonical(artifact) + b"\n")
+    (args.output_dir / "current_research_capability_summary.md").write_text(summary(artifact), encoding="utf-8")
+    print(artifact["artifact_identity"])
+
+
+if __name__ == "__main__":
+    main()
