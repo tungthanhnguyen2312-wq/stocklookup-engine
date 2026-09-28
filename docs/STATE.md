@@ -1,5 +1,63 @@
 # Stock Lookup — Operational State
 
+**Current Research fundamental promotion hardening V1 (2026-09-28, retained-evidence local proof):**
+`CURRENT_RESEARCH_FUNDAMENTAL_PROMOTION_HARDENING_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`, a
+local pre-promotion corrective over `5729c52` (same branch). It resolves the promotion blockers an
+independent (cloud) review raised against the chain, each re-measured on the exact local head first.
+Pinned Financial V2 input authority `2026-09-05.1`, posture thresholds and branch order, valuation
+values and every authority are unchanged; no data acquired, no provider called. M1 is NOT complete.
+
+- **Findings on `5729c52` (retained 2026-09-24, official 1,507).** Correlated votes CONFIRMED: capital
+  structure and current ratio voted on the same balance sheet 840 times (623 agreeing, 217 opposing);
+  counting an agreeing pair once changes 187 states, and 55 of the 59 current-ratio-restored posture
+  transitions sit on such a pair (the review estimated ~9/58). Leverage/equity-to-assets double vote
+  REJECTED: the engine fallback occurs 0 times and was already evidence only. All 45 current
+  transition votes were QoQ (16 `PROFIT_TO_LOSS`), none on a comparable basis. 5 generic/unresolved
+  issuers (DCV, F88, HVA, OGC, TVC; F88 consumer-finance-like) cast 9 industrial votes. 137
+  insufficient-research postures said fundamental data was missing while evidence was known. The
+  dislocation product read 61 known adverse levels as unknown survivability. All 738 research P/B
+  values surfaced as an unlabelled `pb_multiple`. The 8 post-session labels (CTD, ITD, KTS, LSS, SFC,
+  SLS, TCH, TIX) are KBS fiscal labels observed 2026-07-21: no look-ahead.
+- **Contract (`fundamental_promotion_hardening/v1`, spec §6.5).** Five-state
+  `fundamental_evidence_availability`; `fundamental_risk_level` from qualified level evidence only;
+  one vote per balance-sheet observation; transitions vote only on same-quarter YoY/TTM; unresolved
+  entity families keep research evidence but never vote; a post-session quarter label is a
+  non-calendar fiscal label (research evidence, never a vote) only when the pinned semantics were
+  retained before the session, else it fails closed; the policy epoch
+  `fundamental_decision_policy_version` is on every record and in `decision_identity`, and
+  cross-epoch state changes are `NOT_COMPARABLE_POLICY_CHANGE` (velocity, next-session posture
+  transition, outcome feedback, outcome measurement). The dislocation product reads survivability
+  from availability and risk level, never the direction; research P/B carries `pb_basis`.
+- **Ladder (5729c52 -> final, official; each stage one correction; L0 with every correction
+  neutralised reproduces 5729c52 exactly).** Entity gate: 5 states, 2 postures (DCV, HVA
+  WAIT -> INSUFFICIENT_CURRENT_RESEARCH). Comparable transition basis: 1 state (SPI), 0 postures.
+  One vote per balance-sheet observation: 185 states (DETERIORATING -> MIXED), 54 postures (all back to
+  their `488eaf1` posture). Fiscal knowledge gate: 0 states, 0 postures.
+- **Posture (official, every transition attributed, none unexplained).** `488eaf1`/`66d0fc0`/`5729c52`
+  -> final: 125 / 153 / 56. Of `5729c52`'s 177 transitions vs `488eaf1`, 54 revert and 123 persist
+  (the 112 WAIT -> INSUFFICIENT_CURRENT_RESEARCH stale-only cases stay); 2 new (entity gate).
+- **Distributions (final, official).** Availability: CURRENT_DIRECTIONAL 1,134, CURRENT_NON_DIRECTIONAL
+  1, STALE_ONLY 185, NOT_APPLICABLE_ENTITY 6, ABSENT 181. Risk level: ADVERSE_LEVEL_CURRENT 175,
+  ADVERSE_LEVEL_KNOWN_NOT_CURRENT 61, NO_QUALIFIED_ADVERSE_LEVEL 1,076, LEVEL_UNKNOWN 195. State:
+  IMPROVING 335, STABLE 90, MIXED 560, DETERIORATING 149, INSUFFICIENT 373. Evidence class and
+  decision readiness identical to `5729c52`. No `why_now` claims missing data where evidence is known.
+- **Valuation.** Zero value/status/applicability/blocker/period/peer differences across `488eaf1` ->
+  `66d0fc0` -> `5729c52` -> final (lineage stripped); P/B research 738 with NCI and research-only
+  limitations; UNKNOWN-scope peer-ready 0; exact P/B stays blocked.
+- **Proof.** Nine real Daily assemblies over byte-copied retained inputs (three checkpoints reproduce
+  their recorded identities; final equals rerun); zero network events, provider calls, provider-module
+  imports, runtime-store reads and write violations; retained evidence SHA-256 unchanged.
+  - Proof: `fundamental_promotion_hardening_proof/v1:8ba1d7bcab5c92983297e2b884ad62fe85ad8831b95ce174e487e06fd58ad36a`.
+  - Integrated Decision: `integrated_investment_decision_product/v1:880ca5a380bfaaefa5d54654f220c768eca3ee302b79a1926779ccc6a0146ea3`.
+  - Tool `tools/run_fundamental_promotion_hardening_proof.py`; outputs (untracked):
+    `operations-review/current-research-fundamental-promotion-hardening-v1-20260924/`.
+- **Residual (not blockers of the review).** Fiscal labels at or before the session in a fiscal series
+  are indistinguishable from calendar labels without a governed fiscal-year registry; governed
+  absolute leverage/margin/liquidity levels do not exist; statement freshness still binds (185
+  stale-only records).
+- **Recorded NEXT (not started):** `CURRENT_RESEARCH_FUNDAMENTAL_CHAIN_PROMOTION_REVIEW_V1` (after M1),
+  then `LEGACY_FINANCIAL_REFRESH_DEPENDENCY_MIGRATION_V1`. M1 remains ACTIVE.
+
 **Fundamental signal policy hardening V1 (2026-09-28, retained-evidence local proof):**
 `FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`, the
 promotion-hardening successor of `66d0fc0` (same branch). `fundamental_signal_consumption/v1` and its

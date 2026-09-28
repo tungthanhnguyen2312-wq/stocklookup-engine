@@ -242,7 +242,12 @@ def build_scaleout(*, semantic_rows: Sequence[Mapping[str, Any]], feature_record
                    feature_store_artifact: Mapping[str, Any], period_semantics_identity: str,
                    requested_at: str, legacy_records: Mapping[str, Mapping[str, Any]] | None = None,
                    classification_diagnostics_identity: str | None = None,
-                   qualified_flow_artifact: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                   qualified_flow_artifact: Mapping[str, Any] | None = None,
+                   period_semantics_knowledge_time: str | None = None) -> dict[str, Any]:
+    """``period_semantics_knowledge_time`` is the retained time of the pinned period-semantics
+    artifact: every fact in it was known by then. Lineage only (it computes nothing); the
+    fundamental consumption contract uses it to tell a non-calendar fiscal label known by a
+    decision session from possible future information."""
     names = sorted(feature_records)
     issuer_types = {ticker: feature_records[ticker].get("entity_type") for ticker in names}
     legacy_records = {ticker: record for ticker, record in (legacy_records or {}).items() if ticker in feature_records}
@@ -272,6 +277,7 @@ def build_scaleout(*, semantic_rows: Sequence[Mapping[str, Any]], feature_record
             "feature_store_artifact_identity": feature_store_artifact.get("artifact_identity"),
             "classification_diagnostics_identity": classification_diagnostics_identity,
             "qualified_flow_artifact_identity": qualified_flow_artifact.get("artifact_identity") if qualified_flow_artifact else None,
+            **({"period_semantics_knowledge_time": period_semantics_knowledge_time} if period_semantics_knowledge_time else {}),
         }, requested_at=requested_at,
     )
     for ticker, record in artifact["records"].items():

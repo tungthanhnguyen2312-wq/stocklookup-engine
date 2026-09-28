@@ -115,15 +115,20 @@ def test_same_quarter_yoy_loss_to_profit_is_turnaround_and_stays_a_transition() 
     assert "EARNINGS_TURNAROUND_DETECTED" in synthesis["supporting_reason_codes"]
 
 
-def test_sequential_loss_to_profit_is_a_transition_vote_never_the_turnaround_override() -> None:
+def test_sequential_loss_to_profit_is_a_visible_observation_never_a_vote_or_turnaround() -> None:
+    # CURRENT_RESEARCH_FUNDAMENTAL_PROMOTION_HARDENING_V1: a QoQ sign flip is seasonality-prone;
+    # it stays visible and never votes (it was a transition vote under 66d0fc0/5729c52).
     record = _compact(profitability_state="PROFITABLE", earnings_turnaround_state="LOSS_TO_PROFIT",
                       fitness={"net_income_qoq": {"fitness": "READY", "semantic_transition": "LOSS_TO_PROFIT",
                                                   "growth_basis": "QOQ_STANDALONE"}})
     synthesis = _synthesis(record)
-    assert synthesis["fundamental_state"] != iidp.FUNDAMENTAL_TURNAROUND
+    assert synthesis["fundamental_state"] == iidp.FUNDAMENTAL_STABLE
     assert synthesis["derivation"]["turnaround"]["triggered"] is False
-    assert "PROFITABILITY.TRANSITION" in synthesis["derivation"]["favorable_votes"]
-    assert "EARNINGS_LOSS_TO_PROFIT_SEQUENTIAL" in synthesis["supporting_reason_codes"]
+    assert synthesis["derivation"]["favorable_votes"] == ["PROFITABILITY.LEVEL"]
+    assert "EARNINGS_LOSS_TO_PROFIT_SEQUENTIAL" not in synthesis["supporting_reason_codes"]
+    transition = _signal(synthesis, "earnings_transition")
+    assert transition["non_vote_reason"] == contract.SEQUENTIAL_TRANSITION_NOT_A_VOTE
+    assert synthesis["research_observations"]["earnings_transition"]["value"] == contract.LOSS_TO_PROFIT
 
 
 def test_stale_loss_to_profit_is_historical_context_never_a_current_turnaround() -> None:
@@ -142,19 +147,29 @@ def test_stale_loss_to_profit_is_historical_context_never_a_current_turnaround()
     assert synthesis["evidence_availability"]["state"] == contract.AVAILABLE
 
 
+def _yoy_transition(value: str) -> dict:
+    return {"net_income_same_quarter_yoy": {"fitness": "READY", "semantic_transition": value,
+                                            "growth_basis": "SAME_QUARTER_YOY"}}
+
+
 def test_loss_narrowing_and_widening_are_transitions_not_growth() -> None:
     narrowed = _synthesis(_compact(profitability_state="LOSS_MAKING", earnings_turnaround_state="LOSS_NARROWED",
-                                   fitness={"net_income_qoq": {"fitness": "READY", "semantic_transition": "LOSS_NARROWED",
-                                                               "growth_basis": "QOQ_STANDALONE"}}))
+                                   fitness=_yoy_transition("LOSS_NARROWED")))
     assert narrowed["dimensions"]["PROFITABILITY"] == {"level": contract.STRESSED, "transition": contract.LOSS_NARROWED}
     assert narrowed["dimensions"]["GROWTH"]["direction"] == contract.UNAVAILABLE
-    assert narrowed["fundamental_state"] == iidp.FUNDAMENTAL_MIXED  # a loss, but narrowing
+    assert narrowed["fundamental_state"] == iidp.FUNDAMENTAL_MIXED  # a loss, but narrowing (comparable basis)
     widened = _synthesis(_compact(profitability_state="LOSS_MAKING", earnings_turnaround_state="LOSS_WIDENED",
-                                  fitness={"net_income_qoq": {"fitness": "READY", "semantic_transition": "LOSS_WIDENED",
-                                                              "growth_basis": "QOQ_STANDALONE"}}))
+                                  fitness=_yoy_transition("LOSS_WIDENED")))
     assert widened["fundamental_state"] == iidp.FUNDAMENTAL_DETERIORATING
     assert "EARNINGS_LOSS_WIDENING" in widened["contradicting_reason_codes"]
     assert "REVENUE_CONTRACTION" not in widened["contradicting_reason_codes"]
+    # The same narrowing observed only QoQ is visible, never a vote: the loss level alone decides.
+    sequential = _synthesis(_compact(profitability_state="LOSS_MAKING", earnings_turnaround_state="LOSS_NARROWED",
+                                     fitness={"net_income_qoq": {"fitness": "READY", "semantic_transition": "LOSS_NARROWED",
+                                                                 "growth_basis": "QOQ_STANDALONE"}}))
+    assert sequential["dimensions"]["PROFITABILITY"]["transition"] == contract.UNAVAILABLE
+    assert sequential["research_observations"]["earnings_transition"]["value"] == contract.LOSS_NARROWED
+    assert sequential["fundamental_state"] == iidp.FUNDAMENTAL_DETERIORATING
 
 
 def test_growth_consensus_sources_exclude_negative_base_transition_features() -> None:
@@ -256,10 +271,15 @@ def test_unresolved_entity_keeps_only_producer_permitted_generic_primitives() ->
                       profitability_state="PROFITABLE", margin_state="MARGIN_EXPANDING",
                       fitness={"net_income_sign": {"fitness": "RESEARCH_PROXY", "as_of_period": CURRENT_PERIOD}})
     synthesis = _synthesis(record)
-    assert _signal(synthesis, "profitability_level")["applicability"] == contract.UNRESOLVED
-    assert _signal(synthesis, "profitability_level")["decision_eligible"] is True
+    profitability = _signal(synthesis, "profitability_level")
+    assert profitability["applicability"] == contract.UNRESOLVED
+    # Research evidence kept; decision applicability fails closed (it voted under 5729c52).
+    assert (profitability["research_usable"], profitability["decision_eligible"]) == (True, False)
+    assert profitability["non_vote_reason"] == contract.ENTITY_UNRESOLVED_NOT_A_VOTE
     assert _signal(synthesis, "net_margin_direction")["exclusion"] == "ENTITY_UNRESOLVED"
-    assert synthesis["fundamental_state"] == iidp.FUNDAMENTAL_STABLE
+    assert synthesis["fundamental_state"] == iidp.FUNDAMENTAL_INSUFFICIENT
+    assert synthesis["fundamental_evidence_availability"] == contract.NOT_APPLICABLE_ENTITY
+    assert synthesis["strengths"] == ["profitability_level"]
 
 
 # ── Vocabulary and dimension semantics ───────────────────────────────────────────────────────
@@ -278,7 +298,9 @@ def test_correlated_measurements_of_one_dimension_vote_once_and_conflict_is_show
     agree = _synthesis(_compact(balance_sheet_state="DETERIORATING", leverage_state="WORSENING",
                                 working_capital_trajectory_state="WORKING_CAPITAL_WORSENING",
                                 current_ratio_trajectory_state="CURRENT_RATIO_WORSENING"))
-    assert agree["derivation"]["adverse_votes"] == ["CAPITAL_STRUCTURE.DIRECTION", "SHORT_TERM_LIQUIDITY.DIRECTION"]
+    # Two dimensions of one balance-sheet observation that agree are one vote (promotion hardening).
+    assert agree["derivation"]["adverse_votes"] == ["CAPITAL_STRUCTURE.DIRECTION"]
+    assert agree["derivation"]["vote_grouping"]["folded_votes"] == ["SHORT_TERM_LIQUIDITY.DIRECTION"]
     conflict = _synthesis(_compact(balance_sheet_state="STRENGTHENING", leverage_state="WORSENING",
                                    profitability_state="PROFITABLE"))
     assert conflict["dimensions"]["CAPITAL_STRUCTURE"]["direction"] == contract.MIXED
@@ -416,9 +438,9 @@ def test_bridge_eligibility_uses_the_same_session_freshness_gate() -> None:
 def test_downstream_change_is_attributed_to_the_exact_restored_signal() -> None:
     from tools import run_integrated_fundamental_state_consumption_proof as proof
 
-    record = _compact(profitability_state="PROFITABLE", balance_sheet_state="DETERIORATING", leverage_state="WORSENING",
+    record = _compact(profitability_state="PROFITABLE", growth_state="CONTRACTING",
                       current_ratio_trajectory_state="CURRENT_RATIO_WORSENING")
-    legacy = ("MIXED", ["PROFITABLE_CORE_OPERATIONS"], ["BALANCE_SHEET_DETERIORATING"])
+    legacy = ("MIXED", ["PROFITABLE_CORE_OPERATIONS"], ["REVENUE_CONTRACTION"])
     after = {"fundamental_state": None, "fundamental_synthesis": _synthesis(record), "evidence_axes": {}}
     after["fundamental_state"] = after["fundamental_synthesis"]["fundamental_state"]
     entry = proof._attribution("AAA", {"fundamental_state": "MIXED", "evidence_axes": {}}, after, legacy)

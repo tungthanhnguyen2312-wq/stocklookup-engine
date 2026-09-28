@@ -133,6 +133,8 @@ def build_engine_artifact(
         period_semantics_identity=semantics_artifact["artifact_identity"], requested_at=requested_at,
         classification_diagnostics_identity=classification.get("diagnostics_identity"),
         qualified_flow_artifact=qualified_flow_artifact,
+        # The pinned semantics artifact's own retained time: every period label in it was known then.
+        period_semantics_knowledge_time=semantics_artifact.get("requested_at"),
     )
 
 

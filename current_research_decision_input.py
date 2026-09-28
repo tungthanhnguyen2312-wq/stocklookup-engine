@@ -153,6 +153,15 @@ def _period_freshness(period: Any, session: str) -> dict[str, Any]:
                                                maximum_completed_quarter_lag=MAX_COMPLETED_QUARTER_LAG)
 
 
+#: Why a current fundamental direction is missing, by what fundamental evidence is known.
+_DIRECTION_REASON = {
+    fundamental_signals.ABSENT: "FUNDAMENTAL_CONTEXT_ABSENT",
+    fundamental_signals.STALE_ONLY: "FUNDAMENTAL_STALE_EVIDENCE_ONLY_NO_CURRENT_DIRECTION",
+    fundamental_signals.CURRENT_NON_DIRECTIONAL: "FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT",
+    fundamental_signals.NOT_APPLICABLE_ENTITY: "FUNDAMENTAL_ENTITY_NOT_DECISION_APPLICABLE",
+}
+
+
 def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
                  operational_context: Mapping[str, Any] | None, entity: Mapping[str, Any],
                  session: str) -> dict[str, Any]:
@@ -166,6 +175,12 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
     evidence_state = ((synthesis.get("evidence_availability") or {}).get("state")
                       if isinstance(synthesis, Mapping) else None)
     available = direction_sufficient or evidence_state == fundamental_signals.AVAILABLE
+    # CURRENT_RESEARCH_FUNDAMENTAL_PROMOTION_HARDENING_V1: what evidence is known (five states),
+    # the qualified risk level (never from the direction) and the fundamental policy epoch.
+    five_state = record.get("fundamental_evidence_availability") or (
+        synthesis.get("fundamental_evidence_availability") if isinstance(synthesis, Mapping) else None)
+    risk = record.get("fundamental_risk_level") or (
+        synthesis.get("fundamental_risk_level") if isinstance(synthesis, Mapping) else None) or {}
     bridge_applied = axis.get("method") == _OPERATIONAL_BRIDGE_CONTRACT
     bridge = operational_context or {}
     fitness = financial.get("feature_fitness") if isinstance(financial.get("feature_fitness"), Mapping) else {}
@@ -225,9 +240,15 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
         "authority": authority if available else NO_AUTHORITY,
         "direction": state,
         "evidence_availability": AVAILABLE if available else "UNAVAILABLE",
+        "fundamental_evidence_availability": five_state,
         "directional_sufficiency": "SUFFICIENT" if direction_sufficient else "INSUFFICIENT",
         "direction_reason_codes": [] if direction_sufficient else (
+            [_DIRECTION_REASON[five_state]] if five_state in _DIRECTION_REASON else
             ["FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT"] if available else ["FUNDAMENTAL_CONTEXT_ABSENT"]),
+        "risk_level": {"state": risk.get("state"), "adverse_level_dimensions": list(risk.get("adverse_level_dimensions") or []),
+                       "constructive_level_dimensions": list(risk.get("constructive_level_dimensions") or []),
+                       "healthy_level_asserted": False} if risk else None,
+        "policy_version": fundamental_signals.policy_epoch(record),
         # Level, direction and transition per dimension, kept apart (never one collapsed label).
         "components": fundamental_signals.compact_components(synthesis) if isinstance(synthesis, Mapping) else None,
         "method": method if available else None,
@@ -489,6 +510,9 @@ def coverage(records: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
         "denominator_count": len(inputs),
         "fundamental_freshness_distribution": dict(sorted(Counter(
             str((((item.get("dimensions") or {}).get("FUNDAMENTAL") or {}).get("freshness") or {}).get("freshness_status"))
+            for item in inputs).items())),
+        "fundamental_evidence_availability_distribution": dict(sorted(Counter(
+            str(((item.get("dimensions") or {}).get("FUNDAMENTAL") or {}).get("fundamental_evidence_availability"))
             for item in inputs).items())),
         "evidence_class_distribution": {name: sum(item.get("evidence_class") == name for item in inputs)
                                         for name in EVIDENCE_CLASSES},

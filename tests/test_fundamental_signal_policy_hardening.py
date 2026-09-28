@@ -324,13 +324,17 @@ def test_decision_input_keeps_fundamental_available_when_only_direction_is_insuf
     dimension = decision["current_research_decision_input"]["dimensions"]["FUNDAMENTAL"]
     assert (dimension["state"], dimension["evidence_availability"], dimension["directional_sufficiency"]) == (
         decision_input.AVAILABLE, decision_input.AVAILABLE, "INSUFFICIENT")
-    assert dimension["direction_reason_codes"] == ["FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT"]
+    assert dimension["direction_reason_codes"] == ["FUNDAMENTAL_STALE_EVIDENCE_ONLY_NO_CURRENT_DIRECTION"]
+    assert dimension["fundamental_evidence_availability"] == contract.STALE_ONLY
     assert dimension["freshness"]["signal_freshness_voting"]["STALE_RESEARCH_ONLY"] == 2
     assert dimension["components"]["weaknesses"] == ["profitability_level"]
     axis = decision["evidence_axes"]["FUNDAMENTAL"]
-    assert axis["blocker_reason_codes"] == ["FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT"]
+    assert axis["blocker_reason_codes"] == ["FUNDAMENTAL_STALE_EVIDENCE_ONLY_NO_CURRENT_DIRECTION"]
     assert axis["context"]["evidence_availability"] == contract.AVAILABLE
-    assert decision["financial_composite_context"]["joined_axes"]["fundamental_evidence_availability"] == contract.AVAILABLE
+    assert axis["context"]["fundamental_evidence_availability"] == contract.STALE_ONLY
+    assert decision["financial_composite_context"]["joined_axes"]["fundamental_evidence_availability"] == contract.STALE_ONLY
+    assert decision["fundamental_risk_level"]["state"] == contract.ADVERSE_LEVEL_KNOWN_NOT_CURRENT
+    assert "fundamental analysis data" not in decision["why_now"]
     # Posture policy is unchanged: without technical evidence and a current direction it stays
     # INSUFFICIENT_CURRENT_RESEARCH, and the decision input exposes that gate.
     assert decision["research_action_posture"] == iidp.POSTURE_INSUFFICIENT

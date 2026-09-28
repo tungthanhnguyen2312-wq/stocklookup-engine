@@ -197,6 +197,9 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
             "technical_fitness": "CURRENT_RESEARCH_USABLE" if current_technical else tech["disposition"],
             "participation_fitness": "RESEARCH_PROXY_USABLE" if participation else "UNAVAILABLE",
             "fundamental_fitness": "INTEGRATED_RESEARCH_USABLE" if fundamental else "INTEGRATED_INSUFFICIENT",
+            # What fundamental evidence is known (five states), as the decision input states it.
+            "fundamental_evidence_availability": ((dinput.get("dimensions") or {}).get("FUNDAMENTAL") or {}).get(
+                "fundamental_evidence_availability"),
             "valuation_fitness": "RESEARCH_CONTEXT_USABLE" if valuation_context else "UNAVAILABLE",
             "corporate_context_fitness": "CONTEXT_EVALUATED" if corporate else "UNAVAILABLE",
             "liquidity_research_fitness": "DESCRIPTIVE_PROXY_USABLE" if liquidity else "UNAVAILABLE",

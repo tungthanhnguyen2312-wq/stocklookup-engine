@@ -358,8 +358,10 @@ def decision_identity(record: Mapping[str, Any]) -> str:
     """Feedback-ready deterministic identity for one ticker decision record.
 
     Includes ``evidence_currency`` (a decision on different evidence currency is a different
-    decision state). Deliberately excludes every OPPORTUNITY_PRIORITY input: priority is an
-    orthogonal inspection axis and must never move the security decision identity.
+    decision state) and ``fundamental_decision_policy_version`` (the same fundamental_state label
+    under another fundamental policy is a different decision state, never a comparable one).
+    Deliberately excludes every OPPORTUNITY_PRIORITY input: priority is an orthogonal inspection
+    axis and must never move the security decision identity.
     """
     source_identities = dict(record.get("source_identities") or {})
     source_identities.pop("priority_queue_record_identity", None)
@@ -370,6 +372,7 @@ def decision_identity(record: Mapping[str, Any]) -> str:
         "research_action_posture": record.get("research_action_posture"),
         "evidence_currency": record.get("evidence_currency"),
         "fundamental_state": record.get("fundamental_state"),
+        "fundamental_decision_policy_version": record.get("fundamental_decision_policy_version"),
         "tactical_phase": record.get("tactical_phase"),
         "trigger_state": (record.get("trigger") or {}).get("trigger_state"),
         "trigger_type": (record.get("trigger") or {}).get("trigger_type"),
@@ -431,6 +434,7 @@ def evaluate_financial_composite_context(
     *, fund_state: str, fund_supports: Sequence[str], fund_counters: Sequence[str],
     val_summary: Mapping[str, Any] | None, val_supports: Sequence[str], val_counters: Sequence[str],
     fundamental_evidence_availability: str | None = None,
+    fundamental_risk_level: str | None = None,
 ) -> dict[str, Any]:
     """Join earnings trajectory + profitability + balance sheet + cash quality (already
     synthesized into `fund_state` by `evaluate_fundamental_direction`, UNCHANGED) with
@@ -445,8 +449,9 @@ def evaluate_financial_composite_context(
     reader must be able to tell apart (section 17), not two votes to blend into one score.
     Valuation cheapness never upgrades a deteriorating fundamental read, and never manufactures
     TURNAROUND_EVIDENCE or INSUFFICIENT_EVIDENCE by itself. ``INSUFFICIENT_EVIDENCE`` names an
-    insufficient current direction; ``fundamental_evidence_availability`` says separately whether
-    qualified fundamental evidence exists (FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1).
+    insufficient current direction; ``fundamental_evidence_availability`` (the five-state
+    availability) says separately what fundamental evidence is known, and ``fundamental_risk_level``
+    the qualified level evidence -- an improving direction is never read as a healthy level.
     """
     val_summary = val_summary or {}
     supporting = list(dict.fromkeys(list(fund_supports) + list(val_supports)))
@@ -478,6 +483,7 @@ def evaluate_financial_composite_context(
         "joined_axes": {
             "fundamental_state": fund_state,
             "fundamental_evidence_availability": fundamental_evidence_availability,
+            "fundamental_risk_level": fundamental_risk_level,
             "valuation_peer_relative_state": val_summary.get("peer_relative_state"),
             "valuation_own_history_state": val_summary.get("own_history_state"),
         },
@@ -533,6 +539,14 @@ def evaluate_corporate_intelligence_context(
 
 
 # ── Evidence-axis inventory and qualitative coherence ─────────────────────────
+
+#: The FUNDAMENTAL axis blocker for an insufficient current direction, by what evidence is known.
+FUNDAMENTAL_EVIDENCE_AVAILABILITY_BLOCKERS = {
+    fundamental_signals.ABSENT: "FUNDAMENTAL_CONTEXT_ABSENT",
+    fundamental_signals.STALE_ONLY: "FUNDAMENTAL_STALE_EVIDENCE_ONLY_NO_CURRENT_DIRECTION",
+    fundamental_signals.CURRENT_NON_DIRECTIONAL: "FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT",
+    fundamental_signals.NOT_APPLICABLE_ENTITY: "FUNDAMENTAL_ENTITY_NOT_DECISION_APPLICABLE",
+}
 
 def _axis(
     *, state: Any, fitness: Any, supporting: Sequence[str] = (), contradicting: Sequence[str] = (),
@@ -597,19 +611,30 @@ def build_evidence_axes(
     )
     derivation = (fundamental_synthesis or {}).get("derivation") or {}
     evidence = (fundamental_synthesis or {}).get("evidence_availability") or {}
+    availability = (fundamental_synthesis or {}).get("fundamental_evidence_availability")
+    risk = (fundamental_synthesis or {}).get("fundamental_risk_level") or {}
     fundamental_context = {
         "synthesis_contract": fundamental_signals.CONTRACT_VERSION,
         "signal_policy": fundamental_synthesis.get("signal_policy"),
+        "fundamental_decision_policy_version": fundamental_synthesis.get("fundamental_decision_policy_version"),
         "evidence_availability": evidence.get("state"),
+        "fundamental_evidence_availability": availability,
         "directional_sufficiency": evidence.get("directional_sufficiency"),
+        "risk_level": risk.get("state"),
+        "adverse_level_dimensions": list(risk.get("adverse_level_dimensions") or []),
         "favorable_votes": list(derivation.get("favorable_votes") or []),
         "adverse_votes": list(derivation.get("adverse_votes") or []),
+        "folded_votes": list((derivation.get("vote_grouping") or {}).get("folded_votes") or []),
         "stale_research_evidence": list(fundamental_synthesis.get("stale_research_evidence") or []),
+        "research_observations": sorted(fundamental_synthesis.get("research_observations") or {}),
         "turnaround_triggered": bool((derivation.get("turnaround") or {}).get("triggered")),
     } if fundamental_synthesis is not None else None
-    # A directional INSUFFICIENT with qualified evidence is not an absent fundamental context.
+    # A directional INSUFFICIENT with known evidence is never an absent fundamental context: the
+    # blocker names what is actually missing (FUNDAMENTAL_EVIDENCE_AVAILABILITY_BLOCKERS).
     if fund_state != FUNDAMENTAL_INSUFFICIENT:
         fundamental_blockers: list[str] = []
+    elif availability in FUNDAMENTAL_EVIDENCE_AVAILABILITY_BLOCKERS:
+        fundamental_blockers = [FUNDAMENTAL_EVIDENCE_AVAILABILITY_BLOCKERS[availability]]
     elif evidence.get("state") == fundamental_signals.AVAILABLE:
         fundamental_blockers = ["FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT"]
     else:
@@ -949,7 +974,8 @@ def evaluate_valuation_context(
     methods = val_rec.get("methods") or {}
     pe_item = methods.get("P/E") or methods.get("P/E_TTM") or {}
     research_pb = methods.get("P/B_CURRENT_RESEARCH") or {}
-    pb_item = research_pb if research_pb.get("status") in {"RESEARCH_USABLE", "READY"} else (methods.get("P/B") or {})
+    research_pb_used = research_pb.get("status") in {"RESEARCH_USABLE", "READY"}
+    pb_item = research_pb if research_pb_used else (methods.get("P/B") or {})
     ps_item = methods.get("P/S") or methods.get("P/S_TTM") or {}
     # EV/EBITDA_CALC_READY (MARKET_WIDE_FUNDAMENTAL_VALUATION_ANALYTICAL_PRODUCT_V1) is the
     # genuinely computable EV/EBITDA method; the older "EV/EBITDA" method_id is retained for
@@ -1033,6 +1059,10 @@ def evaluate_valuation_context(
     exact_status = val_rec.get("status")
     if exact_status == "INPUT_BLOCKED":
         uncertainties.append("EXACT_VALUATION_INPUT_BLOCKED_MONETARY_BASIS")
+    if research_pb_used and pb_val is not None:
+        # The book-value multiple here is the research P/B over total owners' equity as reported
+        # (non-controlling interests not deducted): never an exact or common-shareholder P/B.
+        uncertainties.append("P_B_IS_RESEARCH_TOTAL_EQUITY_NCI_NOT_DEDUCTED_NOT_COMMON_SHAREHOLDER")
     if ev_ebitda_val is not None and ev_ebitda_item.get("denominator_period_semantics") == "SINGLE_REPORTING_PERIOD_NOT_ANNUALIZED":
         # Readiness-engine EV/EBITDA divides by one reporting period's EBITDA; it is comparable
         # within a same-period peer cohort only, never to a TTM multiple.
@@ -1080,6 +1110,13 @@ def evaluate_valuation_context(
         "share_basis": share_basis,
         "pe_multiple": pe_val,
         "pb_multiple": pb_val,
+        # Which P/B ``pb_multiple`` is, with that method's own limitations carried verbatim.
+        "pb_basis": ({"method": "P/B_CURRENT_RESEARCH", "equity_definition": research_pb.get("equity_definition"),
+                      "limitations": list(research_pb.get("limitations") or []),
+                      "claim": "RESEARCH_ONLY_NOT_EXACT_NOT_COMMON_SHAREHOLDER"}
+                     if research_pb_used and pb_val is not None else
+                     {"method": (None if pb_val is None else "P/B" if (methods.get("P/B") or {}).get("value") == pb_val
+                                 else "UNSPECIFIED_SOURCE"), "claim": None}),
         "ps_multiple": ps_val,
         "ev_ebitda_multiple": ev_ebitda_val,
         "earnings_state": val_rec.get("earnings_state"),
@@ -1140,6 +1177,20 @@ def evaluate_participation(
 
 # ── Research Action Posture Decision Policy ───────────────────────────────────
 
+#: Branch-1 wording by fundamental evidence availability (the posture itself is unchanged): no
+#: current technical evidence AND no current fundamental direction, whatever evidence is known.
+_INSUFFICIENT_RESEARCH_REASON = {
+    fundamental_signals.ABSENT: ("Insufficient technical price series and fundamental analysis data to establish a current "
+                                 "research stance."),
+    fundamental_signals.STALE_ONLY: ("Insufficient technical price series, and fundamental evidence is stale-only research "
+                                     "context (known, visible, never a current direction); no current research stance."),
+    fundamental_signals.CURRENT_NON_DIRECTIONAL: ("Insufficient technical price series, and current fundamental evidence "
+                                                  "establishes no direction; no current research stance."),
+    fundamental_signals.NOT_APPLICABLE_ENTITY: ("Insufficient technical price series, and the entity family is not "
+                                                "decision-applicable for fundamental signals (its evidence stays research "
+                                                "context); no current research stance."),
+}
+
 def decide_research_action_posture(
     *,
     ticker: str,
@@ -1156,8 +1207,13 @@ def decide_research_action_posture(
     part_counters: list[str],
     participation_summary: Mapping[str, Any] | None = None,
     market_sector_summary: Mapping[str, Any] | None = None,
+    fundamental_evidence_availability: str | None = None,
 ) -> tuple[str, str, str]:
     """Pure deterministic research policy mapping explicit evidence into research_action_posture.
+
+    ``fundamental_evidence_availability`` only words the insufficient-research explanation: an
+    insufficient current direction with known (stale, non-directional or entity-gated) evidence is
+    never described as missing fundamental data. It never moves a posture.
 
     Returns:
         (posture, why_now, missing_evidence_decision_effect)
@@ -1205,7 +1261,8 @@ def decide_research_action_posture(
 
     # 1. INSUFFICIENT CURRENT RESEARCH
     if not eligible and fundamental_state == FUNDAMENTAL_INSUFFICIENT:
-        why = f"{ticker}: Insufficient technical price series and fundamental analysis data to establish a current research stance."
+        why = f"{ticker}: " + _INSUFFICIENT_RESEARCH_REASON.get(
+            fundamental_evidence_availability, _INSUFFICIENT_RESEARCH_REASON[fundamental_signals.ABSENT])
         return POSTURE_INSUFFICIENT, why, EFFECT_BLOCKS_DECISION
 
     # 2. REAL ADVERSE EVIDENCE -> REDUCE / AVOID
@@ -1404,7 +1461,8 @@ def build_ticker_integrated_decision(
     financial_composite_context = evaluate_financial_composite_context(
         fund_state=fund_state, fund_supports=fund_supp, fund_counters=fund_count,
         val_summary=val_summary, val_supports=val_supp, val_counters=val_count,
-        fundamental_evidence_availability=(fund_synthesis.get("evidence_availability") or {}).get("state"),
+        fundamental_evidence_availability=fund_synthesis.get("fundamental_evidence_availability"),
+        fundamental_risk_level=(fund_synthesis.get("fundamental_risk_level") or {}).get("state"),
     )
 
     # 4. Participation
@@ -1467,6 +1525,7 @@ def build_ticker_integrated_decision(
         part_counters=part_count,
         participation_summary=part_summary,
         market_sector_summary=mkt_summary,
+        fundamental_evidence_availability=fund_synthesis.get("fundamental_evidence_availability"),
     )
     # 7b. Evidence-currency gate (CURRENT_DECISION_SURFACE_CONVERGENCE_V1, the only posture
     # correction authorized there). WAIT_FOR_CONFIRMATION means evidence exists and a defined
@@ -1568,6 +1627,13 @@ def build_ticker_integrated_decision(
         # Orthogonal inspection axis; never part of the action label or decision_identity.
         "opportunity_priority": opportunity_priority_view(priority_queue_record),
         "fundamental_state": fund_state,
+        # The fundamental decision-policy epoch; part of decision_identity. A state compared
+        # across epochs is NOT_COMPARABLE_POLICY_CHANGE, never an issuer/market transition.
+        "fundamental_decision_policy_version": fundamental_signals.DECISION_POLICY_VERSION,
+        # What fundamental evidence is known, apart from whether a current direction exists.
+        "fundamental_evidence_availability": fund_synthesis.get("fundamental_evidence_availability"),
+        # Qualified level evidence only; never derived from the direction.
+        "fundamental_risk_level": fund_synthesis.get("fundamental_risk_level"),
         # The components fundamental_state is derived from, never collapsed into it.
         "fundamental_synthesis": fund_synthesis,
         "tactical_phase": tac_phase,
@@ -1948,6 +2014,11 @@ def build_artifact(
         )
     coverage["fundamental_signal_consumption"] = fundamental_signals.coverage(
         [record.get("fundamental_synthesis") or {} for record in records.values()])
+    coverage["fundamental_decision_policy_version"] = fundamental_signals.DECISION_POLICY_VERSION
+    coverage["fundamental_evidence_availability"] = dict(sorted(Counter(
+        str(record.get("fundamental_evidence_availability")) for record in records.values()).items()))
+    coverage["fundamental_risk_level"] = dict(sorted(Counter(
+        str((record.get("fundamental_risk_level") or {}).get("state")) for record in records.values()).items()))
     coverage["current_research_decision_input"] = decision_input.coverage(records)
 
     payload: dict[str, Any] = {

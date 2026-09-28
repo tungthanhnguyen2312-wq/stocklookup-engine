@@ -447,11 +447,15 @@ as-of period, basis and `financial_period_freshness/v1` status. Rules that are n
   so those levels stay `UNAVAILABLE` (`NO_PRODUCER_*_LEVEL_CLASSIFICATION`); an improving
   debt/equity ratio is never a safe debt level. A stressed level and an improving direction are
   carried together, never collapsed.
-- **Transitions stay transitions.** A sign transition names its source feature and basis. Only a
-  `CURRENT` same-quarter YoY or TTM `LOSS_TO_PROFIT` is the `TURNAROUND` state (the engine's own
-  `TURNAROUND_CONTEXT` basis; `TURNAROUND` asserts a current event). A current sequential (QoQ)
-  flip is a transition vote; a stale transition is historical context only. Growth consensus
-  reads positive-base growth features only.
+- **Transitions stay transitions.** A sign transition names its source feature and basis (a
+  seasonally comparable basis first: same-quarter YoY, then TTM, then QoQ). Only a `CURRENT`
+  same-quarter YoY or TTM `LOSS_TO_PROFIT` is the `TURNAROUND` state (the engine's own
+  `TURNAROUND_CONTEXT` basis; `TURNAROUND` asserts a current event). Only a comparable-basis
+  (same-quarter YoY or TTM) transition votes: a sequential (QoQ) flip of any sign -- `PROFIT_TO_LOSS`
+  included -- is seasonality-prone and stays a visible observation (`research_observations`,
+  `transitions` with `non_vote_reason`), never a vote or a posture driver (promotion hardening,
+  2026-09-28; it voted at `66d0fc0`/`5729c52`). A stale transition is historical context only.
+  Growth consensus reads positive-base growth features only.
 - **Unknown stays unknown.** A value outside a producer's vocabulary is `UNKNOWN` and never votes.
 - **Policy classes** (`fundamental_signal_policy_hardening/v1`, FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1,
   2026-09-28, the promotion-hardening successor of `66d0fc0`). Every producer state has one static
@@ -491,19 +495,73 @@ as-of period, basis and `financial_period_freshness/v1` status. Rules that are n
 - **One dimension, one vote.** Dimensions are profitability, growth, margins, cash quality, capital
   structure, short-term liquidity and the bank families. Agreeing current measurements
   (equity/assets and debt/equity; net and gross margin) vote once; disagreeing ones are shown
-  as a conflict and do not vote. Their reason codes stay visible either way.
+  as a conflict and do not vote. Their reason codes stay visible either way. The engine's leverage
+  fallback re-reads equity/assets and is evidence only (never a second vote).
+- **One vote per balance-sheet observation** (`one_vote_per_balance_sheet_observation/v1`,
+  promotion hardening). Capital-structure and short-term-liquidity directions are same-quarter YoY
+  ratios of one balance sheet, and a single event (a short-term borrowing, a debt-funded asset, a
+  dividend) moves both. Measured on the same balance-sheet observation and agreeing, they are one
+  vote, counted as `CAPITAL_STRUCTURE.DIRECTION` (the member the deterioration gate names); the
+  other stays visible (`vote_counted_once_with`, `derivation.vote_grouping`). Opposing, both stay
+  (`OPPOSING_DIMENSIONS_PRESERVED`); on different observations, both count. No weight, score or
+  threshold.
 - **Evidence only.** The FCF proxy direction (the engine declares it never affects decisions), the
   NWC amount trajectory and sign, the resilience composite (it restates other signals) and
   securities composition trajectories are shown, never voted. A CFO/net-income sign is a cash
   level only over positive same-period earnings.
 - **Evidence availability is not directional sufficiency.** `evidence_availability` is `AVAILABLE`
   when a research-usable decision-grade signal exists from any usable period (current or stale),
-  with its polarity; `directional_sufficiency` is `INSUFFICIENT` when `fundamental_state` is. The
-  decision input's FUNDAMENTAL dimension is `AVAILABLE` on evidence (with `directional_sufficiency`
-  and `direction_reason_codes`), so an insufficient current direction never downgrades the evidence
-  class; the FUNDAMENTAL axis blocker is `FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT` (not
-  `FUNDAMENTAL_CONTEXT_ABSENT`) when evidence exists; the capability map's readiness reads the
-  decision input. Posture reads `fundamental_state` exactly as before.
+  with its polarity; `directional_sufficiency` is `INSUFFICIENT` when `fundamental_state` is.
+  `fundamental_evidence_availability` (`fundamental_evidence_availability/v1`, promotion hardening)
+  names what is known in five states: `CURRENT_DIRECTIONAL` (a direction is established),
+  `CURRENT_NON_DIRECTIONAL` (current applicable evidence, no direction: neutral, conflicting or a
+  sequential observation), `STALE_ONLY` (only non-current evidence: stale, or a fiscal label whose
+  calendar period is unresolved), `NOT_APPLICABLE_ENTITY` (the entity family is not decision-
+  applicable; its evidence stays research evidence) and `ABSENT`. It is on the Integrated Decision
+  record, the FUNDAMENTAL axis context, the decision input and the capability map. The decision
+  input's FUNDAMENTAL dimension is `AVAILABLE` on evidence, so an insufficient current direction
+  never downgrades the evidence class. The FUNDAMENTAL axis blocker and the decision input's
+  `direction_reason_codes` name the state: `FUNDAMENTAL_CONTEXT_ABSENT` (absent),
+  `FUNDAMENTAL_STALE_EVIDENCE_ONLY_NO_CURRENT_DIRECTION`, `FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT`
+  or `FUNDAMENTAL_ENTITY_NOT_DECISION_APPLICABLE`. Posture reads `fundamental_state` exactly as
+  before; only posture branch 1's explanation (`why_now`) is worded by the five-state, so known
+  evidence is never described as missing fundamental data.
+- **Risk level is not direction** (`fundamental_risk_level`, `fundamental_risk_level_from_qualified_
+  level_evidence_only/v1`). From qualified LEVEL evidence only -- profitability and cash conversion
+  over positive same-period earnings -- never from a direction or the resilience composite (which
+  reads margin and balance-sheet directions). Per dimension the current observation supersedes a
+  non-current one: `ADVERSE_LEVEL_CURRENT`, `ADVERSE_LEVEL_KNOWN_NOT_CURRENT` (known adverse
+  history stays known), `NO_QUALIFIED_ADVERSE_LEVEL` (constructive levels only; never "healthy":
+  leverage, margin and liquidity levels stay unassessed), `LEVEL_UNKNOWN`. The negative-NWC sign
+  stays a descriptive observation (the engine declares it no verdict). `IMPROVING` never implies a
+  healthy level. The asymmetric-dislocation product reads survivability from this and from the
+  five-state availability, never from `fundamental_state`: `QUALITY_DISLOCATION` needs a current
+  constructive level without an adverse one; a known adverse level with a price breakdown is
+  `DISTRESS_SPECULATIVE`; `FUNDAMENTAL_EVIDENCE_UNAVAILABLE` only when neither a direction nor a
+  level is known.
+- **Entity family applicability.** Industrial issuers use the corporate contract; banks and
+  securities firms (limited family) only their specialist signals; insurers and finance companies
+  (limited family) no decision signal family; an unclassified/generic record is unresolved -- its
+  generic primitives (profitability level, equity/assets direction) stay research evidence and
+  never vote, however many fields exist (`ENTITY_FAMILY_UNRESOLVED_RESEARCH_EVIDENCE_NOT_A_VOTE`;
+  they voted at `5729c52`). The governed entity-aware operational bridge keeps its own gating.
+- **Fiscal-period knowledge time** (`post_session_quarter_label_known_before_session_is_non_calendar_
+  fiscal/v1`). The authoritative test is knowledge time, not the label. A quarter label whose
+  calendar quarter ends after the decision session, carried by a record whose pinned period
+  semantics were retained on or before the session (`period_semantics_knowledge_time` in the engine
+  lineage), cannot be a calendar quarter: it is a non-calendar fiscal label, known research evidence
+  whose calendar period (so currency) is unresolved -- no governed fiscal-year registry exists -- and
+  it never votes (`NON_CALENDAR_FISCAL_PERIOD_KNOWN_BY_SESSION`). Without that knowledge proof the
+  label fails closed as possible future information (`KNOWLEDGE_TIME_UNPROVEN_FAIL_CLOSED`).
+- **Policy epoch** (`fundamental_decision_policy_version`, promotion hardening). Every Integrated
+  Decision record carries the fundamental decision-policy epoch (`fundamental_promotion_hardening/v1`),
+  and it enters `decision_identity`. Earlier records are never rewritten; their epoch is resolved from
+  their own shape (`legacy_unversioned_fundamental_reader/v0`, `fundamental_signal_consumption/v1`,
+  `fundamental_signal_policy_hardening/v1`). A fundamental state compared across epochs is
+  `NOT_COMPARABLE_POLICY_CHANGE`: multi-session velocity compares the fundamental trajectory within
+  the latest epoch only; the next-session posture transition labels a posture change whose
+  fundamental state changed across epochs `NOT_COMPARABLE_POLICY_CHANGE`; outcome feedback and
+  outcome measurement never pool fundamental states (or outcome groups) across epochs.
 - **`fundamental_state` is derived, not replaced.** The standing policy runs over current dimension
   votes: `TURNAROUND` (current qualified transition); `DETERIORATING` (more adverse than favorable
   votes with profitability `STRESSED`, growth `WORSENING` or capital structure `WORSENING`);
@@ -515,6 +573,13 @@ as-of period, basis and `financial_period_freshness/v1` status. Rules that are n
   decides, the Financial V2 research evidence stays attached (`financial_v2_research_evidence`).
   The FUNDAMENTAL axis and decision input carry compact components. Posture thresholds and
   branches are unchanged.
+- **Research P/B is labelled where it is surfaced.** When the Integrated Decision's
+  `valuation_context_summary.pb_multiple` is the research P/B (`P/B_CURRENT_RESEARCH`, total owners'
+  equity as reported, NCI not deducted), it carries `pb_basis` (method, equity definition, the
+  method's own limitations, claim `RESEARCH_ONLY_NOT_EXACT_NOT_COMMON_SHAREHOLDER`) and the
+  limitation `P_B_IS_RESEARCH_TOTAL_EQUITY_NCI_NOT_DEDUCTED_NOT_COMMON_SHAREHOLDER`; the value is
+  unchanged and exact P/B stays blocked. The Daily brief and the dislocation product pass `pb_basis`
+  with the multiple.
 
 ---
 

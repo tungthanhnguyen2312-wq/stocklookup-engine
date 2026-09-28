@@ -2146,7 +2146,7 @@
       "state": "COMPLETE_LOCAL",
       "narrative_disposition": "COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED",
       "starting_checkpoint": "66d0fc0bdc494fe59c84e24266b1cb4dc6097dbb",
-      "checkpoint": "HEAD",
+      "checkpoint": "5729c52d456f5da6aae50f9dd5a5bfa790bae5b6",
       "dependencies": [],
       "unlocks": [],
       "authority_effect": "NONE",
@@ -2155,6 +2155,21 @@
       "state_history": [],
       "owner_override": "OWNER_AUTHORIZATION_2026_09_28_FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1",
       "notes": "Promotion-hardening successor of 66d0fc0 (INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1), same branch. fundamental_signal_consumption/v1 kept; vote policy fundamental_signal_policy_hardening/v1: every producer state has a policy class (CURRENT_DECISION_VOTE / RESEARCH_EVIDENCE_ONLY / TRANSITION_EVENT; per record NON_APPLICABLE / UNKNOWN); only a CURRENT period votes (stale stays visible: strengths/weaknesses, historical context, stale lists); the NWC amount trajectory is evidence only (RISING/FALLING); current ratio is the SHORT_TERM_LIQUIDITY ratio direction; engine and flow bridge emit PROFIT_TO_LOSS for earnings and TTM loss narrowed/widened (was ZERO_BASE); evidence_availability is separate from directional sufficiency in the decision input, FUNDAMENTAL axis and capability map. Retained 2026-09-24, official 1,507: vote-capable signals CURRENT 4,570 / STALE research-only 658 / UNAVAILABLE excluded 10; NWC voting 1,085 -> 0; current-ratio voting 1,085 -> 1,017 (current only); consumed PROFIT_TO_LOSS 0 -> 16 current (+10 stale); fundamental_state 488eaf1/66d0fc0/final INSUFFICIENT 182/183/368 (186 directionally insufficient keep qualified evidence, 185 stale-only); evidence class identical to 488eaf1 (FULL 739). Posture vs 488eaf1: 177 transitions, all attributed to current signals or removed stale votes (112 WAIT -> INSUFFICIENT_CURRENT_RESEARCH, no current technical and no current fundamental direction; 58 current-ratio direction; 6 stale removal; 1 PROFIT_TO_LOSS); of 66d0fc0's 34, 31 persist and 3 disappear. Valuation values identical (only engine-lineage identity fields change); P/B 738. Proof fundamental_signal_policy_hardening_proof/v1:9bb073ace0479abf334d7ce844e39b7aed2fcaac74511d8aedffcd48a88b5cf3. M1 remains ACTIVE. No Daily, provider call, acquisition, publication, push, merge or authority promotion."
+    },
+    {
+      "milestone_id": "CURRENT_RESEARCH_FUNDAMENTAL_PROMOTION_HARDENING_V1",
+      "state": "COMPLETE_LOCAL",
+      "narrative_disposition": "COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED",
+      "starting_checkpoint": "5729c52d456f5da6aae50f9dd5a5bfa790bae5b6",
+      "checkpoint": "HEAD",
+      "dependencies": [],
+      "unlocks": [],
+      "authority_effect": "NONE",
+      "owner_authorized": true,
+      "source_doc": "Owner-issued CURRENT_RESEARCH_FUNDAMENTAL_PROMOTION_HARDENING_V1 directive (2026-09-28): resolve the cloud review's promotion blockers on the exact local head; local pre-promotion corrective only; no push, merge, Daily, provider, acquisition or authority promotion. docs/DECISIONS.md 2026-09-28.",
+      "state_history": [],
+      "owner_override": "OWNER_AUTHORIZATION_2026_09_28_CURRENT_RESEARCH_FUNDAMENTAL_PROMOTION_HARDENING_V1",
+      "notes": "Local pre-promotion corrective over 5729c52, same branch. fundamental_promotion_hardening/v1: five-state fundamental_evidence_availability; fundamental_risk_level from qualified level evidence only; one vote per balance-sheet observation; transitions vote only on same-quarter YoY/TTM; unresolved entity families never vote; post-session quarter labels are fiscal research evidence only with a retained knowledge time before the session; policy epoch fundamental_decision_policy_version in decision_identity with NOT_COMPARABLE_POLICY_CHANGE across epochs (velocity, next-session transition, outcome feedback/measurement); dislocation survivability from availability and level; research P/B labelled. Cloud findings on 5729c52: correlated votes CONFIRMED (623 agreeing same-observation pairs; 55 of 59 current-ratio-restored transitions; estimate was ~9/58); leverage/E-A double vote REJECTED (fallback 0); QoQ transitions CONFIRMED (45 votes, 16 P2L); generic entity votes CONFIRMED (5 issuers, 9 votes); evidence wording CONFIRMED (137); dislocation CONFIRMED (61); fiscal labels are knowable KBS fiscal labels, no look-ahead. Ladder 5729c52 -> final: entity 5 states/2 postures, basis 1/0, grouping 185/54, fiscal 0/0. Postures vs 488eaf1/66d0fc0/5729c52: 125/153/56, all attributed. Valuation value-level diff zero across the chain. Proof fundamental_promotion_hardening_proof/v1:8ba1d7bcab5c92983297e2b884ad62fe85ad8831b95ce174e487e06fd58ad36a. M1 remains ACTIVE (not completed). No Daily, provider call, acquisition, publication, push, merge or authority promotion."
     },
     {
       "milestone_id": "CURRENT_RESEARCH_FUNDAMENTAL_CHAIN_PROMOTION_REVIEW_V1",
@@ -2169,7 +2184,7 @@
       "source_doc": "FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 finding (2026-09-28): the hardening gate that preceded promotion of the fundamental-consumption semantics has passed; record only, do not start.",
       "state_history": [],
       "owner_override": null,
-      "notes": "Independent promotion review of the local chain df6c018 -> 4c46328 -> 488eaf1 -> 66d0fc0 -> FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 (branch feature/financial-v2-analysis-input-integrity-v1): review, full-suite attribution, CI, draft PR to main, and the owner's explicit acceptance of the retained posture deltas versus 488eaf1 (177 official; 112 WAIT_FOR_CONFIRMATION -> INSUFFICIENT_CURRENT_RESEARCH; 58 driven by the current-ratio direction, which can move with capital-structure worsening when short-term borrowing rises). No new features, provider call or authority promotion. Recorded only; no work started."
+      "notes": "Independent promotion review of the local chain df6c018 -> 4c46328 -> 488eaf1 -> 66d0fc0 -> 5729c52 -> CURRENT_RESEARCH_FUNDAMENTAL_PROMOTION_HARDENING_V1 (branch feature/financial-v2-analysis-input-integrity-v1), after M1: review, full-suite attribution, CI, draft PR to main, and the owner's explicit acceptance of the retained posture deltas versus 488eaf1 (125 official after promotion hardening; 114 WAIT_FOR_CONFIRMATION -> INSUFFICIENT_CURRENT_RESEARCH where no current technical and no current fundamental direction exist). The correlated current-ratio/capital-structure votes the predecessor note flagged are resolved (one vote per balance-sheet observation). No new features, provider call or authority promotion. Recorded only; no work started."
     },
     {
       "milestone_id": "LEGACY_FINANCIAL_REFRESH_DEPENDENCY_MIGRATION_V1",

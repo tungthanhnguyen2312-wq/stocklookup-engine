@@ -1,5 +1,54 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-28 - CURRENT_RESEARCH_FUNDAMENTAL_PROMOTION_HARDENING_V1 (owner-directed; local pre-promotion corrective, not promoted)
+
+Resolves the promotion blockers an independent cloud review (which could see only `origin/main`)
+raised against the local chain `df6c018 -> 4c46328 -> 488eaf1 -> 66d0fc0 -> 5729c52`. Every finding was
+treated as a hypothesis and re-measured on the exact head `5729c52` (clean replay reproduced its
+Integrated Decision identity). Validated fixes of the chain are preserved.
+
+Decision (`fundamental_promotion_hardening/v1`, spec §6.5):
+
+- **Five-state evidence availability** (`fundamental_evidence_availability`): CURRENT_DIRECTIONAL,
+  CURRENT_NON_DIRECTIONAL, STALE_ONLY, NOT_APPLICABLE_ENTITY, ABSENT. The FUNDAMENTAL axis blocker, the
+  decision input's reason codes, the capability map and posture branch 1's explanation name the
+  state; the posture itself is unchanged.
+- **Risk level is not direction** (`fundamental_risk_level`): qualified LEVEL evidence only
+  (profitability; cash conversion over positive same-period earnings); a current observation
+  supersedes a non-current one; known adverse history stays known; never "healthy"; resilience (it
+  reads directions) and the NWC sign (descriptive) never feed it. No threshold was invented.
+- **Survivability** in the asymmetric-dislocation product reads availability and risk level, never
+  `fundamental_state`: QUALITY_DISLOCATION needs a current constructive level without an adverse one;
+  a known adverse level with a price breakdown is DISTRESS_SPECULATIVE; unknown survivability only
+  when neither direction nor level is known.
+- **One vote per balance-sheet observation:** capital-structure and short-term-liquidity directions
+  measured on the same balance sheet count once when they agree (on the gate member), both stay when
+  they oppose, both count on different observations. The leverage fallback stays evidence only.
+  No weights, scores or thresholds.
+- **Comparable transition basis:** only same-quarter YoY or TTM sign transitions vote; QoQ flips of
+  every sign (not only `PROFIT_TO_LOSS`, which would bias toward optimism) stay visible observations.
+  No existing governed contract authorised QoQ voting (it entered at `66d0fc0`, unpromoted).
+- **Entity family:** generic/unresolved families keep research evidence and never vote; limited
+  families keep only their specialist signals (banks, securities) or none (insurers, finance
+  companies); the governed operational bridge keeps its own gating.
+- **Fiscal knowledge time:** a post-session quarter label is a non-calendar fiscal label only when the
+  pinned semantics were retained on or before the session (engine lineage
+  `period_semantics_knowledge_time`); it stays research evidence with an unresolved calendar period and
+  never votes. Without that proof it fails closed.
+- **Policy epoch:** `fundamental_decision_policy_version` on every record and in `decision_identity`;
+  historical records are never rewritten (their epoch resolves from their shape); cross-epoch state
+  changes are `NOT_COMPARABLE_POLICY_CHANGE` in multi-session velocity, the next-session posture
+  transition, outcome feedback and outcome measurement.
+- **Research P/B labelling:** `pb_basis` and an NCI/research-only limitation wherever the research P/B
+  is surfaced as `pb_multiple`; values unchanged.
+
+Retained proof `fundamental_promotion_hardening_proof/v1:8ba1d7bcab5c92983297e2b884ad62fe85ad8831b95ce174e487e06fd58ad36a` (5729c52 -> final ladder with each correction alone; zero unexplained
+posture transitions; zero valuation value diffs; authority unchanged): postures vs `488eaf1` /
+`66d0fc0` / `5729c52` = 125 / 153 / 56; of the 177 vs `488eaf1`, 54 revert (all one-vote-per-balance-
+sheet-observation) and 123 persist; the entity gate adds 2. Full detail in STATE.md.
+
+M1 is not complete. Financial Evidence Currency Refresh is not queued or started.
+
 ## 2026-09-28 - FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 (owner-directed; local, not promoted)
 
 The promotion-hardening successor of `66d0fc0` (INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_
