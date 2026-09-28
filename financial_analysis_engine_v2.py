@@ -294,6 +294,24 @@ def _ratio(feature_id: str, pair: tuple[Mapping[str, Any], Mapping[str, Any]] | 
                     method=method, inputs=[numerator, denominator])
 
 
+def sign_transition(old: float, new: float, *, earnings: bool) -> str | None:
+    """Categorical sign transition between two compatible periods, or ``None`` for ordinary growth.
+
+    A non-positive base never yields a growth rate: loss-to-profit, loss narrowed or widened, or
+    zero base. For an earnings flow a positive base turning negative is PROFIT_TO_LOSS, never a
+    growth value below -100% (FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1). The caller has already
+    paired the periods on one semantic series (metric, provider, scope, unit, period semantics)
+    in temporal order; this only names the sign relationship.
+    """
+    if old < 0:
+        return "LOSS_TO_PROFIT" if new > 0 else "LOSS_NARROWED" if new > old else "LOSS_WIDENED"
+    if old == 0:
+        return "ZERO_BASE"
+    if earnings and new < 0:
+        return "PROFIT_TO_LOSS"
+    return None
+
+
 def _growth(feature_id: str, series: Mapping[str, Mapping[str, Any]], *, basis: str,
             earnings: bool = False) -> dict[str, Any]:
     current = _latest(series)
@@ -313,17 +331,17 @@ def _growth(feature_id: str, series: Mapping[str, Mapping[str, Any]], *, basis: 
     else:
         return _blocked(feature_id, "UNSUPPORTED_GROWTH_BASIS", growth_basis=basis)
     old, new = prior["reported_value"], current["reported_value"]
-    if old <= 0:
-        transition = (
-            "LOSS_TO_PROFIT" if old < 0 < new else "PROFIT_TO_LOSS" if old > 0 > new
-            else "LOSS_NARROWED" if old < 0 and new > old else "LOSS_WIDENED" if old < 0
-            else "ZERO_BASE"
-        )
+    transition = sign_transition(old, new, earnings=earnings)
+    if transition:
         return _feature(feature_id, fitness="READY", method="compatible_period_sign_transition/v2",
                         inputs=[prior, current], growth_basis=basis, semantic_transition=transition,
-                        warnings=["GROWTH_BASE_NON_POSITIVE"])
+                        warnings=[_sign_transition_warning(old)])
     return _feature(feature_id, value=new / old - 1, fitness="READY", method="compatible_period_growth/v2",
                     inputs=[prior, current], growth_basis=basis)
+
+
+def _sign_transition_warning(old: float) -> str:
+    return "GROWTH_BASE_NON_POSITIVE" if old <= 0 else "EARNINGS_SIGN_CHANGED_PROFIT_TO_LOSS"
 
 
 def _ttm_sum(series: Mapping[str, Mapping[str, Any]], feature_id: str) -> tuple[dict[str, Any], list[Mapping[str, Any]]]:
@@ -345,7 +363,7 @@ def _ttm_sum(series: Mapping[str, Mapping[str, Any]], feature_id: str) -> tuple[
                     growth_basis="TTM"), concrete
 
 
-def _ttm_yoy(feature_id: str, series: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+def _ttm_yoy(feature_id: str, series: Mapping[str, Mapping[str, Any]], *, earnings: bool = False) -> dict[str, Any]:
     current, inputs = _ttm_sum(series, feature_id + "_current_ttm")
     if current["fitness"] != "READY" or not inputs:
         return _blocked(feature_id, "MISSING_CONSECUTIVE_STANDALONE_QUARTER_INPUTS", growth_basis="TTM")
@@ -359,10 +377,13 @@ def _ttm_yoy(feature_id: str, series: Mapping[str, Mapping[str, Any]]) -> dict[s
         prior_inputs.append(prior)
     old = sum(row["reported_value"] for row in prior_inputs)
     new = current["value"]
-    if old <= 0:
+    # A TTM loss that narrowed or widened is its own transition (it was ZERO_BASE before
+    # FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1), exactly as for a single compatible quarter.
+    transition = sign_transition(old, new, earnings=earnings)
+    if transition:
         return _feature(feature_id, fitness="READY", method="compatible_ttm_sign_transition/v2",
-                        inputs=prior_inputs + inputs, growth_basis="TTM", warnings=["GROWTH_BASE_NON_POSITIVE"],
-                        semantic_transition="LOSS_TO_PROFIT" if old < 0 < new else "PROFIT_TO_LOSS" if old > 0 > new else "ZERO_BASE")
+                        inputs=prior_inputs + inputs, growth_basis="TTM", warnings=[_sign_transition_warning(old)],
+                        semantic_transition=transition)
     return _feature(feature_id, value=new / old - 1, fitness="READY", method="compatible_ttm_yoy/v2",
                     inputs=prior_inputs + inputs, growth_basis="TTM")
 
@@ -1290,7 +1311,7 @@ def build_ticker_context(ticker: str, rows: Sequence[Mapping[str, Any]], *, issu
             "revenue_ytd_yoy": _growth("revenue_ytd_yoy", revenue_ytd, basis="YTD_YOY"),
             "net_income_ytd_yoy": _growth("net_income_ytd_yoy", income_ytd, basis="YTD_YOY", earnings=True),
             "revenue_ttm": revenue_ttm, "profit_before_tax_ttm": pbt_ttm, "net_income_ttm": income_ttm, "operating_cash_flow_ttm": ocf_ttm,
-            "revenue_ttm_yoy": _ttm_yoy("revenue_ttm_yoy", revenue), "profit_before_tax_ttm_yoy": _ttm_yoy("profit_before_tax_ttm_yoy", pbt), "net_income_ttm_yoy": _ttm_yoy("net_income_ttm_yoy", income), "operating_cash_flow_ttm_yoy": _ttm_yoy("operating_cash_flow_ttm_yoy", ocf),
+            "revenue_ttm_yoy": _ttm_yoy("revenue_ttm_yoy", revenue), "profit_before_tax_ttm_yoy": _ttm_yoy("profit_before_tax_ttm_yoy", pbt, earnings=True), "net_income_ttm_yoy": _ttm_yoy("net_income_ttm_yoy", income, earnings=True), "operating_cash_flow_ttm_yoy": _ttm_yoy("operating_cash_flow_ttm_yoy", ocf),
             "ttm_net_margin": ttm_ratio("ttm_net_margin", income_ttm, income_ttm_inputs, revenue_ttm, revenue_ttm_inputs, "same_provider_ttm_net_margin/v2"),
             "ttm_pbt_margin": ttm_ratio("ttm_pbt_margin", pbt_ttm, pbt_ttm_inputs, revenue_ttm, revenue_ttm_inputs, "same_provider_ttm_pbt_margin/v2"),
             "operating_cash_flow_sign": _feature("operating_cash_flow_sign", value=_latest(ocf)["reported_value"], fitness="READY", method="latest_compatible_standalone_cfo_sign/v2", inputs=[_latest(ocf)]) if _latest(ocf) else _blocked("operating_cash_flow_sign", "MISSING_STANDALONE_OPERATING_CASH_FLOW"),

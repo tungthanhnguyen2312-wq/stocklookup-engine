@@ -19,6 +19,7 @@
     "state": "ACTIVE"
   },
   "queued_next": [
+    "CURRENT_RESEARCH_FUNDAMENTAL_CHAIN_PROMOTION_REVIEW_V1",
     "LEGACY_FINANCIAL_REFRESH_DEPENDENCY_MIGRATION_V1"
   ],
   "milestones": [
@@ -2130,7 +2131,7 @@
       "state": "COMPLETE_LOCAL",
       "narrative_disposition": "COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED",
       "starting_checkpoint": "488eaf198b4091e7a8088b0af0f31fc95a090c1b",
-      "checkpoint": "HEAD",
+      "checkpoint": "66d0fc0bdc494fe59c84e24266b1cb4dc6097dbb",
       "dependencies": [],
       "unlocks": [],
       "authority_effect": "NONE",
@@ -2141,19 +2142,51 @@
       "notes": "Branch feature/financial-v2-analysis-input-integrity-v1 over 488eaf1. fundamental_signal_consumption/v1 maps each producer state to one LEVEL/DIRECTION/TRANSITION/COMPOSITION signal with applicability and fitness; fundamental_state is derived from dimension votes under the unchanged policy and its components stay on the record. Root cause: the reader (9160188) compared a hypothesised vocabulary the engine (de2df6b) never emitted. Retained 2026-09-24, official scope 1,507: leverage direction 0->1,085, NWC and current-ratio direction 0->1,085, GROWING 0->84, gross-margin direction 0->38, earnings transitions 0->82 consumed; FCF direction, NWC sign and resilience evidence-only. fundamental_state changed 550 (causes: restored signal 520, within-dimension conflict 111, freshness gate 4); the 3 prior TURNAROUNDs were stale transitions and none remain current. Posture: 34 transitions, all attributed, none unexplained. Evidence classes: FULL 739->738, PARTIAL 63->64. Valuation evaluated artifact byte-identical (P/B 738, market cap, exact P/B, P/E/P/S TTM, UNKNOWN-scope NOT_COMPARABLE). No leverage or margin level is classified by any producer (owner policy gap). M1 remains ACTIVE. No Daily, provider call, publication, push, merge or authority promotion."
     },
     {
-      "milestone_id": "LEGACY_FINANCIAL_REFRESH_DEPENDENCY_MIGRATION_V1",
+      "milestone_id": "FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1",
+      "state": "COMPLETE_LOCAL",
+      "narrative_disposition": "COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED",
+      "starting_checkpoint": "66d0fc0bdc494fe59c84e24266b1cb4dc6097dbb",
+      "checkpoint": "HEAD",
+      "dependencies": [],
+      "unlocks": [],
+      "authority_effect": "NONE",
+      "owner_authorized": true,
+      "source_doc": "Owner-issued FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 directive (2026-09-28): corrective promotion-hardening gate for the 66d0fc0 fundamental-consumption semantics (stale evidence never votes; working-capital amount evidence only; explicit policy classes; PROFIT_TO_LOSS; evidence availability apart from directional sufficiency); posture thresholds and branch order unchanged; retained evidence only. docs/DECISIONS.md 2026-09-28.",
+      "state_history": [],
+      "owner_override": "OWNER_AUTHORIZATION_2026_09_28_FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1",
+      "notes": "Promotion-hardening successor of 66d0fc0 (INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1), same branch. fundamental_signal_consumption/v1 kept; vote policy fundamental_signal_policy_hardening/v1: every producer state has a policy class (CURRENT_DECISION_VOTE / RESEARCH_EVIDENCE_ONLY / TRANSITION_EVENT; per record NON_APPLICABLE / UNKNOWN); only a CURRENT period votes (stale stays visible: strengths/weaknesses, historical context, stale lists); the NWC amount trajectory is evidence only (RISING/FALLING); current ratio is the SHORT_TERM_LIQUIDITY ratio direction; engine and flow bridge emit PROFIT_TO_LOSS for earnings and TTM loss narrowed/widened (was ZERO_BASE); evidence_availability is separate from directional sufficiency in the decision input, FUNDAMENTAL axis and capability map. Retained 2026-09-24, official 1,507: vote-capable signals CURRENT 4,570 / STALE research-only 658 / UNAVAILABLE excluded 10; NWC voting 1,085 -> 0; current-ratio voting 1,085 -> 1,017 (current only); consumed PROFIT_TO_LOSS 0 -> 16 current (+10 stale); fundamental_state 488eaf1/66d0fc0/final INSUFFICIENT 182/183/368 (186 directionally insufficient keep qualified evidence, 185 stale-only); evidence class identical to 488eaf1 (FULL 739). Posture vs 488eaf1: 177 transitions, all attributed to current signals or removed stale votes (112 WAIT -> INSUFFICIENT_CURRENT_RESEARCH, no current technical and no current fundamental direction; 58 current-ratio direction; 6 stale removal; 1 PROFIT_TO_LOSS); of 66d0fc0's 34, 31 persist and 3 disappear. Valuation values identical (only engine-lineage identity fields change); P/B 738. Proof fundamental_signal_policy_hardening_proof/v1:9bb073ace0479abf334d7ce844e39b7aed2fcaac74511d8aedffcd48a88b5cf3. M1 remains ACTIVE. No Daily, provider call, acquisition, publication, push, merge or authority promotion."
+    },
+    {
+      "milestone_id": "CURRENT_RESEARCH_FUNDAMENTAL_CHAIN_PROMOTION_REVIEW_V1",
       "state": "NEXT",
       "narrative_disposition": "RECORDED_ONLY / NOT_STARTED",
       "starting_checkpoint": null,
       "checkpoint": null,
       "dependencies": [],
       "unlocks": [],
+      "authority_effect": "NONE_PENDING_OWNER_PROMOTION_DECISION",
+      "owner_authorized": false,
+      "source_doc": "FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 finding (2026-09-28): the hardening gate that preceded promotion of the fundamental-consumption semantics has passed; record only, do not start.",
+      "state_history": [],
+      "owner_override": null,
+      "notes": "Independent promotion review of the local chain df6c018 -> 4c46328 -> 488eaf1 -> 66d0fc0 -> FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 (branch feature/financial-v2-analysis-input-integrity-v1): review, full-suite attribution, CI, draft PR to main, and the owner's explicit acceptance of the retained posture deltas versus 488eaf1 (177 official; 112 WAIT_FOR_CONFIRMATION -> INSUFFICIENT_CURRENT_RESEARCH; 58 driven by the current-ratio direction, which can move with capital-structure worsening when short-term borrowing rises). No new features, provider call or authority promotion. Recorded only; no work started."
+    },
+    {
+      "milestone_id": "LEGACY_FINANCIAL_REFRESH_DEPENDENCY_MIGRATION_V1",
+      "state": "BLOCKED",
+      "narrative_disposition": "RECORDED_ONLY / NOT_STARTED / QUEUED_AFTER_PROMOTION_REVIEW",
+      "starting_checkpoint": null,
+      "checkpoint": null,
+      "dependencies": [
+        "CURRENT_RESEARCH_FUNDAMENTAL_CHAIN_PROMOTION_REVIEW_V1"
+      ],
+      "unlocks": [],
       "authority_effect": "NONE_PENDING_EVIDENCE_REVIEW",
       "owner_authorized": false,
       "source_doc": "INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1 finding (2026-09-27): record only, do not start.",
       "state_history": [],
       "owner_override": null,
-      "notes": "The fundamental synthesis now consumes every computed state, and its binding constraint is statement freshness: data_bctc was last refreshed 2026-07-21, 931 tickers end at 2026-Q1, 713 of 6,281 official decision signals are stale (periods back to 2012), 37/38 gross-margin directions are stale, and all three prior TURNAROUNDs were stale transitions. The legacy refresh path (bctc_sync -> require_governed_provider_execution) depends on vnstock, which stays disabled; status is legacy financial-refresh dependency migration incomplete, not a vnstock approval gate. Migrate the financial-statement refresh onto an approved provider boundary without re-enabling vnstock. Recorded only; no work started."
+      "notes": "The fundamental synthesis now consumes every computed state, and its binding constraint is statement freshness: data_bctc was last refreshed 2026-07-21, 931 tickers end at 2026-Q1, 713 of 6,281 official decision signals are stale (periods back to 2012), 37/38 gross-margin directions are stale, and all three prior TURNAROUNDs were stale transitions. The legacy refresh path (bctc_sync -> require_governed_provider_execution) depends on vnstock, which stays disabled; status is legacy financial-refresh dependency migration incomplete, not a vnstock approval gate. Migrate the financial-statement refresh onto an approved provider boundary without re-enabling vnstock. Recorded only; no work started. FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 (2026-09-28): stale evidence no longer votes, so freshness now bounds the current direction directly (185 official records have only stale fundamental evidence; 112 postures read INSUFFICIENT_CURRENT_RESEARCH). Queued behind the promotion review."
     }
   ],
   "blocked_capabilities": [

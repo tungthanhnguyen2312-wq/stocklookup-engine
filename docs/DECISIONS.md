@@ -1,5 +1,79 @@
 # Decisions & Architectural Decision Records
 
+## 2026-09-28 - FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 (owner-directed; local, not promoted)
+
+The promotion-hardening successor of `66d0fc0` (INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_
+RECONCILIATION_V1). `fundamental_signal_consumption/v1` and its level/direction/transition/
+composition/applicability/fitness separation are kept; this decides which signals may vote.
+Posture thresholds and branch order, the pinned Financial V2 input authority `2026-09-05.1` and the
+valuation path are unchanged.
+
+Confirmed at `66d0fc0` on retained 2026-09-24 (official 1,507): 713 stale decision signals voted
+(periods back to 2012) in 198 records; the raw NWC amount trajectory voted (1,085) and cancelled a
+current-ratio direction in 222 records; `PROFIT_TO_LOSS` was unreachable in the engine and flow
+bridge (a profit-to-loss swing was growth below −100%) and a TTM loss that narrowed or widened was
+`ZERO_BASE`; the decision input, FUNDAMENTAL axis and capability map read directional `INSUFFICIENT`
+as absent evidence.
+
+Decision (`fundamental_signal_policy_hardening/v1`):
+
+- **Policy classes.** Each producer state has one static class with a reason
+  (`policy_table()`): `CURRENT_DECISION_VOTE`, `RESEARCH_EVIDENCE_ONLY`, `TRANSITION_EVENT`, or
+  `UNKNOWN` (capital efficiency); per record a signal is also `NON_APPLICABLE` or `UNKNOWN`, and a
+  stale decision-grade signal is `RESEARCH_EVIDENCE_ONLY`. Reviewed: NWC amount direction →
+  evidence only; current-ratio, D/E, gross- and net-margin direction, growth consensus, profitability
+  and cash conversion (positive same-period earnings only) → vote; FCF direction and resilience →
+  evidence only; sign transitions → transition event. The equity-amount fallback of the equity/assets
+  direction keeps its vote (more residual equity is more loss-absorbing capital whatever its source);
+  the net-margin direction keeps its QoQ basis, labelled. No metric was promoted because it exists.
+- **Usable research history is not a current decision signal.** Only a `CURRENT` period votes or
+  triggers `TURNAROUND`; `STALE_BUT_RESEARCH_USABLE` evidence stays visible (stale levels as labelled
+  strengths/weaknesses, stale directions and transitions as historical context, stale lists, narrative
+  codes) and never votes; a post-session or unresolvable period never enters. No second age threshold.
+- **Working capital.** A rise or fall of the NWC amount is not intrinsically improving or worsening
+  (receivables, inventory, payables and cash composition); it is `RISING`/`FALLING` evidence without
+  polarity until a governed quality/composition contract exists (none is invented). The current-ratio
+  direction votes alone as `SHORT_TERM_LIQUIDITY`: a short-term liquidity-ratio direction, never
+  general balance-sheet health and never an absolute liquidity level. Any future independent liquidity
+  signal that disagrees is shown as a conflict and does not vote.
+- **Earnings sign transitions** (engine and flow bridge, one shared `sign_transition`): over two
+  periods of one semantic series (metric, provider, scope, unit, period semantics, temporal order),
+  prior positive and current negative earnings is `PROFIT_TO_LOSS`; `LOSS_TO_PROFIT`, `LOSS_NARROWED`
+  and `LOSS_WIDENED` stay separate, including TTM. Revenue and OCF sign changes stay growth.
+- **Evidence availability ≠ directional sufficiency.** `evidence_availability` (a research-usable
+  decision-grade signal from any usable period, with its polarity) is reported apart from
+  `fundamental_state`. The decision input's FUNDAMENTAL dimension, the FUNDAMENTAL axis blocker
+  (`FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT` versus `FUNDAMENTAL_CONTEXT_ABSENT`), axis availability
+  and the capability map read evidence, so an insufficient trajectory alone never downgrades an
+  evidence class. Posture still reads `fundamental_state` (unchanged by instruction).
+- **No invented levels.** Leverage, margin and liquidity levels stay `UNAVAILABLE`; raw values stay
+  visible in the producer record.
+
+Retained proof
+`fundamental_signal_policy_hardening_proof/v1:9bb073ace0479abf334d7ce844e39b7aed2fcaac74511d8aedffcd48a88b5cf3`
+(runs under `488eaf1` and `66d0fc0` reproduce their checkpoint proofs; after equals rerun):
+
+- **Voting** (official vote-capable signals): current 4,570 / stale research-only 658 / unavailable
+  excluded 10. NWC votes 1,085 → 0; current-ratio votes 1,085 (68 stale) → 1,017 current.
+- **Transitions consumed** (current / stale): `LOSS_TO_PROFIT` 19 / 11, `PROFIT_TO_LOSS` 16 / 10
+  (was 0), `LOSS_NARROWED` 7 / 18, `LOSS_WIDENED` 3 / 23.
+- **Evidence.** 186 directionally `INSUFFICIENT` records keep qualified evidence (185 stale-only);
+  evidence class equals `488eaf1` (FULL 739).
+- **States** (`488eaf1` / `66d0fc0` / final): INSUFFICIENT 182 / 183 / 368, IMPROVING 36 / 344 / 335,
+  DETERIORATING 215 / 314 / 335, MIXED 535 / 460 / 377, STABLE 536 / 206 / 92, TURNAROUND 3 / 0 / 0.
+- **Posture** vs `488eaf1`: 177, every one attributed and every final vote `CURRENT` — 112
+  `WAIT_FOR_CONFIRMATION` → `INSUFFICIENT_CURRENT_RESEARCH` (no current technical, stale-only
+  fundamentals), 58 current-ratio direction, 6 stale-vote removal, 1 `PROFIT_TO_LOSS`. Of `66d0fc0`'s
+  34, 31 persist and 3 disappear (2 NWC masking, 1 stale).
+- **Valuation** values identical (P/B 738, exact P/B, market cap, P/E/P/S TTM, NCI, VCI verdict,
+  UNKNOWN-scope peer prohibition); only the engine-lineage identity field moves.
+
+Owner items left open: governed absolute levels (future peer/entity-calibrated model); the current
+ratio and capital structure can both vote on one short-term borrowing event; posture branch 1 still
+reads directional `INSUFFICIENT`; the asymmetric-dislocation product reads it as unknown
+survivability. Recorded NEXT (not started): `CURRENT_RESEARCH_FUNDAMENTAL_CHAIN_PROMOTION_REVIEW_V1`,
+then `LEGACY_FINANCIAL_REFRESH_DEPENDENCY_MIGRATION_V1`. M1 remains ACTIVE.
+
 ## 2026-09-27 - INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1 (owner-directed; local, not promoted)
 
 Consumer-side semantic contract. The Financial V2 engine, its pinned input authority `2026-09-05.1`,

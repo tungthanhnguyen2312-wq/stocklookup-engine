@@ -1,23 +1,34 @@
-"""Fundamental Signal Consumption Contract (INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1).
+"""Fundamental Signal Consumption Contract (INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1,
+hardened by FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1).
 
 The one deterministic adapter between the fundamental producers and the Integrated Decision.
 The Integrated Decision's fundamental reader was written against a hypothesised vocabulary
 (SAFE/STRESSED leverage, EXPANDING growth, a bare ``TURNAROUND``, un-prefixed trajectories) that
 the Financial V2 engine never emitted, so most computed states never reached ``fundamental_state``.
 This module replaces those scattered string comparisons with one explicit mapping from each
-producer's own vocabulary to five separate semantic axes:
+producer's own vocabulary to separate semantic axes:
 
 - LEVEL -- an absolute condition, asserted only where a producer itself classifies one;
 - DIRECTION -- change, never quality (an improving debt/equity ratio says nothing about whether
   the debt level is safe);
-- TRANSITION -- a negative-base earnings sign transition, never ordinary percentage growth;
+- TRANSITION -- an earnings sign transition, never ordinary percentage growth;
+- COMPOSITION -- a mix trajectory with no producer polarity;
 - APPLICABILITY -- the producer's own entity gating (corporate, bank, securities, unresolved);
 - FITNESS -- qualification, source feature, period, freshness and basis, carried unchanged.
 
+Every signal also has an explicit policy class (``CURRENT_DECISION_VOTE``,
+``RESEARCH_EVIDENCE_ONLY``, ``TRANSITION_EVENT``; per record also ``NON_APPLICABLE`` or
+``UNKNOWN``). Only a ``CURRENT`` period may vote into the current directional state: usable
+research history is not a current decision signal, so ``STALE_BUT_RESEARCH_USABLE`` evidence stays
+visible (strengths/weaknesses, historical context, stale-evidence lists) but never votes and never
+triggers TURNAROUND, and a period after the decision session never enters at all. Whether
+qualified fundamental evidence exists (``evidence_availability``) is reported apart from whether
+the current direction is sufficient (``fundamental_state``).
+
 It computes no ratio, no threshold and no score, and it promotes no authority: a proxy stays a
-proxy, a stale period stays labelled stale, and a period after the decision session never enters
-the synthesis. ``fundamental_state`` is derived from explicit dimension votes by the unchanged
-Integrated Decision fundamental policy; the components stay alongside it.
+proxy and a stale period stays labelled stale. ``fundamental_state`` is derived from explicit
+current dimension votes by the unchanged Integrated Decision fundamental policy; the components
+stay alongside it.
 """
 from __future__ import annotations
 
@@ -28,7 +39,11 @@ from operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LA
 from opportunity_axis_freshness import CURRENT, STALE_BUT_RESEARCH_USABLE, classify_financial_period_freshness
 
 CONTRACT_VERSION = "fundamental_signal_consumption/v1"
+#: The vote policy of this contract version (FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1).
+SIGNAL_POLICY = "fundamental_signal_policy_hardening/v1"
 DERIVATION_RULE = "integrated_fundamental_direction_policy_over_dimension_votes/v1"
+VOTE_ELIGIBILITY_RULE = "current_period_decision_signals_only/v1"
+EVIDENCE_AVAILABILITY_RULE = "research_usable_decision_grade_fundamental_signal_any_usable_period/v1"
 
 DIALECT_FINANCIAL_V2 = "financial_analysis_compact/v1"
 DIALECT_OPERATIONAL_BRIDGE = "entity_aware_operational_fundamental_context_integration/v1"
@@ -58,6 +73,7 @@ RISING = "RISING"
 FALLING = "FALLING"
 UNAVAILABLE = "UNAVAILABLE"
 UNKNOWN = "UNKNOWN"
+AVAILABLE = "AVAILABLE"
 
 LOSS_TO_PROFIT = "LOSS_TO_PROFIT"
 PROFIT_TO_LOSS = "PROFIT_TO_LOSS"
@@ -74,19 +90,32 @@ UNRESOLVED = "UNRESOLVED"
 DECISION = "DECISION"
 EVIDENCE_ONLY = "EVIDENCE_ONLY"
 
+# ── Policy classes (FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1) ────────────────────────────────────
+#: May vote into the current fundamental directional state, from a CURRENT period only.
+CURRENT_DECISION_VOTE = "CURRENT_DECISION_VOTE"
+#: Valid research evidence that never votes: evidence-only by contract, or a stale period.
+RESEARCH_EVIDENCE_ONLY = "RESEARCH_EVIDENCE_ONLY"
+#: An earnings sign-transition event; votes on the transition axis from a CURRENT period only.
+TRANSITION_EVENT = "TRANSITION_EVENT"
+#: Per record: NON_APPLICABLE (entity gating) or UNKNOWN (value or semantics not established).
+POLICY_CLASSES = (CURRENT_DECISION_VOTE, RESEARCH_EVIDENCE_ONLY, TRANSITION_EVENT, NON_APPLICABLE, UNKNOWN)
+_ROLE = {CURRENT_DECISION_VOTE: DECISION, TRANSITION_EVENT: DECISION, RESEARCH_EVIDENCE_ONLY: EVIDENCE_ONLY}
+
 FAVORABLE = "FAVORABLE"
 ADVERSE = "ADVERSE"
 NEUTRAL = "NEUTRAL"
 
 NOT_EVALUATED = "NOT_EVALUATED_NO_DECISION_SESSION"
+#: A valid period older than the governed completed-quarter window: research evidence, not a vote.
+STALE_NOT_A_CURRENT_VOTE = "STALE_RESEARCH_EVIDENCE_NOT_A_CURRENT_VOTE"
+_VOTING_FRESHNESS = frozenset({CURRENT, NOT_EVALUATED})
 
 #: A transition on a seasonally comparable basis. A sequential (QoQ) sign flip is a transition
 #: vote but never the TURNAROUND override -- mirroring the engine's own TURNAROUND_CONTEXT,
 #: which it asserts from the same-quarter YoY transition only.
 TURNAROUND_BASES = frozenset({"SAME_QUARTER_YOY", "TTM"})
-#: TURNAROUND asserts a current event. A transition from a stale period stays a labelled vote;
-#: it never becomes the current TURNAROUND state.
-TURNAROUND_FRESHNESS = frozenset({CURRENT, NOT_EVALUATED})
+#: TURNAROUND asserts a current event; a stale transition is historical context only.
+TURNAROUND_FRESHNESS = _VOTING_FRESHNESS
 
 _INDUSTRIAL = "INDUSTRIAL_FINANCIAL_ANALYSIS"
 _GENERIC = "UNCLASSIFIED_GENERIC_FINANCIAL_ANALYSIS"
@@ -103,171 +132,217 @@ _SECURITIES = "SECURITIES"
 # ── The contract: one row per consumed producer signal ────────────────────────────────────────
 # ``values`` maps the producer's own vocabulary to the contract value; any other producer value
 # is UNKNOWN and never guessed. ``codes`` are the decision reason codes per polarity.
+# ``policy_class`` says whether the state may vote at all; ``policy_reason`` says why.
 SIGNALS: dict[str, dict[str, Any]] = {
     "profitability_level": {
         "producer_field": "profitability_state", "dimension": "PROFITABILITY", "axis": LEVEL,
-        "family": _GENERIC_PRIMITIVE, "role": DECISION,
+        "family": _GENERIC_PRIMITIVE, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"PROFITABLE": HEALTHY, "LOSS_MAKING": STRESSED},
         "codes": {FAVORABLE: "PROFITABLE_CORE_OPERATIONS", ADVERSE: "OBSERVED_LOSS_MAKING"},
         "semantic": "Sign of the latest compatible standalone-quarter net income (a level).",
+        "policy_reason": "A current-period profit or loss is an observed level the decision may weigh.",
     },
     "earnings_transition": {
         "producer_field": "earnings_turnaround_state", "dimension": "PROFITABILITY", "axis": TRANSITION,
-        "family": _CORPORATE, "role": DECISION,
+        "family": _CORPORATE, "policy_class": TRANSITION_EVENT,
         "values": {LOSS_TO_PROFIT: LOSS_TO_PROFIT, PROFIT_TO_LOSS: PROFIT_TO_LOSS, LOSS_NARROWED: LOSS_NARROWED,
                    LOSS_WIDENED: LOSS_WIDENED, ZERO_BASE: ZERO_BASE},
         "codes": {},  # basis-specific, see _transition_code
-        "semantic": "Negative-base net-income sign transition (qoq, same-quarter yoy, ttm); never growth.",
+        "semantic": ("Net-income sign transition between two compatible periods of one semantic series "
+                     "(qoq, same-quarter yoy, ttm); never percentage growth."),
+        "policy_reason": ("An event, not a level or a growth direction. Only a CURRENT transition enters the "
+                          "synthesis; TURNAROUND also needs a seasonally comparable basis."),
     },
     "growth_direction": {
         "producer_field": "growth_state", "dimension": "GROWTH", "axis": DIRECTION,
-        "family": _CORPORATE, "role": DECISION,
+        "family": _CORPORATE, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"GROWING": IMPROVING, "CONTRACTING": WORSENING, "STABLE": STABLE},
         "codes": {FAVORABLE: "REVENUE_GROWTH_EXPANDING", ADVERSE: "REVENUE_CONTRACTION"},
         "semantic": "Engine consensus of positive-base revenue/net-income qoq and same-quarter yoy growth.",
+        "policy_reason": ("Every available positive-base growth feature must agree; a disagreement or a sign "
+                          "transition is no consensus."),
     },
     "net_margin_direction": {
         "producer_field": "margin_state", "dimension": "MARGINS", "axis": DIRECTION,
-        "family": _CORPORATE, "role": DECISION,
+        "family": _CORPORATE, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"MARGIN_EXPANDING": IMPROVING, "MARGIN_COMPRESSING": WORSENING, "MARGIN_STABLE": STABLE},
         "codes": {FAVORABLE: "MARGIN_EXPANSION", ADVERSE: "MARGIN_COMPRESSION"},
         "semantic": "Consecutive-quarter change of the same-provider net margin (a direction, not a level).",
+        "policy_reason": ("A ratio direction over consecutive compatible quarters (not seasonally adjusted); "
+                          "never a margin level."),
     },
     "gross_margin_direction": {
         "producer_field": "gross_margin_trajectory_state", "dimension": "MARGINS", "axis": DIRECTION,
-        "family": _CORPORATE, "role": DECISION,
+        "family": _CORPORATE, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"GROSS_MARGIN_IMPROVING": IMPROVING, "GROSS_MARGIN_WORSENING": WORSENING, "GROSS_MARGIN_STABLE": STABLE},
         "codes": {FAVORABLE: "GROSS_MARGIN_EXPANSION", ADVERSE: "GROSS_MARGIN_COMPRESSION"},
         "semantic": "Same-quarter prior-year change of the same-provider gross margin (a direction).",
+        "policy_reason": "A seasonally comparable ratio direction; never a margin level.",
     },
     "cash_conversion_level": {
         "producer_field": "cash_conversion_state", "dimension": "CASH_QUALITY", "axis": LEVEL,
-        "family": _CORPORATE, "role": DECISION,
+        "family": _CORPORATE, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"HEALTHY": HEALTHY, "WEAK": STRESSED},
         "codes": {FAVORABLE: "POSITIVE_CASH_CONVERSION_PROXY", ADVERSE: "WEAK_CASH_CONVERSION_PROXY"},
         "semantic": ("Sign of CFO / net income. The sign means cash quality only over positive same-period "
                      "earnings; otherwise the level is not asserted."),
+        "policy_reason": "Votes only over positive same-period earnings; otherwise its polarity is UNKNOWN.",
     },
     "free_cash_flow_proxy_direction": {
         "producer_field": "free_cash_flow_proxy_direction_state", "dimension": "CASH_QUALITY", "axis": DIRECTION,
-        "family": _CORPORATE, "role": EVIDENCE_ONLY,
+        "family": _CORPORATE, "policy_class": RESEARCH_EVIDENCE_ONLY,
         "values": {"IMPROVING": IMPROVING, "WORSENING": WORSENING, "STABLE": STABLE},
         "codes": {},
         "semantic": "Same-quarter YoY change of OCF + signed capex; the engine declares it never affects decisions.",
+        "policy_reason": "Producer-declared evidence only; an amount trajectory with no governed quality contract.",
     },
     "equity_to_assets_direction": {
         "producer_field": "balance_sheet_state", "dimension": "CAPITAL_STRUCTURE", "axis": DIRECTION,
-        "family": _GENERIC_PRIMITIVE, "role": DECISION,
+        "family": _GENERIC_PRIMITIVE, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"STRENGTHENING": IMPROVING, "DETERIORATING": WORSENING, "STABLE": STABLE},
         "codes": {FAVORABLE: "BALANCE_SHEET_STRENGTHENING", ADVERSE: "BALANCE_SHEET_DETERIORATING"},
         "semantic": ("Equity/assets same-quarter YoY direction; where the engine has no ratio, its feature-store "
                      "fallback (shareholders' equity YoY trajectory, research proxy) with the same labels."),
+        "policy_reason": ("A capital ratio direction. The equity-amount fallback keeps its vote because more "
+                          "residual equity is more loss-absorbing capital whatever its source; total-asset "
+                          "growth is size, so that fallback stays evidence only."),
     },
     "debt_to_equity_direction": {
         "producer_field": "leverage_state", "dimension": "CAPITAL_STRUCTURE", "axis": DIRECTION,
-        "family": _CORPORATE, "role": DECISION,
+        "family": _CORPORATE, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"IMPROVING": IMPROVING, "WORSENING": WORSENING, "STABLE": STABLE},
         "codes": {FAVORABLE: "DEBT_TO_EQUITY_DECREASING", ADVERSE: "DEBT_TO_EQUITY_INCREASING"},
         "semantic": ("Explicit interest-bearing debt / equity same-quarter YoY direction. A direction only: "
                      "an improving ratio never implies a safe debt level."),
+        "policy_reason": "A leverage ratio direction; the leverage level stays UNAVAILABLE (no governed classifier).",
     },
     "net_working_capital_direction": {
-        "producer_field": "working_capital_trajectory_state", "dimension": "LIQUIDITY", "axis": DIRECTION,
-        "family": _CORPORATE, "role": DECISION,
-        "values": {"WORKING_CAPITAL_IMPROVING": IMPROVING, "WORKING_CAPITAL_WORSENING": WORSENING,
+        "producer_field": "working_capital_trajectory_state", "dimension": "SHORT_TERM_LIQUIDITY", "axis": DIRECTION,
+        "family": _CORPORATE, "policy_class": RESEARCH_EVIDENCE_ONLY,
+        # The absolute amount rises or falls; no polarity is asserted.
+        "values": {"WORKING_CAPITAL_IMPROVING": RISING, "WORKING_CAPITAL_WORSENING": FALLING,
                    "WORKING_CAPITAL_STABLE": STABLE},
-        "codes": {FAVORABLE: "WORKING_CAPITAL_IMPROVING", ADVERSE: "WORKING_CAPITAL_WORSENING"},
-        "semantic": "Same-quarter YoY change of current assets minus current liabilities (a direction).",
+        "codes": {},
+        "semantic": "Same-quarter YoY change of the absolute amount current assets minus current liabilities.",
+        "policy_reason": ("Rising receivables or inventory, or falling payables, raise the amount while quality "
+                          "may deteriorate, and cash composition matters. No governed quality/composition "
+                          "contract exists, so the amount trajectory has no polarity and never votes."),
     },
     "current_ratio_direction": {
-        "producer_field": "current_ratio_trajectory_state", "dimension": "LIQUIDITY", "axis": DIRECTION,
-        "family": _CORPORATE, "role": DECISION,
+        "producer_field": "current_ratio_trajectory_state", "dimension": "SHORT_TERM_LIQUIDITY", "axis": DIRECTION,
+        "family": _CORPORATE, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"CURRENT_RATIO_IMPROVING": IMPROVING, "CURRENT_RATIO_WORSENING": WORSENING,
                    "CURRENT_RATIO_STABLE": STABLE},
         "codes": {FAVORABLE: "CURRENT_RATIO_IMPROVING", ADVERSE: "CURRENT_RATIO_WORSENING"},
-        "semantic": "Same-quarter YoY change of current assets / current liabilities (same inputs as NWC).",
+        "semantic": ("Short-term liquidity-ratio direction: same-quarter YoY change of current assets / current "
+                     "liabilities."),
+        "policy_reason": ("A short-term liquidity-ratio direction only: not general balance-sheet health and "
+                          "never an absolute liquidity level."),
     },
     "net_working_capital_level": {
-        "producer_field": "working_capital_state", "dimension": "LIQUIDITY", "axis": LEVEL,
-        "family": _CORPORATE, "role": EVIDENCE_ONLY,
+        "producer_field": "working_capital_state", "dimension": "SHORT_TERM_LIQUIDITY", "axis": LEVEL,
+        "family": _CORPORATE, "policy_class": RESEARCH_EVIDENCE_ONLY,
         "values": {"POSITIVE_NET_WORKING_CAPITAL": DESCRIPTIVE_ONLY, "NEGATIVE_NET_WORKING_CAPITAL": DESCRIPTIVE_ONLY,
                    "ZERO_NET_WORKING_CAPITAL": DESCRIPTIVE_ONLY},
         "codes": {},
         "semantic": "Sign of net working capital; the engine declares it descriptive, never a healthy/avoid verdict.",
+        "policy_reason": "Producer-declared descriptive sign.",
     },
     "resilience_level": {
         "producer_field": "resilience_state", "dimension": "RESILIENCE", "axis": LEVEL,
-        "family": _CORPORATE, "role": EVIDENCE_ONLY,
+        "family": _CORPORATE, "policy_class": RESEARCH_EVIDENCE_ONLY,
         "values": {"RESILIENT": HEALTHY, "STRESSED": STRESSED},
         "codes": {},
         "semantic": "Engine composite of profitability, margin, cash and balance states; counting it would double-count them.",
+        "policy_reason": "A composite of other signals; voting it would double-count them.",
     },
     "bank_asset_quality_direction": {
         "producer_field": "bank_asset_quality_state", "dimension": "BANK_ASSET_QUALITY", "axis": DIRECTION,
-        "family": _BANK, "role": DECISION,
+        "family": _BANK, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"IMPROVING": IMPROVING, "WORSENING": WORSENING, "STABLE": STABLE},
         "codes": {FAVORABLE: "BANK_ASSET_QUALITY_IMPROVING", ADVERSE: "BANK_ASSET_QUALITY_WORSENING"},
         "semantic": "NPL / customer loans same-quarter YoY direction; falling is improving (engine polarity).",
+        "policy_reason": "A bank ratio direction with engine polarity; banks only.",
     },
     "bank_funding_direction": {
         "producer_field": "bank_funding_state", "dimension": "BANK_FUNDING", "axis": DIRECTION,
-        "family": _BANK, "role": DECISION,
+        "family": _BANK, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"IMPROVING": IMPROVING, "WORSENING": WORSENING, "STABLE": STABLE},
         "codes": {FAVORABLE: "BANK_FUNDING_IMPROVING", ADVERSE: "BANK_FUNDING_WORSENING"},
         "semantic": "Loans / deposits same-quarter YoY direction; falling is improving (engine polarity).",
+        "policy_reason": "A bank ratio direction with engine polarity; banks only.",
     },
     "bank_efficiency_direction": {
         "producer_field": "bank_efficiency_state", "dimension": "BANK_EFFICIENCY", "axis": DIRECTION,
-        "family": _BANK, "role": DECISION,
+        "family": _BANK, "policy_class": CURRENT_DECISION_VOTE,
         "values": {"IMPROVING": IMPROVING, "WORSENING": WORSENING, "STABLE": STABLE},
         "codes": {FAVORABLE: "BANK_EFFICIENCY_IMPROVING", ADVERSE: "BANK_EFFICIENCY_WORSENING"},
         "semantic": "Cost / income same-quarter YoY direction; falling is improving (engine polarity).",
+        "policy_reason": "A bank ratio direction with engine polarity; banks only.",
     },
     "securities_fvtpl_intensity": {
         "producer_field": "fvtpl_asset_intensity_trajectory_state", "dimension": "SECURITIES_COMPOSITION",
-        "axis": COMPOSITION, "family": _SECURITIES, "role": EVIDENCE_ONLY,
+        "axis": COMPOSITION, "family": _SECURITIES, "policy_class": RESEARCH_EVIDENCE_ONLY,
         "values": {"FVTPL_ASSET_INTENSITY_RISING": RISING, "FVTPL_ASSET_INTENSITY_FALLING": FALLING,
                    "FVTPL_ASSET_INTENSITY_STABLE": STABLE},
         "codes": {},
         "semantic": "Composition trajectory; the engine asserts no polarity.",
+        "policy_reason": "A composition trajectory without producer polarity.",
     },
     "securities_margin_lending_intensity": {
         "producer_field": "margin_lending_intensity_trajectory_state", "dimension": "SECURITIES_COMPOSITION",
-        "axis": COMPOSITION, "family": _SECURITIES, "role": EVIDENCE_ONLY,
+        "axis": COMPOSITION, "family": _SECURITIES, "policy_class": RESEARCH_EVIDENCE_ONLY,
         "values": {"MARGIN_LENDING_INTENSITY_RISING": RISING, "MARGIN_LENDING_INTENSITY_FALLING": FALLING,
                    "MARGIN_LENDING_INTENSITY_STABLE": STABLE},
         "codes": {},
         "semantic": "Composition trajectory; the engine asserts no polarity.",
+        "policy_reason": "A composition trajectory without producer polarity.",
     },
     "securities_brokerage_mix": {
         "producer_field": "brokerage_mix_trajectory_state", "dimension": "SECURITIES_COMPOSITION",
-        "axis": COMPOSITION, "family": _SECURITIES, "role": EVIDENCE_ONLY,
+        "axis": COMPOSITION, "family": _SECURITIES, "policy_class": RESEARCH_EVIDENCE_ONLY,
         "values": {"BROKERAGE_MIX_RISING": RISING, "BROKERAGE_MIX_FALLING": FALLING, "BROKERAGE_MIX_STABLE": STABLE},
         "codes": {},
         "semantic": "Composition trajectory; the engine asserts no polarity.",
+        "policy_reason": "A composition trajectory without producer polarity.",
     },
 }
 
-#: Levels a consumer might expect but no producer classifies. They stay UNAVAILABLE, never
-#: inferred from a direction or from an unclassified numeric value.
+#: Levels a consumer might expect but no governed classifier provides. They stay UNAVAILABLE,
+#: never inferred from a direction or from an unclassified numeric value (a raw leverage value
+#: stays visible in the producer record; no threshold here makes it SAFE or STRESSED).
 UNCLASSIFIED_LEVELS = {
     "CAPITAL_STRUCTURE": "NO_PRODUCER_LEVERAGE_LEVEL_CLASSIFICATION",
     "MARGINS": "NO_PRODUCER_MARGIN_LEVEL_CLASSIFICATION",
+    "SHORT_TERM_LIQUIDITY": "NO_GOVERNED_ABSOLUTE_LIQUIDITY_LEVEL",
 }
 #: Producer states deliberately not consumed, with the reason (the artifact reports them).
 NOT_CONSUMED = {
     "capital_efficiency_state": "PRODUCER_NEVER_STATE_READY_CROSS_PROVIDER_PROXIES",
 }
+NOT_CONSUMED_POLICY_CLASS = {"capital_efficiency_state": UNKNOWN}
 
 _POLARITY = {HEALTHY: FAVORABLE, STRESSED: ADVERSE, IMPROVING: FAVORABLE, WORSENING: ADVERSE,
              LOSS_TO_PROFIT: FAVORABLE, LOSS_NARROWED: FAVORABLE, LOSS_WIDENED: ADVERSE, PROFIT_TO_LOSS: ADVERSE,
              ADVERSE_SIGN_TRANSITION_UNRESOLVED: ADVERSE}
-DIMENSION_ORDER = ("PROFITABILITY", "GROWTH", "MARGINS", "CASH_QUALITY", "CAPITAL_STRUCTURE", "LIQUIDITY",
+DIMENSION_ORDER = ("PROFITABILITY", "GROWTH", "MARGINS", "CASH_QUALITY", "CAPITAL_STRUCTURE", "SHORT_TERM_LIQUIDITY",
                    "RESILIENCE", "BANK_ASSET_QUALITY", "BANK_FUNDING", "BANK_EFFICIENCY", "SECURITIES_COMPOSITION")
 
 
 def polarity(value: Any) -> str:
     return _POLARITY.get(value, NEUTRAL)
+
+
+def policy_table() -> dict[str, dict[str, Any]]:
+    """The static state contract: every producer state with its policy class and reason."""
+    table = {spec["producer_field"]: {"signal_id": signal_id, "dimension": spec["dimension"], "axis": spec["axis"],
+                                      "family": spec["family"], "policy_class": spec["policy_class"],
+                                      "policy_reason": spec["policy_reason"]}
+             for signal_id, spec in SIGNALS.items()}
+    for field, reason in NOT_CONSUMED.items():
+        table[field] = {"signal_id": None, "dimension": None, "axis": None, "family": None,
+                        "policy_class": NOT_CONSUMED_POLICY_CLASS[field], "policy_reason": reason}
+    return dict(sorted(table.items()))
 
 
 def _transition_code(value: str, basis: str | None) -> str | None:
@@ -299,13 +374,28 @@ def _applicability(family: str, analysis_family: Any, issuer_type: Any) -> str:
     return NON_APPLICABLE
 
 
+def _consumption_class(policy_class: str, *, role: str, applicability: str, exclusion: str | None,
+                       voting_period: bool) -> str:
+    """The per-record class: the static policy class narrowed by entity, semantics and period."""
+    if applicability == NON_APPLICABLE:
+        return NON_APPLICABLE
+    if exclusion is not None:
+        return UNKNOWN
+    if role == EVIDENCE_ONLY or not voting_period:
+        return RESEARCH_EVIDENCE_ONLY
+    return policy_class
+
+
 def _signal(signal_id: str, *, producer_value: Any, value: str, applicability: str, qualification: Any,
             source_features: Sequence[str], period: Any, session: str | None, basis: str | None = None,
-            role: str | None = None, exclusion: str | None = None, observed: Any = None,
-            eligible_when_unresolved: bool = False) -> dict[str, Any]:
+            role: str | None = None, evidence_only_reason: str | None = None, exclusion: str | None = None,
+            observed: Any = None, eligible_when_unresolved: bool = False) -> dict[str, Any]:
+    """One signal. ``exclusion`` means the value is not usable evidence at all (entity, vocabulary,
+    availability, period or an undefined sign); ``evidence_only_reason`` means valid evidence this
+    record may never vote with; a stale period is valid evidence that is not a current vote."""
     spec = SIGNALS[signal_id]
     freshness, freshness_reasons, lag = _freshness(period, session)
-    role = role or spec["role"]
+    role = role or _ROLE[spec["policy_class"]]
     reasons: list[str] = list(freshness_reasons)
     if exclusion is None:
         if applicability == NON_APPLICABLE:
@@ -322,6 +412,12 @@ def _signal(signal_id: str, *, producer_value: Any, value: str, applicability: s
             exclusion = "FINANCIAL_PERIOD_UNAVAILABLE_FOR_DECISION"
     if exclusion:
         reasons.append(exclusion)
+    if evidence_only_reason:
+        reasons.append(evidence_only_reason)
+    usable = exclusion is None
+    voting_period = freshness in _VOTING_FRESHNESS
+    if usable and role == DECISION and not voting_period:
+        reasons.append(STALE_NOT_A_CURRENT_VOTE)
     pol = polarity(value)
     code = None
     if pol != NEUTRAL:
@@ -336,6 +432,9 @@ def _signal(signal_id: str, *, producer_value: Any, value: str, applicability: s
         **({"observed": observed} if observed is not None else {}),
         "polarity": pol,
         "role": role,
+        "policy_class": spec["policy_class"],
+        "consumption_class": _consumption_class(spec["policy_class"], role=role, applicability=applicability,
+                                                exclusion=exclusion, voting_period=voting_period),
         "applicability": applicability,
         "fitness": {
             "qualification": qualification,
@@ -345,7 +444,8 @@ def _signal(signal_id: str, *, producer_value: Any, value: str, applicability: s
             "freshness": freshness,
             "completed_quarter_lag": lag,
         },
-        "decision_eligible": role == DECISION and exclusion is None,
+        "research_usable": usable,
+        "decision_eligible": role == DECISION and usable and voting_period,
         "exclusion": exclusion,
         "reason_code": code,
         "reason_codes": sorted(set(reasons)),
@@ -401,7 +501,7 @@ def financial_v2_signals(record: Mapping[str, Any], *, decision_session: str | N
     profitability_period = out[-1]["fitness"]["as_of_period"]
 
     # PROFITABILITY transition: basis and source come from the feature that carries the same
-    # engine-classified sign transition; negative-base transitions never become growth.
+    # engine-classified sign transition; sign transitions never become growth.
     transition = record.get("earnings_turnaround_state")
     if producer_value == "TURNAROUND_CONTEXT" and transition in (None, "UNAVAILABLE"):
         transition = LOSS_TO_PROFIT
@@ -458,19 +558,19 @@ def financial_v2_signals(record: Mapping[str, Any], *, decision_session: str | N
     # CAPITAL_STRUCTURE: equity/assets (or its feature-store equity fallback) and explicit D/E.
     balance_value = _map("equity_to_assets_direction", record.get("balance_sheet_state"))
     if _ff(record, "equity_to_assets_direction").get("fitness") == "READY":
-        balance_source, balance_role, balance_exclusion = "equity_to_assets_direction", None, None
+        balance_source, balance_role, balance_reason = "equity_to_assets_direction", None, None
     elif _ff(record, "equity_yoy").get("fitness") == "RESEARCH_PROXY" and _ff(record, "equity_yoy").get("semantic_transition"):
-        balance_source, balance_role, balance_exclusion = "equity_yoy", None, None
+        balance_source, balance_role, balance_reason = "equity_yoy", None, None
     elif balance_value != UNAVAILABLE and _ff(record, "assets_yoy").get("fitness") == "RESEARCH_PROXY":
         # Total-asset growth is balance-sheet size, never balance-sheet strength.
-        balance_source, balance_role, balance_exclusion = "assets_yoy", EVIDENCE_ONLY, "ASSET_BASE_GROWTH_IS_NOT_BALANCE_SHEET_STRENGTH"
+        balance_source, balance_role, balance_reason = "assets_yoy", EVIDENCE_ONLY, "ASSET_BASE_GROWTH_IS_NOT_BALANCE_SHEET_STRENGTH"
     else:
-        balance_source, balance_role, balance_exclusion = "equity_to_assets_direction", None, None
+        balance_source, balance_role, balance_reason = "equity_to_assets_direction", None, None
     out.append(_signal("equity_to_assets_direction", producer_value=record.get("balance_sheet_state"), value=balance_value,
                        applicability=_applicability(_GENERIC_PRIMITIVE, family, issuer),
                        qualification=_ff(record, balance_source).get("fitness"), source_features=[balance_source],
                        period=_ff(record, balance_source).get("as_of_period"), session=decision_session,
-                       role=balance_role, exclusion=balance_exclusion, eligible_when_unresolved=True))
+                       role=balance_role, evidence_only_reason=balance_reason, eligible_when_unresolved=True))
     leverage_value = _map("debt_to_equity_direction", record.get("leverage_state"))
     if _ff(record, "debt_to_equity_direction").get("fitness") == "READY" or leverage_value == UNAVAILABLE:
         simple("debt_to_equity_direction", "debt_to_equity_direction")
@@ -481,9 +581,9 @@ def financial_v2_signals(record: Mapping[str, Any], *, decision_session: str | N
                            qualification=_ff(record, "equity_to_assets_direction").get("fitness"),
                            source_features=["equity_to_assets_direction"],
                            period=_ff(record, "equity_to_assets_direction").get("as_of_period"), session=decision_session,
-                           role=EVIDENCE_ONLY, exclusion="LEVERAGE_STATE_IS_EQUITY_TO_ASSETS_FALLBACK_DUPLICATE"))
+                           role=EVIDENCE_ONLY, evidence_only_reason="LEVERAGE_STATE_IS_EQUITY_TO_ASSETS_FALLBACK_DUPLICATE"))
 
-    # LIQUIDITY
+    # SHORT_TERM_LIQUIDITY: the current-ratio direction votes; the amount trajectory and sign are evidence.
     simple("net_working_capital_direction", "net_working_capital_direction")
     simple("current_ratio_direction", "current_ratio_direction")
     simple("net_working_capital_level", "net_working_capital", observed=record.get("working_capital_state"))
@@ -539,11 +639,8 @@ def operational_bridge_signals(record: Mapping[str, Any], *, decision_session: s
 
 
 def _resolve(signals: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """One dimension/axis: current evidence supersedes stale; disagreement is shown, never voted."""
-    eligible = [signal for signal in signals if signal["decision_eligible"]]
-    current = [signal for signal in eligible if signal["fitness"]["freshness"] in (CURRENT, NOT_EVALUATED)]
-    used = current or eligible
-    superseded = sorted(signal["signal_id"] for signal in eligible if signal not in used)
+    """One dimension/axis: only CURRENT decision signals vote; disagreement is shown, never voted."""
+    used = [signal for signal in signals if signal["decision_eligible"]]
     polarities = {signal["polarity"] for signal in used} - {NEUTRAL}
     if not used:
         value, vote = None, None
@@ -555,9 +652,34 @@ def _resolve(signals: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     else:
         value, vote = MIXED, None
     return {"value": value, "vote": vote, "used": sorted(signal["signal_id"] for signal in used),
-            "superseded_by_current": superseded,
-            "stale_vote": vote is not None and all(signal["fitness"]["freshness"] == STALE_BUT_RESEARCH_USABLE
-                                                  for signal in used if signal["polarity"] == vote)}
+            "stale_research_evidence": sorted(signal["signal_id"] for signal in signals
+                                              if signal["research_usable"] and signal["role"] == DECISION
+                                              and not signal["decision_eligible"])}
+
+
+def _history(signal: Mapping[str, Any]) -> dict[str, Any]:
+    fitness = signal["fitness"]
+    return {"value": signal["value"], "as_of_period": fitness["as_of_period"], "basis": fitness["basis"],
+            "completed_quarter_lag": fitness["completed_quarter_lag"], "freshness": fitness["freshness"]}
+
+
+def _evidence_availability(signals: Sequence[Mapping[str, Any]], state: str) -> dict[str, Any]:
+    """Whether qualified fundamental evidence exists, apart from whether the current direction is
+    sufficient: a decision-grade signal from any usable period (current or stale) is evidence."""
+    evidence = [s for s in signals if s["research_usable"] and s["role"] == DECISION]
+    favorable = sorted({s["signal_id"] for s in evidence if s["polarity"] == FAVORABLE})
+    adverse = sorted({s["signal_id"] for s in evidence if s["polarity"] == ADVERSE})
+    return {
+        "state": AVAILABLE if evidence else UNAVAILABLE,
+        "rule": EVIDENCE_AVAILABILITY_RULE,
+        "current_signals": sorted(s["signal_id"] for s in evidence if s["decision_eligible"]),
+        "stale_research_signals": sorted(s["signal_id"] for s in evidence if not s["decision_eligible"]),
+        "favorable_signals": favorable, "adverse_signals": adverse,
+        "polarity": (MIXED if favorable and adverse else ADVERSE if adverse else FAVORABLE if favorable
+                     else NEUTRAL if evidence else None),
+        "directional_state": state,
+        "directional_sufficiency": "INSUFFICIENT" if state == FUNDAMENTAL_INSUFFICIENT else "SUFFICIENT",
+    }
 
 
 def synthesize(signals: Sequence[Mapping[str, Any]], *, dialect: str | None,
@@ -573,7 +695,9 @@ def synthesize(signals: Sequence[Mapping[str, Any]], *, dialect: str | None,
 
     favorable = sorted(f"{d}.{a}" for (d, a), r in resolved.items() if r["vote"] == FAVORABLE)
     adverse = sorted(f"{d}.{a}" for (d, a), r in resolved.items() if r["vote"] == ADVERSE)
-    transition = next((s for s in by_key.get(("PROFITABILITY", TRANSITION), []) if s["decision_eligible"]), None)
+    transitions = by_key.get(("PROFITABILITY", TRANSITION), [])
+    transition = next((s for s in transitions if s["decision_eligible"]), None)
+    shown_transition = transition or next((s for s in transitions if s["research_usable"]), None)
     turnaround = bool(transition and transition["value"] == LOSS_TO_PROFIT and transition["fitness"]["basis"] in TURNAROUND_BASES
                       and transition["fitness"]["freshness"] in TURNAROUND_FRESHNESS)
     gate = [label for label, hit in (
@@ -584,9 +708,9 @@ def synthesize(signals: Sequence[Mapping[str, Any]], *, dialect: str | None,
     drivers = [label for label, hit in (
         ("GROWTH.DIRECTION=IMPROVING", axis_value("GROWTH", DIRECTION) == IMPROVING),
         ("MARGINS.DIRECTION=IMPROVING", axis_value("MARGINS", DIRECTION) == IMPROVING),
-        ("LIQUIDITY.DIRECTION=IMPROVING", axis_value("LIQUIDITY", DIRECTION) == IMPROVING),
+        ("SHORT_TERM_LIQUIDITY.DIRECTION=IMPROVING", axis_value("SHORT_TERM_LIQUIDITY", DIRECTION) == IMPROVING),
     ) if hit]
-    # The standing Integrated Decision fundamental policy, unchanged, over dimension votes.
+    # The standing Integrated Decision fundamental policy, unchanged, over current dimension votes.
     if turnaround:
         state = FUNDAMENTAL_TURNAROUND
     elif len(adverse) > len(favorable) and gate:
@@ -605,6 +729,7 @@ def synthesize(signals: Sequence[Mapping[str, Any]], *, dialect: str | None,
     supports = list(dict.fromkeys(s["reason_code"] for s in counted if s["polarity"] == FAVORABLE))
     counters = list(dict.fromkeys(s["reason_code"] for s in counted if s["polarity"] == ADVERSE))
     present = [s for s in signals if s["value"] not in (UNAVAILABLE, NONE_OBSERVED)]
+    stale_evidence = [s for s in present if s["research_usable"] and s["role"] == DECISION and not s["decision_eligible"]]
 
     def ids(predicate: Any) -> list[str]:
         return sorted(s["signal_id"] for s in signals if predicate(s))
@@ -626,55 +751,83 @@ def synthesize(signals: Sequence[Mapping[str, Any]], *, dialect: str | None,
             entry[axis.lower()] = value
             if value == MIXED:
                 entry.setdefault("conflicting_axes", []).append(axis)
-            if r["superseded_by_current"]:
-                entry.setdefault("superseded_stale_signals", []).extend(r["superseded_by_current"])
         if dimension in UNCLASSIFIED_LEVELS:
             entry.setdefault("level", UNAVAILABLE)
             entry["level_reason"] = UNCLASSIFIED_LEVELS[dimension]
+        stale = {s["signal_id"]: _history(s) for s in stale_evidence if s["dimension"] == dimension}
+        if stale:
+            # Usable research history, never a current vote.
+            entry["stale_research_evidence"] = dict(sorted(stale.items()))
         context = {s["signal_id"]: s.get("observed") or s["value"] for s in present
                    if s["dimension"] == dimension and s["role"] == EVIDENCE_ONLY and s["applicability"] != NON_APPLICABLE}
         if context:
             entry["context_only"] = dict(sorted(context.items()))
         if entry:
             dimensions[dimension] = entry
-    eligible = [s for s in signals if s["decision_eligible"]]
+    voting = [s for s in signals if s["decision_eligible"]]
+    decision_role = [s for s in present if s["role"] == DECISION and s["applicability"] != NON_APPLICABLE]
+    evidence = _evidence_availability(signals, state)
     return {
         "contract_version": CONTRACT_VERSION,
+        "signal_policy": SIGNAL_POLICY,
         "source_dialect": dialect,
         "source_status": status,
         "decision_session": decision_session,
         "fundamental_state": state,
+        "evidence_availability": evidence,
         "derivation": {
             "rule": DERIVATION_RULE,
+            "vote_eligibility": VOTE_ELIGIBILITY_RULE,
             "favorable_votes": favorable, "adverse_votes": adverse,
             "deterioration_gate": gate, "improving_drivers": drivers,
             "turnaround": {"triggered": turnaround,
-                           "transition": transition["value"] if transition else None,
-                           "basis": transition["fitness"]["basis"] if transition else None,
-                           "freshness": transition["fitness"]["freshness"] if transition else None,
+                           "transition": shown_transition["value"] if shown_transition else None,
+                           "basis": shown_transition["fitness"]["basis"] if shown_transition else None,
+                           "freshness": shown_transition["fitness"]["freshness"] if shown_transition else None,
+                           "current": bool(transition),
                            "required_bases": sorted(TURNAROUND_BASES),
                            "required_freshness": sorted(TURNAROUND_FRESHNESS)},
-            "stale_votes": sorted(f"{d}.{a}" for (d, a), r in resolved.items() if r["stale_vote"]),
+            "stale_research_dimensions": sorted({f"{s['dimension']}.{s['axis']}" for s in stale_evidence}),
         },
         "dimensions": dimensions,
-        "strengths": ids(lambda s: s["decision_eligible"] and s["axis"] == LEVEL and s["polarity"] == FAVORABLE),
-        "weaknesses": ids(lambda s: s["decision_eligible"] and s["axis"] == LEVEL and s["polarity"] == ADVERSE),
+        # Levels are observations: a stale level stays a (labelled) strength or weakness.
+        "strengths": ids(lambda s: s["research_usable"] and s["role"] == DECISION and s["axis"] == LEVEL
+                         and s["polarity"] == FAVORABLE),
+        "weaknesses": ids(lambda s: s["research_usable"] and s["role"] == DECISION and s["axis"] == LEVEL
+                          and s["polarity"] == ADVERSE),
+        # Directions are current statements: a stale direction is historical context only.
         "improving": ids(lambda s: s["decision_eligible"] and s["axis"] == DIRECTION and s["polarity"] == FAVORABLE),
         "deteriorating": ids(lambda s: s["decision_eligible"] and s["axis"] == DIRECTION and s["polarity"] == ADVERSE),
         "transitions": [{"signal_id": s["signal_id"], "value": s["value"], "basis": s["fitness"]["basis"],
-                         "decision_eligible": s["decision_eligible"]}
+                         "freshness": s["fitness"]["freshness"], "decision_eligible": s["decision_eligible"]}
                         for s in present if s["axis"] == TRANSITION],
+        "historical_context": {s["signal_id"]: _history(s) for s in sorted(stale_evidence, key=lambda s: s["signal_id"])
+                               if s["axis"] in (DIRECTION, TRANSITION)},
         "context_only": ids(lambda s: s["role"] == EVIDENCE_ONLY and s["value"] not in (UNAVAILABLE, UNKNOWN)
                             and s["applicability"] == APPLICABLE),
-        "stale": ids(lambda s: s["decision_eligible"] and s["fitness"]["freshness"] == STALE_BUT_RESEARCH_USABLE),
+        "stale_research_evidence": sorted(s["signal_id"] for s in stale_evidence),
+        "evidence_freshness": {s["signal_id"]: s["fitness"]["freshness"]
+                               for s in sorted(present, key=lambda s: s["signal_id"]) if s["research_usable"]},
         "excluded": {s["signal_id"]: s["reason_codes"] for s in sorted(present, key=lambda s: s["signal_id"])
-                     if not s["decision_eligible"] and s["role"] == DECISION and s["applicability"] != NON_APPLICABLE},
+                     if not s["research_usable"] and s["role"] == DECISION and s["applicability"] != NON_APPLICABLE},
         "missing": ids(lambda s: s["applicability"] == APPLICABLE and s["exclusion"] == "PRODUCER_STATE_UNAVAILABLE"),
         "non_applicable": ids(lambda s: s["applicability"] == NON_APPLICABLE),
         "unresolved_applicability": ids(lambda s: s["applicability"] == UNRESOLVED),
-        "decision_signal_freshness": dict(sorted(Counter(s["fitness"]["freshness"] for s in eligible).items())),
+        "decision_signal_freshness": dict(sorted(Counter(s["fitness"]["freshness"] for s in voting).items())),
+        # Vote-capable (decision-role) signals by what their period allowed.
+        "signal_freshness_voting": {
+            "CURRENT_VOTING": sum(s["decision_eligible"] for s in decision_role),
+            "STALE_RESEARCH_ONLY": sum(s["research_usable"] and not s["decision_eligible"] for s in decision_role),
+            "UNAVAILABLE_EXCLUDED": sum(s["exclusion"] == "FINANCIAL_PERIOD_UNAVAILABLE_FOR_DECISION" for s in decision_role),
+        },
+        "consumption_classes": {s["signal_id"]: s["consumption_class"] for s in sorted(present, key=lambda s: s["signal_id"])},
         "supporting_reason_codes": supports,
         "contradicting_reason_codes": counters,
+        # Reason codes of stale research evidence: narrative context, never support or counter-thesis.
+        "historical_reason_codes": {
+            "favorable": list(dict.fromkeys(s["reason_code"] for s in stale_evidence if s["reason_code"] and s["polarity"] == FAVORABLE)),
+            "adverse": list(dict.fromkeys(s["reason_code"] for s in stale_evidence if s["reason_code"] and s["polarity"] == ADVERSE)),
+        },
         "signals": [dict(s) for s in present],
         "is_actionable": False,
     }
@@ -700,35 +853,61 @@ def evaluate(record: Mapping[str, Any] | None, *, decision_session: str | None =
     return synthesize(signals, dialect=dialect, decision_session=decision_session, status=record.get("status"))
 
 
+def research_evidence(synthesis: Mapping[str, Any]) -> dict[str, Any]:
+    """The research evidence of a synthesis that did not decide the record (it stays visible)."""
+    return {
+        "contract_version": CONTRACT_VERSION,
+        "source_dialect": synthesis.get("source_dialect"),
+        "fundamental_state": synthesis.get("fundamental_state"),
+        "evidence_availability": synthesis.get("evidence_availability"),
+        "strengths": synthesis.get("strengths") or [],
+        "weaknesses": synthesis.get("weaknesses") or [],
+        "stale_research_evidence": synthesis.get("stale_research_evidence") or [],
+        "historical_context": synthesis.get("historical_context") or {},
+        "evidence_freshness": synthesis.get("evidence_freshness") or {},
+    }
+
+
 def coverage(syntheses: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     """Market-wide consumption counts over one set of syntheses (no scoring)."""
     present: Counter[str] = Counter()
     eligible: Counter[str] = Counter()
     exclusions: dict[str, Counter[str]] = {}
     freshness: Counter[str] = Counter()
+    voting: Counter[str] = Counter()
+    classes: dict[str, Counter[str]] = {}
     votes: Counter[str] = Counter()
+    evidence: Counter[str] = Counter()
     for synthesis in syntheses:
         for signal in synthesis.get("signals") or []:
             present[signal["signal_id"]] += 1
+            classes.setdefault(signal["signal_id"], Counter())[signal.get("consumption_class")] += 1
             if signal["decision_eligible"]:
                 eligible[signal["signal_id"]] += 1
                 freshness[signal["fitness"]["freshness"]] += 1
             elif signal.get("exclusion"):
                 exclusions.setdefault(signal["signal_id"], Counter())[signal["exclusion"]] += 1
+        voting.update(synthesis.get("signal_freshness_voting") or {})
         derivation = synthesis.get("derivation") or {}
         votes.update(f"{label}:{FAVORABLE}" for label in derivation.get("favorable_votes") or [])
         votes.update(f"{label}:{ADVERSE}" for label in derivation.get("adverse_votes") or [])
+        availability = (synthesis.get("evidence_availability") or {})
+        evidence[f"{availability.get('state')}:{availability.get('directional_sufficiency')}"] += 1
     return {
         "contract_version": CONTRACT_VERSION,
+        "signal_policy": SIGNAL_POLICY,
         "denominator": len(syntheses),
         "source_dialect_distribution": dict(sorted(Counter(str(s.get("source_dialect")) for s in syntheses).items())),
         "signal_present": dict(sorted(present.items())),
         "signal_decision_eligible": dict(sorted(eligible.items())),
+        "signal_consumption_classes": {key: dict(sorted(value.items())) for key, value in sorted(classes.items())},
         "signal_exclusions": {key: dict(sorted(value.items())) for key, value in sorted(exclusions.items())},
         "decision_signal_freshness": dict(sorted(freshness.items())),
+        "signal_freshness_voting": dict(sorted(voting.items())),
         "dimension_votes": dict(sorted(votes.items())),
+        "evidence_availability": dict(sorted(evidence.items())),
         "turnaround_triggered": sum(bool(((s.get("derivation") or {}).get("turnaround") or {}).get("triggered")) for s in syntheses),
-        "records_with_stale_votes": sum(bool((s.get("derivation") or {}).get("stale_votes")) for s in syntheses),
+        "records_with_stale_research_evidence": sum(bool(s.get("stale_research_evidence")) for s in syntheses),
     }
 
 
@@ -736,13 +915,18 @@ def compact_components(synthesis: Mapping[str, Any]) -> dict[str, Any]:
     """The small, stable restatement other surfaces carry (no signal detail)."""
     return {
         "contract_version": CONTRACT_VERSION,
+        "signal_policy": synthesis.get("signal_policy"),
+        "evidence_availability": (synthesis.get("evidence_availability") or {}).get("state"),
+        "directional_sufficiency": (synthesis.get("evidence_availability") or {}).get("directional_sufficiency"),
         "dimensions": synthesis.get("dimensions") or {},
         "strengths": synthesis.get("strengths") or [],
         "weaknesses": synthesis.get("weaknesses") or [],
         "improving": synthesis.get("improving") or [],
         "deteriorating": synthesis.get("deteriorating") or [],
         "transitions": [item["value"] for item in synthesis.get("transitions") or [] if item.get("decision_eligible")],
-        "stale_decision_signals": synthesis.get("stale") or [],
+        "stale_research_evidence": synthesis.get("stale_research_evidence") or [],
+        "historical_context": synthesis.get("historical_context") or {},
+        "evidence_freshness": synthesis.get("evidence_freshness") or {},
         "excluded_unavailable_period": sorted(key for key, codes in (synthesis.get("excluded") or {}).items()
                                               if "FINANCIAL_PERIOD_UNAVAILABLE_FOR_DECISION" in codes),
     }

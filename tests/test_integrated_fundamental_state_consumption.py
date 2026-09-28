@@ -1,7 +1,9 @@
 """INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1: the fundamental signal contract.
 
 Level, direction and transition stay separate; the producer's own vocabulary maps deterministically;
-freshness and entity applicability gate what may enter the fundamental synthesis.
+freshness and entity applicability gate what may enter the fundamental synthesis. The vote policy
+is the FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 one (only CURRENT periods vote; the working-capital
+amount trajectory is evidence only); ``test_fundamental_signal_policy_hardening`` covers it in depth.
 """
 from __future__ import annotations
 
@@ -124,18 +126,20 @@ def test_sequential_loss_to_profit_is_a_transition_vote_never_the_turnaround_ove
     assert "EARNINGS_LOSS_TO_PROFIT_SEQUENTIAL" in synthesis["supporting_reason_codes"]
 
 
-def test_stale_loss_to_profit_is_a_labelled_vote_never_a_current_turnaround() -> None:
+def test_stale_loss_to_profit_is_historical_context_never_a_current_turnaround() -> None:
     record = _compact(profitability_state="TURNAROUND_CONTEXT", earnings_turnaround_state="LOSS_TO_PROFIT",
                       fitness={"net_income_same_quarter_yoy": {"fitness": "READY", "semantic_transition": "LOSS_TO_PROFIT",
                                                                "growth_basis": "SAME_QUARTER_YOY", "as_of_period": "2018-Q1"}})
     synthesis = _synthesis(record)
-    assert synthesis["fundamental_state"] == iidp.FUNDAMENTAL_STABLE
+    assert synthesis["fundamental_state"] == iidp.FUNDAMENTAL_INSUFFICIENT
     assert synthesis["derivation"]["turnaround"] == {
         "triggered": False, "transition": contract.LOSS_TO_PROFIT, "basis": "SAME_QUARTER_YOY",
-        "freshness": "STALE_BUT_RESEARCH_USABLE", "required_bases": ["SAME_QUARTER_YOY", "TTM"],
+        "freshness": "STALE_BUT_RESEARCH_USABLE", "current": False, "required_bases": ["SAME_QUARTER_YOY", "TTM"],
         "required_freshness": sorted(contract.TURNAROUND_FRESHNESS)}
-    assert synthesis["derivation"]["stale_votes"] == ["PROFITABILITY.TRANSITION"]
-    assert synthesis["stale"] == ["earnings_transition"]
+    assert synthesis["derivation"]["favorable_votes"] == []
+    assert synthesis["stale_research_evidence"] == ["earnings_transition"]
+    assert synthesis["historical_context"]["earnings_transition"]["as_of_period"] == "2018-Q1"
+    assert synthesis["evidence_availability"]["state"] == contract.AVAILABLE
 
 
 def test_loss_narrowing_and_widening_are_transitions_not_growth() -> None:
@@ -179,25 +183,33 @@ def test_operational_bridge_contracting_is_an_earnings_transition_not_revenue_gr
 
 # ── Freshness ─────────────────────────────────────────────────────────────────────────────────
 
-def test_stale_but_research_usable_signal_stays_labelled() -> None:
+def test_stale_but_research_usable_signal_stays_labelled_and_never_votes() -> None:
     record = _compact(profitability_state="PROFITABLE", balance_sheet_state="STRENGTHENING",
                       periods={"net_income_sign": STALE_PERIOD, "equity_to_assets_direction": STALE_PERIOD})
     synthesis = _synthesis(record)
     signal = _signal(synthesis, "profitability_level")
-    assert signal["fitness"]["freshness"] == "STALE_BUT_RESEARCH_USABLE" and signal["decision_eligible"] is True
-    assert synthesis["stale"] == ["equity_to_assets_direction", "profitability_level"]
-    assert synthesis["derivation"]["stale_votes"] == ["CAPITAL_STRUCTURE.DIRECTION", "PROFITABILITY.LEVEL"]
-    assert synthesis["decision_signal_freshness"] == {"STALE_BUT_RESEARCH_USABLE": 2}
+    assert signal["fitness"]["freshness"] == "STALE_BUT_RESEARCH_USABLE"
+    assert (signal["decision_eligible"], signal["research_usable"]) == (False, True)
+    assert signal["consumption_class"] == contract.RESEARCH_EVIDENCE_ONLY
+    assert contract.STALE_NOT_A_CURRENT_VOTE in signal["reason_codes"]
+    assert synthesis["stale_research_evidence"] == ["equity_to_assets_direction", "profitability_level"]
+    assert synthesis["derivation"]["stale_research_dimensions"] == ["CAPITAL_STRUCTURE.DIRECTION", "PROFITABILITY.LEVEL"]
+    assert synthesis["decision_signal_freshness"] == {}
+    assert synthesis["signal_freshness_voting"] == {"CURRENT_VOTING": 0, "STALE_RESEARCH_ONLY": 2, "UNAVAILABLE_EXCLUDED": 0}
+    assert synthesis["strengths"] == ["profitability_level"]  # a level observation, labelled stale
+    assert synthesis["improving"] == []  # a stale direction is history, not a current direction
+    assert synthesis["fundamental_state"] == iidp.FUNDAMENTAL_INSUFFICIENT
 
 
-def test_current_measurement_supersedes_a_stale_one_in_the_same_dimension() -> None:
+def test_stale_measurement_never_joins_a_current_one_in_the_same_dimension() -> None:
     record = _compact(margin_state="MARGIN_EXPANDING", gross_margin_trajectory_state="GROSS_MARGIN_WORSENING",
                       periods={"gross_margin_direction": "2015-Q3"})
     synthesis = _synthesis(record)
     margins = synthesis["dimensions"]["MARGINS"]
     assert margins["direction"] == contract.IMPROVING
-    assert margins["superseded_stale_signals"] == ["gross_margin_direction"]
+    assert margins["stale_research_evidence"]["gross_margin_direction"]["as_of_period"] == "2015-Q3"
     assert "GROSS_MARGIN_COMPRESSION" not in synthesis["contradicting_reason_codes"]
+    assert synthesis["historical_reason_codes"]["adverse"] == ["GROSS_MARGIN_COMPRESSION"]
 
 
 def test_unavailable_future_period_cannot_enter_the_synthesis() -> None:
@@ -266,7 +278,7 @@ def test_correlated_measurements_of_one_dimension_vote_once_and_conflict_is_show
     agree = _synthesis(_compact(balance_sheet_state="DETERIORATING", leverage_state="WORSENING",
                                 working_capital_trajectory_state="WORKING_CAPITAL_WORSENING",
                                 current_ratio_trajectory_state="CURRENT_RATIO_WORSENING"))
-    assert agree["derivation"]["adverse_votes"] == ["CAPITAL_STRUCTURE.DIRECTION", "LIQUIDITY.DIRECTION"]
+    assert agree["derivation"]["adverse_votes"] == ["CAPITAL_STRUCTURE.DIRECTION", "SHORT_TERM_LIQUIDITY.DIRECTION"]
     conflict = _synthesis(_compact(balance_sheet_state="STRENGTHENING", leverage_state="WORSENING",
                                    profitability_state="PROFITABLE"))
     assert conflict["dimensions"]["CAPITAL_STRUCTURE"]["direction"] == contract.MIXED
@@ -276,12 +288,16 @@ def test_correlated_measurements_of_one_dimension_vote_once_and_conflict_is_show
     assert conflict["fundamental_state"] == iidp.FUNDAMENTAL_STABLE
 
 
-def test_working_capital_trajectory_is_an_improving_driver_as_the_policy_intended() -> None:
+def test_current_ratio_direction_is_the_short_term_liquidity_improving_driver() -> None:
     synthesis = _synthesis(_compact(profitability_state="PROFITABLE",
-                                    working_capital_trajectory_state="WORKING_CAPITAL_IMPROVING"))
+                                    current_ratio_trajectory_state="CURRENT_RATIO_IMPROVING"))
     assert synthesis["fundamental_state"] == iidp.FUNDAMENTAL_IMPROVING
-    assert synthesis["derivation"]["improving_drivers"] == ["LIQUIDITY.DIRECTION=IMPROVING"]
-    assert synthesis["dimensions"]["LIQUIDITY"]["direction"] == contract.IMPROVING
+    assert synthesis["derivation"]["improving_drivers"] == ["SHORT_TERM_LIQUIDITY.DIRECTION=IMPROVING"]
+    assert synthesis["dimensions"]["SHORT_TERM_LIQUIDITY"]["direction"] == contract.IMPROVING
+    # The working-capital amount alone is never an improving driver.
+    amount = _synthesis(_compact(profitability_state="PROFITABLE",
+                                 working_capital_trajectory_state="WORKING_CAPITAL_IMPROVING"))
+    assert amount["fundamental_state"] == iidp.FUNDAMENTAL_STABLE and amount["derivation"]["improving_drivers"] == []
 
 
 def test_evidence_only_states_never_vote() -> None:
@@ -290,7 +306,8 @@ def test_evidence_only_states_never_vote() -> None:
     assert synthesis["fundamental_state"] == iidp.FUNDAMENTAL_INSUFFICIENT
     assert synthesis["contradicting_reason_codes"] == []
     assert synthesis["context_only"] == ["free_cash_flow_proxy_direction", "net_working_capital_level", "resilience_level"]
-    assert synthesis["dimensions"]["LIQUIDITY"]["context_only"] == {"net_working_capital_level": "NEGATIVE_NET_WORKING_CAPITAL"}
+    assert synthesis["dimensions"]["SHORT_TERM_LIQUIDITY"]["context_only"] == {
+        "net_working_capital_level": "NEGATIVE_NET_WORKING_CAPITAL"}
 
 
 def test_cash_conversion_level_needs_positive_same_period_earnings() -> None:
@@ -352,7 +369,8 @@ def test_real_engine_vocabulary_maps_deterministically_and_never_to_unknown() ->
     present = {signal["signal_id"]: signal for signal in first["signals"]}
     assert all(signal["value"] != contract.UNKNOWN for signal in present.values())
     assert present["debt_to_equity_direction"]["value"] == contract.IMPROVING
-    assert present["net_working_capital_direction"]["value"] == contract.IMPROVING
+    assert present["net_working_capital_direction"]["value"] == contract.RISING  # an amount, no polarity
+    assert present["net_working_capital_direction"]["decision_eligible"] is False
     assert present["current_ratio_direction"]["value"] == contract.IMPROVING
     assert present["earnings_transition"]["value"] == contract.LOSS_TO_PROFIT
     assert present["earnings_transition"]["fitness"]["basis"] == "SAME_QUARTER_YOY"
@@ -399,16 +417,16 @@ def test_downstream_change_is_attributed_to_the_exact_restored_signal() -> None:
     from tools import run_integrated_fundamental_state_consumption_proof as proof
 
     record = _compact(profitability_state="PROFITABLE", balance_sheet_state="DETERIORATING", leverage_state="WORSENING",
-                      working_capital_trajectory_state="WORKING_CAPITAL_WORSENING")
+                      current_ratio_trajectory_state="CURRENT_RATIO_WORSENING")
     legacy = ("MIXED", ["PROFITABLE_CORE_OPERATIONS"], ["BALANCE_SHEET_DETERIORATING"])
     after = {"fundamental_state": None, "fundamental_synthesis": _synthesis(record), "evidence_axes": {}}
     after["fundamental_state"] = after["fundamental_synthesis"]["fundamental_state"]
     entry = proof._attribution("AAA", {"fundamental_state": "MIXED", "evidence_axes": {}}, after, legacy)
     assert entry["fundamental_state"] == ["MIXED", iidp.FUNDAMENTAL_DETERIORATING]
-    assert entry["causes"] == [{"dimension": "LIQUIDITY.DIRECTION", "category": "RESTORED_SIGNAL",
+    assert entry["causes"] == [{"dimension": "SHORT_TERM_LIQUIDITY.DIRECTION", "category": "RESTORED_SIGNAL",
                                 "dimension_value_after": contract.WORSENING,
-                                "signals": ["net_working_capital_direction"],
-                                "producer_values": {"net_working_capital_direction": "WORKING_CAPITAL_WORSENING"},
+                                "signals": ["current_ratio_direction"],
+                                "producer_values": {"current_ratio_direction": "CURRENT_RATIO_WORSENING"},
                                 "before": None, "after": contract.ADVERSE}]
 
 

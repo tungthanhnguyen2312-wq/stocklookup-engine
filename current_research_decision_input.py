@@ -159,7 +159,13 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
     financial = financial or {}
     axis = (record.get("evidence_axes") or {}).get("FUNDAMENTAL") or {}
     state = record.get("fundamental_state")
-    available = state not in (None, "INSUFFICIENT")
+    synthesis = record.get("fundamental_synthesis")
+    # FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1: the dimension is available when qualified fundamental
+    # evidence exists; an insufficient current direction is reported beside it, never as absence.
+    direction_sufficient = state not in (None, "INSUFFICIENT")
+    evidence_state = ((synthesis.get("evidence_availability") or {}).get("state")
+                      if isinstance(synthesis, Mapping) else None)
+    available = direction_sufficient or evidence_state == fundamental_signals.AVAILABLE
     bridge_applied = axis.get("method") == _OPERATIONAL_BRIDGE_CONTRACT
     bridge = operational_context or {}
     fitness = financial.get("feature_fitness") if isinstance(financial.get("feature_fitness"), Mapping) else {}
@@ -193,10 +199,11 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
     freshness["stale_but_research_usable_metrics"] = sorted(
         key for key, period in metric_periods.items()
         if period and _period_freshness(period, session)["freshness_status"] == STALE_BUT_RESEARCH_USABLE) if available else []
-    synthesis = record.get("fundamental_synthesis")
     if isinstance(synthesis, Mapping):
-        # The freshness of the signals that actually decided the direction, per signal.
+        # The freshness of the signals that actually decided the direction (CURRENT only), and of
+        # the vote-capable signals a stale or unavailable period kept out of the current synthesis.
         freshness["decision_signal_freshness"] = dict(synthesis.get("decision_signal_freshness") or {})
+        freshness["signal_freshness_voting"] = dict(synthesis.get("signal_freshness_voting") or {})
     if operational_context is None:
         bridge_state = "NOT_CONSULTED"
     elif bridge_applied:
@@ -217,6 +224,10 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
         "state": AVAILABLE if available else BLOCKED,
         "authority": authority if available else NO_AUTHORITY,
         "direction": state,
+        "evidence_availability": AVAILABLE if available else "UNAVAILABLE",
+        "directional_sufficiency": "SUFFICIENT" if direction_sufficient else "INSUFFICIENT",
+        "direction_reason_codes": [] if direction_sufficient else (
+            ["FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT"] if available else ["FUNDAMENTAL_CONTEXT_ABSENT"]),
         # Level, direction and transition per dimension, kept apart (never one collapsed label).
         "components": fundamental_signals.compact_components(synthesis) if isinstance(synthesis, Mapping) else None,
         "method": method if available else None,

@@ -1,5 +1,68 @@
 # Stock Lookup — Operational State
 
+**Fundamental signal policy hardening V1 (2026-09-28, retained-evidence local proof):**
+`FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`, the
+promotion-hardening successor of `66d0fc0` (same branch). `fundamental_signal_consumption/v1` and its
+level / direction / transition / composition / applicability / fitness separation are kept; its vote
+policy is now `fundamental_signal_policy_hardening/v1`. Pinned Financial V2 input authority
+`2026-09-05.1`, posture thresholds and branch order are unchanged; no data acquired, no provider called.
+
+- **What was not promotable at `66d0fc0`.** Stale-but-usable evidence (periods back to 2012) voted into
+  the current direction; the raw NWC amount trajectory voted as improving/worsening and could cancel a
+  current-ratio direction; the engine and flow bridge could not emit `PROFIT_TO_LOSS` (a profit-to-loss
+  swing was growth below −100%) and labelled a TTM loss that narrowed or widened `ZERO_BASE`;
+  downstream, directional `INSUFFICIENT` read as absent fundamental evidence.
+- **Policy classes.** Every producer state is `CURRENT_DECISION_VOTE` (profitability level, growth
+  consensus, net/gross margin direction, cash conversion over positive same-period earnings,
+  equity/assets and D/E direction, current-ratio direction, bank directions), `TRANSITION_EVENT`
+  (earnings sign transition), `RESEARCH_EVIDENCE_ONLY` (NWC amount trajectory and sign, FCF proxy
+  direction, resilience composite, securities composition) or `UNKNOWN` (capital efficiency); per record
+  also `NON_APPLICABLE` or `UNKNOWN`. Spec §6.5.
+- **Freshness.** Only a `CURRENT` period votes or triggers `TURNAROUND`. Stale evidence stays visible
+  (stale levels as labelled strengths/weaknesses; stale directions/transitions as historical context;
+  stale lists and narrative codes). Official vote-capable signals: `CURRENT` voting 4,570, stale
+  research-only 658, unavailable-period excluded 10 (at `66d0fc0`: 5,568 current + 713 stale voted).
+- **Working capital.** The NWC amount trajectory is evidence only (`RISING`/`FALLING`): NWC votes
+  1,085 → 0. The current-ratio direction votes alone as `SHORT_TERM_LIQUIDITY` (a short-term
+  liquidity-ratio direction, never an absolute liquidity level): 1,085 (68 stale) → 1,017 current; the
+  222 former NWC-versus-ratio conflicts are gone (a current ratio now decides alone).
+- **Sign transitions.** Official consumed transitions (current / stale research-only): `LOSS_TO_PROFIT`
+  19 / 11, `PROFIT_TO_LOSS` 16 / 10 (was 0), `LOSS_NARROWED` 7 / 18, `LOSS_WIDENED` 3 / 23. Revenue and
+  OCF sign changes stay ordinary growth; growth consensus now excludes profit-to-loss features
+  (8 official records `UNAVAILABLE` → `GROWING`, 1 `CONTRACTING` → `UNAVAILABLE`).
+- **Evidence versus direction.** `evidence_availability` is separate from directional sufficiency; the
+  decision input's FUNDAMENTAL dimension, the FUNDAMENTAL axis blocker and the capability map read
+  evidence. 186 official records are directionally `INSUFFICIENT` with qualified evidence (185
+  stale-only; polarity adverse 26, favorable 75, mixed 85); all stay in fundamental research.
+  `FUNDAMENTAL_CONTEXT_ABSENT` is 182 (true absence). Evidence class equals `488eaf1` exactly
+  (FULL 739; `66d0fc0` had 738).
+- **Fundamental state** (official, `488eaf1` / `66d0fc0` / final): IMPROVING 36 / 344 / 335, STABLE
+  536 / 206 / 92, MIXED 535 / 460 / 377, DETERIORATING 215 / 314 / 335, TURNAROUND 3 / 0 / 0,
+  INSUFFICIENT 182 / 183 / 368.
+- **Posture** (official, thresholds and branches unchanged): `488eaf1` → final 177 transitions, every one
+  attributed and every final vote `CURRENT`: 112 `WAIT_FOR_CONFIRMATION` → `INSUFFICIENT_CURRENT_RESEARCH`
+  (no current technical and only stale fundamental evidence; all flagged
+  `action_posture_gated_by_current_evidence`), 58 current-ratio direction (56 adverse), 6 stale-vote
+  removal (3 leave a posture a stale adverse vote had set, e.g. AVOID → EARLY_WATCH), 1 current
+  `PROFIT_TO_LOSS` (with current-ratio and growth-consensus causes). Of `66d0fc0`'s 34 transitions, 31 persist; 3 disappear (2 relied on an NWC amount
+  masking the current ratio, 1 on stale votes).
+- **Valuation.** Values identical: P/B research 738, exact P/B, market cap, P/E and P/S TTM; NCI
+  limitation, VCI verdict, UNKNOWN-scope peer prohibition preserved. The evaluated-valuation identity
+  moves only through its `ttm_source_context_identity` lineage to the rebuilt engine artifact.
+- **Proof.** Real Daily assembly over byte-copied retained inputs under `488eaf1`, `66d0fc0` (each
+  reproduces its checkpoint proof), this checkout and a rerun (identical); zero network events, provider
+  calls, runtime-store reads and write violations; retained evidence SHA-256 unchanged.
+  - Proof: `fundamental_signal_policy_hardening_proof/v1:9bb073ace0479abf334d7ce844e39b7aed2fcaac74511d8aedffcd48a88b5cf3`.
+  - Integrated Decision: `integrated_investment_decision_product/v1:61d20abb9d2d5855bc14e4efe4f1a6dfdba92c94f5525d7381e3be89fc58bf15`.
+  - Tool `tools/run_fundamental_signal_policy_hardening_proof.py`; outputs (untracked):
+    `operations-review/fundamental-signal-policy-hardening-v1-20260924/`.
+- **Open owner items.** No governed absolute leverage/margin/liquidity level (levels stay
+  `UNAVAILABLE`); the current-ratio and capital-structure votes can both move on one short-term borrowing
+  event; posture branch 1 still reads directional `INSUFFICIENT` (unchanged by instruction); the
+  asymmetric-dislocation product reads `fundamental_state` `INSUFFICIENT` as unknown survivability.
+- **Recorded NEXT (not started):** `CURRENT_RESEARCH_FUNDAMENTAL_CHAIN_PROMOTION_REVIEW_V1`, then
+  `LEGACY_FINANCIAL_REFRESH_DEPENDENCY_MIGRATION_V1`. M1 remains ACTIVE.
+
 **Integrated fundamental state consumption reconciliation V1 (2026-09-27, retained-evidence local proof):**
 `INTEGRATED_FUNDAMENTAL_STATE_CONSUMPTION_RECONCILIATION_V1 = COMPLETE_LOCAL / CURRENT_RESEARCH_ONLY / NOT_PROMOTED`.
 Consumer-side semantic contract only: the Financial V2 engine, its pinned input authority

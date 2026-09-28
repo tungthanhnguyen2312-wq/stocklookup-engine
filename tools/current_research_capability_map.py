@@ -57,6 +57,18 @@ def decision_fitness(*, technical: bool, fundamental: bool, valuation: bool,
     return "INSUFFICIENT_CURRENT_EVIDENCE"
 
 
+def integrated_fundamental_available(record: dict) -> bool:
+    """Qualified fundamental evidence, as the Producer-owned decision input states it.
+
+    An insufficient current direction alone is not absent evidence (FUNDAMENTAL_SIGNAL_POLICY_
+    HARDENING_V1). A record produced before the decision input keeps the directional reading.
+    """
+    decision_fundamental = ((record.get("current_research_decision_input") or {}).get("dimensions") or {}).get("FUNDAMENTAL")
+    if isinstance(decision_fundamental, dict):
+        return decision_fundamental.get("state") == "AVAILABLE"
+    return record["evidence_axes"]["FUNDAMENTAL"]["state"] != "INSUFFICIENT"
+
+
 def _pct(n: int, d: int) -> float:
     return round(100 * n / d, 2) if d else 0.0
 
@@ -105,7 +117,7 @@ def build(root: Path, session: str, overrides: dict[str, Path] | None = None) ->
         current_technical = exact_price and tech["is_current_session"] and axes["TACTICAL_STRUCTURE"]["fitness"] == "AVAILABLE"
         participation = (current_technical and src["participation"]["status"] == "AVAILABLE"
                          and axes["PARTICIPATION_CONFIRMATION"]["state"] != "INSUFFICIENT_EVIDENCE")
-        fundamental = axes["FUNDAMENTAL"]["state"] != "INSUFFICIENT"
+        fundamental = integrated_fundamental_available(src)
         valuation_context = axes["VALUATION"]["fitness"] == "AVAILABLE"
         corporate = official and axes["CORPORATE_INTELLIGENCE"]["fitness"] not in {"ABSENT", "UNAVAILABLE"}
         liquidity = screen["liquidity"]["status"] == "AVAILABLE"

@@ -392,9 +392,11 @@ def evaluate_fundamental_synthesis(fa_context: Mapping[str, Any] | None, *, deci
     compatible ``fundamental_state`` from their dimension votes under the standing policy: a
     current loss-to-profit transition on a same-quarter YoY or TTM basis is TURNAROUND; more adverse than
     favorable votes with loss-making, contracting growth or a worsening capital structure is
-    DETERIORATING; favorable only is IMPROVING (growth, margins or liquidity improving) or
-    STABLE; both is MIXED. ``decision_session`` gates freshness: a period after the session never
-    enters the synthesis; a stale period stays labelled.
+    DETERIORATING; favorable only is IMPROVING (growth, margins or short-term liquidity ratio
+    improving) or STABLE; both is MIXED. ``decision_session`` gates freshness: only a CURRENT
+    period votes; a stale period stays visible research evidence and never votes, and a period
+    after the session never enters (FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1). ``evidence_
+    availability`` says whether qualified fundamental evidence exists, apart from the direction.
     """
     return fundamental_signals.evaluate(fa_context, decision_session=decision_session, dialect=dialect)
 
@@ -428,6 +430,7 @@ def operational_fundamental_bridge_eligible(financial_record: Mapping[str, Any] 
 def evaluate_financial_composite_context(
     *, fund_state: str, fund_supports: Sequence[str], fund_counters: Sequence[str],
     val_summary: Mapping[str, Any] | None, val_supports: Sequence[str], val_counters: Sequence[str],
+    fundamental_evidence_availability: str | None = None,
 ) -> dict[str, Any]:
     """Join earnings trajectory + profitability + balance sheet + cash quality (already
     synthesized into `fund_state` by `evaluate_fundamental_direction`, UNCHANGED) with
@@ -441,7 +444,9 @@ def evaluate_financial_composite_context(
     MIXED, since "cheap/expensive" and "improving/deteriorating" are evidence a research
     reader must be able to tell apart (section 17), not two votes to blend into one score.
     Valuation cheapness never upgrades a deteriorating fundamental read, and never manufactures
-    TURNAROUND_EVIDENCE or INSUFFICIENT_EVIDENCE by itself.
+    TURNAROUND_EVIDENCE or INSUFFICIENT_EVIDENCE by itself. ``INSUFFICIENT_EVIDENCE`` names an
+    insufficient current direction; ``fundamental_evidence_availability`` says separately whether
+    qualified fundamental evidence exists (FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1).
     """
     val_summary = val_summary or {}
     supporting = list(dict.fromkeys(list(fund_supports) + list(val_supports)))
@@ -472,6 +477,7 @@ def evaluate_financial_composite_context(
         "contradicting_reason_codes": contradicting[:10],
         "joined_axes": {
             "fundamental_state": fund_state,
+            "fundamental_evidence_availability": fundamental_evidence_availability,
             "valuation_peer_relative_state": val_summary.get("peer_relative_state"),
             "valuation_own_history_state": val_summary.get("own_history_state"),
         },
@@ -590,18 +596,29 @@ def build_evidence_axes(
         "PARTIAL" if market_context_provided else "UNAVAILABLE"
     )
     derivation = (fundamental_synthesis or {}).get("derivation") or {}
+    evidence = (fundamental_synthesis or {}).get("evidence_availability") or {}
     fundamental_context = {
         "synthesis_contract": fundamental_signals.CONTRACT_VERSION,
+        "signal_policy": fundamental_synthesis.get("signal_policy"),
+        "evidence_availability": evidence.get("state"),
+        "directional_sufficiency": evidence.get("directional_sufficiency"),
         "favorable_votes": list(derivation.get("favorable_votes") or []),
         "adverse_votes": list(derivation.get("adverse_votes") or []),
-        "stale_votes": list(derivation.get("stale_votes") or []),
+        "stale_research_evidence": list(fundamental_synthesis.get("stale_research_evidence") or []),
         "turnaround_triggered": bool((derivation.get("turnaround") or {}).get("triggered")),
     } if fundamental_synthesis is not None else None
+    # A directional INSUFFICIENT with qualified evidence is not an absent fundamental context.
+    if fund_state != FUNDAMENTAL_INSUFFICIENT:
+        fundamental_blockers: list[str] = []
+    elif evidence.get("state") == fundamental_signals.AVAILABLE:
+        fundamental_blockers = ["FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT"]
+    else:
+        fundamental_blockers = ["FUNDAMENTAL_CONTEXT_ABSENT"]
 
     return {
         "FUNDAMENTAL": _axis(
             state=fund_state, fitness=financial_status, supporting=fund_supports, contradicting=fund_counters,
-            blockers=["FUNDAMENTAL_CONTEXT_ABSENT"] if fund_state == FUNDAMENTAL_INSUFFICIENT else [],
+            blockers=fundamental_blockers,
             method=(operational_fundamental.CONTRACT_VERSION if operational_used else "financial_analysis_product_integration/v1"),
             lineage={"source_artifact_identity": (
                 identities.get("operational_fundamental_integration") if operational_used else
@@ -796,7 +813,8 @@ def evaluate_evidence_axis_coherence(evidence_axes: Mapping[str, Mapping[str, An
 def _evidence_axis_available(axis_name: str, axis: Mapping[str, Any] | None) -> bool:
     """Availability is feature-local and never an action-policy gate."""
     axis = axis or {}
-    if axis_name == "FUNDAMENTAL" and axis.get("state") == FUNDAMENTAL_INSUFFICIENT:
+    if (axis_name == "FUNDAMENTAL" and axis.get("state") == FUNDAMENTAL_INSUFFICIENT
+            and (axis.get("context") or {}).get("evidence_availability") != fundamental_signals.AVAILABLE):
         return False
     fitness = axis.get("fitness")
     if isinstance(fitness, Mapping):
@@ -1368,7 +1386,8 @@ def build_ticker_integrated_decision(
             dialect=fundamental_signals.DIALECT_OPERATIONAL_BRIDGE,
         )
         if candidate["fundamental_state"] != FUNDAMENTAL_INSUFFICIENT:
-            fund_synthesis = candidate
+            # The Financial V2 evidence the bridge supplements stays visible (never a vote here).
+            fund_synthesis = {**candidate, "financial_v2_research_evidence": fundamental_signals.research_evidence(fund_synthesis)}
             applied_operational_context = operational_fundamental_context_record
     fund_state = fund_synthesis["fundamental_state"]
     fund_supp = list(fund_synthesis["supporting_reason_codes"])
@@ -1385,6 +1404,7 @@ def build_ticker_integrated_decision(
     financial_composite_context = evaluate_financial_composite_context(
         fund_state=fund_state, fund_supports=fund_supp, fund_counters=fund_count,
         val_summary=val_summary, val_supports=val_supp, val_counters=val_count,
+        fundamental_evidence_availability=(fund_synthesis.get("evidence_availability") or {}).get("state"),
     )
 
     # 4. Participation
@@ -1752,6 +1772,7 @@ def build_artifact(
     inval_avail = 0
     val_avail = 0
     fund_avail = 0
+    fund_direction = 0
     tac_avail = 0
     part_avail = 0
     mkt_avail = 1 if market_sector_artifact else 0
@@ -1852,8 +1873,11 @@ def build_artifact(
             inval_avail += 1
         if (dec.get("valuation_context_summary") or {}).get("status") == "AVAILABLE":
             val_avail += 1
-        if dec["fundamental_state"] != FUNDAMENTAL_INSUFFICIENT:
+        # Qualified fundamental evidence, apart from a sufficient current direction.
+        if ((dec.get("fundamental_synthesis") or {}).get("evidence_availability") or {}).get("state") == fundamental_signals.AVAILABLE:
             fund_avail += 1
+        if dec["fundamental_state"] != FUNDAMENTAL_INSUFFICIENT:
+            fund_direction += 1
         if (tac_rec or {}).get("eligible"):
             tac_avail += 1
         if (dec.get("participation") or {}).get("status") == "AVAILABLE":
@@ -1892,6 +1916,7 @@ def build_artifact(
         "invalidation_available": inval_avail,
         "valuation_context_available": val_avail,
         "fundamental_context_available": fund_avail,
+        "fundamental_direction_sufficient": fund_direction,
         "tactical_context_available": tac_avail,
         "participation_context_available": part_avail,
         "market_sector_context_available": len(all_tickers) if mkt_avail else 0,

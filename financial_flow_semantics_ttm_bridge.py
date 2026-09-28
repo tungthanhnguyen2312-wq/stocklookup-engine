@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from financial_analysis_engine_v2 import sign_transition
 from market_wide_current_fundamental_research import (
     INCOME_STATEMENT_PERIOD_SEMANTICS_VERSION,
     KBS_KQKD_QUARTER_SEMANTICS,
@@ -21,6 +22,8 @@ from market_wide_current_fundamental_research import (
 CONTRACT_VERSION = "financial_flow_semantics_and_ttm_bridge/v2"
 FLOW_BASES = ("STANDALONE_QUARTER", "CUMULATIVE_YTD", "FULL_YEAR", "UNKNOWN")
 FLOW_METRICS = ("revenue", "profit_before_tax", "net_income", "operating_cash_flow", "depreciation_and_amortization")
+#: Flows whose sign is profit versus loss: a positive base turning negative is PROFIT_TO_LOSS.
+EARNINGS_FLOW_METRICS = frozenset({"profit_before_tax", "net_income"})
 SUPPORTED_ENTITY_TYPES = frozenset({"corporate"})
 
 
@@ -243,7 +246,7 @@ def _best_ttm(quarters: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
     return max(concrete, key=lambda item: (str(item["as_of_period"]), tuple(item["source_periods"])), default=None)
 
 
-def _growth(feature: str, series: Mapping[str, Mapping[str, Any]], *, basis: str) -> dict[str, Any]:
+def _growth(feature: str, series: Mapping[str, Mapping[str, Any]], *, basis: str, earnings: bool = False) -> dict[str, Any]:
     current = series[max(series)] if series else None
     key = _period_key(current.get("reporting_period")) if current else None
     if not key:
@@ -263,19 +266,21 @@ def _growth(feature: str, series: Mapping[str, Mapping[str, Any]], *, basis: str
     result: dict[str, Any] = {"status": "AVAILABLE", "basis": basis,
                               "source_periods": [prior["reporting_period"], current["reporting_period"]],
                               "source_fact_ids": list(prior.get("source_fact_ids") or []) + list(current.get("source_fact_ids") or [])}
-    if old <= 0:
-        result["semantic_transition"] = (
-            "LOSS_TO_PROFIT" if old < 0 < new else "PROFIT_TO_LOSS" if old > 0 > new
-            else "LOSS_NARROWED" if old < 0 and new > old else "LOSS_WIDENED" if old < 0
-            else "ZERO_BASE"
-        )
-        result["warnings"] = ["GROWTH_BASE_NON_POSITIVE"]
-    else:
-        result["value"] = new / old - 1
+    _classify(result, old, new, earnings=earnings)
     return result
 
 
-def _ttm_yoy(series: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+def _classify(result: dict[str, Any], old: float, new: float, *, earnings: bool) -> None:
+    """A sign transition (engine vocabulary, never a growth rate) or an ordinary growth value."""
+    transition = sign_transition(old, new, earnings=earnings)
+    if transition:
+        result["semantic_transition"] = transition
+        result["warnings"] = ["GROWTH_BASE_NON_POSITIVE" if old <= 0 else "EARNINGS_SIGN_CHANGED_PROFIT_TO_LOSS"]
+    else:
+        result["value"] = new / old - 1
+
+
+def _ttm_yoy(series: Mapping[str, Mapping[str, Any]], *, earnings: bool = False) -> dict[str, Any]:
     current_rows = list(series.values())
     current = _ttm(current_rows)
     if not current:
@@ -292,16 +297,13 @@ def _ttm_yoy(series: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {"status": "AVAILABLE", "basis": "TTM_YOY",
                               "source_periods": [row["reporting_period"] for row in prior_rows] + current["source_periods"],
                               "source_fact_ids": [fact_id for row in prior_rows + current_window for fact_id in row.get("source_fact_ids") or []]}
-    if old <= 0:
-        result["semantic_transition"] = "LOSS_TO_PROFIT" if old < 0 < new else "PROFIT_TO_LOSS" if old > 0 > new else "ZERO_BASE"
-        result["warnings"] = ["GROWTH_BASE_NON_POSITIVE"]
-    else:
-        result["value"] = new / old - 1
+    _classify(result, old, new, earnings=earnings)
     return result
 
 
-def _best_growth(quarters: Sequence[Mapping[str, Any]], *, basis: str) -> dict[str, Any]:
-    candidates = [_growth("flow_growth", series, basis=basis) if basis != "TTM_YOY" else _ttm_yoy(series)
+def _best_growth(quarters: Sequence[Mapping[str, Any]], *, basis: str, earnings: bool = False) -> dict[str, Any]:
+    candidates = [_growth("flow_growth", series, basis=basis, earnings=earnings) if basis != "TTM_YOY"
+                  else _ttm_yoy(series, earnings=earnings)
                   for series in _series_by_representation(quarters).values()]
     available = [item for item in candidates if item["status"] == "AVAILABLE"]
     if available:
@@ -507,9 +509,9 @@ def build_ticker_record(*, ticker: str, entity_type: str | None,
     # YTD bridge remains callable for its historical contract but is not a current input.
     ytd_bridge: dict[str, dict[str, Any]] = {}
     growth = {metric: {
-        "qoq": _best_growth(series, basis="QOQ"),
-        "same_quarter_yoy": _best_growth(series, basis="SAME_QUARTER_YOY"),
-        "ttm_yoy": _best_growth(series, basis="TTM_YOY"),
+        "qoq": _best_growth(series, basis="QOQ", earnings=metric in EARNINGS_FLOW_METRICS),
+        "same_quarter_yoy": _best_growth(series, basis="SAME_QUARTER_YOY", earnings=metric in EARNINGS_FLOW_METRICS),
+        "ttm_yoy": _best_growth(series, basis="TTM_YOY", earnings=metric in EARNINGS_FLOW_METRICS),
     } for metric, series in sorted(by_metric.items())}
     derived: dict[str, Any] = {}
     revenue, pbt, income, cfo = ttm.get("revenue"), ttm.get("profit_before_tax"), ttm.get("net_income"), ttm.get("operating_cash_flow")

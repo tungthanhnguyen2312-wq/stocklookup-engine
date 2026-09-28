@@ -435,8 +435,8 @@ the Integrated Decision. Each producer state becomes one signal on exactly one a
 | Axis | Meaning | Examples |
 |---|---|---|
 | LEVEL | An absolute condition, only where a producer classifies one | profitability `HEALTHY`/`STRESSED`; cash conversion |
-| DIRECTION | Change, never quality | growth, net/gross margin, equity/assets, debt/equity, NWC, current ratio |
-| TRANSITION | Negative-base earnings sign transition, never growth | `LOSS_TO_PROFIT`, `LOSS_NARROWED`, `LOSS_WIDENED`, `PROFIT_TO_LOSS` |
+| DIRECTION | Change, never quality | growth, net/gross margin, equity/assets, debt/equity, current ratio; NWC amount (`RISING`/`FALLING`, no polarity) |
+| TRANSITION | Earnings sign transition, never growth | `LOSS_TO_PROFIT`, `PROFIT_TO_LOSS`, `LOSS_NARROWED`, `LOSS_WIDENED` |
 | COMPOSITION | Mix trajectory with no producer polarity | securities FVTPL / margin-lending / brokerage mix |
 
 Each signal keeps its producer field and value, applicability (`APPLICABLE` / `NON_APPLICABLE` /
@@ -449,29 +449,72 @@ as-of period, basis and `financial_period_freshness/v1` status. Rules that are n
   carried together, never collapsed.
 - **Transitions stay transitions.** A sign transition names its source feature and basis. Only a
   `CURRENT` same-quarter YoY or TTM `LOSS_TO_PROFIT` is the `TURNAROUND` state (the engine's own
-  `TURNAROUND_CONTEXT` basis; `TURNAROUND` asserts a current event). A sequential (QoQ) flip or a
-  stale transition is a labelled transition vote. Growth consensus reads positive-base growth
-  features only.
+  `TURNAROUND_CONTEXT` basis; `TURNAROUND` asserts a current event). A current sequential (QoQ)
+  flip is a transition vote; a stale transition is historical context only. Growth consensus
+  reads positive-base growth features only.
 - **Unknown stays unknown.** A value outside a producer's vocabulary is `UNKNOWN` and never votes.
-- **Freshness.** A period after the decision session, or none, never enters the synthesis.
-  `STALE_BUT_RESEARCH_USABLE` signals may vote, labelled per signal and in `stale_votes`; within
-  one dimension a `CURRENT` measurement supersedes a stale one.
+- **Policy classes** (`fundamental_signal_policy_hardening/v1`, FUNDAMENTAL_SIGNAL_POLICY_HARDENING_V1,
+  2026-09-28, the promotion-hardening successor of `66d0fc0`). Every producer state has one static
+  class with a reason (`policy_table()`), narrowed per record:
+
+  | Class | States |
+  |---|---|
+  | `CURRENT_DECISION_VOTE` | profitability level; growth consensus; net- and gross-margin direction; cash-conversion level (positive same-period earnings only); equity/assets and debt/equity direction; current-ratio direction; bank asset quality, funding, efficiency |
+  | `TRANSITION_EVENT` | earnings sign transition |
+  | `RESEARCH_EVIDENCE_ONLY` | NWC amount trajectory; NWC sign; FCF proxy direction; resilience composite; securities composition trajectories |
+  | `UNKNOWN` | `capital_efficiency_state` (never state-ready) |
+
+  Per record a signal is also `NON_APPLICABLE` (entity gating) or `UNKNOWN` (outside the
+  vocabulary, unresolved entity, post-session or unresolvable period, undefined cash sign), and a
+  stale decision-grade signal is `RESEARCH_EVIDENCE_ONLY`.
+- **Freshness: only a `CURRENT` period votes.** Usable research history is not a current decision
+  signal. A `STALE_BUT_RESEARCH_USABLE` signal never votes and never triggers `TURNAROUND`; it stays
+  visible: a stale level stays a (labelled) strength or weakness, a stale direction or transition
+  is `historical_context`, and every such signal is in `stale_research_evidence`, each dimension's
+  `stale_research_evidence`, `evidence_freshness` and `historical_reason_codes` (narrative only,
+  never support or counter-thesis). A period after the decision session, or none, never enters.
+  `signal_freshness_voting` counts vote-capable signals as `CURRENT_VOTING` /
+  `STALE_RESEARCH_ONLY` / `UNAVAILABLE_EXCLUDED`. No second age threshold exists.
+- **Working capital.** The NWC amount trajectory is evidence only (`RISING`/`FALLING`, no
+  polarity): rising receivables or inventory, or falling payables, raise the amount while quality
+  may deteriorate, and cash composition matters; no governed quality/composition contract exists.
+  The current-ratio direction votes as the `SHORT_TERM_LIQUIDITY` dimension: a short-term
+  liquidity-ratio direction only, never general balance-sheet health and never an absolute
+  liquidity level (`NO_GOVERNED_ABSOLUTE_LIQUIDITY_LEVEL`). An NWC amount can no longer cancel a
+  current-ratio direction; a conflicting independent liquidity signal would be shown, not voted.
+- **Sign transitions.** The engine and flow bridge classify an earnings (net income, PBT) sign
+  change between two periods of one semantic series (metric, provider, scope, unit, period
+  semantics, temporal order): prior positive and current negative is `PROFIT_TO_LOSS`, never a
+  growth value below −100%; a TTM loss that narrowed or widened is `LOSS_NARROWED` /
+  `LOSS_WIDENED` (it was `ZERO_BASE`). Revenue and OCF sign changes stay ordinary growth. Growth
+  consensus excludes every sign-transition feature.
 - **One dimension, one vote.** Dimensions are profitability, growth, margins, cash quality, capital
-  structure, liquidity and the bank families. Agreeing measurements (equity/assets and
-  debt/equity; NWC and current ratio; net and gross margin) vote once; disagreeing ones are shown
+  structure, short-term liquidity and the bank families. Agreeing current measurements
+  (equity/assets and debt/equity; net and gross margin) vote once; disagreeing ones are shown
   as a conflict and do not vote. Their reason codes stay visible either way.
 - **Evidence only.** The FCF proxy direction (the engine declares it never affects decisions), the
-  net-working-capital sign (descriptive), the resilience composite (it restates other signals) and
+  NWC amount trajectory and sign, the resilience composite (it restates other signals) and
   securities composition trajectories are shown, never voted. A CFO/net-income sign is a cash
   level only over positive same-period earnings.
-- **`fundamental_state` is derived, not replaced.** The standing policy runs over dimension votes:
-  `TURNAROUND` (qualified transition); `DETERIORATING` (more adverse than favorable votes with
-  profitability `STRESSED`, growth `WORSENING` or capital structure `WORSENING`); `IMPROVING`
-  (favorable only, with growth, margins or liquidity improving); `STABLE` (favorable only);
-  `MIXED` (both); otherwise `INSUFFICIENT`. The record carries `fundamental_synthesis` (strengths,
-  weaknesses, improving, deteriorating, transitions, context, stale, excluded, missing,
-  non-applicable, derivation) beside it; the FUNDAMENTAL axis and decision input carry compact
-  components. Posture thresholds and branches are unchanged.
+- **Evidence availability is not directional sufficiency.** `evidence_availability` is `AVAILABLE`
+  when a research-usable decision-grade signal exists from any usable period (current or stale),
+  with its polarity; `directional_sufficiency` is `INSUFFICIENT` when `fundamental_state` is. The
+  decision input's FUNDAMENTAL dimension is `AVAILABLE` on evidence (with `directional_sufficiency`
+  and `direction_reason_codes`), so an insufficient current direction never downgrades the evidence
+  class; the FUNDAMENTAL axis blocker is `FUNDAMENTAL_CURRENT_DIRECTION_INSUFFICIENT` (not
+  `FUNDAMENTAL_CONTEXT_ABSENT`) when evidence exists; the capability map's readiness reads the
+  decision input. Posture reads `fundamental_state` exactly as before.
+- **`fundamental_state` is derived, not replaced.** The standing policy runs over current dimension
+  votes: `TURNAROUND` (current qualified transition); `DETERIORATING` (more adverse than favorable
+  votes with profitability `STRESSED`, growth `WORSENING` or capital structure `WORSENING`);
+  `IMPROVING` (favorable only, with growth, margins or short-term liquidity improving); `STABLE`
+  (favorable only); `MIXED` (both); otherwise `INSUFFICIENT`. The record carries
+  `fundamental_synthesis` (strengths, weaknesses, improving, deteriorating, transitions,
+  historical context, context, stale research evidence, excluded, missing, non-applicable,
+  consumption classes, evidence availability, derivation) beside it; when the operational bridge
+  decides, the Financial V2 research evidence stays attached (`financial_v2_research_evidence`).
+  The FUNDAMENTAL axis and decision input carry compact components. Posture thresholds and
+  branches are unchanged.
 
 ---
 
