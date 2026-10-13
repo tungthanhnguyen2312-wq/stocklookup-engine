@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 55,
+    "revision": 56,
     "history": [
       {
         "operation": "INIT",
@@ -4958,6 +4958,17 @@
         "agent": "Codex",
         "observed_head": "de3cd460bfbcef150d8ef1d7ed50e4dc7fc89fe9",
         "revision": 55
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Execute authorized bounded October 13 handoff validation and publication replay corrective; preserve all sealed analytics.",
+        "agent": "Codex",
+        "observed_head": "2767f4346d578dcae59f52952e2e8511c3b9a730",
+        "revision": 56
       }
     ],
     "lanes": [
@@ -5898,7 +5909,7 @@
           "structural-import",
           "exact-head-hosted-ci"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -5906,7 +5917,16 @@
           "note": "Owner authorizes complete October 13 P0 recovery including bounded corrective, tests, push, PR merge after mandatory checks, completed-session publication replay only; no canonical Daily rerun.",
           "integration_agent": "Codex"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Execute authorized bounded October 13 handoff validation and publication replay corrective; preserve all sealed analytics."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",
