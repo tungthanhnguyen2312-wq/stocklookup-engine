@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 63,
+    "revision": 64,
     "history": [
       {
         "operation": "INIT",
@@ -5043,6 +5043,17 @@
         "agent": "Codex",
         "observed_head": "9b85289146aa193fff487d74628b266933b4d83b",
         "revision": 63
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261013_HANDOFF_JOURNAL_IDENTITY_CORRECTIVE",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Same October13 incident source repair: carry already-verified build identity into first COMPLETE journal; additive verifier return metadata and regression only, all original payload bytes/identities unchanged.",
+        "agent": "Codex",
+        "observed_head": "dc9d5cfefd2b8d3d9dcfd4d792ce051ca2f0af18",
+        "revision": 64
       }
     ],
     "lanes": [
@@ -6077,7 +6088,7 @@
           "strict-completed-replay-immutability",
           "exact-head-hosted-ci"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -6085,7 +6096,16 @@
           "note": "Same continuous Owner-authorized October13 incident: repair stage7-9 verified-build identity omission in COMPLETE journal; additive transport metadata only, same release gates, publication/ActionCenter reuse and zero analytical rerun.",
           "integration_agent": "Codex"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261013_HANDOFF_JOURNAL_IDENTITY_CORRECTIVE",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Same October13 incident source repair: carry already-verified build identity into first COMPLETE journal; additive verifier return metadata and regression only, all original payload bytes/identities unchanged."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",
