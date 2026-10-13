@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 75,
+    "revision": 90,
     "history": [
       {
         "operation": "INIT",
@@ -5166,6 +5166,165 @@
         "agent": "Codex",
         "observed_head": "5ef0667565a285ecdab9ed100b14ac2730cf0f13",
         "revision": 75
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "SOURCE_ROOT_DEPENDENCY_SIMPLIFICATION_WAVE2_20261014",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 76
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CONTROL_PLANE_SIMPLIFICATION_PHASE_B_20261014",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 77
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 78
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 79
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 80
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 81
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014",
+        "from": "ACTIVE",
+        "to": "PAUSED",
+        "checkpoint": "7f15e02f3a8abd83c3488c09e7e496af13602435",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Same job ordinary consumer correction: the isolated exact-head fixture passed541 tests and34 subtests; one foundation exact-union check omitted the reviewed five Wave2 mappings. Preserve clean7f15e02f checkpoint via PAUSED then supported ABANDONED, and readmit the same Codex-owned closeout with one additional exact consumer file tests/test_foundation_seams.py. No source rewrite/restart, baseline repin, lease relaxation, other executor or successor. Fast-forward the exact three existing local commits in order; update strict disjoint/exact fixture union; reuse the541 unchanged passing tests and rerun the affected consumer on the isolated final fixture. This is scope reconciliation within the Owner closeout, not a later milestone.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 82
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014",
+        "from": "PAUSED",
+        "to": "ABANDONED",
+        "checkpoint": "7f15e02f3a8abd83c3488c09e7e496af13602435",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Same job ordinary consumer correction: the isolated exact-head fixture passed541 tests and34 subtests; one foundation exact-union check omitted the reviewed five Wave2 mappings. Preserve clean7f15e02f checkpoint via PAUSED then supported ABANDONED, and readmit the same Codex-owned closeout with one additional exact consumer file tests/test_foundation_seams.py. No source rewrite/restart, baseline repin, lease relaxation, other executor or successor. Fast-forward the exact three existing local commits in order; update strict disjoint/exact fixture union; reuse the541 unchanged passing tests and rerun the affected consumer on the isolated final fixture. This is scope reconciliation within the Owner closeout, not a later milestone.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 83
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Same job ordinary consumer correction: the isolated exact-head fixture passed541 tests and34 subtests; one foundation exact-union check omitted the reviewed five Wave2 mappings. Preserve clean7f15e02f checkpoint via PAUSED then supported ABANDONED, and readmit the same Codex-owned closeout with one additional exact consumer file tests/test_foundation_seams.py. No source rewrite/restart, baseline repin, lease relaxation, other executor or successor. Fast-forward the exact three existing local commits in order; update strict disjoint/exact fixture union; reuse the541 unchanged passing tests and rerun the affected consumer on the isolated final fixture. This is scope reconciliation within the Owner closeout, not a later milestone.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 84
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Same job ordinary consumer correction: the isolated exact-head fixture passed541 tests and34 subtests; one foundation exact-union check omitted the reviewed five Wave2 mappings. Preserve clean7f15e02f checkpoint via PAUSED then supported ABANDONED, and readmit the same Codex-owned closeout with one additional exact consumer file tests/test_foundation_seams.py. No source rewrite/restart, baseline repin, lease relaxation, other executor or successor. Fast-forward the exact three existing local commits in order; update strict disjoint/exact fixture union; reuse the541 unchanged passing tests and rerun the affected consumer on the isolated final fixture. This is scope reconciliation within the Owner closeout, not a later milestone.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 85
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "29e5150431b4f8b10c7d9951daf8ce157c6d980b",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Final same-job source closeout: original1659d643 preserved; Wave2 root291->286, root-to-root edges740->734, news dynamic loader sites2->0; eager/runtime cycles1/11 unchanged as excluded frozen debt. PhaseB exact historical files/parser preserved, active bootstrap bytes measured, handoff17.168s->0.210s, explicit native coordinator. Final isolated fixture exact29e51504:542 selected unique cases and34 subtests PASS by identity-bound reuse of541 cases plus146 strict-foundation cases retested; synthetic CLI outputs and mathematical/lineage parity PASS; frozen pins/registry labels and retained v1 identity/PNJ-FPT unadmitted status unchanged. No production/sealed writes. Local COMPLETE_LOCAL only; exact plan/receipt and separate release approval follow; no push/merge/deploy/Daily or next milestone.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 86
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "29e5150431b4f8b10c7d9951daf8ce157c6d980b",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Final same-job source closeout: original1659d643 preserved; Wave2 root291->286, root-to-root edges740->734, news dynamic loader sites2->0; eager/runtime cycles1/11 unchanged as excluded frozen debt. PhaseB exact historical files/parser preserved, active bootstrap bytes measured, handoff17.168s->0.210s, explicit native coordinator. Final isolated fixture exact29e51504:542 selected unique cases and34 subtests PASS by identity-bound reuse of541 cases plus146 strict-foundation cases retested; synthetic CLI outputs and mathematical/lineage parity PASS; frozen pins/registry labels and retained v1 identity/PNJ-FPT unadmitted status unchanged. No production/sealed writes. Local COMPLETE_LOCAL only; exact plan/receipt and separate release approval follow; no push/merge/deploy/Daily or next milestone.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 87
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "29e5150431b4f8b10c7d9951daf8ce157c6d980b",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Same closeout formatting correction: preserve exact archived section including its final blank line, then append an explicit end marker so the committed base-to-candidate diff check passes. No product, dependency, parser or authority change; passing test evidence remains identity-applicable.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 88
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "4b93818cad7cc5b8b97b69aaf9a42ad458380e8f",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Final same-job source closeout: original1659d643 preserved; Wave2 root291->286, root-to-root edges740->734, news dynamic loader sites2->0; eager/runtime cycles1/11 unchanged as excluded frozen debt. PhaseB exact historical files/parser preserved, active bootstrap bytes measured, handoff17.168s->0.210s, explicit native coordinator. Final isolated fixture exact4b93818c:542 selected unique cases and34 subtests PASS by identity-bound reuse of541 cases plus146 strict-foundation cases retested; synthetic CLI outputs and mathematical/lineage parity PASS; frozen pins/registry labels and retained v1 identity/PNJ-FPT unadmitted status unchanged. No production/sealed writes. Local COMPLETE_LOCAL only; exact plan/receipt and separate release approval follow; no push/merge/deploy/Daily or next milestone.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 89
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "4b93818cad7cc5b8b97b69aaf9a42ad458380e8f",
+        "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Final same-job source closeout: original1659d643 preserved; Wave2 root291->286, root-to-root edges740->734, news dynamic loader sites2->0; eager/runtime cycles1/11 unchanged as excluded frozen debt. PhaseB exact historical files/parser preserved, active bootstrap bytes measured, handoff17.168s->0.210s, explicit native coordinator. Final isolated fixture exact4b93818c:542 selected unique cases and34 subtests PASS by identity-bound reuse of541 cases plus146 strict-foundation cases retested; synthetic CLI outputs and mathematical/lineage parity PASS; frozen pins/registry labels and retained v1 identity/PNJ-FPT unadmitted status unchanged. No production/sealed writes. Local COMPLETE_LOCAL only; exact plan/receipt and separate release approval follow; no push/merge/deploy/Daily or next milestone.",
+        "agent": "Codex",
+        "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
+        "revision": 90
       }
     ],
     "lanes": [
@@ -6282,7 +6441,7 @@
           "diff-check"
         ],
         "lease_note": "Codex integration owner alone may update these exact files: config/repository_layout.json only for the three frozen Wave 2 relocation mappings after source/consumer review; docs/ACTIVE_STATE.md and docs/ROADMAP_CURRENT.md only to reflect this Owner source-only admission and integration gates. No baseline repin, runtime/authority change, successor or launcher edit. Claude/Grok may not edit them.",
-        "state": "COMPLETE_LOCAL",
+        "state": "ABANDONED",
         "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -6314,6 +6473,22 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
             "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone. Validated local checkpoint only: 156 hermetic focused/consumer tests plus34 subtests, 3 read-only retained compatibility tests,132 structural/import tests, compile/cold imports, architecture ratchet/diff/native lane checks PASS. Retained v1 identity replay PASS; PNJ/FPT candidates remain unadmitted; existing frozen registry/launcher/candidate bytes unchanged. No source registry/authority promotion or sealed October13 writes. Codex corrective changes exactly current_corporate_event_context.py and tests/test_current_corporate_event_context.py; shared-file leases remain unused in the source lane."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used."
           }
         ]
       },
@@ -6358,7 +6533,7 @@
           "native-lane-check",
           "diff-check"
         ],
-        "state": "ACTIVE",
+        "state": "ABANDONED",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -6374,6 +6549,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "SOURCE_ROOT_DEPENDENCY_SIMPLIFICATION_WAVE2_20261014",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used."
           }
         ]
       },
@@ -6417,7 +6600,7 @@
           "native-lane-check",
           "diff-check"
         ],
-        "state": "ACTIVE",
+        "state": "ABANDONED",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -6433,6 +6616,265 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CONTROL_PLANE_SIMPLIFICATION_PHASE_B_20261014",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used."
+          }
+        ]
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014",
+        "responsible_agent": "Codex",
+        "domain": "architecture-correctness-single-executor-closeout",
+        "mode": "IMPLEMENTATION",
+        "branch": "refactor/architecture-correctness-closeout-20261014",
+        "worktree": "C:\\Projects\\StockLookup\\architecture-correctness-closeout-20261014",
+        "base_sha": "bd71cb23013f0175cca22bad7df8632be65e8cad",
+        "allowed_paths": [
+          "AGENTS.md",
+          "bctc_processor.py",
+          "candle_scan.py",
+          "candlestick_patterns.py",
+          "config/repository_layout.json",
+          "current_corporate_event_context.py",
+          "docs/ACTIVE_STATE.md",
+          "docs/HISTORICAL_INDEX.md",
+          "docs/ROADMAP_CURRENT.md",
+          "docs/archive/agent_bootstrap_context_20261014.md",
+          "docs/source_root_dependency_wave2_contract.md",
+          "market_feature_store_v1.py",
+          "momentum_screening_v1.py",
+          "news_ticker_mapping.py",
+          "source_schema_guards.py",
+          "stocklookup_core/evidence/source_schema_guards.py",
+          "stocklookup_core/tactical/candlestick_patterns.py",
+          "stocklookup_core/tactical/market_feature_store_v1.py",
+          "stocklookup_core/tactical/momentum_screening_v1.py",
+          "stocklookup_core/tactical/strategy_framework.py",
+          "strategy_framework.py",
+          "tests/fixtures/source_root_dependency_wave2_relocations.json",
+          "tests/regression/test_missing_data_regression.py",
+          "tests/regression/test_mutations_and_goldens.py",
+          "tests/regression/test_source_schema_guards.py",
+          "tests/test_active_control_plane.py",
+          "tests/test_bctc_source_quarantine.py",
+          "tests/test_candlestick_patterns.py",
+          "tests/test_current_corporate_event_context.py",
+          "tests/test_governance_tools.py",
+          "tests/test_kbs_trading_value_coverage.py",
+          "tests/test_market_feature_store_v1.py",
+          "tests/test_momentum_screening_v1.py",
+          "tests/test_news_ticker_mapping.py",
+          "tests/test_repository_layout.py",
+          "tests/test_strategy_framework.py",
+          "tests/validate_candlestick_snapshot.py",
+          "tools/build_phase3_feature_store.py",
+          "tools/handoff.py",
+          "tools/run_phase4b_momentum.py"
+        ],
+        "shared_paths": [
+          "AGENTS.md",
+          "config/repository_layout.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/ROADMAP_CURRENT.md"
+        ],
+        "lease_note": "Codex bound integration owner only: exact layout mappings for five reviewed movable modules; AGENTS current-direction bootstrap deduplication with exact historical section preserved; ACTIVE_STATE/ROADMAP_CURRENT source-only closeout views. No baseline repin, registry label, provider policy, CI, frozen source, launcher path or authority edit.",
+        "dependencies": [],
+        "provides": {
+          "architecture_wave2": "v1-five-source-owner-relocations",
+          "corporate_event_context": "v1-explicit-known-at-qualification",
+          "agent_bootstrap": "v1-explicit-coordinator-and-lane-handoff"
+        },
+        "consumes": {
+          "native_roadmap_state": "1.0.0",
+          "historical_handoff_fields": "v1-compatible",
+          "integrated_decision_cutoff": "15:00+07:00"
+        },
+        "required_checks": [
+          "ci-temporal-qualification-and-consumers",
+          "wave2-numerical-and-entrypoint-parity",
+          "source-layout-import-and-architecture",
+          "bootstrap-history-and-native-governance",
+          "frozen-sealed-and-candidate-authority-preservation",
+          "isolated-cross-domain-integration",
+          "native-lane-clean-checkpoint",
+          "diff-check"
+        ],
+        "state": "ABANDONED",
+        "checkpoint": "7f15e02f3a8abd83c3488c09e7e496af13602435",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014",
+            "from": "ACTIVE",
+            "to": "PAUSED",
+            "checkpoint": "7f15e02f3a8abd83c3488c09e7e496af13602435",
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Same job ordinary consumer correction: the isolated exact-head fixture passed541 tests and34 subtests; one foundation exact-union check omitted the reviewed five Wave2 mappings. Preserve clean7f15e02f checkpoint via PAUSED then supported ABANDONED, and readmit the same Codex-owned closeout with one additional exact consumer file tests/test_foundation_seams.py. No source rewrite/restart, baseline repin, lease relaxation, other executor or successor. Fast-forward the exact three existing local commits in order; update strict disjoint/exact fixture union; reuse the541 unchanged passing tests and rerun the affected consumer on the isolated final fixture. This is scope reconciliation within the Owner closeout, not a later milestone."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014",
+            "from": "PAUSED",
+            "to": "ABANDONED",
+            "checkpoint": "7f15e02f3a8abd83c3488c09e7e496af13602435",
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Same job ordinary consumer correction: the isolated exact-head fixture passed541 tests and34 subtests; one foundation exact-union check omitted the reviewed five Wave2 mappings. Preserve clean7f15e02f checkpoint via PAUSED then supported ABANDONED, and readmit the same Codex-owned closeout with one additional exact consumer file tests/test_foundation_seams.py. No source rewrite/restart, baseline repin, lease relaxation, other executor or successor. Fast-forward the exact three existing local commits in order; update strict disjoint/exact fixture union; reuse the541 unchanged passing tests and rerun the affected consumer on the isolated final fixture. This is scope reconciliation within the Owner closeout, not a later milestone."
+          }
+        ]
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+        "responsible_agent": "Codex",
+        "domain": "architecture-correctness-single-executor-closeout",
+        "mode": "IMPLEMENTATION",
+        "branch": "refactor/architecture-correctness-final-20261014",
+        "worktree": "C:\\Projects\\StockLookup\\architecture-correctness-final-20261014",
+        "base_sha": "bd71cb23013f0175cca22bad7df8632be65e8cad",
+        "allowed_paths": [
+          "AGENTS.md",
+          "bctc_processor.py",
+          "candle_scan.py",
+          "candlestick_patterns.py",
+          "config/repository_layout.json",
+          "current_corporate_event_context.py",
+          "docs/ACTIVE_STATE.md",
+          "docs/HISTORICAL_INDEX.md",
+          "docs/ROADMAP_CURRENT.md",
+          "docs/archive/agent_bootstrap_context_20261014.md",
+          "docs/source_root_dependency_wave2_contract.md",
+          "market_feature_store_v1.py",
+          "momentum_screening_v1.py",
+          "news_ticker_mapping.py",
+          "source_schema_guards.py",
+          "stocklookup_core/evidence/source_schema_guards.py",
+          "stocklookup_core/tactical/candlestick_patterns.py",
+          "stocklookup_core/tactical/market_feature_store_v1.py",
+          "stocklookup_core/tactical/momentum_screening_v1.py",
+          "stocklookup_core/tactical/strategy_framework.py",
+          "strategy_framework.py",
+          "tests/fixtures/source_root_dependency_wave2_relocations.json",
+          "tests/regression/test_missing_data_regression.py",
+          "tests/regression/test_mutations_and_goldens.py",
+          "tests/regression/test_source_schema_guards.py",
+          "tests/test_active_control_plane.py",
+          "tests/test_bctc_source_quarantine.py",
+          "tests/test_candlestick_patterns.py",
+          "tests/test_current_corporate_event_context.py",
+          "tests/test_foundation_seams.py",
+          "tests/test_governance_tools.py",
+          "tests/test_kbs_trading_value_coverage.py",
+          "tests/test_market_feature_store_v1.py",
+          "tests/test_momentum_screening_v1.py",
+          "tests/test_news_ticker_mapping.py",
+          "tests/test_repository_layout.py",
+          "tests/test_strategy_framework.py",
+          "tests/validate_candlestick_snapshot.py",
+          "tools/build_phase3_feature_store.py",
+          "tools/handoff.py",
+          "tools/run_phase4b_momentum.py"
+        ],
+        "shared_paths": [
+          "AGENTS.md",
+          "config/repository_layout.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/ROADMAP_CURRENT.md"
+        ],
+        "lease_note": "Codex bound integration owner only: exact layout mappings for five reviewed movable modules; AGENTS current-direction bootstrap deduplication with exact historical section preserved; ACTIVE_STATE/ROADMAP_CURRENT source-only closeout views. No baseline repin, registry label, provider policy, CI, frozen source, launcher path or authority edit.",
+        "dependencies": [],
+        "provides": {
+          "architecture_wave2": "v1-five-source-owner-relocations",
+          "corporate_event_context": "v1-explicit-known-at-qualification",
+          "agent_bootstrap": "v1-explicit-coordinator-and-lane-handoff"
+        },
+        "consumes": {
+          "native_roadmap_state": "1.0.0",
+          "historical_handoff_fields": "v1-compatible",
+          "integrated_decision_cutoff": "15:00+07:00"
+        },
+        "required_checks": [
+          "ci-temporal-qualification-and-consumers",
+          "wave2-numerical-and-entrypoint-parity",
+          "source-layout-import-and-architecture",
+          "bootstrap-history-and-native-governance",
+          "frozen-sealed-and-candidate-authority-preservation",
+          "isolated-cross-domain-integration",
+          "native-lane-clean-checkpoint",
+          "diff-check"
+        ],
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "4b93818cad7cc5b8b97b69aaf9a42ad458380e8f",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Same job ordinary consumer correction: the isolated exact-head fixture passed541 tests and34 subtests; one foundation exact-union check omitted the reviewed five Wave2 mappings. Preserve clean7f15e02f checkpoint via PAUSED then supported ABANDONED, and readmit the same Codex-owned closeout with one additional exact consumer file tests/test_foundation_seams.py. No source rewrite/restart, baseline repin, lease relaxation, other executor or successor. Fast-forward the exact three existing local commits in order; update strict disjoint/exact fixture union; reuse the541 unchanged passing tests and rerun the affected consumer on the isolated final fixture. This is scope reconciliation within the Owner closeout, not a later milestone.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Same job ordinary consumer correction: the isolated exact-head fixture passed541 tests and34 subtests; one foundation exact-union check omitted the reviewed five Wave2 mappings. Preserve clean7f15e02f checkpoint via PAUSED then supported ABANDONED, and readmit the same Codex-owned closeout with one additional exact consumer file tests/test_foundation_seams.py. No source rewrite/restart, baseline repin, lease relaxation, other executor or successor. Fast-forward the exact three existing local commits in order; update strict disjoint/exact fixture union; reuse the541 unchanged passing tests and rerun the affected consumer on the isolated final fixture. This is scope reconciliation within the Owner closeout, not a later milestone."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "29e5150431b4f8b10c7d9951daf8ce157c6d980b",
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Final same-job source closeout: original1659d643 preserved; Wave2 root291->286, root-to-root edges740->734, news dynamic loader sites2->0; eager/runtime cycles1/11 unchanged as excluded frozen debt. PhaseB exact historical files/parser preserved, active bootstrap bytes measured, handoff17.168s->0.210s, explicit native coordinator. Final isolated fixture exact29e51504:542 selected unique cases and34 subtests PASS by identity-bound reuse of541 cases plus146 strict-foundation cases retested; synthetic CLI outputs and mathematical/lineage parity PASS; frozen pins/registry labels and retained v1 identity/PNJ-FPT unadmitted status unchanged. No production/sealed writes. Local COMPLETE_LOCAL only; exact plan/receipt and separate release approval follow; no push/merge/deploy/Daily or next milestone."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "29e5150431b4f8b10c7d9951daf8ce157c6d980b",
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Final same-job source closeout: original1659d643 preserved; Wave2 root291->286, root-to-root edges740->734, news dynamic loader sites2->0; eager/runtime cycles1/11 unchanged as excluded frozen debt. PhaseB exact historical files/parser preserved, active bootstrap bytes measured, handoff17.168s->0.210s, explicit native coordinator. Final isolated fixture exact29e51504:542 selected unique cases and34 subtests PASS by identity-bound reuse of541 cases plus146 strict-foundation cases retested; synthetic CLI outputs and mathematical/lineage parity PASS; frozen pins/registry labels and retained v1 identity/PNJ-FPT unadmitted status unchanged. No production/sealed writes. Local COMPLETE_LOCAL only; exact plan/receipt and separate release approval follow; no push/merge/deploy/Daily or next milestone."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "29e5150431b4f8b10c7d9951daf8ce157c6d980b",
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Same closeout formatting correction: preserve exact archived section including its final blank line, then append an explicit end marker so the committed base-to-candidate diff check passes. No product, dependency, parser or authority change; passing test evidence remains identity-applicable."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "4b93818cad7cc5b8b97b69aaf9a42ad458380e8f",
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Final same-job source closeout: original1659d643 preserved; Wave2 root291->286, root-to-root edges740->734, news dynamic loader sites2->0; eager/runtime cycles1/11 unchanged as excluded frozen debt. PhaseB exact historical files/parser preserved, active bootstrap bytes measured, handoff17.168s->0.210s, explicit native coordinator. Final isolated fixture exact4b93818c:542 selected unique cases and34 subtests PASS by identity-bound reuse of541 cases plus146 strict-foundation cases retested; synthetic CLI outputs and mathematical/lineage parity PASS; frozen pins/registry labels and retained v1 identity/PNJ-FPT unadmitted status unchanged. No production/sealed writes. Local COMPLETE_LOCAL only; exact plan/receipt and separate release approval follow; no push/merge/deploy/Daily or next milestone."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "4b93818cad7cc5b8b97b69aaf9a42ad458380e8f",
+            "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Final same-job source closeout: original1659d643 preserved; Wave2 root291->286, root-to-root edges740->734, news dynamic loader sites2->0; eager/runtime cycles1/11 unchanged as excluded frozen debt. PhaseB exact historical files/parser preserved, active bootstrap bytes measured, handoff17.168s->0.210s, explicit native coordinator. Final isolated fixture exact4b93818c:542 selected unique cases and34 subtests PASS by identity-bound reuse of541 cases plus146 strict-foundation cases retested; synthetic CLI outputs and mathematical/lineage parity PASS; frozen pins/registry labels and retained v1 identity/PNJ-FPT unadmitted status unchanged. No production/sealed writes. Local COMPLETE_LOCAL only; exact plan/receipt and separate release approval follow; no push/merge/deploy/Daily or next milestone."
           }
         ]
       }

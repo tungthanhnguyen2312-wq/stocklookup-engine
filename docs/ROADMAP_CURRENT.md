@@ -9,7 +9,7 @@ Facts: [ACTIVE_STATE.md](ACTIVE_STATE.md).
 
 [Scope](parallel_domain_development_control_plane_v1_contract.md): disjoint native lanes;
 Owner merge gate. PR133 released; post-merge CI PASS (38318598892).
-2026-10-14 Owner source lanes, native rev75: Codex CI COMPLETE_LOCAL; Claude Wave2/Grok PhaseB ACTIVE. No authority/runtime/external actions; exact integration receipt required.
+2026-10-14 native rev90: Codex closeout COMPLETE_LOCAL; prior scopes superseded. No authority/runtime/external actions; exact integration receipt and release approval required.
 V3 PR131 merged `d11b101`; V2 PR130 merged `d53999b`.
 E5 PR127 merged `70fbba9`; post-merge CI PASS (38190156979).
 E4 PR126 merged `e9ee2fe`; four post-merge jobs PASS (38186488312).
@@ -75,9 +75,9 @@ These advance by accumulating real sessions, not by implementation:
 ## AFTER FIRST-REAL ACCEPTANCE — candidates, bounded admission required
 
 1. **Record the first-real result** — done in this control plane (docs only; no runtime change). Phase C resource architecture is released above.
-2. **Control-plane simplification Phase B** (native source-only ACTIVE): move or archive historical narrative out of the default
-   path (`STATE.md` / `DECISIONS.md` / `ROADMAP.md` dated sections), keep every machine marker, parser and
-   `ROADMAP_STATE.json` contract working, update the drift/governance tests in the same change. Preserve history.
+2. **Control-plane simplification Phase B** (COMPLETE_LOCAL; release gated): trim obsolete agent context,
+   use explicit coordinator/lane handoffs and avoid duplicate live audits. Historical files, markers,
+   parser fields/errors and native roadmap contracts remain preserved; footprint/time measured.
 3. **Simplification Phase C** (released): measured allocation causes and immutable
    session sizes remain in the linked acceptance and
    [host preflight](owner_daily_host_preflight_contract.md) /

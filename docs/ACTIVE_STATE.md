@@ -29,7 +29,7 @@ legacy prose recency does not resolve conflicts (§6).
 Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
 **BLOCKED**, **DEFERRED**, **HISTORICAL**.
 ## 1. The operational gate
-- **SOURCE-ONLY 2026-10-14:** native rev75: Codex COMPLETE_LOCAL (`1659d643`), Claude/Grok ACTIVE. PNJ/FPT unadmitted; Oct13 seals unchanged. Exact scopes/checks/integration receipt govern; no authority, Daily, production or external actions.
+- **SOURCE-ONLY 2026-10-14:** native rev90: Codex closeout COMPLETE_LOCAL (`4b93818c`); prior scopes superseded. PNJ/FPT unadmitted; Oct13 seals unchanged. Exact integration receipt/release gate; no authority, Daily, production or external actions.
 - **RELEASED — [unlock](current_financial_valuation_input_unlock_v1_contract.md):** PR133; six H1 ratios; proxy shares.
 - **COMPLETE — [root hub V3](root_hub_dependency_reduction_v3_contract.md):** PR131 merged `d11b101`.
 - **COMPLETE — [E6 financial seams](e6_financial_extraction_admission_boundary_contract.md):** row/envelope/status owners.
