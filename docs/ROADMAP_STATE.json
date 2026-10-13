@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 65,
+    "revision": 66,
     "history": [
       {
         "operation": "INIT",
@@ -5065,6 +5065,17 @@
         "agent": "Codex",
         "observed_head": "710ec6c88c958625a0be90a3a0822f8abdbf8e14",
         "revision": 65
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261013_HANDOFF_JOURNAL_IDENTITY_CORRECTIVE",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "77ee3915f728c863c340d6177ce9c7e6f6f76b98",
+        "owner_note": "Same Owner-authorized October13 journal correction locally complete: 54 handoff tests and 272 focused Owner/journal/replay/structural/cold-import/offline tests PASS, strict completed-source local_only and original package/sourcefiles immutability PASS; only verified return metadata changes, frozen/import/dependency invariants preserved. All exact-head hosted jobs and native premerge receipt remain mandatory.",
+        "agent": "Codex",
+        "observed_head": "2655341fd3c4196978660b1c241bcf53063af6a8",
+        "revision": 66
       }
     ],
     "lanes": [
@@ -6099,7 +6110,7 @@
           "strict-completed-replay-immutability",
           "exact-head-hosted-ci"
         ],
-        "state": "REVIEW_READY",
+        "state": "COMPLETE_LOCAL",
         "checkpoint": "77ee3915f728c863c340d6177ce9c7e6f6f76b98",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -6123,6 +6134,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "77ee3915f728c863c340d6177ce9c7e6f6f76b98",
             "owner_note": "Owner-authorized same October13 journal corrective checkpoint: 54 exact handoff cases PASS including real verified build into COMPLETE journal and stable remote replay; package/publisher/source bytes and frozen/import invariants unchanged. Broader local and exact-head hosted checks remain unwaived pending release gates."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261013_HANDOFF_JOURNAL_IDENTITY_CORRECTIVE",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "77ee3915f728c863c340d6177ce9c7e6f6f76b98",
+            "owner_note": "Same Owner-authorized October13 journal correction locally complete: 54 handoff tests and 272 focused Owner/journal/replay/structural/cold-import/offline tests PASS, strict completed-source local_only and original package/sourcefiles immutability PASS; only verified return metadata changes, frozen/import/dependency invariants preserved. All exact-head hosted jobs and native premerge receipt remain mandatory."
           }
         ]
       }
