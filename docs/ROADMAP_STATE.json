@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 64,
+    "revision": 65,
     "history": [
       {
         "operation": "INIT",
@@ -5054,6 +5054,17 @@
         "agent": "Codex",
         "observed_head": "dc9d5cfefd2b8d3d9dcfd4d792ce051ca2f0af18",
         "revision": 64
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261013_HANDOFF_JOURNAL_IDENTITY_CORRECTIVE",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "77ee3915f728c863c340d6177ce9c7e6f6f76b98",
+        "owner_note": "Owner-authorized same October13 journal corrective checkpoint: 54 exact handoff cases PASS including real verified build into COMPLETE journal and stable remote replay; package/publisher/source bytes and frozen/import invariants unchanged. Broader local and exact-head hosted checks remain unwaived pending release gates.",
+        "agent": "Codex",
+        "observed_head": "710ec6c88c958625a0be90a3a0822f8abdbf8e14",
+        "revision": 65
       }
     ],
     "lanes": [
@@ -6088,8 +6099,8 @@
           "strict-completed-replay-immutability",
           "exact-head-hosted-ci"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "77ee3915f728c863c340d6177ce9c7e6f6f76b98",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -6104,6 +6115,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Same October13 incident source repair: carry already-verified build identity into first COMPLETE journal; additive verifier return metadata and regression only, all original payload bytes/identities unchanged."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261013_HANDOFF_JOURNAL_IDENTITY_CORRECTIVE",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "77ee3915f728c863c340d6177ce9c7e6f6f76b98",
+            "owner_note": "Owner-authorized same October13 journal corrective checkpoint: 54 exact handoff cases PASS including real verified build into COMPLETE journal and stable remote replay; package/publisher/source bytes and frozen/import invariants unchanged. Broader local and exact-head hosted checks remain unwaived pending release gates."
           }
         ]
       }
