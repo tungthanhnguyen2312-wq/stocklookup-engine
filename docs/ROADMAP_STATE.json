@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 56,
+    "revision": 57,
     "history": [
       {
         "operation": "INIT",
@@ -4969,6 +4969,17 @@
         "agent": "Codex",
         "observed_head": "2767f4346d578dcae59f52952e2e8511c3b9a730",
         "revision": 56
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
+        "owner_note": "Clean checkpoint343f4371: 54 handoff path/remote/crash tests,347 Owner/M1/legacy regressions,846 structural/import/native tests, actual retained M1 local_only with sealed bytes unchanged; independent semantic review PASS.",
+        "agent": "Codex",
+        "observed_head": "cb3ca7b36d269f748d42e2bd7aef3c2baacdf470",
+        "revision": 57
       }
     ],
     "lanes": [
@@ -5909,8 +5920,8 @@
           "structural-import",
           "exact-head-hosted-ci"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -5925,6 +5936,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Execute authorized bounded October 13 handoff validation and publication replay corrective; preserve all sealed analytics."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
+            "owner_note": "Clean checkpoint343f4371: 54 handoff path/remote/crash tests,347 Owner/M1/legacy regressions,846 structural/import/native tests, actual retained M1 local_only with sealed bytes unchanged; independent semantic review PASS."
           }
         ]
       }
