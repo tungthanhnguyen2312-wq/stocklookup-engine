@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 57,
+    "revision": 58,
     "history": [
       {
         "operation": "INIT",
@@ -4980,6 +4980,17 @@
         "agent": "Codex",
         "observed_head": "cb3ca7b36d269f748d42e2bd7aef3c2baacdf470",
         "revision": 57
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
+        "owner_note": "Bounded source corrective locally complete at343f4371; actual retained artifact validates with source bytes unchanged and zero Git mutation; release remains gated on exact hostedCI and native receipt.",
+        "agent": "Codex",
+        "observed_head": "efc483af0555666a6437dcef4ad987fb31b8cdd2",
+        "revision": 58
       }
     ],
     "lanes": [
@@ -5920,7 +5931,7 @@
           "structural-import",
           "exact-head-hosted-ci"
         ],
-        "state": "REVIEW_READY",
+        "state": "COMPLETE_LOCAL",
         "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -5944,6 +5955,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
             "owner_note": "Clean checkpoint343f4371: 54 handoff path/remote/crash tests,347 Owner/M1/legacy regressions,846 structural/import/native tests, actual retained M1 local_only with sealed bytes unchanged; independent semantic review PASS."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
+            "owner_note": "Bounded source corrective locally complete at343f4371; actual retained artifact validates with source bytes unchanged and zero Git mutation; release remains gated on exact hostedCI and native receipt."
           }
         ]
       }
