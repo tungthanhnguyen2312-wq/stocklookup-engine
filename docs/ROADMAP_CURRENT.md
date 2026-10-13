@@ -1,7 +1,7 @@
 # Stock Lookup — Current Roadmap
 
 History: [ROADMAP.md](ROADMAP.md); execution: ROADMAP_STATE.json.
-Base/main `23da9d84da94ad91ebcd8617b3b8a453b5a6baab`.
+Observed base/main 2026-10-14 `bd71cb23013f0175cca22bad7df8632be65e8cad`.
 Nothing below auto-starts; native standing admission required (AI_RULES 11).
 Facts: [ACTIVE_STATE.md](ACTIVE_STATE.md).
 
@@ -9,6 +9,7 @@ Facts: [ACTIVE_STATE.md](ACTIVE_STATE.md).
 
 [Scope](parallel_domain_development_control_plane_v1_contract.md): disjoint native lanes;
 Owner merge gate. PR133 released; post-merge CI PASS (38318598892).
+2026-10-14 Owner source lanes, native rev75: Codex CI COMPLETE_LOCAL; Claude Wave2/Grok PhaseB ACTIVE. No authority/runtime/external actions; exact integration receipt required.
 V3 PR131 merged `d11b101`; V2 PR130 merged `d53999b`.
 E5 PR127 merged `70fbba9`; post-merge CI PASS (38190156979).
 E4 PR126 merged `e9ee2fe`; four post-merge jobs PASS (38186488312).
@@ -43,9 +44,7 @@ The campaign authorizes no Daily; October 8 Owner completion is recorded separat
 The prior operational gate `FIRST_REAL_POST_RELEASE_CAPTURE_ACCEPTANCE` remains RECORDED
 for October 5; the new analytical checkpoint does not reopen that gate.
 
-Completed research foundations remain non-voting; authority, measurements and their retained
-contracts are indexed in ACTIVE_STATE: decision-intelligence closure, portfolio workbench,
-evidence packet V2, outcome review, historical panel and freshness contract.
+Completed research foundations remain non-voting; contracts/measurements are indexed in ACTIVE_STATE.
 None starts a successor or supplies capital decisions.
 
 The Forex idea bank is not a roadmap entry.
@@ -75,8 +74,8 @@ These advance by accumulating real sessions, not by implementation:
 
 ## AFTER FIRST-REAL ACCEPTANCE — candidates, bounded admission required
 
-1. **Record the first-real result** — done in this control plane (docs only; no runtime change). Phase B is not started. Phase C resource architecture is released above.
-2. **Control-plane simplification Phase B** (not started): move or archive historical narrative out of the default
+1. **Record the first-real result** — done in this control plane (docs only; no runtime change). Phase C resource architecture is released above.
+2. **Control-plane simplification Phase B** (native source-only ACTIVE): move or archive historical narrative out of the default
    path (`STATE.md` / `DECISIONS.md` / `ROADMAP.md` dated sections), keep every machine marker, parser and
    `ROADMAP_STATE.json` contract working, update the drift/governance tests in the same change. Preserve history.
 3. **Simplification Phase C** (released): measured allocation causes and immutable

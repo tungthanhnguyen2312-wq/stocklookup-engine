@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 67,
+    "revision": 75,
     "history": [
       {
         "operation": "INIT",
@@ -5087,6 +5087,85 @@
         "agent": "Codex",
         "observed_head": "2e696538308a1c177abc9d94c4b987f627ab2a63",
         "revision": 67
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+        "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone.",
+        "agent": "Codex",
+        "observed_head": "5ef0667565a285ecdab9ed100b14ac2730cf0f13",
+        "revision": 68
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone.",
+        "agent": "Codex",
+        "observed_head": "5ef0667565a285ecdab9ed100b14ac2730cf0f13",
+        "revision": 69
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "SOURCE_ROOT_DEPENDENCY_SIMPLIFICATION_WAVE2_20261014",
+        "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone.",
+        "agent": "Codex",
+        "observed_head": "5ef0667565a285ecdab9ed100b14ac2730cf0f13",
+        "revision": 70
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "SOURCE_ROOT_DEPENDENCY_SIMPLIFICATION_WAVE2_20261014",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone.",
+        "agent": "Codex",
+        "observed_head": "5ef0667565a285ecdab9ed100b14ac2730cf0f13",
+        "revision": 71
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "CONTROL_PLANE_SIMPLIFICATION_PHASE_B_20261014",
+        "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone.",
+        "agent": "Codex",
+        "observed_head": "5ef0667565a285ecdab9ed100b14ac2730cf0f13",
+        "revision": 72
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CONTROL_PLANE_SIMPLIFICATION_PHASE_B_20261014",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone.",
+        "agent": "Codex",
+        "observed_head": "5ef0667565a285ecdab9ed100b14ac2730cf0f13",
+        "revision": 73
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
+        "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone. Validated local checkpoint only: 156 hermetic focused/consumer tests plus34 subtests, 3 read-only retained compatibility tests,132 structural/import tests, compile/cold imports, architecture ratchet/diff/native lane checks PASS. Retained v1 identity replay PASS; PNJ/FPT candidates remain unadmitted; existing frozen registry/launcher/candidate bytes unchanged. No source registry/authority promotion or sealed October13 writes. Codex corrective changes exactly current_corporate_event_context.py and tests/test_current_corporate_event_context.py; shared-file leases remain unused in the source lane.",
+        "agent": "Codex",
+        "observed_head": "5ef0667565a285ecdab9ed100b14ac2730cf0f13",
+        "revision": 74
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
+        "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone. Validated local checkpoint only: 156 hermetic focused/consumer tests plus34 subtests, 3 read-only retained compatibility tests,132 structural/import tests, compile/cold imports, architecture ratchet/diff/native lane checks PASS. Retained v1 identity replay PASS; PNJ/FPT candidates remain unadmitted; existing frozen registry/launcher/candidate bytes unchanged. No source registry/authority promotion or sealed October13 writes. Codex corrective changes exactly current_corporate_event_context.py and tests/test_current_corporate_event_context.py; shared-file leases remain unused in the source lane.",
+        "agent": "Codex",
+        "observed_head": "5ef0667565a285ecdab9ed100b14ac2730cf0f13",
+        "revision": 75
       }
     ],
     "lanes": [
@@ -6164,6 +6243,198 @@
           }
         ],
         "release_sha": "bd71cb23013f0175cca22bad7df8632be65e8cad"
+      },
+      {
+        "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+        "responsible_agent": "Codex",
+        "branch": "fix/ci-temporal-corrective-20261014",
+        "worktree": "C:\\Projects\\StockLookup\\ci-temporal-corrective-20261014",
+        "base_sha": "bd71cb23013f0175cca22bad7df8632be65e8cad",
+        "domain": "corporate-intelligence-qualification-knowledge-time",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "current_corporate_event_context.py",
+          "tests/test_current_corporate_event_context.py",
+          "config/repository_layout.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/ROADMAP_CURRENT.md"
+        ],
+        "shared_paths": [
+          "config/repository_layout.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/ROADMAP_CURRENT.md"
+        ],
+        "dependencies": [],
+        "provides": {
+          "current_corporate_event_context": "v1-additive-explicit-known-at-qualification"
+        },
+        "consumes": {
+          "current_official_event_context": "v1",
+          "integrated_decision_cutoff": "15:00+07:00"
+        },
+        "required_checks": [
+          "focused-corporate-event-and-consumer-tests",
+          "business-update-candidate-authority-regressions",
+          "cold-import-and-compile",
+          "repository-layout-and-architecture",
+          "sealed-artifacts-unchanged",
+          "native-lane-check",
+          "diff-check"
+        ],
+        "lease_note": "Codex integration owner alone may update these exact files: config/repository_layout.json only for the three frozen Wave 2 relocation mappings after source/consumer review; docs/ACTIVE_STATE.md and docs/ROADMAP_CURRENT.md only to reflect this Owner source-only admission and integration gates. No baseline repin, runtime/authority change, successor or launcher edit. Claude/Grok may not edit them.",
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
+            "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone. Validated local checkpoint only: 156 hermetic focused/consumer tests plus34 subtests, 3 read-only retained compatibility tests,132 structural/import tests, compile/cold imports, architecture ratchet/diff/native lane checks PASS. Retained v1 identity replay PASS; PNJ/FPT candidates remain unadmitted; existing frozen registry/launcher/candidate bytes unchanged. No source registry/authority promotion or sealed October13 writes. Codex corrective changes exactly current_corporate_event_context.py and tests/test_current_corporate_event_context.py; shared-file leases remain unused in the source lane."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CI_CORPORATE_QUALIFICATION_KNOWLEDGE_TIME_CORRECTIVE_20261014",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "1659d64388314a81be5508903271b3ee0e3c8fd1",
+            "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone. Validated local checkpoint only: 156 hermetic focused/consumer tests plus34 subtests, 3 read-only retained compatibility tests,132 structural/import tests, compile/cold imports, architecture ratchet/diff/native lane checks PASS. Retained v1 identity replay PASS; PNJ/FPT candidates remain unadmitted; existing frozen registry/launcher/candidate bytes unchanged. No source registry/authority promotion or sealed October13 writes. Codex corrective changes exactly current_corporate_event_context.py and tests/test_current_corporate_event_context.py; shared-file leases remain unused in the source lane."
+          }
+        ]
+      },
+      {
+        "milestone_id": "SOURCE_ROOT_DEPENDENCY_SIMPLIFICATION_WAVE2_20261014",
+        "responsible_agent": "Claude",
+        "branch": "refactor/source-simplification-wave2-20261014",
+        "worktree": "C:\\Projects\\StockLookup\\source-simplification-wave2-20261014",
+        "base_sha": "bd71cb23013f0175cca22bad7df8632be65e8cad",
+        "domain": "source-root-dependency-wave2-tactical-cohort",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "market_feature_store_v1.py",
+          "strategy_framework.py",
+          "momentum_screening_v1.py",
+          "stocklookup_core/tactical/market_feature_store_v1.py",
+          "stocklookup_core/tactical/strategy_framework.py",
+          "stocklookup_core/tactical/momentum_screening_v1.py",
+          "tools/build_phase3_feature_store.py",
+          "tools/run_phase4b_momentum.py",
+          "tests/test_market_feature_store_v1.py",
+          "tests/test_strategy_framework.py",
+          "tests/test_momentum_screening_v1.py",
+          "tests/fixtures/source_root_dependency_wave2_relocations.json",
+          "tests/test_source_root_dependency_wave2_layout.py",
+          "docs/source_root_dependency_wave2_contract.md"
+        ],
+        "shared_paths": [],
+        "dependencies": [],
+        "provides": {
+          "tactical_wave2_relocation": "v1-three-modules-source-only"
+        },
+        "consumes": {
+          "repository_layout": "v1-owner-exact-relocation-review"
+        },
+        "required_checks": [
+          "cohort-behavior-tests",
+          "exact-import-consumer-closure",
+          "cold-import-and-compile",
+          "repository-layout-and-architecture-with-owner-manifest",
+          "frozen-launcher-pins-unchanged",
+          "native-lane-check",
+          "diff-check"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "SOURCE_ROOT_DEPENDENCY_SIMPLIFICATION_WAVE2_20261014",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone."
+          }
+        ]
+      },
+      {
+        "milestone_id": "CONTROL_PLANE_SIMPLIFICATION_PHASE_B_20261014",
+        "responsible_agent": "Grok",
+        "branch": "docs/control-plane-phase-b-20261014",
+        "worktree": "C:\\Projects\\StockLookup\\control-plane-phase-b-20261014",
+        "base_sha": "bd71cb23013f0175cca22bad7df8632be65e8cad",
+        "domain": "historical-control-plane-documentation-phase-b",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "docs/STATE.md",
+          "docs/DECISIONS.md",
+          "docs/ROADMAP.md",
+          "docs/HISTORICAL_INDEX.md",
+          "docs/archive/control-plane/STATE_PRE_PHASE_B_20261014.md",
+          "docs/archive/control-plane/DECISIONS_PRE_PHASE_B_20261014.md",
+          "docs/archive/control-plane/ROADMAP_PRE_PHASE_B_20261014.md",
+          "tools/handoff.py",
+          "tests/test_active_control_plane.py",
+          "tests/test_governance_tools.py",
+          "tests/test_kbs_trading_value_coverage.py",
+          "docs/internal/CONTROL_PLANE_SIMPLIFICATION_PHASE_B_ACCEPTANCE_20261014.md"
+        ],
+        "shared_paths": [],
+        "dependencies": [],
+        "provides": {
+          "historical_control_plane_navigation": "v1-preserved-history-compatible-markers"
+        },
+        "consumes": {
+          "roadmap_execution_state": "1.0.0-unchanged",
+          "historical_handoff_fields": "v1-unchanged"
+        },
+        "required_checks": [
+          "historical-byte-marker-invariant-roundtrip",
+          "historical-consumer-and-governance-tests",
+          "handoff-ordinary-and-historical-parity",
+          "native-roadmap-and-control-plane-tests",
+          "repository-layout-and-compile",
+          "native-lane-check",
+          "diff-check"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CONTROL_PLANE_SIMPLIFICATION_PHASE_B_20261014",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-10-14, CI_TEMPORAL_CORRECTIVE_AND_THREE_LANE_ADMISSION_20261014: The Owner explicitly authorizes three disjoint SOURCE-ONLY development lanes: Codex: Corporate Intelligence qualification and knowledge-time corrective; Claude Code: Source/root/dependency simplification Wave 2; Grok: Control-plane Simplification Phase B. No authority promotion, Daily execution, production writes, push, merge or deploy is authorized. Freeze exact bounded scopes and required checks; existing bound Codex integration identity; native exact-file leases only; preserve sealed October 13 artifacts; no next milestone."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",

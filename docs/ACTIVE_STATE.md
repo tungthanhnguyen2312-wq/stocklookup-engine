@@ -1,6 +1,6 @@
 # Stock Lookup — Active State
 
-Base/main: `23da9d84da94ad91ebcd8617b3b8a453b5a6baab`.
+Observed base/main 2026-10-14: `bd71cb23013f0175cca22bad7df8632be65e8cad`.
 PR133 released; post-merge CI PASS (38318598892). E0–E6 released.
 Verify live main: `git fetch origin main` or `git ls-remote origin refs/heads/main`; **local** remote-tracking refs may be stale.
 ## 0. How this file relates to the others
@@ -28,9 +28,8 @@ legacy prose recency does not resolve conflicts (§6).
 
 Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
 **BLOCKED**, **DEFERRED**, **HISTORICAL**.
-
 ## 1. The operational gate
-- **COMPLETE LOCAL — [development lanes](parallel_domain_development_control_plane_v1_contract.md):** review gate; no merge/runtime authority.
+- **SOURCE-ONLY 2026-10-14:** native rev75: Codex COMPLETE_LOCAL (`1659d643`), Claude/Grok ACTIVE. PNJ/FPT unadmitted; Oct13 seals unchanged. Exact scopes/checks/integration receipt govern; no authority, Daily, production or external actions.
 - **RELEASED — [unlock](current_financial_valuation_input_unlock_v1_contract.md):** PR133; six H1 ratios; proxy shares.
 - **COMPLETE — [root hub V3](root_hub_dependency_reduction_v3_contract.md):** PR131 merged `d11b101`.
 - **COMPLETE — [E6 financial seams](e6_financial_extraction_admission_boundary_contract.md):** row/envelope/status owners.
@@ -287,30 +286,25 @@ Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
   the R1–R7 program closeouts, Vnstock operation and every dated section of the giant narrative files.
 
 ## 7. DEFERRED
-
-- Control-plane simplification **Phase B/C** (archive/move of history, runtime simplification): defined
-  in [ROADMAP_CURRENT.md](ROADMAP_CURRENT.md), **not authorized, not started**.
+- Further control-plane/runtime work is **not authorized, not started**. Exact Phase B admission is in §1; Phase C release scope is unchanged.
 - R7 authority promotion (`AUTHORITY_PROMOTION_PENDING_EVIDENCE_OR_OWNER_APPROVAL`).
 - Any later analytical milestone, new provider, new authority, or calibration use of learning outputs.
 - Worktree pruning (186 worktrees listed at last count) and artifact/scratch cleanup beyond what the owner approved.
 
 ## 8. Actual blockers right now
-
-1. The 2026-10-05 Owner Daily is complete. No additional documented blocker is currently known
-   for that session. A later ordinary Daily must still pass at launch: every runtime, evidence,
-   session and window gate (Phase A/B, calendar, credentials, repository preflight, runtime/trusted release)
-   still applies.
-2. A later ordinary Daily still needs a fresh `OWNER_DAILY_HOST_PREFLIGHT_V1` = **READY**. The
-   post-closeout observation was **BLOCKED**: writers `WRITER_STATE_UNKNOWN` (one encoded PowerShell
-   child of the IDE; `active_writers` empty) and physical memory **AMBER** (~6.0 GiB available against
-   the 6 GiB green band). Commit and disk were READY. Thresholds are unchanged. Close IDEs and other
-   heavy processes, then re-run the preflight. **AMBER or BLOCKED must not launch.**
+1. October 5 Daily is complete. No additional documented blocker is currently known for that session.
+   Later Daily must still pass at launch: runtime/evidence/session/window, calendar, credentials,
+   repository preflight and runtime/trusted release gates (Phase A/B).
+2. Fresh `OWNER_DAILY_HOST_PREFLIGHT_V1` **READY** required. Historical closeout: **BLOCKED**,
+   `WRITER_STATE_UNKNOWN` (IDE PowerShell child; `active_writers` empty), memory **AMBER**
+   (~6.0 GiB; green floor6 GiB); commit/disk READY. Thresholds unchanged. Close heavy apps,
+   re-run preflight. **AMBER or BLOCKED must not launch.**
 
 ## 9. Next action
 
-[Development lanes](parallel_domain_development_control_plane_v1_contract.md): review PR,
-one feature PR; stop at Owner merge gate. Queue empty. Daily requires fresh READY/session
-gates. Claude/Grok prototypes are experiments, not admitted lanes. No cleanup.
+[Native lanes](parallel_domain_development_control_plane_v1_contract.md): clean checkpoints,
+required checks, exact integration plan/receipt and isolated source/frozen review. Queue empty;
+no next milestone, cleanup or external actions. Daily requires separate authority and READY/session gates.
 
 ## 10. Owner approvals that remain open
 
