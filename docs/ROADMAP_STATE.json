@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 54,
+    "revision": 55,
     "history": [
       {
         "operation": "INIT",
@@ -4950,6 +4950,14 @@
         "agent": "Codex",
         "observed_head": "c90d20e6d26238bfc4fbea636c99c94538dca3ce",
         "revision": 54
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+        "owner_note": "Owner authorizes complete October 13 P0 recovery including bounded corrective, tests, push, PR merge after mandatory checks, completed-session publication replay only; no canonical Daily rerun.",
+        "agent": "Codex",
+        "observed_head": "de3cd460bfbcef150d8ef1d7ed50e4dc7fc89fe9",
+        "revision": 55
       }
     ],
     "lanes": [
@@ -5857,6 +5865,48 @@
           }
         ],
         "release_sha": "90188187e2c4a954b63ca2b877e418cd7d6c5784"
+      },
+      {
+        "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+        "responsible_agent": "Codex",
+        "branch": "fix/daily-20261013-handoff-route",
+        "worktree": "C:/Projects/StockLookup/daily-20261013-handoff-route",
+        "base_sha": "1a10bf60b24e7e4a62694b22a4a4e678cce87776",
+        "domain": "ai-handoff-publication-recovery",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "ai_handoff_publication.py",
+          "tests/test_ai_handoff_publication.py",
+          "docs/daily_20261013_handoff_route_recovery_contract.md",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "shared_paths": [
+          "docs/ACTIVE_STATE.md"
+        ],
+        "lease_note": "Owner explicitly authorizes October 13 P0 diagnosis, source corrective, native release and completed-session publication recovery; exact compact active-state incident update only.",
+        "dependencies": [],
+        "provides": {
+          "ai_handoff_path_validation": "v2-compatible-contextual-route-validation"
+        },
+        "consumes": {
+          "sealed_daily_integrated_decision_brief": "v1-unchanged"
+        },
+        "required_checks": [
+          "incident-path-safety",
+          "owner-workflow-regressions",
+          "offline-strict-m1",
+          "structural-import",
+          "exact-head-hosted-ci"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner authorizes complete October 13 P0 recovery including bounded corrective, tests, push, PR merge after mandatory checks, completed-session publication replay only; no canonical Daily rerun.",
+          "integration_agent": "Codex"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Codex",
