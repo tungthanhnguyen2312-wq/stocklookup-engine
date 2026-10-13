@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 58,
+    "revision": 59,
     "history": [
       {
         "operation": "INIT",
@@ -4991,6 +4991,17 @@
         "agent": "Codex",
         "observed_head": "efc483af0555666a6437dcef4ad987fb31b8cdd2",
         "revision": 58
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
+        "owner_note": "Hosted exactHEAD CI found only compact control-plane documentation byte-budget overflow; repair admitted ACTIVE_STATE note without loosening contract or changing implementation.",
+        "agent": "Codex",
+        "observed_head": "26f63f0c3731a3c28c6a9b67bb93923c9a01c1a1",
+        "revision": 59
       }
     ],
     "lanes": [
@@ -5931,7 +5942,7 @@
           "structural-import",
           "exact-head-hosted-ci"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "ACTIVE",
         "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -5963,6 +5974,14 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
             "owner_note": "Bounded source corrective locally complete at343f4371; actual retained artifact validates with source bytes unchanged and zero Git mutation; release remains gated on exact hostedCI and native receipt."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "343f4371a32d3e6ae78c74475529b09675194a38",
+            "owner_note": "Hosted exactHEAD CI found only compact control-plane documentation byte-budget overflow; repair admitted ACTIVE_STATE note without loosening contract or changing implementation."
           }
         ]
       }
