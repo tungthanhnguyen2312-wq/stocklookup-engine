@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 61,
+    "revision": 62,
     "history": [
       {
         "operation": "INIT",
@@ -5024,6 +5024,17 @@
         "agent": "Codex",
         "observed_head": "6a65c3bc881c606052db69646b6e74d5ba01458a",
         "revision": 61
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "483b83bb547058b01eeac3d36669e7e301561d6a",
+        "owner_note": "Owner-authorized PR143 merge ad8405b6; exact premerge483b83bb and postmergead8405b6 hostedCI all5 actual jobsSUCCESS, trees equal, valid native postmerge receipt; source corrective released, production permission remains separately scoped to completed October13 replay.",
+        "agent": "Codex",
+        "observed_head": "b1164db318f9ed4e964bc5b8dc0880f2cf4474ad",
+        "revision": 62
       }
     ],
     "lanes": [
@@ -5964,7 +5975,7 @@
           "structural-import",
           "exact-head-hosted-ci"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "483b83bb547058b01eeac3d36669e7e301561d6a",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -6020,8 +6031,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "483b83bb547058b01eeac3d36669e7e301561d6a",
             "owner_note": "Clean483b83bb locally complete including hosted-discovered documentation repair; no implementation changes since54/347/846 passes,12 additional active-control checks PASS; exact updatedHEAD CI and receipt still mandatory."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261013_END_TO_END_PUBLICATION_RECOVERY",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "483b83bb547058b01eeac3d36669e7e301561d6a",
+            "owner_note": "Owner-authorized PR143 merge ad8405b6; exact premerge483b83bb and postmergead8405b6 hostedCI all5 actual jobsSUCCESS, trees equal, valid native postmerge receipt; source corrective released, production permission remains separately scoped to completed October13 replay."
           }
-        ]
+        ],
+        "release_sha": "ad8405b6a41ce92a80b8a39698f514fed358913f"
       }
     ],
     "integration_agent": "Codex",
