@@ -1,7 +1,7 @@
-# Stock Lookup â€” Active State
+# Stock Lookup — Active State
 
 Observed base/main 2026-10-14: `f582bfab80dac6d206083a0bd4a0ba57db199691`.
-PR133 released; post-merge CI PASS (38318598892). E0â€“E6 released.
+PR145 released; all five post-merge CI jobs PASS (38491150319).
 Verify live main: `git fetch origin main` or `git ls-remote origin refs/heads/main`; **local** remote-tracking refs may be stale.
 ## 0. How this file relates to the others
 | Question | Answer lives in |
@@ -10,7 +10,7 @@ Verify live main: `git fetch origin main` or `git ls-remote origin refs/heads/ma
 | What is authoritative? | [AUTHORITY.md](AUTHORITY.md) + the controlling contract it cites |
 | What runs Daily? | [DAILY_PIPELINE.md](DAILY_PIPELINE.md) |
 | What happens next? | [ROADMAP_CURRENT.md](ROADMAP_CURRENT.md) |
-| What happened historically? | [HISTORICAL_INDEX.md](HISTORICAL_INDEX.md) â†’ legacy STATE / ROADMAP / DECISIONS / `internal/` |
+| What happened historically? | [HISTORICAL_INDEX.md](HISTORICAL_INDEX.md) → legacy STATE / ROADMAP / DECISIONS / `internal/` |
 
 **Authority by domain** (one rule, no ladder and no new authority layer; identical in `AGENTS.md`):
 - *Milestone execution state* (current / queued / blocked / startable, checkpoint verification):
@@ -24,30 +24,30 @@ Verify live main: `git fetch origin main` or `git ls-remote origin refs/heads/ma
   default current-state source. A compact view never overrides a recorded invariant: surface the conflict
   and obtain an explicit owner decision.
 Chat memory is not authority. Verify facts against governing sources, then correct this view;
-legacy prose recency does not resolve conflicts (Â§6).
+legacy prose recency does not resolve conflicts (§6).
 
 Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
 **BLOCKED**, **DEFERRED**, **HISTORICAL**.
 ## 1. The operational gate
-- **RELEASED / ACTIVE 2026-10-14:** PR145 released at 582bfab80dac6d206083a0bd4a0ba57db199691; all5 post-merge jobs PASS (38491150319). Native rev93 admits Codex lane STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION_20261014: six existing financial/valuation computation owners; exact path leases and output parity. Conditional validated source push/PR/merge authorized; no Daily, production or authority/evidence changes. PNJ/FPT unadmitted; Oct13 seals unchanged.
-- **RELEASED â€” [unlock](current_financial_valuation_input_unlock_v1_contract.md):** PR133; six H1 ratios; proxy shares.
-- **COMPLETE â€” [root hub V3](root_hub_dependency_reduction_v3_contract.md):** PR131 merged `d11b101`.
-- **COMPLETE â€” [E6 financial seams](e6_financial_extraction_admission_boundary_contract.md):** row/envelope/status owners.
-- **COMPLETE â€” [E4](e4_versioned_identity_safe_infrastructure_extraction_contract.md):** frozen V1; V2 offline.
-- **COMPLETE â€” [E2/E3](e2_e3_foundation_seams_and_dependency_untangling_contract.md):** registry/temporal seams.
-- **COMPLETE â€” [E1 evidence move](e1_official_exchange_evidence_package_migration_contract.md):** 13 modules to `stocklookup_core/evidence/`; no shim, Daily or authority change.
-- **COMPLETE â€” [E0](stocklookup_architecture_dependency_ratchet_and_daily_launch_guard_v1_contract.md):** PR123 merged `56cdc36`.
-- **COMPLETE â€” [Action Center cases](action_center_opportunity_cost_cases_consumer_v1_contract.md):** PR119, four post-merge jobs PASS (38105025004); offline/non-voting.
-- **COMPLETE â€” [capacity Phase 1](capacity_recovery_phase1_contract.md):** PR99 merged
+- **RELEASED / ACTIVE 2026-10-14:** PR145 released at `f582bfab80dac6d206083a0bd4a0ba57db199691`; all five post-merge jobs PASS (38491150319). Native rev93 admits Codex lane `STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION_20261014`: six existing financial/valuation computation owners, exact leases and output parity. Conditional validated source push/PR/merge authorized; no Daily, production or authority/evidence changes. PNJ/FPT unadmitted; Oct13 seals unchanged.
+- **RELEASED — [unlock](current_financial_valuation_input_unlock_v1_contract.md):** PR133; six H1 ratios; proxy shares.
+- **COMPLETE — [root hub V3](root_hub_dependency_reduction_v3_contract.md):** PR131 merged `d11b101`.
+- **COMPLETE — [E6 financial seams](e6_financial_extraction_admission_boundary_contract.md):** row/envelope/status owners.
+- **COMPLETE — [E4](e4_versioned_identity_safe_infrastructure_extraction_contract.md):** frozen V1; V2 offline.
+- **COMPLETE — [E2/E3](e2_e3_foundation_seams_and_dependency_untangling_contract.md):** registry/temporal seams.
+- **COMPLETE — [E1 evidence move](e1_official_exchange_evidence_package_migration_contract.md):** 13 modules to `stocklookup_core/evidence/`; no shim, Daily or authority change.
+- **COMPLETE — [E0](stocklookup_architecture_dependency_ratchet_and_daily_launch_guard_v1_contract.md):** PR123 merged `56cdc36`.
+- **COMPLETE — [Action Center cases](action_center_opportunity_cost_cases_consumer_v1_contract.md):** PR119, four post-merge jobs PASS (38105025004); offline/non-voting.
+- **COMPLETE — [capacity Phase 1](capacity_recovery_phase1_contract.md):** PR99 merged
   `168e0f7`, post-merge CI 37893984528 success; zero production reclaim/activation.
-- **COMPLETE â€” Vault V1:** PR97 merged `3f3d4fe`; offline/opt-in, 77 candidates,
+- **COMPLETE — Vault V1:** PR97 merged `3f3d4fe`; offline/opt-in, 77 candidates,
   zero deletion authority; C retention/runtime recovery still gated. Queue empty.
   [Contract and acceptance](vault_incremental_snapshot_contract.md).
-- **COMPLETE â€” economics evidence:** PR96 `9db35f1`.
+- **COMPLETE — economics evidence:** PR96 `9db35f1`.
   Offline, opt-in, non-voting PNJ/PVD/FPT matrix: exact observations versus interpretation;
   gaps UNKNOWN, no normalized economics or strict valuation promotion. No Daily/deployment.
   [Contract and acceptance](long_term_company_economics_evidence_contract.md).
-- **HOST-LOCAL â€” October 8 Owner Daily completed; Macro live acceptance independently verified:**
+- **HOST-LOCAL — October 8 Owner Daily completed; Macro live acceptance independently verified:**
   `MACRO_REGIME_20261008_LIVE_ACCEPTED`. Operation
   `daily_research_session_operation:537cda6b2e7085d1461d925c7f342cf5e870feca41abb6d5ecaccd71f7262a98`,
   Macro `current_macro_regime:e2a1a64e1a41dd50b5aa66016fa72bfff9fd7da049528d77003cba117447b541`,
@@ -55,11 +55,11 @@ Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
   packet `current_research_decision_packet:c4fc0700eddfa04d281722ddb15ba0e6f10a8e15b0eaf460a48c9be1952908f0`.
   This supersedes the pending-acceptance wording below. No further Macro corrective;
   Macro authority and immutable completed records are unchanged. This milestone runs no Daily.
-- **COMPLETE â€” opportunity cost (`PORTFOLIO_OPPORTUNITY_COST_COMPARATIVE_RESEARCH_V1`): offline opt-in hold/add/trim/alternative/cash research cases; no winner, score, size or return. No successor.** Macro corrective: Daily/canonical packet/AI/cockpit wired; actual cutoff/freshness checked; live acceptance pending. SBV UNKNOWN. [Contract](macro_market_regime_decision_context_contract.md). QNS detail resolver (`QNS_2026_H1_OFFICIAL_DETAIL_RESOLVER_AND_FINANCIAL_EVIDENCE_V1`): one detail-page request rebound the same `www.qns.com.vn` consolidated PDF (SHA `5a06a40fâ€¦`, no second download, no new OCR). Equity 10,647,823,148,609 VND remains the only qualified H1 fact; other priority fields stay blocked on damaged headers. No earnings component. Strict share/valuation 0. The closed triad (`VNM_QNS_POW_CURRENT_OFFICIAL_FINANCIAL_EVIDENCE_ACQUISITION_V1`) still stands:** Reviewed consolidated 2026-H1 statements, fixed OCR profile, known 2026-10-08 (excluded from completed October 7): VNM cash 4,535,672,366,831 VND (retained source, zero network, page 7 line 110); QNS equity 10,647,823,148,609 VND (owner-authorized indexâ†’detail pageâ†’one PDF, page 7 line 400). Other VNM/QNS fields stay blocked (damaged headers incl. `Â²0Â²6`, dash artefact, 2026 template rows). POW `APPROVED_ROUTE_BLOCKED` (seeded index 404). 5 HTTP requests of 12. Debt components require a literal loan label. Strict share/valuation 0. [Campaign](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261008.md).
-- **COMPLETE â€” FPT FY2025 audited cash-flow line 03 Provisions 651,406,282,654 VND is historical earnings-quality context (`FY2025`), known 2026-10-08. It is not current H1 evidence, normalized EPS, or a valuation input. Superscript normalization is `SOURCE_FAITHFUL_NORMALIZATION_NOT_YET_PROVABLE`.** Prior retained H1 provision components (PNJ 2,667,248,523,366 VND; VRE âˆ’7,066 million VND) and VRE cash/equity/OCF stay qualified; total-asset rows require a literal total label. Released PR87 (merge 2b6208a) and PR88 (merge 559ff7a); NVL assurance released in PR86. Prior cash-flow/balance qualification: PNJ FY2025 operating flow plus PVD assets/equity added; annual overlay10 fields. FPT annual revenue/equity added from auditor-backed English source; Q2 assurance remains absent. PNJ H1 and PVD cash-flow numeric ambiguity remain blocked. Annual baseline94, current official fields9 and strict share/valuation0 unchanged. [Campaign](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261008.md).
+- **COMPLETE — opportunity cost (`PORTFOLIO_OPPORTUNITY_COST_COMPARATIVE_RESEARCH_V1`): offline opt-in hold/add/trim/alternative/cash research cases; no winner, score, size or return. No successor.** Macro corrective: Daily/canonical packet/AI/cockpit wired; actual cutoff/freshness checked; live acceptance pending. SBV UNKNOWN. [Contract](macro_market_regime_decision_context_contract.md). QNS detail resolver (`QNS_2026_H1_OFFICIAL_DETAIL_RESOLVER_AND_FINANCIAL_EVIDENCE_V1`): one detail-page request rebound the same `www.qns.com.vn` consolidated PDF (SHA `5a06a40f…`, no second download, no new OCR). Equity 10,647,823,148,609 VND remains the only qualified H1 fact; other priority fields stay blocked on damaged headers. No earnings component. Strict share/valuation 0. The closed triad (`VNM_QNS_POW_CURRENT_OFFICIAL_FINANCIAL_EVIDENCE_ACQUISITION_V1`) still stands:** Reviewed consolidated 2026-H1 statements, fixed OCR profile, known 2026-10-08 (excluded from completed October 7): VNM cash 4,535,672,366,831 VND (retained source, zero network, page 7 line 110); QNS equity 10,647,823,148,609 VND (owner-authorized index→detail page→one PDF, page 7 line 400). Other VNM/QNS fields stay blocked (damaged headers incl. `²0²6`, dash artefact, 2026 template rows). POW `APPROVED_ROUTE_BLOCKED` (seeded index 404). 5 HTTP requests of 12. Debt components require a literal loan label. Strict share/valuation 0. [Campaign](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261008.md).
+- **COMPLETE — FPT FY2025 audited cash-flow line 03 Provisions 651,406,282,654 VND is historical earnings-quality context (`FY2025`), known 2026-10-08. It is not current H1 evidence, normalized EPS, or a valuation input. Superscript normalization is `SOURCE_FAITHFUL_NORMALIZATION_NOT_YET_PROVABLE`.** Prior retained H1 provision components (PNJ 2,667,248,523,366 VND; VRE −7,066 million VND) and VRE cash/equity/OCF stay qualified; total-asset rows require a literal total label. Released PR87 (merge 2b6208a) and PR88 (merge 559ff7a); NVL assurance released in PR86. Prior cash-flow/balance qualification: PNJ FY2025 operating flow plus PVD assets/equity added; annual overlay10 fields. FPT annual revenue/equity added from auditor-backed English source; Q2 assurance remains absent. PNJ H1 and PVD cash-flow numeric ambiguity remain blocked. Annual baseline94, current official fields9 and strict share/valuation0 unchanged. [Campaign](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261008.md).
 
-- **CURRENT FACT â€” HPG common-share observation:** audited FY2025 page 41 states 7,675,465,855 at December 31, 2025; later-known historical context only. July-2 quantity is listed shares. January 1â€“October 7 common-share continuity remains unproven; strict shares/valuation stay zero. [Campaign](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261008.md).
-- **CURRENT FACT â€” retained-evidence projection integration.** Owner-selected
+- **CURRENT FACT — HPG common-share observation:** audited FY2025 page 41 states 7,675,465,855 at December 31, 2025; later-known historical context only. July-2 quantity is listed shares. January 1–October 7 common-share continuity remains unproven; strict shares/valuation stay zero. [Campaign](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261008.md).
+- **CURRENT FACT — retained-evidence projection integration.** Owner-selected
   `CURRENT_OFFICIAL_EVIDENCE_PROJECTION_INTEGRATION_V1` was released in PR #76.
   Reviewed H1 context includes eight income fields across PNJ/VRE/PVD and one VRE
   reported disposal component. PVD's three USD fields remain source-currency context only,
@@ -69,52 +69,52 @@ Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
   context only; completed cutoff, annual metrics, shares and valuation eligibility stay fixed.
   Owner campaign delegation authorizes continued bounded evidence milestones; `queued_next=[]`.
   [Campaign results and remaining blockers](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261007.md).
-- **HOST-LOCAL â€” October 7 Daily completed.** Read-only owner journal verification records
+- **HOST-LOCAL — October 7 Daily completed.** Read-only owner journal verification records
   session `2026-10-07`, run `30e060d6e0f74ccb826e6f4bf5adba1e`, stage `COMPLETE`, no failure.
   This predates the later Phase-2 corrective. Campaign work ran no Daily, accessed no T0
   body and changed no genuine session/seal or Dashboard output.
-- **CURRENT FACT â€” Owner Daily Phase 2 (2026-10-07):** owner operational override
+- **CURRENT FACT — Owner Daily Phase 2 (2026-10-07):** owner operational override
   `OWNER_DAILY_PHASE2_TRUTHFUL_PROGRESS_AND_TERMINAL_CLEANUP_V2` (not a native milestone).
   Thirteen checkpoints and Vietnamese progress have no analytical authority; no
   Daily/rebuild/successor. [Acceptance](internal/owner_daily_progress_post_merge_acceptance.md#phase-2-v2-corrective--2026-10-07).
 
-- **CURRENT FACT â€” decision-intelligence closure.** `DECISION_INTELLIGENCE_COVERAGE_AND_CALIBRATION_CLOSURE_V1`
+- **CURRENT FACT — decision-intelligence closure.** `DECISION_INTELLIGENCE_COVERAGE_AND_CALIBRATION_CLOSURE_V1`
   joins the 1,683-name coverage index, historical panel, outcome review, v2 evidence packet and portfolio workbench. Authority effect
   `NONE / DECISION_INTELLIGENCE_RESEARCH_COVERAGE_AND_CALIBRATION_ONLY`. The optional
   CLI was deferred in that closure; the admitted inspection extends it offline. That closure job ran no 2026-10-07 Daily and created no new T0;
   the actual subsequent Daily completion is recorded above.
   [Closure](internal/DECISION_INTELLIGENCE_COVERAGE_AND_CALIBRATION_CLOSURE_20261007.md).
-- **CURRENT FACT â€” portfolio research workbench.** `PORTFOLIO_RESEARCH_DECISION_WORKBENCH_FOUNDATION_V1`
+- **CURRENT FACT — portfolio research workbench.** `PORTFOLIO_RESEARCH_DECISION_WORKBENCH_FOUNDATION_V1`
   counts opportunities (not owner exposure), overlap, and correlation comparable only on
   shared dates. [Opportunity-cost cases](portfolio_opportunity_cost_research_contract.md)
   add four independent lenses; no allocation, size, leverage, or order.
   [Workbench](internal/PORTFOLIO_RESEARCH_DECISION_WORKBENCH_FOUNDATION_20261006.md).
-- **CURRENT FACT â€” human/AI evidence packet.** `HUMAN_AI_DECISION_EVIDENCE_PACKET_CONVERGENCE_V2`
+- **CURRENT FACT — human/AI evidence packet.** `HUMAN_AI_DECISION_EVIDENCE_PACKET_CONVERGENCE_V2`
   adds a sectioned packet that points at the existing decision-packet identity. Measurements
   stay named. There is no buy score. AI narration does not receive numerical authority, and
   the capital decision stays human. No CLI was added.
   [Packet contract](internal/HUMAN_AI_DECISION_EVIDENCE_PACKET_CONVERGENCE_V2_20261006.md).
-- **CURRENT FACT â€” outcome calibration review.** `DECISION_OUTCOME_CALIBRATION_AND_FALSE_NEGATIVE_REVIEW_V1`
+- **CURRENT FACT — outcome calibration review.** `DECISION_OUTCOME_CALIBRATION_AND_FALSE_NEGATIVE_REVIEW_V1`
   reads retained forward feedback without mixing populations and without rewriting thresholds.
   A streamed recount of the 2026-10-06 feedback artifact found T5 9,590 mature rows,
   T10 5,823, and T20 16. Those figures differ from the earlier 10,338 / 6,544 / 16 reference
   where the status filter and session membership differ. October 5 and October 6 are not
   decision sessions in that artifact. Authority effect none.
   [Review and recount](internal/DECISION_OUTCOME_CALIBRATION_AND_FALSE_NEGATIVE_REVIEW_20261006.md).
-- **CURRENT FACT â€” historical temporal research panel.** `HISTORICAL_TEMPORAL_RESEARCH_PANEL_FOUNDATION_V1`
+- **CURRENT FACT — historical temporal research panel.** `HISTORICAL_TEMPORAL_RESEARCH_PANEL_FOUNDATION_V1`
   projects retained post-close handoff and opportunity bundles into research memory.
   A read-only host index of 28 session directories produced 2,445 reconstructed rows
   across 26 indexed sessions. PIT rows are 0. NVL and PNJ have no retained cohort
   evidence in that slice. The panel is not persisted and is not PIT backtest authority.
   [Panel contract and measured slice](internal/HISTORICAL_TEMPORAL_RESEARCH_PANEL_FOUNDATION_20261006.md).
-- **CURRENT FACT â€” current-research freshness contract.** `CURRENT_RESEARCH_FUNDAMENTAL_CI_VALUATION_FRESHNESS_CONVERGENCE_V1`
+- **CURRENT FACT — current-research freshness contract.** `CURRENT_RESEARCH_FUNDAMENTAL_CI_VALUATION_FRESHNESS_CONVERGENCE_V1`
   adds denominator-integrity diagnostics, an earnings-quality flag, and a corporate-event
   binding projection on the existing valuation and decision-packet path. Provider multiples
   are not replaced. Authority effect none. The 2026-10-06 retained valuation artifact still
   shows 13 official-qualified financial inputs, 5 research-usable P/E rows, and 0 records
   with both price and qualified shares ready, on its own 1,507-record denominator.
   [Contract and retained counts](internal/CURRENT_RESEARCH_FUNDAMENTAL_CI_VALUATION_FRESHNESS_20261006.md).
-- **CURRENT FACT â€” 2026-10-06 Phase C resource architecture released.** Owner-authorized
+- **CURRENT FACT — 2026-10-06 Phase C resource architecture released.** Owner-authorized
   `POST_FIRST_REAL_DAILY_PHASE_C_RESOURCE_ARCHITECTURE_RELEASE_V1` releases reviewed candidate
   `3231616022213aac7f8c75e164c1f403566ee12c`
   (`POST_FIRST_REAL_DAILY_PHASE_C_WHOLE_PIPELINE_RESOURCE_ARCHITECTURE_CLOSEOUT_V2`,
@@ -126,26 +126,26 @@ Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
   fresh READY preflight remains mandatory before any Daily. Original marker/T0/seals/captures
   unchanged, depth2 `DEPTH_PENDING`. Authority effect none. `queued_next = []`.
   [Whole-pipeline model, exact parity and limits](internal/PHASE_C_WHOLE_PIPELINE_RESOURCE_CLOSEOUT_20261006.md).
-- **CURRENT FACT â€” active operational gate:** `FIRST_REAL_POST_RELEASE_CAPTURE_ACCEPTANCE` = **RECORDED**
+- **CURRENT FACT — active operational gate:** `FIRST_REAL_POST_RELEASE_CAPTURE_ACCEPTANCE` = **RECORDED**
   for session **2026-10-05**. The read-only harness (cutoff `2026-10-05T16:00:00Z`, report under
   `operations-review/first-real-session-acceptance-v1/2026-10-05/`, not in git) returned
   `capture_session` OPEN (`prospective_capture_complete_session:661a12b7fd0bbbde2a747e660b88f7b1eb33b57ad6d96fc3db4ddef844327d5d`,
   658 capture-complete tickers), `first_marker` OPEN, and `t0_snapshot_availability` OPEN
   (`prospective_decision_snapshot:1c496e3f7a2df9770e269ef20821805ef0cb8c76d34ebb2869d72fbb61e319f9`).
-  Readiness `complete_session_count` advanced 0 â†’ 1 and stays `DEPTH_PENDING`. `representation_tier`
+  Readiness `complete_session_count` advanced 0 → 1 and stays `DEPTH_PENDING`. `representation_tier`
   is OPEN (853 `SOURCE_NATIVE_SCALE_CONSISTENT`). `positive_listing` stays `STILL_BLOCKED`
   (HOSE 364, UPCOM 294, UNKNOWN 195). `official_verification`, `raw_as_traded`, and `ca` stay
   `STILL_BLOCKED`, which this gate does not treat as failure. Contract:
   [monday_live_readiness_closeout_contract.md](monday_live_readiness_closeout_contract.md),
   [prospective_pit_capture_completeness_contract.md](prospective_pit_capture_completeness_contract.md).
-- **CURRENT FACT â€” Owner Daily 2026-10-05 is complete.** Journal stage `COMPLETE`, run
+- **CURRENT FACT — Owner Daily 2026-10-05 is complete.** Journal stage `COMPLETE`, run
   `e244385f2a7441d697679d08826c88f9`, failure null, Producer `317118c788bdd46bd6de55dbff3888b92de1172d`.
   The 2026-10-02 Daily remains a prior session whose T0 failed with `MemoryError` and stays
   permanently `UNAVAILABLE` (a 0-byte file is retained; never rebuilt). `ROADMAP_STATE.json`:
   `current = POST_FIRST_REAL_DAILY_PHASE_C_RESOURCE_ARCHITECTURE_RELEASE_V1 / COMPLETE`,
   `queued_next = []`,
   `successor_disposition = PHASE_C_RELEASED_NO_AUTOMATIC_SUCCESSOR`.
-- **CURRENT FACT â€” no automatic successor.** Nothing starts because something else finished;
+- **CURRENT FACT — no automatic successor.** Nothing starts because something else finished;
   every new milestone needs explicit owner authorization (AI_RULES rules 4, 11).
 
 ### Launch conditions (all must hold immediately before the live Daily)
@@ -167,34 +167,34 @@ Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
 5. DNSE credential injection available through the existing local source (the Daily raises
    `DNSE_CREDENTIAL_INJECTION_REQUIRED` otherwise). Never print or commit credentials.
 
-## 2. CURRENT FACT â€” release state of the Monday-critical work
+## 2. CURRENT FACT — release state of the Monday-critical work
 
 | Item | State | Contract / evidence |
 |---|---|---|
 | Feedback resource containment | **COMPLETE** (PR #58). Streaming proof/projection, 1,200 s total deadline, Windows Job Object, whole-tree reap accounting, single-winner COMPLETE-last publication, `FEEDBACK_CALL_RELATION = INCREMENTAL`. Fail-soft; never gates capture/marker/T0. | [owner_daily_feedback_resource_containment_contract.md](owner_daily_feedback_resource_containment_contract.md) |
 | Host preflight | **COMPLETE** (PR #59), wired into the Owner launcher. Read-only, point-in-time, not a lease. | [owner_daily_host_preflight_contract.md](owner_daily_host_preflight_contract.md) |
-| First-real capture final guardrails | **COMPLETE** (PR #60). Commit bands tightened to READY â‰¥12.0 / AMBER 9.2â€“12.0 / BLOCKED <9.2 GiB; acceptance now exposes `t0_snapshot_availability` and never reports T0 leakage as vacuously OPEN. | `first_real_session_acceptance.py`, Monday contract |
+| First-real capture final guardrails | **COMPLETE** (PR #60). Commit bands tightened to READY ≥12.0 / AMBER 9.2–12.0 / BLOCKED <9.2 GiB; acceptance now exposes `t0_snapshot_availability` and never reports T0 leakage as vacuously OPEN. | `first_real_session_acceptance.py`, Monday contract |
 | Thesis Stage 2 | **COMPLETE**; automatic Monday hook **ENABLED**, fail-soft (`thesis_production_runtime.AUTOMATIC_HOOK_ENABLED = True`). Non-voting. | [thesis_evidence_stage_2_production_contract.md](thesis_evidence_stage_2_production_contract.md) |
-| Technical V2 + Volume & Flow V2 | **COMPLETE**. Production selects V2 for sessions â‰¥ **2026-10-03**, so **2026-10-05 is the first production V2 session**. October 2 V2 is `REPLAY_DIAGNOSTIC / NON_AUTHORITATIVE`. V1 is frozen. | [contextual_technical_features_v2_contract.md](contextual_technical_features_v2_contract.md), [volume_and_flow_context_v2_contract.md](volume_and_flow_context_v2_contract.md) |
+| Technical V2 + Volume & Flow V2 | **COMPLETE**. Production selects V2 for sessions ≥ **2026-10-03**, so **2026-10-05 is the first production V2 session**. October 2 V2 is `REPLAY_DIAGNOSTIC / NON_AUTHORITATIVE`. V1 is frozen. | [contextual_technical_features_v2_contract.md](contextual_technical_features_v2_contract.md), [volume_and_flow_context_v2_contract.md](volume_and_flow_context_v2_contract.md) |
 | Prospective capture completeness | **COMPLETE (code)**; first real session pending. | capture contract above |
 | Provider runtime | Vnstock/VNAI/KBS/VCI runtime **retired**; DNSE/Livespeed is the provider direction; EODHD rejected. | `ROADMAP_STATE.json` blocked_capabilities, AI_RULES rule 8 |
 
 ## 3. Capture, marker and T0 on the first real session
 
-- **CURRENT FACT â€” the write-once first marker is published for 2026-10-05.** Identity
+- **CURRENT FACT — the write-once first marker is published for 2026-10-05.** Identity
   `first_complete_capture_session:48a52e9458f361aa50bbaf5297ab98d5ccb9d5d6f76a1522cb8290bc7c7028c3`,
   bound capture `prospective_capture_complete_session:661a12b7fd0bbbde2a747e660b88f7b1eb33b57ad6d96fc3db4ddef844327d5d`,
   `written_at` `2026-10-05T11:31:02.861384+00:00`. Exactly one original T0 directory:
   `operations-review/prospective-decision-retention-v1/2026-10-05/1c496e3f7a2df9770e269ef20821805ef0cb8c76d34ebb2869d72fbb61e319f9/`.
   Do not replace the marker, the capture record, the seal index, the write receipt, or that T0.
-- **CURRENT FACT â€” marker semantics are `CAPTURE_COMPLETENESS_ONLY`.** `first_complete_capture_session`
+- **CURRENT FACT — marker semantics are `CAPTURE_COMPLETENESS_ONLY`.** `first_complete_capture_session`
   is write-once and does **not** require T0: the contract lists its preconditions (Phase-B `READY`,
-  supported calendar, exact market/listing/binding batches, â‰¥1 capture-complete ticker) and binds
+  supported calendar, exact market/listing/binding batches, ≥1 capture-complete ticker) and binds
   "any genuine T0" optionally. `t0_snapshot_identity=None` is accepted; a later non-`None` T0 that
   differs from the recorded value raises `RECOVERY_T0_BINDING_MISMATCH` (expected immutability).
-- **CURRENT FACT â€” T0 availability is independent.** The T0 snapshot (`prospective_decision_retention`)
+- **CURRENT FACT — T0 availability is independent.** The T0 snapshot (`prospective_decision_retention`)
   is streamed, content-addressed and fail-soft: a failure becomes `UNAVAILABLE` and the Daily
-  continues. T0 is **one-shot per session** â€” no later rebuild. The seal index
+  continues. T0 is **one-shot per session** — no later rebuild. The seal index
   (`prospective_t0_seal_index/v1`) is derived from the snapshot and also fail-soft.
 - **Reporting rule for Monday:** report capture, marker and T0 as three separate lines. "Capture yes,
   marker yes, T0 unavailable" is a legal outcome; it must never be labelled T0/PIT-ready. Rows that
@@ -209,41 +209,41 @@ Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
   attestation.
 - **Streaming T0 write at real scale** (scratch benchmark, `PERFORMANCE_ONLY_NON_AUTHORITATIVE`,
   2026-10-04): 1,683 records, 1.30 GiB output, +~6 MB working set over a 1.93 GiB resident decision
-  graph, â‰ˆ326 s for build + write + seal index.
+  graph, ≈326 s for build + write + seal index.
 
 ## 4. HOST-LOCAL facts (verified 2026-10-04; not tracked by git)
 
-- **Calendar registration: COMPLETE (local).** The original October-2 DNSE `working_dates` response (257 forward dates, 2026-10-02 â€¦ 2027-10-01, raw SHA-256
-  `fce46fe3â€¦33d6d`) was registered once via `tools/register_working_dates_receipt.py`, offline, `network_requests = 0`, `historical_extension = false`,
+- **Calendar registration: COMPLETE (local).** The original October-2 DNSE `working_dates` response (257 forward dates, 2026-10-02 … 2027-10-01, raw SHA-256
+  `fce46fe3…33d6d`) was registered once via `tools/register_working_dates_receipt.py`, offline, `network_requests = 0`, `historical_extension = false`,
   `authority_effect = NONE`. Registration `governed_calendar_registration:5cceff48f1f72934b856cc2cede8f959a276ce9f39f431057f0d27a2baf54941`, receipt
   `dnse_working_dates_calendar_receipt:c324eb2a9825b965db63eabf5dd4fd213290351fb9f7b91442cf56ab10143ca3`, stored under git-ignored
-  `operations-review/prospective-calendar-evidence-v1/`. The resolver returns `2026-10-02 â†’ 2026-10-05` governed continuity = `TRUE` solely because of that
-  receipt, and `UNKNOWN` for cutoffs before its documentation knowledge time (2026-10-02T03:40:02Z). The September 5 â€“ October 1 gap stays
+  `operations-review/prospective-calendar-evidence-v1/`. The resolver returns `2026-10-02 → 2026-10-05` governed continuity = `TRUE` solely because of that
+  receipt, and `UNKNOWN` for cutoffs before its documentation knowledge time (2026-10-02T03:40:02Z). The September 5 – October 1 gap stays
   `UNSUPPORTED_CALENDAR_GAP`. It did not create capture, T0, foreign maturity or backfill. Re-verify (run from the production checkout root, read-only): `python
   -c "import prospective_pit_capture_retention as s,governed_session_chain as g;from pathlib import
   Path;c=s.calendar_evidence_at_cutoff(Path('.'),cutoff='2026-10-05T12:10:00Z');print(g.are_consecutive_governed_sessions('2026-10-02','2026-10-05','2026-10-05T12:10:00Z',c)['state'])"`.
   Monday's own Daily also retains its own `working_dates` probe; registration is **not** required for first capture or marker, it affects continuity rows only.
 - **Rehearsal scratch (15.24 GiB) deleted**; C: free was 35.61 GiB afterwards. Other `Temp\claude\*` and `Temp\codex-*` directories were classified UNCERTAIN
   and left alone.
-- **Last observed host preflight (2026-10-04, after the above): `BLOCKED`** â€” available commit 9.11 GiB (<9.2), physical 3.22 GiB (AMBER), C: free 35.61 GiB
+- **Last observed host preflight (2026-10-04, after the above): `BLOCKED`** — available commit 9.11 GiB (<9.2), physical 3.22 GiB (AMBER), C: free 35.61 GiB
   (READY), writers none. An observation, not a permit: re-run immediately before launch. Close browsers/IDEs until READY; do not alter thresholds or kill
   processes from the tool.
 - **2026-10-05 Owner Daily attempts (16:08, 16:35): refused by host preflight `BLOCKED`** (commit 1.74 GiB, physical 1.02 GiB, C: 17.29 GiB). Cause: an orphaned
-  Git-Bash `find / -name â€¦` left by an agent session (started 05:46) held ~12.6M handles â†’ ~8 GB kernel paged pool, and kept deleted files delete-pending. After
+  Git-Bash `find / -name …` left by an agent session (started 05:46) held ~12.6M handles → ~8 GB kernel paged pool, and kept deleted files delete-pending. After
   it was stopped: commit 6.51 GiB (BLOCKED), physical 2.27 GiB (BLOCKED), C: 27.1 GiB (READY). Remaining load is ordinary owner apps; the gate and thresholds
   are unchanged. Agents must never run root-wide `find /` (or other unbounded scans) on this host.
-- **2026-10-05 Owner Daily 18:00 (run `ad670e74â€¦`, main `f2721f4`): host READY, Canonical Daily exit 1** in `build_tiered_bundle` (`AttributeError: 'str' object
+- **2026-10-05 Owner Daily 18:00 (run `ad670e74…`, main `f2721f4`): host READY, Canonical Daily exit 1** in `build_tiered_bundle` (`AttributeError: 'str' object
   has no attribute 'resolve'`). First trading session at/after `PRODUCTION_V2_START_SESSION`, so the first production RETAINED T0 seal index, whose serialized
-  `{"path": str}` reached `_rel` (which assumed `Path`). Already sealed before the crash and verified read-only: T0 `prospective_decision_snapshot:1c496e3fâ€¦`
+  `{"path": str}` reached `_rel` (which assumed `Path`). Already sealed before the crash and verified read-only: T0 `prospective_decision_snapshot:1c496e3f…`
   (seal index, write receipt, file hash), capture session, first-complete-capture marker (2026-10-05), Thesis T0. No tier bundle, operation record, journal
   completion, state commit or publication; local `dashboard-runtime` was promoted at 18:26. Corrective (branch `fix/owner-daily-20261005-recovery-v1`): `_rel`
   accepts `Path | str`; a V2 session reuses its verified original sealed T0 instead of re-minting one (the operation identity embeds producer HEAD, so any rerun
-  after a merge would otherwise seal a conflicting second T0). Child peak ~10 GB was reached in the telemetry-silent enrichmentâ†’Producerâ†’T0 window; attribution
+  after a merge would otherwise seal a conflicting second T0). Child peak ~10 GB was reached in the telemetry-silent enrichment→Producer→T0 window; attribution
   is a separate resource milestone.
-- **2026-10-05 Owner Daily rerun 19:56 (main `c7362dd`): Canonical Daily `LOCAL_COMPLETE`** (operation `daily_research_session_operation:140adc8aâ€¦`, original T0
+- **2026-10-05 Owner Daily rerun 19:56 (main `c7362dd`): Canonical Daily `LOCAL_COMPLETE`** (operation `daily_research_session_operation:140adc8a…`, original T0
   reused), Producer state and Dashboard published, then AI handoff `AI_HANDOFF_REQUIRED_FILE_MISSING`. The first attempt's own after-close rollforward had
-  retained a post-cutoff event context (`â€¦-20261005`), which hid the eligible `29f3a1bcâ€¦` (`â€¦-20261002`) from the rerun; the completed lock therefore has no
-  `event_context`, so the operation built no opportunity decision queue â€” while the handoff required it unconditionally. Corrective (branch
+  retained a post-cutoff event context (`…-20261005`), which hid the eligible `29f3a1bc…` (`…-20261002`) from the rerun; the completed lock therefore has no
+  `event_context`, so the operation built no opportunity decision queue — while the handoff required it unconditionally. Corrective (branch
   `fix/owner-daily-final-recovery-20261005`): the event context is the newest candidate known by the unchanged 15:00 cutoff; the handoff requires the queue
   exactly when the sealed operation declares it (identity-checked) and otherwise publishes an explicit `NOT_DECLARED_BY_SEALED_OPERATION`. The completed
   2026-10-05 lock is kept as recorded.
@@ -253,7 +253,7 @@ Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
   both success, public-byte identity PASS. AI handoff `origin/main` `9f379cc2b6f1655806ed42d63161c17479e79951`, `READY_FOR_AI`, queue
   `NOT_DECLARED_BY_SEALED_OPERATION`. Action Center
   `personal_investment_decision_action_center/v1:37ec23f5d430ce11b89520f171d8c4d8d0011c26b2b0feb59752e0efa435514a`. First real Canonical-child `peak_rss_bytes`
-  = `10985897984` (~10.23 GiB), above the 6.5â€“8.0 GiB band. Later publication-only resumes peaked at `6840815616` and `2057273344` because they skipped
+  = `10985897984` (~10.23 GiB), above the 6.5–8.0 GiB band. Later publication-only resumes peaked at `6840815616` and `2057273344` because they skipped
   Canonical Daily. Merged before that PASS: PR #64 `c316458` (companion run binding), PR #65 `cc8f548` (hermetic host fixture; dashboard failure reason kept),
   PR #66 `317118c` (`gh run watch` conclusion). Producer CI `37335518993` on `317118c` succeeded. Volume-and-flow context and the Thesis T0 sidecar for this
   session stayed `UNAVAILABLE` (no `event_context` on the frozen lock; reused T0 source IID differs from the later IID). Both are fail-soft. The lock and the T0
@@ -261,7 +261,7 @@ Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
 
 ## 5. BLOCKED (evidence-blocked; do not work around)
 
-- Corporate-action factor chain: 0 qualified events â†’ PIT-adjusted history, PIT backtest and execution
+- Corporate-action factor chain: 0 qualified events → PIT-adjusted history, PIT backtest and execution
   replay stay blocked. Prospective raw-as-traded is qualified only for bars equal to the official HOSE
   series; historical raw is PARTIAL (HOSE, research grade).
 - `ACTIVE_UNIVERSE` authority: `UNKNOWN` for all instruments (no official listing-status proof from DNSE).
@@ -271,22 +271,22 @@ Kinds: **CURRENT FACT** (verified), **HOST-LOCAL** (untracked; re-verify),
   on later exact retained official ledgers (a separate step), not blocked by design.
 - Foreign-flow 10/20-session maturity and Friday-governed continuity beyond the registered receipt.
 
-## 6. HISTORICAL â€” do not treat as current
+## 6. HISTORICAL — do not treat as current
 
-- Historical STATE calendar-registration gate is superseded by Â§4 (host-local 2026-10-04).
+- Historical STATE calendar-registration gate is superseded by §4 (host-local 2026-10-04).
 - The 9,853,145,088-byte (~9.18 GiB) peak is STALE: whole-string T0 write removed.
-  Band stays **6.5â€“8.0 GiB; 8.0 is a floor**, first real child `10985897984` bytes (Â§4).
+  Band stays **6.5–8.0 GiB; 8.0 is a floor**, first real child `10985897984` bytes (§4).
   Do not lower host thresholds.
-- October 4's first marker is null / 0 captures were superseded October 5 (Â§3); October 2 T0 stays UNAVAILABLE.
-  October 4's no-live-Daily-since-October-2 statement is superseded by Â§1.
+- October 4's first marker is null / 0 captures were superseded October 5 (§3); October 2 T0 stays UNAVAILABLE.
+  October 4's no-live-Daily-since-October-2 statement is superseded by §1.
 - OWNER_DAILY_ONE_CLICK's ~16:30 is historical: Monday contract targets ~16:00,
   attempt floor15:30; use that contract for October 5.
 
 - M1 live acceptance (2026-09-28, `DNSE_PRIMARY_UNCORROBORATED`), Thesis Stage 1 (offline, frozen),
-  the R1â€“R7 program closeouts, Vnstock operation and every dated section of the giant narrative files.
+  the R1–R7 program closeouts, Vnstock operation and every dated section of the giant narrative files.
 
 ## 7. DEFERRED
-- Further control-plane/runtime work is **not authorized, not started**. Exact Phase B admission is in Â§1; Phase C release scope is unchanged.
+- Further control-plane/runtime work is **not authorized, not started**. Exact Phase B admission is in §1; Phase C release scope is unchanged.
 - R7 authority promotion (`AUTHORITY_PROMOTION_PENDING_EVIDENCE_OR_OWNER_APPROVAL`).
 - Any later analytical milestone, new provider, new authority, or calibration use of learning outputs.
 - Worktree pruning (186 worktrees listed at last count) and artifact/scratch cleanup beyond what the owner approved.
