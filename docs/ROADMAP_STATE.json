@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 145,
+    "revision": 147,
     "history": [
       {
         "operation": "INIT",
@@ -6010,6 +6010,25 @@
         "agent": "Codex",
         "observed_head": "95e54fd1144dcc665536ee18e7b8626214aa593c",
         "revision": 145
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "PRODUCER_ROOT_MODULE_CONSOLIDATION_AND_NET_FILE_REDUCTION_V4",
+        "owner_note": "Owner V4 directs sole-agent bounded source migration at main 416c3083. Proceed only with exact disjoint paths; ACTIVE_STATE remains excluded because native VRE COMPLETE_LOCAL lease legally blocks it. Preserve VRE and all historical completions; no push, merge, Daily or authority promotion.",
+        "agent": "Codex",
+        "observed_head": "da44a13cb3cc434d11431f7725b3831be919b9b1",
+        "revision": 146
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_ROOT_MODULE_CONSOLIDATION_AND_NET_FILE_REDUCTION_V4",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Execute admitted 18 disjoint V4 paths only. ACTIVE_STATE lease refused and excluded; preserve frozen pins, production and VRE.",
+        "agent": "Codex",
+        "observed_head": "da44a13cb3cc434d11431f7725b3831be919b9b1",
+        "revision": 147
       }
     ],
     "lanes": [
@@ -8485,6 +8504,70 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "70337ba9cec557830867d6a077b86c64e976b9ed",
             "owner_note": "Complete only validated offline candidate methodology and historical prose reconciliation at exact70337.237focused tests and architecture PASS; actual bounded original VRE replays reproducible but no independent visual attestation and exact OCR literal/issuer differences remain EVIDENCE_BLOCKED. Canonical admission always disabled, assets ineligible, ROA0to0; original input3214788000000 andROE0.06519456751279788 unchanged.51protected exact. Source PR draft local only; release authorization and actual independent review/authentication contract decisions remain Owner gates. No successor or production operation."
+          }
+        ]
+      },
+      {
+        "milestone_id": "PRODUCER_ROOT_MODULE_CONSOLIDATION_AND_NET_FILE_REDUCTION_V4",
+        "responsible_agent": "Codex",
+        "branch": "refactor/root-module-consolidation-v4",
+        "worktree": "C:/Projects/StockLookup/worktrees/root-module-consolidation-v4",
+        "base_sha": "416c3083a7547039386c330f550ed2dbf7eed324",
+        "domain": "closed-retained-pilot-source-consolidation-v4",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "opportunity_snapshot.py",
+          "opportunity_snapshot_retention.py",
+          "ssi_securities_pilot.py",
+          "vnm_execution_contract.py",
+          "stocklookup_core/decision/opportunity_snapshot.py",
+          "stocklookup_core/portfolio/vnm_execution_contract.py",
+          "stocklookup_core/evidence/official_document_downstream_shadow.py",
+          "vnm_shadow_backtest.py",
+          "tools/replay/pilots/vnm_historical_snapshot_reconstruction.py",
+          "tests/test_opportunity_snapshot.py",
+          "tests/test_opportunity_snapshot_retention.py",
+          "tests/test_ssi_securities_pilot.py",
+          "tests/test_ssi_official_document_sector_consumption.py",
+          "tests/test_vnm_execution_contract.py",
+          "tests/test_repository_layout.py",
+          "tests/test_foundation_seams.py",
+          "config/repository_layout.json",
+          "docs/root_module_consolidation_v4_contract.md"
+        ],
+        "shared_paths": [
+          "config/repository_layout.json"
+        ],
+        "lease_note": "Owner V4 directive admits bounded source-only consolidation through the bound Codex integrator. Exact layout-map lease only; frozen pins, policy, launchers and completed checkpoints unchanged. No production or release authority.",
+        "dependencies": [],
+        "provides": {
+          "retained_pilot_consolidation": "identity-preserving-v4"
+        },
+        "consumes": {},
+        "required_checks": [
+          "all-root-classification",
+          "pilot-numerical-and-retention-parity",
+          "architecture-layout-frozen-launcher",
+          "hermetic-and-native",
+          "protected-oct14-and-vre-packet",
+          "compile-and-diff-check"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner V4 directs sole-agent bounded source migration at main 416c3083. Proceed only with exact disjoint paths; ACTIVE_STATE remains excluded because native VRE COMPLETE_LOCAL lease legally blocks it. Preserve VRE and all historical completions; no push, merge, Daily or authority promotion.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_ROOT_MODULE_CONSOLIDATION_AND_NET_FILE_REDUCTION_V4",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Execute admitted 18 disjoint V4 paths only. ACTIVE_STATE lease refused and excluded; preserve frozen pins, production and VRE."
           }
         ]
       }
