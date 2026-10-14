@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 108,
+    "revision": 112,
     "history": [
       {
         "operation": "INIT",
@@ -5511,6 +5511,47 @@
         "agent": "Codex",
         "observed_head": "e66784c9c8fb805f65d2b09fba436580613c9214",
         "revision": 108
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+        "owner_note": "Owner PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1 authorizes native admission and disjoint paths if COMPLETE_LOCAL leases cannot legally transfer. Admit only offline qualification runner, targeted tests and closeout record on verified current main. Preserve all prior completions and leases; no source integration around leases, financial publication, production Daily/DB writes, push, merge, deploy, authority promotion or successor.",
+        "agent": "Codex",
+        "observed_head": "d71d17b915cd41994686918411e078bbbe61b083",
+        "revision": 109
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Activate only admitted disjoint offline validation and closeout scope for the Owner milestone. All three prior COMPLETE_LOCAL lanes and exact checkpoints remain protected; no financial or Home production-path edits and no release or runtime operation.",
+        "agent": "Codex",
+        "observed_head": "d71d17b915cd41994686918411e078bbbe61b083",
+        "revision": 110
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "70e469134cdac56af59d0a879d95bea633e911b7",
+        "owner_note": "Owner-authorized disjoint validation only checkpoint: 23 new refusal/preservation tests, 324 financial/frozen tests and 152 structural/native/Daily compatibility tests pass; retained Home staging/restage and Dashboard fixture probes pass; 51 selected October14 files byte-identical. Unfiltered prior suite remains 198 passed 8 skipped 5 failed 2 errors, with exact causes retained. Overall requested financial/Home integration remains PARTIAL_BLOCKED; no new metrics or release, no prior completion reopened.",
+        "agent": "Codex",
+        "observed_head": "d71d17b915cd41994686918411e078bbbe61b083",
+        "revision": 111
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "70e469134cdac56af59d0a879d95bea633e911b7",
+        "owner_note": "Close only the admitted disjoint offline validation subset at exact clean checkpoint70e469134cdac56af59d0a879d95bea633e911b7. Actual tests and retained probes passed as recorded; full requested milestone remains PARTIAL_BLOCKED by native lease/interface/release-dependency gates and assets method/panel admission. Preserve all prior COMPLETE_LOCAL records and stop at Owner source-release gate; no push merge deploy publication production Daily/DB writes authority promotion or successor.",
+        "agent": "Codex",
+        "observed_head": "d71d17b915cd41994686918411e078bbbe61b083",
+        "revision": 112
       }
     ],
     "lanes": [
@@ -7392,6 +7433,75 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
             "owner_note": "Disjoint same-job restage/OCR implementation complete locally; financial metric publication remains evidence/governance blocked; no merge or release"
+          }
+        ]
+      },
+      {
+        "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+        "responsible_agent": "Codex",
+        "branch": "feature/producer-financial-input-home-summary-completion-v1",
+        "worktree": "C:/Projects/StockLookup/producer-financial-input-home-summary-completion-v1",
+        "base_sha": "d334f1bdc17429800dae097843995526c173c48c",
+        "domain": "producer-financial-home-disjoint-qualification",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "tools/validate_producer_financial_home_completion.py",
+          "tests/test_producer_financial_home_completion_validation.py",
+          "docs/internal/PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1.md"
+        ],
+        "shared_paths": [],
+        "dependencies": [
+          "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1",
+          "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+          "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY"
+        ],
+        "provides": {
+          "producer_completion_validation": "offline-v1"
+        },
+        "consumes": {
+          "dashboard_home_notable_cards": "optional-v1",
+          "financial_valuation_research": "v1-compatible-qualified-method-projection"
+        },
+        "required_checks": [
+          "financial-ocr-retained-qualification",
+          "home-source-restage-card-parity",
+          "protected-session-output-parity",
+          "structural-daily-compatibility",
+          "native-exact-clean-checkpoint",
+          "diff-check"
+        ],
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "70e469134cdac56af59d0a879d95bea633e911b7",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1 authorizes native admission and disjoint paths if COMPLETE_LOCAL leases cannot legally transfer. Admit only offline qualification runner, targeted tests and closeout record on verified current main. Preserve all prior completions and leases; no source integration around leases, financial publication, production Daily/DB writes, push, merge, deploy, authority promotion or successor.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Activate only admitted disjoint offline validation and closeout scope for the Owner milestone. All three prior COMPLETE_LOCAL lanes and exact checkpoints remain protected; no financial or Home production-path edits and no release or runtime operation."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "70e469134cdac56af59d0a879d95bea633e911b7",
+            "owner_note": "Owner-authorized disjoint validation only checkpoint: 23 new refusal/preservation tests, 324 financial/frozen tests and 152 structural/native/Daily compatibility tests pass; retained Home staging/restage and Dashboard fixture probes pass; 51 selected October14 files byte-identical. Unfiltered prior suite remains 198 passed 8 skipped 5 failed 2 errors, with exact causes retained. Overall requested financial/Home integration remains PARTIAL_BLOCKED; no new metrics or release, no prior completion reopened."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "70e469134cdac56af59d0a879d95bea633e911b7",
+            "owner_note": "Close only the admitted disjoint offline validation subset at exact clean checkpoint70e469134cdac56af59d0a879d95bea633e911b7. Actual tests and retained probes passed as recorded; full requested milestone remains PARTIAL_BLOCKED by native lease/interface/release-dependency gates and assets method/panel admission. Preserve all prior COMPLETE_LOCAL records and stop at Owner source-release gate; no push merge deploy publication production Daily/DB writes authority promotion or successor."
           }
         ]
       }
