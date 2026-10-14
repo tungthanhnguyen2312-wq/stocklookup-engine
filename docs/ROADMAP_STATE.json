@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 128,
+    "revision": 129,
     "history": [
       {
         "operation": "INIT",
@@ -5815,6 +5815,17 @@
         "agent": "Codex",
         "observed_head": "850e8f855eb09ec9f04a5037e22a361c6493da78",
         "revision": 128
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_COUPLED_HOME_RESTAGE_RELEASE_20261014",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "7e7e33209e88a5b72e72e8d2f26c8aae0f30104b",
+        "owner_note": "Owner campaign approved exact source PR149; actual merge ba8188470ff4bcb1b072bddc448c966e7facdbf4 and all5postmergeCI38592122961PASS. No runtime or authority effect.",
+        "agent": "Codex",
+        "observed_head": "75416ed98068e7b472103d16ad2e25238bc6e6d7",
+        "revision": 129
       }
     ],
     "lanes": [
@@ -8037,7 +8048,7 @@
           "structural-and-daily-compatibility",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "7e7e33209e88a5b72e72e8d2f26c8aae0f30104b",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -8069,8 +8080,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "7e7e33209e88a5b72e72e8d2f26c8aae0f30104b",
             "owner_note": "Owner campaign validated bounded coupled API98native+30Daily PASS and51protected parity; source-only PR149 requires exact hosted CI and native review before approved normal merge."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_COUPLED_HOME_RESTAGE_RELEASE_20261014",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "7e7e33209e88a5b72e72e8d2f26c8aae0f30104b",
+            "owner_note": "Owner campaign approved exact source PR149; actual merge ba8188470ff4bcb1b072bddc448c966e7facdbf4 and all5postmergeCI38592122961PASS. No runtime or authority effect."
           }
-        ]
+        ],
+        "release_sha": "ba8188470ff4bcb1b072bddc448c966e7facdbf4"
       }
     ],
     "integration_agent": "Codex",
