@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 136,
+    "revision": 137,
     "history": [
       {
         "operation": "INIT",
@@ -5917,6 +5917,17 @@
         "agent": "Codex",
         "observed_head": "8610921e00c0e1628cf69dc2a247f1d1f2df98f5",
         "revision": 136
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "e2c1b6a9cb2c1b33ead1d1e405c73d7f4d5b06be",
+        "owner_note": "Owner campaign approved exact source PR151; actual merge 416c3083a7547039386c330f550ed2dbf7eed324 and all5postmergeCI38635020366PASS. No runtime or authority effect.",
+        "agent": "Codex",
+        "observed_head": "0954134eb48d3ab8460efb2bb364cc27056b4ede",
+        "revision": 137
       }
     ],
     "lanes": [
@@ -7978,7 +7989,7 @@
           "native-exact-clean-checkpoint",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "e2c1b6a9cb2c1b33ead1d1e405c73d7f4d5b06be",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -8071,8 +8082,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "e2c1b6a9cb2c1b33ead1d1e405c73d7f4d5b06be",
             "owner_note": "Owner campaign validated report-only continuation e2c1, original70e retained ancestor;23 tests pass on isolated current-main fixture a634. All source dependencies legally released; fresh native exact-main review next. No runtime operation or successor."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "e2c1b6a9cb2c1b33ead1d1e405c73d7f4d5b06be",
+            "owner_note": "Owner campaign approved exact source PR151; actual merge 416c3083a7547039386c330f550ed2dbf7eed324 and all5postmergeCI38635020366PASS. No runtime or authority effect."
           }
-        ]
+        ],
+        "release_sha": "416c3083a7547039386c330f550ed2dbf7eed324"
       },
       {
         "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
