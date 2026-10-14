@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 132,
+    "revision": 133,
     "history": [
       {
         "operation": "INIT",
@@ -5859,6 +5859,31 @@
         "agent": "Codex",
         "observed_head": "5c8d999aa4ad4e09e6c4e16066712bc7f616a542",
         "revision": 132
+      },
+      {
+        "operation": "COUPLED_RELEASE",
+        "order": [
+          "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+          "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY"
+        ],
+        "checkpoints": {
+          "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014": "ec1d281e85cbf25890995e7219a49b6d220e4472",
+          "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY": "2c01e7b6734f73a098f2c61bd91fe2a4d781a54e"
+        },
+        "release_sha": "8fb92db7e49b239eca232937e7b3ae8e855734c1",
+        "plan_identity": "131bd238d90a951acf35194606bdda46a57d7bcb5a01ac03cdcb020a655765f7",
+        "standalone_failures": {
+          "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014": {
+            "dashboard-home-notable-card-parity": {
+              "status": "FAIL",
+              "evidence": "C:/Projects/StockLookup/codex-reports/producer-native-interface-declaration-corrective-20261014/home-alone-restage-parity.json : old canonical restager loses optional cards; its blob remains unchanged on current main. This failure is preserved, never represented as standalone PASS. Joint exact Home+Restage fixture acceptance is distinct."
+            }
+          }
+        },
+        "owner_note": "Owner campaign exact source-only coupled release approved; both original/checkpoint ancestries actually on verified main8fb92 and5postCI38599616122PASS. Preserve failedHomealone evidence; record both true releases atomically; no runtime/authority promotion.",
+        "agent": "Codex",
+        "observed_head": "e2d15715d56d4a66c026dce9eb01e78685a04849",
+        "revision": 133
       }
     ],
     "lanes": [
@@ -7643,7 +7668,7 @@
           "native-exact-clean-checkpoint",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "ec1d281e85cbf25890995e7219a49b6d220e4472",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -7705,8 +7730,18 @@
             },
             "review_note": "Exact096b8f16..ec1d281e delta contains only Home card builder, current-product publication wiring, Home tests and contract; no financial input/metric publisher exists. Preserve Home card producer and remove nonexistent financial_input_scaleout claim.",
             "owner_note": "Owner PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014 authorizes local declaration-only correction via properly admitted validated candidateCLI c684f729414636070a953766c07ee62c14b50f7b; 39 new migration/failure and184 native/structural/Daily cases pass. Exact retained source review confirms Home card ownership, consumer-only restaging and extraction-only OCR; no financial-input publication provider exists in Home. Apply exact revision115 three-lane before/after spec atomically. Preserve all original lane identities path leases responsible agents bases checkpoints completion states and history prefixes; append correction evidence only. No release/merge/dependency promotion or new authority. Governance source merge awaits Owner approval; Home-alone canonical card restage parity remains a separate failed release gate."
+          },
+          {
+            "operation": "COUPLED_RELEASE",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "ec1d281e85cbf25890995e7219a49b6d220e4472",
+            "release_sha": "8fb92db7e49b239eca232937e7b3ae8e855734c1",
+            "plan_identity": "131bd238d90a951acf35194606bdda46a57d7bcb5a01ac03cdcb020a655765f7",
+            "owner_note": "Owner campaign exact source-only coupled release approved; both original/checkpoint ancestries actually on verified main8fb92 and5postCI38599616122PASS. Preserve failedHomealone evidence; record both true releases atomically; no runtime/authority promotion."
           }
-        ]
+        ],
+        "release_sha": "8fb92db7e49b239eca232937e7b3ae8e855734c1"
       },
       {
         "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
@@ -7748,7 +7783,7 @@
           "native-exact-clean-checkpoint",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "2c01e7b6734f73a098f2c61bd91fe2a4d781a54e",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -7861,8 +7896,18 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "2c01e7b6734f73a098f2c61bd91fe2a4d781a54e",
             "owner_note": "Owner campaign validated layouts correction107financial PASS8skip,75targetedPASS; originalc06/017 retained as ancestors and originalleases/history. Source remains unreleased until refreshed exact PR150CI and coupled postmerge gates."
+          },
+          {
+            "operation": "COUPLED_RELEASE",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "2c01e7b6734f73a098f2c61bd91fe2a4d781a54e",
+            "release_sha": "8fb92db7e49b239eca232937e7b3ae8e855734c1",
+            "plan_identity": "131bd238d90a951acf35194606bdda46a57d7bcb5a01ac03cdcb020a655765f7",
+            "owner_note": "Owner campaign exact source-only coupled release approved; both original/checkpoint ancestries actually on verified main8fb92 and5postCI38599616122PASS. Preserve failedHomealone evidence; record both true releases atomically; no runtime/authority promotion."
           }
-        ]
+        ],
+        "release_sha": "8fb92db7e49b239eca232937e7b3ae8e855734c1"
       },
       {
         "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
