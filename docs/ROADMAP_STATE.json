@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 120,
+    "revision": 121,
     "history": [
       {
         "operation": "INIT",
@@ -5730,6 +5730,17 @@
         "agent": "Codex",
         "observed_head": "ee9877a4204adbf80a88e0ff4b2f6085e6a4e14e",
         "revision": 120
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e",
+        "owner_note": "Owner campaign source-only normal merge approval; exact PR148 e551 merged95b4, post-merge CI38586586579 all5PASS; record actual release only, no runtime or authority effect.",
+        "agent": "Codex",
+        "observed_head": "d4929cac1ad511d865a57408da4699803ba57c54",
+        "revision": 121
       }
     ],
     "lanes": [
@@ -7831,7 +7842,7 @@
           "structural-and-daily-compatibility",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -7879,8 +7890,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e",
             "owner_note": "Owner-authorized local declaration correction complete at exact clean e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e. HostedCI38571841363 five jobs PASS zero failed steps;39 new amendment184 combined native/structural/Daily205 frozen49 Home fixture12 navigation cases pass. Actual batch116 preserves all original three completed source checkpoints states leases history prefixes and19 then-unaffected lanes;51 protected October14 files byte-identical. PR148 OPEN, governance merge requires separate Owner approval. Home-only card-restage parity remains FAIL; restage/validation dependencies and ancestry gates remain, paired old-source340 pass5 failures8 skipped2 deselected not waived. No new Daily/publication/DB/deploy/authority/force-push or unrelated successor."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e",
+            "owner_note": "Owner campaign source-only normal merge approval; exact PR148 e551 merged95b4, post-merge CI38586586579 all5PASS; record actual release only, no runtime or authority effect."
           }
-        ]
+        ],
+        "release_sha": "95b4cd80fda1c7696e4a4331182b3520164583a8"
       }
     ],
     "integration_agent": "Codex",
