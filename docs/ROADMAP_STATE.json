@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 124,
+    "revision": 128,
     "history": [
       {
         "operation": "INIT",
@@ -5771,6 +5771,50 @@
         "agent": "Codex",
         "observed_head": "2c4ac29634a02809b8fab9ff5c337fbd01c94485",
         "revision": 124
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "017c7484eae42b2ead6f1b7c88cec5273117b52b",
+        "owner_note": "Owner campaign narrow fixture correction50PASS: mandatory retained assurance refusal preserved and positive ingress independently tested; no runtime or original source logic change; c06fcb18 ancestor retained.",
+        "agent": "Codex",
+        "observed_head": "850e8f855eb09ec9f04a5037e22a361c6493da78",
+        "revision": 125
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "017c7484eae42b2ead6f1b7c88cec5273117b52b",
+        "owner_note": "Owner campaign validated source-only fixture correction50PASS; original c06 checkpoint ancestry and history retained; actual source integration and release remain gated.",
+        "agent": "Codex",
+        "observed_head": "850e8f855eb09ec9f04a5037e22a361c6493da78",
+        "revision": 126
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_COUPLED_HOME_RESTAGE_RELEASE_20261014",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "7e7e33209e88a5b72e72e8d2f26c8aae0f30104b",
+        "owner_note": "Owner campaign explicit coupled procedure;98 native structural refusal and30 Daily compatibility checks PASS; exact5source paths, no old lease/state/checkpoint rewrite; Home-alone FAIL retained.",
+        "agent": "Codex",
+        "observed_head": "850e8f855eb09ec9f04a5037e22a361c6493da78",
+        "revision": 127
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_COUPLED_HOME_RESTAGE_RELEASE_20261014",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "7e7e33209e88a5b72e72e8d2f26c8aae0f30104b",
+        "owner_note": "Owner campaign validated bounded coupled API98native+30Daily PASS and51protected parity; source-only PR149 requires exact hosted CI and native review before approved normal merge.",
+        "agent": "Codex",
+        "observed_head": "850e8f855eb09ec9f04a5037e22a361c6493da78",
+        "revision": 128
       }
     ],
     "lanes": [
@@ -7660,8 +7704,8 @@
           "native-exact-clean-checkpoint",
           "diff-check"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "017c7484eae42b2ead6f1b7c88cec5273117b52b",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -7733,6 +7777,22 @@
             "to": "ACTIVE",
             "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
             "owner_note": "Owner campaign authorizes narrow regression fixture corrections necessary for existing source release; preserve original c06fcb18 ancestor and completed historical transitions; source tests only, no assurance or runtime gate weakening."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "017c7484eae42b2ead6f1b7c88cec5273117b52b",
+            "owner_note": "Owner campaign narrow fixture correction50PASS: mandatory retained assurance refusal preserved and positive ingress independently tested; no runtime or original source logic change; c06fcb18 ancestor retained."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "017c7484eae42b2ead6f1b7c88cec5273117b52b",
+            "owner_note": "Owner campaign validated source-only fixture correction50PASS; original c06 checkpoint ancestry and history retained; actual source integration and release remain gated."
           }
         ]
       },
@@ -7977,8 +8037,8 @@
           "structural-and-daily-compatibility",
           "diff-check"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "7e7e33209e88a5b72e72e8d2f26c8aae0f30104b",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -7993,6 +8053,22 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner campaign coupled release source implementation; original candidate code states and leases preserved."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_COUPLED_HOME_RESTAGE_RELEASE_20261014",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "7e7e33209e88a5b72e72e8d2f26c8aae0f30104b",
+            "owner_note": "Owner campaign explicit coupled procedure;98 native structural refusal and30 Daily compatibility checks PASS; exact5source paths, no old lease/state/checkpoint rewrite; Home-alone FAIL retained."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_COUPLED_HOME_RESTAGE_RELEASE_20261014",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "7e7e33209e88a5b72e72e8d2f26c8aae0f30104b",
+            "owner_note": "Owner campaign validated bounded coupled API98native+30Daily PASS and51protected parity; source-only PR149 requires exact hosted CI and native review before approved normal merge."
           }
         ]
       }
