@@ -63,7 +63,7 @@ H1 valuation methods1 remain unchanged. P/E TTM, P/S TTM and both EV/EBITDA meth
 remain 0. Average and same-provider EOP ROE/ROA remain 0. Fourteen existing mixed-provider
 ROA proxies stay restricted (unresolved scale), unchanged. One new VRE H1 ROE proxy
 is computable: `0.06519456751279788` (6.519% for the reported H1 duration), using net
-income3,214,786,000,000 / ending equity49,310,673,000,000 VND. Its single compatible
+income3,214,788,000,000 / ending equity49,310,673,000,000 VND. Its single compatible
 peer is below minimum 5. Existing full-universe peer verdicts are unchanged: 16
 qualified peer values in this subset (P/B 1, research P/B 14, P/S 1). The new reported
 ROE method obtains no qualified peer distribution within the retained cohort.
