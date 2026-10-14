@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 113,
+    "revision": 120,
     "history": [
       {
         "operation": "INIT",
@@ -5563,6 +5563,173 @@
         "agent": "Codex",
         "observed_head": "af701d91346072c167198e355fb20b524fe682fd",
         "revision": 113
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+        "owner_note": "Owner PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014 authorizes local smallest native declaration-only API extension and correction, exact shared validator/CLI/navigation files, migration/failure tests and source PR preparation. No merge of governance correction without Owner approval. Preserve all prior lane identities leases ownership checkpoints states historical transitions; no direct manual native state rewrite or weakened uniqueness/dependency/receipt/ancestry gates.",
+        "agent": "Codex",
+        "observed_head": "ee9877a4204adbf80a88e0ff4b2f6085e6a4e14e",
+        "revision": 114
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Activate only exact admitted declaration-only corrective source scope under current Owner directive. Extension and metadata correction are local and PR preparation only; governance merge awaits Owner approval. Preserve original completed/released states leases checkpoints revision/history prefix and all existing release tests.",
+        "agent": "Codex",
+        "observed_head": "ee9877a4204adbf80a88e0ff4b2f6085e6a4e14e",
+        "revision": 115
+      },
+      {
+        "operation": "AMEND_DECLARATIONS",
+        "expected_revision": 115,
+        "amendments": [
+          {
+            "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+            "checkpoint": "70e469134cdac56af59d0a879d95bea633e911b7",
+            "before": {
+              "provides": {
+                "producer_completion_validation": "offline-v1"
+              },
+              "consumes": {
+                "dashboard_home_notable_cards": "optional-v1",
+                "financial_valuation_research": "v1-compatible-qualified-method-projection"
+              },
+              "dependencies": [
+                "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1",
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY"
+              ]
+            },
+            "after": {
+              "provides": {
+                "producer_completion_validation": "offline-v1"
+              },
+              "consumes": {
+                "dashboard_home_notable_cards": "optional-v1",
+                "financial_valuation_research": "v1-compatible-qualified-method-projection",
+                "dashboard_home_notable_cards_restaging": "optional-v1",
+                "financial_assets_ocr_candidate": "qualified-retained-only"
+              },
+              "dependencies": [
+                "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1",
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY"
+              ]
+            },
+            "review_note": "Exactd334f1bd..70e46913 validation runner imports the restage/OCR and Home owners explicitly. Add consumes for the two renamed restage interfaces while retaining all prior dependencies and own validation interface."
+          },
+          {
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+            "checkpoint": "ec1d281e85cbf25890995e7219a49b6d220e4472",
+            "before": {
+              "provides": {
+                "financial_input_scaleout": "qualified-retained-only",
+                "dashboard_home_notable_cards": "optional-v1"
+              },
+              "consumes": {
+                "financial_valuation_research": "v1-compatible-qualified-method-projection"
+              },
+              "dependencies": [
+                "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1"
+              ]
+            },
+            "after": {
+              "provides": {
+                "dashboard_home_notable_cards": "optional-v1"
+              },
+              "consumes": {
+                "financial_valuation_research": "v1-compatible-qualified-method-projection"
+              },
+              "dependencies": [
+                "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1"
+              ]
+            },
+            "review_note": "Exact096b8f16..ec1d281e delta contains only Home card builder, current-product publication wiring, Home tests and contract; no financial input/metric publisher exists. Preserve Home card producer and remove nonexistent financial_input_scaleout claim."
+          },
+          {
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+            "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
+            "before": {
+              "provides": {
+                "financial_input_scaleout": "qualified-retained-only",
+                "dashboard_home_notable_cards": "optional-v1"
+              },
+              "consumes": {
+                "financial_valuation_research": "v1-compatible-qualified-method-projection"
+              },
+              "dependencies": [
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014"
+              ]
+            },
+            "after": {
+              "provides": {
+                "dashboard_home_notable_cards_restaging": "optional-v1",
+                "financial_assets_ocr_candidate": "qualified-retained-only"
+              },
+              "consumes": {
+                "dashboard_home_notable_cards": "optional-v1",
+                "financial_valuation_research": "v1-compatible-qualified-method-projection"
+              },
+              "dependencies": [
+                "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1",
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014"
+              ]
+            },
+            "review_note": "Exact1b0c5c8d..c06fcb18 delta consumes Home with_notable_cards in canonical restage and qualifies OCR/structural assets candidates; it does not implement the Home builder or financial metric publication. Distinct restaging/OCR interfaces describe existing disjoint source owners; declare already-consumed VN30 directly."
+          }
+        ],
+        "owner_note": "Owner PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014 authorizes local declaration-only correction via properly admitted validated candidateCLI c684f729414636070a953766c07ee62c14b50f7b; 39 new migration/failure and184 native/structural/Daily cases pass. Exact retained source review confirms Home card ownership, consumer-only restaging and extraction-only OCR; no financial-input publication provider exists in Home. Apply exact revision115 three-lane before/after spec atomically. Preserve all original lane identities path leases responsible agents bases checkpoints completion states and history prefixes; append correction evidence only. No release/merge/dependency promotion or new authority. Governance source merge awaits Owner approval; Home-alone canonical card restage parity remains a separate failed release gate.",
+        "agent": "Codex",
+        "observed_head": "ee9877a4204adbf80a88e0ff4b2f6085e6a4e14e",
+        "revision": 116
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "c684f729414636070a953766c07ee62c14b50f7b",
+        "owner_note": "Owner-authorized declaration-only corrective source checkpoint c684f729414636070a953766c07ee62c14b50f7b is clean:39 new migration/failure tests and184 combined native/structural/Daily tests pass, old released reader ON_TRACK, native atomic correction116 preserves legacy bytes prior histories states checkpoints leases and19 unrelated lanes;51 October14 files unchanged. Exact paired predecessor fixture preserves Home card and financial provenance, but Home-alone current-main restage parity FAILS and paired full old suite remains340 passed8 skipped5 failures2 deselected. Those separate predecessor release blockers are not waived. Review-ready for governance PR preparation only; governance merge awaits Owner approval, no production or authority change.",
+        "agent": "Codex",
+        "observed_head": "ee9877a4204adbf80a88e0ff4b2f6085e6a4e14e",
+        "revision": 117
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "c684f729414636070a953766c07ee62c14b50f7b",
+        "owner_note": "In-scope governance corrective PR148 hosted CI identified one navigation-budget regression from the newly added Active State paragraph:102801 bytes exceeds unchanged102400 limit;6416 other focused cases passed. Resume only this new correction lane to shorten its own added navigation line. Preserve all Home/Restage/Validation states checkpoints leases and amendment116; no test-limit relaxation, source numerical changes, merge or authority promotion.",
+        "agent": "Codex",
+        "observed_head": "ee9877a4204adbf80a88e0ff4b2f6085e6a4e14e",
+        "revision": 118
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e",
+        "owner_note": "Navigation-only repair within admitted governance correction: final exact clean source e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e keeps all validator/CLI/test/contract blobs identical to validatedc684f729, shortens its added active navigation and folds unchanged baseline facts to retain320 lines.12 navigation tests PASS; active set102379 <=102400 bytes. No limit relaxation. Existing39 new amendment,184 native/structural/Daily and205 frozen tests remain valid for unchanged code. Actual metadata amendment116 and all original predecessor states checkpoints leases preserved. PR148 exact-head hosted checks will refresh; Owner approval still required before governance merge.",
+        "agent": "Codex",
+        "observed_head": "ee9877a4204adbf80a88e0ff4b2f6085e6a4e14e",
+        "revision": 119
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e",
+        "owner_note": "Owner-authorized local declaration correction complete at exact clean e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e. HostedCI38571841363 five jobs PASS zero failed steps;39 new amendment184 combined native/structural/Daily205 frozen49 Home fixture12 navigation cases pass. Actual batch116 preserves all original three completed source checkpoints states leases history prefixes and19 then-unaffected lanes;51 protected October14 files byte-identical. PR148 OPEN, governance merge requires separate Owner approval. Home-only card-restage parity remains FAIL; restage/validation dependencies and ancestry gates remain, paired old-source340 pass5 failures8 skipped2 deselected not waived. No new Daily/publication/DB/deploy/authority/force-push or unrelated successor.",
+        "agent": "Codex",
+        "observed_head": "ee9877a4204adbf80a88e0ff4b2f6085e6a4e14e",
+        "revision": 120
       }
     ],
     "lanes": [
@@ -7332,7 +7499,6 @@
           "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1"
         ],
         "provides": {
-          "financial_input_scaleout": "qualified-retained-only",
           "dashboard_home_notable_cards": "optional-v1"
         },
         "consumes": {
@@ -7380,6 +7546,36 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "ec1d281e85cbf25890995e7219a49b6d220e4472",
             "owner_note": "Local Producer Home summary checkpoint, 24 focused tests pass, no release or runtime publication"
+          },
+          {
+            "operation": "AMEND_DECLARATIONS",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+            "checkpoint": "ec1d281e85cbf25890995e7219a49b6d220e4472",
+            "before": {
+              "provides": {
+                "financial_input_scaleout": "qualified-retained-only",
+                "dashboard_home_notable_cards": "optional-v1"
+              },
+              "consumes": {
+                "financial_valuation_research": "v1-compatible-qualified-method-projection"
+              },
+              "dependencies": [
+                "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1"
+              ]
+            },
+            "after": {
+              "provides": {
+                "dashboard_home_notable_cards": "optional-v1"
+              },
+              "consumes": {
+                "financial_valuation_research": "v1-compatible-qualified-method-projection"
+              },
+              "dependencies": [
+                "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1"
+              ]
+            },
+            "review_note": "Exact096b8f16..ec1d281e delta contains only Home card builder, current-product publication wiring, Home tests and contract; no financial input/metric publisher exists. Preserve Home card producer and remove nonexistent financial_input_scaleout claim.",
+            "owner_note": "Owner PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014 authorizes local declaration-only correction via properly admitted validated candidateCLI c684f729414636070a953766c07ee62c14b50f7b; 39 new migration/failure and184 native/structural/Daily cases pass. Exact retained source review confirms Home card ownership, consumer-only restaging and extraction-only OCR; no financial-input publication provider exists in Home. Apply exact revision115 three-lane before/after spec atomically. Preserve all original lane identities path leases responsible agents bases checkpoints completion states and history prefixes; append correction evidence only. No release/merge/dependency promotion or new authority. Governance source merge awaits Owner approval; Home-alone canonical card restage parity remains a separate failed release gate."
           }
         ]
       },
@@ -7402,13 +7598,15 @@
         "shared_paths": [],
         "lease_note": "Bounded disjoint sublane of the same 2026-10-14 owner job. Preserve optional qualified Home notable cards through canonical restage and investigate VRE direct-assets OCR geometry. No runtime release or authority promotion.",
         "dependencies": [
+          "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1",
           "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014"
         ],
         "provides": {
-          "financial_input_scaleout": "qualified-retained-only",
-          "dashboard_home_notable_cards": "optional-v1"
+          "dashboard_home_notable_cards_restaging": "optional-v1",
+          "financial_assets_ocr_candidate": "qualified-retained-only"
         },
         "consumes": {
+          "dashboard_home_notable_cards": "optional-v1",
           "financial_valuation_research": "v1-compatible-qualified-method-projection"
         },
         "required_checks": [
@@ -7453,6 +7651,39 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
             "owner_note": "Disjoint same-job restage/OCR implementation complete locally; financial metric publication remains evidence/governance blocked; no merge or release"
+          },
+          {
+            "operation": "AMEND_DECLARATIONS",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+            "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
+            "before": {
+              "provides": {
+                "financial_input_scaleout": "qualified-retained-only",
+                "dashboard_home_notable_cards": "optional-v1"
+              },
+              "consumes": {
+                "financial_valuation_research": "v1-compatible-qualified-method-projection"
+              },
+              "dependencies": [
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014"
+              ]
+            },
+            "after": {
+              "provides": {
+                "dashboard_home_notable_cards_restaging": "optional-v1",
+                "financial_assets_ocr_candidate": "qualified-retained-only"
+              },
+              "consumes": {
+                "dashboard_home_notable_cards": "optional-v1",
+                "financial_valuation_research": "v1-compatible-qualified-method-projection"
+              },
+              "dependencies": [
+                "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1",
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014"
+              ]
+            },
+            "review_note": "Exact1b0c5c8d..c06fcb18 delta consumes Home with_notable_cards in canonical restage and qualifies OCR/structural assets candidates; it does not implement the Home builder or financial metric publication. Distinct restaging/OCR interfaces describe existing disjoint source owners; declare already-consumed VN30 directly.",
+            "owner_note": "Owner PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014 authorizes local declaration-only correction via properly admitted validated candidateCLI c684f729414636070a953766c07ee62c14b50f7b; 39 new migration/failure and184 native/structural/Daily cases pass. Exact retained source review confirms Home card ownership, consumer-only restaging and extraction-only OCR; no financial-input publication provider exists in Home. Apply exact revision115 three-lane before/after spec atomically. Preserve all original lane identities path leases responsible agents bases checkpoints completion states and history prefixes; append correction evidence only. No release/merge/dependency promotion or new authority. Governance source merge awaits Owner approval; Home-alone canonical card restage parity remains a separate failed release gate."
           }
         ]
       },
@@ -7480,7 +7711,9 @@
         },
         "consumes": {
           "dashboard_home_notable_cards": "optional-v1",
-          "financial_valuation_research": "v1-compatible-qualified-method-projection"
+          "financial_valuation_research": "v1-compatible-qualified-method-projection",
+          "dashboard_home_notable_cards_restaging": "optional-v1",
+          "financial_assets_ocr_candidate": "qualified-retained-only"
         },
         "required_checks": [
           "financial-ocr-retained-qualification",
@@ -7522,6 +7755,130 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "70e469134cdac56af59d0a879d95bea633e911b7",
             "owner_note": "Close only the admitted disjoint offline validation subset at exact clean checkpoint70e469134cdac56af59d0a879d95bea633e911b7. Actual tests and retained probes passed as recorded; full requested milestone remains PARTIAL_BLOCKED by native lease/interface/release-dependency gates and assets method/panel admission. Preserve all prior COMPLETE_LOCAL records and stop at Owner source-release gate; no push merge deploy publication production Daily/DB writes authority promotion or successor."
+          },
+          {
+            "operation": "AMEND_DECLARATIONS",
+            "milestone_id": "PRODUCER_FINANCIAL_INPUT_AND_HOME_SUMMARY_COMPLETION_V1_DISJOINT_VALIDATION",
+            "checkpoint": "70e469134cdac56af59d0a879d95bea633e911b7",
+            "before": {
+              "provides": {
+                "producer_completion_validation": "offline-v1"
+              },
+              "consumes": {
+                "dashboard_home_notable_cards": "optional-v1",
+                "financial_valuation_research": "v1-compatible-qualified-method-projection"
+              },
+              "dependencies": [
+                "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1",
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY"
+              ]
+            },
+            "after": {
+              "provides": {
+                "producer_completion_validation": "offline-v1"
+              },
+              "consumes": {
+                "dashboard_home_notable_cards": "optional-v1",
+                "financial_valuation_research": "v1-compatible-qualified-method-projection",
+                "dashboard_home_notable_cards_restaging": "optional-v1",
+                "financial_assets_ocr_candidate": "qualified-retained-only"
+              },
+              "dependencies": [
+                "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1",
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+                "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY"
+              ]
+            },
+            "review_note": "Exactd334f1bd..70e46913 validation runner imports the restage/OCR and Home owners explicitly. Add consumes for the two renamed restage interfaces while retaining all prior dependencies and own validation interface.",
+            "owner_note": "Owner PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014 authorizes local declaration-only correction via properly admitted validated candidateCLI c684f729414636070a953766c07ee62c14b50f7b; 39 new migration/failure and184 native/structural/Daily cases pass. Exact retained source review confirms Home card ownership, consumer-only restaging and extraction-only OCR; no financial-input publication provider exists in Home. Apply exact revision115 three-lane before/after spec atomically. Preserve all original lane identities path leases responsible agents bases checkpoints completion states and history prefixes; append correction evidence only. No release/merge/dependency promotion or new authority. Governance source merge awaits Owner approval; Home-alone canonical card restage parity remains a separate failed release gate."
+          }
+        ]
+      },
+      {
+        "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+        "responsible_agent": "Codex",
+        "branch": "fix/producer-native-interface-declarations-20261014",
+        "worktree": "C:/Projects/StockLookup/producer-native-interface-declarations-20261014",
+        "base_sha": "1b24651ed5ad9c90392871cd3687d08f9f86bd4e",
+        "domain": "native-declaration-only-corrective",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "roadmap_execution_state.py",
+          "tools/stocklookup_roadmap.py",
+          "tests/test_native_lane_declaration_amendment.py",
+          "docs/parallel_domain_development_control_plane_v1_contract.md",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "shared_paths": [
+          "roadmap_execution_state.py",
+          "tools/stocklookup_roadmap.py",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "lease_note": "Owner authorizes smallest backward-compatible native declaration-only correction/extension. Preserve original lane path ownership leases states checkpoints and ancestry/release/receipt checks. Exact native validator CLI and active navigation leases only. No manual state rewrite, governance merge, production operation or new analytical wave.",
+        "dependencies": [
+          "PARALLEL_DOMAIN_DEVELOPMENT_CONTROL_PLANE_V1"
+        ],
+        "provides": {
+          "native_declaration_amendment": "metadata-only-v1"
+        },
+        "consumes": {},
+        "required_checks": [
+          "native-amendment-migration-and-failure",
+          "unchanged-native-lifecycle-and-release-gates",
+          "exact-predecessor-fixture-parity",
+          "protected-oct14-output-parity",
+          "structural-and-daily-compatibility",
+          "diff-check"
+        ],
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014 authorizes local smallest native declaration-only API extension and correction, exact shared validator/CLI/navigation files, migration/failure tests and source PR preparation. No merge of governance correction without Owner approval. Preserve all prior lane identities leases ownership checkpoints states historical transitions; no direct manual native state rewrite or weakened uniqueness/dependency/receipt/ancestry gates.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Activate only exact admitted declaration-only corrective source scope under current Owner directive. Extension and metadata correction are local and PR preparation only; governance merge awaits Owner approval. Preserve original completed/released states leases checkpoints revision/history prefix and all existing release tests."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "c684f729414636070a953766c07ee62c14b50f7b",
+            "owner_note": "Owner-authorized declaration-only corrective source checkpoint c684f729414636070a953766c07ee62c14b50f7b is clean:39 new migration/failure tests and184 combined native/structural/Daily tests pass, old released reader ON_TRACK, native atomic correction116 preserves legacy bytes prior histories states checkpoints leases and19 unrelated lanes;51 October14 files unchanged. Exact paired predecessor fixture preserves Home card and financial provenance, but Home-alone current-main restage parity FAILS and paired full old suite remains340 passed8 skipped5 failures2 deselected. Those separate predecessor release blockers are not waived. Review-ready for governance PR preparation only; governance merge awaits Owner approval, no production or authority change."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "c684f729414636070a953766c07ee62c14b50f7b",
+            "owner_note": "In-scope governance corrective PR148 hosted CI identified one navigation-budget regression from the newly added Active State paragraph:102801 bytes exceeds unchanged102400 limit;6416 other focused cases passed. Resume only this new correction lane to shorten its own added navigation line. Preserve all Home/Restage/Validation states checkpoints leases and amendment116; no test-limit relaxation, source numerical changes, merge or authority promotion."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e",
+            "owner_note": "Navigation-only repair within admitted governance correction: final exact clean source e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e keeps all validator/CLI/test/contract blobs identical to validatedc684f729, shortens its added active navigation and folds unchanged baseline facts to retain320 lines.12 navigation tests PASS; active set102379 <=102400 bytes. No limit relaxation. Existing39 new amendment,184 native/structural/Daily and205 frozen tests remain valid for unchanged code. Actual metadata amendment116 and all original predecessor states checkpoints leases preserved. PR148 exact-head hosted checks will refresh; Owner approval still required before governance merge."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e",
+            "owner_note": "Owner-authorized local declaration correction complete at exact clean e5517a3a2631f54d3878c1c236eee8d2b6fc4b1e. HostedCI38571841363 five jobs PASS zero failed steps;39 new amendment184 combined native/structural/Daily205 frozen49 Home fixture12 navigation cases pass. Actual batch116 preserves all original three completed source checkpoints states leases history prefixes and19 then-unaffected lanes;51 protected October14 files byte-identical. PR148 OPEN, governance merge requires separate Owner approval. Home-only card-restage parity remains FAIL; restage/validation dependencies and ancestry gates remain, paired old-source340 pass5 failures8 skipped2 deselected not waived. No new Daily/publication/DB/deploy/authority/force-push or unrelated successor."
           }
         ]
       }
