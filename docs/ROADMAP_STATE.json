@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 95,
+    "revision": 96,
     "history": [
       {
         "operation": "INIT",
@@ -5377,6 +5377,17 @@
         "agent": "Codex",
         "observed_head": "dceaebdc09af6b9c5f75172d51b84429d56a60c1",
         "revision": 95
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION_20261014",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "2b09f90c87ac398ec58b92edd2fe7828f0be0f91",
+        "owner_note": "Owner 2026-10-14 authorizes genuine bound Codex to close already-merged PR146. Remote merge a9c7993 preserves exact reviewed 2b09f90c; postmerge run38512024681 all five jobs SUCCESS verified live; reviewed native exact receipt. No merge, push or runtime operation.",
+        "agent": "Codex",
+        "observed_head": "d7d0f51b5a42cd00042077f5a6a7813fcfe44609",
+        "revision": 96
       }
     ],
     "lanes": [
@@ -6983,7 +6994,7 @@
           "native-exact-clean-checkpoint",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "2b09f90c87ac398ec58b92edd2fe7828f0be0f91",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -7015,8 +7026,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "2b09f90c87ac398ec58b92edd2fe7828f0be0f91",
             "owner_note": "Owner program: validated source wave COMPLETE_LOCAL at exact2b09f90c; release requires exact native integration receipt and actual hosted candidate/postmerge CI. No additional wave or runtime authorized."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION_20261014",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "2b09f90c87ac398ec58b92edd2fe7828f0be0f91",
+            "owner_note": "Owner 2026-10-14 authorizes genuine bound Codex to close already-merged PR146. Remote merge a9c7993 preserves exact reviewed 2b09f90c; postmerge run38512024681 all five jobs SUCCESS verified live; reviewed native exact receipt. No merge, push or runtime operation."
           }
-        ]
+        ],
+        "release_sha": "a9c799397a74641a0e16c8ea84454d2dc4d0745b"
       }
     ],
     "integration_agent": "Codex",
