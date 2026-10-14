@@ -1,15 +1,15 @@
-# Stock Lookup — Current Roadmap
+# Stock Lookup â€” Current Roadmap
 
 History: [ROADMAP.md](ROADMAP.md); execution: ROADMAP_STATE.json.
-Observed base/main 2026-10-14 `bd71cb23013f0175cca22bad7df8632be65e8cad`.
+Observed base/main 2026-10-14 `f582bfab80dac6d206083a0bd4a0ba57db199691`.
 Nothing below auto-starts; native standing admission required (AI_RULES 11).
 Facts: [ACTIVE_STATE.md](ACTIVE_STATE.md).
 
-## NOW — PARALLEL_DOMAIN_DEVELOPMENT_CONTROL_PLANE_V1 (COMPLETE LOCAL)
+## NOW â€” PARALLEL_DOMAIN_DEVELOPMENT_CONTROL_PLANE_V1 (COMPLETE LOCAL)
 
 [Scope](parallel_domain_development_control_plane_v1_contract.md): disjoint native lanes;
 Owner merge gate. PR133 released; post-merge CI PASS (38318598892).
-2026-10-14 native rev90: Codex closeout COMPLETE_LOCAL; prior scopes superseded. No authority/runtime/external actions; exact integration receipt and release approval required.
+2026-10-14: PR145 and all5 post-merge CI jobs released; native rev93 financial computation lane ACTIVE. One bounded Codex-owned implementation wave, existing identities and Consumer/Dashboard interfaces preserved. Conditional validated source push/PR/merge authorized; no production/Daily/evidence writes, authority promotion or automatic successor.
 V3 PR131 merged `d11b101`; V2 PR130 merged `d53999b`.
 E5 PR127 merged `70fbba9`; post-merge CI PASS (38190156979).
 E4 PR126 merged `e9ee2fe`; four post-merge jobs PASS (38186488312).
@@ -28,12 +28,12 @@ C capacity and production/retention approvals gated. [Contract](vault_incrementa
 
 Economics V1 COMPLETE: PR96; [offline limits](long_term_company_economics_evidence_contract.md).
 
-## PRIOR — `MACRO_REGIME_CANONICAL_DAILY_CONSUMER_AND_TEMPORAL_CORRECTIVE_V1` (COMPLETE)
+## PRIOR â€” `MACRO_REGIME_CANONICAL_DAILY_CONSUMER_AND_TEMPORAL_CORRECTIVE_V1` (COMPLETE)
 
 Macro Daily/AI/cockpit and October 8 live acceptance are recorded in ACTIVE_STATE.
 No successor; SBV UNKNOWN. [Contract](macro_market_regime_decision_context_contract.md).
 
-## PRIOR — retained financial evidence checkpoints (COMPLETE)
+## PRIOR â€” retained financial evidence checkpoints (COMPLETE)
 
 Retained financial qualification and blockers remain in ACTIVE_STATE and the linked
 checkpoint record. Strict shares/valuation remain zero; completed sessions immutable.
@@ -62,7 +62,7 @@ ACTIVE_STATE; `official_verification` stays conditional, RAW/CA closed, journal 
 The next ordinary Daily is the next completed market session after a fresh READY host preflight.
 It is not a new milestone. `queued_next` stays empty.
 
-## NEXT EVIDENCE GATE — time-driven, not milestones
+## NEXT EVIDENCE GATE â€” time-driven, not milestones
 
 These advance by accumulating real sessions, not by implementation:
 - Contiguous governed capture depth at 20 / 21 / 50 / 60 / 120 / 250 sessions
@@ -72,9 +72,9 @@ These advance by accumulating real sessions, not by implementation:
   60-session maximum outcome horizon (no invented refresh schedule).
 - Later official verification of prospective RAW from exact retained ledgers.
 
-## AFTER FIRST-REAL ACCEPTANCE — candidates, bounded admission required
+## AFTER FIRST-REAL ACCEPTANCE â€” candidates, bounded admission required
 
-1. **Record the first-real result** — done in this control plane (docs only; no runtime change). Phase C resource architecture is released above.
+1. **Record the first-real result** â€” done in this control plane (docs only; no runtime change). Phase C resource architecture is released above.
 2. **Control-plane simplification Phase B** (COMPLETE_LOCAL; release gated): trim obsolete agent context,
    use explicit coordinator/lane handoffs and avoid duplicate live audits. Historical files, markers,
    parser fields/errors and native roadmap contracts remain preserved; footprint/time measured.
@@ -85,9 +85,9 @@ These advance by accumulating real sessions, not by implementation:
    contracts. Further runtime work needs measured justification; historical
    instruction attribution is unavailable.
 
-## LATER — blocked on evidence or an owner decision
+## LATER â€” blocked on evidence or an owner decision
 
-- Corporate-action factor qualification → PIT-adjusted history, PIT backtest, execution replay.
+- Corporate-action factor qualification â†’ PIT-adjusted history, PIT backtest, execution replay.
 - R7 / RAW / PIT / execution authority promotion (`AUTHORITY_PROMOTION_PENDING_EVIDENCE_OR_OWNER_APPROVAL`).
 - Intrinsic / reverse valuation (needs governed FCFF/WACC/terminal inputs); official financial statement currency refresh.
 - Execution-grade liquidity and canonical participation/horizon policy; capital/risk-budget bindings.

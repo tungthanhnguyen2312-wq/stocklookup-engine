@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 90,
+    "revision": 93,
     "history": [
       {
         "operation": "INIT",
@@ -5325,6 +5325,36 @@
         "agent": "Codex",
         "observed_head": "1645837beb7a6c71b995b257a6fde6a692cc6ecd",
         "revision": 90
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "4b93818cad7cc5b8b97b69aaf9a42ad458380e8f",
+        "owner_note": "PROGRAM: STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION\nOwner authorization (2026-10-14): The Owner approves conditional push, PR and merge for validated, in-scope source simplification changes. Release completed local candidate 4b93818c, then execute one substantial next Producer simplification wave based on new main. Use native admission, exact-file leases, focused/structural/import/frozen checks and exact integration receipt; verify real post-merge SHA and CI. No force operations, production publishing, Daily execution, production runtime/database/sealed-evidence modifications. Claude owns ai-core-private; Grok owns market-dashboard; no concurrent edits to those repositories. One repository writer per owned worktree. Preserve protected WIP/backups, canonical behavior, data authority/PIT/financial semantics, retained artifacts, entrypoints, exact-session replay and consumer compatibility. Store details externally; ONE HANDOFF.md of at most 15 lines; no unrelated next milestone admission.",
+        "agent": "Codex",
+        "observed_head": "54a71af1e1fbd06984d35796590ad544ab7c318f",
+        "revision": 91
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION_20261014",
+        "owner_note": "PROGRAM: STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION\nOwner authorization (2026-10-14): The Owner approves conditional push, PR and merge for validated, in-scope source simplification changes. Release completed local candidate 4b93818c, then execute one substantial next Producer simplification wave based on new main. Use native admission, exact-file leases, focused/structural/import/frozen checks and exact integration receipt; verify real post-merge SHA and CI. No force operations, production publishing, Daily execution, production runtime/database/sealed-evidence modifications. Claude owns ai-core-private; Grok owns market-dashboard; no concurrent edits to those repositories. One repository writer per owned worktree. Preserve protected WIP/backups, canonical behavior, data authority/PIT/financial semantics, retained artifacts, entrypoints, exact-session replay and consumer compatibility. Store details externally; ONE HANDOFF.md of at most 15 lines; no unrelated next milestone admission. Bounded financial computation scope: remove shadowed annual feature implementation; index issuer series once without combining qualification rules; prepare scoring/ranking/valuation peer pools once. Exact twelve-path scope, no relocations, baseline repins or retained artifact changes. Existing output/schema/hash and all authority/eligibility behavior remain; one Codex writer.",
+        "agent": "Codex",
+        "observed_head": "54a71af1e1fbd06984d35796590ad544ab7c318f",
+        "revision": 92
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION_20261014",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "PROGRAM: STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION\nOwner authorization (2026-10-14): The Owner approves conditional push, PR and merge for validated, in-scope source simplification changes. Release completed local candidate 4b93818c, then execute one substantial next Producer simplification wave based on new main. Use native admission, exact-file leases, focused/structural/import/frozen checks and exact integration receipt; verify real post-merge SHA and CI. No force operations, production publishing, Daily execution, production runtime/database/sealed-evidence modifications. Claude owns ai-core-private; Grok owns market-dashboard; no concurrent edits to those repositories. One repository writer per owned worktree. Preserve protected WIP/backups, canonical behavior, data authority/PIT/financial semantics, retained artifacts, entrypoints, exact-session replay and consumer compatibility. Store details externally; ONE HANDOFF.md of at most 15 lines; no unrelated next milestone admission. Bounded financial computation scope: remove shadowed annual feature implementation; index issuer series once without combining qualification rules; prepare scoring/ranking/valuation peer pools once. Exact twelve-path scope, no relocations, baseline repins or retained artifact changes. Existing output/schema/hash and all authority/eligibility behavior remain; one Codex writer.",
+        "agent": "Codex",
+        "observed_head": "54a71af1e1fbd06984d35796590ad544ab7c318f",
+        "revision": 93
       }
     ],
     "lanes": [
@@ -6819,7 +6849,7 @@
           "native-lane-clean-checkpoint",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "4b93818cad7cc5b8b97b69aaf9a42ad458380e8f",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -6875,6 +6905,78 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "4b93818cad7cc5b8b97b69aaf9a42ad458380e8f",
             "owner_note": "Owner directive from attachment 82b3aff2-cc15-424c-bd68-aabd335dadac: STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014. Codex takes over all three workstreams as SINGLE EXECUTOR; no delegation or concurrent repository writers. Reconcile native state once, preserve1659d643 and unrelated WIP, complete bounded Wave2 and measured PhaseB sequentially, validate isolated integration and exact native receipt, create local checkpoints. SOURCE ONLY: no push, merge, deploy, Daily, production DB writes, retained-evidence mutation or data-authority promotion; PNJ/FPT candidates remain outside admission; preserve October13 seals; no next milestone. Clean unused Claude/Grok scopes are superseded through native ABANDONED; existing Codex CI checkpoint is preserved on its original branch and fast-forwarded into the clean replacement after native admission. No other executor identity is used. Final same-job source closeout: original1659d643 preserved; Wave2 root291->286, root-to-root edges740->734, news dynamic loader sites2->0; eager/runtime cycles1/11 unchanged as excluded frozen debt. PhaseB exact historical files/parser preserved, active bootstrap bytes measured, handoff17.168s->0.210s, explicit native coordinator. Final isolated fixture exact4b93818c:542 selected unique cases and34 subtests PASS by identity-bound reuse of541 cases plus146 strict-foundation cases retested; synthetic CLI outputs and mathematical/lineage parity PASS; frozen pins/registry labels and retained v1 identity/PNJ-FPT unadmitted status unchanged. No production/sealed writes. Local COMPLETE_LOCAL only; exact plan/receipt and separate release approval follow; no push/merge/deploy/Daily or next milestone."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "4b93818cad7cc5b8b97b69aaf9a42ad458380e8f",
+            "owner_note": "PROGRAM: STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION\nOwner authorization (2026-10-14): The Owner approves conditional push, PR and merge for validated, in-scope source simplification changes. Release completed local candidate 4b93818c, then execute one substantial next Producer simplification wave based on new main. Use native admission, exact-file leases, focused/structural/import/frozen checks and exact integration receipt; verify real post-merge SHA and CI. No force operations, production publishing, Daily execution, production runtime/database/sealed-evidence modifications. Claude owns ai-core-private; Grok owns market-dashboard; no concurrent edits to those repositories. One repository writer per owned worktree. Preserve protected WIP/backups, canonical behavior, data authority/PIT/financial semantics, retained artifacts, entrypoints, exact-session replay and consumer compatibility. Store details externally; ONE HANDOFF.md of at most 15 lines; no unrelated next milestone admission."
+          }
+        ],
+        "release_sha": "f582bfab80dac6d206083a0bd4a0ba57db199691"
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION_20261014",
+        "responsible_agent": "Codex",
+        "domain": "producer-financial-computation",
+        "mode": "IMPLEMENTATION",
+        "branch": "refactor/producer-financial-computation-20261014",
+        "worktree": "C:\\Projects\\StockLookup\\producer-financial-computation-20261014",
+        "base_sha": "f582bfab80dac6d206083a0bd4a0ba57db199691",
+        "allowed_paths": [
+          "stocklookup_core/financial/financial_analysis_engine_v2.py",
+          "stocklookup_core/financial/market_wide_fundamental_feature_store.py",
+          "stocklookup_core/financial/market_wide_fundamental_features.py",
+          "stocklookup_core/financial/fundamental_cross_sectional_scoring.py",
+          "stocklookup_core/financial/fundamental_market_opportunity_ranking.py",
+          "stocklookup_core/valuation/current_research_valuation_context.py",
+          "tests/test_producer_financial_computation.py",
+          "tests/fixtures/producer_financial_computation_baseline.json",
+          "docs/producer_financial_computation_simplification_contract.md",
+          "docs/ACTIVE_STATE.md",
+          "docs/ROADMAP_CURRENT.md",
+          ".github/workflows/producer-ci.yml"
+        ],
+        "shared_paths": [
+          "docs/ACTIVE_STATE.md",
+          "docs/ROADMAP_CURRENT.md",
+          ".github/workflows/producer-ci.yml"
+        ],
+        "lease_note": "Codex bound integration owner: exact ACTIVE_STATE/ROADMAP_CURRENT views for governed source release and this single financial computation wave; producer-ci.yml only adds focused numerical/output parity tests. Six existing unpinned implementations retain locations, signatures, codecs, eligibility and authority rules; no frozen-source/baseline/launcher/registry/evidence edits.",
+        "dependencies": [
+          "STOCKLOOKUP_ARCHITECTURE_SIMPLIFICATION_AND_CORRECTNESS_CLOSEOUT_20261014_RECONCILED"
+        ],
+        "provides": {
+          "financial_computation": "existing-output-identities-v1"
+        },
+        "consumes": {},
+        "required_checks": [
+          "financial-output-and-input-parity",
+          "financial-consumer-regressions",
+          "structural-import-and-frozen-contracts",
+          "complexity-and-resource-measurement",
+          "cross-repository-interface-preservation",
+          "native-exact-clean-checkpoint",
+          "diff-check"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "PROGRAM: STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION\nOwner authorization (2026-10-14): The Owner approves conditional push, PR and merge for validated, in-scope source simplification changes. Release completed local candidate 4b93818c, then execute one substantial next Producer simplification wave based on new main. Use native admission, exact-file leases, focused/structural/import/frozen checks and exact integration receipt; verify real post-merge SHA and CI. No force operations, production publishing, Daily execution, production runtime/database/sealed-evidence modifications. Claude owns ai-core-private; Grok owns market-dashboard; no concurrent edits to those repositories. One repository writer per owned worktree. Preserve protected WIP/backups, canonical behavior, data authority/PIT/financial semantics, retained artifacts, entrypoints, exact-session replay and consumer compatibility. Store details externally; ONE HANDOFF.md of at most 15 lines; no unrelated next milestone admission. Bounded financial computation scope: remove shadowed annual feature implementation; index issuer series once without combining qualification rules; prepare scoring/ranking/valuation peer pools once. Exact twelve-path scope, no relocations, baseline repins or retained artifact changes. Existing output/schema/hash and all authority/eligibility behavior remain; one Codex writer.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION_20261014",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "PROGRAM: STOCKLOOKUP_PRODUCER_DEEP_SIMPLIFICATION\nOwner authorization (2026-10-14): The Owner approves conditional push, PR and merge for validated, in-scope source simplification changes. Release completed local candidate 4b93818c, then execute one substantial next Producer simplification wave based on new main. Use native admission, exact-file leases, focused/structural/import/frozen checks and exact integration receipt; verify real post-merge SHA and CI. No force operations, production publishing, Daily execution, production runtime/database/sealed-evidence modifications. Claude owns ai-core-private; Grok owns market-dashboard; no concurrent edits to those repositories. One repository writer per owned worktree. Preserve protected WIP/backups, canonical behavior, data authority/PIT/financial semantics, retained artifacts, entrypoints, exact-session replay and consumer compatibility. Store details externally; ONE HANDOFF.md of at most 15 lines; no unrelated next milestone admission. Bounded financial computation scope: remove shadowed annual feature implementation; index issuer series once without combining qualification rules; prepare scoring/ranking/valuation peer pools once. Exact twelve-path scope, no relocations, baseline repins or retained artifact changes. Existing output/schema/hash and all authority/eligibility behavior remain; one Codex writer."
           }
         ]
       }
