@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 100,
+    "revision": 108,
     "history": [
       {
         "operation": "INIT",
@@ -5429,6 +5429,88 @@
         "agent": "Codex",
         "observed_head": "941c7bf393f2d6d56b7e6f1cad8d1ec1c5134ada",
         "revision": 100
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+        "owner_note": "Owner directive 2026-10-14: Codex sole writer executes STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014 across Producer, Consumer, Dashboard, reusing exact local predecessors. Producer lane leases disjoint qualified financial input and optional dashboard_home_summary code; prior COMPLETE_LOCAL VN30 path leases remain protected. Consumer macro and Dashboard work use separate clean repository worktrees. No push, merge, deploy, publication, production Daily or database write, source authority promotion, fabricated financial evidence or successor.",
+        "agent": "Codex",
+        "observed_head": "e66784c9c8fb805f65d2b09fba436580613c9214",
+        "revision": 101
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner-authorized cross-repository financial Consumer Dashboard completion; activate disjoint Producer lease from clean 096b8f16, with no production or release action.",
+        "agent": "Codex",
+        "observed_head": "e66784c9c8fb805f65d2b09fba436580613c9214",
+        "revision": 102
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+        "owner_note": "Owner-directed 2026-10-14 financial Consumer Dashboard completion; disjoint restage and OCR extraction boundary within same active job",
+        "agent": "Codex",
+        "observed_head": "e66784c9c8fb805f65d2b09fba436580613c9214",
+        "revision": 103
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "ec1d281e85cbf25890995e7219a49b6d220e4472",
+        "owner_note": "Bounded Producer Home summary contract validated; unresolved VRE extraction carried into disjoint same-job boundary lane",
+        "agent": "Codex",
+        "observed_head": "e66784c9c8fb805f65d2b09fba436580613c9214",
+        "revision": 104
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "ec1d281e85cbf25890995e7219a49b6d220e4472",
+        "owner_note": "Local Producer Home summary checkpoint, 24 focused tests pass, no release or runtime publication",
+        "agent": "Codex",
+        "observed_head": "e66784c9c8fb805f65d2b09fba436580613c9214",
+        "revision": 105
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Implement same-job disjoint restage and qualified OCR extraction boundary",
+        "agent": "Codex",
+        "observed_head": "e66784c9c8fb805f65d2b09fba436580613c9214",
+        "revision": 106
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
+        "owner_note": "Restage and VRE OCR boundary committed; focused restage, structural, valuation, Daily materialization and cross-repository checks passed; source promotion and runtime publication remain prohibited",
+        "agent": "Codex",
+        "observed_head": "e66784c9c8fb805f65d2b09fba436580613c9214",
+        "revision": 107
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
+        "owner_note": "Disjoint same-job restage/OCR implementation complete locally; financial metric publication remains evidence/governance blocked; no merge or release",
+        "agent": "Codex",
+        "observed_head": "e66784c9c8fb805f65d2b09fba436580613c9214",
+        "revision": 108
       }
     ],
     "lanes": [
@@ -7156,6 +7238,160 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "096b8f1676bdb3ed563ac38d68fce74f11df12a7",
             "owner_note": "Owner directed VN30 financial valuation research milestone COMPLETE_LOCAL at exact clean Producer checkpoint 096b8f1676bdb3ed563ac38d68fce74f11df12a7 after retained same-cohort acceptance and 1216 focused, Daily consumer and structural offline test passes. Ready for exact-head owner review and separate release authorization. No push, merge, deploy, publication, production Daily, source authority promotion or successor."
+          }
+        ]
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+        "responsible_agent": "Codex",
+        "branch": "feature/financial-consumer-dashboard-completion-20261014",
+        "worktree": "C:\\Projects\\StockLookup\\financial-consumer-dashboard-completion-20261014",
+        "base_sha": "096b8f1676bdb3ed563ac38d68fce74f11df12a7",
+        "domain": "financial-input-and-dashboard-home-publication-contract",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "dashboard_home_summary.py",
+          "canonical_current_product_projections.py",
+          "financial_evidence_currency_refresh.py",
+          "governed_financial_evidence_extraction.py",
+          "official_financial_value_evidence.py",
+          "official_financial_period_identity.py",
+          "stocklookup_core/financial/structured_financial_period_semantics.py",
+          "financial_input_scaleout_completion.py",
+          "tests/test_dashboard_home_summary.py",
+          "tests/test_financial_input_scaleout_completion.py",
+          "tools/replay_financial_input_scaleout_completion.py",
+          "docs/financial_consumer_dashboard_completion_20261014_contract.md"
+        ],
+        "shared_paths": [
+          "canonical_current_product_projections.py"
+        ],
+        "lease_note": "Owner 2026-10-14 authorizes Codex as sole writer for financial Consumer Dashboard completion. Producer work starts from clean VN30 local checkpoint 096b8f16. Leased files only for qualified retained financial input extraction/eligibility, existing-engine projection and optional dashboard_home_summary notable cards. Consumer macro and Dashboard checkpoints are separate repository worktrees. No push, merge, deploy, Dashboard publication, production Daily/DB writes, authority promotion, fabricated financial units/periods/shares/EV/EBITDA, or successor.",
+        "dependencies": [
+          "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1"
+        ],
+        "provides": {
+          "financial_input_scaleout": "qualified-retained-only",
+          "dashboard_home_notable_cards": "optional-v1"
+        },
+        "consumes": {
+          "financial_valuation_research": "v1-compatible-qualified-method-projection"
+        },
+        "required_checks": [
+          "financial-before-after-retained-cohort",
+          "qualified-financial-evidence-and-numerical-parity",
+          "dashboard-home-notable-card-parity",
+          "consumer-macro-e2e",
+          "cross-repository-source-boundary",
+          "frozen-default-daily-and-structural",
+          "native-exact-clean-checkpoint",
+          "diff-check"
+        ],
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "ec1d281e85cbf25890995e7219a49b6d220e4472",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive 2026-10-14: Codex sole writer executes STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014 across Producer, Consumer, Dashboard, reusing exact local predecessors. Producer lane leases disjoint qualified financial input and optional dashboard_home_summary code; prior COMPLETE_LOCAL VN30 path leases remain protected. Consumer macro and Dashboard work use separate clean repository worktrees. No push, merge, deploy, publication, production Daily or database write, source authority promotion, fabricated financial evidence or successor.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner-authorized cross-repository financial Consumer Dashboard completion; activate disjoint Producer lease from clean 096b8f16, with no production or release action."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "ec1d281e85cbf25890995e7219a49b6d220e4472",
+            "owner_note": "Bounded Producer Home summary contract validated; unresolved VRE extraction carried into disjoint same-job boundary lane"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "ec1d281e85cbf25890995e7219a49b6d220e4472",
+            "owner_note": "Local Producer Home summary checkpoint, 24 focused tests pass, no release or runtime publication"
+          }
+        ]
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+        "responsible_agent": "Codex",
+        "branch": "feature/financial-home-restage-boundary-20261014",
+        "worktree": "C:\\Projects\\StockLookup\\financial-home-restage-boundary-20261014",
+        "base_sha": "1b0c5c8dde801b54be735303d49305245e55b598",
+        "domain": "dashboard-home-restage-boundary",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "canonical_dashboard_runtime_release.py",
+          "tests/test_canonical_dashboard_runtime_release.py",
+          "official_financial_ocr_table_evidence.py",
+          "official_financial_structural_table.py",
+          "tests/test_official_financial_ocr_table_evidence.py",
+          "tests/test_official_financial_structural_table.py"
+        ],
+        "shared_paths": [],
+        "lease_note": "Bounded disjoint sublane of the same 2026-10-14 owner job. Preserve optional qualified Home notable cards through canonical restage and investigate VRE direct-assets OCR geometry. No runtime release or authority promotion.",
+        "dependencies": [
+          "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014"
+        ],
+        "provides": {
+          "financial_input_scaleout": "qualified-retained-only",
+          "dashboard_home_notable_cards": "optional-v1"
+        },
+        "consumes": {
+          "financial_valuation_research": "v1-compatible-qualified-method-projection"
+        },
+        "required_checks": [
+          "financial-before-after-retained-cohort",
+          "qualified-financial-evidence-and-numerical-parity",
+          "dashboard-home-notable-card-parity",
+          "consumer-macro-e2e",
+          "cross-repository-source-boundary",
+          "frozen-default-daily-and-structural",
+          "native-exact-clean-checkpoint",
+          "diff-check"
+        ],
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner-directed 2026-10-14 financial Consumer Dashboard completion; disjoint restage and OCR extraction boundary within same active job",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Implement same-job disjoint restage and qualified OCR extraction boundary"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
+            "owner_note": "Restage and VRE OCR boundary committed; focused restage, structural, valuation, Daily materialization and cross-repository checks passed; source promotion and runtime publication remain prohibited"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
+            "owner_note": "Disjoint same-job restage/OCR implementation complete locally; financial metric publication remains evidence/governance blocked; no merge or release"
           }
         ]
       }
