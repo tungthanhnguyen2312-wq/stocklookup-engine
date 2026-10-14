@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 121,
+    "revision": 124,
     "history": [
       {
         "operation": "INIT",
@@ -5741,6 +5741,36 @@
         "agent": "Codex",
         "observed_head": "d4929cac1ad511d865a57408da4699803ba57c54",
         "revision": 121
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "PRODUCER_COUPLED_HOME_RESTAGE_RELEASE_20261014",
+        "owner_note": "Owner STOCKLOOKUP_SOURCE_RELEASE_AND_PRODUCT_COMPLETION_20261014 explicitly authorizes smallest coupled Home Restage integration/release operation preserving all original states leases checkpoints history and normal gates; actual-main ancestry and post-merge CI mandatory; no production authority.",
+        "agent": "Codex",
+        "observed_head": "2c4ac29634a02809b8fab9ff5c337fbd01c94485",
+        "revision": 122
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_COUPLED_HOME_RESTAGE_RELEASE_20261014",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner campaign coupled release source implementation; original candidate code states and leases preserved.",
+        "agent": "Codex",
+        "observed_head": "2c4ac29634a02809b8fab9ff5c337fbd01c94485",
+        "revision": 123
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
+        "owner_note": "Owner campaign authorizes narrow regression fixture corrections necessary for existing source release; preserve original c06fcb18 ancestor and completed historical transitions; source tests only, no assurance or runtime gate weakening.",
+        "agent": "Codex",
+        "observed_head": "2c4ac29634a02809b8fab9ff5c337fbd01c94485",
+        "revision": 124
       }
     ],
     "lanes": [
@@ -7630,7 +7660,7 @@
           "native-exact-clean-checkpoint",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "ACTIVE",
         "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -7695,6 +7725,14 @@
             },
             "review_note": "Exact1b0c5c8d..c06fcb18 delta consumes Home with_notable_cards in canonical restage and qualifies OCR/structural assets candidates; it does not implement the Home builder or financial metric publication. Distinct restaging/OCR interfaces describe existing disjoint source owners; declare already-consumed VN30 directly.",
             "owner_note": "Owner PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014 authorizes local declaration-only correction via properly admitted validated candidateCLI c684f729414636070a953766c07ee62c14b50f7b; 39 new migration/failure and184 native/structural/Daily cases pass. Exact retained source review confirms Home card ownership, consumer-only restaging and extraction-only OCR; no financial-input publication provider exists in Home. Apply exact revision115 three-lane before/after spec atomically. Preserve all original lane identities path leases responsible agents bases checkpoints completion states and history prefixes; append correction evidence only. No release/merge/dependency promotion or new authority. Governance source merge awaits Owner approval; Home-alone canonical card restage parity remains a separate failed release gate."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014_RESTAGE_BOUNDARY",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "c06fcb18b78aa877be878f5262eece3b7e8a1a82",
+            "owner_note": "Owner campaign authorizes narrow regression fixture corrections necessary for existing source release; preserve original c06fcb18 ancestor and completed historical transitions; source tests only, no assurance or runtime gate weakening."
           }
         ]
       },
@@ -7901,6 +7939,62 @@
           }
         ],
         "release_sha": "95b4cd80fda1c7696e4a4331182b3520164583a8"
+      },
+      {
+        "milestone_id": "PRODUCER_COUPLED_HOME_RESTAGE_RELEASE_20261014",
+        "responsible_agent": "Codex",
+        "branch": "fix/producer-coupled-home-restage-release-20261014",
+        "worktree": "C:/Projects/StockLookup/producer-coupled-home-restage-release-20261014",
+        "base_sha": "95b4cd80fda1c7696e4a4331182b3520164583a8",
+        "domain": "explicit-home-restage-coupled-source-release",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "roadmap_execution_state.py",
+          "tools/stocklookup_roadmap.py",
+          "tests/test_native_coupled_release.py",
+          "docs/parallel_domain_development_control_plane_v1_contract.md",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "shared_paths": [
+          "roadmap_execution_state.py",
+          "tools/stocklookup_roadmap.py",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "lease_note": "Owner campaign authorizes bounded independently tested declared combined release if normal sequential route cannot preserve Home card restage. Exact released governance files only; no change to normal default rules or original source lane leases/checkpoints.",
+        "dependencies": [
+          "PRODUCER_NATIVE_INTERFACE_DECLARATION_CORRECTIVE_20261014"
+        ],
+        "provides": {
+          "native_coupled_source_release": "explicit-two-lane-v1"
+        },
+        "consumes": {
+          "native_declaration_amendment": "metadata-only-v1"
+        },
+        "required_checks": [
+          "coupled-fixture-and-refusal",
+          "unchanged-single-lane-gates",
+          "protected-oct14-output-parity",
+          "structural-and-daily-compatibility",
+          "diff-check"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner STOCKLOOKUP_SOURCE_RELEASE_AND_PRODUCT_COMPLETION_20261014 explicitly authorizes smallest coupled Home Restage integration/release operation preserving all original states leases checkpoints history and normal gates; actual-main ancestry and post-merge CI mandatory; no production authority.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_COUPLED_HOME_RESTAGE_RELEASE_20261014",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner campaign coupled release source implementation; original candidate code states and leases preserved."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",
