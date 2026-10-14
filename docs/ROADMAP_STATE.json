@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 112,
+    "revision": 113,
     "history": [
       {
         "operation": "INIT",
@@ -5552,6 +5552,17 @@
         "agent": "Codex",
         "observed_head": "d71d17b915cd41994686918411e078bbbe61b083",
         "revision": 112
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "096b8f1676bdb3ed563ac38d68fce74f11df12a7",
+        "owner_note": "Owner PRODUCER_VALIDATED_PREDECESSOR_RELEASE_AND_INTEGRATION_V1 steps6-7 authorize normal release of exact validated predecessor096b8f1676bdb3ed563ac38d68fce74f11df12a7 only after native review and hosted gates. PR147 actually merged at1b24651ed5ad9c90392871cd3687d08f9f86bd4e preserving checkpoint ancestry; premergeCI38561971572 and postmergeCI38562962647 each have five successful jobs and zero failed steps. Exact-main postmerge review receipt passes, actual tree equals tested fixture, 51 October14 files byte-identical. Record MERGED_RELEASED only for VN30; preserve other completions. No new Daily, publication, production DB write, deploy, source authority promotion, arbitrary corrective source or successor.",
+        "agent": "Codex",
+        "observed_head": "af701d91346072c167198e355fb20b524fe682fd",
+        "revision": 113
       }
     ],
     "lanes": [
@@ -7247,7 +7258,7 @@
           "native-exact-clean-checkpoint",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "096b8f1676bdb3ed563ac38d68fce74f11df12a7",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -7279,8 +7290,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "096b8f1676bdb3ed563ac38d68fce74f11df12a7",
             "owner_note": "Owner directed VN30 financial valuation research milestone COMPLETE_LOCAL at exact clean Producer checkpoint 096b8f1676bdb3ed563ac38d68fce74f11df12a7 after retained same-cohort acceptance and 1216 focused, Daily consumer and structural offline test passes. Ready for exact-head owner review and separate release authorization. No push, merge, deploy, publication, production Daily, source authority promotion or successor."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "VN30_FINANCIAL_VALUATION_RESEARCH_SCALEOUT_V1",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "096b8f1676bdb3ed563ac38d68fce74f11df12a7",
+            "owner_note": "Owner PRODUCER_VALIDATED_PREDECESSOR_RELEASE_AND_INTEGRATION_V1 steps6-7 authorize normal release of exact validated predecessor096b8f1676bdb3ed563ac38d68fce74f11df12a7 only after native review and hosted gates. PR147 actually merged at1b24651ed5ad9c90392871cd3687d08f9f86bd4e preserving checkpoint ancestry; premergeCI38561971572 and postmergeCI38562962647 each have five successful jobs and zero failed steps. Exact-main postmerge review receipt passes, actual tree equals tested fixture, 51 October14 files byte-identical. Record MERGED_RELEASED only for VN30; preserve other completions. No new Daily, publication, production DB write, deploy, source authority promotion, arbitrary corrective source or successor."
           }
-        ]
+        ],
+        "release_sha": "1b24651ed5ad9c90392871cd3687d08f9f86bd4e"
       },
       {
         "milestone_id": "STOCKLOOKUP_FINANCIAL_CONSUMER_DASHBOARD_COMPLETION_20261014",
