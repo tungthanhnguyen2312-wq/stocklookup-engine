@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 159,
+    "revision": 160,
     "history": [
       {
         "operation": "INIT",
@@ -6164,6 +6164,18 @@
         "agent": "Codex",
         "observed_head": "9b51395a936eb8c9287353830a1bf635d22b5173",
         "revision": 159
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Codex",
+        "to_agent": "Grok",
+        "expected_revision": 159,
+        "coordinator_head": "fe170f8734c61176f9ad89849819ddd980539160",
+        "successor_lanes": [],
+        "owner_note": "Owner directive V6 UNBLOCKED: V5 PR154 merged at 2b3dd7a3 with CI 38679972219 and post-merge CI 38680544960. Appoint Grok as Codex successor integration owner for PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6. No in-flight predecessor lanes. Preserve every existing lane, checkpoint, release SHA, VRE COMPLETE_LOCAL ownership and ACTIVE_STATE lease. No push or merge.",
+        "agent": "Grok",
+        "observed_head": "fe170f8734c61176f9ad89849819ddd980539160",
+        "revision": 160
       }
     ],
     "lanes": [
@@ -9042,7 +9054,7 @@
         "release_sha": "2b3dd7a3d5a979dc76cfec24d32662a3d2a56dc7"
       }
     ],
-    "integration_agent": "Codex",
+    "integration_agent": "Grok",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -9057,6 +9069,12 @@
         "to_agent": "Codex",
         "revision": 151,
         "owner_note": "Owner directive V5 EXECUTION UNBLOCKED: legitimate integration-owner succession from Claude Opus 5.5 to Codex using the released native transfer operation; account for all in-flight lanes and preserve completed VRE lanes and their ACTIVE_STATE lease. Local V5 implementation only; no push or merge."
+      },
+      {
+        "from_agent": "Codex",
+        "to_agent": "Grok",
+        "revision": 160,
+        "owner_note": "Owner directive V6 UNBLOCKED: V5 PR154 merged at 2b3dd7a3 with CI 38679972219 and post-merge CI 38680544960. Appoint Grok as Codex successor integration owner for PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6. No in-flight predecessor lanes. Preserve every existing lane, checkpoint, release SHA, VRE COMPLETE_LOCAL ownership and ACTIVE_STATE lease. No push or merge."
       }
     ]
   }
