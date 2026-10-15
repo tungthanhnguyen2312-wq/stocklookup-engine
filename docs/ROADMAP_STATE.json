@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 174,
+    "revision": 175,
     "history": [
       {
         "operation": "INIT",
@@ -6325,6 +6325,18 @@
         "agent": "Codex",
         "observed_head": "6aacd069bd51da800aad6fcd27dcbfa7a7e16403",
         "revision": 174
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Codex",
+        "to_agent": "Grok",
+        "expected_revision": 174,
+        "coordinator_head": "aaaf4121c6b0660b624828de837f7cc52ec4f16e",
+        "successor_lanes": [],
+        "owner_note": "Owner directive STOCK LOOKUP — GROK PRODUCT DEVELOPMENT SUCCESSOR appoints Grok the next Producer integration owner after Codex closeout READY_FOR_GROK_HANDOFF. No in-flight Codex lane is transferable. VRE COMPLETE_LOCAL lanes and leases stay with Codex.",
+        "agent": "Grok",
+        "observed_head": "aaaf4121c6b0660b624828de837f7cc52ec4f16e",
+        "revision": 175
       }
     ],
     "lanes": [
@@ -9384,7 +9396,7 @@
         "release_sha": "21da278f2d18c22bc0d8bf7c0b3e49e36138a87c"
       }
     ],
-    "integration_agent": "Codex",
+    "integration_agent": "Grok",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -9411,6 +9423,12 @@
         "to_agent": "Codex",
         "revision": 169,
         "owner_note": "Owner resume directive 01280ea7-bc27-4ce7-9aa9-bb7b997cdfb2 appoints Codex successor to Grok after released V6. Grok has reported completion and stopped. Preserve all lanes, checkpoints, leases, history and VRE COMPLETE_LOCAL ACTIVE_STATE lease. Sole Codex writer; bounded conditional opportunity consumer coherence milestone only. No push, merge, deploy, Daily, database/provider writes or authority promotion."
+      },
+      {
+        "from_agent": "Codex",
+        "to_agent": "Grok",
+        "revision": 175,
+        "owner_note": "Owner directive STOCK LOOKUP — GROK PRODUCT DEVELOPMENT SUCCESSOR appoints Grok the next Producer integration owner after Codex closeout READY_FOR_GROK_HANDOFF. No in-flight Codex lane is transferable. VRE COMPLETE_LOCAL lanes and leases stay with Codex."
       }
     ]
   }
