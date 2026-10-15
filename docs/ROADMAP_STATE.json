@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 173,
+    "revision": 174,
     "history": [
       {
         "operation": "INIT",
@@ -6314,6 +6314,17 @@
         "agent": "Codex",
         "observed_head": "4d4bf2044ac76bc990cc35cb7419de2c77bc8bc3",
         "revision": 173
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_CONDITIONAL_OPPORTUNITY_AND_EARLY_REVERSAL_V1",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a",
+        "owner_note": "Owner directive 1ceac99e authorizes bounded Conditional Opportunity source release and backlog reconciliation only. PR157 exact source dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a normal-merged to independently verified main21da278f2d18c22bc0d8bf7c0b3e49e36138a87c. Both parents and source ancestry verified; merge tree equals tested disjoint-main fixture1ddd360e. PR CI38704189467 and post-merge CI38705114681 all5jobsSUCCESS. Fresh372tests54subtestsPASS; exact native pre/post receipts preserved externally with matched baseline debt. No default Daily, canonical posture/identity, authority, runtime, evidence, provider, database, deployment, VRE lane/lease or integration-owner change; no successor milestone. Close only this source release.",
+        "agent": "Codex",
+        "observed_head": "6aacd069bd51da800aad6fcd27dcbfa7a7e16403",
+        "revision": 174
       }
     ],
     "lanes": [
@@ -9328,7 +9339,7 @@
           "py_compile",
           "git_diff_check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -9360,8 +9371,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a",
             "owner_note": "Complete Owner-authorized bounded conditional opportunity consumer milestone at exact clean source dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a. Twelve scenarios preserve exact canonical decisions; why/setup/priority/conditions visible0to12/12, four EARLY_WATCH retained, three PRIORITY_NOW/WAIT explanations, eleven qualified boundary pairs and one insufficient-history withheld. Default source hash, JSON and Markdown parity established against released V6. 41 focused and168 additional pass; matched broad684pass54subtests with identical2baseline failures1retained error1skip; V2/coverage141pass with identical10missing-retained failures, zero new failures. Native exact lane/lease paths pass. Preserve VRE COMPLETE_LOCAL and ACTIVE_STATE lease, all prior lanes/history. Local source/coordinator checkpoints only. Owner source-release review remains; no push/PR/merge/deploy/Daily/provider/productionDB/sealed writes, authority promotion or further milestone."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_CONDITIONAL_OPPORTUNITY_AND_EARLY_REVERSAL_V1",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a",
+            "owner_note": "Owner directive 1ceac99e authorizes bounded Conditional Opportunity source release and backlog reconciliation only. PR157 exact source dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a normal-merged to independently verified main21da278f2d18c22bc0d8bf7c0b3e49e36138a87c. Both parents and source ancestry verified; merge tree equals tested disjoint-main fixture1ddd360e. PR CI38704189467 and post-merge CI38705114681 all5jobsSUCCESS. Fresh372tests54subtestsPASS; exact native pre/post receipts preserved externally with matched baseline debt. No default Daily, canonical posture/identity, authority, runtime, evidence, provider, database, deployment, VRE lane/lease or integration-owner change; no successor milestone. Close only this source release."
           }
-        ]
+        ],
+        "release_sha": "21da278f2d18c22bc0d8bf7c0b3e49e36138a87c"
       }
     ],
     "integration_agent": "Codex",
