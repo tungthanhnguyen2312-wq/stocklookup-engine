@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 158,
+    "revision": 159,
     "history": [
       {
         "operation": "INIT",
@@ -6153,6 +6153,17 @@
         "agent": "Codex",
         "observed_head": "21753e8d4b5537155da500aec47c577002099d88",
         "revision": 158
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_ROOT_DEPENDENCY_BREAKOUT_AND_REAL_CONSOLIDATION_V5_SOURCE",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "102f3dca6d4b31a6a4ac2f9fb5ddd2142678936c",
+        "owner_note": "Explicit Owner V5 source release directive: PR154 normal merge at2b3dd7a3 preserves exact102f3dca ancestry; PR CI38679972219 and post-merge CI38680544960 each5/5 SUCCESS. Exact post-merge native plan reviewed with separate human Owner authorization. VRE and ACTIVE_STATE leases unchanged; no runtime, authority or V6 work.",
+        "agent": "Codex",
+        "observed_head": "9b51395a936eb8c9287353830a1bf635d22b5173",
+        "revision": 159
       }
     ],
     "lanes": [
@@ -8986,7 +8997,7 @@
           "protected-oct14-vre",
           "compile-diff-native"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "102f3dca6d4b31a6a4ac2f9fb5ddd2142678936c",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -9018,8 +9029,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "102f3dca6d4b31a6a4ac2f9fb5ddd2142678936c",
             "owner_note": "Owner full V5 local closeout: complete bounded artifact IO ownership breakout plus five stores/reports, exact clean checkpoint102f3dca and final tested Python tree verified. Source/output/frozen/session/VRE parity and baseline failure comparisons retained. All prior26 lane records and VRE leases preserved. Local implementation completion only: no independent review receipt or Owner release approval manufactured, no push/merge/production operation or successor."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_ROOT_DEPENDENCY_BREAKOUT_AND_REAL_CONSOLIDATION_V5_SOURCE",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "102f3dca6d4b31a6a4ac2f9fb5ddd2142678936c",
+            "owner_note": "Explicit Owner V5 source release directive: PR154 normal merge at2b3dd7a3 preserves exact102f3dca ancestry; PR CI38679972219 and post-merge CI38680544960 each5/5 SUCCESS. Exact post-merge native plan reviewed with separate human Owner authorization. VRE and ACTIVE_STATE leases unchanged; no runtime, authority or V6 work."
           }
-        ]
+        ],
+        "release_sha": "2b3dd7a3d5a979dc76cfec24d32662a3d2a56dc7"
       }
     ],
     "integration_agent": "Codex",
