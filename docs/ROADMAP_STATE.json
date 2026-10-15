@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 188,
+    "revision": 189,
     "history": [
       {
         "operation": "INIT",
@@ -6475,6 +6475,17 @@
         "agent": "Codex",
         "observed_head": "c7452f9f53d3062a7bad50889d2e32d8a096390d",
         "revision": 188
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "63e662857003133cf642c7ba6b3fa76f5146dfca",
+        "owner_note": "Owner E4 corrective: reopen same lane preserving checkpoint and history; restore frozen E4 source; preview-scoped strict adapter, bounded tests, safe retained acceptance, new checkpoints and fast-forward PR159 update with CI only. No merge or runtime/authority/VRE changes.",
+        "agent": "Codex",
+        "observed_head": "3d8e44b39be0f721b1aca1467a6c4d7deb445360",
+        "revision": 189
       }
     ],
     "lanes": [
@@ -9659,7 +9670,7 @@
           "neighbor-regressions",
           "compile-diff-native"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "ACTIVE",
         "checkpoint": "63e662857003133cf642c7ba6b3fa76f5146dfca",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -9691,6 +9702,14 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "63e662857003133cf642c7ba6b3fa76f5146dfca",
             "owner_note": "COMPLETE_LOCAL_REAL_SESSION_ACCEPTED under the exact Owner-directed milestone. Source 63e662857003133cf642c7ba6b3fa76f5146dfca is clean; both original 1683-record sources fully native-hash verified; 10 selected investor rows render under focused-preview scope. Final peak 172118016 resident bytes, 56815616 incremental resident bytes, 56115200 incremental private bytes, 100.2197 seconds. Focused 45 and native governance 109 tests pass; no new regression IDs against released main; inherited 28 August28 fixture IDs explicitly retained. Default parity, compile, diff and lane scope pass. All historical/VRE lanes and leases remain unchanged. No source push, PR, merge, deployment, Daily, provider acquisition, runtime/evidence write, authority promotion or successor."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "63e662857003133cf642c7ba6b3fa76f5146dfca",
+            "owner_note": "Owner E4 corrective: reopen same lane preserving checkpoint and history; restore frozen E4 source; preview-scoped strict adapter, bounded tests, safe retained acceptance, new checkpoints and fast-forward PR159 update with CI only. No merge or runtime/authority/VRE changes."
           }
         ]
       }
