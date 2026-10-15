@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 167,
+    "revision": 168,
     "history": [
       {
         "operation": "INIT",
@@ -6250,6 +6250,17 @@
         "agent": "Grok",
         "observed_head": "4f8c07898d4147234ef2db8a387e3bbf889f16fe",
         "revision": 167
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "85f18d76c2dd4dd9250509a3c73ebe31d70eb3a5",
+        "owner_note": "Owner V6 source release: PR 155 normal merge e76d3053185fff23ee8dfc02e0d9690e9f9a5ca5 preserves exact 85f18d76c2dd4dd9250509a3c73ebe31d70eb3a5. Pre-merge CI 38689622914 and post-merge CI 38690407571 each succeeded 5/5. Post-merge plan 33db1d0dfb1faa57fb8aa1b5451f8a0195fe37168029eb65eb556ecac8019c97. VRE leases unchanged. No runtime or authority promotion.",
+        "agent": "Grok",
+        "observed_head": "30bc391d31da59a49dd8bab8647bbf199f7f588b",
+        "revision": 168
       }
     ],
     "lanes": [
@@ -9166,7 +9177,7 @@
           "official-acquisition-qualification-store",
           "compile-diff"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "85f18d76c2dd4dd9250509a3c73ebe31d70eb3a5",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -9222,8 +9233,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "85f18d76c2dd4dd9250509a3c73ebe31d70eb3a5",
             "owner_note": "Owner V6: local closeout of corrected checkpoint 85f18d76c2dd4dd9250509a3c73ebe31d70eb3a5. Push and merge wait for the exact integration plan and hosted CI."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "85f18d76c2dd4dd9250509a3c73ebe31d70eb3a5",
+            "owner_note": "Owner V6 source release: PR 155 normal merge e76d3053185fff23ee8dfc02e0d9690e9f9a5ca5 preserves exact 85f18d76c2dd4dd9250509a3c73ebe31d70eb3a5. Pre-merge CI 38689622914 and post-merge CI 38690407571 each succeeded 5/5. Post-merge plan 33db1d0dfb1faa57fb8aa1b5451f8a0195fe37168029eb65eb556ecac8019c97. VRE leases unchanged. No runtime or authority promotion."
           }
-        ]
+        ],
+        "release_sha": "e76d3053185fff23ee8dfc02e0d9690e9f9a5ca5"
       }
     ],
     "integration_agent": "Grok",
