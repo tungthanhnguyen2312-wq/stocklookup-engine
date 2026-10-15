@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 189,
+    "revision": 191,
     "history": [
       {
         "operation": "INIT",
@@ -6486,6 +6486,28 @@
         "agent": "Codex",
         "observed_head": "3d8e44b39be0f721b1aca1467a6c4d7deb445360",
         "revision": 189
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "16127f7aff056095fee0c2ec45afc6423632b5b9",
+        "owner_note": "Corrected checkpoint16127f7a preserves original63e ancestry and restores E4 bytes/digests; full E4/E5/E6+preview571 PASS, neighbors333 PASS and exactly28 inherited dated-fixture IDs; compile/diff/default goldens PASS. New exact-head Oct14-15 full-source replay accepted:10/1683, exact original preview JSON+Markdown,86.6683s, peak166.68MiB/increment56.89MiB/private56.05MiB; zero evaluator writes. New scoped adapter reviewed; no pin/test policy changes. PR159 update/CI only, no merge.",
+        "agent": "Codex",
+        "observed_head": "3952b496b083bf81ce7ecaa8473b891c820120cd",
+        "revision": 190
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "16127f7aff056095fee0c2ec45afc6423632b5b9",
+        "owner_note": "Owner E4 corrective COMPLETE_LOCAL at16127f7a. Restored exact frozen E4 bytes and original V1/V2 digests;571 E4/E5/E6+preview PASS;333 neighbors PASS, same28 dated-fixture failures/errors only. Exact-head Oct14-15 full verification10/1683 renders identical preview,86.6683s peak166.68MiB increment56.89MiB; all20 numeric boundaries withheld, zero evaluator writes. Default identity/compile/diff/native PASS. Prior63e checkpoint/history and all other lanes/leases preserved. Authorized next action fast-forward existing PR159 and hosted CI only. No merge/release/Daily/authority/successor.",
+        "agent": "Codex",
+        "observed_head": "3952b496b083bf81ce7ecaa8473b891c820120cd",
+        "revision": 191
       }
     ],
     "lanes": [
@@ -9670,8 +9692,8 @@
           "neighbor-regressions",
           "compile-diff-native"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "63e662857003133cf642c7ba6b3fa76f5146dfca",
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "16127f7aff056095fee0c2ec45afc6423632b5b9",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -9710,6 +9732,22 @@
             "to": "ACTIVE",
             "checkpoint": "63e662857003133cf642c7ba6b3fa76f5146dfca",
             "owner_note": "Owner E4 corrective: reopen same lane preserving checkpoint and history; restore frozen E4 source; preview-scoped strict adapter, bounded tests, safe retained acceptance, new checkpoints and fast-forward PR159 update with CI only. No merge or runtime/authority/VRE changes."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "16127f7aff056095fee0c2ec45afc6423632b5b9",
+            "owner_note": "Corrected checkpoint16127f7a preserves original63e ancestry and restores E4 bytes/digests; full E4/E5/E6+preview571 PASS, neighbors333 PASS and exactly28 inherited dated-fixture IDs; compile/diff/default goldens PASS. New exact-head Oct14-15 full-source replay accepted:10/1683, exact original preview JSON+Markdown,86.6683s, peak166.68MiB/increment56.89MiB/private56.05MiB; zero evaluator writes. New scoped adapter reviewed; no pin/test policy changes. PR159 update/CI only, no merge."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "16127f7aff056095fee0c2ec45afc6423632b5b9",
+            "owner_note": "Owner E4 corrective COMPLETE_LOCAL at16127f7a. Restored exact frozen E4 bytes and original V1/V2 digests;571 E4/E5/E6+preview PASS;333 neighbors PASS, same28 dated-fixture failures/errors only. Exact-head Oct14-15 full verification10/1683 renders identical preview,86.6683s peak166.68MiB increment56.89MiB; all20 numeric boundaries withheld, zero evaluator writes. Default identity/compile/diff/native PASS. Prior63e checkpoint/history and all other lanes/leases preserved. Authorized next action fast-forward existing PR159 and hosted CI only. No merge/release/Daily/authority/successor."
           }
         ]
       }
