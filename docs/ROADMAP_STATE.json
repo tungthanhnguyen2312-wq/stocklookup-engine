@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 180,
+    "revision": 181,
     "history": [
       {
         "operation": "INIT",
@@ -6389,6 +6389,17 @@
         "agent": "Grok",
         "observed_head": "b5188a7d7df91106f37793500b69279f5bf438b5",
         "revision": 180
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
+        "owner_note": "Owner source-release review: exact clean checkpoint after the price-label honesty correction. No push, merge, or runtime.",
+        "agent": "Grok",
+        "observed_head": "c4d4c96867cbb852a996254da6bc59b8866c7acf",
+        "revision": 181
       }
     ],
     "lanes": [
@@ -9474,8 +9485,8 @@
           "real-session-or-explicit-blocker",
           "compile-diff"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "845b935c486f8ccff51a062ffb309eb5599cca28",
+        "state": "REVIEW_READY",
+        "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -9514,6 +9525,14 @@
             "to": "ACTIVE",
             "checkpoint": "845b935c486f8ccff51a062ffb309eb5599cca28",
             "owner_note": "Owner source-release review: reopen the setup-transition lane to correct one honesty defect before release. The limitation PRICE_BASIS_LABEL_CHANGED_NUMBERS_STAY_WITHHELD overclaims withholding when a verified same-unit label change still shows the current session level under the existing rule. No runtime authority."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
+            "owner_note": "Owner source-release review: exact clean checkpoint after the price-label honesty correction. No push, merge, or runtime."
           }
         ]
       }
