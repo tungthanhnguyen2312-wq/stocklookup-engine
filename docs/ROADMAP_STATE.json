@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 182,
+    "revision": 183,
     "history": [
       {
         "operation": "INIT",
@@ -6411,6 +6411,17 @@
         "agent": "Grok",
         "observed_head": "e7ee90c66709a06b04b44d002bf0d7b4981537d5",
         "revision": 182
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
+        "owner_note": "Owner directive authorizes the normal merge of PR 158 after CI. Source 943d8b1a945637f2b92c925c03e6223a972d75be is on main 1f777aa2d7631e853a20c1777d8e2333fa1f1d38. Pre-merge CI 38717191792 and post-merge CI 38718144473 each succeeded 5/5. No runtime authority.",
+        "agent": "Grok",
+        "observed_head": "353706abb7116009e5c0493d1a73b28e985edaec",
+        "revision": 183
       }
     ],
     "lanes": [
@@ -9496,7 +9507,7 @@
           "real-session-or-explicit-blocker",
           "compile-diff"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -9552,8 +9563,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
             "owner_note": "Owner source-release review: local completion of the corrected setup-transition explanation. No push, merge, or runtime."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
+            "owner_note": "Owner directive authorizes the normal merge of PR 158 after CI. Source 943d8b1a945637f2b92c925c03e6223a972d75be is on main 1f777aa2d7631e853a20c1777d8e2333fa1f1d38. Pre-merge CI 38717191792 and post-merge CI 38718144473 each succeeded 5/5. No runtime authority."
           }
-        ]
+        ],
+        "release_sha": "1f777aa2d7631e853a20c1777d8e2333fa1f1d38"
       }
     ],
     "integration_agent": "Grok",
