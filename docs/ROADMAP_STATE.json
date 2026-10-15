@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 184,
+    "revision": 185,
     "history": [
       {
         "operation": "INIT",
@@ -6434,6 +6434,14 @@
         "agent": "Codex",
         "observed_head": "178768fa9dc75e277eec22f71a247701fdb3eb84",
         "revision": 184
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+        "owner_note": "Explicit Owner roadmap override 2026-10-15: admit CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1 on released main ee27482d. One local memory-bounded verified retained-session selected research preview integrated with existing Action Center. Preserve full default API and identity parity, native hash semantics, all historical lanes and both VRE COMPLETE_LOCAL shared leases. ACTIVE_STATE stays leased to VRE and is not edited; this exact lane and its controlling contract record current work. No release, push, PR, merge, Daily, provider acquisition, runtime writes, publication, deployment or authority promotion.",
+        "agent": "Codex",
+        "observed_head": "4e1cb1a2b50cde32394d60843168990d13529d1e",
+        "revision": 185
       }
     ],
     "lanes": [
@@ -9586,6 +9594,47 @@
           }
         ],
         "release_sha": "1f777aa2d7631e853a20c1777d8e2333fa1f1d38"
+      },
+      {
+        "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+        "responsible_agent": "Codex",
+        "branch": "feature/current-research-memory-bounded-v1",
+        "worktree": "C:/Projects/StockLookup/worktrees/current-research-memory-bounded-v1",
+        "base_sha": "ee27482d852df19c6dfb48a806b33d5917254b62",
+        "domain": "current-research-memory-bounded",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/evidence/artifact_stream.py",
+          "stocklookup_core/decision/bounded_research_preview.py",
+          "personal_investment_decision_action_center.py",
+          "tests/test_bounded_research_preview.py",
+          "tools/evaluate_bounded_research_preview.py",
+          "docs/current_research_memory_bounded_real_session_acceptance_v1_contract.md"
+        ],
+        "shared_paths": [],
+        "dependencies": [],
+        "provides": {
+          "bounded_research_preview": "opt-in-action-center-v1"
+        },
+        "consumes": {},
+        "required_checks": [
+          "default-identity-parity",
+          "stream-integrity-adversarial",
+          "selected-research-semantics",
+          "memory-stress",
+          "real-session-or-exact-blocker",
+          "neighbor-regressions",
+          "compile-diff-native"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Explicit Owner roadmap override 2026-10-15: admit CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1 on released main ee27482d. One local memory-bounded verified retained-session selected research preview integrated with existing Action Center. Preserve full default API and identity parity, native hash semantics, all historical lanes and both VRE COMPLETE_LOCAL shared leases. ACTIVE_STATE stays leased to VRE and is not edited; this exact lane and its controlling contract record current work. No release, push, PR, merge, Daily, provider acquisition, runtime writes, publication, deployment or authority promotion.",
+          "integration_agent": "Codex"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Codex",
