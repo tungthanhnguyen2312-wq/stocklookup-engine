@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 175,
+    "revision": 177,
     "history": [
       {
         "operation": "INIT",
@@ -6337,6 +6337,25 @@
         "agent": "Grok",
         "observed_head": "aaaf4121c6b0660b624828de837f7cc52ec4f16e",
         "revision": 175
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1",
+        "owner_note": "Owner directive CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1: one opt-in explanation of existing qualified setup transitions in the Action Center. No Daily, provider, Dashboard, VRE, or authority change.",
+        "agent": "Grok",
+        "observed_head": "95f1b88fc281ed6a493bd87d3323737f8b713af9",
+        "revision": 176
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive starts the admitted setup-transition lane on released main 21da278f2d18c22bc0d8bf7c0b3e49e36138a87c. No release.",
+        "agent": "Grok",
+        "observed_head": "95f1b88fc281ed6a493bd87d3323737f8b713af9",
+        "revision": 177
       }
     ],
     "lanes": [
@@ -9394,6 +9413,52 @@
           }
         ],
         "release_sha": "21da278f2d18c22bc0d8bf7c0b3e49e36138a87c"
+      },
+      {
+        "milestone_id": "CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1",
+        "responsible_agent": "Grok",
+        "branch": "feature/current-research-setup-transition-v1",
+        "worktree": "C:/Projects/StockLookup/worktrees/current-research-setup-transition-v1",
+        "base_sha": "21da278f2d18c22bc0d8bf7c0b3e49e36138a87c",
+        "domain": "current-research-setup-transition",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "personal_investment_decision_action_center.py",
+          "tests/test_research_setup_transition_v1.py",
+          "docs/current_research_setup_transition_and_investor_triage_v1_contract.md"
+        ],
+        "shared_paths": [],
+        "lease_note": "",
+        "dependencies": [],
+        "provides": {
+          "research_setup_transition_explanation": "opt-in-action-center-v1"
+        },
+        "consumes": {},
+        "required_checks": [
+          "default-action-center-parity",
+          "setup-transition-fail-closed",
+          "synthetic-investor-preview",
+          "real-session-or-explicit-blocker",
+          "compile-diff"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1: one opt-in explanation of existing qualified setup transitions in the Action Center. No Daily, provider, Dashboard, VRE, or authority change.",
+          "integration_agent": "Grok"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive starts the admitted setup-transition lane on released main 21da278f2d18c22bc0d8bf7c0b3e49e36138a87c. No release."
+          }
+        ]
       }
     ],
     "integration_agent": "Grok",
