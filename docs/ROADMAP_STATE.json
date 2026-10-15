@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 160,
+    "revision": 162,
     "history": [
       {
         "operation": "INIT",
@@ -6176,6 +6176,25 @@
         "agent": "Grok",
         "observed_head": "fe170f8734c61176f9ad89849819ddd980539160",
         "revision": 160
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6",
+        "owner_note": "Owner V6 implementation: one evidence owner for official source admission, historical root interface retained, five eligible package consumers retargeted. Sealed E1 debt rows, protected importers, registry JSON and VRE leases unchanged. No push or merge.",
+        "agent": "Grok",
+        "observed_head": "bf128fb4efc1bd33b90e859e178f8c50adbfea21",
+        "revision": 161
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner V6: begin the admitted official-source admission ownership wave on exact released main 2b3dd7a3. No release.",
+        "agent": "Grok",
+        "observed_head": "bf128fb4efc1bd33b90e859e178f8c50adbfea21",
+        "revision": 162
       }
     ],
     "lanes": [
@@ -9052,6 +9071,64 @@
           }
         ],
         "release_sha": "2b3dd7a3d5a979dc76cfec24d32662a3d2a56dc7"
+      },
+      {
+        "milestone_id": "PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6",
+        "responsible_agent": "Grok",
+        "branch": "refactor/root-contract-breakout-v6",
+        "worktree": "C:/Projects/StockLookup/worktrees/root-contract-breakout-v6",
+        "base_sha": "2b3dd7a3d5a979dc76cfec24d32662a3d2a56dc7",
+        "domain": "official-source-registry-evidence-owner-v6",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "official_source_registry.py",
+          "stocklookup_core/evidence/official_source_registry.py",
+          "stocklookup_core/evidence/official_document_acquisition.py",
+          "stocklookup_core/evidence/official_document_discovery.py",
+          "stocklookup_core/evidence/official_document_qualification.py",
+          "stocklookup_core/evidence/official_document_store.py",
+          "stocklookup_core/financial/multi_period_financial_panel.py",
+          "tests/test_source_admission_owner_v6.py",
+          "docs/producer_root_contract_dependency_consolidation_v6_contract.md"
+        ],
+        "shared_paths": [
+          "official_source_registry.py",
+          "stocklookup_core/evidence/official_source_registry.py"
+        ],
+        "lease_note": "Owner V6 leases the historical root registry interface and the evidence implementation owner because both filenames contain registry. Config JSON, dependency policy, baseline, ACTIVE_STATE and VRE leases stay unchanged.",
+        "dependencies": [
+          "PRODUCER_ROOT_DEPENDENCY_BREAKOUT_AND_REAL_CONSOLIDATION_V5_SOURCE"
+        ],
+        "provides": {
+          "official_source_admission": "single-evidence-owner-v6"
+        },
+        "consumes": {},
+        "required_checks": [
+          "registry-path-and-admission-parity",
+          "root-package-object-identity",
+          "e0-sealed-e1-debt",
+          "frozen-source-and-protected-identities",
+          "official-acquisition-qualification-store",
+          "compile-diff"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner V6 implementation: one evidence owner for official source admission, historical root interface retained, five eligible package consumers retargeted. Sealed E1 debt rows, protected importers, registry JSON and VRE leases unchanged. No push or merge.",
+          "integration_agent": "Grok"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner V6: begin the admitted official-source admission ownership wave on exact released main 2b3dd7a3. No release."
+          }
+        ]
       }
     ],
     "integration_agent": "Grok",
