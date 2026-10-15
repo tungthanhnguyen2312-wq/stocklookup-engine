@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 162,
+    "revision": 163,
     "history": [
       {
         "operation": "INIT",
@@ -6195,6 +6195,17 @@
         "agent": "Grok",
         "observed_head": "bf128fb4efc1bd33b90e859e178f8c50adbfea21",
         "revision": 162
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "992961fe26306f53802e8f4892c8d755ea41f462",
+        "owner_note": "Owner V6: record REVIEW_READY at the local registry-owner checkpoint. No push, PR, merge, or authority promotion.",
+        "agent": "Grok",
+        "observed_head": "b4b1d0fc3e705bbede105192eb96bf2ed6aa5036",
+        "revision": 163
       }
     ],
     "lanes": [
@@ -9111,8 +9122,8 @@
           "official-acquisition-qualification-store",
           "compile-diff"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "992961fe26306f53802e8f4892c8d755ea41f462",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -9127,6 +9138,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner V6: begin the admitted official-source admission ownership wave on exact released main 2b3dd7a3. No release."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "992961fe26306f53802e8f4892c8d755ea41f462",
+            "owner_note": "Owner V6: record REVIEW_READY at the local registry-owner checkpoint. No push, PR, merge, or authority promotion."
           }
         ]
       }
