@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 195,
+    "revision": 196,
     "history": [
       {
         "operation": "INIT",
@@ -6550,6 +6550,17 @@
         "agent": "Grok",
         "observed_head": "a85f56f504789ca7289b40308406cafd33706ee4",
         "revision": 195
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "2b1a4530d3d2b16575f5ddeed1dd725092e92903",
+        "owner_note": "Owner directive CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1: local research-focus implementation checkpoint, no release.",
+        "agent": "Grok",
+        "observed_head": "a1698bd375bb03f59451a4412af97d4f7b54841f",
+        "revision": 196
       }
     ],
     "lanes": [
@@ -9837,8 +9848,8 @@
           "default-identity-and-frozen-source",
           "neighbor-regressions"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "2b1a4530d3d2b16575f5ddeed1dd725092e92903",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -9853,6 +9864,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner implementation start for CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1. Local opt-in research-focus work only. No release, push, Daily, provider or authority promotion."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "2b1a4530d3d2b16575f5ddeed1dd725092e92903",
+            "owner_note": "Owner directive CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1: local research-focus implementation checkpoint, no release."
           }
         ]
       }
