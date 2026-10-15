@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 149,
+    "revision": 150,
     "history": [
       {
         "operation": "INIT",
@@ -6059,6 +6059,17 @@
         "agent": "Claude Opus 5.5",
         "observed_head": "ec0e29242de221afc591c9eb770f83ba223672cb",
         "revision": 149
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_ROOT_MODULE_CONSOLIDATION_AND_NET_FILE_REDUCTION_V4",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "ce485cacd27bc1f1b949c234ae11077f627379eb",
+        "owner_note": "Owner-approved V4 source release: PR153 merged by the Owner at 1471d448 (merge commit, parents 8bd191d8 + ce485cac); post-merge CI 38666238929 5/5 PASS. Executed by the Owner on behalf of the appointed integration owner because the host blocked Claude self-approval. VRE lanes and leases unchanged; no runtime or authority effect.",
+        "agent": "Claude Opus 5.5",
+        "observed_head": "b66b1dcfb629a191e1366cad367a74d803a8d34e",
+        "revision": 150
       }
     ],
     "lanes": [
@@ -8582,7 +8593,7 @@
           "protected-oct14-and-vre-packet",
           "compile-and-diff-check"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "ce485cacd27bc1f1b949c234ae11077f627379eb",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -8613,8 +8624,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "ce485cacd27bc1f1b949c234ae11077f627379eb",
             "owner_note": "Owner V4 takeover: exact clean V4 checkpoint ce485cac (Codex staged work recovered unchanged plus contract release paragraph); 197 affected tests PASS, pilot parity 41219B exact."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_ROOT_MODULE_CONSOLIDATION_AND_NET_FILE_REDUCTION_V4",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "ce485cacd27bc1f1b949c234ae11077f627379eb",
+            "owner_note": "Owner-approved V4 source release: PR153 merged by the Owner at 1471d448 (merge commit, parents 8bd191d8 + ce485cac); post-merge CI 38666238929 5/5 PASS. Executed by the Owner on behalf of the appointed integration owner because the host blocked Claude self-approval. VRE lanes and leases unchanged; no runtime or authority effect."
           }
-        ]
+        ],
+        "release_sha": "1471d448a514ae54728696945abe56f914287664"
       }
     ],
     "integration_agent": "Claude Opus 5.5",
