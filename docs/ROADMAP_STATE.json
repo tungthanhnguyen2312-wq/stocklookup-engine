@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 185,
+    "revision": 186,
     "history": [
       {
         "operation": "INIT",
@@ -6442,6 +6442,17 @@
         "agent": "Codex",
         "observed_head": "4e1cb1a2b50cde32394d60843168990d13529d1e",
         "revision": 185
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner starts the admitted bounded real-session local acceptance milestone only. Explicit roadmap override retained. VRE leases and Daily readiness preserved.",
+        "agent": "Codex",
+        "observed_head": "07f3c3f6e5a1489de65adb0b1120566586858dd5",
+        "revision": 186
       }
     ],
     "lanes": [
@@ -9626,7 +9637,7 @@
           "neighbor-regressions",
           "compile-diff-native"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -9634,7 +9645,16 @@
           "note": "Explicit Owner roadmap override 2026-10-15: admit CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1 on released main ee27482d. One local memory-bounded verified retained-session selected research preview integrated with existing Action Center. Preserve full default API and identity parity, native hash semantics, all historical lanes and both VRE COMPLETE_LOCAL shared leases. ACTIVE_STATE stays leased to VRE and is not edited; this exact lane and its controlling contract record current work. No release, push, PR, merge, Daily, provider acquisition, runtime writes, publication, deployment or authority promotion.",
           "integration_agent": "Codex"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner starts the admitted bounded real-session local acceptance milestone only. Explicit roadmap override retained. VRE leases and Daily readiness preserved."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",
