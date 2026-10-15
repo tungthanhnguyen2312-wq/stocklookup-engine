@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 171,
+    "revision": 173,
     "history": [
       {
         "operation": "INIT",
@@ -6292,6 +6292,28 @@
         "agent": "Codex",
         "observed_head": "e5540ff7f72c8ff14d0be4be36f5a9beedae8e03",
         "revision": 171
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_CONDITIONAL_OPPORTUNITY_AND_EARLY_REVERSAL_V1",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a",
+        "owner_note": "Exact clean source dcf270e6: optional consumer view complete, 41 focused PASS, 168 additional PASS, matched broad baseline/candidate684PASS with identical2FAIL+1missing-retained ERROR+1skip and54subtests; V2/coverage141PASS with identical10missing-retained failures. No new failed IDs. Canonical twelve-case decision index and default JSON/Markdown/native identity unchanged. Existing baseline failures retained, not passing. Native exact lane check zero errors; source only local; no release or successor.",
+        "agent": "Codex",
+        "observed_head": "4d4bf2044ac76bc990cc35cb7419de2c77bc8bc3",
+        "revision": 172
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_CONDITIONAL_OPPORTUNITY_AND_EARLY_REVERSAL_V1",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a",
+        "owner_note": "Complete Owner-authorized bounded conditional opportunity consumer milestone at exact clean source dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a. Twelve scenarios preserve exact canonical decisions; why/setup/priority/conditions visible0to12/12, four EARLY_WATCH retained, three PRIORITY_NOW/WAIT explanations, eleven qualified boundary pairs and one insufficient-history withheld. Default source hash, JSON and Markdown parity established against released V6. 41 focused and168 additional pass; matched broad684pass54subtests with identical2baseline failures1retained error1skip; V2/coverage141pass with identical10missing-retained failures, zero new failures. Native exact lane/lease paths pass. Preserve VRE COMPLETE_LOCAL and ACTIVE_STATE lease, all prior lanes/history. Local source/coordinator checkpoints only. Owner source-release review remains; no push/PR/merge/deploy/Daily/provider/productionDB/sealed writes, authority promotion or further milestone.",
+        "agent": "Codex",
+        "observed_head": "4d4bf2044ac76bc990cc35cb7419de2c77bc8bc3",
+        "revision": 173
       }
     ],
     "lanes": [
@@ -9306,8 +9328,8 @@
           "py_compile",
           "git_diff_check"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -9322,6 +9344,22 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Begin admitted three-file optional Action Center conditional evidence presentation; exact policy and default outputs preserved."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_CONDITIONAL_OPPORTUNITY_AND_EARLY_REVERSAL_V1",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a",
+            "owner_note": "Exact clean source dcf270e6: optional consumer view complete, 41 focused PASS, 168 additional PASS, matched broad baseline/candidate684PASS with identical2FAIL+1missing-retained ERROR+1skip and54subtests; V2/coverage141PASS with identical10missing-retained failures. No new failed IDs. Canonical twelve-case decision index and default JSON/Markdown/native identity unchanged. Existing baseline failures retained, not passing. Native exact lane check zero errors; source only local; no release or successor."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_CONDITIONAL_OPPORTUNITY_AND_EARLY_REVERSAL_V1",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a",
+            "owner_note": "Complete Owner-authorized bounded conditional opportunity consumer milestone at exact clean source dcf270e6f38fef1bafdcce4d4f9f1b648f6bb07a. Twelve scenarios preserve exact canonical decisions; why/setup/priority/conditions visible0to12/12, four EARLY_WATCH retained, three PRIORITY_NOW/WAIT explanations, eleven qualified boundary pairs and one insufficient-history withheld. Default source hash, JSON and Markdown parity established against released V6. 41 focused and168 additional pass; matched broad684pass54subtests with identical2baseline failures1retained error1skip; V2/coverage141pass with identical10missing-retained failures, zero new failures. Native exact lane/lease paths pass. Preserve VRE COMPLETE_LOCAL and ACTIVE_STATE lease, all prior lanes/history. Local source/coordinator checkpoints only. Owner source-release review remains; no push/PR/merge/deploy/Daily/provider/productionDB/sealed writes, authority promotion or further milestone."
           }
         ]
       }
