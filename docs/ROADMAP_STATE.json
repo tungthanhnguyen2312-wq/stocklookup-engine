@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 191,
+    "revision": 192,
     "history": [
       {
         "operation": "INIT",
@@ -6508,6 +6508,17 @@
         "agent": "Codex",
         "observed_head": "3952b496b083bf81ce7ecaa8473b891c820120cd",
         "revision": 191
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "16127f7aff056095fee0c2ec45afc6423632b5b9",
+        "owner_note": "Owner exact-head final source release: PR159 merged normally as f31f5ade1d402333f9a8ff6e3d3fd7d3601bd3a1; ordered parents ee27482d852df19c6dfb48a806b33d5917254b62 and approved16127f7aff056095fee0c2ec45afc6423632b5b9. Exact source ancestry and identical source/merge tree verified; actual remote main equals merge. PR CI38746030104 and postmerge CI38748502695 all five jobs SUCCESS. Fresh exact postmerge plan576ad287607429c2febc96d78621323bacac3ccfd73abc564dc06e6349daec82 and genuine Owner/CI receipt PASS. E4 bytes/V1/V2 preserved; source default identities and new-head accepted10/1683 replay retained without rerun. All VRE lanes/leases and runtime/authority restrictions preserved; no Daily, deployment, provider, production activation or successor.",
+        "agent": "Codex",
+        "observed_head": "2efe78d02986a269a009ff1187a332b4fe55b1f6",
+        "revision": 192
       }
     ],
     "lanes": [
@@ -9692,7 +9703,7 @@
           "neighbor-regressions",
           "compile-diff-native"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "16127f7aff056095fee0c2ec45afc6423632b5b9",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -9748,8 +9759,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "16127f7aff056095fee0c2ec45afc6423632b5b9",
             "owner_note": "Owner E4 corrective COMPLETE_LOCAL at16127f7a. Restored exact frozen E4 bytes and original V1/V2 digests;571 E4/E5/E6+preview PASS;333 neighbors PASS, same28 dated-fixture failures/errors only. Exact-head Oct14-15 full verification10/1683 renders identical preview,86.6683s peak166.68MiB increment56.89MiB; all20 numeric boundaries withheld, zero evaluator writes. Default identity/compile/diff/native PASS. Prior63e checkpoint/history and all other lanes/leases preserved. Authorized next action fast-forward existing PR159 and hosted CI only. No merge/release/Daily/authority/successor."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "16127f7aff056095fee0c2ec45afc6423632b5b9",
+            "owner_note": "Owner exact-head final source release: PR159 merged normally as f31f5ade1d402333f9a8ff6e3d3fd7d3601bd3a1; ordered parents ee27482d852df19c6dfb48a806b33d5917254b62 and approved16127f7aff056095fee0c2ec45afc6423632b5b9. Exact source ancestry and identical source/merge tree verified; actual remote main equals merge. PR CI38746030104 and postmerge CI38748502695 all five jobs SUCCESS. Fresh exact postmerge plan576ad287607429c2febc96d78621323bacac3ccfd73abc564dc06e6349daec82 and genuine Owner/CI receipt PASS. E4 bytes/V1/V2 preserved; source default identities and new-head accepted10/1683 replay retained without rerun. All VRE lanes/leases and runtime/authority restrictions preserved; no Daily, deployment, provider, production activation or successor."
           }
-        ]
+        ],
+        "release_sha": "f31f5ade1d402333f9a8ff6e3d3fd7d3601bd3a1"
       }
     ],
     "integration_agent": "Codex",
