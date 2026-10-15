@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 181,
+    "revision": 182,
     "history": [
       {
         "operation": "INIT",
@@ -6400,6 +6400,17 @@
         "agent": "Grok",
         "observed_head": "c4d4c96867cbb852a996254da6bc59b8866c7acf",
         "revision": 181
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
+        "owner_note": "Owner source-release review: local completion of the corrected setup-transition explanation. No push, merge, or runtime.",
+        "agent": "Grok",
+        "observed_head": "e7ee90c66709a06b04b44d002bf0d7b4981537d5",
+        "revision": 182
       }
     ],
     "lanes": [
@@ -9485,7 +9496,7 @@
           "real-session-or-explicit-blocker",
           "compile-diff"
         ],
-        "state": "REVIEW_READY",
+        "state": "COMPLETE_LOCAL",
         "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -9533,6 +9544,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
             "owner_note": "Owner source-release review: exact clean checkpoint after the price-label honesty correction. No push, merge, or runtime."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_SETUP_TRANSITION_AND_INVESTOR_TRIAGE_V1",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "943d8b1a945637f2b92c925c03e6223a972d75be",
+            "owner_note": "Owner source-release review: local completion of the corrected setup-transition explanation. No push, merge, or runtime."
           }
         ]
       }
