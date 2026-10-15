@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 164,
+    "revision": 165,
     "history": [
       {
         "operation": "INIT",
@@ -6217,6 +6217,17 @@
         "agent": "Grok",
         "observed_head": "d8e6bb803f7bc170debaf0024d9443bbe5dfdd91",
         "revision": 164
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "992961fe26306f53802e8f4892c8d755ea41f462",
+        "owner_note": "Owner V6 release review found that root registry_path and load_registry replacements were not followed. Return the lane to ACTIVE so the corrected checkpoint can replace 992961fe. No push yet.",
+        "agent": "Grok",
+        "observed_head": "ece1d947cf5bcf933f0f440ae13885d378dcef11",
+        "revision": 165
       }
     ],
     "lanes": [
@@ -9133,7 +9144,7 @@
           "official-acquisition-qualification-store",
           "compile-diff"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "ACTIVE",
         "checkpoint": "992961fe26306f53802e8f4892c8d755ea41f462",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -9165,6 +9176,14 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "992961fe26306f53802e8f4892c8d755ea41f462",
             "owner_note": "Owner V6: complete the local registry-owner checkpoint. Stop at the source-release gate. No push, PR, merge, deployment, or V7."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRODUCER_ROOT_CONTRACT_DEPENDENCY_AND_IMPLEMENTATION_CONSOLIDATION_V6",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "992961fe26306f53802e8f4892c8d755ea41f462",
+            "owner_note": "Owner V6 release review found that root registry_path and load_registry replacements were not followed. Return the lane to ACTIVE so the corrected checkpoint can replace 992961fe. No push yet."
           }
         ]
       }
