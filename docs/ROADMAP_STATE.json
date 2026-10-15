@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 186,
+    "revision": 187,
     "history": [
       {
         "operation": "INIT",
@@ -6453,6 +6453,17 @@
         "agent": "Codex",
         "observed_head": "07f3c3f6e5a1489de65adb0b1120566586858dd5",
         "revision": 186
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "63e662857003133cf642c7ba6b3fa76f5146dfca",
+        "owner_note": "Owner-authorized local acceptance checkpoint 63e662857003133cf642c7ba6b3fa76f5146dfca: full native verification of retained Oct14/Oct15 IID artifacts and actual 10-of-1683 investor preview; identity b7e8b69e784864349b43731eecfbb4dcb4b62834b1fc62e1f64df248a5e2e2ec. 100.2197s, peak resident172118016, incremental resident56815616/private56115200 bytes. Focused45 PASS, native governance109 PASS, broad483 PASS with identical28 inherited August28-fixture failure/error IDs on released main443 PASS; zero new regression IDs, default identity parity/compile/diff/native scope PASS. Exact contract and external accepted-checkpoint evidence govern review. No source release or successor; VRE lanes and leases untouched.",
+        "agent": "Codex",
+        "observed_head": "fda2b9a536abe2036573d2a1bc29f8035421747b",
+        "revision": 187
       }
     ],
     "lanes": [
@@ -9637,8 +9648,8 @@
           "neighbor-regressions",
           "compile-diff-native"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "63e662857003133cf642c7ba6b3fa76f5146dfca",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -9653,6 +9664,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner starts the admitted bounded real-session local acceptance milestone only. Explicit roadmap override retained. VRE leases and Daily readiness preserved."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_MEMORY_BOUNDED_REAL_SESSION_ACCEPTANCE_V1",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "63e662857003133cf642c7ba6b3fa76f5146dfca",
+            "owner_note": "Owner-authorized local acceptance checkpoint 63e662857003133cf642c7ba6b3fa76f5146dfca: full native verification of retained Oct14/Oct15 IID artifacts and actual 10-of-1683 investor preview; identity b7e8b69e784864349b43731eecfbb4dcb4b62834b1fc62e1f64df248a5e2e2ec. 100.2197s, peak resident172118016, incremental resident56815616/private56115200 bytes. Focused45 PASS, native governance109 PASS, broad483 PASS with identical28 inherited August28-fixture failure/error IDs on released main443 PASS; zero new regression IDs, default identity parity/compile/diff/native scope PASS. Exact contract and external accepted-checkpoint evidence govern review. No source release or successor; VRE lanes and leases untouched."
           }
         ]
       }
