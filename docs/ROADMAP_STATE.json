@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 194,
+    "revision": 195,
     "history": [
       {
         "operation": "INIT",
@@ -6539,6 +6539,17 @@
         "agent": "Grok",
         "observed_head": "65e43bc133e2d2b0767b51342193dadfc0c29c8f",
         "revision": 194
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner implementation start for CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1. Local opt-in research-focus work only. No release, push, Daily, provider or authority promotion.",
+        "agent": "Grok",
+        "observed_head": "a85f56f504789ca7289b40308406cafd33706ee4",
+        "revision": 195
       }
     ],
     "lanes": [
@@ -9826,7 +9837,7 @@
           "default-identity-and-frozen-source",
           "neighbor-regressions"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -9834,7 +9845,16 @@
           "note": "Explicit Owner roadmap override 2026-10-15: standing queue is empty and Owner still selects CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1. Admit one local opt-in research-focus dossier on released main f31f5ade1d402333f9a8ff6e3d3fd7d3601bd3a1. Reuse bounded preview and existing queue, posture, thesis and transition authority. Do not edit frozen E4/E5/E6, artifact_stream.py, ACTIVE_STATE, or VRE leased paths. No release, push, PR, merge, Daily, provider, runtime writes or authority promotion.",
           "integration_agent": "Grok"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner implementation start for CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1. Local opt-in research-focus work only. No release, push, Daily, provider or authority promotion."
+          }
+        ]
       }
     ],
     "integration_agent": "Grok",
