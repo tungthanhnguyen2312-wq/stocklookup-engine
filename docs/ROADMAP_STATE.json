@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 200,
+    "revision": 201,
     "history": [
       {
         "operation": "INIT",
@@ -6605,6 +6605,18 @@
         "agent": "Grok",
         "observed_head": "2f4687a6094c3390336143334f4a479898415195",
         "revision": 200
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Grok",
+        "to_agent": "Codex",
+        "expected_revision": 200,
+        "coordinator_head": "f2f72b42351b8c2ce73511070b8f75b880309b57",
+        "successor_lanes": [],
+        "owner_note": "Owner PRIORITY FOCUS ARCHITECTURE CORRECTIVE appoints Codex successor to Grok at exact native200/coordinatorf2f72b4. Empty actual in-flight inventory; all COMPLETE_LOCAL lanes, original Grok checkpoints/provenance and both VRE lanes/leases must remain unchanged. Transfer integration role only; this does not grant source writing on Grok COMPLETE_LOCAL lane. No source edit without supported writer assignment, no merge/production/authority/successor.",
+        "agent": "Codex",
+        "observed_head": "f2f72b42351b8c2ce73511070b8f75b880309b57",
+        "revision": 201
       }
     ],
     "lanes": [
@@ -9952,7 +9964,7 @@
         ]
       }
     ],
-    "integration_agent": "Grok",
+    "integration_agent": "Codex",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -9997,6 +10009,12 @@
         "to_agent": "Grok",
         "revision": 193,
         "owner_note": "Owner CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1 directive 2026-10-15 appoints Grok successor to Codex. Exact revision 192 and clean coordinator HEAD 59ffd5c3fa5aa4c9defab970dfc617120722b972. No in-flight Codex lanes. Both Codex VRE COMPLETE_LOCAL lanes, checkpoints, evidence blockers and shared leases stay unchanged. No push, PR, merge, Daily, provider, deployment or authority promotion."
+      },
+      {
+        "from_agent": "Grok",
+        "to_agent": "Codex",
+        "revision": 201,
+        "owner_note": "Owner PRIORITY FOCUS ARCHITECTURE CORRECTIVE appoints Codex successor to Grok at exact native200/coordinatorf2f72b4. Empty actual in-flight inventory; all COMPLETE_LOCAL lanes, original Grok checkpoints/provenance and both VRE lanes/leases must remain unchanged. Transfer integration role only; this does not grant source writing on Grok COMPLETE_LOCAL lane. No source edit without supported writer assignment, no merge/production/authority/successor."
       }
     ]
   }
