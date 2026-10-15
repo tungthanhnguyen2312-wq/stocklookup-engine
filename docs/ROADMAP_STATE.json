@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 198,
+    "revision": 199,
     "history": [
       {
         "operation": "INIT",
@@ -6583,6 +6583,17 @@
         "agent": "Grok",
         "observed_head": "48391c7f280e58330d01330604e4aab9704a2f30",
         "revision": 198
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "f9dfc71a8c2ad2d55e7c966fcae08367e8c0435c",
+        "owner_note": "Owner source-review checkpoint. Queue and decision statements stay separate. Record hashes stay unbound. No merge and no authority promotion.",
+        "agent": "Grok",
+        "observed_head": "0f450c7481505f717bf214a1d54889ca0c01984e",
+        "revision": 199
       }
     ],
     "lanes": [
@@ -9870,8 +9881,8 @@
           "default-identity-and-frozen-source",
           "neighbor-regressions"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "2b1a4530d3d2b16575f5ddeed1dd725092e92903",
+        "state": "REVIEW_READY",
+        "checkpoint": "f9dfc71a8c2ad2d55e7c966fcae08367e8c0435c",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -9910,6 +9921,14 @@
             "to": "ACTIVE",
             "checkpoint": "2b1a4530d3d2b16575f5ddeed1dd725092e92903",
             "owner_note": "Owner source-review correction stays on this milestone. Reopen the completed local lane so the lineage presentation checkpoint can be recorded. No merge and no authority promotion."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "f9dfc71a8c2ad2d55e7c966fcae08367e8c0435c",
+            "owner_note": "Owner source-review checkpoint. Queue and decision statements stay separate. Record hashes stay unbound. No merge and no authority promotion."
           }
         ]
       }
