@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 232,
+    "revision": 237,
     "history": [
       {
         "operation": "INIT",
@@ -6967,6 +6967,58 @@
         "agent": "Claude",
         "observed_head": "11978cb55d007e3cfed0845708e2f6eab51e2c3a",
         "revision": 232
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
+        "owner_note": "Owner PR162 RELEASE COMPLETION: hosted CI run 38871121882 failed focused hermetic test_worker_bundle_includes_the_gateway_client_and_the_draft_manifest_binds_it because config/provider_build_manifest.json pins pre-change runtime_paths.py worker identity (536/0b99eff7 vs reviewed 4599/9063580b). Return REVIEW_READY checkpoint 6fefffd2 to ACTIVE for same-milestone correction; checkpoint/history retained.",
+        "agent": "Claude",
+        "observed_head": "ee135be39facf49dfe38e0fa0ddeb92b907680d4",
+        "revision": 233
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
+        "owner_note": "Owner-confirmed same-milestone readmission 2026-10-16: the manifest correction needs an exact integration-owner lease on shared config/provider_build_manifest.json that this admission lacks. Retain checkpoint 6fefffd2, its history and exact 25-path scope; retire only this admission so a main-based _R2 readmission with the one added exact lease continues the same PR162 branch history by fast-forward. Nothing deleted.",
+        "agent": "Claude",
+        "observed_head": "ee135be39facf49dfe38e0fa0ddeb92b907680d4",
+        "revision": 234
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+        "owner_note": "Owner-confirmed PR162 release readmission 2026-10-16: same storage portability milestone, same 25 exact paths, released PR161 dependency, base main c6999ac1, plus exact integration lease config/provider_build_manifest.json for the runtime_paths.py worker identity repin that fixes hosted CI run 38871121882. No production relocation, Daily, runtime activation, VRE change or authority promotion.",
+        "agent": "Claude",
+        "observed_head": "ee135be39facf49dfe38e0fa0ddeb92b907680d4",
+        "revision": 235
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Start R2 same-milestone correction: fast-forward to reviewed checkpoint 6fefffd2 (preserving 4c550111 and 0c4864b2 ancestry), then repin only the runtime_paths.py worker identity in the DRAFT provider build manifest with a focused regression. Dependency PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1 released.",
+        "agent": "Claude",
+        "observed_head": "ee135be39facf49dfe38e0fa0ddeb92b907680d4",
+        "revision": 236
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "51decf706ca91bc9e75f9abe88c78e21c9022d86",
+        "owner_note": "R2 exact candidate 51decf70 clean: fast-forward of reviewed 6fefffd2 plus one commit repinning only worker.source_files runtime_paths.py in DRAFT config/provider_build_manifest.json (536/0b99eff7 -> 4599/9063580b) with focused isolated-worker regression. Failed hosted test now PASS; 518 provider/storage/launcher/T0/architecture/layout + 606 E4/seams/retention/T0 PASS (1 pre-existing non-gated test_retention_reader_transition precondition failure identical on 6fefffd2, behavior assertions PASS, outside lane scope); dependency tiers, py_compile, diff check PASS. Manifest DRAFT, launch_authorized false, provider RETIRED; no production activation.",
+        "agent": "Claude",
+        "observed_head": "ee135be39facf49dfe38e0fa0ddeb92b907680d4",
+        "revision": 237
       }
     ],
     "lanes": [
@@ -10872,7 +10924,7 @@
           "compile-and-diff"
         ],
         "base_sha": "c6999ac12c7080c5e4e78a3302000b104f313e4b",
-        "state": "REVIEW_READY",
+        "state": "ABANDONED",
         "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -10903,6 +10955,121 @@
             "to_agent": "Claude",
             "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
             "owner_note": "Owner CLAUDE TAKEOVER & PR162 RELEASE COMPLETION directive 2026-10-16: Codex unavailable until after 17:00; Owner appoints Claude sole native integration owner for STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1 source release. Exact revision231, clean coordinator 11978cb5, one in-flight Codex lane (SOURCE_RELEASE REVIEW_READY 6fefffd2). Both Codex VRE COMPLETE_LOCAL lanes, checkpoints and leases unchanged. Authorizes CI corrective for config/provider_build_manifest.json worker identity under exact lease, PR162 push/CI/normal merge/post-merge closeout only; no production relocation, Daily, runtime activation or authority promotion."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
+            "owner_note": "Owner PR162 RELEASE COMPLETION: hosted CI run 38871121882 failed focused hermetic test_worker_bundle_includes_the_gateway_client_and_the_draft_manifest_binds_it because config/provider_build_manifest.json pins pre-change runtime_paths.py worker identity (536/0b99eff7 vs reviewed 4599/9063580b). Return REVIEW_READY checkpoint 6fefffd2 to ACTIVE for same-milestone correction; checkpoint/history retained."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
+            "owner_note": "Owner-confirmed same-milestone readmission 2026-10-16: the manifest correction needs an exact integration-owner lease on shared config/provider_build_manifest.json that this admission lacks. Retain checkpoint 6fefffd2, its history and exact 25-path scope; retire only this admission so a main-based _R2 readmission with the one added exact lease continues the same PR162 branch history by fast-forward. Nothing deleted."
+          }
+        ]
+      },
+      {
+        "domain": "storage-portability-tiered-runtime",
+        "worktree": "T:\\StockLookup-Implementation\\storage-portability-release-v1-r2",
+        "shared_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "config/daily_path_launchers.json",
+          "stocklookup.ps1",
+          "prospective_feedback_streaming.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/storage_portability_source_transition_v1.json",
+          "config/provider_build_manifest.json"
+        ],
+        "lease_note": "Owner PR162 RELEASE COMPLETION (Claude takeover 2026-10-16): SAME exact 25 storage paths readmitted from released main c6999ac1 plus ONE exact integration-owner lease on config/provider_build_manifest.json, limited to repinning worker.source_files runtime_paths.py to the reviewed candidate bytes (4599 bytes, sha256 9063580b26becacadaf9b2e89ef58457311dc191b0a11df9b64e48a92d916b4f). Manifest stays DRAFT, launch_authorized false, historical provider RETIRED; no source-list, dependency, approval or hash-verification change. Fast-forward of PR162 branch history from checkpoint 6fefffd2; conditional push/CI/normal merge/post-merge native release only. No VRE change or production activation.",
+        "dependencies": [
+          "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
+        ],
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+        "responsible_agent": "Claude",
+        "mode": "IMPLEMENTATION",
+        "provides": {
+          "storage_portability": "v1"
+        },
+        "consumes": {
+          "prospective_t0_origination_lineage": "v2",
+          "retention_reader_source_verification": "v2-historical-archive-active-digest"
+        },
+        "branch": "release/storage-portability-v1-r2",
+        "allowed_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "stocklookup_core/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "docs/storage_portability_tiered_runtime_v1_contract.md",
+          "config/daily_path_launchers.json",
+          "stocklookup.ps1",
+          "prospective_feedback_streaming.py",
+          "stocklookup_core/evidence/storage_portability.py",
+          "tests/test_owner_daily_launcher.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/storage_portability_source_transition_v1.json",
+          "tests/fixtures/storage_portability_v1_sources/prospective_decision_outcome_feedback.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/prospective_decision_retention.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/prospective_feedback_streaming.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/prospective_pit_capture_retention.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/runtime_paths.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/tools/run_owner_daily.py.txt",
+          "config/provider_build_manifest.json"
+        ],
+        "required_checks": [
+          "storage-portability-offline",
+          "legacy-paths-and-catalog",
+          "t0-and-feedback",
+          "compile-and-diff"
+        ],
+        "base_sha": "c6999ac12c7080c5e4e78a3302000b104f313e4b",
+        "state": "REVIEW_READY",
+        "checkpoint": "51decf706ca91bc9e75f9abe88c78e21c9022d86",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner-confirmed PR162 release readmission 2026-10-16: same storage portability milestone, same 25 exact paths, released PR161 dependency, base main c6999ac1, plus exact integration lease config/provider_build_manifest.json for the runtime_paths.py worker identity repin that fixes hosted CI run 38871121882. No production relocation, Daily, runtime activation, VRE change or authority promotion.",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Start R2 same-milestone correction: fast-forward to reviewed checkpoint 6fefffd2 (preserving 4c550111 and 0c4864b2 ancestry), then repin only the runtime_paths.py worker identity in the DRAFT provider build manifest with a focused regression. Dependency PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1 released."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "51decf706ca91bc9e75f9abe88c78e21c9022d86",
+            "owner_note": "R2 exact candidate 51decf70 clean: fast-forward of reviewed 6fefffd2 plus one commit repinning only worker.source_files runtime_paths.py in DRAFT config/provider_build_manifest.json (536/0b99eff7 -> 4599/9063580b) with focused isolated-worker regression. Failed hosted test now PASS; 518 provider/storage/launcher/T0/architecture/layout + 606 E4/seams/retention/T0 PASS (1 pre-existing non-gated test_retention_reader_transition precondition failure identical on 6fefffd2, behavior assertions PASS, outside lane scope); dependency tiers, py_compile, diff check PASS. Manifest DRAFT, launch_authorized false, provider RETIRED; no production activation."
           }
         ]
       }
