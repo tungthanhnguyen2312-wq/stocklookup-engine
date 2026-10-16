@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 212,
+    "revision": 213,
     "history": [
       {
         "operation": "INIT",
@@ -6754,6 +6754,17 @@
         "agent": "Codex",
         "observed_head": "d39998aaa63d4ae8517fbcf62186e4e626c00407",
         "revision": 212
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "5415415668b7bf0ac2fedf582f9314538c00a20c",
+        "owner_note": "Owner PR161 conditional merge and explicit release-closeout continuation authorize terminal MERGED_RELEASED and coordinator checkpoint without further approval. Normal merge c6999ac12c7080c5e4e78a3302000b104f313e4b preserves approved source5415415668b7bf0ac2fedf582f9314538c00a20c as second parent and original main28e2d0e8b991433df4bd14bbd0939464e1679463 as first parent, identical source tree. PR CI38859191351 and postmerge CI38860131523 all5 SUCCESS. Exact postmerge receipt and prior local evidence verified. Preserve VRE lanes and leases, S0, runtime, retained evidence and authority. No Daily, deployment, production write, migration or successor.",
+        "agent": "Codex",
+        "observed_head": "df76f84408dcb91a970f3265b6212e7968deb9d8",
+        "revision": 213
       }
     ],
     "lanes": [
@@ -10173,7 +10184,7 @@
           "architecture-and-neighbor-regressions",
           "preservation-and-native-conservation"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "5415415668b7bf0ac2fedf582f9314538c00a20c",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -10225,8 +10236,17 @@
             },
             "review_note": "Owner source-release job requires all source/contract declarations. Exact 12-file review: introduces versioned original/reuse discovery and offline historical source verification. Existing snapshot/operation/decision/seal/capture v1 contracts are released baseline inputs, not interfaces owned by another registered lane. No cross-repository API, source change, new lane dependency, lease or runtime change.",
             "owner_note": "Owner T0 corrective source-release preparation authorizes native integration and source-contract review; correct missing provided interface declarations only. Preserve checkpoint, COMPLETE_LOCAL, leases and VRE. No push, PR, merge, runtime or authority promotion."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "5415415668b7bf0ac2fedf582f9314538c00a20c",
+            "owner_note": "Owner PR161 conditional merge and explicit release-closeout continuation authorize terminal MERGED_RELEASED and coordinator checkpoint without further approval. Normal merge c6999ac12c7080c5e4e78a3302000b104f313e4b preserves approved source5415415668b7bf0ac2fedf582f9314538c00a20c as second parent and original main28e2d0e8b991433df4bd14bbd0939464e1679463 as first parent, identical source tree. PR CI38859191351 and postmerge CI38860131523 all5 SUCCESS. Exact postmerge receipt and prior local evidence verified. Preserve VRE lanes and leases, S0, runtime, retained evidence and authority. No Daily, deployment, production write, migration or successor."
           }
-        ]
+        ],
+        "release_sha": "c6999ac12c7080c5e4e78a3302000b104f313e4b"
       }
     ],
     "integration_agent": "Codex",
