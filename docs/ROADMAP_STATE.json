@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 239,
+    "revision": 242,
     "history": [
       {
         "operation": "INIT",
@@ -7049,6 +7049,36 @@
         "agent": "Codex",
         "observed_head": "58568500825276d66e6589dae7a13dd600d3db28",
         "revision": 239
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+        "owner_note": "Same Owner-authorized STORAGE_TIERED_RUNTIME_PRODUCTION_TRANSITION program, bounded historical-reader test corrective and exact CI selection/caller pin; PR162 MERGED_RELEASED, no production writes.",
+        "agent": "Codex",
+        "observed_head": "158903009003142e542a81588ffd354aea12c778",
+        "revision": 240
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Implement Owner-authorized bounded corrective within storage transition; exact three files leased, historical authority unchanged.",
+        "agent": "Codex",
+        "observed_head": "158903009003142e542a81588ffd354aea12c778",
+        "revision": 241
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "c432044adbdf1b09bf4d1d2e8d3fd58fd3461c37",
+        "owner_note": "Historical source closure regression corrected; before7 pass/1 failure, after242 hermetic neighbour tests PASS; actual workflow normalized bytes and caller pin verified; no authority changes.",
+        "agent": "Codex",
+        "observed_head": "158903009003142e542a81588ffd354aea12c778",
+        "revision": 242
       }
     ],
     "lanes": [
@@ -11118,6 +11148,65 @@
           }
         ],
         "release_sha": "7d8595bd8daf25fda45ceec1398dd1e16c30f2c9"
+      },
+      {
+        "milestone_id": "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+        "responsible_agent": "Codex",
+        "branch": "fix/retention-reader-transition-historical-stream-v1",
+        "worktree": "T:\\StockLookup-Implementation\\retention-reader-transition-test-v1",
+        "base_sha": "7d8595bd8daf25fda45ceec1398dd1e16c30f2c9",
+        "domain": "prospective-feedback-test-hygiene",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "tests/test_retention_reader_transition.py",
+          ".github/workflows/producer-ci.yml",
+          "config/daily_path_launchers.json"
+        ],
+        "shared_paths": [
+          ".github/workflows/producer-ci.yml",
+          "config/daily_path_launchers.json"
+        ],
+        "lease_note": "Test-only corrective found during the PR162 release: exec the historical bytes of every changed E4 V1 source in test_actual_historical_verifier_rejects_new_receipt_and_reverse. Leases: one focused-selection line in producer-ci.yml and its reviewed non_python_callers sha256 in daily_path_launchers.json. No frozen pins, archives, manifests or evidence changed.",
+        "dependencies": [
+          "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+          "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
+        ],
+        "provides": {},
+        "consumes": {
+          "storage_portability": "v1",
+          "retention_reader_source_verification": "v2-historical-archive-active-digest"
+        },
+        "required_checks": [
+          "retention-reader-transition-8of8",
+          "ci-dependency-tiers-and-launcher-pins",
+          "compile-and-diff"
+        ],
+        "state": "REVIEW_READY",
+        "checkpoint": "c432044adbdf1b09bf4d1d2e8d3fd58fd3461c37",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Same Owner-authorized STORAGE_TIERED_RUNTIME_PRODUCTION_TRANSITION program, bounded historical-reader test corrective and exact CI selection/caller pin; PR162 MERGED_RELEASED, no production writes.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Implement Owner-authorized bounded corrective within storage transition; exact three files leased, historical authority unchanged."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "c432044adbdf1b09bf4d1d2e8d3fd58fd3461c37",
+            "owner_note": "Historical source closure regression corrected; before7 pass/1 failure, after242 hermetic neighbour tests PASS; actual workflow normalized bytes and caller pin verified; no authority changes."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",
