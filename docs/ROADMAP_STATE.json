@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 255,
+    "revision": 257,
     "history": [
       {
         "operation": "INIT",
@@ -7244,6 +7244,28 @@
         "agent": "Codex",
         "observed_head": "7f77178d09d2431ec50aa4bcce080eaac040383f",
         "revision": 255
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "aa6dc7de5eebb0ae2e72184d13a3c83b050d08a8",
+        "owner_note": "Final test isolation hardening before exact-head hosted qualification: ensure binding test restores Python environment and asserts refusal has no environment side effects. Production source unchanged, same PR164.",
+        "agent": "Codex",
+        "observed_head": "85841cdcd8f5eb0545e777f9529af74debb06658",
+        "revision": 256
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "0a90d1593f6c2a40e5dae781d6e201e3a823633f",
+        "owner_note": "PR164 final test isolation and refusal side-effect assertions validated55/55; production source unchanged.",
+        "agent": "Codex",
+        "observed_head": "85841cdcd8f5eb0545e777f9529af74debb06658",
+        "revision": 257
       }
     ],
     "lanes": [
@@ -11605,7 +11627,7 @@
           "compile-and-diff"
         ],
         "state": "REVIEW_READY",
-        "checkpoint": "aa6dc7de5eebb0ae2e72184d13a3c83b050d08a8",
+        "checkpoint": "0a90d1593f6c2a40e5dae781d6e201e3a823633f",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -11678,6 +11700,22 @@
             },
             "review_note": "Reviewed new optional owner-local binding schema stocklookup_active_workspace/v1 (native profile SHA, producer and interpreter exclusion before writes) and private Action Center workspace sibling routing. No Consumer/Dashboard payload/authority changes or historical source identity changes; declaration makes the actual two new local interfaces explicit.",
             "owner_note": "Exact declaration-only review for source routing interfaces; no scope, checkpoints, ownership, leases or operational gates changed."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "aa6dc7de5eebb0ae2e72184d13a3c83b050d08a8",
+            "owner_note": "Final test isolation hardening before exact-head hosted qualification: ensure binding test restores Python environment and asserts refusal has no environment side effects. Production source unchanged, same PR164."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "0a90d1593f6c2a40e5dae781d6e201e3a823633f",
+            "owner_note": "PR164 final test isolation and refusal side-effect assertions validated55/55; production source unchanged."
           }
         ]
       }
