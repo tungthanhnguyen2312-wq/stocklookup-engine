@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 238,
+    "revision": 239,
     "history": [
       {
         "operation": "INIT",
@@ -7038,6 +7038,17 @@
         "agent": "Codex",
         "observed_head": "8d6d689eb67d67a8401e9d2630cb0cf146cd80b4",
         "revision": 238
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "51decf706ca91bc9e75f9abe88c78e21c9022d86",
+        "owner_note": "Owner-authorized native PR162 release closeout: exact merge ancestry/tree verified and all five post-merge CI jobs SUCCESS in run38883930209; no runtime activation.",
+        "agent": "Codex",
+        "observed_head": "58568500825276d66e6589dae7a13dd600d3db28",
+        "revision": 239
       }
     ],
     "lanes": [
@@ -11065,7 +11076,7 @@
           "compile-and-diff"
         ],
         "base_sha": "c6999ac12c7080c5e4e78a3302000b104f313e4b",
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "51decf706ca91bc9e75f9abe88c78e21c9022d86",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -11096,8 +11107,17 @@
             "to_agent": "Codex",
             "checkpoint": "51decf706ca91bc9e75f9abe88c78e21c9022d86",
             "owner_note": "Owner directive 2026-10-16 appoints sole Codex integration owner for STORAGE_TIERED_RUNTIME_PRODUCTION_TRANSITION; no Claude/Python/Daily/backup writer observed, coordinator clean and predecessor exact lane verified."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "51decf706ca91bc9e75f9abe88c78e21c9022d86",
+            "owner_note": "Owner-authorized native PR162 release closeout: exact merge ancestry/tree verified and all five post-merge CI jobs SUCCESS in run38883930209; no runtime activation."
           }
-        ]
+        ],
+        "release_sha": "7d8595bd8daf25fda45ceec1398dd1e16c30f2c9"
       }
     ],
     "integration_agent": "Codex",
