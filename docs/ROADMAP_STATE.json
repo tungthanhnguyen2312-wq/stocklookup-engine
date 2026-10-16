@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 231,
+    "revision": 232,
     "history": [
       {
         "operation": "INIT",
@@ -6948,6 +6948,25 @@
         "agent": "Codex",
         "observed_head": "298e90db339febc3e4d30ea9a96ddb5cdfac9354",
         "revision": 231
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Codex",
+        "to_agent": "Claude",
+        "expected_revision": 231,
+        "coordinator_head": "11978cb55d007e3cfed0845708e2f6eab51e2c3a",
+        "successor_lanes": [
+          {
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+            "state": "REVIEW_READY",
+            "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
+            "head": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf"
+          }
+        ],
+        "owner_note": "Owner CLAUDE TAKEOVER & PR162 RELEASE COMPLETION directive 2026-10-16: Codex unavailable until after 17:00; Owner appoints Claude sole native integration owner for STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1 source release. Exact revision231, clean coordinator 11978cb5, one in-flight Codex lane (SOURCE_RELEASE REVIEW_READY 6fefffd2). Both Codex VRE COMPLETE_LOCAL lanes, checkpoints and leases unchanged. Authorizes CI corrective for config/provider_build_manifest.json worker identity under exact lease, PR162 push/CI/normal merge/post-merge closeout only; no production relocation, Daily, runtime activation or authority promotion.",
+        "agent": "Claude",
+        "observed_head": "11978cb55d007e3cfed0845708e2f6eab51e2c3a",
+        "revision": 232
       }
     ],
     "lanes": [
@@ -10808,7 +10827,7 @@
           "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
         ],
         "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
-        "responsible_agent": "Codex",
+        "responsible_agent": "Claude",
         "mode": "IMPLEMENTATION",
         "provides": {
           "storage_portability": "v1"
@@ -10877,11 +10896,18 @@
             "to": "REVIEW_READY",
             "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
             "owner_note": "Owner end-to-end conditional SOURCE release: exact candidate6fefffd2 clean; normal integration merge0c4864b2 preserves source4c550111 ancestry and initial tree; same-scope capacity guard correction fixes demonstrated wrong-workload-volume/path bypass (2 red tests then green).325 focused PASS/3 platform skips;45 exact-head PASS;14 py_compile; architecture/launcher/full-range diff PASS. Full25 paths match unchanged approved scope; released PR161 dependency explicit. Existing T0/feedback/capture/streaming source blobs and all original frozen pins/archives unchanged from accepted4c550111; only runtime active transition hash advanced with code. Consumer/Dashboard offline reads and native Windows dummy routing PASS. No T production profile, provider, Daily, runtime/DB/evidence writes or unrelated/VRE changes. Await fresh native plan and five hosted CI gates before normal merge."
+          },
+          {
+            "operation": "INTEGRATION_OWNER_TRANSFER",
+            "from_agent": "Codex",
+            "to_agent": "Claude",
+            "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
+            "owner_note": "Owner CLAUDE TAKEOVER & PR162 RELEASE COMPLETION directive 2026-10-16: Codex unavailable until after 17:00; Owner appoints Claude sole native integration owner for STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1 source release. Exact revision231, clean coordinator 11978cb5, one in-flight Codex lane (SOURCE_RELEASE REVIEW_READY 6fefffd2). Both Codex VRE COMPLETE_LOCAL lanes, checkpoints and leases unchanged. Authorizes CI corrective for config/provider_build_manifest.json worker identity under exact lease, PR162 push/CI/normal merge/post-merge closeout only; no production relocation, Daily, runtime activation or authority promotion."
           }
         ]
       }
     ],
-    "integration_agent": "Codex",
+    "integration_agent": "Claude",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -10944,6 +10970,12 @@
         "to_agent": "Codex",
         "revision": 206,
         "owner_note": "Owner PRIORITY FOCUS FINAL SOURCE RELEASE appoints Codex integration successor for exact PR160 d8520472b4d21e3d8d9730aa6a49002a3c9d2333 on expected main f31f5ade. Transfer exact205/5df06e51, Grok to Codex, verified empty in-flight inventory. Preserve Grok COMPLETE_LOCAL lane/source attribution/checkpoint and both VRE lanes/leases. Release review and normal exact-head merge only if all gates pass; postmerge CI then terminal native closeout. No source edits, writer reassignment, Daily/production/deployment/authority or successor."
+      },
+      {
+        "from_agent": "Codex",
+        "to_agent": "Claude",
+        "revision": 232,
+        "owner_note": "Owner CLAUDE TAKEOVER & PR162 RELEASE COMPLETION directive 2026-10-16: Codex unavailable until after 17:00; Owner appoints Claude sole native integration owner for STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1 source release. Exact revision231, clean coordinator 11978cb5, one in-flight Codex lane (SOURCE_RELEASE REVIEW_READY 6fefffd2). Both Codex VRE COMPLETE_LOCAL lanes, checkpoints and leases unchanged. Authorizes CI corrective for config/provider_build_manifest.json worker identity under exact lease, PR162 push/CI/normal merge/post-merge closeout only; no production relocation, Daily, runtime activation or authority promotion."
       }
     ]
   }
