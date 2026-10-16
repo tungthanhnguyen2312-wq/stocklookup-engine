@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 242,
+    "revision": 243,
     "history": [
       {
         "operation": "INIT",
@@ -7079,6 +7079,17 @@
         "agent": "Codex",
         "observed_head": "158903009003142e542a81588ffd354aea12c778",
         "revision": 242
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "c432044adbdf1b09bf4d1d2e8d3fd58fd3461c37",
+        "owner_note": "PR163 exact normal merge and5/5 postmerge CI verified; Owner completed Oct16 Daily main is descendant. Close corrective within same storage program, no duplicate Daily.",
+        "agent": "Codex",
+        "observed_head": "66b394f275f177f1b91a97703439501c7d97bc88",
+        "revision": 243
       }
     ],
     "lanes": [
@@ -11181,7 +11192,7 @@
           "ci-dependency-tiers-and-launcher-pins",
           "compile-and-diff"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "c432044adbdf1b09bf4d1d2e8d3fd58fd3461c37",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -11205,8 +11216,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "c432044adbdf1b09bf4d1d2e8d3fd58fd3461c37",
             "owner_note": "Historical source closure regression corrected; before7 pass/1 failure, after242 hermetic neighbour tests PASS; actual workflow normalized bytes and caller pin verified; no authority changes."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "c432044adbdf1b09bf4d1d2e8d3fd58fd3461c37",
+            "owner_note": "PR163 exact normal merge and5/5 postmerge CI verified; Owner completed Oct16 Daily main is descendant. Close corrective within same storage program, no duplicate Daily."
           }
-        ]
+        ],
+        "release_sha": "1292e6ec29b6b8b008d999246604235cb365d0b8"
       }
     ],
     "integration_agent": "Codex",
