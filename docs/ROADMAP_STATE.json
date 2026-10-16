@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 213,
+    "revision": 226,
     "history": [
       {
         "operation": "INIT",
@@ -6765,6 +6765,137 @@
         "agent": "Codex",
         "observed_head": "df76f84408dcb91a970f3265b6212e7968deb9d8",
         "revision": 213
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1",
+        "owner_note": "Owner STORAGE PORTABILITY V1 plus RESUME directive: sole Codex source implementation, offline acceptance and local checkpoint; no production cutover, push, PR or merge. Preserve both VRE lanes and all unrelated leases. Use released PR161 baseline CLI; coordinator embedded older validator falsely rejects terminal prior-owner leases.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 214
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Execute Owner-authorized storage portability foundation in isolated T worktree; exact leases admitted at revision214, no production activation.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 215
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Replace this job admission to finish the SAME Owner-authorized milestone with additional exact config/daily_path_launchers.json, stocklookup.ps1 and prospective_feedback_streaming.py integration leases. Recoverable source 60ca43f9 committed on same branch/worktree. Native contract has no path-scope amendment; preserve this record and all unrelated lanes. No milestone successor or production authority.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 216
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SCOPED_COMPLETION",
+        "owner_note": "Owner original and resume directives authorize this replacement admission for SAME storage portability milestone on same sole T worktree/branch. Prior exact scope terminal216; preserve source checkpoint60ca43f9 and VRE/unrelated leases. Finish launcher manifest, interpreter and cache dependency integration, contract, validation and local checkpoint only; no new milestone, production, push or merge.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 217
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SCOPED_COMPLETION",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Continue same storage milestone under exact expanded leases217; same T worktree, branch and recovery checkpoint. No production authority.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 218
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SCOPED_COMPLETION",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Same milestone recoverable checkpoint: architecture ratchet requires correctly layered evidence module with inverted Vault/T0 dependencies, and launcher behavior assertion must reflect qualified workspace routing. Replace exact scope on same clean T branch; preserve original commits and all unrelated leases. No architecture baseline refresh or successor.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 219
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_FINAL_INTEGRATION",
+        "owner_note": "SAME Owner storage portability milestone final integration, same sole T branch/worktree and b98fa060 recoverable source. Exact extra evidence-layer destination and launcher test lease; dependency injection instead of architecture baseline changes. Prior scope terminal219; preserve VRE and unrelated leases. No successor or production authority.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 220
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_FINAL_INTEGRATION",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Finish same Owner milestone with evidence-layer dependency inversion under exact leases220. No baseline refresh or production authority.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 221
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_FINAL_INTEGRATION",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Same-milestone frozen source conservation: E4 correctly requires immutable historical byte archives for the six changed pinned sources, plus active-source transition proof. Preserve existing E4/T0 pins and manifests; replace scope to extend the existing historical diagnostic only. Retain source checkpoint and same sole branch/worktree; no successor or production authority.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 222
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+        "owner_note": "SAME Owner-authorized storage portability milestone; exact six historical source archives and versioned transition through existing diagnostic to preserve all frozen E4 and released T0 pins unchanged. Same sole T branch/worktree, retained762c7cdb checkpoint. This replaces terminal222 admission, not a successor. No architecture baseline/policy changes or production authority.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 223
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Complete same storage milestone with explicit historical source conservation and final focused acceptance under exact leases223; preserve original E4/architecture/T0 pins and VRE lanes.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 224
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
+        "owner_note": "Owner storage portability V1 local acceptance: source4c550111 clean exact scope, 698 unique tests PASS and3 existing skips (697 main plus native Windows profile test;20 launcher confirmation PASS),14 py_compile, PowerShell parse, full-range diff-check, architecture/launcher ratchets PASS. T offline Vault/T0 restore and actual Consumer/Dashboard reads verified with protected C write denial. Proofs in T:/StockLookup-Implementation-Handoffs/storage-portability-v1/. All original34 lanes and legacy/history prefixes unchanged. No production movement, push, PR, merge or cutover.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 225
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
+        "owner_note": "FOUNDATION_COMPLETE_LOCAL for SAME Owner-approved storage portability V1. Exact source4c550111, accepted at native225;698 unique tests PASS/3 existing skips, bounded offline proof and final compile/diff/ratchets PASS. Preserve all historical source archives, existing E4 V1/V2 and released origination pins,34 prior lanes/VRE leases and production evidence. Required future gates remain standalone Git/env relocation, measured actual volumes/capacity, DB migration, full writer/release transfer, Desktop routing, exact retention closure and Owner cutover/retirement approval. Zero production bytes moved/deleted; no successor, push, PR, merge, Daily or deployment.",
+        "agent": "Codex",
+        "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
+        "revision": 226
       }
     ],
     "lanes": [
@@ -10247,6 +10378,342 @@
           }
         ],
         "release_sha": "c6999ac12c7080c5e4e78a3302000b104f313e4b"
+      },
+      {
+        "domain": "storage-portability-tiered-runtime",
+        "worktree": "T:\\StockLookup-Implementation\\storage-portability-v1",
+        "shared_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py"
+        ],
+        "lease_note": "Owner storage portability V1 and resume directive authorize Codex exact-file integration leases for portable paths, launcher/preflight, immutable resolution and historical readers; no sealed repin or production activation. ACTIVE_STATE remains leased to VRE and is excluded.",
+        "dependencies": [],
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1",
+        "responsible_agent": "Codex",
+        "mode": "IMPLEMENTATION",
+        "provides": {
+          "storage_portability": "v1"
+        },
+        "consumes": {},
+        "branch": "feature/storage-portability-tiered-runtime-v1",
+        "allowed_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "stocklookup_core/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "docs/storage_portability_tiered_runtime_v1_contract.md"
+        ],
+        "required_checks": [
+          "storage-portability-offline",
+          "legacy-paths-and-catalog",
+          "t0-and-feedback",
+          "compile-and-diff"
+        ],
+        "base_sha": "c6999ac12c7080c5e4e78a3302000b104f313e4b",
+        "state": "ABANDONED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner STORAGE PORTABILITY V1 plus RESUME directive: sole Codex source implementation, offline acceptance and local checkpoint; no production cutover, push, PR or merge. Preserve both VRE lanes and all unrelated leases. Use released PR161 baseline CLI; coordinator embedded older validator falsely rejects terminal prior-owner leases.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Execute Owner-authorized storage portability foundation in isolated T worktree; exact leases admitted at revision214, no production activation."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Replace this job admission to finish the SAME Owner-authorized milestone with additional exact config/daily_path_launchers.json, stocklookup.ps1 and prospective_feedback_streaming.py integration leases. Recoverable source 60ca43f9 committed on same branch/worktree. Native contract has no path-scope amendment; preserve this record and all unrelated lanes. No milestone successor or production authority."
+          }
+        ]
+      },
+      {
+        "domain": "storage-portability-tiered-runtime",
+        "worktree": "T:\\StockLookup-Implementation\\storage-portability-v1",
+        "shared_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "config/daily_path_launchers.json",
+          "stocklookup.ps1",
+          "prospective_feedback_streaming.py"
+        ],
+        "lease_note": "Owner storage portability V1 and resume directive authorize Codex exact-file integration leases for portable paths, launcher/preflight, immutable resolution and historical readers; no sealed repin or production activation. ACTIVE_STATE remains leased to VRE and is excluded. Same-milestone replacement admission after recoverable60ca43f9: exact launcher AST manifest, PowerShell interpreter binding and streaming cache dependency digests. No other source scopes added.",
+        "dependencies": [],
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SCOPED_COMPLETION",
+        "responsible_agent": "Codex",
+        "mode": "IMPLEMENTATION",
+        "provides": {
+          "storage_portability": "v1"
+        },
+        "consumes": {},
+        "branch": "feature/storage-portability-tiered-runtime-v1",
+        "allowed_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "stocklookup_core/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "docs/storage_portability_tiered_runtime_v1_contract.md",
+          "config/daily_path_launchers.json",
+          "stocklookup.ps1",
+          "prospective_feedback_streaming.py"
+        ],
+        "required_checks": [
+          "storage-portability-offline",
+          "legacy-paths-and-catalog",
+          "t0-and-feedback",
+          "compile-and-diff"
+        ],
+        "base_sha": "60ca43f910c83b2755d193e8a3a8c1c3312a9bda",
+        "state": "ABANDONED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner original and resume directives authorize this replacement admission for SAME storage portability milestone on same sole T worktree/branch. Prior exact scope terminal216; preserve source checkpoint60ca43f9 and VRE/unrelated leases. Finish launcher manifest, interpreter and cache dependency integration, contract, validation and local checkpoint only; no new milestone, production, push or merge.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SCOPED_COMPLETION",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Continue same storage milestone under exact expanded leases217; same T worktree, branch and recovery checkpoint. No production authority."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SCOPED_COMPLETION",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Same milestone recoverable checkpoint: architecture ratchet requires correctly layered evidence module with inverted Vault/T0 dependencies, and launcher behavior assertion must reflect qualified workspace routing. Replace exact scope on same clean T branch; preserve original commits and all unrelated leases. No architecture baseline refresh or successor."
+          }
+        ]
+      },
+      {
+        "domain": "storage-portability-tiered-runtime",
+        "worktree": "T:\\StockLookup-Implementation\\storage-portability-v1",
+        "shared_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "config/daily_path_launchers.json",
+          "stocklookup.ps1",
+          "prospective_feedback_streaming.py"
+        ],
+        "lease_note": "Owner storage portability V1 and resume directive authorize Codex exact-file integration leases for portable paths, launcher/preflight, immutable resolution and historical readers; no sealed repin or production activation. ACTIVE_STATE remains leased to VRE and is excluded. Same-milestone replacement admission after recoverable60ca43f9: exact launcher AST manifest, PowerShell interpreter binding and streaming cache dependency digests. No other source scopes added. Same-milestone dependency repair: move new primitive module into existing evidence layer, inject existing Vault services and original T0 qualification, update launcher behavior test. Architecture baseline/policy remain out of scope and unchanged.",
+        "dependencies": [],
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_FINAL_INTEGRATION",
+        "responsible_agent": "Codex",
+        "mode": "IMPLEMENTATION",
+        "provides": {
+          "storage_portability": "v1"
+        },
+        "consumes": {},
+        "branch": "feature/storage-portability-tiered-runtime-v1",
+        "allowed_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "stocklookup_core/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "docs/storage_portability_tiered_runtime_v1_contract.md",
+          "config/daily_path_launchers.json",
+          "stocklookup.ps1",
+          "prospective_feedback_streaming.py",
+          "stocklookup_core/evidence/storage_portability.py",
+          "tests/test_owner_daily_launcher.py"
+        ],
+        "required_checks": [
+          "storage-portability-offline",
+          "legacy-paths-and-catalog",
+          "t0-and-feedback",
+          "compile-and-diff"
+        ],
+        "base_sha": "b98fa060e64edd1d9b8d5b7d96991f964ac2d391",
+        "state": "ABANDONED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "SAME Owner storage portability milestone final integration, same sole T branch/worktree and b98fa060 recoverable source. Exact extra evidence-layer destination and launcher test lease; dependency injection instead of architecture baseline changes. Prior scope terminal219; preserve VRE and unrelated leases. No successor or production authority.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_FINAL_INTEGRATION",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Finish same Owner milestone with evidence-layer dependency inversion under exact leases220. No baseline refresh or production authority."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_FINAL_INTEGRATION",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Same-milestone frozen source conservation: E4 correctly requires immutable historical byte archives for the six changed pinned sources, plus active-source transition proof. Preserve existing E4/T0 pins and manifests; replace scope to extend the existing historical diagnostic only. Retain source checkpoint and same sole branch/worktree; no successor or production authority."
+          }
+        ]
+      },
+      {
+        "domain": "storage-portability-tiered-runtime",
+        "worktree": "T:\\StockLookup-Implementation\\storage-portability-v1",
+        "shared_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "config/daily_path_launchers.json",
+          "stocklookup.ps1",
+          "prospective_feedback_streaming.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/storage_portability_source_transition_v1.json"
+        ],
+        "lease_note": "Owner storage portability V1 and resume directive authorize Codex exact-file integration leases for portable paths, launcher/preflight, immutable resolution and historical readers; no sealed repin or production activation. ACTIVE_STATE remains leased to VRE and is excluded. Same-milestone replacement admission after recoverable60ca43f9: exact launcher AST manifest, PowerShell interpreter binding and streaming cache dependency digests. No other source scopes added. Same-milestone dependency repair: move new primitive module into existing evidence layer, inject existing Vault services and original T0 qualification, update launcher behavior test. Architecture baseline/policy remain out of scope and unchanged. Preserve all historical frozen pins through exact LF source archives and versioned storage source transition in the existing diagnostic. No original fixture/architecture baseline repin, no T0 corrective reopen.",
+        "dependencies": [],
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+        "responsible_agent": "Codex",
+        "mode": "IMPLEMENTATION",
+        "provides": {
+          "storage_portability": "v1"
+        },
+        "consumes": {},
+        "branch": "feature/storage-portability-tiered-runtime-v1",
+        "allowed_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "stocklookup_core/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "docs/storage_portability_tiered_runtime_v1_contract.md",
+          "config/daily_path_launchers.json",
+          "stocklookup.ps1",
+          "prospective_feedback_streaming.py",
+          "stocklookup_core/evidence/storage_portability.py",
+          "tests/test_owner_daily_launcher.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/storage_portability_source_transition_v1.json",
+          "tests/fixtures/storage_portability_v1_sources/prospective_decision_outcome_feedback.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/prospective_decision_retention.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/prospective_feedback_streaming.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/prospective_pit_capture_retention.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/runtime_paths.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/tools/run_owner_daily.py.txt"
+        ],
+        "required_checks": [
+          "storage-portability-offline",
+          "legacy-paths-and-catalog",
+          "t0-and-feedback",
+          "compile-and-diff"
+        ],
+        "base_sha": "762c7cdbaf71d472e037d18b4eaf817685a0e243",
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "SAME Owner-authorized storage portability milestone; exact six historical source archives and versioned transition through existing diagnostic to preserve all frozen E4 and released T0 pins unchanged. Same sole T branch/worktree, retained762c7cdb checkpoint. This replaces terminal222 admission, not a successor. No architecture baseline/policy changes or production authority.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Complete same storage milestone with explicit historical source conservation and final focused acceptance under exact leases223; preserve original E4/architecture/T0 pins and VRE lanes."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
+            "owner_note": "Owner storage portability V1 local acceptance: source4c550111 clean exact scope, 698 unique tests PASS and3 existing skips (697 main plus native Windows profile test;20 launcher confirmation PASS),14 py_compile, PowerShell parse, full-range diff-check, architecture/launcher ratchets PASS. T offline Vault/T0 restore and actual Consumer/Dashboard reads verified with protected C write denial. Proofs in T:/StockLookup-Implementation-Handoffs/storage-portability-v1/. All original34 lanes and legacy/history prefixes unchanged. No production movement, push, PR, merge or cutover."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
+            "owner_note": "FOUNDATION_COMPLETE_LOCAL for SAME Owner-approved storage portability V1. Exact source4c550111, accepted at native225;698 unique tests PASS/3 existing skips, bounded offline proof and final compile/diff/ratchets PASS. Preserve all historical source archives, existing E4 V1/V2 and released origination pins,34 prior lanes/VRE leases and production evidence. Required future gates remain standalone Git/env relocation, measured actual volumes/capacity, DB migration, full writer/release transfer, Desktop routing, exact retention closure and Owner cutover/retirement approval. Zero production bytes moved/deleted; no successor, push, PR, merge, Daily or deployment."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",
