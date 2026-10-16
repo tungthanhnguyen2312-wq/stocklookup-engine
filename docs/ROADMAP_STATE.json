@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 245,
+    "revision": 254,
     "history": [
       {
         "operation": "INIT",
@@ -7109,6 +7109,99 @@
         "agent": "Codex",
         "observed_head": "f2d7834d83e1bc9edb42c5c476b6ff52a088a6ce",
         "revision": 245
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Same operational program exact-scope replacement, no source changes discarded: mandatory persistent old-C writer exclusion needs Owner launcher guard and corresponding existing source-transition fixture lease. All GateA receipts and staging preserved; replacement EXECUTION scope follows, VRE unchanged.",
+        "agent": "Codex",
+        "observed_head": "5dd9b68462b18c533f4c30b634dcd75cc82dccff",
+        "revision": 246
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_EXECUTION",
+        "owner_note": "Same storage cutover program, exact active fixture lease added for demonstrated old-C writer exclusion; preserve earlier receipts and VRE, no duplicate Daily or authoritative deletion.",
+        "agent": "Codex",
+        "observed_head": "5dd9b68462b18c533f4c30b634dcd75cc82dccff",
+        "revision": 247
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_EXECUTION",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Implement persistent sole-writer Owner entrypoint guard for stale C environments; same operational program, exact leases, source-independent preservation remains.",
+        "agent": "Codex",
+        "observed_head": "5dd9b68462b18c533f4c30b634dcd75cc82dccff",
+        "revision": 248
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_EXECUTION",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Preserve validated guard checkpoint c5ad83e9 (184 tests PASS). Same program final exact scope adds demonstrated Action Center default C-output routing to T private sibling; native has no path amendment, so replace lease scope without discarding source or operational receipts.",
+        "agent": "Codex",
+        "observed_head": "5dd9b68462b18c533f4c30b634dcd75cc82dccff",
+        "revision": 249
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+        "owner_note": "Same program source corrective, clean exact released-main admission required; c5ad83e9 retained in prior worktree and will be replayed normally after admission. Added Action Center lease, bounded source checks, actual cutover Gates A-G separate.",
+        "agent": "Codex",
+        "observed_head": "5dd9b68462b18c533f4c30b634dcd75cc82dccff",
+        "revision": 250
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Execute final same-program source corrective from clean released main: persistent writer guard and private Action Center T routing; preserve operational stages, no production activation yet.",
+        "agent": "Codex",
+        "observed_head": "5dd9b68462b18c533f4c30b634dcd75cc82dccff",
+        "revision": 251
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "e85d8c2eac6c5d84f2880921a592810a92ee429d",
+        "owner_note": "Same-program routing corrective:417 tests PASS plus10 refusal/private-route confirmations (419 unique), actual native Windows inactive front doors refused before logs, E4/retention rejection and architecture/launcher checks PASS. No active binding installed, production C retained.",
+        "agent": "Codex",
+        "observed_head": "5dd9b68462b18c533f4c30b634dcd75cc82dccff",
+        "revision": 252
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "e85d8c2eac6c5d84f2880921a592810a92ee429d",
+        "owner_note": "Ensure the new guard/private routing regressions are collected by the already gated Owner launcher CI selection; relocate tests only, preserve e85d8c2e checkpoint and source bytes.",
+        "agent": "Codex",
+        "observed_head": "5dd9b68462b18c533f4c30b634dcd75cc82dccff",
+        "revision": 253
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "aa6dc7de5eebb0ae2e72184d13a3c83b050d08a8",
+        "owner_note": "Validated same-program source routing corrective:419 unique tests, final gated owner/storage selection55 PASS, legacy/E4 conserved; Windows front-door refusal before logs verified. No binding/cutover installed; operational hot closure still staging.",
+        "agent": "Codex",
+        "observed_head": "5dd9b68462b18c533f4c30b634dcd75cc82dccff",
+        "revision": 254
       }
     ],
     "lanes": [
@@ -11300,7 +11393,7 @@
           "single-writer-and-rollback",
           "capacity-and-preservation"
         ],
-        "state": "ACTIVE",
+        "state": "ABANDONED",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -11316,6 +11409,196 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Gates A-G execution under Owner c04be1d4. DailyOct16 already COMPLETE verified; preserve source data, no duplicate Daily, original C writer remains until qualification."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Same operational program exact-scope replacement, no source changes discarded: mandatory persistent old-C writer exclusion needs Owner launcher guard and corresponding existing source-transition fixture lease. All GateA receipts and staging preserved; replacement EXECUTION scope follows, VRE unchanged."
+          }
+        ]
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_EXECUTION",
+        "responsible_agent": "Codex",
+        "branch": "ops/storage-production-cutover-v1",
+        "worktree": "T:/StockLookup-Implementation/storage-production-cutover-v1",
+        "base_sha": "1292e6ec29b6b8b008d999246604235cb365d0b8",
+        "domain": "storage-production-cutover",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "stocklookup.ps1",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "retained_evidence_catalog.py",
+          "stocklookup_core/evidence/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "tests/test_owner_daily_launcher.py",
+          "config/daily_path_launchers.json",
+          "docs/storage_portability_tiered_runtime_v1_contract.md",
+          "tests/fixtures/storage_portability_source_transition_v1.json"
+        ],
+        "shared_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "stocklookup.ps1",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "retained_evidence_catalog.py",
+          "stocklookup_core/evidence/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "tests/test_owner_daily_launcher.py",
+          "config/daily_path_launchers.json",
+          "docs/storage_portability_tiered_runtime_v1_contract.md",
+          "tests/fixtures/storage_portability_source_transition_v1.json"
+        ],
+        "lease_note": "Same Owner operational program, replacing initial lease scope to add exact active source-transition pin required by persistent sole-writer launcher guard. No new program; backup/staging retained; no original evidence or frozen historical pin changes.",
+        "dependencies": [
+          "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+          "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+          "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
+        ],
+        "provides": {},
+        "consumes": {
+          "storage_portability": "v1",
+          "retention_reader_source_verification": "v2-historical-archive-active-digest"
+        },
+        "required_checks": [
+          "backup-and-db-restore",
+          "hot-evidence-and-offline-parity",
+          "single-writer-and-rollback",
+          "capacity-and-preservation"
+        ],
+        "state": "ABANDONED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Same storage cutover program, exact active fixture lease added for demonstrated old-C writer exclusion; preserve earlier receipts and VRE, no duplicate Daily or authoritative deletion.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_EXECUTION",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Implement persistent sole-writer Owner entrypoint guard for stale C environments; same operational program, exact leases, source-independent preservation remains."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_EXECUTION",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Preserve validated guard checkpoint c5ad83e9 (184 tests PASS). Same program final exact scope adds demonstrated Action Center default C-output routing to T private sibling; native has no path amendment, so replace lease scope without discarding source or operational receipts."
+          }
+        ]
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+        "responsible_agent": "Codex",
+        "branch": "fix/storage-cutover-writer-routing-v1",
+        "worktree": "T:/StockLookup-Implementation/storage-cutover-writer-routing-v1",
+        "base_sha": "1292e6ec29b6b8b008d999246604235cb365d0b8",
+        "domain": "storage-production-cutover",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "stocklookup.ps1",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "retained_evidence_catalog.py",
+          "stocklookup_core/evidence/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "tests/test_owner_daily_launcher.py",
+          "config/daily_path_launchers.json",
+          "docs/storage_portability_tiered_runtime_v1_contract.md",
+          "tests/fixtures/storage_portability_source_transition_v1.json",
+          "personal_investment_decision_action_center.py"
+        ],
+        "shared_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "stocklookup.ps1",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "retained_evidence_catalog.py",
+          "stocklookup_core/evidence/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "tests/test_owner_daily_launcher.py",
+          "config/daily_path_launchers.json",
+          "docs/storage_portability_tiered_runtime_v1_contract.md",
+          "tests/fixtures/storage_portability_source_transition_v1.json",
+          "personal_investment_decision_action_center.py"
+        ],
+        "lease_note": "One source corrective within same Owner operational migration program: persistent writer guard plus private Action Center output routing outside Git. Bounded source acceptance only; actual operational Gates A-G remain separate and mandatory before cutover. Prior c5ad83e9 and all receipts retained.",
+        "dependencies": [
+          "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+          "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+          "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
+        ],
+        "provides": {},
+        "consumes": {
+          "storage_portability": "v1",
+          "retention_reader_source_verification": "v2-historical-archive-active-digest"
+        },
+        "required_checks": [
+          "owner-writer-and-private-routing",
+          "storage-conservation-and-legacy",
+          "launcher-and-architecture",
+          "compile-and-diff"
+        ],
+        "state": "REVIEW_READY",
+        "checkpoint": "aa6dc7de5eebb0ae2e72184d13a3c83b050d08a8",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Same program source corrective, clean exact released-main admission required; c5ad83e9 retained in prior worktree and will be replayed normally after admission. Added Action Center lease, bounded source checks, actual cutover Gates A-G separate.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Execute final same-program source corrective from clean released main: persistent writer guard and private Action Center T routing; preserve operational stages, no production activation yet."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "e85d8c2eac6c5d84f2880921a592810a92ee429d",
+            "owner_note": "Same-program routing corrective:417 tests PASS plus10 refusal/private-route confirmations (419 unique), actual native Windows inactive front doors refused before logs, E4/retention rejection and architecture/launcher checks PASS. No active binding installed, production C retained."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "e85d8c2eac6c5d84f2880921a592810a92ee429d",
+            "owner_note": "Ensure the new guard/private routing regressions are collected by the already gated Owner launcher CI selection; relocate tests only, preserve e85d8c2e checkpoint and source bytes."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "aa6dc7de5eebb0ae2e72184d13a3c83b050d08a8",
+            "owner_note": "Validated same-program source routing corrective:419 unique tests, final gated owner/storage selection55 PASS, legacy/E4 conserved; Windows front-door refusal before logs verified. No binding/cutover installed; operational hot closure still staging."
           }
         ]
       }
