@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 211,
+    "revision": 212,
     "history": [
       {
         "operation": "INIT",
@@ -6726,6 +6726,34 @@
         "agent": "Codex",
         "observed_head": "309ec4e57471e19789a4def7a7d5da912c998420",
         "revision": 211
+      },
+      {
+        "operation": "AMEND_DECLARATIONS",
+        "expected_revision": 211,
+        "amendments": [
+          {
+            "milestone_id": "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1",
+            "checkpoint": "5415415668b7bf0ac2fedf582f9314538c00a20c",
+            "before": {
+              "provides": {},
+              "consumes": {},
+              "dependencies": []
+            },
+            "after": {
+              "provides": {
+                "prospective_t0_origination_lineage": "v2",
+                "retention_reader_source_verification": "v2-historical-archive-active-digest"
+              },
+              "consumes": {},
+              "dependencies": []
+            },
+            "review_note": "Owner source-release job requires all source/contract declarations. Exact 12-file review: introduces versioned original/reuse discovery and offline historical source verification. Existing snapshot/operation/decision/seal/capture v1 contracts are released baseline inputs, not interfaces owned by another registered lane. No cross-repository API, source change, new lane dependency, lease or runtime change."
+          }
+        ],
+        "owner_note": "Owner T0 corrective source-release preparation authorizes native integration and source-contract review; correct missing provided interface declarations only. Preserve checkpoint, COMPLETE_LOCAL, leases and VRE. No push, PR, merge, runtime or authority promotion.",
+        "agent": "Codex",
+        "observed_head": "d39998aaa63d4ae8517fbcf62186e4e626c00407",
+        "revision": 212
       }
     ],
     "lanes": [
@@ -10132,7 +10160,10 @@
         ],
         "lease_note": "Owner explicitly approves exact-file frozen retention lease and versioned compatibility/test corrective only. ACTIVE_STATE removed because VRE owns it; VRE leases unchanged. Historical source verification preserved through verified archive, no source release, Daily or runtime authority.",
         "dependencies": [],
-        "provides": {},
+        "provides": {
+          "prospective_t0_origination_lineage": "v2",
+          "retention_reader_source_verification": "v2-historical-archive-active-digest"
+        },
         "consumes": {},
         "required_checks": [
           "origination-and-reuse-lineage",
@@ -10174,6 +10205,26 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "5415415668b7bf0ac2fedf582f9314538c00a20c",
             "owner_note": "Owner authorized COMPLETE_LOCAL only at source5415415668b7bf0ac2fedf582f9314538c00a20c. Bounded Oct5 retained acceptance and source-hash conservation PASS;44 adversarial PASS; architecture/frozen/retention/feedback/governance regressions PASS within broad1078 passed, two Windows timing cases pass unchanged isolated retest3/3; four unrelated historical fixtures unavailable in clean worktree and explicitly disclosed. Legacy archived V1/V2 digests exact, active cache source identity separate; Oct9 gap,45441 retained feedback rows,VRE lanes/leases and authority preserved. Evidence codex-reports/t0-reuse-corrective-20261016. No push,PR,merge,Daily,production write or successor."
+          },
+          {
+            "operation": "AMEND_DECLARATIONS",
+            "milestone_id": "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1",
+            "checkpoint": "5415415668b7bf0ac2fedf582f9314538c00a20c",
+            "before": {
+              "provides": {},
+              "consumes": {},
+              "dependencies": []
+            },
+            "after": {
+              "provides": {
+                "prospective_t0_origination_lineage": "v2",
+                "retention_reader_source_verification": "v2-historical-archive-active-digest"
+              },
+              "consumes": {},
+              "dependencies": []
+            },
+            "review_note": "Owner source-release job requires all source/contract declarations. Exact 12-file review: introduces versioned original/reuse discovery and offline historical source verification. Existing snapshot/operation/decision/seal/capture v1 contracts are released baseline inputs, not interfaces owned by another registered lane. No cross-repository API, source change, new lane dependency, lease or runtime change.",
+            "owner_note": "Owner T0 corrective source-release preparation authorizes native integration and source-contract review; correct missing provided interface declarations only. Preserve checkpoint, COMPLETE_LOCAL, leases and VRE. No push, PR, merge, runtime or authority promotion."
           }
         ]
       }
