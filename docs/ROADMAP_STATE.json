@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 207,
+    "revision": 209,
     "history": [
       {
         "operation": "INIT",
@@ -6685,6 +6685,25 @@
         "agent": "Codex",
         "observed_head": "11dc3d00db1b5fd330d6ae23b61c314c678539c6",
         "revision": 207
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1",
+        "owner_note": "Owner explicitly authorizes exact corrective admission and retention file lease, local versioned transition and COMPLETE_LOCAL only. ACTIVE_STATE excluded to preserve existing VRE lease; native roadmap remains authority. No VRE changes or release/runtime activity.",
+        "agent": "Codex",
+        "observed_head": "f2cbb4d96963d99f5a5c33392cf2f2c6b2f25081",
+        "revision": 208
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Execute Owner-approved bounded versioned T0 reuse lineage corrective; exact file lease admitted, historical source proofs and VRE preserved, local-only checkpoint.",
+        "agent": "Codex",
+        "observed_head": "f2cbb4d96963d99f5a5c33392cf2f2c6b2f25081",
+        "revision": 209
       }
     ],
     "lanes": [
@@ -10063,6 +10082,62 @@
           }
         ],
         "release_sha": "28e2d0e8b991433df4bd14bbd0939464e1679463"
+      },
+      {
+        "milestone_id": "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1",
+        "responsible_agent": "Codex",
+        "branch": "corrective/t0-reuse-origination-v1",
+        "worktree": "C:/Projects/StockLookup/worktrees/t0-reuse-origination-v1",
+        "base_sha": "28e2d0e8b991433df4bd14bbd0939464e1679463",
+        "domain": "prospective-t0-origination-lineage-versioned-reader",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "prospective_decision_retention.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/retention_reader_v1.py.txt",
+          "tests/fixtures/retention_reader_transition_v2.json",
+          "tests/test_retention_reader_transition.py",
+          "tests/test_prospective_t0_reuse_lineage.py",
+          "tests/test_e4_infrastructure.py",
+          "tests/test_e5_runtime_seams.py",
+          "tests/test_e6_financial_boundary.py",
+          "tests/test_foundation_seams.py",
+          "docs/prospective_pit_capture_completeness_contract.md",
+          "docs/retention_reader_versioned_transition_contract.md"
+        ],
+        "shared_paths": [
+          "prospective_decision_retention.py"
+        ],
+        "lease_note": "Owner explicitly approves exact-file frozen retention lease and versioned compatibility/test corrective only. ACTIVE_STATE removed because VRE owns it; VRE leases unchanged. Historical source verification preserved through verified archive, no source release, Daily or runtime authority.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "origination-and-reuse-lineage",
+          "adversarial-provenance",
+          "historical-source-and-cache-compatibility",
+          "bounded-retained-oct5",
+          "architecture-and-neighbor-regressions",
+          "preservation-and-native-conservation"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner explicitly authorizes exact corrective admission and retention file lease, local versioned transition and COMPLETE_LOCAL only. ACTIVE_STATE excluded to preserve existing VRE lease; native roadmap remains authority. No VRE changes or release/runtime activity.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Execute Owner-approved bounded versioned T0 reuse lineage corrective; exact file lease admitted, historical source proofs and VRE preserved, local-only checkpoint."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",
