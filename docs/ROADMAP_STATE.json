@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 237,
+    "revision": 238,
     "history": [
       {
         "operation": "INIT",
@@ -7019,6 +7019,25 @@
         "agent": "Claude",
         "observed_head": "ee135be39facf49dfe38e0fa0ddeb92b907680d4",
         "revision": 237
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Claude",
+        "to_agent": "Codex",
+        "expected_revision": 237,
+        "coordinator_head": "8d6d689eb67d67a8401e9d2630cb0cf146cd80b4",
+        "successor_lanes": [
+          {
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+            "state": "REVIEW_READY",
+            "checkpoint": "51decf706ca91bc9e75f9abe88c78e21c9022d86",
+            "head": "51decf706ca91bc9e75f9abe88c78e21c9022d86"
+          }
+        ],
+        "owner_note": "Owner directive 2026-10-16 appoints sole Codex integration owner for STORAGE_TIERED_RUNTIME_PRODUCTION_TRANSITION; no Claude/Python/Daily/backup writer observed, coordinator clean and predecessor exact lane verified.",
+        "agent": "Codex",
+        "observed_head": "8d6d689eb67d67a8401e9d2630cb0cf146cd80b4",
+        "revision": 238
       }
     ],
     "lanes": [
@@ -11000,7 +11019,7 @@
           "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
         ],
         "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
-        "responsible_agent": "Claude",
+        "responsible_agent": "Codex",
         "mode": "IMPLEMENTATION",
         "provides": {
           "storage_portability": "v1"
@@ -11070,11 +11089,18 @@
             "to": "REVIEW_READY",
             "checkpoint": "51decf706ca91bc9e75f9abe88c78e21c9022d86",
             "owner_note": "R2 exact candidate 51decf70 clean: fast-forward of reviewed 6fefffd2 plus one commit repinning only worker.source_files runtime_paths.py in DRAFT config/provider_build_manifest.json (536/0b99eff7 -> 4599/9063580b) with focused isolated-worker regression. Failed hosted test now PASS; 518 provider/storage/launcher/T0/architecture/layout + 606 E4/seams/retention/T0 PASS (1 pre-existing non-gated test_retention_reader_transition precondition failure identical on 6fefffd2, behavior assertions PASS, outside lane scope); dependency tiers, py_compile, diff check PASS. Manifest DRAFT, launch_authorized false, provider RETIRED; no production activation."
+          },
+          {
+            "operation": "INTEGRATION_OWNER_TRANSFER",
+            "from_agent": "Claude",
+            "to_agent": "Codex",
+            "checkpoint": "51decf706ca91bc9e75f9abe88c78e21c9022d86",
+            "owner_note": "Owner directive 2026-10-16 appoints sole Codex integration owner for STORAGE_TIERED_RUNTIME_PRODUCTION_TRANSITION; no Claude/Python/Daily/backup writer observed, coordinator clean and predecessor exact lane verified."
           }
         ]
       }
     ],
-    "integration_agent": "Claude",
+    "integration_agent": "Codex",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -11143,6 +11169,12 @@
         "to_agent": "Claude",
         "revision": 232,
         "owner_note": "Owner CLAUDE TAKEOVER & PR162 RELEASE COMPLETION directive 2026-10-16: Codex unavailable until after 17:00; Owner appoints Claude sole native integration owner for STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1 source release. Exact revision231, clean coordinator 11978cb5, one in-flight Codex lane (SOURCE_RELEASE REVIEW_READY 6fefffd2). Both Codex VRE COMPLETE_LOCAL lanes, checkpoints and leases unchanged. Authorizes CI corrective for config/provider_build_manifest.json worker identity under exact lease, PR162 push/CI/normal merge/post-merge closeout only; no production relocation, Daily, runtime activation or authority promotion."
+      },
+      {
+        "from_agent": "Claude",
+        "to_agent": "Codex",
+        "revision": 238,
+        "owner_note": "Owner directive 2026-10-16 appoints sole Codex integration owner for STORAGE_TIERED_RUNTIME_PRODUCTION_TRANSITION; no Claude/Python/Daily/backup writer observed, coordinator clean and predecessor exact lane verified."
       }
     ]
   }
