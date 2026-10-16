@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 254,
+    "revision": 255,
     "history": [
       {
         "operation": "INIT",
@@ -7202,6 +7202,48 @@
         "agent": "Codex",
         "observed_head": "5dd9b68462b18c533f4c30b634dcd75cc82dccff",
         "revision": 254
+      },
+      {
+        "operation": "AMEND_DECLARATIONS",
+        "expected_revision": 254,
+        "amendments": [
+          {
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+            "checkpoint": "aa6dc7de5eebb0ae2e72184d13a3c83b050d08a8",
+            "before": {
+              "provides": {},
+              "consumes": {
+                "storage_portability": "v1",
+                "retention_reader_source_verification": "v2-historical-archive-active-digest"
+              },
+              "dependencies": [
+                "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+                "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+                "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
+              ]
+            },
+            "after": {
+              "provides": {
+                "owner_active_workspace_binding": "v1",
+                "private_action_center_workspace_routing": "v1"
+              },
+              "consumes": {
+                "storage_portability": "v1",
+                "retention_reader_source_verification": "v2-historical-archive-active-digest"
+              },
+              "dependencies": [
+                "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+                "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+                "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
+              ]
+            },
+            "review_note": "Reviewed new optional owner-local binding schema stocklookup_active_workspace/v1 (native profile SHA, producer and interpreter exclusion before writes) and private Action Center workspace sibling routing. No Consumer/Dashboard payload/authority changes or historical source identity changes; declaration makes the actual two new local interfaces explicit."
+          }
+        ],
+        "owner_note": "Exact declaration-only review for source routing interfaces; no scope, checkpoints, ownership, leases or operational gates changed.",
+        "agent": "Codex",
+        "observed_head": "7f77178d09d2431ec50aa4bcce080eaac040383f",
+        "revision": 255
       }
     ],
     "lanes": [
@@ -11548,7 +11590,10 @@
           "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
           "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
         ],
-        "provides": {},
+        "provides": {
+          "owner_active_workspace_binding": "v1",
+          "private_action_center_workspace_routing": "v1"
+        },
         "consumes": {
           "storage_portability": "v1",
           "retention_reader_source_verification": "v2-historical-archive-active-digest"
@@ -11599,6 +11644,40 @@
             "to": "REVIEW_READY",
             "checkpoint": "aa6dc7de5eebb0ae2e72184d13a3c83b050d08a8",
             "owner_note": "Validated same-program source routing corrective:419 unique tests, final gated owner/storage selection55 PASS, legacy/E4 conserved; Windows front-door refusal before logs verified. No binding/cutover installed; operational hot closure still staging."
+          },
+          {
+            "operation": "AMEND_DECLARATIONS",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY_WRITER_ROUTING",
+            "checkpoint": "aa6dc7de5eebb0ae2e72184d13a3c83b050d08a8",
+            "before": {
+              "provides": {},
+              "consumes": {
+                "storage_portability": "v1",
+                "retention_reader_source_verification": "v2-historical-archive-active-digest"
+              },
+              "dependencies": [
+                "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+                "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+                "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
+              ]
+            },
+            "after": {
+              "provides": {
+                "owner_active_workspace_binding": "v1",
+                "private_action_center_workspace_routing": "v1"
+              },
+              "consumes": {
+                "storage_portability": "v1",
+                "retention_reader_source_verification": "v2-historical-archive-active-digest"
+              },
+              "dependencies": [
+                "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+                "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+                "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
+              ]
+            },
+            "review_note": "Reviewed new optional owner-local binding schema stocklookup_active_workspace/v1 (native profile SHA, producer and interpreter exclusion before writes) and private Action Center workspace sibling routing. No Consumer/Dashboard payload/authority changes or historical source identity changes; declaration makes the actual two new local interfaces explicit.",
+            "owner_note": "Exact declaration-only review for source routing interfaces; no scope, checkpoints, ownership, leases or operational gates changed."
           }
         ]
       }
