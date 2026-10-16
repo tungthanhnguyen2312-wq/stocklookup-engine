@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 243,
+    "revision": 245,
     "history": [
       {
         "operation": "INIT",
@@ -7090,6 +7090,25 @@
         "agent": "Codex",
         "observed_head": "66b394f275f177f1b91a97703439501c7d97bc88",
         "revision": 243
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY",
+        "owner_note": "Same operational continuation, narrowed exact scope excludes VRE shared docs; Gates A-G and preservation mandatory, source only demonstrated migration fixes.",
+        "agent": "Codex",
+        "observed_head": "f2d7834d83e1bc9edb42c5c476b6ff52a088a6ce",
+        "revision": 244
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Gates A-G execution under Owner c04be1d4. DailyOct16 already COMPLETE verified; preserve source data, no duplicate Daily, original C writer remains until qualification.",
+        "agent": "Codex",
+        "observed_head": "f2d7834d83e1bc9edb42c5c476b6ff52a088a6ce",
+        "revision": 245
       }
     ],
     "lanes": [
@@ -11227,6 +11246,78 @@
           }
         ],
         "release_sha": "1292e6ec29b6b8b008d999246604235cb365d0b8"
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY",
+        "responsible_agent": "Codex",
+        "branch": "ops/storage-production-cutover-v1",
+        "worktree": "T:/StockLookup-Implementation/storage-production-cutover-v1",
+        "base_sha": "1292e6ec29b6b8b008d999246604235cb365d0b8",
+        "domain": "storage-production-cutover",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "stocklookup.ps1",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "retained_evidence_catalog.py",
+          "stocklookup_core/evidence/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "tests/test_owner_daily_launcher.py",
+          "config/daily_path_launchers.json",
+          "docs/storage_portability_tiered_runtime_v1_contract.md"
+        ],
+        "shared_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "stocklookup.ps1",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "retained_evidence_catalog.py",
+          "stocklookup_core/evidence/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "tests/test_owner_daily_launcher.py",
+          "config/daily_path_launchers.json",
+          "docs/storage_portability_tiered_runtime_v1_contract.md"
+        ],
+        "lease_note": "Single Owner-authorized operational storage continuation, source changes only if demonstrated blockers, exact routing/guard/proof tests and docs; original authoritative evidence deletion forbidden. Operational receipts outside source under existing handoff. No duplicate Oct16 Daily.",
+        "dependencies": [
+          "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE_R2",
+          "RETENTION_READER_TRANSITION_HISTORICAL_STREAM_TEST_CORRECTIVE_V1",
+          "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
+        ],
+        "provides": {},
+        "consumes": {
+          "storage_portability": "v1",
+          "retention_reader_source_verification": "v2-historical-archive-active-digest"
+        },
+        "required_checks": [
+          "backup-and-db-restore",
+          "hot-evidence-and-offline-parity",
+          "single-writer-and-rollback",
+          "capacity-and-preservation"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Same operational continuation, narrowed exact scope excludes VRE shared docs; Gates A-G and preservation mandatory, source only demonstrated migration fixes.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PRODUCTION_CUTOVER_AND_CAPACITY_RECOVERY",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Gates A-G execution under Owner c04be1d4. DailyOct16 already COMPLETE verified; preserve source data, no duplicate Daily, original C writer remains until qualification."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",
