@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 226,
+    "revision": 231,
     "history": [
       {
         "operation": "INIT",
@@ -6896,6 +6896,58 @@
         "agent": "Codex",
         "observed_head": "4d55492cd1eb729f02e52d0c81c3c38583122ddf",
         "revision": 226
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
+        "owner_note": "Owner END-TO-END SOURCE RELEASE directive authorizes same-scope integration correction for this storage milestone only. Release plan found local recovery762c7cdb as lane base, not ancestor of released mainc6999ac; preserve COMPLETE_LOCAL checkpoint4c550111 and all historical acceptance. Reopen this storage lane solely to hand off its SAME exact-file scope to a proper main-based release integration lane using existing native transitions. No unrelated lease, VRE, source rewrite, frozen replacement or production authority.",
+        "agent": "Codex",
+        "observed_head": "298e90db339febc3e4d30ea9a96ddb5cdfac9354",
+        "revision": 227
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
+        "owner_note": "Same-scope source release handoff: retain prior COMPLETE_LOCAL4c550111 checkpoint/history and exact-file scope; retire only this job stale-base admission so main-based release integration can review ALL25 paths. New release lane uses identical approved paths, explicit released PR161 dependency and normal ancestry-preserving source merge. Owner source-release directive authorizes this technical correction; no governance expansion or unrelated lease changes.",
+        "agent": "Codex",
+        "observed_head": "298e90db339febc3e4d30ea9a96ddb5cdfac9354",
+        "revision": 228
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+        "owner_note": "Owner END-TO-END SOURCE RELEASE: same storage milestone and identical approved exact paths, explicit released PR161 dependency, correct mainc6999ac base. Normal merge preserves4c550111 and all source history. Source review includes closing workload-capacity-to-hot-volume binding defect within existing runtime_paths/tests/transition-manifest scope; no frozen original pin replacement, governance expansion, VRE change or production activation. Conditional one PR/CI/normal merge authorization remains in Owner directive.",
+        "agent": "Codex",
+        "observed_head": "298e90db339febc3e4d30ea9a96ddb5cdfac9354",
+        "revision": 229
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner source-release same-scope integration: merge existing checkpoint normally, close hot-workload capacity binding defect in approved files, then exact-head validation/receipt and conditional one-PR release. No production activation or unrelated leases.",
+        "agent": "Codex",
+        "observed_head": "298e90db339febc3e4d30ea9a96ddb5cdfac9354",
+        "revision": 230
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
+        "owner_note": "Owner end-to-end conditional SOURCE release: exact candidate6fefffd2 clean; normal integration merge0c4864b2 preserves source4c550111 ancestry and initial tree; same-scope capacity guard correction fixes demonstrated wrong-workload-volume/path bypass (2 red tests then green).325 focused PASS/3 platform skips;45 exact-head PASS;14 py_compile; architecture/launcher/full-range diff PASS. Full25 paths match unchanged approved scope; released PR161 dependency explicit. Existing T0/feedback/capture/streaming source blobs and all original frozen pins/archives unchanged from accepted4c550111; only runtime active transition hash advanced with code. Consumer/Dashboard offline reads and native Windows dummy routing PASS. No T production profile, provider, Daily, runtime/DB/evidence writes or unrelated/VRE changes. Await fresh native plan and five hosted CI gates before normal merge.",
+        "agent": "Codex",
+        "observed_head": "298e90db339febc3e4d30ea9a96ddb5cdfac9354",
+        "revision": 231
       }
     ],
     "lanes": [
@@ -10680,7 +10732,7 @@
           "compile-and-diff"
         ],
         "base_sha": "762c7cdbaf71d472e037d18b4eaf817685a0e243",
-        "state": "COMPLETE_LOCAL",
+        "state": "ABANDONED",
         "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -10712,6 +10764,119 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
             "owner_note": "FOUNDATION_COMPLETE_LOCAL for SAME Owner-approved storage portability V1. Exact source4c550111, accepted at native225;698 unique tests PASS/3 existing skips, bounded offline proof and final compile/diff/ratchets PASS. Preserve all historical source archives, existing E4 V1/V2 and released origination pins,34 prior lanes/VRE leases and production evidence. Required future gates remain standalone Git/env relocation, measured actual volumes/capacity, DB migration, full writer/release transfer, Desktop routing, exact retention closure and Owner cutover/retirement approval. Zero production bytes moved/deleted; no successor, push, PR, merge, Daily or deployment."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
+            "owner_note": "Owner END-TO-END SOURCE RELEASE directive authorizes same-scope integration correction for this storage milestone only. Release plan found local recovery762c7cdb as lane base, not ancestor of released mainc6999ac; preserve COMPLETE_LOCAL checkpoint4c550111 and all historical acceptance. Reopen this storage lane solely to hand off its SAME exact-file scope to a proper main-based release integration lane using existing native transitions. No unrelated lease, VRE, source rewrite, frozen replacement or production authority."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_CONSERVATION_CLOSEOUT",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": "4c5501111ad69cbab7cdc601dd29061cf56a8575",
+            "owner_note": "Same-scope source release handoff: retain prior COMPLETE_LOCAL4c550111 checkpoint/history and exact-file scope; retire only this job stale-base admission so main-based release integration can review ALL25 paths. New release lane uses identical approved paths, explicit released PR161 dependency and normal ancestry-preserving source merge. Owner source-release directive authorizes this technical correction; no governance expansion or unrelated lease changes."
+          }
+        ]
+      },
+      {
+        "domain": "storage-portability-tiered-runtime",
+        "worktree": "T:\\StockLookup-Implementation\\storage-portability-release-v1",
+        "shared_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "config/daily_path_launchers.json",
+          "stocklookup.ps1",
+          "prospective_feedback_streaming.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/storage_portability_source_transition_v1.json"
+        ],
+        "lease_note": "Owner END-TO-END SOURCE RELEASE authorizes SAME exact storage paths from existing scope, now correctly based on released mainc6999ac and preserving checkpoint4c550111 ancestry. Exact source integration review, same-scope corrections, conditional push/one PR/CI/normal merge/post-merge native release only. No added path/governance scope, VRE change or production activation.",
+        "dependencies": [
+          "PROSPECTIVE_T0_REUSE_ORIGINATION_LINEAGE_CORRECTIVE_V1"
+        ],
+        "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+        "responsible_agent": "Codex",
+        "mode": "IMPLEMENTATION",
+        "provides": {
+          "storage_portability": "v1"
+        },
+        "consumes": {
+          "prospective_t0_origination_lineage": "v2",
+          "retention_reader_source_verification": "v2-historical-archive-active-digest"
+        },
+        "branch": "release/storage-portability-v1",
+        "allowed_paths": [
+          "runtime_paths.py",
+          "release_checkout_identity.py",
+          "retained_evidence_catalog.py",
+          "prospective_t0_seal_index.py",
+          "prospective_decision_retention.py",
+          "prospective_decision_outcome_feedback.py",
+          "prospective_pit_capture_retention.py",
+          "tools/run_owner_daily.py",
+          "tools/run_owner_daily.ps1",
+          "tools/check_owner_daily_host_preflight.py",
+          "stocklookup_core/storage_portability.py",
+          "tests/test_storage_portability.py",
+          "docs/storage_portability_tiered_runtime_v1_contract.md",
+          "config/daily_path_launchers.json",
+          "stocklookup.ps1",
+          "prospective_feedback_streaming.py",
+          "stocklookup_core/evidence/storage_portability.py",
+          "tests/test_owner_daily_launcher.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/storage_portability_source_transition_v1.json",
+          "tests/fixtures/storage_portability_v1_sources/prospective_decision_outcome_feedback.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/prospective_decision_retention.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/prospective_feedback_streaming.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/prospective_pit_capture_retention.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/runtime_paths.py.txt",
+          "tests/fixtures/storage_portability_v1_sources/tools/run_owner_daily.py.txt"
+        ],
+        "required_checks": [
+          "storage-portability-offline",
+          "legacy-paths-and-catalog",
+          "t0-and-feedback",
+          "compile-and-diff"
+        ],
+        "base_sha": "c6999ac12c7080c5e4e78a3302000b104f313e4b",
+        "state": "REVIEW_READY",
+        "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner END-TO-END SOURCE RELEASE: same storage milestone and identical approved exact paths, explicit released PR161 dependency, correct mainc6999ac base. Normal merge preserves4c550111 and all source history. Source review includes closing workload-capacity-to-hot-volume binding defect within existing runtime_paths/tests/transition-manifest scope; no frozen original pin replacement, governance expansion, VRE change or production activation. Conditional one PR/CI/normal merge authorization remains in Owner directive.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner source-release same-scope integration: merge existing checkpoint normally, close hot-workload capacity binding defect in approved files, then exact-head validation/receipt and conditional one-PR release. No production activation or unrelated leases."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_STORAGE_PORTABILITY_AND_TIERED_RUNTIME_FOUNDATION_V1_SOURCE_RELEASE",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "6fefffd2a7917b767e2dcf7fe915620dcdfdd9cf",
+            "owner_note": "Owner end-to-end conditional SOURCE release: exact candidate6fefffd2 clean; normal integration merge0c4864b2 preserves source4c550111 ancestry and initial tree; same-scope capacity guard correction fixes demonstrated wrong-workload-volume/path bypass (2 red tests then green).325 focused PASS/3 platform skips;45 exact-head PASS;14 py_compile; architecture/launcher/full-range diff PASS. Full25 paths match unchanged approved scope; released PR161 dependency explicit. Existing T0/feedback/capture/streaming source blobs and all original frozen pins/archives unchanged from accepted4c550111; only runtime active transition hash advanced with code. Consumer/Dashboard offline reads and native Windows dummy routing PASS. No T production profile, provider, Daily, runtime/DB/evidence writes or unrelated/VRE changes. Await fresh native plan and five hosted CI gates before normal merge."
           }
         ]
       }
