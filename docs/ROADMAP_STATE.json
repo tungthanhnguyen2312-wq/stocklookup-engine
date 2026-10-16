@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 206,
+    "revision": 207,
     "history": [
       {
         "operation": "INIT",
@@ -6674,6 +6674,17 @@
         "agent": "Codex",
         "observed_head": "5df06e514e32854e28d72d033d1a5ea8b9ae1f4c",
         "revision": 206
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "d8520472b4d21e3d8d9730aa6a49002a3c9d2333",
+        "owner_note": "Owner authorized exact PR160 terminal closeout: merge28e2d0e8 source d8520472; all five postmerge CI38831865337 SUCCESS; ordered ancestry and equal tree verified. Preserve Grok attribution, both Codex VRE lanes and leases, retained runtime and all authority. No successor.",
+        "agent": "Codex",
+        "observed_head": "11dc3d00db1b5fd330d6ae23b61c314c678539c6",
+        "revision": 207
       }
     ],
     "lanes": [
@@ -9961,7 +9972,7 @@
           "default-identity-and-frozen-source",
           "neighbor-regressions"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "d8520472b4d21e3d8d9730aa6a49002a3c9d2333",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -10041,8 +10052,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "d8520472b4d21e3d8d9730aa6a49002a3c9d2333",
             "owner_note": "Owner local closeout of the architecture correction at d8520472b4d21e3d8d9730aa6a49002a3c9d2333. Review plan 2f59e9bff537f1b13ba67da3217c89839c7980a4bb9e088220b2fd46a72e1c39 is READY_FOR_OWNER_REVIEW. No merge, Daily, provider call, or authority promotion."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "CURRENT_RESEARCH_PRIORITY_FOCUS_AND_EVIDENCE_COHERENCE_V1",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "d8520472b4d21e3d8d9730aa6a49002a3c9d2333",
+            "owner_note": "Owner authorized exact PR160 terminal closeout: merge28e2d0e8 source d8520472; all five postmerge CI38831865337 SUCCESS; ordered ancestry and equal tree verified. Preserve Grok attribution, both Codex VRE lanes and leases, retained runtime and all authority. No successor."
           }
-        ]
+        ],
+        "release_sha": "28e2d0e8b991433df4bd14bbd0939464e1679463"
       }
     ],
     "integration_agent": "Codex",
