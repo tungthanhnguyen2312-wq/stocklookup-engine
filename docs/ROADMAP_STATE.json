@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 265,
+    "revision": 268,
     "history": [
       {
         "operation": "INIT",
@@ -7349,6 +7349,36 @@
         "agent": "Claude",
         "observed_head": "8deb6d357a899f828699cec256debffff5a33bf2",
         "revision": 265
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R2_DECISION_SURFACE",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Owner resume directive 2026-10-17: narrow pre-Monday safety exception requires the retained-evidence root corrective in personal_investment_decision_action_center.py, which this ACTIVE lane leases. Record ABANDONED only to free that exact lease; nothing deleted. Unvalidated WIP 1776542b preserved at branch wip/action-center-qualified-decision-surface-r2-1776542b and worktree action-center-qualified-decision-surface-r2. Continuation plan: after the safety lane is released, admit PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R3_DECISION_SURFACE_CONTINUATION on released main, carry the WIP forward, fix the 19 failing tests, release only after the first qualified live T: Daily.",
+        "agent": "Claude",
+        "observed_head": "457c94cbc308e36e94da22d36f0755a9508b8655",
+        "revision": 266
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_S1_RETAINED_ROOT_SAFETY",
+        "owner_note": "Owner resume directive 2026-10-17 narrow pre-Monday safety exception: Action Center reads retained evidence through the qualified workspace retained-evidence root (legacy unchanged without a profile; conflicting/unqualified roots refuse), released on top of R1 monetary-unit integrity. No R2 Brief/priority/transition change, no launcher, binding, DB, evidence or authority change.",
+        "agent": "Claude",
+        "observed_head": "457c94cbc308e36e94da22d36f0755a9508b8655",
+        "revision": 267
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_S1_RETAINED_ROOT_SAFETY",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner resume directive 2026-10-17 narrow pre-Monday safety exception: Action Center reads retained evidence through the qualified workspace retained-evidence root (legacy unchanged without a profile; conflicting/unqualified roots refuse), released on top of R1 monetary-unit integrity. No R2 Brief/priority/transition change, no launcher, binding, DB, evidence or authority change.",
+        "agent": "Claude",
+        "observed_head": "457c94cbc308e36e94da22d36f0755a9508b8655",
+        "revision": 268
       }
     ],
     "lanes": [
@@ -11915,7 +11945,7 @@
           "retained-read-only-acceptance",
           "hosted-producer-ci"
         ],
-        "state": "ACTIVE",
+        "state": "ABANDONED",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -11931,6 +11961,63 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner directive 2026-10-17 wave R2 implementation start; R1 COMPLETE_LOCAL; single writer Claude."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R2_DECISION_SURFACE",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Owner resume directive 2026-10-17: narrow pre-Monday safety exception requires the retained-evidence root corrective in personal_investment_decision_action_center.py, which this ACTIVE lane leases. Record ABANDONED only to free that exact lease; nothing deleted. Unvalidated WIP 1776542b preserved at branch wip/action-center-qualified-decision-surface-r2-1776542b and worktree action-center-qualified-decision-surface-r2. Continuation plan: after the safety lane is released, admit PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R3_DECISION_SURFACE_CONTINUATION on released main, carry the WIP forward, fix the 19 failing tests, release only after the first qualified live T: Daily."
+          }
+        ]
+      },
+      {
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_S1_RETAINED_ROOT_SAFETY",
+        "responsible_agent": "Claude",
+        "branch": "fix/action-center-retained-root-safety-v1",
+        "worktree": "C:/Projects/StockLookup/worktrees/action-center-retained-root-safety-v1",
+        "base_sha": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
+        "domain": "action-center-retained-root-safety",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "personal_investment_decision_action_center.py",
+          "tests/test_personal_investment_decision_action_center.py",
+          "docs/action_center_retained_evidence_root_safety_v1_contract.md"
+        ],
+        "shared_paths": [],
+        "dependencies": [
+          "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY"
+        ],
+        "provides": {
+          "action_center_retained_evidence_root": "v1"
+        },
+        "consumes": {
+          "portfolio_monetary_unit_integrity": "v1"
+        },
+        "required_checks": [
+          "retained-root-safety-focused",
+          "portfolio-and-action-center-regression",
+          "architecture-ratchet-and-layout",
+          "retained-read-only-acceptance",
+          "hosted-producer-ci"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner resume directive 2026-10-17 narrow pre-Monday safety exception: Action Center reads retained evidence through the qualified workspace retained-evidence root (legacy unchanged without a profile; conflicting/unqualified roots refuse), released on top of R1 monetary-unit integrity. No R2 Brief/priority/transition change, no launcher, binding, DB, evidence or authority change.",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_S1_RETAINED_ROOT_SAFETY",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner resume directive 2026-10-17 narrow pre-Monday safety exception: Action Center reads retained evidence through the qualified workspace retained-evidence root (legacy unchanged without a profile; conflicting/unqualified roots refuse), released on top of R1 monetary-unit integrity. No R2 Brief/priority/transition change, no launcher, binding, DB, evidence or authority change."
           }
         ]
       }
