@@ -462,6 +462,322 @@ def test_portfolio_quant_risk_never_alters_holding_actions_or_attention_queue():
     assert without_quant["capital_rotation"] == with_quant["capital_rotation"]
 
 
+# ── QUALIFIED_DECISION_SURFACE_V1 ────────────────────────────────────────────────────────────────
+# Synthetic sealed-Brief fixtures. The Brief's own content identity is recomputed by its owner.
+
+import copy as _copy
+import json as _json
+
+import pytest as _pytest
+
+from stocklookup_core.decision import daily_integrated_decision_brief as _brief_owner
+from stocklookup_core.decision import integrated_investment_decision_product as _iid_owner
+
+_Q_SESSION = SESSION
+_Q_PREVIOUS = "2026-09-15"
+
+
+def _q_record(ticker, posture, condition_class, **overrides):
+    fields = {"posture_condition_class": condition_class, "as_of_session": _Q_SESSION,
+              "research_action_policy_version": "v2", "evidence_currency": "CURRENT_SESSION"}
+    fields.update(overrides)
+    record = _integrated_record(ticker, posture, **fields)
+    record["decision_identity"] = _iid_owner.decision_identity(record)
+    return record
+
+
+def _q_records():
+    return {
+        "AAA": _q_record("AAA", "EARLY_WATCH", "EARLY_MONITOR_NO_TRIGGER"),
+        "BBB": _q_record("BBB", "WAIT_FOR_CONFIRMATION", "PENDING_DEFINED_CONFIRMATION"),
+        "CCC": _q_record("CCC", "INITIATE_ON_BREAKOUT", "FRESH_ENTRY_TRIGGER"),
+        "DDD": _q_record("DDD", "INITIATE_ON_BREAKOUT", "FRESH_ENTRY_TRIGGER"),
+        "EEE": _q_record("EEE", "WAIT_FOR_CONFIRMATION", "BEARISH_BREADTH_NARROWS_FRESH_ENTRY", tactical_phase="BREAKOUT_SETUP"),
+        "FFF": _q_record("FFF", "AVOID", "BEARISH_STRUCTURE_ADVERSE"),
+        "GGG": _q_record("GGG", "INSUFFICIENT_CURRENT_RESEARCH", "MISSING_CURRENT_EVIDENCE", evidence_currency="NO_CURRENT_EVIDENCE"),
+        "HHH": _q_record("HHH", "WAIT_FOR_CONFIRMATION", "FUNDAMENTAL_DETERIORATION_VETO_NO_NEW_ENTRY", fundamental_state="DETERIORATING"),
+    }
+
+
+def _q_integrated(records):
+    artifact = {"contract_version": "integrated_investment_decision_product/v1", "session": _Q_SESSION, "records": records}
+    artifact.update(_iid_owner.content_identity(artifact))
+    return artifact
+
+
+def _q_brief(integrated, *, previous=_Q_PREVIOUS, watch_changes=None, ordering=None):
+    records = integrated["records"]
+    ordering = ordering or {"ACTIONABLE_NOW": ["DDD", "CCC"], "EARLY_SETUPS": ["EEE", "AAA", "BBB", "HHH"],
+                            "RISK_AVOID": ["FFF"], "INSUFFICIENT_RESEARCH": ["GGG"]}
+    sets = {name: {"count": len(ordering.get(name, [])), "tickers": list(ordering.get(name, []))}
+            for name in ("ACTIONABLE_NOW", "RETEST_CANDIDATES", "EARLY_SETUPS", "CONSTRUCTIVE_NO_NEW_ENTRY",
+                         "EXTENDED_DO_NOT_CHASE", "HOLD_MANAGE", "RISK_AVOID", "INSUFFICIENT_RESEARCH")}
+    brief = {
+        "contract_version": _brief_owner.CONTRACT_VERSION, "schema_version": "1.0.0", "session": _Q_SESSION,
+        "previous_qualified_session": previous,
+        "source_artifact_identities": {"integrated_investment_decision_product": integrated["artifact_identity"]},
+        "market_summary": {"market_regime": "MIXED_BREADTH", "is_defensive_or_weak_regime": False,
+                           "research_action_posture_distribution": {"EARLY_WATCH": 1}},
+        "opportunity_sets": {"ordering_method": "Ascending tuple sort (synthetic).", "authority_boundary": {"no_universal_score": True},
+                             "set_counts": {name: payload["count"] for name, payload in sets.items()}, "sets": sets,
+                             "highest_risk_names": [{"ticker": "FFF", "research_action_posture": "AVOID", "posture_condition_class": "BEARISH_STRUCTURE_ADVERSE"}]},
+        "what_changed_today": {"availability": "AVAILABLE", "new_actionable_now": ["CCC"], "new_early_setups": ["AAA"],
+                               "new_failed_breakouts": ["EEE"], "new_breakdowns": [], "names_becoming_extended": [],
+                               "watchlist_posture_changes": watch_changes if watch_changes is not None else [
+                                   {"ticker": "AAA", "current_decision_identity": records["AAA"]["decision_identity"],
+                                    "previous_posture": "AVOID", "previous_posture_condition_class": "BEARISH_STRUCTURE_ADVERSE",
+                                    "previous_research_policy_epoch": "v2", "current_research_policy_epoch": "v2",
+                                    "transition": "AVOID_TO_RECOVERY_WATCH"}]},
+        "watchlist": {"records": [
+            {"ticker": ticker, "decision_identity": records[ticker]["decision_identity"], "posture_transition": label}
+            for ticker, label in (("AAA", "AVOID_TO_RECOVERY_WATCH"), ("BBB", "POSTURE_UNCHANGED")) if ticker in records
+        ]},
+        "decision_transitions": {"transition_counts": {"AVOID_TO_RECOVERY_WATCH": 1}},
+        "risk_summary": {"avoid_count": 1}, "comparison_metadata": {"comparison_session": previous},
+        "coverage": {"universe_denominator": len(records)},
+    }
+    brief.update(_brief_owner.content_identity(brief))
+    return brief
+
+
+def _q_source(integrated, **kwargs):
+    brief = _q_brief(integrated, **kwargs)
+    return {"status": "AVAILABLE", "brief": brief, "binding": {
+        "daily_research_session_operation_identity": "daily_research_session_operation:test",
+        "daily_integrated_decision_brief_identity": brief["artifact_identity"],
+        "integrated_investment_decision_product_identity": integrated["artifact_identity"],
+        "previous_qualified_session": brief["previous_qualified_session"]}}
+
+
+def _q_build(integrated, source, *, portfolio=None, excluded=frozenset(), owner_focus=None):
+    return ac.build_artifact(
+        session=_Q_SESSION, requested_at="2026-09-16T17:00:00", integrated_decision_artifact=integrated,
+        owner_focus=owner_focus or {"owner_focus_tickers": ("AAA",), "broader_watchlist": ("AAA", "BBB", "HHH")},
+        portfolio_aware_decision_artifact=portfolio, excluded_tickers=excluded,
+        qualified_decision_surface_source=source,
+    )
+
+
+def test_qualified_surface_absent_by_default_keeps_the_existing_identity():
+    integrated = _q_integrated(_q_records())
+    baseline = ac.build_artifact(session=_Q_SESSION, requested_at="x", integrated_decision_artifact=integrated)
+    assert "qualified_decision_surface" not in baseline
+    again = ac.build_artifact(session=_Q_SESSION, requested_at="x", integrated_decision_artifact=integrated,
+                              qualified_decision_surface_source=None)
+    assert again["artifact_identity"] == baseline["artifact_identity"]
+
+
+def test_qualified_surface_preserves_postures_and_never_relabels_early_watch():
+    integrated = _q_integrated(_q_records())
+    original = _copy.deepcopy(integrated)
+    artifact = _q_build(integrated, _q_source(integrated))
+    surface = artifact["qualified_decision_surface"]
+    assert surface["status"] == "AVAILABLE"
+    watch = {row["ticker"]: row for row in surface["watchlist"]}
+    assert watch["AAA"]["research_action_posture"] == "EARLY_WATCH"
+    assert watch["AAA"]["posture_condition_class"] == "EARLY_MONITOR_NO_TRIGGER"
+    assert watch["AAA"]["action_remap"] == "WAIT_FOR_CONFIRMATION"  # remap vocabulary unchanged, posture kept beside it
+    assert watch["BBB"]["research_action_posture"] == "WAIT_FOR_CONFIRMATION"
+    text = ac.markdown(artifact)
+    assert "**AAA** — EARLY_WATCH / EARLY_MONITOR_NO_TRIGGER" in text
+    assert "posture EARLY_WATCH / EARLY_MONITOR_NO_TRIGGER" in text  # also in the legacy watchlist line
+    assert integrated == original  # sealed inputs never mutated
+
+
+def test_qualified_opportunities_follow_brief_order_counts_and_exclusions():
+    integrated = _q_integrated(_q_records())
+    artifact = _q_build(integrated, _q_source(integrated), excluded=frozenset({"BBB"}))
+    surface = artifact["qualified_decision_surface"]
+    now = surface["opportunities"]["research_now"]["ACTIONABLE_NOW"]
+    assert [row["ticker"] for row in now["displayed"]] == ["DDD", "CCC"]  # Brief order, not alphabetical
+    assert now["set_count"] == 2 and now["not_displayed_count"] == 0
+    early = surface["opportunities"]["awaiting_confirmation"]["EARLY_SETUPS"]
+    assert early["ordered_tickers"] == ["EEE", "AAA", "HHH"] and early["owner_excluded_count"] == 1
+    assert [row["selection"] for row in early["displayed"]] == ["BRIEF_SET:EARLY_SETUPS#1", "BRIEF_SET:EARLY_SETUPS#2", "BRIEF_SET:EARLY_SETUPS#3"]
+    assert surface["opportunities"]["context_set_counts"]["RISK_AVOID"] == 1
+    assert surface["opportunities"]["context_set_counts"]["INSUFFICIENT_RESEARCH"] == 1
+    assert surface["denominators"]["brief_set_counts"]["EARLY_SETUPS"] == 4
+
+
+def test_qualified_display_limit_explains_omission():
+    records = {f"T{i:02d}": _q_record(f"T{i:02d}", "INITIATE_ON_BREAKOUT", "FRESH_ENTRY_TRIGGER") for i in range(14)}
+    integrated = _q_integrated(records)
+    order = [f"T{i:02d}" for i in reversed(range(14))]
+    surface = _q_build(integrated, _q_source(integrated, ordering={"ACTIONABLE_NOW": order}, watch_changes=[]))["qualified_decision_surface"]
+    group = surface["opportunities"]["research_now"]["ACTIONABLE_NOW"]
+    assert group["displayed_count"] == ac.QUALIFIED_DISPLAY_LIMIT and group["not_displayed_count"] == 4
+    assert [row["ticker"] for row in group["displayed"]] == order[:10]
+    assert group["ordered_tickers"] == order
+    assert group["selection_rule"]["method"] == "FIRST_N_IN_PRODUCER_BRIEF_ORDER"
+
+
+def test_qualified_transitions_and_their_unavailable_states():
+    integrated = _q_integrated(_q_records())
+    surface = _q_build(integrated, _q_source(integrated))["qualified_decision_surface"]
+    watch = {row["ticker"]: row for row in surface["watchlist"]}
+    assert watch["AAA"]["transition"]["status"] == "AVAILABLE"
+    assert watch["AAA"]["transition"]["governed_transition_label"] == "AVOID_TO_RECOVERY_WATCH"
+    assert watch["AAA"]["transition"]["previous_posture"] == "AVOID"
+    assert watch["HHH"]["transition"]["status"] == "UNAVAILABLE_NOT_IN_PRODUCER_WATCHLIST"
+    no_previous = _q_build(integrated, _q_source(integrated, previous=None))["qualified_decision_surface"]
+    assert all(row["transition"]["status"] == "UNAVAILABLE" for row in no_previous["watchlist"])
+    epoch = [{"ticker": "AAA", "current_decision_identity": integrated["records"]["AAA"]["decision_identity"],
+              "previous_posture": "AVOID", "previous_research_policy_epoch": "v1", "current_research_policy_epoch": "v2"}]
+    changed = _q_build(integrated, _q_source(integrated, watch_changes=epoch))["qualified_decision_surface"]
+    assert {row["ticker"]: row for row in changed["watchlist"]}["AAA"]["transition"]["status"] == "NOT_COMPARABLE_POLICY_CHANGE"
+
+
+def test_qualified_rows_retain_counter_thesis_uncertainty_and_withhold_unqualified_numbers():
+    integrated = _q_integrated(_q_records())
+    surface = _q_build(integrated, _q_source(integrated))["qualified_decision_surface"]
+    rows = {row["ticker"]: row for group in surface["opportunities"].values() if isinstance(group, dict)
+            for payload in group.values() if isinstance(payload, dict) for row in payload.get("displayed", [])}
+    for ticker in ("CCC", "EEE", "HHH"):
+        row = rows[ticker]
+        assert row["counter_thesis"] == [f"{ticker}_COUNTER"]
+        # No verified price basis in the fixture: the existing rule withholds levels and distances.
+        assert row["trigger"]["trigger_level"] is None and row["trigger"]["distance_to_trigger_pct"] is None
+        assert row["trigger"]["numeric_display_status"] == "WITHHELD_UNQUALIFIED_BOUNDARY"
+        assert row["invalidation"]["invalidation_level"] is None
+    assert rows["EEE"]["posture_condition_class"] == "BEARISH_BREADTH_NARROWS_FRESH_ENTRY"  # strong stock / weak breadth
+    assert rows["HHH"]["posture_condition_class"] == "FUNDAMENTAL_DETERIORATION_VETO_NO_NEW_ENTRY"
+    assert "EEE" in surface["today"]["what_changed"]["new_failed_breakouts"]
+    text = ac.markdown(_q_build(integrated, _q_source(integrated)))
+    assert "10.0" not in text.split("## QUALIFIED DECISION SURFACE")[1].split("## PORTFOLIO ACTIONS")[0]
+
+
+def test_qualified_surface_has_no_score_probability_or_size_fields():
+    integrated = _q_integrated(_q_records())
+    blob = _json.dumps(_q_build(integrated, _q_source(integrated))["qualified_decision_surface"]).lower()
+    for forbidden in ('"score"', '"probability"', '"target_price"', '"position_size"', '"expected_return"'):
+        assert forbidden not in blob
+
+
+def test_qualified_row_with_tampered_decision_identity_is_withheld_not_shown():
+    records = _q_records()
+    records["CCC"]["decision_identity"] = "decision:CCC:tampered"
+    integrated = _q_integrated(records)
+    surface = _q_build(integrated, _q_source(integrated))["qualified_decision_surface"]
+    shown = [row["ticker"] for row in surface["opportunities"]["research_now"]["ACTIONABLE_NOW"]["displayed"]]
+    assert shown == ["DDD"]
+    assert {"ticker": "CCC", "selection": "BRIEF_SET:ACTIONABLE_NOW#2", "reason": "DECISION_IDENTITY_MISMATCH"} in surface["omitted_rows"]
+
+
+def test_qualified_unavailable_source_is_explicit_and_reconstructs_nothing():
+    integrated = _q_integrated(_q_records())
+    artifact = _q_build(integrated, {"status": "UNAVAILABLE", "reason": "SEALED_BRIEF_IDENTITY_MISMATCH"})
+    surface = artifact["qualified_decision_surface"]
+    assert surface == {"contract_version": ac.QUALIFIED_DECISION_SURFACE_CONTRACT, "session": _Q_SESSION, "status": "UNAVAILABLE",
+                       "reason": "SEALED_BRIEF_IDENTITY_MISMATCH", "fallback": "NO_RECONSTRUCTED_CLASSIFICATION_SUBSTITUTED"}
+    assert "UNAVAILABLE — SEALED_BRIEF_IDENTITY_MISMATCH" in ac.markdown(artifact)
+
+
+def test_qualified_holding_row_carries_portfolio_unit_truth():
+    integrated = _q_integrated(_q_records())
+    row = _portfolio_row("FFF", "HELD", posture="AVOID")
+    row.update(current_weight=None, current_weight_status="UNAVAILABLE_MONETARY_UNIT_NOT_COMPARABLE",
+               binding_constraint="NOT_EVALUABLE", binding_constraint_state="NOT_EVALUABLE", equity_sleeve_weight=0.4,
+               monetary_unit_context={"portfolio_status": "NOT_COMPARABLE"})
+    artifact = _q_build(integrated, _q_source(integrated), portfolio=_portfolio_artifact({"FFF": row}))
+    holding = artifact["qualified_decision_surface"]["holdings"][0]
+    assert holding["ticker"] == "FFF" and holding["action_remap"] == "EXIT_REVIEW"
+    assert holding["portfolio"]["binding_constraint"] == "NOT_EVALUABLE"
+    assert holding["portfolio"]["monetary_unit_status"] == "NOT_COMPARABLE"
+    text = ac.markdown(artifact)
+    assert "binding constraint: NOT_EVALUABLE, NOT_EVALUABLE" in text
+    assert "NAV weight UNAVAILABLE_MONETARY_UNIT_NOT_COMPARABLE" in text
+
+
+def _q_write(path, payload):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_json.dumps(payload), encoding="utf-8")
+
+
+def _q_tree(tmp_path, integrated, *, brief=None, manifest_iid=None, registry_status="COMPLETED_RETAINED_EVIDENCE"):
+    brief = brief or _q_brief(integrated)
+    operation = "daily_research_session_operation:abc"
+    _q_write(tmp_path / "config" / "daily_research_session_input_registry.json",
+             {"completed_sessions": {_Q_SESSION: {"status": registry_status, "trading_day_valid": True}}})
+    ops = tmp_path / "operations-review"
+    _q_write(ops / "canonical-daily-operation-v1" / _Q_SESSION / "op-1" / "daily_operation_record.json",
+             {"session": _Q_SESSION, "daily_operation_state": "LOCAL_COMPLETE", "daily_producer_operation_identity": operation})
+    directory = ops / "daily-research-session-operations-v1" / _Q_SESSION / "abc"
+    _q_write(directory / "run_manifest.json", {"operation_identity": operation, "market_session": _Q_SESSION, "outputs": {
+        "integrated_investment_decision_product": manifest_iid or integrated["artifact_identity"],
+        "daily_integrated_decision_brief": brief["artifact_identity"]}})
+    _q_write(directory / "daily_integrated_decision_brief_artifact.json", {
+        "session": _Q_SESSION, "daily_operation_identity": operation,
+        "integrated_investment_decision_product_identity": integrated["artifact_identity"],
+        "daily_integrated_decision_brief": brief})
+    return directory
+
+
+def test_resolve_sealed_brief_binds_by_identity(tmp_path):
+    integrated = _q_integrated(_q_records())
+    _q_tree(tmp_path, integrated)
+    source = ac.resolve_sealed_daily_brief(repo_root=tmp_path, evidence_root=tmp_path, session=_Q_SESSION,
+                                           integrated_decision_artifact=integrated)
+    assert source["status"] == "AVAILABLE"
+    assert source["binding"]["integrated_investment_decision_product_identity"] == integrated["artifact_identity"]
+
+
+@_pytest.mark.parametrize("fault, code", [
+    ("registry", "SESSION_NOT_COMPLETED_RETAINED_EVIDENCE"),
+    ("manifest_iid", "SEALED_OPERATION_INTEGRATED_DECISION_MISMATCH"),
+    ("tamper", "SEALED_BRIEF_IDENTITY_MISMATCH"),
+    ("duplicate", "SEALED_BRIEF_DUPLICATE_KEY"),
+    ("nonfinite", "SEALED_BRIEF_NONFINITE_VALUE"),
+    ("missing", "SEALED_BRIEF_MISSING"),
+])
+def test_resolve_sealed_brief_fails_closed(tmp_path, fault, code):
+    integrated = _q_integrated(_q_records())
+    directory = _q_tree(tmp_path, integrated, registry_status="PENDING" if fault == "registry" else "COMPLETED_RETAINED_EVIDENCE",
+                        manifest_iid="integrated_investment_decision_product/v1:other" if fault == "manifest_iid" else None)
+    target = directory / "daily_integrated_decision_brief_artifact.json"
+    if fault == "tamper":
+        payload = _json.loads(target.read_text(encoding="utf-8"))
+        payload["daily_integrated_decision_brief"]["opportunity_sets"]["sets"]["ACTIONABLE_NOW"]["tickers"].reverse()
+        target.write_text(_json.dumps(payload), encoding="utf-8")
+    elif fault == "duplicate":
+        target.write_text('{"session": "x", "session": "y"}', encoding="utf-8")
+    elif fault == "nonfinite":
+        target.write_text('{"session": NaN}', encoding="utf-8")
+    elif fault == "missing":
+        target.unlink()
+    with _pytest.raises(ac.ActionCenterError, match=code):
+        ac.resolve_sealed_daily_brief(repo_root=tmp_path, evidence_root=tmp_path, session=_Q_SESSION,
+                                      integrated_decision_artifact=integrated)
+
+
+def test_retained_resolver_loads_integrated_decision_once_and_degrades_soft(tmp_path, monkeypatch):
+    integrated = _q_integrated(_q_records())
+    _q_write(tmp_path / "operations-review" / "canonical-post-close-v1" / _Q_SESSION / "enrichment" / "integrated_investment_decision_product.json", integrated)
+    calls = []
+    original = ac._pad.load_integrated_decision_artifact
+    monkeypatch.setattr(ac._pad, "load_integrated_decision_artifact", lambda root, session: calls.append(session) or original(root, session))
+    monkeypatch.setattr(ac._private_portfolio_context, "portfolio_status", lambda portfolio_root=None: {"status": "NOT_IMPORTED"})
+    monkeypatch.setattr(ac._owner_focus, "load_owner_research_focus", lambda: {"owner_focus_tickers": (), "broader_watchlist": ("AAA",)})
+    artifact = ac.evaluate_from_retained_artifacts(repo_root=tmp_path, session=_Q_SESSION, requested_at="x")
+    assert calls == [_Q_SESSION]
+    assert artifact["qualified_decision_surface"]["status"] == "UNAVAILABLE"  # no sealed operation in this tree
+    _q_tree(tmp_path, integrated)
+    artifact = ac.evaluate_from_retained_artifacts(repo_root=tmp_path, session=_Q_SESSION, requested_at="x")
+    assert artifact["qualified_decision_surface"]["status"] == "AVAILABLE"
+    disabled = ac.evaluate_from_retained_artifacts(repo_root=tmp_path, session=_Q_SESSION, requested_at="x", qualified_decision_surface=False)
+    assert "qualified_decision_surface" not in disabled
+
+
+def test_retained_resolver_reads_evidence_from_the_workspace_retained_role(tmp_path, monkeypatch):
+    producer, retained = tmp_path / "producer", tmp_path / "retained"
+    integrated = _q_integrated(_q_records())
+    _q_write(retained / "operations-review" / "canonical-post-close-v1" / _Q_SESSION / "enrichment" / "integrated_investment_decision_product.json", integrated)
+    monkeypatch.setattr(ac, "retained_evidence_root", lambda root: retained)
+    monkeypatch.setattr(ac._private_portfolio_context, "portfolio_status", lambda portfolio_root=None: {"status": "NOT_IMPORTED"})
+    monkeypatch.setattr(ac._owner_focus, "load_owner_research_focus", lambda: {"owner_focus_tickers": (), "broader_watchlist": ()})
+    artifact = ac.evaluate_from_retained_artifacts(repo_root=producer, requested_at="x")
+    assert artifact["session"] == _Q_SESSION
+
+
 # ── ACTION_CENTER_RETAINED_EVIDENCE_ROOT_SAFETY_V1 ────────────────────────────────────────────────
 
 import json as _json_rr
