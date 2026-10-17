@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 259,
+    "revision": 261,
     "history": [
       {
         "operation": "INIT",
@@ -7289,6 +7289,25 @@
         "agent": "Claude",
         "observed_head": "9db8a8f9afdebbf4b2ac4eb0914b8faf29b24ede",
         "revision": 259
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY",
+        "owner_note": "Owner directive 2026-10-17 PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1 wave R1: portfolio_monetary_unit_integrity/v1 default-on fail-closed corrective in the private portfolio, quant-risk and opportunity-cost research path; exact files only; synthetic fixtures; no Daily, production, evidence, launcher, VRE or authority change; merge only after the first qualified live T: Daily 2026-10-19.",
+        "agent": "Claude",
+        "observed_head": "f55bbf429391d2e3d134583e414432e1e059305b",
+        "revision": 260
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive 2026-10-17 PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1 wave R1 implementation start; single writer Claude; local only until release gates.",
+        "agent": "Claude",
+        "observed_head": "f55bbf429391d2e3d134583e414432e1e059305b",
+        "revision": 261
       }
     ],
     "lanes": [
@@ -11750,6 +11769,59 @@
           }
         ],
         "release_sha": "61c870c82648a67eed29d1842f88020e0326c4de"
+      },
+      {
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY",
+        "responsible_agent": "Claude",
+        "branch": "feature/action-center-qualified-decision-surface-v1",
+        "worktree": "C:/Projects/StockLookup/worktrees/action-center-qualified-decision-surface-v1",
+        "base_sha": "61c870c82648a67eed29d1842f88020e0326c4de",
+        "domain": "portfolio-monetary-unit-integrity",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/portfolio/portfolio_aware_decision.py",
+          "stocklookup_core/portfolio/personal_portfolio_quant_risk_decomposition.py",
+          "stocklookup_core/portfolio/action_center_opportunity_cost.py",
+          "stocklookup_core/portfolio/portfolio_opportunity_cost_research.py",
+          "tests/test_portfolio_aware_decision.py",
+          "tests/test_personal_portfolio_quant_risk_decomposition.py",
+          "tests/test_execution_capacity_research.py",
+          "tests/test_research_posture_v2_policy.py",
+          "tests/test_portfolio_opportunity_cost_research.py",
+          "tests/test_private_portfolio_decision_packet.py",
+          "tests/test_portfolio_pit_execution_authority_r7.py",
+          "docs/portfolio_monetary_unit_integrity_v1_contract.md"
+        ],
+        "shared_paths": [],
+        "dependencies": [],
+        "provides": {
+          "portfolio_monetary_unit_integrity": "v1"
+        },
+        "consumes": {},
+        "required_checks": [
+          "portfolio-monetary-unit-focused",
+          "portfolio-and-action-center-regression",
+          "architecture-ratchet-and-layout",
+          "hosted-producer-ci"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive 2026-10-17 PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1 wave R1: portfolio_monetary_unit_integrity/v1 default-on fail-closed corrective in the private portfolio, quant-risk and opportunity-cost research path; exact files only; synthetic fixtures; no Daily, production, evidence, launcher, VRE or authority change; merge only after the first qualified live T: Daily 2026-10-19.",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-10-17 PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1 wave R1 implementation start; single writer Claude; local only until release gates."
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
