@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 258,
+    "revision": 259,
     "history": [
       {
         "operation": "INIT",
@@ -7277,6 +7277,18 @@
         "agent": "Codex",
         "observed_head": "d01a813f895625ca3ce8d699a8913b625b623c83",
         "revision": 258
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Codex",
+        "to_agent": "Claude",
+        "expected_revision": 258,
+        "coordinator_head": "9db8a8f9afdebbf4b2ac4eb0914b8faf29b24ede",
+        "successor_lanes": [],
+        "owner_note": "Owner directive 2026-10-17 PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1: Owner appoints Claude Code High sole native integration owner (Codex to Claude) for this one analytical/product milestone: P0 portfolio monetary-unit corrective and qualified Action Center decision surface, tests, local commits, push/PR/CI and conditional normal merge only after the first qualified live T: Daily 2026-10-19. Exact revision258, clean coordinator 9db8a8f9, verified empty Codex in-flight inventory. Both Codex VRE COMPLETE_LOCAL lanes, checkpoints and leases unchanged. No Daily, production storage, evidence, launcher or authority change.",
+        "agent": "Claude",
+        "observed_head": "9db8a8f9afdebbf4b2ac4eb0914b8faf29b24ede",
+        "revision": 259
       }
     ],
     "lanes": [
@@ -11740,7 +11752,7 @@
         "release_sha": "61c870c82648a67eed29d1842f88020e0326c4de"
       }
     ],
-    "integration_agent": "Codex",
+    "integration_agent": "Claude",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -11815,6 +11827,12 @@
         "to_agent": "Codex",
         "revision": 238,
         "owner_note": "Owner directive 2026-10-16 appoints sole Codex integration owner for STORAGE_TIERED_RUNTIME_PRODUCTION_TRANSITION; no Claude/Python/Daily/backup writer observed, coordinator clean and predecessor exact lane verified."
+      },
+      {
+        "from_agent": "Codex",
+        "to_agent": "Claude",
+        "revision": 259,
+        "owner_note": "Owner directive 2026-10-17 PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1: Owner appoints Claude Code High sole native integration owner (Codex to Claude) for this one analytical/product milestone: P0 portfolio monetary-unit corrective and qualified Action Center decision surface, tests, local commits, push/PR/CI and conditional normal merge only after the first qualified live T: Daily 2026-10-19. Exact revision258, clean coordinator 9db8a8f9, verified empty Codex in-flight inventory. Both Codex VRE COMPLETE_LOCAL lanes, checkpoints and leases unchanged. No Daily, production storage, evidence, launcher or authority change."
       }
     ]
   }
