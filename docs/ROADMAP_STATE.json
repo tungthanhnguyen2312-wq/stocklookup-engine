@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 263,
+    "revision": 265,
     "history": [
       {
         "operation": "INIT",
@@ -7330,6 +7330,25 @@
         "agent": "Claude",
         "observed_head": "86b04bb2d9bd886fbdbf56c2b25a97a21e808cc0",
         "revision": 263
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R2_DECISION_SURFACE",
+        "owner_note": "Owner directive 2026-10-17 PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1 wave R2: qualified_decision_surface/v1 consuming the sealed Daily Integrated Brief by identity inside the existing Action Center resolver called by phase 8; retained-evidence root resolution; posture distinctions; exact files only; depends on R1; merge only after R1 release and the first qualified live T: Daily.",
+        "agent": "Claude",
+        "observed_head": "8deb6d357a899f828699cec256debffff5a33bf2",
+        "revision": 264
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R2_DECISION_SURFACE",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive 2026-10-17 wave R2 implementation start; R1 COMPLETE_LOCAL; single writer Claude.",
+        "agent": "Claude",
+        "observed_head": "8deb6d357a899f828699cec256debffff5a33bf2",
+        "revision": 265
       }
     ],
     "lanes": [
@@ -11858,6 +11877,60 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
             "owner_note": "Owner directive 2026-10-17 wave R1 local checkpoint 267cf024: portfolio_monetary_unit_integrity/v1; CI focused hermetic selection 6582 passed 95 skipped 0 failed; 13 new unit-integrity and 2 quant tests; no Daily, production, evidence, launcher, VRE or authority change; merge only after the first qualified live T: Daily."
+          }
+        ]
+      },
+      {
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R2_DECISION_SURFACE",
+        "responsible_agent": "Claude",
+        "branch": "feature/action-center-qualified-decision-surface-r2",
+        "worktree": "C:/Projects/StockLookup/worktrees/action-center-qualified-decision-surface-r2",
+        "base_sha": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
+        "domain": "action-center-qualified-decision-surface",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "personal_investment_decision_action_center.py",
+          "tests/test_personal_investment_decision_action_center.py",
+          "tests/test_action_center_opportunity_cost_consumer.py",
+          "tests/test_action_center_conditional_opportunity.py",
+          "tests/test_research_setup_transition_v1.py",
+          "tests/test_bounded_research_preview.py",
+          "tests/test_current_research_priority_focus.py",
+          "docs/personal_action_center_qualified_decision_surface_v1_contract.md"
+        ],
+        "shared_paths": [],
+        "dependencies": [
+          "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY"
+        ],
+        "provides": {
+          "qualified_decision_surface": "v1"
+        },
+        "consumes": {
+          "portfolio_monetary_unit_integrity": "v1"
+        },
+        "required_checks": [
+          "action-center-qualified-surface-focused",
+          "portfolio-and-action-center-regression",
+          "architecture-ratchet-and-layout",
+          "retained-read-only-acceptance",
+          "hosted-producer-ci"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive 2026-10-17 PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1 wave R2: qualified_decision_surface/v1 consuming the sealed Daily Integrated Brief by identity inside the existing Action Center resolver called by phase 8; retained-evidence root resolution; posture distinctions; exact files only; depends on R1; merge only after R1 release and the first qualified live T: Daily.",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R2_DECISION_SURFACE",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-10-17 wave R2 implementation start; R1 COMPLETE_LOCAL; single writer Claude."
           }
         ]
       }
