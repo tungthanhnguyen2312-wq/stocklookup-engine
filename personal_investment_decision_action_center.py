@@ -819,6 +819,9 @@ def _build_portfolio_sections(
                 "current_weight": row.get("current_weight"),
                 "current_weight_status": row.get("current_weight_status"),
                 "binding_constraint": row.get("binding_constraint"),
+                "binding_constraint_state": row.get("binding_constraint_state"),
+                "equity_sleeve_weight": row.get("equity_sleeve_weight"),
+                "monetary_unit_status": (row.get("monetary_unit_context") or {}).get("portfolio_status"),
                 "research_size_envelope": row.get("research_size_envelope"),
                 "evidence": _evidence_block(ticker, integrated_record, session=session, coverage_records=coverage_records),
             })
@@ -941,24 +944,40 @@ def _build_portfolio_quant_risk_section(quant_risk_artifact: Mapping[str, Any] |
     exposure = quant_risk_artifact.get("exposure_and_concentration") or {}
     concentration = exposure.get("concentration") or {}
     coverage_by_horizon = quant_risk_artifact.get("coverage_by_horizon") or {}
-    risk_contribution_nav = (quant_risk_artifact.get("risk_contribution") or {}).get("NAV_SCALED_EQUITY_RISK") or {}
-    diversification_nav = (quant_risk_artifact.get("diversification") or {}).get("NAV_SCALED_EQUITY_RISK") or {}
+    risk_contribution = quant_risk_artifact.get("risk_contribution") or {}
+    diversification_views = quant_risk_artifact.get("diversification") or {}
     sensitivity_by_horizon = quant_risk_artifact.get("sensitivity_leave_one_to_cash") or {}
 
+    # PORTFOLIO_MONETARY_UNIT_INTEGRITY_V1: NAV weights only when the source qualified them; the
+    # unit-free equity-sleeve mix otherwise, labelled. Risk shares are compared with capital
+    # weights on the same equity-sleeve basis (both sum to one) whenever that view exists.
     single_name_weights = {ticker: weight for ticker, weight in (exposure.get("single_name_weights") or {}).items() if weight is not None}
+    weight_basis = "NAV_WEIGHT"
+    if not single_name_weights:
+        single_name_weights = {ticker: weight for ticker, weight in (exposure.get("single_name_equity_sleeve_weights") or {}).items() if weight is not None}
+        weight_basis = "EQUITY_SLEEVE_RELATIVE" if single_name_weights else "UNAVAILABLE"
     top_capital_weights = sorted(single_name_weights.items(), key=lambda item: item[1], reverse=True)[:5]
 
-    measured_horizon = next((horizon for horizon in _QUANT_RISK_HORIZON_ORDER if (risk_contribution_nav.get(horizon) or {}).get("status") == "AVAILABLE"), None)
+    def _first_available(view: str) -> str | None:
+        rows = risk_contribution.get(view) or {}
+        return next((horizon for horizon in _QUANT_RISK_HORIZON_ORDER if (rows.get(horizon) or {}).get("status") == "AVAILABLE"), None)
+
+    risk_view = "EQUITY_SLEEVE_VOLATILITY" if _first_available("EQUITY_SLEEVE_VOLATILITY") else "NAV_SCALED_EQUITY_RISK"
+    risk_contribution_view = risk_contribution.get(risk_view) or {}
+    diversification_view = diversification_views.get(risk_view) or {}
+    measured_horizon = _first_available(risk_view)
     top_risk_contributors: list[tuple[str, float]] = []
     capital_vs_risk_gaps: list[tuple[str, float]] = []
     if measured_horizon:
-        per_ticker = risk_contribution_nav[measured_horizon].get("per_ticker") or {}
+        per_ticker = risk_contribution_view[measured_horizon].get("per_ticker") or {}
         top_risk_contributors = sorted(((ticker, row["component_contribution_pct"]) for ticker, row in per_ticker.items()), key=lambda item: item[1], reverse=True)[:5]
         capital_vs_risk_gaps = sorted(((ticker, row["capital_weight_minus_risk_contribution_pct"]) for ticker, row in per_ticker.items()), key=lambda item: abs(item[1]), reverse=True)[:5]
 
-    diversification_row = diversification_nav.get(measured_horizon) if measured_horizon else None
+    diversification_row = diversification_view.get(measured_horizon) if measured_horizon else None
     largest_reduction: dict[str, Any] | None = None
-    sensitivity_row = sensitivity_by_horizon.get(measured_horizon) if measured_horizon else None
+    # Moving one position to cash is a NAV-scaled measurement; it exists only with NAV weights.
+    nav_horizon = _first_available("NAV_SCALED_EQUITY_RISK")
+    sensitivity_row = sensitivity_by_horizon.get(nav_horizon) if nav_horizon else None
     if isinstance(sensitivity_row, Mapping) and sensitivity_row.get("status") == "AVAILABLE":
         candidates = [(ticker, row["absolute_delta"]) for ticker, row in (sensitivity_row.get("per_ticker") or {}).items() if row.get("status") == "AVAILABLE"]
         if candidates:
@@ -975,15 +994,20 @@ def _build_portfolio_quant_risk_section(quant_risk_artifact: Mapping[str, Any] |
         },
         "exposure": {
             "equity_exposure_to_nav": exposure.get("equity_exposure_to_nav"),
+            "equity_exposure_to_nav_status": exposure.get("equity_exposure_to_nav_status",
+                                                          "AVAILABLE" if exposure.get("equity_exposure_to_nav") is not None else "UNAVAILABLE"),
             "broker_cash_to_nav": exposure.get("broker_cash_to_nav"),
             "margin_debt_to_nav": exposure.get("margin_debt_to_nav"),
+            "monetary_unit_status": (exposure.get("monetary_unit_integrity") or {}).get("status"),
         },
         "concentration": {
-            "largest_weights": top_capital_weights, "hhi": concentration.get("hhi"), "effective_positions": concentration.get("effective_n"),
+            "largest_weights": top_capital_weights, "weight_basis": weight_basis,
+            "hhi": concentration.get("hhi"), "effective_positions": concentration.get("effective_n"),
         },
         "risk": {
             "top_capital_weights": top_capital_weights, "top_risk_contributors": top_risk_contributors,
             "capital_weight_vs_risk_contribution_gaps": capital_vs_risk_gaps,
+            "risk_view": risk_view if measured_horizon else None,
         },
         "diversification": {
             "correlation_concentration_group_count": (diversification_row or {}).get("correlation_concentration_group_count"),
@@ -1002,7 +1026,7 @@ def _build_portfolio_quant_risk_section(quant_risk_artifact: Mapping[str, Any] |
 
 def _build_rotation_section(
     *, holdings: Sequence[Mapping[str, Any]], discovery_lanes: Mapping[str, list[dict[str, Any]]],
-    sector_by_ticker: Mapping[str, str],
+    sector_by_ticker: Mapping[str, str], destination_rank: Mapping[str, int] | None = None,
 ) -> dict[str, Any]:
     """A rotation pair only ever cites already-computed posture/evidence -- never cost basis
     (never read anywhere in this function) -- and only ever pairs a CURRENT_CONFIRMED source
@@ -1023,9 +1047,12 @@ def _build_rotation_section(
         source_sector = sector_by_ticker.get(source_ticker)
         if not source_sector:
             continue
+        # With the sealed Brief bound, candidates follow its documented opportunity ordering
+        # (ticker only as that ordering's own final tie-break); otherwise the legacy order stays.
         destinations = sorted(
-            ticker for ticker in destination_candidates
-            if ticker != source_ticker and sector_by_ticker.get(ticker) == source_sector
+            (ticker for ticker in destination_candidates
+             if ticker != source_ticker and sector_by_ticker.get(ticker) == source_sector),
+            key=(lambda t: (destination_rank.get(t, len(destination_rank)), t)) if destination_rank is not None else None,
         )[:_ROTATION_DESTINATION_LIMIT]
         if not destinations:
             continue
@@ -1045,7 +1072,10 @@ def _build_rotation_section(
                 "DESTINATION_SIZING_STILL_SUBJECT_TO_ITS_OWN_PORTFOLIO_CONSTRAINTS",
             ],
         })
-    return {"status": "AVAILABLE", "pairs": pairs, "requires_private_portfolio": True, "destination_limit_per_source": _ROTATION_DESTINATION_LIMIT}
+    result = {"status": "AVAILABLE", "pairs": pairs, "requires_private_portfolio": True, "destination_limit_per_source": _ROTATION_DESTINATION_LIMIT}
+    if destination_rank is not None:
+        result["destination_ordering"] = "PRODUCER_BRIEF_OPPORTUNITY_ORDERING"
+    return result
 
 
 def _build_attention_queue(*, holdings: Sequence[Mapping[str, Any]], unresolved: Sequence[Mapping[str, Any]], watchlist_entries: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
@@ -1091,10 +1121,16 @@ def build_artifact(
     include_conditional_research: bool = False,
     next_session_artifact: Mapping[str, Any] | None = None,
     previous_integrated_decision_artifact: Mapping[str, Any] | None = None,
+    qualified_decision_surface_source: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure composition over already-built artifacts for one session -- no file I/O, no
     recomputation. See ``evaluate_from_retained_artifacts`` for the real-session, file-resolving
-    entry point."""
+    entry point.
+
+    ``qualified_decision_surface_source`` is the result of ``resolve_sealed_daily_brief`` (or an
+    ``UNAVAILABLE`` reason). When supplied, ``qualified_decision_surface`` presents the sealed
+    Brief's classification, ordering and transitions over this Integrated Decision; when absent the
+    artifact is exactly the pre-existing composition."""
     if integrated_decision_artifact.get("session") not in (None, session):
         raise ActionCenterError("INTEGRATED_DECISION_SESSION_MISMATCH")
     integrated_records = integrated_decision_artifact.get("records") or {}
@@ -1132,10 +1168,18 @@ def build_artifact(
         session=session, integrated_records=integrated_records, asymmetric_records=asymmetric_records,
         excluded_tickers=excluded_tickers, held_tickers=held_tickers, coverage_records=coverage_records,
     )
+    qualified_source = qualified_decision_surface_source
+    destination_rank: dict[str, int] | None = None
+    if isinstance(qualified_source, Mapping) and qualified_source.get("status") == "AVAILABLE":
+        brief_sets = ((qualified_source["brief"].get("opportunity_sets") or {}).get("sets") or {})
+        destination_rank = {}
+        for name in QUALIFIED_RESEARCH_NOW_SETS + QUALIFIED_CONFIRMATION_SETS:
+            for ticker in (brief_sets.get(name) or {}).get("tickers") or []:
+                destination_rank.setdefault(ticker, len(destination_rank))
     if portfolio_aware_decision_artifact is not None:
         rotation = _build_rotation_section(
             holdings=portfolio_section.get("holdings") or [], discovery_lanes=discovery["lanes"],
-            sector_by_ticker=sector_by_ticker or {},
+            sector_by_ticker=sector_by_ticker or {}, destination_rank=destination_rank,
         )
     else:
         rotation = {"status": "PRIVATE_PORTFOLIO_NOT_SUPPLIED", "pairs": [], "requires_private_portfolio": True}
@@ -1228,6 +1272,14 @@ def build_artifact(
                 "previous_qualified_session": next_session_artifact.get("previous_qualified_session"),
                 "explanation_only": True,
             }
+    if qualified_source is not None:
+        priority_tiers = {row["ticker"]: row.get("opportunity_priority_tier") for row in decision_surface.get("rows") or []}
+        body["qualified_decision_surface"] = _build_qualified_decision_surface(
+            session=session, source=qualified_source, integrated_records=integrated_records,
+            coverage_records=coverage_records, holdings=portfolio_section.get("holdings") or [],
+            unresolved=unresolved_section.get("items") or [], watchlist_entries=watchlist.get("entries") or [],
+            excluded_tickers=frozenset(excluded_tickers), priority_tier_by_ticker=priority_tiers,
+        )
     if opportunity_cost_input is not None:
         from stocklookup_core.portfolio.action_center_opportunity_cost import build_view
         view = build_view(session=session, integrated_decision=integrated_decision_artifact, request=opportunity_cost_input)
@@ -1244,6 +1296,364 @@ def build_artifact(
                 raise ActionCenterError("OPPORTUNITY_COST_PORTFOLIO_DECISION_SOURCE_MISMATCH")
         body["opportunity_cost_research"] = view
     return {**body, **_identity(body)}
+
+
+# ── QUALIFIED_DECISION_SURFACE_V1: the sealed Producer Brief as the owner's decision surface ──────
+#
+# The Daily Integrated Brief already owns opportunity classification (classify_opportunity_set),
+# its documented ordering (opportunity_sets.ordering_method), what changed versus the previous
+# qualified session, and the watchlist posture transitions. This surface consumes that sealed
+# artifact by identity instead of re-deriving lanes, and restates the already-loaded Integrated
+# Decision record for every displayed row. Nothing here scores, ranks, sizes or predicts.
+
+QUALIFIED_DECISION_SURFACE_CONTRACT = "qualified_decision_surface/v1"
+QUALIFIED_RESEARCH_NOW_SETS = ("ACTIONABLE_NOW", "RETEST_CANDIDATES")
+QUALIFIED_CONFIRMATION_SETS = ("EARLY_SETUPS", "CONSTRUCTIVE_NO_NEW_ENTRY")
+QUALIFIED_CONTEXT_SETS = ("EXTENDED_DO_NOT_CHASE", "HOLD_MANAGE", "RISK_AVOID", "INSUFFICIENT_RESEARCH")
+QUALIFIED_DISPLAY_LIMIT = 10
+_SEALED_JSON_MAX_BYTES = 64 * 1024 * 1024
+_WHAT_CHANGED_LIST_KEYS = ("new_actionable_now", "new_early_setups", "new_failed_breakouts", "new_breakdowns", "names_becoming_extended")
+
+
+def _strict_json_file(path: Path, *, code: str, max_bytes: int = _SEALED_JSON_MAX_BYTES) -> Any:
+    """Bounded strict decode of one retained JSON file: duplicate keys and non-finite numbers refuse."""
+    try:
+        size = path.stat().st_size
+    except OSError as exc:
+        raise ActionCenterError(f"{code}_MISSING") from exc
+    if size <= 0 or size > max_bytes:
+        raise ActionCenterError(f"{code}_SIZE_REFUSED")
+
+    def _pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
+        for key, value in items:
+            if key in result:
+                raise ActionCenterError(f"{code}_DUPLICATE_KEY")
+            result[key] = value
+        return result
+
+    def _constant(_name: str) -> Any:
+        raise ActionCenterError(f"{code}_NONFINITE_VALUE")
+
+    try:
+        return json.loads(path.read_bytes().decode("utf-8"), object_pairs_hook=_pairs, parse_constant=_constant)
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ActionCenterError(f"{code}_MALFORMED") from exc
+
+
+def resolve_sealed_daily_brief(
+    *, repo_root: Path, evidence_root: Path, session: str, integrated_decision_artifact: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Bind the session's sealed Daily Integrated Brief to the Integrated Decision already loaded.
+
+    The governed registry must record the session as ``COMPLETED_RETAINED_EVIDENCE``; exactly one
+    ``LOCAL_COMPLETE`` canonical operation record names the sealed Producer operation; that
+    operation's manifest names both the loaded Integrated Decision identity and the Brief identity;
+    the Brief's own content identity is recomputed with its owner's function. Any break raises
+    ``ActionCenterError``; nothing is rebuilt, repaired or re-classified.
+    """
+    from stocklookup_core.decision import daily_integrated_decision_brief as _brief
+
+    registry = _strict_json_file(Path(repo_root) / "config" / "daily_research_session_input_registry.json", code="SESSION_REGISTRY")
+    entry = ((registry or {}).get("completed_sessions") or {}).get(session) or {}
+    if entry.get("status") != "COMPLETED_RETAINED_EVIDENCE" or entry.get("trading_day_valid") is not True:
+        raise ActionCenterError("SESSION_NOT_COMPLETED_RETAINED_EVIDENCE")
+    ops = Path(evidence_root) / "operations-review"
+    operation_identities: set[Any] = set()
+    for path in sorted((ops / "canonical-daily-operation-v1" / session).glob("*/daily_operation_record.json")):
+        record = _strict_json_file(path, code="DAILY_OPERATION_RECORD")
+        if record.get("session") == session and record.get("daily_operation_state") == "LOCAL_COMPLETE":
+            operation_identities.add(record.get("daily_producer_operation_identity"))
+    if len(operation_identities) != 1 or None in operation_identities:
+        raise ActionCenterError("SEALED_OPERATION_UNRESOLVED_OR_AMBIGUOUS")
+    operation_identity = next(iter(operation_identities))
+    matches = []
+    for path in sorted((ops / "daily-research-session-operations-v1" / session).glob("*/run_manifest.json")):
+        manifest = _strict_json_file(path, code="SEALED_OPERATION_MANIFEST")
+        if manifest.get("operation_identity") == operation_identity:
+            matches.append((path, manifest))
+    if len(matches) != 1:
+        raise ActionCenterError("SEALED_OPERATION_MANIFEST_MISSING_OR_AMBIGUOUS")
+    manifest_path, manifest = matches[0]
+    outputs = manifest.get("outputs") or {}
+    integrated_identity = integrated_decision_artifact.get("artifact_identity")
+    if manifest.get("market_session") != session:
+        raise ActionCenterError("SEALED_OPERATION_SESSION_MISMATCH")
+    if not integrated_identity or outputs.get("integrated_investment_decision_product") != integrated_identity:
+        raise ActionCenterError("SEALED_OPERATION_INTEGRATED_DECISION_MISMATCH")
+    declared = outputs.get("daily_integrated_decision_brief")
+    if not isinstance(declared, str) or not declared:
+        raise ActionCenterError("SEALED_OPERATION_BRIEF_NOT_DECLARED")
+    wrapper = _strict_json_file(manifest_path.parent / "daily_integrated_decision_brief_artifact.json", code="SEALED_BRIEF")
+    brief = wrapper.get("daily_integrated_decision_brief") if isinstance(wrapper, Mapping) else None
+    if not isinstance(brief, Mapping) or brief.get("contract_version") != _brief.CONTRACT_VERSION:
+        raise ActionCenterError("SEALED_BRIEF_CONTRACT_MISMATCH")
+    recomputed = _brief.content_identity(brief)
+    if (brief.get("artifact_identity") != declared or recomputed["artifact_identity"] != declared
+            or brief.get("artifact_sha256") != recomputed["artifact_sha256"]):
+        raise ActionCenterError("SEALED_BRIEF_IDENTITY_MISMATCH")
+    if brief.get("session") != session or wrapper.get("session") != session:
+        raise ActionCenterError("SEALED_BRIEF_SESSION_MISMATCH")
+    if ((brief.get("source_artifact_identities") or {}).get("integrated_investment_decision_product") != integrated_identity
+            or wrapper.get("integrated_investment_decision_product_identity") != integrated_identity):
+        raise ActionCenterError("SEALED_BRIEF_INTEGRATED_DECISION_BINDING_MISMATCH")
+    if wrapper.get("daily_operation_identity") != operation_identity:
+        raise ActionCenterError("SEALED_BRIEF_OPERATION_BINDING_MISMATCH")
+    return {
+        "status": "AVAILABLE", "brief": brief,
+        "binding": {
+            "daily_research_session_operation_identity": operation_identity,
+            "daily_integrated_decision_brief_identity": declared,
+            "integrated_investment_decision_product_identity": integrated_identity,
+            "previous_qualified_session": brief.get("previous_qualified_session"),
+            "comparison": brief.get("comparison_metadata"),
+            "verification": "REGISTRY_COMPLETED_SESSION_OPERATION_RECORD_MANIFEST_AND_BRIEF_CONTENT_IDENTITY",
+        },
+    }
+
+
+def _qualified_boundary(details: Mapping[str, Any], role: str) -> dict[str, Any]:
+    boundary = details.get(role) or {}
+    condition = boundary.get("condition") or {}
+    basis = boundary.get("price_basis") or {}
+    view = {
+        f"{role}_level": boundary.get(f"{role}_level"),
+        f"distance_to_{role}_pct": boundary.get(f"distance_to_{role}_pct"),
+        "numeric_display_status": boundary.get("numeric_display_status"),
+        "numeric_display_reason_codes": list(boundary.get("numeric_display_reason_codes") or []),
+        "price_unit": basis.get("price_unit"),
+        "horizon": boundary.get("horizon"),
+        "condition": {key: copy.deepcopy(condition.get(key)) for key in ("status", "operator", "activation_semantics", "reason_codes")},
+        "warning": boundary.get("warning"),
+    }
+    if role == "trigger":
+        view.update(trigger_state=boundary.get("trigger_state"), trigger_type=boundary.get("trigger_type"))
+    else:
+        view["invalidation_method"] = boundary.get("invalidation_method")
+    return view
+
+
+def _qualified_transition(
+    *, ticker: str, record: Mapping[str, Any], brief_watch: Mapping[str, Any] | None,
+    brief_change: Mapping[str, Any] | None, previous_session: str | None,
+) -> dict[str, Any]:
+    if previous_session is None:
+        return {"status": "UNAVAILABLE", "reason": "NO_PREVIOUS_QUALIFIED_SESSION_NO_TRANSITION_INVENTED"}
+    if brief_watch is None:
+        return {"status": "UNAVAILABLE_NOT_IN_PRODUCER_WATCHLIST", "previous_qualified_session": previous_session}
+    if brief_watch.get("decision_identity") != record.get("decision_identity"):
+        return {"status": "BRIEF_DECISION_IDENTITY_MISMATCH", "previous_qualified_session": previous_session}
+    label = brief_watch.get("posture_transition")
+    result = {"status": "AVAILABLE" if label else "UNAVAILABLE", "governed_transition_label": label,
+              "previous_qualified_session": previous_session,
+              "meaning": "A transition label is not an investment outcome; a future trigger is not an observed event."}
+    if isinstance(brief_change, Mapping):
+        if brief_change.get("current_decision_identity") != record.get("decision_identity"):
+            return {"status": "BRIEF_DECISION_IDENTITY_MISMATCH", "previous_qualified_session": previous_session}
+        result.update({key: brief_change.get(key) for key in (
+            "previous_posture", "previous_posture_condition_class", "previous_tactical_phase", "previous_decision_identity",
+            "previous_research_policy_epoch", "current_research_policy_epoch",
+        )})
+        if brief_change.get("previous_research_policy_epoch") != brief_change.get("current_research_policy_epoch"):
+            result["status"] = "NOT_COMPARABLE_POLICY_CHANGE"
+    if label == "NOT_COMPARABLE_POLICY_CHANGE":
+        result["status"] = "NOT_COMPARABLE_POLICY_CHANGE"
+    return result
+
+
+def _qualified_row(
+    ticker: str, record: Mapping[str, Any], *, session: str, coverage_records: Mapping[str, Any] | None,
+    selection: str, priority_tier: str | None, opportunity_set: str | None, action: str | None = None,
+    transition: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """One already-qualified decision, restated; the numeric withholding rule is the existing one."""
+    evidence = _evidence_block(ticker, record, session=session, coverage_records=coverage_records)
+    details = _conditional_research_details(record, evidence)
+    verified = record.get("decision_identity") == _integrated.decision_identity(record)
+    return {
+        "ticker": ticker,
+        "selection": selection,
+        "status": "AVAILABLE" if verified else "DECISION_IDENTITY_MISMATCH",
+        "research_action_posture": record.get("research_action_posture"),
+        "posture_condition_class": record.get("posture_condition_class"),
+        "research_action_policy_version": record.get("research_action_policy_version", "v1"),
+        "action_remap": action,
+        "opportunity_set": opportunity_set,
+        "research_priority_tier": priority_tier,
+        "why_now": record.get("why_now"),
+        "tactical_phase": record.get("tactical_phase"),
+        "market_structure_state": record.get("market_structure_state"),
+        "evidence_currency": record.get("evidence_currency"),
+        "price_freshness": (evidence.get("freshness") or {}).get("price_freshness"),
+        "fundamental_state": record.get("fundamental_state"),
+        "fundamental_evidence_availability": details.get("fundamental_evidence_availability"),
+        "valuation_status": (evidence.get("valuation_context_summary") or {}).get("status")
+        if isinstance(evidence.get("valuation_context_summary"), Mapping) else None,
+        "catalyst_state": evidence.get("catalyst_state"),
+        "trigger": _qualified_boundary(details, "trigger"),
+        "invalidation": _qualified_boundary(details, "invalidation"),
+        "counter_thesis": list(record.get("counter_thesis") or []),
+        "material_uncertainties": list(record.get("material_uncertainties") or []),
+        "missing_evidence_decision_effect": details.get("missing_evidence_decision_effect"),
+        "exact_capabilities_unavailable": copy.deepcopy(details.get("exact_capabilities_unavailable")),
+        "evidence_axes_summary": evidence.get("evidence_axes_summary"),
+        "transition": dict(transition) if transition is not None else {"status": "NOT_EVALUATED_FOR_THIS_SELECTION"},
+        "decision_identity": record.get("decision_identity"),
+        "decision_identity_verified": verified,
+    }
+
+
+def _build_qualified_decision_surface(
+    *, session: str, source: Mapping[str, Any], integrated_records: Mapping[str, Any],
+    coverage_records: Mapping[str, Any] | None, holdings: Sequence[Mapping[str, Any]],
+    unresolved: Sequence[Mapping[str, Any]], watchlist_entries: Sequence[Mapping[str, Any]],
+    excluded_tickers: frozenset[str], priority_tier_by_ticker: Mapping[str, Any],
+) -> dict[str, Any]:
+    if source.get("status") != "AVAILABLE":
+        return {"contract_version": QUALIFIED_DECISION_SURFACE_CONTRACT, "session": session, "status": "UNAVAILABLE",
+                "reason": source.get("reason") or "SEALED_BRIEF_UNAVAILABLE",
+                "fallback": "NO_RECONSTRUCTED_CLASSIFICATION_SUBSTITUTED"}
+    brief = source["brief"]
+    binding = source["binding"]
+    previous_session = brief.get("previous_qualified_session")
+    opportunity = brief.get("opportunity_sets") or {}
+    sets = opportunity.get("sets") or {}
+    set_by_ticker: dict[str, str] = {}
+    for name, payload in sets.items():
+        for ticker in (payload or {}).get("tickers") or []:
+            set_by_ticker.setdefault(ticker, name)
+    brief_watch = {row.get("ticker"): row for row in (brief.get("watchlist") or {}).get("records") or [] if isinstance(row, Mapping)}
+    what_changed = brief.get("what_changed_today") or {}
+    changes = {row.get("ticker"): row for row in what_changed.get("watchlist_posture_changes") or [] if isinstance(row, Mapping)}
+    omitted: list[dict[str, str]] = []
+
+    def row_for(ticker: str, *, selection: str, action: str | None, with_transition: bool) -> dict[str, Any] | None:
+        record = integrated_records.get(ticker)
+        if not isinstance(record, Mapping):
+            omitted.append({"ticker": ticker, "selection": selection, "reason": "NOT_IN_INTEGRATED_DECISION"})
+            return None
+        transition = (_qualified_transition(ticker=ticker, record=record, brief_watch=brief_watch.get(ticker),
+                                            brief_change=changes.get(ticker), previous_session=previous_session)
+                      if with_transition else None)
+        row = _qualified_row(ticker, record, session=session, coverage_records=coverage_records, selection=selection,
+                             priority_tier=priority_tier_by_ticker.get(ticker), opportunity_set=set_by_ticker.get(ticker),
+                             action=action, transition=transition)
+        if row["status"] != "AVAILABLE":
+            omitted.append({"ticker": ticker, "selection": selection, "reason": row["status"]})
+            return None
+        return row
+
+    holding_rows = []
+    for holding in holdings:
+        row = row_for(holding["ticker"], selection="OWNER_HOLDING", action=holding.get("action"), with_transition=True)
+        if row is None:
+            continue
+        row["portfolio"] = {key: holding.get(key) for key in (
+            "position_state", "portfolio_action_research", "binding_constraint", "binding_constraint_state",
+            "current_weight", "current_weight_status", "equity_sleeve_weight", "monetary_unit_status",
+        )}
+        holding_rows.append(row)
+    watch_rows = []
+    for entry in watchlist_entries:
+        if entry.get("status") != "AVAILABLE":
+            continue
+        row = row_for(entry["ticker"], selection="OWNER_WATCHLIST", action=entry.get("action"), with_transition=True)
+        if row is not None:
+            row["owner_focus"] = bool(entry.get("owner_focus"))
+            watch_rows.append(row)
+    held = {row["ticker"] for row in holding_rows}
+
+    def opportunity_group(names: Sequence[str]) -> dict[str, Any]:
+        group: dict[str, Any] = {}
+        for name in names:
+            payload = sets.get(name) or {}
+            ordered = list(payload.get("tickers") or [])
+            visible = [ticker for ticker in ordered if ticker not in excluded_tickers]
+            displayed = []
+            for rank, ticker in enumerate(visible, start=1):
+                if len(displayed) >= QUALIFIED_DISPLAY_LIMIT:
+                    break
+                row = row_for(ticker, selection=f"BRIEF_SET:{name}#{rank}", action=None, with_transition=False)
+                if row is not None:
+                    row["held"] = ticker in held
+                    displayed.append(row)
+            group[name] = {
+                "set_count": payload.get("count", len(ordered)),
+                "owner_excluded_count": len(ordered) - len(visible),
+                "ordered_tickers": visible,
+                "displayed": displayed,
+                "displayed_count": len(displayed),
+                "not_displayed_count": len(visible) - len(displayed),
+                "selection_rule": {
+                    "method": "FIRST_N_IN_PRODUCER_BRIEF_ORDER", "limit": QUALIFIED_DISPLAY_LIMIT,
+                    "ordering_owner": "daily_integrated_decision_brief/v1",
+                    "inclusion": "Shown because the Brief places it within the first N of this set after owner exclusions.",
+                    "exclusion": "Not shown only because of the display limit or an owner exclusion; still listed in ordered_tickers.",
+                },
+            }
+        return group
+
+    market_summary = brief.get("market_summary") or {}
+    summary = {
+        "contract_version": QUALIFIED_DECISION_SURFACE_CONTRACT,
+        "session": session,
+        "status": "AVAILABLE",
+        "source_bindings": dict(binding),
+        "today": {
+            "market_regime": market_summary.get("market_regime"),
+            "market_regime_source": market_summary.get("market_regime_source"),
+            "breadth": market_summary.get("breadth"),
+            "breadth_transition_vs_previous_session": market_summary.get("breadth_transition_vs_previous_session"),
+            "is_defensive_or_weak_regime": market_summary.get("is_defensive_or_weak_regime"),
+            "research_action_posture_distribution": market_summary.get("research_action_posture_distribution"),
+            "what_changed": {
+                "availability": what_changed.get("availability"),
+                **{key: list(what_changed.get(key) or []) for key in _WHAT_CHANGED_LIST_KEYS},
+                "counts": {key: len(what_changed.get(key) or []) for key in _WHAT_CHANGED_LIST_KEYS},
+                "market_breadth_change": what_changed.get("market_breadth_change"),
+            },
+            "decision_transition_counts": (brief.get("decision_transitions") or {}).get("transition_counts"),
+            "risk_summary": brief.get("risk_summary"),
+            "comparison": brief.get("comparison_metadata"),
+        },
+        "holdings": holding_rows,
+        "unresolved_holdings": sorted(item["ticker"] for item in unresolved),
+        "watchlist": watch_rows,
+        "opportunities": {
+            "ordering_method": opportunity.get("ordering_method"),
+            "authority_boundary": opportunity.get("authority_boundary"),
+            "research_now": opportunity_group(QUALIFIED_RESEARCH_NOW_SETS),
+            "awaiting_confirmation": opportunity_group(QUALIFIED_CONFIRMATION_SETS),
+            "context_set_counts": {name: (sets.get(name) or {}).get("count", 0) for name in QUALIFIED_CONTEXT_SETS},
+            "highest_risk_names": [
+                {key: row.get(key) for key in ("ticker", "research_action_posture", "posture_condition_class", "tactical_phase", "why_now")}
+                for row in (opportunity.get("highest_risk_names") or [])[:QUALIFIED_DISPLAY_LIMIT]
+                if isinstance(row, Mapping) and row.get("ticker") not in excluded_tickers
+            ],
+        },
+        "denominators": {
+            "brief_universe_denominator": (brief.get("coverage") or {}).get("universe_denominator"),
+            "integrated_decision_denominator": len(integrated_records),
+            "brief_set_counts": opportunity.get("set_counts"),
+            "owner_excluded_ticker_count": len(excluded_tickers),
+        },
+        "omitted_rows": omitted,
+        "limitations": [
+            "PRODUCER_BRIEF_ORDERING_IS_EVIDENCE_AVAILABILITY_ORDER_NOT_A_SCORE",
+            "NUMERIC_LEVELS_FOLLOW_EXISTING_WITHHOLDING_RULE",
+            "TRANSITIONS_ONLY_FOR_PRODUCER_WATCHLIST_RECORDS",
+            "INTEGRATED_DECISION_BOUND_BY_DECLARED_IDENTITY_AND_PER_ROW_DECISION_IDENTITY_NOT_REHASHED_IN_FULL",
+        ],
+        "authority_boundary": {
+            "no_new_posture_score_rank_probability_target_or_size": True,
+            "early_watch_is_research_attention_not_capital_authorization": True,
+            "priority_tier_is_research_attention_not_buy_now": True,
+            "future_condition_is_not_an_observed_event": True,
+            "invalidation_is_analytical_not_a_stop_order": True,
+            "private_local_only_never_git_dashboard_or_public_ai_handoff": True,
+        },
+    }
+    return summary
 
 
 # ── Retained-artifact resolution (read-only; no Daily run, no provider call) ──────────────────────
@@ -1288,9 +1698,20 @@ def _previous_session(repo_root: Path, session: str) -> str | None:
     return f"{nodash[0:4]}-{nodash[4:6]}-{nodash[6:8]}"
 
 
+def retained_evidence_root(repo_root: Path) -> Path:
+    """Where this checkout's completed-session evidence lives.
+
+    With a qualified workspace profile selected (the Owner Daily binds one before phase 8), the
+    Daily writes ``operations-review/`` under the workspace's retained-evidence role, not under the
+    Producer checkout; without a profile the legacy checkout-relative location is unchanged.
+    """
+    from runtime_paths import workspace_path
+    return workspace_path("retained", repo_root)
+
+
 def evaluate_from_retained_artifacts(
     *, repo_root: Path, session: str | None = None, portfolio_root: Path | None = None, requested_at: str,
-    include_conditional_research: bool = False,
+    include_conditional_research: bool = False, qualified_decision_surface: bool = True,
 ) -> dict[str, Any]:
     """One deterministic, read-only evaluation over already-retained same-session artifacts.
 
@@ -1300,16 +1721,23 @@ def evaluate_from_retained_artifacts(
     portfolio/unresolved/rotation sections degrade to an explicit ``PRIVATE_PORTFOLIO_NOT_SUPPLIED``
     and everything else (market/watchlist/discovery/a general attention queue) is produced exactly
     the same as when a private portfolio is present.
+
+    QUALIFIED_DECISION_SURFACE_V1: by default the session's sealed Daily Integrated Brief is
+    resolved by identity and presented as ``qualified_decision_surface``; a missing or invalid
+    Brief is reported ``UNAVAILABLE`` with its reason and nothing is reconstructed in its place.
+    Retained evidence is read from ``retained_evidence_root`` and the Integrated Decision is
+    materialized once and shared with the portfolio decision.
     """
-    resolved_session = session or _pad.default_latest_completed_session(repo_root)
+    evidence_root = retained_evidence_root(repo_root)
+    resolved_session = session or _pad.default_latest_completed_session(evidence_root)
     if not resolved_session:
         raise FileNotFoundError("NO_RETAINED_COMPLETED_INTEGRATED_DECISION_SESSION_AVAILABLE")
-    integrated_decision_artifact = _pad.load_integrated_decision_artifact(repo_root, resolved_session)
-    descriptive_artifact = _load_json(_descriptive_artifact_path(repo_root, resolved_session))
-    sector_leadership_artifact = _load_json(_sector_leadership_artifact_path(repo_root, resolved_session))
-    coverage_disposition_artifact = _load_json(_coverage_disposition_artifact_path(repo_root, resolved_session))
-    previous_session = _previous_session(repo_root, resolved_session)
-    previous_descriptive_artifact = _load_json(_descriptive_artifact_path(repo_root, previous_session)) if previous_session else None
+    integrated_decision_artifact = _pad.load_integrated_decision_artifact(evidence_root, resolved_session)
+    descriptive_artifact = _load_json(_descriptive_artifact_path(evidence_root, resolved_session))
+    sector_leadership_artifact = _load_json(_sector_leadership_artifact_path(evidence_root, resolved_session))
+    coverage_disposition_artifact = _load_json(_coverage_disposition_artifact_path(evidence_root, resolved_session))
+    previous_session = _previous_session(evidence_root, resolved_session)
+    previous_descriptive_artifact = _load_json(_descriptive_artifact_path(evidence_root, previous_session)) if previous_session else None
     asymmetric_dislocation_artifact = _asymmetric.build_artifact(session=resolved_session, integrated_product=integrated_decision_artifact)
 
     try:
@@ -1317,7 +1745,7 @@ def evaluate_from_retained_artifacts(
     except _owner_focus.OwnerResearchFocusError:
         owner_focus = None
 
-    governed_sector_snapshot = _pad.load_governed_sector_snapshot(repo_root)
+    governed_sector_snapshot = _pad.load_governed_sector_snapshot(evidence_root)
     sector_by_ticker, _sector_sources, _snapshot_identity = _pad.resolve_sector_by_ticker(governed_sector_snapshot=governed_sector_snapshot)
 
     status = _private_portfolio_context.portfolio_status(portfolio_root=portfolio_root)
@@ -1327,18 +1755,31 @@ def evaluate_from_retained_artifacts(
     excluded_tickers: frozenset[str] = frozenset()
     if status.get("status") == "READY":
         portfolio_aware_decision_artifact = _pad.evaluate_from_retained_artifacts(
-            repo_root=repo_root, session=resolved_session, portfolio_root=portfolio_root, requested_at=requested_at,
+            repo_root=evidence_root, session=resolved_session, portfolio_root=portfolio_root, requested_at=requested_at,
+            integrated_decision_artifact=integrated_decision_artifact,
         )
         portfolio_snapshot = status.get("snapshot")
         excluded_tickers = _owner_research_exclusions.excluded_ticker_set(_owner_research_exclusions.load_research_exclusions(portfolio_root))
         try:
             quant_risk_artifact = _quant.evaluate_from_retained_artifacts(
-                repo_root=repo_root, portfolio_root=portfolio_root, session=resolved_session, requested_at=requested_at,
+                repo_root=evidence_root, portfolio_root=portfolio_root, session=resolved_session, requested_at=requested_at,
             )
         except FileNotFoundError:
             # No retained price-history snapshot for this session (or no private portfolio) --
             # degrade this one section, never the rest of the Action Center.
             quant_risk_artifact = None
+
+    qualified_source = None
+    if qualified_decision_surface:
+        try:
+            qualified_source = resolve_sealed_daily_brief(
+                repo_root=repo_root, evidence_root=evidence_root, session=resolved_session,
+                integrated_decision_artifact=integrated_decision_artifact,
+            )
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            # Fail soft for this section only; never a reconstructed classification.
+            reason = str(exc) if isinstance(exc, ActionCenterError) else f"SEALED_BRIEF_RESOLUTION_FAILED:{type(exc).__name__}"
+            qualified_source = {"status": "UNAVAILABLE", "reason": reason}
 
     return build_artifact(
         session=resolved_session, requested_at=requested_at, integrated_decision_artifact=integrated_decision_artifact,
@@ -1349,6 +1790,7 @@ def evaluate_from_retained_artifacts(
         sector_by_ticker=sector_by_ticker, excluded_tickers=excluded_tickers, portfolio_snapshot=portfolio_snapshot,
         quant_risk_artifact=quant_risk_artifact,
         include_conditional_research=include_conditional_research,
+        qualified_decision_surface_source=qualified_source,
     )
 
 
@@ -1495,6 +1937,110 @@ def _md_setup_transition(transition: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+def _md_posture(row: Mapping[str, Any]) -> str:
+    """Canonical posture and its condition class are always printed beside a remapped action."""
+    evidence = row.get("evidence") if isinstance(row.get("evidence"), Mapping) else row
+    posture = evidence.get("research_action_posture")
+    if not posture:
+        return ""
+    return f" _(posture {posture} / {evidence.get('posture_condition_class') or 'NO_CLASS'})_"
+
+
+def _md_boundary(boundary: Mapping[str, Any], role: str) -> str:
+    condition = boundary.get("condition") or {}
+    level = boundary.get(f"{role}_level")
+    numeric = (f"level {level}, distance {boundary.get(f'distance_to_{role}_pct')} ({boundary.get('price_unit') or 'UNKNOWN_UNIT'})"
+               if boundary.get("numeric_display_status") == "AVAILABLE"
+               else f"numeric withheld {_canon(boundary.get('numeric_display_reason_codes') or [])}")
+    state = boundary.get("trigger_state") if role == "trigger" else boundary.get("invalidation_method")
+    return (f"{role}: {state or 'NOT_PROVIDED'}; future condition {condition.get('status') or 'NOT_RETAINED'} "
+            f"{condition.get('operator') or ''}; {numeric}")
+
+
+def _md_qualified_row(row: Mapping[str, Any], *, detail: bool) -> list[str]:
+    head = (f"- **{row['ticker']}** — {row.get('research_action_posture')} / {row.get('posture_condition_class') or 'NO_CLASS'}"
+            f" · set {row.get('opportunity_set') or 'NONE'} · priority {row.get('research_priority_tier') or 'UNAVAILABLE'} (attention only)")
+    if row.get("action_remap"):
+        head += f" · action remap {row['action_remap']}"
+    if row.get("held"):
+        head += " · HELD"
+    lines = [head, f"  - why now: {row.get('why_now') or 'n/a'} _(evidence {row.get('evidence_currency')}; price {row.get('price_freshness')}; phase {row.get('tactical_phase')})_"]
+    lines.append(f"  - {_md_boundary(row.get('trigger') or {}, 'trigger')}")
+    lines.append(f"  - {_md_boundary(row.get('invalidation') or {}, 'invalidation')} (analytical, not a stop order)")
+    if detail:
+        lines.append(f"  - counter-thesis: {_canon(row.get('counter_thesis') or [])}; uncertainties: {_canon(row.get('material_uncertainties') or [])}")
+        lines.append(f"  - fundamentals {row.get('fundamental_state')} ({row.get('fundamental_evidence_availability') or 'NOT_PROVIDED'}); valuation {row.get('valuation_status') or 'NOT_PROVIDED'}; missing-evidence effect {row.get('missing_evidence_decision_effect') or 'NOT_PROVIDED'}")
+        transition = row.get("transition") or {}
+        lines.append(f"  - vs {transition.get('previous_qualified_session') or 'no previous session'}: {transition.get('status')}"
+                     f" {transition.get('governed_transition_label') or ''}"
+                     + (f" (previous {transition.get('previous_posture')} / {transition.get('previous_posture_condition_class')})" if transition.get('previous_posture') else ""))
+    else:
+        lines.append(f"  - counter-thesis: {_canon(row.get('counter_thesis') or [])}")
+    portfolio = row.get("portfolio")
+    if isinstance(portfolio, Mapping):
+        weight = portfolio.get("current_weight")
+        lines.append(f"  - portfolio: {portfolio.get('position_state')}; NAV weight {'%.3f' % weight if isinstance(weight, (int, float)) else portfolio.get('current_weight_status')}; "
+                     f"equity-sleeve share {'%.3f' % portfolio['equity_sleeve_weight'] if isinstance(portfolio.get('equity_sleeve_weight'), (int, float)) else 'UNAVAILABLE'}; "
+                     f"binding constraint {portfolio.get('binding_constraint')} ({portfolio.get('binding_constraint_state') or 'NOT_REPORTED'})")
+    return lines
+
+
+def _md_qualified_surface(surface: Mapping[str, Any]) -> list[str]:
+    lines = ["## QUALIFIED DECISION SURFACE (sealed Producer Brief)"]
+    if surface.get("status") != "AVAILABLE":
+        lines.append(f"- UNAVAILABLE — {surface.get('reason')}. No reconstructed classification is substituted.")
+        lines.append("")
+        return lines
+    binding = surface.get("source_bindings") or {}
+    today = surface.get("today") or {}
+    changed = today.get("what_changed") or {}
+    lines.append(f"- Brief {binding.get('daily_integrated_decision_brief_identity')}; compared with {binding.get('previous_qualified_session') or 'NO_PREVIOUS_QUALIFIED_SESSION'}.")
+    lines.append(f"- Market regime: {today.get('market_regime')}; weak/defensive: {today.get('is_defensive_or_weak_regime')}; posture distribution: {_canon(today.get('research_action_posture_distribution') or {})}.")
+    lines.append(f"- Decision transitions: {_canon(today.get('decision_transition_counts') or {})}.")
+    lines.append("")
+    lines.append("### What changed today")
+    for key in _WHAT_CHANGED_LIST_KEYS:
+        tickers = changed.get(key) or []
+        shown = ", ".join(tickers[:15]) + (f" (+{len(tickers) - 15} more)" if len(tickers) > 15 else "")
+        lines.append(f"- {key} ({len(tickers)}): {shown or 'none'}")
+    lines.append("")
+    lines.append("### Holdings requiring review")
+    if not surface.get("holdings"):
+        lines.append("- No confirmed holding with a current decision record.")
+    for row in surface.get("holdings") or []:
+        lines.extend(_md_qualified_row(row, detail=True))
+    if surface.get("unresolved_holdings"):
+        lines.append(f"- Unresolved position truth (no action derived): {', '.join(surface['unresolved_holdings'])}")
+    lines.append("")
+    lines.append("### Watchlist")
+    for row in surface.get("watchlist") or []:
+        lines.extend(_md_qualified_row(row, detail=True))
+    lines.append("")
+    opportunities = surface.get("opportunities") or {}
+    for title, group_key in (("Research now (Producer: ACTIONABLE_NOW / RETEST_CANDIDATES)", "research_now"),
+                             ("Early setups awaiting confirmation (Producer: EARLY_SETUPS / CONSTRUCTIVE_NO_NEW_ENTRY)", "awaiting_confirmation")):
+        lines.append(f"### {title}")
+        for name, group in (opportunities.get(group_key) or {}).items():
+            lines.append(f"- **{name}**: {group.get('set_count')} in set; showing first {group.get('displayed_count')} in Brief order"
+                         f" ({group.get('not_displayed_count')} more listed in JSON; {group.get('owner_excluded_count')} owner-excluded).")
+            for row in group.get("displayed") or []:
+                lines.extend("  " + line for line in _md_qualified_row(row, detail=False))
+        lines.append("")
+    counts = opportunities.get("context_set_counts") or {}
+    lines.append("### Risk, extension and insufficient evidence")
+    lines.append(f"- Avoid/risk {counts.get('RISK_AVOID')} · extended (do not chase) {counts.get('EXTENDED_DO_NOT_CHASE')} · hold/manage {counts.get('HOLD_MANAGE')} · insufficient research {counts.get('INSUFFICIENT_RESEARCH')}.")
+    risk_names = ", ".join(f"{row.get('ticker')} ({row.get('posture_condition_class')})" for row in opportunities.get("highest_risk_names") or [])
+    lines.append(f"- Highest-risk names (Brief order): {risk_names or 'none'}")
+    lines.append(f"- Ordering: {opportunities.get('ordering_method')}")
+    denominators = surface.get("denominators") or {}
+    lines.append(f"- Denominators: Brief universe {denominators.get('brief_universe_denominator')}; Integrated Decision {denominators.get('integrated_decision_denominator')}; set counts {_canon(denominators.get('brief_set_counts') or {})}.")
+    if surface.get("omitted_rows"):
+        lines.append(f"- Rows withheld after identity checks: {_canon(surface['omitted_rows'])}")
+    lines.append("- Priority and sets are research attention, not BUY/SELL; EARLY_WATCH is not capital authorization; no score, probability, target or size.")
+    lines.append("")
+    return lines
+
+
 def markdown(artifact: Mapping[str, Any]) -> str:
     """Compact owner-readable render. Provenance/authority detail stays in short flags, not prose."""
     lines: list[str] = []
@@ -1521,6 +2067,10 @@ def markdown(artifact: Mapping[str, Any]) -> str:
         lines.append(f"- Market: {market.get('status')} ({market.get('reason')})")
     lines.append("")
 
+    qualified = artifact.get("qualified_decision_surface")
+    if isinstance(qualified, Mapping):
+        lines.extend(_md_qualified_surface(qualified))
+
     lines.append("## PORTFOLIO ACTIONS")
     portfolio = artifact.get("portfolio") or {}
     if portfolio.get("status") == "PRIVATE_PORTFOLIO_NOT_SUPPLIED":
@@ -1532,7 +2082,8 @@ def markdown(artifact: Mapping[str, Any]) -> str:
         lines.append("- No confirmed current holdings.")
     else:
         for row in portfolio["holdings"]:
-            lines.append(f"- **{row['ticker']}** — {row['action']} _(posture-derived; binding constraint: {row.get('binding_constraint')})_")
+            state = f", {row['binding_constraint_state']}" if row.get("binding_constraint_state") else ""
+            lines.append(f"- **{row['ticker']}** — {row['action']}{_md_posture(row)} _(posture-derived; binding constraint: {row.get('binding_constraint')}{state}; NAV weight: {row.get('current_weight_status')})_")
             lines.append(_md_evidence_line(row["evidence"]))
             lines.extend(_md_conditional_research(row["evidence"]))
     lines.append("")
@@ -1576,12 +2127,17 @@ def markdown(artifact: Mapping[str, Any]) -> str:
         diversification = quant.get("diversification") or {}
         sensitivities = quant.get("sensitivities") or {}
         lines.append(f"- Coverage: source={coverage.get('source_coverage_status')}, measured horizon={quant.get('measured_horizon')}, unresolved={coverage.get('unresolved_position_count')}")
-        lines.append(f"- Equity exposure/NAV: {exposure.get('equity_exposure_to_nav')} · Cash/NAV: {exposure.get('broker_cash_to_nav')} · Margin/NAV: {exposure.get('margin_debt_to_nav')}")
+        equity_exposure = exposure.get("equity_exposure_to_nav")
+        equity_text = equity_exposure if equity_exposure is not None else f"UNAVAILABLE ({exposure.get('equity_exposure_to_nav_status')}; monetary units {exposure.get('monetary_unit_status')})"
+        lines.append(f"- Equity exposure/NAV: {equity_text} · Cash/NAV: {exposure.get('broker_cash_to_nav')} · Margin/NAV: {exposure.get('margin_debt_to_nav')}")
         lines.append(f"- Concentration: HHI={concentration.get('hhi')}, effective positions={concentration.get('effective_positions')}")
         if concentration.get("largest_weights"):
-            lines.append(f"  - Largest weights: {', '.join(f'{t}={w:.3f}' for t, w in concentration['largest_weights'])}")
+            basis = concentration.get("weight_basis") or "NAV_WEIGHT"
+            label = "Largest weights" if basis == "NAV_WEIGHT" else "Largest equity-sleeve shares (unit-free; NAV weights unavailable)"
+            lines.append(f"  - {label}: {', '.join(f'{t}={w:.3f}' for t, w in concentration['largest_weights'])}")
         if risk.get("top_risk_contributors"):
-            lines.append(f"- Top risk contributors ({quant.get('measured_horizon')}): {', '.join(f'{t}={p:.3f}' for t, p in risk['top_risk_contributors'])}")
+            view = f", {risk['risk_view']}" if risk.get("risk_view") else ""
+            lines.append(f"- Top risk contributors ({quant.get('measured_horizon')}{view}): {', '.join(f'{t}={p:.3f}' for t, p in risk['top_risk_contributors'])}")
         if risk.get("capital_weight_vs_risk_contribution_gaps"):
             lines.append(f"  - Capital-weight vs risk-weight gaps: {', '.join(f'{t}={g:+.3f}' for t, g in risk['capital_weight_vs_risk_contribution_gaps'])}")
         lines.append(f"- Diversification ratio: {diversification.get('diversification_ratio')} · Correlation clusters: {diversification.get('correlation_concentration_group_count')} · Effective N: {diversification.get('effective_n')}")
@@ -1595,14 +2151,21 @@ def markdown(artifact: Mapping[str, Any]) -> str:
     watchlist = artifact.get("watchlist") or {}
     for entry in watchlist.get("entries") or []:
         tag = "★" if entry.get("owner_focus") else "-"
-        lines.append(f"{tag} **{entry['ticker']}** — {entry.get('action')}")
-        lines.extend(_md_conditional_research(entry["evidence"]))
+        lines.append(f"{tag} **{entry['ticker']}** — {entry.get('action')}{_md_posture(entry) if 'evidence' in entry else ''}")
+        if "evidence" in entry:
+            lines.extend(_md_conditional_research(entry["evidence"]))
     lines.append("")
 
     lines.append("## NEW OPPORTUNITIES")
     discovery = artifact.get("discovery") or {}
+    brief_governed = isinstance(qualified, Mapping) and qualified.get("status") == "AVAILABLE"
+    if brief_governed:
+        lines.append("- Producer-classified, Brief-ordered opportunities are listed in QUALIFIED DECISION SURFACE above; legacy lanes below are counts only (full lists in JSON).")
     for lane, rows in (discovery.get("lanes") or {}).items():
         if not rows:
+            continue
+        if brief_governed:
+            lines.append(f"- {lane}: {len(rows)}")
             continue
         tickers = ", ".join(sorted({row["ticker"] for row in rows}))
         lines.append(f"- **{lane}** ({len(rows)}): {tickers}")
