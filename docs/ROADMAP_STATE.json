@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 270,
+    "revision": 272,
     "history": [
       {
         "operation": "INIT",
@@ -7401,6 +7401,28 @@
         "agent": "Claude",
         "observed_head": "eeef27427cd5bf40b51d8a01fa97633254c8a5a8",
         "revision": 270
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
+        "owner_note": "Owner chat approval 2026-10-17: R1 PR #165 merged eedcad76, PR CI 5/5, post-merge main CI run 39020439427 success; released at main 9fefb535",
+        "agent": "Claude",
+        "observed_head": "e166bb852811b85dad0b56f93ab6fbcf34d4eab9",
+        "revision": 271
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_S1_RETAINED_ROOT_SAFETY",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "dc6aeb71b57019e94fd005d23434a1779babb09c",
+        "owner_note": "Owner chat approval 2026-10-17: S1 PR #166 merged 9fefb535, PR CI 5/5, post-merge main CI run 39021504844 success",
+        "agent": "Claude",
+        "observed_head": "e166bb852811b85dad0b56f93ab6fbcf34d4eab9",
+        "revision": 272
       }
     ],
     "lanes": [
@@ -11897,7 +11919,7 @@
           "architecture-ratchet-and-layout",
           "hosted-producer-ci"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -11929,8 +11951,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
             "owner_note": "Owner directive 2026-10-17 wave R1 local checkpoint 267cf024: portfolio_monetary_unit_integrity/v1; CI focused hermetic selection 6582 passed 95 skipped 0 failed; 13 new unit-integrity and 2 quant tests; no Daily, production, evidence, launcher, VRE or authority change; merge only after the first qualified live T: Daily."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
+            "owner_note": "Owner chat approval 2026-10-17: R1 PR #165 merged eedcad76, PR CI 5/5, post-merge main CI run 39020439427 success; released at main 9fefb535"
           }
-        ]
+        ],
+        "release_sha": "9fefb535c3c57622c3b67d43251d9e8b0aa845da"
       },
       {
         "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R2_DECISION_SURFACE",
@@ -12024,7 +12055,7 @@
           "retained-read-only-acceptance",
           "hosted-producer-ci"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "dc6aeb71b57019e94fd005d23434a1779babb09c",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -12056,8 +12087,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "dc6aeb71b57019e94fd005d23434a1779babb09c",
             "owner_note": "S1 retained-root safety: focused hermetic regression 6590 passed/0 failed; read-only retained acceptance 10-14..16 PASS"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_S1_RETAINED_ROOT_SAFETY",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "dc6aeb71b57019e94fd005d23434a1779babb09c",
+            "owner_note": "Owner chat approval 2026-10-17: S1 PR #166 merged 9fefb535, PR CI 5/5, post-merge main CI run 39021504844 success"
           }
-        ]
+        ],
+        "release_sha": "9fefb535c3c57622c3b67d43251d9e8b0aa845da"
       }
     ],
     "integration_agent": "Claude",
