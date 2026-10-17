@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 261,
+    "revision": 263,
     "history": [
       {
         "operation": "INIT",
@@ -7308,6 +7308,28 @@
         "agent": "Claude",
         "observed_head": "f55bbf429391d2e3d134583e414432e1e059305b",
         "revision": 261
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
+        "owner_note": "Owner directive 2026-10-17 wave R1 local checkpoint 267cf024: portfolio_monetary_unit_integrity/v1; CI focused hermetic selection 6582 passed 95 skipped 0 failed; 13 new unit-integrity and 2 quant tests; no Daily, production, evidence, launcher, VRE or authority change; merge only after the first qualified live T: Daily.",
+        "agent": "Claude",
+        "observed_head": "86b04bb2d9bd886fbdbf56c2b25a97a21e808cc0",
+        "revision": 262
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
+        "owner_note": "Owner directive 2026-10-17 wave R1 local checkpoint 267cf024: portfolio_monetary_unit_integrity/v1; CI focused hermetic selection 6582 passed 95 skipped 0 failed; 13 new unit-integrity and 2 quant tests; no Daily, production, evidence, launcher, VRE or authority change; merge only after the first qualified live T: Daily.",
+        "agent": "Claude",
+        "observed_head": "86b04bb2d9bd886fbdbf56c2b25a97a21e808cc0",
+        "revision": 263
       }
     ],
     "lanes": [
@@ -11804,8 +11826,8 @@
           "architecture-ratchet-and-layout",
           "hosted-producer-ci"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -11820,6 +11842,22 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner directive 2026-10-17 PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1 wave R1 implementation start; single writer Claude; local only until release gates."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
+            "owner_note": "Owner directive 2026-10-17 wave R1 local checkpoint 267cf024: portfolio_monetary_unit_integrity/v1; CI focused hermetic selection 6582 passed 95 skipped 0 failed; 13 new unit-integrity and 2 quant tests; no Daily, production, evidence, launcher, VRE or authority change; merge only after the first qualified live T: Daily."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R1_MONETARY_INTEGRITY",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "267cf024d326565eaf1ec89c2a670e31bde5fe56",
+            "owner_note": "Owner directive 2026-10-17 wave R1 local checkpoint 267cf024: portfolio_monetary_unit_integrity/v1; CI focused hermetic selection 6582 passed 95 skipped 0 failed; 13 new unit-integrity and 2 quant tests; no Daily, production, evidence, launcher, VRE or authority change; merge only after the first qualified live T: Daily."
           }
         ]
       }
