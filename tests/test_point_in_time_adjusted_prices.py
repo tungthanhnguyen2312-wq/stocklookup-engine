@@ -3,6 +3,7 @@ import json
 import sqlite3
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import corporate_action_factors as factors
@@ -164,25 +165,50 @@ class PointInTimeAdjustedPricesTests(unittest.TestCase):
             cash_cits = [
                 _cash_citation("VNM", "13/NQ-CTS.HĐQT/2024", "2024-03-18", 1500, "2024-04-26", ev_id, rec_date="2024-04-12", ex_date="2024-04-11")
             ]
-            price_rows = [("2021-07-01", 100000.0), ("2024-04-10", 67500.0)]
+            price_rows = [("2021-07-01", 100000.0), ("2024-04-10", 67500.0), ("2025-03-01", 66000.0)]
 
             _write_pit_runtime(root, cash_cits, non_cash_cits, price_rows, pdf_bytes=pdf_bytes)
 
-            # Vintage 1: cutoff before 2022 events -> includes only 2021 stock dividend
+            # The retained annual report was published in 2025. Earlier declarations
+            # cannot make its evidence available to a 2021 knowledge vintage.
             v1 = pit.build_point_in_time_adjusted_prices(root, ticker="VNM", knowledge_cutoff="2021-12-31")
             summary1 = v1["applied_factors_summary"]
-            self.assertEqual(summary1["total_eligible_factors"], 1)
-            self.assertEqual(summary1["stock_dividend_factors"], 1)
+            self.assertEqual(summary1["total_eligible_factors"], 0)
+            self.assertEqual(summary1["stock_dividend_factors"], 0)
             self.assertEqual(summary1["bonus_share_factors"], 0)
             self.assertEqual(summary1["cash_dividend_factors"], 0)
 
             # Vintage 2: cutoff after all events -> includes 2021 stock div, 2022 bonus, 2024 cash div
-            v2 = pit.build_point_in_time_adjusted_prices(root, ticker="VNM", knowledge_cutoff="2025-01-01")
+            v2 = pit.build_point_in_time_adjusted_prices(root, ticker="VNM", knowledge_cutoff="2025-03-01")
             summary2 = v2["applied_factors_summary"]
             self.assertEqual(summary2["total_eligible_factors"], 3)
             self.assertEqual(summary2["stock_dividend_factors"], 1)
             self.assertEqual(summary2["bonus_share_factors"], 1)
             self.assertEqual(summary2["cash_dividend_factors"], 1)
+
+    def test_anchor_excludes_later_rows_and_post_anchor_events(self):
+        factor = {"factor_id": "future", "canonical_event_id": "event", "event_status": "completed",
+                  "event_type": "stock_dividend", "ex_date": "2026-10-20",
+                  "evidence": {"publication_date": "2026-10-01"}, "theoretical_price_multiplier": 0.5}
+        rows = [{"trading_date": day, "close": 100.0} for day in ["2026-10-18", "2026-10-19", "2026-10-20"]]
+        with patch.object(pit, "load_verified_market_price", return_value={"status": "available"}), \
+             patch.object(pit, "derive_non_cash_adjustment_factors", return_value={"status": "available", "individual_factors": [factor]}), \
+             patch.object(pit, "derive_cash_dividend_adjustment_factors", return_value={"status": "unavailable"}), \
+             patch.object(pit, "_query_all_raw_ohlcv", return_value=rows):
+            result = pit.build_point_in_time_adjusted_prices(Path("fixture"), anchor_date="2026-10-19")
+        self.assertEqual(result["adjusted_row_count"], 2)
+        self.assertTrue(all(row["adjusted_close"] == 100 for row in result["adjusted_series"]))
+        self.assertEqual(result["applied_factors_summary"]["total_eligible_factors"], 0)
+
+    def test_publication_cutoff_uses_actual_time_and_fails_closed_on_unknown(self):
+        self.assertFalse(pit._published_by(None, "2026-10-19"))
+        self.assertFalse(pit._published_by("bad", "2026-10-19"))
+        self.assertFalse(pit._published_by("2026-10-20", "2026-10-19"))
+        self.assertTrue(pit._published_by("2026-10-19", "2026-10-19"))
+        self.assertFalse(pit._published_by("2026-10-19", "2026-10-19T15:00:00+07:00"))
+        self.assertTrue(pit._published_by("2026-10-19T07:59:00Z", "2026-10-19T15:00:00+07:00"))
+        self.assertFalse(pit._published_by("2026-10-19T08:01:00Z", "2026-10-19T15:00:00+07:00"))
+        self.assertFalse(pit._published_by("2026-10-19T08:00:00", "2026-10-19T15:00:00+07:00"))
 
     def test_byte_identical_repeated_builds(self):
         with tempfile.TemporaryDirectory() as tmp:

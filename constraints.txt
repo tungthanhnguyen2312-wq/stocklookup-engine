@@ -24,7 +24,7 @@ openpyxl==3.1.5
 pytest==9.1.1
 
 # --- transitive closure of the above ---
-certifi==2026.7.22
+certifi==2026.10.19
 charset-normalizer==3.5.1
 et-xmlfile==2.0.0
 idna==3.20

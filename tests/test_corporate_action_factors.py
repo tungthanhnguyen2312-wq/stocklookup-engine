@@ -3,6 +3,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import corporate_action_factors as factors
@@ -83,6 +84,22 @@ def _write_factor_runtime(root, cash_citations, non_cash_citations, pdf_bytes=b"
 
 
 class CorporateActionFactorTests(unittest.TestCase):
+    def test_fractional_entitlement_is_preserved_and_invalid_numbers_fail_closed(self):
+        base = {"event_type": "stock_dividend", "event_status": "completed", "canonical_event_id": "event",
+                "ledger_entry_id": "entry", "ticker": "VNM", "issuer": "fixture"}
+        for numerator, denominator, valid in [(1.5, 10, True), (True, 10, False),
+                                             (float("inf"), 10, False), (float("nan"), 10, False),
+                                             (1, 0, False), (1e308, 1e308, False)]:
+            entry = {**base, "entitlement_ratio": {"new_shares": numerator, "existing_shares": denominator}}
+            with self.subTest(numerator=numerator, denominator=denominator), \
+                 patch.object(factors, "build_corporate_action_ledger", return_value={"status": "available", "ledger_entries": [entry]}):
+                result = factors.derive_non_cash_adjustment_factors(Path("fixture"))
+            self.assertEqual(result["status"], "available" if valid else "unavailable")
+            if valid:
+                factor = result["individual_factors"][0]
+                self.assertEqual(factor["entitlement_ratio"]["new_shares"], 1.5)
+                self.assertAlmostEqual(factor["theoretical_price_multiplier"], 10 / 11.5)
+
     def test_stock_dividend_and_bonus_share_factor_derivation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

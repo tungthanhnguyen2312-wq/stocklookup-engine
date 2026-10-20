@@ -1,6 +1,7 @@
 # Stock Lookup — Canonical Daily Pipeline
 
 Canonical Daily order, including the Macro V1 corrective. Code governs this view.
+Local delivery remediation is documented in the [October 21 checkpoint](internal/REPOSITORY_HEALTH_SECURITY_REMEDIATION_20261021.md): an advertised v2 Dashboard reader permits slimmer presentation shards on a future authorized publication. It adds no Daily stage and changes no sealed evidence.
 Current-state facts: [ACTIVE_STATE.md](ACTIVE_STATE.md). Authority per output: [AUTHORITY.md](AUTHORITY.md).
 
 [Capacity](capacity_recovery_phase1_contract.md): adapter offline; delivery reuse disabled.

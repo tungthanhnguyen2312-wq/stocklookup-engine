@@ -26,8 +26,7 @@ class SecretsPathResolutionTests(unittest.TestCase):
     @patch.dict(os.environ, {}, clear=False)
     def test_default_path_when_nothing_configured(self):
         os.environ.pop("STOCK_LOOKUP_SECRETS_FILE", None)
-        self.assertEqual(r"C:\Users\tungt\.stocklookup\secrets.env", DEFAULT_SECRETS_PATH)
-        self.assertNotEqual(r"C:\Users\tungt.stocklookup\secrets.env", DEFAULT_SECRETS_PATH)
+        self.assertEqual(str(Path.home() / ".stocklookup" / "secrets.env"), DEFAULT_SECRETS_PATH)
         self.assertEqual(Path(DEFAULT_SECRETS_PATH), secrets_path())
 
 

@@ -306,15 +306,19 @@ jobs:
       # tip commit -- every historical checkpoint then reports ROADMAP_CHECKPOINT_NOT_IN_GIT
       # even though it genuinely exists in the real repository. fetch-depth: 0 fetches full
       # history so the check runs against the same object store a local clone would have.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
       - run: python -m pip install --upgrade pip
       - run: ${{ env.CORE_INSTALL }}
       - run: python -m pip check
+      - name: Advisory Git artifact growth budget
+        env:
+          BUDGET_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python tools/check_git_artifact_budget.py
       - run: python tools/verify_dependency_tiers.py --installed
       - run: python -m py_compile stocklookup.py daily_analysis_pipeline.py canonical_daily_operation.py daily_producer_pipeline.py daily_research_session_operations.py
       - run: python -c "import json; json.load(open('docs/ROADMAP_STATE.json', encoding='utf-8'))"
@@ -333,8 +337,8 @@ jobs:
     name: Offline production call-shape smoke
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
       - run: python -m pip install --upgrade pip
@@ -345,12 +349,12 @@ jobs:
     name: Focused deterministic regressions (hermetic tier)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         # E4 executes the immutable accepted-baseline library blobs beside the
         # candidate. A depth-1 PR checkout cannot resolve that baseline commit.
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
       - run: python -m pip install --upgrade pip
@@ -365,11 +369,11 @@ jobs:
     runs-on: ubuntu-latest
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         # The offline liquidity closure reads its immutable historical roadmap checkpoint.
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
       - run: python -m pip install --upgrade pip
@@ -386,8 +390,8 @@ jobs:
     env:
       STOCKLOOKUP_RETAINED_EVIDENCE_POLICY: skip-if-absent
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: '3.13'
       - run: python -m pip install --upgrade pip

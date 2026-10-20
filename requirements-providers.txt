@@ -1,3 +1,4 @@
 # Optional non-retired provider dependency; not installed by core CI.
 # Vnstock/VNAI/KBS/VCI live acquisition is retired; historical research evidence remains.
-anthropic>=0.116
+# Keep the reviewed 0.116 API series; a major SDK update needs focused validation.
+anthropic~=0.116.0

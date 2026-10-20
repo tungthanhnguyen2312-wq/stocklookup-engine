@@ -116,6 +116,20 @@ class BuildPublicReadModelTests(unittest.TestCase):
         self.assertIn("method_diagnostics", shard["tickers"]["HPG"]["valuation"])
         self.assertIn("compact", shard["tickers"]["HPG"]["why"]["financial_analysis"])
 
+    def test_v2_omits_only_the_unrendered_replay_and_keeps_source_immutable(self):
+        import copy
+        original = copy.deepcopy(self.payload)
+        index, shards = wprm.build_public_read_model(self.payload, slim_detail=True)
+        for ticker, card in self.cards.items():
+            expected = copy.deepcopy(card)
+            expected["why"]["financial_analysis"].pop("compact", None)
+            shard = shards[index["cards"][ticker]["detail_shard"]]
+            self.assertEqual(shard["contract_version"], "workspace_detail_shard/v2")
+            self.assertEqual(shard["tickers"][ticker], expected)
+            self.assertEqual(shard["source_artifact_identity"], self.payload["artifact_identity"])
+            self.assertEqual(index["shard_manifest"][shard["shard_key"]]["sha256"], wprm._sha256_of(shard))
+        self.assertEqual(self.payload, original)
+
     def test_index_card_omits_deep_diagnostic_fields(self):
         index_doc, _shards = wprm.build_public_read_model(self.payload)
         thin = index_doc["cards"]["HPG"]

@@ -36,9 +36,8 @@ from dnse_access import CREDENTIAL_ENV_PAIRS, credential_status
 #: owner's approved path is not reachable.
 SECRETS_PATH_ENV = "STOCK_LOOKUP_SECRETS_FILE"
 
-#: The owner-approved local credential source (see AGENTS.md and the current
-#: milestone brief). A file path is not itself credential material.
-DEFAULT_SECRETS_PATH = r"C:\Users\tungt\.stocklookup\secrets.env"
+#: Portable per-user default; explicit path and launcher configuration still win.
+DEFAULT_SECRETS_PATH = str(Path.home() / ".stocklookup" / "secrets.env")
 
 _KNOWN_KEYS = frozenset(key for pair in CREDENTIAL_ENV_PAIRS for key in pair)
 

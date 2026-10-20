@@ -39,7 +39,8 @@ TOOL_VERSION = "2.0.3"
 CONFIRM_TOKEN = "DEPLOY_AUTHENTIC_SOURCE"
 DEFAULT_SIZE_LIMIT_BYTES = 5 * 1024 * 1024  # 5 MiB
 DEFAULT_BACKUP_ROOT = Path(
-    r"C:\Users\tungt\OneDrive\Documents\ProjectBackups\SourceDeployments"
+    os.getenv("STOCK_LOOKUP_SOURCE_BACKUP_ROOT", "").strip()
+    or Path.home() / "OneDrive" / "Documents" / "ProjectBackups" / "SourceDeployments"
 )
 
 _SECRET_PATTERNS = [

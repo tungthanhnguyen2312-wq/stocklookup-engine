@@ -26,6 +26,11 @@ Both documents carry the source artifact's own session (`as_of_session`) and con
 (`artifact_identity`) so a consumer can prove an index and a shard came from the same publish
 (see ``publish_dashboard.py``'s post-write binding verification) rather than silently combining
 an index from one session with a shard from another.
+
+Opt-in v2 detail shards omit only ``why.financial_analysis.compact``, the unrendered
+deep replay. All other card fields and the immutable full Producer source remain.
+The default library call keeps the full v1 contract; publication requires the
+target Dashboard's explicit reader capability before opting in.
 """
 from __future__ import annotations
 
@@ -35,6 +40,7 @@ from typing import Any, Mapping
 
 INDEX_CONTRACT_VERSION = "workspace_index/v1"
 SHARD_CONTRACT_VERSION = "workspace_detail_shard/v1"
+SLIM_SHARD_CONTRACT_VERSION = "workspace_detail_shard/v2"
 _FALLBACK_SHARD_KEY = "_"
 
 
@@ -156,7 +162,7 @@ def _thin_card(ticker: str, card: Mapping[str, Any], shard_key: str) -> dict[str
     }
 
 
-def build_public_read_model(payload: Mapping[str, Any]) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
+def build_public_read_model(payload: Mapping[str, Any], *, slim_detail: bool = False) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     """Split one validated workspace artifact into (index_document, {shard_key: shard_document}).
 
     Pure: no I/O, no randomness. Every ticker in ``payload["cards"]`` appears in exactly one
@@ -176,7 +182,16 @@ def build_public_read_model(payload: Mapping[str, Any]) -> tuple[dict[str, Any],
     for ticker in sorted(cards):
         card = cards[ticker]
         key = shard_key_for_ticker(ticker)
-        shards.setdefault(key, {}).setdefault("tickers", {})[ticker] = card
+        public_card = card
+        # V2 omits only the unrendered financial replay. Status/supporting fields,
+        # every other card leaf, source evidence and source identity survive.
+        # Shallow-copy each changed spine: the immutable Producer card is borrowed.
+        if slim_detail and isinstance(card.get("why"), Mapping):
+            financial = card["why"].get("financial_analysis")
+            if isinstance(financial, Mapping) and "compact" in financial:
+                public_card = {**card, "why": {**card["why"], "financial_analysis": {
+                    name: value for name, value in financial.items() if name != "compact"}}}
+        shards.setdefault(key, {}).setdefault("tickers", {})[ticker] = public_card
         index_cards[ticker] = _thin_card(ticker, card, key)
 
     shard_manifest: dict[str, Any] = {}
@@ -185,13 +200,18 @@ def build_public_read_model(payload: Mapping[str, Any]) -> tuple[dict[str, Any],
         tickers = shards[key]["tickers"]
         shard_doc = {
             "schema_version": "1.0.0",
-            "contract_version": SHARD_CONTRACT_VERSION,
+            "contract_version": SLIM_SHARD_CONTRACT_VERSION if slim_detail else SHARD_CONTRACT_VERSION,
             "as_of_session": as_of_session,
             "source_artifact_identity": artifact_identity,
             "shard_key": key,
             "ticker_count": len(tickers),
             "tickers": tickers,
         }
+        if slim_detail:
+            shard_doc["detail_projection"] = {
+                "omitted_fields": ["why.financial_analysis.compact"],
+                "retained_source": "IMMUTABLE_PRODUCER_WORKSPACE_BY_SOURCE_ARTIFACT_IDENTITY",
+            }
         finished_shards[key] = shard_doc
         shard_manifest[key] = {
             "path": f"data/workspace_detail/{key}.json",

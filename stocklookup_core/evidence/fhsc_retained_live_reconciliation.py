@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Mapping
@@ -31,13 +32,14 @@ FHSC_BASE_URL = "https://open-api.fhsc.com.vn"
 PRICE_HISTORY_PATH = "/market/price-histories-chart"
 STOCK_REALTIME_PATH = "/market/stock-realtime"
 TIER1_HEADER_NAME = "X-FH-APIKEY"
-APPROVED_SECRETS_PATH = Path(r"C:\Users\tungt\.stocklookup\secrets.env")
+APPROVED_SECRETS_PATH = Path.home() / ".stocklookup" / "secrets.env"
 HISTORICAL_SESSION = "2026-08-20"
 TICKERS = ("HPG", "VCB", "SSI")
 
 
-def load_finhay_api_key(path: Path = APPROVED_SECRETS_PATH) -> str | None:
+def load_finhay_api_key(path: Path | None = None) -> str | None:
     """Read exactly the approved key from dotenv-like text without logging it."""
+    path = Path(path) if path is not None else Path(os.getenv("STOCK_LOOKUP_SECRETS_FILE", "").strip() or APPROVED_SECRETS_PATH)
     try:
         lines = path.read_text(encoding="utf-8-sig").splitlines()
     except OSError:

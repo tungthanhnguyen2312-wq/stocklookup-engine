@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib, json, re, shutil, subprocess
 from pathlib import Path
 from typing import Any, Mapping
+from stocklookup_core.evidence.artifact_delivery_budget import delivery_budget
 
 CONTRACT_VERSION = "stocklookup_ai_handoff_publication/v2"
 REQUIRED = ("ai_research_session_bundle.json", "daily_opportunity_decision_queue_artifact.json", "ai_research_bundle_manifest.json")
@@ -215,9 +216,10 @@ def publish(repo: Path, source: Path, session: str, *, previous: Path|None=None,
     a caller never needs to remember to also pass ``push=False``; there is exactly one way to
     ask for zero Git mutation, not two flags that must agree."""
     files,payload=build_package(source,session,previous,producer_checkpoint=producer_checkpoint,decision_brief=decision_brief,daily_integrated_decision_brief=daily_integrated_decision_brief,post_handoff_presentation=post_handoff_presentation)
+    budget = delivery_budget(files, total_limit=40 * 1024 * 1024)
     target=repo/"sessions"/session/"builds"/payload["handoff_build_id"]
     if local_only:
-        return {"status":"LOCAL_VALIDATED_NO_GIT_MUTATION","session":session,"package":payload,"immutable_session_path":target.relative_to(repo).as_posix()}
+        return {"status":"LOCAL_VALIDATED_NO_GIT_MUTATION","session":session,"package":payload,"immutable_session_path":target.relative_to(repo).as_posix(),"artifact_budget":budget}
     latest_path = repo / "LATEST.json"
     latest = json.loads(latest_path.read_text(encoding="utf-8")) if latest_path.is_file() else {}
     if not isinstance(latest, dict):
@@ -244,7 +246,7 @@ def publish(repo: Path, source: Path, session: str, *, previous: Path|None=None,
             if push: _git(repo, "push")
             return {"status":"NO_OP_ALREADY_PUBLISHED","session":session,"package":payload,
                     "immutable_session_path":immutable_session_path,
-                    "handoff_commit":pointer_commit,"immutable_handoff_commit":build_commit}
+                    "handoff_commit":pointer_commit,"immutable_handoff_commit":build_commit,"artifact_budget":budget}
         # Only the just-committed build may finish an interrupted pointer update.
         # An older build with a different authoritative pointer is never repointed.
         if _git(repo, "rev-parse", "HEAD") != build_commit:
@@ -269,7 +271,7 @@ def publish(repo: Path, source: Path, session: str, *, previous: Path|None=None,
     _git(repo,"commit","-m",f"handoff: {session} latest {payload['handoff_build_id']}")
     pointer_commit=_git(repo,"rev-parse","HEAD")
     if push: _git(repo,"push")
-    return {"status":"PUBLISHED_READY_FOR_AI","session":session,"handoff_commit":pointer_commit,"immutable_handoff_commit":build_commit,"immutable_session_path":immutable_session_path,"package":payload}
+    return {"status":"PUBLISHED_READY_FOR_AI","session":session,"handoff_commit":pointer_commit,"immutable_handoff_commit":build_commit,"immutable_session_path":immutable_session_path,"package":payload,"artifact_budget":budget}
 
 
 def verify_remote_publication(repo: Path, published: Mapping[str, Any]) -> dict[str, Any]:

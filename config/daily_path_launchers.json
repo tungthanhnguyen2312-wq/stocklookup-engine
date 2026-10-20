@@ -118,8 +118,8 @@
   "non_python_callers": {
     ".github/workflows/producer-ci.yml": {
       "kind": "compile_and_cli",
-      "reason": "Exact reviewed shell/CI command contract, normalized line endings.",
-      "sha256": "7c612da36038fc9c0bbb2c751ecd4983ab76ee0a8caa3dbc34b490ed509c8965",
+      "reason": "Reviewed 2026-10-21: unchanged existing commands and tiers, immutable action pins, additive advisory Git budget.",
+      "sha256": "b2d541d7530cd2aa3328f21799a1bfa910549fb6a7df59a08a1ea9f348e74f71",
       "targets": [
         "canonical_daily_operation.py",
         "daily_analysis_pipeline.py",
@@ -128,7 +128,8 @@
         "roadmap_execution_state.py",
         "stocklookup.py",
         "tools/stocklookup_roadmap.py",
-        "tools/verify_dependency_tiers.py"
+        "tools/verify_dependency_tiers.py",
+        "tools/check_git_artifact_budget.py"
       ]
     },
     "stocklookup.ps1": {

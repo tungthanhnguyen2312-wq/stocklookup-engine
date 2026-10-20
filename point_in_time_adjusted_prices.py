@@ -10,6 +10,7 @@ Emits 0 adjusted returns.
 import hashlib
 import json
 import sqlite3
+from datetime import date, datetime, time
 from pathlib import Path
 from typing import Any
 
@@ -18,8 +19,36 @@ from corporate_action_factors import (
     derive_non_cash_adjustment_factors,
 )
 from semantic_evidence_bridge import DB_RELATIVE, load_verified_market_price
+from vn_time import VN_TZ
 
 ADJUSTMENT_CONTRACT_VERSION = "1.0.0"
+
+
+def _published_by(publication: str | None, cutoff: str | None) -> bool:
+    """A declaration never substitutes for evidence publication knowledge time.
+
+    Date cutoffs include that Vietnam civil day. A date-only publication cannot
+    prove knowledge during the same intraday cutoff; timestamps need an offset.
+    Missing/malformed publication metadata fails closed for an explicit cutoff.
+    """
+    if cutoff is None:
+        return True
+    if not publication:
+        return False
+    try:
+        if len(cutoff) == 10:
+            end = datetime.combine(date.fromisoformat(cutoff), time.max, VN_TZ)
+        else:
+            end = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
+            if end.tzinfo is None:
+                return False
+        if len(publication) == 10:
+            day = date.fromisoformat(publication)
+            return day <= end.date() if len(cutoff) == 10 else day < end.astimezone(VN_TZ).date()
+        published = datetime.fromisoformat(publication.replace("Z", "+00:00"))
+        return published.tzinfo is not None and published <= end
+    except (TypeError, ValueError):
+        return False
 
 
 def _hash(value: Any) -> str:
@@ -113,18 +142,16 @@ def build_point_in_time_adjusted_prices(
     if non_cash_res.get("status") == "available":
         for f in non_cash_res.get("individual_factors", []):
             if f.get("event_status") == "completed":
-                decl = f.get("declaration_date") or ""
-                verified_at = f.get("evidence", {}).get("publication_date") or decl
-                if knowledge_cutoff is None or verified_at <= knowledge_cutoff or decl <= knowledge_cutoff:
+                verified_at = f.get("evidence", {}).get("publication_date")
+                if _published_by(verified_at, knowledge_cutoff):
                     eligible_factors.append(f)
 
     # Cash factors
     if cash_res.get("status") == "available":
         for f in cash_res.get("cash_dividend_factors", []):
             if f.get("event_status") == "completed":
-                decl = f.get("declaration_date") or ""
-                verified_at = f.get("evidence", {}).get("publication_date") or decl
-                if knowledge_cutoff is None or verified_at <= knowledge_cutoff or decl <= knowledge_cutoff:
+                verified_at = f.get("evidence", {}).get("publication_date")
+                if _published_by(verified_at, knowledge_cutoff):
                     eligible_factors.append(f)
 
     # Sort factors by ex_date / ordering key
@@ -133,11 +160,16 @@ def build_point_in_time_adjusted_prices(
     # Set anchor date (default: latest trading date in raw_rows)
     latest_raw_date = raw_rows[-1]["trading_date"]
     effective_anchor_date = anchor_date or latest_raw_date
+    # Adjustment is to the anchor basis, never to events occurring after it.
+    date.fromisoformat(effective_anchor_date)
+    eligible_factors = [f for f in eligible_factors if f.get("ex_date") and f["ex_date"] <= effective_anchor_date]
 
     adjusted_series: list[dict[str, Any]] = []
 
     for r in raw_rows:
         t_date = r["trading_date"]
+        if t_date > effective_anchor_date:
+            continue
         raw_close = float(r["close"])
         obs_citation = prices_by_date.get((ticker, t_date))
         obs_id = obs_citation.get("citation_id") if obs_citation else None

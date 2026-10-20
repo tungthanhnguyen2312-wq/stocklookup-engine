@@ -7,6 +7,7 @@ Emits 0 adjusted prices and 0 adjusted returns.
 
 import hashlib
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -93,7 +94,10 @@ def derive_non_cash_adjustment_factors(runtime_root: Path, ticker: str = "VNM") 
 
         num = ratio.get("new_shares")
         den = ratio.get("existing_shares")
-        if not isinstance(num, (int, float)) or not isinstance(den, (int, float)) or num <= 0 or den <= 0:
+        if (isinstance(num, bool) or isinstance(den, bool)
+                or not isinstance(num, (int, float)) or not isinstance(den, (int, float))
+                or not math.isfinite(num) or not math.isfinite(den) or num <= 0 or den <= 0
+                or not math.isfinite(num + den) or not math.isfinite((num + den) / den)):
             rejected_entries.append({"entry": entry, "reason": "invalid_ratio_numerator_or_denominator"})
             continue
 
@@ -116,7 +120,7 @@ def derive_non_cash_adjustment_factors(runtime_root: Path, ticker: str = "VNM") 
             "ticker": entry["ticker"],
             "issuer": entry["issuer"],
             "share_class": entry.get("share_class", "common"),
-            "entitlement_ratio": {"new_shares": int(num), "existing_shares": int(den), "ratio_float": num / den},
+            "entitlement_ratio": {"new_shares": num, "existing_shares": den, "ratio_float": num / den},
             "share_quantity_multiplier": share_qty_mult,
             "theoretical_price_multiplier": price_mult,
             "formula_version": FACTOR_VERSION,

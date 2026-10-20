@@ -113,7 +113,7 @@ def fhsc_credential_status(secrets_path: Path | str | None = None) -> dict[str, 
     names = ("FINHAY_API_KEY", "FINHAY_API_SECRET", "FHSC_API_KEY", "FHSC_API_SECRET")
     configured_env = {name for name in names if os.getenv(name, "").strip()}
     path = Path(secrets_path) if secrets_path is not None else Path(
-        os.getenv("STOCK_LOOKUP_SECRETS_FILE", r"C:\Users\tungt\.stocklookup\secrets.env")
+        os.getenv("STOCK_LOOKUP_SECRETS_FILE", "").strip() or Path.home() / ".stocklookup" / "secrets.env"
     )
     configured_file: set[str] = set()
     found = False

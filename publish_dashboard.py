@@ -34,6 +34,7 @@ import dashboard_session_companions
 import release_session_contract
 import trusted_subset_contract
 import workspace_public_read_model
+from stocklookup_core.evidence.artifact_delivery_budget import delivery_budget
 from release_checkout_identity import (
     CANONICAL_BACKEND_ROOT,
     CANONICAL_WEB_ROOT,
@@ -321,6 +322,19 @@ def validate_workspace_projection(source: Path, market_session: str) -> dict[str
     return payload
 
 
+def supports_slim_workspace_detail() -> bool:
+    """Rolling release: old target checkouts keep v1 until their reader advertises v2."""
+    path = WEB_ROOT / "config/public_artifact_contracts.json"
+    if not path.is_file():
+        return False
+    if path.stat().st_size > 4096:
+        raise ValueError("PUBLIC_ARTIFACT_CONTRACTS_OVERSIZED")
+    capabilities = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(capabilities, dict) or capabilities.get("schema") != "dashboard_public_artifact_contracts/v1":
+        raise ValueError("PUBLIC_ARTIFACT_CONTRACTS_INVALID")
+    return workspace_public_read_model.SLIM_SHARD_CONTRACT_VERSION in capabilities.get("workspace_detail_versions", [])
+
+
 def materialize_workspace_read_model(workspace: Mapping[str, object]) -> dict[str, object]:
     """Split the already-validated Workspace artifact into the public index + detail shards and
     write only what actually changed (LIVE only). Pure split logic lives in
@@ -332,7 +346,7 @@ def materialize_workspace_read_model(workspace: Mapping[str, object]) -> dict[st
     letter previously had a shard but now has zero tickers) -- the shard set is a function of the
     current ticker universe, not append-only.
     """
-    index_document, shards = workspace_public_read_model.build_public_read_model(workspace)
+    index_document, shards = workspace_public_read_model.build_public_read_model(workspace, slim_detail=supports_slim_workspace_detail())
 
     index_target = WEB_ROOT / WORKSPACE_INDEX_ASSET
     index_content = json.dumps(index_document, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
@@ -437,10 +451,13 @@ def copy_screener_master_projection(source: Path) -> bool:
     js_target = WEB_ROOT / SCREENER_MASTER_JS_ASSET
     payload = json.loads(source.read_text(encoding="utf-8-sig"))
     js_content = js_fallback(payload)
+    # This is a public presentation copy, not immutable source evidence. Keep every
+    # field and content identity while avoiding pretty-print growth on each Daily.
+    json_content = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False) + "\n"
     changed = False
     target.parent.mkdir(parents=True, exist_ok=True)
-    if not (target.is_file() and sha256(target) == sha256(source)):
-        atomic_copy_file(source, target, validator=validate_json_file)
+    if not (target.is_file() and target.read_text(encoding="utf-8") == json_content):
+        atomic_write_file(target, json_content)
         changed = True
     if not js_target.is_file() or content_sha256(js_target.read_text(encoding="utf-8")) != content_sha256(js_content):
         atomic_write_file(js_target, js_content)
@@ -1065,6 +1082,9 @@ def sync_remote_before_live(branch: str) -> None:
 
 def publish_live(whitelist: list[str], branch: str,
                  *, required_release_paths: tuple[str, ...] = ()) -> int:
+    budget = delivery_budget({name: WEB_ROOT / name for name in whitelist if (WEB_ROOT / name).is_file()},
+                             total_limit=200 * 1024 * 1024)
+    log("ARTIFACT_BUDGET " + json.dumps(budget, sort_keys=True))
     ok, staged_before = git("diff", "--cached", "--name-only")
     if not ok:
         return fail(staged_before)
@@ -1211,7 +1231,7 @@ def main() -> int:
             "HTML/CSS/JS, CHƯA git add/commit/push. Không file nào trên đĩa bị thay đổi.")
         log(f"[DRY-RUN] Sẽ copy {len(copy_plan)} artifact từ backend: "
             f"{', '.join(copy_plan) or '(không có — backend=web hoặc đã khớp)'}")
-        planned_index, planned_shards = workspace_public_read_model.build_public_read_model(workspace)
+        planned_index, planned_shards = workspace_public_read_model.build_public_read_model(workspace, slim_detail=supports_slim_workspace_detail())
         log(f"[DRY-RUN] Workspace product: {workspace_source} · {len(workspace['cards'])} cards · session {workspace['as_of_session']} · {workspace['artifact_identity']}")
         log(f"[DRY-RUN] Workspace read model dự kiến: {WORKSPACE_INDEX_ASSET} + {len(planned_shards)} shard trong {WORKSPACE_DETAIL_DIR}/ ({len(planned_index['cards'])} mã)")
         if screener is None:
