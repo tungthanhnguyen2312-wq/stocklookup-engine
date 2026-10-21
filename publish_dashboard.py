@@ -332,7 +332,10 @@ def supports_slim_workspace_detail() -> bool:
     capabilities = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(capabilities, dict) or capabilities.get("schema") != "dashboard_public_artifact_contracts/v1":
         raise ValueError("PUBLIC_ARTIFACT_CONTRACTS_INVALID")
-    return workspace_public_read_model.SLIM_SHARD_CONTRACT_VERSION in capabilities.get("workspace_detail_versions", [])
+    versions = capabilities.get("workspace_detail_versions", [])
+    if not isinstance(versions, list) or any(not isinstance(version, str) for version in versions):
+        raise ValueError("PUBLIC_ARTIFACT_CONTRACTS_INVALID")
+    return workspace_public_read_model.SLIM_SHARD_CONTRACT_VERSION in versions
 
 
 def materialize_workspace_read_model(workspace: Mapping[str, object]) -> dict[str, object]:

@@ -89,7 +89,8 @@ class CorporateActionFactorTests(unittest.TestCase):
                 "ledger_entry_id": "entry", "ticker": "VNM", "issuer": "fixture"}
         for numerator, denominator, valid in [(1.5, 10, True), (True, 10, False),
                                              (float("inf"), 10, False), (float("nan"), 10, False),
-                                             (1, 0, False), (1e308, 1e308, False)]:
+                                             (1, 0, False), (1e308, 1e308, False),
+                                             (10**400, 10**400, False)]:
             entry = {**base, "entitlement_ratio": {"new_shares": numerator, "existing_shares": denominator}}
             with self.subTest(numerator=numerator, denominator=denominator), \
                  patch.object(factors, "build_corporate_action_ledger", return_value={"status": "available", "ledger_entries": [entry]}):

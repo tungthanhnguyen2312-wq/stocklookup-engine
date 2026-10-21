@@ -7,9 +7,9 @@ The native roadmap, analytical authority and sealed October 19/20 sessions are u
 
 ## Delivery size and compatibility
 
-The existing Daily launcher first seals Producer artifacts, publishes the private AI
-handoff and verifies its remote receipt, then builds Dashboard publication from the
-same retained operation. Consumer validates the qualified handoff. Dashboard companions
+The existing Daily launcher first seals Producer artifacts, commits the governed
+session registry, publishes Dashboard from the retained operation, then publishes the
+private AI handoff and verifies its remote receipt. Consumer validates the qualified handoff. Dashboard companions
 carry that lineage; Pages deployment waits for Dashboard CI and verifies served bytes.
 These paths are coordinated, not permission to reconstruct sealed data from public copies.
 
@@ -107,3 +107,36 @@ qualification. No bypass identities are proposed. All repositories remain public
 All 182 Producer branches and PR167–169 remain. No branch deletion, PR closure,
 history rewrite, production storage migration, push, merge, deploy or paid service
 creation occurred. The separate recovery shadow and its retained evidence are untouched.
+
+## Integration and release readiness — existing remediation scope
+
+Remote main remains `de90c6b94c7bb2377bedd7e2a1c809498d22926a`; the original
+`a96b2fc6` remediation is its direct child. Consumer `10313a7` and Dashboard
+`51dfd96` likewise directly extend their unchanged remote mains. Original branches
+and commits remain preserved; isolated `release/repository-remediation-20261021`
+branches carry the review candidates. No rebase or cherry-pick was needed.
+
+Integration hardening rejects capability versions encoded as a string, object or
+null instead of the required list, and rejects integers outside float range without
+raising from the ratio guard. Valid factor formulas and normal fixture outputs remain
+unchanged. The Daily-order paragraph above is corrected to match the existing launcher.
+
+Release validation: 234 focused Producer tests passed (1 platform skip), 108 structural
+and canonical-operation tests passed (2 retained/provider deselections), 66 Consumer
+tests passed (19 optional skips), and all 23 current Dashboard workflow test commands
+passed. Pinned dependency audits are clean; the CPython 3.13 installed tier verifier
+passes. Consumer Python 3.11 wheel resolution passes; actual 3.11 execution remains
+part of hosted CI after an authorized push.
+
+The shadow repeats the measured 75,962,908-byte payload saving. All 1,683 decision-card
+HTML outputs and T0 candidate exports match v1. The omitted compact field matches the
+retained sealed workspace for all 1,683 cards; the existing handoff binds that sealed
+identity to the current presentation identity. Full evidence and historical artifacts
+remain unchanged. This measures logical payload, not compressed Git pack growth.
+
+Disposition: `READY_FOR_OWNER_RELEASE` locally. Release Dashboard reader/capability
+before Producer; Consumer is independent. Hosted candidate CI, push/merge/deployment,
+production environment updates and any publication require separate owner authorization.
+No branch-protection setting is changed: strict PR/check requirements would still reject
+the existing direct-main Daily publishers. Existing baseline fixture/path failures are
+recorded in the consolidated local handoff and are not hidden by changing production guards.

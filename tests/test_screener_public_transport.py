@@ -1,4 +1,5 @@
 import json
+import pytest
 from unittest.mock import patch
 
 import publish_dashboard as publisher
@@ -34,3 +35,13 @@ def test_v2_is_used_only_when_target_advertises_reader_support(tmp_path):
         config.write_text(json.dumps({"schema": "dashboard_public_artifact_contracts/v1",
                                       "workspace_detail_versions": ["workspace_detail_shard/v1", "workspace_detail_shard/v2"]}), encoding="utf-8")
         assert publisher.supports_slim_workspace_detail() is True
+
+
+@pytest.mark.parametrize("versions", [None, "workspace_detail_shard/v2", {"workspace_detail_shard/v2": True}, [None]])
+def test_malformed_reader_capability_fails_closed(tmp_path, versions):
+    config = tmp_path / "config/public_artifact_contracts.json"
+    config.parent.mkdir()
+    config.write_text(json.dumps({"schema": "dashboard_public_artifact_contracts/v1",
+                                  "workspace_detail_versions": versions}), encoding="utf-8")
+    with patch.object(publisher, "WEB_ROOT", tmp_path), pytest.raises(ValueError, match="PUBLIC_ARTIFACT_CONTRACTS_INVALID"):
+        publisher.supports_slim_workspace_detail()

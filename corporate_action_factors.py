@@ -94,10 +94,15 @@ def derive_non_cash_adjustment_factors(runtime_root: Path, ticker: str = "VNM") 
 
         num = ratio.get("new_shares")
         den = ratio.get("existing_shares")
-        if (isinstance(num, bool) or isinstance(den, bool)
-                or not isinstance(num, (int, float)) or not isinstance(den, (int, float))
-                or not math.isfinite(num) or not math.isfinite(den) or num <= 0 or den <= 0
-                or not math.isfinite(num + den) or not math.isfinite((num + den) / den)):
+        try:
+            invalid_ratio = (isinstance(num, bool) or isinstance(den, bool)
+                    or not isinstance(num, (int, float)) or not isinstance(den, (int, float))
+                    or not math.isfinite(num) or not math.isfinite(den) or num <= 0 or den <= 0
+                    or not math.isfinite(num + den) or not math.isfinite((num + den) / den))
+        except OverflowError:
+            # Python integers can exceed the float range used by these multipliers.
+            invalid_ratio = True
+        if invalid_ratio:
             rejected_entries.append({"entry": entry, "reason": "invalid_ratio_numerator_or_denominator"})
             continue
 
