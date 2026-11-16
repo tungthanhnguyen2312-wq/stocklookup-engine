@@ -52,3 +52,40 @@ Native roadmap ON_TRACK with verified Git; compile and diff checks PASS.
 Tests import the launcher under a mocked empty home to isolate the host's production
 workspace binding; no Owner launcher was executed. The two absent historical fixtures
 are the August 26 canonical P3F9B snapshot and September 21 exact-session snapshot.
+
+## Claude takeover continuation (2026-11-16, after Codex quota exhaustion)
+
+Executor: Claude Code (Opus 5.5); exclusive writer of both worktrees below since 19:24 +07
+(Codex last write 19:03; Codex processes idle, no further edits observed).
+
+Worktrees (branches have no upstream; nothing pushed):
+- Producer `C:\Projects\StockLookup\worktrees\product-data-sustainability-20261116`,
+  branch `codex/product-data-sustainability-20261116`, base `337590cd`;
+  `a1b2a115` D4a canonical forward (Codex), `2d9f6bf3` reviewed PAT margins + cash labels (recovered).
+- Consumer `C:\Projects\StockLookup\worktrees\consumer-research-margin-context-20261116`,
+  branch `codex/research-margin-context-20261116`, base `a064584`;
+  `b15b97a` dossier margin rendering + scope/document/currency binding hardening.
+
+Verified:
+- T+ Nov 16 receipts: run-log `stock_lookup_daily_20261116_160758.progress.jsonl` run `57f41e6c…`,
+  feedback END work_elapsed 327.124 s and post-handoff END 560.542 s (887.666 s ≤ 900); result PASS.
+  Child private peaks are taken from section A (not re-derived).
+- D4a forward: absent config → all switches off; malformed → refuse; same switch reader as post-close.
+  Unit-level only; live new-output acceptance PENDING_OWNER (next Owner Daily with switch on).
+- Tests: 54 focused financial/D4a PASS; 133 preflight/layout/roadmap PASS (isolated HOME, 1 skip);
+  Consumer 49 PASS (13 pre-existing skips: retained real handoff absent). Real Producer output for
+  HPG/PNJ/FPT → 20 margins, 10 margin changes, all bind in Consumer and render.
+- PR #258 (`3de44531`) and #267 (`f68b8042`) open/draft. Both overlap pin files
+  (`config/owner_daily_capacity_qualification.json`, `config/daily_path_launchers.json` for #267,
+  `tests/test_owner_daily_host_preflight.py`, `tools/verify_retention_reader_transition.py`):
+  semantically complementary, textual pin re-resolution required at whichever merges second.
+- Vietstock ZIP (`OneDrive/Desktop/NOTE AI/vietstock_scaleout_20261116.zip`, sha256 `96473073…083e`,
+  7 XLSX, HPG/PAN/SSI/EVF/POW, 8,868 rows): research-only vendor extraction; not integrated
+  (no PNJ/FPT; HPG already has reviewed official facts). Missing source archives not recreated.
+
+Not started (deliberately): repeated-subtree NDJSON/IID dedup (needs writer/reader contract design;
+NTFS LZNT1 scratch result 1,048,622,846 logical bytes, `logical_duplicate_reduction` 0, not a default);
+P4 investment-product presentation; P5 module removals.
+
+Next safe action: Owner reviews both branches; push/PR is Owner-gated. After merge, a live Owner Daily
+with `reuse_immutable_delivery` on is the D4a acceptance gate.
