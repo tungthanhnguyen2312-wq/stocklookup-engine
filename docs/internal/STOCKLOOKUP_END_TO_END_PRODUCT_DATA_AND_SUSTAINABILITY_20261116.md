@@ -89,3 +89,34 @@ P4 investment-product presentation; P5 module removals.
 
 Next safe action: Owner reviews both branches; push/PR is Owner-gated. After merge, a live Owner Daily
 with `reuse_immutable_delivery` on is the D4a acceptance gate.
+
+## Continuation 2 (2026-11-16 evening) — P1–P5
+
+Producer HEAD after this section's commit; Consumer `4dfc378` (on `b15b97a`). No push/merge/deploy.
+
+- **P1 PARTIAL (candidate, release-gated)** `6f6aa5dd`: `stocklookup_core/evidence/record_subtree_codec.py`
+  (`record_subtree_refs/v1`, per-record RFC 6901 refs for exact repeats >= 1 KB; legacy rows pass through).
+  `build_delivery(full_universe_subtree_codec=False)`: no caller enables it, production bytes unchanged.
+  Ticker extractor, market-gate quality and extract tool decode. Offline on retained 11-16 NDJSON:
+  1,048,622,846 -> 392,036,587 bytes (-62.6%); decoded sha256 == original `11976dda…`; 0/1,683 line
+  mismatches; encode 65 s, decode 31 s; 5-ticker lookup 11.0 -> 4.6 s with identical rows.
+  Release preconditions: (1) `tools/run_owner_daily.py` M1 full-universe verifier must call
+  `decode_record` (AST-pinned launcher transition; fails closed today if the switch were on);
+  (2) Owner decision because the NDJSON is read directly by AI handoff consumers (refs are less readable);
+  (3) one live Daily. IID dedup (same deepcopy source, `decision_identity` over expanded form) NOT_STARTED.
+- **P2 COMPLETE** (Consumer `4dfc378`): report headings take scope from facts; cash conversion names the profit
+  metric and the Producer relationship code in words.
+- **P3 BLOCKED_BY_EVIDENCE**: Vietstock ZIP HPG cells match official reviewed facts 6/6 exactly
+  (2025 + 2026-H1 revenue, PAT, operating cash). PAN/SSI/EVF/POW and HPG 9M/Q3 have no official qualified
+  counterpart; vendor cells cannot be promoted. No integration; missing archives not pursued.
+- **P4 COMPLETE (presentation)** (Consumer `4dfc378`): "Company-quality change" section — revenue/PAT growth,
+  PAT margin pp, cash vs profit, supporting/counter evidence from Producer codes only, next comparable report
+  to watch, and a note when Fundamentals has no growth input. PNJ: H1-2026 revenue +49.3%, PAT -34.7%,
+  margin -3.64 pp now shown as counter-evidence beside balance-sheet-only IMPROVING.
+- **P5 COMPLETE, 0 removed**: token-index scan (code, launchers, CI, docs; capacity inventory excluded) finds 6
+  zero-non-test-reference modules, all recent offline operator tools with dedicated tests (candlestick,
+  weekend research, D4 relink, D5 vault, VN30 replay, unreviewed quarterly intake). None removed.
+- Tests: Producer codec/delivery/extractor/preflight/layout/D4a/pairing 185 pass (4 fail on absent retained
+  operations-review data, pre-existing); Consumer full suite no new failures vs `a064584` (51 vs 52 env-only).
+- Integration: P1 adds another `config/owner_daily_capacity_qualification.json` corrective and preflight-test
+  block; PR #258/#267 both edit those files → pin re-resolution at merge (complementary, not conflicting logic).
