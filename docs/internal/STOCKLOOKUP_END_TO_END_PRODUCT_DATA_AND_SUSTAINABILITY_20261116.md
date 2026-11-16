@@ -120,3 +120,27 @@ Producer HEAD after this section's commit; Consumer `4dfc378` (on `b15b97a`). No
   operations-review data, pre-existing); Consumer full suite no new failures vs `a064584` (51 vs 52 env-only).
 - Integration: P1 adds another `config/owner_daily_capacity_qualification.json` corrective and preflight-test
   block; PR #258/#267 both edit those files → pin re-resolution at merge (complementary, not conflicting logic).
+
+## Release and codec completion (2026-11-16 night)
+
+- engine #268 squash-merged `6c033c98` (CI 6/6); ai-research #21 squash-merged `a656f440` (CI PASS).
+- Production fast-forwarded (no reset/stash): Producer `337590cd -> 6c033c98`, registry bytes unchanged
+  `7df77ce3…`, capacity `source_matches` True; Consumer `a064584 -> a656f440`, clean. Rollback = ff-only
+  is reversible only by an explicit Owner decision (`git reset --keep 337590cd` / `a064584`); not performed.
+  `tools/sync_producer_release.py --rebaseline-from 58b42b66` refused `FREEZE_SYNC_INVALID_FREEZE:
+  ARTIFACT_IDENTITY_MISMATCH` (the 10-26 freeze classifier vs current artifacts); the established
+  ff-only path (registry not in diff, no untracked collisions) was used, as for #263-#266.
+  HPG/PNJ/FPT propagation on production sources: 20 margins / 10 changes, all bound.
+- D4a: deployed source forwards `reuse_immutable_delivery`; live acceptance PENDING the next Owner Daily
+  (NDJSON+bundle one file id across operation/run dirs, SHA/identity unchanged). Rollback: both switches
+  false + receipt pin `9ed88654…`.
+- Codec: branch `feat/ndjson-subtree-codec-20261116` (worktree `worktrees/codec-release-20261116`),
+  PR #269. Launcher M1 verifier decodes behind scoped transition; default OFF; activation needs M3
+  admission + real Owner Daily. Offline: 1,048,622,846 -> 392,036,587 B; write 72.9 -> 176.9 s; decode
+  36.2 -> 56.3 s; peak <= 86 MB; lookup 13.6 -> 3.9 s; decoded sha == original; encoded sha stable
+  `7711d49a…`. Receipts: `T:\StockLookup\scratch\product-data-sustainability-20261116\codec-qualification-20261116`.
+- IID: not extended (22 IID readers, 7 via shared loader; T0 seals bind IID identities).
+- #258/#267 drafts now CONFLICTING with main: pin/transition files only (+ complementary
+  canonical_daily_operation hunks for #267). Requalify each by rebasing on main, chaining its source
+  transition newest-first ahead of the D4a canonical / codec launcher layers, recomputing AST and
+  capacity digests, and a fresh CI run; T+ acceptance gates unchanged.
