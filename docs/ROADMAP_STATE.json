@@ -39,7 +39,7 @@
       ],
       "checkpoint": null,
       "terminal_disposition": null,
-      "notes": "Owner 2026-11-03 approved D1 (STOCKLOOKUP_SUSTAINABILITY_PROGRAM_V1; reconcile OWNER_DAILY_16GB recovery after genuine Daily 2026-11-02 and 2026-11-03 PASS) and D2 (fingerprint-anchored T0 receipts in Daily, full SHA scrub outside Daily). Bounded scope: T+ incremental cost only; executor Grok Build; contract docs/tplus_incremental_cost_v2_contract.md; no push/merge/deploy without Owner."
+      "notes": "Owner 2026-11-03 approved D1 (STOCKLOOKUP_SUSTAINABILITY_PROGRAM_V1; reconcile OWNER_DAILY_16GB recovery after genuine Daily 2026-11-02 and 2026-11-03 PASS) and D2 (fingerprint-anchored T0 receipts in Daily, full SHA scrub outside Daily). Bounded scope: T+ incremental cost only; executor Grok Build; contract docs/tplus_incremental_cost_v2_contract.md; no push/merge/deploy without Owner. Owner directive 2026-11-16: STOCKLOOKUP_END_TO_END_PRODUCT_DATA_AND_SUSTAINABILITY_20261116 authorizes sequential local A-F work and validated local commits; exclusive Codex writer on isolated codex/product-data-sustainability-20261116 branch. T+ remains ACTIVE; no push, merge, deploy, Daily, sealed evidence/database mutation, source/financial authority promotion or policy change. Production and other worktrees read-only. See docs/internal/STOCKLOOKUP_END_TO_END_PRODUCT_DATA_AND_SUSTAINABILITY_20261116.md."
     },
     {
       "milestone_id": "OWNER_DAILY_16GB_HOST_AND_PIPELINE_MEMORY_RECOVERY_V1",
