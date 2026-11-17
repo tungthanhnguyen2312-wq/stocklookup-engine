@@ -15,6 +15,8 @@ import re
 from typing import Any, Mapping
 from urllib.parse import urlsplit
 
+from stocklookup_core.evidence.bitemporal_semantic_contract import _parse_aware
+from stocklookup_core.evidence.bounded_json import canonical_bytes
 from stocklookup_core.evidence.official_financial_source_discovery import prior_inbox_research_lead
 from stocklookup_core.financial.q3_2026_research_freshness import classify_document
 
@@ -447,6 +449,89 @@ PAN_HOLDING_SHORT_TERM_FUNDING = (
 )
 
 
+def _pan_holding_funding_rows() -> list[dict[str, Any]]:
+    rows = []
+    for period, short_term_total, related_party in PAN_HOLDING_SHORT_TERM_FUNDING:
+        context = {
+            "period": period, "unit": "VND", "statement_scope": "separate",
+            "source_sha256": PAN_SEPARATE_Q3_SHA256, "note": "16",
+            "evidence_layer": "VISUAL_READ_NOT_BYTE_NATIVE",
+            "knowledge_available_at": PAN_FUNDING_REVIEWED_AT,
+        }
+        rows.extend((
+            {**context, "metric": "holding_short_term_borrowings_and_finance_lease_liabilities",
+             "value": short_term_total, "pdf_page": 6, "line_code": "321", "corroborating_pdf_page": 26},
+            {**context, "metric": "holding_short_term_related_party_borrowings",
+             "value": related_party, "pdf_page": 26},
+        ))
+    return rows
+
+
+def pan_funding_consultation(artifact: Mapping[str, Any], *, cutoff: str) -> dict[str, Any]:
+    """Project the four reviewed separate-statement rows into current research."""
+    boundary = _parse_aware(cutoff)
+    if boundary is None:
+        raise ValueError("TIMEZONE_AWARE_CUTOFF_REQUIRED")
+    issuers = artifact.get("issuers")
+    pan = issuers.get("PAN") if isinstance(issuers, Mapping) else None
+    if (artifact.get("contract_version") != CONTRACT_VERSION
+            or artifact.get("session_binding") != "NOT_A_SEALED_SESSION_FACT"
+            or type(artifact.get("official_fact_admitted_count")) is not int
+            or artifact["official_fact_admitted_count"] != 0
+            or artifact.get("knowledge_available_at") != PAN_FUNDING_REVIEWED_AT
+            or not isinstance(pan, Mapping)
+            or pan.get("ticker") != "PAN"
+            or pan.get("holding_cash_sha256") != PAN_SEPARATE_Q3_SHA256
+            or pan.get("holding_cash_source_url") != PAN_SEPARATE_Q3_URL
+            or pan.get("holding_funding_reviewed_at") != PAN_FUNDING_REVIEWED_AT
+            or pan.get("audit_or_review_status") != "unreviewed"
+            or pan.get("official_fact_admitted") is not False
+            or pan.get("existing_consumer_usable") is not False
+            or pan.get("valuation_use") != "CLOSED"):
+        raise ValueError("PAN_FUNDING_SOURCE_BINDING_INVALID")
+
+    expected = _pan_holding_funding_rows()
+    metrics = tuple(row["metric"] for row in expected)
+    rows = pan.get("observations")
+    if not isinstance(rows, list) or any(not isinstance(row, Mapping) for row in rows):
+        raise ValueError("PAN_FUNDING_OBSERVATIONS_INVALID")
+    selected = [row for row in rows if row.get("metric") in metrics]
+    if sorted(map(canonical_bytes, selected)) != sorted(map(canonical_bytes, expected)):
+        raise ValueError("PAN_FUNDING_OBSERVATIONS_INVALID")
+
+    result = {
+        "status": "UNAVAILABLE", "observations": [], "knowledge_cutoff": cutoff,
+        "statement_basis": "SEPARATE_STATEMENT", "research_use": "RESEARCH_ONLY",
+        "vote_effect": "NON_VOTING", "official_fact_admitted": False,
+        "valuation_use": "CLOSED", "reason_codes": ["REVIEW_AFTER_CONSULTATION_CUTOFF"],
+    }
+    if boundary < _parse_aware(PAN_FUNDING_REVIEWED_AT):
+        return result
+
+    columns = {"2026-09-30": "Ngày 30 tháng 9 năm 2026", "2025-12-31": "Ngày 31 tháng 12 năm 2025"}
+    result.update(
+        status="AVAILABLE", reason_codes=[], publication_time=None,
+        audit_or_review_status="unreviewed",
+        observations=[
+            {**row, "source_url": PAN_SEPARATE_Q3_URL, "currency": "VND", "period_type": "BALANCE_INSTANT",
+             "reported_column_label": columns[row["period"]],
+             "raw_label": ("Vay và nợ thuê tài chính ngắn hạn" if "line_code" in row
+                           else "Vay bên liên quan (Thuyết minh số 25)")}
+            for row in expected
+        ],
+        interpretation=[
+            "Code 321 is the holding company's reported short-term borrowings and finance lease liabilities.",
+            "The Note 16 related-party balance is a component of code 321 and must not be added to it.",
+        ],
+        funding_questions=[
+            "What are the related-party renewal terms and the holding company's available liquidity?",
+            "What is the current third-party maturity schedule and how much funding is secured?",
+            "What survives consolidation and elimination of intercompany balances?",
+        ],
+    )
+    return result
+
+
 def pan_consolidated_statement_shadow(*, pdf_bytes: bytes, separate_pdf_bytes: bytes | None = None) -> dict[str, Any]:
     """Materialize display-only observations for the exact visually reviewed filing."""
     if _sha(pdf_bytes) != PAN_Q3_SHA256:
@@ -502,19 +587,7 @@ def pan_consolidated_statement_shadow(*, pdf_bytes: bytes, separate_pdf_bytes: b
             "value": PAN_HOLDING_CASH, "unit": "VND", "pdf_page": 5,
             "statement_scope": "separate", "source_sha256": PAN_SEPARATE_Q3_SHA256,
         })
-        for period, short_term_total, related_party in PAN_HOLDING_SHORT_TERM_FUNDING:
-            context = {
-                "period": period, "unit": "VND", "statement_scope": "separate",
-                "source_sha256": PAN_SEPARATE_Q3_SHA256, "note": "16",
-                "evidence_layer": "VISUAL_READ_NOT_BYTE_NATIVE",
-                "knowledge_available_at": PAN_FUNDING_REVIEWED_AT,
-            }
-            rows.extend((
-                {**context, "metric": "holding_short_term_borrowings_and_finance_lease_liabilities",
-                 "value": short_term_total, "pdf_page": 6, "line_code": "321", "corroborating_pdf_page": 26},
-                {**context, "metric": "holding_short_term_related_party_borrowings",
-                 "value": related_party, "pdf_page": 26},
-            ))
+        rows.extend(_pan_holding_funding_rows())
         holding_cash_bound = True
 
     amounts = {(row["metric"], row["period"]): row["value"] for row in rows}

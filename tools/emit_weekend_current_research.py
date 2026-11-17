@@ -22,7 +22,7 @@ from stocklookup_core.decision.market_close_current_research import (  # noqa: E
 from stocklookup_core.financial.q3_2026_successor_research import (  # noqa: E402
     HPG_CONSOLIDATED_Q3_BYTES, HPG_CONSOLIDATED_Q3_SHA256, hpg_consolidated_statement_shadow, issuer_blocker,
     evf_reviewed_statement_shadow, pan_consolidated_statement_shadow, pow_consolidated_statement_shadow,
-    ssi_consolidated_statement_shadow,
+    pan_funding_consultation, ssi_consolidated_statement_shadow,
 )
 from stocklookup_core.valuation.common_shareholder_book_comparison import research_dependency  # noqa: E402
 
@@ -82,8 +82,21 @@ def q3_artifact(*, pan_pdf: Path | None = None, pan_separate_pdf: Path | None = 
     }
 
 
+def pan_funding_packet(path: Path, *, cutoff: str) -> dict:
+    from stocklookup_core.decision.human_ai_decision_evidence_packet import build_packet
+    from tools.inspect_decision_research import _decode
+
+    payload = path.read_bytes()
+    context = pan_funding_consultation(_decode(payload.decode("utf-8")), cutoff=cutoff)
+    context["research_artifact_sha256"] = hashlib.sha256(payload).hexdigest()
+    warning = {"warning": True}
+    return build_packet(ticker="PAN", sections={
+        "stock": {"separate_statement_funding_research": {"claim": warning, "value": context}},
+        "uncertainty": {"funding_questions": {"claim": warning, "value": context.get("funding_questions", [])}},
+    })
+
+
 def main() -> int:
-    _check_retained_pdf()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("q3_path", nargs="?", type=Path)
     parser.add_argument("market_path", nargs="?", type=Path)
@@ -93,7 +106,22 @@ def main() -> int:
     parser.add_argument("--ssi-pdf", type=Path, help="Retained exact SSI consolidated Q3 filing")
     parser.add_argument("--pan-separate-pdf", type=Path, help="Retained exact PAN separate Q3 filing")
     parser.add_argument("--hpg-alternate-pdf", type=Path, help="HPG 29 Oct consolidated PDF, not a replacement")
+    parser.add_argument("--pan-funding-artifact", type=Path, help="Existing PAN Q3 research artifact for a read-only packet.")
+    parser.add_argument("--cutoff", help="Explicit timezone-bearing consultation cutoff for the PAN funding packet.")
     args = parser.parse_args()
+    if args.pan_funding_artifact is not None:
+        if args.cutoff is None or any(value for name, value in vars(args).items()
+                                      if name not in {"pan_funding_artifact", "cutoff"}):
+            parser.error("use --pan-funding-artifact with --cutoff and no emission arguments")
+        try:
+            packet = pan_funding_packet(args.pan_funding_artifact, cutoff=args.cutoff)
+        except (OSError, ValueError, TypeError) as exc:
+            parser.exit(2, f"PAN funding packet refused: {exc}\n")
+        sys.stdout.write(json.dumps(packet, ensure_ascii=True, indent=2, sort_keys=True) + "\n")
+        return 0
+    if args.cutoff is not None:
+        parser.error("--cutoff requires --pan-funding-artifact")
+    _check_retained_pdf()
     q3 = q3_artifact(
         pan_pdf=args.pan_pdf, pan_separate_pdf=args.pan_separate_pdf, pow_pdf=args.pow_pdf,
         evf_pdf=args.evf_pdf, ssi_pdf=args.ssi_pdf, hpg_alternate_pdf=args.hpg_alternate_pdf,

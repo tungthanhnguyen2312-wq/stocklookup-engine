@@ -200,10 +200,10 @@ def test_pan_segments_stay_on_the_consolidated_note_and_nine_month_profit_stays_
         assert holding["holding_short_term_related_party_borrowings", "2025-12-31"]["value"] == 1263840000000
 
 
-def test_pan_holding_funding_stays_bound_to_exact_separate_filing_and_review_time(tmp_path, monkeypatch):
+def test_pan_holding_funding_stays_bound_to_exact_separate_filing_and_review_time(tmp_path, monkeypatch, capsys):
     import hashlib
     from stocklookup_core.financial import q3_2026_successor_research as research
-    from tools.emit_weekend_current_research import OBSERVED_AT, q3_artifact
+    from tools.emit_weekend_current_research import OBSERVED_AT, pan_funding_packet, q3_artifact
 
     consolidated = tmp_path / "consolidated.pdf"
     separate = tmp_path / "separate.pdf"
@@ -231,6 +231,46 @@ def test_pan_holding_funding_stays_bound_to_exact_separate_filing_and_review_tim
     assert all(row["source_sha256"] == separate_sha and row["statement_scope"] == "separate"
                and row["knowledge_available_at"] == result["knowledge_available_at"] for row in rows)
     assert {(row["pdf_page"], row.get("corroborating_pdf_page")) for row in rows} == {(6, 26), (26, None)}
+    import json
+    from tools.emit_weekend_current_research import main
+
+    saved = tmp_path / "research.json"
+    saved.write_text(json.dumps(result), encoding="utf-8")
+    reasons_key = "separate_statement_funding_research"
+    for cutoff, expected_count in (("2026-11-17T03:27:20Z", 0), ("2026-11-17T03:27:21Z", 4)):
+        packet = pan_funding_packet(saved, cutoff=cutoff)
+        field = packet["sections"]["stock"]["fields"][reasons_key]
+        assert field["claim"] == "DATA_WARNING"
+        view = field["value"]
+        assert len(view["observations"]) == expected_count
+        assert view["statement_basis"] == "SEPARATE_STATEMENT"
+        assert view["research_use"] == "RESEARCH_ONLY" and view["vote_effect"] == "NON_VOTING"
+        assert view["research_artifact_sha256"] == hashlib.sha256(saved.read_bytes()).hexdigest()
+    assert view["publication_time"] is None
+    assert {r["raw_label"] for r in view["observations"]} == {
+        "Vay và nợ thuê tài chính ngắn hạn", "Vay bên liên quan (Thuyết minh số 25)",
+    }
+    assert all(r["currency"] == r["unit"] == "VND" and r["period_type"] == "BALANCE_INSTANT"
+               and r["source_url"] == research.PAN_SEPARATE_Q3_URL for r in view["observations"])
+    monkeypatch.setattr("sys.argv", ["emit_weekend_current_research", "--pan-funding-artifact", str(saved),
+                                    "--cutoff", "2026-11-17T03:27:21Z"])
+    assert main() == 0
+    assert json.loads(capsys.readouterr().out) == packet
+
+    with pytest.raises(ValueError, match="TIMEZONE_AWARE_CUTOFF_REQUIRED"):
+        research.pan_funding_consultation(result, cutoff="2026-11-17")
+    for key, wrong in (("statement_scope", "consolidated"), ("period", "2026-Q3"), ("unit", "million VND"),
+                       ("source_sha256", "0" * 64), ("pdf_page", 7), ("value", float(rows[0]["value"])),
+                       ("knowledge_available_at", "2026-09-30T00:00:00+07:00")):
+        original = rows[0][key]
+        rows[0][key] = wrong
+        with pytest.raises(ValueError, match="PAN_FUNDING_OBSERVATIONS_INVALID"):
+            research.pan_funding_consultation(result, cutoff=research.PAN_FUNDING_REVIEWED_AT)
+        rows[0][key] = original
+    pan["holding_cash_source_url"] = research.PAN_Q3_URL
+    with pytest.raises(ValueError, match="PAN_FUNDING_SOURCE_BINDING_INVALID"):
+        research.pan_funding_consultation(result, cutoff=research.PAN_FUNDING_REVIEWED_AT)
+
     separate.write_bytes(b"different separate filing")
     with pytest.raises(ValueError, match="PAN_SEPARATE_PDF_DOES_NOT_MATCH"):
         q3_artifact(pan_pdf=consolidated, pan_separate_pdf=separate)

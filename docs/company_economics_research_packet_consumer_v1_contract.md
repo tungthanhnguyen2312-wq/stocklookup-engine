@@ -184,3 +184,20 @@ the same receipt/publication cutoff checks local to this consumer. Architecture
 policy and baselines are unchanged. Corrective validation: **217 passed**, covering
 the bridge, released interim context, repository layout and architecture ratchet.
 Released interim AST and default Daily behavior remain unchanged.
+
+## PAN holding-company funding consultation
+
+`python -B tools/emit_weekend_current_research.py --pan-funding-artifact <retained-q3-research.json> --cutoff 2026-11-17T10:27:21+07:00`
+
+This stdout-only mode reads the existing Q3 research artifact and emits the
+existing Human/AI packet. It checks all four reviewed PAN rows against the
+bound separate-filing SHA, locator, balance dates, VND units and page citations.
+The stock section labels the observations SEPARATE_STATEMENT, RESEARCH_ONLY and
+NON_VOTING. Code 321 keeps its reported borrowing-and-finance-lease meaning.
+Note 16's related-party balance is part of code 321. The uncertainty section
+identifies open renewal, liquidity, third-party maturity and consolidation
+questions. The packet preserves the raw filing and column labels.
+
+Cutoffs before the timezone-bearing November 17 review omit all four amounts.
+Publication time is unknown. The original artifact remains intact and this
+mode uses no PDF, official overlay or sealed Daily evidence.
