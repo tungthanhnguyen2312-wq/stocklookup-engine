@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from stocklookup_core.financial.q3_2026_successor_research import (
     FOOT_CODES, HPG_9M_2026_LINES, HPG_ALTERNATE_Q3_SHA256, HPG_CONSOLIDATED_Q3_SHA256,
     HPG_CONSOLIDATED_Q3_URL, HPG_Q3_2026_LINES, HPG_TEXT_LAYER_SNIPPET,
@@ -193,7 +195,45 @@ def test_pan_segments_stay_on_the_consolidated_note_and_nine_month_profit_stays_
         holding = {(row["metric"], row["period"]): row for row in bound["observations"]}
         assert holding["holding_cash_and_equivalents", "2026-09-30"]["value"] == 19968968615
         assert holding["holding_cash_and_equivalents", "2026-09-30"]["source_sha256"] == PAN_SEPARATE_Q3_SHA256
-        assert bound["holding_company_short_term_borrowing"] == "OCR_DIGIT_AMBIGUOUS_NOT_EMITTED"
+        assert bound["holding_company_short_term_borrowing"] == "REPORTED_LINE_321_RESEARCH_ONLY"
+        assert holding["holding_short_term_borrowings_and_finance_lease_liabilities", "2026-09-30"]["value"] == 1754522600552
+        assert holding["holding_short_term_related_party_borrowings", "2025-12-31"]["value"] == 1263840000000
+
+
+def test_pan_holding_funding_stays_bound_to_exact_separate_filing_and_review_time(tmp_path, monkeypatch):
+    import hashlib
+    from stocklookup_core.financial import q3_2026_successor_research as research
+    from tools.emit_weekend_current_research import OBSERVED_AT, q3_artifact
+
+    consolidated = tmp_path / "consolidated.pdf"
+    separate = tmp_path / "separate.pdf"
+    consolidated.write_bytes(b"consolidated filing identity")
+    separate.write_bytes(b"separate filing identity")
+    monkeypatch.setattr(research, "PAN_Q3_SHA256", hashlib.sha256(consolidated.read_bytes()).hexdigest())
+    separate_sha = hashlib.sha256(separate.read_bytes()).hexdigest()
+    monkeypatch.setattr(research, "PAN_SEPARATE_Q3_SHA256", separate_sha)
+
+    before = q3_artifact(pan_pdf=consolidated)
+    assert before["knowledge_available_at"] == OBSERVED_AT
+    assert before["issuers"]["PAN"]["holding_company_short_term_borrowing"] == "SEPARATE_FILING_NOT_SUPPLIED"
+    result = q3_artifact(pan_pdf=consolidated, pan_separate_pdf=separate)
+    pan = result["issuers"]["PAN"]
+    assert result["knowledge_available_at"] == research.PAN_FUNDING_REVIEWED_AT
+    assert result["official_fact_admitted_count"] == 0
+    assert pan["existing_consumer_usable"] is False and pan["valuation_use"] == "CLOSED"
+    rows = [row for row in pan["observations"] if row.get("note") == "16"]
+    assert {(row["period"], row["metric"], row["value"]) for row in rows} == {
+        ("2026-09-30", "holding_short_term_borrowings_and_finance_lease_liabilities", 1754522600552),
+        ("2025-12-31", "holding_short_term_borrowings_and_finance_lease_liabilities", 1519159655995),
+        ("2026-09-30", "holding_short_term_related_party_borrowings", 1455992383562),
+        ("2025-12-31", "holding_short_term_related_party_borrowings", 1263840000000),
+    }
+    assert all(row["source_sha256"] == separate_sha and row["statement_scope"] == "separate"
+               and row["knowledge_available_at"] == result["knowledge_available_at"] for row in rows)
+    assert {(row["pdf_page"], row.get("corroborating_pdf_page")) for row in rows} == {(6, 26), (26, None)}
+    separate.write_bytes(b"different separate filing")
+    with pytest.raises(ValueError, match="PAN_SEPARATE_PDF_DOES_NOT_MATCH"):
+        q3_artifact(pan_pdf=consolidated, pan_separate_pdf=separate)
 
 
 def test_ssi_rows_are_securities_research_and_reject_a_different_hash():

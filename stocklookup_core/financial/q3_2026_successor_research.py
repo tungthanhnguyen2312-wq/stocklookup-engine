@@ -438,6 +438,13 @@ PAN_SEGMENT_EXTERNAL_REVENUE = (
     ("segment_other_external_revenue", 50909091),
 )
 PAN_HOLDING_CASH = 19968968615
+PAN_FUNDING_REVIEWED_AT = "2026-11-17T10:27:21+07:00"
+# Exact visual observations from the SHA-pinned separate filing. Code 321 on
+# PDF page 6 agrees with Note 16's printed short-term subtotal on PDF page 26.
+PAN_HOLDING_SHORT_TERM_FUNDING = (
+    ("2026-09-30", 1754522600552, 1455992383562),
+    ("2025-12-31", 1519159655995, 1263840000000),
+)
 
 
 def pan_consolidated_statement_shadow(*, pdf_bytes: bytes, separate_pdf_bytes: bytes | None = None) -> dict[str, Any]:
@@ -495,6 +502,19 @@ def pan_consolidated_statement_shadow(*, pdf_bytes: bytes, separate_pdf_bytes: b
             "value": PAN_HOLDING_CASH, "unit": "VND", "pdf_page": 5,
             "statement_scope": "separate", "source_sha256": PAN_SEPARATE_Q3_SHA256,
         })
+        for period, short_term_total, related_party in PAN_HOLDING_SHORT_TERM_FUNDING:
+            context = {
+                "period": period, "unit": "VND", "statement_scope": "separate",
+                "source_sha256": PAN_SEPARATE_Q3_SHA256, "note": "16",
+                "evidence_layer": "VISUAL_READ_NOT_BYTE_NATIVE",
+                "knowledge_available_at": PAN_FUNDING_REVIEWED_AT,
+            }
+            rows.extend((
+                {**context, "metric": "holding_short_term_borrowings_and_finance_lease_liabilities",
+                 "value": short_term_total, "pdf_page": 6, "line_code": "321", "corroborating_pdf_page": 26},
+                {**context, "metric": "holding_short_term_related_party_borrowings",
+                 "value": related_party, "pdf_page": 26},
+            ))
         holding_cash_bound = True
 
     amounts = {(row["metric"], row["period"]): row["value"] for row in rows}
@@ -531,7 +551,10 @@ def pan_consolidated_statement_shadow(*, pdf_bytes: bytes, separate_pdf_bytes: b
         "rejected_nine_month_income_line_10_matches_segment_note_total": (
             PAN_INCOME_COLUMNS["2026-9M"][FOOT_CODES.index("10")] == 11438139169661
         ),
-        "holding_company_short_term_borrowing": "OCR_DIGIT_AMBIGUOUS_NOT_EMITTED",
+        "holding_company_short_term_borrowing": (
+            "REPORTED_LINE_321_RESEARCH_ONLY" if holding_cash_bound else "SEPARATE_FILING_NOT_SUPPLIED"
+        ),
+        "holding_funding_reviewed_at": PAN_FUNDING_REVIEWED_AT if holding_cash_bound else None,
         "holding_cash_source_url": PAN_SEPARATE_Q3_URL if holding_cash_bound else None,
         "holding_cash_sha256": PAN_SEPARATE_Q3_SHA256 if holding_cash_bound else None,
         "book_sensitivity": {

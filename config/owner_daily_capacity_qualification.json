@@ -916,7 +916,7 @@
     "stocklookup_core/financial/provider_financial_monetary_basis_verdict.py": "18cd417f2f25755635ae6ba155e04833210f51374ee025858c5df41221790a8c",
     "stocklookup_core/financial/provider_financial_semantics.py": "32a0dd22f1c7816ead85adfdda666fe247d3df53ff234e1234119b0afd3a950f",
     "stocklookup_core/financial/q3_2026_research_freshness.py": "8a8ea761fe6f465c311cfb69de58ab882bce4b61a402697d1ed04f500487e773",
-    "stocklookup_core/financial/q3_2026_successor_research.py": "699fcff951837b7926a3ae83234c38e2e5437eb541c4cd3e7664c5b7e1ccec5c",
+    "stocklookup_core/financial/q3_2026_successor_research.py": "8e5451dfd52124ca70a3faf60e92639880ca2efbef36bae1805ae444f1f43bba",
     "stocklookup_core/financial/qualification_states.py": "941f399e8a740b8fa6233bf0596a892ed7f2bf27acbe434f42a7b82fa07b193f",
     "stocklookup_core/financial/qualified_historical_fundamental_analytics.py": "14ac0a4ef5fc09d0a31e1f8527c39c4eb79e74c84dbc0f27fbc922abc6f56f38",
     "stocklookup_core/financial/raw_financial_observations.py": "6e50c70f62cb840a6d385121bd0f592424bb9f5b6a66012544d8906ea819661d",
@@ -1099,7 +1099,7 @@
     "tools/dnse_current_state_market_risk_shadow.py": "0d970325a7363acc6e122a221d5fc1543bda6ecc2ac58eb4bad534d2c537ad7e",
     "tools/dnse_index_return_series_shadow.py": "be61642cf7b14a900aaf14aa35ec51689d38c4fff0e009dc2b62d360bdabc539",
     "tools/dnse_market_data_probe.py": "5e174d0c2f78b4904841563460bf3e0e058610ff50c1253a725582a125ea3ab4",
-    "tools/emit_weekend_current_research.py": "068002627ad45e0e9d74ee2e06d941f88556325f97b56a181b200ab506cab199",
+    "tools/emit_weekend_current_research.py": "ae1a1152e7a3de8cc448499b5b86abd011a1d597c4bed5ffedfc86344034d261",
     "tools/enrich_current_foreign_flow.py": "ffef950ee6fe8e9e3e75b63cf38941342dd022112515f64975a264b321657229",
     "tools/extract_ai_research_tickers.py": "e71044401a539a4a7e099ffc135c3facf5b7de2582025e11f772bb620eb8bfd4",
     "tools/extract_ai_ticker_context.py": "071369910dd39a426c2b0b27cdae778e10acb0a6063ce7bb753127e8029f77b2",
@@ -1770,5 +1770,14 @@
     "added_source_paths": [
       "stocklookup_core/evidence/record_subtree_codec.py"
     ]
+  },
+  "pan_q3_holding_funding_research": {
+    "base_commit": "c75cce1ec5d442476a083f4a2e3494464bebd525",
+    "scope": "OFFLINE_NON_VOTING_PAN_SEPARATE_Q3_FUNDING_ONLY",
+    "new_capacity_measurement": false,
+    "prior_source_sha256_lf": {
+      "stocklookup_core/financial/q3_2026_successor_research.py": "699fcff951837b7926a3ae83234c38e2e5437eb541c4cd3e7664c5b7e1ccec5c",
+      "tools/emit_weekend_current_research.py": "068002627ad45e0e9d74ee2e06d941f88556325f97b56a181b200ab506cab199"
+    }
   }
 }

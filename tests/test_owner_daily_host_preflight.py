@@ -641,6 +641,22 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
     for path in (*codec["prior_source_sha256_lf"], added):
         prior_receipt["source_sha256"][path] = hashlib.sha256((root / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     prior_receipt["record_subtree_codec_candidate"] = codec
+
+    pan = live_receipt["pan_q3_holding_funding_research"]
+    assert pan["scope"] == "OFFLINE_NON_VOTING_PAN_SEPARATE_Q3_FUNDING_ONLY"
+    assert pan["new_capacity_measurement"] is False
+    assert set(pan["prior_source_sha256_lf"]) == {
+        "stocklookup_core/financial/q3_2026_successor_research.py",
+        "tools/emit_weekend_current_research.py",
+    }
+    for path, digest in pan["prior_source_sha256_lf"].items():
+        assert module_name(path) not in reachable
+        old = subprocess.check_output(["git", "show", f"{pan['base_commit']}:{path}"], cwd=root)
+        assert digest == hashlib.sha256(old.replace(b"\r\n", b"\n")).hexdigest() == prior_receipt["source_sha256"][path]
+        prior_receipt["source_sha256"][path] = hashlib.sha256(
+            (root / path).read_bytes().replace(b"\r\n", b"\n")
+        ).hexdigest()
+    prior_receipt["pan_q3_holding_funding_research"] = pan
     assert live_receipt == prior_receipt
     assert archive == git_blob(relative)
 

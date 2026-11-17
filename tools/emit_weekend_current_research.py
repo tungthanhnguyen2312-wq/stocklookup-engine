@@ -73,7 +73,7 @@ def q3_artifact(*, pan_pdf: Path | None = None, pan_separate_pdf: Path | None = 
     observation_count = sum(len(item.get("observations", [])) for item in issuers.values() if isinstance(item, dict))
     return {
         "contract_version": "q3_2026_successor_research/v1",
-        "knowledge_available_at": OBSERVED_AT,
+        "knowledge_available_at": pan.get("holding_funding_reviewed_at") or OBSERVED_AT,
         "session_binding": "NOT_A_SEALED_SESSION_FACT",
         "official_fact_admitted_count": 0,
         "shadow_row_count": hpg["shadow_row_count"],
