@@ -201,3 +201,13 @@ questions. The packet preserves the raw filing and column labels.
 Cutoffs before the timezone-bearing November 17 review omit all four amounts.
 Publication time is unknown. The original artifact remains intact and this
 mode uses no PDF, official overlay or sealed Daily evidence.
+
+Add `--pan-pdf <exact-consolidated-pdf> --pan-separate-pdf <exact-separate-pdf>`
+to the same command for the consolidated funding and earnings-quality view.
+Both PDF hashes must match. The packet preserves the existing separate block
+and adds a non-voting consolidated block. Each reported row carries the exact
+PDF page, period and code or note. The consolidated review cutoff is
+2026-11-17T12:57:54+07:00. The filing's issuer disclosure date is 2026-10-27
+at date precision. The ambiguous 2025 cash-flow comparator is preserved only
+as excluded evidence. The Note 25 parent lender list is matched to the
+consolidation roster and policy, without an inferred elimination journal.

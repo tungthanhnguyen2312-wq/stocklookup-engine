@@ -22,7 +22,7 @@ from stocklookup_core.decision.market_close_current_research import (  # noqa: E
 from stocklookup_core.financial.q3_2026_successor_research import (  # noqa: E402
     HPG_CONSOLIDATED_Q3_BYTES, HPG_CONSOLIDATED_Q3_SHA256, hpg_consolidated_statement_shadow, issuer_blocker,
     evf_reviewed_statement_shadow, pan_consolidated_statement_shadow, pow_consolidated_statement_shadow,
-    pan_funding_consultation, ssi_consolidated_statement_shadow,
+    pan_consolidated_risk_consultation, pan_funding_consultation, ssi_consolidated_statement_shadow,
 )
 from stocklookup_core.valuation.common_shareholder_book_comparison import research_dependency  # noqa: E402
 
@@ -82,7 +82,8 @@ def q3_artifact(*, pan_pdf: Path | None = None, pan_separate_pdf: Path | None = 
     }
 
 
-def pan_funding_packet(path: Path, *, cutoff: str) -> dict:
+def pan_funding_packet(path: Path, *, cutoff: str, consolidated_pdf: Path | None = None,
+                       separate_pdf: Path | None = None) -> dict:
     from stocklookup_core.decision.human_ai_decision_evidence_packet import build_packet
     from tools.inspect_decision_research import _decode
 
@@ -90,10 +91,21 @@ def pan_funding_packet(path: Path, *, cutoff: str) -> dict:
     context = pan_funding_consultation(_decode(payload.decode("utf-8")), cutoff=cutoff)
     context["research_artifact_sha256"] = hashlib.sha256(payload).hexdigest()
     warning = {"warning": True}
-    return build_packet(ticker="PAN", sections={
+    sections = {
         "stock": {"separate_statement_funding_research": {"claim": warning, "value": context}},
         "uncertainty": {"funding_questions": {"claim": warning, "value": context.get("funding_questions", [])}},
-    })
+    }
+    if (consolidated_pdf is None) != (separate_pdf is None):
+        raise ValueError("PAN_CONSOLIDATED_RISK_REQUIRES_BOTH_ORIGINALS")
+    if consolidated_pdf is not None:
+        group = pan_consolidated_risk_consultation(
+            pdf_bytes=consolidated_pdf.read_bytes(), separate_pdf_bytes=separate_pdf.read_bytes(), cutoff=cutoff
+        )
+        sections["stock"]["consolidated_financial_risk_research"] = {"claim": warning, "value": group}
+        sections["uncertainty"]["consolidated_funding_questions"] = {
+            "claim": warning, "value": group.get("funding_questions", []),
+        }
+    return build_packet(ticker="PAN", sections=sections)
 
 
 def main() -> int:
@@ -111,10 +123,11 @@ def main() -> int:
     args = parser.parse_args()
     if args.pan_funding_artifact is not None:
         if args.cutoff is None or any(value for name, value in vars(args).items()
-                                      if name not in {"pan_funding_artifact", "cutoff"}):
-            parser.error("use --pan-funding-artifact with --cutoff and no emission arguments")
+                                      if name not in {"pan_funding_artifact", "cutoff", "pan_pdf", "pan_separate_pdf"}):
+            parser.error("use --pan-funding-artifact with --cutoff and optional paired --pan-pdf and --pan-separate-pdf")
         try:
-            packet = pan_funding_packet(args.pan_funding_artifact, cutoff=args.cutoff)
+            packet = pan_funding_packet(args.pan_funding_artifact, cutoff=args.cutoff,
+                                        consolidated_pdf=args.pan_pdf, separate_pdf=args.pan_separate_pdf)
         except (OSError, ValueError, TypeError) as exc:
             parser.exit(2, f"PAN funding packet refused: {exc}\n")
         sys.stdout.write(json.dumps(packet, ensure_ascii=True, indent=2, sort_keys=True) + "\n")

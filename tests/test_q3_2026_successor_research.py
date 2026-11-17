@@ -325,3 +325,88 @@ def test_blocker_requires_a_reason_and_admits_nothing():
         assert "BLOCKER_REQUIRES_A_REASON" in str(exc)
     else:
         raise AssertionError("empty blocker was accepted")
+
+
+def test_pan_consolidated_packet_preserves_scope_period_identity_and_cutoff(tmp_path, monkeypatch, capsys):
+    import hashlib
+    import json
+    from stocklookup_core.financial import q3_2026_successor_research as research
+    from tools.emit_weekend_current_research import main, pan_funding_packet, q3_artifact
+
+    consolidated = tmp_path / "group.pdf"
+    separate = tmp_path / "parent.pdf"
+    consolidated.write_bytes(b"consolidated reviewed identity")
+    separate.write_bytes(b"separate reviewed identity")
+    group_sha = hashlib.sha256(consolidated.read_bytes()).hexdigest()
+    parent_sha = hashlib.sha256(separate.read_bytes()).hexdigest()
+    monkeypatch.setattr(research, "PAN_Q3_SHA256", group_sha)
+    monkeypatch.setattr(research, "PAN_SEPARATE_Q3_SHA256", parent_sha)
+    saved = tmp_path / "research.json"
+    saved.write_text(json.dumps(q3_artifact(pan_pdf=consolidated, pan_separate_pdf=separate)), encoding="utf-8")
+
+    cutoff = research.PAN_CONSOLIDATED_RISK_REVIEWED_AT
+    group_key = "consolidated_financial_risk_research"
+    parent_key = "separate_statement_funding_research"
+    args = dict(consolidated_pdf=consolidated, separate_pdf=separate)
+    early = pan_funding_packet(saved, cutoff="2026-11-17T05:57:53Z", **args)
+    early_fields = early["sections"]["stock"]["fields"]
+    assert early_fields[group_key]["value"]["status"] == "UNAVAILABLE"
+    assert early_fields[group_key]["value"]["observations"] == {}
+    assert len(early_fields[parent_key]["value"]["observations"]) == 4
+
+    original = pan_funding_packet(saved, cutoff=cutoff)
+    packet = pan_funding_packet(saved, cutoff=cutoff, **args)
+    fields = packet["sections"]["stock"]["fields"]
+    assert fields[parent_key] == original["sections"]["stock"]["fields"][parent_key]
+    assert fields[group_key]["claim"] == "DATA_WARNING"
+    value = fields[group_key]["value"]
+    assert value["status"] == "AVAILABLE" and value["statement_basis"] == "CONSOLIDATED_STATEMENT"
+    assert value["research_use"] == "RESEARCH_ONLY" and value["vote_effect"] == "NON_VOTING"
+    assert value["official_fact_admitted"] is False and value["valuation_use"] == "CLOSED"
+    assert value["source"]["source_sha256"] == group_sha
+    assert value["source"]["issuer_publication_date"] == "2026-10-27"
+    assert value["source"]["publication_time"] is None
+    observations = {name: {r["metric"]: r for r in rows} for name, rows in value["observations"].items()}
+    balances = observations["balance_instants"]
+    for day in ("2026-09-30", "2025-12-31"):
+        amounts = {metric: row["values_vnd"][day] for metric, row in balances.items()}
+        assert amounts["short_term_debt_and_finance_leases"] == sum(amounts[k] for k in (
+            "short_term_bank_loans", "current_portion_long_term_loans", "other_short_term_loans", "current_finance_leases"
+        ))
+        assert amounts["total_debt_and_finance_leases"] == (
+            amounts["short_term_debt_and_finance_leases"] + amounts["long_term_debt_and_finance_leases"]
+        )
+        assert amounts["cash_and_equivalents"] == amounts["cash"] + amounts["cash_equivalents"]
+    assert balances["short_term_debt_and_finance_leases"]["pdf_page"] == 7
+    assert balances["short_term_bank_loans"]["pdf_page"] == 32
+    assert balances["term_deposits_outside_cash"]["pdf_page"] == 25
+    cashflows = observations["cash_flows"]
+    assert set(cashflows["operating_cash_flow"]["values_vnd"]) == {"2026-9M"}
+    assert sum(cashflows[k]["values_vnd"]["2026-9M"] for k in (
+        "operating_cash_flow", "investing_cash_flow", "financing_cash_flow"
+    )) == cashflows["net_cash_movement"]["values_vnd"]["2026-9M"]
+    assert value["excluded_cash_flow_comparator"]["comparison_eligible"] is False
+    assert observations["quarter_income"]["borrowing_cost"]["values_vnd"]["2026-Q3"] == 68947805908
+    assert observations["nine_month_income_as_printed"]["subsidiary_disposal_gain"]["pdf_page"] == 36
+    bridge = value["separate_funding_reconciliation"]
+    related = next(r for r in fields[parent_key]["value"]["observations"]
+                   if r["metric"] == "holding_short_term_related_party_borrowings" and r["period"] == bridge["as_of"])
+    assert bridge["statement_basis"] == "SEPARATE_STATEMENT"
+    assert bridge["separate_source_sha256"] == related["source_sha256"] == parent_sha
+    assert sum(row["principal_vnd"] for row in bridge["principal_by_named_lender"]) == related["value"]
+    assert {row["group_roster_pdf_page"] for row in bridge["principal_by_named_lender"]} == {12, 14, 15}
+
+    monkeypatch.setattr("sys.argv", ["emit_weekend_current_research", "--pan-funding-artifact", str(saved),
+                                    "--cutoff", cutoff, "--pan-pdf", str(consolidated),
+                                    "--pan-separate-pdf", str(separate)])
+    assert main() == 0
+    assert json.loads(capsys.readouterr().out) == packet
+    with pytest.raises(ValueError, match="PAN_CONSOLIDATED_RISK_REQUIRES_BOTH_ORIGINALS"):
+        pan_funding_packet(saved, cutoff=cutoff, consolidated_pdf=consolidated)
+    for source, reason in ((consolidated, "PAN_RETAINED_PDF_DOES_NOT_MATCH"),
+                           (separate, "PAN_SEPARATE_PDF_DOES_NOT_MATCH")):
+        payload = source.read_bytes()
+        source.write_bytes(payload + b"changed")
+        with pytest.raises(ValueError, match=reason):
+            pan_funding_packet(saved, cutoff=cutoff, **args)
+        source.write_bytes(payload)

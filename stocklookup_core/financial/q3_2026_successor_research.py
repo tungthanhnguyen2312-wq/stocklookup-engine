@@ -532,6 +532,184 @@ def pan_funding_consultation(artifact: Mapping[str, Any], *, cutoff: str) -> dic
     return result
 
 
+PAN_CONSOLIDATED_RISK_REVIEWED_AT = "2026-11-17T12:57:54+07:00"
+
+# Each row records the exact visible label, PDF page, code or note, and amounts
+# in the order of the table's columns. These are visual observations on pinned bytes.
+_PAN_GROUP_BALANCES = (
+    ("short_term_debt_and_finance_leases", "Vay và nợ thuê tài chính ngắn hạn", 7, "321", 4135575472285, 3234961964724),
+    ("long_term_debt_and_finance_leases", "Vay và nợ thuê tài chính dài hạn", 7, "339", 227414485669, 455740727612),
+    ("total_debt_and_finance_leases", "TỔNG CỘNG", 32, "21", 4362989957954, 3690702692336),
+    ("short_term_bank_loans", "Vay ngắn hạn từ ngân hàng", 32, "21", 3860948672285, 2997595059738),
+    ("current_portion_long_term_loans", "Vay dài hạn đến hạn trả", 32, "21", 271126800000, 204885830243),
+    ("other_short_term_loans", "Vay từ bên khác", 32, "21", 3500000000, 29143663059),
+    ("current_finance_leases", "Nợ thuê tài chính", 32, "21", 0, 3337411684),  # Current column prints a dash.
+    ("long_term_bank_loans", "Vay dài hạn từ ngân hàng", 32, "21", 227414485669, 455740727612),
+    ("cash_and_equivalents", "Tiền và các khoản tương đương tiền", 5, "110", 1360001965980, 2626720406458),
+    ("cash", "Tiền", 5, "111", 1280789562019, 1589797640496),
+    ("cash_equivalents", "Các khoản tương đương tiền", 5, "112", 79212403961, 1036922765962),
+    ("term_deposits_outside_cash", "Tiền gửi có kỳ hạn", 25, "5", 3321456327298, 2255778992583),
+    ("short_term_held_to_maturity", "Đầu tư nắm giữ đến ngày đáo hạn ngắn hạn", 5, "123", 3923209519063, 2302061262746),
+    ("related_party_loan_assets", "Cho vay bên liên quan (Thuyết minh số 27)", 25, "5, 27", 47493169858, 46282270163),
+    ("operating_lease_under_one_year", "Dưới 1 năm", 43, "29", 12153540896, 22961281667),
+    ("operating_lease_one_to_five_years", "Từ 1 đến 5 năm", 43, "29", 28638777890, 59436345012),
+    ("operating_lease_over_five_years", "Trên 5 năm", 43, "29", 103888910158, 316846066570),
+    ("operating_lease_total_as_printed", "TỔNG CỘNG", 43, "29", 144681228943, 399243693249),
+)
+
+_PAN_GROUP_CASH_FLOWS = (
+    ("operating_cash_flow", "Lưu chuyển tiền thuần từ (sử dụng vào) hoạt động kinh doanh", 9, "20",
+     -619520988619, 5576732880830),
+    ("receivables_cash_movement", "Giảm (tăng) các khoản phải thu", 9, "09", -2803360221257, -1303643001296),
+    ("inventory_cash_movement", "Giảm (tăng) hàng tồn kho", 9, "10", -1099450415124, -655840408792),
+    ("payables_cash_movement", "(Giảm) tăng các khoản phải trả", 9, "11", 2319729336747, -745400699651),
+    ("trading_securities_cash_movement", "Giảm (tăng) chứng khoán kinh doanh", 9, "13", -466460826934, 7667901759001),
+    ("cash_interest_paid", "Tiền lãi vay đã trả", 9, "14", -177128822009, -372182762044),
+    ("investing_cash_flow", "Lưu chuyển tiền thuần từ (sử dụng vào) hoạt động đầu tư", 9, "30",
+     182463423039, -72894301681),
+    ("investments_recovered", "Tiền thu hồi đầu tư vốn vào đơn vị khác", 9, "26", 1591980276088, 60000000),
+    ("financing_cash_flow", "Lưu chuyển tiền thuần từ hoạt động tài chính", 10, "40", -832746795035, -5726222708023),
+    ("borrowing_proceeds", "Tiền thu từ đi vay", 10, "33", 6497790535131, 14380119803120),
+    ("principal_repaid", "Tiền trả nợ gốc vay", 10, "34", -6529121877286, -19729979502978),
+    ("dividends_paid", "Cổ tức đã trả", 10, "36", -801415452880, -376363008165),
+    ("net_cash_movement", "Lưu chuyển tiền thuần trong kỳ", 10, "50", -1269804360615, -222384128874),
+    ("cash_fx_translation", "Ảnh hưởng của thay đổi tỷ giá hối đoái quy đổi ngoại tệ", 10, "61", 3085920137, 0),
+)
+
+
+def _pan_risk_rows(rows, columns):
+    return [
+        {"metric": metric, "raw_label": label, "pdf_page": page, "line_or_note": anchor,
+         "values_vnd": dict(zip(columns, amounts, strict=True))}
+        for metric, label, page, anchor, *amounts in rows
+    ]
+
+
+def pan_consolidated_risk_consultation(*, pdf_bytes: bytes, separate_pdf_bytes: bytes, cutoff: str) -> dict[str, Any]:
+    """Project exact consolidated filing evidence for the existing offline PAN packet."""
+    if _sha(pdf_bytes) != PAN_Q3_SHA256:
+        raise ValueError("PAN_RETAINED_PDF_DOES_NOT_MATCH")
+    if _sha(separate_pdf_bytes) != PAN_SEPARATE_Q3_SHA256:
+        raise ValueError("PAN_SEPARATE_PDF_DOES_NOT_MATCH")
+    boundary = _parse_aware(cutoff)
+    if boundary is None:
+        raise ValueError("TIMEZONE_AWARE_CUTOFF_REQUIRED")
+    result = {
+        "status": "UNAVAILABLE", "knowledge_cutoff": cutoff,
+        "statement_basis": "CONSOLIDATED_STATEMENT", "research_use": "RESEARCH_ONLY",
+        "vote_effect": "NON_VOTING", "official_fact_admitted": False, "valuation_use": "CLOSED",
+        "reason_codes": ["REVIEW_AFTER_CONSULTATION_CUTOFF"], "observations": {},
+    }
+    if boundary < _parse_aware(PAN_CONSOLIDATED_RISK_REVIEWED_AT):
+        return result
+
+    income = {period: dict(zip(FOOT_CODES, values, strict=True)) for period, values in PAN_INCOME_COLUMNS.items()}
+    q3, prior_q3, ytd = (income[period] for period in ("2026-Q3", "2025-Q3", "2026-9M"))
+    result.update(
+        status="AVAILABLE", reason_codes=[], currency="VND", unit="VND",
+        source={
+            "filing": "061.26/PAN-CV", "exchange_attachment_id": "2508740", "ticker": "PAN",
+            "source_url": PAN_Q3_URL, "source_sha256": PAN_Q3_SHA256, "pdf_page_count": 43,
+            "evidence_layer": "VISUAL_READ_NOT_BYTE_NATIVE", "assurance": "UNAUDITED_INTERIM",
+            "issuer_publication_date": "2026-10-27", "publication_precision": "DATE_ONLY",
+            "publication_time": None, "publication_pdf_page": 1,
+            "knowledge_available_at": PAN_CONSOLIDATED_RISK_REVIEWED_AT,
+        },
+        observations={
+            "balance_instants": _pan_risk_rows(_PAN_GROUP_BALANCES, ("2026-09-30", "2025-12-31")),
+            "cash_flows": _pan_risk_rows((row[:-1] for row in _PAN_GROUP_CASH_FLOWS), ("2026-9M",)),
+            "quarter_income": _pan_risk_rows((
+                ("net_revenue", "Doanh thu thuần về bán hàng và cung cấp dịch vụ", 8, "10", q3["10"], prior_q3["10"]),
+                ("gross_profit", "Lợi nhuận gộp về bán hàng và cung cấp dịch vụ", 8, "20", q3["20"], prior_q3["20"]),
+                ("pretax_profit", "Tổng lợi nhuận kế toán trước thuế", 8, "50", q3["50"], prior_q3["50"]),
+                ("profit_after_tax", "Lợi nhuận sau thuế thu nhập doanh nghiệp", 8, "60", q3["60"], prior_q3["60"]),
+                ("parent_attributable_profit", "Phần thuộc về các cổ đông Công ty mẹ", 8, "61", q3["61"], prior_q3["61"]),
+                ("borrowing_cost", "Chi phí đi vay", 8, "24", 68947805908, 89130531403),
+                ("selling_expenses", "Chi phí bán hàng", 8, "25", 302650139617, 565376745666),
+                ("administrative_expenses", "Chi phí quản lý doanh nghiệp", 8, "26", 115064506289, 155760101874),
+                ("current_income_tax_expense", "Chi phí thuế TNDN hiện hành", 8, "51", q3["51"], prior_q3["51"]),
+                ("deferred_income_tax_expense", "Chi phí thuế TNDN hoãn lại", 8, "52", q3["52"], prior_q3["52"]),
+            ), ("2026-Q3", "2025-Q3")),
+            "nine_month_income_as_printed": _pan_risk_rows((
+                ("pretax_profit", "Tổng lợi nhuận kế toán trước thuế", 8, "50", ytd["50"], 848313443737),
+                ("profit_after_tax", "Lợi nhuận sau thuế thu nhập doanh nghiệp", 8, "60", ytd["60"], 724316240835),
+                ("borrowing_cost", "Chi phí đi vay", 8, "24", 162302211755, 342105543414),
+                ("interest_and_bond_issue_cost", "Chi phí lãi vay, phát hành trái phiếu", 36, "25", 162302211753, 342105543414),
+                ("subsidiary_disposal_gain", "Lãi thanh lý Công ty con", 36, "23.2", 561507166021, 0),
+            ), ("2026-9M", "2025-9M")),
+        },
+        excluded_cash_flow_comparator={
+            "comparison_eligible": False, "reason_code": "PRINTED_CASH_FLOW_PERIOD_CONFLICT",
+            "printed_duration_months": 3,
+            "rows": _pan_risk_rows(
+                ((*row[:4], row[-1]) for row in _PAN_GROUP_CASH_FLOWS), ("2025-09-30_AS_PRINTED",)
+            ),
+        },
+        separate_funding_reconciliation={
+            "as_of": "2026-09-30", "currency": "VND", "principal_pdf_page": 34,
+            "separate_source_sha256": PAN_SEPARATE_Q3_SHA256, "separate_source_url": PAN_SEPARATE_Q3_URL,
+            "consolidation_policy_pdf_page": 20, "statement_basis": "SEPARATE_STATEMENT",
+            "basis": "Separate Note 25 names five lenders with non-zero principal. Each is listed as a "
+                     "consolidated subsidiary. The intra-group elimination policy applies to these balances. "
+                     "The elimination journal and the subsidiaries' underlying external funding remain unverified.",
+            "principal_by_named_lender": [
+                {"lender": lender, "principal_vnd": principal, "group_roster_pdf_page": page}
+                for lender, principal, page in (
+                    ("Công ty Cổ phần Thực phẩm PAN", 872840000000, 12),
+                    ("Công ty Cổ phần PAN Farm", 232152383562, 12),
+                    ("Công ty Cổ phần Giống cây trồng miền Nam", 87000000000, 15),
+                    ("Công ty Cổ phần Khử trùng Việt Nam", 250000000000, 14),
+                    ("Công ty Cổ phần PAN - Hulic", 14000000000, 14),
+                )
+            ],
+        },
+        evidence_limits=[
+            {"pdf_pages": [8, 9, 10, 19], "issue": "The cash-flow comparison says three months in 2025, but the "
+             "column includes opening-year cash and matches nine-month PBT. Preserve the comparative as printed, "
+             "exclude it from period comparisons, and leave standalone Q3 2026 cash flows unavailable."},
+            {"pdf_pages": [18, 19], "issue": "The balance comparatives are carried from the audited 2025 "
+             "year-end accounts. Changes in consolidation perimeter and 2026 accounting presentation limit "
+             "like-for-like comparisons."},
+            {"pdf_pages": [8, 36, 43], "issue": "Keep the existing 2026 nine-month income cross-foot rejection. "
+             "Printed PAT differs by VND 1 from parent plus non-controlling profit, borrowing cost differs by VND 2 "
+             "from Note 25, and the Note 29 operating lease total differs by VND 1 from its buckets."},
+            {"pdf_pages": [5, 25, 38], "issue": "Cash equivalents are bank deposits of up to three months original "
+             "maturity. Code 123 includes the term-deposit line and other held-to-maturity assets. Note 27's "
+             "related-party balance is a loan asset, including accrued interest. Cash accessibility, pledges, "
+             "early withdrawal rights and the timing of deposit maturities remain unverified."},
+            {"pdf_pages": [7, 32, 43], "issue": "Note 21 reports the current portion and bank/other categories. "
+             "The instrument-level maturity and security schedule remains unavailable. Note 29 operating lease "
+             "commitments are separate from finance lease liabilities."},
+        ],
+        interpretation=[
+            {"pdf_pages": [5, 7, 25, 32], "inference": "Debt migrated toward short maturities and cash coverage "
+             "weakened. Term deposits are a potential buffer subject to accessibility and maturity."},
+            {"pdf_pages": [8, 9, 10], "inference": "Positive nine-month earnings coexist with operating cash "
+             "outflow. Receivables and inventory absorbed cash, partly offset by payables. Large reported debt "
+             "proceeds and principal payments indicate frequent funding turnover. Their net does not reconcile "
+             "the change in debt stocks without a perimeter and non-cash movement bridge."},
+            {"pdf_pages": [8, 18, 36, 43], "inference": "The nine-month subsidiary disposal gain materially "
+             "lifts reported PBT. The signed report records Bibica and Bibica Capital leaving the group on March 27. "
+             "The disposal gain is pretax. Q3 profit increased alongside lower sales and gross profit, lower "
+             "selling and administrative expenses, lower borrowing costs and a smaller tax charge. Management "
+             "cites gains in selected operating segments and better parent financial results. The evidence does "
+             "not establish recurring earnings."},
+            {"pdf_pages": [20, 32, 37, 38], "inference": "The filing eliminates intra-group balances on consolidation. "
+             "The separate-statement related-party liability and consolidated borrowing categories answer distinct "
+             "questions. Neither Note 21 nor Note 27 provides a lender-level elimination bridge. The difference "
+             "between parent and group borrowing balances has no elimination attribution."},
+        ],
+        funding_questions=[
+            "Which borrowings mature in the next 30, 90 and 180 days by entity and lender, and which facilities are committed or secured?",
+            "Which deposits are unencumbered, withdrawable and transferable within the group before each maturity?",
+            "What are the renewal and repayment terms of the five intra-group lines, and do the lending subsidiaries rely on external funding to support them?",
+            "How do disposals, other non-cash movements and financing proceeds bridge opening to closing group debt?",
+            "Can PAN confirm the period of the 2025 cash-flow comparator and provide standalone Q3 cash flows and a like-for-like earnings bridge?",
+        ],
+    )
+    return result
+
+
 def pan_consolidated_statement_shadow(*, pdf_bytes: bytes, separate_pdf_bytes: bytes | None = None) -> dict[str, Any]:
     """Materialize display-only observations for the exact visually reviewed filing."""
     if _sha(pdf_bytes) != PAN_Q3_SHA256:
