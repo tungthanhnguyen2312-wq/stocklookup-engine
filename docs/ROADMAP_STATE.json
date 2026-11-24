@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 283,
+    "revision": 284,
     "history": [
       {
         "operation": "INIT",
@@ -7560,6 +7560,17 @@
         "agent": "Claude",
         "observed_head": "cceb5cc776fb182d6234cea1c813d0a276b5697b",
         "revision": 283
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "NATIVE_LANE_SCOPE_CORRECTIVE_20261124",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive 2026-11-24 (Claude resumes HL): activate bounded native scope-amendment lane; executor Antigravity Desktop (Gemini) job HL-20261124-AGAPP-03 as sole writer in the exact worktree; Claude reviews. Needed because #284/#286/#287 rebases onto main 2233dc22 require lane base/lease amendment. No authority/release/Production effect.",
+        "agent": "Claude",
+        "observed_head": "324d72862a08564b61602bdef37b866e75ecab86",
+        "revision": 284
       }
     ],
     "lanes": [
@@ -12457,7 +12468,7 @@
           "roadmap-scope-regression",
           "hosted-producer-ci"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -12472,6 +12483,14 @@
             "to_agent": "Claude",
             "checkpoint": null,
             "owner_note": "Owner directive 2026-11-24 'CLAUDE RESUMES HEAD LEADER': Codex quota exhausted; Claude is sole Head Leader again. Transfer the three exact in-flight lanes Codex->Claude preserving scope, states, checkpoints, leases, history and unrelated WIP. Codex becomes optional executor only. No Production/runtime/deploy/publish/authority effect; no merge authorization."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "NATIVE_LANE_SCOPE_CORRECTIVE_20261124",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-11-24 (Claude resumes HL): activate bounded native scope-amendment lane; executor Antigravity Desktop (Gemini) job HL-20261124-AGAPP-03 as sole writer in the exact worktree; Claude reviews. Needed because #284/#286/#287 rebases onto main 2233dc22 require lane base/lease amendment. No authority/release/Production effect."
           }
         ]
       }
