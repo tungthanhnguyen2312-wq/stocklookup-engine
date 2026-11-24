@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 285,
+    "revision": 286,
     "history": [
       {
         "operation": "INIT",
@@ -7582,6 +7582,76 @@
         "agent": "Claude",
         "observed_head": "2b15a308029db25ee824869a7cb462e4f5961458",
         "revision": 285
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+        "expected_revision": 285,
+        "coordinator_head": "9c17c2215024c639fd4886bc6f49486560c349b2",
+        "lane_head": "0ec6c4148161c310f50711ae984c7b5be174e202",
+        "before": {
+          "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
+          "allowed_paths": [
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/official_document_qualification.py",
+            "stocklookup_core/evidence/official_document_acquisition.py",
+            "stocklookup_core/evidence/financial_row_identity.py",
+            "stocklookup_core/financial/financial_analysis_engine_v2.py",
+            "official_financial_filing_evidence.py",
+            "official_financial_period_identity.py",
+            "tools/run_dual_reader_transcription_admission.py",
+            "tools/ingest_reader_transcriptions.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/test_financial_flow_semantics_ttm_bridge.py",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/dual_reader_reviewed_transcription_v1_contract.md",
+            "config/architecture_dependency_baseline.json",
+            "config/official_source_registry.json",
+            "config/owner_daily_capacity_qualification.json",
+            "config/repository_layout.json",
+            "docs/CAPABILITIES.md"
+          ],
+          "shared_paths": [
+            "config/architecture_dependency_baseline.json",
+            "config/official_source_registry.json",
+            "config/owner_daily_capacity_qualification.json",
+            "config/repository_layout.json",
+            "docs/CAPABILITIES.md"
+          ]
+        },
+        "after": {
+          "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
+          "allowed_paths": [
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/official_document_qualification.py",
+            "stocklookup_core/evidence/official_document_acquisition.py",
+            "stocklookup_core/evidence/financial_row_identity.py",
+            "stocklookup_core/financial/financial_analysis_engine_v2.py",
+            "official_financial_filing_evidence.py",
+            "official_financial_period_identity.py",
+            "tools/run_dual_reader_transcription_admission.py",
+            "tools/ingest_reader_transcriptions.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/test_financial_flow_semantics_ttm_bridge.py",
+            "docs/dual_reader_reviewed_transcription_v1_contract.md",
+            "config/architecture_dependency_baseline.json",
+            "config/official_source_registry.json",
+            "config/repository_layout.json",
+            "docs/CAPABILITIES.md"
+          ],
+          "shared_paths": [
+            "config/architecture_dependency_baseline.json",
+            "config/official_source_registry.json",
+            "config/repository_layout.json",
+            "docs/CAPABILITIES.md"
+          ]
+        },
+        "owner_note": "Owner 2026-11-24 ~22:55 approved ('Yes, move the lease'): one use of PR #288's Head-Leader-reviewed CLI. Release Decision2 lane's unused lease on config/owner_daily_capacity_qualification.json + tests/test_owner_daily_host_preflight.py (unchanged since lane base 7c8b1e35) so PR #288 can carry its mandatory capacity-receipt corrective. Lease returns to Decision2 via the same operation when its pins are refreshed. No authority effect.",
+        "agent": "Claude",
+        "observed_head": "9c17c2215024c639fd4886bc6f49486560c349b2",
+        "revision": 286
       }
     ],
     "lanes": [
@@ -12345,18 +12415,15 @@
           "tests/test_dual_reader_transcription.py",
           "tests/test_official_document_acquisition.py",
           "tests/test_financial_flow_semantics_ttm_bridge.py",
-          "tests/test_owner_daily_host_preflight.py",
           "docs/dual_reader_reviewed_transcription_v1_contract.md",
           "config/architecture_dependency_baseline.json",
           "config/official_source_registry.json",
-          "config/owner_daily_capacity_qualification.json",
           "config/repository_layout.json",
           "docs/CAPABILITIES.md"
         ],
         "shared_paths": [
           "config/architecture_dependency_baseline.json",
           "config/official_source_registry.json",
-          "config/owner_daily_capacity_qualification.json",
           "config/repository_layout.json",
           "docs/CAPABILITIES.md"
         ],
@@ -12403,6 +12470,71 @@
             "to_agent": "Claude",
             "checkpoint": null,
             "owner_note": "Owner directive 2026-11-24 'CLAUDE RESUMES HEAD LEADER': Codex quota exhausted; Claude is sole Head Leader again. Transfer the three exact in-flight lanes Codex->Claude preserving scope, states, checkpoints, leases, history and unrelated WIP. Codex becomes optional executor only. No Production/runtime/deploy/publish/authority effect; no merge authorization."
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
+              "allowed_paths": [
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/official_document_qualification.py",
+                "stocklookup_core/evidence/official_document_acquisition.py",
+                "stocklookup_core/evidence/financial_row_identity.py",
+                "stocklookup_core/financial/financial_analysis_engine_v2.py",
+                "official_financial_filing_evidence.py",
+                "official_financial_period_identity.py",
+                "tools/run_dual_reader_transcription_admission.py",
+                "tools/ingest_reader_transcriptions.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/test_financial_flow_semantics_ttm_bridge.py",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/dual_reader_reviewed_transcription_v1_contract.md",
+                "config/architecture_dependency_baseline.json",
+                "config/official_source_registry.json",
+                "config/owner_daily_capacity_qualification.json",
+                "config/repository_layout.json",
+                "docs/CAPABILITIES.md"
+              ],
+              "shared_paths": [
+                "config/architecture_dependency_baseline.json",
+                "config/official_source_registry.json",
+                "config/owner_daily_capacity_qualification.json",
+                "config/repository_layout.json",
+                "docs/CAPABILITIES.md"
+              ]
+            },
+            "after": {
+              "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
+              "allowed_paths": [
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/official_document_qualification.py",
+                "stocklookup_core/evidence/official_document_acquisition.py",
+                "stocklookup_core/evidence/financial_row_identity.py",
+                "stocklookup_core/financial/financial_analysis_engine_v2.py",
+                "official_financial_filing_evidence.py",
+                "official_financial_period_identity.py",
+                "tools/run_dual_reader_transcription_admission.py",
+                "tools/ingest_reader_transcriptions.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/test_financial_flow_semantics_ttm_bridge.py",
+                "docs/dual_reader_reviewed_transcription_v1_contract.md",
+                "config/architecture_dependency_baseline.json",
+                "config/official_source_registry.json",
+                "config/repository_layout.json",
+                "docs/CAPABILITIES.md"
+              ],
+              "shared_paths": [
+                "config/architecture_dependency_baseline.json",
+                "config/official_source_registry.json",
+                "config/repository_layout.json",
+                "docs/CAPABILITIES.md"
+              ]
+            },
+            "coordinator_head": "9c17c2215024c639fd4886bc6f49486560c349b2",
+            "lane_head": "0ec6c4148161c310f50711ae984c7b5be174e202",
+            "owner_note": "Owner 2026-11-24 ~22:55 approved ('Yes, move the lease'): one use of PR #288's Head-Leader-reviewed CLI. Release Decision2 lane's unused lease on config/owner_daily_capacity_qualification.json + tests/test_owner_daily_host_preflight.py (unchanged since lane base 7c8b1e35) so PR #288 can carry its mandatory capacity-receipt corrective. Lease returns to Decision2 via the same operation when its pins are refreshed. No authority effect."
           }
         ]
       },
