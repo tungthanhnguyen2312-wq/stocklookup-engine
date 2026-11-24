@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 282,
+    "revision": 283,
     "history": [
       {
         "operation": "INIT",
@@ -7529,6 +7529,37 @@
         "agent": "Codex",
         "observed_head": "c28bdc1ff87bec2483a8d4e6e03b0b212b87459a",
         "revision": 282
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Codex",
+        "to_agent": "Claude",
+        "expected_revision": 282,
+        "coordinator_head": "cceb5cc776fb182d6234cea1c813d0a276b5697b",
+        "successor_lanes": [
+          {
+            "milestone_id": "DECISION1_PARENT_PROFIT_CI_CORRECTIVE_20261124",
+            "state": "ACTIVE",
+            "checkpoint": null,
+            "head": "4cad3884989ea440c531950423a330c5058eccb3"
+          },
+          {
+            "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+            "state": "ACTIVE",
+            "checkpoint": null,
+            "head": "68041777b021b337bb8f4bc2c9e00fc7a9dc2ce0"
+          },
+          {
+            "milestone_id": "NATIVE_LANE_SCOPE_CORRECTIVE_20261124",
+            "state": "ADMITTED",
+            "checkpoint": null,
+            "head": "2233dc22322c5c5cfa106864f0df5be22742760f"
+          }
+        ],
+        "owner_note": "Owner directive 2026-11-24 'CLAUDE RESUMES HEAD LEADER': Codex quota exhausted; Claude is sole Head Leader again. Transfer the three exact in-flight lanes Codex->Claude preserving scope, states, checkpoints, leases, history and unrelated WIP. Codex becomes optional executor only. No Production/runtime/deploy/publish/authority effect; no merge authorization.",
+        "agent": "Claude",
+        "observed_head": "cceb5cc776fb182d6234cea1c813d0a276b5697b",
+        "revision": 283
       }
     ],
     "lanes": [
@@ -12273,7 +12304,7 @@
       },
       {
         "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
-        "responsible_agent": "Codex",
+        "responsible_agent": "Claude",
         "branch": "feat/ttm-valuation-from-retained-interims-20261124",
         "worktree": "T:/StockLookup/scratch/codex-ttm-valuation-20261124",
         "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
@@ -12343,12 +12374,19 @@
             "to_agent": "Codex",
             "checkpoint": null,
             "owner_note": "Owner MASTER HEAD LEADER MANDATE V2 issued 2026-11-24 at operations-review/codex-head-leader-20261124/MASTER_HEAD_LEADER_MANDATE_V2.md: appoint Codex sole Head Leader successor to Claude; transfer exact active Decision2 lane, preserving scope, states, checkpoints, historical attribution, leases and all unrelated WIP. No Production/runtime/deploy/publish/authority effect. PR285 merge separately authorized only after current exact-head checks and review pass."
+          },
+          {
+            "operation": "INTEGRATION_OWNER_TRANSFER",
+            "from_agent": "Codex",
+            "to_agent": "Claude",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-11-24 'CLAUDE RESUMES HEAD LEADER': Codex quota exhausted; Claude is sole Head Leader again. Transfer the three exact in-flight lanes Codex->Claude preserving scope, states, checkpoints, leases, history and unrelated WIP. Codex becomes optional executor only. No Production/runtime/deploy/publish/authority effect; no merge authorization."
           }
         ]
       },
       {
         "milestone_id": "DECISION1_PARENT_PROFIT_CI_CORRECTIVE_20261124",
-        "responsible_agent": "Codex",
+        "responsible_agent": "Claude",
         "branch": "feat/parent-attributable-headline-pe-20261124",
         "worktree": "T:/StockLookup/scratch/codex-decision1-pe-20261124",
         "base_sha": "b2afdd5848b1de4ad2249f2e054a69f795fd1c85",
@@ -12383,12 +12421,19 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner continuation: repair current PR286 CI within exact three-test-file scope; no source/shared/Production changes, preserve negative parent-profit qualification cases."
+          },
+          {
+            "operation": "INTEGRATION_OWNER_TRANSFER",
+            "from_agent": "Codex",
+            "to_agent": "Claude",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-11-24 'CLAUDE RESUMES HEAD LEADER': Codex quota exhausted; Claude is sole Head Leader again. Transfer the three exact in-flight lanes Codex->Claude preserving scope, states, checkpoints, leases, history and unrelated WIP. Codex becomes optional executor only. No Production/runtime/deploy/publish/authority effect; no merge authorization."
           }
         ]
       },
       {
         "milestone_id": "NATIVE_LANE_SCOPE_CORRECTIVE_20261124",
-        "responsible_agent": "Codex",
+        "responsible_agent": "Claude",
         "branch": "fix/native-lane-scope-corrective-20261124",
         "worktree": "T:/StockLookup/scratch/native-lane-scope-corrective-20261124",
         "base_sha": "2233dc22322c5c5cfa106864f0df5be22742760f",
@@ -12420,10 +12465,18 @@
           "note": "Owner Continuation Directive requires resolve PR287 file scope via legitimate native lane/lease mechanism. Bounded implementation in existing CLI only: exact revision+HEAD+before/after scope amendment preserving owner, checkpoint, state, all protected/frozen/overlap validation and native atomic CAS. No orchestrator/framework, no numerical/source authority, no release/merge/Production grant. A separately reviewed PR is required before using new behavior on live coordinator.",
           "integration_agent": "Codex"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "INTEGRATION_OWNER_TRANSFER",
+            "from_agent": "Codex",
+            "to_agent": "Claude",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-11-24 'CLAUDE RESUMES HEAD LEADER': Codex quota exhausted; Claude is sole Head Leader again. Transfer the three exact in-flight lanes Codex->Claude preserving scope, states, checkpoints, leases, history and unrelated WIP. Codex becomes optional executor only. No Production/runtime/deploy/publish/authority effect; no merge authorization."
+          }
+        ]
       }
     ],
-    "integration_agent": "Codex",
+    "integration_agent": "Claude",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -12510,6 +12563,12 @@
         "to_agent": "Codex",
         "revision": 279,
         "owner_note": "Owner MASTER HEAD LEADER MANDATE V2 issued 2026-11-24 at operations-review/codex-head-leader-20261124/MASTER_HEAD_LEADER_MANDATE_V2.md: appoint Codex sole Head Leader successor to Claude; transfer exact active Decision2 lane, preserving scope, states, checkpoints, historical attribution, leases and all unrelated WIP. No Production/runtime/deploy/publish/authority effect. PR285 merge separately authorized only after current exact-head checks and review pass."
+      },
+      {
+        "from_agent": "Codex",
+        "to_agent": "Claude",
+        "revision": 283,
+        "owner_note": "Owner directive 2026-11-24 'CLAUDE RESUMES HEAD LEADER': Codex quota exhausted; Claude is sole Head Leader again. Transfer the three exact in-flight lanes Codex->Claude preserving scope, states, checkpoints, leases, history and unrelated WIP. Codex becomes optional executor only. No Production/runtime/deploy/publish/authority effect; no merge authorization."
       }
     ]
   }
