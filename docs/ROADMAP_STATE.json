@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 281,
+    "revision": 282,
     "history": [
       {
         "operation": "INIT",
@@ -7521,6 +7521,14 @@
         "agent": "Codex",
         "observed_head": "20b542e55ba06357361e9a6611059f5c85b5a478",
         "revision": 281
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "NATIVE_LANE_SCOPE_CORRECTIVE_20261124",
+        "owner_note": "Owner Continuation Directive requires resolve PR287 file scope via legitimate native lane/lease mechanism. Bounded implementation in existing CLI only: exact revision+HEAD+before/after scope amendment preserving owner, checkpoint, state, all protected/frozen/overlap validation and native atomic CAS. No orchestrator/framework, no numerical/source authority, no release/merge/Production grant. A separately reviewed PR is required before using new behavior on live coordinator.",
+        "agent": "Codex",
+        "observed_head": "c28bdc1ff87bec2483a8d4e6e03b0b212b87459a",
+        "revision": 282
       }
     ],
     "lanes": [
@@ -12377,6 +12385,42 @@
             "owner_note": "Owner continuation: repair current PR286 CI within exact three-test-file scope; no source/shared/Production changes, preserve negative parent-profit qualification cases."
           }
         ]
+      },
+      {
+        "milestone_id": "NATIVE_LANE_SCOPE_CORRECTIVE_20261124",
+        "responsible_agent": "Codex",
+        "branch": "fix/native-lane-scope-corrective-20261124",
+        "worktree": "T:/StockLookup/scratch/native-lane-scope-corrective-20261124",
+        "base_sha": "2233dc22322c5c5cfa106864f0df5be22742760f",
+        "domain": "native-exact-lane-scope-corrective",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "roadmap_execution_state.py",
+          "tools/stocklookup_roadmap.py",
+          "tests/test_roadmap_execution_state.py",
+          "docs/parallel_domain_development_control_plane_v1_contract.md"
+        ],
+        "shared_paths": [
+          "roadmap_execution_state.py",
+          "tools/stocklookup_roadmap.py"
+        ],
+        "lease_note": "Codex integration owner exact-file lease for bounded native scope amendment, preserving all existing safety checks and CAS writer. Needed to repair PR287 scope under Owner continuation; no runtime/source authority or release grant.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "roadmap-scope-regression",
+          "hosted-producer-ci"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner Continuation Directive requires resolve PR287 file scope via legitimate native lane/lease mechanism. Bounded implementation in existing CLI only: exact revision+HEAD+before/after scope amendment preserving owner, checkpoint, state, all protected/frozen/overlap validation and native atomic CAS. No orchestrator/framework, no numerical/source authority, no release/merge/Production grant. A separately reviewed PR is required before using new behavior on live coordinator.",
+          "integration_agent": "Codex"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Codex",
