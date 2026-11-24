@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 294,
+    "revision": 295,
     "history": [
       {
         "operation": "INIT",
@@ -7825,6 +7825,17 @@
         "agent": "Claude",
         "observed_head": "9a58eaee9fe7a4fa264f6cee60ea9c1556e505b9",
         "revision": 294
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION1_PARENT_PROFIT_CI_CORRECTIVE_20261124",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "4cad3884989ea440c531950423a330c5058eccb3",
+        "owner_note": "Fixture corrective complete at 4cad3884 (172 pass); integrated into PR #286 via DECISION1_PR286_MAIN_INTEGRATION_20261125.",
+        "agent": "Claude",
+        "observed_head": "8371dbaecbbcc6fbf4eb3994292e2376a49cbd77",
+        "revision": 295
       }
     ],
     "lanes": [
@@ -12798,8 +12809,8 @@
           "parent-profit-fixture-regressions",
           "hosted-producer-ci"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "4cad3884989ea440c531950423a330c5058eccb3",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -12821,6 +12832,14 @@
             "to_agent": "Claude",
             "checkpoint": null,
             "owner_note": "Owner directive 2026-11-24 'CLAUDE RESUMES HEAD LEADER': Codex quota exhausted; Claude is sole Head Leader again. Transfer the three exact in-flight lanes Codex->Claude preserving scope, states, checkpoints, leases, history and unrelated WIP. Codex becomes optional executor only. No Production/runtime/deploy/publish/authority effect; no merge authorization."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION1_PARENT_PROFIT_CI_CORRECTIVE_20261124",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "4cad3884989ea440c531950423a330c5058eccb3",
+            "owner_note": "Fixture corrective complete at 4cad3884 (172 pass); integrated into PR #286 via DECISION1_PR286_MAIN_INTEGRATION_20261125."
           }
         ]
       },
