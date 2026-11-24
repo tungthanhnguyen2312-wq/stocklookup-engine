@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 284,
+    "revision": 285,
     "history": [
       {
         "operation": "INIT",
@@ -7571,6 +7571,17 @@
         "agent": "Claude",
         "observed_head": "324d72862a08564b61602bdef37b866e75ecab86",
         "revision": 284
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "NATIVE_LANE_SCOPE_CORRECTIVE_20261124",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "edc912432bc6aede417ebe0a70c2a64a2c3c0273",
+        "owner_note": "Scope amendment implemented by Antigravity AGAPP-03, reviewed by Claude; 54 roadmap tests pass (HL rerun) + 149 architecture/control-plane; pushed as PR #288; awaiting hosted CI and Owner merge authorization.",
+        "agent": "Claude",
+        "observed_head": "2b15a308029db25ee824869a7cb462e4f5961458",
+        "revision": 285
       }
     ],
     "lanes": [
@@ -12468,8 +12479,8 @@
           "roadmap-scope-regression",
           "hosted-producer-ci"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "edc912432bc6aede417ebe0a70c2a64a2c3c0273",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -12491,6 +12502,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner directive 2026-11-24 (Claude resumes HL): activate bounded native scope-amendment lane; executor Antigravity Desktop (Gemini) job HL-20261124-AGAPP-03 as sole writer in the exact worktree; Claude reviews. Needed because #284/#286/#287 rebases onto main 2233dc22 require lane base/lease amendment. No authority/release/Production effect."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "NATIVE_LANE_SCOPE_CORRECTIVE_20261124",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "edc912432bc6aede417ebe0a70c2a64a2c3c0273",
+            "owner_note": "Scope amendment implemented by Antigravity AGAPP-03, reviewed by Claude; 54 roadmap tests pass (HL rerun) + 149 architecture/control-plane; pushed as PR #288; awaiting hosted CI and Owner merge authorization."
           }
         ]
       }
