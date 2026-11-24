@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 276,
+    "revision": 278,
     "history": [
       {
         "operation": "INIT",
@@ -7464,6 +7464,25 @@
         "agent": "Claude",
         "observed_head": "52a75270b5c68238f0d46d148600c5044d002a2d",
         "revision": 276
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+        "owner_note": "Owner AUTHORIZATION DECISION 2 IMPLEMENTATION 2026-11-24: Owner approves activating a Producer lane for DUAL_READER_REVIEWED_TRANSCRIPTION (Decision 2, 8 conditions) and delegating to Codex to continue HOL-12B; Claude performs activation as integration owner. Feature-branch push and PR allowed; no merge, deploy, Production or authority promotion. Production frozen for 25/11 warm acceptance.",
+        "agent": "Claude",
+        "observed_head": "92b53f8d760e164bed130e4fa8873deb3a5ddb62",
+        "revision": 277
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner AUTHORIZATION DECISION 2 IMPLEMENTATION 2026-11-24: activate lane; Codex executes HOL-12C as Claude's delegate in the lane worktree.",
+        "agent": "Claude",
+        "observed_head": "92b53f8d760e164bed130e4fa8873deb3a5ddb62",
+        "revision": 278
       }
     ],
     "lanes": [
@@ -12203,6 +12222,74 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "a41913297bafbf83d9070844b2279bf2680189fa",
             "owner_note": "R3 checkpoint a4191329: carry-forward byte-identical (SHA256SUMS); focused hermetic regression 6609 passed / 0 failed on identical tree; Action Center + layout 77 passed; activation waits for first qualified live T: Daily"
+          }
+        ]
+      },
+      {
+        "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+        "responsible_agent": "Claude",
+        "branch": "feat/ttm-valuation-from-retained-interims-20261124",
+        "worktree": "T:/StockLookup/scratch/codex-ttm-valuation-20261124",
+        "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
+        "domain": "dual-reader-reviewed-transcription-evidence-tier",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "stocklookup_core/evidence/official_document_qualification.py",
+          "stocklookup_core/evidence/official_document_acquisition.py",
+          "stocklookup_core/evidence/financial_row_identity.py",
+          "stocklookup_core/financial/financial_analysis_engine_v2.py",
+          "official_financial_filing_evidence.py",
+          "official_financial_period_identity.py",
+          "tools/run_dual_reader_transcription_admission.py",
+          "tools/ingest_reader_transcriptions.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_official_document_acquisition.py",
+          "tests/test_financial_flow_semantics_ttm_bridge.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "docs/dual_reader_reviewed_transcription_v1_contract.md",
+          "config/architecture_dependency_baseline.json",
+          "config/official_source_registry.json",
+          "config/owner_daily_capacity_qualification.json",
+          "config/repository_layout.json",
+          "docs/CAPABILITIES.md"
+        ],
+        "shared_paths": [
+          "config/architecture_dependency_baseline.json",
+          "config/official_source_registry.json",
+          "config/owner_daily_capacity_qualification.json",
+          "config/repository_layout.json",
+          "docs/CAPABILITIES.md"
+        ],
+        "dependencies": [],
+        "provides": {
+          "dual_reader_reviewed_transcription_tier": "v1"
+        },
+        "consumes": {},
+        "required_checks": [
+          "dual-reader-focused",
+          "ttm-bridge-and-valuation-regression",
+          "architecture-ratchet-and-layout",
+          "pins-and-e4-digest",
+          "hosted-producer-ci"
+        ],
+        "lease_note": "Integration owner Claude holds exact leases on shared config/docs for Decision 2: official_source_registry (hose/hnx financial-statement document classes), owner_daily_capacity pins/E4 digest, architecture/layout baselines for the new evidence module, CAPABILITIES entry. Implementation is executed by Codex as Claude's delegate via tools/hl_delegate_codex.sh in this lane worktree only; Claude does not write concurrently (single writer at a time) and commits after review.",
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner AUTHORIZATION DECISION 2 IMPLEMENTATION 2026-11-24: Owner approves activating a Producer lane for DUAL_READER_REVIEWED_TRANSCRIPTION (Decision 2, 8 conditions) and delegating to Codex to continue HOL-12B; Claude performs activation as integration owner. Feature-branch push and PR allowed; no merge, deploy, Production or authority promotion. Production frozen for 25/11 warm acceptance.",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner AUTHORIZATION DECISION 2 IMPLEMENTATION 2026-11-24: activate lane; Codex executes HOL-12C as Claude's delegate in the lane worktree."
           }
         ]
       }
