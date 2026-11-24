@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 293,
+    "revision": 294,
     "history": [
       {
         "operation": "INIT",
@@ -7814,6 +7814,17 @@
         "agent": "Claude",
         "observed_head": "945dee7a5fb2473ccba2a88c7b769878f3e8c1a9",
         "revision": 293
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION1_PR286_MAIN_INTEGRATION_20261125",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "e31e560b12612ae4898f9f6ab3e1cb4a620bc3bc",
+        "owner_note": "AGAPP-10 fixes reviewed by Claude (receipt pin of offline replay tool in #286 corrective; lossless compaction of DAILY_PIPELINE/ROADMAP_CURRENT, +1,077 B headroom). 369 passed locally (1 sandbox CIM probe env failure). Pushed to PR #286 branch; hosted CI pending.",
+        "agent": "Claude",
+        "observed_head": "9a58eaee9fe7a4fa264f6cee60ea9c1556e505b9",
+        "revision": 294
       }
     ],
     "lanes": [
@@ -12966,8 +12977,8 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Integration owner Claude holds exact leases for PR #286's main-integration follow-up only (Owner merge chain 2026-11-25): pin the PR's offline replay tool in its own capacity corrective, and compact ACTIVE_SET docs that no other lane leases (ACTIVE_STATE is leased by a Codex VRE lane, CAPABILITIES by Decision 2). Base is the pure merge commit of PR #286 onto main 5b09040e. No runtime/authority/Production effect.",
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "e31e560b12612ae4898f9f6ab3e1cb4a620bc3bc",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -12982,6 +12993,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Activate; executor Antigravity (AGAPP-10) as sole writer."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION1_PR286_MAIN_INTEGRATION_20261125",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "e31e560b12612ae4898f9f6ab3e1cb4a620bc3bc",
+            "owner_note": "AGAPP-10 fixes reviewed by Claude (receipt pin of offline replay tool in #286 corrective; lossless compaction of DAILY_PIPELINE/ROADMAP_CURRENT, +1,077 B headroom). 369 passed locally (1 sandbox CIM probe env failure). Pushed to PR #286 branch; hosted CI pending."
           }
         ]
       }
