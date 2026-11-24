@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 292,
+    "revision": 293,
     "history": [
       {
         "operation": "INIT",
@@ -7803,6 +7803,17 @@
         "agent": "Claude",
         "observed_head": "6c160b3f0bab24ea72bb57aa428ddb510aff55e7",
         "revision": 292
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION1_PR286_MAIN_INTEGRATION_20261125",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Activate; executor Antigravity (AGAPP-10) as sole writer.",
+        "agent": "Claude",
+        "observed_head": "945dee7a5fb2473ccba2a88c7b769878f3e8c1a9",
+        "revision": 293
       }
     ],
     "lanes": [
@@ -12955,7 +12966,7 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Integration owner Claude holds exact leases for PR #286's main-integration follow-up only (Owner merge chain 2026-11-25): pin the PR's offline replay tool in its own capacity corrective, and compact ACTIVE_SET docs that no other lane leases (ACTIVE_STATE is leased by a Codex VRE lane, CAPABILITIES by Decision 2). Base is the pure merge commit of PR #286 onto main 5b09040e. No runtime/authority/Production effect.",
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -12963,7 +12974,16 @@
           "note": "Owner merge chain 2026-11-25 (#288 -> #286 -> #284 -> #287). Exact lane for PR #286's main-integration follow-up on top of the pure merge commit f8c09bbb (Antigravity AGAPP-08): pin PR #286's offline replay tool in its own capacity corrective; compact unleased ACTIVE_SET docs by >= 813 bytes without information loss. Executor Antigravity; Claude reviews.",
           "integration_agent": "Claude"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION1_PR286_MAIN_INTEGRATION_20261125",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Activate; executor Antigravity (AGAPP-10) as sole writer."
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
