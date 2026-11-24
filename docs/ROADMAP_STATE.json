@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 279,
+    "revision": 281,
     "history": [
       {
         "operation": "INIT",
@@ -7502,6 +7502,25 @@
         "agent": "Codex",
         "observed_head": "32ad3147f1f466735ade4cc0d236b6bc3eb18bd0",
         "revision": 279
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DECISION1_PARENT_PROFIT_CI_CORRECTIVE_20261124",
+        "owner_note": "Owner Continuation Directive 2026-11-24 explicitly authorizes repairing CI PR286 under Master Mandate V2. Bounded correction of existing Decision1 test fixtures only, no new capability/milestone program. Three exact disjoint test paths, preserving negative missing-parent cases and semantics; no source or shared-file lease, no merge or Production authority.",
+        "agent": "Codex",
+        "observed_head": "20b542e55ba06357361e9a6611059f5c85b5a478",
+        "revision": 280
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION1_PARENT_PROFIT_CI_CORRECTIVE_20261124",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner continuation: repair current PR286 CI within exact three-test-file scope; no source/shared/Production changes, preserve negative parent-profit qualification cases.",
+        "agent": "Codex",
+        "observed_head": "20b542e55ba06357361e9a6611059f5c85b5a478",
+        "revision": 281
       }
     ],
     "lanes": [
@@ -12316,6 +12335,46 @@
             "to_agent": "Codex",
             "checkpoint": null,
             "owner_note": "Owner MASTER HEAD LEADER MANDATE V2 issued 2026-11-24 at operations-review/codex-head-leader-20261124/MASTER_HEAD_LEADER_MANDATE_V2.md: appoint Codex sole Head Leader successor to Claude; transfer exact active Decision2 lane, preserving scope, states, checkpoints, historical attribution, leases and all unrelated WIP. No Production/runtime/deploy/publish/authority effect. PR285 merge separately authorized only after current exact-head checks and review pass."
+          }
+        ]
+      },
+      {
+        "milestone_id": "DECISION1_PARENT_PROFIT_CI_CORRECTIVE_20261124",
+        "responsible_agent": "Codex",
+        "branch": "feat/parent-attributable-headline-pe-20261124",
+        "worktree": "T:/StockLookup/scratch/codex-decision1-pe-20261124",
+        "base_sha": "b2afdd5848b1de4ad2249f2e054a69f795fd1c85",
+        "domain": "decision1-parent-profit-test-fixtures",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "tests/test_current_valuation_opportunity_integration.py",
+          "tests/test_investment_decision_workspace_projection.py",
+          "tests/test_mva_provider_share_proxy.py"
+        ],
+        "shared_paths": [],
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "parent-profit-fixture-regressions",
+          "hosted-producer-ci"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner Continuation Directive 2026-11-24 explicitly authorizes repairing CI PR286 under Master Mandate V2. Bounded correction of existing Decision1 test fixtures only, no new capability/milestone program. Three exact disjoint test paths, preserving negative missing-parent cases and semantics; no source or shared-file lease, no merge or Production authority.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION1_PARENT_PROFIT_CI_CORRECTIVE_20261124",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner continuation: repair current PR286 CI within exact three-test-file scope; no source/shared/Production changes, preserve negative parent-profit qualification cases."
           }
         ]
       }
