@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 291,
+    "revision": 292,
     "history": [
       {
         "operation": "INIT",
@@ -7795,6 +7795,14 @@
         "agent": "Claude",
         "observed_head": "cd81e3ebffd5a2637e83dabd5120ac9c8ef25f17",
         "revision": 291
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DECISION1_PR286_MAIN_INTEGRATION_20261125",
+        "owner_note": "Owner merge chain 2026-11-25 (#288 -> #286 -> #284 -> #287). Exact lane for PR #286's main-integration follow-up on top of the pure merge commit f8c09bbb (Antigravity AGAPP-08): pin PR #286's offline replay tool in its own capacity corrective; compact unleased ACTIVE_SET docs by >= 813 bytes without information loss. Executor Antigravity; Claude reviews.",
+        "agent": "Claude",
+        "observed_head": "6c160b3f0bab24ea72bb57aa428ddb510aff55e7",
+        "revision": 292
       }
     ],
     "lanes": [
@@ -12918,6 +12926,44 @@
           }
         ],
         "release_sha": "5b09040ef49239dd5e5ca3d41d1f649015e10e16"
+      },
+      {
+        "milestone_id": "DECISION1_PR286_MAIN_INTEGRATION_20261125",
+        "responsible_agent": "Claude",
+        "branch": "integ/pr286-main-20261125",
+        "worktree": "T:/StockLookup/scratch/integ-pr286-main-20261125",
+        "base_sha": "f8c09bbbc36787ae65af410127f74bc7793ed1e1",
+        "domain": "decision1-parent-pe-main-integration",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py",
+          "docs/DAILY_PIPELINE.md",
+          "docs/ROADMAP_CURRENT.md"
+        ],
+        "shared_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "docs/DAILY_PIPELINE.md",
+          "docs/ROADMAP_CURRENT.md"
+        ],
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "pr286-transition-and-preflight-regression",
+          "active-control-plane-budget",
+          "hosted-producer-ci"
+        ],
+        "lease_note": "Integration owner Claude holds exact leases for PR #286's main-integration follow-up only (Owner merge chain 2026-11-25): pin the PR's offline replay tool in its own capacity corrective, and compact ACTIVE_SET docs that no other lane leases (ACTIVE_STATE is leased by a Codex VRE lane, CAPABILITIES by Decision 2). Base is the pure merge commit of PR #286 onto main 5b09040e. No runtime/authority/Production effect.",
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner merge chain 2026-11-25 (#288 -> #286 -> #284 -> #287). Exact lane for PR #286's main-integration follow-up on top of the pure merge commit f8c09bbb (Antigravity AGAPP-08): pin PR #286's offline replay tool in its own capacity corrective; compact unleased ACTIVE_SET docs by >= 813 bytes without information loss. Executor Antigravity; Claude reviews.",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
