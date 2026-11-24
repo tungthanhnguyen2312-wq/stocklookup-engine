@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 287,
+    "revision": 288,
     "history": [
       {
         "operation": "INIT",
@@ -7663,6 +7663,47 @@
         "agent": "Claude",
         "observed_head": "841572b9054f54d509c065199819cb12ee7fce99",
         "revision": 287
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "NATIVE_LANE_SCOPE_CORRECTIVE_20261124",
+        "expected_revision": 287,
+        "coordinator_head": "3181265681c4f89bda14ff21ee02990e7f39aace",
+        "lane_head": "edc912432bc6aede417ebe0a70c2a64a2c3c0273",
+        "before": {
+          "base_sha": "2233dc22322c5c5cfa106864f0df5be22742760f",
+          "allowed_paths": [
+            "roadmap_execution_state.py",
+            "tools/stocklookup_roadmap.py",
+            "tests/test_roadmap_execution_state.py",
+            "docs/parallel_domain_development_control_plane_v1_contract.md"
+          ],
+          "shared_paths": [
+            "roadmap_execution_state.py",
+            "tools/stocklookup_roadmap.py"
+          ]
+        },
+        "after": {
+          "base_sha": "2233dc22322c5c5cfa106864f0df5be22742760f",
+          "allowed_paths": [
+            "roadmap_execution_state.py",
+            "tools/stocklookup_roadmap.py",
+            "tests/test_roadmap_execution_state.py",
+            "docs/parallel_domain_development_control_plane_v1_contract.md",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py"
+          ],
+          "shared_paths": [
+            "roadmap_execution_state.py",
+            "tools/stocklookup_roadmap.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py"
+          ]
+        },
+        "owner_note": "Owner-approved lease move (2026-11-24 'Yes, move the lease'): grant config/owner_daily_capacity_qualification.json + tests/test_owner_daily_host_preflight.py to the scope-corrective lane for PR #288's capacity-receipt corrective only. No authority effect.",
+        "agent": "Claude",
+        "observed_head": "3181265681c4f89bda14ff21ee02990e7f39aace",
+        "revision": 288
       }
     ],
     "lanes": [
@@ -12608,11 +12649,15 @@
           "roadmap_execution_state.py",
           "tools/stocklookup_roadmap.py",
           "tests/test_roadmap_execution_state.py",
-          "docs/parallel_domain_development_control_plane_v1_contract.md"
+          "docs/parallel_domain_development_control_plane_v1_contract.md",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py"
         ],
         "shared_paths": [
           "roadmap_execution_state.py",
-          "tools/stocklookup_roadmap.py"
+          "tools/stocklookup_roadmap.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py"
         ],
         "lease_note": "Codex integration owner exact-file lease for bounded native scope amendment, preserving all existing safety checks and CAS writer. Needed to repair PR287 scope under Owner continuation; no runtime/source authority or release grant.",
         "dependencies": [],
@@ -12661,6 +12706,42 @@
             "to": "ACTIVE",
             "checkpoint": "edc912432bc6aede417ebe0a70c2a64a2c3c0273",
             "owner_note": "Reopen to add the mandatory capacity-receipt corrective for PR #288 (CI focused tier: roadmap_execution_state.py / tools/stocklookup_roadmap.py are pinned in config/owner_daily_capacity_qualification.json)."
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "2233dc22322c5c5cfa106864f0df5be22742760f",
+              "allowed_paths": [
+                "roadmap_execution_state.py",
+                "tools/stocklookup_roadmap.py",
+                "tests/test_roadmap_execution_state.py",
+                "docs/parallel_domain_development_control_plane_v1_contract.md"
+              ],
+              "shared_paths": [
+                "roadmap_execution_state.py",
+                "tools/stocklookup_roadmap.py"
+              ]
+            },
+            "after": {
+              "base_sha": "2233dc22322c5c5cfa106864f0df5be22742760f",
+              "allowed_paths": [
+                "roadmap_execution_state.py",
+                "tools/stocklookup_roadmap.py",
+                "tests/test_roadmap_execution_state.py",
+                "docs/parallel_domain_development_control_plane_v1_contract.md",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py"
+              ],
+              "shared_paths": [
+                "roadmap_execution_state.py",
+                "tools/stocklookup_roadmap.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py"
+              ]
+            },
+            "coordinator_head": "3181265681c4f89bda14ff21ee02990e7f39aace",
+            "lane_head": "edc912432bc6aede417ebe0a70c2a64a2c3c0273",
+            "owner_note": "Owner-approved lease move (2026-11-24 'Yes, move the lease'): grant config/owner_daily_capacity_qualification.json + tests/test_owner_daily_host_preflight.py to the scope-corrective lane for PR #288's capacity-receipt corrective only. No authority effect."
           }
         ]
       }
