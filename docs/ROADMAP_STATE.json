@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 278,
+    "revision": 279,
     "history": [
       {
         "operation": "INIT",
@@ -7483,6 +7483,25 @@
         "agent": "Claude",
         "observed_head": "92b53f8d760e164bed130e4fa8873deb3a5ddb62",
         "revision": 278
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Claude",
+        "to_agent": "Codex",
+        "expected_revision": 278,
+        "coordinator_head": "32ad3147f1f466735ade4cc0d236b6bc3eb18bd0",
+        "successor_lanes": [
+          {
+            "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+            "state": "ACTIVE",
+            "checkpoint": null,
+            "head": "7c8b1e353298b74e9c2497345e9eacb27f739021"
+          }
+        ],
+        "owner_note": "Owner MASTER HEAD LEADER MANDATE V2 issued 2026-11-24 at operations-review/codex-head-leader-20261124/MASTER_HEAD_LEADER_MANDATE_V2.md: appoint Codex sole Head Leader successor to Claude; transfer exact active Decision2 lane, preserving scope, states, checkpoints, historical attribution, leases and all unrelated WIP. No Production/runtime/deploy/publish/authority effect. PR285 merge separately authorized only after current exact-head checks and review pass.",
+        "agent": "Codex",
+        "observed_head": "32ad3147f1f466735ade4cc0d236b6bc3eb18bd0",
+        "revision": 279
       }
     ],
     "lanes": [
@@ -12227,7 +12246,7 @@
       },
       {
         "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
-        "responsible_agent": "Claude",
+        "responsible_agent": "Codex",
         "branch": "feat/ttm-valuation-from-retained-interims-20261124",
         "worktree": "T:/StockLookup/scratch/codex-ttm-valuation-20261124",
         "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
@@ -12290,11 +12309,18 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner AUTHORIZATION DECISION 2 IMPLEMENTATION 2026-11-24: activate lane; Codex executes HOL-12C as Claude's delegate in the lane worktree."
+          },
+          {
+            "operation": "INTEGRATION_OWNER_TRANSFER",
+            "from_agent": "Claude",
+            "to_agent": "Codex",
+            "checkpoint": null,
+            "owner_note": "Owner MASTER HEAD LEADER MANDATE V2 issued 2026-11-24 at operations-review/codex-head-leader-20261124/MASTER_HEAD_LEADER_MANDATE_V2.md: appoint Codex sole Head Leader successor to Claude; transfer exact active Decision2 lane, preserving scope, states, checkpoints, historical attribution, leases and all unrelated WIP. No Production/runtime/deploy/publish/authority effect. PR285 merge separately authorized only after current exact-head checks and review pass."
           }
         ]
       }
     ],
-    "integration_agent": "Claude",
+    "integration_agent": "Codex",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -12375,6 +12401,12 @@
         "to_agent": "Claude",
         "revision": 259,
         "owner_note": "Owner directive 2026-10-17 PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1: Owner appoints Claude Code High sole native integration owner (Codex to Claude) for this one analytical/product milestone: P0 portfolio monetary-unit corrective and qualified Action Center decision surface, tests, local commits, push/PR/CI and conditional normal merge only after the first qualified live T: Daily 2026-10-19. Exact revision258, clean coordinator 9db8a8f9, verified empty Codex in-flight inventory. Both Codex VRE COMPLETE_LOCAL lanes, checkpoints and leases unchanged. No Daily, production storage, evidence, launcher or authority change."
+      },
+      {
+        "from_agent": "Claude",
+        "to_agent": "Codex",
+        "revision": 279,
+        "owner_note": "Owner MASTER HEAD LEADER MANDATE V2 issued 2026-11-24 at operations-review/codex-head-leader-20261124/MASTER_HEAD_LEADER_MANDATE_V2.md: appoint Codex sole Head Leader successor to Claude; transfer exact active Decision2 lane, preserving scope, states, checkpoints, historical attribution, leases and all unrelated WIP. No Production/runtime/deploy/publish/authority effect. PR285 merge separately authorized only after current exact-head checks and review pass."
       }
     ]
   }
