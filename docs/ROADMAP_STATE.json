@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 290,
+    "revision": 291,
     "history": [
       {
         "operation": "INIT",
@@ -7726,6 +7726,75 @@
         "agent": "Claude",
         "observed_head": "b092042b0f2ebcafa086b8886a455f4e74c9dfed",
         "revision": 290
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+        "expected_revision": 290,
+        "coordinator_head": "cd81e3ebffd5a2637e83dabd5120ac9c8ef25f17",
+        "lane_head": "0ec6c4148161c310f50711ae984c7b5be174e202",
+        "before": {
+          "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
+          "allowed_paths": [
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/official_document_qualification.py",
+            "stocklookup_core/evidence/official_document_acquisition.py",
+            "stocklookup_core/evidence/financial_row_identity.py",
+            "stocklookup_core/financial/financial_analysis_engine_v2.py",
+            "official_financial_filing_evidence.py",
+            "official_financial_period_identity.py",
+            "tools/run_dual_reader_transcription_admission.py",
+            "tools/ingest_reader_transcriptions.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/test_financial_flow_semantics_ttm_bridge.py",
+            "docs/dual_reader_reviewed_transcription_v1_contract.md",
+            "config/architecture_dependency_baseline.json",
+            "config/official_source_registry.json",
+            "config/repository_layout.json",
+            "docs/CAPABILITIES.md"
+          ],
+          "shared_paths": [
+            "config/architecture_dependency_baseline.json",
+            "config/official_source_registry.json",
+            "config/repository_layout.json",
+            "docs/CAPABILITIES.md"
+          ]
+        },
+        "after": {
+          "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
+          "allowed_paths": [
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/official_document_qualification.py",
+            "stocklookup_core/evidence/official_document_acquisition.py",
+            "stocklookup_core/evidence/financial_row_identity.py",
+            "stocklookup_core/financial/financial_analysis_engine_v2.py",
+            "official_financial_filing_evidence.py",
+            "official_financial_period_identity.py",
+            "tools/run_dual_reader_transcription_admission.py",
+            "tools/ingest_reader_transcriptions.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/test_financial_flow_semantics_ttm_bridge.py",
+            "docs/dual_reader_reviewed_transcription_v1_contract.md",
+            "config/architecture_dependency_baseline.json",
+            "config/official_source_registry.json",
+            "config/repository_layout.json",
+            "docs/CAPABILITIES.md",
+            "official_financial_ocr_table_evidence.py",
+            "tests/test_official_ocr_layout_proof.py"
+          ],
+          "shared_paths": [
+            "config/architecture_dependency_baseline.json",
+            "config/official_source_registry.json",
+            "config/repository_layout.json",
+            "docs/CAPABILITIES.md"
+          ]
+        },
+        "owner_note": "Owner merge chain 2026-11-25: add official_financial_ocr_table_evidence.py + tests/test_official_ocr_layout_proof.py to Decision2 so the qualification -> PDF builder backward edge can be removed by registration from the OCR fallback owner (ratchet-clean per AGAPP-09 analysis), fail-closed when unregistered. No baseline edit.",
+        "agent": "Claude",
+        "observed_head": "cd81e3ebffd5a2637e83dabd5120ac9c8ef25f17",
+        "revision": 291
       }
     ],
     "lanes": [
@@ -12493,7 +12562,9 @@
           "config/architecture_dependency_baseline.json",
           "config/official_source_registry.json",
           "config/repository_layout.json",
-          "docs/CAPABILITIES.md"
+          "docs/CAPABILITIES.md",
+          "official_financial_ocr_table_evidence.py",
+          "tests/test_official_ocr_layout_proof.py"
         ],
         "shared_paths": [
           "config/architecture_dependency_baseline.json",
@@ -12609,6 +12680,70 @@
             "coordinator_head": "9c17c2215024c639fd4886bc6f49486560c349b2",
             "lane_head": "0ec6c4148161c310f50711ae984c7b5be174e202",
             "owner_note": "Owner 2026-11-24 ~22:55 approved ('Yes, move the lease'): one use of PR #288's Head-Leader-reviewed CLI. Release Decision2 lane's unused lease on config/owner_daily_capacity_qualification.json + tests/test_owner_daily_host_preflight.py (unchanged since lane base 7c8b1e35) so PR #288 can carry its mandatory capacity-receipt corrective. Lease returns to Decision2 via the same operation when its pins are refreshed. No authority effect."
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
+              "allowed_paths": [
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/official_document_qualification.py",
+                "stocklookup_core/evidence/official_document_acquisition.py",
+                "stocklookup_core/evidence/financial_row_identity.py",
+                "stocklookup_core/financial/financial_analysis_engine_v2.py",
+                "official_financial_filing_evidence.py",
+                "official_financial_period_identity.py",
+                "tools/run_dual_reader_transcription_admission.py",
+                "tools/ingest_reader_transcriptions.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/test_financial_flow_semantics_ttm_bridge.py",
+                "docs/dual_reader_reviewed_transcription_v1_contract.md",
+                "config/architecture_dependency_baseline.json",
+                "config/official_source_registry.json",
+                "config/repository_layout.json",
+                "docs/CAPABILITIES.md"
+              ],
+              "shared_paths": [
+                "config/architecture_dependency_baseline.json",
+                "config/official_source_registry.json",
+                "config/repository_layout.json",
+                "docs/CAPABILITIES.md"
+              ]
+            },
+            "after": {
+              "base_sha": "7c8b1e353298b74e9c2497345e9eacb27f739021",
+              "allowed_paths": [
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/official_document_qualification.py",
+                "stocklookup_core/evidence/official_document_acquisition.py",
+                "stocklookup_core/evidence/financial_row_identity.py",
+                "stocklookup_core/financial/financial_analysis_engine_v2.py",
+                "official_financial_filing_evidence.py",
+                "official_financial_period_identity.py",
+                "tools/run_dual_reader_transcription_admission.py",
+                "tools/ingest_reader_transcriptions.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/test_financial_flow_semantics_ttm_bridge.py",
+                "docs/dual_reader_reviewed_transcription_v1_contract.md",
+                "config/architecture_dependency_baseline.json",
+                "config/official_source_registry.json",
+                "config/repository_layout.json",
+                "docs/CAPABILITIES.md",
+                "official_financial_ocr_table_evidence.py",
+                "tests/test_official_ocr_layout_proof.py"
+              ],
+              "shared_paths": [
+                "config/architecture_dependency_baseline.json",
+                "config/official_source_registry.json",
+                "config/repository_layout.json",
+                "docs/CAPABILITIES.md"
+              ]
+            },
+            "coordinator_head": "cd81e3ebffd5a2637e83dabd5120ac9c8ef25f17",
+            "lane_head": "0ec6c4148161c310f50711ae984c7b5be174e202",
+            "owner_note": "Owner merge chain 2026-11-25: add official_financial_ocr_table_evidence.py + tests/test_official_ocr_layout_proof.py to Decision2 so the qualification -> PDF builder backward edge can be removed by registration from the OCR fallback owner (ratchet-clean per AGAPP-09 analysis), fail-closed when unregistered. No baseline edit."
           }
         ]
       },
