@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 322,
+    "revision": 323,
     "history": [
       {
         "operation": "INIT",
@@ -8443,6 +8443,49 @@
         "agent": "Claude",
         "observed_head": "d6eab9e7f7b841e64326e7308236c224395c8f59",
         "revision": 322
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+        "expected_revision": 322,
+        "coordinator_head": "83ba903e95e393aa4a3ac401aa0711fa0b230d68",
+        "lane_head": "90e72ff5e4130779a0c29df123f160766f63d338",
+        "before": {
+          "base_sha": "747e1964549021e273b03bed41b66adb1f7f679a",
+          "allowed_paths": [
+            "config/official_source_registry.json",
+            "tests/fixtures/e6_financial_boundary_baseline.json",
+            "tests/test_official_source_registry.py",
+            "tests/test_official_document_acquisition.py"
+          ],
+          "shared_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py"
+          ]
+        },
+        "after": {
+          "base_sha": "747e1964549021e273b03bed41b66adb1f7f679a",
+          "allowed_paths": [
+            "config/official_source_registry.json",
+            "tests/fixtures/e6_financial_boundary_baseline.json",
+            "tests/test_official_source_registry.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py"
+          ],
+          "shared_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py"
+          ]
+        },
+        "owner_note": "add E6 frozen-source amendment fixtures + transition verifier for the registry transition",
+        "agent": "Claude",
+        "observed_head": "83ba903e95e393aa4a3ac401aa0711fa0b230d68",
+        "revision": 323
       }
     ],
     "lanes": [
@@ -14314,11 +14357,17 @@
           "config/official_source_registry.json",
           "tests/fixtures/e6_financial_boundary_baseline.json",
           "tests/test_official_source_registry.py",
-          "tests/test_official_document_acquisition.py"
+          "tests/test_official_document_acquisition.py",
+          "tests/fixtures/frozen_source_reviewed_amendments.json",
+          "tests/fixtures/e2e3_frozen_sources.json",
+          "tools/verify_retention_reader_transition.py"
         ],
         "shared_paths": [
           "config/official_source_registry.json",
-          "tests/test_official_source_registry.py"
+          "tests/test_official_source_registry.py",
+          "tests/fixtures/frozen_source_reviewed_amendments.json",
+          "tests/fixtures/e2e3_frozen_sources.json",
+          "tools/verify_retention_reader_transition.py"
         ],
         "dependencies": [],
         "provides": {},
@@ -14344,6 +14393,44 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "activate for executor AGAPP-20"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "747e1964549021e273b03bed41b66adb1f7f679a",
+              "allowed_paths": [
+                "config/official_source_registry.json",
+                "tests/fixtures/e6_financial_boundary_baseline.json",
+                "tests/test_official_source_registry.py",
+                "tests/test_official_document_acquisition.py"
+              ],
+              "shared_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py"
+              ]
+            },
+            "after": {
+              "base_sha": "747e1964549021e273b03bed41b66adb1f7f679a",
+              "allowed_paths": [
+                "config/official_source_registry.json",
+                "tests/fixtures/e6_financial_boundary_baseline.json",
+                "tests/test_official_source_registry.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py"
+              ],
+              "shared_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py"
+              ]
+            },
+            "coordinator_head": "83ba903e95e393aa4a3ac401aa0711fa0b230d68",
+            "lane_head": "90e72ff5e4130779a0c29df123f160766f63d338",
+            "owner_note": "add E6 frozen-source amendment fixtures + transition verifier for the registry transition"
           }
         ]
       }
