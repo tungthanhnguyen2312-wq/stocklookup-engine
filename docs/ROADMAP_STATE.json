@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 296,
+    "revision": 297,
     "history": [
       {
         "operation": "INIT",
@@ -7905,6 +7905,17 @@
         "agent": "Claude",
         "observed_head": "acf7157f52ce0903cee28053732b067bf519fc56",
         "revision": 296
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION1_PR286_MAIN_INTEGRATION_20261125",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "e31e560b12612ae4898f9f6ab3e1cb4a620bc3bc",
+        "owner_note": "PR #286 merged at dbc85bb3934a356fcc9d605387524f4228448cbe under Owner merge-chain directive; post-merge CI 45512865499 success.",
+        "agent": "Claude",
+        "observed_head": "a125e5824f3b246026ca2d2993d78d3f8ba0b469",
+        "revision": 297
       }
     ],
     "lanes": [
@@ -13127,7 +13138,7 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Integration owner Claude holds exact leases for PR #286's main-integration follow-up only (Owner merge chain 2026-11-25): pin the PR's offline replay tool in its own capacity corrective, and compact ACTIVE_SET docs that no other lane leases (ACTIVE_STATE is leased by a Codex VRE lane, CAPABILITIES by Decision 2). Base is the pure merge commit of PR #286 onto main 5b09040e. No runtime/authority/Production effect.",
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "e31e560b12612ae4898f9f6ab3e1cb4a620bc3bc",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -13151,8 +13162,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "e31e560b12612ae4898f9f6ab3e1cb4a620bc3bc",
             "owner_note": "AGAPP-10 fixes reviewed by Claude (receipt pin of offline replay tool in #286 corrective; lossless compaction of DAILY_PIPELINE/ROADMAP_CURRENT, +1,077 B headroom). 369 passed locally (1 sandbox CIM probe env failure). Pushed to PR #286 branch; hosted CI pending."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION1_PR286_MAIN_INTEGRATION_20261125",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "e31e560b12612ae4898f9f6ab3e1cb4a620bc3bc",
+            "owner_note": "PR #286 merged at dbc85bb3934a356fcc9d605387524f4228448cbe under Owner merge-chain directive; post-merge CI 45512865499 success."
           }
-        ]
+        ],
+        "release_sha": "dbc85bb3934a356fcc9d605387524f4228448cbe"
       }
     ],
     "integration_agent": "Claude",
