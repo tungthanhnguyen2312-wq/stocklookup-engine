@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 318,
+    "revision": 319,
     "history": [
       {
         "operation": "INIT",
@@ -8405,6 +8405,14 @@
         "agent": "Claude",
         "observed_head": "f5008c0140f96185412f92bc2923d6bd5253fa3f",
         "revision": 318
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DECISION2_COVERAGE_POW_NVL_20261125",
+        "owner_note": "Owner task 5: Decision 2 admission expansion (POW, NVL) + CDX-02 follow-ups; Codex executor.",
+        "agent": "Claude",
+        "observed_head": "e716c585a346fc0c271469aa2cca6d8a56c5a958",
+        "revision": 319
       }
     ],
     "lanes": [
@@ -14213,6 +14221,47 @@
           }
         ],
         "release_sha": "6f780e0baa8d5eaa824d6bcc3594f391e55891c7"
+      },
+      {
+        "milestone_id": "DECISION2_COVERAGE_POW_NVL_20261125",
+        "responsible_agent": "Claude",
+        "branch": "feat/d2-coverage-pow-nvl-20261125",
+        "worktree": "T:/StockLookup/scratch/d2-coverage-pow-nvl-20261125",
+        "base_sha": "6f780e0baa8d5eaa824d6bcc3594f391e55891c7",
+        "domain": "decision2-coverage-expansion",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "tools/run_dual_reader_transcription_admission.py",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "stocklookup_core/evidence/official_ocr_layout_proof.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_run_dual_reader_transcription_admission.py",
+          "tests/test_official_ocr_layout_proof.py",
+          "docs/dual_reader_reviewed_transcription_v1_contract.md",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py"
+        ],
+        "shared_paths": [
+          "config/owner_daily_capacity_qualification.json"
+        ],
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "decision2-focused",
+          "capacity-preflight-regression",
+          "hosted-producer-ci"
+        ],
+        "lease_note": "Owner 2026-11-25 task 5 (governed acquisition + Decision 2 admission expansion to real P/E/P/S TTM): Claude (executor Codex CDX-08, sole writer) admits POW FY2025/2025-H1/2026-H1 and NVL 2025-H1/2026-H1 (+ FY2025) dual-reader pages via the existing seal tool, adds their issuer legal names / OCR layouts, and fixes CDX-02 findings 1 (yearless caption binding) and 2 (fact-local seal). Capacity corrective chained for pinned D2 files. No runtime/Daily/Production effect; merge needs Owner approval.",
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner task 5: Decision 2 admission expansion (POW, NVL) + CDX-02 follow-ups; Codex executor.",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
