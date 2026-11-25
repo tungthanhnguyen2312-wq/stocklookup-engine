@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 300,
+    "revision": 301,
     "history": [
       {
         "operation": "INIT",
@@ -7946,6 +7946,70 @@
         "agent": "Claude",
         "observed_head": "0da9a3f7d672128ebf2e51671aaa9dc95881305d",
         "revision": 300
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "VSDC_KNOWN_BY_PR284_MAIN_INTEGRATION_20261125",
+        "expected_revision": 300,
+        "coordinator_head": "10e73542c4211ae0fec373ab571400c52d907bbc",
+        "lane_head": "c38299504054a5673f0f469f7f3761d99def4e1d",
+        "before": {
+          "base_sha": "caa97e44b8b3fbaae9fa85b61aab43dd7f2b8ee6",
+          "allowed_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
+            "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt",
+            "tests/test_vsdc_hose_share_events.py",
+            "docs/CAPABILITIES.md",
+            "AGENTS.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "tests/test_vsdc_notice_retention_replay.py",
+            "tests/test_parent_attributable_pe_source_transition.py",
+            "tests/fixtures/parent_attributable_pe_source_transition_v1.json",
+            "tests/fixtures/vsdc_valuation_parent_pe_successor_transition_v1.json"
+          ],
+          "shared_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "docs/CAPABILITIES.md",
+            "AGENTS.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
+            "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt"
+          ]
+        },
+        "after": {
+          "base_sha": "caa97e44b8b3fbaae9fa85b61aab43dd7f2b8ee6",
+          "allowed_paths": [
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
+            "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt",
+            "tests/test_vsdc_hose_share_events.py",
+            "docs/CAPABILITIES.md",
+            "AGENTS.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "tests/test_vsdc_notice_retention_replay.py",
+            "tests/test_parent_attributable_pe_source_transition.py",
+            "tests/fixtures/parent_attributable_pe_source_transition_v1.json",
+            "tests/fixtures/vsdc_valuation_parent_pe_successor_transition_v1.json"
+          ],
+          "shared_paths": [
+            "docs/CAPABILITIES.md",
+            "AGENTS.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
+            "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt"
+          ]
+        },
+        "owner_note": "Owner 2026-11-25 approved option B (dormant-lane release corrective). #284 parks its capacity entry (af504f6f, reverted at c3829950) and releases the capacity pair so the corrective lane can carry its mandatory receipt entry; #284 re-chains after the corrective merges.",
+        "agent": "Claude",
+        "observed_head": "10e73542c4211ae0fec373ab571400c52d907bbc",
+        "revision": 301
       }
     ],
     "lanes": [
@@ -13222,8 +13286,6 @@
         "domain": "vsdc-known-by-main-integration",
         "mode": "IMPLEMENTATION",
         "allowed_paths": [
-          "config/owner_daily_capacity_qualification.json",
-          "tests/test_owner_daily_host_preflight.py",
           "tools/verify_retention_reader_transition.py",
           "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
           "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt",
@@ -13238,7 +13300,6 @@
           "tests/fixtures/vsdc_valuation_parent_pe_successor_transition_v1.json"
         ],
         "shared_paths": [
-          "config/owner_daily_capacity_qualification.json",
           "docs/CAPABILITIES.md",
           "AGENTS.md",
           "docs/DAILY_PIPELINE.md",
@@ -13271,6 +13332,65 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Activate; executor Antigravity AGAPP-13 sole writer."
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "caa97e44b8b3fbaae9fa85b61aab43dd7f2b8ee6",
+              "allowed_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
+                "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt",
+                "tests/test_vsdc_hose_share_events.py",
+                "docs/CAPABILITIES.md",
+                "AGENTS.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "tests/test_vsdc_notice_retention_replay.py",
+                "tests/test_parent_attributable_pe_source_transition.py",
+                "tests/fixtures/parent_attributable_pe_source_transition_v1.json",
+                "tests/fixtures/vsdc_valuation_parent_pe_successor_transition_v1.json"
+              ],
+              "shared_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "docs/CAPABILITIES.md",
+                "AGENTS.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
+                "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt"
+              ]
+            },
+            "after": {
+              "base_sha": "caa97e44b8b3fbaae9fa85b61aab43dd7f2b8ee6",
+              "allowed_paths": [
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
+                "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt",
+                "tests/test_vsdc_hose_share_events.py",
+                "docs/CAPABILITIES.md",
+                "AGENTS.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "tests/test_vsdc_notice_retention_replay.py",
+                "tests/test_parent_attributable_pe_source_transition.py",
+                "tests/fixtures/parent_attributable_pe_source_transition_v1.json",
+                "tests/fixtures/vsdc_valuation_parent_pe_successor_transition_v1.json"
+              ],
+              "shared_paths": [
+                "docs/CAPABILITIES.md",
+                "AGENTS.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
+                "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt"
+              ]
+            },
+            "coordinator_head": "10e73542c4211ae0fec373ab571400c52d907bbc",
+            "lane_head": "c38299504054a5673f0f469f7f3761d99def4e1d",
+            "owner_note": "Owner 2026-11-25 approved option B (dormant-lane release corrective). #284 parks its capacity entry (af504f6f, reverted at c3829950) and releases the capacity pair so the corrective lane can carry its mandatory receipt entry; #284 re-chains after the corrective merges."
           }
         ]
       }
