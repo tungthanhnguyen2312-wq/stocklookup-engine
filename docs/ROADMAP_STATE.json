@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 298,
+    "revision": 299,
     "history": [
       {
         "operation": "INIT",
@@ -7927,6 +7927,14 @@
         "agent": "Claude",
         "observed_head": "00be59ceb9a846eebf6616b41a870aa2f57588c1",
         "revision": 298
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "VSDC_KNOWN_BY_PR284_MAIN_INTEGRATION_20261125",
+        "owner_note": "Owner merge chain 2026-11-25. Exact lane for PR #284 main-integration correctives on top of merge commit caa97e44 (AGAPP-12). Executor Antigravity; Claude reviews. Flag stays OFF.",
+        "agent": "Claude",
+        "observed_head": "fcc042bbf61bc5719ae800079d3760cf88cd5c84",
+        "revision": 299
       }
     ],
     "lanes": [
@@ -13193,6 +13201,58 @@
           }
         ],
         "release_sha": "dbc85bb3934a356fcc9d605387524f4228448cbe"
+      },
+      {
+        "milestone_id": "VSDC_KNOWN_BY_PR284_MAIN_INTEGRATION_20261125",
+        "responsible_agent": "Claude",
+        "branch": "integ/pr284-main-20261125",
+        "worktree": "T:/StockLookup/scratch/integ-pr284-main-20261125",
+        "base_sha": "caa97e44b8b3fbaae9fa85b61aab43dd7f2b8ee6",
+        "domain": "vsdc-known-by-main-integration",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
+          "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt",
+          "tests/test_vsdc_hose_share_events.py",
+          "docs/CAPABILITIES.md",
+          "AGENTS.md",
+          "docs/DAILY_PIPELINE.md",
+          "docs/ROADMAP_CURRENT.md",
+          "tests/test_vsdc_notice_retention_replay.py",
+          "tests/test_parent_attributable_pe_source_transition.py",
+          "tests/fixtures/parent_attributable_pe_source_transition_v1.json",
+          "tests/fixtures/vsdc_valuation_parent_pe_successor_transition_v1.json"
+        ],
+        "shared_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "docs/CAPABILITIES.md",
+          "AGENTS.md",
+          "docs/DAILY_PIPELINE.md",
+          "docs/ROADMAP_CURRENT.md",
+          "tests/fixtures/official_source_registry_vsdc_flag_source_transition_v1.json",
+          "tests/fixtures/official_source_registry_vsdc_flag_v1_sources/config/official_source_registry.json.txt"
+        ],
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "pr284-e6-registry-transition-and-vsdc-regression",
+          "active-control-plane-budget-and-capabilities",
+          "hosted-producer-ci"
+        ],
+        "lease_note": "Integration owner Claude holds exact leases for PR #284's main-integration corrective only (Owner merge chain 2026-11-25): reconstruct the default-OFF VSDC feature-flag source transition of the protected official source registry without editing the registry, chain the capacity receipt, repair the VSDC capability block format, and compact unleased ACTIVE_SET docs (docs/ACTIVE_STATE.md is leased by a dormant Codex lane and is NOT edited). Feature flag stays OFF; no runtime/authority/Production effect. Also re-base #284 flag-OFF byte-parity baselines and #286 transition pins onto the pre-#284 main revision (e31e560b) after the #286 merge.",
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner merge chain 2026-11-25. Exact lane for PR #284 main-integration correctives on top of merge commit caa97e44 (AGAPP-12). Executor Antigravity; Claude reviews. Flag stays OFF.",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
