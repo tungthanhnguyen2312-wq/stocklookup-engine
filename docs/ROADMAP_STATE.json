@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 325,
+    "revision": 326,
     "history": [
       {
         "operation": "INIT",
@@ -8508,6 +8508,55 @@
         "agent": "Claude",
         "observed_head": "c6020a1eb744fd5cbad9fa15eb97d9b2132d2c0a",
         "revision": 325
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+        "expected_revision": 325,
+        "coordinator_head": "115639c8a04f94fb430bc1b2a23496ed88820ddd",
+        "lane_head": "2490eb134031e659a9f707e3644b1e90db2f3228",
+        "before": {
+          "base_sha": "747e1964549021e273b03bed41b66adb1f7f679a",
+          "allowed_paths": [
+            "config/official_source_registry.json",
+            "tests/fixtures/e6_financial_boundary_baseline.json",
+            "tests/test_official_source_registry.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py"
+          ],
+          "shared_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py"
+          ]
+        },
+        "after": {
+          "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+          "allowed_paths": [
+            "config/official_source_registry.json",
+            "tests/fixtures/e6_financial_boundary_baseline.json",
+            "tests/test_official_source_registry.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py"
+          ],
+          "shared_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py"
+          ]
+        },
+        "owner_note": "Base-only amendment: registry lane rebased to main ab3b5072 after PR #290 release (capacity pair free)",
+        "agent": "Claude",
+        "observed_head": "115639c8a04f94fb430bc1b2a23496ed88820ddd",
+        "revision": 326
       }
     ],
     "lanes": [
@@ -14389,7 +14438,7 @@
         "responsible_agent": "Claude",
         "branch": "feat/acq-registry-coverage-expansion-20261125",
         "worktree": "T:/StockLookup/scratch/acq-registry-expansion-20261125",
-        "base_sha": "747e1964549021e273b03bed41b66adb1f7f679a",
+        "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
         "domain": "official-acquisition-coverage-expansion",
         "mode": "IMPLEMENTATION",
         "allowed_paths": [
@@ -14470,6 +14519,50 @@
             "coordinator_head": "83ba903e95e393aa4a3ac401aa0711fa0b230d68",
             "lane_head": "90e72ff5e4130779a0c29df123f160766f63d338",
             "owner_note": "add E6 frozen-source amendment fixtures + transition verifier for the registry transition"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "747e1964549021e273b03bed41b66adb1f7f679a",
+              "allowed_paths": [
+                "config/official_source_registry.json",
+                "tests/fixtures/e6_financial_boundary_baseline.json",
+                "tests/test_official_source_registry.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py"
+              ],
+              "shared_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py"
+              ]
+            },
+            "after": {
+              "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+              "allowed_paths": [
+                "config/official_source_registry.json",
+                "tests/fixtures/e6_financial_boundary_baseline.json",
+                "tests/test_official_source_registry.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py"
+              ],
+              "shared_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py"
+              ]
+            },
+            "coordinator_head": "115639c8a04f94fb430bc1b2a23496ed88820ddd",
+            "lane_head": "2490eb134031e659a9f707e3644b1e90db2f3228",
+            "owner_note": "Base-only amendment: registry lane rebased to main ab3b5072 after PR #290 release (capacity pair free)"
           }
         ]
       }
