@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 302,
+    "revision": 303,
     "history": [
       {
         "operation": "INIT",
@@ -8018,6 +8018,17 @@
         "agent": "Claude",
         "observed_head": "7624b3643f572caf394ab33fe46420b5fe335b50",
         "revision": 302
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DORMANT_LANE_RELEASE_CORRECTIVE_20261125",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Activate; Antigravity AGAPP-14 sole writer.",
+        "agent": "Claude",
+        "observed_head": "98a4b595741349b35947b267cfdaefc85a012ae2",
+        "revision": 303
       }
     ],
     "lanes": [
@@ -13432,7 +13443,7 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Owner 2026-11-25 approved option B: minimal native corrective allowing an Owner-authorized release (COMPLETE_LOCAL -> ABANDONED) of a dormant predecessor-agent lane with exact revision, lane identity, clean worktree at retained checkpoint; branch and commits preserved. Not a new lane framework. Capacity receipt re-pins the two control-plane files.",
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -13440,7 +13451,16 @@
           "note": "Owner 2026-11-25 'RELEASE DORMANT VRE LEASE' option B: minimal corrective for Owner-authorized release of a dormant COMPLETE_LOCAL predecessor lane; executor Antigravity AGAPP-14; merge authorized after Claude review + full CI.",
           "integration_agent": "Claude"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DORMANT_LANE_RELEASE_CORRECTIVE_20261125",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Activate; Antigravity AGAPP-14 sole writer."
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
