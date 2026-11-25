@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 314,
+    "revision": 318,
     "history": [
       {
         "operation": "INIT",
@@ -8361,6 +8361,50 @@
         "agent": "Claude",
         "observed_head": "7c375c367614d2609b0b7ad2babb94f06cd96881",
         "revision": 314
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_PR287_MAIN_INTEGRATION_20261125",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "67094867f1dcfe681f9a17a28f74ed28bb24597c",
+        "owner_note": "Claude reviewed CDX-03 transition/receipt, lossless ACTIVE_STATE relocation, PIL hermetic stub; CDX-02 review no blocker.",
+        "agent": "Claude",
+        "observed_head": "f5008c0140f96185412f92bc2923d6bd5253fa3f",
+        "revision": 315
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_PR287_MAIN_INTEGRATION_20261125",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "67094867f1dcfe681f9a17a28f74ed28bb24597c",
+        "owner_note": "PR #287 merged 6f780e0b; post-merge CI 45550408035 success",
+        "agent": "Claude",
+        "observed_head": "f5008c0140f96185412f92bc2923d6bd5253fa3f",
+        "revision": 316
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "bb13ec02387d26423a65d92330029c318cb64a17",
+        "owner_note": "D2 lane head bb13ec02 (AGAPP-17 assurance-page fix) reviewed by Claude; Codex CDX-02 independent review no blocker.",
+        "agent": "Claude",
+        "observed_head": "f5008c0140f96185412f92bc2923d6bd5253fa3f",
+        "revision": 317
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "bb13ec02387d26423a65d92330029c318cb64a17",
+        "owner_note": "Decision 2 lane content merged via PR #287 (6f780e0b); post-merge CI success",
+        "agent": "Claude",
+        "observed_head": "f5008c0140f96185412f92bc2923d6bd5253fa3f",
+        "revision": 318
       }
     ],
     "lanes": [
@@ -13163,8 +13207,8 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Integration owner Claude holds exact leases on shared config/docs for Decision 2: official_source_registry (hose/hnx financial-statement document classes), owner_daily_capacity pins/E4 digest, architecture/layout baselines for the new evidence module, CAPABILITIES entry. Implementation is executed by Codex as Claude's delegate via tools/hl_delegate_codex.sh in this lane worktree only; Claude does not write concurrently (single writer at a time) and commits after review.",
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "MERGED_RELEASED",
+        "checkpoint": "bb13ec02387d26423a65d92330029c318cb64a17",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -13386,8 +13430,25 @@
             "coordinator_head": "acf7157f52ce0903cee28053732b067bf519fc56",
             "lane_head": "2cbe52c68b238eb51b392e9e05cb46deb53494fe",
             "owner_note": "Owner merge chain #286 -> #284 -> #287: Decision2 parks its CAPABILITIES entry (patch retained) and releases docs/CAPABILITIES.md so the PR #284 integration lane can repair its VSDC capability block; lease returns to Decision2 after #284 merges."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "bb13ec02387d26423a65d92330029c318cb64a17",
+            "owner_note": "D2 lane head bb13ec02 (AGAPP-17 assurance-page fix) reviewed by Claude; Codex CDX-02 independent review no blocker."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_DUAL_READER_REVIEWED_TRANSCRIPTION_V1",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "bb13ec02387d26423a65d92330029c318cb64a17",
+            "owner_note": "Decision 2 lane content merged via PR #287 (6f780e0b); post-merge CI success"
           }
-        ]
+        ],
+        "release_sha": "6f780e0baa8d5eaa824d6bcc3594f391e55891c7"
       },
       {
         "milestone_id": "DECISION1_PARENT_PROFIT_CI_CORRECTIVE_20261124",
@@ -14005,8 +14066,8 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Integration owner Claude holds exact leases for PR #287's main-integration correctives only (Owner merge chain 2026-11-25): capacity pins for Decision 2 sources, frozen-source transition peel for official_financial_period_identity.py, lossless ACTIVE_STATE/ACTIVE_SET compaction, CAPABILITIES HOL-08 labels and re-application of the parked Decision 2 capability entry. Executor Codex. No runtime/authority/Production effect.",
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "MERGED_RELEASED",
+        "checkpoint": "67094867f1dcfe681f9a17a28f74ed28bb24597c",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -14133,8 +14194,25 @@
             "coordinator_head": "7c375c367614d2609b0b7ad2babb94f06cd96881",
             "lane_head": "995c0d8dec80165717c76082ce538dbe86190e03",
             "owner_note": "Hosted focused tier lacks Pillow (host-only OCR dependency): stub PIL in the NVL native-fallback fixture like fitz; test-only, no runtime effect."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_PR287_MAIN_INTEGRATION_20261125",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "67094867f1dcfe681f9a17a28f74ed28bb24597c",
+            "owner_note": "Claude reviewed CDX-03 transition/receipt, lossless ACTIVE_STATE relocation, PIL hermetic stub; CDX-02 review no blocker."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_PR287_MAIN_INTEGRATION_20261125",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "67094867f1dcfe681f9a17a28f74ed28bb24597c",
+            "owner_note": "PR #287 merged 6f780e0b; post-merge CI 45550408035 success"
           }
-        ]
+        ],
+        "release_sha": "6f780e0baa8d5eaa824d6bcc3594f391e55891c7"
       }
     ],
     "integration_agent": "Claude",
