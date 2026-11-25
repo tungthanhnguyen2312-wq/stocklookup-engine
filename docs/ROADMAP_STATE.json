@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 332,
+    "revision": 333,
     "history": [
       {
         "operation": "INIT",
@@ -8778,6 +8778,79 @@
         "agent": "Claude",
         "observed_head": "70a8aff73db6a8fc35752a508484b17485cb0070",
         "revision": 332
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+        "expected_revision": 332,
+        "coordinator_head": "7fbaf5a6f53133c24041f4929fd4619bbcbefc19",
+        "lane_head": "2490eb134031e659a9f707e3644b1e90db2f3228",
+        "before": {
+          "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+          "allowed_paths": [
+            "config/official_source_registry.json",
+            "tests/fixtures/e6_financial_boundary_baseline.json",
+            "tests/test_official_source_registry.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tests/fixtures/official_source_registry_issuer_coverage_manifest_transition_v1.json",
+            "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json"
+          ],
+          "shared_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tests/fixtures/official_source_registry_issuer_coverage_manifest_transition_v1.json",
+            "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json"
+          ]
+        },
+        "after": {
+          "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+          "allowed_paths": [
+            "config/official_source_registry.json",
+            "tests/fixtures/e6_financial_boundary_baseline.json",
+            "tests/test_official_source_registry.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tests/fixtures/official_source_registry_issuer_coverage_manifest_transition_v1.json",
+            "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json",
+            "tests/test_vsdc_hose_share_events.py",
+            "tests/test_official_source_registry_owner_promotion.py"
+          ],
+          "shared_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tests/fixtures/official_source_registry_issuer_coverage_manifest_transition_v1.json",
+            "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json",
+            "tests/test_vsdc_hose_share_events.py",
+            "tests/test_official_source_registry_owner_promotion.py"
+          ]
+        },
+        "owner_note": "Registry lane: retarget historical VSDC-flag and owner-promotion tests to the exact predecessor",
+        "agent": "Claude",
+        "observed_head": "7fbaf5a6f53133c24041f4929fd4619bbcbefc19",
+        "revision": 333
       }
     ],
     "lanes": [
@@ -14674,7 +14747,9 @@
           "tests/test_owner_daily_host_preflight.py",
           "tests/test_repository_layout_source_transition.py",
           "tests/fixtures/official_source_registry_issuer_coverage_manifest_transition_v1.json",
-          "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json"
+          "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json",
+          "tests/test_vsdc_hose_share_events.py",
+          "tests/test_official_source_registry_owner_promotion.py"
         ],
         "shared_paths": [
           "config/official_source_registry.json",
@@ -14686,7 +14761,9 @@
           "tests/test_owner_daily_host_preflight.py",
           "tests/test_repository_layout_source_transition.py",
           "tests/fixtures/official_source_registry_issuer_coverage_manifest_transition_v1.json",
-          "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json"
+          "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json",
+          "tests/test_vsdc_hose_share_events.py",
+          "tests/test_official_source_registry_owner_promotion.py"
         ],
         "dependencies": [],
         "provides": {},
@@ -14900,6 +14977,74 @@
             "coordinator_head": "9308a6653ad51955ccea97721db5cbf1c14a49f3",
             "lane_head": "2490eb134031e659a9f707e3644b1e90db2f3228",
             "owner_note": "Registry lane: exact e2e3 manifest peel fixtures + layout test historical wiring"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+              "allowed_paths": [
+                "config/official_source_registry.json",
+                "tests/fixtures/e6_financial_boundary_baseline.json",
+                "tests/test_official_source_registry.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tests/fixtures/official_source_registry_issuer_coverage_manifest_transition_v1.json",
+                "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json"
+              ],
+              "shared_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tests/fixtures/official_source_registry_issuer_coverage_manifest_transition_v1.json",
+                "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json"
+              ]
+            },
+            "after": {
+              "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+              "allowed_paths": [
+                "config/official_source_registry.json",
+                "tests/fixtures/e6_financial_boundary_baseline.json",
+                "tests/test_official_source_registry.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tests/fixtures/official_source_registry_issuer_coverage_manifest_transition_v1.json",
+                "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json",
+                "tests/test_vsdc_hose_share_events.py",
+                "tests/test_official_source_registry_owner_promotion.py"
+              ],
+              "shared_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tests/fixtures/official_source_registry_issuer_coverage_manifest_transition_v1.json",
+                "tests/fixtures/official_source_registry_issuer_coverage_e2e3_prior.json",
+                "tests/test_vsdc_hose_share_events.py",
+                "tests/test_official_source_registry_owner_promotion.py"
+              ]
+            },
+            "coordinator_head": "7fbaf5a6f53133c24041f4929fd4619bbcbefc19",
+            "lane_head": "2490eb134031e659a9f707e3644b1e90db2f3228",
+            "owner_note": "Registry lane: retarget historical VSDC-flag and owner-promotion tests to the exact predecessor"
           }
         ]
       },
