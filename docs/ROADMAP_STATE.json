@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 311,
+    "revision": 312,
     "history": [
       {
         "operation": "INIT",
@@ -8228,6 +8228,17 @@
         "agent": "Claude",
         "observed_head": "6204fbfe63f6e01545cf3661c9de37c51f326f0e",
         "revision": 311
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_PR287_MAIN_INTEGRATION_20261125",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Activate; Codex CDX-03 sole writer.",
+        "agent": "Claude",
+        "observed_head": "c5b39228d48ee2617202c5bd1ff78fce2ff8efc4",
+        "revision": 312
       }
     ],
     "lanes": [
@@ -13870,7 +13881,7 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Integration owner Claude holds exact leases for PR #287's main-integration correctives only (Owner merge chain 2026-11-25): capacity pins for Decision 2 sources, frozen-source transition peel for official_financial_period_identity.py, lossless ACTIVE_STATE/ACTIVE_SET compaction, CAPABILITIES HOL-08 labels and re-application of the parked Decision 2 capability entry. Executor Codex. No runtime/authority/Production effect.",
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -13878,7 +13889,16 @@
           "note": "Owner merge chain 2026-11-25 (#287 last). Exact lane on pure merge commit c058c7dd (Codex CDX-01 resolution). Executor Codex CDX-03; Claude reviews.",
           "integration_agent": "Claude"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_PR287_MAIN_INTEGRATION_20261125",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Activate; Codex CDX-03 sole writer."
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
