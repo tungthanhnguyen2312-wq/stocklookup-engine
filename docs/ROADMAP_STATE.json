@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 310,
+    "revision": 311,
     "history": [
       {
         "operation": "INIT",
@@ -8220,6 +8220,14 @@
         "agent": "Claude",
         "observed_head": "559d646fc43005cf29e0cdf99cf437753ab2d1d0",
         "revision": 310
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DECISION2_PR287_MAIN_INTEGRATION_20261125",
+        "owner_note": "Owner merge chain 2026-11-25 (#287 last). Exact lane on pure merge commit c058c7dd (Codex CDX-01 resolution). Executor Codex CDX-03; Claude reviews.",
+        "agent": "Claude",
+        "observed_head": "6204fbfe63f6e01545cf3661c9de37c51f326f0e",
+        "revision": 311
       }
     ],
     "lanes": [
@@ -13822,6 +13830,55 @@
           }
         ],
         "release_sha": "729b76d0ca6b19979ad38e466a361eb2158a0a96"
+      },
+      {
+        "milestone_id": "DECISION2_PR287_MAIN_INTEGRATION_20261125",
+        "responsible_agent": "Claude",
+        "branch": "integ/pr287-main-20261125",
+        "worktree": "T:/StockLookup/scratch/integ-pr287-main-20261125",
+        "base_sha": "c058c7ddae69104f6e3702e4ffbbbcd2e762b1a8",
+        "domain": "decision2-ttm-main-integration",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/official_financial_period_identity_source_transition_v1.json",
+          "tests/fixtures/official_financial_period_identity_v1_sources/official_financial_period_identity.py.txt",
+          "tests/test_official_financial_period_identity_transition.py",
+          "docs/ACTIVE_STATE.md",
+          "docs/CAPABILITIES.md",
+          "AGENTS.md",
+          "docs/DAILY_PIPELINE.md",
+          "docs/ROADMAP_CURRENT.md"
+        ],
+        "shared_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/CAPABILITIES.md",
+          "AGENTS.md",
+          "docs/DAILY_PIPELINE.md",
+          "docs/ROADMAP_CURRENT.md"
+        ],
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "pr287-capacity-e6-transition-regression",
+          "active-control-plane-budget-and-capabilities",
+          "decision2-focused",
+          "hosted-producer-ci"
+        ],
+        "lease_note": "Integration owner Claude holds exact leases for PR #287's main-integration correctives only (Owner merge chain 2026-11-25): capacity pins for Decision 2 sources, frozen-source transition peel for official_financial_period_identity.py, lossless ACTIVE_STATE/ACTIVE_SET compaction, CAPABILITIES HOL-08 labels and re-application of the parked Decision 2 capability entry. Executor Codex. No runtime/authority/Production effect.",
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner merge chain 2026-11-25 (#287 last). Exact lane on pure merge commit c058c7dd (Codex CDX-01 resolution). Executor Codex CDX-03; Claude reviews.",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
