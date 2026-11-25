@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 312,
+    "revision": 313,
     "history": [
       {
         "operation": "INIT",
@@ -8239,6 +8239,66 @@
         "agent": "Claude",
         "observed_head": "c5b39228d48ee2617202c5bd1ff78fce2ff8efc4",
         "revision": 312
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "DECISION2_PR287_MAIN_INTEGRATION_20261125",
+        "expected_revision": 312,
+        "coordinator_head": "5772a0880315dc0679fda8c81e8ab8209223947a",
+        "lane_head": "c058c7ddae69104f6e3702e4ffbbbcd2e762b1a8",
+        "before": {
+          "base_sha": "c058c7ddae69104f6e3702e4ffbbbcd2e762b1a8",
+          "allowed_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/official_financial_period_identity_source_transition_v1.json",
+            "tests/fixtures/official_financial_period_identity_v1_sources/official_financial_period_identity.py.txt",
+            "tests/test_official_financial_period_identity_transition.py",
+            "docs/ACTIVE_STATE.md",
+            "docs/CAPABILITIES.md",
+            "AGENTS.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md"
+          ],
+          "shared_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ACTIVE_STATE.md",
+            "docs/CAPABILITIES.md",
+            "AGENTS.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md"
+          ]
+        },
+        "after": {
+          "base_sha": "c058c7ddae69104f6e3702e4ffbbbcd2e762b1a8",
+          "allowed_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/official_financial_period_identity_source_transition_v1.json",
+            "tests/fixtures/official_financial_period_identity_v1_sources/official_financial_period_identity.py.txt",
+            "tests/test_official_financial_period_identity_transition.py",
+            "docs/ACTIVE_STATE.md",
+            "docs/CAPABILITIES.md",
+            "AGENTS.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "docs/internal/ACTIVE_STATE_HISTORY_20261125.md"
+          ],
+          "shared_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ACTIVE_STATE.md",
+            "docs/CAPABILITIES.md",
+            "AGENTS.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md"
+          ]
+        },
+        "owner_note": "Lossless ACTIVE_STATE budget: relocate historical COMPLETE entries verbatim to a linked internal history doc instead of deleting them.",
+        "agent": "Claude",
+        "observed_head": "5772a0880315dc0679fda8c81e8ab8209223947a",
+        "revision": 313
       }
     ],
     "lanes": [
@@ -13861,7 +13921,8 @@
           "docs/CAPABILITIES.md",
           "AGENTS.md",
           "docs/DAILY_PIPELINE.md",
-          "docs/ROADMAP_CURRENT.md"
+          "docs/ROADMAP_CURRENT.md",
+          "docs/internal/ACTIVE_STATE_HISTORY_20261125.md"
         ],
         "shared_paths": [
           "config/owner_daily_capacity_qualification.json",
@@ -13897,6 +13958,61 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Activate; Codex CDX-03 sole writer."
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "c058c7ddae69104f6e3702e4ffbbbcd2e762b1a8",
+              "allowed_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/official_financial_period_identity_source_transition_v1.json",
+                "tests/fixtures/official_financial_period_identity_v1_sources/official_financial_period_identity.py.txt",
+                "tests/test_official_financial_period_identity_transition.py",
+                "docs/ACTIVE_STATE.md",
+                "docs/CAPABILITIES.md",
+                "AGENTS.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md"
+              ],
+              "shared_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ACTIVE_STATE.md",
+                "docs/CAPABILITIES.md",
+                "AGENTS.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md"
+              ]
+            },
+            "after": {
+              "base_sha": "c058c7ddae69104f6e3702e4ffbbbcd2e762b1a8",
+              "allowed_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/official_financial_period_identity_source_transition_v1.json",
+                "tests/fixtures/official_financial_period_identity_v1_sources/official_financial_period_identity.py.txt",
+                "tests/test_official_financial_period_identity_transition.py",
+                "docs/ACTIVE_STATE.md",
+                "docs/CAPABILITIES.md",
+                "AGENTS.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "docs/internal/ACTIVE_STATE_HISTORY_20261125.md"
+              ],
+              "shared_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ACTIVE_STATE.md",
+                "docs/CAPABILITIES.md",
+                "AGENTS.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md"
+              ]
+            },
+            "coordinator_head": "5772a0880315dc0679fda8c81e8ab8209223947a",
+            "lane_head": "c058c7ddae69104f6e3702e4ffbbbcd2e762b1a8",
+            "owner_note": "Lossless ACTIVE_STATE budget: relocate historical COMPLETE entries verbatim to a linked internal history doc instead of deleting them."
           }
         ]
       }
