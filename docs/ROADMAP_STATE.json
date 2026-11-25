@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 306,
+    "revision": 307,
     "history": [
       {
         "operation": "INIT",
@@ -8121,6 +8121,17 @@
         "agent": "Claude",
         "observed_head": "acb48eedac75f7458c2f56f8360b81600105d50b",
         "revision": 306
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DORMANT_LANE_RELEASE_CORRECTIVE_20261125",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "c3d09bd49dfca90c9c4c81b689d9822c81b841a9",
+        "owner_note": "PR #289 merged at 729b76d0; post-merge CI 45527535500 success.",
+        "agent": "Claude",
+        "observed_head": "142bf1074be1924e95bd0cc0d5d92d370caf9a6a",
+        "revision": 307
       }
     ],
     "lanes": [
@@ -13605,7 +13616,7 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Owner 2026-11-25 approved option B: minimal native corrective allowing an Owner-authorized release (COMPLETE_LOCAL -> ABANDONED) of a dormant predecessor-agent lane with exact revision, lane identity, clean worktree at retained checkpoint; branch and commits preserved. Not a new lane framework. Capacity receipt re-pins the two control-plane files.",
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "c3d09bd49dfca90c9c4c81b689d9822c81b841a9",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -13629,8 +13640,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "c3d09bd49dfca90c9c4c81b689d9822c81b841a9",
             "owner_note": "AGAPP-14 reviewed by Claude; 206 + 50 passed locally; PR opened; hosted CI pending."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DORMANT_LANE_RELEASE_CORRECTIVE_20261125",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "c3d09bd49dfca90c9c4c81b689d9822c81b841a9",
+            "owner_note": "PR #289 merged at 729b76d0; post-merge CI 45527535500 success."
           }
-        ]
+        ],
+        "release_sha": "729b76d0ca6b19979ad38e466a361eb2158a0a96"
       }
     ],
     "integration_agent": "Claude",
