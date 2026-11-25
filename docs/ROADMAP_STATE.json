@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 327,
+    "revision": 329,
     "history": [
       {
         "operation": "INIT",
@@ -8610,6 +8610,25 @@
         "agent": "Claude",
         "observed_head": "e1b77008fd052e7551f4cdfd3aa45a4951b07b7d",
         "revision": 327
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DECISION2_ADMISSION_COMPLETION_POW_NVL_20261125",
+        "owner_note": "Decision 2 POW/NVL admission completion (Owner continuation 2026-11-25)",
+        "agent": "Claude",
+        "observed_head": "7a1435aeafe0a36c4b9d84c502cbeb4890544e97",
+        "revision": 328
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_ADMISSION_COMPLETION_POW_NVL_20261125",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "start",
+        "agent": "Claude",
+        "observed_head": "7a1435aeafe0a36c4b9d84c502cbeb4890544e97",
+        "revision": 329
       }
     ],
     "lanes": [
@@ -14668,6 +14687,53 @@
             "coordinator_head": "e1b77008fd052e7551f4cdfd3aa45a4951b07b7d",
             "lane_head": "2490eb134031e659a9f707e3644b1e90db2f3228",
             "owner_note": "Registry lane takes the freed capacity-receipt pair to chain verifier/registry pins"
+          }
+        ]
+      },
+      {
+        "milestone_id": "DECISION2_ADMISSION_COMPLETION_POW_NVL_20261125",
+        "responsible_agent": "Claude",
+        "branch": "feat/d2-admission-completion-pow-nvl-20261125",
+        "worktree": "T:/StockLookup/scratch/d2-admission-completion-20261125",
+        "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+        "domain": "decision2-admission-completion",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "tools/run_dual_reader_transcription_admission.py",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "stocklookup_core/evidence/official_ocr_layout_proof.py",
+          "official_financial_assurance_evidence.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_run_dual_reader_transcription_admission.py",
+          "tests/test_official_ocr_layout_proof.py",
+          "tests/test_retained_annual_audit_assurance.py",
+          "docs/dual_reader_reviewed_transcription_v1_contract.md"
+        ],
+        "shared_paths": [],
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "decision2-focused",
+          "hosted-producer-ci"
+        ],
+        "lease_note": "Owner 2026-11-25 continuation (financial admission + P/E/P/S TTM, Decision 2 condition 5/7 authority): Claude (executor Codex CDX-17, sole writer) completes POW FY2025/2025-H1/2026-H1 and NVL 2025-H1/2026-H1 admission: exact POW English registered name from the retained official charter (amendment 8), bounded literal English audit/review assurance recognizer, exact printed-page and form-reference literal identity rules, statement-page unit literal bound by dual readers. Capacity pins chained at integration (pair currently leased by the registry lane). No runtime/Daily/Production effect; merge needs Owner approval.",
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Decision 2 POW/NVL admission completion (Owner continuation 2026-11-25)",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_ADMISSION_COMPLETION_POW_NVL_20261125",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "start"
           }
         ]
       }
