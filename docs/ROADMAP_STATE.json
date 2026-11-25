@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 303,
+    "revision": 304,
     "history": [
       {
         "operation": "INIT",
@@ -8029,6 +8029,17 @@
         "agent": "Claude",
         "observed_head": "98a4b595741349b35947b267cfdaefc85a012ae2",
         "revision": 303
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DORMANT_LANE_RELEASE_CORRECTIVE_20261125",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "c3d09bd49dfca90c9c4c81b689d9822c81b841a9",
+        "owner_note": "AGAPP-14 reviewed by Claude; 206 + 50 passed locally; PR opened; hosted CI pending.",
+        "agent": "Claude",
+        "observed_head": "d1bf4a261b18f289ef6b1839281c5ad8d478775f",
+        "revision": 304
       }
     ],
     "lanes": [
@@ -13443,8 +13454,8 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Owner 2026-11-25 approved option B: minimal native corrective allowing an Owner-authorized release (COMPLETE_LOCAL -> ABANDONED) of a dormant predecessor-agent lane with exact revision, lane identity, clean worktree at retained checkpoint; branch and commits preserved. Not a new lane framework. Capacity receipt re-pins the two control-plane files.",
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "c3d09bd49dfca90c9c4c81b689d9822c81b841a9",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -13459,6 +13470,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Activate; Antigravity AGAPP-14 sole writer."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DORMANT_LANE_RELEASE_CORRECTIVE_20261125",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "c3d09bd49dfca90c9c4c81b689d9822c81b841a9",
+            "owner_note": "AGAPP-14 reviewed by Claude; 206 + 50 passed locally; PR opened; hosted CI pending."
           }
         ]
       }
