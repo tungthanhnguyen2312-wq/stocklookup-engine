@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 320,
+    "revision": 322,
     "history": [
       {
         "operation": "INIT",
@@ -8424,6 +8424,25 @@
         "agent": "Claude",
         "observed_head": "27af1597bf16eb69da120ac2e9aca70433c0ae57",
         "revision": 320
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+        "owner_note": "HL Phase 4 coverage expansion under Owner approval 3 (2026-11-24); merge needs Owner approval",
+        "agent": "Claude",
+        "observed_head": "d6eab9e7f7b841e64326e7308236c224395c8f59",
+        "revision": 321
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "activate for executor AGAPP-20",
+        "agent": "Claude",
+        "observed_head": "d6eab9e7f7b841e64326e7308236c224395c8f59",
+        "revision": 322
       }
     ],
     "lanes": [
@@ -14280,6 +14299,51 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Activate coverage lane (Codex CDX-08/09 executor under Claude)."
+          }
+        ]
+      },
+      {
+        "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+        "responsible_agent": "Claude",
+        "branch": "feat/acq-registry-coverage-expansion-20261125",
+        "worktree": "T:/StockLookup/scratch/acq-registry-expansion-20261125",
+        "base_sha": "747e1964549021e273b03bed41b66adb1f7f679a",
+        "domain": "official-acquisition-coverage-expansion",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "config/official_source_registry.json",
+          "tests/fixtures/e6_financial_boundary_baseline.json",
+          "tests/test_official_source_registry.py",
+          "tests/test_official_document_acquisition.py"
+        ],
+        "shared_paths": [
+          "config/official_source_registry.json",
+          "tests/test_official_source_registry.py"
+        ],
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "registry-focused",
+          "hosted-producer-ci"
+        ],
+        "lease_note": "Owner 2026-11-24 approval 3 (official BCTC acquisition for roadmap names) + 2026-11-25 HL Phase 4 coverage expansion: register issuer-owned IR hosts located by GEM1-04/06/08/09 (batch2 18 hosts, batch3 8 hosts) under issuer_ir and declare audited/reviewed FS document types on hose, so the governed acquirer can retain official statements with additional_allowed_tickers. Executor Antigravity AGAPP-20 (sole writer). No runtime/Daily/Production effect; merge needs Owner approval. Capacity receipt chain deferred to integration (pair leased by DECISION2_COVERAGE_POW_NVL_20261125).",
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "HL Phase 4 coverage expansion under Owner approval 3 (2026-11-24); merge needs Owner approval",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "activate for executor AGAPP-20"
           }
         ]
       }
