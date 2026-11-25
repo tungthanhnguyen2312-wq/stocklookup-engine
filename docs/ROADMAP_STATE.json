@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 326,
+    "revision": 327,
     "history": [
       {
         "operation": "INIT",
@@ -8557,6 +8557,59 @@
         "agent": "Claude",
         "observed_head": "115639c8a04f94fb430bc1b2a23496ed88820ddd",
         "revision": 326
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+        "expected_revision": 326,
+        "coordinator_head": "e1b77008fd052e7551f4cdfd3aa45a4951b07b7d",
+        "lane_head": "2490eb134031e659a9f707e3644b1e90db2f3228",
+        "before": {
+          "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+          "allowed_paths": [
+            "config/official_source_registry.json",
+            "tests/fixtures/e6_financial_boundary_baseline.json",
+            "tests/test_official_source_registry.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py"
+          ],
+          "shared_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py"
+          ]
+        },
+        "after": {
+          "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+          "allowed_paths": [
+            "config/official_source_registry.json",
+            "tests/fixtures/e6_financial_boundary_baseline.json",
+            "tests/test_official_source_registry.py",
+            "tests/test_official_document_acquisition.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py"
+          ],
+          "shared_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py"
+          ]
+        },
+        "owner_note": "Registry lane takes the freed capacity-receipt pair to chain verifier/registry pins",
+        "agent": "Claude",
+        "observed_head": "e1b77008fd052e7551f4cdfd3aa45a4951b07b7d",
+        "revision": 327
       }
     ],
     "lanes": [
@@ -14448,14 +14501,18 @@
           "tests/test_official_document_acquisition.py",
           "tests/fixtures/frozen_source_reviewed_amendments.json",
           "tests/fixtures/e2e3_frozen_sources.json",
-          "tools/verify_retention_reader_transition.py"
+          "tools/verify_retention_reader_transition.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py"
         ],
         "shared_paths": [
           "config/official_source_registry.json",
           "tests/test_official_source_registry.py",
           "tests/fixtures/frozen_source_reviewed_amendments.json",
           "tests/fixtures/e2e3_frozen_sources.json",
-          "tools/verify_retention_reader_transition.py"
+          "tools/verify_retention_reader_transition.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py"
         ],
         "dependencies": [],
         "provides": {},
@@ -14563,6 +14620,54 @@
             "coordinator_head": "115639c8a04f94fb430bc1b2a23496ed88820ddd",
             "lane_head": "2490eb134031e659a9f707e3644b1e90db2f3228",
             "owner_note": "Base-only amendment: registry lane rebased to main ab3b5072 after PR #290 release (capacity pair free)"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+              "allowed_paths": [
+                "config/official_source_registry.json",
+                "tests/fixtures/e6_financial_boundary_baseline.json",
+                "tests/test_official_source_registry.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py"
+              ],
+              "shared_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py"
+              ]
+            },
+            "after": {
+              "base_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187",
+              "allowed_paths": [
+                "config/official_source_registry.json",
+                "tests/fixtures/e6_financial_boundary_baseline.json",
+                "tests/test_official_source_registry.py",
+                "tests/test_official_document_acquisition.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py"
+              ],
+              "shared_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py"
+              ]
+            },
+            "coordinator_head": "e1b77008fd052e7551f4cdfd3aa45a4951b07b7d",
+            "lane_head": "2490eb134031e659a9f707e3644b1e90db2f3228",
+            "owner_note": "Registry lane takes the freed capacity-receipt pair to chain verifier/registry pins"
           }
         ]
       }
