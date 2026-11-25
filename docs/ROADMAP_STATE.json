@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 308,
+    "revision": 309,
     "history": [
       {
         "operation": "INIT",
@@ -8198,6 +8198,17 @@
         "agent": "Claude",
         "observed_head": "a0821f677d03728512fe57576c7581a903a16a7f",
         "revision": 308
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "VSDC_KNOWN_BY_PR284_MAIN_INTEGRATION_20261125",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "a464cd718cd9c3f1cabec900d639edc38a8ad19d",
+        "owner_note": "AGAPP-12/13/15 reviewed by Claude: E6 registry flag transition, #286x#284 parity rebase + parent-PE successor pin, capacity chain after dormant corrective, VSDC capability labels, lossless ACTIVE_STATE consolidation (311 lines, ACTIVE_SET 101,206 B). Local 643 passed (3 os.link sandbox errors) + preflight 50 passed. Pushed to PR #284 as a464cd71.",
+        "agent": "Claude",
+        "observed_head": "86ebf757ecad663ad00e0bd4894de88ef4bc8c63",
+        "revision": 309
       }
     ],
     "lanes": [
@@ -13523,8 +13534,8 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Integration owner Claude holds exact leases for PR #284's main-integration corrective only (Owner merge chain 2026-11-25): reconstruct the default-OFF VSDC feature-flag source transition of the protected official source registry without editing the registry, chain the capacity receipt, repair the VSDC capability block format, and compact unleased ACTIVE_SET docs (docs/ACTIVE_STATE.md is leased by a dormant Codex lane and is NOT edited). Feature flag stays OFF; no runtime/authority/Production effect. Also re-base #284 flag-OFF byte-parity baselines and #286 transition pins onto the pre-#284 main revision (e31e560b) after the #286 merge.",
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "a464cd718cd9c3f1cabec900d639edc38a8ad19d",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -13715,6 +13726,14 @@
             "coordinator_head": "a0821f677d03728512fe57576c7581a903a16a7f",
             "lane_head": "ee44842e090ca0065c6e4deb05f402120aeac2d6",
             "owner_note": "PR #284 phase 2 step 2: take capacity pair (re-apply parked corrective) and docs/ACTIVE_STATE.md (freed by dormant release)."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "VSDC_KNOWN_BY_PR284_MAIN_INTEGRATION_20261125",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "a464cd718cd9c3f1cabec900d639edc38a8ad19d",
+            "owner_note": "AGAPP-12/13/15 reviewed by Claude: E6 registry flag transition, #286x#284 parity rebase + parent-PE successor pin, capacity chain after dormant corrective, VSDC capability labels, lossless ACTIVE_STATE consolidation (311 lines, ACTIVE_SET 101,206 B). Local 643 passed (3 os.link sandbox errors) + preflight 50 passed. Pushed to PR #284 as a464cd71."
           }
         ]
       },
