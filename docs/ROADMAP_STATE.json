@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 324,
+    "revision": 325,
     "history": [
       {
         "operation": "INIT",
@@ -8497,6 +8497,17 @@
         "agent": "Claude",
         "observed_head": "30ae6d6678590344b38fdcded554510096bd79ac",
         "revision": 324
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_COVERAGE_POW_NVL_20261125",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "a1df606a55a6fe52938f639d6772e39d8739f822",
+        "owner_note": "PR #290 merged ab3b5072 on Owner approval; post-merge CI success",
+        "agent": "Claude",
+        "observed_head": "c6020a1eb744fd5cbad9fa15eb97d9b2132d2c0a",
+        "revision": 325
       }
     ],
     "lanes": [
@@ -14337,7 +14348,7 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Owner 2026-11-25 task 5 (governed acquisition + Decision 2 admission expansion to real P/E/P/S TTM): Claude (executor Codex CDX-08, sole writer) admits POW FY2025/2025-H1/2026-H1 and NVL 2025-H1/2026-H1 (+ FY2025) dual-reader pages via the existing seal tool, adds their issuer legal names / OCR layouts, and fixes CDX-02 findings 1 (yearless caption binding) and 2 (fact-local seal). Capacity corrective chained for pinned D2 files. No runtime/Daily/Production effect; merge needs Owner approval.",
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "a1df606a55a6fe52938f639d6772e39d8739f822",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -14361,8 +14372,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "a1df606a55a6fe52938f639d6772e39d8739f822",
             "owner_note": "PR #290 reviewed (CI 6/6) and merged ab3b5072 on Owner approval 2026-11-25"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_COVERAGE_POW_NVL_20261125",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "a1df606a55a6fe52938f639d6772e39d8739f822",
+            "owner_note": "PR #290 merged ab3b5072 on Owner approval; post-merge CI success"
           }
-        ]
+        ],
+        "release_sha": "ab3b50727d68ae48493077a763c9e14d5ceaa187"
       },
       {
         "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
