@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 304,
+    "revision": 305,
     "history": [
       {
         "operation": "INIT",
@@ -8040,6 +8040,26 @@
         "agent": "Claude",
         "observed_head": "d1bf4a261b18f289ef6b1839281c5ad8d478775f",
         "revision": 304
+      },
+      {
+        "operation": "DORMANT_LANE_RELEASE",
+        "milestone_id": "VRE_IMAGE_BOUND_METADATA_INDEPENDENT_REPLAY_V1",
+        "expected_revision": 304,
+        "coordinator_head": "9fd4959f4fb736f56e38c67364087eae72d244aa",
+        "responsible_agent": "Codex",
+        "from_state": "COMPLETE_LOCAL",
+        "to_state": "ABANDONED",
+        "release_kind": "OWNER_AUTHORIZED_DORMANT_RELEASE",
+        "released_from": "COMPLETE_LOCAL",
+        "checkpoint": "70337ba9cec557830867d6a077b86c64e976b9ed",
+        "branch": "evidence/vre-image-bound-metadata-replay-v1",
+        "worktree": "C:/Projects/StockLookup/worktrees/vre-image-bound-metadata-replay-v1",
+        "worktree_present": true,
+        "observed_lane_head": "70337ba9cec557830867d6a077b86c64e976b9ed",
+        "owner_note": "Owner 2026-11-25 'RELEASE DORMANT VRE LEASE': release docs/ACTIVE_STATE.md lease of dormant Codex lane via merged PR #289 operation. Branch evidence/vre-image-bound-metadata-replay-v1 @70337ba9, commits, evidence and VRE results preserved; this does not abandon the VRE capability (re-admission possible).",
+        "agent": "Claude",
+        "observed_head": "9fd4959f4fb736f56e38c67364087eae72d244aa",
+        "revision": 305
       }
     ],
     "lanes": [
@@ -10483,7 +10503,7 @@
           "protected-output-parity",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "ABANDONED",
         "checkpoint": "70337ba9cec557830867d6a077b86c64e976b9ed",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -10515,8 +10535,22 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "70337ba9cec557830867d6a077b86c64e976b9ed",
             "owner_note": "Complete only validated offline candidate methodology and historical prose reconciliation at exact70337.237focused tests and architecture PASS; actual bounded original VRE replays reproducible but no independent visual attestation and exact OCR literal/issuer differences remain EVIDENCE_BLOCKED. Canonical admission always disabled, assets ineligible, ROA0to0; original input3214788000000 andROE0.06519456751279788 unchanged.51protected exact. Source PR draft local only; release authorization and actual independent review/authentication contract decisions remain Owner gates. No successor or production operation."
+          },
+          {
+            "operation": "DORMANT_LANE_RELEASE",
+            "from": "COMPLETE_LOCAL",
+            "to": "ABANDONED",
+            "release_kind": "OWNER_AUTHORIZED_DORMANT_RELEASE",
+            "released_from": "COMPLETE_LOCAL",
+            "responsible_agent": "Codex",
+            "checkpoint": "70337ba9cec557830867d6a077b86c64e976b9ed",
+            "coordinator_head": "9fd4959f4fb736f56e38c67364087eae72d244aa",
+            "observed_lane_head": "70337ba9cec557830867d6a077b86c64e976b9ed",
+            "owner_note": "Owner 2026-11-25 'RELEASE DORMANT VRE LEASE': release docs/ACTIVE_STATE.md lease of dormant Codex lane via merged PR #289 operation. Branch evidence/vre-image-bound-metadata-replay-v1 @70337ba9, commits, evidence and VRE results preserved; this does not abandon the VRE capability (re-admission possible)."
           }
-        ]
+        ],
+        "release_kind": "OWNER_AUTHORIZED_DORMANT_RELEASE",
+        "released_from": "COMPLETE_LOCAL"
       },
       {
         "milestone_id": "PRODUCER_ROOT_MODULE_CONSOLIDATION_AND_NET_FILE_REDUCTION_V4",
