@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 356,
+    "revision": 357,
     "history": [
       {
         "operation": "INIT",
@@ -10342,6 +10342,17 @@
         "agent": "Claude",
         "observed_head": "04cf4c09816f8f3e1301bfd9a2e956e3126054da",
         "revision": 356
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "REGISTRY_MIGRATION_A_20261126",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "6f97ded802a4e250ec6d32e76951d1ac932db305",
+        "owner_note": "PR #294 merged 1c3b1d1f (Claude HL, Owner standing merge authorization); post-merge Producer CI 45872229423 success",
+        "agent": "Claude",
+        "observed_head": "9c5fc2f17c023c3d95e02606015d9b7c20807559",
+        "revision": 357
       }
     ],
     "lanes": [
@@ -17277,7 +17288,7 @@
           "registry-migration-focused",
           "hosted-producer-ci"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "6f97ded802a4e250ec6d32e76951d1ac932db305",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -18257,8 +18268,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "6f97ded802a4e250ec6d32e76951d1ac932db305",
             "owner_note": "PR #294 merged 1c3b1d1f by Claude HL under Owner standing merge authorization (2026-11-26); pre-merge CI run 45870656959 6/6 SUCCESS, exact head 6f97ded8, lane check 0 errors"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "REGISTRY_MIGRATION_A_20261126",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "6f97ded802a4e250ec6d32e76951d1ac932db305",
+            "owner_note": "PR #294 merged 1c3b1d1f (Claude HL, Owner standing merge authorization); post-merge Producer CI 45872229423 success"
           }
-        ]
+        ],
+        "release_sha": "1c3b1d1fd1c05186f6660f89085dcf2580f415fb"
       }
     ],
     "integration_agent": "Claude",
