@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 338,
+    "revision": 339,
     "history": [
       {
         "operation": "INIT",
@@ -9063,6 +9063,95 @@
         "agent": "Claude",
         "observed_head": "b12ce0cdb1b9f6023fd32c326fdad3907b5f1d62",
         "revision": 338
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "DECISION2_ADMISSION_COMPLETION_POW_NVL_20261125",
+        "expected_revision": 338,
+        "coordinator_head": "97e19c386a25b36508bae522ebe83bf7de580356",
+        "lane_head": "ea099fab8dffcec24f9ca87979ec76aa59c2aba5",
+        "before": {
+          "base_sha": "244b1682a7a35763b7a2c9e086a5b3a7742dff09",
+          "allowed_paths": [
+            "tools/run_dual_reader_transcription_admission.py",
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/official_ocr_layout_proof.py",
+            "official_financial_assurance_evidence.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_run_dual_reader_transcription_admission.py",
+            "tests/test_official_ocr_layout_proof.py",
+            "tests/test_retained_annual_audit_assurance.py",
+            "docs/dual_reader_reviewed_transcription_v1_contract.md",
+            "stocklookup_core/evidence/financial_row_identity.py",
+            "official_financial_filing_evidence.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tests/fixtures/decision2_admission_completion_e2e3_prior.json",
+            "tests/fixtures/decision2_admission_completion_manifest_transition_v1.json",
+            "tests/fixtures/official_financial_assurance_evidence_v1_sources/official_financial_assurance_evidence.py.txt",
+            "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json"
+          ],
+          "shared_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tests/fixtures/decision2_admission_completion_e2e3_prior.json",
+            "tests/fixtures/decision2_admission_completion_manifest_transition_v1.json",
+            "tests/fixtures/official_financial_assurance_evidence_v1_sources/official_financial_assurance_evidence.py.txt",
+            "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json"
+          ]
+        },
+        "after": {
+          "base_sha": "244b1682a7a35763b7a2c9e086a5b3a7742dff09",
+          "allowed_paths": [
+            "tools/run_dual_reader_transcription_admission.py",
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/official_ocr_layout_proof.py",
+            "official_financial_assurance_evidence.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_run_dual_reader_transcription_admission.py",
+            "tests/test_official_ocr_layout_proof.py",
+            "tests/test_retained_annual_audit_assurance.py",
+            "docs/dual_reader_reviewed_transcription_v1_contract.md",
+            "stocklookup_core/evidence/financial_row_identity.py",
+            "official_financial_filing_evidence.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tests/fixtures/decision2_admission_completion_e2e3_prior.json",
+            "tests/fixtures/decision2_admission_completion_manifest_transition_v1.json",
+            "tests/fixtures/official_financial_assurance_evidence_v1_sources/official_financial_assurance_evidence.py.txt",
+            "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json",
+            "stocklookup_core/financial/financial_analysis_engine_v2.py"
+          ],
+          "shared_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/fixtures/frozen_source_reviewed_amendments.json",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tools/verify_retention_reader_transition.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tests/fixtures/decision2_admission_completion_e2e3_prior.json",
+            "tests/fixtures/decision2_admission_completion_manifest_transition_v1.json",
+            "tests/fixtures/official_financial_assurance_evidence_v1_sources/official_financial_assurance_evidence.py.txt",
+            "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json",
+            "stocklookup_core/financial/financial_analysis_engine_v2.py"
+          ]
+        },
+        "owner_note": "D2 admission: engine-path parity (explicit native builder for dual-reader replay, CDX-23)",
+        "agent": "Claude",
+        "observed_head": "97e19c386a25b36508bae522ebe83bf7de580356",
+        "revision": 339
       }
     ],
     "lanes": [
@@ -15306,7 +15395,8 @@
           "tests/fixtures/decision2_admission_completion_e2e3_prior.json",
           "tests/fixtures/decision2_admission_completion_manifest_transition_v1.json",
           "tests/fixtures/official_financial_assurance_evidence_v1_sources/official_financial_assurance_evidence.py.txt",
-          "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json"
+          "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json",
+          "stocklookup_core/financial/financial_analysis_engine_v2.py"
         ],
         "shared_paths": [
           "config/owner_daily_capacity_qualification.json",
@@ -15318,7 +15408,8 @@
           "tests/fixtures/decision2_admission_completion_e2e3_prior.json",
           "tests/fixtures/decision2_admission_completion_manifest_transition_v1.json",
           "tests/fixtures/official_financial_assurance_evidence_v1_sources/official_financial_assurance_evidence.py.txt",
-          "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json"
+          "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json",
+          "stocklookup_core/financial/financial_analysis_engine_v2.py"
         ],
         "dependencies": [],
         "provides": {},
@@ -15595,6 +15686,90 @@
             "coordinator_head": "b12ce0cdb1b9f6023fd32c326fdad3907b5f1d62",
             "lane_head": "4fccbad60ad3a856b666812ebbf04f18991c36b0",
             "owner_note": "D2 admission: assurance module E6 source-transition archive (period-identity precedent)"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "244b1682a7a35763b7a2c9e086a5b3a7742dff09",
+              "allowed_paths": [
+                "tools/run_dual_reader_transcription_admission.py",
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/official_ocr_layout_proof.py",
+                "official_financial_assurance_evidence.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_run_dual_reader_transcription_admission.py",
+                "tests/test_official_ocr_layout_proof.py",
+                "tests/test_retained_annual_audit_assurance.py",
+                "docs/dual_reader_reviewed_transcription_v1_contract.md",
+                "stocklookup_core/evidence/financial_row_identity.py",
+                "official_financial_filing_evidence.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tests/fixtures/decision2_admission_completion_e2e3_prior.json",
+                "tests/fixtures/decision2_admission_completion_manifest_transition_v1.json",
+                "tests/fixtures/official_financial_assurance_evidence_v1_sources/official_financial_assurance_evidence.py.txt",
+                "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json"
+              ],
+              "shared_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tests/fixtures/decision2_admission_completion_e2e3_prior.json",
+                "tests/fixtures/decision2_admission_completion_manifest_transition_v1.json",
+                "tests/fixtures/official_financial_assurance_evidence_v1_sources/official_financial_assurance_evidence.py.txt",
+                "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json"
+              ]
+            },
+            "after": {
+              "base_sha": "244b1682a7a35763b7a2c9e086a5b3a7742dff09",
+              "allowed_paths": [
+                "tools/run_dual_reader_transcription_admission.py",
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/official_ocr_layout_proof.py",
+                "official_financial_assurance_evidence.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_run_dual_reader_transcription_admission.py",
+                "tests/test_official_ocr_layout_proof.py",
+                "tests/test_retained_annual_audit_assurance.py",
+                "docs/dual_reader_reviewed_transcription_v1_contract.md",
+                "stocklookup_core/evidence/financial_row_identity.py",
+                "official_financial_filing_evidence.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tests/fixtures/decision2_admission_completion_e2e3_prior.json",
+                "tests/fixtures/decision2_admission_completion_manifest_transition_v1.json",
+                "tests/fixtures/official_financial_assurance_evidence_v1_sources/official_financial_assurance_evidence.py.txt",
+                "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json",
+                "stocklookup_core/financial/financial_analysis_engine_v2.py"
+              ],
+              "shared_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/fixtures/frozen_source_reviewed_amendments.json",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tools/verify_retention_reader_transition.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tests/fixtures/decision2_admission_completion_e2e3_prior.json",
+                "tests/fixtures/decision2_admission_completion_manifest_transition_v1.json",
+                "tests/fixtures/official_financial_assurance_evidence_v1_sources/official_financial_assurance_evidence.py.txt",
+                "tests/fixtures/official_financial_assurance_evidence_source_transition_v1.json",
+                "stocklookup_core/financial/financial_analysis_engine_v2.py"
+              ]
+            },
+            "coordinator_head": "97e19c386a25b36508bae522ebe83bf7de580356",
+            "lane_head": "ea099fab8dffcec24f9ca87979ec76aa59c2aba5",
+            "owner_note": "D2 admission: engine-path parity (explicit native builder for dual-reader replay, CDX-23)"
           }
         ]
       }
