@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 343,
+    "revision": 344,
     "history": [
       {
         "operation": "INIT",
@@ -9193,6 +9193,54 @@
         "agent": "Claude",
         "observed_head": "ded088e57fed07a35f19cc5e4fbfe9540d8ceab0",
         "revision": 343
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "DECISION2_ADMISSION_HAH_BWE_20261126",
+        "expected_revision": 343,
+        "coordinator_head": "c673b3c4fc0a950f71f16d0909f1a9ff562ee823",
+        "lane_head": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+        "before": {
+          "base_sha": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+          "allowed_paths": [
+            "tools/run_dual_reader_transcription_admission.py",
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/official_ocr_layout_proof.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_run_dual_reader_transcription_admission.py",
+            "tests/test_official_ocr_layout_proof.py",
+            "docs/dual_reader_reviewed_transcription_v1_contract.md"
+          ],
+          "shared_paths": []
+        },
+        "after": {
+          "base_sha": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+          "allowed_paths": [
+            "tools/run_dual_reader_transcription_admission.py",
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/official_ocr_layout_proof.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_run_dual_reader_transcription_admission.py",
+            "tests/test_official_ocr_layout_proof.py",
+            "docs/dual_reader_reviewed_transcription_v1_contract.md",
+            "financial_evidence_currency_contract.py",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+            "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+            "tests/test_financial_evidence_currency_entity_family_transition.py"
+          ],
+          "shared_paths": [
+            "financial_evidence_currency_contract.py",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+            "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+            "tests/test_financial_evidence_currency_entity_family_transition.py"
+          ]
+        },
+        "owner_note": "HAH/BWE lane: exact E6 transition declaring batch-3 issuers corporate in ENTITY_FAMILY (CDX-27)",
+        "agent": "Claude",
+        "observed_head": "c673b3c4fc0a950f71f16d0909f1a9ff562ee823",
+        "revision": 344
       }
     ],
     "lanes": [
@@ -15846,9 +15894,20 @@
           "tests/test_dual_reader_transcription.py",
           "tests/test_run_dual_reader_transcription_admission.py",
           "tests/test_official_ocr_layout_proof.py",
-          "docs/dual_reader_reviewed_transcription_v1_contract.md"
+          "docs/dual_reader_reviewed_transcription_v1_contract.md",
+          "financial_evidence_currency_contract.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+          "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+          "tests/test_financial_evidence_currency_entity_family_transition.py"
         ],
-        "shared_paths": [],
+        "shared_paths": [
+          "financial_evidence_currency_contract.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+          "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+          "tests/test_financial_evidence_currency_entity_family_transition.py"
+        ],
         "dependencies": [],
         "provides": {},
         "consumes": {},
@@ -15873,6 +15932,49 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "start CDX-26"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+              "allowed_paths": [
+                "tools/run_dual_reader_transcription_admission.py",
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/official_ocr_layout_proof.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_run_dual_reader_transcription_admission.py",
+                "tests/test_official_ocr_layout_proof.py",
+                "docs/dual_reader_reviewed_transcription_v1_contract.md"
+              ],
+              "shared_paths": []
+            },
+            "after": {
+              "base_sha": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+              "allowed_paths": [
+                "tools/run_dual_reader_transcription_admission.py",
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/official_ocr_layout_proof.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_run_dual_reader_transcription_admission.py",
+                "tests/test_official_ocr_layout_proof.py",
+                "docs/dual_reader_reviewed_transcription_v1_contract.md",
+                "financial_evidence_currency_contract.py",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+                "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+                "tests/test_financial_evidence_currency_entity_family_transition.py"
+              ],
+              "shared_paths": [
+                "financial_evidence_currency_contract.py",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+                "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+                "tests/test_financial_evidence_currency_entity_family_transition.py"
+              ]
+            },
+            "coordinator_head": "c673b3c4fc0a950f71f16d0909f1a9ff562ee823",
+            "lane_head": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+            "owner_note": "HAH/BWE lane: exact E6 transition declaring batch-3 issuers corporate in ENTITY_FAMILY (CDX-27)"
           }
         ]
       }
