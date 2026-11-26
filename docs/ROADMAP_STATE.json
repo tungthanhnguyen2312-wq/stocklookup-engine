@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 359,
+    "revision": 360,
     "history": [
       {
         "operation": "INIT",
@@ -10372,6 +10372,17 @@
         "agent": "Claude",
         "observed_head": "9b0ae7d4431a1b1e622adb2a3a269488a04d1944",
         "revision": 359
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "VALUATION_INTEGRATION_B_20261127",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "422c3b9c1b978739133b04501ee66bcfadc2a455",
+        "owner_note": "PR #295 merged 0aa79c06 by Claude HL under Owner standing merge authorization; pre-merge CI run 45879093650 6/6 SUCCESS, exact head 422c3b9c, lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "a33087013744bf10aa842fb497512a02eaec8dfa",
+        "revision": 360
       }
     ],
     "lanes": [
@@ -18353,8 +18364,8 @@
           "valuation-b-focused",
           "hosted-producer-ci"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "422c3b9c1b978739133b04501ee66bcfadc2a455",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -18369,6 +18380,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "start Codex B implementation"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "VALUATION_INTEGRATION_B_20261127",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "422c3b9c1b978739133b04501ee66bcfadc2a455",
+            "owner_note": "PR #295 merged 0aa79c06 by Claude HL under Owner standing merge authorization; pre-merge CI run 45879093650 6/6 SUCCESS, exact head 422c3b9c, lane check 0 errors"
           }
         ]
       }
