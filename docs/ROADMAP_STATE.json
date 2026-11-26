@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 357,
+    "revision": 359,
     "history": [
       {
         "operation": "INIT",
@@ -10353,6 +10353,25 @@
         "agent": "Claude",
         "observed_head": "9c5fc2f17c023c3d95e02606015d9b7c20807559",
         "revision": 357
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "VALUATION_INTEGRATION_B_20261127",
+        "owner_note": "Owner-approved roadmap milestone B after A (Owner 2026-11-26: continue valuation integration B per AGY-15 brief, no redesign)",
+        "agent": "Claude",
+        "observed_head": "9b0ae7d4431a1b1e622adb2a3a269488a04d1944",
+        "revision": 358
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "VALUATION_INTEGRATION_B_20261127",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "start Codex B implementation",
+        "agent": "Claude",
+        "observed_head": "9b0ae7d4431a1b1e622adb2a3a269488a04d1944",
+        "revision": 359
       }
     ],
     "lanes": [
@@ -18279,6 +18298,79 @@
           }
         ],
         "release_sha": "1c3b1d1fd1c05186f6660f89085dcf2580f415fb"
+      },
+      {
+        "milestone_id": "VALUATION_INTEGRATION_B_20261127",
+        "responsible_agent": "Claude",
+        "branch": "feat/valuation-integration-b-20261127",
+        "worktree": "T:/StockLookup/scratch/valuation-integration-b-20261127",
+        "base_sha": "1c3b1d1fd1c05186f6660f89085dcf2580f415fb",
+        "domain": "dual-reader-ttm-valuation-integration",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "config/dual_reader_ttm_research_config.json",
+          "config/owner_daily_capacity_qualification.json",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "canonical_daily_financial_v2_materialization.py",
+          "stocklookup_core/valuation/current_research_valuation_context.py",
+          "ai_research_session_delivery.py",
+          "tools/run_dual_reader_transcription_admission.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/dual_reader_ttm_valuation_b_source_transition_v1.json",
+          "tests/fixtures/dual_reader_ttm_valuation_b_v1_sources/ai_research_session_delivery.py.txt",
+          "tests/fixtures/dual_reader_ttm_valuation_b_v1_sources/stocklookup_core__valuation__current_research_valuation_context.py.txt",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_run_dual_reader_transcription_admission.py",
+          "tests/test_current_research_valuation_context.py",
+          "tests/test_retention_reader_transition.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "docs/dual_reader_reviewed_transcription_v1_contract.md"
+        ],
+        "shared_paths": [
+          "config/dual_reader_ttm_research_config.json",
+          "config/owner_daily_capacity_qualification.json",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "canonical_daily_financial_v2_materialization.py",
+          "stocklookup_core/valuation/current_research_valuation_context.py",
+          "ai_research_session_delivery.py",
+          "tools/run_dual_reader_transcription_admission.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/dual_reader_ttm_valuation_b_source_transition_v1.json",
+          "tests/fixtures/dual_reader_ttm_valuation_b_v1_sources/ai_research_session_delivery.py.txt",
+          "tests/fixtures/dual_reader_ttm_valuation_b_v1_sources/stocklookup_core__valuation__current_research_valuation_context.py.txt",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_run_dual_reader_transcription_admission.py",
+          "tests/test_current_research_valuation_context.py",
+          "tests/test_retention_reader_transition.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "docs/dual_reader_reviewed_transcription_v1_contract.md"
+        ],
+        "lease_note": "Owner-approved roadmap milestone B (dual-reader TTM valuation integration, default OFF; AGY-05 plan + AGY-11 addendum + AGY-15 brief with HL decisions; GPT-04 CONDITIONAL PASS). Claude HL (executor Codex, sole writer). Flag stays OFF; activation needs Owner. Capacity pins chained as compatibility updates.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "valuation-b-focused",
+          "hosted-producer-ci"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner-approved roadmap milestone B after A (Owner 2026-11-26: continue valuation integration B per AGY-15 brief, no redesign)",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "VALUATION_INTEGRATION_B_20261127",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "start Codex B implementation"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
