@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 347,
+    "revision": 349,
     "history": [
       {
         "operation": "INIT",
@@ -9326,6 +9326,25 @@
         "agent": "Claude",
         "observed_head": "400806ac1e634f4c344f1c2208abb45303172347",
         "revision": 347
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "REGISTRY_MIGRATION_A_20261126",
+        "owner_note": "Owner-approved roadmap milestone A (registry migration; CDXB-01 design, GPT-04 CONDITIONAL PASS); Owner 2026-11-26 directive: continue A after #293, A1+A2 sequential in one job",
+        "agent": "Claude",
+        "observed_head": "4c0401f45c266b967f7369ec7255a7a2804c5d6e",
+        "revision": 348
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "REGISTRY_MIGRATION_A_20261126",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "start CDX-33 (A1 then A2)",
+        "agent": "Claude",
+        "observed_head": "4c0401f45c266b967f7369ec7255a7a2804c5d6e",
+        "revision": 349
       }
     ],
     "lanes": [
@@ -16141,6 +16160,96 @@
           }
         ],
         "release_sha": "74017553c7a17c33a5464ec735f3700df669bbd5"
+      },
+      {
+        "milestone_id": "REGISTRY_MIGRATION_A_20261126",
+        "responsible_agent": "Claude",
+        "branch": "feat/registry-migration-a-20261126",
+        "worktree": "T:/StockLookup/scratch/registry-migration-a-20261126",
+        "base_sha": "74017553c7a17c33a5464ec735f3700df669bbd5",
+        "domain": "financial-registry-migration",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "tools/run_dual_reader_transcription_admission.py",
+          "stocklookup_core/evidence/official_ocr_layout_proof.py",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "financial_evidence_currency_contract.py",
+          "official_financial_filing_evidence.py",
+          "official_financial_ocr_table_evidence.py",
+          "tools/verify_retention_reader_transition.py",
+          "tools/check_owner_daily_host_preflight.py",
+          "tools/run_owner_daily.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_financial_registry_snapshots.py",
+          "tests/test_financial_registry_daily_gate.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_run_dual_reader_transcription_admission.py",
+          "tests/test_official_ocr_layout_proof.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tests/test_financial_evidence_currency_entity_family_transition.py",
+          "docs/dual_reader_reviewed_transcription_v1_contract.md",
+          "docs/financial_registry_snapshot_v1_contract.md",
+          "config/dual_reader_admissions/r0001.json",
+          "config/official_financial_layouts/r0001.json",
+          "config/official_financial_issuers/r0001.json",
+          "tests/fixtures/registry_migration_v1/baseline_registries.json",
+          "tests/fixtures/registry_migration_v1/parity_report.json",
+          "tests/fixtures/registry_migration_v1/official_ocr_layout_proof.py.txt",
+          "tests/fixtures/registry_migration_v1/official_ocr_layout_proof_source_transition_v1.json",
+          "tests/fixtures/registry_migration_v1/official_financial_filing_evidence.py.txt",
+          "tests/fixtures/registry_migration_v1/official_financial_filing_evidence_source_transition_v1.json",
+          "tests/fixtures/registry_migration_v1/official_financial_ocr_table_evidence.py.txt",
+          "tests/fixtures/registry_migration_v1/official_financial_ocr_table_evidence_source_transition_v1.json",
+          "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json"
+        ],
+        "shared_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py",
+          "tools/verify_retention_reader_transition.py",
+          "config/dual_reader_admissions/r0001.json",
+          "config/official_financial_layouts/r0001.json",
+          "config/official_financial_issuers/r0001.json",
+          "tests/fixtures/registry_migration_v1/baseline_registries.json",
+          "tests/fixtures/registry_migration_v1/parity_report.json",
+          "tests/fixtures/registry_migration_v1/official_ocr_layout_proof.py.txt",
+          "tests/fixtures/registry_migration_v1/official_ocr_layout_proof_source_transition_v1.json",
+          "tests/fixtures/registry_migration_v1/official_financial_filing_evidence.py.txt",
+          "tests/fixtures/registry_migration_v1/official_financial_filing_evidence_source_transition_v1.json",
+          "tests/fixtures/registry_migration_v1/official_financial_ocr_table_evidence.py.txt",
+          "tests/fixtures/registry_migration_v1/official_financial_ocr_table_evidence_source_transition_v1.json",
+          "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+          "docs/financial_registry_snapshot_v1_contract.md",
+          "tests/test_financial_registry_daily_gate.py",
+          "tests/test_financial_registry_snapshots.py",
+          "tools/run_owner_daily.py",
+          "tools/check_owner_daily_host_preflight.py"
+        ],
+        "lease_note": "Owner-approved roadmap milestone A (data-driven financial registry migration; CDXB-01 design, GPT-04 CONDITIONAL PASS; Owner 2026-11-26: A1+A2 sequential in one job). Claude HL (executor Codex CDX-33, sole writer). A1: immutable snapshots + strict loaders + byte parity; A2: Daily fail-closed registry gate + receipt propagation. Capacity pins chained as compatibility updates; merge under Owner standing authorization; Production deploy needs Owner.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "registry-migration-focused",
+          "hosted-producer-ci"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner-approved roadmap milestone A (registry migration; CDXB-01 design, GPT-04 CONDITIONAL PASS); Owner 2026-11-26 directive: continue A after #293, A1+A2 sequential in one job",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "REGISTRY_MIGRATION_A_20261126",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "start CDX-33 (A1 then A2)"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
