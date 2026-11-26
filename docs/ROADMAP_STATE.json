@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 335,
+    "revision": 336,
     "history": [
       {
         "operation": "INIT",
@@ -8907,6 +8907,17 @@
         "agent": "Claude",
         "observed_head": "95d6866340975e9a2b6199987cf2f6b96dc58e0f",
         "revision": 335
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "a5db6d30f80af861b2178dbc7e5ba893a737ac6a",
+        "owner_note": "Owner-approved #291 merged 244b1682a7a35763b7a2c9e086a5b3a7742dff09; post-merge CI green",
+        "agent": "Claude",
+        "observed_head": "5a83ac8f3e2c8b2f9163627d383b70686e2526a4",
+        "revision": 336
       }
     ],
     "lanes": [
@@ -14829,7 +14840,7 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Owner 2026-11-24 approval 3 (official BCTC acquisition for roadmap names) + 2026-11-25 HL Phase 4 coverage expansion: register issuer-owned IR hosts located by GEM1-04/06/08/09 (batch2 18 hosts, batch3 8 hosts) under issuer_ir and declare audited/reviewed FS document types on hose, so the governed acquirer can retain official statements with additional_allowed_tickers. Executor Antigravity AGAPP-20 (sole writer). No runtime/Daily/Production effect; merge needs Owner approval. Capacity receipt chain deferred to integration (pair leased by DECISION2_COVERAGE_POW_NVL_20261125).",
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "a5db6d30f80af861b2178dbc7e5ba893a737ac6a",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -15109,8 +15120,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "a5db6d30f80af861b2178dbc7e5ba893a737ac6a",
             "owner_note": "Owner APPROVED PR #291 merge 2026-11-26 (acquisition scope only: 24 issuer hosts + 2 HOSE FS types; no fact/PIT/Production authority). CI 6/6 at a5db6d30."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "a5db6d30f80af861b2178dbc7e5ba893a737ac6a",
+            "owner_note": "Owner-approved #291 merged 244b1682a7a35763b7a2c9e086a5b3a7742dff09; post-merge CI green"
           }
-        ]
+        ],
+        "release_sha": "244b1682a7a35763b7a2c9e086a5b3a7742dff09"
       },
       {
         "milestone_id": "DECISION2_ADMISSION_COMPLETION_POW_NVL_20261125",
