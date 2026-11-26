@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 339,
+    "revision": 340,
     "history": [
       {
         "operation": "INIT",
@@ -9152,6 +9152,17 @@
         "agent": "Claude",
         "observed_head": "97e19c386a25b36508bae522ebe83bf7de580356",
         "revision": 339
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_ADMISSION_COMPLETION_POW_NVL_20261125",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "55c78cc04f12ac852aabda9368f35e0f6ec6cad7",
+        "owner_note": "PR #292 merged 770d8c3e by Owner approval in chat 2026-11-26; pre-merge CI 6/6, lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "b2d92f04a7f3594ba942c03855356381dea3fad7",
+        "revision": 340
       }
     ],
     "lanes": [
@@ -15419,8 +15430,8 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Owner 2026-11-25 continuation (financial admission + P/E/P/S TTM, Decision 2 condition 5/7 authority): Claude (executor Codex CDX-17, sole writer) completes POW FY2025/2025-H1/2026-H1 and NVL 2025-H1/2026-H1 admission: exact POW English registered name from the retained official charter (amendment 8), bounded literal English audit/review assurance recognizer, exact printed-page and form-reference literal identity rules, statement-page unit literal bound by dual readers. Capacity pins chained at integration (pair currently leased by the registry lane). No runtime/Daily/Production effect; merge needs Owner approval.",
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "55c78cc04f12ac852aabda9368f35e0f6ec6cad7",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -15770,6 +15781,14 @@
             "coordinator_head": "97e19c386a25b36508bae522ebe83bf7de580356",
             "lane_head": "ea099fab8dffcec24f9ca87979ec76aa59c2aba5",
             "owner_note": "D2 admission: engine-path parity (explicit native builder for dual-reader replay, CDX-23)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_ADMISSION_COMPLETION_POW_NVL_20261125",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "55c78cc04f12ac852aabda9368f35e0f6ec6cad7",
+            "owner_note": "PR #292 merged 770d8c3e by Owner approval in chat 2026-11-26; pre-merge CI 6/6, lane check 0 errors"
           }
         ]
       }
