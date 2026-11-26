@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 344,
+    "revision": 345,
     "history": [
       {
         "operation": "INIT",
@@ -9241,6 +9241,69 @@
         "agent": "Claude",
         "observed_head": "c673b3c4fc0a950f71f16d0909f1a9ff562ee823",
         "revision": 344
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "DECISION2_ADMISSION_HAH_BWE_20261126",
+        "expected_revision": 344,
+        "coordinator_head": "bc4153f2461159d4927ecb0af5c9a4e9a60ecd41",
+        "lane_head": "71c1dc0c7d7450b33e07eddf9125a0f87d4581b9",
+        "before": {
+          "base_sha": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+          "allowed_paths": [
+            "tools/run_dual_reader_transcription_admission.py",
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/official_ocr_layout_proof.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_run_dual_reader_transcription_admission.py",
+            "tests/test_official_ocr_layout_proof.py",
+            "docs/dual_reader_reviewed_transcription_v1_contract.md",
+            "financial_evidence_currency_contract.py",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+            "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+            "tests/test_financial_evidence_currency_entity_family_transition.py"
+          ],
+          "shared_paths": [
+            "financial_evidence_currency_contract.py",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+            "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+            "tests/test_financial_evidence_currency_entity_family_transition.py"
+          ]
+        },
+        "after": {
+          "base_sha": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+          "allowed_paths": [
+            "tools/run_dual_reader_transcription_admission.py",
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/official_ocr_layout_proof.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_run_dual_reader_transcription_admission.py",
+            "tests/test_official_ocr_layout_proof.py",
+            "docs/dual_reader_reviewed_transcription_v1_contract.md",
+            "financial_evidence_currency_contract.py",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+            "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+            "tests/test_financial_evidence_currency_entity_family_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py"
+          ],
+          "shared_paths": [
+            "financial_evidence_currency_contract.py",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+            "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+            "tests/test_financial_evidence_currency_entity_family_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py"
+          ]
+        },
+        "owner_note": "Owner 2026-11-26 explicit chat approval (DUYỆT): extend lane DECISION2_ADMISSION_HAH_BWE_20261126 scope with exactly config/owner_daily_capacity_qualification.json and tests/test_owner_daily_host_preflight.py for the capacity-pin chain; compatibility pins only, no new capacity measurement; no merge/deploy",
+        "agent": "Claude",
+        "observed_head": "bc4153f2461159d4927ecb0af5c9a4e9a60ecd41",
+        "revision": 345
       }
     ],
     "lanes": [
@@ -15899,14 +15962,18 @@
           "tools/verify_retention_reader_transition.py",
           "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
           "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
-          "tests/test_financial_evidence_currency_entity_family_transition.py"
+          "tests/test_financial_evidence_currency_entity_family_transition.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py"
         ],
         "shared_paths": [
           "financial_evidence_currency_contract.py",
           "tools/verify_retention_reader_transition.py",
           "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
           "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
-          "tests/test_financial_evidence_currency_entity_family_transition.py"
+          "tests/test_financial_evidence_currency_entity_family_transition.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py"
         ],
         "dependencies": [],
         "provides": {},
@@ -15975,6 +16042,64 @@
             "coordinator_head": "c673b3c4fc0a950f71f16d0909f1a9ff562ee823",
             "lane_head": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
             "owner_note": "HAH/BWE lane: exact E6 transition declaring batch-3 issuers corporate in ENTITY_FAMILY (CDX-27)"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+              "allowed_paths": [
+                "tools/run_dual_reader_transcription_admission.py",
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/official_ocr_layout_proof.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_run_dual_reader_transcription_admission.py",
+                "tests/test_official_ocr_layout_proof.py",
+                "docs/dual_reader_reviewed_transcription_v1_contract.md",
+                "financial_evidence_currency_contract.py",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+                "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+                "tests/test_financial_evidence_currency_entity_family_transition.py"
+              ],
+              "shared_paths": [
+                "financial_evidence_currency_contract.py",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+                "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+                "tests/test_financial_evidence_currency_entity_family_transition.py"
+              ]
+            },
+            "after": {
+              "base_sha": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+              "allowed_paths": [
+                "tools/run_dual_reader_transcription_admission.py",
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/official_ocr_layout_proof.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_run_dual_reader_transcription_admission.py",
+                "tests/test_official_ocr_layout_proof.py",
+                "docs/dual_reader_reviewed_transcription_v1_contract.md",
+                "financial_evidence_currency_contract.py",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+                "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+                "tests/test_financial_evidence_currency_entity_family_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py"
+              ],
+              "shared_paths": [
+                "financial_evidence_currency_contract.py",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/financial_evidence_currency_contract_v1_sources/financial_evidence_currency_contract.py.txt",
+                "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+                "tests/test_financial_evidence_currency_entity_family_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py"
+              ]
+            },
+            "coordinator_head": "bc4153f2461159d4927ecb0af5c9a4e9a60ecd41",
+            "lane_head": "71c1dc0c7d7450b33e07eddf9125a0f87d4581b9",
+            "owner_note": "Owner 2026-11-26 explicit chat approval (DUYỆT): extend lane DECISION2_ADMISSION_HAH_BWE_20261126 scope with exactly config/owner_daily_capacity_qualification.json and tests/test_owner_daily_host_preflight.py for the capacity-pin chain; compatibility pins only, no new capacity measurement; no merge/deploy"
           }
         ]
       }
