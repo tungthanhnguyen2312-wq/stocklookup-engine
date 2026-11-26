@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 355,
+    "revision": 356,
     "history": [
       {
         "operation": "INIT",
@@ -10331,6 +10331,17 @@
         "agent": "Claude",
         "observed_head": "b307d0d7702470d27beeda73fb4b61cfeffa1186",
         "revision": 355
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "REGISTRY_MIGRATION_A_20261126",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "6f97ded802a4e250ec6d32e76951d1ac932db305",
+        "owner_note": "PR #294 merged 1c3b1d1f by Claude HL under Owner standing merge authorization (2026-11-26); pre-merge CI run 45870656959 6/6 SUCCESS, exact head 6f97ded8, lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "04cf4c09816f8f3e1301bfd9a2e956e3126054da",
+        "revision": 356
       }
     ],
     "lanes": [
@@ -17266,8 +17277,8 @@
           "registry-migration-focused",
           "hosted-producer-ci"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "6f97ded802a4e250ec6d32e76951d1ac932db305",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -18238,6 +18249,14 @@
             "coordinator_head": "b307d0d7702470d27beeda73fb4b61cfeffa1186",
             "lane_head": "1d489d623211e2e33310b28cd506583ad53f4f30",
             "owner_note": "HL standing scope permission: transition-chain tests whose tmp fixture-copy lists need the registry successor inputs (fixture lists only; assertions unchanged)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "REGISTRY_MIGRATION_A_20261126",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "6f97ded802a4e250ec6d32e76951d1ac932db305",
+            "owner_note": "PR #294 merged 1c3b1d1f by Claude HL under Owner standing merge authorization (2026-11-26); pre-merge CI run 45870656959 6/6 SUCCESS, exact head 6f97ded8, lane check 0 errors"
           }
         ]
       }
