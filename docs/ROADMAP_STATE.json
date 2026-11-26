@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 341,
+    "revision": 343,
     "history": [
       {
         "operation": "INIT",
@@ -9174,6 +9174,25 @@
         "agent": "Claude",
         "observed_head": "77a511fc7faabf0cd60ef133031fd753282f69ff",
         "revision": 341
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DECISION2_ADMISSION_HAH_BWE_20261126",
+        "owner_note": "Owner 2026-11-26: continue financial coverage (batch-3 HAH/BWE dual-reader admission)",
+        "agent": "Claude",
+        "observed_head": "ded088e57fed07a35f19cc5e4fbfe9540d8ceab0",
+        "revision": 342
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_ADMISSION_HAH_BWE_20261126",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "start CDX-26",
+        "agent": "Claude",
+        "observed_head": "ded088e57fed07a35f19cc5e4fbfe9540d8ceab0",
+        "revision": 343
       }
     ],
     "lanes": [
@@ -15811,6 +15830,51 @@
           }
         ],
         "release_sha": "770d8c3e338aa1219b32df38209153ea8cc8d9eb"
+      },
+      {
+        "milestone_id": "DECISION2_ADMISSION_HAH_BWE_20261126",
+        "responsible_agent": "Claude",
+        "branch": "feat/d2-admission-hah-bwe-20261126",
+        "worktree": "T:/StockLookup/scratch/d2-admission-hah-bwe-20261126",
+        "base_sha": "770d8c3e338aa1219b32df38209153ea8cc8d9eb",
+        "domain": "decision2-admission-hah-bwe",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "tools/run_dual_reader_transcription_admission.py",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "stocklookup_core/evidence/official_ocr_layout_proof.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_run_dual_reader_transcription_admission.py",
+          "tests/test_official_ocr_layout_proof.py",
+          "docs/dual_reader_reviewed_transcription_v1_contract.md"
+        ],
+        "shared_paths": [],
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "decision2-focused",
+          "hosted-producer-ci"
+        ],
+        "lease_note": "Owner 2026-11-26 directive (continue financial coverage from batch-3 retained statements; Decision 2 authority): Claude (executor Codex CDX-26, sole writer) registers HAH and BWE FY2025/2025-H1/2026-H1 dual-reader admissions (Claude subagent + ChatGPT Web readers, third readings per condition 5) bound to governed batch-3 retained PDFs; capacity pins chained at integration. No runtime/Daily/Production effect; merge needs Owner approval.",
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner 2026-11-26: continue financial coverage (batch-3 HAH/BWE dual-reader admission)",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_ADMISSION_HAH_BWE_20261126",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "start CDX-26"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
