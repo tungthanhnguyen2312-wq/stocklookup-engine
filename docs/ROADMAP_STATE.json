@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 346,
+    "revision": 347,
     "history": [
       {
         "operation": "INIT",
@@ -9315,6 +9315,17 @@
         "agent": "Claude",
         "observed_head": "4fb6a81009d9485d8299dedd779e96bc78454dee",
         "revision": 346
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_ADMISSION_HAH_BWE_20261126",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "e3d28a38ea6e39616f1bb347c9b5b1c5a67f5697",
+        "owner_note": "PR #293 merged 74017553 (Claude HL, Owner standing merge authorization 2026-11-26); post-merge Producer CI 45825665672 success",
+        "agent": "Claude",
+        "observed_head": "400806ac1e634f4c344f1c2208abb45303172347",
+        "revision": 347
       }
     ],
     "lanes": [
@@ -15994,7 +16005,7 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Owner 2026-11-26 directive (continue financial coverage from batch-3 retained statements; Decision 2 authority): Claude (executor Codex CDX-26, sole writer) registers HAH and BWE FY2025/2025-H1/2026-H1 dual-reader admissions (Claude subagent + ChatGPT Web readers, third readings per condition 5) bound to governed batch-3 retained PDFs; capacity pins chained at integration. No runtime/Daily/Production effect; merge needs Owner approval.",
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "e3d28a38ea6e39616f1bb347c9b5b1c5a67f5697",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -16119,8 +16130,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "e3d28a38ea6e39616f1bb347c9b5b1c5a67f5697",
             "owner_note": "PR #293 merged 74017553 by Claude HL under Owner standing conditional merge authorization (2026-11-26, HEAD_LEADER_CONTRACT.md); pre-merge CI 6/6 SUCCESS, lane check 0 errors, exact head match"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_ADMISSION_HAH_BWE_20261126",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "e3d28a38ea6e39616f1bb347c9b5b1c5a67f5697",
+            "owner_note": "PR #293 merged 74017553 (Claude HL, Owner standing merge authorization 2026-11-26); post-merge Producer CI 45825665672 success"
           }
-        ]
+        ],
+        "release_sha": "74017553c7a17c33a5464ec735f3700df669bbd5"
       }
     ],
     "integration_agent": "Claude",
