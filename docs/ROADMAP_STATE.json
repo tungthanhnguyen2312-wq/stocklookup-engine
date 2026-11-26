@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 333,
+    "revision": 334,
     "history": [
       {
         "operation": "INIT",
@@ -8851,6 +8851,17 @@
         "agent": "Claude",
         "observed_head": "7fbaf5a6f53133c24041f4929fd4619bbcbefc19",
         "revision": 333
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "a5db6d30f80af861b2178dbc7e5ba893a737ac6a",
+        "owner_note": "Owner APPROVED PR #291 merge 2026-11-26 (acquisition scope only: 24 issuer hosts + 2 HOSE FS types; no fact/PIT/Production authority). CI 6/6 at a5db6d30.",
+        "agent": "Claude",
+        "observed_head": "6e6233d30ab3c6bbb057e9387a1b0a9f5a618e9b",
+        "revision": 334
       }
     ],
     "lanes": [
@@ -14773,8 +14784,8 @@
           "hosted-producer-ci"
         ],
         "lease_note": "Owner 2026-11-24 approval 3 (official BCTC acquisition for roadmap names) + 2026-11-25 HL Phase 4 coverage expansion: register issuer-owned IR hosts located by GEM1-04/06/08/09 (batch2 18 hosts, batch3 8 hosts) under issuer_ir and declare audited/reviewed FS document types on hose, so the governed acquirer can retain official statements with additional_allowed_tickers. Executor Antigravity AGAPP-20 (sole writer). No runtime/Daily/Production effect; merge needs Owner approval. Capacity receipt chain deferred to integration (pair leased by DECISION2_COVERAGE_POW_NVL_20261125).",
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "a5db6d30f80af861b2178dbc7e5ba893a737ac6a",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -15045,6 +15056,14 @@
             "coordinator_head": "7fbaf5a6f53133c24041f4929fd4619bbcbefc19",
             "lane_head": "2490eb134031e659a9f707e3644b1e90db2f3228",
             "owner_note": "Registry lane: retarget historical VSDC-flag and owner-promotion tests to the exact predecessor"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "ACQUISITION_REGISTRY_COVERAGE_EXPANSION_20261125",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "a5db6d30f80af861b2178dbc7e5ba893a737ac6a",
+            "owner_note": "Owner APPROVED PR #291 merge 2026-11-26 (acquisition scope only: 24 issuer hosts + 2 HOSE FS types; no fact/PIT/Production authority). CI 6/6 at a5db6d30."
           }
         ]
       },
