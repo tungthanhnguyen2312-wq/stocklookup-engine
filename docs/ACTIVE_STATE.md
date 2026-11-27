@@ -1,5 +1,10 @@
 # Stock Lookup — Active State
 
+> HOST-LOCAL coordination, 2026-11-27: Owner-appointed Head Leader is Antigravity
+> (native development_control revision 370). Claude is standby; Codex remains the
+> engineering writer only under native lane admission. This role handover grants
+> no implementation, runtime or capability authority. Native state governs.
+
 Observed base/main 2026-10-14: `f582bfab80dac6d206083a0bd4a0ba57db199691`.
 PR145 released; all five post-merge CI jobs PASS (38491150319).
 Verify live main: `git fetch origin main` or `git ls-remote origin refs/heads/main`; **local** remote-tracking refs may be stale.
@@ -311,3 +316,4 @@ no next milestone, cleanup or external actions. Daily requires separate authorit
 - PR merge or work outside standing program scope; bounded development needs native admission.
 - Any further cleanup of host scratch / `Temp\*` / worktrees (only the five rehearsal directories were approved).
 - R7 / RAW / PIT / execution authority promotion; any new provider; any threshold change to the host preflight.
+
