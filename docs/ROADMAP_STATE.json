@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 363,
+    "revision": 364,
     "history": [
       {
         "operation": "INIT",
@@ -10413,6 +10413,17 @@
         "agent": "Claude",
         "observed_head": "c6ff82f37e28bedd4f83f00dbf90a5c6407cdb7c",
         "revision": 363
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261127_PROSPECTIVE_SNAPSHOT_STREAM_CORRECTIVE",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "40fabdb33215f480d9b4a6e0976aaf91a9dd2766",
+        "owner_note": "PR #298 merged 26793d56 by Claude HL (Owner incident directive + standing merge authorization); pre-merge CI 45993093172 6/6 SUCCESS at exact head 40fabdb3; lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "e1f8b7a833334c744df99dcc2d1ff089e4964426",
+        "revision": 364
       }
     ],
     "lanes": [
@@ -18458,8 +18469,8 @@
           "prospective-stream-focused",
           "hosted-producer-ci"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "40fabdb33215f480d9b4a6e0976aaf91a9dd2766",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -18474,6 +18485,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "start HL corrective implementation"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261127_PROSPECTIVE_SNAPSHOT_STREAM_CORRECTIVE",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "40fabdb33215f480d9b4a6e0976aaf91a9dd2766",
+            "owner_note": "PR #298 merged 26793d56 by Claude HL (Owner incident directive + standing merge authorization); pre-merge CI 45993093172 6/6 SUCCESS at exact head 40fabdb3; lane check 0 errors"
           }
         ]
       }
