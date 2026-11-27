@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 369,
+    "revision": 370,
     "history": [
       {
         "operation": "INIT",
@@ -10476,6 +10476,18 @@
         "agent": "Claude",
         "observed_head": "424c02987008a4d87ba6c8a17aa9de76dbaa31a2",
         "revision": 369
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Claude",
+        "to_agent": "Antigravity",
+        "expected_revision": 369,
+        "coordinator_head": "a2f69809c1ce17cb29345bc8f8f80553d0826340",
+        "successor_lanes": [],
+        "owner_note": "Owner directive WEEKEND_AUTONOMOUS_HANDOVER_20261127: appoint Antigravity temporary sole Head Leader; Claude standby with native stocklookup-hl-resume paused; Codex primary engineering writer. Transfer integration ownership only; no implementation lane, runtime write, authority promotion, feature activation, Daily rerun, or safety-confirmation bypass.",
+        "agent": "Antigravity",
+        "observed_head": "a2f69809c1ce17cb29345bc8f8f80553d0826340",
+        "revision": 370
       }
     ],
     "lanes": [
@@ -18622,7 +18634,7 @@
         "release_sha": "72d558ea771342e020a9afda5dd328da37fb2cb8"
       }
     ],
-    "integration_agent": "Claude",
+    "integration_agent": "Antigravity",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -18715,6 +18727,12 @@
         "to_agent": "Claude",
         "revision": 283,
         "owner_note": "Owner directive 2026-11-24 'CLAUDE RESUMES HEAD LEADER': Codex quota exhausted; Claude is sole Head Leader again. Transfer the three exact in-flight lanes Codex->Claude preserving scope, states, checkpoints, leases, history and unrelated WIP. Codex becomes optional executor only. No Production/runtime/deploy/publish/authority effect; no merge authorization."
+      },
+      {
+        "from_agent": "Claude",
+        "to_agent": "Antigravity",
+        "revision": 370,
+        "owner_note": "Owner directive WEEKEND_AUTONOMOUS_HANDOVER_20261127: appoint Antigravity temporary sole Head Leader; Claude standby with native stocklookup-hl-resume paused; Codex primary engineering writer. Transfer integration ownership only; no implementation lane, runtime write, authority promotion, feature activation, Daily rerun, or safety-confirmation bypass."
       }
     ]
   }
