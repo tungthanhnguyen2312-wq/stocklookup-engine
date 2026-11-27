@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 361,
+    "revision": 363,
     "history": [
       {
         "operation": "INIT",
@@ -10394,6 +10394,25 @@
         "agent": "Claude",
         "observed_head": "1e64d210d10818c0caad90c29934d0ba38c907a8",
         "revision": 361
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DAILY_20261127_PROSPECTIVE_SNAPSHOT_STREAM_CORRECTIVE",
+        "owner_note": "Owner incident directive 2026-11-27 DAILY_20261127_RECOVERY_AND_CONTINUATION: fix and recover Daily 27/11 (ACCEPTANCE_JSON_MEMBER_LIMIT corrective)",
+        "agent": "Claude",
+        "observed_head": "c6ff82f37e28bedd4f83f00dbf90a5c6407cdb7c",
+        "revision": 362
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261127_PROSPECTIVE_SNAPSHOT_STREAM_CORRECTIVE",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "start HL corrective implementation",
+        "agent": "Claude",
+        "observed_head": "c6ff82f37e28bedd4f83f00dbf90a5c6407cdb7c",
+        "revision": 363
       }
     ],
     "lanes": [
@@ -18410,6 +18429,53 @@
           }
         ],
         "release_sha": "0aa79c069cc5c75f342e711ac1039e184010d940"
+      },
+      {
+        "milestone_id": "DAILY_20261127_PROSPECTIVE_SNAPSHOT_STREAM_CORRECTIVE",
+        "responsible_agent": "Claude",
+        "branch": "fix/prospective-snapshot-stream-20261127",
+        "worktree": "T:/StockLookup/scratch/daily-20261127-prospective-stream-corrective",
+        "base_sha": "0aa79c069cc5c75f342e711ac1039e184010d940",
+        "domain": "owner-daily-incident-corrective",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/evidence/record_artifact_loading.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_record_artifact_loading.py",
+          "tests/test_owner_daily_host_preflight.py"
+        ],
+        "shared_paths": [
+          "stocklookup_core/evidence/record_artifact_loading.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_record_artifact_loading.py",
+          "tests/test_owner_daily_host_preflight.py"
+        ],
+        "lease_note": "Owner incident directive 2026-11-27 (DAILY_20261127_RECOVERY_AND_CONTINUATION, full end-to-end authority): Daily 27/11 failed ACCEPTANCE_JSON_MEMBER_LIMIT loading the 19.2 MB prospective cohort snapshot (158 frozen_records parsed as one >16 MiB member). Stream frozen_records per record in the bounded loader; capacity pin compatibility update only. Claude HL sole writer.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "prospective-stream-focused",
+          "hosted-producer-ci"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner incident directive 2026-11-27 DAILY_20261127_RECOVERY_AND_CONTINUATION: fix and recover Daily 27/11 (ACCEPTANCE_JSON_MEMBER_LIMIT corrective)",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261127_PROSPECTIVE_SNAPSHOT_STREAM_CORRECTIVE",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "start HL corrective implementation"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
