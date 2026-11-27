@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 367,
+    "revision": 368,
     "history": [
       {
         "operation": "INIT",
@@ -10454,6 +10454,17 @@
         "agent": "Claude",
         "observed_head": "883270e8f209afdf2ad2833d230350c47dcf7f5c",
         "revision": 367
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DAILY_20261127_HANDOFF_OVERSIZE_GZIP_CORRECTIVE",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "3a0b97b54194fd2283b54bdb02f17f2af4a604fb",
+        "owner_note": "PR #299 merged 72d558ea by Claude HL (Owner incident directive + standing merge authorization); pre-merge CI 46009231635 6/6 SUCCESS at exact head 3a0b97b5; lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "a3a9e5c565d47c81faddca89d58f675b5b563e06",
+        "revision": 368
       }
     ],
     "lanes": [
@@ -18563,8 +18574,8 @@
           "handoff-oversize-focused",
           "hosted-producer-ci"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "3a0b97b54194fd2283b54bdb02f17f2af4a604fb",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -18579,6 +18590,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "start HL corrective implementation"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DAILY_20261127_HANDOFF_OVERSIZE_GZIP_CORRECTIVE",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "3a0b97b54194fd2283b54bdb02f17f2af4a604fb",
+            "owner_note": "PR #299 merged 72d558ea by Claude HL (Owner incident directive + standing merge authorization); pre-merge CI 46009231635 6/6 SUCCESS at exact head 3a0b97b5; lane check 0 errors"
           }
         ]
       }
