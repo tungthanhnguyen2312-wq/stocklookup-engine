@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 379,
+    "revision": 381,
     "history": [
       {
         "operation": "INIT",
@@ -10589,6 +10589,25 @@
         "agent": "Claude",
         "observed_head": "007d0877a5fc9597db3af515652c963e4006077b",
         "revision": 379
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "EVF_OFFICIAL_SOURCE_REGISTRY_20261128",
+        "owner_note": "Owner chat directive 2026-11-28 Job 2A (PR #297 follow-through): EVF www.evnfc.vn statement-host registry admission re-chained at main a7e399fa; Claude HL integration owner",
+        "agent": "Claude",
+        "observed_head": "8835f82b469b00127ef8ea6efbf7517fa11e9d6d",
+        "revision": 380
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "EVF_OFFICIAL_SOURCE_REGISTRY_20261128",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner chat directive 2026-11-28 Job 2A (PR #297 follow-through): EVF www.evnfc.vn statement-host registry admission re-chained at main a7e399fa; Claude HL integration owner (activate)",
+        "agent": "Claude",
+        "observed_head": "8835f82b469b00127ef8ea6efbf7517fa11e9d6d",
+        "revision": 381
       }
     ],
     "lanes": [
@@ -18873,6 +18892,56 @@
           }
         ],
         "release_sha": "a7e399fa459a3b118809193ae7dcf1971ca2ef00"
+      },
+      {
+        "milestone_id": "EVF_OFFICIAL_SOURCE_REGISTRY_20261128",
+        "responsible_agent": "Claude",
+        "branch": "fix/evf-source-registry-main-20261128",
+        "worktree": "T:/StockLookup/scratch/evf-source-registry-main-20261128",
+        "base_sha": "a7e399fa459a3b118809193ae7dcf1971ca2ef00",
+        "domain": "evf-official-source-registry",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "config/official_source_registry.json",
+          "tests/test_official_source_registry.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "shared_paths": [
+          "config/official_source_registry.json",
+          "tests/test_official_source_registry.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "lease_note": "Owner chat directive 2026-11-28 Job 2A PR #297 follow-through: admit www.evnfc.vn (EVF) for audited/reviewed statement byte acquisition only (PR #297 cfce7612 content); capacity corrective re-chained after valuation_b_materializer_kwarg_corrective by Codex (HL-20261128-CODEX-PR297-RECHAIN). No fact admission, PIT, Daily, runtime or activation.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-regressions",
+          "hosted-producer-ci",
+          "exact-head-native-review"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner chat directive 2026-11-28 Job 2A (PR #297 follow-through): EVF www.evnfc.vn statement-host registry admission re-chained at main a7e399fa; Claude HL integration owner",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "EVF_OFFICIAL_SOURCE_REGISTRY_20261128",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner chat directive 2026-11-28 Job 2A (PR #297 follow-through): EVF www.evnfc.vn statement-host registry admission re-chained at main a7e399fa; Claude HL integration owner (activate)"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
