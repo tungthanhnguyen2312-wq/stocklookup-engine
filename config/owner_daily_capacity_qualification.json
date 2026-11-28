@@ -211,7 +211,7 @@
     "official_document_acquisition.py": "f114c6d9abdbe18f575fafef72a1136405c373b359a22194741d4bffcd350275",
     "official_evidence.py": "67ac2a632e412d041c618ad57e67121ec8edf6f0bbd099615d5bff3baa2bb400",
     "official_financial_assurance_evidence.py": "4b0c4c6f997b627d2907d30303d0d2c958dcf6fdc12b2dc5c9dac10187d7fda8",
-    "official_financial_filing_evidence.py": "88bc2c0ebbffcb21488dd871742eb7ec160badc6f420a8fc2aa63befea2842a3",
+    "official_financial_filing_evidence.py": "a3cb8b80f707334c97ecafb5570d57ea79a0b2d0a60689492cbb2a80084bcfe8",
     "official_financial_ocr_table_evidence.py": "b53060fe7ec9bec69c964cea51d58a50bfb4fd27950a27f839bef25e7198bb1e",
     "official_financial_pdf_page_evidence.py": "eb78b5c412ec2ca1ee6ec629e1dc50f6f75ef93d81631c01d9ad54e07bca18de",
     "official_financial_period_identity.py": "da8a9d1cbdf31f1057a322413c91049af138878a72f9ffc47b03bc5a81c59da0",
@@ -1188,6 +1188,7 @@
     "tools/replay/research_20260820/run_sector_relative_research_context.py": "ddd77e6bf173997b7e3f521064c7ff03f1be3b4fd894dab54a478a9cf50371c0",
     "tools/replay/research_20260820/run_strategy_research_eligibility.py": "fc634cf80176a366ee1c88895ac7c59b676a820f0b0206a74f9ebf55c6dbb93f",
     "tools/replay_corporate_shareholder_economics.py": "cbd8781d458a6c02d8b36582ed17b03c5ce7b3aaaa909f202fbc0c11ade35063",
+    "tools/replay_dual_reader_form_support.py": "8fe9137965732cd7c5e67aa7ec01c44efb6ea1d24db41a2f1935cefd80bcbb88",
     "tools/replay_forward_driver_context.py": "d9c6537dace4a9ed9163929293c45fb2e66672ac6164359ad6515f3d6466f114",
     "tools/replay_fundamental_cohort_scaleout_downstream_v1.py": "c8a58197b636c5d3a5e106cea4406cfe451cdebeac3bd83b72833388137edd6a",
     "tools/replay_intrinsic_scenario_valuation.py": "d71550cd4df194b567a2e61e4c837adfa9df0415c92bd01626cbf293b9def52d",
@@ -1316,7 +1317,8 @@
     "volume_and_flow_retained.py": "6fd3cc95391a3ec4dc138ae809ad5d3dd11e8d82cfab81803016d5bfd0f8abc3",
     "volume_and_flow_retained_v2.py": "0a74da82bfdc1da88edbcf1ab4a4bab4bf599103944dd631aece977d72304b20",
     "watchlist_eval.py": "51042477e5305317368b6af52f5d4859be4477388dd46662fef43e398b5dc5c9",
-    "stocklookup_core/evidence/dual_reader_transcription.py": "226b4b89001fc473e6dd4283a189a34fd7e2d109b17d29b00f50995dd8dd856d",
+    "stocklookup_core/evidence/dual_reader_form_contract.py": "e078c86958358de6ca02f2f335b1b9fe33343e9f773d8fcb1b712c5343a1d545",
+    "stocklookup_core/evidence/dual_reader_transcription.py": "69d3ebef667f680f9991b68fbcf297099ee879a391d1dcafcae1d358d64216b9",
     "tools/run_dual_reader_transcription_admission.py": "6438811a5d5118c5d8001a92e8ff12891c7d397d412841fa82e290b78da4a8a5",
     "config/official_financial_issuers/r0001.json": "54cc428a0d2901a371976b91152e5fe99a014a114d1e2c81839fad45fd51a818",
     "config/official_financial_layouts/r0001.json": "8a23646bf7efbda0ae674e22ae3feb2161d01de3678f3b2a388e73be9b238c01",
@@ -2701,5 +2703,34 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, IID bounds, physical/commit limits and runtime safeguards are unchanged. Handoff previous-bundle release (no byte change to handoff output), default-OFF B TTM scope/securities guards, additive non-authoritative universe_turnover_proxy, and the reviewed launcher digest for the focused CI selection only. No Daily launch or release authority is granted."
+  },
+  "dual_reader_form_support_corrective": {
+    "base_commit": "f164766a1ce107607d22cbf8f56969ae3938984c",
+    "predecessor_corrective": "monday_readiness_hardening_corrective",
+    "scope": "DUAL_READER_FORM_SUPPORT_RESEARCH_TIER_COMPATIBILITY_PIN_UPDATE_ONLY",
+    "changed_source_paths": [
+      "official_financial_filing_evidence.py",
+      "stocklookup_core/evidence/dual_reader_transcription.py"
+    ],
+    "added_source_paths": [
+      "stocklookup_core/evidence/dual_reader_form_contract.py",
+      "tools/replay_dual_reader_form_support.py"
+    ],
+    "prior_source_sha256_lf": {
+      "official_financial_filing_evidence.py": "88bc2c0ebbffcb21488dd871742eb7ec160badc6f420a8fc2aa63befea2842a3",
+      "stocklookup_core/evidence/dual_reader_transcription.py": "226b4b89001fc473e6dd4283a189a34fd7e2d109b17d29b00f50995dd8dd856d"
+    },
+    "active_source_sha256_lf": {
+      "official_financial_filing_evidence.py": "a3cb8b80f707334c97ecafb5570d57ea79a0b2d0a60689492cbb2a80084bcfe8",
+      "stocklookup_core/evidence/dual_reader_transcription.py": "69d3ebef667f680f9991b68fbcf297099ee879a391d1dcafcae1d358d64216b9",
+      "stocklookup_core/evidence/dual_reader_form_contract.py": "e078c86958358de6ca02f2f335b1b9fe33343e9f773d8fcb1b712c5343a1d545",
+      "tools/replay_dual_reader_form_support.py": "8fe9137965732cd7c5e67aa7ec01c44efb6ea1d24db41a2f1935cefd80bcbb88"
+    },
+    "source_transition": null,
+    "e4_v2_code_digest": "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, IID bounds, physical/commit limits and runtime safeguards are unchanged. Research-tier Decision 2 SSI/EVF form support and read-only replay helper only; default corporate behaviour is unchanged. No Daily launch or release authority is granted."
   }
 }

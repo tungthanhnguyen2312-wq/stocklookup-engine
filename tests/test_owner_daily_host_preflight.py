@@ -16,8 +16,39 @@ from tools import run_owner_daily as owner
 GIB = preflight.GIB
 
 
+def _before_dual_reader_form_support(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop("dual_reader_form_support_corrective")
+    prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
+    for relative in corrective["added_source_paths"]:
+        del prior["source_sha256"][relative]
+    return prior, corrective
+
+
+def _before_dual_reader_form_support_raw(raw):
+    receipt = json.loads(raw)
+    prior, corrective = _before_dual_reader_form_support(receipt)
+    assert list(receipt)[-1] == "dual_reader_form_support_corrective"
+    marker = b',\n  "dual_reader_form_support_corrective": '
+    assert raw.count(marker) == 1
+    peeled = raw[:raw.index(marker)] + b"\n}\n"
+    for path, digest in corrective["prior_source_sha256_lf"].items():
+        active_pin = f'\n    "{path}": "{corrective["active_source_sha256_lf"][path]}"'.encode("ascii")
+        prior_pin = f'\n    "{path}": "{digest}"'.encode("ascii")
+        assert peeled.count(active_pin) == 1
+        peeled = peeled.replace(active_pin, prior_pin, 1)
+    for path in corrective["added_source_paths"]:
+        active_pin = f'\n    "{path}": "{corrective["active_source_sha256_lf"][path]}",'.encode("ascii")
+        assert peeled.count(active_pin) == 1
+        peeled = peeled.replace(active_pin, b"", 1)
+    assert json.loads(peeled) == prior
+    return peeled
+
+
 def _before_monday_readiness_hardening(receipt):
     prior = copy.deepcopy(receipt)
+    if "dual_reader_form_support_corrective" in prior:
+        prior, _ = _before_dual_reader_form_support(prior)
     corrective = prior.pop("monday_readiness_hardening_corrective")
     prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
     for relative in corrective["added_source_paths"]:
@@ -26,6 +57,8 @@ def _before_monday_readiness_hardening(receipt):
 
 
 def _before_monday_readiness_hardening_raw(raw):
+    if "dual_reader_form_support_corrective" in json.loads(raw):
+        raw = _before_dual_reader_form_support_raw(raw)
     receipt = json.loads(raw)
     prior, corrective = _before_monday_readiness_hardening(receipt)
     assert list(receipt)[-1] == "monday_readiness_hardening_corrective"
@@ -43,6 +76,8 @@ def _before_monday_readiness_hardening_raw(raw):
 
 def _before_evf_source_registry(receipt):
     prior = copy.deepcopy(receipt)
+    if "dual_reader_form_support_corrective" in prior:
+        prior, _ = _before_dual_reader_form_support(prior)
     if "monday_readiness_hardening_corrective" in prior:
         prior, _ = _before_monday_readiness_hardening(prior)
     corrective = prior.pop("evf_source_registry_corrective")
@@ -54,6 +89,8 @@ def _before_evf_source_registry(receipt):
 
 def _before_valuation_b_materializer_kwarg(receipt):
     prior = copy.deepcopy(receipt)
+    if "dual_reader_form_support_corrective" in prior:
+        prior, _ = _before_dual_reader_form_support(prior)
     if "monday_readiness_hardening_corrective" in prior:
         prior, _ = _before_monday_readiness_hardening(prior)
     if "evf_source_registry_corrective" in prior:
@@ -67,6 +104,8 @@ def _before_valuation_b_materializer_kwarg(receipt):
 
 def _before_dual_reader_config_hah(receipt):
     prior = copy.deepcopy(receipt)
+    if "dual_reader_form_support_corrective" in prior:
+        prior, _ = _before_dual_reader_form_support(prior)
     if "monday_readiness_hardening_corrective" in prior:
         prior, _ = _before_monday_readiness_hardening(prior)
     if "evf_source_registry_corrective" in prior:
@@ -82,6 +121,8 @@ def _before_dual_reader_config_hah(receipt):
 
 def _before_handoff_gzip(receipt):
     prior = copy.deepcopy(receipt)
+    if "dual_reader_form_support_corrective" in prior:
+        prior, _ = _before_dual_reader_form_support(prior)
     if "monday_readiness_hardening_corrective" in prior:
         prior, _ = _before_monday_readiness_hardening(prior)
     if "evf_source_registry_corrective" in prior:
@@ -133,6 +174,8 @@ def test_handoff_gzip_capacity_corrective_exact_chain_and_history():
 
 def _before_prospective_stream(receipt):
     prior = copy.deepcopy(receipt)
+    if "dual_reader_form_support_corrective" in prior:
+        prior, _ = _before_dual_reader_form_support(prior)
     if "monday_readiness_hardening_corrective" in prior:
         prior, _ = _before_monday_readiness_hardening(prior)
     if "evf_source_registry_corrective" in prior:
@@ -181,6 +224,8 @@ def test_prospective_stream_capacity_corrective_exact_chain_and_history():
 
 def _before_valuation_b(receipt):
     prior = copy.deepcopy(receipt)
+    if "dual_reader_form_support_corrective" in prior:
+        prior, _ = _before_dual_reader_form_support(prior)
     if "monday_readiness_hardening_corrective" in prior:
         prior, _ = _before_monday_readiness_hardening(prior)
     if "evf_source_registry_corrective" in prior:
@@ -199,7 +244,9 @@ def _before_valuation_b(receipt):
 def test_valuation_b_capacity_corrective_exact_chain_and_history():
     root = preflight.ROOT
     relative = "config/owner_daily_capacity_qualification.json"
-    live_raw = _before_monday_readiness_hardening_raw((root / relative).read_bytes())
+    live_raw = (root / relative).read_bytes()
+    form = json.loads(live_raw)["dual_reader_form_support_corrective"]
+    live_raw = _before_monday_readiness_hardening_raw(live_raw)
     live, evf = _before_evf_source_registry(json.loads(live_raw))
     live, kwarg = _before_valuation_b_materializer_kwarg(live)
     live, hah = _before_dual_reader_config_hah(live)
@@ -220,7 +267,7 @@ def test_valuation_b_capacity_corrective_exact_chain_and_history():
     assert set(corrective["active_source_sha256_lf"]) == set(changed + corrective["added_source_paths"])
     for path, digest in corrective["active_source_sha256_lf"].items():
         # The first later corrective that changed this path holds B's active bytes at its own base.
-        successor = next((c for c in (hah, kwarg, evf) if path in c["prior_source_sha256_lf"]), None)
+        successor = next((c for c in (hah, kwarg, evf, form) if path in c["prior_source_sha256_lf"]), None)
         content = (subprocess.check_output(["git", "show", f"{successor['base_commit']}:{path}"], cwd=root)
             if successor else (root / path).read_bytes())
         assert hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest() == digest == live["source_sha256"][path]
@@ -422,7 +469,7 @@ def test_monday_readiness_hardening_corrective_exact_chain_and_history():
 
     root = preflight.ROOT
     relative = "config/owner_daily_capacity_qualification.json"
-    live_raw = (root / relative).read_bytes()
+    live_raw = _before_dual_reader_form_support_raw((root / relative).read_bytes())
     live = json.loads(live_raw)
     prior, corrective = _before_monday_readiness_hardening(live)
     assert corrective["base_commit"] == "4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f"
@@ -487,6 +534,71 @@ def test_monday_readiness_hardening_corrective_exact_chain_and_history():
         assert member(live_raw, key) == expected
     # Removing the append and restoring only the active pins reproduces every byte.
     assert _before_monday_readiness_hardening_raw(live_raw) == baseline_raw
+    assert preflight.capacity_qualification(root)["source_matches"] is True
+
+
+def test_dual_reader_form_support_corrective_exact_chain_and_history():
+    from tools.qualify_e4_infrastructure import source_identity
+
+    root = preflight.ROOT
+    relative = "config/owner_daily_capacity_qualification.json"
+    live_raw = (root / relative).read_bytes()
+    live = json.loads(live_raw)
+    prior, corrective = _before_dual_reader_form_support(live)
+    assert corrective["base_commit"] == "f164766a1ce107607d22cbf8f56969ae3938984c"
+    baseline_raw = subprocess.check_output(["git", "show", f"{corrective['base_commit']}:{relative}"], cwd=root)
+    assert prior == json.loads(baseline_raw)
+    assert list(live)[-2:] == ["monday_readiness_hardening_corrective", "dual_reader_form_support_corrective"]
+    assert corrective["predecessor_corrective"] == "monday_readiness_hardening_corrective"
+    predecessor = prior[corrective["predecessor_corrective"]]
+    assert list(corrective) == list(predecessor)
+    assert corrective["scope"] == "DUAL_READER_FORM_SUPPORT_RESEARCH_TIER_COMPATIBILITY_PIN_UPDATE_ONLY"
+    assert corrective["new_capacity_measurement"] is False and corrective["whole_daily_requalification"] is False
+    assert corrective["release_authority"] == "NOT_GRANTED"
+    changed = ["official_financial_filing_evidence.py", "stocklookup_core/evidence/dual_reader_transcription.py"]
+    added = ["stocklookup_core/evidence/dual_reader_form_contract.py", "tools/replay_dual_reader_form_support.py"]
+    assert corrective["changed_source_paths"] == changed
+    assert corrective["added_source_paths"] == added
+    assert corrective["prior_source_sha256_lf"] == {
+        changed[0]: "88bc2c0ebbffcb21488dd871742eb7ec160badc6f420a8fc2aa63befea2842a3",
+        changed[1]: "226b4b89001fc473e6dd4283a189a34fd7e2d109b17d29b00f50995dd8dd856d",
+    }
+    assert corrective["active_source_sha256_lf"] == {
+        changed[0]: "a3cb8b80f707334c97ecafb5570d57ea79a0b2d0a60689492cbb2a80084bcfe8",
+        changed[1]: "69d3ebef667f680f9991b68fbcf297099ee879a391d1dcafcae1d358d64216b9",
+        added[0]: "e078c86958358de6ca02f2f335b1b9fe33343e9f773d8fcb1b712c5343a1d545",
+        added[1]: "8fe9137965732cd7c5e67aa7ec01c44efb6ea1d24db41a2f1935cefd80bcbb88",
+    }
+    assert corrective["source_transition"] is None
+    identity = source_identity(root, version="v2")
+    assert corrective["e4_v2_code_digest"] == predecessor["e4_v2_code_digest"] == identity["code_digest"]
+    assert not set(changed + added).intersection(source["path"] for source in identity["sources"].values())
+    assert corrective["compatibility"] == (
+        "COMPATIBILITY pin update only. No new capacity measurement was performed. "
+        "Prior measured values, IID bounds, physical/commit limits and runtime safeguards are unchanged. "
+        "Research-tier Decision 2 SSI/EVF form support and read-only replay helper only; "
+        "default corporate behaviour is unchanged. No Daily launch or release authority is granted.")
+    for source, digest in corrective["active_source_sha256_lf"].items():
+        assert hashlib.sha256((root / source).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == digest == live["source_sha256"][source]
+        if source in changed:
+            old = subprocess.check_output(["git", "show", f"{corrective['base_commit']}:{source}"], cwd=root)
+            assert hashlib.sha256(old.replace(b"\r\n", b"\n")).hexdigest() == corrective["prior_source_sha256_lf"][source] == prior["source_sha256"][source] != digest
+    assert not set(added).intersection(prior["source_sha256"])
+    actual_paths = preflight.capacity_source_paths(root)
+    assert set(actual_paths) - set(prior["source_sha256"]) == set(added)
+    assert not set(prior["source_sha256"]) - set(actual_paths)
+    # Protect every old member's literal bytes, including all measured values and history.
+    decoder = json.JSONDecoder()
+    def member(data, key):
+        text = data.decode("utf-8")
+        start = text.index('\n  "' + key + '": ') + len('\n  "' + key + '": ')
+        _, end = decoder.raw_decode(text, start)
+        return text[start:end].encode("utf-8")
+    for key in prior:
+        if key != "source_sha256":
+            assert member(live_raw, key) == member(baseline_raw, key)
+    # Removing both additions and restoring only the active pins reproduces every byte.
+    assert _before_dual_reader_form_support_raw(live_raw) == baseline_raw
     assert preflight.capacity_qualification(root)["source_matches"] is True
 
 
@@ -901,6 +1013,7 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
     root = preflight.ROOT
     receipt_path = "config/owner_daily_capacity_qualification.json"
     live_receipt = json.loads((root / receipt_path).read_bytes())
+    live_receipt, form = _before_dual_reader_form_support(live_receipt)
     live_receipt, monday = _before_monday_readiness_hardening(live_receipt)
     live_receipt, evf = _before_evf_source_registry(live_receipt)
     # Daily 27/11 incident correctives newer than valuation B: their prior bytes live at their base.
@@ -929,6 +1042,8 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
                 return subprocess.check_output(["git", "show", f"{incident['base_commit']}:{path}"], cwd=root)
         if path in monday["prior_source_sha256_lf"]:
             return subprocess.check_output(["git", "show", f"{monday['base_commit']}:{path}"], cwd=root)
+        if path in form["prior_source_sha256_lf"]:
+            return subprocess.check_output(["git", "show", f"{form['base_commit']}:{path}"], cwd=root)
         return (root / path).read_bytes()
     spec = json.loads((root / "tests/fixtures/offline_financial_capacity_source_transition_v1.json").read_bytes())
     assert spec["scope"] == "EXACT_OFFLINE_FINANCIAL_SOURCE_ENUMERATION_ONLY"
@@ -2028,7 +2143,8 @@ def test_registry_migration_capacity_corrective_is_exact_and_preserves_history()
     raw = (root / receipt_path).read_bytes()
     live = json.loads(raw)
     later = [live[key] for key in ("dual_reader_config_hah_corrective", "valuation_b_materializer_kwarg_corrective",
-                                   "evf_source_registry_corrective", "monday_readiness_hardening_corrective")
+                                   "evf_source_registry_corrective", "monday_readiness_hardening_corrective",
+                                   "dual_reader_form_support_corrective")
              if key in live]
     live, _ = _before_dual_reader_config_hah(live)
     live, valuation_b = _before_valuation_b(live)
@@ -2114,7 +2230,8 @@ def test_registry_migration_capacity_refuses_changed_pin(tmp_path, monkeypatch, 
     root = preflight.ROOT
     receipt = json.loads((root / "config/owner_daily_capacity_qualification.json").read_bytes())
     later = [receipt[key] for key in ("dual_reader_config_hah_corrective", "valuation_b_materializer_kwarg_corrective",
-                                      "evf_source_registry_corrective", "monday_readiness_hardening_corrective")
+                                      "evf_source_registry_corrective", "monday_readiness_hardening_corrective",
+                                      "dual_reader_form_support_corrective")
              if key in receipt]
     receipt, _ = _before_dual_reader_config_hah(receipt)
     selected = {path: receipt["source_sha256"][path]

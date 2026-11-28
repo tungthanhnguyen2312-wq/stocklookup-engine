@@ -1714,3 +1714,16 @@ def test_evf_absent_printed_code_stays_absent(tmp_path):
         _change_reader(directory, row, proof, lambda r: r["table"].pop("form_reference_literal"), index=i)
     assert _verify_form(row, context, directory)["valid"]
     assert "form_reference_literal" not in row
+
+
+@pytest.mark.parametrize("family", [None, "corporate", "securities"])
+def test_evf_derived_identity_requires_manifest_selected_registry_family(tmp_path, monkeypatch, family):
+    from stocklookup_core.evidence import official_ocr_layout_proof as layout
+
+    row, context, directory, _ = _evf_derived_fixture(tmp_path)
+    names, folded, families = layout.issuer_registry_values()
+    families = dict(families, EVF=family)
+    monkeypatch.setattr(layout, "issuer_registry_values", lambda: (names, folded, families))
+    result = _verify_form(row, context, directory)
+    assert result["valid"] is False
+    assert result["reason_codes"] == ["DUAL_READER_DERIVED_FORM_ISSUER_NOT_ALLOWLISTED"]

@@ -57,13 +57,14 @@ def evf_structure_matches(table, period):
 
 def verify_evf_derived_identity(row, tables, *, source_record, proof):
     """Called only within full D2 replay; source/metadata qualification still runs."""
-    from financial_evidence_currency_contract import ENTITY_FAMILY
+    from stocklookup_core.evidence.official_ocr_layout_proof import issuer_registry_values
+    entity_families = issuer_registry_values()[2]
     def fail(code):
         return {"valid": False, "reason_codes": ["DUAL_READER_" + code]}
     ticker, issuer = row.get("ticker"), row.get("issuer_literal")
     metadata = row.get("document_metadata") or {}
     if (issuer not in EVF_ISSUER_ALLOWLIST.get(ticker, ())
-            or ENTITY_FAMILY.get(ticker) != "finance_company"
+            or entity_families.get(ticker) != "finance_company"
             or source_record.get("ticker") != ticker or source_record.get("issuer_name") != issuer
             or metadata.get("issuer_identity") != ticker or metadata.get("entity_type") != "finance_company"):
         return fail("DERIVED_FORM_ISSUER_NOT_ALLOWLISTED")
@@ -91,7 +92,7 @@ def verify_evf_derived_identity(row, tables, *, source_record, proof):
             "raw_sha256": [r["sha256"] for r in proof["readings"]],
             "issuer_proof": {"ticker": ticker, "issuer_literal": issuer,
                 "registry": "config/official_financial_issuers/r0001.json:EVF",
-                "registry_family": ENTITY_FAMILY[ticker],
+                "registry_family": entity_families[ticker],
                 "document_id": source_record["document_id"], "source_sha256": source_record["sha256"],
                 "source_locator": source_record.get("canonical_url"),
                 "metadata_evidence_id": metadata.get("evidence_envelope_id")}}}
