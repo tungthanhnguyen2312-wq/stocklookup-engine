@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 386,
+    "revision": 387,
     "history": [
       {
         "operation": "INIT",
@@ -10712,6 +10712,77 @@
         "agent": "Claude",
         "observed_head": "63cf4ec75e4ece9757f453981e1b37a0ff322e89",
         "revision": 386
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "MONDAY_READINESS_HARDENING_20261128",
+        "expected_revision": 386,
+        "coordinator_head": "5e0f0839fb5028f5f875a9e59af560cae1af19a9",
+        "lane_head": "1df2fa87ad4fe495cba8008d9fc6d1f8f1725345",
+        "before": {
+          "base_sha": "4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f",
+          "allowed_paths": [
+            ".github/workflows/producer-ci.yml",
+            "tests/test_ci_dependency_tiers.py",
+            "stocklookup_core/research/ai_handoff_publication.py",
+            "tests/test_ai_handoff_publication.py",
+            "stocklookup_core/financial/financial_analysis_engine_v2.py",
+            "tests/test_financial_flow_semantics_ttm_bridge.py",
+            "stocklookup_core/decision/market_close_intelligence.py",
+            "tests/test_market_close_intelligence.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/ACTIVE_STATE.md"
+          ],
+          "shared_paths": [
+            ".github/workflows/producer-ci.yml",
+            "tests/test_ci_dependency_tiers.py",
+            "stocklookup_core/research/ai_handoff_publication.py",
+            "tests/test_ai_handoff_publication.py",
+            "stocklookup_core/financial/financial_analysis_engine_v2.py",
+            "tests/test_financial_flow_semantics_ttm_bridge.py",
+            "stocklookup_core/decision/market_close_intelligence.py",
+            "tests/test_market_close_intelligence.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/ACTIVE_STATE.md"
+          ]
+        },
+        "after": {
+          "base_sha": "4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f",
+          "allowed_paths": [
+            ".github/workflows/producer-ci.yml",
+            "tests/test_ci_dependency_tiers.py",
+            "stocklookup_core/research/ai_handoff_publication.py",
+            "tests/test_ai_handoff_publication.py",
+            "stocklookup_core/financial/financial_analysis_engine_v2.py",
+            "tests/test_financial_flow_semantics_ttm_bridge.py",
+            "stocklookup_core/decision/market_close_intelligence.py",
+            "tests/test_market_close_intelligence.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/ACTIVE_STATE.md",
+            "config/daily_path_launchers.json"
+          ],
+          "shared_paths": [
+            ".github/workflows/producer-ci.yml",
+            "tests/test_ci_dependency_tiers.py",
+            "stocklookup_core/research/ai_handoff_publication.py",
+            "tests/test_ai_handoff_publication.py",
+            "stocklookup_core/financial/financial_analysis_engine_v2.py",
+            "tests/test_financial_flow_semantics_ttm_bridge.py",
+            "stocklookup_core/decision/market_close_intelligence.py",
+            "tests/test_market_close_intelligence.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/ACTIVE_STATE.md",
+            "config/daily_path_launchers.json"
+          ]
+        },
+        "owner_note": "Owner directive 2026-11-28 Priority 2 (resolve recoverable test failures within the same job): reviewed launcher manifest digest for the focused CI selection",
+        "agent": "Claude",
+        "observed_head": "5e0f0839fb5028f5f875a9e59af560cae1af19a9",
+        "revision": 387
       }
     ],
     "lanes": [
@@ -19159,7 +19230,8 @@
           "tests/test_market_close_intelligence.py",
           "config/owner_daily_capacity_qualification.json",
           "tests/test_owner_daily_host_preflight.py",
-          "docs/ACTIVE_STATE.md"
+          "docs/ACTIVE_STATE.md",
+          "config/daily_path_launchers.json"
         ],
         "shared_paths": [
           ".github/workflows/producer-ci.yml",
@@ -19172,7 +19244,8 @@
           "tests/test_market_close_intelligence.py",
           "config/owner_daily_capacity_qualification.json",
           "tests/test_owner_daily_host_preflight.py",
-          "docs/ACTIVE_STATE.md"
+          "docs/ACTIVE_STATE.md",
+          "config/daily_path_launchers.json"
         ],
         "lease_note": "Owner directives 2026-11-28 (Job 3 + Job 4 liquidity; Priority 2 Monday readiness): CI focused selection, handoff previous-bundle release (no byte change), default-OFF B TTM scope/securities guards, non-authoritative universe_turnover_proxy distinct from official liquidity. Full-universe compaction deferred. Codex + Antigravity wrote; Claude HL integrates. No Daily, runtime, activation or authority change.",
         "dependencies": [],
@@ -19199,6 +19272,72 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner chat directive 2026-11-28 Priority 2 (Monday readiness): Job 3 hardening + Job 4 non-authoritative turnover proxy at main 4ff1665d; Claude HL integration owner (activate)"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f",
+              "allowed_paths": [
+                ".github/workflows/producer-ci.yml",
+                "tests/test_ci_dependency_tiers.py",
+                "stocklookup_core/research/ai_handoff_publication.py",
+                "tests/test_ai_handoff_publication.py",
+                "stocklookup_core/financial/financial_analysis_engine_v2.py",
+                "tests/test_financial_flow_semantics_ttm_bridge.py",
+                "stocklookup_core/decision/market_close_intelligence.py",
+                "tests/test_market_close_intelligence.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/ACTIVE_STATE.md"
+              ],
+              "shared_paths": [
+                ".github/workflows/producer-ci.yml",
+                "tests/test_ci_dependency_tiers.py",
+                "stocklookup_core/research/ai_handoff_publication.py",
+                "tests/test_ai_handoff_publication.py",
+                "stocklookup_core/financial/financial_analysis_engine_v2.py",
+                "tests/test_financial_flow_semantics_ttm_bridge.py",
+                "stocklookup_core/decision/market_close_intelligence.py",
+                "tests/test_market_close_intelligence.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/ACTIVE_STATE.md"
+              ]
+            },
+            "after": {
+              "base_sha": "4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f",
+              "allowed_paths": [
+                ".github/workflows/producer-ci.yml",
+                "tests/test_ci_dependency_tiers.py",
+                "stocklookup_core/research/ai_handoff_publication.py",
+                "tests/test_ai_handoff_publication.py",
+                "stocklookup_core/financial/financial_analysis_engine_v2.py",
+                "tests/test_financial_flow_semantics_ttm_bridge.py",
+                "stocklookup_core/decision/market_close_intelligence.py",
+                "tests/test_market_close_intelligence.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/ACTIVE_STATE.md",
+                "config/daily_path_launchers.json"
+              ],
+              "shared_paths": [
+                ".github/workflows/producer-ci.yml",
+                "tests/test_ci_dependency_tiers.py",
+                "stocklookup_core/research/ai_handoff_publication.py",
+                "tests/test_ai_handoff_publication.py",
+                "stocklookup_core/financial/financial_analysis_engine_v2.py",
+                "tests/test_financial_flow_semantics_ttm_bridge.py",
+                "stocklookup_core/decision/market_close_intelligence.py",
+                "tests/test_market_close_intelligence.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/ACTIVE_STATE.md",
+                "config/daily_path_launchers.json"
+              ]
+            },
+            "coordinator_head": "5e0f0839fb5028f5f875a9e59af560cae1af19a9",
+            "lane_head": "1df2fa87ad4fe495cba8008d9fc6d1f8f1725345",
+            "owner_note": "Owner directive 2026-11-28 Priority 2 (resolve recoverable test failures within the same job): reviewed launcher manifest digest for the focused CI selection"
           }
         ]
       }
