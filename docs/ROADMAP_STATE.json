@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 391,
+    "revision": 392,
     "history": [
       {
         "operation": "INIT",
@@ -10824,6 +10824,17 @@
         "agent": "Claude",
         "observed_head": "4d49ca1f4e3a2a007256ec9a55c76370f6225508",
         "revision": 391
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_SSI_EVF_FORM_SUPPORT_20261128",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "90f06bfd867d39cc9454112c156df61122b17f2b",
+        "owner_note": "PR #303 merged 6fbcd52f by Claude HL (Owner standing merge authorization + 2026-11-28 Priority 3/EVF decision); pre-merge CI 46150946784 6/6 SUCCESS at exact head 90f06bfd; lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "63b82ad30dcac2938ccf210381f62446f7f6d76d",
+        "revision": 392
       }
     ],
     "lanes": [
@@ -19448,8 +19459,8 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "90f06bfd867d39cc9454112c156df61122b17f2b",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -19464,6 +19475,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner directives 2026-11-28 Priority 3 + APPROVED EVF alternative form identity: research-tier D2 SSI/EVF form support at main f164766a; Claude HL integration owner (activate)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_SSI_EVF_FORM_SUPPORT_20261128",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "90f06bfd867d39cc9454112c156df61122b17f2b",
+            "owner_note": "PR #303 merged 6fbcd52f by Claude HL (Owner standing merge authorization + 2026-11-28 Priority 3/EVF decision); pre-merge CI 46150946784 6/6 SUCCESS at exact head 90f06bfd; lane check 0 errors"
           }
         ]
       }
