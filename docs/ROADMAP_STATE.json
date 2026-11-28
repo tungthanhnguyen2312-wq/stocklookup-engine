@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 383,
+    "revision": 384,
     "history": [
       {
         "operation": "INIT",
@@ -10682,6 +10682,17 @@
         "agent": "Claude",
         "observed_head": "58e6e0588bf9a7ed0726542692e9f4319a2305b3",
         "revision": 383
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "EVF_OFFICIAL_SOURCE_REGISTRY_20261128",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "1aa99a4d612b040c605a79c8800d1fe01f90bb29",
+        "owner_note": "PR #301 merged 4ff1665d (Claude HL); post-merge Producer CI 46141902007 success",
+        "agent": "Claude",
+        "observed_head": "91f9c805697fe917d5e4b1f7cf645ccff917e0d4",
+        "revision": 384
       }
     ],
     "lanes": [
@@ -19016,7 +19027,7 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "1aa99a4d612b040c605a79c8800d1fe01f90bb29",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -19098,8 +19109,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "1aa99a4d612b040c605a79c8800d1fe01f90bb29",
             "owner_note": "PR #301 merged 4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f by Claude HL (Owner standing merge authorization + 2026-11-28 directive 'Fix PR #301 immediately'); pre-merge CI 46140970910 6/6 SUCCESS at exact head 1aa99a4d; lane check 0 errors"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "EVF_OFFICIAL_SOURCE_REGISTRY_20261128",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "1aa99a4d612b040c605a79c8800d1fe01f90bb29",
+            "owner_note": "PR #301 merged 4ff1665d (Claude HL); post-merge Producer CI 46141902007 success"
           }
-        ]
+        ],
+        "release_sha": "4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f"
       }
     ],
     "integration_agent": "Claude",
