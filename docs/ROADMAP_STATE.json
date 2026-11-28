@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 387,
+    "revision": 388,
     "history": [
       {
         "operation": "INIT",
@@ -10783,6 +10783,17 @@
         "agent": "Claude",
         "observed_head": "5e0f0839fb5028f5f875a9e59af560cae1af19a9",
         "revision": 387
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MONDAY_READINESS_HARDENING_20261128",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "49a20b20ff9fd3b7f11dec121874fbd3e169bfda",
+        "owner_note": "PR #302 merged f164766a by Claude HL (Owner standing merge authorization + 2026-11-28 Priority 2); pre-merge CI 46144221821 6/6 SUCCESS at exact head 49a20b20; lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "03bad4ae0c179175e16a003512119f9fa74bc735",
+        "revision": 388
       }
     ],
     "lanes": [
@@ -19256,8 +19267,8 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "49a20b20ff9fd3b7f11dec121874fbd3e169bfda",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -19338,6 +19349,14 @@
             "coordinator_head": "5e0f0839fb5028f5f875a9e59af560cae1af19a9",
             "lane_head": "1df2fa87ad4fe495cba8008d9fc6d1f8f1725345",
             "owner_note": "Owner directive 2026-11-28 Priority 2 (resolve recoverable test failures within the same job): reviewed launcher manifest digest for the focused CI selection"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MONDAY_READINESS_HARDENING_20261128",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "49a20b20ff9fd3b7f11dec121874fbd3e169bfda",
+            "owner_note": "PR #302 merged f164766a by Claude HL (Owner standing merge authorization + 2026-11-28 Priority 2); pre-merge CI 46144221821 6/6 SUCCESS at exact head 49a20b20; lane check 0 errors"
           }
         ]
       }
