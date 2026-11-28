@@ -87,9 +87,14 @@ def feature_record():
 
 
 def _b_config():
-    import json
+    """Pre-activation config for the original November 28 OFF/ON regressions."""
+    import json, subprocess
     from pathlib import Path
-    return json.loads((Path(__file__).resolve().parents[1] / "config/dual_reader_ttm_research_config.json").read_bytes())
+    root = Path(__file__).resolve().parents[1]
+    receipt = json.loads((root / "config/owner_daily_capacity_qualification.json").read_bytes())
+    base = receipt["valuation_b_activation_corrective"]["base_commit"]
+    return json.loads(subprocess.check_output(
+        ["git", "show", f"{base}:config/dual_reader_ttm_research_config.json"], cwd=root))
 
 
 def _b_research_case(ticker="NVL"):
@@ -117,6 +122,10 @@ def test_b_off_exact_pre_b_valuation_materializer_and_ai_bytes(monkeypatch):
     import canonical_daily_financial_v2_materialization as materializer
     import stocklookup_core.valuation.current_research_valuation_context as valuation
     import ai_research_session_delivery as delivery
+    from stocklookup_core.evidence import dual_reader_transcription as dual
+    historical_config = _b_config()
+    assert historical_config["enabled"] is False
+    monkeypatch.setattr(dual, "load_dual_reader_ttm_research_config", lambda root: historical_config)
     root = Path(__file__).resolve().parents[1]
     def module(name, content, file):
         result = types.ModuleType(name)
@@ -212,6 +221,33 @@ def test_b_overlay_off_corrupt_on_unset_root_and_preapproval(monkeypatch, tmp_pa
     assert blocked["state"] == "INTEGRITY_BLOCKED" and "RUNTIME_ROOT_UNSET" in blocked["reason"]
     kwargs["decision_session"] = "2026-11-25"
     assert load(**kwargs, config=config)["state"] == "PRE_APPROVAL_CUTOFF"
+
+
+def test_b_active_approval_blocks_history_and_allows_prospective_overlay(monkeypatch, tmp_path):
+    from pathlib import Path
+    from canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay as load
+    from stocklookup_core.evidence import dual_reader_transcription as dual
+    config = dual.load_dual_reader_ttm_research_config(Path(__file__).resolve().parents[1])
+    assert config["enabled"] is True
+    assert config["approved_by"] == "OWNER_D4_APPROVED_2026-11-29"
+    calls = []
+    def empty_rows(root, entries):
+        calls.append((root, entries))
+        return []
+    monkeypatch.setattr(dual, "load_admitted_rows", empty_rows)
+    kwargs = dict(repo_root=tmp_path, product_tickers=["NVL"], official_financial_facts=[],
+                  evidence_root=tmp_path, config=config)
+    historical = load(**kwargs, decision_session="2026-11-28")
+    assert historical["state"] == "PRE_APPROVAL_CUTOFF"
+    assert historical["reason"] == "APPROVAL_AFTER_KNOWLEDGE_CUTOFF"
+    assert historical["integrity_blocked"] is True
+    assert historical["features_by_ticker"] == {} and calls == []
+    prospective = load(**kwargs, decision_session="2026-11-29")
+    assert prospective["state"] == "ON" and prospective["integrity_blocked"] is False
+    assert len(calls) == 1
+    assert {entry["ticker"] for entry in calls[0][1]} == {"NVL"}
+    assert all(feature["value"] is None and feature["fitness"] == "BLOCKED_BY_EVIDENCE"
+               for feature in prospective["features_by_ticker"]["NVL"].values())
 
 
 def test_b_overlay_on_real_engine_empty_frozen_rows(monkeypatch, tmp_path):

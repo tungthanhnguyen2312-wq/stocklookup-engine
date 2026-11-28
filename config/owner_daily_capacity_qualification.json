@@ -1324,7 +1324,7 @@
     "config/official_financial_issuers/r0002.json": "1d337f9169348d1cd69b5e7c93b8325b71015f8246dcb1ab86faf55d65540dec",
     "config/official_financial_layouts/r0001.json": "8a23646bf7efbda0ae674e22ae3feb2161d01de3678f3b2a388e73be9b238c01",
     "config/official_financial_layouts/r0002.json": "d2ad75605d519e3f68dc58e0a3c20d417cfb84b9747be5aeab4bde983ecaaf37",
-    "config/dual_reader_ttm_research_config.json": "376dbced744eab0e8883386461d5eecfbb56e6565c789ab11f062beed879f02f"
+    "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -2813,5 +2813,26 @@
         "approved_at": "2026-11-28T16:15:07.185890+00:00"
       }
     }
+  },
+  "valuation_b_activation_corrective": {
+    "base_commit": "81076ed4b0f4bd77c093367806504fb1b22b5c40",
+    "predecessor_corrective": "d2_admission_enablement_corrective",
+    "scope": "VALUATION_B_OWNER_D4_ACTIVATION_CONFIG_ONLY_COMPATIBILITY_PIN_UPDATE",
+    "changed_source_paths": [
+      "config/dual_reader_ttm_research_config.json"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "config/dual_reader_ttm_research_config.json": "376dbced744eab0e8883386461d5eecfbb56e6565c789ab11f062beed879f02f"
+    },
+    "active_source_sha256_lf": {
+      "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b"
+    },
+    "source_transition": null,
+    "e4_v2_code_digest": "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, limits and safeguards are unchanged. Valuation B config activation under OWNER_D4_APPROVED_2026-11-29 only; evidence entries and E4 source identity are unchanged. This receipt does not launch Daily or certify release, deployment or live acceptance."
   }
 }
