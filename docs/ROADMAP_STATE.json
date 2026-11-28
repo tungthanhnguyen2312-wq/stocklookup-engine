@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 393,
+    "revision": 395,
     "history": [
       {
         "operation": "INIT",
@@ -10846,6 +10846,25 @@
         "agent": "Claude",
         "observed_head": "78fd793bac35deb29b47d7220f6aeeff0e10fd02",
         "revision": 393
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DECISION2_ADMISSION_ENABLEMENT_SSI_EVF_PAN_20261128",
+        "owner_note": "Owner directives 2026-11-28 Priority 3 + product-completion mission: D2 admission enablement for SSI/EVF/PAN at main 6fbcd52f; Claude HL integration owner",
+        "agent": "Claude",
+        "observed_head": "01e5f2b4024414587393d788b0e1cfc3f393cea4",
+        "revision": 394
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_ADMISSION_ENABLEMENT_SSI_EVF_PAN_20261128",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directives 2026-11-28 Priority 3 + product-completion mission: D2 admission enablement for SSI/EVF/PAN at main 6fbcd52f; Claude HL integration owner (activate)",
+        "agent": "Claude",
+        "observed_head": "01e5f2b4024414587393d788b0e1cfc3f393cea4",
+        "revision": 395
       }
     ],
     "lanes": [
@@ -19505,6 +19524,92 @@
           }
         ],
         "release_sha": "6fbcd52f3b61dc4501632682c69e9ff2cdda28cd"
+      },
+      {
+        "milestone_id": "DECISION2_ADMISSION_ENABLEMENT_SSI_EVF_PAN_20261128",
+        "responsible_agent": "Claude",
+        "branch": "feat/d2-admission-enablement-20261128",
+        "worktree": "T:/StockLookup/scratch/d2-admission-enablement-20261128",
+        "base_sha": "6fbcd52f3b61dc4501632682c69e9ff2cdda28cd",
+        "domain": "decision2-admission-enablement",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "config/dual_reader_admissions/r0002.json",
+          "config/official_financial_issuers/r0002.json",
+          "config/official_financial_layouts/r0002.json",
+          "config/owner_daily_capacity_qualification.json",
+          "docs/dual_reader_evf_ssi_form_support_design.md",
+          "docs/financial_registry_snapshot_v1_contract.md",
+          "docs/internal/D2_ADMISSION_ENABLEMENT_20261128.md",
+          "financial_evidence_currency_contract.py",
+          "official_financial_filing_evidence.py",
+          "stocklookup_core/evidence/dual_reader_form_contract.py",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "stocklookup_core/evidence/official_ocr_layout_proof.py",
+          "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+          "tests/fixtures/registry_migration_v1/official_ocr_layout_proof_source_transition_v1.json",
+          "tests/test_d2_admission_enablement.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_financial_evidence_currency_entity_family_transition.py",
+          "tests/test_financial_registry_daily_gate.py",
+          "tests/test_financial_registry_snapshots.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tests/test_run_dual_reader_transcription_admission.py",
+          "tools/run_dual_reader_transcription_admission.py",
+          "tools/verify_retention_reader_transition.py"
+        ],
+        "shared_paths": [
+          "config/dual_reader_admissions/r0002.json",
+          "config/official_financial_issuers/r0002.json",
+          "config/official_financial_layouts/r0002.json",
+          "config/owner_daily_capacity_qualification.json",
+          "docs/dual_reader_evf_ssi_form_support_design.md",
+          "docs/financial_registry_snapshot_v1_contract.md",
+          "docs/internal/D2_ADMISSION_ENABLEMENT_20261128.md",
+          "financial_evidence_currency_contract.py",
+          "official_financial_filing_evidence.py",
+          "stocklookup_core/evidence/dual_reader_form_contract.py",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "stocklookup_core/evidence/official_ocr_layout_proof.py",
+          "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json",
+          "tests/fixtures/registry_migration_v1/official_ocr_layout_proof_source_transition_v1.json",
+          "tests/test_d2_admission_enablement.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_financial_evidence_currency_entity_family_transition.py",
+          "tests/test_financial_registry_daily_gate.py",
+          "tests/test_financial_registry_snapshots.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tests/test_run_dual_reader_transcription_admission.py",
+          "tools/run_dual_reader_transcription_admission.py",
+          "tools/verify_retention_reader_transition.py"
+        ],
+        "lease_note": "Owner directives 2026-11-28 (Priority 3: SSI/EVF/PAN qualification; product-completion mission): runner specs, r0002 registry snapshots, E6 successors and capacity corrective so the released D2 runner can admit SSI/EVF/PAN research-tier facts. No facts admitted by the code change; no Daily, runtime or authority promotion.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-regressions",
+          "hosted-producer-ci",
+          "exact-head-native-review"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directives 2026-11-28 Priority 3 + product-completion mission: D2 admission enablement for SSI/EVF/PAN at main 6fbcd52f; Claude HL integration owner",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_ADMISSION_ENABLEMENT_SSI_EVF_PAN_20261128",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directives 2026-11-28 Priority 3 + product-completion mission: D2 admission enablement for SSI/EVF/PAN at main 6fbcd52f; Claude HL integration owner (activate)"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
