@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 381,
+    "revision": 382,
     "history": [
       {
         "operation": "INIT",
@@ -10608,6 +10608,69 @@
         "agent": "Claude",
         "observed_head": "8835f82b469b00127ef8ea6efbf7517fa11e9d6d",
         "revision": 381
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "EVF_OFFICIAL_SOURCE_REGISTRY_20261128",
+        "expected_revision": 381,
+        "coordinator_head": "99d2ab22bb7a9a088c21d106c9ee79cc4bc4eca4",
+        "lane_head": "9088ed14e7fd2c61363faddcbefac729cc4cbead",
+        "before": {
+          "base_sha": "a7e399fa459a3b118809193ae7dcf1971ca2ef00",
+          "allowed_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/ACTIVE_STATE.md"
+          ],
+          "shared_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/ACTIVE_STATE.md"
+          ]
+        },
+        "after": {
+          "base_sha": "a7e399fa459a3b118809193ae7dcf1971ca2ef00",
+          "allowed_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/ACTIVE_STATE.md",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tests/fixtures/official_source_registry_evf_prior.json",
+            "tests/fixtures/official_source_registry_evf_reviewed_amendment_v1.json",
+            "tests/fixtures/official_source_registry_evf_e2e3_prior.json",
+            "tests/fixtures/official_source_registry_evf_manifest_transition_v1.json",
+            "tests/test_e5_runtime_seams.py",
+            "tests/test_e6_financial_boundary.py",
+            "tests/test_repository_layout_source_transition.py"
+          ],
+          "shared_paths": [
+            "config/official_source_registry.json",
+            "tests/test_official_source_registry.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/ACTIVE_STATE.md",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/e2e3_frozen_sources.json",
+            "tests/fixtures/official_source_registry_evf_prior.json",
+            "tests/fixtures/official_source_registry_evf_reviewed_amendment_v1.json",
+            "tests/fixtures/official_source_registry_evf_e2e3_prior.json",
+            "tests/fixtures/official_source_registry_evf_manifest_transition_v1.json",
+            "tests/test_e5_runtime_seams.py",
+            "tests/test_e6_financial_boundary.py",
+            "tests/test_repository_layout_source_transition.py"
+          ]
+        },
+        "owner_note": "Owner chat directive 2026-11-28 Priority 1: fix PR #301 reviewed-amendment binding via the existing historical-source transition mechanism (EVF frozen-source + e2e3 manifest successors)",
+        "agent": "Claude",
+        "observed_head": "99d2ab22bb7a9a088c21d106c9ee79cc4bc4eca4",
+        "revision": 382
       }
     ],
     "lanes": [
@@ -18906,14 +18969,32 @@
           "tests/test_official_source_registry.py",
           "config/owner_daily_capacity_qualification.json",
           "tests/test_owner_daily_host_preflight.py",
-          "docs/ACTIVE_STATE.md"
+          "docs/ACTIVE_STATE.md",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/e2e3_frozen_sources.json",
+          "tests/fixtures/official_source_registry_evf_prior.json",
+          "tests/fixtures/official_source_registry_evf_reviewed_amendment_v1.json",
+          "tests/fixtures/official_source_registry_evf_e2e3_prior.json",
+          "tests/fixtures/official_source_registry_evf_manifest_transition_v1.json",
+          "tests/test_e5_runtime_seams.py",
+          "tests/test_e6_financial_boundary.py",
+          "tests/test_repository_layout_source_transition.py"
         ],
         "shared_paths": [
           "config/official_source_registry.json",
           "tests/test_official_source_registry.py",
           "config/owner_daily_capacity_qualification.json",
           "tests/test_owner_daily_host_preflight.py",
-          "docs/ACTIVE_STATE.md"
+          "docs/ACTIVE_STATE.md",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/e2e3_frozen_sources.json",
+          "tests/fixtures/official_source_registry_evf_prior.json",
+          "tests/fixtures/official_source_registry_evf_reviewed_amendment_v1.json",
+          "tests/fixtures/official_source_registry_evf_e2e3_prior.json",
+          "tests/fixtures/official_source_registry_evf_manifest_transition_v1.json",
+          "tests/test_e5_runtime_seams.py",
+          "tests/test_e6_financial_boundary.py",
+          "tests/test_repository_layout_source_transition.py"
         ],
         "lease_note": "Owner chat directive 2026-11-28 Job 2A PR #297 follow-through: admit www.evnfc.vn (EVF) for audited/reviewed statement byte acquisition only (PR #297 cfce7612 content); capacity corrective re-chained after valuation_b_materializer_kwarg_corrective by Codex (HL-20261128-CODEX-PR297-RECHAIN). No fact admission, PIT, Daily, runtime or activation.",
         "dependencies": [],
@@ -18940,6 +19021,64 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner chat directive 2026-11-28 Job 2A (PR #297 follow-through): EVF www.evnfc.vn statement-host registry admission re-chained at main a7e399fa; Claude HL integration owner (activate)"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "a7e399fa459a3b118809193ae7dcf1971ca2ef00",
+              "allowed_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/ACTIVE_STATE.md"
+              ],
+              "shared_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/ACTIVE_STATE.md"
+              ]
+            },
+            "after": {
+              "base_sha": "a7e399fa459a3b118809193ae7dcf1971ca2ef00",
+              "allowed_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/ACTIVE_STATE.md",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tests/fixtures/official_source_registry_evf_prior.json",
+                "tests/fixtures/official_source_registry_evf_reviewed_amendment_v1.json",
+                "tests/fixtures/official_source_registry_evf_e2e3_prior.json",
+                "tests/fixtures/official_source_registry_evf_manifest_transition_v1.json",
+                "tests/test_e5_runtime_seams.py",
+                "tests/test_e6_financial_boundary.py",
+                "tests/test_repository_layout_source_transition.py"
+              ],
+              "shared_paths": [
+                "config/official_source_registry.json",
+                "tests/test_official_source_registry.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/ACTIVE_STATE.md",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/e2e3_frozen_sources.json",
+                "tests/fixtures/official_source_registry_evf_prior.json",
+                "tests/fixtures/official_source_registry_evf_reviewed_amendment_v1.json",
+                "tests/fixtures/official_source_registry_evf_e2e3_prior.json",
+                "tests/fixtures/official_source_registry_evf_manifest_transition_v1.json",
+                "tests/test_e5_runtime_seams.py",
+                "tests/test_e6_financial_boundary.py",
+                "tests/test_repository_layout_source_transition.py"
+              ]
+            },
+            "coordinator_head": "99d2ab22bb7a9a088c21d106c9ee79cc4bc4eca4",
+            "lane_head": "9088ed14e7fd2c61363faddcbefac729cc4cbead",
+            "owner_note": "Owner chat directive 2026-11-28 Priority 1: fix PR #301 reviewed-amendment binding via the existing historical-source transition mechanism (EVF frozen-source + e2e3 manifest successors)"
           }
         ]
       }
