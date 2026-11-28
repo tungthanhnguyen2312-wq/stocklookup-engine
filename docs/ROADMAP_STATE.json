@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 389,
+    "revision": 391,
     "history": [
       {
         "operation": "INIT",
@@ -10805,6 +10805,25 @@
         "agent": "Claude",
         "observed_head": "56f138a95bf38c6ca2e730b48d3157d40b627635",
         "revision": 389
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DECISION2_SSI_EVF_FORM_SUPPORT_20261128",
+        "owner_note": "Owner directives 2026-11-28 Priority 3 + APPROVED EVF alternative form identity: research-tier D2 SSI/EVF form support at main f164766a; Claude HL integration owner",
+        "agent": "Claude",
+        "observed_head": "4d49ca1f4e3a2a007256ec9a55c76370f6225508",
+        "revision": 390
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_SSI_EVF_FORM_SUPPORT_20261128",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directives 2026-11-28 Priority 3 + APPROVED EVF alternative form identity: research-tier D2 SSI/EVF form support at main f164766a; Claude HL integration owner (activate)",
+        "agent": "Claude",
+        "observed_head": "4d49ca1f4e3a2a007256ec9a55c76370f6225508",
+        "revision": 391
       }
     ],
     "lanes": [
@@ -19379,6 +19398,74 @@
           }
         ],
         "release_sha": "f164766a1ce107607d22cbf8f56969ae3938984c"
+      },
+      {
+        "milestone_id": "DECISION2_SSI_EVF_FORM_SUPPORT_20261128",
+        "responsible_agent": "Claude",
+        "branch": "feat/d2-ssi-evf-form-support-20261128",
+        "worktree": "T:/StockLookup/scratch/d2-ssi-evf-form-support-20261128",
+        "base_sha": "f164766a1ce107607d22cbf8f56969ae3938984c",
+        "domain": "decision2-ssi-evf-form-support",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/dual_reader_evf_ssi_form_support_design.md",
+          "docs/evf_decision2_missing_inputs_spec.json",
+          "docs/ssi_decision2_reading_package_spec.json",
+          "official_financial_filing_evidence.py",
+          "stocklookup_core/evidence/dual_reader_form_contract.py",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "tests/fixtures/dual_reader_form_corporate_golden.json",
+          "tests/fixtures/dual_reader_form_sealed_literals.json",
+          "tests/test_dual_reader_form_replay.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tools/replay_dual_reader_form_support.py"
+        ],
+        "shared_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/dual_reader_evf_ssi_form_support_design.md",
+          "docs/evf_decision2_missing_inputs_spec.json",
+          "docs/ssi_decision2_reading_package_spec.json",
+          "official_financial_filing_evidence.py",
+          "stocklookup_core/evidence/dual_reader_form_contract.py",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "tests/fixtures/dual_reader_form_corporate_golden.json",
+          "tests/fixtures/dual_reader_form_sealed_literals.json",
+          "tests/test_dual_reader_form_replay.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tools/replay_dual_reader_form_support.py"
+        ],
+        "lease_note": "Owner directives 2026-11-28 Priority 3 + APPROVED EVF alternative form identity: research-tier Decision 2 form support (SSI securities-company native metrics with source-bound code-201 basis; EVF-only DERIVED_FROM_STRUCTURE identity, printed code never synthesized). Corporate/bank admission byte-identical. No Daily, runtime or authority promotion.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-regressions",
+          "hosted-producer-ci",
+          "exact-head-native-review"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directives 2026-11-28 Priority 3 + APPROVED EVF alternative form identity: research-tier D2 SSI/EVF form support at main f164766a; Claude HL integration owner",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_SSI_EVF_FORM_SUPPORT_20261128",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directives 2026-11-28 Priority 3 + APPROVED EVF alternative form identity: research-tier D2 SSI/EVF form support at main f164766a; Claude HL integration owner (activate)"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
