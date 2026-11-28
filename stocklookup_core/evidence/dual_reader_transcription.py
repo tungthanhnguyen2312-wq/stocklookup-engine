@@ -476,6 +476,11 @@ def load_retained_dual_reader_proof(row: Mapping[str, Any], landing: Path) -> di
             result["appropriation_note"] = {
                 "raw_reader_bytes": [read(item["relative_path"]) for item in note["readings"]],
                 "image_bytes": read(note["page_image"]["relative_path"])}
+        if row.get("ticker") == "EVF" and "document_scope" in proof:
+            scope = proof["document_scope"]
+            result["document_scope"] = {
+                "raw_reader_bytes": [read(item["relative_path"]) for item in scope["readings"]],
+                "image_bytes": read(scope["page_image"]["relative_path"])}
         return result
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return None
@@ -553,12 +558,22 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
             return fail("DIFFERENT_MODEL_FAMILIES_REQUIRED")
         derived_form = row.get("form_identity_basis") == "DERIVED_FROM_STRUCTURE"
         derived_evidence = {}
+        document_scope = None
         if derived_form:
             from stocklookup_core.evidence.dual_reader_form_contract import verify_evf_derived_identity
             derived = verify_evf_derived_identity(row, readings, source_record=source_record, proof=proof)
             if not derived["valid"]:
                 return derived
             derived_evidence = {k: v for k, v in derived.items() if k not in {"valid", "reason_codes"}}
+            if all(t.get("scope_literal") is None for t in readings):
+                from stocklookup_core.evidence.dual_reader_form_contract import verify_evf_document_scope
+                scoped = verify_evf_document_scope(row, evidence.get("document_scope"), proof=proof,
+                    source_record=source_record, families=families, family_aliases=FAMILY_ALIASES,
+                    time=_time, input_binding_matches=input_binding_matches, recognize_scope=recognize_scope)
+                if not scoped["valid"]:
+                    return scoped
+                document_scope = scoped["document_scope_evidence"]
+                derived_evidence["document_scope_evidence"] = document_scope
         selected, enumerators = [], []
         for table in readings:
             columns = [c for c in table["columns"] if c["column_id"] == row["column_id"]]
@@ -590,7 +605,8 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
         agreed["column"]["label_literal"] = agreed_label
         # Unknown glyphs or omitted literal metadata cannot be repaired by arithmetic.
         if ("UNREADABLE" in json.dumps(agreed, ensure_ascii=False).upper()
-                or any(not agreed[k] for k in ("issuer_literal", "statement_title_literal", "scope_literal",
+                or (not agreed["scope_literal"] and document_scope is None)
+                or any(not agreed[k] for k in ("issuer_literal", "statement_title_literal",
                        "currency_unit_literal", "period_caption_literal"))
                 or (not derived_form and not agreed["form_reference_literal"])):
             return fail("UNREADABLE_OR_MISSING_LITERAL")
@@ -661,7 +677,8 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
                 or column_period != row["reporting_period"]
                 or column["role"] != "current" or not column["label_literal"]
                 or caption_period != row["reporting_period"]
-                or recognize_scope(agreed["scope_literal"])["statement_scope"] != row["statement_scope"]):
+                or (document_scope["statement_scope"] if document_scope else
+                    recognize_scope(agreed["scope_literal"])["statement_scope"]) != row["statement_scope"]):
             return fail("SEMANTIC_BINDING_MISMATCH")
         form_key, form_dash_variant = _form_identity_text(agreed["form_reference_literal"])
         corporate_form = bool(re.search(r"B02A?-DN/HN\b", form_key))

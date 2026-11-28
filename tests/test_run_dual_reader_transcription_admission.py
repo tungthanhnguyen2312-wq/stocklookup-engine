@@ -266,3 +266,66 @@ def test_hah_bwe_exact_spec_bindings(tmp_path, spec_id, sha, page):
     path.write_text(json.dumps(altered), encoding="utf-8")
     with pytest.raises(ValueError, match="READER_CONTRACT_OR_FAMILY_MISMATCH"):
         runner._validate_readings(**args)
+
+
+@pytest.mark.parametrize("ticker,period,codes", [
+    ("SSI", "2025", ["90", "200", "201", "202"]),
+    ("SSI", "2026-H1", ["90", "200", "201", "202"]),
+    ("EVF", "2025", ["I", "IX", "X", "XI", "XIII"]),
+    ("PAN", "2025", ["10", "60", "61"]),
+])
+def test_native_runner_rows_do_not_alias_corporate_metrics(ticker, period, codes):
+    from stocklookup_core.evidence.dual_reader_form_contract import FORM_ROWS, EVF_CANDIDATE_ROWS
+    spec = next(s for s in runner.SPECS.values() if s["ticker"] == ticker and s["reporting_period"] == period)
+    form = "B02-CTCK/HN" if period == "2025" else "B02a-CTCK/HN"
+    triples = (FORM_ROWS[form] if ticker == "SSI" else EVF_CANDIDATE_ROWS if ticker == "EVF"
+               else tuple((c, m, m) for m, c in runner.METRICS))
+    table = _table()
+    table["form_reference_literal"] = None if ticker == "EVF" else form if ticker == "SSI" else "B02-DN/HN"
+    table["columns"][0]["column_id"] = spec["column_id"]
+    table["rows"] = [{"line_code_literal": c, "row_label_literal": label,
+        "cells": [{"column_id": spec["column_id"], "raw_value_literal": "123", "sign_literal": "unsigned"}]}
+        for c, label, _ in triples]
+    evidence = {"document_metadata": {"metadata_claims": {"currency": {"value": "VND"},
+        "unit_scale": {"value": 1}, "statement_scope": {"value": "standalone"}}},
+        "audit_or_review_status": "audited", "observed_at": "2026-11-28T10:00:00Z",
+        "source_family": "issuer_ir", "assurance_evidence": {}, "ocr_layout_proof": {}}
+    rejects = []
+    rows = runner.build_rows(spec=spec, document_evidence=evidence, raw_table=table,
+        proof_ref={"relative_path": "synthetic", "proof_sha256": "1" * 64},
+        knowledge_available_at="2026-11-29T00:00:00Z", subdir="synthetic", rejections=rejects)
+    assert not rejects and [r["line_code"] for r in rows] == codes
+    if ticker == "EVF":
+        assert all(r["form_reference_literal"] is None and r["form_identity_basis"] == "DERIVED_FROM_STRUCTURE"
+                   and r["statement_scope"] == "standalone" for r in rows)
+    if ticker == "SSI":
+        assert all("appropriation_basis" in r and r["appropriation_basis"] is None for r in rows)
+        assert not any(r["canonical_metric"] in {"revenue", "net_income", "attributable_net_income"} for r in rows)
+
+
+def test_all_nine_governed_specs_and_corporate_payloads_are_conserved():
+    prior = runner.load_admission_specs(relative="config/dual_reader_admissions/r0001.json")
+    assert {k: runner.SPECS[k] for k in prior} == prior
+    added = {k: v for k, v in runner.SPECS.items() if k not in prior}
+    assert len(added) == 9
+    assert {v["ticker"] for v in added.values()} == {"SSI", "EVF", "PAN"}
+    assert all(v["source_page"] == {"SSI": 17, "EVF": 11, "PAN": 12}[v["ticker"]] for v in added.values())
+
+
+def test_runner_preserves_identical_column_id_requirement():
+    first, second = _table(), _table()
+    second["columns"][0]["column_id"] = "different"
+    for row in second["rows"]:
+        row["cells"][0]["column_id"] = "different"
+    rows, rejects = _build(first, second)
+    assert not rows and len(rejects) == 3
+    assert all(r["reason_codes"][0].startswith("COLUMN_NOT_UNIQUE") for r in rejects)
+
+
+@pytest.mark.parametrize("ticker", ["SSI", "EVF", "PAN"])
+def test_same_basename_independent_raw_files_have_distinct_retained_paths(ticker):
+    spec = {"ticker": ticker}
+    first = runner._retained_reader_path(spec, "proof", "claude", "claude/output/page.json")
+    second = runner._retained_reader_path(spec, "proof", "gpt", "gpt/output/page.json")
+    assert first != second
+    assert runner._retained_reader_path({"ticker": "HAH"}, "proof", "claude", "old/claude.raw.json") == "proof/claude.raw.json"

@@ -57,7 +57,7 @@ def evf_structure_matches(table, period):
 
 def verify_evf_derived_identity(row, tables, *, source_record, proof):
     """Called only within full D2 replay; source/metadata qualification still runs."""
-    from stocklookup_core.evidence.official_ocr_layout_proof import issuer_registry_values
+    from stocklookup_core.evidence.official_ocr_layout_proof import issuer_registry_values, load_registry_snapshot
     entity_families = issuer_registry_values()[2]
     def fail(code):
         return {"valid": False, "reason_codes": ["DUAL_READER_" + code]}
@@ -91,7 +91,7 @@ def verify_evf_derived_identity(row, tables, *, source_record, proof):
             "proof_sha256": row["dual_reader_transcription"]["proof_sha256"],
             "raw_sha256": [r["sha256"] for r in proof["readings"]],
             "issuer_proof": {"ticker": ticker, "issuer_literal": issuer,
-                "registry": "config/official_financial_issuers/r0001.json:EVF",
+                "registry": "config/official_financial_issuers/r%04d.json:EVF" % load_registry_snapshot("issuers")["revision"],
                 "registry_family": entity_families[ticker],
                 "document_id": source_record["document_id"], "source_sha256": source_record["sha256"],
                 "source_locator": source_record.get("canonical_url"),
@@ -155,6 +155,77 @@ def income_period_literal(form_literal, literal):
                 if literal == prefix + " giai đoạn tài chính sáu tháng kết thúc ngày 30 tháng 6 năm " + year:
                     return year + "-H1"
     return None
+
+
+# Exact retained governed EVF identities. This exception cannot widen to another
+# issuer or a replacement PDF merely because it has a similar title.
+EVF_SCOPE_DOCUMENTS = {
+    "78b8a73a59a7d216430b9b789f8496dd2c62a62c041e1a3b40833b59b5414080": "bea83352b1a68181eadfb0c54042236bba7fd7d5502f778f442f7fd8b8219e60",
+    "b9e0ab87da988b0238ee0d69b0c27b8970ab3ec86b35d57c62ef63c6cf3793e5": "8efe2085c20c7aedb16392868600f52f0cca9bd927611b0bbd241524190a58bf",
+    "a287b37ec881950e84d70b7e4de584c4b2613b20fcd176b296ef0c8ddad9ed56": "fc7f25d38eb81aa772dea55134ac6ed381c33dc17ef4baf9c320b6c2e51284f7",
+}
+
+
+def verify_evf_document_scope(row, evidence, *, proof, source_record, families,
+                              family_aliases, time, input_binding_matches, recognize_scope):
+    """Replay an explicit same-PDF cover/report scope quote from both income families.
+
+    No absence-of-subsidiaries inference, name-only scope or caller-only claim.
+    Statement-page nulls remain null in retained readings and in the agreement.
+    """
+    def fail():
+        return {"valid": False, "reason_codes": ["DUAL_READER_DOCUMENT_SCOPE_UNPROVEN"]}
+    try:
+        sha = row["document_sha256"]
+        if (row["ticker"] != "EVF" or row.get("form_identity_basis") != DERIVED_FORM_BASIS
+                or EVF_SCOPE_DOCUMENTS.get(sha) != proof["document_id"]
+                or source_record["sha256"] != sha or source_record["document_id"] != proof["document_id"]):
+            return fail()
+        ref = proof["document_scope"]
+        image, literal = ref["page_image"], ref["literal"]
+        scope = recognize_scope(literal)["statement_scope"]
+        if (not literal or scope not in {"consolidated", "standalone"} or scope != row["statement_scope"]
+                or type(image["source_page"]) is not int or not 1 <= image["source_page"] <= 8
+                or not image.get("printed_page") or image not in source_record["page_image_bindings"]
+                or hashlib.sha256(evidence["image_bytes"]).hexdigest() != image["sha256"]):
+            return fail()
+        claim = row["document_metadata"]["metadata_claims"]["statement_scope"]
+        span = claim["evidence_span"]
+        if (claim["value"] != scope or span["source_page"] != image["source_page"]
+                or span["text"] != literal or span["document_sha256"] != sha):
+            return fail()
+        refs, payloads = ref["readings"], evidence["raw_reader_bytes"]
+        if (len(refs) != 2 or len(payloads) != 2 or refs[0]["sha256"] == refs[1]["sha256"]
+                or refs[0]["relative_path"] == refs[1]["relative_path"]):
+            return fail()
+        seen, ids = [], []
+        for entry, payload in zip(refs, payloads):
+            raw = json.loads(payload)
+            family = family_aliases.get(str(raw["model_family"]).lower())
+            if (hashlib.sha256(payload).hexdigest() != entry["sha256"] or not family
+                    or raw["contract_version"] != "independent_image_reading/v1"
+                    or raw["method"] != "DIRECT_PAGE_IMAGE" or raw["independent_input"] is not True
+                    or raw["saw_other_reader_output"] is not False or not raw["reader_id"]
+                    or not input_binding_matches(raw["input"], {
+                        "document_sha256": sha, "document_id": proof["document_id"],
+                        "image_sha256": image["sha256"], "source_page": image["source_page"],
+                        "printed_page": image["printed_page"]})):
+                return fail()
+            quotes = [q for q in raw["prose_observations"] if q["quote_literal"] == literal]
+            if (len(quotes) != 1 or quotes[0]["uncertainty"] != []
+                    or not (time(source_record["observed_at"]) <= time(raw["recorded_at"])
+                            <= time(entry["retained_at"]) < time(proof["comparison_started_at"])
+                            <= time(proof["admission_completed_at"]))):
+                return fail()
+            seen.append(family); ids.append(raw["reader_id"])
+        if sorted(seen) != sorted(families) or len(set(seen)) != 2 or len(set(ids)) != 2:
+            return fail()
+        return {"valid": True, "reason_codes": [], "document_scope_evidence": {
+            "basis": "EXPLICIT_SAME_DOCUMENT_COVER_OR_REPORT", "literal": literal,
+            "document_sha256": sha, "document_id": proof["document_id"], "page_image": image,
+            "raw_sha256": [r["sha256"] for r in refs], "statement_scope": scope}}
+    except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
+        return fail()
 
 
 def verify_appropriation_basis(row, note, *, proof, source_record, families,

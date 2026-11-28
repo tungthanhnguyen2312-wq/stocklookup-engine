@@ -50,7 +50,7 @@ def registry_root(tmp_path):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes((ROOT / relative).read_bytes())
         anchors[relative] = _sha(path.read_bytes())
-        selectors[role] = {"role": role, "path": relative, "revision": 1,
+        selectors[role] = {"role": role, "path": relative, "revision": json.loads((ROOT / relative).read_bytes())["revision"],
                            "approval_reference": "TEST_ONLY_APPROVAL_FIXTURE",
                            "approved_at": "2026-11-26T10:00:00+07:00"}
     _save_receipt(tmp_path, {"schema": "owner_daily_capacity_qualification/v1",
@@ -110,7 +110,7 @@ def test_selector_and_anchor_refusals(registry_root, case):
             "wrong_directory": registry.ISSUER_SNAPSHOT,
             "mutable_name": "config/official_financial_layouts/latest.json"}[case]
     elif case == "revision_conflict":
-        selector["revision"] = 2
+        selector["revision"] += 1
     elif case == "missing_anchor":
         del receipt["source_sha256"][registry.LAYOUT_SNAPSHOT]
     elif case == "anchor_type":
@@ -147,7 +147,7 @@ def test_selected_snapshot_refusals_even_with_updated_anchor(registry_root, role
     elif case == "type":
         value["revision"] = True
     elif case == "revision":
-        value["revision"] = 2
+        value["revision"] += 1
     elif case == "nested_extra":
         group = "entries" if role == "layouts" else "entity_families"
         next(iter(value[group].values()))["unexpected"] = 1
@@ -548,7 +548,7 @@ def test_layout_outer_transition_refuses_unreviewed_successor(tmp_path, target):
     else:
         row["prior_source_lf"] = 1
     (tmp_path / transition.REGISTRY_LAYOUT_TRANSITION).write_bytes(json.dumps(spec).encode())
-    with pytest.raises(ValueError, match="REGISTRY_SNAPSHOT_SOURCE_TRANSITION_"):
+    with pytest.raises(ValueError, match="REGISTRY_SNAPSHOT_SOURCE_TRANSITION_|D2_ADMISSION_ENABLEMENT_TRANSITION_"):
         transition.historical_bytes(tmp_path, relative)
 
 

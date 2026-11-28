@@ -432,8 +432,17 @@ def _admit_official_financial_fact(row: Mapping[str, Any], *, source_record: Map
         else:
             reasons.extend(verify_proof_identity(ocr_layout_proof, document_sha256=sha,
                 proof_sha256=(row.get("ocr_layout_proof") or {}).get("proof_sha256")))
+        layout_scope = layout.get("statement_scope")
+        scoped = dual.get("document_scope_evidence") or {}
+        if (row.get("ticker") == layout.get("ticker") == "EVF"
+                and layout.get("layout") == "DECISION2_DOCUMENT_METADATA_ONLY_20261128"
+                and layout_scope == "UNKNOWN" and scoped.get("document_sha256") == sha
+                and scoped.get("statement_scope") == row.get("statement_scope")):
+            # The common D2 verifier has replayed both same-PDF scope readings.
+            # The metadata-only registration makes no scope assertion itself.
+            layout_scope = scoped["statement_scope"]
         if (row.get("ticker"), row.get("reporting_period"), row.get("statement_scope")) != (
-                layout.get("ticker"), layout.get("reporting_period"), layout.get("statement_scope")):
+                layout.get("ticker"), layout.get("reporting_period"), layout_scope):
             reasons.append("OCR_LAYOUT_SCOPE_MISMATCH")
     elif row.get("ocr_layout_proof") is not None:
         # Registered image-only layout (Owner corrective 2026-11-07): coordinate proofs replace exactly

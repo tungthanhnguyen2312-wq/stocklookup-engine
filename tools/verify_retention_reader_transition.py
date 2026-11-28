@@ -1588,11 +1588,29 @@ def _financial_evidence_currency_entity_family_structure_valid(prior: bytes, act
     return ast.dump(prior_tree, include_attributes=False) == ast.dump(active_tree, include_attributes=False)
 
 
+D2_ADMISSION_ENABLEMENT_TRANSITIONS = {'financial_evidence_currency_contract.py': {'contract_version': 'd2_admission_enablement_source_transition/v1', 'base_commit': '6fbcd52f3b61dc4501632682c69e9ff2cdda28cd', 'scope': 'SSI_EVF_PAN_RESEARCH_ADMISSION_ENABLEMENT_ONLY', 'release_authority': 'NOT_GRANTED', 'source_path': 'financial_evidence_currency_contract.py', 'prior_sha256_lf': '242c24374d9370ff5232bea291bb9382d7369c846ac35eee770d5584333b9c79', 'active_sha256_lf': 'a88756cdaaf67d7e555914d4b60ad44a1af99fb6efd5d318adc9e9e01ab58715'}, 'stocklookup_core/evidence/official_ocr_layout_proof.py': {'contract_version': 'd2_admission_enablement_source_transition/v1', 'base_commit': '6fbcd52f3b61dc4501632682c69e9ff2cdda28cd', 'scope': 'SSI_EVF_PAN_RESEARCH_ADMISSION_ENABLEMENT_ONLY', 'release_authority': 'NOT_GRANTED', 'source_path': 'stocklookup_core/evidence/official_ocr_layout_proof.py', 'prior_sha256_lf': '83261355404193d7bc3eb20508b9ca85de07874eafe5557bb7a84e5943978035', 'active_sha256_lf': 'c87ad045a9f31ddd33045e3508fed3a4a993afa9821beaac80c8ef51cd62f25e'}}
+
+
+def _d2_admission_enablement_prior_bytes(relative, active, spec):
+    expected = D2_ADMISSION_ENABLEMENT_TRANSITIONS[relative]
+    successor = spec.pop("admission_enablement_transition", None)
+    if (type(successor) is not dict or set(successor) != set(expected) | {"prior_source_lf"}
+            or {k: v for k, v in successor.items() if k != "prior_source_lf"} != expected
+            or type(successor["prior_source_lf"]) is not str):
+        raise ValueError("D2_ADMISSION_ENABLEMENT_TRANSITION_SCOPE_INVALID")
+    prior = successor["prior_source_lf"].encode("utf-8")
+    if (hashlib.sha256(active).hexdigest() != expected["active_sha256_lf"]
+            or hashlib.sha256(prior).hexdigest() != expected["prior_sha256_lf"]):
+        raise ValueError("D2_ADMISSION_ENABLEMENT_TRANSITION_BINDING_INVALID")
+    return prior
+
+
 def _financial_evidence_currency_contract_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
     """Bind the HAH family/locator additions to protected E6 bytes; fail closed."""
     if relative != FINANCIAL_EVIDENCE_CURRENCY_CONTRACT_SOURCE:
         return active
     spec = json.loads((root / FINANCIAL_EVIDENCE_CURRENCY_CONTRACT_MANIFEST).read_bytes())
+    active = _d2_admission_enablement_prior_bytes(relative, active, spec)
     successor = spec.pop("registry_snapshot_transition", None)
     if (type(successor) is not dict or set(successor) != set(REGISTRY_CURRENCY_SUCCESSOR) | {"prior_source_lf"}
             or {k: v for k, v in successor.items() if k != "prior_source_lf"} != REGISTRY_CURRENCY_SUCCESSOR
@@ -1806,6 +1824,7 @@ def _registry_snapshot_prior_bytes(root: Path, relative: str, active: bytes) -> 
         return active
     expected = REGISTRY_SNAPSHOT_TRANSITIONS[relative]
     spec = _registry_transition_spec(root, REGISTRY_LAYOUT_TRANSITION, "REGISTRY_SNAPSHOT_SOURCE_TRANSITION_")
+    active = _d2_admission_enablement_prior_bytes(relative, active, spec)
     successor = spec.pop("daily_gate_transition", None)
     if (type(successor) is not dict
             or set(successor) != set(REGISTRY_LAYOUT_DAILY_GATE_SUCCESSOR) | {"prior_source_lf"}

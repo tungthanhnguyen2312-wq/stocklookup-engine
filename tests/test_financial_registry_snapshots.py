@@ -33,8 +33,11 @@ def test_complete_baseline_entry_equality():
               "entity_families": currency.ENTITY_FAMILY, "cohort": currency.COHORT,
               "attachment_hosts": {k: sorted(v) for k, v in filing._EXISTING_ISSUER_ATTACHMENT_HOSTS.items()}}
     for name, value in actual.items():
-        assert _wire(value) == baseline[name], name
-    assert [k for k, v in runner.SPECS.items() if isinstance(v["readings"], tuple)] == baseline["tuple_readings"]
+        if name in {"specs", "layouts", "exact_issuer_names"}:
+            assert {k: _wire(value[k]) for k in baseline[name]} == baseline[name], name
+        else:
+            assert _wire(value) == baseline[name], name
+    assert [k for k, v in runner.SPECS.items() if k in baseline["specs"] and isinstance(v["readings"], tuple)] == baseline["tuple_readings"]
     assert all(isinstance(p["statement_pages"], tuple) for p in layouts.LAYOUT_PROOFS.values())
     assert all(isinstance(v, tuple) for v in layouts.EXACT_REGISTERED_ISSUER_NAMES.values())
     # Cohort is a literal independent of the registry's membership.
@@ -235,7 +238,7 @@ def test_layout_source_transition_refuses_tampering(tmp_path, target):
         path.write_text(json.dumps(manifest), encoding="utf8")
     else:
         path.write_bytes(path.read_bytes() + b"# tampered\n")
-    with pytest.raises(ValueError, match="REGISTRY_SNAPSHOT_SOURCE_TRANSITION_"):
+    with pytest.raises(ValueError, match="REGISTRY_SNAPSHOT_SOURCE_TRANSITION_|D2_ADMISSION_ENABLEMENT_TRANSITION_"):
         historical_bytes(tmp_path, source)
 
 

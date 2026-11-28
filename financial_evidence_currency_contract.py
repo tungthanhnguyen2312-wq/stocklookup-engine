@@ -89,6 +89,15 @@ DIRECT_TARGET_LOCATORS: tuple[dict[str, str], ...] = (
         "url": "https://haiants.vn/files/Quan_he_co_dong/Bao_cao_tai_chinh/20260817-HAH-Bao-cao-tai-chinh-hop-nhat-giua-nien-do-da-duoc-soat-xet-cho-ky-hoat-dong-6-thang-ket-thuc-ngay-30-06-2026-giai-trinh.pdf",
         "document_class": "reviewed_interim_financial_statements",
     },
+    {'ticker': 'SSI', 'period': '2025', 'url': 'https://www.ssi.com.vn/upload/files/IR/20260327_SSI_Bao_cao_tai_chinh_hop_nhat_nam_2025_da_kiem_toan.pdf', 'document_class': 'audited_annual_financial_statements'},
+    {'ticker': 'SSI', 'period': '2025-H1', 'url': 'https://www.ssi.com.vn/upload/files/IR/20250814_SSI_Bao_cao_tai_chinh_hop_nhat_soat_xet_ban_nien_2025.pdf', 'document_class': 'reviewed_interim_financial_statements'},
+    {'ticker': 'SSI', 'period': '2026-H1', 'url': 'https://www.ssi.com.vn/upload/files/IR/20260814_SSI_Bao_cao_tai_chinh_hop_nhat_soat_xet_ban_nien_2026.pdf', 'document_class': 'reviewed_interim_financial_statements'},
+    {'ticker': 'EVF', 'period': '2025', 'url': 'https://www.evnfc.vn/storage/app/media/uploaded-files/20260213%20-%20EVF%20-%20Bao%20cao%20tai%20chinh%20kiem%20toan%202025.pdf', 'document_class': 'audited_annual_financial_statements'},
+    {'ticker': 'EVF', 'period': '2025-H1', 'url': 'https://www.evnfc.vn/storage/app/media/BCTC/20250725%20-%20EVF%20-%20Bao%20cao%20tai%20chinh%20ban%20nien%20soat%20xet%202025.pdf', 'document_class': 'reviewed_interim_financial_statements'},
+    {'ticker': 'EVF', 'period': '2026-H1', 'url': 'https://www.evnfc.vn/storage/app/media/uploaded-files/B%C3%A1o%20c%C3%A1o%20so%C3%A1t%20x%C3%A9t%20BCTC%20Q2.2026-%20VN-%C4%91%C3%A3%20n%C3%A9n.pdf', 'document_class': 'reviewed_interim_financial_statements'},
+    {'ticker': 'PAN', 'period': '2025', 'url': 'https://storage.thepangroup.vn/Data/2026/03/31/20260331-pan-audited-2025-consolidated-financial-statements-signed-639105562721072899.pdf', 'document_class': 'audited_annual_financial_statements'},
+    {'ticker': 'PAN', 'period': '2025-H1', 'url': 'https://storage.thepangroup.vn/Data/2025/08/29/20250828-pan-audited-semi-annual-consolidated-fs-for-h1-2025-cks-638920825561514070.pdf', 'document_class': 'reviewed_interim_financial_statements'},
+    {'ticker': 'PAN', 'period': '2026-H1', 'url': 'https://storage.thepangroup.vn/Data/2026/08/28/20260828-pan-audited-consolidated-fs-h1-2026-cks-639235166358490901.pdf', 'document_class': 'reviewed_interim_financial_statements'},
 )
 
 # One admitted IR index/page per issuer.  EVF has no admitted issuer-IR host.
