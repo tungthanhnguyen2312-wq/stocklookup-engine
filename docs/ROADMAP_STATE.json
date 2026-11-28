@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 373,
+    "revision": 374,
     "history": [
       {
         "operation": "INIT",
@@ -10526,6 +10526,17 @@
         "agent": "Claude",
         "observed_head": "54a20c0f90ce6553cf4ea3e0c49153746697e4b9",
         "revision": 373
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PR296_HAH_MAIN_INTEGRATION_20261127",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "e7b2128250a7ccae292f12bb8cbf276445aa9853",
+        "owner_note": "PR #296 merged 09e021b1 by Claude HL (Owner standing merge authorization + 2026-11-28 coordination directive); pre-merge CI 46116469410 6/6 SUCCESS at exact head e7b21282; lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "3fa01b7ee2e172d6938e408f90e59c6cf242878b",
+        "revision": 374
       }
     ],
     "lanes": [
@@ -18702,8 +18713,8 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "e7b2128250a7ccae292f12bb8cbf276445aa9853",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -18725,6 +18736,14 @@
             "to_agent": "Claude",
             "checkpoint": null,
             "owner_note": "Owner chat directive 2026-11-28 (~13:00 +07): Claude granted full operational coordination authority within the approved roadmap; dispatch Codex directly, coordinate native transitions; if integration ownership genuinely needs transfer use the existing authorized procedure. Antigravity is reachable only via its GUI chat (headless agy denies commands), so native lane transitions require Claude as integration owner. PR296 lane ACTIVE head 1b76eb75 transfers; no reopen, runtime or authority effect."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PR296_HAH_MAIN_INTEGRATION_20261127",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "e7b2128250a7ccae292f12bb8cbf276445aa9853",
+            "owner_note": "PR #296 merged 09e021b1 by Claude HL (Owner standing merge authorization + 2026-11-28 coordination directive); pre-merge CI 46116469410 6/6 SUCCESS at exact head e7b21282; lane check 0 errors"
           }
         ]
       }
