@@ -1,7 +1,8 @@
 """Decision 2 retained image readings: byte replay only, no parser/LLM authority.
 
-This leaf imports only the standard library. Existing admission supplies its
-numeric, unit and period recognizers; none of its other gates is replaced.
+Corporate replay uses only the standard library; non-corporate rows additionally
+call the bounded form contract. Admission supplies its existing numeric, unit
+and period recognizers; none of its other gates is replaced.
 """
 from __future__ import annotations
 
@@ -464,9 +465,18 @@ def load_retained_dual_reader_proof(row: Mapping[str, Any], landing: Path) -> di
         refs = proof["readings"]
         if len(refs) != 2 or refs[0]["relative_path"] == refs[1]["relative_path"]:
             return None
-        return {"proof_bytes": proof_bytes,
+        result = {"proof_bytes": proof_bytes,
                 "raw_reader_bytes": [read(item["relative_path"]) for item in refs],
                 "image_bytes": read(proof["page_image"]["relative_path"])}
+        # Corporate replay performs exactly its existing reads. Supplementary
+        # note evidence classifies securities code 201 only, never a note fact.
+        if (row.get("canonical_metric") == "securities_profit_allocated_to_owners"
+                and "appropriation_note" in proof):
+            note = proof["appropriation_note"]
+            result["appropriation_note"] = {
+                "raw_reader_bytes": [read(item["relative_path"]) for item in note["readings"]],
+                "image_bytes": read(note["page_image"]["relative_path"])}
+        return result
     except (OSError, ValueError, TypeError, KeyError, AttributeError):
         return None
 
@@ -541,6 +551,14 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
             readings.append(raw["table"])
         if families[0] == families[1] or ids[0] == ids[1]:
             return fail("DIFFERENT_MODEL_FAMILIES_REQUIRED")
+        derived_form = row.get("form_identity_basis") == "DERIVED_FROM_STRUCTURE"
+        derived_evidence = {}
+        if derived_form:
+            from stocklookup_core.evidence.dual_reader_form_contract import verify_evf_derived_identity
+            derived = verify_evf_derived_identity(row, readings, source_record=source_record, proof=proof)
+            if not derived["valid"]:
+                return derived
+            derived_evidence = {k: v for k, v in derived.items() if k not in {"valid", "reason_codes"}}
         selected, enumerators = [], []
         for table in readings:
             columns = [c for c in table["columns"] if c["column_id"] == row["column_id"]]
@@ -550,7 +568,8 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
             cells = [c for c in rows[0]["cells"] if c["column_id"] == row["column_id"]]
             if len(cells) != 1:
                 return fail("CELL_AMBIGUOUS")
-            selected.append({name: table[name] for name in (
+            selected.append({name: (table.get(name) if derived_form and name == "form_reference_literal"
+                                    else table[name]) for name in (
                 "issuer_literal", "statement_title_literal", "scope_literal", "form_reference_literal",
                 "currency_unit_literal", "period_caption_literal")})
             enumerator, label = split_outline_enumerator(rows[0]["row_label_literal"])
@@ -559,7 +578,8 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
                                 row_label_literal=label, line_code_literal=rows[0]["line_code_literal"], cell=cells[0])
         forms = [item["form_reference_literal"] for item in selected]
         for item in selected:
-            item["form_reference_literal"] = form_code_literal(item["form_reference_literal"])
+            if not derived_form:
+                item["form_reference_literal"] = form_code_literal(item["form_reference_literal"])
         labels = [item["column"].pop("label_literal") for item in selected]
         agreed_label, label_normalization = _agreed_column_label(
             labels[0], labels[1], selected[0]["currency_unit_literal"])
@@ -571,11 +591,22 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
         # Unknown glyphs or omitted literal metadata cannot be repaired by arithmetic.
         if ("UNREADABLE" in json.dumps(agreed, ensure_ascii=False).upper()
                 or any(not agreed[k] for k in ("issuer_literal", "statement_title_literal", "scope_literal",
-                       "form_reference_literal", "currency_unit_literal", "period_caption_literal"))):
+                       "currency_unit_literal", "period_caption_literal"))
+                or (not derived_form and not agreed["form_reference_literal"])):
             return fail("UNREADABLE_OR_MISSING_LITERAL")
         column, cell = agreed["column"], agreed["cell"]
         caption_period = (recognize_period(agreed["period_caption_literal"])["period"]
                           or vn_first_half_period(agreed["period_caption_literal"]))
+        if derived_form:
+            from stocklookup_core.evidence.dual_reader_form_contract import EVF_PERIOD_LITERALS
+            # Exact beginning-of-year six-month captions; never infer H1 from FY alone.
+            rule = EVF_PERIOD_LITERALS[row["reporting_period"]]
+            caption_period = row["reporting_period"] if agreed["period_caption_literal"] == rule[1] else None
+            if caption_period is None:
+                return fail("SEMANTIC_BINDING_MISMATCH")
+        if caption_period is None and agreed["form_reference_literal"] == "B02a-CTCK/HN":
+            from stocklookup_core.evidence.dual_reader_form_contract import income_period_literal
+            caption_period = income_period_literal(agreed["form_reference_literal"], agreed["period_caption_literal"])
         if caption_period is None:
             # Rule 2: a caption without a period defers to the current column's own label, which must
             # equal both the fact period and the qualified document metadata period.
@@ -590,6 +621,9 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
             column["reporting_period"] if column["reporting_period"] == row["reporting_period"]
             else (recognize_period(column["reporting_period"])["period"]
                   or vn_first_half_period(column["reporting_period"])))
+        if column_period is None and agreed["form_reference_literal"] == "B02a-CTCK/HN":
+            from stocklookup_core.evidence.dual_reader_form_contract import income_period_literal
+            column_period = income_period_literal(agreed["form_reference_literal"], column["reporting_period"])
         header = " ".join(column["label_literal"].casefold().split())
         year = str(row["reporting_period"]).split("-")[0]
         # The explicit annual header already accepts "Năm YYYY" below. When
@@ -607,11 +641,21 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
                       if str(row["reporting_period"]) == year + "-H1" else set())
         if header not in {"kỳ này", "năm nay", "current period", "current year", year, "năm " + year,
                           *h1_headers}:
-            return fail("CURRENT_COLUMN_NOT_EXPLICIT")
+            if derived_form:
+                if column["label_literal"] != rule[2]:
+                    return fail("CURRENT_COLUMN_NOT_EXPLICIT")
+            elif agreed["form_reference_literal"] != "B02a-CTCK/HN":
+                return fail("CURRENT_COLUMN_NOT_EXPLICIT")
+            else:
+                from stocklookup_core.evidence.dual_reader_form_contract import current_column_identity
+                if not current_column_identity(agreed["form_reference_literal"], row["reporting_period"],
+                                           column["label_literal"]):
+                    return fail("CURRENT_COLUMN_NOT_EXPLICIT")
         if (agreed["row_label_literal"] != row["raw_row_label"]
                 or agreed["issuer_literal"] != row["issuer_literal"]
                 or agreed["issuer_literal"] != source_record.get("issuer_name")
-                or agreed["form_reference_literal"] != form_code_literal(row["form_reference_literal"])
+                or agreed["form_reference_literal"] != (row.get("form_reference_literal") if derived_form
+                                                        else form_code_literal(row["form_reference_literal"]))
                 or agreed["statement_title_literal"] != row["statement_title_literal"]
                 or column["label_literal"] != row["current_period_label"]
                 or column_period != row["reporting_period"]
@@ -620,11 +664,31 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
                 or recognize_scope(agreed["scope_literal"])["statement_scope"] != row["statement_scope"]):
             return fail("SEMANTIC_BINDING_MISMATCH")
         form_key, form_dash_variant = _form_identity_text(agreed["form_reference_literal"])
-        if (row.get("statement_family") != "income_statement"
+        corporate_form = bool(re.search(r"B02A?-DN/HN\b", form_key))
+        form_evidence = derived_evidence
+        if corporate_form and (row.get("statement_family") != "income_statement"
                 or {"revenue": "10", "net_income": "60", "attributable_net_income": "61"}.get(
-                    row.get("canonical_metric")) != str(row.get("line_code"))
-                or not re.search(r"B02A?-DN/HN\b", form_key)):
+                    row.get("canonical_metric")) != str(row.get("line_code"))):
             return fail("ACCOUNTING_FORM_OR_ROW_IDENTITY_UNSUPPORTED")
+        if not corporate_form and not derived_form:
+            from stocklookup_core.evidence.dual_reader_form_contract import (
+                CONTRACT_VERSION as form_contract_version, row_identity, verify_appropriation_basis)
+            if not row_identity(agreed["form_reference_literal"], row.get("statement_family"),
+                    row.get("reporting_period"), row.get("line_code"),
+                    agreed["row_label_literal"], row.get("canonical_metric")):
+                return fail("ACCOUNTING_FORM_OR_ROW_IDENTITY_UNSUPPORTED")
+            form_evidence = {"form_identity_contract": form_contract_version,
+                             "form_family": "securities_company_income_statement",
+                             "valuation_applicability": {"P/S": "NOT_APPLICABLE", "EV/EBITDA": "NOT_APPLICABLE"}}
+            if str(row.get("line_code")) == "201":
+                basis = verify_appropriation_basis(row, evidence.get("appropriation_note"),
+                    proof=proof, source_record=source_record, families=families,
+                    family_aliases=FAMILY_ALIASES, time=_time,
+                    input_binding_matches=input_binding_matches, signed_cell_literal=signed_cell_literal,
+                    recognize_scope=recognize_scope)
+                if not basis["valid"]:
+                    return basis
+                form_evidence["appropriation_basis"] = basis["appropriation_basis"]
         if cell.get("uncertainty") != []:
             return fail("UNRESOLVED_CELL_UNCERTAINTY")
         unit = agreed_vnd_unit(readings, parse_unit)
@@ -637,7 +701,7 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
                 or parse_amount(signed) * unit["unit_scale"] != row["normalized_value"]):
             return fail("VALUE_OR_SIGN_MISMATCH")
         normalizations = []
-        if any(form_code_literal(f) != f for f in forms):
+        if not derived_form and any(form_code_literal(f) != f for f in forms):
             normalizations.append({"field": "form_reference_literal", "reader_literals": forms,
                                    "agreed": agreed["form_reference_literal"], "rule": "TRAILING_CIRCULAR_REFERENCE_LINE"})
         if any(p != image["printed_page"] for p in printed_pages):
@@ -659,6 +723,7 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
                     "currency": unit["currency"], "unit_scale": unit["unit_scale"],
                     "literal": agreed["currency_unit_literal"], "proof_sha256": ref["proof_sha256"]},
                 "authority_effect": "OFFLINE_RESEARCH_ONLY", "pit_backtest_eligible": False,
+                **form_evidence,
                 **({"literal_normalizations": normalizations} if normalizations else {})}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         return fail("MALFORMED_RETAINED_PROOF")

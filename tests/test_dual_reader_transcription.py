@@ -197,12 +197,12 @@ def _pdf(text, *, image_only=False):
 
 
 def _fixture(tmp_path, period="2026-H1", value=123, metric="attributable_net_income", *, image_only=False,
-             native_text_override=None):
+             native_text_override=None, ticker="PNJ"):
     from official_financial_assurance_evidence import resolve_native_document_assurance
     from official_financial_period_identity import period_bounds
     from official_source_registry import load_registry
     from financial_statement_template_recognizer import GENERIC_METRIC_RULES
-    from financial_evidence_currency_contract import ISSUER_IR_INDEX_SEEDS
+    from financial_evidence_currency_contract import ISSUER_IR_INDEX_SEEDS, ENTITY_FAMILY
     from urllib.parse import urlsplit
 
     directory = tmp_path / (period + '-' + metric)
@@ -214,7 +214,7 @@ def _fixture(tmp_path, period="2026-H1", value=123, metric="attributable_net_inc
     status = "audited" if annual else "reviewed"
     assurance_title = ("BAO CAO KIEM TOAN DOC LAP chung toi da kiem toan hop nhat" if annual else
         "BAO CAO SOAT XET hop dong dich vu soat xet so 2410 hop nhat giua nien do")
-    issuer = "PNJ synthetic fixture"
+    issuer = ticker + " synthetic fixture"
     native_text = '\n'.join([issuer, period_text, assurance_title, "consolidated", "Unit: VND"])
     payload = _pdf(native_text if native_text_override is None else native_text_override,
                    image_only=image_only); sha = _sha(payload)
@@ -223,12 +223,12 @@ def _fixture(tmp_path, period="2026-H1", value=123, metric="attributable_net_inc
     label = ''.join(c for c in unicodedata.normalize('NFD', label.replace('đ', 'd').replace('Đ', 'D')) if not unicodedata.combining(c))
     code = {"revenue": "10", "net_income": "60", "attributable_net_income": "61"}[metric]
     raw = str(value) if value >= 0 else '(' + str(-value) + ')'
-    url = "https://" + urlsplit(ISSUER_IR_INDEX_SEEDS["PNJ"]).hostname + "/test-only-synthetic-fixture.pdf"
+    url = "https://" + urlsplit(ISSUER_IR_INDEX_SEEDS[ticker]).hostname + "/test-only-synthetic-fixture.pdf"
     image_bytes = b'owned synthetic page image fixture ' + period.encode()
     (proof_dir / 'page.png').write_bytes(image_bytes)
     image = {"relative_path": dual.PROOF_DIR + '/page.png', "sha256": _sha(image_bytes),
              "source_page": 1, "printed_page": "1"}
-    source = {"ticker": "PNJ", "issuer_name": issuer, "sha256": sha, "document_id": "synthetic-" + period,
+    source = {"ticker": ticker, "issuer_name": issuer, "sha256": sha, "document_id": "synthetic-" + period,
         "source_id": "issuer_ir", "canonical_url": url, "final_url": url,
         "document_class": "audited_annual_financial_statements" if annual else "reviewed_interim_financial_statements",
         "acquisition_status": "retained", "observed_at": "2026-11-24T08:00:00+00:00",
@@ -241,11 +241,11 @@ def _fixture(tmp_path, period="2026-H1", value=123, metric="attributable_net_inc
         ("reporting_period", period, period_text), ("periodicity", "annual" if annual else "interim", period_text),
         ("statement_scope", "consolidated", "consolidated"), ("currency", "VND", "VND"),
         ("unit_scale", 1, "Unit: VND"))}
-    metadata = qualify_document_metadata({"issuer_identity": "PNJ", "entity_type": "corporate",
+    metadata = qualify_document_metadata({"issuer_identity": ticker, "entity_type": ENTITY_FAMILY[ticker],
         "document": {"document_id": source["document_id"], "sha256": sha, "source_locator": url,
             "source_id": "issuer_ir", "observed_at": source["observed_at"], "immutable_bytes_verified": True}, "metadata": claims})
     start, end = period_bounds(period)
-    row = {"ticker": "PNJ", "canonical_metric": metric, "line_code": code, "reporting_period": period,
+    row = {"ticker": ticker, "canonical_metric": metric, "line_code": code, "reporting_period": period,
         "period_start": start, "period_end": end, "period_type": "annual" if annual else "interim",
         "statement_family": "income_statement", "statement_scope": "consolidated", "currency": "VND",
         "unit_scale": 1, "source_unit_scale": 1, "raw_row_label": label, "raw_value_text": raw,
@@ -1272,3 +1272,458 @@ def test_absent_form_reference_never_inferred_from_agreed_numbers(tmp_path):
     result = _pure(row, context, directory)
     assert result["state"] == "BLOCKED"
     assert "DUAL_READER_MALFORMED_RETAINED_PROOF" in result["reason_codes"]
+
+
+def _form_fixture(tmp_path, code="200", form="B02-CTCK/HN", period="2025"):
+    from stocklookup_core.evidence.dual_reader_form_contract import FORM_ROWS
+    row, context, directory, proof = _fixture(tmp_path, period=period)
+    _, label, metric = next(r for r in FORM_ROWS[form] if r[0] == code)
+    row.update(canonical_metric=metric, line_code=code, raw_row_label=label,
+               form_reference_literal=form)
+    row["source_span"]["text"] = label + " " + row["raw_value_text"]
+    def change(raw):
+        raw["table"]["form_reference_literal"] = form
+        raw["table"]["rows"][0].update(line_code_literal=code, row_label_literal=label)
+    for index in (0, 1):
+        _change_reader(directory, row, proof, change, index=index)
+    return row, context, directory, proof
+
+
+def _verify_form(row, context, directory):
+    from official_financial_period_identity import recognize_statement_period, recognize_scope
+    from official_financial_value_evidence import parse_accounting_integer
+    from financial_statement_unit_resolution import parse_explicit_unit_declaration
+    return dual.verify_dual_reader_transcription(row, dual.load_retained_dual_reader_proof(row, directory),
+        source_record=context["source_record"], retained_bytes=context["retained_bytes"],
+        parse_amount=parse_accounting_integer, parse_unit=parse_explicit_unit_declaration,
+        recognize_period=recognize_statement_period, recognize_scope=recognize_scope)
+
+
+def _basis_note(row, context, directory, proof):
+    from stocklookup_core.evidence.dual_reader_form_contract import _BASIS_NOTES
+    note_form, header, label, quote, caption = _BASIS_NOTES[(row["form_reference_literal"], row["reporting_period"])]
+    image = {**proof["page_image"], "source_page": 2, "printed_page": "2"}
+    context["source_record"]["page_image_bindings"].append(image)
+    refs = []
+    for index in (0, 1):
+        raw = json.loads((directory / proof["readings"][index]["relative_path"]).read_bytes())
+        raw["input"].update(source_page=2, printed_page="2")
+        raw["table"]["form_reference_literal"] = note_form
+        raw["table"]["period_caption_literal"] = caption
+        raw["table"]["columns"][0]["label_literal"] = header
+        raw["table"]["rows"][0].update(line_code_literal=None, row_label_literal=label)
+        raw["prose_observations"] = [{"quote_literal": quote, "uncertainty": []}]
+        payload = _bytes(raw)
+        relative = dual.PROOF_DIR + f"/note-reader-{index}.json"
+        (directory / relative).write_bytes(payload)
+        refs.append({**proof["readings"][index], "relative_path": relative, "sha256": _sha(payload)})
+    proof["appropriation_note"] = {"page_image": image, "readings": refs}
+    row["appropriation_basis"] = "PRE_FUND_APPROPRIATION_UNESTIMATED"
+    _seal(directory, row, proof)
+
+
+@pytest.mark.parametrize("form,period", [("B02-CTCK/HN", "2025"), ("B02a-CTCK/HN", "2026-H1")])
+@pytest.mark.parametrize("code", ["90", "200", "202"])
+def test_securities_exact_sealed_row_identities_at_verifier(tmp_path, form, period, code):
+    row, context, directory, _ = _form_fixture(tmp_path, code, form, period)
+    result = _verify_form(row, context, directory)
+    assert result["valid"], result
+    assert result["authority_effect"] == "OFFLINE_RESEARCH_ONLY"
+    assert result["pit_backtest_eligible"] is False
+    assert result["valuation_applicability"] == {"P/S": "NOT_APPLICABLE", "EV/EBITDA": "NOT_APPLICABLE"}
+    # The common extension is bounded to SSI; this PNJ synthetic form fixture
+    # cannot use it even with a valid form verifier result.
+    common = _pure(row, context, directory)
+    assert common["state"] != "ADMITTED"
+    assert "METRIC_SOURCE_TEMPLATE_PROOF_UNAVAILABLE" in common["reason_codes"]
+
+
+@pytest.mark.parametrize("case", ["missing", "claim_only", "mismatched", "note_value", "note_family",
+                                   "note_time", "note_hash", "note_path", "restated", "note_image", "note_period", "note_scope"])
+def test_ssi_201_basis_fail_closed(tmp_path, case):
+    row, context, directory, proof = _form_fixture(tmp_path, "201")
+    if case == "claim_only":
+        row["appropriation_basis"] = "PRE_FUND_APPROPRIATION_UNESTIMATED"
+    elif case != "missing":
+        _basis_note(row, context, directory, proof)
+        if case == "mismatched":
+            row["appropriation_basis"] = "POST_FUND_APPROPRIATION"
+        elif case == "note_image":
+            context["source_record"]["page_image_bindings"].pop()
+        elif case == "note_hash":
+            (directory / proof["appropriation_note"]["readings"][0]["relative_path"]).write_bytes(b"tampered")
+        elif case == "note_path":
+            proof["appropriation_note"]["readings"][0]["relative_path"] = "../escape.json"
+            _seal(directory, row, proof)
+        else:
+            ref = proof["appropriation_note"]["readings"][1]
+            path = directory / ref["relative_path"]
+            raw = json.loads(path.read_bytes())
+            if case == "note_value":
+                raw["table"]["rows"][0]["cells"][0]["raw_value_literal"] = "999"
+            elif case == "note_family":
+                raw["model_family"] = "openai-gpt"
+            elif case == "note_time":
+                raw["recorded_at"] = None
+            elif case == "restated":
+                raw["table"]["columns"][0]["label_literal"] += " (trình bày lại)"
+            elif case == "note_period":
+                raw["table"]["period_caption_literal"] = "financial year ended 31 December 2024"
+            elif case == "note_scope":
+                raw["table"]["scope_literal"] = "separate"
+            payload = _bytes(raw)
+            path.write_bytes(payload)
+            ref["sha256"] = _sha(payload)
+            _seal(directory, row, proof)
+    result = _verify_form(row, context, directory)
+    assert result["valid"] is False, result
+    if case in {"missing", "claim_only"}:
+        assert result["reason_codes"] == ["DUAL_READER_APPROPRIATION_BASIS_UNPROVEN"]
+    elif case == "mismatched":
+        assert result["reason_codes"] == ["DUAL_READER_APPROPRIATION_BASIS_MISMATCH"]
+
+
+def test_ssi_201_source_bound_basis_is_returned_without_mutating_row(tmp_path):
+    row, context, directory, proof = _form_fixture(tmp_path, "201")
+    _basis_note(row, context, directory, proof)
+    before = deepcopy(row)
+    result = _verify_form(row, context, directory)
+    assert result["valid"], result
+    assert row == before
+    basis = result["appropriation_basis"]
+    assert basis["basis"] == row["appropriation_basis"]
+    assert basis["document_sha256"] == row["document_sha256"]
+    assert basis["reporting_vintage"] == "ORIGINAL_CURRENT_COLUMN"
+    assert basis["raw_sha256"] == [r["sha256"] for r in proof["appropriation_note"]["readings"]]
+
+
+@pytest.mark.parametrize("case", ["revenue", "corporate_code", "wrong_label", "single_family", "unit",
+                                   "balance_sheet", "nine_month", "comparative", "wrong_form", "eps"])
+def test_noncorporate_gate_retains_existing_restrictions(tmp_path, case):
+    row, context, directory, proof = _form_fixture(tmp_path)
+    if case == "revenue":
+        row["canonical_metric"] = "revenue"
+    elif case == "corporate_code":
+        row.update(canonical_metric="net_income", line_code="60")
+    elif case == "balance_sheet":
+        row["statement_family"] = "balance_sheet"
+    elif case == "nine_month":
+        row["reporting_period"] = "2026-9M"
+    def change(raw):
+        if case == "corporate_code":
+            raw["table"]["rows"][0]["line_code_literal"] = "60"
+        elif case == "wrong_label":
+            raw["table"]["rows"][0]["row_label_literal"] = "Lợi nhuận sau thuế"
+        elif case == "single_family":
+            raw["model_family"] = "openai-gpt"
+        elif case == "unit":
+            raw["table"]["currency_unit_literal"] = "Unit: million VND"
+        elif case == "comparative":
+            raw["table"]["columns"][0]["role"] = "comparative"
+        elif case == "wrong_form":
+            raw["table"]["form_reference_literal"] = "B02-CTCK"
+        elif case == "eps":
+            raw["table"]["rows"][0]["row_label_literal"] = "Lãi cơ bản trên mỗi cổ phiếu"
+    for index in ((1,) if case == "single_family" else (0, 1)):
+        _change_reader(directory, row, proof, change, index=index)
+    assert _verify_form(row, context, directory)["valid"] is False
+
+
+def test_evf_candidates_never_invent_a_form_code_or_parent_profit():
+    from stocklookup_core.evidence.dual_reader_form_contract import EVF_CANDIDATE_ROWS, row_identity
+    for code, label, metric in EVF_CANDIDATE_ROWS:
+        assert metric.startswith("credit_")
+        for form in (None, "B02-TCTD", "B02a-TCTD", "B02-CTCK/HN"):
+            assert not row_identity(form, "income_statement", "2025", code, label, metric)
+            assert not row_identity(form, "income_statement", "2025", code, label, "revenue")
+
+
+def test_form_contract_rows_are_literal_extracts_from_the_sealed_readings():
+    from pathlib import Path
+    from stocklookup_core.evidence.dual_reader_form_contract import FORM_ROWS, EVF_CANDIDATE_ROWS
+    extracts = json.loads((Path(__file__).parent / "fixtures/dual_reader_form_sealed_literals.json").read_bytes())
+    for form, identities in FORM_ROWS.items():
+        tables = [r["table"] for r in extracts["records"] if r["table"]["form_reference_literal"] == form]
+        for code, label, _ in identities:
+            assert all(any(r["line_code_literal"] == code and
+                dual.split_outline_enumerator(r["row_label_literal"])[1] == label for r in t["rows"]) for t in tables)
+            assert tables
+    evf = [r["table"] for r in extracts["records"] if "EVF" in r["source_relative_path"]]
+    assert len(evf) == 3
+    for table in evf:
+        assert table["form_reference_literal"] is None and table["scope_literal"] is None
+        for code, label, _ in EVF_CANDIDATE_ROWS:
+            assert any((r["line_code_literal"], r["row_label_literal"]) == (code, label) for r in table["rows"])
+
+
+@pytest.mark.parametrize("period", ["2025", "2025-H1", "2026-H1"])
+@pytest.mark.parametrize("metric", ["revenue", "net_income", "attributable_net_income"])
+def test_corporate_admission_bytes_match_preextension_golden(tmp_path, period, metric):
+    from pathlib import Path
+    golden = json.loads((Path(__file__).parent / "fixtures/dual_reader_form_corporate_golden.json").read_bytes())
+    row, context, directory, _ = _fixture(tmp_path, period=period, metric=metric)
+    actual = {"verifier": _verify_form(row, context, directory), "common": _pure(row, context, directory)}
+    assert _sha(_bytes(actual)) == golden["sha256"][period + ":" + metric]
+
+
+def _ssi_common_fixture(tmp_path, period="2025", code="200", *, numeric_funds=False):
+    """Sealed literals in OWNED synthetic proofs; never convert a cold raw file.
+
+    PDF/image identities, provenance and timestamps below belong to the test,
+    not to the issuer's actual documents or to the original cold readers.
+    """
+    from pathlib import Path
+    from stocklookup_core.evidence.dual_reader_form_contract import FORM_ROWS
+    key = {"2025": "SSI_2025_", "2025-H1": "SSI_2025H1_", "2026-H1": "SSI_2026H1_"}[period]
+    extracts = json.loads((Path(__file__).parent / "fixtures/dual_reader_form_sealed_literals.json").read_bytes())
+    table = deepcopy(next(r["table"] for r in extracts["records"] if key in r["source_relative_path"]))
+    selected_row = next(r for r in table["rows"] if r["line_code_literal"] == code)
+    column = next(c for c in table["columns"] if c["role"] == "current_period")
+    cell = next(c for c in selected_row["cells"] if c["column_id"] == column["column_id"])
+    if numeric_funds:
+        # Current code 202 is a dash in the sealed extracts. This is an owned
+        # numeric test value, never a conversion of that dash or an issuer fact.
+        assert code == "202" and cell["raw_value_literal"] == "-"
+        cell.update(raw_value_literal="123", sign_literal="unsigned", uncertainty=[])
+    # Owned fixtures deliberately use the D2 schema. Original cold bytes stay immutable.
+    column.update(role="current", reporting_period=None)
+    raw = dual.signed_cell_literal(cell["raw_value_literal"], cell["sign_literal"])
+    from official_financial_value_evidence import parse_accounting_integer
+    row, context, directory, proof = _fixture(tmp_path, period=period, ticker="SSI")
+    label = dual.split_outline_enumerator(selected_row["row_label_literal"])[1]
+    metric = next(m for c, _, m in FORM_ROWS[table["form_reference_literal"]] if c == code)
+    row.update(canonical_metric=metric, line_code=code, raw_row_label=label,
+        raw_value_text=raw, normalized_value=123 if raw == "-" else parse_accounting_integer(raw),
+        issuer_literal=table["issuer_literal"], form_reference_literal=table["form_reference_literal"],
+        statement_title_literal=table["statement_title_literal"], column_id=column["column_id"],
+        current_period_label=column["label_literal"])
+    row["source_span"]["text"] = label + " " + raw
+    context["source_record"]["issuer_name"] = row["issuer_literal"]
+    table["columns"], table["rows"] = [column], [selected_row]
+    selected_row["cells"] = [cell]
+    for index in (0, 1):
+        _change_reader(directory, row, proof, lambda r: r.update(table=deepcopy(table)), index=index)
+    if code == "201" and period != "2025-H1":
+        _basis_note(row, context, directory, proof)
+    return row, context, directory, proof
+
+
+@pytest.mark.parametrize("period,code", [(p, c) for p in ("2025", "2025-H1", "2026-H1")
+    for c in ("90", "200", "202")] + [("2025", "201"), ("2026-H1", "201")])
+def test_ssi_sealed_literals_common_admission(tmp_path, period, code):
+    from types import SimpleNamespace
+    from unittest.mock import patch
+    row, context, directory, _ = _ssi_common_fixture(tmp_path, period, code, numeric_funds=code == "202")
+    before = deepcopy(row)
+    result = _pure(row, context, directory)
+    assert result["state"] == "ADMITTED", result
+    assert row == before
+    classification = result["evidence_classification"]
+    assert classification["authority_effect"] == "OFFLINE_RESEARCH_ONLY"
+    assert classification["pit_backtest_eligible"] is False
+    assert classification["form_identity_contract"] == "dual_reader_form_identity/v1"
+    assert classification["valuation_applicability"]["P/S"] == "NOT_APPLICABLE"
+    if code == "201":
+        assert result["appropriation_basis"] == _verify_form(row, context, directory)["appropriation_basis"]
+        assert classification["appropriation_basis"] == result["appropriation_basis"]
+    else:
+        assert "appropriation_basis" not in result
+    # Exercise the retained entrypoint too. Only PDF text loading is stubbed;
+    # hashes, manifest, raw/proof loading and every admission gate run normally.
+    (directory / "official_document_acquisition_manifest.json").write_bytes(
+        _bytes({"records": [context["source_record"]]}))
+    pages = [SimpleNamespace(extract_text=lambda: context["document_pages"][1])]
+    with patch.dict("sys.modules", {"pypdf": SimpleNamespace(PdfReader=lambda _: SimpleNamespace(pages=pages))}):
+        retained = admit_retained_financial_fact(row, evidence_root=directory.parent, registry=context["registry"])
+    assert retained == result
+
+
+@pytest.mark.parametrize("case,reason", [
+    ("missing_basis", "DUAL_READER_APPROPRIATION_BASIS_UNPROVEN"),
+    ("mismatched_basis", "DUAL_READER_APPROPRIATION_BASIS_MISMATCH"),
+    ("corporate_code", "DUAL_READER_ACCOUNTING_FORM_OR_ROW_IDENTITY_UNSUPPORTED"),
+    ("single_family", "DUAL_READER_DIFFERENT_MODEL_FAMILIES_REQUIRED"),
+    ("missing_proof", "DUAL_READER_RETAINED_PROOF_UNAVAILABLE"),
+    ("prior_h1_basis", "DUAL_READER_APPROPRIATION_BASIS_UNPROVEN"),
+    ("cutoff", "AFTER_KNOWLEDGE_CUTOFF"),
+    ("assurance", "DOCUMENT_ASSURANCE_PROOF_MISSING"),
+    ("conflict", "FACT_QUALIFICATION_BLOCKED"),
+    ("rights", "DUAL_READER_RIGHTS_OR_INDEPENDENT_SOURCE_NOT_PROVEN"),
+])
+def test_ssi_common_admission_refuses_ineligible_proofs(tmp_path, case, reason):
+    row, context, directory, proof = _ssi_common_fixture(tmp_path,
+        "2025-H1" if case == "prior_h1_basis" else "2025", "201")
+    if case == "missing_basis": row.pop("appropriation_basis")
+    elif case == "mismatched_basis": row["appropriation_basis"] = "POST_FUND_APPROPRIATION"
+    elif case == "prior_h1_basis": row["appropriation_basis"] = "PRE_FUND_APPROPRIATION_UNESTIMATED"
+    elif case == "corporate_code":
+        row.update(canonical_metric="net_income", line_code="60")
+        for index in (0, 1):
+            _change_reader(directory, row, proof,
+                lambda r: r["table"]["rows"][0].update(line_code_literal="60"), index=index)
+    elif case == "single_family":
+        _change_reader(directory, row, proof, lambda r: r.update(model_family="openai-gpt"))
+    elif case == "missing_proof":
+        (directory / row["dual_reader_transcription"]["relative_path"]).unlink()
+    elif case == "cutoff": context["cutoff"] = "2026-11-24T09:02:00+00:00"
+    elif case == "assurance": row.pop("assurance_evidence")
+    elif case == "conflict": row["conflicts"] = ["original/restated unresolved"]
+    elif case == "rights": context["source_record"]["rights_status"] = "UNKNOWN"
+    result = _pure(row, context, directory)
+    assert result["state"] != "ADMITTED", result
+    assert reason in result["reason_codes"], result
+    assert "appropriation_basis" not in result
+
+
+@pytest.mark.parametrize("intended_use", ["CANONICAL_CITATION", "VALUATION_INPUT_WHERE_METRIC_PERMITS", "PIT_BACKTEST", "PRODUCTION"])
+def test_ssi_form_admission_is_research_only(tmp_path, intended_use):
+    row, context, directory, _ = _ssi_common_fixture(tmp_path)
+    result = _pure(row, {**context, "intended_use": intended_use}, directory)
+    assert result["state"] != "ADMITTED"
+
+
+@pytest.mark.parametrize("period", ["2025", "2025-H1", "2026-H1"])
+def test_ssi_printed_fund_dash_is_never_zero(tmp_path, period):
+    row, context, directory, _ = _ssi_common_fixture(tmp_path, period, "202")
+    result = _pure(row, context, directory)
+    assert result["state"] != "ADMITTED"
+    assert "DUAL_READER_UNRESOLVED_CELL_UNCERTAINTY" in result["reason_codes"]
+    assert "LITERAL_VALUE_NORMALIZATION_NOT_BOUND" in result["reason_codes"]
+
+
+@pytest.mark.parametrize("case", ["wrong_year", "restated", "corporate", "wrong_form"])
+def test_ssi_full_interim_header_extension_is_exact(tmp_path, case):
+    row, context, directory, proof = _ssi_common_fixture(tmp_path, "2026-H1")
+    if case == "wrong_year": row["current_period_label"] = row["current_period_label"].replace("2026", "2025")
+    elif case == "restated": row["current_period_label"] += " (trình bày lại)"
+    elif case == "corporate": row["form_reference_literal"] = "B02a-DN/HN"
+    elif case == "wrong_form": row["form_reference_literal"] = "B02-CTCK/HN"
+    for index in (0, 1):
+        def change(raw):
+            raw["table"]["columns"][0]["label_literal"] = row["current_period_label"]
+            raw["table"]["form_reference_literal"] = row["form_reference_literal"]
+        _change_reader(directory, row, proof, change, index=index)
+    result = _pure(row, context, directory)
+    assert "DUAL_READER_CURRENT_COLUMN_NOT_EXPLICIT" in result["reason_codes"], result
+
+
+def _evf_derived_fixture(tmp_path, period="2025", code="XI"):
+    """Sealed literals in OWNED conforming proofs, never converted sealed records.
+
+    The explicit scope, recording times, source bindings and document/image bytes
+    are synthetic prerequisites. Actual sealed EVF scope is null and stays blocked.
+    """
+    from pathlib import Path
+    from stocklookup_core.evidence.dual_reader_form_contract import EVF_CANDIDATE_ROWS
+    from official_financial_value_evidence import parse_accounting_integer
+    extracts = json.loads((Path(__file__).parent / "fixtures/dual_reader_form_sealed_literals.json").read_bytes())
+    key = {"2025": "EVF_2025_", "2025-H1": "EVF_2025H1_", "2026-H1": "EVF_2026H1_"}[period]
+    table = deepcopy(next(r["table"] for r in extracts["records"] if key in r["source_relative_path"]))
+    selected = next(r for r in table["rows"] if r["line_code_literal"] == code)
+    column = next(c for c in table["columns"] if c["role"] == "current_period")
+    cell = next(c for c in selected["cells"] if c["column_id"] == column["column_id"])
+    row, context, directory, proof = _fixture(tmp_path, period=period)
+    raw_value = dual.signed_cell_literal(cell["raw_value_literal"], cell["sign_literal"])
+    row.update(ticker="EVF", canonical_metric=next(m for c, _, m in EVF_CANDIDATE_ROWS if c == code),
+        line_code=code, raw_row_label=selected["row_label_literal"], raw_value_text=raw_value,
+        normalized_value=parse_accounting_integer(raw_value) * 1000000, source_unit_scale=1000000,
+        issuer_literal=table["issuer_literal"], statement_title_literal=table["statement_title_literal"],
+        column_id=column["column_id"], current_period_label=column["label_literal"],
+        form_reference_literal=None, form_identity_basis="DERIVED_FROM_STRUCTURE")
+    row["source_span"]["text"] = row["raw_row_label"] + " " + raw_value
+    row["document_metadata"].update(issuer_identity="EVF", entity_type="finance_company")
+    _replay_metadata(row)
+    context["source_record"].update(ticker="EVF", issuer_name=row["issuer_literal"])
+    table["scope_literal"] = "consolidated"  # Owned prerequisite, not a sealed EVF observation.
+    column.update(role="current", reporting_period=None)
+    for i in (0, 1):
+        _change_reader(directory, row, proof, lambda r: r.update(table=deepcopy(table)), index=i)
+    return row, context, directory, proof
+
+
+@pytest.mark.parametrize("period", ["2025", "2025-H1", "2026-H1"])
+@pytest.mark.parametrize("code", ["I", "IX", "X", "XI", "XIII"])
+def test_evf_derived_identity_from_sealed_literals(tmp_path, period, code):
+    row, context, directory, _ = _evf_derived_fixture(tmp_path, period, code)
+    before = deepcopy(row)
+    result = _verify_form(row, context, directory)
+    assert result["valid"], result
+    assert row == before and row["form_reference_literal"] is None
+    assert result["form_identity_basis"] == "DERIVED_FROM_STRUCTURE"
+    provenance = result["form_identity_provenance"]
+    assert len(provenance["chart_structure_literals"]) == 5
+    assert provenance["issuer_proof"]["ticker"] == "EVF"
+    assert provenance["page_image"]["sha256"]
+    assert provenance["raw_sha256"] == result["raw_sha256"]
+    assert result["authority_effect"] == "OFFLINE_RESEARCH_ONLY"
+    # This branch has no admitted EVF source host. Derived identity cannot waive it.
+    common = _pure(row, context, directory)
+    assert common["state"] != "ADMITTED"
+    assert "ISSUER_DOMAIN_BINDING_PROOF_UNAVAILABLE" in common["reason_codes"]
+    assert "METRIC_SOURCE_TEMPLATE_PROOF_UNAVAILABLE" not in common["reason_codes"]
+
+
+@pytest.mark.parametrize("case", ["structure", "order", "duplicate", "non_evf_finance", "corporate",
+    "title", "issuer", "source_issuer", "printed_code", "reader_printed_code", "scope", "period",
+    "column", "unit", "value", "sign", "time", "knowledge", "family", "unnumbered", "revenue"])
+def test_evf_derived_identity_fail_closed_per_condition(tmp_path, case):
+    row, context, directory, proof = _evf_derived_fixture(tmp_path)
+    if case == "non_evf_finance": row["ticker"] = "OTHER_FINANCE"
+    elif case == "corporate": row["ticker"] = "PNJ"
+    elif case == "source_issuer": context["source_record"]["ticker"] = "PNJ"
+    elif case == "printed_code": row["form_reference_literal"] = "B02/TCTD"
+    elif case == "knowledge": row["knowledge_available_at"] = "2026-11-24T08:00:00+00:00"
+    elif case == "revenue": row["canonical_metric"] = "revenue"
+    elif case == "unnumbered": row.update(line_code=None, raw_row_label="Tổng thu nhập hoạt động")
+    def change(raw):
+        table = raw["table"]
+        if case == "structure": table["rows"] = [r for r in table["rows"] if r["line_code_literal"] != "I"]
+        elif case == "order": table["rows"].reverse()
+        elif case == "duplicate": table["rows"].append(deepcopy(table["rows"][0]))
+        elif case == "title": table["statement_title_literal"] = row["statement_title_literal"] = "Other income statement"
+        elif case == "issuer": table["issuer_literal"] = row["issuer_literal"] = "Other issuer"
+        elif case == "reader_printed_code": table["form_reference_literal"] = "B02/TCTD"
+        elif case == "scope": table["scope_literal"] = None
+        elif case == "period": table["period_caption_literal"] = "Cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024"
+        elif case == "column": next(c for c in table["columns"] if c["column_id"] == row["column_id"])["role"] = "comparative"
+        elif case == "unit": table["currency_unit_literal"] = "Unit: USD"
+        elif case in {"value", "sign"}:
+            selected = next(r for r in table["rows"] if r["line_code_literal"] == "XI")
+            cell = next(c for c in selected["cells"] if c["column_id"] == row["column_id"])
+            cell["raw_value_literal" if case == "value" else "sign_literal"] = "999" if case == "value" else "parentheses"
+        elif case == "time": raw["recorded_at"] = None
+        elif case == "family": raw["model_family"] = "openai-gpt"
+    for i in ((1,) if case == "family" else (0, 1)):
+        _change_reader(directory, row, proof, change, index=i)
+    assert not _verify_form(row, context, directory)["valid"], case
+
+
+def test_evf_other_row_disagreement_does_not_withhold_identified_item(tmp_path):
+    row, context, directory, proof = _evf_derived_fixture(tmp_path)
+    def change(raw):
+        # The template uses code/label structure, not other items' amounts.
+        raw["table"]["rows"][0]["cells"][0]["raw_value_literal"] = "other-row disagreement"
+    _change_reader(directory, row, proof, change)
+    assert _verify_form(row, context, directory)["valid"]
+
+
+def test_evf_absent_printed_code_stays_absent(tmp_path):
+    row, context, directory, proof = _evf_derived_fixture(tmp_path)
+    row.pop("form_reference_literal")
+    for i in (0, 1):
+        _change_reader(directory, row, proof, lambda r: r["table"].pop("form_reference_literal"), index=i)
+    assert _verify_form(row, context, directory)["valid"]
+    assert "form_reference_literal" not in row
+
+
+@pytest.mark.parametrize("family", [None, "corporate", "securities"])
+def test_evf_derived_identity_requires_manifest_selected_registry_family(tmp_path, monkeypatch, family):
+    from stocklookup_core.evidence import official_ocr_layout_proof as layout
+
+    row, context, directory, _ = _evf_derived_fixture(tmp_path)
+    names, folded, families = layout.issuer_registry_values()
+    families = dict(families, EVF=family)
+    monkeypatch.setattr(layout, "issuer_registry_values", lambda: (names, folded, families))
+    result = _verify_form(row, context, directory)
+    assert result["valid"] is False
+    assert result["reason_codes"] == ["DUAL_READER_DERIVED_FORM_ISSUER_NOT_ALLOWLISTED"]

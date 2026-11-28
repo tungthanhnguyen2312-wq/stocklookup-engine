@@ -1,0 +1,100 @@
+{
+  "spec_version": "evf_decision2_missing_inputs/v1",
+  "task_id": "HL-20261128-CODEX-EVF-FORM-IDENTITY",
+  "status": "SPEC_ONLY_NO_ADMISSION",
+  "input_root": "Operator supplies existing neutral_inputs; paths are relative to it.",
+  "input_manifest": "packages/EVF_material_credit_funding/input_manifest.json",
+  "input_manifest_sha256": "0e01aeedbfd79c64f432f907ded48a527693b09e7cbfb34729cdc268a173587f",
+  "raw_schema_reference": "ssi_decision2_reading_package_spec.json#/raw_record_schema",
+  "pages": [
+    {
+      "key": "EVF_2025",
+      "image": "pages/EVF_2025_pdf011.png",
+      "image_sha256": "7c58fc6275cd36fd202c9d3bba912b08d657abe7eac2abcde8589ccb85b1b02a",
+      "original_pdf": "originals/78b8a73a59a7d216430b9b789f8496dd2c62a62c041e1a3b40833b59b5414080.pdf",
+      "document_sha256": "78b8a73a59a7d216430b9b789f8496dd2c62a62c041e1a3b40833b59b5414080",
+      "source_page": 11,
+      "pdf_page_index": 10,
+      "missing_fields": [
+        "input.document_id (operator must bind to the retained source record before reading)",
+        "model_family (supported alias in a new conforming raw record)",
+        "recorded_at (actual aware instant)",
+        "table.scope_literal (only if explicitly printed; preserve null if absent)",
+        "table.columns[].column_id / role / reporting_period (shared literal v1 binding; current, caption-bound null where appropriate)",
+        "New byte-retained v1 readings from two independent families: both existing records have unsupported family literals and roles; Gemini also lacks recorded_at. No sealed edits."
+      ]
+    },
+    {
+      "key": "EVF_2025H1",
+      "image": "pages/EVF_2025H1_pdf011.png",
+      "image_sha256": "6786f01aefab16006a42e2228126223ed8952a47d83df1f69fd76bf913472dcc",
+      "original_pdf": "originals/b9e0ab87da988b0238ee0d69b0c27b8970ab3ec86b35d57c62ef63c6cf3793e5.pdf",
+      "document_sha256": "b9e0ab87da988b0238ee0d69b0c27b8970ab3ec86b35d57c62ef63c6cf3793e5",
+      "source_page": 11,
+      "pdf_page_index": 10,
+      "missing_fields": [
+        "input.document_id (operator must bind to the retained source record before reading)",
+        "model_family (supported alias in a new conforming raw record)",
+        "recorded_at (actual aware instant)",
+        "table.scope_literal (only if explicitly printed; preserve null if absent)",
+        "table.columns[].column_id / role / reporting_period (shared literal v1 binding; current, caption-bound null where appropriate)",
+        "New byte-retained v1 readings from two independent families: both existing records have unsupported family literals and roles; Gemini also lacks recorded_at. No sealed edits."
+      ]
+    },
+    {
+      "key": "EVF_2026H1",
+      "image": "pages/EVF_2026H1_pdf011.png",
+      "image_sha256": "14c1843f65faac91dd636e5e18d1effb6d1a155b48845c0f53457b78ff950add",
+      "original_pdf": "originals/a287b37ec881950e84d70b7e4de584c4b2613b20fcd176b296ef0c8ddad9ed56.pdf",
+      "document_sha256": "a287b37ec881950e84d70b7e4de584c4b2613b20fcd176b296ef0c8ddad9ed56",
+      "source_page": 11,
+      "pdf_page_index": 10,
+      "missing_fields": [
+        "input.document_id (operator must bind to the retained source record before reading)",
+        "model_family (supported alias in a new conforming raw record)",
+        "recorded_at (actual aware instant)",
+        "table.scope_literal (only if explicitly printed; preserve null if absent)",
+        "table.columns[].column_id / role / reporting_period (shared literal v1 binding; current, caption-bound null where appropriate)",
+        "New byte-retained v1 readings from two independent families: both existing records have unsupported family literals and roles; Gemini also lacks recorded_at. No sealed edits."
+      ]
+    }
+  ],
+  "reuse_without_rereading": [
+    "Retain every existing PDF, unchanged full-page image, raw reading, seal and comparison byte-identically.",
+    "Existing title and coded chart structure already support the approved derived-identity design. Do not seek a printed form code.",
+    "No new balance-sheet, funding, note, annual-report or Q3 readings requested for this task."
+  ],
+  "minimal_conforming_readings": {
+    "pages": 3,
+    "families_per_page": 2,
+    "raw_records": 6,
+    "why_all_six": "None of the six supplied raw records meets v1 family/current-column/input binding prerequisites; no timestamp, alias, column or document-ID conversion is authorized.",
+    "protocol": [
+      "Give isolated readers only the unchanged page, neutral bindings and raw schema, never prior outputs, code, expected labels or values.",
+      "Collect only these three income tables, preserving printed title, issuer, unit, caption, column headers, all code/label literals and cells, signs and uncertainty.",
+      "Use two supported different family aliases and distinct reader IDs. Record actual aware recorded_at, then retain and hash both outputs before comparison.",
+      "Use deterministic c1/c2/... IDs for the same left-to-right columns. Role current only for original current amount, comparative/note_reference otherwise. reporting_period is the printed literal or null when caption-bound; never invent FY/H1 literals.",
+      "form_reference_literal remains null/absent when absent on the image. Never write an inferred form code into a raw reading.",
+      "Scope must remain literal and explicit under unchanged D2 rules. If no scope is printed on this page, preserve null; rereading cannot resolve this blocker."
+    ]
+  },
+  "missing_operator_proofs": [
+    "Exact retained source document_id, ticker/issuer/source URL linkage and qualified issuer identity; neutral manifest document_id and both raw bindings are null.",
+    "Manifest-selected rights_route, acquisition_route, rights_status, issuer_name and exact page_image_bindings, with retained source bytes and observed_at.",
+    "Qualified document metadata (period, consolidated/separate scope, currency/unit), audited/reviewed assurance and legal issuer proof from retained PDF pages; no conforming proof package was supplied. Reuse retained cover/report pages after locating and qualifying them; no new cover-page readings are requested without a verified locator.",
+    "Explicit statement-page scope literal remains absent in both sealed readers. Other-page scope is not an automatic substitute under the unchanged verifier. Preserve refusal if absent.",
+    "Actual retained_at for each new raw record, agreement binding both raw hashes and image/document ID, comparison_started_at and admission_completed_at with source <= recorded <= retained < comparison <= completion; knowledge_available_at >= completion and requested cutoff.",
+    "Candidate citation/source-span, native credit metric/code/label, original current column, value/sign/unit bindings, and explicit form_identity_basis DERIVED_FROM_STRUCTURE; all common admission gates must replay.",
+    "This DEV starting branch lacks an admitted EVF issuer host/source route. HL must integrate its separately authorized source binding; readings cannot create source authority."
+  ],
+  "unresolved_item": [
+    "The unnumbered total-operating-income row has no registered reliable line identity; do not invent a code, alias it to corporate revenue, or reread just to obtain a code."
+  ],
+  "not_requested": [
+    "Printed form code",
+    "Additional figures already retained in readable sealed literals",
+    "SSI reread expansion",
+    "Original sealed schema conversion",
+    "Production/Daily/config activation"
+  ]
+}
