@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 377,
+    "revision": 378,
     "history": [
       {
         "operation": "INIT",
@@ -10567,6 +10567,17 @@
         "agent": "Claude",
         "observed_head": "b57dce250febf80c3a72497a01817b3333478e35",
         "revision": 377
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "VALUATION_B_MATERIALIZER_KWARG_CORRECTIVE_20261128",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "7f888df56de826ee2ee33573dfe713e8514afef7",
+        "owner_note": "PR #300 merged a7e399fa by Claude HL (Owner standing merge authorization + 2026-11-28 coordination directive); pre-merge CI 46126362596 6/6 SUCCESS at exact head 7f888df5; lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "25a761cf60f66bbfdc3f75b94b0895a772c4ce07",
+        "revision": 378
       }
     ],
     "lanes": [
@@ -18816,8 +18827,8 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "7f888df56de826ee2ee33573dfe713e8514afef7",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -18832,6 +18843,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner chat directive 2026-11-28 WEEKEND_ENGINEERING_AND_RESEARCH_EXECUTION_20261128 Job 2B: valuation B materializer kwarg corrective at main 09e021b1; Claude HL integration owner; B stays OFF (activate)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "VALUATION_B_MATERIALIZER_KWARG_CORRECTIVE_20261128",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "7f888df56de826ee2ee33573dfe713e8514afef7",
+            "owner_note": "PR #300 merged a7e399fa by Claude HL (Owner standing merge authorization + 2026-11-28 coordination directive); pre-merge CI 46126362596 6/6 SUCCESS at exact head 7f888df5; lane check 0 errors"
           }
         ]
       }
