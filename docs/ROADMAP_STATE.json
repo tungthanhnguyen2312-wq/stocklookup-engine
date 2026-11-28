@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 397,
+    "revision": 399,
     "history": [
       {
         "operation": "INIT",
@@ -10887,6 +10887,25 @@
         "agent": "Claude",
         "observed_head": "8c28bba788eafddf59e9f6fa1f3c3d5acb58fcc6",
         "revision": 397
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "VALUATION_B_ACTIVATION_20261129",
+        "owner_note": "Owner D4 APPROVED 2026-11-29 (activate Valuation B): lane at main 81076ed4; Claude HL integration owner",
+        "agent": "Claude",
+        "observed_head": "fce651c4ceae53e028d7d6f63456cb87b85d891c",
+        "revision": 398
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "VALUATION_B_ACTIVATION_20261129",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner D4 APPROVED 2026-11-29 (activate Valuation B): lane at main 81076ed4; Claude HL integration owner (activate)",
+        "agent": "Claude",
+        "observed_head": "fce651c4ceae53e028d7d6f63456cb87b85d891c",
+        "revision": 399
       }
     ],
     "lanes": [
@@ -19649,6 +19668,58 @@
           }
         ],
         "release_sha": "81076ed4b0f4bd77c093367806504fb1b22b5c40"
+      },
+      {
+        "milestone_id": "VALUATION_B_ACTIVATION_20261129",
+        "responsible_agent": "Claude",
+        "branch": "feat/valuation-b-activation-20261129",
+        "worktree": "T:/StockLookup/scratch/valuation-b-activation-20261129",
+        "base_sha": "81076ed4b0f4bd77c093367806504fb1b22b5c40",
+        "domain": "valuation-b-activation",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "config/dual_reader_ttm_research_config.json",
+          "config/owner_daily_capacity_qualification.json",
+          "docs/ACTIVE_STATE.md",
+          "tests/test_current_research_valuation_context.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_owner_daily_host_preflight.py"
+        ],
+        "shared_paths": [
+          "config/dual_reader_ttm_research_config.json",
+          "config/owner_daily_capacity_qualification.json",
+          "docs/ACTIVE_STATE.md",
+          "tests/test_current_research_valuation_context.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_owner_daily_host_preflight.py"
+        ],
+        "lease_note": "Owner D4 APPROVED 2026-11-29: activate Valuation B (enabled=true); evidence retained and hash-verified in the Production evidence root; offline acceptance PASS (only POW/NVL/HAH research valuation changes).",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-regressions",
+          "hosted-producer-ci",
+          "exact-head-native-review"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner D4 APPROVED 2026-11-29 (activate Valuation B): lane at main 81076ed4; Claude HL integration owner",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "VALUATION_B_ACTIVATION_20261129",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner D4 APPROVED 2026-11-29 (activate Valuation B): lane at main 81076ed4; Claude HL integration owner (activate)"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
