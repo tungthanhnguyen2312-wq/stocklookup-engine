@@ -469,8 +469,15 @@ def test_evf_source_registry_corrective_exact_chain_and_history():
         verifier: "4feb76e618bdc288c467bb5a8e5d20e78ce2cacd1c80c76559a756f12e3358d0"}
     assert corrective["source_transition"] == "tests/fixtures/official_source_registry_evf_reviewed_amendment_v1.json"
     assert corrective["e4_v2_code_digest"] == predecessor["e4_v2_code_digest"]
+    full = json.loads((root / relative).read_bytes())
+    later = [full[key] for key in ("monday_readiness_hardening_corrective", "dual_reader_form_support_corrective",
+                                   "d2_admission_enablement_corrective") if key in full]
     for source, digest in corrective["active_source_sha256_lf"].items():
-        assert hashlib.sha256((root / source).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == digest == live["source_sha256"][source]
+        # EVF's active bytes sit at the base of the first later corrective that changed the source.
+        successor = next((c for c in later if source in c["prior_source_sha256_lf"]), None)
+        active = (subprocess.check_output(["git", "show", f"{successor['base_commit']}:{source}"], cwd=root)
+                  if successor else (root / source).read_bytes())
+        assert hashlib.sha256(active.replace(b"\r\n", b"\n")).hexdigest() == digest == live["source_sha256"][source]
         old = subprocess.check_output(["git", "show", f"{corrective['base_commit']}:{source}"], cwd=root)
         assert hashlib.sha256(old.replace(b"\r\n", b"\n")).hexdigest() == corrective["prior_source_sha256_lf"][source] == prior["source_sha256"][source] != digest
     baseline_registry = json.loads(subprocess.check_output(
