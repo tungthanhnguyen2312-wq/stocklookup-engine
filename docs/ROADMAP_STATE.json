@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 395,
+    "revision": 396,
     "history": [
       {
         "operation": "INIT",
@@ -10865,6 +10865,17 @@
         "agent": "Claude",
         "observed_head": "01e5f2b4024414587393d788b0e1cfc3f393cea4",
         "revision": 395
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_ADMISSION_ENABLEMENT_SSI_EVF_PAN_20261128",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "8047c443c5f51041c3b5a0a597c0c1cbcd42e4f9",
+        "owner_note": "PR #304 merged 81076ed4 by Claude HL (standing merge authorization + 2026-11-28 directives); pre-merge CI 46167005071 6/6 SUCCESS at exact head 8047c443; lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "bba2273f0b5ac5d3d4d3c10ac7695b1443bfbf6d",
+        "revision": 396
       }
     ],
     "lanes": [
@@ -19592,8 +19603,8 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "8047c443c5f51041c3b5a0a597c0c1cbcd42e4f9",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -19608,6 +19619,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner directives 2026-11-28 Priority 3 + product-completion mission: D2 admission enablement for SSI/EVF/PAN at main 6fbcd52f; Claude HL integration owner (activate)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_ADMISSION_ENABLEMENT_SSI_EVF_PAN_20261128",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "8047c443c5f51041c3b5a0a597c0c1cbcd42e4f9",
+            "owner_note": "PR #304 merged 81076ed4 by Claude HL (standing merge authorization + 2026-11-28 directives); pre-merge CI 46167005071 6/6 SUCCESS at exact head 8047c443; lane check 0 errors"
           }
         ]
       }
