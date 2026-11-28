@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 384,
+    "revision": 386,
     "history": [
       {
         "operation": "INIT",
@@ -10693,6 +10693,25 @@
         "agent": "Claude",
         "observed_head": "91f9c805697fe917d5e4b1f7cf645ccff917e0d4",
         "revision": 384
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "MONDAY_READINESS_HARDENING_20261128",
+        "owner_note": "Owner chat directive 2026-11-28 Priority 2 (Monday readiness): Job 3 hardening + Job 4 non-authoritative turnover proxy at main 4ff1665d; Claude HL integration owner",
+        "agent": "Claude",
+        "observed_head": "63cf4ec75e4ece9757f453981e1b37a0ff322e89",
+        "revision": 385
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MONDAY_READINESS_HARDENING_20261128",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner chat directive 2026-11-28 Priority 2 (Monday readiness): Job 3 hardening + Job 4 non-authoritative turnover proxy at main 4ff1665d; Claude HL integration owner (activate)",
+        "agent": "Claude",
+        "observed_head": "63cf4ec75e4ece9757f453981e1b37a0ff322e89",
+        "revision": 386
       }
     ],
     "lanes": [
@@ -19120,6 +19139,68 @@
           }
         ],
         "release_sha": "4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f"
+      },
+      {
+        "milestone_id": "MONDAY_READINESS_HARDENING_20261128",
+        "responsible_agent": "Claude",
+        "branch": "fix/monday-readiness-hardening-20261128",
+        "worktree": "T:/StockLookup/scratch/monday-readiness-hardening-20261128",
+        "base_sha": "4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f",
+        "domain": "monday-readiness-hardening",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          ".github/workflows/producer-ci.yml",
+          "tests/test_ci_dependency_tiers.py",
+          "stocklookup_core/research/ai_handoff_publication.py",
+          "tests/test_ai_handoff_publication.py",
+          "stocklookup_core/financial/financial_analysis_engine_v2.py",
+          "tests/test_financial_flow_semantics_ttm_bridge.py",
+          "stocklookup_core/decision/market_close_intelligence.py",
+          "tests/test_market_close_intelligence.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "shared_paths": [
+          ".github/workflows/producer-ci.yml",
+          "tests/test_ci_dependency_tiers.py",
+          "stocklookup_core/research/ai_handoff_publication.py",
+          "tests/test_ai_handoff_publication.py",
+          "stocklookup_core/financial/financial_analysis_engine_v2.py",
+          "tests/test_financial_flow_semantics_ttm_bridge.py",
+          "stocklookup_core/decision/market_close_intelligence.py",
+          "tests/test_market_close_intelligence.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/test_owner_daily_host_preflight.py",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "lease_note": "Owner directives 2026-11-28 (Job 3 + Job 4 liquidity; Priority 2 Monday readiness): CI focused selection, handoff previous-bundle release (no byte change), default-OFF B TTM scope/securities guards, non-authoritative universe_turnover_proxy distinct from official liquidity. Full-universe compaction deferred. Codex + Antigravity wrote; Claude HL integrates. No Daily, runtime, activation or authority change.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-regressions",
+          "hosted-producer-ci",
+          "exact-head-native-review"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner chat directive 2026-11-28 Priority 2 (Monday readiness): Job 3 hardening + Job 4 non-authoritative turnover proxy at main 4ff1665d; Claude HL integration owner",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MONDAY_READINESS_HARDENING_20261128",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner chat directive 2026-11-28 Priority 2 (Monday readiness): Job 3 hardening + Job 4 non-authoritative turnover proxy at main 4ff1665d; Claude HL integration owner (activate)"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
