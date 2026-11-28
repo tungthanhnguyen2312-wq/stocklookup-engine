@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 374,
+    "revision": 375,
     "history": [
       {
         "operation": "INIT",
@@ -10537,6 +10537,17 @@
         "agent": "Claude",
         "observed_head": "3fa01b7ee2e172d6938e408f90e59c6cf242878b",
         "revision": 374
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PR296_HAH_MAIN_INTEGRATION_20261127",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "e7b2128250a7ccae292f12bb8cbf276445aa9853",
+        "owner_note": "Owner chat directive 2026-11-28 (full operational coordination; continue approved jobs): PR #296 merged 09e021b1; post-merge Producer CI 46117781028 success 6/6",
+        "agent": "Claude",
+        "observed_head": "dea8467f1c2c769f7ac422b8f779e17b73f5fcff",
+        "revision": 375
       }
     ],
     "lanes": [
@@ -18713,7 +18724,7 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "e7b2128250a7ccae292f12bb8cbf276445aa9853",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -18744,8 +18755,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "e7b2128250a7ccae292f12bb8cbf276445aa9853",
             "owner_note": "PR #296 merged 09e021b1 by Claude HL (Owner standing merge authorization + 2026-11-28 coordination directive); pre-merge CI 46116469410 6/6 SUCCESS at exact head e7b21282; lane check 0 errors"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PR296_HAH_MAIN_INTEGRATION_20261127",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "e7b2128250a7ccae292f12bb8cbf276445aa9853",
+            "owner_note": "Owner chat directive 2026-11-28 (full operational coordination; continue approved jobs): PR #296 merged 09e021b1; post-merge Producer CI 46117781028 success 6/6"
           }
-        ]
+        ],
+        "release_sha": "09e021b1052b2ab5c1b4708777595883686873d0"
       }
     ],
     "integration_agent": "Claude",
