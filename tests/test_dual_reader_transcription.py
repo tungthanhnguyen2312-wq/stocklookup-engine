@@ -1656,10 +1656,10 @@ def test_evf_derived_identity_from_sealed_literals(tmp_path, period, code):
     assert provenance["page_image"]["sha256"]
     assert provenance["raw_sha256"] == result["raw_sha256"]
     assert result["authority_effect"] == "OFFLINE_RESEARCH_ONLY"
-    # This branch has no admitted EVF source host. Derived identity cannot waive it.
+    # The fixture uses a different issuer host; exact governed EVF locators cannot waive it.
     common = _pure(row, context, directory)
     assert common["state"] != "ADMITTED"
-    assert "ISSUER_DOMAIN_BINDING_PROOF_UNAVAILABLE" in common["reason_codes"]
+    assert "ISSUER_SOURCE_DOMAIN_MISMATCH" in common["reason_codes"]
     assert "METRIC_SOURCE_TEMPLATE_PROOF_UNAVAILABLE" not in common["reason_codes"]
 
 

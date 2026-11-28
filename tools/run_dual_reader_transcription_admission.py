@@ -38,7 +38,10 @@ from stocklookup_core.evidence.official_ocr_layout_proof import (  # noqa: E402
 )
 
 
-def load_admission_specs(*, root: Path = ROOT, relative: str = "config/dual_reader_admissions/r0001.json"):
+ADMISSION_SNAPSHOT = "config/dual_reader_admissions/r0002.json"
+
+
+def load_admission_specs(*, root: Path = ROOT, relative: str = ADMISSION_SNAPSHOT):
     snapshot = load_registry_snapshot("admissions", root=root, relative=relative)
     result = {}
     for key, entry in snapshot["entries"].items():
@@ -126,6 +129,13 @@ def _selected_cell(table, column_id, code):
     return columns[0], matches[0], cells[0]
 
 
+def _retained_reader_path(spec, base, family, relative):
+    # New packages use the same basename in both blind-family directories.
+    # Keep both exact byte streams without changing any legacy seal path.
+    return (f"{base}/{family}/{Path(relative).name}" if spec["ticker"] in {"SSI", "EVF", "PAN"}
+            else f"{base}/{Path(relative).name}")
+
+
 def build_rows(*, spec: Mapping[str, Any], document_evidence: Mapping[str, Any], raw_table: Mapping[str, Any],
                proof_ref: Mapping[str, str], knowledge_available_at: str, subdir: str, rejections: list[dict[str, Any]],
                other_tables: tuple[Mapping[str, Any], ...] = ()) -> list[dict[str, Any]]:
@@ -153,14 +163,25 @@ def build_rows(*, spec: Mapping[str, Any], document_evidence: Mapping[str, Any],
     start, end = period_bounds(spec["reporting_period"])
     annual = str(spec["reporting_period"]).isdigit()
     rows = []
-    for metric, code in METRICS:
+    from stocklookup_core.evidence.dual_reader_form_contract import FORM_ROWS, EVF_CANDIDATE_ROWS, DERIVED_FORM_BASIS
+    printed_form = raw_table.get("form_reference_literal")
+    form = dual.form_code_literal(printed_form) if printed_form is not None else None
+    metrics = METRICS
+    if spec["ticker"] == "SSI":
+        metrics = tuple((metric, code) for code, _, metric in FORM_ROWS.get(form, ()))
+        if not metrics:
+            raise ValueError("SSI_FORM_NOT_SUPPORTED")
+    elif spec["ticker"] == "EVF":
+        metrics = tuple((metric, code) for code, _, metric in EVF_CANDIDATE_ROWS)
+    for metric, code in metrics:
         try:
             for table in (raw_table, *other_tables):
                 column, literal_row, cell = _selected_cell(table, spec["column_id"], code)
                 # A printed loss "(digits)" is supported only for profit lines 60/61; revenue and
                 # any other sign vocabulary stay refused.
                 if cell["sign_literal"] != "unsigned" and not (
-                        cell["sign_literal"] == "parentheses" and code in {"60", "61"}):
+                        cell["sign_literal"] == "parentheses" and
+                        (code in {"60", "61"} or spec["ticker"] in {"SSI", "EVF"})):
                     raise ValueError(f"SIGNED_CELL_NOT_SUPPORTED_BY_THIS_RUN:{code}")
                 signed = dual.signed_cell_literal(cell["raw_value_literal"], cell["sign_literal"])
                 try:
@@ -184,7 +205,9 @@ def build_rows(*, spec: Mapping[str, Any], document_evidence: Mapping[str, Any],
         rows.append({
             "ticker": spec["ticker"], "canonical_metric": metric, "line_code": code,
             "reporting_period": spec["reporting_period"], "period_type": "annual" if annual else "interim",
-            "period_start": start, "period_end": end, "statement_scope": "consolidated",
+            "period_start": start, "period_end": end, "statement_scope": (
+                document_evidence["document_metadata"]["metadata_claims"]["statement_scope"]["value"]
+                if spec["ticker"] == "EVF" else "consolidated"),
             "statement_family": "income_statement", "temporal_nature": "duration",
             "currency": "VND", "unit_scale": 1, "source_unit_scale": unit["unit_scale"],
             "normalized_value": value, "value": value, "already_normalized": True,
@@ -205,12 +228,19 @@ def build_rows(*, spec: Mapping[str, Any], document_evidence: Mapping[str, Any],
             "extraction_method": "dual_reader_reviewed_transcription",
             "dual_reader_transcription": dict(proof_ref),
             "issuer_literal": raw_table["issuer_literal"],
-            "form_reference_literal": dual.form_code_literal(raw_table["form_reference_literal"]),
+            "form_reference_literal": form,
             "statement_title_literal": raw_table["statement_title_literal"],
             "current_period_label": column["label_literal"], "column_id": spec["column_id"],
             "evidence_tier": dual.EVIDENCE_TIER, "authority_effect": "OFFLINE_RESEARCH_ONLY",
             "pit_backtest_eligible": False,
         })
+        if spec["ticker"] == "EVF":
+            rows[-1]["form_identity_basis"] = DERIVED_FORM_BASIS
+            rows[-1]["form_reference_literal"] = None
+        if spec["ticker"] == "SSI":
+            # A basis claim alone cannot qualify 201: the common verifier must
+            # replay the two retained same-PDF note readings independently.
+            rows[-1]["appropriation_basis"] = document_evidence.get("appropriation_basis")
     return rows
 
 
@@ -245,7 +275,8 @@ def _validate_readings(*, spec, reader_root, observed_at, completed):
 
 
 def run(*, landing_root: Path, reader_root: Path, document_evidence_path: Path, ocr_layout_proof_path: Path,
-        admission_completed_at: str | None = None, spec: Mapping[str, Any] = HPG_2025_H1_P10) -> dict[str, Any]:
+        admission_completed_at: str | None = None, spec: Mapping[str, Any] = HPG_2025_H1_P10,
+        supplementary_evidence_path: Path | None = None) -> dict[str, Any]:
     import official_financial_ocr_table_evidence  # noqa: F401 - registers native PDF artifact builder
     from stocklookup_core.evidence.official_document_qualification import admit_retained_financial_fact
     from stocklookup_core.evidence.official_ocr_layout_proof import PROOF_DIR as OCR_DIR, verify_proof_identity
@@ -285,6 +316,12 @@ def run(*, landing_root: Path, reader_root: Path, document_evidence_path: Path, 
     meta_rel = f"{base}/page-{spec['source_page']}.render-meta.json"
     files[meta_rel] = _copy_verified(render_meta, target / meta_rel, _sha(render_meta.read_bytes()))
     meta, meta_parse = _read_render_meta(render_meta.read_bytes())
+    if "pages" in meta:
+        meta_matches = [p for p in meta["pages"] if p.get("document_sha256") == spec["document_sha256"]
+                   and p.get("source_page") == spec["source_page"]]
+        if len(meta_matches) != 1:
+            raise ValueError("RENDER_PROVENANCE_MISMATCH")
+        meta = {**meta_matches[0], "source_sha256": meta_matches[0]["document_sha256"]}
     if (meta.get("source_sha256") != spec["document_sha256"] or meta.get("image_sha256") != spec["image_sha256"]
             or meta.get("source_page") != spec["source_page"]
             or meta.get("document_id", spec["document_id"]) != spec["document_id"]
@@ -293,13 +330,30 @@ def run(*, landing_root: Path, reader_root: Path, document_evidence_path: Path, 
         raise ValueError("RENDER_PROVENANCE_MISMATCH")
     readings, tables = [], []
     for (family, relative, retained_at), payload in zip(spec["readings"], payloads):
-        name = f"{base}/{Path(relative).name}"
+        name = _retained_reader_path(spec, base, family, relative)
         files[name] = _copy_verified(reader_root / relative, target / name, _sha(payload))
         raw = json.loads(payload.decode("utf-8"))
         if dual.FAMILY_ALIASES.get(str(raw.get("model_family")).lower()) != family:
             raise ValueError("READER_FAMILY_MISMATCH")
         readings.append({"relative_path": name, "sha256": _sha(payload), "retained_at": retained_at})
         tables.append(raw["table"])
+
+    supplements = {}
+    if supplementary_evidence_path is not None:
+        supplements = json.loads(Path(supplementary_evidence_path).read_bytes())
+        allowed = {"SSI": {"appropriation_note"}, "EVF": {"document_scope"}}.get(spec["ticker"], set())
+        if not supplements or not set(supplements) <= allowed:
+            raise ValueError("SUPPLEMENTARY_EVIDENCE_OUTSIDE_SCOPE")
+        for kind, ref in supplements.items():
+            image_ref = ref["page_image"]
+            image_name = f"{base}/{kind}/page.png"
+            files[image_name] = _copy_verified(reader_root / image_ref["relative_path"], target / image_name,
+                                              image_ref["sha256"])
+            ref["page_image"] = {**image_ref, "relative_path": image_name}
+            for i, reading in enumerate(ref["readings"]):
+                name = f"{base}/{kind}/reader-{i}.json"
+                files[name] = _copy_verified(reader_root / reading["relative_path"], target / name, reading["sha256"])
+                reading["relative_path"] = name
 
     # 3. Manifest record: original fields plus explicit rights, issuer name and image binding.
     issuer = tables[0]["issuer_literal"]
@@ -316,6 +370,7 @@ def run(*, landing_root: Path, reader_root: Path, document_evidence_path: Path, 
                                    "record_sha256": _sha(_canonical(matches[0]))},
               "page_image_render": {"render_meta_relative_path": meta_rel, "rendered_at": meta.get("rendered_at"),
                                     **({} if meta_parse == "STRICT_JSON" else {"render_meta_parse": meta_parse})}}
+    record["page_image_bindings"].extend(ref["page_image"] for ref in supplements.values())
     files[MANIFEST] = _write_once(target / MANIFEST, _canonical({"schema_version": "1.2.0", "records": [record]}))
 
     # 4. OCR layout proof reused only for document-level page text, hash identity verified.
@@ -344,10 +399,13 @@ def run(*, landing_root: Path, reader_root: Path, document_evidence_path: Path, 
     else:
         proof = {"contract_version": dual.CONTRACT_VERSION, "document_sha256": spec["document_sha256"],
                  "document_id": spec["document_id"], "page_image": image, "readings": readings,
-                 "comparison_started_at": spec["comparison_started_at"], "admission_completed_at": completed}
+                 "comparison_started_at": spec["comparison_started_at"], "admission_completed_at": completed,
+                 **supplements}
     proof_bytes = _canonical(proof)
     files[proof_rel] = _write_once(proof_path, proof_bytes)
-    if proof["readings"] != readings or proof["page_image"] != image:
+    if (proof["readings"] != readings or proof["page_image"] != image
+            or any(proof.get(k) != v for k, v in supplements.items())
+            or set(proof) & {"appropriation_note", "document_scope"} != set(supplements)):
         raise ValueError("SEALED_PROOF_BINDING_CHANGED")
     proof_ref = {"relative_path": proof_rel, "proof_sha256": _sha(proof_bytes)}
 
@@ -400,7 +458,7 @@ def replay_ttm(config_path: Path, decision_session: str, tickers, *, evidence_ro
             if entry["enabled"] and (entry["ticker"], entry["reporting_period"], entry["document_sha256"], entry["subdir"]) not in registered:
                 return {"state": "INTEGRITY_BLOCKED", "reason": "ADMISSION_SPEC_IDENTITY_MISMATCH", "records": {}, "network_used": False}
         # Snapshot and A2 selector vintages are independent approval inputs.
-        snapshot = load_registry_snapshot("admissions", root=ROOT, relative="config/dual_reader_admissions/r0001.json")
+        snapshot = load_registry_snapshot("admissions", root=ROOT, relative=ADMISSION_SNAPSHOT)
         cutoff = dual.research_timestamp(f"{decision_session}T15:00:00+07:00")
         receipt = json.loads((root / "config/owner_daily_capacity_qualification.json").read_bytes())
         approvals = [snapshot["review"]["recorded_at"], *[
@@ -445,6 +503,7 @@ def main(argv=None) -> int:
     parser.add_argument("--tickers", nargs="*")
     parser.add_argument("--raw-valuation", type=Path)
     parser.add_argument("--admission-completed-at")
+    parser.add_argument("--supplementary-evidence", type=Path)
     parser.add_argument("--spec", choices=sorted(SPECS), default="HPG-2025-H1-P10")
     args = parser.parse_args(argv)
     if args.replay_ttm:
@@ -459,6 +518,7 @@ def main(argv=None) -> int:
         parser.error("admission requires --reader-root, --document-evidence and --ocr-layout-proof")
     report = run(landing_root=args.landing_root or Path(DEFAULT_LANDING_ROOT), reader_root=args.reader_root,
                  document_evidence_path=args.document_evidence, ocr_layout_proof_path=args.ocr_layout_proof,
+                 supplementary_evidence_path=args.supplementary_evidence,
                  admission_completed_at=args.admission_completed_at, spec=SPECS[args.spec])
     print(json.dumps(report, ensure_ascii=False, indent=1, sort_keys=True))
     return 0 if (not report["fact_local_rejections"] and report["admissions"]

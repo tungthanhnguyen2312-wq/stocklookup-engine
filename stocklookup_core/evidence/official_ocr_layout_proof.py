@@ -42,8 +42,8 @@ from datetime import datetime
 
 REGISTRY_ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_LIMIT = 1024 * 1024
-LAYOUT_SNAPSHOT = "config/official_financial_layouts/r0001.json"
-ISSUER_SNAPSHOT = "config/official_financial_issuers/r0001.json"
+LAYOUT_SNAPSHOT = "config/official_financial_layouts/r0002.json"
+ISSUER_SNAPSHOT = "config/official_financial_issuers/r0002.json"
 CAPACITY_RECEIPT = "config/owner_daily_capacity_qualification.json"
 REGISTRY_BINDINGS_ENV = "STOCK_LOOKUP_FINANCIAL_REGISTRY_INPUTS"
 REGISTRY_RUN_ENV = "STOCK_LOOKUP_FINANCIAL_REGISTRY_RUN_ID"
@@ -178,7 +178,10 @@ def _parsed_registry(raw: bytes, digest: str, role: str):
                 _fields(p, ("ticker", "reporting_period", "statement_scope", "layout", "statement_pages", "current_headers", "comparative_headers", "metric_line_codes", "approval"), ("text_layer_verification",))
                 for field in ("ticker", "reporting_period", "statement_scope", "layout", "approval"):
                     _string(p[field])
-                if p["statement_scope"] != "consolidated" or type(p["statement_pages"]) is not list or not p["statement_pages"]:
+                metadata_only = (p["layout"] == "DECISION2_DOCUMENT_METADATA_ONLY_20261128"
+                                 and p["ticker"] in {"SSI", "EVF", "PAN"})
+                unknown_evf_scope = metadata_only and p["ticker"] == "EVF" and p["statement_scope"] == "UNKNOWN"
+                if (p["statement_scope"] != "consolidated" and not unknown_evf_scope) or type(p["statement_pages"]) is not list or not p["statement_pages"]:
                     raise ValueError("REGISTRY_LAYOUT_INVALID")
                 for page in p["statement_pages"]:
                     _integer(page)
@@ -187,6 +190,8 @@ def _parsed_registry(raw: bytes, digest: str, role: str):
                 for field in ("current_headers", "comparative_headers"):
                     _strings(p[field])
                 _fields(p["metric_line_codes"], (), ("revenue", "net_income", "attributable_net_income", "total_assets", "shareholders_equity", "operating_cash_flow"))
+                if metadata_only and p["metric_line_codes"]:
+                    raise ValueError("REGISTRY_METADATA_ONLY_NUMERIC_CODES_FORBIDDEN")
                 for code in p["metric_line_codes"].values():
                     if type(code) is not str or not code.isdigit():
                         raise ValueError("REGISTRY_LINE_CODE_INVALID")
@@ -770,6 +775,8 @@ def verify_row(row_object: Mapping[str, Any] | None, proof: Mapping[str, Any], *
     ``parse_amount`` is the existing accounting-integer parser, injected by the root-level caller.
     """
     layout = layout_for(proof.get("document_sha256")) or {}
+    if layout.get("layout") == "DECISION2_DOCUMENT_METADATA_ONLY_20261128":
+        return ["OCR_LAYOUT_DOCUMENT_METADATA_ONLY"]
     row = dict(row_object or {})
     reasons: list[str] = []
     if source_page not in layout.get("statement_pages", ()):

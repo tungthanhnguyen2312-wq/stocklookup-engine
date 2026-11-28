@@ -1,0 +1,1264 @@
+{
+  "schema_version": 1,
+  "revision": 2,
+  "supersedes_sha256_lf": "8a23646bf7efbda0ae674e22ae3feb2161d01de3678f3b2a388e73be9b238c01",
+  "review": {
+    "reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+    "recorded_at": "2026-11-28T16:15:07.185890+00:00"
+  },
+  "entries": {
+    "9a2881a88ac8ca4cc5cd948b0fafa031ff30fd0332a372f362477a8a6b0c9968": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:9a2881a88ac8ca4cc5cd948b0fafa031ff30fd0332a372f362477a8a6b0c9968"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "HPG",
+        "reporting_period": "2026-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_TT43_2026_INTERIM_CONSOLIDATED_B01a_B02a_B03a_COLUMN_MAJOR_OCR",
+        "statement_pages": [
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ],
+        "current_headers": [
+          "Kỳ này",
+          "Số cuối kỳ"
+        ],
+        "comparative_headers": [
+          "Kỳ trước",
+          "Số đầu kỳ"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61",
+          "total_assets": "280",
+          "shareholders_equity": "400",
+          "operating_cash_flow": "20"
+        },
+        "approval": "Owner approval 2026-11-07: scoped HPG H1/2026 admission contract corrective",
+        "text_layer_verification": {
+          "tool": "pypdf 6.14.2",
+          "pages_checked": 67,
+          "non_empty_pages": 0,
+          "state": "NONE_VERIFIED",
+          "verified_at": "2026-11-07"
+        }
+      }
+    },
+    "f38c5f75becf7d3f145d27183eec81f119fd4f75e378b983a2763ddc3f7e0c07": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:f38c5f75becf7d3f145d27183eec81f119fd4f75e378b983a2763ddc3f7e0c07"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "HPG",
+        "reporting_period": "2025",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_HOL08",
+        "statement_pages": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "current_headers": [
+          "Kỳ này",
+          "Năm nay",
+          "2025",
+          "30.6.2025"
+        ],
+        "comparative_headers": [
+          "Kỳ trước",
+          "Năm trước",
+          "2024",
+          "30.6.2024"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61",
+          "total_assets": "270",
+          "shareholders_equity": "400",
+          "operating_cash_flow": "20"
+        },
+        "approval": "HL-20261124-HOL-08: exact retained annual and prior H1 operand replay"
+      }
+    },
+    "309f86836d9f00b37e3cccb25da9e7ffd0dab6c531be995618542004acccdf1d": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:309f86836d9f00b37e3cccb25da9e7ffd0dab6c531be995618542004acccdf1d"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "PNJ",
+        "reporting_period": "2025",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_HOL08",
+        "statement_pages": [
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "current_headers": [
+          "Kỳ này",
+          "Năm nay",
+          "2025",
+          "30.6.2025"
+        ],
+        "comparative_headers": [
+          "Kỳ trước",
+          "Năm trước",
+          "2024",
+          "30.6.2024"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61",
+          "total_assets": "270",
+          "shareholders_equity": "400",
+          "operating_cash_flow": "20"
+        },
+        "approval": "HL-20261124-HOL-08: exact retained annual and prior H1 operand replay"
+      }
+    },
+    "ebb7e9eead6404301473582fc879e63feb4ca09eecbc92ccf98dab63f97b7eb9": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:ebb7e9eead6404301473582fc879e63feb4ca09eecbc92ccf98dab63f97b7eb9"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "HPG",
+        "reporting_period": "2025-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_HOL08",
+        "statement_pages": [
+          10
+        ],
+        "current_headers": [
+          "Kỳ này",
+          "Năm nay",
+          "2025",
+          "30.6.2025"
+        ],
+        "comparative_headers": [
+          "Kỳ trước",
+          "Năm trước",
+          "2024",
+          "30.6.2024"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61",
+          "total_assets": "270",
+          "shareholders_equity": "400",
+          "operating_cash_flow": "20"
+        },
+        "approval": "HL-20261124-HOL-08: exact retained annual and prior H1 operand replay"
+      }
+    },
+    "12c40161cdb31ef603256892dbe70a2bba6a906c5b2e033ed281cb321466601c": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:12c40161cdb31ef603256892dbe70a2bba6a906c5b2e033ed281cb321466601c"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "PNJ",
+        "reporting_period": "2025-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_HOL08",
+        "statement_pages": [
+          10
+        ],
+        "current_headers": [
+          "Kỳ này",
+          "Năm nay",
+          "2025",
+          "30.6.2025"
+        ],
+        "comparative_headers": [
+          "Kỳ trước",
+          "Năm trước",
+          "2024",
+          "30.6.2024"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61",
+          "total_assets": "270",
+          "shareholders_equity": "400",
+          "operating_cash_flow": "20"
+        },
+        "approval": "HL-20261124-HOL-08: exact retained annual and prior H1 operand replay"
+      }
+    },
+    "eba4fad322c0a634f156a0f4345d72b47b6962842cadee55607cdd278fcdd577": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:eba4fad322c0a634f156a0f4345d72b47b6962842cadee55607cdd278fcdd577"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "VRE",
+        "reporting_period": "2025-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_HOL08",
+        "statement_pages": [
+          11
+        ],
+        "current_headers": [
+          "Kỳ này",
+          "Năm nay",
+          "2025",
+          "30.6.2025"
+        ],
+        "comparative_headers": [
+          "Kỳ trước",
+          "Năm trước",
+          "2024",
+          "30.6.2024"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61",
+          "total_assets": "270",
+          "shareholders_equity": "400",
+          "operating_cash_flow": "20"
+        },
+        "approval": "HL-20261124-HOL-08: exact retained annual and prior H1 operand replay"
+      }
+    },
+    "54077f6abf8f31ce54eb92fd92e00ae107fe30cb9fabac2829dfb911b49bcbe7": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:54077f6abf8f31ce54eb92fd92e00ae107fe30cb9fabac2829dfb911b49bcbe7"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "POW",
+        "reporting_period": "2025",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261125",
+        "statement_pages": [
+          11
+        ],
+        "current_headers": [
+          "Current year"
+        ],
+        "comparative_headers": [
+          "Prior year"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "Owner directive 2026-11-25 task 5: Decision 2 admission expansion (governed acquisition + dual-reader)",
+        "text_layer_verification": {
+          "tool": "pypdf unavailable in executor sandbox",
+          "state": "HOST_VERIFICATION_REQUIRED",
+          "reported_observation": "Native text layer reported: 60,233 characters over 26 pages"
+        }
+      }
+    },
+    "e56815b230d3130816b1169055691d3dc6ce6b67af932a651db69b6da52045c1": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:e56815b230d3130816b1169055691d3dc6ce6b67af932a651db69b6da52045c1"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "POW",
+        "reporting_period": "2025-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261125",
+        "statement_pages": [
+          11
+        ],
+        "current_headers": [
+          "Current period"
+        ],
+        "comparative_headers": [
+          "Prior period"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "Owner directive 2026-11-25 task 5: Decision 2 admission expansion (governed acquisition + dual-reader)",
+        "text_layer_verification": {
+          "tool": "pypdf unavailable in executor sandbox",
+          "state": "HOST_VERIFICATION_REQUIRED",
+          "reported_observation": "Scanned PDF reported: 419 extracted characters"
+        }
+      }
+    },
+    "38f6bcd441d601fa94e2742ee7d6721c4f423110b656e90ba0f9e8ac2e123cd5": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:38f6bcd441d601fa94e2742ee7d6721c4f423110b656e90ba0f9e8ac2e123cd5"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "POW",
+        "reporting_period": "2026-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261125",
+        "statement_pages": [
+          11
+        ],
+        "current_headers": [
+          "Current period"
+        ],
+        "comparative_headers": [
+          "Prior period"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "Owner directive 2026-11-25 task 5: Decision 2 admission expansion (governed acquisition + dual-reader)",
+        "text_layer_verification": {
+          "tool": "pypdf unavailable in executor sandbox",
+          "state": "HOST_VERIFICATION_REQUIRED",
+          "reported_observation": "Scanned PDF reported: 2,959 extracted characters"
+        }
+      }
+    },
+    "618d514b355387ade90d2266f8f8c4c7098d94339592dc696d900482c96b4e6c": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:618d514b355387ade90d2266f8f8c4c7098d94339592dc696d900482c96b4e6c"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "NVL",
+        "reporting_period": "2025-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261125",
+        "statement_pages": [
+          12
+        ],
+        "current_headers": [
+          "06 tháng đầu năm 2025"
+        ],
+        "comparative_headers": [
+          "06 tháng đầu năm 2024"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "Owner directive 2026-11-25 task 5: Decision 2 admission expansion (governed acquisition + dual-reader)",
+        "text_layer_verification": {
+          "tool": "pypdf unavailable in executor sandbox",
+          "state": "HOST_VERIFICATION_REQUIRED",
+          "reported_observation": "Garbled OCR text layer reported"
+        }
+      }
+    },
+    "20aa7254735542d470f12ada8d02786dfa5e673035274e42d3404352e266a007": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:20aa7254735542d470f12ada8d02786dfa5e673035274e42d3404352e266a007"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "NVL",
+        "reporting_period": "2026-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261125",
+        "statement_pages": [
+          12
+        ],
+        "current_headers": [
+          "06 tháng đầu năm 2026"
+        ],
+        "comparative_headers": [
+          "06 tháng đầu năm 2025 (Trình bày lại)"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "Owner directive 2026-11-25 task 5: Decision 2 admission expansion (governed acquisition + dual-reader)",
+        "text_layer_verification": {
+          "tool": "pypdf unavailable in executor sandbox",
+          "state": "HOST_VERIFICATION_REQUIRED",
+          "reported_observation": "Garbled OCR text layer reported"
+        }
+      }
+    },
+    "8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "NVL",
+        "reporting_period": "2025",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261125",
+        "statement_pages": [
+          12
+        ],
+        "current_headers": [
+          "Năm 2025"
+        ],
+        "comparative_headers": [
+          "Năm 2024"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "Owner directive 2026-11-25 task 5: Decision 2 admission expansion (governed acquisition + dual-reader)",
+        "text_layer_verification": {
+          "tool": "pypdf unavailable in executor sandbox",
+          "state": "HOST_VERIFICATION_REQUIRED",
+          "reported_observation": "Garbled OCR text layer reported"
+        }
+      }
+    },
+    "2648374e2e6c60403a353f36456a88f4c34675f1cb4ff3cd6a5adc5d0b90f1b1": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:2648374e2e6c60403a353f36456a88f4c34675f1cb4ff3cd6a5adc5d0b90f1b1"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "HAH",
+        "reporting_period": "2025",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261126",
+        "statement_pages": [
+          13
+        ],
+        "current_headers": [
+          "Năm nay"
+        ],
+        "comparative_headers": [
+          "Năm trước"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "HL-20261126-CDX-26: bounded Decision 2 HAH/BWE registrations only",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "a36ae93c0c3434d3e47c36f5d6de07ca6623db880b01c850a0bdd9855a45837b": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:a36ae93c0c3434d3e47c36f5d6de07ca6623db880b01c850a0bdd9855a45837b"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "HAH",
+        "reporting_period": "2025-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261126",
+        "statement_pages": [
+          12
+        ],
+        "current_headers": [
+          "Kỳ này"
+        ],
+        "comparative_headers": [
+          "Kỳ trước"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "HL-20261126-CDX-26: bounded Decision 2 HAH/BWE registrations only",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "913d92bec2564ad9efa15db114e34419d21e4b466bf51964ddca941682cf7291": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:913d92bec2564ad9efa15db114e34419d21e4b466bf51964ddca941682cf7291"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "HAH",
+        "reporting_period": "2026-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261126",
+        "statement_pages": [
+          13
+        ],
+        "current_headers": [
+          "Kỳ này"
+        ],
+        "comparative_headers": [
+          "Kỳ trước"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "HL-20261126-CDX-26: bounded Decision 2 HAH/BWE registrations only",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "BWE",
+        "reporting_period": "2025",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261126",
+        "statement_pages": [
+          12
+        ],
+        "current_headers": [
+          "Năm 2025"
+        ],
+        "comparative_headers": [
+          "Năm 2024"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "HL-20261126-CDX-26: bounded Decision 2 HAH/BWE registrations only",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "acb48684fcf4d14266f2bd0ca684331d7b69e2953a50f612e9004cb055cb92c8": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:acb48684fcf4d14266f2bd0ca684331d7b69e2953a50f612e9004cb055cb92c8"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "BWE",
+        "reporting_period": "2025-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261126",
+        "statement_pages": [
+          12
+        ],
+        "current_headers": [
+          "06 tháng đầu năm 2025"
+        ],
+        "comparative_headers": [
+          "06 tháng đầu năm 2024"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "HL-20261126-CDX-26: bounded Decision 2 HAH/BWE registrations only",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "6e19b66271a6cf87be38791ffb2c29985b13930b12dfd72399909ffde2c9cdef": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261126-CDX-34; baseline 74017553c7a17c33a5464ec735f3700df669bbd5",
+        "recorded_at": null
+      },
+      "inputs": {
+        "provenance_refs": [
+          "74017553c7a17c33a5464ec735f3700df669bbd5:stocklookup_core/evidence/official_ocr_layout_proof.py:LAYOUT_PROOFS:6e19b66271a6cf87be38791ffb2c29985b13930b12dfd72399909ffde2c9cdef"
+        ],
+        "reader_sha256": null,
+        "render_meta_sha256": null
+      },
+      "timestamps": {
+        "evidence_observed_at": null,
+        "registered_at": null,
+        "knowledge_available_at": null
+      },
+      "payload": {
+        "ticker": "BWE",
+        "reporting_period": "2026-H1",
+        "statement_scope": "consolidated",
+        "layout": "VAS_EXACT_RETAINED_TWO_COLUMN_DECISION2_20261126",
+        "statement_pages": [
+          12
+        ],
+        "current_headers": [
+          "06 tháng đầu năm 2026"
+        ],
+        "comparative_headers": [
+          "06 tháng đầu năm 2025"
+        ],
+        "metric_line_codes": {
+          "revenue": "10",
+          "net_income": "60",
+          "attributable_net_income": "61"
+        },
+        "approval": "HL-20261126-CDX-26: bounded Decision 2 HAH/BWE registrations only",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "406da3dfc1130da4c47b4e08c81c7ab1fd82a8e0bbe225af08b6fcb62cb91625": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "recorded_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "inputs": {
+        "provenance_refs": [
+          "ssi-d2-admission-landing-20261128/ssi-dual-reader-d2-20261128-r1/inputs/governed/gemini1-official-20261124/official_document_acquisition_manifest.json",
+          "weekend-financial-evidence-gap-closure-20261128/neutral_inputs/packages/SSI_earnings_basis/input_manifest.json"
+        ],
+        "reader_sha256": [
+          "7f5bf065fda65f035f8b076f69a01c4661c4eede9eefe4aa46674016929734e6",
+          "2af5a1fd2cdea593310efa59d77fa749451aed79dce3f05774a141adb2f3d350"
+        ],
+        "render_meta_sha256": "aeee5792238187ed7f83cdb1c42261ca39dd3fa6b3c946faf914b9a1dd88912d"
+      },
+      "timestamps": {
+        "evidence_observed_at": "2026-11-24T05:15:36.383150Z",
+        "registered_at": "2026-11-28T16:15:07.185890+00:00",
+        "knowledge_available_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "payload": {
+        "ticker": "SSI",
+        "reporting_period": "2025",
+        "statement_scope": "consolidated",
+        "layout": "DECISION2_DOCUMENT_METADATA_ONLY_20261128",
+        "statement_pages": [
+          17
+        ],
+        "current_headers": [
+          "Năm nay"
+        ],
+        "comparative_headers": [
+          "Năm trước (trình bày lại)"
+        ],
+        "metric_line_codes": {},
+        "approval": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT: metadata/assurance replay only; no OCR numeric row admission",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "563e7786981a96a0873024829505353b541ecf053a9b80440902363ea8adcfac": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "recorded_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "inputs": {
+        "provenance_refs": [
+          "ssi-d2-admission-landing-20261128/ssi-dual-reader-d2-20261128-r1/inputs/governed/gemini1-official-20261124/official_document_acquisition_manifest.json",
+          "weekend-financial-evidence-gap-closure-20261128/neutral_inputs/packages/SSI_earnings_basis/input_manifest.json"
+        ],
+        "reader_sha256": [
+          "441038b90ca0b08a11c6753c1475646c0f8e0c8dcb5680e63229de5a7caceb81",
+          "accc29ce932d509867df1431a074c88d0cbae27309cf500cd6469557e7a97d25"
+        ],
+        "render_meta_sha256": "aeee5792238187ed7f83cdb1c42261ca39dd3fa6b3c946faf914b9a1dd88912d"
+      },
+      "timestamps": {
+        "evidence_observed_at": "2026-11-24T05:15:47.111242Z",
+        "registered_at": "2026-11-28T16:15:07.185890+00:00",
+        "knowledge_available_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "payload": {
+        "ticker": "SSI",
+        "reporting_period": "2025-H1",
+        "statement_scope": "consolidated",
+        "layout": "DECISION2_DOCUMENT_METADATA_ONLY_20261128",
+        "statement_pages": [
+          17
+        ],
+        "current_headers": [
+          "Cho giai đoạn tài chính sáu tháng kết thúc ngày 30 tháng 6 năm 2025"
+        ],
+        "comparative_headers": [
+          "Cho giai đoạn tài chính sáu tháng kết thúc ngày 30 tháng 6 năm 2024"
+        ],
+        "metric_line_codes": {},
+        "approval": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT: metadata/assurance replay only; no OCR numeric row admission",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "9b9e03bf94162dd46dcc9ad5ede2e7ce3fc4f541e9a4b895f5fe7f3ef7990dee": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "recorded_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "inputs": {
+        "provenance_refs": [
+          "ssi-d2-admission-landing-20261128/ssi-dual-reader-d2-20261128-r1/inputs/governed/gem1-04-acquisition-20261125/official_document_acquisition_manifest.json",
+          "weekend-financial-evidence-gap-closure-20261128/neutral_inputs/packages/SSI_earnings_basis/input_manifest.json"
+        ],
+        "reader_sha256": [
+          "bb9ae64337a2e481411a5345c8f960542358c1a3429968b523f7679f37d888bb",
+          "208db016970b90f247cb7cd897a78c7b3afae18c93d0efb0f80216ebb6269fe3"
+        ],
+        "render_meta_sha256": "aeee5792238187ed7f83cdb1c42261ca39dd3fa6b3c946faf914b9a1dd88912d"
+      },
+      "timestamps": {
+        "evidence_observed_at": "2026-11-24T23:37:56.024296Z",
+        "registered_at": "2026-11-28T16:15:07.185890+00:00",
+        "knowledge_available_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "payload": {
+        "ticker": "SSI",
+        "reporting_period": "2026-H1",
+        "statement_scope": "consolidated",
+        "layout": "DECISION2_DOCUMENT_METADATA_ONLY_20261128",
+        "statement_pages": [
+          17
+        ],
+        "current_headers": [
+          "Cho giai đoạn tài chính sáu tháng kết thúc ngày 30 tháng 6 năm 2026"
+        ],
+        "comparative_headers": [
+          "Cho giai đoạn tài chính sáu tháng kết thúc ngày 30 tháng 6 năm 2025 (trình bày lại)"
+        ],
+        "metric_line_codes": {},
+        "approval": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT: metadata/assurance replay only; no OCR numeric row admission",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "78b8a73a59a7d216430b9b789f8496dd2c62a62c041e1a3b40833b59b5414080": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "recorded_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "inputs": {
+        "provenance_refs": [
+          "evf-governed-acquisition-20261128/acquired/official_document_acquisition_manifest.json",
+          "evf-d2-admission-landing-20261128/evf-dual-reader-d2-20261128-r1/inputs/readers/claude/READING_SPEC.json"
+        ],
+        "reader_sha256": [
+          "4f73f5974e6e0e216949685c54553d7b352e90f9065445f3e78a640f63352813",
+          "87dee0bffbac3ac6a23595a01b417804c0264e72fd5f26b647373e02d772b1ae"
+        ],
+        "render_meta_sha256": "27e08b888be363e72856cc16c9eb60433c34723234b843da4cbfcc8070918c48"
+      },
+      "timestamps": {
+        "evidence_observed_at": "2026-11-28T14:11:56.926417Z",
+        "registered_at": "2026-11-28T16:15:07.185890+00:00",
+        "knowledge_available_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "payload": {
+        "ticker": "EVF",
+        "reporting_period": "2025",
+        "statement_scope": "UNKNOWN",
+        "layout": "DECISION2_DOCUMENT_METADATA_ONLY_20261128",
+        "statement_pages": [
+          11
+        ],
+        "current_headers": [
+          "Năm 2025"
+        ],
+        "comparative_headers": [
+          "Năm 2024"
+        ],
+        "metric_line_codes": {},
+        "approval": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT: metadata/assurance replay only; no OCR numeric row admission",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "b9e0ab87da988b0238ee0d69b0c27b8970ab3ec86b35d57c62ef63c6cf3793e5": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "recorded_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "inputs": {
+        "provenance_refs": [
+          "evf-governed-acquisition-20261128/acquired/official_document_acquisition_manifest.json",
+          "evf-d2-admission-landing-20261128/evf-dual-reader-d2-20261128-r1/inputs/readers/claude/READING_SPEC.json"
+        ],
+        "reader_sha256": [
+          "3d5565ae65e94a5ab1cbe50fc02f4d2126176c8dc9e3f79fd204d8e6d34a2005",
+          "b4845f4a739a3da9f6435168d9663ff37b64bca480dc3660162e9880dc5db733"
+        ],
+        "render_meta_sha256": "27e08b888be363e72856cc16c9eb60433c34723234b843da4cbfcc8070918c48"
+      },
+      "timestamps": {
+        "evidence_observed_at": "2026-11-28T14:12:07.362458Z",
+        "registered_at": "2026-11-28T16:15:07.185890+00:00",
+        "knowledge_available_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "payload": {
+        "ticker": "EVF",
+        "reporting_period": "2025-H1",
+        "statement_scope": "UNKNOWN",
+        "layout": "DECISION2_DOCUMENT_METADATA_ONLY_20261128",
+        "statement_pages": [
+          11
+        ],
+        "current_headers": [
+          "Kỳ này"
+        ],
+        "comparative_headers": [
+          "Kỳ trước"
+        ],
+        "metric_line_codes": {},
+        "approval": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT: metadata/assurance replay only; no OCR numeric row admission",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "a287b37ec881950e84d70b7e4de584c4b2613b20fcd176b296ef0c8ddad9ed56": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "recorded_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "inputs": {
+        "provenance_refs": [
+          "evf-governed-acquisition-20261128/acquired/official_document_acquisition_manifest.json",
+          "evf-d2-admission-landing-20261128/evf-dual-reader-d2-20261128-r1/inputs/readers/claude/READING_SPEC.json"
+        ],
+        "reader_sha256": [
+          "72f492ab477bae8e6b7f95a43527b8bd5c03ad780b44260e44eb882663712f18",
+          "02f9ac73670ae05b229e9b5ff641d525d6e59550935060ac30016a331f48f705"
+        ],
+        "render_meta_sha256": "27e08b888be363e72856cc16c9eb60433c34723234b843da4cbfcc8070918c48"
+      },
+      "timestamps": {
+        "evidence_observed_at": "2026-11-28T14:12:18.330111Z",
+        "registered_at": "2026-11-28T16:15:07.185890+00:00",
+        "knowledge_available_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "payload": {
+        "ticker": "EVF",
+        "reporting_period": "2026-H1",
+        "statement_scope": "UNKNOWN",
+        "layout": "DECISION2_DOCUMENT_METADATA_ONLY_20261128",
+        "statement_pages": [
+          11
+        ],
+        "current_headers": [
+          "6 tháng năm 2026"
+        ],
+        "comparative_headers": [
+          "6 tháng năm 2025"
+        ],
+        "metric_line_codes": {},
+        "approval": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT: metadata/assurance replay only; no OCR numeric row admission",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "751e86f5fea3865d955fa55a64876e3a73daba560d42b676ac83bab8f7a7b38b": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "recorded_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "inputs": {
+        "provenance_refs": [
+          "weekend-financial-evidence-gap-closure-20261128/acquired/official_document_acquisition_manifest.json",
+          "pan-d2-readings-20261128/claude/bundle/READING_SPEC.json"
+        ],
+        "reader_sha256": [
+          "95906ca8f1ec918334387c4be9f7daff40fd32b3001cf4db2bd2f03b1ff1d0c4",
+          "72bf3cf1024842d6221ab9620e03996d90ea63a26903a7edd2bcb99e58f145e9"
+        ],
+        "render_meta_sha256": "d4c919c63737b6536ec2b33d3adb93ed05e82d85173980ba3b005a91f3d22dc7"
+      },
+      "timestamps": {
+        "evidence_observed_at": "2026-11-28T01:53:16.375677Z",
+        "registered_at": "2026-11-28T16:15:07.185890+00:00",
+        "knowledge_available_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "payload": {
+        "ticker": "PAN",
+        "reporting_period": "2025",
+        "statement_scope": "consolidated",
+        "layout": "DECISION2_DOCUMENT_METADATA_ONLY_20261128",
+        "statement_pages": [
+          12
+        ],
+        "current_headers": [
+          "Current year"
+        ],
+        "comparative_headers": [
+          "Prior year"
+        ],
+        "metric_line_codes": {},
+        "approval": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT: metadata/assurance replay only; no OCR numeric row admission",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "f55e3b38d3940aca1d896f486eca2cc43515b56fa50b0e1cb150fe8c29d74aae": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "recorded_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "inputs": {
+        "provenance_refs": [
+          "weekend-financial-evidence-gap-closure-20261128/acquired/official_document_acquisition_manifest.json",
+          "pan-d2-readings-20261128/claude/bundle/READING_SPEC.json"
+        ],
+        "reader_sha256": [
+          "b36d0874fc730c67a12e9b1dfe5e7a14bb2dfb30a02acb2a6621c29607f30a41",
+          "1576aaee6b2ec8a37e1aac636d8742aa0e40a39f4512a00cabf5f28dc6dcc18f"
+        ],
+        "render_meta_sha256": "d4c919c63737b6536ec2b33d3adb93ed05e82d85173980ba3b005a91f3d22dc7"
+      },
+      "timestamps": {
+        "evidence_observed_at": "2026-11-28T01:53:32.886885Z",
+        "registered_at": "2026-11-28T16:15:07.185890+00:00",
+        "knowledge_available_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "payload": {
+        "ticker": "PAN",
+        "reporting_period": "2025-H1",
+        "statement_scope": "consolidated",
+        "layout": "DECISION2_DOCUMENT_METADATA_ONLY_20261128",
+        "statement_pages": [
+          12
+        ],
+        "current_headers": [
+          "Current period"
+        ],
+        "comparative_headers": [
+          "Prior period"
+        ],
+        "metric_line_codes": {},
+        "approval": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT: metadata/assurance replay only; no OCR numeric row admission",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    },
+    "a7872c39796ea0e9fed2e77eadebfd0e12873e0f2bf73346e853dc3e3e010ebe": {
+      "revision": 1,
+      "supersedes": null,
+      "review": {
+        "reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "recorded_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "inputs": {
+        "provenance_refs": [
+          "weekend-financial-evidence-gap-closure-20261128/acquired/official_document_acquisition_manifest.json",
+          "pan-d2-readings-20261128/claude/bundle/READING_SPEC.json"
+        ],
+        "reader_sha256": [
+          "9390e6a132a70daa5d78728b4b66aa56bd8ded7c235d48ae1ac4fec918970ad8",
+          "c00bb145da17d61f635a12e86c716964297cdcfd7490d49e5512f585de3e151f"
+        ],
+        "render_meta_sha256": "d4c919c63737b6536ec2b33d3adb93ed05e82d85173980ba3b005a91f3d22dc7"
+      },
+      "timestamps": {
+        "evidence_observed_at": "2026-11-28T01:53:41.962339Z",
+        "registered_at": "2026-11-28T16:15:07.185890+00:00",
+        "knowledge_available_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "payload": {
+        "ticker": "PAN",
+        "reporting_period": "2026-H1",
+        "statement_scope": "consolidated",
+        "layout": "DECISION2_DOCUMENT_METADATA_ONLY_20261128",
+        "statement_pages": [
+          12
+        ],
+        "current_headers": [
+          "Current period"
+        ],
+        "comparative_headers": [
+          "Prior period"
+        ],
+        "metric_line_codes": {},
+        "approval": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT: metadata/assurance replay only; no OCR numeric row admission",
+        "text_layer_verification": {
+          "state": "HOST_VERIFICATION_REQUIRED"
+        }
+      }
+    }
+  }
+}

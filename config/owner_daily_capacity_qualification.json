@@ -150,7 +150,7 @@
     "feedback_publication_lock.py": "6d07c708eb95f6f87555cb14ee1dac33f6b787f407a2d7be88b5d1edb50ce427",
     "field_temporal_contract.py": "02cbd606899572b1f76090cf7adcf34f7be07342a45cac7a153108a877e56359",
     "financial_disclosure_recognizer.py": "8acd876f1125f4da2367efa0ad34d1a39d3eb5f21b20b34a6054cea4d5fb04fa",
-    "financial_evidence_currency_contract.py": "242c24374d9370ff5232bea291bb9382d7369c846ac35eee770d5584333b9c79",
+    "financial_evidence_currency_contract.py": "a88756cdaaf67d7e555914d4b60ad44a1af99fb6efd5d318adc9e9e01ab58715",
     "financial_evidence_currency_refresh.py": "76f1a2a06d9cc2c9bbad1e391c02c4260ef0555c755d7366ba89834f94ebd0fd",
     "financial_fact_coverage_recovery.py": "8c198aec093473c11106e878d5796a6d49c25b630f1eaaecc854754ee127abc6",
     "financial_mapping.py": "9f34de1665e3e0c5db0229d4c061ae4987bc2320a546e5842aa0b54c6e797395",
@@ -211,7 +211,7 @@
     "official_document_acquisition.py": "f114c6d9abdbe18f575fafef72a1136405c373b359a22194741d4bffcd350275",
     "official_evidence.py": "67ac2a632e412d041c618ad57e67121ec8edf6f0bbd099615d5bff3baa2bb400",
     "official_financial_assurance_evidence.py": "4b0c4c6f997b627d2907d30303d0d2c958dcf6fdc12b2dc5c9dac10187d7fda8",
-    "official_financial_filing_evidence.py": "a3cb8b80f707334c97ecafb5570d57ea79a0b2d0a60689492cbb2a80084bcfe8",
+    "official_financial_filing_evidence.py": "c05629aa0bc937dcd51bfe99c8dc23a52071b1a3c453378d4cc1991c72bf0987",
     "official_financial_ocr_table_evidence.py": "b53060fe7ec9bec69c964cea51d58a50bfb4fd27950a27f839bef25e7198bb1e",
     "official_financial_pdf_page_evidence.py": "eb78b5c412ec2ca1ee6ec629e1dc50f6f75ef93d81631c01d9ad54e07bca18de",
     "official_financial_period_identity.py": "da8a9d1cbdf31f1057a322413c91049af138878a72f9ffc47b03bc5a81c59da0",
@@ -816,7 +816,7 @@
     "stocklookup_core/evidence/official_financial_source_route_discovery.py": "78d9ae3d39b4b9d6734b329b6c9a098e54c833be473c8f73aec2cb2baca65a6c",
     "stocklookup_core/evidence/official_issuer_disclosure_registry.py": "324a2fcda18844093fe28deb2de225d5ee945da11d3b8c9632456dd09c2546cb",
     "stocklookup_core/evidence/official_listing_page_parser.py": "017437c31ead0db6391cf4b3b4b54aaaf15349f1090e98ba02e8014cc1f3b0ce",
-    "stocklookup_core/evidence/official_ocr_layout_proof.py": "83261355404193d7bc3eb20508b9ca85de07874eafe5557bb7a84e5943978035",
+    "stocklookup_core/evidence/official_ocr_layout_proof.py": "c87ad045a9f31ddd33045e3508fed3a4a993afa9821beaac80c8ef51cd62f25e",
     "stocklookup_core/evidence/official_route_ownership_evidence.py": "2b0a1d317d935afc1d1d5fbe8984224be1cffbb06432834f54c0a8a1c1b27c65",
     "stocklookup_core/evidence/official_source_registry.py": "a68cac26c67d7827ad79368ea68377d259e0eef74d7bfe8700587eb712835d2f",
     "stocklookup_core/evidence/official_source_registry_owner_promotion.py": "91a81dbc2bb081359932bcc71b7a39392a285747ec4ee7c273a2685e186faae8",
@@ -1307,7 +1307,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "b573546c4e54af40a79152f05cf53d4ad8236cf2903f32f87d01435196ecc65c",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "4feb76e618bdc288c467bb5a8e5d20e78ce2cacd1c80c76559a756f12e3358d0",
+    "tools/verify_retention_reader_transition.py": "12383b7ef37494aa588abc3f4cc4fdf2a3a070b69f7c0abea5d0ba3acb59defc",
     "trusted_subset_contract.py": "6b6aa822af33dd84ac98b737778ebb4b458e23c520bfa4afd19d5cf1018ab3ba",
     "vci_financial_statement_retention.py": "7400b4fda1082ed943c839d3afe1fb166bd7ea1987d1e6ce797f41b348db632d",
     "vn_indicators.py": "0534c23ef3fea6437b60132023feed7f52a7b8dcbf7f3a7fe25abd8fdc1575d5",
@@ -1317,11 +1317,13 @@
     "volume_and_flow_retained.py": "6fd3cc95391a3ec4dc138ae809ad5d3dd11e8d82cfab81803016d5bfd0f8abc3",
     "volume_and_flow_retained_v2.py": "0a74da82bfdc1da88edbcf1ab4a4bab4bf599103944dd631aece977d72304b20",
     "watchlist_eval.py": "51042477e5305317368b6af52f5d4859be4477388dd46662fef43e398b5dc5c9",
-    "stocklookup_core/evidence/dual_reader_form_contract.py": "e078c86958358de6ca02f2f335b1b9fe33343e9f773d8fcb1b712c5343a1d545",
-    "stocklookup_core/evidence/dual_reader_transcription.py": "69d3ebef667f680f9991b68fbcf297099ee879a391d1dcafcae1d358d64216b9",
-    "tools/run_dual_reader_transcription_admission.py": "6438811a5d5118c5d8001a92e8ff12891c7d397d412841fa82e290b78da4a8a5",
+    "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
+    "stocklookup_core/evidence/dual_reader_transcription.py": "167d838d9510f6bafc6749891d0aac2dc694b82ccaef66d65f812d5cdaf73cdf",
+    "tools/run_dual_reader_transcription_admission.py": "3943e626dc6691cf70f0624af72c85f162847fa2605b684b9db640034c84872b",
     "config/official_financial_issuers/r0001.json": "54cc428a0d2901a371976b91152e5fe99a014a114d1e2c81839fad45fd51a818",
+    "config/official_financial_issuers/r0002.json": "1d337f9169348d1cd69b5e7c93b8325b71015f8246dcb1ab86faf55d65540dec",
     "config/official_financial_layouts/r0001.json": "8a23646bf7efbda0ae674e22ae3feb2161d01de3678f3b2a388e73be9b238c01",
+    "config/official_financial_layouts/r0002.json": "d2ad75605d519e3f68dc58e0a3c20d417cfb84b9747be5aeab4bde983ecaaf37",
     "config/dual_reader_ttm_research_config.json": "376dbced744eab0e8883386461d5eecfbb56e6565c789ab11f062beed879f02f"
   },
   "launcher_corrective": {
@@ -2471,17 +2473,17 @@
   "financial_registry_inputs": {
     "layouts": {
       "role": "layouts",
-      "path": "config/official_financial_layouts/r0001.json",
-      "revision": 1,
-      "approval_reference": "Claude HL review, lane REGISTRY_MIGRATION_A_20261126, Owner standing merge authorization 2026-11-26",
-      "approved_at": "2026-11-26T22:59:12+07:00"
+      "path": "config/official_financial_layouts/r0002.json",
+      "revision": 2,
+      "approval_reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+      "approved_at": "2026-11-28T16:15:07.185890+00:00"
     },
     "issuers": {
       "role": "issuers",
-      "path": "config/official_financial_issuers/r0001.json",
-      "revision": 1,
-      "approval_reference": "Claude HL review, lane REGISTRY_MIGRATION_A_20261126, Owner standing merge authorization 2026-11-26",
-      "approved_at": "2026-11-26T22:59:12+07:00"
+      "path": "config/official_financial_issuers/r0002.json",
+      "revision": 2,
+      "approval_reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+      "approved_at": "2026-11-28T16:15:07.185890+00:00"
     }
   },
   "registry_migration_a_corrective": {
@@ -2732,5 +2734,84 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, IID bounds, physical/commit limits and runtime safeguards are unchanged. Research-tier Decision 2 SSI/EVF form support and read-only replay helper only; default corporate behaviour is unchanged. No Daily launch or release authority is granted."
+  },
+  "d2_admission_enablement_corrective": {
+    "base_commit": "6fbcd52f3b61dc4501632682c69e9ff2cdda28cd",
+    "predecessor_corrective": "dual_reader_form_support_corrective",
+    "scope": "D2_SSI_EVF_PAN_ADMISSION_ENABLEMENT_RESEARCH_TIER_COMPATIBILITY_PIN_UPDATE_ONLY",
+    "changed_source_paths": [
+      "financial_evidence_currency_contract.py",
+      "official_financial_filing_evidence.py",
+      "stocklookup_core/evidence/dual_reader_form_contract.py",
+      "stocklookup_core/evidence/dual_reader_transcription.py",
+      "stocklookup_core/evidence/official_ocr_layout_proof.py",
+      "tools/run_dual_reader_transcription_admission.py",
+      "tools/verify_retention_reader_transition.py"
+    ],
+    "added_source_paths": [
+      "config/official_financial_issuers/r0002.json",
+      "config/official_financial_layouts/r0002.json"
+    ],
+    "prior_source_sha256_lf": {
+      "financial_evidence_currency_contract.py": "242c24374d9370ff5232bea291bb9382d7369c846ac35eee770d5584333b9c79",
+      "official_financial_filing_evidence.py": "a3cb8b80f707334c97ecafb5570d57ea79a0b2d0a60689492cbb2a80084bcfe8",
+      "stocklookup_core/evidence/dual_reader_form_contract.py": "e078c86958358de6ca02f2f335b1b9fe33343e9f773d8fcb1b712c5343a1d545",
+      "stocklookup_core/evidence/dual_reader_transcription.py": "69d3ebef667f680f9991b68fbcf297099ee879a391d1dcafcae1d358d64216b9",
+      "stocklookup_core/evidence/official_ocr_layout_proof.py": "83261355404193d7bc3eb20508b9ca85de07874eafe5557bb7a84e5943978035",
+      "tools/run_dual_reader_transcription_admission.py": "6438811a5d5118c5d8001a92e8ff12891c7d397d412841fa82e290b78da4a8a5",
+      "tools/verify_retention_reader_transition.py": "4feb76e618bdc288c467bb5a8e5d20e78ce2cacd1c80c76559a756f12e3358d0"
+    },
+    "active_source_sha256_lf": {
+      "financial_evidence_currency_contract.py": "a88756cdaaf67d7e555914d4b60ad44a1af99fb6efd5d318adc9e9e01ab58715",
+      "official_financial_filing_evidence.py": "c05629aa0bc937dcd51bfe99c8dc23a52071b1a3c453378d4cc1991c72bf0987",
+      "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
+      "stocklookup_core/evidence/dual_reader_transcription.py": "167d838d9510f6bafc6749891d0aac2dc694b82ccaef66d65f812d5cdaf73cdf",
+      "stocklookup_core/evidence/official_ocr_layout_proof.py": "c87ad045a9f31ddd33045e3508fed3a4a993afa9821beaac80c8ef51cd62f25e",
+      "tools/run_dual_reader_transcription_admission.py": "3943e626dc6691cf70f0624af72c85f162847fa2605b684b9db640034c84872b",
+      "tools/verify_retention_reader_transition.py": "12383b7ef37494aa588abc3f4cc4fdf2a3a070b69f7c0abea5d0ba3acb59defc",
+      "config/official_financial_issuers/r0002.json": "1d337f9169348d1cd69b5e7c93b8325b71015f8246dcb1ab86faf55d65540dec",
+      "config/official_financial_layouts/r0002.json": "d2ad75605d519e3f68dc58e0a3c20d417cfb84b9747be5aeab4bde983ecaaf37"
+    },
+    "source_transition": [
+      "tests/fixtures/financial_evidence_currency_contract_source_transition_v1.json:admission_enablement_transition",
+      "tests/fixtures/registry_migration_v1/official_ocr_layout_proof_source_transition_v1.json:admission_enablement_transition"
+    ],
+    "e4_v2_code_digest": "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, IID bounds, physical/commit limits and runtime safeguards are unchanged. Bounded SSI/EVF/PAN research admission enablement and immutable registry r0002 selectors only. No Daily launch or release authority is granted.",
+    "prior_financial_registry_inputs": {
+      "layouts": {
+        "role": "layouts",
+        "path": "config/official_financial_layouts/r0001.json",
+        "revision": 1,
+        "approval_reference": "Claude HL review, lane REGISTRY_MIGRATION_A_20261126, Owner standing merge authorization 2026-11-26",
+        "approved_at": "2026-11-26T22:59:12+07:00"
+      },
+      "issuers": {
+        "role": "issuers",
+        "path": "config/official_financial_issuers/r0001.json",
+        "revision": 1,
+        "approval_reference": "Claude HL review, lane REGISTRY_MIGRATION_A_20261126, Owner standing merge authorization 2026-11-26",
+        "approved_at": "2026-11-26T22:59:12+07:00"
+      }
+    },
+    "active_financial_registry_inputs": {
+      "layouts": {
+        "role": "layouts",
+        "path": "config/official_financial_layouts/r0002.json",
+        "revision": 2,
+        "approval_reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "approved_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "issuers": {
+        "role": "issuers",
+        "path": "config/official_financial_issuers/r0002.json",
+        "revision": 2,
+        "approval_reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "approved_at": "2026-11-28T16:15:07.185890+00:00"
+      }
+    }
   }
 }

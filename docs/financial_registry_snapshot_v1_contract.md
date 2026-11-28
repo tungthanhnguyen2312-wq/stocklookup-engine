@@ -144,3 +144,20 @@ E6 chain. The layout fixture appends an exact successor with inline, hash-bound
 A1 bytes before its unchanged original transition. Both boundaries independently
 pin prior and active LF hashes in the verifier and grant no release authority.
 See the A2 checkpoint for validation limits and capacity deltas.
+
+
+## Bounded D2 admission enablement successor (DEV, 2026-11-28)
+
+Task HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT appends immutable r0002 snapshots;
+every r0001 entry remains identical. The offline admission selector is r0002;
+Daily's existing capacity selectors and digest anchors select the shared r0002
+issuer/layout snapshots. No new approval mechanism is introduced. The chained
+`d2_admission_enablement_corrective` follows `dual_reader_form_support_corrective`
+and records both prior and active selectors for exact historical reconstruction.
+Old measured values, limits and correctives are preserved. The existing E6 source
+transition fixtures append exact hash-bound successors before peeling their
+unchanged Registry A / HAH predecessors. Release authority remains NOT_GRANTED.
+The [form contract continuation](dual_reader_evf_ssi_form_support_design.md#admission-enablement-dev-continuation-2026-11-28)
+defines the bounded metadata-only layouts and EVF UNKNOWN registration scope;
+UNKNOWN never qualifies a fact's scope. Native validation and evidence replay
+remain pending.

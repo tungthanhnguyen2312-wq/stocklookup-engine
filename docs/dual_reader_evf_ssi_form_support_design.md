@@ -226,3 +226,56 @@ common admission. Missing original H1/2025 basis still blocks compatible TTM.
 Daily/config activation and any authority promotion remain separate gates.
 
 No commits, branch changes, Daily, runtime, production or registry writes were made.
+
+
+## Admission enablement DEV continuation (2026-11-28)
+
+`HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT` adds nine exact SSI/EVF/PAN
+specs in immutable `config/dual_reader_admissions/r0002.json`. Every r0001
+entry, including HAH/POW/NVL, is conserved. The runner selects SSI 90/200/201/202,
+EVF I/IX/X/XI/XIII, or corporate 10/60/61. SSI basis is never defaulted;
+`document_level_evidence.json.appropriation_basis` is only a candidate claim.
+The existing exact same-PDF note predicate remains mandatory for code 201.
+Missing/unsupported cells produce local refusals. Identical column IDs remain
+mandatory; no reader relabeling or role-based remapping was introduced.
+
+The successor shared issuer and layout snapshots are r0002. Legal names retain
+exact statement-page/image/PDF/reader hashes without inferred folded aliases.
+The nine new layouts are `DECISION2_DOCUMENT_METADATA_ONLY_20261128`: they
+allow retained metadata/assurance OCR replay and explicitly reject numeric OCR
+row qualification. EVF layout scope is `UNKNOWN`, never guessed standalone.
+Its qualified scope must come from evidence. The capacity receipt selects and
+hash-anchors both shared revisions through Registry migration A's existing gate.
+Original snapshots and every historical corrective remain immutable.
+
+Only the three exact governed EVF document identities may use a supplementary
+`document_scope = {literal, page_image, readings}` in the sealed D2 proof.
+Both income-family readers must independently retain the exact explicit scope
+quote from a cover/report page (PDF 1-8) of that same document. The image and raw
+hashes, document ID, source bindings, uncertainties and precomparison chronology
+must replay; the quote/page/hash must equal the qualified document metadata
+scope span. Scope vocabulary remains the existing `consolidated` / `standalone`.
+The original statement-page nulls stay null. An explicit quote is never inferred
+from a company name or absence of consolidation wording. Other issuers and
+replacement EVF PDFs cannot opt in. Common admission still replays metadata,
+assurance and every other gate; only the metadata-only layout's non-asserting
+`UNKNOWN` scope may defer to this verified same-document proof.
+
+The runner accepts `--supplementary-evidence` containing the existing
+`appropriation_note = {page_image, readings}` for SSI or the EVF-only
+`document_scope` above. Paths are relative to `--reader-root`; the runner copies
+all referenced bytes unchanged beneath the existing D2 proof root, adds exact
+image bindings and seals them with the agreement. Hashes are required, never
+filled from guessed content. Supplementary inputs do not admit note facts.
+
+Retained package manifests/reading specs may supply the render binding through
+one unique document-SHA/page entry in `pages`. The original bytes are copied;
+no render timestamp is invented. The source PDF, image and reader bindings are
+still independently checked.
+
+This DEV continuation has no real admission result. EVF explicit scope and
+column-ID agreement, PAN issuer-literal agreement, SSI 201 note conformity,
+qualified metadata/assurance OCR proofs and native validation remain evidence
+or integration gates. Pytest setup was refused by the active-workspace guard;
+no guard or workspace binding was changed. See the
+[implementation report](internal/D2_ADMISSION_ENABLEMENT_20261128.md).

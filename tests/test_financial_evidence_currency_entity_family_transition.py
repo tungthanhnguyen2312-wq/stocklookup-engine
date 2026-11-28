@@ -91,7 +91,7 @@ def test_hah_transition_rejects_tampered_bytes(tmp_path, target):
     _copy_transition(tmp_path)
     path = tmp_path / target
     path.write_bytes(path.read_bytes() + b"# tampered\n")
-    with pytest.raises(ValueError, match=ERROR + "BINDING_INVALID"):
+    with pytest.raises(ValueError, match="(?:" + ERROR + "|D2_ADMISSION_ENABLEMENT_TRANSITION_)BINDING_INVALID"):
         historical_bytes(tmp_path, SOURCE)
 
 
@@ -124,7 +124,7 @@ def test_hah_transition_rejects_tampered_spec(tmp_path, tamper):
         field = "prior_sha256_lf" if tamper == "prior_hash" else "active_sha256_lf"
         spec[field] = hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     (tmp_path / MANIFEST).write_text(json.dumps(spec), encoding="utf-8")
-    with pytest.raises(ValueError, match=ERROR + "(?:SCOPE|BINDING)_INVALID"):
+    with pytest.raises(ValueError, match="(?:" + ERROR + "|D2_ADMISSION_ENABLEMENT_TRANSITION_)(?:SCOPE|BINDING)_INVALID"):
         historical_bytes(tmp_path, SOURCE)
 
 
@@ -156,7 +156,7 @@ def test_hah_transition_refuses_non_allowlisted_structure(tmp_path, tamper):
     (tmp_path / MANIFEST).write_text(json.dumps(transition), encoding="utf-8")
     prior = (tmp_path / ARCHIVE).read_bytes().replace(b"\r\n", b"\n")
     assert not structure_valid(prior, active)
-    with pytest.raises(ValueError, match=ERROR + "BINDING_INVALID"):
+    with pytest.raises(ValueError, match="(?:" + ERROR + "|D2_ADMISSION_ENABLEMENT_TRANSITION_)BINDING_INVALID"):
         historical_bytes(tmp_path, SOURCE)
 
 
@@ -191,7 +191,7 @@ def test_hah_transition_refuses_non_allowlisted_locators(tmp_path, tamper):
     path.write_bytes(active)
     prior = (tmp_path / ARCHIVE).read_bytes().replace(b"\r\n", b"\n")
     assert not structure_valid(prior, active)
-    with pytest.raises(ValueError, match=ERROR + "BINDING_INVALID"):
+    with pytest.raises(ValueError, match="(?:" + ERROR + "|D2_ADMISSION_ENABLEMENT_TRANSITION_)BINDING_INVALID"):
         historical_bytes(tmp_path, SOURCE)
 
 
