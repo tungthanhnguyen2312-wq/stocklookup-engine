@@ -1,8 +1,7 @@
 """Bounded non-corporate Decision 2 identities; no independent admission path.
 
-Only printed literals retained by the November 28 cold readers are registered.
-EVF has candidate row identities but NO evidenced form literal: admission is
-deliberately disabled. This module never supplies corporate revenue or EPS.
+Printed CTCK identities and Owner-approved EVF derived identity are separate.
+EVF never supplies a printed form code, corporate revenue or EPS.
 """
 from __future__ import annotations
 
@@ -12,7 +11,7 @@ from types import MappingProxyType
 
 CONTRACT_VERSION = "dual_reader_form_identity/v1"
 
-# Descriptive candidates only. Both sealed EVF readers record form/scope null.
+# Both sealed EVF readers record form/scope null. Scope remains a separate gate.
 # The total operating-income row has no printed code; no code is invented.
 EVF_CANDIDATE_ROWS = (
     ("I", "Thu nhập lãi thuần", "credit_net_interest_income"),
@@ -23,6 +22,79 @@ EVF_CANDIDATE_ROWS = (
     ("XIII", "Lợi nhuận sau thuế", "credit_profit_after_tax"),
 )
 EVF_FORM_LITERALS = ()
+DERIVED_FORM_BASIS = "DERIVED_FROM_STRUCTURE"
+PRINTED_FORM_BASIS = "PRINTED_FORM_CODE"
+EVF_STRUCTURE_TEMPLATE = "EVF_TCTD_INCOME_ROMAN_I_IX_X_XI_XIII/v1"
+# Explicit ticker + exact legal-name binding, including the retained older name.
+# Registry family and manifest-selected source binding must independently agree.
+EVF_ISSUER_ALLOWLIST = MappingProxyType({"EVF": frozenset({
+    "CÔNG TY TÀI CHÍNH TỔNG HỢP CỔ PHẦN ĐIỆN LỰC",
+    "CÔNG TY TÀI CHÍNH CỔ PHẦN ĐIỆN LỰC",
+})})
+EVF_PERIOD_LITERALS = MappingProxyType({
+    "2025": ("BÁO CÁO KẾT QUẢ HOẠT ĐỘNG",
+             "Cho năm tài chính kết thúc ngày 31 tháng 12 năm 2025", "Năm 2025"),
+    "2025-H1": ("BÁO CÁO KẾT QUẢ HOẠT ĐỘNG GIỮA NIÊN ĐỘ",
+                "6 tháng đầu năm của năm tài chính kết thúc ngày 31 tháng 12 năm 2025", "Kỳ này"),
+    "2026-H1": ("BÁO CÁO KẾT QUẢ HOẠT ĐỘNG GIỮA NIÊN ĐỘ",
+                "6 tháng đầu của năm tài chính kết thúc ngày 31 tháng 12 năm 2026", "6 tháng năm 2026"),
+})
+
+
+def evf_structure_matches(table, period):
+    """Exact printed anchors in template order; no amount/arithmetic inference."""
+    rule = EVF_PERIOD_LITERALS.get(period)
+    if not rule or table.get("statement_title_literal") != rule[0]:
+        return False
+    positions = []
+    for code, label, _ in EVF_CANDIDATE_ROWS:
+        matches = [(i, r) for i, r in enumerate(table["rows"]) if r.get("line_code_literal") == code]
+        if len(matches) != 1 or matches[0][1].get("row_label_literal") != label:
+            return False
+        positions.append(matches[0][0])
+    return positions == sorted(positions)
+
+
+def verify_evf_derived_identity(row, tables, *, source_record, proof):
+    """Called only within full D2 replay; source/metadata qualification still runs."""
+    from financial_evidence_currency_contract import ENTITY_FAMILY
+    def fail(code):
+        return {"valid": False, "reason_codes": ["DUAL_READER_" + code]}
+    ticker, issuer = row.get("ticker"), row.get("issuer_literal")
+    metadata = row.get("document_metadata") or {}
+    if (issuer not in EVF_ISSUER_ALLOWLIST.get(ticker, ())
+            or ENTITY_FAMILY.get(ticker) != "finance_company"
+            or source_record.get("ticker") != ticker or source_record.get("issuer_name") != issuer
+            or metadata.get("issuer_identity") != ticker or metadata.get("entity_type") != "finance_company"):
+        return fail("DERIVED_FORM_ISSUER_NOT_ALLOWLISTED")
+    if (row.get("form_identity_basis") != DERIVED_FORM_BASIS
+            or row.get("form_reference_literal") is not None
+            or any(t.get("form_reference_literal") is not None for t in tables)):
+        return fail("DERIVED_FORM_PRINTED_CODE_FORBIDDEN")
+    if (row.get("statement_family") != "income_statement" or len(tables) != 2
+            or not all(evf_structure_matches(t, row.get("reporting_period")) for t in tables)
+            or row.get("statement_title_literal") != EVF_PERIOD_LITERALS[row["reporting_period"]][0]
+            or any(t.get("issuer_literal") != issuer for t in tables)):
+        return fail("DERIVED_FORM_STRUCTURE_UNPROVEN")
+    if (str(row.get("line_code")), row.get("raw_row_label"), row.get("canonical_metric")) not in EVF_CANDIDATE_ROWS:
+        return fail("ACCOUNTING_FORM_OR_ROW_IDENTITY_UNSUPPORTED")
+    return {"valid": True, "reason_codes": [],
+        "form_identity_contract": CONTRACT_VERSION, "form_identity_basis": DERIVED_FORM_BASIS,
+        "form_family": "credit_institution_income_statement",
+        "valuation_applicability": {"P/S": "NOT_APPLICABLE", "EV/EBITDA": "NOT_APPLICABLE"},
+        "form_identity_provenance": {
+            "template": EVF_STRUCTURE_TEMPLATE, "statement_title_literal": row["statement_title_literal"],
+            "chart_structure_literals": [{"line_code_literal": c, "row_label_literal": l}
+                                         for c, l, _ in EVF_CANDIDATE_ROWS],
+            "document_sha256": row["document_sha256"], "page_image": proof["page_image"],
+            "proof_sha256": row["dual_reader_transcription"]["proof_sha256"],
+            "raw_sha256": [r["sha256"] for r in proof["readings"]],
+            "issuer_proof": {"ticker": ticker, "issuer_literal": issuer,
+                "registry": "config/official_financial_issuers/r0001.json:EVF",
+                "registry_family": ENTITY_FAMILY[ticker],
+                "document_id": source_record["document_id"], "source_sha256": source_record["sha256"],
+                "source_locator": source_record.get("canonical_url"),
+                "metadata_evidence_id": metadata.get("evidence_envelope_id")}}}
 
 # Numeric outline prefixes have already been split by the existing verifier.
 # Roman section prefixes are part of the literal and remain significant.

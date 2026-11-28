@@ -101,13 +101,15 @@ def _admit_official_financial_fact(row: Mapping[str, Any], *, source_record: Map
             recognize_scope=recognize_scope)
         reasons.extend(dual["reason_codes"])
     dual_valid = dual is not None and dual["valid"]
-    # Bounded SSI extension: a generic metric registration or caller claim is
+    # Bounded SSI/EVF extension: a generic metric registration or caller claim is
     # insufficient. Only the replayed Decision 2 form contract owns these rows.
     dual_form_valid = False
-    if dual_valid and row.get("ticker") == "SSI" and dual.get("form_identity_contract"):
+    if dual_valid and row.get("ticker") in {"SSI", "EVF"} and dual.get("form_identity_contract"):
         from stocklookup_core.evidence.dual_reader_form_contract import CONTRACT_VERSION as FORM_CONTRACT_VERSION
         dual_form_valid = (dual["form_identity_contract"] == FORM_CONTRACT_VERSION
-                           and dual.get("form_family") == "securities_company_income_statement")
+                           and ((row["ticker"] == "SSI" and dual.get("form_family") == "securities_company_income_statement")
+                                or (row["ticker"] == "EVF" and dual.get("form_family") == "credit_institution_income_statement"
+                                    and dual.get("form_identity_basis") == "DERIVED_FROM_STRUCTURE")))
         if dual_form_valid and intended_use != "CURRENT_RESEARCH_FACTUAL_AUTHORITY":
             reasons.append("INTENDED_USE_NOT_ADMITTED")
     sha = str(row.get("document_sha256") or "")
@@ -469,6 +471,10 @@ def _admit_official_financial_fact(row: Mapping[str, Any], *, source_record: Map
                 form_identity_contract=dual["form_identity_contract"],
                 form_family=dual["form_family"],
                 valuation_applicability=dual["valuation_applicability"])
+            if "form_identity_basis" in dual:
+                result["evidence_classification"].update(
+                    form_identity_basis=dual["form_identity_basis"],
+                    form_identity_provenance=dual["form_identity_provenance"])
             if "appropriation_basis" in dual:
                 # Carry the verified classification and its note provenance,
                 # never the row's unverified scalar claim.

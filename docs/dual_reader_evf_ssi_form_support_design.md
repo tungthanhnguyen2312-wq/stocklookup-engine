@@ -20,13 +20,24 @@ only the existing numeric outline split applies. Annual and interim labels diffe
 There is no corporate revenue or parent-profit alias. P/S and EV/EBITDA carry
 `NOT_APPLICABLE` in the verifier result; no downstream engine is changed.
 
-EVF's five coded candidate identities (I, IX, X, XI, XIII) retain credit-native
-net interest income, operating profit before provisions, provision expense, PBT
-and PAT meanings. **EVF has no enabled form literal.** Both cold readers retained
-null form/scope on all three income pages; visual inspection of FY2025 PDF11
-confirms no printed form code. The total operating income row is unnumbered.
-No code, form, scope, revenue mapping or parent PAT is invented. Consequently an
-EVF positive admission fixture would fabricate a prerequisite and is not supplied.
+EVF's coded identities (I, IX, X, XI, XIII) retain credit-native net interest
+income, operating profit before provisions, provision expense, PBT and PAT.
+Under **Owner Decision, 2026-11-28 — EVF Alternative Form Identity**, explicit
+`form_identity_basis: DERIVED_FROM_STRUCTURE` uses the literal statement title,
+verified issuer/source binding and the ordered, unique code/label anchors of
+`EVF_TCTD_INCOME_ROMAN_I_IX_X_XI_XIII/v1`. Its allowlist is EVF plus the two
+retained legal-name literals; the existing issuer registry must say finance_company
+and metadata/source ticker and issuer must bind. Other institutions cannot opt in.
+This is distinct from `PRINTED_FORM_CODE`: `form_reference_literal` remains
+null/absent; no printed `B02/TCTD` is claimed. Provenance includes title, all
+anchor literals, template, PDF/image/page, agreement and raw hashes, registry and
+source/metadata issuer proof. Common admission retains it in evidence_classification.
+Exact retained annual/H1 captions and current headings bind only their declared
+periods; contrary/undated columns, scope, currency and all other D2 gates remain.
+Both cold readers retained null scope; the derived path never supplies scope.
+The unnumbered total operating income row stays unsupported, with no invented
+code, corporate revenue mapping or parent-PAT alias. Other-row amount disagreement
+does not withhold an independently identified selected cell.
 
 All existing Decision 2 conditions persist: independent model families and reader
 IDs, precomparison recording/retention chronology, exact shared/selected literals,
@@ -71,7 +82,7 @@ The form contract additionally recognizes only the exact retained CTCK H1/2025 a
 H1/2026 full Vietnamese current-column heading and caption spellings. It never
 repairs or changes the literals; contrary years, restated headings, corporate forms
 and other forms remain refused. Current code202 dashes stay nonnumeric and cannot
-be treated as zero. EVF has no enabled printed form and remains closed.
+be treated as zero. EVF's later derived path above does not enable a printed form.
 
 The later H1 engine lane must consume the native metric explicitly, require identical
 proven basis classifications across FY / H1-current / H1-prior, and retain each
@@ -103,11 +114,55 @@ raw hashes and actual comparison/completion times; eligible actual raw recording
 retention provenance (Gemini `recorded_at` is null); supported raw family strings
 and current-column schema (cold records use `current_period`, not `current`);
 manifest-selected explicit rights/issuer/image bindings; qualified metadata and
-assurance/legal scope; source-bound code201 note proofs; EVF printed form/scope
-and document ID. Original records remain immutable. Seal time is not substituted
+assurance/legal scope; source-bound code201 note proofs; EVF scope and document
+ID/source binding. A printed EVF form is no longer required. Original records remain immutable. Seal time is not substituted
 for recording time, and no unrelated rights/assurance proof is borrowed.
 
 ## Validation and integration impact
+
+**EVF identity continuation — HL-20261128-CODEX-EVF-FORM-IDENTITY:** 110 direct
+cases passed using a temporary standard-library harness (deleted after), including
+15 positive EVF verifier cases across five metrics/three periods, 21 EVF negative
+conditions, absent-code preservation and other-row independence. Test table/title/
+issuer/amount literals come from the existing sealed-literal fixture; scope,
+timestamps, document/image bytes and proofs are explicitly owned synthetic inputs.
+No sealed raw record is converted; these are not issuer admissions. Actual proof
+bytes/hash loading runs without a stub. Corporate/bank: 90 common-admission plus
+90 verifier byte comparisons with starting HEAD f1122f5d pass. SSI: 12 common plus
+12 verifier comparisons pass; 4 standard-library replay tests pass. Full pytest
+is unavailable (`No module named pytest`); no environment or guard changes.
+
+Repeated sealed replay remains **ADMIT 0 / REFUSE 282: EVF198 / SSI84**, same index
+SHA256 above. Each EVF cell reports prior and remaining reasons and whether its
+form-code refusal is resolvable. **Form-code-only refusals: 0; structure matches
+with other D2 blockers: 198.** Of these, 45 are supported coded candidates across
+current/comparative/note columns (15 per page); 153 lack a registered item identity.
+All198 have unsupported family strings, non-current-v1 roles, null document IDs,
+missing scope/recording/agreement/common-owner proofs. 33 additionally have selected
+value/sign disagreements; 2 carry uncertainty (counts overlap). Only the 15 original
+current metric cells could be candidates after full qualification. SSI cells are
+byte-identical to the previous replay. This diagnostic structure match does not
+claim a verified source binding or admission.
+
+[EVF missing-input spec](evf_decision2_missing_inputs_spec.json) requests only three
+existing income images (PDF11 each) and six new conforming raw records because
+neither sealed family meets v1. Reuse all PDFs/images/literals/seals; no printed-code,
+note, balance-sheet or Q3 reread is requested. It lists actual missing ID/source,
+scope, chronology, rights, metadata, assurance and citation proofs. If statement-page
+scope is absent, rereading cannot fix it under unchanged D2. This branch also lacks
+an admitted EVF issuer host; the common owner still refuses that source gate. HL's
+separate source-binding integration and actual qualification remain necessary.
+
+EVF continuation LF SHA256 transitions (prior = f1122f5d; protected capacity
+receipts/tests untouched; the new form module must join the source closure):
+
+| File | Prior LF SHA256 | New LF SHA256 |
+|---|---|---|
+| `official_financial_filing_evidence.py` (capacity-pinned) | `6754a7e486f80836f18a813e592784834bf84e7382d51f87bd0c7bbd880d49a7` | `a3cb8b80f707334c97ecafb5570d57ea79a0b2d0a60689492cbb2a80084bcfe8` |
+| `stocklookup_core/evidence/dual_reader_transcription.py` (capacity-pinned) | `5ff824e02d1053b8c223b9579cabd31b7cf9416da12d1a0723c76192a9af62f9` | `69d3ebef667f680f9991b68fbcf297099ee879a391d1dcafcae1d358d64216b9` |
+| `stocklookup_core/evidence/dual_reader_form_contract.py` (source closure) | `a415cb4de5e8f8ae35db80c0e7b0b0165a626a06076cff0e2abcca3e0fe3d01d` | `d784d889251c4278a435fd27f7792151c014c5feb2b3288c2862b3fce11e00ea` |
+
+The SSI continuation validation below is preserved history:
 
 Continuation validation: **72 direct assertion cases**, **90 complete common-admission
 and 90 verifier byte comparisons with starting HEAD 0373a161** (PNJ corporate / VCB bank, three periods,
@@ -165,8 +220,8 @@ this continuation, include the form module's closure, and run the normal correct
 these development checks do not grant capacity/release authority.
 
 HL next: admit the native lane for this exact development scope; review/commit the
-candidate and chain the capacity corrective; obtain fresh blind D2 income/note
-readings from the spec; retain proper source/metadata/assurance proofs and replay
+candidate and chain the capacity corrective; obtain only the missing conforming
+readings/proofs in the SSI and EVF specs; integrate the authorized EVF source binding and replay
 common admission. Missing original H1/2025 basis still blocks compatible TTM.
 Daily/config activation and any authority promotion remain separate gates.
 

@@ -15,7 +15,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from stocklookup_core.evidence import dual_reader_transcription as dual
-from stocklookup_core.evidence.dual_reader_form_contract import FORM_ROWS, EVF_CANDIDATE_ROWS
+from stocklookup_core.evidence.dual_reader_form_contract import (
+    FORM_ROWS, EVF_CANDIDATE_ROWS, EVF_ISSUER_ALLOWLIST, evf_structure_matches)
 
 PACKAGES = ("EVF_material_credit_funding", "SSI_earnings_basis")
 PAGE_KEYS = frozenset({"EVF_2025", "EVF_2025H1", "EVF_2026H1",
@@ -27,7 +28,7 @@ MISSING_PROOFS = (
     "Manifest-selected source record with all three rights fields, issuer name and page-image bindings",
     "Common-owner qualified document metadata, legal issuer/scope and audited/reviewed assurance proofs",
     "For SSI 201: same-PDF note image, two timed independent note readings, identical printed disclosure and numerator",
-    "For EVF: printed form and scope identity (both retained as null), plus document ID; no inferred TCTD literal",
+    "For EVF: explicit legal scope and document ID/source binding; derived title/structure replaces printed form only",
 )
 
 
@@ -98,6 +99,13 @@ def replay(sealed_root, neutral_root, *, rows_file=None, evidence_root=None):
         read_bound(neutral_root, page["image"], image_sha)
         read_bound(neutral_root, page["original_pdf"], page["document_sha256"])
         pair = observations[image_sha]
+        evf = page["key"].startswith("EVF")
+        period = {"EVF_2025": "2025", "EVF_2025H1": "2025-H1", "EVF_2026H1": "2026-H1"}.get(page["key"])
+        # Diagnostic structural eligibility is NOT a verified issuer/source proof.
+        derived_candidate = evf and set(pair) == {"claude", "gemini"} and all(
+            raw["table"].get("form_reference_literal") is None
+            and raw["table"].get("issuer_literal") in EVF_ISSUER_ALLOWLIST["EVF"]
+            and evf_structure_matches(raw["table"], period) for raw, _, _ in pair.values())
         cells = {family: selected_cells(value[0]) for family, value in pair.items()}
         keys = set().union(*(set(value) for value in cells.values()))
         for code, label, header in sorted(keys, key=lambda k: tuple(str(x) for x in k)):
@@ -108,11 +116,13 @@ def replay(sealed_root, neutral_root, *, rows_file=None, evidence_root=None):
             if any(len(value) != 1 for value in values.values()):
                 reasons.append("REPLAY_CELL_MISSING_OR_AMBIGUOUS")
             for raw, _, _ in pair.values():
+                if evf and not raw["input"].get("document_id"):
+                    reasons.append("REPLAY_DOCUMENT_ID_MISSING")
                 if str(raw["model_family"]).lower() not in dual.FAMILY_ALIASES:
                     reasons.append("DUAL_READER_READER_CONTRACT_OR_FAMILY_UNKNOWN")
                 if raw.get("recorded_at") is None:
                     reasons.append("REPLAY_RECORDED_AT_MISSING")
-                if not raw["table"].get("form_reference_literal"):
+                if not raw["table"].get("form_reference_literal") and not derived_candidate:
                     reasons.append("REPLAY_PRINTED_FORM_LITERAL_MISSING")
                 if not raw["table"].get("scope_literal"):
                     reasons.append("REPLAY_PRINTED_SCOPE_LITERAL_MISSING")
@@ -131,7 +141,7 @@ def replay(sealed_root, neutral_root, *, rows_file=None, evidence_root=None):
                 for c, literal, name in FORM_ROWS.get(raw["table"].get("form_reference_literal"), ()):
                     if (c, literal) == (code, label):
                         metric = name
-            # EVF candidates retain their native meaning but grant no form identity.
+            # Native candidates grant no source/metadata/chronology authority.
             if page["key"].startswith("EVF"):
                 metric = next((m for c, literal, m in EVF_CANDIDATE_ROWS if (c, literal) == (code, label)), None)
             if metric is None:
@@ -172,6 +182,16 @@ def replay(sealed_root, neutral_root, *, rows_file=None, evidence_root=None):
                 "row_label_literal": label, "column_label_literal": header,
                 "candidate_metric": metric, "state": state, "reason_codes": sorted(set(reasons)),
                 "observed_cells": {f: [v[1] for v in occurrences] for f, occurrences in values.items()}})
+            if evf:
+                results[-1].update(
+                    form_code_refusal_resolvable=bool(derived_candidate),
+                    refusal_only_due_to_form_code=bool(derived_candidate and not reasons),
+                    prior_reason_codes=sorted(
+                        {r for r in reasons if r != "REPLAY_DOCUMENT_ID_MISSING"}
+                        | ({"REPLAY_PRINTED_FORM_LITERAL_MISSING"} if any(
+                            not raw["table"].get("form_reference_literal") for raw, _, _ in pair.values()) else set())),
+                    derived_identity_status="STRUCTURE_MATCH_ISSUER_PROOF_PENDING" if derived_candidate else "UNPROVEN",
+                    remaining_d2_reason_codes=sorted(set(reasons)))
     return {"schema_version": "dual_reader_form_replay/v1", "authority_effect": "OFFLINE_RESEARCH_ONLY",
         "pit_backtest_eligible": False, "sealed_index_sha256": sha(index_bytes),
         "pages": len(pages), "counts": dict(Counter(r["state"] for r in results)),
@@ -182,6 +202,10 @@ def replay(sealed_root, neutral_root, *, rows_file=None, evidence_root=None):
             for image_sha, p in sorted(pages.items(), key=lambda item: item[1]["key"])],
         "by_issuer": {issuer: dict(Counter(r["state"] for r in results if r["page_key"].startswith(issuer)))
                       for issuer in ("EVF", "SSI")},
+        "evf_form_code_breakdown": dict(Counter(
+            "ONLY_FORM_CODE" if r["refusal_only_due_to_form_code"] else
+            "FORM_CODE_RESOLVABLE_OTHER_D2_BLOCKERS" if r["form_code_refusal_resolvable"] else
+            "STRUCTURE_UNPROVEN" for r in results if r["page_key"].startswith("EVF"))),
         "missing_proof_inputs": list(MISSING_PROOFS) if any("REPLAY_COMMON_OWNER_PROOFS_UNAVAILABLE" in r["reason_codes"] for r in results) else [],
         "cells": results}
 

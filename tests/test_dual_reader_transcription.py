@@ -1605,3 +1605,112 @@ def test_ssi_full_interim_header_extension_is_exact(tmp_path, case):
         _change_reader(directory, row, proof, change, index=index)
     result = _pure(row, context, directory)
     assert "DUAL_READER_CURRENT_COLUMN_NOT_EXPLICIT" in result["reason_codes"], result
+
+
+def _evf_derived_fixture(tmp_path, period="2025", code="XI"):
+    """Sealed literals in OWNED conforming proofs, never converted sealed records.
+
+    The explicit scope, recording times, source bindings and document/image bytes
+    are synthetic prerequisites. Actual sealed EVF scope is null and stays blocked.
+    """
+    from pathlib import Path
+    from stocklookup_core.evidence.dual_reader_form_contract import EVF_CANDIDATE_ROWS
+    from official_financial_value_evidence import parse_accounting_integer
+    extracts = json.loads((Path(__file__).parent / "fixtures/dual_reader_form_sealed_literals.json").read_bytes())
+    key = {"2025": "EVF_2025_", "2025-H1": "EVF_2025H1_", "2026-H1": "EVF_2026H1_"}[period]
+    table = deepcopy(next(r["table"] for r in extracts["records"] if key in r["source_relative_path"]))
+    selected = next(r for r in table["rows"] if r["line_code_literal"] == code)
+    column = next(c for c in table["columns"] if c["role"] == "current_period")
+    cell = next(c for c in selected["cells"] if c["column_id"] == column["column_id"])
+    row, context, directory, proof = _fixture(tmp_path, period=period)
+    raw_value = dual.signed_cell_literal(cell["raw_value_literal"], cell["sign_literal"])
+    row.update(ticker="EVF", canonical_metric=next(m for c, _, m in EVF_CANDIDATE_ROWS if c == code),
+        line_code=code, raw_row_label=selected["row_label_literal"], raw_value_text=raw_value,
+        normalized_value=parse_accounting_integer(raw_value) * 1000000, source_unit_scale=1000000,
+        issuer_literal=table["issuer_literal"], statement_title_literal=table["statement_title_literal"],
+        column_id=column["column_id"], current_period_label=column["label_literal"],
+        form_reference_literal=None, form_identity_basis="DERIVED_FROM_STRUCTURE")
+    row["source_span"]["text"] = row["raw_row_label"] + " " + raw_value
+    row["document_metadata"].update(issuer_identity="EVF", entity_type="finance_company")
+    _replay_metadata(row)
+    context["source_record"].update(ticker="EVF", issuer_name=row["issuer_literal"])
+    table["scope_literal"] = "consolidated"  # Owned prerequisite, not a sealed EVF observation.
+    column.update(role="current", reporting_period=None)
+    for i in (0, 1):
+        _change_reader(directory, row, proof, lambda r: r.update(table=deepcopy(table)), index=i)
+    return row, context, directory, proof
+
+
+@pytest.mark.parametrize("period", ["2025", "2025-H1", "2026-H1"])
+@pytest.mark.parametrize("code", ["I", "IX", "X", "XI", "XIII"])
+def test_evf_derived_identity_from_sealed_literals(tmp_path, period, code):
+    row, context, directory, _ = _evf_derived_fixture(tmp_path, period, code)
+    before = deepcopy(row)
+    result = _verify_form(row, context, directory)
+    assert result["valid"], result
+    assert row == before and row["form_reference_literal"] is None
+    assert result["form_identity_basis"] == "DERIVED_FROM_STRUCTURE"
+    provenance = result["form_identity_provenance"]
+    assert len(provenance["chart_structure_literals"]) == 5
+    assert provenance["issuer_proof"]["ticker"] == "EVF"
+    assert provenance["page_image"]["sha256"]
+    assert provenance["raw_sha256"] == result["raw_sha256"]
+    assert result["authority_effect"] == "OFFLINE_RESEARCH_ONLY"
+    # This branch has no admitted EVF source host. Derived identity cannot waive it.
+    common = _pure(row, context, directory)
+    assert common["state"] != "ADMITTED"
+    assert "ISSUER_DOMAIN_BINDING_PROOF_UNAVAILABLE" in common["reason_codes"]
+    assert "METRIC_SOURCE_TEMPLATE_PROOF_UNAVAILABLE" not in common["reason_codes"]
+
+
+@pytest.mark.parametrize("case", ["structure", "order", "duplicate", "non_evf_finance", "corporate",
+    "title", "issuer", "source_issuer", "printed_code", "reader_printed_code", "scope", "period",
+    "column", "unit", "value", "sign", "time", "knowledge", "family", "unnumbered", "revenue"])
+def test_evf_derived_identity_fail_closed_per_condition(tmp_path, case):
+    row, context, directory, proof = _evf_derived_fixture(tmp_path)
+    if case == "non_evf_finance": row["ticker"] = "OTHER_FINANCE"
+    elif case == "corporate": row["ticker"] = "PNJ"
+    elif case == "source_issuer": context["source_record"]["ticker"] = "PNJ"
+    elif case == "printed_code": row["form_reference_literal"] = "B02/TCTD"
+    elif case == "knowledge": row["knowledge_available_at"] = "2026-11-24T08:00:00+00:00"
+    elif case == "revenue": row["canonical_metric"] = "revenue"
+    elif case == "unnumbered": row.update(line_code=None, raw_row_label="Tổng thu nhập hoạt động")
+    def change(raw):
+        table = raw["table"]
+        if case == "structure": table["rows"] = [r for r in table["rows"] if r["line_code_literal"] != "I"]
+        elif case == "order": table["rows"].reverse()
+        elif case == "duplicate": table["rows"].append(deepcopy(table["rows"][0]))
+        elif case == "title": table["statement_title_literal"] = row["statement_title_literal"] = "Other income statement"
+        elif case == "issuer": table["issuer_literal"] = row["issuer_literal"] = "Other issuer"
+        elif case == "reader_printed_code": table["form_reference_literal"] = "B02/TCTD"
+        elif case == "scope": table["scope_literal"] = None
+        elif case == "period": table["period_caption_literal"] = "Cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024"
+        elif case == "column": next(c for c in table["columns"] if c["column_id"] == row["column_id"])["role"] = "comparative"
+        elif case == "unit": table["currency_unit_literal"] = "Unit: USD"
+        elif case in {"value", "sign"}:
+            selected = next(r for r in table["rows"] if r["line_code_literal"] == "XI")
+            cell = next(c for c in selected["cells"] if c["column_id"] == row["column_id"])
+            cell["raw_value_literal" if case == "value" else "sign_literal"] = "999" if case == "value" else "parentheses"
+        elif case == "time": raw["recorded_at"] = None
+        elif case == "family": raw["model_family"] = "openai-gpt"
+    for i in ((1,) if case == "family" else (0, 1)):
+        _change_reader(directory, row, proof, change, index=i)
+    assert not _verify_form(row, context, directory)["valid"], case
+
+
+def test_evf_other_row_disagreement_does_not_withhold_identified_item(tmp_path):
+    row, context, directory, proof = _evf_derived_fixture(tmp_path)
+    def change(raw):
+        # The template uses code/label structure, not other items' amounts.
+        raw["table"]["rows"][0]["cells"][0]["raw_value_literal"] = "other-row disagreement"
+    _change_reader(directory, row, proof, change)
+    assert _verify_form(row, context, directory)["valid"]
+
+
+def test_evf_absent_printed_code_stays_absent(tmp_path):
+    row, context, directory, proof = _evf_derived_fixture(tmp_path)
+    row.pop("form_reference_literal")
+    for i in (0, 1):
+        _change_reader(directory, row, proof, lambda r: r["table"].pop("form_reference_literal"), index=i)
+    assert _verify_form(row, context, directory)["valid"]
+    assert "form_reference_literal" not in row
