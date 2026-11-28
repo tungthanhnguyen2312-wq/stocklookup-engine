@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 396,
+    "revision": 397,
     "history": [
       {
         "operation": "INIT",
@@ -10876,6 +10876,17 @@
         "agent": "Claude",
         "observed_head": "bba2273f0b5ac5d3d4d3c10ac7695b1443bfbf6d",
         "revision": 396
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_ADMISSION_ENABLEMENT_SSI_EVF_PAN_20261128",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "8047c443c5f51041c3b5a0a597c0c1cbcd42e4f9",
+        "owner_note": "PR #304 merged 81076ed4 (Claude HL); post-merge Producer CI 46167705449 verified completed/success immediately before release",
+        "agent": "Claude",
+        "observed_head": "8c28bba788eafddf59e9f6fa1f3c3d5acb58fcc6",
+        "revision": 397
       }
     ],
     "lanes": [
@@ -19603,7 +19614,7 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "8047c443c5f51041c3b5a0a597c0c1cbcd42e4f9",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -19627,8 +19638,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "8047c443c5f51041c3b5a0a597c0c1cbcd42e4f9",
             "owner_note": "PR #304 merged 81076ed4 by Claude HL (standing merge authorization + 2026-11-28 directives); pre-merge CI 46167005071 6/6 SUCCESS at exact head 8047c443; lane check 0 errors"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_ADMISSION_ENABLEMENT_SSI_EVF_PAN_20261128",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "8047c443c5f51041c3b5a0a597c0c1cbcd42e4f9",
+            "owner_note": "PR #304 merged 81076ed4 (Claude HL); post-merge Producer CI 46167705449 verified completed/success immediately before release"
           }
-        ]
+        ],
+        "release_sha": "81076ed4b0f4bd77c093367806504fb1b22b5c40"
       }
     ],
     "integration_agent": "Claude",
