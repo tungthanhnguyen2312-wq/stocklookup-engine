@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 382,
+    "revision": 383,
     "history": [
       {
         "operation": "INIT",
@@ -10671,6 +10671,17 @@
         "agent": "Claude",
         "observed_head": "99d2ab22bb7a9a088c21d106c9ee79cc4bc4eca4",
         "revision": 382
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "EVF_OFFICIAL_SOURCE_REGISTRY_20261128",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "1aa99a4d612b040c605a79c8800d1fe01f90bb29",
+        "owner_note": "PR #301 merged 4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f by Claude HL (Owner standing merge authorization + 2026-11-28 directive 'Fix PR #301 immediately'); pre-merge CI 46140970910 6/6 SUCCESS at exact head 1aa99a4d; lane check 0 errors",
+        "agent": "Claude",
+        "observed_head": "58e6e0588bf9a7ed0726542692e9f4319a2305b3",
+        "revision": 383
       }
     ],
     "lanes": [
@@ -19005,8 +19016,8 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "1aa99a4d612b040c605a79c8800d1fe01f90bb29",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -19079,6 +19090,14 @@
             "coordinator_head": "99d2ab22bb7a9a088c21d106c9ee79cc4bc4eca4",
             "lane_head": "9088ed14e7fd2c61363faddcbefac729cc4cbead",
             "owner_note": "Owner chat directive 2026-11-28 Priority 1: fix PR #301 reviewed-amendment binding via the existing historical-source transition mechanism (EVF frozen-source + e2e3 manifest successors)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "EVF_OFFICIAL_SOURCE_REGISTRY_20261128",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "1aa99a4d612b040c605a79c8800d1fe01f90bb29",
+            "owner_note": "PR #301 merged 4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f by Claude HL (Owner standing merge authorization + 2026-11-28 directive 'Fix PR #301 immediately'); pre-merge CI 46140970910 6/6 SUCCESS at exact head 1aa99a4d; lane check 0 errors"
           }
         ]
       }
