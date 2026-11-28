@@ -1,9 +1,9 @@
 {
   "schema_version": "dual_reader_ttm_research_config/v1",
   "revision": "r0001",
-  "enabled": false,
-  "approved_at": "2026-11-27T01:18:02+07:00",
-  "approved_by": "OWNER_PENDING_ACTIVATION",
+  "enabled": true,
+  "approved_at": "2026-11-29T06:34:48+07:00",
+  "approved_by": "OWNER_D4_APPROVED_2026-11-29",
   "max_knowledge_cutoff_override": null,
   "evidence_subdirs": [
     {

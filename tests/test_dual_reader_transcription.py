@@ -13,9 +13,16 @@ from stocklookup_core.evidence import dual_reader_transcription as dual
 from stocklookup_core.evidence.official_document_qualification import admit_retained_financial_fact
 
 
-def _research_config():
+def _research_config(*, before_activation=False):
     from pathlib import Path
-    return json.loads((Path(__file__).resolve().parents[1] / dual.DUAL_READER_TTM_CONFIG_REL).read_bytes())
+    import subprocess
+    root = Path(__file__).resolve().parents[1]
+    if before_activation:
+        receipt = json.loads((root / "config/owner_daily_capacity_qualification.json").read_bytes())
+        base = receipt["valuation_b_activation_corrective"]["base_commit"]
+        return json.loads(subprocess.check_output(
+            ["git", "show", f"{base}:{dual.DUAL_READER_TTM_CONFIG_REL}"], cwd=root))
+    return json.loads((root / dual.DUAL_READER_TTM_CONFIG_REL).read_bytes())
 
 
 def _write_research_config(tmp_path, config):
@@ -48,12 +55,27 @@ def test_research_config_corrupt_never_becomes_off(tmp_path, mutation):
 
 
 def test_research_off_validates_frozen_rows_and_caveat_schema(tmp_path):
-    config = _research_config()
+    config = _research_config(before_activation=True)
     digest = _write_research_config(tmp_path, config)
     assert dual.load_dual_reader_ttm_research_config(tmp_path, expected_sha256=digest) == config
     assert config["enabled"] is False
     assert len(config["evidence_subdirs"]) == 9
     assert {e["ticker"] for e in config["evidence_subdirs"]} == {"POW", "NVL", "HAH"}
+
+
+def test_research_active_config_is_owner_approved_and_capacity_pinned():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    config = dual.load_dual_reader_ttm_research_config(root)
+    assert config["enabled"] is True
+    assert config["approved_by"] == "OWNER_D4_APPROVED_2026-11-29"
+    assert config["approved_at"] == "2026-11-29T06:34:48+07:00"
+    prior = _research_config(before_activation=True)
+    assert prior["enabled"] is False
+    assert prior["approved_by"] == "OWNER_PENDING_ACTIVATION"
+    assert dual.research_timestamp(config["approved_at"]) > dual.research_timestamp(prior["approved_at"])
+    changed = {key for key in config if config[key] != prior[key]}
+    assert changed == {"enabled", "approved_by", "approved_at"}
 
 
 def test_research_config_symlink_is_corrupt(tmp_path):
