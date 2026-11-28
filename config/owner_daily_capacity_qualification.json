@@ -35,7 +35,7 @@
     "config/architecture_dependency_policy.json": "75341e5cae99db89289b7cc0c2d91a57465424a68836f10faea88a41939f1bf8",
     "config/capability_first_eod_operation.json": "a2a6806a3bf31f730acdafdea216cfb3960d71158c63576a99d3169bc02121c9",
     "config/current_research_valuation_assumptions.json": "db25b5fe333bbd08fd6b304b1f97ea42c5c2f6f801cfaaec485d623e84471ad8",
-    "config/daily_path_launchers.json": "ef816298665945957cb57246f6f3939e741e11bd99cc92e6bf1f2c115c9ac562",
+    "config/daily_path_launchers.json": "e4e62e468aa98bcb5e3d0e44446aaf5e3cb9466772c5cf3c1f9e0f030993dae6",
     "config/daily_static_inputs.json": "81fab394f88cb6e705a16e8bf2f09da821b9dd837426510786cbc1af5c293895",
     "config/daily_storage_reuse.json": "4e6da55fc9cb55b6c0d5c8ee86dd72e134bc59b06ebb617d309dfef545c8cd68",
     "config/demonstration_portfolio_risk_input.json": "d0e262b237fb0a7f7ca298d72926a9212d6d0498b763f097259cb2339a79dc7f",
@@ -45,7 +45,7 @@
     "config/interim_earnings_cash_issuer_gates_v1.json": "858e6889016318cd4e5616c2b028820eb78e9b2b9c527a443a0a7f594b9b5a1f",
     "config/news_mapping_config.json": "ca7d8a99eb70ed02c2029e7ff926ec7b4339bf6e5d5efd57029cac225559356d",
     "config/official_financial_legacy_row_admission_v1.json": "e1515f7a22229f12c83bc9a443afebe8a008aafa56580012f67dc1a174ac5db8",
-    "config/official_source_registry.json": "1c792bd9517a54551225ac20f9e568e21e26faf15a808cf43485d234e8091881",
+    "config/official_source_registry.json": "2d4852b70ca341ee1ca52ec1867504e9cf5a8c44c8c405e4b1d34d7bf7de02d0",
     "config/owner_research_focus.json": "31d801e91ab4674e375efd571070a7ca6f9ee2013a2825b6d2a0372fef36d973",
     "config/promoted_comparative_financial_evidence.json": "9c794102ac95edc99690dc630e7257c39c87a839f60e83ea86336cf694b88060",
     "config/promoted_entity_classifications.json": "08647c542d214730ef0ff93c6273fe0d8498c80305cd7019d567382f8d75160e",
@@ -706,7 +706,7 @@
     "stocklookup_core/decision/investment_decision_workspace_projection.py": "95c27b00b90aad8cedd0f2fb2808d0217297890082ecf24dccc8074afea73379",
     "stocklookup_core/decision/macro_market_regime_decision_context.py": "70151e45eb01f6f28e594896b1d22658175d34de80a66ff4ce0ae7bb2b83d0fb",
     "stocklookup_core/decision/market_close_current_research.py": "826776076f38c186b238253953a817566ceeee7f8152c6c1783d5016a935e33c",
-    "stocklookup_core/decision/market_close_intelligence.py": "0fb11bccec4ff8bd39083a0d71641055d0e37a09db669e5aad9acf268cdd581d",
+    "stocklookup_core/decision/market_close_intelligence.py": "ba878edd54fce884c3dfe0d2581761077dc659f348be272844117f29fa1f6070",
     "stocklookup_core/decision/opportunity_axis_freshness.py": "d890cddb74679a563e53cc761b96c41456a7ddb5b7ba2623602891ffd0b3ee0a",
     "stocklookup_core/decision/opportunity_context.py": "aeb3fba69b38f7d9a886a65fbbd7d9c8b86fbf70dcf757505d3c001c0e40ce8b",
     "stocklookup_core/decision/opportunity_ranking.py": "c6ce8706ed1f415de0dca1c084f7e08564f3e1ee2992ffc2f03376c74ec93060",
@@ -881,7 +881,7 @@
     "stocklookup_core/financial/entity_classification_scaleout.py": "433c47037958b02b9340e049c2cb3d1c65c997ae8e0c9d0836fe57a9887d1242",
     "stocklookup_core/financial/evidence_backed_entity_classifier.py": "4d4b0133a1f652537167b8476d73fe9a191573cada92b7faa1a32a0646b37109",
     "stocklookup_core/financial/financial_analysis_context_v2.py": "3c1b45894b7878feaea72b4b4fd3982f594d587e4f930023663805dc9645c50f",
-    "stocklookup_core/financial/financial_analysis_engine_v2.py": "5a61580ad20f8a3d15a63a5a68dc6584f35f53d6278dbc2da18272128fca7eaa",
+    "stocklookup_core/financial/financial_analysis_engine_v2.py": "564534e83f99601560ce52ab4eb6710a32df1d592df44f883a02b2c6f56c2ee4",
     "stocklookup_core/financial/financial_analysis_product_projection.py": "b557b87168a53121542b2091404d2ca09333834a11e55b1f1c1e6135e5fac35f",
     "stocklookup_core/financial/financial_canonicalization.py": "88d3f875e2ce7afe869bd4945dedbe225fcbc9f6bd63a6603ac2648e970f3d2d",
     "stocklookup_core/financial/financial_entity_applicability.py": "df78493c281b9de98f770346dc986f3c53142a8075cb2cfcf5558c9a9b219a35",
@@ -950,7 +950,7 @@
     "stocklookup_core/portfolio/vnm_execution_contract.py": "51cc7b0eda1ed85c42c0eba7f8a40febebabee903ee6eb6b89b89fe52e48699c",
     "stocklookup_core/portfolio/vnm_shadow_backtest.py": "8a2c4887f0dfa2fb2946fd66614a0d7bd5a7f1011f7c5b3e693132a706f9fb7f",
     "stocklookup_core/research/__init__.py": "b6a62d41ac1f5ce58844c3342486d7ced907aabc4ea622ea0072a1c2ac7175c5",
-    "stocklookup_core/research/ai_handoff_publication.py": "9eab870d83e451566234ebf85c197a2d8664a6e0152d6d56c7468cfb46b37915",
+    "stocklookup_core/research/ai_handoff_publication.py": "f700b1294a56b9d674ced2e87f2c931c8216c71fcaa298e86b94fa7dab8b935a",
     "stocklookup_core/research/ai_handoff_source_freshness_matrix.py": "fd7e65eedd3c2fc65a15f11cd3fb218dffca07ceb0e95a17d7a46d8ce3e36633",
     "stocklookup_core/research/ai_research_analyst.py": "d5dbf44368fa5ae21f2b8d4b844867996383be92fcdfb26e7ccb4d17eb1af4ce",
     "stocklookup_core/research/ai_research_ticker_extractor.py": "18b208430804bfa93928b6020a39f443480a5549c006d749c9ba0d8a09bba53b",
@@ -1306,7 +1306,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "b573546c4e54af40a79152f05cf53d4ad8236cf2903f32f87d01435196ecc65c",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "ce847490c2980be08b0fc6c491c120a05c95adee73538b6786c9714eeb658afa",
+    "tools/verify_retention_reader_transition.py": "4feb76e618bdc288c467bb5a8e5d20e78ce2cacd1c80c76559a756f12e3358d0",
     "trusted_subset_contract.py": "6b6aa822af33dd84ac98b737778ebb4b458e23c520bfa4afd19d5cf1018ab3ba",
     "vci_financial_statement_retention.py": "7400b4fda1082ed943c839d3afe1fb166bd7ea1987d1e6ce797f41b348db632d",
     "vn_indicators.py": "0534c23ef3fea6437b60132023feed7f52a7b8dcbf7f3a7fe25abd8fdc1575d5",
@@ -2647,5 +2647,59 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, limits and safeguards are unchanged. Valuation B materializer keyword-only engine invocation correction only. Default-OFF research branch; activation requires separate Owner authorization."
+  },
+  "evf_source_registry_corrective": {
+    "base_commit": "a7e399fa459a3b118809193ae7dcf1971ca2ef00",
+    "predecessor_corrective": "valuation_b_materializer_kwarg_corrective",
+    "scope": "EVF_SOURCE_REGISTRY_STATEMENT_BYTE_ACQUISITION_COMPATIBILITY_PIN_UPDATE_ONLY",
+    "changed_source_paths": [
+      "config/official_source_registry.json",
+      "tools/verify_retention_reader_transition.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "config/official_source_registry.json": "1c792bd9517a54551225ac20f9e568e21e26faf15a808cf43485d234e8091881",
+      "tools/verify_retention_reader_transition.py": "ce847490c2980be08b0fc6c491c120a05c95adee73538b6786c9714eeb658afa"
+    },
+    "active_source_sha256_lf": {
+      "config/official_source_registry.json": "2d4852b70ca341ee1ca52ec1867504e9cf5a8c44c8c405e4b1d34d7bf7de02d0",
+      "tools/verify_retention_reader_transition.py": "4feb76e618bdc288c467bb5a8e5d20e78ce2cacd1c80c76559a756f12e3358d0"
+    },
+    "source_transition": "tests/fixtures/official_source_registry_evf_reviewed_amendment_v1.json",
+    "e4_v2_code_digest": "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, limits and safeguards are unchanged. Exact www.evnfc.vn host admission for audited annual and reviewed interim statement byte acquisition only. Exact reviewed registry and manifest successors retain and verify the acquisition/VSDC predecessors; the verifier pin is updated in this same corrective. No financial-fact, PIT, execution, Daily launch or release authority is granted."
+  },
+  "monday_readiness_hardening_corrective": {
+    "base_commit": "4ff1665d9aec1892c1cf6d6ab46c3d9b3c57984f",
+    "predecessor_corrective": "evf_source_registry_corrective",
+    "scope": "MONDAY_READINESS_HARDENING_COMPATIBILITY_PIN_UPDATE_ONLY",
+    "changed_source_paths": [
+      "stocklookup_core/research/ai_handoff_publication.py",
+      "stocklookup_core/financial/financial_analysis_engine_v2.py",
+      "stocklookup_core/decision/market_close_intelligence.py",
+      "config/daily_path_launchers.json"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/research/ai_handoff_publication.py": "9eab870d83e451566234ebf85c197a2d8664a6e0152d6d56c7468cfb46b37915",
+      "stocklookup_core/financial/financial_analysis_engine_v2.py": "5a61580ad20f8a3d15a63a5a68dc6584f35f53d6278dbc2da18272128fca7eaa",
+      "stocklookup_core/decision/market_close_intelligence.py": "0fb11bccec4ff8bd39083a0d71641055d0e37a09db669e5aad9acf268cdd581d",
+      "config/daily_path_launchers.json": "ef816298665945957cb57246f6f3939e741e11bd99cc92e6bf1f2c115c9ac562"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/research/ai_handoff_publication.py": "f700b1294a56b9d674ced2e87f2c931c8216c71fcaa298e86b94fa7dab8b935a",
+      "stocklookup_core/financial/financial_analysis_engine_v2.py": "564534e83f99601560ce52ab4eb6710a32df1d592df44f883a02b2c6f56c2ee4",
+      "stocklookup_core/decision/market_close_intelligence.py": "ba878edd54fce884c3dfe0d2581761077dc659f348be272844117f29fa1f6070",
+      "config/daily_path_launchers.json": "e4e62e468aa98bcb5e3d0e44446aaf5e3cb9466772c5cf3c1f9e0f030993dae6"
+    },
+    "source_transition": null,
+    "e4_v2_code_digest": "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, IID bounds, physical/commit limits and runtime safeguards are unchanged. Handoff previous-bundle release (no byte change to handoff output), default-OFF B TTM scope/securities guards, additive non-authoritative universe_turnover_proxy, and the reviewed launcher digest for the focused CI selection only. No Daily launch or release authority is granted."
   }
 }
