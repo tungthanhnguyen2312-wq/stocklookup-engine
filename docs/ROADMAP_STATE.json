@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 413,
+    "revision": 414,
     "history": [
       {
         "operation": "INIT",
@@ -11521,6 +11521,17 @@
         "agent": "Claude",
         "observed_head": "67349b1c5aaa768e05b2c7b2985966a4bb9656c6",
         "revision": 413
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "D3_PROVIDER_RESEARCH_VALUATION_20261129",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "c724dfdeba615bc52aa216286d89b88929f651bf",
+        "owner_note": "PR #308 merged db406cd3 by Claude HL (standing authority; Owner D3); pre-merge CI 46229193006 6/6 SUCCESS at exact head c724dfde",
+        "agent": "Claude",
+        "observed_head": "0236bfae2788d5c72cf3f7d28febe4cbc4cdd2ba",
+        "revision": 414
       }
     ],
     "lanes": [
@@ -21032,8 +21043,8 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "c724dfdeba615bc52aa216286d89b88929f651bf",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -21236,6 +21247,14 @@
             "coordinator_head": "67349b1c5aaa768e05b2c7b2985966a4bb9656c6",
             "lane_head": "c724dfdeba615bc52aa216286d89b88929f651bf",
             "owner_note": "Standing HL authority: PR #308 CI fix updates 4 test expectations for intended D3 public redaction/provider isolation"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "D3_PROVIDER_RESEARCH_VALUATION_20261129",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "c724dfdeba615bc52aa216286d89b88929f651bf",
+            "owner_note": "PR #308 merged db406cd3 by Claude HL (standing authority; Owner D3); pre-merge CI 46229193006 6/6 SUCCESS at exact head c724dfde"
           }
         ]
       }
