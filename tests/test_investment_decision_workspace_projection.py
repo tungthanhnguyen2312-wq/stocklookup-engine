@@ -202,13 +202,17 @@ def test_mismatched_lineage_pair_rejected():
 # WORKSPACE_DIAGNOSTIC_TRANSPARENCY_AND_DAILY_DASHBOARD_BINDING_V1
 # ---------------------------------------------------------------------------
 
-def test_method_level_usable_value_survives_workspace_projection():
+def test_method_level_availability_survives_public_workspace_with_number_withheld():
     tickers = ("AAA", "BBB", "CCC", "DDD", "EEE")
     opportunity, decision = real_pair(tickers=tickers, pes={t: 10.0 + i for i, t in enumerate(tickers)})
     out = build_artifacts(opportunity_artifact=opportunity, decision_artifact=decision, requested_at="t")
     diagnostics = out["cards"]["AAA"]["valuation"]["method_diagnostics"]["P/E"]
     assert diagnostics["status"] == "RESEARCH_USABLE"
-    assert diagnostics["value"] == pytest.approx(10.0)
+    assert diagnostics["value"] is None
+    assert diagnostics["distribution_surface"] == "PUBLIC_DASHBOARD"
+    assert diagnostics["distribution_status"] == "STATUS_ONLY"
+    assert diagnostics["distribution_reason"] == "PUBLIC_LEGACY_VALUATION_OR_PRICE_INPUT_RIGHTS_UNVERIFIED"
+    assert opportunity["records"]["AAA"]["valuation"]["applicable_methods"]["P/E"]["value"] == pytest.approx(10.0)
     assert diagnostics["availability_state"] == "AVAILABLE_QUALIFIED"
 
 
@@ -402,7 +406,14 @@ def test_display_metrics_bridge_present_and_never_omits_a_registered_slot():
         assert record["display_state"] in display.DISPLAY_STATES
         # Compact per-ticker shape: label/family/tooltip are static, published once at
         # the artifact's top-level display_metric_catalog, never repeated per ticker.
-        assert set(record) == {"display_state", "value"}
+        if metric_id in {"ebitda", "roe", "roa", "pe_ttm", "pb", "ps_ttm", "ev_sales", "ev_ebitda"}:
+            assert set(record) == {"display_state", "value", "distribution_surface", "distribution_status", "distribution_reason"}
+            assert record["value"] is None
+            assert record["distribution_surface"] == "PUBLIC_DASHBOARD"
+            assert record["distribution_status"] == "STATUS_ONLY"
+            assert record["distribution_reason"] == "PUBLIC_LEGACY_VALUATION_OR_PRICE_INPUT_RIGHTS_UNVERIFIED"
+        else:
+            assert set(record) == {"display_state", "value"}
     assert "display_metric_catalog" in out
     assert set(out["display_metric_catalog"]) == set(display.INVESTOR_METRIC_ORDER)
     assert out["display_metric_catalog"]["ebitda"]["label"] == "EBITDA"

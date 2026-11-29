@@ -97,10 +97,14 @@ def test_pb_research_usable_with_explicit_proxy_limitations_and_peer_context() -
                        "methods": {valuation.PB_CURRENT_RESEARCH: {**method, "value": i + 1}}}
             for i in range(5)}
     peers = valuation.attach_peer_relative(rows)
-    assert peers["T0"]["peer_relative"][valuation.PB_CURRENT_RESEARCH]["status"] == "READY_RESEARCH_ONLY"
+    peer = peers["T0"]["peer_relative"][valuation.PB_CURRENT_RESEARCH]
+    assert peer["status"] == "NOT_COMPARABLE"
+    assert peer["reason"] == "OFFLINE_RESEARCH_ONLY_PEER_ISOLATED"
+    assert peer["peer_count"] == 0 and peer["percentile"] is peer["peer_median"] is None
+    assert peers["T0"]["relative_research_state"] == "ABSOLUTE_RESEARCH_ONLY"
     rows["T4"]["methods"][valuation.PB_CURRENT_RESEARCH]["ttm_compatibility_class"] += ":OTHER_SCOPE"
     separated = valuation.attach_peer_relative(rows)
-    assert separated["T0"]["peer_relative"][valuation.PB_CURRENT_RESEARCH]["status"] == "INSUFFICIENT_PEER_COUNT"
+    assert separated["T0"]["peer_relative"][valuation.PB_CURRENT_RESEARCH] == peer
     dimension = decision_input._valuation(
         {"valuation_methods": {valuation.PB_CURRENT_RESEARCH: method},
          "valuation_context_summary": {"status": "AVAILABLE", "peer_relative_state": "MID_RANGE_VS_PEERS"}},

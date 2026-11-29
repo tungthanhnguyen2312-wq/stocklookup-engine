@@ -774,7 +774,7 @@ METRIC_KEYS = {"market_cap", "P/B_CURRENT_RESEARCH", "P/E_TOTAL_INCLUDING_NCI",
                "P/E", "P/E_TTM", "P/E_REPORTED_PERIOD", "P/S", "P/S_TTM", "P/S_REPORTED_PERIOD",
                "P/B", "EV/EBITDA", "EV/Sales", *NEW_METRICS,
                "pe", "pb", "ps", "eps", "bvps", "ebitda", "enterprise_value", "ev_ebitda", "ev_sales"}
-METRIC_KEYS |= {"pe_ttm", "pb_current_research", "pe_value", "pb_value", "ps_value", "roe", "roa",
+METRIC_KEYS |= {"pe_ttm", "ps_ttm", "pb_current_research", "pe_value", "pb_value", "ps_value", "roe", "roa",
                 "earnings_yield", "ev", "market_cap_vnd", "pe_multiple", "pb_multiple", "ps_multiple",
                 "ev_ebitda_multiple", "pe_supplementary", "peer_percentile", "peer_relative_drivers"}
 STATUS_FIELDS = {"status", "applicability", "availability_state", "blocker_reason_codes",
@@ -855,6 +855,19 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
             return public_method(payload, _key or str(payload.get("method_id") or ""), rights=rights)
         result = {}
         for key, value in payload.items():
+            if key in {"input_artifacts", "output_artifacts", "source_artifacts", "source_artifact_identities"} and isinstance(value, Mapping):
+                # Lineage references are identities, not valuation observations.
+                # Preserve only this exact metadata shape; a body/operand under
+                # an identity-looking key must still pass numeric redaction.
+                fields = {"artifact_identity", "contract_version", "session", "freshness_state"}
+                if all(isinstance(ref, str) or ref is None or (
+                        isinstance(ref, Mapping) and "artifact_identity" in ref
+                        and set(ref) <= fields
+                        and all(v is None or isinstance(v, str) for v in ref.values()))
+                       for ref in value.values()):
+                    import copy
+                    result[key] = copy.deepcopy(value)
+                    continue
             if key == "display_metric_catalog":
                 # Static code-owned labels/families contain no ticker observations.
                 import copy

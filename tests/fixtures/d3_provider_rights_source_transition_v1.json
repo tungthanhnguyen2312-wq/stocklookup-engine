@@ -37,7 +37,7 @@
     "stocklookup_core/valuation/current_research_valuation_context.py": {
       "archive": "tests/fixtures/d3_provider_rights_v1_sources/stocklookup_core__valuation__current_research_valuation_context.py.txt",
       "prior_sha256_lf": "e143849fdcad561f80cf65d6f7da23ed1fd334f0bf0e966fa57c1edb7d092c57",
-      "active_sha256_lf": "8c33551f6a2560616f470084521060e2e1187ac25c3eeeea5ec2373ecc268411"
+      "active_sha256_lf": "a6364bfab101125353656025064254a6337a958f7085c1cbd5e8c1ce817ca682"
     },
     "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": {
       "archive": "tests/fixtures/d3_provider_rights_v1_sources/stocklookup_core__valuation__market_wide_current_valuation_input_scaleout.py.txt",

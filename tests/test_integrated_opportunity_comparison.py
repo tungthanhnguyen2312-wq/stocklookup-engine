@@ -115,7 +115,10 @@ def test_selected_evidence_survives_action_center_workspace_and_packet_without_p
     op = {"contract_version":"opportunity_context/v1","artifact_identity":"op:fixture","as_of_session":SESSION,"records":{t:{} for t in product["records"]}}
     dec = {"contract_version":"security_decision_context/v1","source_artifacts":{"opportunity_context":"op:fixture"},"as_of_session":SESSION,"records":{t:{} for t in product["records"]}}
     view = workspace.build_artifacts(opportunity_artifact=op,decision_artifact=dec,integrated_decision_artifact=product,requested_at="retained",selected_opportunity_comparison=expected)
-    assert view["selected_opportunity_comparison"] == expected
+    from stocklookup_core.valuation.provider_research_valuation import project_surface
+    assert view["selected_opportunity_comparison"] == project_surface(expected)
+    assert new["selected_opportunity_comparison"] == expected  # private source stays intact
+    assert view["selected_opportunity_comparison"]["source_artifact_identities"] == expected["source_artifact_identities"]
 
 
 def test_comparison_identity_protects_ai_and_human_delivery():
