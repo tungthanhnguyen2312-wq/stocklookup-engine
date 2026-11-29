@@ -200,7 +200,8 @@ def test_public_strips_legacy_and_new_values_operands_peers_and_formatted_aliase
     assert public["close"] == 5000
     assert public["valuation"]["pe_value"] is None
     assert public["valuation"]["summary"] is None
-    for metric, item in public["valuation"]["method_diagnostics"].items():
+    for metric in methods:
+        item = public["valuation"]["method_diagnostics"][metric]
         assert item["value"] is None, metric
         assert "numerator_value_vnd" not in item and "peer_relative" not in item
     assert public["valuation"]["method_diagnostics"]["P/B_CURRENT_RESEARCH"]["freshness"] == {"period_age_days": 20}
@@ -238,7 +239,7 @@ def test_private_projection_checks_target_surface_and_keeps_all_labels():
     assert private["EPS"]["value"] == 10
     assert private["EPS"]["distribution_surface"] == "PRIVATE_AI_HANDOFF"
     for key in d3.METHOD_FIELDS:
-        if key != "distribution_surface":
+        if key != "distribution_surface" and key in methods["EPS"]:
             assert private["EPS"][key] == methods["EPS"][key]
     args["rights"]["grants"][0]["surfaces"]["PRIVATE_CONSUMER"] = "DENY"
     denied = d3.project_surface(methods, "PRIVATE_CONSUMER", rights=args["rights"])
@@ -290,3 +291,483 @@ def test_publisher_projects_legacy_assets_without_changing_source(tmp_path, file
     assert "1.2" not in public
     assert "5000" in public
     assert source.read_text(encoding="utf-8") == content
+
+
+def retained_shape_case():
+    """Synthetic values in the real semantic-envelope shape; never source evidence."""
+    args = case()
+    for row in args["rows"]:
+        row["statement_family"] = ("balance_sheet" if row["period_semantic_state"] == "POINT_IN_TIME_BALANCE_SHEET"
+                                   else "income_statement")
+        row["monetary_basis"] = {}
+        row["retrieval_or_observation_timestamp"] = row.pop("knowledge_available_at")
+        row.pop("knowledge_time_basis")
+        row.update(timestamp_root_cause=None, metadata_missing={"timestamp": False})
+    return args
+
+
+def pinned_verdict():
+    from pathlib import Path
+    from stocklookup_core.financial.provider_financial_monetary_basis_verdict import resolve
+    return resolve(Path(__file__).resolve().parents[1])
+
+
+def test_pinned_vci_balance_proof_and_retained_acquisition_time_unblock_bvps_only():
+    args = retained_shape_case()
+    original = deepcopy(args)
+    args["semantic_basis_verdict"] = pinned_verdict()
+    result = d3.evaluate(**args)
+    assert result["BVPS"]["value"] == 50
+    assert result["P/B"]["value"] == 2
+    assert result["EPS"]["value"] is None  # income has no shape proof
+    assert "NCI_NOT_DEDUCTED" in result["BVPS"]["labels"]
+    ref = result["BVPS"]["source_fact_refs"][0]
+    assert ref["monetary_basis_source"].endswith(":VCI:balance_sheet")
+    assert result["BVPS"]["freshness"]["knowledge_available_at"] == "2026-01-01T10:00:00+07:00"
+    assert args["rows"] == original["rows"]
+
+
+def test_verdict_tamper_and_other_provider_never_borrow_vci_units():
+    args = retained_shape_case()
+    verdict = pinned_verdict()
+    verdict["semantic_basis_registry"]["contracts"]["VCI:balance_sheet"]["multiplier_to_vnd"] = 1000000
+    args["semantic_basis_verdict"] = verdict
+    assert d3.evaluate(**args)["BVPS"]["value"] is None
+    args["semantic_basis_verdict"] = pinned_verdict()
+    args["rights"]["grants"][0]["provider"] = "KBS"
+    for row in args["rows"]:
+        row["source_lineage"]["provider"] = "KBS"
+    assert d3.evaluate(**args)["BVPS"]["value"] is None
+
+
+@pytest.mark.parametrize("difference", ["ticker", "period_end", "native_period_label", "statement_family", "source_sha256", "source_file", "provider"])
+def test_scope_transport_requires_exact_payload_statement_period(difference):
+    row = retained_shape_case()["rows"][1]
+    row["native_period_label"] = "2025-Q4"
+    donor = deepcopy(row)
+    donor["source_lineage"]["fact_id"] = "synthetic_scope_donor"
+    row["statement_scope"] = "unknown"
+    if difference in {"source_sha256", "source_file", "provider"}:
+        donor["source_lineage"][difference] = "different"
+    else:
+        donor[difference] = "different"
+    assert d3.prepare_rows([row, donor], pinned_verdict())[0]["statement_scope"] == "unknown"
+
+
+def test_scope_transport_provenance_and_conflicts_without_zero_nci_inference():
+    row = retained_shape_case()["rows"][1]
+    donor = deepcopy(row)
+    donor["source_lineage"]["fact_id"] = "synthetic_scope_donor"
+    row["statement_scope"] = "unknown"
+    prepared = d3.prepare_rows([row, donor], pinned_verdict())[0]
+    assert prepared["statement_scope"] == "consolidated"
+    assert prepared["scope_evidence"]["source_fact_refs"][0]["fact_id"] == "synthetic_scope_donor"
+    assert d3.prepare_rows([row], pinned_verdict())[0]["statement_scope"] == "unknown"
+    conflicting = deepcopy(donor)
+    conflicting["statement_scope"] = "separate"
+    prepared = d3.prepare_rows([row, donor, conflicting], pinned_verdict())[0]
+    assert "PROVIDER_SCOPE_CONFLICT" in prepared["blocker_reason_codes"]
+
+
+@pytest.mark.parametrize("change", [
+    {"metadata_missing": {"timestamp": True}}, {"timestamp_root_cause": "MISSING"},
+    {"retrieval_or_observation_timestamp": None}, {"lineage_complete": False},
+])
+def test_acquisition_time_transport_requires_retained_metadata(change):
+    row = retained_shape_case()["rows"][1]
+    row.update(change)
+    assert "knowledge_available_at" not in d3.prepare_rows([row], pinned_verdict())[0]
+
+
+def test_transported_time_still_rejects_future_and_naive_observations():
+    args = retained_shape_case()
+    args["semantic_basis_verdict"] = pinned_verdict()
+    for timestamp, code in [("2027-01-01T00:00:00+07:00", "PROVIDER_INPUT_AFTER_DECISION_SESSION"),
+                            ("2026-01-01", "PROVIDER_FRESHNESS_OR_KNOWLEDGE_TIME_UNRESOLVED")]:
+        for row in args["rows"]:
+            row["retrieval_or_observation_timestamp"] = timestamp
+        assert code in d3.evaluate(**args)["BVPS"]["blocker_reason_codes"]
+
+
+def test_annual_label_is_accepted_only_with_annual_duration_and_consistent_year():
+    args = case()
+    assert d3.evaluate(**args)["P/E"]["value"] == 10
+    args["rows"][0]["native_period_label"] = "2024"
+    assert "PROVIDER_REPORTING_PERIOD_CONFLICT" in d3.evaluate(**args)["P/E"]["blocker_reason_codes"]
+    args["rows"][0].update(native_period_label="2025", period_start="2025-10-01")
+    assert "PROVIDER_PERIOD_DURATION_CONFLICT" in d3.evaluate(**args)["P/E"]["blocker_reason_codes"]
+
+
+def test_quarter_parent_is_never_fabricated_into_annual_or_ttm():
+    args = case()
+    for row in args["rows"]:
+        row["native_period_label"] = "2025-Q4"
+        if row["period_semantic_state"] == "ANNUAL":
+            row.update(period_semantic_state="STANDALONE_QUARTER", period_start="2025-10-01")
+    result = d3.evaluate(**args)
+    assert result["EPS"]["value"] == 10
+    for method, duration in [("P/E", "ANNUAL"), ("P/E_TTM", "TTM")]:
+        assert result[method]["value"] is None
+        expected = ("PROVIDER_REQUIRED_PERIOD_NOT_AVAILABLE:ANNUAL" if duration == "ANNUAL"
+                    else "PROVIDER_TTM_FOUR_QUALIFIED_STANDALONE_QUARTERS_REQUIRED")
+        assert expected in result[method]["blocker_reason_codes"]
+
+
+def test_parent_aliases_are_explicit_and_total_profit_is_excluded():
+    for alias in d3.PARENT:
+        args = case()
+        args["rows"][0]["canonical_metric"] = alias
+        args["rights"]["grants"][0]["canonical_fields"].append(alias)
+        assert d3.evaluate(**args)["P/E"]["value"] == 10
+    args = case()
+    args["rows"][0]["canonical_metric"] = "net_income"
+    assert d3.evaluate(**args)["P/E"]["value"] is None
+
+
+def test_not_applicable_is_preserved_and_repaired_entity_has_no_stale_blocker():
+    args = case()
+    methods = {"P/B": {"status": "NOT_APPLICABLE", "value": None, "blocker_reason_codes": ["SECTOR_ENTITY_METHOD_NOT_SUPPORTED"]}}
+    before = deepcopy(methods)
+    d3.apply(methods, **args)
+    assert methods["P/B"] == before["P/B"]
+    args["rights"] = {}
+    methods = {"P/E": {"status": "INPUT_BLOCKED", "value": None, "blocker_reason_codes": [
+        "ENTITY_CLASS_UNRESOLVED", "PROVIDER_RESEARCH_NOT_AUTHORIZED_FOR_ABSOLUTE_VALUATION_INPUTS"]}}
+    d3.apply(methods, **args)
+    assert "ENTITY_CLASS_UNRESOLVED" not in methods["P/E"]["blocker_reason_codes"]
+    from stocklookup_core.evidence.entity_classification_contract import resolve_current_research_entity_applicability
+    resolved = resolve_current_research_entity_applicability(["A32", "SYNTHETIC_UNCLASSIFIED"])["records"]
+    assert resolved["A32"]["entity_class"] == "corporate"
+    assert resolved["SYNTHETIC_UNCLASSIFIED"]["entity_class"] == "unknown"
+
+
+def composed_debt_case():
+    args = retained_shape_case()
+    debt = next(r for r in args["rows"] if r["canonical_metric"] == "total_interest_bearing_debt")
+    for field, amount, observation in [("short_term_interest_bearing_debt", 70, "short-observation"),
+                                        ("long_term_interest_bearing_debt", 130, "long-observation")]:
+        part = deepcopy(debt)
+        part.update(canonical_metric=field, reported_value=amount)
+        part["source_lineage"].update(fact_id=field, source_observation_ids=[observation])
+        args["rows"].append(part)
+    debt["source_lineage"].update(provider=None, source_sha256=None, source_file=None,
+                                  source_observation_ids=["short-observation", "long-observation"])
+    debt.update(lineage_complete=False, missing_lineage_fields=["provider", "source_sha256", "source_file"],
+                blocker_reason_codes=["FINANCIAL_REVIEW_LINEAGE_INCOMPLETE"],
+                retrieval_or_observation_timestamp=None, timestamp_root_cause="G_RAW_OBSERVATION_MISSING_SCRAPED_AT_COLUMN",
+                metadata_missing={"timestamp": True})
+    args["semantic_basis_verdict"] = pinned_verdict()
+    return args
+
+
+def test_composed_debt_lineage_repaired_only_from_exact_retained_operands():
+    args = composed_debt_case()
+    original = deepcopy(args["rows"])
+    result = d3.evaluate(**args)
+    assert result["EV"]["value"] == 1150
+    assert result["EV"]["status"] == "RESEARCH_USABLE"
+    assert "TOTAL_DEBT_RETAINED_COMPONENTS_RECONCILED" in result["EV"]["labels"]
+    refs = result["EV"]["source_fact_refs"][0]["component_fact_refs"]
+    assert {r["fact_id"] for r in refs} == d3.DEBT_COMPONENTS
+    assert args["rows"] == original
+    assert d3.project_surface(result)["EV"]["value"] is None
+
+
+@pytest.mark.parametrize("mismatch", ["sum", "observation_id", "source_sha256", "period", "scope", "timestamp", "conflict", "missing_operand", "duplicate_operand"])
+def test_composed_debt_cannot_be_reconstructed_from_near_matches(mismatch):
+    args = composed_debt_case()
+    short = next(r for r in args["rows"] if r["canonical_metric"] == "short_term_interest_bearing_debt")
+    if mismatch == "sum":
+        short["reported_value"] += 1
+    elif mismatch == "observation_id":
+        short["source_lineage"]["source_observation_ids"] = ["different"]
+    elif mismatch == "source_sha256":
+        short["source_lineage"]["source_sha256"] = "different"
+    elif mismatch == "period":
+        short["period_end"] = "2025-09-30"
+    elif mismatch == "scope":
+        short["statement_scope"] = "standalone"
+    elif mismatch == "timestamp":
+        short["retrieval_or_observation_timestamp"] = "2026-01-02T10:00:00+07:00"
+    elif mismatch == "conflict":
+        short["source_conflicts"] = ["SYNTHETIC_CONFLICT"]
+    elif mismatch == "missing_operand":
+        args["rows"].remove(short)
+    else:
+        args["rows"].append(deepcopy(short))
+    result = d3.evaluate(**args)["EV"]
+    assert result["value"] is None
+    assert "PROVIDER_DERIVED_COMPONENT_LINEAGE_UNRESOLVED" in result["blocker_reason_codes"]
+
+
+def ttm_case(*, ytd=False, weighted=False):
+    import calendar
+    args = case()
+    template = args["rows"][0]
+    args["rows"] = [r for r in args["rows"] if r["canonical_metric"] not in d3.PARENT]
+    args["share"]["observation_date"] = "2026-01-01"
+    for q, amount in enumerate((10, 20, 30, 40), 1):
+        row = deepcopy(template)
+        row.update(native_period_label=f"2025-Q{q}", period_end=f"2025-{q * 3:02d}-{calendar.monthrange(2025, q * 3)[1]}",
+                   period_start=f"2025-{1 if ytd else q * 3 - 2:02d}-01", statement_family="income_statement",
+                   period_semantic_state="YTD_CUMULATIVE_INTERIM" if ytd else "STANDALONE_QUARTER",
+                   reported_value=sum((10, 20, 30, 40)[:q]) if ytd else amount)
+        row["source_lineage"].update(fact_id=f"profit-Q{q}", raw_item_id="attributable_to_parent_company")
+        if ytd:
+            row.update(reported_cumulative_state="cumulative_ytd", period_semantic_method="SYNTHETIC_EXPLICIT_YTD",
+                       period_semantic_evidence={"source_sha256": "a" * 64, "provider_label": "year-to-date"})
+        args["rows"].append(row)
+        if weighted:
+            wa = deepcopy(row)
+            wa.update(canonical_metric=d3.WEIGHTED_SHARES, reported_value=5 + q,
+                      period_start=f"2025-{q * 3 - 2:02d}-01", period_semantic_state="STANDALONE_QUARTER",
+                      unit="shares", share_basis="weighted_average_basic", share_adjustment_basis="SYNTHETIC_COMPARABLE_2025",
+                      basic_earnings_parent_profit_reconciled=True)
+            wa["source_lineage"].update(fact_id=f"weighted-Q{q}", raw_item_id="weighted_average_basic_shares")
+            args["rows"].append(wa)
+    args["rights"]["grants"][0]["canonical_fields"].append(d3.WEIGHTED_SHARES)
+    return args
+
+
+@pytest.mark.parametrize("ytd", [False, True])
+def test_four_standalone_quarters_or_proven_ytd_and_distinct_eps(ytd):
+    args = ttm_case(ytd=ytd, weighted=True)
+    result = d3.evaluate(**args)
+    days = [90, 91, 92, 92]
+    weighted = sum(d * s for d, s in zip(days, (6, 7, 8, 9))) / 365
+    expected = {"P/E_TTM": 10, "EPS_TTM_PROXY_CURRENT_SHARES": 10,
+                "EPS_TTM_WEIGHTED_AVG": 100 / weighted, "earnings_yield_TTM": .1, "ROE_TTM": .2, "ROA_TTM": .1}
+    for metric, value in expected.items():
+        item = result[metric]
+        assert item["value"] == pytest.approx(value), item
+        assert item["method"] == d3.TTM_METHOD
+        assert item["quarters_used"] == [f"2025-Q{q}" for q in range(1, 5)]
+        assert item["quarter_vintages"] and item["source_fact_refs"]
+        assert set(d3.LABELS) <= set(item["labels"])
+        assert item["freshness"]["maximum_latest_completed_quarter_lag"] == 4
+        assert d3.project_surface(result)[metric]["value"] is None
+    assert result["P/E_TTM"]["eps_basis"] == "EPS_TTM_PROXY_CURRENT_SHARES"
+    assert result["EPS_TTM_PROXY_CURRENT_SHARES"]["display_label"] == "earnings per current share proxy"
+    assert result["EPS_TTM_PROXY_CURRENT_SHARES"]["share_basis_date"] == "2026-01-01"
+    assert result["EPS_TTM_WEIGHTED_AVG"]["share_basis_label"] == "WEIGHTED_AVERAGE_BASIC"
+    assert "EPS_TTM" not in result
+    assert result["P/E"]["value"] is None  # no annual denominator invented
+
+
+@pytest.mark.parametrize("failure,code", [
+    ("gap", "PROVIDER_TTM_QUARTER_GAP"),
+    ("scope", "PROVIDER_TTM_SCOPE_BASIS_OR_PARENT_IDENTITY_MISMATCH"),
+    ("scale", "PROVIDER_TTM_SCOPE_BASIS_OR_PARENT_IDENTITY_MISMATCH"),
+    ("period", "PROVIDER_PERIOD_DURATION_CONFLICT"),
+    ("ca", "PROVIDER_TTM_CORPORATE_ACTION_OR_PERIOD_COMPARABILITY_UNRESOLVED"),
+    ("fiscal", "PROVIDER_TTM_CORPORATE_ACTION_OR_PERIOD_COMPARABILITY_UNRESOLVED"),
+    ("stale", "PROVIDER_FINANCIAL_PERIOD_STALE"),
+    ("future", "PROVIDER_INPUT_AFTER_DECISION_SESSION"),
+    ("vintage", "PROVIDER_TTM_VINTAGE_UNRESOLVED"),
+    ("restatement", "PROVIDER_TTM_RESTATEMENT_CONFLICT"),
+])
+def test_ttm_fail_closed(failure, code):
+    args = ttm_case()
+    row = next(r for r in args["rows"] if r["canonical_metric"] in d3.PARENT)
+    if failure == "gap":
+        args["rows"].remove(row)
+    elif failure == "scope":
+        row["statement_scope"] = "separate"
+    elif failure == "scale":
+        row["monetary_basis"] = {**row["monetary_basis"], "multiplier_to_vnd": 1000}
+    elif failure == "period":
+        row["period_start"] = "2025-02-01"
+    elif failure == "ca":
+        row["corporate_action_conflict"] = True
+    elif failure == "fiscal":
+        row["fiscal_year_change"] = True
+    elif failure == "stale":
+        args["session"] = "2027-02-01"
+    elif failure == "future":
+        row["knowledge_available_at"] = "2027-01-01T00:00:00+07:00"
+    elif failure == "vintage":
+        row.pop("knowledge_available_at")
+    else:
+        args["rows"].append({**row, "reported_value": 999})
+    item = d3.evaluate(**args)["P/E_TTM"]
+    assert item["value"] is None
+    assert code in item["blocker_reason_codes"]
+
+
+def test_ttm_latest_restatement_wins_without_fallback_or_order_dependence():
+    args = ttm_case()
+    row = next(r for r in args["rows"] if r["canonical_metric"] in d3.PARENT)
+    revised = deepcopy(row)
+    revised.update(reported_value=15, knowledge_available_at="2026-01-02T10:00:00+07:00")
+    args["rows"].append(revised)
+    first = d3.evaluate(**args)
+    assert first["P/E_TTM"]["value"] == pytest.approx(1000 / 105)
+    assert first["P/E_TTM"]["quarter_vintages"][0]["vintage"] == revised["knowledge_available_at"]
+    args["rows"].reverse()
+    assert d3.evaluate(**args) == first
+    revised["monetary_basis"] = {}
+    assert d3.evaluate(**args)["P/E_TTM"]["value"] is None
+
+
+@pytest.mark.parametrize("failure", ["label", "identity", "snapshot"])
+def test_ytd_differencing_needs_explicit_identity_and_compatible_vintage(failure):
+    args = ttm_case(ytd=True)
+    row = [r for r in args["rows"] if r["canonical_metric"] in d3.PARENT][1]
+    if failure == "label":
+        row.pop("reported_cumulative_state")
+    elif failure == "identity":
+        row["period_semantic_evidence"] = {}
+    else:
+        row["source_lineage"]["source_file"] = "DIFFERENT_SNAPSHOT"
+    assert d3.evaluate(**args)["P/E_TTM"]["value"] is None
+
+
+@pytest.mark.parametrize("entity,raw", [("bank", "net_profit_atttributable_to_the_equity_holders_of_the_bank"),
+    ("securities", "profit_after_tax_for_shareholders_of_the_parents_company"),
+    ("finance_company", "net_profit_attributable_to_the_equity_holders_of_the_bank")])
+def test_ttm_sector_parent_line_must_match_own_form(entity, raw):
+    args = ttm_case()
+    args["entity"] = entity
+    assert "PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED:" + entity in d3.evaluate(**args)["P/E_TTM"]["blocker_reason_codes"]
+    for row in args["rows"]:
+        if row["canonical_metric"] in d3.PARENT:
+            row["source_lineage"]["raw_item_id"] = raw
+    assert d3.evaluate(**args)["P/E_TTM"]["value"] == 10
+
+
+@pytest.mark.parametrize("failure", ["missing", "ytd", "unit", "basis", "adjustment", "earnings", "period", "date"])
+def test_weighted_average_eps_cannot_use_current_or_unproven_shares(failure):
+    args = ttm_case(weighted=True)
+    row = next(r for r in args["rows"] if r["canonical_metric"] == d3.WEIGHTED_SHARES)
+    if failure == "missing":
+        args["rows"].remove(row)
+    elif failure == "ytd":
+        row["period_semantic_state"] = "YEAR_TO_DATE"
+    elif failure == "unit":
+        row["unit"] = "unknown"
+    elif failure == "basis":
+        row["share_basis"] = "current"
+    elif failure == "adjustment":
+        row["share_adjustment_basis"] = "DIFFERENT"
+    elif failure == "earnings":
+        row["basic_earnings_parent_profit_reconciled"] = False
+    elif failure == "period":
+        row["period_end"] = "2025-03-30"
+    else:
+        row["knowledge_available_at"] = "2027-01-01T00:00:00+07:00"
+    result = d3.evaluate(**args)
+    assert result["EPS_TTM_PROXY_CURRENT_SHARES"]["value"] == 10
+    assert result["EPS_TTM_WEIGHTED_AVG"]["value"] is None
+    assert "WEIGHTED_AVERAGE_SHARES_UNAVAILABLE" in result["EPS_TTM_WEIGHTED_AVG"]["blocker_reason_codes"]
+
+
+def test_ttm_precedence_private_projection_and_share_ca_gate():
+    args = ttm_case(weighted=True)
+    methods = {"P/E_TTM": {"status": "RESEARCH_USABLE", "value": 7, "evidence_tier": "D2"},
+               "EPS_TTM_WEIGHTED_AVG": {"status": "READY", "value": 12, "tier": "QUALIFIED_OFFICIAL"}}
+    before = deepcopy(methods)
+    d3.apply(methods, **args)
+    assert all(methods[k] == v for k, v in before.items())
+    args["share"]["research_proxy_eligible"] = False
+    result = d3.evaluate(**args)
+    assert result["EPS_TTM_PROXY_CURRENT_SHARES"]["value"] is None
+    assert result["EPS_TTM_WEIGHTED_AVG"]["value"] is not None
+    row = owner.evaluate_ticker_valuation(ticker="TEST", feature_record=None,
+        valuation_record={"entity_class": "corporate", "share_basis_input": args["share"], "metrics": {"market_cap": args["market_cap"]}},
+        decision_session=args["session"], provider_financial_rows=args["rows"], provider_valuation_rights=args["rights"])
+    axis = owner.valuation_axis(ticker="TEST", decision_session=args["session"], valuation_artifact=None,
+        feature_store=None, row=row, freshness={"freshness_status": "CURRENT"})
+    cockpit = _valuation_view({"valuation": axis})
+    for metric in ("P/E_TTM", "EPS_TTM_WEIGHTED_AVG", "ROE_TTM"):
+        for key in d3.METHOD_FIELDS:
+            if key in row["methods"][metric]:
+                assert cockpit["method_diagnostics"][metric][key] == row["methods"][metric][key]
+
+
+def test_later_failed_parent_vintage_survives_materializer_filter():
+    args = ttm_case()
+    row = deepcopy(next(r for r in args["rows"] if r["canonical_metric"] in d3.PARENT))
+    row.update(source_status="conflicted", source_conflicts=["SYNTHETIC_RESTATEMENT_CONFLICT"],
+               knowledge_available_at="2026-01-03T10:00:00+07:00")
+    args["rows"].append(row)
+    args["rows"] = [r for r in args["rows"] if d3.retain_candidate(r)]
+    assert d3.evaluate(**args)["P/E_TTM"]["value"] is None
+    assert d3.retain_candidate(row)
+    row["canonical_metric"] = "revenue"
+    assert not d3.retain_candidate(row)
+
+
+def test_sector_ttm_old_unimplemented_na_becomes_specific_input_blocker():
+    args = ttm_case()
+    args["entity"] = "finance_company"
+    methods = {"P/E_TTM": {"status": "NOT_APPLICABLE", "value": None,
+                           "blocker_reason_codes": ["SECTOR_ENTITY_METHOD_NOT_SUPPORTED"]}}
+    d3.apply(methods, **args)
+    assert methods["P/E_TTM"]["status"] == "INPUT_BLOCKED"
+    assert "PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED:finance_company" in methods["P/E_TTM"]["blocker_reason_codes"]
+    official = {"P/E_TTM": {"status": "NOT_APPLICABLE", "tier": "QUALIFIED_OFFICIAL", "value": None,
+                            "blocker_reason_codes": ["SECTOR_ENTITY_METHOD_NOT_SUPPORTED"]}}
+    before = deepcopy(official)
+    d3.apply(official, **args)
+    assert official["P/E_TTM"] == before["P/E_TTM"]
+
+
+def test_ttm_latest_quarter_freshness_boundary_and_previous_year_bridge():
+    args = ttm_case()
+    args["session"] = "2026-12-30"  # session quarter minus latest = 4
+    assert d3.evaluate(**args)["P/E_TTM"]["value"] == 10
+    args["session"] = "2027-01-01"
+    assert "PROVIDER_FINANCIAL_PERIOD_STALE" in d3.evaluate(**args)["P/E_TTM"]["blocker_reason_codes"]
+    args = ttm_case()
+    parents = [r for r in args["rows"] if r["canonical_metric"] in d3.PARENT]
+    parents[0].update(native_period_label="2024-Q4", period_start="2024-10-01", period_end="2024-12-31")
+    parents[3].update(native_period_label="2025-Q1", period_start="2025-01-01", period_end="2025-03-31")
+    assert d3.evaluate(**args)["P/E_TTM"]["quarters_used"] == ["2024-Q4", "2025-Q1", "2025-Q2", "2025-Q3"]
+
+
+def test_ytd_window_requires_preceding_operand_but_standalone_does_not():
+    import calendar
+    args = ttm_case(ytd=True)
+    template = deepcopy(next(r for r in args["rows"] if r["canonical_metric"] in d3.PARENT))
+    next_q = deepcopy(template)
+    next_q.update(native_period_label="2026-Q1", period_start="2026-01-01", period_end="2026-03-31", reported_value=5)
+    args["rows"].append(next_q)
+    args["session"] = "2026-05-01"
+    assert d3.evaluate(**args)["P/E_TTM"]["value"] == pytest.approx(1000 / 95)
+    args["rows"] = [r for r in args["rows"] if r.get("native_period_label") != "2025-Q1"]
+    assert "PROVIDER_TTM_YTD_PREDECESSOR_UNAVAILABLE" in d3.evaluate(**args)["P/E_TTM"]["blocker_reason_codes"]
+    for row in args["rows"]:
+        if row["canonical_metric"] in d3.PARENT:
+            year, q = map(int, row["native_period_label"].split("-Q"))
+            row.update(period_semantic_state="STANDALONE_QUARTER", period_start=f"{year}-{q*3-2:02d}-01", reported_value=10)
+    assert d3.evaluate(**args)["P/E_TTM"]["value"] == 25
+
+
+def test_ttm_negative_profit_is_not_positive_pe_but_yield_and_eps_survive():
+    args = ttm_case()
+    for row in args["rows"]:
+        if row["canonical_metric"] in d3.PARENT:
+            row["reported_value"] = -10
+    result = d3.evaluate(**args)
+    assert result["P/E_TTM"]["value"] is None
+    assert result["earnings_yield_TTM"]["value"] == -.04
+    assert result["EPS_TTM_PROXY_CURRENT_SHARES"]["value"] == -4
+
+
+def test_empty_provider_materializer_methods_always_have_status():
+    import canonical_daily_financial_v2_materialization as materializer
+    args = case()
+    result = materializer.build_evaluated_valuation_artifact(
+        engine_artifact={"artifact_identity": "SYNTHETIC", "records": {}},
+        raw_valuation_artifact={"records": {"TEST": {"entity_class": "corporate",
+            "share_basis_input": args["share"], "metrics": {"market_cap": args["market_cap"]}}}},
+        product_tickers=["TEST"], requested_at="2026-02-01T00:00:00+07:00",
+        official_financial_facts=[], semantic_rows=[], decision_session=args["session"])
+    assert all("status" in item for item in result["records"]["TEST"]["methods"].values())
+
+
+def test_ttm_knowledge_clock_compares_instants_across_offsets():
+    args = ttm_case()
+    parents = [r for r in args["rows"] if r["canonical_metric"] in d3.PARENT]
+    parents[0]["knowledge_available_at"] = "2026-01-01T04:00:00+00:00"
+    assert d3.evaluate(**args)["P/E_TTM"]["freshness"]["knowledge_available_at"] == "2026-01-01T04:00:00+00:00"

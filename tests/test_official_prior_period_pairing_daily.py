@@ -232,7 +232,9 @@ def test_active_coupled_digest_refuses_both_prior_declared_and_main_receipts():
     assert parent_pe["previous_e4_v2_digest"] == direction["active_e4_v2_digest"]
     d3_rights = json.loads((ROOT / "tests/fixtures/d3_provider_rights_source_transition_v1.json").read_bytes())
     assert d3_rights["previous_e4_v2_digest"] == parent_pe["active_e4_v2_digest"]
-    assert live["code_digest"] == d3_rights["active_e4_v2_digest"]
+    pe_unblock = json.loads((ROOT / "tests/fixtures/pe_unblock_provider_ttm_source_transition_v1.json").read_bytes())
+    assert pe_unblock["previous_e4_v2_digest"] == d3_rights["active_e4_v2_digest"]
+    assert live["code_digest"] == pe_unblock["active_e4_v2_digest"]
     for old in (row["prior_declared_e4_v2_digest"], row["base_live_e4_v2_digest"], row["active_e4_v2_digest"],
                 feedback_io["active_e4_v2_digest"], retry["active_e4_v2_digest"]):
         assert old != live["code_digest"]

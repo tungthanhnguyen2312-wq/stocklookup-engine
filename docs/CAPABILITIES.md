@@ -50,12 +50,23 @@ Price/flow corrective: current-research, non-voting; local checkpoint only ([qua
 
 ## A. Market evidence and calendar
 
-D3 provider research valuation: `EXPERIMENTAL / NON_VOTING / OFFLINE_ONLY` DEV
-implementation under the [valuation contract](current_state_relative_valuation_contract.md#d3-provider-research-valuation).
+D3 provider research valuation is live per the HL's delegated task; this TTM follow-up
+is `EXPERIMENTAL / NON_VOTING / OFFLINE_ONLY` DEV work under the
+[valuation contract](current_state_relative_valuation_contract.md#d3-provider-research-valuation).
 Eligible provider fields can supply current research after official/D2 methods;
 HL D5 grants/public filters are encoded: VCI/KBS private research; public status-only;
-Vietstock CLOSED. The 27/11 tail replay adds no usable values; review-access/test-workspace
-guards block independent acceptance. No VALUE/ranking/PIT use or release claim.
+Vietstock CLOSED. The [metadata follow-up replay](internal/PE_UNBLOCK_20261129.md) raises
+27/11 private P/B research 6 -> 327, BVPS 0 -> 415 and EV 0 -> 333; the resumed TTM
+replay preserves those gains, with P/E and both distinct EPS TTM metrics still 0/1,683.
+It reuses the accepted VCI balance-sheet proof and exact borrowing-operand lineage;
+Four-quarter parent TTM, explicit YTD identity, vintage/freshness/sector checks and
+separate current-share / weighted-average EPS are implemented; retained flow proof
+and weighted-average shares remain missing. Two replays are byte-identical; focused
+tests pass (419, with one platform skip and two explicit environment/evidence exclusions)
+under the HL-approved empty-home isolation. The seven-pin PE compatibility successor
+follows D3 and preserves historical E4; fresh replay awaits its retained-evidence root.
+The four old legacy-failure claims pass on clean D3 main and this branch.
+No VALUE/ranking/PIT use or release claim.
 
 Phase C (2026-10-06): record-wise IID hashing, borrowed binding leaves, bounded delivery encoding, full-hash 7-axis velocity, record-bounded T0/observer hashing/emission, immutable publication/reuse. Held-live heavy peak 4.03 GiB private; separate Owner completion/handoff 5.51 GiB (< 7-GiB limit). `RESIDUAL_PEAK_CORRECTIVE_READY`; no authority promotion or Daily launch; disk admission mandatory ([evidence](internal/PHASE_C_WHOLE_PIPELINE_RESOURCE_CLOSEOUT_20261006.md)).
 
