@@ -59,4 +59,4 @@ single excused optional import.
 
 Admitted at the exact starting HEAD `9174d2b` before any source edit. Local closeout
 checkpoint `171d14b2b7f483dbb7433cfd0cee8cc6a6d10384`: `LOCAL_IMPLEMENTATION_COMPLETE_NOT_PROMOTED`.
-Hosted Linux CI and the Owner merge decision remain release gates; no successor is admitted.
+Hosted Linux CI and HL exact-head merge review under the standing delegation remain release gates ([AI_RULES](AI_RULES.md)); this historical acceptance admits no successor.

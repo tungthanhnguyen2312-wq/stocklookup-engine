@@ -396,12 +396,15 @@ its initial-journal and protected-source transition paths need lease expansion.
 This migration does not admit any new document or expand existing authority.
 
 
-## Valuation Integration B (HL-20261127-CDX-45, default OFF)
+## Valuation Integration B (HL-20261127-CDX-45; D4 ON as of 2026-11-29)
 
-The frozen `config/dual_reader_ttm_research_config.json` ships with `enabled: false`.
-OFF performs no retained-landing reads and preserves the pre-B valuation and AI
-projection bytes. Activation and release authority remain NOT_GRANTED; a separate
-Owner decision and reviewed config/pin change are required.
+The original implementation default was OFF. Owner D4 explicitly approved activation;
+Production `43b1c088` has `config/dual_reader_ttm_research_config.json` enabled for
+POW/NVL/HAH research P/E TTM. No further per-item D4 activation approval is needed.
+The HL decides accepted research activation/release under [AI_RULES](AI_RULES.md),
+within verified rights and reviewed config/capacity/frozen-identity transitions.
+OFF still performs no retained-landing reads and preserves pre-B projection bytes.
+This state is not a new session coverage measurement or historical PIT promotion.
 
 Only the materializer validates the strict config and its LF SHA256 capacity pin.
 A missing, malformed, escaping or digest-mismatched config is CORRUPT_BLOCKED on

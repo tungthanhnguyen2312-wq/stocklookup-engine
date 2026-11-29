@@ -16,8 +16,17 @@ read-only. SHADOW work is source experimentation without release eligibility.
 Only the bound integration agent changes shared execution state and controls the
 integration/release process. Lane commands never merge, fetch, create worktrees,
 run tests, publish, deploy, or grant runtime/database/evidence authority.
-Owner merge approval and existing single production writer, host admission,
-session seals and evidence-use contracts remain mandatory and unchanged.
+The HL decides merge/release under the Owner's 2026-11-29 standing delegation
+([AI_RULES rule 4](AI_RULES.md)); exact-head CI and post-merge CI verified
+completed|success immediately before native release, single production writer,
+host admission, protected registry/freezes, capacity/frozen-identity chains,
+session seals and evidence-use contracts remain mandatory. No running Daily/PIT
+writer during guarded Production ff-only; no delegate gains undelegated authority.
+
+Existing `owner_*` directive fields, `--owner-override` and `<owner-reviewed-spec>`
+placeholders keep their schemas. For routine engineering the HL records the standing
+delegation and exact decision in those fields and reviews the spec; their names do not
+require a new per-item human approval. Never invent an Owner signature or bypass a refusal.
 
 Identity is an explicit local attestation, as with the existing owner override;
 the CLI does not authenticate humans or sandbox an arbitrary editor. Git/PR review
@@ -117,15 +126,16 @@ main/checkpoint ancestry, file conflicts and fresh exact review/test receipts.
 The October14 correction distinguishes Home's optional-card builder from its
 consumer/restaging interface and OCR's extraction-qualified assets candidate.
 It removes a nonexistent financial-input publication declaration from Home; it
-does not publish that input or a financial metric. Governance source merge remains
-an explicit Owner review gate.
+does not publish that input or a financial metric. Governance source merge is an HL decision under the standing delegation,
+with the same exact-head review/CI, native receipts and protected identity gates.
 
 ## Integration owner succession
 
 `--transfer-integration-owner --transfer-spec <owner-reviewed-spec>` hands the single
-integration-owner role to an Owner-appointed successor, for example when the bound agent
-can no longer run. It runs only in the bound coordinator worktree and branch, with the
-explicit Owner directive, lock, byte CAS and atomic writer. `--agent` must equal the
+integration-owner role to a successor assigned by the HL under the standing delegation,
+for example when the bound agent can no longer run. It runs only in the bound coordinator
+worktree and branch, retaining the explicit directive field (record the standing delegation
+and exact assignment), lock, byte CAS and atomic writer. `--agent` must equal the
 spec's successor, and the spec must name the current owner as predecessor. That makes it
 a recorded succession, not impersonation or a second writer.
 
@@ -262,13 +272,14 @@ receipt; the original branch need not be reset or rebased. Same-file overlap nee
 a reviewed forward merge/correction and new checks, never silent conflict resolution.
 
 MERGED_RELEASED additionally requires actual checkpoint ancestry of exact remote
-main, an exact post-merge review receipt, Owner merge directive and post-merge CI
-evidence. It records a merge already performed by an authorized integration owner;
+main, an exact post-merge review receipt, HL merge decision under the standing delegation
+in the existing directive fields, and post-merge CI verified completed|success immediately
+before native release. It records a merge already performed by an authorized integration owner;
 it does not perform one. Runtime authorization is always false in lane reports.
 Squash/rebase merges that do not preserve candidate ancestry require a separately
 reviewed future equivalence contract; this version does not guess patch equivalence.
 
-## Command example (after Owner admits each exact scope)
+## Command example (after HL native admission of each exact scope)
 
 ## Explicit two-lane coupled source release
 
@@ -289,8 +300,10 @@ combined fixture explicitly; no standalone PASS is inferred. Ordinary plans and
 single-lane release rules are unchanged.
 
 `--release-coupled-lanes --coupled-spec ...` uses the same bound owner, explicit
-Owner directive, lock/CAS/fsynced atomic writer. It requires a fresh exact post-merge
-joint receipt, Owner merge directive, post-merge CI evidence, both original checkpoints
+directive field, lock/CAS/fsynced atomic writer. The Owner's standing delegation supplies
+HL merge/release authorization in the existing directive fields; preserve all receipt checks.
+It requires a fresh exact post-merge joint receipt, recorded HL merge decision, post-merge CI
+verified completed|success immediately before release, both original checkpoints
 and the exact fixture actually ancestral to independently verified remote main.
 Only then are both true `MERGED_RELEASED` records appended in dependency order in
 one atomic revision. There is no intermediate dependency promotion, lease bypass or
@@ -328,7 +341,7 @@ python tools/stocklookup_roadmap.py --repo <developer> --state-file <native-stat
 python tools/stocklookup_roadmap.py --repo <coordinator> --state-file <native-state> --integration-plan --main-sha <remote-main> --candidate-lane OFFICIAL_FINANCIAL_DEV
 # Run named integration tests in an isolated fixture, review APIs/frozen identities.
 python tools/stocklookup_roadmap.py --repo <coordinator> --state-file <native-state> --integration-plan --main-sha <remote-main> --candidate-lane OFFICIAL_FINANCIAL_DEV --review-receipt <exact-receipt>
-# Stop at Owner merge approval. After separately authorized merge and green CI,
+# HL decides merge under standing delegation after exact-head review/CI. After merge,
 # obtain a fresh post-merge plan/receipt and record MERGED_RELEASED with exact HEAD/main.
 ```
 

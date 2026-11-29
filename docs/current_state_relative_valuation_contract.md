@@ -1,5 +1,23 @@
 # Current-state relative valuation contract
 
+## D3 provider research policy — 2026-11-29
+
+Owner D3 approval distinguishes `PROVIDER_RESEARCH`, `QUALIFIED_OFFICIAL` and
+`PIT_HISTORICAL`; [AUTHORITY.md](AUTHORITY.md) records their use limits. Provider financial
+data may feed labelled Current Research valuation and analysis beyond P/E when semantics,
+provenance, freshness, reporting period, calculation basis and DATA RIGHTS for the target
+surface (local research, private Consumer, private AI Handoff, public Dashboard) qualify.
+Retain method, source/knowledge time, unit/currency, entity/period and share/denominator
+basis; peer comparisons need compatible methods/scopes. Retention is not distribution.
+No official/PIT/execution promotion follows; historical-PIT gaps block only dependent uses.
+The HL verifies provider terms, decides the permitted scopes and activates accepted research
+under [AI_RULES rule 4](AI_RULES.md). Vietstock restrictions remain until rights are verified.
+
+This policy does not relabel the original official lane below or waive its input checks.
+The D3 branch `dev/d3-provider-valuation-20261129` is built, pending rights scope; its
+implementation/release and per-surface rights must be verified before use. Existing D4
+Valuation B activation is separate and does not establish provider distribution rights.
+
 ## Headline earnings attribution — Owner Decision 1, 2026-11-24
 
 `HL-20261124-HOL-06` implements the approved Owner Decision 1 in the current

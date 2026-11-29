@@ -176,6 +176,6 @@ contributing a label when the gap feature is withheld; all 4,509 retained timefr
 contexts pass label source/fitness checks. No thresholds were tuned against outcomes.
 
 Expected next proposal is `VOLUME_AND_INSTITUTIONAL_FLOW_CONTEXT_V1`, with explicit
-owner selection/authorization required. `queued_next` remains empty and no next
-milestone starts automatically. The retained PIT/raw/unit/calendar ceilings stay
+HL selection/native admission under the standing delegation in [AI_RULES](AI_RULES.md).
+An empty `queued_next` never starts a milestone automatically. The retained PIT/raw/unit/calendar ceilings stay
 closed until actual qualified evidence satisfies the existing use-scoped gates.

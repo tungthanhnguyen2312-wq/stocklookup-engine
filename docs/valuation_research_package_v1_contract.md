@@ -6,9 +6,11 @@ Authority effect NONE / SOURCE_LAYOUT_ONLY.
 
 The owner standing directive PROGRAM_LEAD_CONTINUATION_AND_STANDING_DELEGATION
 (2026-10-10) authorizes bounded scope selection, native admission, implementation,
-validation, commits and safe feature PRs. Merge, production Daily/deploy/runtime
-writes, authority promotion, destructive actions and visibility changes remain
-separately owner-gated. One writer and dedicated worktree; no background continuation.
+validation, commits and safe feature PRs. Under the 2026-11-29 standing delegation,
+the HL decides guarded merge/release/Production ff-only and accepted research activation
+([AI_RULES](AI_RULES.md)), preserving evidence/capacity/frozen-identity safety gates.
+Daily/trading and Owner-reserved cost/access/risk/irreversible/out-of-scope actions
+remain separate. One writer and dedicated worktree; no undelegated continuation.
 Native admission releases the prior ACTIVE financial scope at verified live main
 and records this exact successor with explicit override and an empty queue.
 

@@ -6,8 +6,10 @@ Milestone `DECISION_RESEARCH_PACKAGE_V1`; starting released main
 
 Owner PROGRAM_LEAD_CONTINUATION_AND_STANDING_DELEGATION (2026-10-10) authorizes
 bounded selection, native admission, implementation, validation, commits and safe
-feature PRs. Exact-HEAD merge, production Daily/deploy/runtime writes, authority
-promotion, destructive actions and visibility changes retain separate owner gates.
+feature PRs. The 2026-11-29 standing delegation now lets the HL decide guarded
+merge/release/Production ff-only and accepted research activation under [AI_RULES](AI_RULES.md).
+Daily/trading, costs/licences, expanded access, investment goal/risk changes and irreversible
+or out-of-scope actions remain Owner-reserved; all evidence/identity/safety gates persist.
 Native admission releases valuation at verified main and admits this sole ACTIVE
 successor, with empty queued_next, explicit owner_override and scope note. One writer
 in a dedicated worktree; no background continuation.

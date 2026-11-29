@@ -74,7 +74,8 @@ Output bytes, artifact content hash, source identity, feedback reuse and activat
 are separate propositions. Byte parity cannot qualify cross-version reuse. V1 source
 digest stays unchanged; V2 is explicitly distinct and is never offered to the V1
 reuse pathway. Migration of frozen V1 modules/production feedback to V2 requires a
-separate owner decision and its own terminal/receipt integration acceptance. That
+separate HL admission under the standing delegation and its own terminal/receipt
+integration acceptance, preserving capacity pins and frozen-identity/source transitions. That
 activation is intentionally outside this admitted side-by-side development scope.
 
 ## Acceptance

@@ -111,8 +111,9 @@ Strict valuation, ex-date/factor chains, RAW/PIT, current share continuity, sizi
 execution and financial authority owners are unchanged. Publication uncertainty
 and later knowledge prevent historical session backfill. Conversion versus cash,
 proposed versus executed and subsidiary versus issuer treasury stay independently
-tested by the existing shareholder suite. Release requires Owner review; this
-milestone authorizes a local checkpoint only, with no push, merge or successor.
+tested by the existing shareholder suite. The historical milestone authorized a local
+checkpoint only. Current release decisions belong to the HL under the standing delegation
+and [AI_RULES](AI_RULES.md) safety conditions; no automatic successor is implied.
 
 Local validation: focused shareholder/source-assurance/share-authority/transition,
 layout, architecture, invocation-shape and active-navigation suite: **322 passed,
@@ -217,7 +218,9 @@ refreshed for the reviewed additive seam and stacked CI trigger.
 Recovery authorization (2026-10-24) supersedes the earlier push/PR permission:
 implement, test/repair and local checkpoint only. No push, merge or deploy. Not authorized:
 merge, deploy, Daily, production/runtime/DB/evidence writes, source/fact promotion, RAW/PIT
-change, Consumer repository edits, trades or successor. Owner release gate remains closed.
+change, Consumer repository edits, trades or successor. Those are historical task limits;
+current HL release authority is the 2026-11-29 standing delegation in [AI_RULES](AI_RULES.md),
+with unchanged evidence, rights, capacity and frozen-identity qualification gates.
 
 ## Shareholder economics and dilution integration V1 (local, 2026-10-24)
 
@@ -305,7 +308,8 @@ Qualified context can use the pre-existing corporate/packet transport. The candi
 contract is refused by the existing live forward-driver adapter. This is an offline inspection,
 not a new production packet, stage or runtime activation.
 
-Release remains Owner-controlled: one local checkpoint, no push/PR/merge, production checkout,
-runtime/DB write, Daily, publication, authority promotion or automatic successor. Current native
-completion records are preserved; the bounded integration is documented here without rewriting
-its predecessor's checkpoints or fabricating a release receipt.
+The original task stopped at one local checkpoint without push/PR/merge or runtime changes.
+Current HL push/merge/release and accepted research activation authority follows the standing
+delegation in [AI_RULES](AI_RULES.md), with unchanged rights, capacity, frozen-identity and
+protected registry/freeze gates. Native completion records and predecessor checkpoints remain
+preserved; this document supplies neither a release receipt nor Daily/trading authority.

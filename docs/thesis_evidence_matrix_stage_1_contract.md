@@ -10,7 +10,7 @@ correlation groups → axis reducers → separate investor lenses → conflicts 
 quality explanations/counter-thesis/condition registers → decision card.
 Producers and action policy are unchanged. Nothing imports Stage 1 from Daily,
 Dashboard, production handoff, CurrentResearch construction or T0 writing.
-Stage 2 production integration requires its own owner authorization.
+Stage 2 production integration requires HL native admission and acceptance under the standing delegation and [AI_RULES](AI_RULES.md) safety conditions.
 
 ## Contracts and provenance
 

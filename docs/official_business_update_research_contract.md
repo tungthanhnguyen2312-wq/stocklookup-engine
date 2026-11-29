@@ -88,4 +88,4 @@ production/sales and HRC lower bounds are represented in the offline demonstrati
 Its exact original byte hash and original observation cutoff are unavailable.
 One verified research locator is not a new qualified production input. The other
 document classes are adversarial synthetic cases, not a Grok acquisition corpus.
-Source activation and real evidence admission require separate Owner decisions.
+The HL may activate accepted research and admit real evidence within verified data rights under [AI_RULES](AI_RULES.md); exact source/byte/time qualification remains mandatory. New costs/licences/access or irreversible/out-of-scope actions need the Owner.

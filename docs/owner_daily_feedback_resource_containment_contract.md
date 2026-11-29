@@ -267,8 +267,9 @@ This M1b deploy changes the verifier digest, so every Production T0 receipt is i
 seed below has run. The seed re-hashes the corpus and rebuilds v3 sidecars. It does not evaluate
 rows. A later deploy that changes only the streaming evaluator does not invalidate those receipts.
 
-Seed once, outside Daily, then scrub. This writes Production state. It is Owner-gated. Do not run
-it from an agent session.
+Seed once, outside Daily, then scrub. This is a separate Production state migration beyond
+guarded ff-only release authority, so it retains Owner authorization as an out-of-scope action.
+Do not run it from an agent session under an ordinary source/release delegation.
 
 Preconditions: no Daily is running, host available RAM is at least 4 GiB, and T: free space stays
 at or above the 340 GiB floor. The evidence root is read. The state root is the Production feedback

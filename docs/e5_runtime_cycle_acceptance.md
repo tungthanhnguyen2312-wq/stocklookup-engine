@@ -94,11 +94,11 @@ The original assertions and containment policies remain intact.
 
 Native admission preserves E4 completion/history and keeps the queue empty. Local
 closeout requires the complete admitted scope's validation and a clean implementation
-checkpoint. Feature publication/hosted CI and separate Owner exact-HEAD merge approval
+checkpoint. Feature publication/hosted CI and HL exact-HEAD merge review under the standing delegation ([AI_RULES](AI_RULES.md))
 are release gates. No Daily, provider request, production write, Consumer/Dashboard
 edit, evidence promotion or production V2 activation is performed.
 
 Native local closeout: implementation checkpoint
 `a0f6c423afd7edf77a77723df75c61a30c950179`, COMPLETE /
 LOCAL_IMPLEMENTATION_COMPLETE_NOT_PROMOTED. Queue empty; no successor admitted.
-Feature PR/hosted CI and separate Owner exact-HEAD merge review remain release gates.
+Feature PR/hosted CI and HL exact-HEAD merge review under the standing delegation remain release gates ([AI_RULES](AI_RULES.md)).

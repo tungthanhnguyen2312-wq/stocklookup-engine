@@ -22,7 +22,7 @@ assurance, scope, publication time or row identity remain blockers.
 Local commits, normal feature-branch pushes, PRs and in-scope CI repairs are authorized.
 No Daily, production data/runtime/publication changes, sealed-session rewrite, merge,
 deployment, source promotion, provider addition, generic OCR expansion or successor.
-Complete locally through the native roadmap mechanism; Owner controls release.
+Complete locally through the native roadmap mechanism; the HL decides release under the standing delegation and [AI_RULES](AI_RULES.md) safety gates.
 
 ## Corrected semantics
 

@@ -96,7 +96,7 @@ Repository cleanup follows the governed strangler plan in [REPOSITORY_LAYOUT_MIG
 - keep production entry points truthful throughout migration;
 - reduce the root gradually alongside product-critical roadmap work.
 
-The October 1 Owner Daily live-acceptance gate is complete and PR #31 is merged. R2 and R4 are complete, R3 remains terminal for its current source set, and R5 is locally complete. R6 Prospective Learning & Calibration is locally COMPLETE; R7 Portfolio / PIT / Execution Authority is locally COMPLETE for capability implementation, with stronger authority still pending evidence/owner approval; the successor is owner roadmap review/rebaseline, with no automatic milestone; repository-layout work must not displace capability work.
+The October 1 Owner Daily live-acceptance gate is complete and PR #31 is merged. R2 and R4 are complete, R3 remains terminal for its current source set, and R5 is locally complete. R6 Prospective Learning & Calibration is locally COMPLETE; R7 Portfolio / PIT / Execution Authority is locally COMPLETE for capability implementation, with stronger authority still requiring exact use-scoped evidence; the HL selects/adopts native roadmap work under the 2026-11-29 standing delegation ([AI_RULES](AI_RULES.md)), with no automatic milestone; repository-layout work must not displace capability work.
 
 ## Evidence-continuity navigation — 2026-10-02
 

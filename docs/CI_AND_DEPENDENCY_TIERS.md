@@ -15,6 +15,15 @@ requirement; no Daily caller or provider/runtime activation changes. This supers
 the historical "undeclared pypdf" description below only for this test dependency;
 other optional PDF/OCR tools and unrelated retained suites are not newly admitted.
 
+**2026-11-29 D6 / standing HL dependency authority:** `PyMuPDF==2.2` and
+`Pillow==13.0.0` are declared in `requirements-test.txt`, with exact pins and their
+installed transitive closure in `constraints.txt`. Versions were read with `pip show`
+from the task-designated acquisition venv; this is not a clean-install/CI qualification.
+They are `CORE_TEST` extraction/OCR/rendering tools, not new Daily runtime imports or
+provider activation. Keep provider isolation, hermetic/retained-evidence markers, scratch-only
+test writes, capacity pins and frozen-source transitions unchanged. D6 approval does not
+grant source distribution rights or weaken any source/knowledge-time admission gate.
+
 Milestone: `CI_HERMETIC_DEPENDENCY_AND_EVIDENCE_TIER_V1` (2026-09-25). Scope: CI and test
 infrastructure only. No production analytical, provider or authority behavior changed.
 
@@ -62,6 +71,7 @@ python -m pip install -r requirements.txt -r requirements-providers.txt -c const
 | openpyxl | `CORE_RUNTIME` | private local-only portfolio workbook import (`private_portfolio_context.py`) |
 | pytest | `CORE_TEST` | the test runner |
 | pypdf | `CORE_TEST` | complete official PDF intake and strict cache/partial-response fixtures |
+| PyMuPDF (`fitz`), Pillow (`PIL`) | `CORE_TEST` | extraction/OCR, page rendering and image verification tests; D6 admitted, exact venv versions pinned |
 | vnstock | `OPTIONAL_PROVIDER_RUNTIME` | production KBS/VCI supplemental lane: `daily_session_level2_package` → `vnstock_worker_client` → `vnstock_worker_process` → `vn_stock_pipeline`; also the `*_sync.py` provider scripts |
 | vnai | `OPTIONAL_PROVIDER_RUNTIME` | a transitive dependency of vnstock. `vnstock_worker_process` also imports it directly, inside `try/except`. It is never declared directly |
 | anthropic | `OPTIONAL_PROVIDER_RUNTIME` | `ai_analyzer.py` for real API calls only (not `--dry-run`) |
@@ -239,9 +249,10 @@ failures are dominated by:
 - **Absent runtime-root artifacts** (`STOCK_LOOKUP_RUNTIME_ROOT` / `dashboard-runtime`,
   `data_bctc/`, `data/`).
 - **The sibling `ai-core-private` checkout** (`builders.*`, `metadata_registry_reader`).
-- **Undeclared optional imports:** `pypdf`, `PyMuPDF` (`fitz`), `Pillow` (`PIL`), `duckdb` and
-  `websockets` are imported by the official-document, OCR, storage-benchmark and PIT-shadow lanes
-  but declared nowhere. Their five test modules fail at collection.
+- **Optional imports:** `duckdb` and `websockets` remain separate optional lane dependencies.
+  The older collection diagnosis for `pypdf`, `PyMuPDF` (`fitz`) and `Pillow` (`PIL`) is
+  superseded by the 2026-10-26 and 2026-11-29 test declarations above. Their declaration
+  does not supply missing retained fixtures or automatically admit unrelated suites.
 - **Genuine stale test:**
   `test_producer_sync_timestamp_contract.py::OperationalGeneratedAtBehavioralTests::test_bctc_sync_normalize_report_scraped_at_uses_frozen_vn_time`
   still patches `bctc_sync.vn_now`, but `8f9be00` made `normalize_report` stamp

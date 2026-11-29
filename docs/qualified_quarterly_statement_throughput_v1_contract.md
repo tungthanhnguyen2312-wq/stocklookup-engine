@@ -57,7 +57,12 @@ false. Their only default effect is a restatement cross-check:
 
 Reconciliation never proves identity, and a later column never replaces an original.
 
-## Owner gates (disabled by default)
+## Preview gates (disabled by default)
+
+The serialized `OWNER_GATE_*`, `CANDIDATE_OWNER_GATE` and `owner_gated_preview` names below
+remain compatibility identifiers, not per-item human approval requirements. The HL decides
+accepted research activation under [AI_RULES](AI_RULES.md); source/evidence/rights checks and
+the frozen-identity transition remain required. No flag is enabled by this documentation edit.
 
 - `OWNER_GATE_COMPARATIVE_COLUMN_AS_PRIOR_PERIOD_FACT` treats an unblocked comparative
   observation as a prior-period value when no independently qualified original exists.
@@ -87,7 +92,8 @@ A missing host evidence root becomes a load blocker, never a failure.
 
 The Daily caller (`daily_session_level2_package.py`) is an E2/E3 frozen source, so V1 does
 not wire it. Daily activation needs the governed frozen-source transition. It is a separate
-Owner-gated step, and its transition fixture is also edited by open PR183.
+HL-admitted step under the standing delegation, preserving the frozen-source transition.
+The transition fixture overlap with PR183 is a historical checkout observation, not current admission.
 
 ## Not authorized
 

@@ -94,7 +94,8 @@ read-only tool.
 
 Terminal implementation disposition: `OWNER_DAILY_HOST_PREFLIGHT_V1_COMPLETE`.
 Monday launch requires a fresh READY result plus existing release/environment,
-evidence, runtime, session/window and owner calendar gates. Calendar registration
-and first-real capture acceptance remain pending. Capture marker semantics remain
+evidence, runtime, session/window and calendar receipt gates. Offline registration needs
+HL admission under standing delegation; only the Owner launches Daily. The original pending
+calendar/first-real acceptance state here is historical; see [ACTIVE_STATE](ACTIVE_STATE.md). Capture marker semantics remain
 `CAPTURE_COMPLETENESS_ONLY`; T0 availability is independently exposed by Monday
 acceptance. No core memory refactor or analytical capability/authority change.

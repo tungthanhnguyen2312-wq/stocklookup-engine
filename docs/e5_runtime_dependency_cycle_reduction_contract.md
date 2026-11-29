@@ -101,5 +101,5 @@ retained fixtures. Baseline/environment failures are separate from E5 regression
 CI adds E5 tests to its existing focused selection; E4's full-history checkout already
 provides accepted baseline blobs. Only the reviewed workflow hash changes in the
 launcher manifest, with no Daily command/target/Python launcher changes. Native local
-closeout requires qualified scope and clean checkpoint; hosted CI and separate Owner
-merge review remain release gates. [Acceptance](e5_runtime_cycle_acceptance.md).
+closeout requires qualified scope and clean checkpoint; hosted CI and HL exact-head
+merge review under the standing delegation remain release gates ([AI_RULES](AI_RULES.md)). [Acceptance](e5_runtime_cycle_acceptance.md).

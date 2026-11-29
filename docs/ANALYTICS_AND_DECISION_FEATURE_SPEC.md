@@ -234,7 +234,7 @@ rebaseline does not add Insurance or Interest Coverage families.
 | P/S | Method-level P/S and P/S-TTM | Same | Entity-class applicability: industrial EV/P/S contracts do not gate banks/securities. |
 | P/B | Exact-lane P/B and distinct `P/B_CURRENT_RESEARCH` over pinned VCI balance-sheet equity | Same | Research method requires a typed market-cap basis, non-conflicted VCI point-in-time equity within four completed quarters, explicit share class and NCI limitation; it grants no exact or target-price authority. |
 | EV family | EV/Sales, EV/EBITDA where entity class applies | Same | Do not force industrial EV onto banks/securities. |
-| Peer percentile | Same-method, same-provider-class, same-scope, same-entity-class, same-share-basis cohort; median and tie-aware percentile | Premium/discount as research context | Minimum cohort members remain governed (`MIN_COHORT_MEMBERS=5` unless an owner decision changes it). Incompatible units excluded, never rescaled by magnitude. |
+| Peer percentile | Same-method, same-provider-class, same-scope, same-entity-class, same-share-basis cohort; median and tie-aware percentile | Premium/discount as research context | Minimum cohort members remain governed (`MIN_COHORT_MEMBERS=5` unless a reviewed HL contract/code change under standing delegation changes it). Incompatible units excluded, never rescaled by magnitude. |
 | Own-history context | Milestone 1 same-ticker, same-method trailing distribution over retained compatible observations | Versus own history as research context | No PIT membership claim. Missing history is `INSUFFICIENT_HISTORY`, not zero. |
 
 If TTM and current market cap lack independently known compatible currency/scale,
@@ -344,8 +344,8 @@ Decision packet axes (descriptive, not a score):
 | Portfolio interaction | Availability and fit, never security attractiveness |
 | Uncertainty | Missing/blocked/proxy/stale axes named per axis; never zero-filled |
 
-Keep the six-label research-stance machine unless a later owner decision
-retunes it. Data READY is not BUY. Missing fundamental evidence still routes
+Keep the six-label research-stance machine unless a reviewed HL contract/code change
+under standing delegation retunes it; investment goal/risk changes still need the Owner. Data READY is not BUY. Missing fundamental evidence still routes
 to `INSUFFICIENT_EVIDENCE`, not `HIGH_RISK_SPECULATION_ONLY`, per the
 2026-08-31 decision-quality corrective pass.
 

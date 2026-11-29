@@ -54,7 +54,7 @@ These are implementation gains, not changes to the immutable production session.
 
 [Acceptance](internal/CURRENT_FINANCIAL_VALUATION_INPUT_UNLOCK_ACCEPTANCE.md).
 Predecessor [Owner Daily relaunch](owner_daily_ai_handoff_import_recovery_20261012_contract.md)
-is COMPLETE and released in PR132 (`288208a6`); replay remains separately Owner-gated.
+is COMPLETE and released in PR132 (`288208a6`); replay remains separately scoped and evidence-gated; the HL may admit it under standing delegation without changing sealed sessions or launching Daily.
 This local milestone closed at `6a35afc2`; queue empty, no activation or successor.
 
 ## Accounting qualifier transport corrective — 2026-10-13

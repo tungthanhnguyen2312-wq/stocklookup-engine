@@ -6,8 +6,10 @@ Milestone `TACTICAL_RESEARCH_PACKAGE_V1`; released starting main
 
 Owner PROGRAM_LEAD_CONTINUATION_AND_STANDING_DELEGATION (2026-10-10) authorizes
 bounded selection, native admission, implementation, validation, commits and safe
-feature PRs. Exact-HEAD merge, production Daily/deploy/runtime writes, trust promotion,
-destructive actions and visibility remain separate owner gates. Native admission
+feature PRs. Under the 2026-11-29 standing delegation the HL decides guarded
+merge/release/Production ff-only and accepted research activation ([AI_RULES](AI_RULES.md)),
+preserving all evidence/capacity/frozen-identity gates. Daily/trading and Owner-reserved
+cost/access/risk/irreversible/out-of-scope actions remain separate. Native admission
 closes released decision at verified main and records sole ACTIVE tactical scope with
 empty queue. Existing notes explicitly retain the narrowing rationale; state, prior
 history, checkpoint and authorization are not manufactured. One writer, dedicated

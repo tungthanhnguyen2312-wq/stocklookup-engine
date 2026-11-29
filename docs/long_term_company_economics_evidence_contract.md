@@ -157,9 +157,10 @@ Run the main focused suite and affected official projection/annual component/Por
 regressions, then `py_compile`, `git diff --check` and native roadmap `--check`.
 Record bounded test-process time/memory, without a concurrent full-suite process.
 Complete the native roadmap state with the local `HEAD` checkpoint sentinel, no queue
-or successor, and create one local checkpoint commit. Push, PR, merge and deployment
-are separate approval classes; the next gate is explicit owner approval to push this
-exact local candidate and open a PR. No release or production authority is implied.
+or successor, and create one local checkpoint commit. That describes the historical local
+scope. Current push/PR/merge/release decisions belong to the HL under the 2026-11-29
+standing delegation in [AI_RULES](AI_RULES.md), with native admission, exact-head CI,
+verified post-merge CI and all capacity/frozen-identity/protected-freeze conditions.
 
 Local acceptance on October 8: **114 focused tests passed**, including **35** in the
 main matrix suite and the affected official projection, FPT annual component and
@@ -198,9 +199,10 @@ existing `-m 'not retained_evidence'` tier boundary; no storage restoration/resc
 milestone, empty successor queue, authority NONE. Only current milestone notes change
 in machine state to bind this corrective checkpoint.
 
-The owner authorized a normal local corrective commit only. The remote PR retains
-the predecessor until explicit approval to push the exact new local SHA to PR #96.
-No new PR, push, merge, deployment, Daily, production/storage modification or successor.
+The historical task authorized a normal local corrective commit only; its remote predecessor
+state is not current release status. Current push/merge/release decisions belong to the HL
+under [AI_RULES](AI_RULES.md). This historical checkpoint itself did not launch Daily,
+modify production/storage or admit a successor.
 
 ## Retained prior checkpoint detail
 

@@ -19,7 +19,7 @@ standing directive and this exact selection. Admission after an already COMPLETE
 predecessor preserves its JSON bytes/checkpoint/history, requires its checkpoint
 to be an ancestor of verified starting HEAD, retains an empty queue and introduces
 one explicitly authorized ACTIVE scope. Existing ACTIVE-release admission still works.
-The tool never infers owner authorization from an empty queue or completed dependency.
+The tool never infers native admission from an empty queue or completed dependency; the HL records it under the standing delegation in [AI_RULES](AI_RULES.md).
 
 ## Priority choice and exact evidence gate
 
@@ -70,4 +70,4 @@ Record root counts, unchanged launchers/registry, clean checkpoint and public-sa
 
 The [acceptance and session handoff](internal/FINANCIAL_RESEARCH_PACKAGE_ACCEPTANCE_20261010.md)
 records final validation, exact branch/PR/release gate, residual debt, optional English
-Grok prompt and the next action. A PR merge requires separate exact-HEAD owner approval.
+Grok prompt and the next action. The HL decides PR merge under the standing delegation, with exact-HEAD review/CI and verified successful post-merge CI before native release ([AI_RULES](AI_RULES.md)).

@@ -62,7 +62,7 @@ Roadmap `--check` ON_TRACK. `git diff --check` clean.
 Admission recorded at the exact starting HEAD `3f1be10` (first attempt refused by tool
 permission; rerun after Owner approval). Local closeout checkpoint
 `69160a150a882d4dd40c6ba7a147e4c7a8e43eff`: `LOCAL_IMPLEMENTATION_COMPLETE_NOT_PROMOTED`.
-Hosted CI and the Owner merge decision remain release gates; no successor is admitted.
+Hosted CI and HL exact-head merge review under the standing delegation remain release gates ([AI_RULES](AI_RULES.md)); this historical acceptance admits no successor.
 
 ## Hosted CI corrective
 
