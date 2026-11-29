@@ -97,8 +97,8 @@ def document_links(index_url: str, raw: bytes) -> list[str]:
 
 
 def fetch(url: str) -> tuple[int, Mapping[str, str], bytes, str]:
-    response = requests.get(url, timeout=(5, 15), headers={"User-Agent": "StockLookupOfficialEvidence/1.1"}, allow_redirects=True)
-    return response.status_code, dict(response.headers), response.content, response.url
+    from stocklookup_core.acquisition.vietstock_policy import guarded_source_get
+    return guarded_source_get(url, get=requests.get, headers={"User-Agent": "StockLookupOfficialEvidence/1.1"})
 
 
 def _route_failure(status: int, payload: bytes) -> str:
@@ -429,8 +429,10 @@ def acquire(*, output_root: Path, fetcher: Callable[[str], tuple[int, Mapping[st
         try: status, headers, raw, final = fetcher(index_url)
         except (requests.RequestException, OSError): status, headers, raw, final = 0, {}, b"", index_url
         request_log.append({"ticker": ticker, "kind": "index", "url": index_url, "status": status, "final_url": final})
+        if headers.get("X-StockLookup-Unavailable-Reason"):
+            request_log[-1]["reason"] = headers["X-StockLookup-Unavailable-Reason"]
         if not (200 <= status < 300 and raw and same_approved_host(index_url, final)):
-            dispositions.append({"ticker": ticker, "disposition": _route_failure(status, raw), "documents": 0}); continue
+            dispositions.append({"ticker": ticker, "disposition": headers.get("X-StockLookup-Unavailable-Reason") or _route_failure(status, raw), "documents": 0}); continue
         targets = document_links(final, raw)
         if not targets:
             dispositions.append({"ticker": ticker, "disposition": "PERIOD_NOT_FOUND", "documents": 0}); continue
@@ -440,6 +442,8 @@ def acquire(*, output_root: Path, fetcher: Callable[[str], tuple[int, Mapping[st
             try: dstatus, dheaders, body, dfinal = fetcher(target)
             except (requests.RequestException, OSError): dstatus, dheaders, body, dfinal = 0, {}, b"", target
             request_log.append({"ticker": ticker, "kind": "document", "url": target, "status": dstatus, "final_url": dfinal})
+            if dheaders.get("X-StockLookup-Unavailable-Reason"):
+                request_log[-1]["reason"] = dheaders["X-StockLookup-Unavailable-Reason"]
             if not (200 <= dstatus < 300 and body and same_approved_host(index_url, dfinal)):
                 continue
             digest = sha256(body).hexdigest(); path = evidence / f"{ticker}_{digest}.bin"

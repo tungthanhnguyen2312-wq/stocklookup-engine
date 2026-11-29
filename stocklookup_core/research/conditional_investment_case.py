@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from stocklookup_core.evidence.field_identity import stable_id
+from stocklookup_core.acquisition.vietstock_policy import contains_vietstock, unavailable_source, RETENTION_LABEL
 from stocklookup_core.valuation.conditional_research_valuation import (
     derive_parent_equity_research,
     financing_research,
@@ -1519,6 +1520,9 @@ def build_structured_financial_research(
             "LABEL_TEMPLATE_IS_NOT_AN_ENTITY_CLASSIFICATION",
         ],
     }
+    if contains_vietstock(body):
+        body["retained_data_policy"] = RETENTION_LABEL
+        body["publication_eligibility"] = unavailable_source()
     return {**body, "research_identity": "structured_financial_research:" + stable_id(body)}
 
 
@@ -2281,6 +2285,8 @@ def build_structured_financial_ai_research(
     if question not in _AI_QUESTIONS:
         raise ValueError("AI_QUESTION_UNSUPPORTED")
     verified = _verify_structured_research_packet(packet)
+    if contains_vietstock(verified):
+        return {"contract_version": AI_RESEARCH_CONTRACT, **unavailable_source()}
     receipt = _read_observation_receipt(observation_receipt)
     temporal = _ai_temporal_gate(verified, knowledge_cutoff, receipt)
     selected = _ai_tickers(tickers)
@@ -2492,6 +2498,16 @@ def build_structured_financial_daily_context(
     if not isinstance(first_eligible_session, str) or re.fullmatch(r"\d{4}-\d{2}-\d{2}", first_eligible_session) is None:
         raise ValueError("FIRST_ELIGIBLE_SESSION_REQUIRED")
     verified = _verify_structured_research_packet(packet)
+    if contains_vietstock(verified):
+        body = {
+            "contract_version": DAILY_CONTEXT_CONTRACT, **unavailable_source(),
+            "first_eligible_session": first_eligible_session,
+            "attachment_role": "POST_SESSION_CURRENT_RESEARCH", "sealed_session_evidence": False,
+            "official_fact_admitted": False, "historical_pit": "UNKNOWN", "valuation_use": "CLOSED",
+            "execution_eligible": False, "is_actionable": False,
+            "financial_v2_authority_unchanged": "2026-09-05.1",
+        }
+        return {**body, "context_sha256": stable_id(body)}
     measures = list(verified["measures"])
     selected: list[dict[str, Any]] = []
     for ticker in verified["issuers"]:

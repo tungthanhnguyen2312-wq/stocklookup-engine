@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
 import requests
+from stocklookup_core.acquisition.vietstock_policy import collection_disabled_reason, REASON
 
 import stocklookup_core.evidence.official_source_registry as registry_module
 from stocklookup_core.evidence.official_source_registry import ADMITTED, admit, load_registry
@@ -291,6 +292,9 @@ def fetch_http(url: str, *, temporary_path: Path, timeout_seconds: int = READ_TI
     """
     current, seen = url, set()
     for _ in range(max_redirects + 1):
+        reason = collection_disabled_reason(current)
+        if reason:
+            return 0, {"X-StockLookup-Unavailable-Reason": reason}, b"", current
         if before_request is not None:
             before_request()
         response = requests.get(current, headers=REQUEST_HEADERS, timeout=(connect_timeout_seconds, timeout_seconds), allow_redirects=False, stream=True)
@@ -299,6 +303,9 @@ def fetch_http(url: str, *, temporary_path: Path, timeout_seconds: int = READ_TI
             response.close()
             if not location: raise ValueError("unstable_redirect")
             target = canonical_url(urllib.parse.urljoin(current, str(location)))
+            reason = collection_disabled_reason(target)
+            if reason:
+                return 0, {"X-StockLookup-Unavailable-Reason": reason}, b"", target
             if target in seen: raise ValueError("unstable_redirect")
             if admit_hop is not None and not admit_hop(target): raise ValueError("redirect_refused_by_source_registry")
             seen.add(current); current = target
@@ -341,6 +348,8 @@ def _failure(exc: Exception) -> str:
 
 
 def _response_failure(status: int, headers: Mapping[str, str], prefix: bytes, size: int) -> str | None:
+    if headers.get("X-StockLookup-Unavailable-Reason") == REASON:
+        return REASON
     text = prefix.lower()
     if status in {401, 403}: return "robots_or_anti_bot_block" if b"robot" in text or b"captcha" in text else "access_denied"
     if not 200 <= status < 300: return "access_denied" if status in {404, 410} else "network_error"

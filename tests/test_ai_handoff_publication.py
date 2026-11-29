@@ -698,6 +698,7 @@ def _financial_context():
         "issuers": [{"analysis_family": "INDUSTRIAL_STATEMENT", "ticker": "AAA"}],
         "official_fact_admitted": False,
         "research_identity": "structured_financial_research:" + ("b" * 64),
+        "providers": ["EXAMPLE_EXPORT"],
         "sealed_session_evidence": False,
         "valuation_use": "CLOSED",
     }

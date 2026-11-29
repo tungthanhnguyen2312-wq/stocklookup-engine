@@ -14,6 +14,9 @@ import requests
 import pandas as pd
 
 from runtime_paths import runtime_root
+from stocklookup_core.acquisition.vietstock_policy import (
+    collection_disabled_reason, filter_news_frame,
+)
 
 # Console Windows mặc định cp1252 -> vỡ khi in tiêu đề tiếng Việt
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -92,9 +95,30 @@ def parse_pubdate(s):
 
 def fetch_feed(url, label):
     """GET với retry/backoff cùng phong cách các file khác. Trả None nếu chịu thua."""
+    reason = collection_disabled_reason([url, label])
+    if reason:
+        print(f"   [UNAVAILABLE] {label}: {reason}")
+        return None
     for attempt in range(1, MAX_RETRY + 1):
         try:
-            r = requests.get(url, headers=UA, timeout=20)
+            # Admit every redirect before sending the next request.
+            current = url
+            for _ in range(6):
+                reason = collection_disabled_reason(current)
+                if reason:
+                    print(f"   [UNAVAILABLE] {label}: {reason}")
+                    return None
+                r = requests.get(current, headers=UA, timeout=20, allow_redirects=False)
+                if not (r.is_redirect or r.is_permanent_redirect):
+                    break
+                from urllib.parse import urljoin
+                location = r.headers.get("Location")
+                r.close()
+                if not location:
+                    return None
+                current = urljoin(current, location)
+            else:
+                return None
             time.sleep(REQUEST_DELAY)
             if r.status_code == 200:
                 return ET.fromstring(r.content)
@@ -118,6 +142,8 @@ def sync_feed(conn, region, source, url):
     for item in root.findall(".//item"):
         link = (item.findtext("link") or "").strip()
         title = clean_text(item.findtext("title"))
+        if collection_disabled_reason([source, link]):
+            continue
         if not link or not title:
             continue
         rows.append((link, region, source, title,
@@ -151,6 +177,7 @@ def main():
     latest = pd.read_sql(
         "SELECT published_utc, region, source, title, link FROM news "
         "ORDER BY published_utc DESC LIMIT ?", conn, params=(args.export,))
+    latest = filter_news_frame(latest)
     latest.to_csv(OUT_LATEST, index=False, encoding="utf-8-sig")
     conn.close()
     print(f"\n[news_sync] +{total_new} tin mới | kho: {total:,} tin | {args.export} tin mới nhất -> {OUT_LATEST}")

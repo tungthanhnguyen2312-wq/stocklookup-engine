@@ -244,6 +244,7 @@ def inspect_seed(
     fetch_failure: str | None = None
     try:
         status, headers, raw_bytes, final = fetcher(requested)
+        fetch_failure = headers.get("X-StockLookup-Unavailable-Reason")
     except (requests.RequestException, OSError) as exc:
         # A bounded foreground probe failing is evidence about this exact route, not a
         # reason to abandon the remaining independent seeds or invent a replacement URL.
@@ -276,11 +277,11 @@ def inspect_seed(
         "capability": {**capability, "characterized": characterized},
         "content_type": capability["content_type"], "provenance": {"requested_locator": requested, "http_status": int(status) or None, "response_sha256": _sha256(raw_bytes), "response_bytes": len(raw_bytes), "raw_payload_base64": base64.b64encode(raw_bytes).decode("ascii"), "same_authority_redirect": same_authority, "fetch_failure": fetch_failure},
         "qualification_state": state,
-        "exact_blocker": None if state == ROUTE_READY_FOR_OWNER_PROMOTION else ("OWNERSHIP_EVIDENCE_MISSING" if reachable and not ownership else "NO_DEMONSTRATED_EVIDENCE_CATEGORY" if reachable else "UNREACHABLE_OR_UNSAFE_REDIRECT"),
+        "exact_blocker": fetch_failure or (None if state == ROUTE_READY_FOR_OWNER_PROMOTION else ("OWNERSHIP_EVIDENCE_MISSING" if reachable and not ownership else "NO_DEMONSTRATED_EVIDENCE_CATEGORY" if reachable else "UNREACHABLE_OR_UNSAFE_REDIRECT")),
         "seed_provenance": "retained_repository_candidate", "owner_approved": False,
     }
 
 
 def requests_fetcher(url: str) -> tuple[int, Mapping[str, str], bytes, str]:
-    response = requests.get(url, timeout=(5, 15), headers={"User-Agent": "StockLookupOfficialEvidence/1.1"}, allow_redirects=True)
-    return response.status_code, dict(response.headers), response.content, response.url
+    from stocklookup_core.acquisition.vietstock_policy import guarded_source_get
+    return guarded_source_get(url, get=requests.get, headers={"User-Agent": "StockLookupOfficialEvidence/1.1"})

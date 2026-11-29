@@ -98,6 +98,10 @@ def fetch_feed_bytes(url: str, document_type: str, *, registry: dict[str, Any],
     and response-size ceiling -- for the one additional media type this pilot's discovery input
     actually needs, without changing what `fetch_http` accepts for every other caller.
     """
+    from stocklookup_core.acquisition.vietstock_policy import collection_disabled_reason
+    reason = collection_disabled_reason(url)
+    if reason:
+        return {"state": "UNAVAILABLE", "reason": reason, "url": url}
     policy = (registry.get("global_policy") or {})
     max_bytes = int(policy.get("max_response_bytes") or 33554432)
     connect_s, read_s = int(policy.get("connect_timeout_seconds") or 5), int(policy.get("read_timeout_seconds") or 15)

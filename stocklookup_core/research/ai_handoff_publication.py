@@ -4,6 +4,7 @@ import gzip, hashlib, io, json, re, subprocess
 from pathlib import Path
 from typing import Any, Mapping
 from stocklookup_core.evidence.field_identity import stable_id
+from stocklookup_core.acquisition.vietstock_policy import contains_vietstock, REASON, unavailable_source
 
 CONTRACT_VERSION = "stocklookup_ai_handoff_publication/v2"
 REQUIRED = ("ai_research_session_bundle.json", "daily_opportunity_decision_queue_artifact.json", "ai_research_bundle_manifest.json")
@@ -172,6 +173,8 @@ def _unavailable_financial_context(reason: str) -> dict[str, Any]:
         "sealed_session_evidence": False,
         "valuation_use": "CLOSED",
     }
+    if reason == REASON:
+        body.update(unavailable_source())
     body["context_sha256"] = stable_id({key: value for key, value in body.items() if key != "context_sha256"})
     return body
 def _financial_context_rejection(payload: Mapping[str, Any]) -> str | None:
@@ -214,6 +217,13 @@ def _qualify_structured_financial_context(payload: Any, session: str) -> dict[st
         return None
     if not isinstance(session, str) or _SESSION_DATE.fullmatch(session) is None or session < eligible:
         return None
+    if contains_vietstock(payload):
+        return _unavailable_financial_context(REASON)
+    if payload.get("availability") == "UNAVAILABLE" and REASON in (payload.get("reason_codes") or []):
+        return _unavailable_financial_context(REASON)
+    providers = payload.get("providers")
+    if not isinstance(providers, list) or not providers or not all(isinstance(item, str) and item.strip() for item in providers):
+        return _unavailable_financial_context("STRUCTURED_FINANCIAL_CONTEXT_SOURCE_UNPROVEN")
     reason = _financial_context_rejection(payload)
     if reason or _unsafe_pointer(payload) is not None:
         return _unavailable_financial_context(reason or "STRUCTURED_FINANCIAL_CONTEXT_UNSAFE_PATH")
@@ -377,6 +387,7 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
             "input_sha256": item.get("input_sha256"),
             "official_fact_admitted": item.get("official_fact_admitted"),
             "research_identity": item.get("research_identity"),
+            "reason_codes": item.get("reason_codes", []),
         }
     handoff_build_id="handoff_build_"+_identity({"session":session,"package_sha256":package_identity,"lineage":lineage})
     payload={"schema_version":CONTRACT_VERSION,"session":session,"status":"READY_FOR_AI","files":hashes,"package_sha256":package_identity,"lineage":lineage,"handoff_build_id":handoff_build_id}

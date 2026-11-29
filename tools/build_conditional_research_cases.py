@@ -821,6 +821,8 @@ def render_structured_financial_markdown(packet: Mapping[str, Any]) -> str:
         "## Families",
         "",
     ]
+    if packet.get("retained_data_policy"):
+        lines.insert(2, "Retained data policy: " + str(packet["retained_data_policy"]) + ". Do not publish or upload.")
     for family, tickers in packet["families"].items():
         if tickers:
             lines.append(f"{family}: {', '.join(tickers)}.")
@@ -848,6 +850,8 @@ def render_structured_financial_markdown(packet: Mapping[str, Any]) -> str:
 
 
 def render_structured_financial_daily_markdown(artifact: Mapping[str, Any]) -> str:
+    if artifact.get("availability") == "UNAVAILABLE":
+        return "# Structured financial daily context\n\nUNAVAILABLE: " + ", ".join(artifact["reason_codes"]) + "\n"
     lines = [
         "# Structured financial daily context",
         "",
@@ -864,6 +868,8 @@ def render_structured_financial_daily_markdown(artifact: Mapping[str, Any]) -> s
 
 def render_structured_financial_ai_markdown(artifact: Mapping[str, Any]) -> str:
     """Validated local draft. This is not a remote model response and not a vendor dump."""
+    if artifact.get("availability") == "UNAVAILABLE":
+        return "# Structured financial AI research\n\nUNAVAILABLE: " + ", ".join(artifact["reason_codes"]) + "\n"
     coverage = artifact["coverage"]
     temporal = artifact["temporal"]
     lines = [

@@ -180,6 +180,9 @@ def _third_party_mirror_acceptance_ok(record: Mapping[str, Any]) -> bool:
 
 def _manifest_acceptance_ok(record: Mapping[str, Any]) -> bool:
     """Validate an optional, versioned non-URL evidence acceptance assertion."""
+    from stocklookup_core.acquisition.vietstock_policy import restricted_retained_record
+    if restricted_retained_record(record):
+        return False
     if _third_party_mirror_provenance_declared(record):
         return _third_party_mirror_acceptance_ok(record)
     acceptance = record.get("evidence_acceptance")
@@ -233,7 +236,7 @@ def _resolve_manifest_document(manifest_path: Path, record: Mapping[str, Any]) -
     return manifest_path.parent / flat_document
 
 
-def _load_manifest(runtime_root: Path) -> dict[str, dict[str, Any]] | None:
+def _load_manifest(runtime_root: Path, *, rejected: list[dict[str, Any]] | None = None) -> dict[str, dict[str, Any]] | None:
     """Return {evidence_id: record} restricted to hash-verified, qualified evidence.
 
     None means the manifest itself is missing/malformed (fail closed globally).
@@ -255,6 +258,11 @@ def _load_manifest(runtime_root: Path) -> dict[str, dict[str, Any]] | None:
             continue
         evidence_id = record.get("evidence_id")
         if not evidence_id or record.get("qualification_state") != "qualified":
+            continue
+        from stocklookup_core.acquisition.vietstock_policy import restricted_retained_record, unavailable_source, REASON
+        if restricted_retained_record(record):
+            if rejected is not None:
+                rejected.append({"evidence_id": evidence_id, "reason": REASON, **unavailable_source()})
             continue
         if not _manifest_acceptance_ok(record):
             continue
@@ -307,9 +315,9 @@ def load_verified_citations(runtime_root: Path) -> dict[str, Any]:
     A missing manifest or citations file yields an empty by_observation_id, so
     canonical projection behaves exactly as it did before this module existed.
     """
-    evidence_by_id = _load_manifest(runtime_root)
-    rows = _load_citation_rows(runtime_root)
     rejected: list[dict[str, Any]] = []
+    evidence_by_id = _load_manifest(runtime_root, rejected=rejected)
+    rows = _load_citation_rows(runtime_root)
     if evidence_by_id is None or rows is None:
         return {"status": "unavailable", "version": VERSION, "by_observation_id": {}, "rejected": rejected}
 
@@ -418,9 +426,9 @@ def load_verified_share_basis(runtime_root: Path) -> dict[str, Any]:
     "by_identity": {(ticker, identity_type, reporting_period): verified_entry},
     "rejected": [...]}. A missing manifest or citations file yields an empty result.
     """
-    evidence_by_id = _load_manifest(runtime_root)
-    rows = _load_share_basis_rows(runtime_root)
     rejected: list[dict[str, Any]] = []
+    evidence_by_id = _load_manifest(runtime_root, rejected=rejected)
+    rows = _load_share_basis_rows(runtime_root)
     if evidence_by_id is None or rows is None:
         return {"status": "unavailable", "version": VERSION, "by_identity": {}, "rejected": rejected}
 
@@ -532,9 +540,9 @@ def load_verified_cash_dividends(runtime_root: Path) -> dict[str, Any]:
 
     Returns {"status": ..., "version": VERSION, "by_event_key": {...}, "events": [...], "rejected": [...]}.
     """
-    evidence_by_id = _load_manifest(runtime_root)
-    rows = _load_cash_dividend_rows(runtime_root)
     rejected: list[dict[str, Any]] = []
+    evidence_by_id = _load_manifest(runtime_root, rejected=rejected)
+    rows = _load_cash_dividend_rows(runtime_root)
     if evidence_by_id is None or rows is None:
         return {"status": "unavailable", "version": VERSION, "by_event_key": {}, "events": [], "rejected": rejected}
 
@@ -663,9 +671,9 @@ def load_verified_non_cash_events(runtime_root: Path) -> dict[str, Any]:
 
     Returns {"status": ..., "version": VERSION, "by_event_key": {...}, "events": [...], "rejected": [...]}.
     """
-    evidence_by_id = _load_manifest(runtime_root)
-    rows = _load_non_cash_event_rows(runtime_root)
     rejected: list[dict[str, Any]] = []
+    evidence_by_id = _load_manifest(runtime_root, rejected=rejected)
+    rows = _load_non_cash_event_rows(runtime_root)
     if evidence_by_id is None or rows is None:
         return {"status": "unavailable", "version": VERSION, "by_event_key": {}, "events": [], "rejected": rejected}
 
@@ -933,9 +941,9 @@ def load_verified_ebitda_components(runtime_root: Path) -> dict[str, Any]:
     Returns {"status": ..., "version": VERSION, "by_key": {(ticker, metric,
     reporting_period): verified_entry}, "rejected": [...]}.
     """
-    evidence_by_id = _load_manifest(runtime_root)
-    rows = _load_ebitda_component_rows(runtime_root)
     rejected: list[dict[str, Any]] = []
+    evidence_by_id = _load_manifest(runtime_root, rejected=rejected)
+    rows = _load_ebitda_component_rows(runtime_root)
     if evidence_by_id is None or rows is None:
         return {"status": "unavailable", "version": VERSION, "by_key": {}, "rejected": rejected}
 
@@ -1362,9 +1370,9 @@ def load_verified_financial_identities(runtime_root: Path) -> dict[str, Any]:
             correction_records=loaded["corrections"],
         )
 
-    evidence_by_id = _load_manifest(runtime_root)
-    rows = _load_financial_identity_rows(runtime_root)
     rejected: list[dict[str, Any]] = []
+    evidence_by_id = _load_manifest(runtime_root, rejected=rejected)
+    rows = _load_financial_identity_rows(runtime_root)
     if evidence_by_id is None or rows is None:
         by_key = _with_semantic_correction({})
         return {
