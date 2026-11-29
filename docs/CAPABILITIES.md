@@ -300,7 +300,7 @@ the private-use, official qualification and market-source contracts below.
 ### 23. Supplemental provider runtime (Vnstock/VNAI/KBS/VCI)
 - Contract: `ROADMAP_STATE.json` blocked_capabilities `SUPPLEMENTAL_PROVIDER_RUNTIME_OPERATION`
 - Runtime: `FROZEN_HISTORICAL` (retired 2026-09-29; worker removed; retained research evidence preserved, never officially promoted) · Authority: `BLOCKED` · Production: `NOT_RUN`
-- Final Owner decision (2026-11-29): Vnstock runtime stays `RETIRED`; no reopening is pending. Retained KBS/VCI research does not revive the runtime.
+- Input: none (runtime retired); retained KBS/VCI research evidence only · Predecessor: Vnstock/VNAI/KBS/VCI provider worker · Blocker: none — Owner decision final · Next trigger: none (Owner 2026-11-29: Vnstock runtime stays `RETIRED`; no reopening is pending; retained KBS/VCI research does not revive the runtime; structured financials come from Vietstock Finance V-OWNER)
 
 
 Retained H1 requalification (`PNJ_VRE_REVIEWED_H1_PROVISION_COMPONENT_AND_TOTAL_ASSET_IDENTITY_V1`): indirect cash-flow line 03 = earnings-quality component only (`NON_RECURRING_COMPONENT_PRESENT_OR_POSSIBLE`, recurrence UNKNOWN, no normalization). Total assets require literal total label; 2026 templates number `Tài sản dài hạn khác` 270; newly qualified facts known now. NVL H1 filing proves reviewed consolidated assurance after zero-candidate native fallback; all exact values blocked, no field/valuation/quality added ([Oct 8 campaign](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261008.md)). SSI/POW: [receipt-forward CA facts](official_ssi_pow_corporate_action_evidence_qualification_v1_contract.md).
