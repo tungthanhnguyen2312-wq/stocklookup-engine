@@ -14,6 +14,60 @@ from tools import verify_retention_reader_transition as transition
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_r0003_preserves_released_snapshots_and_unaffected_entries():
+    pins = {"admissions": ("dual_reader_admissions", "4034712a24e55064c87705cb08563fc695eac56f909a98a9c17af606a996815a"),
+            "issuers": ("official_financial_issuers", "1d337f9169348d1cd69b5e7c93b8325b71015f8246dcb1ab86faf55d65540dec")}
+    for role, (folder, digest) in pins.items():
+        raw = (ROOT / f"config/{folder}/r0002.json").read_bytes().replace(b"\r\n", b"\n")
+        old = json.loads(raw)
+        new = registry.load_registry_snapshot(role, relative=f"config/{folder}/r0003.json")
+        assert hashlib.sha256(raw).hexdigest() == new["supersedes_sha256_lf"] == digest
+        assert new["revision"] == 3
+        group = "entries" if role == "admissions" else "issuer_legal_names"
+        for key, entry in old[group].items():
+            changed = key.startswith(("EVF-", "PAN-")) if role == "admissions" else key == "PAN"
+            if not changed:
+                assert new[group][key] == entry
+            else:
+                assert new[group][key]["revision"] == entry["revision"] + 1
+                assert new[group][key]["supersedes"] == hashlib.sha256(json.dumps(
+                    entry, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+        if role == "issuers":
+            assert new["entity_families"] == old["entity_families"]
+
+
+def test_r0003_evf_registers_sealed_r2_pair_without_relabeling():
+    from tools import run_dual_reader_transcription_admission as runner
+    entries = registry.load_registry_snapshot("admissions", relative=runner.ADMISSION_SNAPSHOT)["entries"]
+    hashes = {"2025": "3aee265f2bba57cecbef1fe54b54c35e7956e1a20b08eface68ba270d6deeeee",
+              "2025-H1": "5b30ff30a69e7ea388fc2e415731692fb54dbff78afd76d56bdb3c21d9631805",
+              "2026-H1": "a33fd53d9ce05416486178895403b98885c64273a2c15b70a9be6e85f717c51a"}
+    prior = registry.load_registry_snapshot("admissions", relative="config/dual_reader_admissions/r0002.json")
+    for period, digest in hashes.items():
+        key = f"EVF-{period}-P11"
+        entry, spec = entries[key], runner.SPECS[key]
+        assert entry["inputs"]["reader_sha256"][0] == digest
+        assert entry["inputs"]["reader_sha256"][1] == prior["entries"][key]["inputs"]["reader_sha256"][1]
+        assert spec["column_id"] == "c2" and "/claude-r2/output/" in spec["readings"][0][1]
+        assert spec["readings"][0][0] == "claude" and spec["readings"][1][0] == "gpt"
+        assert dual._time(spec["readings"][0][2]) < dual._time(spec["comparison_started_at"])
+        assert spec["new_subdir"] != prior["entries"][key]["payload"]["new_subdir"]
+
+
+def test_pan_r0003_has_each_family_literal_per_page_without_folded_alias():
+    entry = registry.load_registry_snapshot("issuers", relative="config/official_financial_issuers/r0003.json")["issuer_legal_names"]["PAN"]
+    assert entry["folded"] == [] and len(entry["exact"]) == 6
+    by_pdf = {}
+    for name in entry["exact"]:
+        p = name["provenance"]
+        assert p["source_page"] == 12 and len(p["reader_files"]) == 1
+        assert len(p["document_sha256"]) == len(p["image_sha256"]) == len(p["reader_files"][0]["sha256"]) == 64
+        by_pdf.setdefault(p["document_sha256"], []).append(name["literal"])
+    assert len(by_pdf) == 3
+    for literals in by_pdf.values():
+        assert "THE PAN GROUP JOINT STOCK COMPANY" in literals and len(set(literals)) == 2
+
+
 def test_successor_snapshots_preserve_every_predecessor_entry_and_digest():
     for role, folder in [("layouts", "official_financial_layouts"), ("issuers", "official_financial_issuers"),
                          ("admissions", "dual_reader_admissions")]:

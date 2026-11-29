@@ -1318,12 +1318,13 @@
     "volume_and_flow_retained_v2.py": "0a74da82bfdc1da88edbcf1ab4a4bab4bf599103944dd631aece977d72304b20",
     "watchlist_eval.py": "51042477e5305317368b6af52f5d4859be4477388dd46662fef43e398b5dc5c9",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
-    "stocklookup_core/evidence/dual_reader_transcription.py": "167d838d9510f6bafc6749891d0aac2dc694b82ccaef66d65f812d5cdaf73cdf",
-    "tools/run_dual_reader_transcription_admission.py": "3943e626dc6691cf70f0624af72c85f162847fa2605b684b9db640034c84872b",
+    "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
+    "tools/run_dual_reader_transcription_admission.py": "fc416cd67ac736e53aa77b60f2e676359e7ab046baf69b31fa07d64b0644240f",
     "config/official_financial_issuers/r0001.json": "54cc428a0d2901a371976b91152e5fe99a014a114d1e2c81839fad45fd51a818",
     "config/official_financial_issuers/r0002.json": "1d337f9169348d1cd69b5e7c93b8325b71015f8246dcb1ab86faf55d65540dec",
     "config/official_financial_layouts/r0001.json": "8a23646bf7efbda0ae674e22ae3feb2161d01de3678f3b2a388e73be9b238c01",
     "config/official_financial_layouts/r0002.json": "d2ad75605d519e3f68dc58e0a3c20d417cfb84b9747be5aeab4bde983ecaaf37",
+    "config/official_financial_issuers/r0003.json": "7225337b11004bc42970b32df846fa1b06db98f9cbfd4a2c09d6d6674b0187ed",
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b"
   },
   "launcher_corrective": {
@@ -2480,10 +2481,10 @@
     },
     "issuers": {
       "role": "issuers",
-      "path": "config/official_financial_issuers/r0002.json",
-      "revision": 2,
-      "approval_reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
-      "approved_at": "2026-11-28T16:15:07.185890+00:00"
+      "path": "config/official_financial_issuers/r0003.json",
+      "revision": 3,
+      "approval_reference": "HL-20261129-CODEX-D2-ADMISSION-FIXES",
+      "approved_at": "2026-11-29T00:08:30.695348+00:00"
     }
   },
   "registry_migration_a_corrective": {
@@ -2834,5 +2835,64 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, limits and safeguards are unchanged. Valuation B config activation under OWNER_D4_APPROVED_2026-11-29 only; evidence entries and E4 source identity are unchanged. This receipt does not launch Daily or certify release, deployment or live acceptance."
+  },
+  "d2_admission_fixes_corrective": {
+    "base_commit": "43b1c0883d894f8cb069c4a4b122da81e4ea1435",
+    "predecessor_corrective": "valuation_b_activation_corrective",
+    "scope": "D2_ADMISSION_FIXES_RESEARCH_TIER_COMPATIBILITY_PIN_UPDATE_ONLY",
+    "changed_source_paths": [
+      "stocklookup_core/evidence/dual_reader_transcription.py",
+      "tools/run_dual_reader_transcription_admission.py"
+    ],
+    "added_source_paths": [
+      "config/official_financial_issuers/r0003.json"
+    ],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/evidence/dual_reader_transcription.py": "167d838d9510f6bafc6749891d0aac2dc694b82ccaef66d65f812d5cdaf73cdf",
+      "tools/run_dual_reader_transcription_admission.py": "3943e626dc6691cf70f0624af72c85f162847fa2605b684b9db640034c84872b"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
+      "tools/run_dual_reader_transcription_admission.py": "fc416cd67ac736e53aa77b60f2e676359e7ab046baf69b31fa07d64b0644240f",
+      "config/official_financial_issuers/r0003.json": "7225337b11004bc42970b32df846fa1b06db98f9cbfd4a2c09d6d6674b0187ed"
+    },
+    "source_transition": null,
+    "e4_v2_code_digest": "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, IID bounds, physical/commit limits and runtime safeguards are unchanged. Exact retained EVF reader selection and PAN issuer/header bindings use immutable admission and issuer r0003; layouts remain r0002. Offline admission snapshots remain excluded from the Daily capacity surface. No Daily launch or release authority is granted.",
+    "prior_financial_registry_inputs": {
+      "layouts": {
+        "role": "layouts",
+        "path": "config/official_financial_layouts/r0002.json",
+        "revision": 2,
+        "approval_reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "approved_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "issuers": {
+        "role": "issuers",
+        "path": "config/official_financial_issuers/r0002.json",
+        "revision": 2,
+        "approval_reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "approved_at": "2026-11-28T16:15:07.185890+00:00"
+      }
+    },
+    "active_financial_registry_inputs": {
+      "layouts": {
+        "role": "layouts",
+        "path": "config/official_financial_layouts/r0002.json",
+        "revision": 2,
+        "approval_reference": "HL-20261128-CODEX-D2-ADMISSION-ENABLEMENT",
+        "approved_at": "2026-11-28T16:15:07.185890+00:00"
+      },
+      "issuers": {
+        "role": "issuers",
+        "path": "config/official_financial_issuers/r0003.json",
+        "revision": 3,
+        "approval_reference": "HL-20261129-CODEX-D2-ADMISSION-FIXES",
+        "approved_at": "2026-11-29T00:08:30.695348+00:00"
+      }
+    }
   }
 }

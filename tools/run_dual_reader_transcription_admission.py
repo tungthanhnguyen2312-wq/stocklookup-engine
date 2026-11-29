@@ -16,6 +16,8 @@ import argparse
 import hashlib
 import json
 import shutil
+import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -38,7 +40,7 @@ from stocklookup_core.evidence.official_ocr_layout_proof import (  # noqa: E402
 )
 
 
-ADMISSION_SNAPSHOT = "config/dual_reader_admissions/r0002.json"
+ADMISSION_SNAPSHOT = "config/dual_reader_admissions/r0003.json"
 
 
 def load_admission_specs(*, root: Path = ROOT, relative: str = ADMISSION_SNAPSHOT):
@@ -271,7 +273,44 @@ def _validate_readings(*, spec, reader_root, observed_at, completed):
         payloads.append(payload)
     if len(set(families)) != 2 or len(set(ids)) != 2 or len(set(hashes)) != 2:
         raise ValueError("DIFFERENT_MODEL_FAMILIES_AND_RECORDS_REQUIRED")
+    key = f"{spec['ticker']}-{spec['reporting_period']}-P{spec['source_page']}"
+    if spec == SPECS.get(key):
+        entry = load_registry_snapshot("admissions", root=ROOT, relative=ADMISSION_SNAPSHOT)["entries"][key]
+        registered = entry["inputs"]["reader_sha256"]
+        if registered is not None and any(pin is not None and pin != actual for pin, actual in zip(registered, hashes)):
+            raise ValueError("REGISTERED_READER_HASH_MISMATCH")
     return payloads
+
+
+def verify_release_identity(*, root: Path, released_commit: str, required_ancestors) -> dict:
+    """Read-only exact release pin and ancestry; HEAD may be detached.
+
+    Trust only this explicit checkout for this invocation, never persist Git config.
+    Release pins must be full object IDs supplied by the release authority.
+    """
+    root = Path(root).resolve()
+    ancestors = tuple(required_ancestors)
+    if not ancestors or any(not re.fullmatch(r"[0-9a-f]{40}", item) for item in (released_commit, *ancestors)):
+        raise ValueError("FULL_RELEASE_AND_ANCESTOR_COMMITS_REQUIRED")
+    def git(*args):
+        result = subprocess.run(["git", "--no-replace-objects", "-c", f"safe.directory={root.as_posix()}",
+                                 "-C", str(root), *args], capture_output=True, text=True, check=False)
+        if result.returncode:
+            raise ValueError("RELEASE_GIT_REFUSED:" + result.stderr.strip())
+        return result.stdout.strip()
+    if Path(git("rev-parse", "--show-toplevel")).resolve() != root:
+        raise ValueError("RELEASE_CHECKOUT_ROOT_MISMATCH")
+    head = git("rev-parse", "--verify", "HEAD^{commit}")
+    if head != released_commit or git("rev-parse", "--verify", released_commit + "^{commit}") != released_commit:
+        raise ValueError("RELEASE_COMMIT_MISMATCH")
+    if git("status", "--porcelain", "--untracked-files=no"):
+        raise ValueError("RELEASE_TRACKED_CHANGES")
+    for ancestor in ancestors:
+        if git("rev-parse", "--verify", ancestor + "^{commit}") != ancestor:
+            raise ValueError("RELEASE_ANCESTOR_IDENTITY_MISMATCH")
+        git("merge-base", "--is-ancestor", ancestor, head)
+    return {"state": "VERIFIED", "head": head, "required_ancestors": list(ancestors),
+            "checkout": str(root), "git_config_written": False}
 
 
 def run(*, landing_root: Path, reader_root: Path, document_evidence_path: Path, ocr_layout_proof_path: Path,
@@ -358,7 +397,8 @@ def run(*, landing_root: Path, reader_root: Path, document_evidence_path: Path, 
     # 3. Manifest record: original fields plus explicit rights, issuer name and image binding.
     issuer = tables[0]["issuer_literal"]
     from stocklookup_core.evidence.official_ocr_layout_proof import exact_registered_issuer_name
-    if (any(t["issuer_literal"] != issuer for t in tables)
+    pan_bound = dual.registered_pan_issuer_pair(spec, payloads)
+    if not pan_bound and (any(t["issuer_literal"] != issuer for t in tables)
             or not (exact_registered_issuer_name(spec["ticker"], issuer)
                     or _identity_fold(issuer) == REGISTERED_ISSUER_FOLD.get(spec["ticker"]))):
         raise ValueError("ISSUER_LITERAL_NOT_REGISTERED_LEGAL_NAME")
@@ -505,7 +545,15 @@ def main(argv=None) -> int:
     parser.add_argument("--admission-completed-at")
     parser.add_argument("--supplementary-evidence", type=Path)
     parser.add_argument("--spec", choices=sorted(SPECS), default="HPG-2025-H1-P10")
+    parser.add_argument("--verify-release", action="store_true")
+    parser.add_argument("--released-commit")
+    parser.add_argument("--required-ancestor", action="append", default=[])
     args = parser.parse_args(argv)
+    if args.verify_release:
+        report = verify_release_identity(root=ROOT, released_commit=args.released_commit or "",
+                                         required_ancestors=args.required_ancestor)
+        print(json.dumps(report, indent=1, sort_keys=True))
+        return 0
     if args.replay_ttm:
         if not args.decision_session:
             parser.error("--replay-ttm requires --decision-session")

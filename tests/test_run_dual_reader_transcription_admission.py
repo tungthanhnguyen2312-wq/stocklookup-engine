@@ -7,6 +7,50 @@ import pytest
 from tools import run_dual_reader_transcription_admission as runner
 
 
+@pytest.mark.parametrize("case", ["detached", "wrong_head", "dirty", "nonancestor", "git_refused", "short_pin"])
+def test_release_verification_is_read_only_and_exact(tmp_path, monkeypatch, case):
+    from types import SimpleNamespace
+    release, ancestor = "a" * 40, "b" * 40
+    calls = []
+    def git(command, **kwargs):
+        calls.append(command)
+        assert command[:5] == ["git", "--no-replace-objects", "-c", f"safe.directory={tmp_path.as_posix()}", "-C"]
+        assert not any(item in command for item in ("config", "checkout", "switch", "fetch", "reset"))
+        args = command[6:]
+        if case == "git_refused":
+            return SimpleNamespace(returncode=128, stdout="", stderr="refused")
+        output = ""
+        code = 0
+        if args == ["rev-parse", "--show-toplevel"]: output = str(tmp_path)
+        elif args[:2] == ["rev-parse", "--verify"]:
+            output = ancestor if args[2].startswith(ancestor) else release
+            if case == "wrong_head" and args[2] == "HEAD^{commit}": output = "c" * 40
+        elif args[0] == "status": output = " M file.py" if case == "dirty" else ""
+        elif args[0] == "merge-base": code = int(case == "nonancestor")
+        else: raise AssertionError(args)
+        return SimpleNamespace(returncode=code, stdout=output, stderr="not ancestor" if code else "")
+    monkeypatch.setattr(runner.subprocess, "run", git)
+    if case == "detached":
+        result = runner.verify_release_identity(root=tmp_path, released_commit=release, required_ancestors=[ancestor])
+        assert result["state"] == "VERIFIED" and not result["git_config_written"]
+    else:
+        with pytest.raises(ValueError):
+            runner.verify_release_identity(root=tmp_path, released_commit=release[:8] if case == "short_pin" else release,
+                                           required_ancestors=[ancestor])
+    if case == "short_pin": assert not calls
+
+
+def test_registered_reader_hash_refuses_substituted_r1_bytes(tmp_path, monkeypatch):
+    spec = _raw_pair(tmp_path)
+    key = f"{spec['ticker']}-{spec['reporting_period']}-P{spec['source_page']}"
+    monkeypatch.setitem(runner.SPECS, key, spec)
+    monkeypatch.setattr(runner, "load_registry_snapshot", lambda *a, **k: {
+        "entries": {key: {"inputs": {"reader_sha256": ["0" * 64, "1" * 64]}}}})
+    with pytest.raises(ValueError, match="REGISTERED_READER_HASH_MISMATCH"):
+        runner._validate_readings(spec=spec, reader_root=tmp_path,
+            observed_at="2026-11-24T00:00:00Z", completed="2026-11-25T15:00:00+07:00")
+
+
 def _replay_config(tmp_path, *, enabled=False, ticker=None):
     from pathlib import Path
     import hashlib
