@@ -56,7 +56,7 @@ def test_governance_rebaseline_capacity_exact_chain_and_history():
     assert corrective["predecessor_corrective"] == "d2_admission_fixes_corrective"
     assert list(corrective) == list(prior["valuation_b_activation_corrective"])
     assert corrective["scope"] == "GOVERNANCE_REBASELINE_DEPENDENCY_COMPATIBILITY_PIN_UPDATE_ONLY"
-    changed = ["constraints.txt", "requirements-test.txt"]
+    changed = ["constraints.txt", "requirements-test.txt", "tools/check_architecture.py"]
     assert corrective["changed_source_paths"] == changed
     assert corrective["added_source_paths"] == []
     assert corrective["source_transition"] is None

@@ -1072,7 +1072,7 @@
     "tools/bulk_ingest_dnse_raw.py": "05d223b4f316ad29a9780f981749d2e83124c17bd74dc2614442f79ee46ea75b",
     "tools/capacity_retained_eligibility.py": "36feb49fb85202748fa3d709a458a08ca15c76bb0593b608adc1b808ccd0385d",
     "tools/capture_writer_lease.py": "3a90a4bd7046a97d479cc64c2c90d7ace1e086fd684a12362f3d100fcf352ea0",
-    "tools/check_architecture.py": "5df6af9e9c1e854a0665b8ee378ddc67e82979228d81f0b3e45266536b9139ad",
+    "tools/check_architecture.py": "4f821c01a681988dec01d58ca26b60278ea6d1ce96ee92fbab15dcad2bce7aab",
     "tools/check_daily_launchers.py": "4623a3a79e1d9c094876c85524c7408376fa57e19fc3214626f92fd694a412d5",
     "tools/check_eodhd_access.py": "c96114cfc713a909e3567da84643ae5bb74d6ccaaa20c14daaf24a711c2d14c2",
     "tools/check_owner_daily_host_preflight.py": "b8732a6fc7830e6976a6daaf6a98c8a4122ff8ca54f66d9da5b8ec7ef985a616",
@@ -2901,16 +2901,19 @@
     "scope": "GOVERNANCE_REBASELINE_DEPENDENCY_COMPATIBILITY_PIN_UPDATE_ONLY",
     "changed_source_paths": [
       "constraints.txt",
-      "requirements-test.txt"
+      "requirements-test.txt",
+      "tools/check_architecture.py"
     ],
     "added_source_paths": [],
     "prior_source_sha256_lf": {
       "constraints.txt": "3dc565663315ed4be7a73a7ba080cd9a4f33bc31690090850c12043276046732",
-      "requirements-test.txt": "06a8c31e0696b5be103584bbac5e00ced9d4204bc7204132ee28f351eea9e6fd"
+      "requirements-test.txt": "06a8c31e0696b5be103584bbac5e00ced9d4204bc7204132ee28f351eea9e6fd",
+      "tools/check_architecture.py": "5df6af9e9c1e854a0665b8ee378ddc67e82979228d81f0b3e45266536b9139ad"
     },
     "active_source_sha256_lf": {
       "constraints.txt": "8ba822f7bd467c134a80ce070d5079dfd43e8b95b379b9e519da3074932e3bff",
-      "requirements-test.txt": "6f448e8147ffdae3b62eb5ae3e3d19477d681768ffea1cecd69f4be0965c5938"
+      "requirements-test.txt": "6f448e8147ffdae3b62eb5ae3e3d19477d681768ffea1cecd69f4be0965c5938",
+      "tools/check_architecture.py": "4f821c01a681988dec01d58ca26b60278ea6d1ce96ee92fbab15dcad2bce7aab"
     },
     "source_transition": null,
     "e4_v2_code_digest": "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7",

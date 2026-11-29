@@ -487,7 +487,8 @@ DECLARED_EXTERNAL = {
     "certifi": "transitive of requests", "packaging": "transitive of pytest",
     # Optional local-only extras, declared nowhere (docs/CI_AND_DEPENDENCY_TIERS.md); import sites
     # must stay lazy or guarded so the hermetic tier never needs them.
-    "PIL": "optional OCR extra", "fitz": "optional PDF extra", "pypdf": "optional PDF extra",
+    "PIL": "requirements-test.txt (import name of pillow)", "fitz": "requirements-test.txt (import name of pymupdf)",
+    "pillow": "requirements-test.txt", "pymupdf": "requirements-test.txt", "pypdf": "optional PDF extra",
     "duckdb": "optional benchmark extra", "websockets": "optional DNSE stream extra",
     "psutil": "optional resource-observer extra", "pandas_ta": "optional legacy indicator extra",
     "vnstock": "retired provider; refused by tests/provider_import_block",
