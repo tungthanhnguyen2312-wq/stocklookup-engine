@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 403,
+    "revision": 404,
     "history": [
       {
         "operation": "INIT",
@@ -10947,6 +10947,17 @@
         "agent": "Claude",
         "observed_head": "623f8f333973db4f7582edaad5ff83ec42a8dc7f",
         "revision": 403
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_ADMISSION_FIXES_20261129",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "4f9a91f6addf8dd48eaa7f45e78a0a363d55eca0",
+        "owner_note": "PR #306 merged 40789bde by Claude HL (standing authority 2026-11-29); pre-merge CI 46207469497 6/6 SUCCESS at exact head 4f9a91f6",
+        "agent": "Claude",
+        "observed_head": "6e54ff020f8f73ec260d91d889ca804feb907b3e",
+        "revision": 404
       }
     ],
     "lanes": [
@@ -19824,8 +19835,8 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "4f9a91f6addf8dd48eaa7f45e78a0a363d55eca0",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -19840,6 +19851,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Standing Owner authority 2026-11-29 (Priority 3 SSI/EVF/PAN admission): fixes lane at main 43b1c088; Claude HL integration owner (activate)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_ADMISSION_FIXES_20261129",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "4f9a91f6addf8dd48eaa7f45e78a0a363d55eca0",
+            "owner_note": "PR #306 merged 40789bde by Claude HL (standing authority 2026-11-29); pre-merge CI 46207469497 6/6 SUCCESS at exact head 4f9a91f6"
           }
         ]
       }
