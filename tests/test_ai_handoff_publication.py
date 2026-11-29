@@ -778,7 +778,10 @@ def test_oversize_file_is_stored_gzip_with_original_identity_and_verifies_remote
     assert hashlib.sha256(gzip.decompress(stored.read_bytes())).hexdigest() == original_sha
     sidecar = json.loads((target/handoff.STORAGE_SIDECAR).read_text(encoding="utf-8"))
     record = sidecar["files"]["ai_research_session_bundle.json"]
-    assert sidecar["schema_version"] == handoff.STORAGE_CONTRACT and set(sidecar["files"]) == {"ai_research_session_bundle.json"}
+    # The bounded private external-research sidecar (<=512 KB) may also exceed the patched 100 KB limit.
+    assert sidecar["schema_version"] == handoff.STORAGE_CONTRACT
+    assert {"ai_research_session_bundle.json"} <= set(sidecar["files"]) <= {
+        "ai_research_session_bundle.json", "external_research_context.json"}
     assert record["original_sha256"] == original_sha and record["stored_name"] == stored.name
     assert record["stored_sha256"] == hashlib.sha256(stored.read_bytes()).hexdigest()
     # Small files are unchanged and stored raw.
