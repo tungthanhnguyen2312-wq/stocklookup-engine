@@ -148,6 +148,11 @@ Phase C (2026-10-06): record-wise IID hashing, borrowed binding leaves, bounded 
 
 ## C. Fundamental, valuation, decision
 
+Official 9M parent-profit bridge: delegated `EXPERIMENTAL / NON_VOTING / OFFLINE_ONLY`
+DEV extractor; [evidence and limits](internal/OFFICIAL_9M_BRIDGE_20261129.md). Printed
+corporate/bank/securities labels, explicit units, original/latest YTD and H1 checks;
+unreadable/gap operands stay blocked. No source admission, PIT or Daily integration.
+
 [VN30 financial/valuation research](vn30_financial_valuation_research_scaleout_v1_contract.md): local `EXPERIMENTAL / NON_VOTING / OFFLINE_ONLY` opt-in projection over Producer metrics, labelled freshness, unchanged lineage. One VRE reported-H1 ending-equity ROE proxy (peer distribution below minimum); no exact/TTM/sector/share authority or Daily change.
 
 ### 11. Corporate Intelligence

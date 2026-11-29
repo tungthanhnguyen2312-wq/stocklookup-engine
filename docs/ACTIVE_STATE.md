@@ -91,6 +91,10 @@ T0 volume and leakage evaluation remain unavailable, not vacuously passing.
 
 ## 4. Product work in progress
 
+- Official 9M bridge: delegated offline extractor, synthetic/retained-PDF tests and local
+  [coverage report](internal/OFFICIAL_9M_BRIDGE_20261129.md) are in DEV. Scans/garbled text
+  and missing reports withhold TTM; HPG numeric golden needs readable evidence/second reader.
+  `OFFICIAL_DOCUMENT_DETERMINISTIC_EXTRACT_RESEARCH`, not admitted or PIT; no Daily wiring.
 - D3: three use tiers in [AUTHORITY](AUTHORITY.md); provider Current Research extends beyond
   P/E with semantics/provenance/freshness/period/calculation basis and per-surface rights.
   VCI/KBS private derived metrics are allowed under the HL's bounded scope; public provider
