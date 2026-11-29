@@ -2039,7 +2039,11 @@ def load_context_package_full(tk: str) -> dict | None:
     if not path.exists():
         return None
     with path.open("r", encoding="utf-8") as f:
-        return json.load(f)
+        payload = json.load(f)
+    from stocklookup_core.acquisition.vietstock_policy import restricted_retained_record, unavailable_source
+    # Old Consumer packages may predate the RSS filter. Never re-export their
+    # restricted titles, aggregates or financial values; leave the file intact.
+    return unavailable_source() if restricted_retained_record(payload) else payload
 
 
 def context_package_basis_conflicts(

@@ -120,9 +120,12 @@ def fetch_feed(url, label):
             else:
                 return None
             time.sleep(REQUEST_DELAY)
-            if r.status_code == 200:
-                return ET.fromstring(r.content)
-            raise ConnectionError(f"HTTP {r.status_code}")
+            try:
+                if r.status_code == 200:
+                    return ET.fromstring(r.content)
+                raise ConnectionError(f"HTTP {r.status_code}")
+            finally:
+                r.close()
         except ET.ParseError as e:
             print(f"   [Lỗi Hệ Thống] {label}: XML hỏng ({str(e)[:50]})")
             return None

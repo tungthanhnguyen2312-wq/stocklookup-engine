@@ -75,6 +75,8 @@ def _sha256(path: Path) -> str:
 
 def _atomic_write_bytes(target: Path, content: bytes) -> None:
     """Write one Dashboard artifact without emitting Producer observability files there."""
+    from stocklookup_core.acquisition.vietstock_policy import publication_bytes
+    content = publication_bytes(content, target.suffix)
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, raw_tmp = tempfile.mkstemp(dir=target.parent, prefix=f".tmp-{target.name}-", suffix=".tmp")
     tmp = Path(raw_tmp)
@@ -510,6 +512,15 @@ def publish_dashboard_release(
         _atomic_write_text(web_root / "data" / "screener_data.js", screener_js_content)
 
     # 5. Compute artifact hashes and summary counts
+    # Also contain an older presentation copy when its current source is absent.
+    from stocklookup_core.acquisition.vietstock_policy import publication_bytes
+    for rel in (*DASHBOARD_RELEASE_ALLOWLIST, *companion_paths):
+        public_copy = web_root / rel
+        if public_copy.is_file() and public_copy.suffix in {".json", ".js", ".md"}:
+            raw = public_copy.read_bytes()
+            safe = publication_bytes(raw, public_copy.suffix)
+            if safe != raw:
+                _atomic_write_bytes(public_copy, safe)
     files_meta: dict[str, dict[str, Any]] = {}
     for rel in (*DASHBOARD_RELEASE_ALLOWLIST, *companion_paths):
         if rel.startswith("data/build_info"):

@@ -4,7 +4,7 @@ import gzip, hashlib, io, json, re, subprocess
 from pathlib import Path
 from typing import Any, Mapping
 from stocklookup_core.evidence.field_identity import stable_id
-from stocklookup_core.acquisition.vietstock_policy import contains_vietstock, REASON, unavailable_source
+from stocklookup_core.acquisition.vietstock_policy import contains_vietstock, restricted_retained_record, REASON, unavailable_source
 
 CONTRACT_VERSION = "stocklookup_ai_handoff_publication/v2"
 REQUIRED = ("ai_research_session_bundle.json", "daily_opportunity_decision_queue_artifact.json", "ai_research_bundle_manifest.json")
@@ -332,6 +332,7 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
         files[STRUCTURED_FINANCIAL_CONTEXT] = financial_context
     parsed: dict[str, Any] = {}
     hashes: dict[str, str] = {}
+    withheld: list[str] = []
     for name, entry in files.items():
         if isinstance(entry, (bytes, bytearray)):
             raw = entry
@@ -344,6 +345,19 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
         del raw
         parsed[name] = json.loads(text)
         del text
+        if contains_vietstock(parsed[name]) or (
+            isinstance(parsed[name], Mapping) and restricted_retained_record(parsed[name])
+        ):
+            # A retained/replayed bundle can predate every upstream source filter.
+            # Publish a new status-only view, never rewrite sealed source bytes or
+            # attach the source artifact's identity to altered content.
+            if name == OPPORTUNITY_QUEUE and queue["identity"] is not None and parsed[name].get("artifact_identity") != queue["identity"]:
+                raise HandoffPublicationError("HANDOFF_OPPORTUNITY_QUEUE_IDENTITY_MISMATCH")
+            parsed[name] = unavailable_source()
+            safe_bytes = (json.dumps(parsed[name], sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+            files[name] = safe_bytes
+            hashes[name] = hashlib.sha256(safe_bytes).hexdigest()
+            withheld.append(name)
         rejected = _unsafe_pointer(parsed[name])
         if rejected is not None:
             raise HandoffPublicationError("HANDOFF_ABSOLUTE_PATH_FORBIDDEN:" + name + ":" + rejected)
@@ -351,11 +365,16 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
         # Drop the parsed graph before loading the optional briefs that follow it.
         if previous is not None and entry == previous and name.startswith("previous_session_bundle_"):
             del parsed[name]
-    if queue["identity"] is not None and (parsed.get(OPPORTUNITY_QUEUE) or {}).get("artifact_identity") != queue["identity"]:
+    if OPPORTUNITY_QUEUE not in withheld and queue["identity"] is not None and (parsed.get(OPPORTUNITY_QUEUE) or {}).get("artifact_identity") != queue["identity"]:
         raise HandoffPublicationError("HANDOFF_OPPORTUNITY_QUEUE_IDENTITY_MISMATCH")
     package_identity = _identity({"session": session, "files": hashes})
     lineage = _manifest_lineage(parsed["ai_research_bundle_manifest.json"], producer_checkpoint)
-    financial_source_identity = _financial_lineage(parsed)
+    if withheld:
+        lineage["restricted_source_status"] = {**unavailable_source(), "withheld_files": withheld}
+    financial_source_identity = (
+        None if {"ai_research_session_bundle.json", "ai_research_bundle_manifest.json"}.intersection(withheld)
+        else _financial_lineage(parsed)
+    )
     if financial_source_identity is not None: lineage["financial_analysis_source_context_identity"] = financial_source_identity
     # Additive and only when absent, so queue-bearing builds keep their existing identity.
     if not queue["required"]: lineage["opportunity_decision_queue"] = {"status": QUEUE_NOT_DECLARED}

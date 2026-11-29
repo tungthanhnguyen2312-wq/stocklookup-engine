@@ -422,6 +422,7 @@ def prepare_financial_intake_candidate(candidate: Mapping[str, Any], *, document
 def acquire(*, output_root: Path, fetcher: Callable[[str], tuple[int, Mapping[str, str], bytes, str]] = fetch,
             now: Callable[[], str] | None = None) -> dict[str, Any]:
     """Run exactly one foreground index pass and at most two direct documents per issuer."""
+    from stocklookup_core.acquisition.vietstock_policy import unavailable_source
     now = now or (lambda: datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"))
     output_root.mkdir(parents=True, exist_ok=True); evidence = output_root / "evidence"; evidence.mkdir(exist_ok=True)
     documents: list[dict[str, Any]] = []; resolution_pages: list[dict[str, Any]] = []; dispositions: list[dict[str, Any]] = []; request_log: list[dict[str, Any]] = []; newly_retained_documents = 0
@@ -432,11 +433,13 @@ def acquire(*, output_root: Path, fetcher: Callable[[str], tuple[int, Mapping[st
         if headers.get("X-StockLookup-Unavailable-Reason"):
             request_log[-1]["reason"] = headers["X-StockLookup-Unavailable-Reason"]
         if not (200 <= status < 300 and raw and same_approved_host(index_url, final)):
-            dispositions.append({"ticker": ticker, "disposition": headers.get("X-StockLookup-Unavailable-Reason") or _route_failure(status, raw), "documents": 0}); continue
+            dispositions.append({"ticker": ticker, "disposition": headers.get("X-StockLookup-Unavailable-Reason") or _route_failure(status, raw), "documents": 0,
+                                 **(unavailable_source() if headers.get("X-StockLookup-Unavailable-Reason") else {})}); continue
         targets = document_links(final, raw)
         if not targets:
             dispositions.append({"ticker": ticker, "disposition": "PERIOD_NOT_FOUND", "documents": 0}); continue
         retained = 0
+        document_skip_reason = None
         for target in targets:
             if newly_retained_documents >= MAX_NEW_DOCUMENTS: raise RuntimeError("DOCUMENT_BUDGET_EXCEEDED")
             try: dstatus, dheaders, body, dfinal = fetcher(target)
@@ -444,6 +447,7 @@ def acquire(*, output_root: Path, fetcher: Callable[[str], tuple[int, Mapping[st
             request_log.append({"ticker": ticker, "kind": "document", "url": target, "status": dstatus, "final_url": dfinal})
             if dheaders.get("X-StockLookup-Unavailable-Reason"):
                 request_log[-1]["reason"] = dheaders["X-StockLookup-Unavailable-Reason"]
+                document_skip_reason = dheaders["X-StockLookup-Unavailable-Reason"]
             if not (200 <= dstatus < 300 and body and same_approved_host(index_url, dfinal)):
                 continue
             digest = sha256(body).hexdigest(); path = evidence / f"{ticker}_{digest}.bin"
@@ -454,7 +458,8 @@ def acquire(*, output_root: Path, fetcher: Callable[[str], tuple[int, Mapping[st
                 documents.append({**record, "metadata_status": "DOCUMENT_METADATA_BLOCKED", "metadata_blockers": ["DOCUMENT_TEXT_EXTRACTION_AND_EXPLICIT_SEMANTICS_REQUIRED"]}); retained += 1; newly_retained_documents += int(not previously_retained)
             else:
                 resolution_pages.append({**record, "classification": "INDEX_OR_NON_FINANCIAL_DOCUMENT"})
-        dispositions.append({"ticker": ticker, "disposition": "OFFICIAL_DOCUMENT_FOUND" if retained else "DOCUMENT_NOT_FINANCIAL_STATEMENT", "documents": retained})
+        dispositions.append({"ticker": ticker, "disposition": "OFFICIAL_DOCUMENT_FOUND" if retained else document_skip_reason or "DOCUMENT_NOT_FINANCIAL_STATEMENT", "documents": retained,
+                             **(unavailable_source() if not retained and document_skip_reason else {})})
     artifact = {"schema_version": VERSION, "approved_tickers": list(APPROVED_ROUTES), "excluded_tickers": ["ABT"], "document_budget": {"per_issuer": MAX_DOCUMENTS_PER_ISSUER, "ceiling": MAX_NEW_DOCUMENTS, "actual": newly_retained_documents}, "request_log": request_log, "documents": documents, "resolution_pages": resolution_pages, "route_dispositions": dispositions, "qualified_facts": [], "rejected_facts": [], "authority": {"provider_used": False, "canonical_store_mutated": False, "runtime_database_mutated": False, "value_strategy_activated": False, "recommendation_or_ranking_produced": False}}
     artifact["artifact_sha256"] = sha256(canonical_json(artifact).encode()).hexdigest(); artifact["artifact_identity"] = f"approved_issuer_ir_official_financial_evidence:{artifact['artifact_sha256']}"
     (output_root / "artifact.json").write_text(json.dumps(artifact, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

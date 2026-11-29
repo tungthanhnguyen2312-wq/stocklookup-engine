@@ -53,7 +53,9 @@ state registry. Current Research progresses while missing audit authority blocks
 - Qualified-proof SSI/EVF/PAN admission after released #304/#306; distinguish extracted,
   admitted and research-usable facts. Preserve independent readers and source bindings.
 - Complete D3 private activation with semantics, freshness and provenance; enforce public
-  status-only output and verify Vietstock automated collection is disabled. Rights are per
+  status-only output and validate/release the DEV
+  [Vietstock collection/publication stop](vietstock_automated_collection_stop_contract.md).
+  The test fixture's production-writer guard currently blocks local pytest. Rights are per
   surface; keep unrelated permitted work moving.
 - Remeasure valuation after B/D3; never relabel 27/11's 0/1,683 as a post-activation count.
 - Grow genuine PIT depth toward 20 sessions around **2026-12-04**, if none missed; qualify

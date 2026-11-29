@@ -1,5 +1,6 @@
 """Offline stop-switch, retention and downstream-publication regression tests."""
 import json
+import hashlib
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -223,3 +224,135 @@ def test_unattributed_financial_sidecar_cannot_bypass_stop():
     result = handoff._qualify_structured_financial_context(context, "2026-11-29")
     assert result["availability"] == "UNAVAILABLE"
     assert result["reason_codes"] == ["STRUCTURED_FINANCIAL_CONTEXT_SOURCE_UNPROVEN"]
+
+
+def test_urllib_admission_and_redirects_skip_before_io(disabled, monkeypatch):
+    from urllib.request import Request
+    opener = Mock(side_effect=AssertionError("opener must not be built"))
+    monkeypatch.setattr(policy, "build_opener", opener)
+    with pytest.raises(policy.VietstockCollectionDisabled, match=policy.REASON):
+        policy.guarded_urlopen(Request("https://static2.vietstock.vn/filing.pdf"), timeout=5)
+    opener.assert_not_called()
+    response = Mock()
+    with pytest.raises(policy.VietstockCollectionDisabled, match=policy.REASON):
+        policy._CollectionRedirectHandler().redirect_request(
+            Request("https://issuer.example/a"), response, 302, "Found", {},
+            "https://finance.vietstock.vn/a")
+    response.close.assert_called_once()
+
+
+@pytest.mark.parametrize("adapter", ["enrichment", "hnx_filing", "hnx_profile", "hose", "liquidity", "disclosure_document"])
+def test_other_source_tools_skip_without_network_or_retained_changes(disabled, monkeypatch, tmp_path, adapter):
+    network = Mock(side_effect=AssertionError("network must not run"))
+    monkeypatch.setattr(policy, "build_opener", network)
+    url = "https://finance.vietstock.vn/filing.pdf"
+    sentinel = tmp_path / "retained.bin"
+    sentinel.write_bytes(b"keep original")
+    if adapter == "enrichment":
+        from stocklookup_core.evidence.bounded_official_route_evidence_enrichment import synchronous_fetch_and_retain
+        result = synchronous_fetch_and_retain("AAA", url, evidence_dir=tmp_path / "unused")
+        assert result["availability"] == "UNAVAILABLE" and not result["success"]
+        assert not (tmp_path / "unused").exists()
+    elif adapter == "hnx_filing":
+        from stocklookup_core.evidence.hnx_financial_filing_scaleout import _fetch
+        result = _fetch(url, "annual_report", {})
+    elif adapter == "hnx_profile":
+        from stocklookup_core.evidence.hnx_official_issuer_profile_multi_gate import fetch
+        result = fetch(url)
+    elif adapter == "hose":
+        from stocklookup_core.evidence.hose_source_surface_authority_qualification import fetch
+        result = fetch(url)
+    elif adapter == "liquidity":
+        from tools.run_liquidity_authority_closure import _execute
+        status, _, body, reason = _execute({"url": url, "method": "GET", "form": {}})
+        assert status is None and body == b"" and reason == policy.REASON
+        result = {"reason": reason}
+    else:
+        from tools.run_official_issuer_disclosure_acquisition import fetch_admitted
+        limiter = Mock()
+        result = fetch_admitted(url, "annual_report", registry={}, limiter=limiter, temp_path=sentinel)
+        limiter.wait.assert_not_called()
+    assert policy.REASON in json.dumps(result)
+    assert sentinel.read_bytes() == b"keep original"
+    network.assert_not_called()
+
+
+def test_old_consumer_context_is_not_reexported(tmp_path, monkeypatch):
+    import export_ai_bundle as export
+    path = tmp_path / "PAN_context.json"
+    path.write_text(json.dumps({"news_summary": {"source": "Vietstock CK", "count": 42,
+                                                "items": [{"title": "restricted retained title"}]}}))
+    before = path.read_bytes()
+    monkeypatch.setattr(export, "context_packages_dir", lambda: tmp_path)
+    result = export.load_context_package_full("PAN")
+    assert result == policy.unavailable_source()
+    assert "restricted retained title" not in json.dumps(result)
+    assert path.read_bytes() == before
+
+
+def test_replayed_handoff_core_and_previous_bundle_are_status_only(tmp_path):
+    source = tmp_path / "source"
+    source.mkdir()
+    original = {}
+    for name in handoff.REQUIRED:
+        path = source / name
+        path.write_text(json.dumps({"artifact_identity": name, "source": "Vietstock CK",
+                                    "retained_value": 987654321}))
+        original[path] = path.read_bytes()
+    previous = tmp_path / "previous.json"
+    previous.write_text(json.dumps({"providers": ["VIETSTOCK_FINANCE_STANDARD"], "retained_value": 987654321}))
+    original[previous] = previous.read_bytes()
+    files, package = handoff.build_package(source, "2026-11-29", previous=previous)
+    for name, entry in files.items():
+        assert isinstance(entry, bytes)
+        payload = json.loads(entry)
+        assert payload == policy.unavailable_source()
+        assert package["files"][name] == hashlib.sha256(entry).hexdigest()
+    assert package["lineage"]["restricted_source_status"]["reason_codes"] == [policy.REASON]
+    assert all(path.read_bytes() == raw for path, raw in original.items())
+
+
+@pytest.mark.parametrize("suffix,raw", [
+    (".json", b'{"source":"VIETSTOCK_FINANCE_STANDARD","value":987654321}'),
+    (".js", b'window.RESEARCH = {"source":"Vietstock CK","value":987654321};'),
+    (".md", b'Vietstock CK: retained value 987654321'),
+])
+def test_dashboard_egress_is_status_only_and_preserves_source(tmp_path, suffix, raw):
+    import dashboard_release_publisher as publisher
+    source, target = tmp_path / ("retained" + suffix), tmp_path / ("presentation" + suffix)
+    source.write_bytes(raw)
+    publisher._atomic_copy(source, target)
+    safe = target.read_bytes()
+    assert b"987654321" not in safe and policy.REASON.encode() in safe
+    assert source.read_bytes() == raw
+    assert policy.publication_bytes(safe, suffix) == safe
+
+
+def test_unrestricted_publication_bytes_are_identical():
+    raw = b'{"rights_route":"OWNER_APPROVED_OFFICIAL_ISSUER_RESEARCH_NOT_VIETSTOCK","value":7}'
+    assert policy.publication_bytes(raw, ".json") is raw
+    independent = {"document_sha256": next(iter(policy._RESTRICTED_LEGACY_DOCUMENT_SHA256)),
+                   "rights_route": "OWNER_APPROVED_OFFICIAL_ISSUER_RESEARCH_NOT_VIETSTOCK",
+                   "acquisition_route": "INDEPENDENT_OFFICIAL_SOURCE", "rights_status": "RESEARCH_AND_AI_READING_APPROVED"}
+    raw = json.dumps(independent).encode()
+    assert policy.publication_bytes(raw, ".json") is raw
+    assert policy.restricted_retained_record({"citation": {"document_sha256": independent["document_sha256"]}})
+
+
+def test_disabled_document_cache_is_unavailable_without_manifest_rewrite(disabled, tmp_path):
+    retained = tmp_path / "retained.pdf"
+    retained.write_bytes(b"retained original")
+    url = "https://static2.vietstock.vn/retained.pdf"
+    record = {"ticker": "HPG", "canonical_url": url, "relative_path": retained.name,
+              "sha256": hashlib.sha256(retained.read_bytes()).hexdigest(), "document_id": "original"}
+    manifest = tmp_path / acquisition.MANIFEST
+    manifest.write_text(json.dumps({"schema_version": acquisition.VERSION, "records": [record]}, indent=3))
+    before = manifest.read_bytes()
+    spec = {"ticker": "HPG", "canonical_url": url, "source_id": "issuer_ir",
+            "document_class": "annual_report", "reporting_period": "2024"}
+    registry_fixture = {"sources": [{"source_id": "issuer_ir", "document_types": ["annual_report"]}]}
+    result = acquisition.acquire([spec], tmp_path, registry=registry_fixture,
+                                 fetcher=Mock(side_effect=AssertionError("HTTP")))
+    assert result["outcomes"][0]["availability"] == "UNAVAILABLE"
+    assert result["outcomes"][0]["reason"] == policy.REASON
+    assert manifest.read_bytes() == before and retained.read_bytes() == b"retained original"

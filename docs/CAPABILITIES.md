@@ -176,7 +176,9 @@ HPG audited capital note: 1 dated common-outstanding observation (context only u
   for POW/NVL/HAH research P/E TTM (D4, 2026-11-29); activation is not a fresh coverage count.
   D3 provider valuation is being activated as of 2026-11-29: VCI/KBS private derived metrics
   allowed under HL scope; public Dashboard status-only. KBS terms remain UNVERIFIED in the
-  supplied review. Vietstock automated/derived use denied; collection is being disabled.
+  supplied review. Vietstock automated/derived use denied; the default-off
+  [collection/publication stop](vietstock_automated_collection_stop_contract.md) is implemented
+  in DEV, pending guarded validation and native release. Retained inputs stay local/read-only.
   [Three authority tiers](AUTHORITY.md) preserve provider/official/PIT distinctions and per-surface rights.
 - Contract: [current_state_relative_valuation_contract.md](current_state_relative_valuation_contract.md)
 - Runtime: `ACTIVE` · Authority: `SCOPED` (research context; no target price/probability) · Production: `IN_DAILY_BLOCKING` (inside enrichment)

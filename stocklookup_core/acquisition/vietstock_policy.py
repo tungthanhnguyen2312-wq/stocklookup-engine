@@ -7,10 +7,12 @@ licensed operator enables collection.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, build_opener
 
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "vietstock_collection.json"
 REASON = "VIETSTOCK_AUTOMATED_COLLECTION_DISABLED_TERMS_OF_USE"
@@ -52,6 +54,32 @@ def collection_disabled_reason(source: Any) -> str | None:
     return REASON if contains_vietstock(source) and not automated_collection_enabled() else None
 
 
+class VietstockCollectionDisabled(OSError):
+    """A source-local skip, including when an independent URL redirects here."""
+
+    def __init__(self) -> None:
+        super().__init__(REASON)
+
+
+class _CollectionRedirectHandler(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if collection_disabled_reason(newurl):
+            fp.close()
+            raise VietstockCollectionDisabled()
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def guarded_urlopen(request: Any, *, timeout: float, context: Any = None) -> Any:
+    """Local urllib opener: admit the initial URL and every redirect before I/O."""
+    url = request if isinstance(request, str) else request.full_url
+    if collection_disabled_reason(url):
+        raise VietstockCollectionDisabled()
+    handlers = [_CollectionRedirectHandler()]
+    if context is not None:
+        handlers.append(HTTPSHandler(context=context))
+    return build_opener(*handlers).open(request, timeout=timeout)
+
+
 def restricted_retained_record(record: Mapping[str, Any]) -> bool:
     if contains_vietstock(record):
         return True
@@ -61,13 +89,53 @@ def restricted_retained_record(record: Mapping[str, Any]) -> bool:
         and record.get("rights_status") == "RESEARCH_AND_AI_READING_APPROVED"
     )
     digest = str(record.get("sha256") or record.get("document_sha256") or "").lower()
-    return digest in _RESTRICTED_LEGACY_DOCUMENT_SHA256 and not independent
+    if digest in _RESTRICTED_LEGACY_DOCUMENT_SHA256 and not independent:
+        return True
+    for value in record.values():
+        if isinstance(value, Mapping) and restricted_retained_record(value):
+            return True
+        if isinstance(value, (list, tuple)) and any(
+            isinstance(item, Mapping) and restricted_retained_record(item) for item in value
+        ):
+            return True
+    return False
 
 
 def unavailable_source() -> dict[str, Any]:
     """Status only: never include retained figures, titles, issuer lists or locators."""
     return {"availability": "UNAVAILABLE", "reason_codes": [REASON],
             "retained_data_policy": RETENTION_LABEL, "replacement_provider": None}
+
+
+def publication_bytes(raw: bytes, suffix: str) -> bytes:
+    """Status-only egress view of a restricted JSON/JS/Markdown artifact.
+
+    Call only for presentation copies, never to rewrite retained source evidence.
+    Ordinary bytes are returned exactly; the collection switch cannot open egress.
+    """
+    if suffix.lower() not in {".json", ".js", ".md"}:
+        return raw
+    text = raw.decode("utf-8-sig", errors="replace")
+    marked = contains_vietstock(text)
+    known_mirror = any(digest in text for digest in _RESTRICTED_LEGACY_DOCUMENT_SHA256)
+    if not marked and not known_mirror:
+        return raw
+    if suffix.lower() == ".json":
+        try:
+            payload = json.loads(text)
+        except ValueError:
+            payload = None
+        if not marked and isinstance(payload, Mapping) and not restricted_retained_record(payload):
+            return raw
+    status = json.dumps(unavailable_source(), sort_keys=True, separators=(",", ":"))
+    if suffix.lower() == ".js":
+        # Preserve the fallback's global name, but none of its original payload.
+        match = re.match(r"\s*(window\.[A-Za-z_$][A-Za-z0-9_$]*)\s*=", text)
+        name = match.group(1) if match else "window.STOCKLOOKUP_RESTRICTED_SOURCE_STATUS"
+        return f"{name} = {status};\n".encode("utf-8")
+    if suffix.lower() == ".md":
+        return f"UNAVAILABLE: {REASON}\n\n{RETENTION_LABEL}\n".encode("utf-8")
+    return (status + "\n").encode("utf-8")
 
 
 def guarded_source_get(url: str, *, get: Any, headers: Mapping[str, str]) -> tuple[int, Mapping[str, str], bytes, str]:

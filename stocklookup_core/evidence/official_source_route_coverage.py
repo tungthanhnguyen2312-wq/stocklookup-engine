@@ -240,6 +240,7 @@ def inspect_seed(
     seed: Mapping[str, str], *, fetcher: Callable[[str], tuple[int, Mapping[str, str], bytes, str]]
 ) -> dict[str, Any]:
     """One bounded GET for an exact repository-supported candidate locator."""
+    from stocklookup_core.acquisition.vietstock_policy import REASON, unavailable_source
     requested = canonical_locator(str(seed["locator"]))
     fetch_failure: str | None = None
     try:
@@ -270,6 +271,7 @@ def inspect_seed(
     state = _state_for(ownership=bool(ownership), reachable=reachable, characterized=characterized, approved=False)
     return {
         "instrument_id": seed["ticker"], "issuer_id": expected,
+        **(unavailable_source() if fetch_failure == REASON else {}),
         "source_family": SOURCE_FAMILY_ISSUER_IR, "canonical_locator": final,
         "route_pattern": "issuer_home_or_ir_index_exact_link_v1", "ownership_evidence": ownership,
         "access_state": "REACHABLE" if reachable else "UNREACHABLE_OR_UNSAFE_REDIRECT",

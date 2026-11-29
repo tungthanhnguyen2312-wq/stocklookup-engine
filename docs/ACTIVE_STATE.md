@@ -6,7 +6,9 @@ The 2026-11-27 P/E measurement is **0/1,683**; do not mix its date with the acti
 Dashboard truthfulness fix is live (Dashboard PR #42). SSI/EVF/PAN Decision 2 runner
 and admission fixes released (#304, #306); qualified-proof admission is next. D3 is being
 activated: VCI/KBS derived metrics allowed privately; public Dashboard status-only.
-Vietstock automated/derived use is denied; automated collection is being disabled.
+Vietstock automated/derived use is denied. The default-off collection switch and
+publication containment are implemented in this DEV tree; validation/native release
+remain pending ([contract](vietstock_automated_collection_stop_contract.md)).
 
 ## 0. Navigation
 
@@ -113,8 +115,12 @@ T0 volume and leakage evaluation remain unavailable, not vacuously passing.
 - Execution-grade liquidity, canonical participation/horizon and capital/risk bindings remain
   unavailable. Research posture is separate from real trading and execution authority.
 - Current provider research need not wait for historical PIT; only dependent uses withhold.
-- Vietstock automated acquisition/derived use is denied; collection is being disabled.
-  Retained evidence stays restricted. Retention is not distribution.
+- Vietstock automated acquisition/derived use is denied. DEV collection defaults OFF;
+  downstream publication views withhold restricted content as `UNAVAILABLE` with
+  `VIETSTOCK_AUTOMATED_COLLECTION_DISABLED_TERMS_OF_USE`. Retained evidence stays
+  local/read-only; no deletion or provider substitution. Tests were blocked at fixture
+  setup by the active production-writer guard; native release/capacity corrective are
+  pending ([inventory and digests](internal/VIETSTOCK_COLLECTION_STOP_20261129.md)).
 
 ## 6. HOST-LOCAL and HISTORICAL
 

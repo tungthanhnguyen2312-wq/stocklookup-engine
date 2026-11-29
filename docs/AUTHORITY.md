@@ -67,8 +67,11 @@ VietstockFinance/Vietstock/CafeF automation and external-AI upload of Vietstock-
 documents/data stay prohibited unless applicable rights are verified. Preserve retained
 evidence restricted; an independently acquired official copy needs its own route and rights.
 Hash equivalence is not a licence.
-The 2026-11-29 HL follow-up denies Vietstock automated acquisition/derived use; automated
-collection is being disabled. This reports work in progress, not a verified completed shutdown.
+The 2026-11-29 HL follow-up denies Vietstock automated acquisition/derived use. The
+[stop contract](vietstock_automated_collection_stop_contract.md) controls the single default-off
+collection switch and status-only publication views. Retained evidence stays local/read-only;
+collection enablement grants no distribution rights. Implementation is in DEV, with tests
+blocked by the active production-writer guard and native release still pending.
 
 Existing official financial context, currency, component, annual and share-continuity limits
 remain in their controlling contracts; see [CAPABILITIES](CAPABILITIES.md) and

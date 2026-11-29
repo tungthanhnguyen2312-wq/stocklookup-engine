@@ -251,11 +251,13 @@ def plan_copy_artifacts() -> list[str]:
     if BACKEND_ROOT == WEB_ROOT:
         return []
     planned: list[str] = []
+    from stocklookup_core.acquisition.vietstock_policy import publication_bytes
     for relative in COPY_ARTIFACTS:
         source, target = BACKEND_ROOT / relative, WEB_ROOT / relative
         if not source.exists():
             continue
-        if target.exists() and sha256(source) == sha256(target):
+        safe = publication_bytes(source.read_bytes(), target.suffix)
+        if target.exists() and hashlib.sha256(safe).hexdigest() == sha256(target):
             continue
         planned.append(relative)
     return planned
@@ -267,15 +269,21 @@ def copy_public_artifacts() -> list[str]:
         log("Nguồn backend và web trùng nhau; bỏ qua self-copy.")
         return []
     copied: list[str] = []
+    from stocklookup_core.acquisition.vietstock_policy import publication_bytes
     for relative in COPY_ARTIFACTS:
         source, target = BACKEND_ROOT / relative, WEB_ROOT / relative
         if not source.exists():
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists() and sha256(source) == sha256(target):
-            continue
         validator = validate_json_file if relative.endswith(".json") else None
-        atomic_copy_file(source, target, validator=validator)
+        raw = source.read_bytes()
+        safe = publication_bytes(raw, target.suffix)
+        if target.exists() and hashlib.sha256(safe).hexdigest() == sha256(target):
+            continue
+        if safe == raw:
+            atomic_copy_file(source, target, validator=validator)
+        else:
+            atomic_write_file(target, safe, validator=validator)
         copied.append(relative)
     log(f"Đã copy {len(copied)} artifact từ backend: {', '.join(copied) or '(không đổi)'}")
     return copied
@@ -676,8 +684,10 @@ def screener_fallback_content(rows: list[dict[str, str]], breadth: list[dict[str
 def file_entry(relative: str) -> dict[str, object]:
     path = source_root(relative) / relative
     stat = path.stat()
+    from stocklookup_core.acquisition.vietstock_policy import publication_bytes
+    safe = publication_bytes(path.read_bytes(), path.suffix)
     return {
-        "sha256": sha256(path), "size": stat.st_size,
+        "sha256": hashlib.sha256(safe).hexdigest(), "size": len(safe),
         "mtime": datetime.fromtimestamp(stat.st_mtime, VN_TZ).isoformat(timespec="seconds"),
     }
 
@@ -795,7 +805,8 @@ def compute_manifest(rows: list[dict[str, str]], breadth: list[dict[str, str]],
     }
     if bundle_path.exists():
         try:
-            b_data = json.loads(bundle_path.read_text(encoding="utf-8"))
+            from stocklookup_core.acquisition.vietstock_policy import publication_bytes
+            b_data = json.loads(publication_bytes(bundle_path.read_bytes(), ".json"))
             if isinstance(b_data, dict):
                 prov = b_data.get("price_basis_provenance")
                 if isinstance(prov, dict):
@@ -1316,6 +1327,16 @@ def main() -> int:
         whitelist = dashboard_session_companions.extend_whitelist(
             whitelist, companion_plan, web_root=WEB_ROOT, require_exist=not companion_plan.omitted,
         )
+        # Final egress includes already-present presentation artifacts and trusted
+        # subsets, not only the files copied by this invocation.
+        from stocklookup_core.acquisition.vietstock_policy import publication_bytes
+        for relative in whitelist:
+            public_copy = WEB_ROOT / relative
+            if public_copy.is_file() and public_copy.suffix in {".json", ".js", ".md"}:
+                raw = public_copy.read_bytes()
+                safe = publication_bytes(raw, public_copy.suffix)
+                if safe != raw:
+                    atomic_write_file(public_copy, safe)
     except (OSError, ValueError, json.JSONDecodeError, csv.Error,
             dashboard_session_companions.DashboardSessionCompanionError) as exc:
         return fail(str(exc))

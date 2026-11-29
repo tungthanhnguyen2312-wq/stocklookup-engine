@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping
 
 import requests
-from stocklookup_core.acquisition.vietstock_policy import collection_disabled_reason, REASON
+from stocklookup_core.acquisition.vietstock_policy import collection_disabled_reason, REASON, unavailable_source
 
 import stocklookup_core.evidence.official_source_registry as registry_module
 from stocklookup_core.evidence.official_source_registry import ADMITTED, admit, load_registry
@@ -450,6 +450,10 @@ def acquire(requests_: Iterable[Mapping[str, Any]], destination: Path, *, fetche
             continue
         try: ticker, document_class, period, url, source_id = _validate_spec(spec, allowed_types, allowed_tickers=allowed_tickers)
         except ValueError as exc: outcomes.append({"state": str(exc), "ticker": str(spec.get("ticker", "")).upper()}); continue
+        reason = collection_disabled_reason([source_id, url])
+        if reason:
+            outcomes.append({"ticker": ticker, "state": "UNAVAILABLE", "reason": reason, **unavailable_source()})
+            continue
         cached = _cached(root, records, ticker, url)
         vsdc_notice = (source_id == "vsdc" and document_class in VSDC_SHARE_NOTICE_CLASSES
                        and _VSDC_NOTICE_URL.fullmatch(url) is not None)
@@ -513,7 +517,8 @@ def acquire(requests_: Iterable[Mapping[str, Any]], destination: Path, *, fetche
             except ValueError as exc:
                 failure = str(exc)
         if failure:
-            temporary.unlink(missing_ok=True); outcomes.append({"ticker": ticker, "canonical_url": url, "state": failure, "http_status": status or None}); continue
+            temporary.unlink(missing_ok=True); outcomes.append({"ticker": ticker, "canonical_url": url, "state": failure, "http_status": status or None,
+                                                              **(unavailable_source() if failure == REASON else {})}); continue
         try: final_url = canonical_url(str(final_url))
         except ValueError:
             temporary.unlink(missing_ok=True); outcomes.append({"ticker": ticker, "canonical_url": url, "state": "unstable_redirect", "http_status": status}); continue

@@ -297,11 +297,12 @@ def admit(source_id: str, url: str, document_type: str, *,
           seconds_since_last_request: float | None = None,
           now: datetime | None = None) -> dict[str, Any]:
     """Whether one request would be permitted, with a named reason either way."""
-    from stocklookup_core.acquisition.vietstock_policy import collection_disabled_reason
+    from stocklookup_core.acquisition.vietstock_policy import collection_disabled_reason, unavailable_source
     reason = collection_disabled_reason([source_id, url])
     if reason:
-        return _decision(REFUSED, reason, source_id, url, document_type,
-                         detail="Automated collection disabled; retained evidence remains local and read-only.")
+        return {**_decision(REFUSED, reason, source_id, url, document_type,
+                            detail="Automated collection disabled; retained evidence remains local and read-only."),
+                **unavailable_source()}
     registry = registry if registry is not None else _historical_binding("load_registry", load_registry)()
     sources = source_index(registry)
     source = sources.get(str(source_id))

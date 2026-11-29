@@ -3,7 +3,8 @@ from __future__ import annotations
 import hashlib,json,tempfile
 from datetime import UTC,datetime
 from pathlib import Path
-from urllib.request import Request,urlopen
+from urllib.request import Request
+from stocklookup_core.acquisition.vietstock_policy import guarded_urlopen as urlopen, VietstockCollectionDisabled, unavailable_source
 
 CATALOG='https://staticfile.hsx.vn/Uploads/UploadDocuments/2406142/Bieu%20gia%20dich%20vu%20cung%20cap%20tin.pdf'
 SPA_SURFACES=('https://www.hsx.vn/Modules/Listed/Web/Symbols','https://www.hsx.vn/Modules/News/Web/Disclosure','https://www.hsx.vn/Modules/Market/Web/CorporateAction','https://www.hsx.vn/Modules/Market/Web/ForeignRoom')
@@ -19,6 +20,7 @@ def fetch(url:str)->dict:
  at=now()
  try:
   with urlopen(Request(url,headers={'User-Agent':'StockLookup-HOSE-Surface/1.0'}),timeout=20) as r:return {'url':r.geturl(),'requested_url':url,'retrieved_at':at,'status':r.status,'content_type':r.headers.get_content_type(),'data':r.read()}
+ except VietstockCollectionDisabled as e:return {'url':url,'requested_url':url,'retrieved_at':at,'status':None,'content_type':None,'data':b'','error':str(e),**unavailable_source()}
  except Exception as e:return {'url':url,'requested_url':url,'retrieved_at':at,'status':None,'content_type':None,'data':b'','error':type(e).__name__}
 def retain(r:dict,d:Path,surface:str)->dict:
  h=sha(r['data']);rel=f'raw/{surface}/{h}.bin';atomic(d/rel,r['data']);return {k:r.get(k) for k in ('url','requested_url','retrieved_at','status','content_type','error')}|{'surface':surface,'sha256':h,'relative_path':rel}

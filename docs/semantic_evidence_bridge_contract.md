@@ -1,5 +1,13 @@
 # Semantic Evidence Bridge Contract
 
+The [Vietstock stop contract](vietstock_automated_collection_stop_contract.md)
+withholds restricted retained records before any citation qualification, including
+the documented legacy VCB mirror hash when hosting lineage was omitted. Old mirror
+acceptance is not a rights grant. Evidence stays local/read-only; downstream
+rejections carry `UNAVAILABLE` and
+`VIETSTOCK_AUTOMATED_COLLECTION_DISABLED_TERMS_OF_USE`. Independently acquired
+official evidence needs its own route and rights, even when bytes match.
+
 `semantic_evidence_bridge.py` is the single reader that links
 `data/official-evidence/manifest.json` and `qualification_citations.jsonl`
 (both runtime data, outside source Git) to canonical records produced by

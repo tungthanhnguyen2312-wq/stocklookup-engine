@@ -6,7 +6,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Mapping
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from stocklookup_core.acquisition.vietstock_policy import guarded_urlopen as urlopen, VietstockCollectionDisabled, unavailable_source
 
 CONTRACT_VERSION = "hnx_official_issuer_profile_multi_gate_data_unlock/v1"
 SAMPLES = ("PHN", "MBS", "MVN")  # HNX equal, HNX less-than, UPCoM field-vocabulary contrast
@@ -52,6 +53,9 @@ def fetch(url: str) -> dict[str, Any]:
             data = response.read()
             return {"url": response.geturl(), "requested_url": url, "retrieved_at": observed_at, "http_status": response.status,
                     "content_type": response.headers.get_content_type(), "data": data}
+    except VietstockCollectionDisabled as exc:
+        return {"url": url, "requested_url": url, "retrieved_at": observed_at, "http_status": None,
+                "content_type": None, "error": str(exc), "data": b"", **unavailable_source()}
     except Exception as exc:
         return {"url": url, "requested_url": url, "retrieved_at": observed_at, "http_status": None,
                 "content_type": None, "error": type(exc).__name__, "data": b""}

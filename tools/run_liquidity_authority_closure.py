@@ -168,14 +168,17 @@ def plan_cohort(*, trades: Mapping[str, Any], tail_rows: list[Mapping[str, Any]]
 # ---------------------------------------------------------------------------------
 
 def _execute(request: Mapping[str, Any]) -> tuple[int | None, str | None, bytes, str | None]:
+    from stocklookup_core.acquisition.vietstock_policy import guarded_urlopen, VietstockCollectionDisabled
     data = urllib.parse.urlencode(request["form"]).encode("utf-8") if request["form"] else None
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json, text/html;q=0.9, */*;q=0.1"}
     if data is not None:
         headers.update({"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest"})
     http_request = urllib.request.Request(request["url"], data=data, method=request["method"], headers=headers)
     try:
-        with urllib.request.urlopen(http_request, timeout=30) as response:
+        with guarded_urlopen(http_request, timeout=30) as response:
             return response.status, response.headers.get("Content-Type"), response.read(), None
+    except VietstockCollectionDisabled as exc:
+        return None, None, b"", str(exc)
     except urllib.error.HTTPError as exc:
         return exc.code, exc.headers.get("Content-Type") if exc.headers else None, exc.read() or b"", f"HTTP_{exc.code}"
     except (urllib.error.URLError, TimeoutError, OSError) as exc:
