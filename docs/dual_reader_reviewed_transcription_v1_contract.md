@@ -1,5 +1,19 @@
 # Decision 2: retained dual-reader reviewed transcription v1
 
+## Bounded PAN issuer registration corrective (DEV, 2026-11-29)
+
+`HL-20261129-CODEX-D2-ADMISSION-FIXES` permits the two PAN readers' different
+issuer-header extents only when each unchanged raw file's SHA256 and exact
+literal are registered in issuer r0003 for the same PDF SHA256, statement page
+and page-image SHA256. The registration records each family's own literal,
+including any address text; it introduces no folded alias or unprinted common
+name. The first reader's actual literal remains the row and manifest value;
+verification reports both original literals and their bindings. Other selected
+fields and numeric cells must still agree under the existing rules. Other
+issuers retain literal issuer equality. Registry A's active bound selector is
+still mandatory in Daily; an r0002-bound process cannot load r0003 implicitly.
+This is an offline DEV corrective, not evidence admission or authority promotion.
+
 ## Statement-unit integration
 
 For a fully verified DUAL_READER_REVIEWED_TRANSCRIPTION fact only, common

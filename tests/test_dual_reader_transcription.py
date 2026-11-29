@@ -1321,6 +1321,50 @@ def _verify_form(row, context, directory):
         recognize_period=recognize_statement_period, recognize_scope=recognize_scope)
 
 
+@pytest.mark.parametrize("case", ["valid", "pdf", "page", "image", "reader_hash", "literal", "other_ticker", "value", "pre_registration"])
+def test_pan_exact_registered_headers_replay_without_arbitration(tmp_path, monkeypatch, case):
+    from stocklookup_core.evidence import official_ocr_layout_proof as registry
+    row, context, directory, proof = _fixture(tmp_path, ticker="PAN")
+    literals = ["THE PAN GROUP JOINT STOCK COMPANY exact printed address",
+                "THE PAN GROUP JOINT STOCK COMPANY"]
+    row["issuer_literal"] = context["source_record"]["issuer_name"] = literals[0]
+    for index, family in enumerate(("claude", "gpt")):
+        def change(raw):
+            raw.update(model_family=family, reader_id=family)
+            raw["table"]["issuer_literal"] = literals[index]
+        _change_reader(directory, row, proof, change, index=index)
+    names = [{"literal": literal, "provenance": {
+        "document_sha256": row["document_sha256"], "source_page": row["source_page"],
+        "image_sha256": proof["page_image"]["sha256"],
+        "reader_files": [{"relative_path": proof["readings"][i]["relative_path"],
+                          "sha256": proof["readings"][i]["sha256"]}]}}
+        for i, literal in enumerate(literals)]
+    if case in {"pdf", "page", "image", "reader_hash", "literal"}:
+        p = names[1]["provenance"]
+        if case == "pdf": p["document_sha256"] = "0" * 64
+        elif case == "page": p["source_page"] += 1
+        elif case == "image": p["image_sha256"] = "0" * 64
+        elif case == "reader_hash": p["reader_files"][0]["sha256"] = "0" * 64
+        else: names[1]["literal"] += " unprinted"
+    if case == "other_ticker": row["ticker"] = "PNJ"
+    if case == "value":
+        _change_reader(directory, row, proof,
+            lambda raw: raw["table"]["rows"][0]["cells"][0].update(raw_value_literal="999"))
+        names[1]["provenance"]["reader_files"][0]["sha256"] = proof["readings"][1]["sha256"]
+    def load(role, **kwargs):
+        assert role == "issuers" and kwargs["relative"] == "config/official_financial_issuers/r0003.json"
+        return {"issuer_legal_names": {"PAN": {"exact": names}}, "review": {
+            "recorded_at": "2026-11-25T00:00:00Z" if case == "pre_registration" else "2026-11-24T08:00:00Z"}}
+    monkeypatch.setattr(registry, "load_registry_snapshot", load)
+    result = _verify_form(row, context, directory)
+    assert result["valid"] is (case == "valid")
+    if case == "valid":
+        assert result["issuer_identity_evidence"]["reader_literals"] == literals
+        assert row["issuer_literal"] == literals[0]
+    else:
+        assert result["reason_codes"] == ["DUAL_READER_LITERAL_DISAGREEMENT"]
+
+
 def _basis_note(row, context, directory, proof):
     from stocklookup_core.evidence.dual_reader_form_contract import _BASIS_NOTES
     note_form, header, label, quote, caption = _BASIS_NOTES[(row["form_reference_literal"], row["reporting_period"])]

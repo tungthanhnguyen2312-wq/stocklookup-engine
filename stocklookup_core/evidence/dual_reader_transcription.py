@@ -486,6 +486,35 @@ def load_retained_dual_reader_proof(row: Mapping[str, Any], landing: Path) -> di
         return None
 
 
+def registered_pan_issuer_pair(binding: Mapping[str, Any], raw_payloads) -> bool:
+    """Both exact PAN headers must be registered for these same source/reader bytes.
+
+    No alias, substring, address stripping or unprinted common name is inferred.
+    Other issuers retain literal equality. Registry A's bound selector still governs
+    in a Daily process: a different selected revision refuses this explicit load.
+    """
+    if binding.get("ticker") != "PAN" or len(raw_payloads) != 2:
+        return False
+    from stocklookup_core.evidence.official_ocr_layout_proof import load_registry_snapshot
+    snapshot = load_registry_snapshot("issuers", relative="config/official_financial_issuers/r0003.json")
+    if _time(binding["comparison_started_at"]) < _time(snapshot["review"]["recorded_at"]):
+        return False
+    names = snapshot["issuer_legal_names"]["PAN"]["exact"]
+    families = []
+    for payload in raw_payloads:
+        raw = _json(payload)
+        families.append(FAMILY_ALIASES.get(str(raw.get("model_family")).lower()))
+        if not any(name["literal"] == raw["table"]["issuer_literal"]
+                   and name["provenance"]["document_sha256"] == binding.get("document_sha256")
+                   and name["provenance"]["source_page"] == binding.get("source_page")
+                   and name["provenance"].get("image_sha256") == binding.get("image_sha256")
+                   and any(reader["sha256"] == _sha(payload)
+                           for reader in name["provenance"].get("reader_files", ()))
+                   for name in names):
+            return False
+    return set(families) == {"claude", "gpt"}
+
+
 def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[str, Any] | None,
         *, source_record, retained_bytes, parse_amount, parse_unit, recognize_period,
         recognize_scope) -> dict:
@@ -596,9 +625,17 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
             if not derived_form:
                 item["form_reference_literal"] = form_code_literal(item["form_reference_literal"])
         labels = [item["column"].pop("label_literal") for item in selected]
+        issuer_literals = [item["issuer_literal"] for item in selected]
+        pan_bound = False
+        if issuer_literals[0] != issuer_literals[1]:
+            pan_bound = registered_pan_issuer_pair({"ticker": row.get("ticker"), "document_sha256": sha,
+                "source_page": page, "image_sha256": image["sha256"],
+                "comparison_started_at": proof["comparison_started_at"]}, raws)
+        compared = [{k: v for k, v in item.items() if not (pan_bound and k == "issuer_literal")}
+                    for item in selected]
         agreed_label, label_normalization = _agreed_column_label(
             labels[0], labels[1], selected[0]["currency_unit_literal"])
-        if (selected[0] != selected[1] or agreed_label is None
+        if (compared[0] != compared[1] or agreed_label is None
                 or (None not in enumerators and enumerators[0] != enumerators[1])):
             return fail("LITERAL_DISAGREEMENT")
         agreed = selected[0]
@@ -741,6 +778,10 @@ def verify_dual_reader_transcription(row: Mapping[str, Any], evidence: Mapping[s
                     "literal": agreed["currency_unit_literal"], "proof_sha256": ref["proof_sha256"]},
                 "authority_effect": "OFFLINE_RESEARCH_ONLY", "pit_backtest_eligible": False,
                 **form_evidence,
+                **({"issuer_identity_evidence": {"registry": "config/official_financial_issuers/r0003.json",
+                    "reader_literals": issuer_literals, "document_sha256": sha, "source_page": page,
+                    "image_sha256": image["sha256"], "raw_sha256": [_sha(raw) for raw in raws]}}
+                   if pan_bound else {}),
                 **({"literal_normalizations": normalizations} if normalizations else {})}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
         return fail("MALFORMED_RETAINED_PROOF")

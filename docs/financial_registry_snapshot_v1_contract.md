@@ -1,5 +1,24 @@
 # Financial registry snapshots v1
 
+## D2 registration fixes (DEV, 2026-11-29)
+
+`HL-20261129-CODEX-D2-ADMISSION-FIXES` adds immutable admission and issuer r0003;
+r0001/r0002 remain byte-identical. Admission r0003 supersedes only the three EVF
+and three PAN entries; all others are conserved. EVF selects the original sealed
+Claude r2/GPT bytes and their shared c2 convention, with a new comparison instant
+after retention; Claude r1 remains historical, ineligible input for this pair.
+Changed registrations use distinct output directories. The runner verifies
+available registered reader hashes before any output.
+
+Issuer r0003 supersedes only PAN's legal-name entry, retaining each exact family
+literal separately for each of the three source pages with PDF/image/reader
+hashes. Entity families and folded names are unchanged. See the
+[bounded PAN replay rule](dual_reader_reviewed_transcription_v1_contract.md#bounded-pan-issuer-registration-corrective-dev-2026-11-29).
+Layouts remain r0002. Protected capacity configuration is not edited in this
+task: HL must chain the two changed source hashes and bind/pin issuer r0003
+through the existing selector/capacity mechanism before integration. No release
+or Daily authority follows from these development files.
+
 Task HL-20261126-CDX-34 implements the A1 data migration from merged baseline
 `74017553c7a17c33a5464ec735f3700df669bbd5`. This contract preserves the existing
 qualification contracts and adds no source, publication, PIT or execution authority.
