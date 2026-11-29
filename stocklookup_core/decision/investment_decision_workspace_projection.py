@@ -208,7 +208,9 @@ def _valuation_view(opportunity_record: Mapping[str, Any]) -> dict[str, Any]:
                 "tier", "provider", "reporting_period", "period_end", "period_semantics", "freshness",
                 "calculation_basis", "share_basis_label", "labels", "source_fact_refs", "rights_grant_ids",
                 "currency", "scale", "statement_scope", "rights_verification", "attribution",
-                "distribution_surface") if key in detail},
+                "distribution_surface", "method", "quarters_used", "quarter_vintages", "restatement_resolution",
+                "corporate_action_basis", "eps_basis", "share_basis_date", "display_label",
+                "weighted_average_share_evidence") if key in detail},
             # Preserve the producer's equity attribution beside its displayed multiple.
             # Older methods without these fields keep their original projection shape.
             **{key: copy.deepcopy(detail[key]) for key in (

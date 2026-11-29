@@ -1,6 +1,6 @@
 {
   "contract_version": "vietstock_collection_stop_source_transition/v1",
-  "base_commit": "db406cd35d39bb82bc5fe4ed813dda95c4ff0fd7",
+  "base_commit": "d2089f9399c89ec30ba2f4d38625b7aa6713d61c",
   "scope": "V_AUTO_STOP_V_OWNER_PRIVATE_RESEARCH_NO_HISTORICAL_ADOPTION",
   "release_authority": "NOT_GRANTED",
   "sources": {
@@ -96,8 +96,8 @@
     },
     "stocklookup_core/valuation/provider_research_valuation.py": {
       "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__valuation__provider_research_valuation.py.txt",
-      "prior_sha256_lf": "e3c0c64e4758ce253326dd4e0b6ae4e9383bf5722dded1ad494d406ce88a6e5d",
-      "active_sha256_lf": "f4499f24381368f466273f54f751ff7d096f78fdf7c5784127a7d290636bd2a0"
+      "prior_sha256_lf": "3024e60471db8d94f12150a06c7d89882c98b462859b82b3d6eb72a9d6c5c0a7",
+      "active_sha256_lf": "ffa2f156678055a45f25382ab75cc0a9f34d019462e545a441574c98d83ed70f"
     },
     "tools/run_liquidity_authority_closure.py": {
       "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/tools__run_liquidity_authority_closure.py.txt",
@@ -111,10 +111,10 @@
     },
     "tools/verify_retention_reader_transition.py": {
       "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/tools__verify_retention_reader_transition.py.txt",
-      "prior_sha256_lf": "3e282f9b75a605881ad342f3c6cfc58245066f348db1853253758c064ce74e85",
-      "active_sha256_lf": "a7cb7cf49e32cc0b0cc5408eb2c2a82626ad1169af309b3089a2240d7bf3107d"
+      "prior_sha256_lf": "4c4fc23c60f0c516abe57f48eb715b19983dedf03016c196f7559419626cbeb1",
+      "active_sha256_lf": "368a0fd6a299504b414a5b41f92b297ee5256e7112e63825e53ee52e2265df98"
     }
   },
-  "previous_e4_v2_digest": "4e7498e667d9d078e03697c93a7d0b95ea622419924ea300b5d293e97817adf8",
-  "active_e4_v2_digest": "4e7498e667d9d078e03697c93a7d0b95ea622419924ea300b5d293e97817adf8"
+  "previous_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+  "active_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
 }

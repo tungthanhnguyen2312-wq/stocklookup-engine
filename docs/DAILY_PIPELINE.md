@@ -6,8 +6,10 @@ Offline opt-ins (no Daily/deploy): [Capacity](capacity_recovery_phase1_contract.
 
 As of 2026-11-29, Valuation B is ON in the existing valuation enrichment path for
 POW/NVL/HAH research P/E TTM ([contract](dual_reader_reviewed_transcription_v1_contract.md));
-no stage/order change. D3 private grants/public status-only filters are encoded in DEV;
-review access and test-workspace acceptance remain pending. No Daily activation is claimed.
+no stage/order change. D3 private grants/public status-only filters are live per the HL's
+delegated task. The offline TTM follow-up keeps failed later parent vintages in the existing
+valuation input path and preserves official/D2 precedence; no new stage or launch route.
+Its retained-input replay is not new Daily coverage; capacity integration remains pending.
 
 Vietstock collection defaults OFF in DEV under the
 [stop contract](vietstock_automated_collection_stop_contract.md), pending guarded validation

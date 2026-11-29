@@ -366,10 +366,11 @@ def build_evaluated_valuation_artifact(
     applicability_records = (entity_applicability_artifact or {}).get("records") or {}
     from collections import defaultdict
     from stocklookup_core.financial import provider_financial_monetary_basis_verdict as monetary_verdict
+    from stocklookup_core.valuation import provider_research_valuation as provider_valuation
     equity_by_ticker: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     provider_rows_by_ticker: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     for row in semantic_rows or ():
-        if row.get("source_status") == "provider_reported":
+        if provider_valuation.retain_candidate(row):
             provider_rows_by_ticker[str(row.get("ticker"))].append(row)
         if (row.get("canonical_metric") == "shareholders_equity"
                 and (row.get("source_lineage") or {}).get("provider") == "VCI"

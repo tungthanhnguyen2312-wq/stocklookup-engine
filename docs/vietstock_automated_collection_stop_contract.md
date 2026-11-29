@@ -85,7 +85,7 @@ source preservation and exact copy/manifest bytes. No test launches Daily or cal
 provider. The HL-approved isolated empty HOME/USERPROFILE matches hosted CI; the real
 workspace binding is untouched. See the [inventory](internal/VIETSTOCK_COLLECTION_STOP_20261129.md).
 
-The capacity corrective follows `d3_provider_rights_corrective` at base `db406cd3`.
+The capacity corrective follows `pe_unblock_provider_ttm_corrective` at base `d2089f93` (#310).
 Only active pins advance; exact peeling restores the predecessor receipt byte for
 byte. This is compatibility validation, not a capacity measurement or release grant.
 HL review/native release remain necessary; the Owner retains Daily launch.

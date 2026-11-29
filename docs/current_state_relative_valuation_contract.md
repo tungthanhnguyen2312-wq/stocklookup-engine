@@ -36,6 +36,56 @@ profit cannot be replaced by group profit. Interim ratios stay explicitly report
 never annualized. EBITDA needs operating profit plus D&A; EV needs explicit interest-bearing
 debt and cash. EPS/BVPS use labelled current shares, and ROE/ROA labelled ending balances.
 Unresolved entity is blocked; industrial methods are N/A for financial intermediaries.
+The 2026-11-29 metadata bridge reuses only the exact pinned
+`provider_financial_monetary_basis_verdict/v1` VCI balance-sheet proof; it cannot extend
+to VCI income/cash-flow or KBS. Retained acquisition timestamps map to the research
+knowledge clock only with complete lineage and explicit nonmissing timestamp metadata;
+publication/PIT remains unknown. Scope can be transported only within one exact
+ticker/provider/source hash/file/statement/period with unanimous explicit scope facts.
+Absent scope is never inferred from a zero minority-interest amount or issuer class.
+Annual freshness accepts an explicitly dated annual label while retaining duration and
+label/end checks; a quarter label alone cannot become annual or TTM. Industrial sector N/A outcomes
+are preserved. P/B and BVPS retain total-owner-equity/NCI-not-deducted labels. The raw
+lane's stale entity blocker is removed only when the governed caller supplies a resolved
+class. [Replay and unresolved inputs](internal/PE_UNBLOCK_20261129.md) record the bounded
+coverage result; no new source shape or classification authority is created.
+For retained total-debt sums whose old projection lost composed lineage, the bridge may
+restore it only from unique short/long borrowing facts with the exact retained observation
+ID union, matching payload/provider/period/scope/acquisition time and an equal arithmetic
+sum. Both operands must already be complete, nonconflicted provider facts. The existing
+canonical debt definition is retained, component fact references and a reconciliation
+label survive, and no liability total or missing operand supplies debt.
+Provider parent TTM is the sum of the four latest consecutive, explicitly standalone
+calendar quarters, with one provider, parent-line identity, scope and monetary basis.
+Method: `PROVIDER_TTM_SUM_OF_4_STANDALONE_QUARTERS`. The latest quarter must have
+session-quarter index minus source-quarter index <= **4** (the existing research bound).
+Older operands may be three quarters earlier; they do not become current denominators.
+Every quarter retains its latest acquisition vintage, source references and D3 labels.
+Equal-vintage conflicts, a later failed vintage, missing quarters, non-calendar/short
+periods, fiscal-calendar changes and merger/demerger comparability flags block use.
+This is current research, not publication-time/PIT or corporate-action authority.
+Explicit provider YTD with proven dated identity may be differenced only against the
+same-year preceding YTD from the exact same retained payload and monetary/scope/line
+identity; Q1 is its own standalone quarter. No partial-period annualization occurs.
+Banks/securities/finance companies require their mapped sector parent line, including
+retained spelling variants. Unmapped forms emit `PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED`.
+The old generic unimplemented sector `P/E_TTM` N/A becomes a scoped input blocker;
+qualified official/D2 outcomes and industrial N/A retain precedence.
+
+Private outputs include `P/E_TTM`, `earnings_yield_TTM`, and ending-balance proxies
+`ROE_TTM`/`ROA_TTM` only with compatible provider, scope and period-end equity/assets.
+`EPS_TTM_PROXY_CURRENT_SHARES` is labelled **earnings per current share proxy**, retains
+the current/lagged provider share basis and observation date, and obeys the existing
+share/corporate-action eligibility gate. Market-cap / parent-TTM P/E explicitly implies
+this current-shares EPS basis. `EPS_TTM_WEIGHTED_AVG` is a separate VAS 30 basic metric:
+all four standalone quarterly weighted-average basic share facts must have explicit
+shares units, compatible adjustment basis, exact period bounds, retained lineage/time,
+private rights and a proven reconciliation of basic earnings to parent profit. Their
+calendar-day weighted mean supplies the TTM denominator. Current shares or YTD share
+averages never substitute; missing proof emits `WEIGHTED_AVERAGE_SHARES_UNAVAILABLE`.
+Upstream qualified official/D2 EPS is preserved. Legacy `EPS` stays reported-period
+parent profit per current share, with no weighted-average or TTM claim.
+
 The fallback writes only `PROVIDER_RESEARCH / RESEARCH_USABLE`, never strict READY, VALUE,
 authoritative peer ranking, historical/PIT or execution eligibility.
 

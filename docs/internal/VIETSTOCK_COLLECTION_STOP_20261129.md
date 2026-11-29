@@ -65,8 +65,8 @@ unknown news/source packages stay withheld.
 
 D3's specific Owner-account grant replaces the blanket hardcoded prohibition.
 Existing D3 tests exposed three implementation mismatches now corrected in that
-module: annual/YTD freshness uses the retained explicit period end with the
-quarter-only lag primitive; blocked methods carry their target surface; method
+module: annual freshness uses the retained explicit period end with strict native
+quarter/annual identity checks; blocked methods carry their target surface; method
 containers do not gain scalar status entries among their method objects.
 These fixes preserve official/D2 precedence and the public value gate.
 
@@ -78,23 +78,25 @@ rights; public DENY; exact public copy/manifest bytes and retained-source preser
 ## Capacity chain
 
 `vietstock_collection_stop_corrective` is appended immediately after
-`d3_provider_rights_corrective`, with base
-`db406cd35d39bb82bc5fe4ed813dda95c4ff0fd7`. The 22 changed pins are exactly
-`git diff --name-only db406cd3` intersected with that receipt's `source_sha256`.
+`pe_unblock_provider_ttm_corrective`, with base
+`d2089f9399c89ec30ba2f4d38625b7aa6713d61c` (merged PR #310). The 22 changed pins are exactly
+`git diff --name-only d2089f93` intersected with that receipt's `source_sha256`.
 The two added paths are the switch and shared policy module. Only active source
 pins advance; all historical members/measurements and registry selectors remain.
 The predecessor receipt SHA-256 is
-`3f4984f9d052c2e28c694a61a1199751f7356837f46ab9fdfedfaa52f1e26c32`.
+`182b8717ae56810ed2d54ee0f20068eb4b54a0dfd8a8edd5312d86c2e441cd84`.
 Independent byte peeling restores it exactly (also tested for LF and CRLF).
-E4 source identity is unchanged; this is no new capacity measurement or release grant.
+E4 source identity remains the post-PE digest
+`788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719`;
+this is no new capacity measurement or release grant.
 Every relevant successor list/peel in the preflight tests includes the new corrective.
 
 The exact prior/active LF SHA-256 maps are in the
 [capacity receipt](../../config/owner_daily_capacity_qualification.json), with
 22 prior-source archives bound by the
 [transition fixture](../../tests/fixtures/vietstock_collection_stop_source_transition_v1.json).
-The archives contain exact `db406cd3` bytes. The verifier peels this boundary before
-D3 and validates both source/archive hashes, fixed paths/scope and unchanged E4
+The archives contain exact `d2089f93` bytes. The verifier peels this boundary before
+PE-unblock, then D3 and validates both source/archive hashes, fixed paths/scope and unchanged E4
 identity. It rejects altered source bytes, archives and expanded release authority.
 Historical receipt members and their measurement claims stay unchanged.
 
@@ -105,6 +107,9 @@ the Official 9M bridge, and DNSE/Livespeed for market data. This direction prese
 the private-use, official qualification and market-source contracts below.
 
 ## Validation
+
+The r2 results below predate the #310 integration; r3 validation is recorded separately
+below. The r3 predecessor is #310, not the historical r2 D3 base.
 
 Fresh r2 runs use the HL-approved empty HOME/USERPROFILE and separate pytest temp
 roots; the real binding is untouched. AI Handoff's temporary Git repositories use
@@ -137,6 +142,44 @@ No global/repository Git setting or task index entry was changed.
 These checks are compatibility evidence, not host readiness, capacity remeasurement,
 release acceptance or permission to launch Daily. The environment-dependent publisher,
 CIM and retained-evidence checks remain for the HL in the canonical environment.
+
+## r3 #310 integration validation
+
+Task `HL-20261129-CODEX-VIETSTOCK-RECHAIN-r3` resolves all six working-tree
+conflict files, preserving PE-unblock TTM/EPS and P/B/BVPS/EV behavior alongside
+V-OWNER private rights and the V-AUTO stop. No conflict markers remain. The Git
+index remains unmerged for the HL to stage; HEAD remains `2a6fd9cd`. No Git write,
+Daily launch, runtime write, publication or deployment was performed by this task.
+
+Final tests use the delegated acquisition interpreter and isolated HOME/USERPROFILE.
+The surface rerun appends process-local `core.longpaths=true` while preserving the
+inherited safe-directory configuration; no Git configuration file is changed.
+An initial run mistakenly replaced the inherited process configuration, causing
+ownership-check failures on historical Git reads. Corrected reruns below supersede
+those failures. A PE-helper prior-byte idempotence issue found during integration
+was repaired and the full transition/preflight selection rerun.
+
+- Preflight, retention transition and complete official-prior-period pairing module:
+  **119 passed, 1 skipped, 1 failed** (56.25 s). The only failure is
+  `test_windows_inventory_real_probe_is_read_only_and_usable`: sandbox CIM inventory
+  returns `processes=None`. No inventory gate or memory threshold was changed.
+- Vietstock stop, AI Handoff publication, official source registry, provider research
+  valuation and collectable publisher module: **430 passed, 15 failed** (98.01 s).
+  All 15 failures are publisher main-flow tests refused by the unchanged canonical
+  Producer publisher-authority guard in this DEV worktree. Pure filtering, copy and
+  manifest tests pass. No guard bypass or actual publication was attempted.
+- Combined final selections: **549 passed, 1 skipped, 16 environment-bound failures**.
+  Full focused acceptance still requires the canonical publisher/CIM environment.
+- The requested coupled-digest test now follows D3 -> PE-unblock -> Vietstock.
+  Exact LF/CRLF receipt peeling restores #310 byte-for-byte. All historical receipt
+  members match #310; all live capacity pins match; all 22 archived source files
+  equal exact #310 Git bytes. The post-PE E4 digest is conserved.
+- All changed Python/JSON files parse, all changed source/docs are conflict-free,
+  and staged/unstaged whitespace checks pass.
+
+Final logs are task-local `.stocklookup/scratch/rechain-r3-chain-final.log` and
+`.stocklookup/scratch/rechain-r3-surfaces-final.log`. These are offline compatibility
+results, not host readiness, native release or permission to launch Daily.
 
 ## HL handoff
 
