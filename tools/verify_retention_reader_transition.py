@@ -264,9 +264,61 @@ DUAL_READER_TTM_VALUATION_B_TRANSITION_MANIFEST = "tests/fixtures/dual_reader_tt
 DUAL_READER_TTM_VALUATION_B_SOURCES = ("ai_research_session_delivery.py",
     "stocklookup_core/valuation/current_research_valuation_context.py")
 
+D3_PROVIDER_RIGHTS_MANIFEST = "tests/fixtures/d3_provider_rights_source_transition_v1.json"
+D3_PROVIDER_RIGHTS_SOURCES = (
+    "ai_research_session_delivery.py", "canonical_daily_financial_v2_materialization.py",
+    "publish_dashboard.py", "stocklookup_core/decision/integrated_investment_decision_product.py",
+    "stocklookup_core/decision/investment_decision_workspace_projection.py",
+    "stocklookup_core/decision/workspace_public_read_model.py",
+    "stocklookup_core/valuation/current_research_valuation_context.py",
+    "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py",
+)
+
+
+def _d3_provider_rights_spec(root: Path) -> dict | None:
+    manifest = root / D3_PROVIDER_RIGHTS_MANIFEST
+    if not manifest.is_file():
+        return None
+    spec = json.loads(manifest.read_bytes())
+    if (set(spec) != {"contract_version", "base_commit", "scope", "release_authority", "sources",
+                      "previous_e4_v2_digest", "active_e4_v2_digest"}
+            or spec.get("contract_version") != "d3_provider_rights_source_transition/v1"
+            or spec.get("base_commit") != "7590ca725c4e515991f8b5610732124cc5553673"
+            or spec.get("scope") != "D3_PRIVATE_RESEARCH_PUBLIC_STATUS_ONLY_NO_HISTORICAL_ADOPTION"
+            or spec.get("release_authority") != "NOT_GRANTED"
+            or spec.get("previous_e4_v2_digest") != "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7"
+            or spec.get("active_e4_v2_digest") != "4e7498e667d9d078e03697c93a7d0b95ea622419924ea300b5d293e97817adf8"
+            or not isinstance(spec.get("sources"), dict) or tuple(spec["sources"]) != D3_PROVIDER_RIGHTS_SOURCES):
+        raise ValueError("D3_PROVIDER_RIGHTS_SOURCE_TRANSITION_SCOPE_INVALID")
+    return spec
+
+
+def _d3_provider_rights_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    if relative not in D3_PROVIDER_RIGHTS_SOURCES:
+        return active
+    spec = _d3_provider_rights_spec(root)
+    if spec is None:
+        return active
+    row = spec["sources"][relative]
+    archive = "tests/fixtures/d3_provider_rights_v1_sources/" + relative.replace("/", "__") + ".txt"
+    if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row.get("archive") != archive:
+        raise ValueError("D3_PROVIDER_RIGHTS_SOURCE_TRANSITION_SCOPE_INVALID")
+    prior = (root / archive).read_bytes().replace(b"\r\n", b"\n")
+    prior_sha = hashlib.sha256(prior).hexdigest()
+    active_sha = hashlib.sha256(active).hexdigest()
+    if (prior_sha != row["prior_sha256_lf"] or prior_sha == row["active_sha256_lf"]
+            or active_sha not in {prior_sha, row["active_sha256_lf"]}):
+        raise ValueError("D3_PROVIDER_RIGHTS_SOURCE_TRANSITION_BINDING_INVALID")
+    return prior
+
 
 def _dual_reader_ttm_valuation_b_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
     """Exact default-OFF B successor; peel before every historical layer on these files."""
+    # Historical callers may already have peeled deeper predecessors. Only peel
+    # D3 here when these are its exact active bytes; entrypoints validate live bytes.
+    d3_rights = _d3_provider_rights_spec(root) if relative in D3_PROVIDER_RIGHTS_SOURCES else None
+    if d3_rights and hashlib.sha256(active).hexdigest() == d3_rights["sources"][relative]["active_sha256_lf"]:
+        active = _d3_provider_rights_prior_bytes(root, relative, active)
     manifest = root / DUAL_READER_TTM_VALUATION_B_TRANSITION_MANIFEST
     if relative not in DUAL_READER_TTM_VALUATION_B_SOURCES or not manifest.is_file():
         return active
@@ -1884,6 +1936,7 @@ def _registry_daily_gate_prior_bytes(root: Path, relative: str, active: bytes) -
 def historical_bytes(root: Path, relative: str) -> bytes:
     """Verify both sides of an approved boundary before supplying legacy bytes."""
     content = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+    content = _d3_provider_rights_prior_bytes(root, relative, content)
     content = _dual_reader_ttm_valuation_b_prior_bytes(root, relative, content)
     content = _registry_daily_gate_prior_bytes(root, relative, content)
     content = _registry_snapshot_prior_bytes(root, relative, content)
@@ -2125,6 +2178,16 @@ def active_thesis_evidence_identity(root: Path) -> dict:
         if parent_pe["previous_e4_v2_digest"] != expected_execution:
             raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
         expected_execution = parent_pe["active_e4_v2_digest"]
+    d3_rights = _d3_provider_rights_spec(root)
+    if d3_rights is not None:
+        for relative in D3_PROVIDER_RIGHTS_SOURCES:
+            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            if hashlib.sha256(live).hexdigest() != d3_rights["sources"][relative]["active_sha256_lf"]:
+                raise ValueError("D3_PROVIDER_RIGHTS_SOURCE_TRANSITION_BINDING_INVALID")
+            _d3_provider_rights_prior_bytes(root, relative, live)
+        if d3_rights["previous_e4_v2_digest"] != expected_execution:
+            raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
+        expected_execution = d3_rights["active_e4_v2_digest"]
     if execution["code_digest"] != expected_execution or execution["code_digest"] == historical["code_digest"]:
         raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
     if spec["rejected_mixed_digest"] in {execution["code_digest"], historical["code_digest"]}:

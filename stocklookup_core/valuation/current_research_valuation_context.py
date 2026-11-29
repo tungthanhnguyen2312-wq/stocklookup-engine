@@ -24,6 +24,7 @@ from stocklookup_core.financial.operational_fundamental_context_integration impo
 from stocklookup_core.evidence.temporal_freshness import UNAVAILABLE, completed_quarter_lag, separate_financial_clock
 from stocklookup_core.valuation.freshness import classify_valuation_freshness, axis_is_research_usable
 from stocklookup_core.financial.sector_relative_research_context import MIN_COHORT_MEMBERS
+from stocklookup_core.valuation import provider_research_valuation as provider_valuation
 
 CONTRACT_VERSION = "current_research_valuation_context/v1"
 PE_TTM = "P/E_TTM"
@@ -718,6 +719,22 @@ def _book_value_method(
         limitations.append("PROVIDER_EQUITY_VALUE_NOT_INDEPENDENTLY_RECONCILED")
     value = (basis_contract.normalize_value(market_cap["value"], _market_cap_basis_envelope(market_cap)) /
              basis_contract.normalize_value(equity_value, equity_basis))
+    if extra.get("source") != "OFFICIAL_QUALIFIED_EQUITY":
+        rights = provider_valuation.load_rights()
+        grant_id, reason = provider_valuation.rights_grant(chosen, rights)
+        if reason:
+            return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status=INPUT_BLOCKED,
+                                 blockers=[reason], extra=extra)
+        grant = next(g for g in rights["grants"] if g["grant_id"] == grant_id)
+        extra.update(tier=provider_valuation.TIER, provider="VCI", reporting_period=chosen_period,
+                     period_end=chosen.get("period_end"), period_semantics="POINT_IN_TIME_BALANCE_SHEET",
+                     calculation_basis=formula, rights_grant_ids=[grant_id],
+                     rights_verification=grant["rights_verification"], attribution=grant["attribution"],
+                     distribution_surface="LOCAL", labels=list(provider_valuation.LABELS),
+                     source_fact_refs=[dict(chosen.get("source_lineage") or {})],
+                     freshness={"completed_quarter_lag": lag, "observation_time_status": "RETAINED_LEGACY_CONTRACT"})
+    else:
+        extra["tier"] = "QUALIFIED_OFFICIAL"
     return _method_shell(PB_CURRENT_RESEARCH, applicability=applicability, status="RESEARCH_USABLE",
                          value=value, extra={**extra, "formula": formula,
                                              "warnings": warning, "limitations": limitations})
@@ -865,7 +882,7 @@ def _denominator_integrity_observations(methods: Mapping[str, Mapping[str, Any]]
         return [dict(item) for item in supplied]
     rows = []
     for method_id, method in methods.items():
-        if method_id == MARKET_CAP:
+        if method_id == MARKET_CAP or method_id in provider_valuation.NEW_METRICS:
             continue
         rows.append({
             "method_id": method_id,
@@ -892,7 +909,9 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
                               earnings_quality: Mapping[str, Any] | None = None,
                               corporate_action_lifecycle: str | None = None,
                               denominator_observations: Sequence[Mapping[str, Any]] | None = None,
-                              dual_reader_research_state: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                              dual_reader_research_state: Mapping[str, Any] | None = None,
+                              provider_financial_rows: Sequence[Mapping[str, Any]] | None = None,
+                              provider_valuation_rights: Mapping[str, Any] | None = None) -> dict[str, Any]:
     entity, entity_detail = _entity(feature_record, valuation_record, entity_applicability)
     share = (valuation_record or {}).get("share_basis_input") or {}
     share_class = share_basis_class(share)
@@ -985,6 +1004,12 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
         _apply_dual_reader_research_gates(methods, ticker=ticker, share=share,
             valuation_record=valuation_record or {}, financial_analysis_record=financial_analysis_record or {},
             research=dual_reader_research_state, decision_session=decision_session)
+    # D3 is a valuation-local fallback after official/D2 gates, never a V2 engine input.
+    # Omitted input preserves older caller shapes exactly.
+    if provider_financial_rows is not None:
+        provider_valuation.apply(methods, ticker=ticker, entity=entity, session=decision_session,
+            rows=provider_financial_rows, share=share, market_cap=market_cap,
+            rights=provider_valuation_rights if provider_valuation_rights is not None else provider_valuation.load_rights())
     readiness_reconciliation = _calculation_readiness_reconciliation(methods, calculation_readiness_record)
     from stocklookup_core.valuation.current_valuation_denominator_integrity import diagnose_methods
     denominator_integrity = diagnose_methods(_denominator_integrity_observations(
@@ -1060,7 +1085,8 @@ def _scope_blocks_peers(method: Mapping[str, Any]) -> bool:
 
 def _research_peer_isolated(method: Mapping[str, Any]) -> bool:
     codes = [c.get("code") if isinstance(c, Mapping) else c for c in method.get("research_caveats") or []]
-    return (method.get("ttm_compatibility_class") == dual.RESEARCH_ONLY_COMPATIBILITY_CLASS
+    return (method.get("tier") == provider_valuation.TIER
+        or method.get("ttm_compatibility_class") == dual.RESEARCH_ONLY_COMPATIBILITY_CLASS
         or method.get("authority_effect") == "OFFLINE_RESEARCH_ONLY"
         or method.get("evidence_tier") == dual.EVIDENCE_TIER
         or "SHARE_COUNT_EQUITY_CONSISTENCY_RISK_UNREGISTERED_CONVERSION" in
@@ -1544,6 +1570,7 @@ def valuation_axis(*, ticker: str, decision_session: str, valuation_artifact: Ma
             "equity_definition": method.get("equity_definition"),
             "statement_scope": method.get("statement_scope"),
             "limitations": method.get("limitations"),
+            **{key: copy.deepcopy(method[key]) for key in provider_valuation.METHOD_FIELDS if key in method},
             **({key: method[key] for key in ("monetary_basis",) if key in method and method[key] is not None}),
             **({key: copy.deepcopy(method[key]) for key in dual.RESEARCH_METHOD_FIELDS if key in method}
                if "research_caveats" in method or _research_peer_isolated(method) else {}),

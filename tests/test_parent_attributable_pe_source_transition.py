@@ -23,8 +23,10 @@ def test_parent_pe_transition_binds_exact_base_sources_pins_and_digest():
     corrective = receipt["parent_attributable_headline_pe_corrective"]
     assert spec["release_authority"] == corrective["release_authority"] == "NOT_GRANTED"
     assert corrective["new_capacity_measurement"] is False and corrective["whole_daily_requalification"] is False
-    assert spec["active_e4_v2_digest"] == source_identity(ROOT, version="v2")["code_digest"]
-    assert active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == spec["active_e4_v2_digest"]
+    d3_rights = json.loads((ROOT / "tests/fixtures/d3_provider_rights_source_transition_v1.json").read_bytes())
+    assert spec["active_e4_v2_digest"] == d3_rights["previous_e4_v2_digest"]
+    assert d3_rights["active_e4_v2_digest"] == source_identity(ROOT, version="v2")["code_digest"]
+    assert active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == d3_rights["active_e4_v2_digest"]
     for relative in corrective["changed_source_paths"]:
         prior = subprocess.check_output(["git", "show", spec["base_commit"] + ":" + relative], cwd=ROOT)
         active = (ROOT / relative).read_bytes().replace(b"\r\n", b"\n")

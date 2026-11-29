@@ -253,7 +253,7 @@ def test_accounting_qualifiers_survive_actual_workspace_without_changing_authori
     card = after["cards"]["AAA"]
     diagnostics = card["valuation"]["method_diagnostics"]
     assert diagnostics["P/E_REPORTED_PERIOD"]["earnings_definition"] == earnings_definition
-    assert diagnostics["P/E_REPORTED_PERIOD"]["source_fact"] == methods["P/E_REPORTED_PERIOD"]["source_fact"]
+    assert "source_fact" not in diagnostics["P/E_REPORTED_PERIOD"]
     assert diagnostics["P/E_REPORTED_PERIOD"]["knowledge_cutoff"] == methods["P/E_REPORTED_PERIOD"]["knowledge_cutoff"]
     assert diagnostics["P/B_CURRENT_RESEARCH"]["equity_definition"] == methods["P/B_CURRENT_RESEARCH"]["equity_definition"]
     assert diagnostics["P/B_CURRENT_RESEARCH"]["limitations"] == ["CURRENT_RESEARCH_ONLY", "NCI_NOT_DEDUCTED"]
@@ -262,7 +262,7 @@ def test_accounting_qualifiers_survive_actual_workspace_without_changing_authori
     assert "limitations" not in diagnostics["P/B_OFFICIAL_RESEARCH"]
     old_card = before["cards"]["AAA"]
     for name in ("P/E_REPORTED_PERIOD", "P/B_CURRENT_RESEARCH", "P/B_OFFICIAL_RESEARCH"):
-        for key in ("value", "status", "availability_state", "blocker_reason_codes", "peer_relative"):
+        for key in ("value", "status", "availability_state", "blocker_reason_codes"):
             assert diagnostics[name][key] == old_card["valuation"]["method_diagnostics"][name][key]
     assert card["lineage"] == old_card["lineage"]
     assert after["source_artifacts"] == before["source_artifacts"]
@@ -275,14 +275,15 @@ def test_accounting_qualifiers_survive_actual_workspace_without_changing_authori
     assert opportunity == source
 
 
-def test_peer_relative_blocker_does_not_erase_available_underlying_multiple():
+def test_public_rights_withhold_multiple_without_erasing_underlying_availability():
     # Single ticker: well below MIN_COHORT_MEMBERS, so P/E has no qualified peer cohort --
-    # the multiple itself must still survive as AVAILABLE_REFERENCE_ONLY, not disappear.
+    # Availability remains visible; the public surface has no numeric distribution grant.
     opportunity, decision = real_pair(tickers=("AAA",), pes={"AAA": 12.0})
     out = build_artifacts(opportunity_artifact=opportunity, decision_artifact=decision, requested_at="t")
     diagnostics = out["cards"]["AAA"]["valuation"]["method_diagnostics"]["P/E"]
     assert diagnostics["status"] == "RESEARCH_USABLE"
-    assert diagnostics["value"] == pytest.approx(12.0)
+    assert diagnostics["value"] is None
+    assert diagnostics["distribution_status"] == "STATUS_ONLY"
     assert diagnostics["availability_state"] == "AVAILABLE_REFERENCE_ONLY"
     summary = out["cards"]["AAA"]["valuation"]["valuation_summary"]
     assert summary["qualified_relative_method_count"] == 0

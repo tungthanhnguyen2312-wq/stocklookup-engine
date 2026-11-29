@@ -1,0 +1,50 @@
+{
+  "contract_version": "d3_provider_rights_source_transition/v1",
+  "base_commit": "7590ca725c4e515991f8b5610732124cc5553673",
+  "scope": "D3_PRIVATE_RESEARCH_PUBLIC_STATUS_ONLY_NO_HISTORICAL_ADOPTION",
+  "release_authority": "NOT_GRANTED",
+  "sources": {
+    "ai_research_session_delivery.py": {
+      "archive": "tests/fixtures/d3_provider_rights_v1_sources/ai_research_session_delivery.py.txt",
+      "prior_sha256_lf": "b8e5ccefa798898bb73c44103cf5fad315c5d72998bb359d309833b0023b8817",
+      "active_sha256_lf": "a79c87a96c77f88a0c16ecba117d095c4e11ca0fbd00f209bf10e5c7c29e8589"
+    },
+    "canonical_daily_financial_v2_materialization.py": {
+      "archive": "tests/fixtures/d3_provider_rights_v1_sources/canonical_daily_financial_v2_materialization.py.txt",
+      "prior_sha256_lf": "c458021284f7e106cfab56e685d4120537e26f9239eaea2b4109399bc2567835",
+      "active_sha256_lf": "71b8768edbaceb55bea21925830daeb9fae2a4b65190209e311c51d9d38331c2"
+    },
+    "publish_dashboard.py": {
+      "archive": "tests/fixtures/d3_provider_rights_v1_sources/publish_dashboard.py.txt",
+      "prior_sha256_lf": "2ec29568fbaffc08aa059735bfb4917da71110d12e8b3e83617dccf1bab9af78",
+      "active_sha256_lf": "ff4b08ca2a77584ac6a0ecf0eb7f44b719f180be50067956ff1e08320a7efb9a"
+    },
+    "stocklookup_core/decision/integrated_investment_decision_product.py": {
+      "archive": "tests/fixtures/d3_provider_rights_v1_sources/stocklookup_core__decision__integrated_investment_decision_product.py.txt",
+      "prior_sha256_lf": "896f5d11874d7061765ff7030379949e9a26eddfadc54b1e6c31325a62f7035c",
+      "active_sha256_lf": "27ef14776ed32fb89510397effef49ddee0b7cbf3ec5d3c4b4e99bb4d930cc4f"
+    },
+    "stocklookup_core/decision/investment_decision_workspace_projection.py": {
+      "archive": "tests/fixtures/d3_provider_rights_v1_sources/stocklookup_core__decision__investment_decision_workspace_projection.py.txt",
+      "prior_sha256_lf": "95c27b00b90aad8cedd0f2fb2808d0217297890082ecf24dccc8074afea73379",
+      "active_sha256_lf": "faa9fc042a2095c8dc235a0f3dbf301db2b9bc00afdfc96054e21903f816788f"
+    },
+    "stocklookup_core/decision/workspace_public_read_model.py": {
+      "archive": "tests/fixtures/d3_provider_rights_v1_sources/stocklookup_core__decision__workspace_public_read_model.py.txt",
+      "prior_sha256_lf": "53fbb6e150ec9681379d2eded462b0c5c67e71d19a07986257ea3e728f5b8075",
+      "active_sha256_lf": "38b4ccfb16080c3f6e2bd6996461a5853a15b963a7083c51861571d2e4c88d70"
+    },
+    "stocklookup_core/valuation/current_research_valuation_context.py": {
+      "archive": "tests/fixtures/d3_provider_rights_v1_sources/stocklookup_core__valuation__current_research_valuation_context.py.txt",
+      "prior_sha256_lf": "e143849fdcad561f80cf65d6f7da23ed1fd334f0bf0e966fa57c1edb7d092c57",
+      "active_sha256_lf": "8c33551f6a2560616f470084521060e2e1187ac25c3eeeea5ec2373ecc268411"
+    },
+    "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": {
+      "archive": "tests/fixtures/d3_provider_rights_v1_sources/stocklookup_core__valuation__market_wide_current_valuation_input_scaleout.py.txt",
+      "prior_sha256_lf": "9b3c3ec415d58c6ab8e5d84b57cc44ff71d1d503fcf7602de6eae01be7c5e4dc",
+      "active_sha256_lf": "8933c04b1c39cd8dea3d62b2dc9f5ed7b775755d41e7af2a6986c9af285d371c"
+    }
+  },
+  "previous_e4_v2_digest": "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7",
+  "active_e4_v2_digest": "4e7498e667d9d078e03697c93a7d0b95ea622419924ea300b5d293e97817adf8"
+}
