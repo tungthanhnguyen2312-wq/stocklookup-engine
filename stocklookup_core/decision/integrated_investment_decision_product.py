@@ -1054,7 +1054,9 @@ def _select_headline_method(methods: Mapping[str, Any], family: str) -> tuple[st
     if (family == "P/E" and ttm.get("headline_pe_policy") == "OWNER_DECISION_1_20261124"
             and ttm.get("status") == "PE_NOT_MEANINGFUL"):
         return ttm_id, ttm
-    for method_id in (ttm_id, reported_id):
+    # D3: a usable official/D2 method wins over a provider method across periods.
+    ordered = sorted((ttm_id, reported_id), key=lambda key: (methods.get(key) or {}).get("tier") == "PROVIDER_RESEARCH")
+    for method_id in ordered:
         item = methods.get(method_id)
         if isinstance(item, Mapping) and item.get("status") in _USABLE_METHOD_STATUSES and item.get("value") is not None:
             return method_id, item
@@ -1162,6 +1164,9 @@ def _headline_multiple_basis(family: str, method_id: str | None, item: Mapping[s
         } for row in inputs]
     return {
         "method": method_id,
+        **{key: copy.deepcopy(item[key]) for key in (
+            "tier", "provider", "reporting_period", "period_end", "period_semantics", "freshness",
+            "calculation_basis", "share_basis_label", "labels", "source_fact_refs", "rights_grant_ids") if key in item},
         **({"display_label": item["display_label"]} if item.get("display_label") else {}),
         "claim": claim,
         "formula": item.get("formula"),
@@ -1198,7 +1203,7 @@ def _earnings_attribution(item: Mapping[str, Any]) -> tuple[str, str | None]:
     ``net_income`` is total profit after tax (it includes non-controlling interests), so a P/E over it
     is not a parent-shareholder multiple for an issuer with material NCI. Labels only; never recomputes.
     """
-    if item.get("headline_pe_policy") == "OWNER_DECISION_1_20261124":
+    if item.get("headline_pe_policy") in {"OWNER_DECISION_1_20261124", "OWNER_DECISION_D3_20261129"}:
         return item.get("earnings_attribution") or "ATTRIBUTION_UNSPECIFIED", None
     metrics = {str(row["canonical_metric"]) for row in (item.get("financial_inputs") or [])
                if isinstance(row, Mapping) and row.get("canonical_metric")}
@@ -1447,6 +1452,10 @@ def evaluate_valuation_context(
         "unavailable_reason_codes": unavailable_reasons,
         "limitations": uncertainties,
         "valuation_method_reconciliation": val_rec.get("valuation_method_reconciliation") or {},
+        # One compact set of added D3 fields; no raw provider records are copied.
+        **({"research_metrics": {key: copy.deepcopy(methods[key]) for key in
+            ("EPS", "BVPS", "EBITDA", "EV", "EV/Sales", "earnings_yield", "ROE", "ROA") if key in methods}}
+           if "EPS" in methods else {}),
     }
     return summary, supports, counters, uncertainties
 

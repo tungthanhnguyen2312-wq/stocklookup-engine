@@ -204,6 +204,10 @@ def _valuation_view(opportunity_record: Mapping[str, Any]) -> dict[str, Any]:
             "blocker_reason_codes": detail.get("blocker_reason_codes"),
             "period_basis": detail.get("period_basis"), "share_basis": detail.get("share_basis"),
             "peer_relative": detail.get("peer_relative"),
+            **{key: copy.deepcopy(detail[key]) for key in (
+                "tier", "provider", "reporting_period", "period_end", "period_semantics", "freshness",
+                "calculation_basis", "share_basis_label", "labels", "source_fact_refs", "rights_grant_ids",
+                "currency", "scale", "statement_scope") if key in detail},
             # Preserve the producer's equity attribution beside its displayed multiple.
             # Older methods without these fields keep their original projection shape.
             **{key: copy.deepcopy(detail[key]) for key in (

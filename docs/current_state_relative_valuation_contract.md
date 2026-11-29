@@ -1,5 +1,47 @@
 # Current-state relative valuation contract
 
+## D3 provider research valuation
+
+Owner decision D3, 2026-11-29, permits eligible provider financial inputs in
+current research, beyond P/E. `provider_research_valuation.py` owns the bounded
+field qualification and formulas, called by the existing valuation context after
+official/D2 gates. A provider tier alone is not calculation-grade. The raw input
+gate now names missing field-level rights/semantics instead of a blanket ban.
+
+`PROVIDER_RESEARCH`, `QUALIFIED_OFFICIAL` and `PIT_HISTORICAL` remain distinct.
+Provider methods emit only `RESEARCH_USABLE`, with `NOT_OFFICIAL`,
+`HISTORICAL_PIT_UNKNOWN`, provider/source/fact hashes, reporting period and duration,
+financial/observation age, explicit monetary/calculation basis, and lagged-provider
+share labels. Existing usable official/D2 methods and nonmeaningful parent-profit
+outcomes win. No provider method supplies authoritative ranking, VALUE, strict
+valuation, normalized earnings, intrinsic inputs, sizing, execution or PIT backtests.
+Provider methods are excluded from peer-ranking cohorts.
+
+Rights qualification requires a reviewed grant in
+`config/provider_research_valuation_rights.json`, bound to provider, retained source
+SHA-256 and canonical fields. The grant must cite retained terms and review decision,
+and expressly permit derived research, AI handoff distribution and dashboard
+distribution. The initial registry has no grants. Retained KBS/VCI readability is
+not a distribution licence; Vietstock remains `valuation_use=CLOSED`, with remote
+disclosure not established. No restriction on that source is weakened.
+
+Parent-profit identity is explicit and never aliased from consolidated total profit.
+Annual/TTM methods require those durations; interim ratios are labelled reported
+period, never annualized. EPS uses reported parent profit/current shares (not
+weighted-average statutory EPS); BVPS uses reported equity/current shares (not
+common-equity-adjusted book). EBITDA is operating profit plus reported D&A with
+matching provider, period, scope and monetary basis. EV is current research cap plus
+explicit interest-bearing debt minus cash; debt is never inferred from liabilities.
+EV ratios require matching financial periods. ROE/ROA explicitly use ending-balance
+proxies and are not annualized. Financial intermediaries receive N/A on industrial
+P/S and EV methods; unresolved classification blocks with `ENTITY_CLASS_UNRESOLVED`.
+
+The existing valuation axis, full-universe record summary and cockpit diagnostics
+carry compact needed fields and labels, without source bodies. Callers without
+provider rows preserve their previous shapes. This DEV change authorizes no
+production activation, publication or rewrite of sealed sessions. Rights findings,
+replay and validation: [D3 report](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md).
+
 ## Headline earnings attribution — Owner Decision 1, 2026-11-24
 
 `HL-20261124-HOL-06` implements the approved Owner Decision 1 in the current

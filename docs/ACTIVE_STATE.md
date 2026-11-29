@@ -29,6 +29,12 @@ Release `a9c799397a74641a0e16c8ea84454d2dc4d0745b`: PR146; post-merge CI38512024
 Kinds: **CURRENT FACT** verified; **HOST-LOCAL** untracked/re-verify; **BLOCKED**, **DEFERRED**, **HISTORICAL**.
 
 ## 1. The operational gate (CURRENT FACT unless marked otherwise)
+- **LOCAL DEV — D3 provider research valuation (2026-11-29):** Owner-approved bounded
+  [tier and rights gate](current_state_relative_valuation_contract.md#d3-provider-research-valuation).
+  Official/D2 precedence and strict/PIT boundaries persist. Rights registry has zero
+  grants; Vietstock remains excluded. Offline coverage and blockers are recorded in
+  [the D3 report](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md). No lane admission,
+  commit, production change, Daily or publication.
 - **PR #296 HAH config (2026-11-28):** HAH R3 entries in the [dual-reader config](../config/dual_reader_ttm_research_config.json), B OFF / `OWNER_PENDING_ACTIVATION`; HAH [capacity](../config/owner_daily_capacity_qualification.json) corrective after gzip at `72d558ea`.
 - **2026-11-28:** B `rows=` fix (#300); EVF host (#301); Monday + non-official turnover proxy (#302); SSI/EVF [forms](dual_reader_evf_ssi_form_support_design.md).
 - **LOCAL, unreleased — Owner Decision 1 (2026-11-24), `HL-20261124-HOL-06`:** [parent-attributable headline P/E](current_state_relative_valuation_contract.md) implementation with total-profit supplementary context. Supplied November 23 retained-input replay: 5 headlines → 0 of 1,683 evaluated names; upstream annual parent panel absent locally. [Evidence and gaps](internal/PARENT_ATTRIBUTABLE_HEADLINE_PE_20261124.md).

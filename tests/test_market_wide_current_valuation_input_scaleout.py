@@ -213,7 +213,7 @@ def test_bank_industrial_metrics_remain_not_applicable_without_synthesizing_fina
     assert bank["metrics"]["P/S"]["status"] == "NOT_APPLICABLE"
     assert bank["financial_input"]["authority"] == "PROVIDER_RESEARCH"
     assert bank["financial_input"]["calculation_grade"] is False
-    assert "PROVIDER_RESEARCH_NOT_AUTHORIZED_FOR_ABSOLUTE_VALUATION_INPUTS" in bank["financial_input"]["blocked_reasons"]
+    assert "PROVIDER_RESEARCH_REQUIRES_FIELD_LEVEL_RIGHTS_AND_SEMANTICS" in bank["financial_input"]["blocked_reasons"]
 
 
 def test_securities_industrial_ev_exclusion_and_parent_earnings_identity():

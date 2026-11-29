@@ -50,6 +50,11 @@ Price/flow corrective: current-research, non-voting; local checkpoint only ([qua
 
 ## A. Market evidence and calendar
 
+D3 provider research valuation: `EXPERIMENTAL / NON_VOTING / OFFLINE_ONLY` DEV
+implementation under the [valuation contract](current_state_relative_valuation_contract.md#d3-provider-research-valuation).
+Eligible provider fields can supply current research after official/D2 methods;
+zero reviewed distribution grants currently qualify. No VALUE/ranking/PIT use.
+
 Phase C (2026-10-06): record-wise IID hashing, borrowed binding leaves, bounded delivery encoding, full-hash 7-axis velocity, record-bounded T0/observer hashing/emission, immutable publication/reuse. Held-live heavy peak 4.03 GiB private; separate Owner completion/handoff 5.51 GiB (< 7-GiB limit). `RESIDUAL_PEAK_CORRECTIVE_READY`; no authority promotion or Daily launch; disk admission mandatory ([evidence](internal/PHASE_C_WHOLE_PIPELINE_RESOURCE_CLOSEOUT_20261006.md)).
 
 ### 1. Market acquisition (DNSE exact-session)

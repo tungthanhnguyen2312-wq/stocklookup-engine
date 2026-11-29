@@ -38,6 +38,16 @@ ticker verdict ([AI_RULES.md](AI_RULES.md) rules 5–10, [DATA_FIRST_DOCTRINE.md
 
 ## 3. Analytical context
 
+Owner D3 (2026-11-29) authorizes a bounded `PROVIDER_RESEARCH` current valuation
+tier under the [relative valuation contract](current_state_relative_valuation_contract.md#d3-provider-research-valuation).
+Eligible, rights-cleared provider parent profit, equity, revenue, operating profit/D&A
+and explicit cash/debt may feed labelled current research methods. The independent
+`QUALIFIED_OFFICIAL` and `PIT_HISTORICAL` tiers are never inferred. Official/D2 results
+take precedence; provider results cannot satisfy VALUE, authoritative ranking or PIT
+backtests. The [reviewed rights registry](../config/provider_research_valuation_rights.json)
+currently contains no grants; Vietstock valuation/disclosure restrictions remain closed.
+See the [D3 evidence report](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md).
+
 [Long-term company economics evidence](long_term_company_economics_evidence_contract.md)
 is an offline, opt-in `NON_VOTING` source-bound matrix. Exact observations are separate
 from structural interpretation. Provider Financial V2, tactical/sector and existing
