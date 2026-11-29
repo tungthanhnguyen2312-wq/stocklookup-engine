@@ -98,6 +98,10 @@ def fetch_feed_bytes(url: str, document_type: str, *, registry: dict[str, Any],
     and response-size ceiling -- for the one additional media type this pilot's discovery input
     actually needs, without changing what `fetch_http` accepts for every other caller.
     """
+    from stocklookup_core.acquisition.vietstock_policy import collection_disabled_reason
+    reason = collection_disabled_reason(url)
+    if reason:
+        return {"state": "UNAVAILABLE", "reason": reason, "url": url}
     policy = (registry.get("global_policy") or {})
     max_bytes = int(policy.get("max_response_bytes") or 33554432)
     connect_s, read_s = int(policy.get("connect_timeout_seconds") or 5), int(policy.get("read_timeout_seconds") or 15)
@@ -121,6 +125,9 @@ def fetch_feed_bytes(url: str, document_type: str, *, registry: dict[str, Any],
             if not location:
                 return {"state": "unstable_redirect", "url": current}
             target = urllib.parse.urljoin(current, location)
+            reason = collection_disabled_reason(target)
+            if reason:
+                return {"state": "UNAVAILABLE", "reason": reason, "url": target}
             hop_decision = admit(SOURCE_ID, target, document_type, registry=registry)
             if hop_decision["decision"] != ADMITTED:
                 return {"state": "redirect_refused_by_source_registry", "reason": hop_decision["reason"], "url": target}
@@ -149,6 +156,10 @@ def fetch_feed_bytes(url: str, document_type: str, *, registry: dict[str, Any],
 
 def fetch_admitted(url: str, document_type: str, *, registry: dict[str, Any], limiter: RateLimiter,
                    temp_path: Path) -> dict[str, Any]:
+    from stocklookup_core.acquisition.vietstock_policy import collection_disabled_reason, REASON
+    reason = collection_disabled_reason(url)
+    if reason:
+        return {"state": "UNAVAILABLE", "reason": reason, "url": url}
     elapsed = limiter.wait(SOURCE_ID)
     decision = admit(SOURCE_ID, url, document_type, registry=registry, seconds_since_last_request=elapsed)
     if decision["decision"] != ADMITTED:
@@ -161,6 +172,8 @@ def fetch_admitted(url: str, document_type: str, *, registry: dict[str, Any], li
         status, headers, prefix, final_url = fetch_http(url, temporary_path=temp_path, admit_hop=_admit_hop)
     except Exception as exc:  # noqa: BLE001 - every failure mode is a recorded disposition
         return {"state": "fetch_failed", "reason": type(exc).__name__ + ":" + str(exc), "url": url}
+    if headers.get("X-StockLookup-Unavailable-Reason") == REASON:
+        return {"state": "UNAVAILABLE", "reason": REASON, "url": final_url}
     if not 200 <= status < 300:
         return {"state": "http_error", "http_status": status, "url": url}
     if not temp_path.exists() or temp_path.stat().st_size == 0:

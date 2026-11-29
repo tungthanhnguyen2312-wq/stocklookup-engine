@@ -24,9 +24,9 @@ Dashboard truthfulness fix is **live** (Dashboard PR #42).
 allowed for local/private research, private Consumer and private AI Handoff; the **public
 Dashboard is status-only**, withholding provider raw and derived values. KBS scope follows
 the HL's bounded decision over the review's UNVERIFIED finding; it is not a licence or a
-general redistribution grant. **Vietstock is denied** for automated acquisition and derived
-use; automated collection is being disabled, not asserted already disabled. Retained
-evidence stays restricted. Vnstock runtime remains retired; DNSE stays primary.
+general redistribution grant. **Vietstock V-AUTO stays OFF in DEV**; V-OWNER manually downloaded Finance files and
+structured imports support private personal research with attribution, no raw/bulk export
+and no public values. Native release remains pending. Vnstock runtime remains retired; DNSE stays primary.
 
 The table separates completed foundations from partial coverage and blocked uses. Counts
 are the dated measurements above; no completion percentage is inferred.
@@ -53,7 +53,9 @@ state registry. Current Research progresses while missing audit authority blocks
 - Qualified-proof SSI/EVF/PAN admission after released #304/#306; distinguish extracted,
   admitted and research-usable facts. Preserve independent readers and source bindings.
 - Complete D3 private activation with semantics, freshness and provenance; enforce public
-  status-only output and verify Vietstock automated collection is disabled. Rights are per
+  status-only output and validate/release the DEV
+  [Vietstock V-AUTO stop + V-OWNER private use](vietstock_automated_collection_stop_contract.md).
+  Tests use the HL-approved empty HOME/USERPROFILE isolation. Rights are per
   surface; keep unrelated permitted work moving.
 - Remeasure valuation after B/D3; never relabel 27/11's 0/1,683 as a post-activation count.
 - Grow genuine PIT depth toward 20 sessions around **2026-12-04**, if none missed; qualify
@@ -82,4 +84,4 @@ remain the Owner's decisions. Compatibility pin updates claim no new capacity me
   matured samples, including the currently missing T+60 path.
 - Risk-budget/goal changes, costs/licences, expanded access, irreversible or out-of-scope actions
   need the Owner. Routine engineering, dependencies and accepted research activation are HL decisions.
-- Preserve DNSE-primary routing, EODHD rejection, retired Vnstock runtime and Vietstock denial.
+- Preserve DNSE-primary routing, EODHD rejection, retired Vnstock runtime and Vietstock V-AUTO stop/public-value denial.

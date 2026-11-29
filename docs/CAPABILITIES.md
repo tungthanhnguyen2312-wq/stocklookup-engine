@@ -50,12 +50,24 @@ Price/flow corrective: current-research, non-voting; local checkpoint only ([qua
 
 ## A. Market evidence and calendar
 
-D3 provider research valuation: `EXPERIMENTAL / NON_VOTING / OFFLINE_ONLY` DEV
-implementation under the [valuation contract](current_state_relative_valuation_contract.md#d3-provider-research-valuation).
+D3 provider research valuation is live per the HL's delegated task; this TTM follow-up
+is `EXPERIMENTAL / NON_VOTING / OFFLINE_ONLY` DEV work under the
+[valuation contract](current_state_relative_valuation_contract.md#d3-provider-research-valuation).
 Eligible provider fields can supply current research after official/D2 methods;
 HL D5 grants/public filters are encoded: VCI/KBS private research; public status-only;
-Vietstock CLOSED. The 27/11 tail replay adds no usable values; review-access/test-workspace
-guards block independent acceptance. No VALUE/ranking/PIT use or release claim.
+Vietstock V-OWNER private personal research allowed; V-AUTO stopped; public values denied.
+The [metadata follow-up replay](internal/PE_UNBLOCK_20261129.md) raises
+27/11 private P/B research 6 -> 327, BVPS 0 -> 415 and EV 0 -> 333; the resumed TTM
+replay preserves those gains, with P/E and both distinct EPS TTM metrics still 0/1,683.
+It reuses the accepted VCI balance-sheet proof and exact borrowing-operand lineage;
+Four-quarter parent TTM, explicit YTD identity, vintage/freshness/sector checks and
+separate current-share / weighted-average EPS are implemented; retained flow proof
+and weighted-average shares remain missing. Two replays are byte-identical; focused
+tests pass (419, with one platform skip and two explicit environment/evidence exclusions)
+under the HL-approved empty-home isolation. The seven-pin PE compatibility successor
+follows D3 and preserves historical E4; fresh replay awaits its retained-evidence root.
+The four old legacy-failure claims pass on clean D3 main and this branch.
+No VALUE/ranking/PIT use or release claim.
 
 Phase C (2026-10-06): record-wise IID hashing, borrowed binding leaves, bounded delivery encoding, full-hash 7-axis velocity, record-bounded T0/observer hashing/emission, immutable publication/reuse. Held-live heavy peak 4.03 GiB private; separate Owner completion/handoff 5.51 GiB (< 7-GiB limit). `RESIDUAL_PEAK_CORRECTIVE_READY`; no authority promotion or Daily launch; disk admission mandatory ([evidence](internal/PHASE_C_WHOLE_PIPELINE_RESOURCE_CLOSEOUT_20261006.md)).
 
@@ -183,7 +195,10 @@ HPG audited capital note: 1 dated common-outstanding observation (context only u
   for POW/NVL/HAH research P/E TTM (D4, 2026-11-29); activation is not a fresh coverage count.
   D3 provider valuation is being activated as of 2026-11-29: VCI/KBS private derived metrics
   allowed under HL scope; public Dashboard status-only. KBS terms remain UNVERIFIED in the
-  supplied review. Vietstock automated/derived use denied; collection is being disabled.
+  supplied review. Vietstock [V-AUTO stop + V-OWNER private use](vietstock_automated_collection_stop_contract.md)
+  keeps automation OFF and permits Owner-account structured imports/derived metrics on
+  LOCAL, PRIVATE_CONSUMER and PRIVATE_AI_HANDOFF, labeled PROVIDER_RESEARCH with attribution.
+  No raw-file/bulk-table export or public values. DEV implementation awaits native release.
   [Three authority tiers](AUTHORITY.md) preserve provider/official/PIT distinctions and per-surface rights.
 - Contract: [current_state_relative_valuation_contract.md](current_state_relative_valuation_contract.md)
 - Runtime: `ACTIVE` · Authority: `SCOPED` (research context; no target price/probability) · Production: `IN_DAILY_BLOCKING` (inside enrichment)
@@ -276,10 +291,16 @@ cold guard/plan/adapter offline. Authority NONE; no production activation or rec
 - Input: DNSE bars with basis/CA/native-volume restrictions; official HOSE/HNX liquidity series · Predecessor: legacy descriptive liquidity
 - Blocker: canonical participation policy unbound · Next trigger: owner policy binding
 
+The Owner's final 2026-11-29 decision keeps the Vnstock runtime **RETIRED**;
+no reopening is pending. The three source directions are Vietstock Finance via the
+Owner's paid account (V-OWNER) for structured financials, issuer original BCTC for
+the Official 9M bridge, and DNSE/Livespeed for market data. This direction preserves
+the private-use, official qualification and market-source contracts below.
+
 ### 23. Supplemental provider runtime (Vnstock/VNAI/KBS/VCI)
 - Contract: `ROADMAP_STATE.json` blocked_capabilities `SUPPLEMENTAL_PROVIDER_RUNTIME_OPERATION`
 - Runtime: `FROZEN_HISTORICAL` (retired 2026-09-29; worker removed; retained research evidence preserved, never officially promoted) · Authority: `BLOCKED` · Production: `NOT_RUN`
-- Input/Predecessor/Blocker/Next trigger: new owner decision required to revive anything
+- Input: none (runtime retired); retained KBS/VCI research evidence only · Predecessor: Vnstock/VNAI/KBS/VCI provider worker · Blocker: none — Owner decision final · Next trigger: none (Owner 2026-11-29: Vnstock runtime stays `RETIRED`; no reopening is pending; retained KBS/VCI research does not revive the runtime; structured financials come from Vietstock Finance V-OWNER)
 
 
 Retained H1 requalification (`PNJ_VRE_REVIEWED_H1_PROVISION_COMPONENT_AND_TOTAL_ASSET_IDENTITY_V1`): indirect cash-flow line 03 = earnings-quality component only (`NON_RECURRING_COMPONENT_PRESENT_OR_POSSIBLE`, recurrence UNKNOWN, no normalization). Total assets require literal total label; 2026 templates number `Tài sản dài hạn khác` 270; newly qualified facts known now. NVL H1 filing proves reviewed consolidated assurance after zero-candidate native fallback; all exact values blocked, no field/valuation/quality added ([Oct 8 campaign](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261008.md)). SSI/POW: [receipt-forward CA facts](official_ssi_pow_corporate_action_evidence_qualification_v1_contract.md).

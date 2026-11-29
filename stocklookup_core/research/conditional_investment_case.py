@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from stocklookup_core.evidence.field_identity import stable_id
+from stocklookup_core.acquisition.vietstock_policy import contains_vietstock, owner_research_labels
 from stocklookup_core.valuation.conditional_research_valuation import (
     derive_parent_equity_research,
     financing_research,
@@ -1519,6 +1520,8 @@ def build_structured_financial_research(
             "LABEL_TEMPLATE_IS_NOT_AN_ENTITY_CLASSIFICATION",
         ],
     }
+    if contains_vietstock(body):
+        body.update(owner_research_labels())
     return {**body, "research_identity": "structured_financial_research:" + stable_id(body)}
 
 
@@ -2398,6 +2401,8 @@ def build_structured_financial_ai_research(
             "forbidden_outputs": ["BUY_SELL_HOLD", "TARGET_PRICE", "EXPECTED_RETURN", "SCENARIO_PROBABILITY", "POSITION_SIZE", "EXECUTION"],
         },
     }
+    if contains_vietstock(verified):
+        ai_input.update(owner_research_labels())
     ai_input["ai_input_sha256"] = stable_id(ai_input)
     ai_input["ai_input_identity"] = "structured_financial_ai_input:" + ai_input["ai_input_sha256"]
     draft = _draft_from_evidence(ai_input["ai_input_identity"], evidence, comparisons, analytical, question, temporal)
@@ -2432,6 +2437,8 @@ def build_structured_financial_ai_research(
         },
         "source_packet_consumers_unchanged": verified["consumers"]["ai_research_preview"],
     }
+    if contains_vietstock(verified):
+        body.update(owner_research_labels())
     return {**body, "ai_research_identity": "structured_financial_ai_research:" + stable_id(body)}
 
 
@@ -2560,5 +2567,7 @@ def build_structured_financial_daily_context(
         "restrictions": list(verified["restrictions"]),
         "daily_packet_activated_on_research_packet": verified["consumers"]["ai_research_preview"]["daily_packet_activated"],
     }
+    if contains_vietstock(verified):
+        body.update(owner_research_labels())
     body["context_sha256"] = stable_id({key: value for key, value in body.items() if key != "context_sha256"})
     return body

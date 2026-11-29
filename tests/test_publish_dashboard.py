@@ -88,7 +88,9 @@ def _write_min_fixture(root: Path) -> None:
         if path.exists():
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("{}\n" if relative.endswith(".json") else "/* fixture */\n", encoding="utf-8")
+        path.write_text("{}\n" if relative.endswith(".json") else
+                        "window.TEST_ASSET = {};\n" if relative.endswith(".js") else
+                        "/* fixture */\n", encoding="utf-8")
     (root / "dashboard.html").write_text(
         '<html><head><link href="style.css"><script src="app.js"></script></head>'
         "<body></body></html>\n",
@@ -338,7 +340,7 @@ class LiveModeAppliesWritesInOrderTests(_PublishDashboardTestBase):
         # could never succeed. Simulate exactly that: absent from WEB_ROOT, present in BACKEND_ROOT.
         for relative in ("data/candle_signals.json", "data/candle_signals.js"):
             (self.tmp / relative).unlink()
-            (self.backend / relative).write_text('{"fixture": true}' if relative.endswith(".json") else "/* fixture */\n", encoding="utf-8")
+            (self.backend / relative).write_text('{"fixture": true}' if relative.endswith(".json") else "window.TEST_ASSET = {};\n", encoding="utf-8")
         self.fake_git.status_output = " M dashboard.html\n"
         with mock.patch.object(pd, "run_release_smoke_tests", return_value=0), \
              mock.patch.object(pd, "publish_live", return_value=0):
@@ -778,8 +780,12 @@ class AnalysisLatestPublicationContractTests(_PublishDashboardTestBase):
         (backend / "analysis_latest.json").write_bytes((self.tmp / "analysis_latest.json").read_bytes())
         pd.BACKEND_ROOT = backend
 
+        # A public no-op compares the fully projected bytes, including newline
+        # normalization. Equal retained inputs alone do not establish a safe target.
+        (self.tmp / "analysis_latest.json").write_bytes(pd.public_artifact_bytes(backend / "analysis_latest.json"))
+
         self.assertNotIn("analysis_latest.json", pd.plan_copy_artifacts(),
-                          "byte-identical source/destination must not be planned for copy")
+                          "identical doubly-filtered bytes must not be planned for copy")
 
         before_bytes = (self.tmp / "analysis_latest.json").read_bytes()
         before_mtime_ns = (self.tmp / "analysis_latest.json").stat().st_mtime_ns

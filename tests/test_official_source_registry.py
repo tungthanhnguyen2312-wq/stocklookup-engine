@@ -105,7 +105,9 @@ def test_expansion_hosts_remain_limited_to_statements(url, document_type):
 def test_aggregators_unresolved_cdns_and_unlisted_siblings_remain_refused(host, document_type):
     result = admission("issuer_ir", f"https://{host}/statement.pdf", document_type)
     assert result["decision"] == registry.REFUSED
-    assert result["reason"] == registry.REASON_HOST_NOT_ALLOWED
+    expected = ("VIETSTOCK_AUTOMATED_COLLECTION_DISABLED_TERMS_OF_USE"
+                if "vietstock" in host else registry.REASON_HOST_NOT_ALLOWED)
+    assert result["reason"] == expected
 
 
 @pytest.mark.parametrize("host", ["www.hsx.vn", "hsx.vn", "staticfile.hsx.vn"])

@@ -1,12 +1,17 @@
 # Stock Lookup — Active State
 
-As of 2026-11-29. Production `40789bde`, Valuation B ON for POW/NVL/HAH research P/E TTM
-(Owner D4). This is activation state, not a fresh Daily coverage measurement.
+As of 2026-11-29. The HL's delegated task reports Production `db406cd3`, D3 live,
+and Valuation B ON for POW/NVL/HAH research P/E TTM (Owner D4). Production/remote
+heads were not independently rechecked by this edit-only DEV task.
+This is supplied activation state, not a fresh Daily coverage measurement.
 The 2026-11-27 P/E measurement is **0/1,683**; do not mix its date with the activation.
 Dashboard truthfulness fix is live (Dashboard PR #42). SSI/EVF/PAN Decision 2 runner
-and admission fixes released (#304, #306); qualified-proof admission is next. D3 is being
-activated: VCI/KBS derived metrics allowed privately; public Dashboard status-only.
-Vietstock automated/derived use is denied; automated collection is being disabled.
+and admission fixes released (#304, #306); qualified-proof admission is next.
+D3 is live per the HL: VCI/KBS derived metrics allowed privately; public Dashboard status-only.
+Vietstock V-AUTO stays default OFF. V-OWNER manually downloaded Finance files and
+structured imports are allowed privately as attributed PROVIDER_RESEARCH; raw/bulk
+exports and public values remain denied. DEV integration validation/native release are pending
+([contract](vietstock_automated_collection_stop_contract.md)).
 
 ## 0. Navigation
 
@@ -42,7 +47,7 @@ architecture, implementation, agents, milestones, code, config, contracts, docs 
 dependencies; execute commit/push/PR/merge/release/guarded Production ff-only; and activate
 accepted research within granted rights. Codex remains a scoped executor.
 Native admission is required; this DEV checkout is not itself an admitted lane.
-The native check reports revision 401, `ON_TRACK`, Git `VERIFIED`, no queued milestones;
+The designated coordinator check reports revision 415, `ON_TRACK`, Git `VERIFIED`;
 host lane observations are `SKIPPED_NON_COORDINATOR_CLONE`, not live admission proof.
 
 Preserve exact-head review/CI, post-merge CI verified `completed|success` immediately before
@@ -89,16 +94,37 @@ See [capture](prospective_pit_capture_completeness_contract.md) and
 and matching names. First capture does not establish RAW, CA or PIT. Without T0, native
 T0 volume and leakage evaluation remain unavailable, not vacuously passing.
 
+The Owner's final 2026-11-29 decision keeps the Vnstock runtime **RETIRED**;
+no reopening is pending. The three source directions are Vietstock Finance via the
+Owner's paid account (V-OWNER) for structured financials, issuer original BCTC for
+the Official 9M bridge, and DNSE/Livespeed for market data. This direction preserves
+the private-use, official qualification and market-source contracts below.
+
 ## 4. Product work in progress
 
 - D3: three use tiers in [AUTHORITY](AUTHORITY.md); provider Current Research extends beyond
   P/E with semantics/provenance/freshness/period/calculation basis and per-surface rights.
   VCI/KBS private derived metrics are allowed under the HL's bounded scope; public provider
   values remain withheld. KBS terms remain UNVERIFIED in the supplied rights review.
-  DEV grants/public filters and the capacity compatibility chain are encoded; the retained
-  27/11 tail replay adds no usable numbers (scope/monetary/input blockers persist).
-  Review-file access and the production-writer test guard prevent independent acceptance;
-  see [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md). No release is claimed.
+  DEV grants/public filters and the D3 capacity compatibility chain are encoded.
+  Vietstock V-OWNER/V-AUTO compatibility now follows the PE-unblock successor at
+  #310 (`d2089f93`), with exact post-PE archives and conserved E4 identity.
+  The [P/E-unblock follow-up](internal/PE_UNBLOCK_20261129.md) bridges the already-pinned
+  VCI balance-sheet monetary proof and retained acquisition timestamp: 27/11 private P/B
+  research coverage 6 -> 327, BVPS 0 -> 415; exact borrowing-operand lineage repair
+  raises EV 0 -> 333. The resumed TTM implementation sums four proven standalone
+  quarters, selects latest retained vintages, supports proven YTD subtraction and
+  emits separate current-share proxy / weighted-average EPS, yield and ROE/ROA TTM.
+  P/E/TTM and both EPS variants remain 0/1,683: flow monetary/period/scope/gap/conflict
+  proof is missing; no weighted-average share facts are retained. Legacy unimplemented
+  sector P/E TTM N/A becomes a specific input blocker; official/D2 and industrial N/A win.
+  The seven-pin PE compatibility successor now follows D3 with exact predecessor archives
+  and historical E4 conservation; no new capacity measurement or release authority.
+  All four prior legacy-failure claims pass on clean D3 main and this branch.
+  Focused validation: 419 passed, one Windows/POSIX skip, two explicit exclusions
+  (baseline-reproduced sandbox inventory probe and missing September evidence).
+  The fresh 27/11 replay is awaiting its retained-evidence root; see the follow-up report. See also [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md).
+  These are offline DEV replay measurements, with no release claimed.
 - D4: Valuation B enabled in [config](../config/dual_reader_ttm_research_config.json);
   POW/NVL/HAH research activation does not imply broad P/E coverage or historical PIT.
 - Decision 2: SSI/EVF/PAN runner and admission corrections released (#304, #306); qualified-proof
@@ -117,8 +143,12 @@ T0 volume and leakage evaluation remain unavailable, not vacuously passing.
 - Execution-grade liquidity, canonical participation/horizon and capital/risk bindings remain
   unavailable. Research posture is separate from real trading and execution authority.
 - Current provider research need not wait for historical PIT; only dependent uses withhold.
-- Vietstock automated acquisition/derived use is denied; collection is being disabled.
-  Retained evidence stays restricted. Retention is not distribution.
+- Vietstock V-AUTO collection remains OFF. V-OWNER Owner-account structured imports,
+  derived metrics and labeled figures are allowed locally and on private Consumer/AI
+  Handoff surfaces, with PROVIDER_RESEARCH tier and attribution. No raw/bulk export or
+  public values. Official issuer/exchange/VSDC/SSC sources remain independent.
+  DEV integration tests still require the canonical publisher/CIM environment; native
+  release is pending ([inventory](internal/VIETSTOCK_COLLECTION_STOP_20261129.md)).
 
 ## 6. HOST-LOCAL and HISTORICAL
 

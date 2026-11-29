@@ -23,6 +23,9 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import certifi
+from stocklookup_core.acquisition.vietstock_policy import (
+    guarded_urlopen, collection_disabled_reason, VietstockCollectionDisabled, unavailable_source,
+)
 
 from stocklookup_core.evidence.official_financial_source_route_discovery import (
     LEGAL_IDENTITY_HINTS,
@@ -307,6 +310,14 @@ def synchronous_fetch_and_retain(
     timestamp: str = "2026-08-21T18:45:00Z",
 ) -> dict[str, Any]:
     """Execute a single synchronous foreground HTTP GET and retain bytes immediately."""
+    def disabled_result() -> dict[str, Any]:
+        return {"ticker": ticker, "requested_url": url, "final_url": url,
+                "http_status": None, "content_type": None, "content_bytes_length": 0,
+                "raw_sha256": None, "retained_file_path": None, "retrieval_timestamp": timestamp,
+                "redirect_chain": [], "technical_error": str(VietstockCollectionDisabled()),
+                "success": False, **unavailable_source()}
+    if collection_disabled_reason(url):
+        return disabled_result()
     evidence_dir.mkdir(parents=True, exist_ok=True)
     headers = {
         "User-Agent": USER_AGENT,
@@ -317,11 +328,13 @@ def synchronous_fetch_and_retain(
     req = urllib.request.Request(url, headers=headers)
 
     try:
-        with urllib.request.urlopen(req, context=ctx, timeout=15) as resp:
+        with guarded_urlopen(req, context=ctx, timeout=15) as resp:
             http_status = resp.status
             final_url = resp.geturl()
             content_type = resp.headers.get("Content-Type", "text/html; charset=UTF-8")
             raw_bytes = resp.read()
+    except VietstockCollectionDisabled:
+        return disabled_result()
     except urllib.error.HTTPError as e:
         return {
             "ticker": ticker,
