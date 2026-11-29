@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 401,
+    "revision": 403,
     "history": [
       {
         "operation": "INIT",
@@ -10928,6 +10928,25 @@
         "agent": "Claude",
         "observed_head": "2d6ab283e8a63628f660ad36dce0957f37da0966",
         "revision": 401
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "DECISION2_ADMISSION_FIXES_20261129",
+        "owner_note": "Standing Owner authority 2026-11-29 (Priority 3 SSI/EVF/PAN admission): fixes lane at main 43b1c088; Claude HL integration owner",
+        "agent": "Claude",
+        "observed_head": "623f8f333973db4f7582edaad5ff83ec42a8dc7f",
+        "revision": 402
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "DECISION2_ADMISSION_FIXES_20261129",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Standing Owner authority 2026-11-29 (Priority 3 SSI/EVF/PAN admission): fixes lane at main 43b1c088; Claude HL integration owner (activate)",
+        "agent": "Claude",
+        "observed_head": "623f8f333973db4f7582edaad5ff83ec42a8dc7f",
+        "revision": 403
       }
     ],
     "lanes": [
@@ -19759,6 +19778,70 @@
           }
         ],
         "release_sha": "43b1c0883d894f8cb069c4a4b122da81e4ea1435"
+      },
+      {
+        "milestone_id": "DECISION2_ADMISSION_FIXES_20261129",
+        "responsible_agent": "Claude",
+        "branch": "fix/d2-admission-fixes-20261129",
+        "worktree": "T:/StockLookup/scratch/d2-admission-fixes-20261129",
+        "base_sha": "43b1c0883d894f8cb069c4a4b122da81e4ea1435",
+        "domain": "decision2-admission-fixes",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "docs/dual_reader_reviewed_transcription_v1_contract.md",
+          "docs/financial_registry_snapshot_v1_contract.md",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "tests/test_d2_admission_enablement.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tests/test_run_dual_reader_transcription_admission.py",
+          "tools/run_dual_reader_transcription_admission.py",
+          "config/dual_reader_admissions/r0003.json",
+          "config/official_financial_issuers/r0003.json",
+          "docs/internal/D2_ADMISSION_FIXES_20261129.md"
+        ],
+        "shared_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "docs/dual_reader_reviewed_transcription_v1_contract.md",
+          "docs/financial_registry_snapshot_v1_contract.md",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "tests/test_d2_admission_enablement.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tests/test_run_dual_reader_transcription_admission.py",
+          "tools/run_dual_reader_transcription_admission.py",
+          "config/dual_reader_admissions/r0003.json",
+          "config/official_financial_issuers/r0003.json",
+          "docs/internal/D2_ADMISSION_FIXES_20261129.md"
+        ],
+        "lease_note": "Standing Owner authority 2026-11-29 + Priority 3: r0003 issuer/admission snapshots (EVF r2 pair, PAN printed literals), detached-checkout release verification, capacity corrective d2_admission_fixes_corrective. Admits no facts by itself.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-regressions",
+          "hosted-producer-ci",
+          "exact-head-native-review"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Standing Owner authority 2026-11-29 (Priority 3 SSI/EVF/PAN admission): fixes lane at main 43b1c088; Claude HL integration owner",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "DECISION2_ADMISSION_FIXES_20261129",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Standing Owner authority 2026-11-29 (Priority 3 SSI/EVF/PAN admission): fixes lane at main 43b1c088; Claude HL integration owner (activate)"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
