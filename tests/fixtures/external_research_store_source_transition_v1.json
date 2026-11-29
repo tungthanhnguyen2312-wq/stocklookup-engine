@@ -1,0 +1,35 @@
+{
+  "contract_version": "external_research_store_source_transition/v1",
+  "base_commit": "c9fba8c70c3bf5a51256248dfec72dd6bf04e44c",
+  "scope": "AI_WEB_PRIVATE_RESEARCH_NO_HISTORICAL_ADOPTION",
+  "release_authority": "NOT_GRANTED",
+  "sources": {
+    "canonical_daily_financial_v2_materialization.py": {
+      "archive": "tests/fixtures/external_research_store_v1_sources/canonical_daily_financial_v2_materialization.py.txt",
+      "prior_sha256_lf": "e38bb8614ed4a721b5334fae07fef78a318316b085a09251a7cd5c8af803a199",
+      "active_sha256_lf": "0b4c0bff448e7c31c5f5e3d5d0d5e2c4728f58414c141789e9439594fc1284d2"
+    },
+    "stocklookup_core/research/ai_handoff_publication.py": {
+      "archive": "tests/fixtures/external_research_store_v1_sources/stocklookup_core__research__ai_handoff_publication.py.txt",
+      "prior_sha256_lf": "f71f574b4d475fd049cd57bde5e9f811ec5863e327392450ef6b1ae941c5d5c7",
+      "active_sha256_lf": "a09b8749a702a3d19a53a879be2bf37623b27e2612533c80232b9a38ed0c942f"
+    },
+    "stocklookup_core/valuation/current_research_valuation_context.py": {
+      "archive": "tests/fixtures/external_research_store_v1_sources/stocklookup_core__valuation__current_research_valuation_context.py.txt",
+      "prior_sha256_lf": "27558374353b5e17c2784197d55492817b7b6590bb88478a40ca5eab7a81b31a",
+      "active_sha256_lf": "d63b55da5aef314d64eaa95aefad391079c470e417049f0c56f76d218e585c3c"
+    },
+    "stocklookup_core/valuation/provider_research_valuation.py": {
+      "archive": "tests/fixtures/external_research_store_v1_sources/stocklookup_core__valuation__provider_research_valuation.py.txt",
+      "prior_sha256_lf": "0c6341db7744b1670b9aba2aa704aaa591183900480d7d59c6e0aad58a8b9367",
+      "active_sha256_lf": "0105a89d7b6c925314622fb09b617024006ed078747792bbec91ed56f1f20464"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/external_research_store_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "e12ec47869fd9abb44cc7af04a75cc8c99e4dc2cd54441f6bb87fd9ce1f664b1",
+      "active_sha256_lf": "d40eb478c37b8d4237d241edc9bd93cfbb56887b3aa4e6ab635f7d6e5d0aa9c7"
+    }
+  },
+  "previous_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+  "active_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+}

@@ -251,9 +251,19 @@ def build_compact_product(
     Daily Product's OWN ticker denominator (not the engine's narrower cohort) -- every
     ``product_tickers`` entry gets an explicit AVAILABLE or ABSENT record; zero silent drops.
     """
-    return product_projection.build_product_projection(
+    product = product_projection.build_product_projection(
         financial_context=engine_artifact, product_tickers=product_tickers, requested_at=requested_at,
     )
+    from stocklookup_core.research import external_research_observations as external
+    try:
+        context = external.load_context(as_of=requested_at[:10])
+        # Reported bank KPIs live alongside feature_fitness/values, never inside them.
+        external.attach_private_context(product["records"], {**context,
+            "forward_valuation": {**context["forward_valuation"], "records": [], "blocked": []}})
+        product.update(product_projection._identity(product))
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return product
 
 
 def build_peer_context(
@@ -437,6 +447,19 @@ def build_evaluated_valuation_artifact(
         for ticker in product_tickers
     }
     rows = valuation_context.attach_peer_relative(rows)
+    # Separate private research family: never enters TTM selection, peers or feature engines.
+    from stocklookup_core.research import external_research_observations as external
+    external_context = None
+    external_session = decision_session or (calculation_readiness_context or {}).get("decision_session")
+    if external_session:
+        prices = external.prices_from_valuation_records(valuation_records, session=external_session)
+        try:
+            external_context = external.load_context(as_of=requested_at[:10], prices=prices,
+                                                      price_session=external_session)
+            external.attach_private_context(rows, external_context)
+        except (OSError, ValueError, KeyError, TypeError):
+            # Missing/corrupt optional research never invalidates the analytical product.
+            external_context = None
     # R5 reuses the canonical semantic input chain and the governed entity resolution.
     # Missing assumptions remain component-local; no relative verdict or policy is replaced.
     import stocklookup_core.valuation.intrinsic_valuation as intrinsic
@@ -465,6 +488,8 @@ def build_evaluated_valuation_artifact(
     }
     if entity_applicability_artifact is not None:
         payload["source_entity_applicability_identity"] = entity_applicability_artifact.get("artifact_identity")
+    if external_context is not None:
+        payload["external_research_context"] = external_context
     if research["state"] != "OFF":
         payload["dual_reader_ttm_research"] = {key: research[key] for key in
             ("state", "reason", "tickers", "excluded_subdirs") if key in research}

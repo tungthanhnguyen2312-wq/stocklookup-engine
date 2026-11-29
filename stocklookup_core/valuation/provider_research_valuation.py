@@ -975,6 +975,9 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
     rights = load_rights() if rights is None else rights
     if surface not in PRIVATE_SURFACES | {PUBLIC_SURFACE}:
         raise ValueError("UNKNOWN_DISTRIBUTION_SURFACE")
+    if isinstance(payload, Mapping) and payload.get("tier") == "AI_WEB_RESEARCH_UNVERIFIED" and surface == PUBLIC_SURFACE:
+        return {"tier": "AI_WEB_RESEARCH_UNVERIFIED", "PUBLIC": "DENY",
+                "status": "WITHHELD", "distribution_status": "STATUS_ONLY"}
     if surface in PRIVATE_SURFACES:
         if isinstance(payload, Mapping):
             result = {k: project_surface(v, surface, rights=rights) for k, v in payload.items()}

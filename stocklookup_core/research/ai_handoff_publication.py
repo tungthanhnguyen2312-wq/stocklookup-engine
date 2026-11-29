@@ -374,6 +374,15 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
     financial_context = _load_structured_financial_context(source, session)
     if financial_context is not None:
         files[STRUCTURED_FINANCIAL_CONTEXT] = financial_context
+    # Private additive sidecar from the verified immutable store, never raw vendor bodies.
+    # It is post-session research even when packaged alongside an older sealed session.
+    from datetime import date
+    from stocklookup_core.research import external_research_observations as external
+    try:
+        external_context = external.load_context(as_of=date.today().isoformat(), price_session=session)
+        files[external.SIDECAR] = external.encoded(external_context)
+    except (OSError, ValueError, KeyError, TypeError):
+        pass  # optional absent/corrupt research cannot block the sealed Core package
     parsed: dict[str, Any] = {}
     hashes: dict[str, str] = {}
     withheld: list[str] = []

@@ -1,5 +1,12 @@
 # Stock Lookup — Active State
 
+The delegated external AI-web research store is implemented in DEV with a pinned
+222-observation private snapshot. Unverified forecasts, reported bank KPIs and
+share/CA observations remain separate from official, computed and TTM authority.
+The 27/11 price/share/CA replay awaits explicit retained inputs; HL staging/review
+and native release remain pending. See the [contract](external_research_observations_contract.md)
+and [task evidence](internal/EXTERNAL_RESEARCH_STORE_20261129.md).
+
 As of 2026-11-29. The HL's delegated task reports Production `db406cd3`, D3 live,
 and Valuation B ON for POW/NVL/HAH research P/E TTM (Owner D4). Production/remote
 heads were not independently rechecked by this edit-only DEV task.
