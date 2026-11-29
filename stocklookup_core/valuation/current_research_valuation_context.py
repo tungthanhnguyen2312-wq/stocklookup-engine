@@ -1009,7 +1009,8 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
     if provider_financial_rows is not None:
         provider_valuation.apply(methods, ticker=ticker, entity=entity, session=decision_session,
             rows=provider_financial_rows, share=share, market_cap=market_cap,
-            rights=provider_valuation_rights if provider_valuation_rights is not None else provider_valuation.load_rights())
+            rights=provider_valuation_rights if provider_valuation_rights is not None else provider_valuation.load_rights(),
+            semantic_basis_verdict=monetary_basis_verdict)
     readiness_reconciliation = _calculation_readiness_reconciliation(methods, calculation_readiness_record)
     from stocklookup_core.valuation.current_valuation_denominator_integrity import diagnose_methods
     denominator_integrity = diagnose_methods(_denominator_integrity_observations(

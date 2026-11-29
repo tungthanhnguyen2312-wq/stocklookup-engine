@@ -1167,7 +1167,10 @@ def _headline_multiple_basis(family: str, method_id: str | None, item: Mapping[s
         **{key: copy.deepcopy(item[key]) for key in (
             "tier", "provider", "reporting_period", "period_end", "period_semantics", "freshness",
             "calculation_basis", "share_basis_label", "labels", "source_fact_refs", "rights_grant_ids",
-            "rights_verification", "attribution", "distribution_surface") if key in item},
+            "rights_verification", "attribution", "distribution_surface", "quarters_used", "quarter_vintages",
+            "restatement_resolution", "corporate_action_basis", "eps_basis", "share_basis", "share_basis_date",
+            "weighted_average_share_evidence") if key in item},
+        **({"provider_ttm_method": item["method"]} if item.get("tier") == "PROVIDER_RESEARCH" and item.get("method") else {}),
         **({"display_label": item["display_label"]} if item.get("display_label") else {}),
         "claim": claim,
         "formula": item.get("formula"),
@@ -1456,7 +1459,8 @@ def evaluate_valuation_context(
         # One compact set of added D3 fields; no raw provider records are copied.
         **({"research_metrics": {key: copy.deepcopy(methods[key]) for key in
             ("P/E", "P/E_TTM", "P/B", "P/B_CURRENT_RESEARCH", "P/S", "EPS", "BVPS", "EBITDA", "EV",
-             "EV/EBITDA", "EV/Sales", "earnings_yield", "ROE", "ROA") if key in methods}}
+             "EV/EBITDA", "EV/Sales", "earnings_yield", "ROE", "ROA", "earnings_yield_TTM", "ROE_TTM", "ROA_TTM",
+             "EPS_TTM_PROXY_CURRENT_SHARES", "EPS_TTM_WEIGHTED_AVG") if key in methods}}
            if "EPS" in methods else {}),
     }
     return summary, supports, counters, uncertainties

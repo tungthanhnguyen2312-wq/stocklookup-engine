@@ -1,11 +1,13 @@
 # Stock Lookup — Active State
 
-As of 2026-11-29. Production `40789bde`, Valuation B ON for POW/NVL/HAH research P/E TTM
-(Owner D4). This is activation state, not a fresh Daily coverage measurement.
+As of 2026-11-29. The HL's delegated task reports Production `db406cd3`, D3 live,
+and Valuation B ON for POW/NVL/HAH research P/E TTM (Owner D4). Production/remote
+heads were not independently rechecked by this edit-only DEV task.
+This is supplied activation state, not a fresh Daily coverage measurement.
 The 2026-11-27 P/E measurement is **0/1,683**; do not mix its date with the activation.
 Dashboard truthfulness fix is live (Dashboard PR #42). SSI/EVF/PAN Decision 2 runner
-and admission fixes released (#304, #306); qualified-proof admission is next. D3 is being
-activated: VCI/KBS derived metrics allowed privately; public Dashboard status-only.
+and admission fixes released (#304, #306); qualified-proof admission is next.
+VCI/KBS derived metrics are allowed privately; public Dashboard stays status-only.
 Vietstock automated/derived use is denied; automated collection is being disabled.
 
 ## 0. Navigation
@@ -42,7 +44,7 @@ architecture, implementation, agents, milestones, code, config, contracts, docs 
 dependencies; execute commit/push/PR/merge/release/guarded Production ff-only; and activate
 accepted research within granted rights. Codex remains a scoped executor.
 Native admission is required; this DEV checkout is not itself an admitted lane.
-The native check reports revision 401, `ON_TRACK`, Git `VERIFIED`, no queued milestones;
+The designated coordinator check reports revision 415, `ON_TRACK`, Git `VERIFIED`;
 host lane observations are `SKIPPED_NON_COORDINATOR_CLONE`, not live admission proof.
 
 Preserve exact-head review/CI, post-merge CI verified `completed|success` immediately before
@@ -95,10 +97,21 @@ T0 volume and leakage evaluation remain unavailable, not vacuously passing.
   P/E with semantics/provenance/freshness/period/calculation basis and per-surface rights.
   VCI/KBS private derived metrics are allowed under the HL's bounded scope; public provider
   values remain withheld. KBS terms remain UNVERIFIED in the supplied rights review.
-  DEV grants/public filters and the capacity compatibility chain are encoded; the retained
-  27/11 tail replay adds no usable numbers (scope/monetary/input blockers persist).
-  Review-file access and the production-writer test guard prevent independent acceptance;
-  see [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md). No release is claimed.
+  DEV grants/public filters and the D3 capacity compatibility chain are encoded.
+  The [P/E-unblock follow-up](internal/PE_UNBLOCK_20261129.md) bridges the already-pinned
+  VCI balance-sheet monetary proof and retained acquisition timestamp: 27/11 private P/B
+  research coverage 6 -> 327, BVPS 0 -> 415; exact borrowing-operand lineage repair
+  raises EV 0 -> 333. The resumed TTM implementation sums four proven standalone
+  quarters, selects latest retained vintages, supports proven YTD subtraction and
+  emits separate current-share proxy / weighted-average EPS, yield and ROE/ROA TTM.
+  P/E/TTM and both EPS variants remain 0/1,683: flow monetary/period/scope/gap/conflict
+  proof is missing; no weighted-average share facts are retained. Legacy unimplemented
+  sector P/E TTM N/A becomes a specific input blocker; official/D2 and industrial N/A win.
+  Isolated focused tests pass (100); broader bounded checks pass with four HEAD-reproduced
+  legacy assertions and one missing retained-evidence fixture explicitly excluded.
+  Two 27/11 replays are byte-identical. Six changed capacity pins await HL integration;
+  receipt/preflight test are untouched. See also [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md).
+  These are offline DEV replay measurements, with no release claimed.
 - D4: Valuation B enabled in [config](../config/dual_reader_ttm_research_config.json);
   POW/NVL/HAH research activation does not imply broad P/E coverage or historical PIT.
 - Decision 2: SSI/EVF/PAN runner and admission corrections released (#304, #306); qualified-proof

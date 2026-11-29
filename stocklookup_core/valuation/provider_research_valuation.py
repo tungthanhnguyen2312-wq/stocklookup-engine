@@ -7,6 +7,9 @@ from __future__ import annotations
 
 import json
 import math
+import hashlib
+import re
+import calendar
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping, Sequence
@@ -25,13 +28,144 @@ METHOD_FIELDS = ("tier", "provider", "reporting_period", "period_end", "period_s
                  "freshness", "calculation_basis", "share_basis_label", "labels",
                  "source_fact_refs", "rights_grant_ids", "currency", "scale", "statement_scope",
                  "rights_verification", "attribution", "distribution_surface")
+TTM_METHOD = "PROVIDER_TTM_SUM_OF_4_STANDALONE_QUARTERS"
+TTM_FIELDS = ("method", "quarters_used", "quarter_vintages", "restatement_resolution", "corporate_action_basis",
+              "eps_basis", "share_basis", "share_basis_date", "display_label", "weighted_average_share_evidence")
+METHOD_FIELDS += TTM_FIELDS
 PRIVATE_SURFACES = {"LOCAL", "PRIVATE_AI_HANDOFF", "PRIVATE_CONSUMER"}
 PUBLIC_SURFACE = "PUBLIC_DASHBOARD"
 ATTRIBUTION = "Data via vnstock (personal/research licence)"
-NEW_METRICS = ("EPS", "BVPS", "EBITDA", "EV", "earnings_yield", "ROE", "ROA")
+NEW_METRICS = ("EPS", "EPS_TTM_PROXY_CURRENT_SHARES", "EPS_TTM_WEIGHTED_AVG", "BVPS", "EBITDA", "EV",
+               "earnings_yield", "earnings_yield_TTM", "ROE", "ROA", "ROE_TTM", "ROA_TTM")
+WEIGHTED_SHARES = "share_count_weighted_average_basic"
 INDUSTRIAL = {"P/S", "P/S_TTM", "P/S_REPORTED_PERIOD", "EBITDA", "EV", "EV/Sales", "EV/EBITDA"}
 FINANCIAL = {"bank", "securities", "finance_company", "insurance"}
 PARENT = {"attributable_net_income", "net_income_attributable_to_parent", "net_income_parent", "net_profit_parent", "profit_after_tax_parent"}
+DEBT_COMPONENTS = {"short_term_interest_bearing_debt", "long_term_interest_bearing_debt"}
+# Exact parent lines already present in the canonical registry/retained sector
+# forms. A generic corporate profit line is not a financial-sector substitute.
+SECTOR_PARENT_ITEMS = {
+    "bank": {"net_profit_attributable_to_the_equity_holders_of_the_bank",
+             "net_profit_atttributable_to_the_equity_holders_of_the_bank"},
+    "securities": {"profit_after_tax_for_shareholders_of_the_parents_company"},
+    # EVF's retained form uses the bank parent line; no inference from industry.
+    "finance_company": {"net_profit_attributable_to_the_equity_holders_of_the_bank",
+                        "net_profit_atttributable_to_the_equity_holders_of_the_bank"},
+}
+
+
+def retain_candidate(row: Mapping[str, Any]) -> bool:
+    """Keep failed later parent vintages visible to the TTM fail-closed check."""
+    return (row.get("source_status") == "provider_reported" or
+            (row.get("canonical_metric") in PARENT | {WEIGHTED_SHARES}
+             and (row.get("source_lineage") or {}).get("provider") in {"VCI", "KBS"}))
+
+
+def latest_knowledge(clocks):
+    return max(clocks, key=lambda value: datetime.fromisoformat(value.replace("Z", "+00:00")))
+
+
+def prepare_rows(rows: Sequence[Mapping[str, Any]], verdict: Mapping[str, Any] | None) -> list[dict]:
+    """Bridge retained semantic metadata, without filling absent provider facts.
+
+    The pinned verdict proves only VCI balance-sheet units. Scope is transported
+    only between facts in the exact same payload, statement and reporting period.
+    Neither provider conventions nor a matching value can establish scope.
+    """
+    from stocklookup_core.financial.provider_financial_monetary_basis_verdict import EXPECTED_IDENTITY
+
+    body = {k: v for k, v in (verdict or {}).items() if k not in {"artifact_identity", "artifact_sha256"}}
+    digest = hashlib.sha256(json.dumps(body, sort_keys=True, separators=(",", ":"),
+                                      ensure_ascii=False, allow_nan=False).encode()).hexdigest()
+    valid = ((verdict or {}).get("artifact_identity") == EXPECTED_IDENTITY
+             and (verdict or {}).get("artifact_sha256") == digest
+             and EXPECTED_IDENTITY.endswith(":" + digest))
+    contracts = ((verdict or {}).get("semantic_basis_registry") or {}).get("contracts") or {}
+    scopes: dict[tuple, dict[str, list[dict]]] = {}
+
+    # canonical_financial_facts.METRIC_REGISTRY defines this retained sum. The
+    # old semantic projection kept its observation IDs but dropped composed
+    # lineage. Reattach only the exact complete operand chain, never liabilities.
+    repaired = []
+    for original in rows:
+        row = dict(original)
+        src = row.get("source_lineage") or {}
+        refs = set(src.get("source_observation_ids") or [])
+        if (row.get("canonical_metric") == "total_interest_bearing_debt" and refs
+                and row.get("source_status") == "provider_reported" and not row.get("source_conflicts")
+                and set(row.get("missing_lineage_fields") or []) == {"provider", "source_sha256", "source_file"}
+                and set(row.get("blocker_reason_codes") or []) == {"FINANCIAL_REVIEW_LINEAGE_INCOMPLETE"}):
+            parts = []
+            for field in sorted(DEBT_COMPONENTS):
+                matches = [r for r in rows if r.get("canonical_metric") == field
+                           and all(r.get(k) == row.get(k) for k in
+                                   ("ticker", "statement_family", "native_period_label", "period_end", "statement_scope"))
+                           and r.get("statement_family") == "balance_sheet"
+                           and r.get("source_status") == "provider_reported" and r.get("lineage_complete") is True
+                           and not r.get("blocker_reason_codes") and not r.get("source_conflicts")
+                           and numeric(r.get("reported_value")) and r["reported_value"] >= 0
+                           and (r.get("source_lineage") or {}).get("source_observation_ids")
+                           and set(r["source_lineage"]["source_observation_ids"]) <= refs]
+                if len(matches) == 1:
+                    parts.append(matches[0])
+            if len(parts) == 2:
+                sources = [{k: r["source_lineage"].get(k) for k in ("provider", "source_sha256", "source_file")} for r in parts]
+                part_refs = [set(r["source_lineage"]["source_observation_ids"]) for r in parts]
+                times = [r.get("retrieval_or_observation_timestamp") for r in parts]
+                if (sources[0] == sources[1] and all(basis.known(v) for v in sources[0].values())
+                        and not part_refs[0] & part_refs[1] and part_refs[0] | part_refs[1] == refs
+                        and sum(r["reported_value"] for r in parts) == row.get("reported_value")
+                        and all(times) and len(set(times)) == 1
+                        and all(r.get("timestamp_root_cause") is None and
+                                (r.get("metadata_missing") or {}).get("timestamp") is False for r in parts)):
+                    row.update(source_lineage={**src, **sources[0], "component_fact_refs": [r["source_lineage"] for r in parts]},
+                               lineage_complete=True, missing_lineage_fields=[], blocker_reason_codes=[],
+                               retrieval_or_observation_timestamp=times[0], timestamp_root_cause=None,
+                               metadata_missing={**(row.get("metadata_missing") or {}), "timestamp": False},
+                               derivation_evidence="RETAINED_TOTAL_DEBT_EQUALS_EXACT_SHORT_PLUS_LONG_BORROWING_OBSERVATIONS")
+        repaired.append(row)
+    rows = repaired
+
+    def key(row):
+        src = row.get("source_lineage") or {}
+        return (row.get("ticker"), src.get("provider"), src.get("source_sha256"),
+                src.get("source_file"), row.get("statement_family"), row.get("period_end"),
+                row.get("native_period_label"))
+
+    for row in rows:
+        if (row.get("source_status") == "provider_reported" and row.get("lineage_complete") is True
+                and not row.get("source_conflicts") and row.get("statement_scope") in {"consolidated", "standalone", "separate"}
+                and all(key(row))):
+            scopes.setdefault(key(row), {}).setdefault(row["statement_scope"], []).append(dict(row["source_lineage"]))
+    result = []
+    for original in rows:
+        row = dict(original)
+        lineage = row.get("source_lineage") or {}
+        proofs = scopes.get(key(row), {})
+        if not basis.known(row.get("statement_scope")) and len(proofs) == 1:
+            row["statement_scope"] = next(iter(proofs))
+            row["scope_evidence"] = {"method": "EXACT_PAYLOAD_STATEMENT_PERIOD_SCOPE_TRANSPORT",
+                                      "source_fact_refs": proofs[row["statement_scope"]]}
+        elif len(proofs) > 1:
+            row["blocker_reason_codes"] = sorted(set(row.get("blocker_reason_codes") or []) | {"PROVIDER_SCOPE_CONFLICT"})
+        contract = contracts.get(str(lineage.get("provider")) + ":" + str(row.get("statement_family"))) or {}
+        if (valid and lineage.get("provider") == "VCI" and row.get("statement_family") == "balance_sheet"
+                and contract.get("verdict") == "PROVIDER_ABSOLUTE_RESEARCH_QUALIFIED"
+                and row.get("canonical_metric") in (contract.get("canonical_identity") or [])
+                and not row.get("monetary_basis")):
+            row["monetary_basis"] = basis.build_basis(
+                currency=contract["currency"], scale=contract["scale"],
+                multiplier_to_vnd=contract["multiplier_to_vnd"], normalized_unit=contract["normalized_unit"],
+                basis_status=basis.RESEARCH_CONTRACT_QUALIFIED,
+                basis_source=EXPECTED_IDENTITY + ":VCI:balance_sheet")
+        if (not row.get("knowledge_available_at") and row.get("retrieval_or_observation_timestamp")
+                and row.get("timestamp_root_cause") is None
+                and (row.get("metadata_missing") or {}).get("timestamp") is False
+                and row.get("lineage_complete") is True):
+            row["knowledge_available_at"] = row["retrieval_or_observation_timestamp"]
+            row["knowledge_time_basis"] = "RETAINED_ACQUISITION_RECORD"
+        result.append(row)
+    return result
 
 
 def load_rights() -> Mapping[str, Any]:
@@ -78,7 +212,12 @@ def rights_grant(row: Mapping[str, Any], rights: Mapping[str, Any],
 
 
 def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str, Any],
-            surface: str = "LOCAL") -> tuple[dict | None, str | None]:
+            surface: str = "LOCAL", maximum_quarter_lag: int = MAX_COMPLETED_QUARTER_LAG,
+            weighted_shares: bool = False) -> tuple[dict | None, str | None]:
+    if (row.get("canonical_metric") == "total_interest_bearing_debt"
+            and row.get("lineage_complete") is not True
+            and (row.get("source_lineage") or {}).get("source_observation_ids")):
+        return None, "PROVIDER_DERIVED_COMPONENT_LINEAGE_UNRESOLVED"
     grant, reason = rights_grant(row, rights, surface)
     if reason:
         return None, reason
@@ -93,11 +232,22 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
         return None, "PROVIDER_STATEMENT_SCOPE_UNRESOLVED"
     monetary = row.get("monetary_basis") or {}
     multiplier = monetary.get("multiplier_to_vnd")
-    if (monetary.get("basis_status") not in {basis.QUALIFIED, basis.RESEARCH_CONTRACT_QUALIFIED}
+    if weighted_shares:
+        if (row.get("canonical_metric") != WEIGHTED_SHARES or row.get("unit") != "shares"
+                or row.get("share_basis") != "weighted_average_basic" or row["reported_value"] <= 0
+                or not basis.known(row.get("share_adjustment_basis"))
+                or row.get("basic_earnings_parent_profit_reconciled") is not True):
+            return None, "WEIGHTED_AVERAGE_SHARES_UNAVAILABLE"
+        multiplier = 1
+    elif (monetary.get("basis_status") not in {basis.QUALIFIED, basis.RESEARCH_CONTRACT_QUALIFIED}
             or monetary.get("currency") != "VND" or monetary.get("normalized_unit") != "VND"
             or not basis.known(monetary.get("native_scale")) or not monetary.get("basis_source")
             or not numeric(multiplier) or multiplier <= 0):
         return None, "PROVIDER_MONETARY_BASIS_UNRESOLVED"
+    semantics = {"STANDALONE_QUARTER": "SINGLE_QUARTER", "YTD_CUMULATIVE_INTERIM": "YEAR_TO_DATE"}.get(
+        row.get("period_semantic_state"), row.get("period_semantic_state"))
+    if semantics not in {"POINT_IN_TIME_BALANCE_SHEET", "SINGLE_QUARTER", "ANNUAL", "YEAR_TO_DATE", "TTM"}:
+        return None, "PROVIDER_PERIOD_DURATION_UNRESOLVED"
     try:
         day = date.fromisoformat(session)
         end = date.fromisoformat(row["period_end"])
@@ -108,22 +258,29 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
         observed_day = observed.astimezone(timezone(timedelta(hours=7))).date()
         if end > day or observed_day > day:
             return None, "PROVIDER_INPUT_AFTER_DECISION_SESSION"
-        lag, _, blocker = completed_quarter_lag(row.get("native_period_label") or row.get("reporting_period"), session)
+        # Annual labels were accidentally sent to a quarter-only parser. Keep
+        # quarter identity checks and support an explicitly dated annual period.
+        label = str(row.get("native_period_label") or row.get("reporting_period") or "")
+        end_quarter = f"{end.year}-Q{(end.month - 1) // 3 + 1}"
+        if re.fullmatch(r"(?:FY)?\d{4}", label) and (semantics == "ANNUAL" or
+                (semantics == "POINT_IN_TIME_BALANCE_SHEET" and (end.month, end.day) == (12, 31))):
+            if int(label.removeprefix("FY")) != end.year:
+                return None, "PROVIDER_REPORTING_PERIOD_CONFLICT"
+            label = end_quarter
+        elif label != end_quarter:
+            return None, "PROVIDER_REPORTING_PERIOD_CONFLICT"
+        lag, _, blocker = completed_quarter_lag(label, session)
         if blocker or lag is None:
             return None, "PROVIDER_REPORTING_PERIOD_UNRESOLVED"
-        if lag > MAX_COMPLETED_QUARTER_LAG:
+        if lag > maximum_quarter_lag:
             return None, "PROVIDER_FINANCIAL_PERIOD_STALE"
     except (KeyError, TypeError, ValueError):
         return None, "PROVIDER_FRESHNESS_OR_KNOWLEDGE_TIME_UNRESOLVED"
-    semantics = {"STANDALONE_QUARTER": "SINGLE_QUARTER", "YTD_CUMULATIVE_INTERIM": "YEAR_TO_DATE"}.get(
-        row.get("period_semantic_state"), row.get("period_semantic_state"))
-    if semantics not in {"POINT_IN_TIME_BALANCE_SHEET", "SINGLE_QUARTER", "ANNUAL", "YEAR_TO_DATE", "TTM"}:
-        return None, "PROVIDER_PERIOD_DURATION_UNRESOLVED"
     if semantics != "POINT_IN_TIME_BALANCE_SHEET":
         try:
             start = date.fromisoformat(row["period_start"])
             days = (end - start).days + 1
-            bounds = {"SINGLE_QUARTER": (80, 100), "ANNUAL": (350, 380), "TTM": (350, 380), "YEAR_TO_DATE": (80, 365)}
+            bounds = {"SINGLE_QUARTER": (80, 100), "ANNUAL": (350, 380), "TTM": (350, 380), "YEAR_TO_DATE": (80, 366)}
             if not bounds[semantics][0] <= days <= bounds[semantics][1]:
                 return None, "PROVIDER_PERIOD_DURATION_CONFLICT"
         except (KeyError, TypeError, ValueError):
@@ -136,22 +293,278 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
             "statement_scope": row["statement_scope"], "currency": "VND", "scale": "units",
             "freshness": {"period_age_days": (day - end).days, "observation_age_days": (day - observed_day).days,
                           "completed_quarter_lag": lag, "knowledge_available_at": observed.isoformat()},
-            "source_fact_refs": [{k: lineage[k] for k in ("provider", "source_sha256", "fact_id")}],
+            "source_fact_refs": [{**{k: lineage[k] for k in ("provider", "source_sha256", "fact_id")},
+                                  "monetary_basis_source": monetary.get("basis_source"),
+                                  **({"component_fact_refs": lineage["component_fact_refs"]} if lineage.get("component_fact_refs") else {}),
+                                  "scope_evidence": row.get("scope_evidence") or "RETAINED_FACT_STATEMENT_SCOPE"}],
             "rights_grant_ids": [grant], "distribution_surface": surface,
             **{k: next(g[k] for g in rights["grants"] if g["grant_id"] == grant)
                for k in ("rights_verification", "attribution")}}, None
 
 
+def derive_parent_ttm(rows: Sequence[Mapping[str, Any]], *, entity: str, session: str | None,
+                      rights: Mapping[str, Any], surface: str = "LOCAL") -> tuple[dict | None, list[str]]:
+    """Latest retained vintages, four exact calendar quarters, no annualization.
+
+    Latest quarter uses the existing Current Research lag bound (4 session-quarter
+    indices). Earlier operands may be 3 quarters older; they are not individually
+    current denominators. Unknown/failing newer versions never reveal an older
+    qualified value. Acquisition vintage is not a provider publication/PIT claim.
+    """
+    series: dict[tuple, dict[int, list[Mapping[str, Any]]]] = {}
+    errors: set[str] = set()
+    for row in rows:
+        if row.get("canonical_metric") not in PARENT:
+            continue
+        label = re.fullmatch(r"(\d{4})-Q([1-4])", str(row.get("native_period_label") or ""))
+        if not label:
+            continue
+        src = row.get("source_lineage") or {}
+        key = (src.get("provider"), row.get("canonical_metric"))
+        series.setdefault(key, {}).setdefault(int(label[1]) * 4 + int(label[2]) - 1, []).append(row)
+    successes = []
+    newest_index = max((max(periods) for periods in series.values()), default=None)
+    if entity in FINANCIAL and entity not in SECTOR_PARENT_ITEMS:
+        return None, ["PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED:" + entity]
+    if entity in SECTOR_PARENT_ITEMS and not any(
+            (r.get("source_lineage") or {}).get("raw_item_id") in SECTOR_PARENT_ITEMS[entity]
+            for r in rows if r.get("canonical_metric") in PARENT):
+        return None, ["PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED:" + entity]
+    for key in sorted(series, key=str):
+        periods = series[key]
+        latest = max(periods)
+        if latest != newest_index:
+            continue
+        selected: dict[int, tuple[Mapping[str, Any], dict]] = {}
+        route_errors: set[str] = set()
+        # Include preceding YTD operand if Q1 is outside the four-quarter window.
+        oldest = latest - 3
+        needs_previous = any(r.get("period_semantic_state") in {"YEAR_TO_DATE", "YTD_CUMULATIVE_INTERIM"}
+                             for r in periods.get(oldest, [])) and oldest % 4 != 0
+        for index in range(oldest - int(needs_previous), latest + 1):
+            versions = periods.get(index, [])
+            if not versions:
+                continue
+            clocks = []
+            for row in versions:
+                try:
+                    clock = datetime.fromisoformat(row["knowledge_available_at"].replace("Z", "+00:00"))
+                    if clock.utcoffset() is None or row.get("knowledge_time_basis") != "RETAINED_ACQUISITION_RECORD":
+                        raise ValueError
+                    clocks.append((clock, row))
+                except (KeyError, TypeError, ValueError):
+                    route_errors.add("PROVIDER_TTM_VINTAGE_UNRESOLVED")
+            if len(clocks) != len(versions):
+                continue
+            clock = max(c for c, _ in clocks)
+            newest = [r for c, r in clocks if c == clock]
+            # Equal-vintage disagreement is unresolved. Check all semantics and
+            # provenance, not just the amount, before picking a representative.
+            def signature(r):
+                return json.dumps({k: r.get(k) for k in (
+                    "reported_value", "statement_scope", "monetary_basis", "period_start", "period_end",
+                    "period_semantic_state", "canonical_metric", "statement_family", "lineage_complete",
+                    "blocker_reason_codes", "source_conflicts", "source_lineage", "reported_cumulative_state",
+                    "period_semantic_method", "period_semantic_evidence", "corporate_action_conflict",
+                    "fiscal_year_change", "merger_or_demerger_comparability_unresolved")}, sort_keys=True)
+            if len({signature(r) for r in newest}) != 1:
+                route_errors.add("PROVIDER_TTM_RESTATEMENT_CONFLICT")
+                continue
+            row = newest[0]
+            value, reason = qualify(row, session=session, rights=rights, surface=surface,
+                                    maximum_quarter_lag=MAX_COMPLETED_QUARTER_LAG + 4)
+            if reason:
+                route_errors.add(reason)
+            if entity in SECTOR_PARENT_ITEMS and (row.get("source_lineage") or {}).get("raw_item_id") not in SECTOR_PARENT_ITEMS[entity]:
+                route_errors.add("PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED:" + entity)
+            if row.get("statement_family") != "income_statement":
+                route_errors.add("PROVIDER_TTM_PARENT_STATEMENT_IDENTITY_UNPROVEN")
+            if any(row.get(k) for k in ("corporate_action_conflict", "fiscal_year_change",
+                                       "merger_or_demerger_comparability_unresolved")):
+                route_errors.add("PROVIDER_TTM_CORPORATE_ACTION_OR_PERIOD_COMPARABILITY_UNRESOLVED")
+            if value is not None:
+                selected[index] = row, value
+        required = range(latest - 3, latest + 1)
+        if any(i not in periods for i in required):
+            route_errors.add("PROVIDER_TTM_QUARTER_GAP")
+        label = f"{latest // 4}-Q{latest % 4 + 1}"
+        try:
+            lag, _, blocker = completed_quarter_lag(label, session)
+            if blocker or lag is None:
+                route_errors.add("PROVIDER_REPORTING_PERIOD_UNRESOLVED")
+            elif lag > MAX_COMPLETED_QUARTER_LAG:
+                route_errors.add("PROVIDER_FINANCIAL_PERIOD_STALE")
+        except (TypeError, ValueError):
+            route_errors.add("PROVIDER_REPORTING_PERIOD_UNRESOLVED")
+        quarters = []
+        for index in required:
+            if index not in selected:
+                continue
+            row, value = selected[index]
+            year, quarter = index // 4, index % 4 + 1
+            start = date(year, quarter * 3 - 2, 1)
+            end = date(year, quarter * 3, calendar.monthrange(year, quarter * 3)[1])
+            part = dict(value)
+            part["quarter_vintages"] = [{"quarter": f"{year}-Q{quarter}",
+                "vintage": value["freshness"]["knowledge_available_at"],
+                "vintage_basis": "RETAINED_ACQUISITION_RECORD", "source_fact_refs": value["source_fact_refs"]}]
+            if value["period_semantics"] == "YEAR_TO_DATE":
+                # Explicit cumulative state plus dated fiscal identity, not a Qn
+                # label, proves YTD. Differencing uses matching current vintages.
+                if (row.get("reported_cumulative_state") != "cumulative_ytd"
+                        or not row.get("period_semantic_method") or not row.get("period_semantic_evidence")
+                        or value["period_start"] != f"{year}-01-01"):
+                    route_errors.add("PROVIDER_TTM_YTD_IDENTITY_UNPROVEN")
+                    continue
+                if quarter > 1:
+                    previous = selected.get(index - 1)
+                    if previous is None:
+                        route_errors.add("PROVIDER_TTM_YTD_PREDECESSOR_UNAVAILABLE")
+                        continue
+                    prev_row, prev = previous
+                    expected_end = (start - timedelta(days=1)).isoformat()
+                    keys = ("provider", "statement_scope", "monetary_basis", "canonical_metric", "statement_family")
+                    if (prev["period_semantics"] != "YEAR_TO_DATE" or prev["period_start"] != f"{year}-01-01"
+                            or prev["period_end"] != expected_end
+                            or prev_row.get("reported_cumulative_state") != "cumulative_ytd"
+                            or not prev_row.get("period_semantic_method") or not prev_row.get("period_semantic_evidence")
+                            or any(row.get(k) != prev_row.get(k) for k in keys)
+                            or (row.get("source_lineage") or {}).get("raw_item_id") != (prev_row.get("source_lineage") or {}).get("raw_item_id")):
+                        route_errors.add("PROVIDER_TTM_YTD_IDENTITY_UNPROVEN")
+                        continue
+                    # Different snapshots can revise an earlier YTD in between;
+                    # exact payload linkage proves a compatible cumulative pair.
+                    if any(row["source_lineage"].get(k) != prev_row["source_lineage"].get(k)
+                           for k in ("source_file", "source_sha256")):
+                        route_errors.add("PROVIDER_TTM_YTD_VINTAGE_MISMATCH")
+                        continue
+                    part["value"] -= prev["value"]
+                    part["freshness"] = {**part["freshness"],
+                        "knowledge_available_at": latest_knowledge([value["freshness"]["knowledge_available_at"],
+                                                                    prev["freshness"]["knowledge_available_at"]]),
+                        "observation_age_days": max(value["freshness"]["observation_age_days"],
+                                                    prev["freshness"]["observation_age_days"])}
+                    part["source_fact_refs"] = value["source_fact_refs"] + prev["source_fact_refs"]
+                    part["quarter_vintages"].append({"quarter": prev["reporting_period"],
+                        "vintage": prev["freshness"]["knowledge_available_at"],
+                        "vintage_basis": "RETAINED_ACQUISITION_RECORD", "role": "YTD_SUBTRACTION_OPERAND",
+                        "source_fact_refs": prev["source_fact_refs"]})
+                part.update(period_start=start.isoformat(), period_semantics="SINGLE_QUARTER")
+            if (part["period_semantics"] != "SINGLE_QUARTER" or part["period_start"] != start.isoformat()
+                    or part["period_end"] != end.isoformat()):
+                route_errors.add("PROVIDER_TTM_STANDALONE_QUARTER_BOUNDS_UNPROVEN")
+                continue
+            quarters.append((row, part))
+        if len(quarters) != 4:
+            route_errors.add("PROVIDER_TTM_FOUR_QUALIFIED_STANDALONE_QUARTERS_REQUIRED")
+        if len(quarters) == 4:
+            keys = {json.dumps([r.get("statement_scope"), r.get("monetary_basis"),
+                                r.get("canonical_metric"), (r.get("source_lineage") or {}).get("raw_item_id")],
+                               sort_keys=True) for r, _ in quarters}
+            if len(keys) != 1:
+                route_errors.add("PROVIDER_TTM_SCOPE_BASIS_OR_PARENT_IDENTITY_MISMATCH")
+        if route_errors:
+            errors.update(route_errors)
+            continue
+        parts = [v for _, v in quarters]
+        total = sum(v["value"] for v in parts)
+        if not numeric(total):
+            errors.add("PROVIDER_CALCULATION_NONFINITE")
+            continue
+        result = dict(parts[-1])
+        result.update(value=total, period_start=parts[0]["period_start"], period_semantics="TTM",
+            method=TTM_METHOD, quarters_used=[v["reporting_period"] for v in parts],
+            quarter_vintages=[vintage for v in parts for vintage in v["quarter_vintages"]],
+            restatement_resolution="LATEST_RETAINED_ACQUISITION_VINTAGE_PER_QUARTER",
+            corporate_action_basis="TOTAL_PARENT_PROFIT_NO_PER_SHARE_BACK_ADJUSTMENT_CURRENT_SHARE_GATE_REQUIRED",
+            source_fact_refs=[ref for v in parts for ref in v["source_fact_refs"]],
+            rights_grant_ids=sorted({g for v in parts for g in v["rights_grant_ids"]}))
+        result["freshness"] = {**result["freshness"],
+            "maximum_latest_completed_quarter_lag": MAX_COMPLETED_QUARTER_LAG,
+            "knowledge_available_at": latest_knowledge(v["freshness"]["knowledge_available_at"] for v in parts),
+            "observation_age_days": max(v["freshness"]["observation_age_days"] for v in parts)}
+        successes.append(result)
+    if successes:
+        newest = max(r["period_end"] for r in successes)
+        matches = [r for r in successes if r["period_end"] == newest]
+        if len({(r["value"], r["provider"], r["statement_scope"]) for r in matches}) == 1:
+            return matches[0], []
+        return None, ["PROVIDER_TTM_SOURCE_CONFLICT"]
+    return None, sorted(errors or {"PROVIDER_TTM_FOUR_QUALIFIED_STANDALONE_QUARTERS_REQUIRED"})
+
+
+def weighted_average_ttm(rows, ttm, *, session, rights, surface):
+    """Day-weight quarter basic shares on one proven comparable share basis.
+
+    Current shares and cumulative YTD share averages cannot supply this operand.
+    Official EPS already produced upstream wins in apply(), as for every metric.
+    """
+    if ttm[0] is None:
+        return None, sorted(set(ttm[1]) | {"WEIGHTED_AVERAGE_SHARES_UNAVAILABLE"})
+    parent = ttm[0]
+    parts, bases = [], set()
+    for quarter in parent["quarters_used"]:
+        pool = [r for r in rows if r.get("canonical_metric") == WEIGHTED_SHARES
+                and r.get("native_period_label") == quarter]
+        try:
+            clocks = [datetime.fromisoformat(r["knowledge_available_at"].replace("Z", "+00:00")) for r in pool]
+            if not clocks or any(c.utcoffset() is None for c in clocks):
+                raise ValueError
+            latest = max(clocks)
+            newest = [r for r, c in zip(pool, clocks) if c == latest]
+            if len({json.dumps(r, sort_keys=True) for r in newest}) != 1:
+                raise ValueError
+            row = newest[0]
+            part, reason = qualify(row, session=session, rights=rights, surface=surface,
+                                  maximum_quarter_lag=MAX_COMPLETED_QUARTER_LAG + 3, weighted_shares=True)
+            year, q = map(int, quarter.split("-Q"))
+            start = date(year, q * 3 - 2, 1)
+            end = date(year, q * 3, calendar.monthrange(year, q * 3)[1])
+            if (reason or part["period_semantics"] != "SINGLE_QUARTER"
+                    or part["period_start"] != start.isoformat() or part["period_end"] != end.isoformat()
+                    or part["provider"] != parent["provider"] or part["statement_scope"] != parent["statement_scope"]
+                    or any(row.get(k) for k in ("corporate_action_conflict", "fiscal_year_change",
+                                               "merger_or_demerger_comparability_unresolved"))):
+                raise ValueError
+            bases.add(row["share_adjustment_basis"])
+            part["days"] = (end - start).days + 1
+            parts.append(part)
+        except (KeyError, TypeError, ValueError):
+            return None, ["WEIGHTED_AVERAGE_SHARES_UNAVAILABLE"]
+    if len(bases) != 1:
+        return None, ["WEIGHTED_AVERAGE_SHARES_UNAVAILABLE"]
+    result = dict(parent)
+    result.update(value=sum(p["value"] * p["days"] for p in parts) / sum(p["days"] for p in parts),
+                  source_fact_refs=[ref for p in parts for ref in p["source_fact_refs"]],
+                  rights_grant_ids=sorted({g for p in parts for g in p["rights_grant_ids"]}),
+                  weighted_average_share_evidence={"share_adjustment_basis": next(iter(bases)),
+                      "method": "CALENDAR_DAY_WEIGHTED_QUARTER_BASIC_SHARES",
+                      "quarters": [{"quarter": q, "value": p["value"], "days": p["days"],
+                                    "knowledge_available_at": p["freshness"]["knowledge_available_at"]}
+                                   for q, p in zip(parent["quarters_used"], parts)]})
+    if not numeric(result["value"]) or result["value"] <= 0:
+        return None, ["WEIGHTED_AVERAGE_SHARES_UNAVAILABLE"]
+    result["freshness"] = {**result["freshness"],
+        "knowledge_available_at": latest_knowledge(p["freshness"]["knowledge_available_at"] for p in parts),
+        "observation_age_days": max(p["freshness"]["observation_age_days"] for p in parts)}
+    return result, []
+
+
 def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Mapping[str, Any]],
              share: Mapping[str, Any], market_cap: Mapping[str, Any],
-             rights: Mapping[str, Any], surface: str = "LOCAL") -> dict[str, dict]:
+             rights: Mapping[str, Any], surface: str = "LOCAL",
+             semantic_basis_verdict: Mapping[str, Any] | None = None) -> dict[str, dict]:
     """Compute only compatible fields; denied amounts never leave this boundary."""
     candidates = [r for r in rows if r.get("ticker") == ticker]
+    if semantic_basis_verdict is not None:
+        candidates = prepare_rows(candidates, semantic_basis_verdict)
     exclusions: dict[str, set[str]] = {}
     qualified: dict[str, list[dict]] = {}
     for row in candidates:
         field = row.get("canonical_metric")
         if not field:
+            continue
+        if field == WEIGHTED_SHARES:
             continue
         result, reason = qualify(row, session=session, rights=rights, surface=surface)
         if result is not None:
@@ -164,6 +577,12 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
                 if semantics is None or r["period_semantics"] in semantics]
         if not pool:
             codes = sorted({code for name in names for code in exclusions.get(name, ())})
+            if not any(r.get("canonical_metric") in names for r in candidates):
+                codes.append("PROVIDER_FIELD_NOT_AVAILABLE:" + "/".join(sorted(names)))
+            if semantics and not any(r.get("canonical_metric") in names and
+                    {"STANDALONE_QUARTER": "SINGLE_QUARTER", "YTD_CUMULATIVE_INTERIM": "YEAR_TO_DATE"}.get(
+                        r.get("period_semantic_state"), r.get("period_semantic_state")) in semantics for r in candidates):
+                codes.append("PROVIDER_REQUIRED_PERIOD_NOT_AVAILABLE:" + "/".join(sorted(semantics)))
             return None, codes or ["PROVIDER_FIELD_NOT_AVAILABLE:" + "/".join(sorted(names))]
         latest = max(r["period_end"] for r in pool)
         matches = [r for r in pool if r["period_end"] == latest]
@@ -183,7 +602,8 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
 
     profit = pick(PARENT, {"ANNUAL", "TTM", "SINGLE_QUARTER", "YEAR_TO_DATE"})
     annual = pick(PARENT, {"ANNUAL"})
-    ttm = pick(PARENT, {"TTM"})
+    ttm = derive_parent_ttm(candidates, entity=entity, session=session, rights=rights, surface=surface)
+    weighted = weighted_average_ttm(candidates, ttm, session=session, rights=rights, surface=surface)
     equity = pick({"shareholders_equity", "total_equity"}, {"POINT_IN_TIME_BALANCE_SHEET"})
     revenue = pick({"revenue"}, {"ANNUAL", "TTM", "SINGLE_QUARTER", "YEAR_TO_DATE"})
     op = pick({"operating_profit"}, {"ANNUAL", "TTM", "SINGLE_QUARTER", "YEAR_TO_DATE"})
@@ -213,6 +633,12 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
             errors = errors + ["MARKET_CAP_MONETARY_BASIS_UNAVAILABLE"]
         if need_shares and not share_ok:
             errors = errors + ["PROVIDER_SHARE_BASIS_UNAVAILABLE"]
+        if name == "EPS_TTM_PROXY_CURRENT_SHARES":
+            try:
+                if date.fromisoformat(share["observation_date"]) > date.fromisoformat(session):
+                    raise ValueError
+            except (KeyError, TypeError, ValueError):
+                errors = errors + ["PROVIDER_SHARE_BASIS_DATE_UNRESOLVED"]
         value = None
         if not errors:
             if positive_denominator and values[-1]["value"] <= 0:
@@ -224,7 +650,8 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
         status = "NOT_APPLICABLE" if applicability == "NOT_APPLICABLE" else "INPUT_BLOCKED" if errors else "RESEARCH_USABLE"
         item = {"method_id": name, "status": status, "value": value, "applicability": applicability,
                 "blocker_reason_codes": sorted(set(errors)), "tier": TIER,
-                "calculation_basis": formula, "historical_pit_eligible": False, "is_actionable": False}
+                "calculation_basis": formula, "historical_pit_eligible": False, "is_actionable": False,
+                "distribution_surface": surface}
         if status == "RESEARCH_USABLE":
             first = values[0]
             item.update({k: first[k] for k in ("provider", "reporting_period", "period_start", "period_end", "period_semantics", "freshness", "statement_scope")})
@@ -233,26 +660,47 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
                 "period_age_days": max(r["freshness"]["period_age_days"] for r in values),
                 "observation_age_days": max(r["freshness"]["observation_age_days"] for r in values),
                 "completed_quarter_lag": max(r["freshness"]["completed_quarter_lag"] for r in values),
-                "knowledge_available_at": max(r["freshness"]["knowledge_available_at"] for r in values),
+                "knowledge_available_at": latest_knowledge(r["freshness"]["knowledge_available_at"] for r in values),
             }
-            item.update(period_basis=first["reporting_period"], currency="VND" if name in {"EPS", "BVPS", "EBITDA", "EV"} else "ratio",
+            item.update({k: first[k] for k in TTM_FIELDS if k in first})
+            if first.get("method") == TTM_METHOD:
+                item["freshness"]["maximum_latest_completed_quarter_lag"] = MAX_COMPLETED_QUARTER_LAG
+            item.update(period_basis=("TTM:" + "/".join(first["quarters_used"])) if first.get("quarters_used") else first["reporting_period"],
+                        currency="VND" if name.startswith("EPS") or name in {"BVPS", "EBITDA", "EV"} else "ratio",
                         scale="units", formula=formula, labels=list(LABELS), limitations=list(LABELS),
                         share_basis_label="LAGGED_PROVIDER_SHARES" if str(share.get("authority", "")).startswith("provider_") else share.get("status"),
-                        share_basis=share.get("authority"), source_fact_refs=[ref for r in values for ref in r["source_fact_refs"]],
+                        share_basis=share.get("authority"), share_basis_date=share.get("observation_date"),
+                        source_fact_refs=[ref for r in values for ref in r["source_fact_refs"]],
                         rights_grant_ids=sorted({gid for r in values for gid in r["rights_grant_ids"]}))
             if name.startswith("P/E"):
                 item.update(earnings_attribution="PARENT_ATTRIBUTABLE", headline_pe_policy="OWNER_DECISION_D3_20261129",
                             display_label="P/E parent profit (" + first["reporting_period"] + "; PROVIDER_RESEARCH)")
+            if name in {"P/B", "BVPS"}:
+                item["equity_definition"] = "TOTAL_OWNERS_EQUITY_AS_REPORTED_INCLUDES_NCI_WHERE_PRESENT"
+                item["labels"].append("NCI_NOT_DEDUCTED")
+                item["limitations"].append("NCI_NOT_DEDUCTED")
+            if any(ref.get("component_fact_refs") for r in values for ref in r["source_fact_refs"]):
+                item["labels"].append("TOTAL_DEBT_RETAINED_COMPONENTS_RECONCILED")
         result[name] = item
         return item
 
     emit("P/E", [annual], "current_market_cap / reported_annual_parent_profit", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
-    emit("P/E_TTM", [ttm], "current_market_cap / reported_parent_TTM", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
+    pe_ttm = emit("P/E_TTM", [ttm], "current_market_cap / sum_4_standalone_quarter_parent_profit", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
+    pe_ttm["eps_basis"] = "EPS_TTM_PROXY_CURRENT_SHARES"
     emit("P/E_REPORTED_PERIOD", [profit], "current_market_cap / reported_parent_profit_NOT_ANNUALIZED", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
     emit("P/B", [equity], "current_market_cap / reported_equity", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
     for name, rev in (("P/S", pick({"revenue"}, {"ANNUAL"})), ("P/S_TTM", pick({"revenue"}, {"TTM"})), ("P/S_REPORTED_PERIOD", revenue)):
         emit(name, [rev], "current_market_cap / reported_revenue_NOT_ANNUALIZED", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
     emit("EPS", [profit], "reported_parent_profit / current_share_count_NOT_WEIGHTED_AVERAGE", lambda v: v[0] / share["value"], need_shares=True)
+    proxy = emit("EPS_TTM_PROXY_CURRENT_SHARES", [ttm], "TTM_parent_profit / current_share_count_NOT_WEIGHTED_AVERAGE", lambda v: v[0] / share["value"], need_shares=True)
+    proxy.update(eps_basis="EPS_TTM_PROXY_CURRENT_SHARES", display_label="earnings per current share proxy")
+    wa = emit("EPS_TTM_WEIGHTED_AVG", [ttm, weighted], "TTM_parent_basic_earnings / day_weighted_quarter_basic_shares_VAS30", lambda v: v[0] / v[1], positive_denominator=True)
+    wa.update(eps_basis="EPS_TTM_WEIGHTED_AVG", display_label="VAS 30 basic EPS TTM")
+    if weighted[0] is None:
+        wa["blocker_reason_codes"] = sorted(set(wa["blocker_reason_codes"]) | {"WEIGHTED_AVERAGE_SHARES_UNAVAILABLE"})
+    if wa["status"] == "RESEARCH_USABLE":
+        wa.update(share_basis="weighted_average_basic", share_basis_label="WEIGHTED_AVERAGE_BASIC",
+                  share_basis_date=ttm[0]["period_end"], weighted_average_share_evidence=weighted[0]["weighted_average_share_evidence"])
     emit("BVPS", [equity], "reported_equity / current_share_count_NOT_COMMON_EQUITY_ADJUSTED", lambda v: v[0] / share["value"], need_shares=True)
     ebitda = emit("EBITDA", [op, da], "reported_operating_profit + reported_D&A", lambda v: v[0] + v[1])
     ev = emit("EV", [debt, cash], "current_market_cap + explicit_interest_bearing_debt - cash", lambda v: market_cap["value"] + v[0] - v[1], need_cap=True)
@@ -263,16 +711,37 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
     emit("earnings_yield", [profit], "reported_parent_profit / current_market_cap_NOT_ANNUALIZED", lambda v: v[0] / market_cap["value"], need_cap=True)
     emit("ROE", [profit, equity], "reported_parent_profit / ending_equity_PROXY_NOT_ANNUALIZED", lambda v: v[0] / v[1], positive_denominator=True)
     emit("ROA", [profit, assets], "reported_parent_profit / ending_assets_PROXY_NOT_ANNUALIZED", lambda v: v[0] / v[1], positive_denominator=True)
+    emit("earnings_yield_TTM", [ttm], "TTM_parent_profit / current_market_cap", lambda v: v[0] / market_cap["value"], need_cap=True)
+    emit("ROE_TTM", [ttm, equity], "TTM_parent_profit / ending_equity_PROXY", lambda v: v[0] / v[1], positive_denominator=True)
+    emit("ROA_TTM", [ttm, assets], "TTM_parent_profit / ending_assets_PROXY", lambda v: v[0] / v[1], positive_denominator=True)
     return result
+
+
+def legacy_sector_ttm_na(name, existing, entity):
+    """D3 now attempts sector parent TTM; old unimplemented N/A is input-blocked.
+
+    Official/D2 qualified outcomes and industrial sector N/A remain unchanged.
+    """
+    return (name == "P/E_TTM" and entity in FINANCIAL and existing.get("status") == "NOT_APPLICABLE"
+            and existing.get("blocker_reason_codes") == ["SECTOR_ENTITY_METHOD_NOT_SUPPORTED"]
+            and not existing.get("tier") and not existing.get("evidence_tier"))
 
 
 def apply(methods: dict, **kwargs) -> None:
     """Qualified official and D2 outcomes, including nonmeaningful earnings, win."""
     for name, candidate in evaluate(**kwargs).items():
         existing = methods.get(name) or {}
-        if existing.get("status") in {"READY", "RESEARCH_USABLE", "PE_NOT_MEANINGFUL"}:
+        sector_ttm = legacy_sector_ttm_na(name, existing, kwargs.get("entity"))
+        if existing.get("status") in {"READY", "RESEARCH_USABLE", "PE_NOT_MEANINGFUL", "NOT_APPLICABLE"} and not sector_ttm:
             continue
-        if name in NEW_METRICS or candidate["status"] == "RESEARCH_USABLE":
+        if (kwargs.get("entity") in {"corporate", *FINANCIAL}
+                and "ENTITY_CLASS_UNRESOLVED" in (existing.get("blocker_reason_codes") or [])):
+            # The raw lane's narrower class is historical input, not the current
+            # applicability supplied by the governed evaluated lane.
+            existing = {**existing, "blocker_reason_codes": [c for c in existing["blocker_reason_codes"]
+                                                           if c != "ENTITY_CLASS_UNRESOLVED"]}
+            methods[name] = existing
+        if not existing or name in NEW_METRICS or candidate["status"] == "RESEARCH_USABLE" or sector_ttm:
             methods[name] = candidate
         elif any(code in {
                 "PROVIDER_RESEARCH_NOT_AUTHORIZED_FOR_ABSOLUTE_VALUATION_INPUTS",
@@ -283,7 +752,13 @@ def apply(methods: dict, **kwargs) -> None:
             old = set(existing.get("blocker_reason_codes") or ())
             old -= {"PROVIDER_RESEARCH_NOT_AUTHORIZED_FOR_ABSOLUTE_VALUATION_INPUTS",
                     "PROVIDER_RESEARCH_REQUIRES_FIELD_LEVEL_RIGHTS_AND_SEMANTICS"}
-            methods[name] = {**existing, "blocker_reason_codes": sorted(old | set(candidate["blocker_reason_codes"]))}
+            if kwargs.get("entity") in {"corporate", *FINANCIAL}:
+                old.discard("ENTITY_CLASS_UNRESOLVED")
+            methods[name] = {**existing, "status": candidate["status"], "applicability": candidate["applicability"],
+                             "blocker_reason_codes": sorted(old | set(candidate["blocker_reason_codes"]))}
+        elif kwargs.get("semantic_basis_verdict") is not None:
+            methods[name] = {**existing, "blocker_reason_codes": sorted(
+                set(existing.get("blocker_reason_codes") or []) | set(candidate["blocker_reason_codes"]))}
 
 
 # The same projection is applied at production public builders and the publisher
