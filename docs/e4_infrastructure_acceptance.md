@@ -82,13 +82,15 @@ or relocation mapping changed; only reviewed CI workflow binding is updated.
 
 Native E4 admission uses the owner directive and preserves the COMPLETE E2/E3 record.
 Queue stays empty. Local closeout occurs only after the admitted parity/integration/
-architecture conditions pass. Hosted Producer CI and exact-HEAD Owner merge review
-are separate from local acceptance. A future production V2 feedback transition must
-integrate versioned terminal manifests and verification receipts under new explicit
-owner activation authority; this PR preserves the frozen V1 runtime implementation.
+architecture conditions pass. Hosted Producer CI and HL exact-HEAD merge review
+are separate from local acceptance. The HL may admit a future production V2 feedback
+transition under the standing delegation in [AI_RULES](AI_RULES.md), preserving versioned
+terminal manifests, verification receipts, capacity pins and frozen-identity transitions;
+this historical PR preserves the frozen V1 runtime implementation.
 
 Native local closeout: implementation checkpoint
 ddc1880579a38eedfd17d1111a46b6064dd6ea60, COMPLETE /
 LOCAL_IMPLEMENTATION_COMPLETE_NOT_PROMOTED. No automatic successor.
-Feature PR and hosted CI remain separate release-candidate gates; E4 merge and
-production V2 feedback activation require their own owner decisions.
+Feature PR and hosted CI remain release-candidate gates; the HL decides E4 merge and
+qualified V2 feedback activation under the standing delegation in [AI_RULES](AI_RULES.md),
+preserving terminal/receipt acceptance, capacity pins and frozen-identity transitions.

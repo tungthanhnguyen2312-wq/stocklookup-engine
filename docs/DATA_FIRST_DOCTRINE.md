@@ -1,9 +1,10 @@
 # Stock Lookup — Data-First Doctrine
 
 > **Owner doctrine authority.** This file defines the stable architectural doctrine for Stock Lookup.
-> It is intentionally short and should change rarely. Operational state belongs in `docs/STATE.md`;
-> milestone sequencing belongs in `docs/ROADMAP.md`; implementation decisions belong in
-> `docs/DECISIONS.md`. Those files must not silently redefine this doctrine.
+> It is intentionally short and should change rarely. Milestone execution state belongs in native
+> `docs/ROADMAP_STATE.json`; capability semantics belong in controlling contracts and code/tests.
+> Compact docs are navigation; STATE/ROADMAP/DECISIONS preserve history and invariants. See
+> [AGENTS.md](../AGENTS.md). None may silently redefine this doctrine.
 
 ## 1. Mission
 
@@ -196,9 +197,10 @@ technical thread.
 - Keep current descriptive use separate from historical PIT/backtest authority.
 - Use `UNKNOWN`, `MISSING`, `CONFLICTING`, `NOT_APPLICABLE`, or equivalent explicit states rather
   than silent assumptions.
-- Authority promotion requires explicit bounded evidence and owner approval; acquisition does not.
-- Do not add another market-data provider merely to avoid solving DNSE/FHSC/official-source
-  contracts unless the owner explicitly changes the source strategy.
+- Authority promotion requires explicit bounded evidence under the controlling contract. The HL may activate accepted research within verified data rights under the 2026-11-29 standing delegation; acquisition alone promotes nothing.
+- Keep DNSE-primary capability-first routing; do not add providers merely to avoid solving
+  source contracts. The HL decides implementation/source routing within verified rights/access;
+  costs, licences and expanded access require the Owner. EODHD stays rejected; Vnstock retired.
 - Capability/data-first and market-wide-first are the defaults. Evidence fitness is use-case
   specific: non-authoritative provider evidence may support explicitly labelled current research
   while authority/PIT gates remain strict for the uses that require them. Missing capability

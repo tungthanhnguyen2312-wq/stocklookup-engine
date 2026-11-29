@@ -20,8 +20,8 @@ directive admits sequential, independently tested source-family relocations afte
 semantic corrective's release gate. The native roadmap admission records that exact
 scope override; broad lead delegation alone does not admit a successor.
 One repository writer, one dedicated worktree. Source edits, offline tests, local
-commits and public-safe feature PRs are authorized. Structure PR merge remains a
-separate owner decision. No production Daily, runtime writes, deployment, authority
+commits and public-safe feature PRs are authorized. Structure PR merge is an HL decision
+under the 2026-11-29 standing delegation and [AI_RULES](AI_RULES.md) safety conditions. No production Daily, runtime writes, deployment, authority
 promotion, evidence deletion, repository visibility changes or unrelated features.
 
 ## Package boundaries

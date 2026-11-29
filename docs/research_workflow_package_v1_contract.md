@@ -5,8 +5,10 @@ Milestone RESEARCH_WORKFLOW_PACKAGE_V1; starting verified main `401c75f9fd866ab3
 Owner PROGRAM_LEAD_CONTINUATION_AND_STANDING_DELEGATION (2026-10-10) authorizes bounded
 selection, native admission, implementation, validation, commits and safe feature PRs.
 Native admission records the tactical release COMPLETE, one ACTIVE workflow scope and
-an empty queue. Exact-HEAD merge, production Daily/deploy/runtime writes, trust promotion,
-destructive actions and visibility retain separate owner gates. One writer, dedicated checkout.
+an empty queue. Under the 2026-11-29 standing delegation, the HL decides guarded
+merge/release/Production ff-only and accepted research activation ([AI_RULES](AI_RULES.md));
+Daily/trading and Owner-reserved cost/access/risk/irreversible/out-of-scope actions remain.
+All evidence, capacity and frozen-identity safety gates persist. One writer, dedicated checkout.
 
 The existing lifecycle links deterministic evidence-bound analyst prose, persistent dossiers,
 questions, setup/screening, human review, workbench, durable prospective cases and descriptive

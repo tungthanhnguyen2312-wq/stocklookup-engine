@@ -28,8 +28,9 @@ FPT/PNJ retry, or substitute occurred.
 | QNS | FY2024 issuer audited consolidated filing, source URL `https://qns.com.vn/upload/product/qns-cong-bo-bao-cao-tai-chinh-nam-2024-da-qua-kiem-toan-1740555452-17405559121.pdf`, document ID `5c264f4eaa4dd484299f49a71f9c8632e22ce4b017ae82e8619fed4237e7668f`, SHA-256 `faaa54465d1d6a3ca98bebf2a47a45096e21ee6ac3d1cfe3c95db3b1c0bae3e3`. | Existing manifest and five citations re-verified. Cash, equity, net income, operating cash flow, and debt (short-term borrowing plus explicit long-term nil) all qualify; no duplicate was added. |
 
 SSI annual financial evidence is independent of the deferred SSI/VSDC corporate-action/ex-date
-branch. Cohort 4 is `PARTIAL` and closed; a new owner-scoped evidence decision is required before
-any further scale-out.
+branch. Cohort 4 remains `PARTIAL` and closed. Further scale-out needs bounded HL native
+admission under standing delegation, qualified evidence and verified rights; do not reopen
+the completed cohort record or infer permission from its completion.
 
 ## Cohort 3 closeout (2026-08-11)
 
@@ -49,9 +50,9 @@ and `https://fpt.com/-/media/project/fpt-corporation/fpt/ir/general-meetings-of-
 Each returned HTTP 404. They are not retained source evidence and have no evidence hash or
 manifest identity.
 
-This Cohort 3 pass is `PARTIAL` and closed. Any continuation requires a separate owner-scoped
-official-evidence decision for the exact missing FPT or PNJ source; it does not authorize another
-attempt under this cohort.
+This Cohort 3 pass stays `PARTIAL` and closed. Continuation requires bounded HL native
+admission under standing delegation for the exact missing FPT or PNJ source, with qualified
+evidence and verified rights; it does not reopen this completed cohort record.
 
 Decision date: 2026-08-09. Initial cohort: PNJ, FPT, and PVD. Cohort 2 then bounded new issuer
 work to POW, QNS, and NVL only. HPG/VNM/PAN are controls and SSI/EVF remain outside the corporate

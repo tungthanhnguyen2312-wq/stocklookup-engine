@@ -179,4 +179,4 @@ used only `stable_id`/`canonical_json` at their package owner
 `stocklookup_core.evidence.field_identity` instead of `field_temporal_contract`, which
 frees 11 more (336 → 325); `atomic_io`, `vn_time` and `semantic_evidence_bridge` stay.
 Successors need explicit native scope admission under that standing authorization;
-merge, production execution and authority promotion keep their separate owner gates.
+the HL decides guarded merge/release and accepted research activation under [AI_RULES rule 4](AI_RULES.md). Daily, trading and Owner-reserved decisions remain separate; capacity and frozen-identity gates stay intact.

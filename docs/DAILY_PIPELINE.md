@@ -2,7 +2,11 @@
 
 Canonical Daily order (with Macro V1 corrective); code governs. Facts: [ACTIVE_STATE.md](ACTIVE_STATE.md); authority: [AUTHORITY.md](AUTHORITY.md).
 
-Offline opt-ins (no Daily/deploy): [Capacity](capacity_recovery_phase1_contract.md) (adapter offline; reuse off); [Coherence V2](scenario_and_opportunity_cost_decision_coherence_v2_contract.md) (PR101; original order); [Action Center cases](action_center_opportunity_cost_cases_consumer_v1_contract.md) (private; phase-8 supplies none); [Long-term company economics evidence](long_term_company_economics_evidence_contract.md) (no Daily stage/consumer). Oct 8 Macro live acceptance verified (identities in ACTIVE_STATE).
+Offline opt-ins (no Daily/deploy): [Capacity](capacity_recovery_phase1_contract.md) (adapter offline; storage reuse switches qualified separately); [Coherence V2](scenario_and_opportunity_cost_decision_coherence_v2_contract.md) (PR101; original order); [Action Center cases](action_center_opportunity_cost_cases_consumer_v1_contract.md) (private; phase-8 supplies none); [Long-term company economics evidence](long_term_company_economics_evidence_contract.md) (no Daily stage/consumer). Oct 8 Macro live acceptance is historical.
+
+As of 2026-11-29, Valuation B is ON in the existing valuation enrichment path for
+POW/NVL/HAH research P/E TTM ([contract](dual_reader_reviewed_transcription_v1_contract.md));
+no stage/order change. D3 provider valuation remains pending per-surface rights scope.
 
 Oct-7 release: K2 projects immutable annual baseline + qualified overlay. [Prior pairing](official_prior_period_pairing_daily_frozen_source_transition_v1_contract.md) loads qualified originals for new projections only; historical cards never vote. USD income stays currency-preserving (excluded from VND citations/valuation). Disposal/audited provisions follow [earnings contract](reported_earnings_component_context_contract.md) (descriptive flags, period, recurrence UNKNOWN, no normalized EPS; future runs only). CI, valuation, research, opportunity & K6 event context receive frozen/attempt binding; completed locks immutable; AI preserves citations/event identity; Dashboard manifests carry bindings. No production Daily/publish ([Offline proof](internal/CURRENT_OFFICIAL_EVIDENCE_PROJECTION_INTEGRATION_20261007.md)).
 
@@ -61,6 +65,6 @@ Heavy children (Thesis, feedback) block until reaped (no overlap) and run **afte
 
 - Completed-session replay: `tools/run_owner_daily.py --replay-completed-session SESSION` (`tools/run_owner_daily.ps1 -ReplayCompletedSession SESSION`); publishes from retained evidence, zero analytical Daily calls, cannot rebuild T0.
 - Read-only post-Daily acceptance: `python tools/run_first_real_session_acceptance.py` (Monday contract; diagnostic report only). Dry run: `--dry-run --session 2026-10-05 --cutoff … --output <scratch>`.
-- Original calendar receipt registration (offline, owner-gated): `tools/register_working_dates_receipt.py`.
+- Original calendar receipt registration (offline, HL-admitted under standing delegation): `tools/register_working_dates_receipt.py`.
 
 [Explicit Producer release sync](producer_freeze_release_sync_contract.md) preserves an admitted pending freeze before Daily preflight.

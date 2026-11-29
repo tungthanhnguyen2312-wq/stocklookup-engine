@@ -227,8 +227,9 @@ Prior Producer, M1, Action Center and complete current-product measurements rema
 applicable. The largest private peak remains 6.952 GiB, only about 48.8 MiB below the
 diagnostic cap; the native observer has about 49.8 seconds below its deadline.
 These are current-scale retained qualifications, not future-growth guarantees or
-a host READY permit. Main integration, fresh host admission and real provider/session
-acceptance remain Owner-controlled. No memory threshold or timeout is increased.
+a host READY permit. Main integration is an HL decision under [AI_RULES](AI_RULES.md);
+fresh host admission and genuine provider/session acceptance remain required, and only the
+Owner launches Daily. No memory threshold or timeout is increased.
 
 ## Final admission corrective — October 27
 
@@ -340,7 +341,7 @@ pre-corrective PowerShell host cannot acquire the new supervisor by pulling
 Python source. An updated entrypoint reached through that legacy synchronous
 parent refuses before host admission (`LEGACY_SYNCHRONOUS_SUPERVISOR`) rather
 than claiming the overlap has been removed. This source-only PR does not
-perform that Owner-controlled integration or run Daily.
+perform that integration or run Daily. Current integration is an HL decision under [AI_RULES](AI_RULES.md); the historical source-only task did neither, and Daily remains Owner-only.
 
 Publication-only imports now occur at their existing consumers. Intended-session
 resolution calls the identical calendar leaf directly, with the same Vietnam

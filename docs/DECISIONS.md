@@ -8689,3 +8689,56 @@ and additive-only Owner result metadata. The public-safe fixture report is
 official-liquidity corrective is regression-bounded: governed universe planning remains 403 HOSE,
 retry 40/cap 400, `UNAVAILABLE_REQUEST_BUDGET`, HNX/UPCoM 0, and Daily HTTP 0. No live Daily,
 provider/network call, publication, push, merge, deploy, or PR action occurred.
+
+## 2026-11-29 — Product completion and execution autonomy (D3/D4/D5/D6)
+
+Owner authority: `PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY`, STANDING section dated
+2026-11-29 in the workstation-local `operations-review/HEAD_LEADER_CONTRACT.md`, and
+`OWNER_DECISION_D3_D4_20261129.txt` under task `HL-20261128-EVF-FORM-IDENTITY`.
+This entry supersedes conflicting earlier per-item routine engineering approval rules;
+earlier evidence, rationale and safety invariants remain preserved. It is recorded in
+the existing rules/contracts, not a new governance or authority system.
+
+The Head Leader (Claude Code) decides roadmap, sequencing, architecture, implementation,
+agent assignment, milestones, code, config, contracts, docs and reasonable dependencies
+from trusted sources in suitable environments. The standing delegation authorizes commit,
+push, PR, merge, release, guarded Production ff-only and activation of accepted research
+within granted rights. Native admission, scope receipts and one production writer remain.
+This edit-only Codex delegation authorizes no commit, remote Git, release or runtime writes.
+
+Retain exact-head review/CI and post-merge CI verified completed|success immediately before
+native release; protected registry/freeze/WIP preservation; full-delta review; ff-only
+ancestry; no running Daily/PIT/runtime writer; valid preflight/capacity pins and frozen
+identity/source-transition chains; recorded before/after heads/checks; stop on conflicts.
+No guard or mandatory tool confirmation may be bypassed. Do not change global Python or
+Production environments without need. A compatibility pin is not a new capacity measurement.
+
+The Owner is needed only for costs/purchases, licences or information only they hold,
+expanded computer/account/security access, investment goal/risk changes, and irreversible
+or out-of-scope actions. The Owner retains Daily launch and real trading. Continue independent
+work when blocked, reporting blockers without fabrication or workarounds.
+
+D3 distinguishes PROVIDER_RESEARCH, QUALIFIED_OFFICIAL and PIT_HISTORICAL. Provider data
+may support Current Research valuation and analysis beyond P/E when semantics, provenance,
+freshness, reporting period, calculation basis and DATA RIGHTS qualify for each target:
+local research, private Consumer, private AI Handoff, public Dashboard. The HL verifies terms
+and records scope (D5). Retention is not distribution; no invented grants, official or PIT
+promotion. Historical PIT gaps do not block independent current research. Preserve Vietstock
+restrictions unless applicable rights are verified; keep permitted surfaces and unrestricted
+sources working. Ask the Owner for contracts, accounts, licences and purchases as needed.
+
+D4 explicitly approves Valuation B activation, accepted evidence retention/integrity and
+use in the next suitable Daily/AI Handoff/Dashboard session; no additional D4 activation
+approval is required. Task-supplied 2026-11-29 facts: Production 43b1c088, Valuation B ON
+for POW/NVL/HAH research P/E TTM; 27/11 P/E coverage 0/1,683; D3 branch built pending rights
+scope; SSI/EVF/PAN runner released (#304), admission fixes in progress; Dashboard #42 live.
+These are dated facts, not a new Daily coverage measurement.
+
+D6 approves PyMuPDF/Pillow and extraction/OCR/testing dependencies. `pip show` in the
+designated venv reports PyMuPDF 2.2 and Pillow 13.0.0. Declare CORE_TEST and pin their
+installed dependency closure, preserving provider isolation and retained-evidence rules.
+Capacity-pinned requirement changes need downstream qualification; this task leaves the
+capacity receipt untouched and reports before/after LF SHA-256 for HL integration.
+
+The requested 2026-11-28 executive status report is sandbox-inaccessible. C1–C9 source
+reconciliation remains blocked pending its contents; no missing measurements are invented.

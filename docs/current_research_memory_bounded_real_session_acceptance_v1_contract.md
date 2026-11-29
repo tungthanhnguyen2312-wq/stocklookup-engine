@@ -48,7 +48,7 @@ Original V1 digest is `fa79baadcca197493b9ca70067fbd153f5e8bb7f50dfb6dbc6da53f25
 V2 is `07c2a363df0e91a1dee230f0316a081249b247f7aa74bd67e04e45b1d1886567`.
 New exact-head acceptance and CI evidence govern the corrected candidate; the
 historical measurements below belong to the original checkpoint. Updating PR159
-and validating hosted CI are authorized; merge requires a new Owner directive.
+and validating hosted CI are authorized; the HL decides merge under the standing delegation and exact-head [AI_RULES](AI_RULES.md) safety gates.
 
 **B — compact retained artifact only** is rejected. `decision_surface_index` has
 posture, currency and priority, but lacks condition, counter-thesis, uncertainty,

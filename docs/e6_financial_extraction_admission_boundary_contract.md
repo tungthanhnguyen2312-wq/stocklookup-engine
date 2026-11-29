@@ -101,5 +101,5 @@ negative controls. Run affected, E1 layout, E4/E5, launcher/call-shape, CI-equiv
 hermetic, retained-accounting and native checks. Missing retained fixtures must be
 reported separately; never regenerate evidence or weaken containment/tests.
 Validated clean implementation checkpoint precedes native local closeout and its
-documentation commit. Hosted CI and separate Owner exact-HEAD merge review remain
-release gates. [Acceptance](e6_financial_boundary_acceptance.md).
+documentation commit. Hosted CI and HL exact-HEAD merge review under the standing
+delegation remain release gates ([AI_RULES](AI_RULES.md)). [Acceptance](e6_financial_boundary_acceptance.md).

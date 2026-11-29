@@ -57,5 +57,6 @@ precedence.
 This selects the source **class**, not an unrestricted crawl. `storage.thepangroup.vn` is the
 provenance host of the retained artifact but is not yet an approved `issuer_ir` host in the
 current source registry. A new external PAN retrieval or another issuer host requires an
-owner-approved registry/allowlist addition before acquisition. The next canonical milestone is
+HL-reviewed registry/allowlist addition within existing access and verified rights before
+acquisition; expanded access, licences or purchases still need the Owner. The historical next milestone was
 `BOUNDED_OFFICIAL_FINANCIAL_EVIDENCE_SCALE_OUT`.
