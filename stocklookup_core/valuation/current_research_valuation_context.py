@@ -1005,8 +1005,8 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
             valuation_record=valuation_record or {}, financial_analysis_record=financial_analysis_record or {},
             research=dual_reader_research_state, decision_session=decision_session)
     # D3 is a valuation-local fallback after official/D2 gates, never a V2 engine input.
-    # Omitted input preserves older caller shapes exactly.
-    if provider_financial_rows is not None:
+    # Empty or omitted input preserves older caller shapes and identities exactly.
+    if provider_financial_rows:
         provider_valuation.apply(methods, ticker=ticker, entity=entity, session=decision_session,
             rows=provider_financial_rows, share=share, market_cap=market_cap,
             rights=provider_valuation_rights if provider_valuation_rights is not None else provider_valuation.load_rights())

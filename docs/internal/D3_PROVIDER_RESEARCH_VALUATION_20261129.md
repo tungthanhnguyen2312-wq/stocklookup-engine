@@ -284,3 +284,67 @@ Added evaluated method-map bytes: **4,151,003 total**, **3,635 max/ticker**, **2
 Independent acceptance remains blocked by the inaccessible cited rights review and the production-writer test guard. The explicit HL grants are encoded without claiming their underlying quotes/URLs were independently reviewed. No new licence or rights proof is fabricated.
 
 BLOCKED:RIGHTS_REVIEW_ACCESS_DENIED_AND_ACTIVE_WORKSPACE_TEST_GUARD
+
+## PR 308 CI corrective — HL-20261129-CODEX-D3-CI-FIX
+
+The following edit-only corrective addresses the 14 failures in CI run
+46227361775 (10 focused, four extended). Locations below are the original CI
+locations, before this corrective added test lines. This section supersedes the
+active source hashes above; it does not change rights, release state, capacity
+measurements or the earlier task's acceptance evidence.
+
+| Failure | Classification, cause and fix |
+|---|---|
+| `test_macro_canonical_daily_consumer.py::test_real_daily_to_packet_handoff_and_cockpit[False]` and `[True]`; `daily_producer_pipeline.py:403`, `canonical_daily_operation.py:1247` | Product regression: public projection treated the manifest's `valuation` identity reference as a valuation body. `provider_research_valuation.project_surface` now preserves only exact identity-reference metadata shapes in lineage maps. Numeric bodies under those keys still undergo redaction. Daily's existing identity/session/product/hash checks are unchanged. Added a cockpit-to-private-delivery lineage parity regression test. |
+| `test_current_research_valuation_context.py:154` | Product regression: the materializer supplies an empty provider-row list, which added blocked D3 methods and changed legacy output bytes/identity even with no provider input. The valuation owner skips D3 application for empty or omitted rows. Existing pre-B byte equality remains unchanged; the D3 empty-input test now asserts whole-record equality. |
+| `test_ai_research_session_delivery.py:414`, sessions 2026-10-13, 2026-10-14 and 2026-10-15 | Intended public change: this loop incorrectly required private numbers in the public cockpit. Private primary/owner-focus/companion values and accounting epoch assertions remain. Public checks now require withheld values, exact status-only reason/surface, preserved accounting labels/limitations and no target/fair-value/probability fields. |
+| `test_current_research_book_value_valuation.py:100` | Intended D3 isolation: provider P/B remains usable for absolute research, but cannot supply peer ranking. Require NOT_COMPARABLE, the exact isolation reason, zero peers and absent percentile/median, including after changing a compatibility class. |
+| `test_financial_v2_analysis_input_integrity.py:331` | Intended D3 isolation: parameterize synthetic tier variants to assert provider isolation while retaining the original independent unknown-statement-scope safety assertions for the qualified-official variant. No source authority is promoted. |
+| `test_integrated_opportunity_comparison.py:118` | Intended public change: the public workspace embeds a redacted comparison rather than private numeric evidence. Assert that public projection exactly, retain the private Action Center equality, and require unchanged source-artifact references. |
+| `test_investment_decision_workspace_projection.py:211` | Intended public change: method availability survives; the public legacy numeric multiple is withheld without public rights. Assert the exact distribution fields and that the upstream private multiple remains 10.0. |
+| `test_investment_decision_workspace_projection.py:405` | Intended additive fields: assert the precise public distribution metadata shape only for affected numeric slots; preserve the compact shape for other slots. Also close the adjacent `ps_ttm` public alias omission and cover it in the provider alias test. |
+| `test_owner_daily_host_preflight.py:738` | Historical expectation: compare the older materializer pin to its exact pre-D3 source bytes rather than today's D3 source. The separate D3 exact-chain test still binds the current file to its active pin. |
+| `test_owner_daily_host_preflight.py:2293` | Test helper regression: the newest D3 predecessor was chosen before earlier migration/B transitions, reconstructing history with too-new AI/valuation pins. Consult D3 after those earlier successors. Full historical receipt equality remains required. |
+| `test_owner_daily_host_preflight.py:2773` | Historical expectation: remove exactly D3's declared added paths before comparing the older D2 path set. Require those additions to exist; retain missing-path, registry and current D3 path-set checks. |
+
+Changed implementation files are
+`stocklookup_core/valuation/provider_research_valuation.py` and
+`stocklookup_core/valuation/current_research_valuation_context.py`.
+Changed tests are the seven `tests/test_*.py` files named above, including
+`tests/test_provider_research_valuation.py`. The capacity receipt and D3 transition
+fixture carry the new active source pins. No threshold, guard, registry selector,
+private rights grant, VALUE/PIT eligibility or Daily launcher was changed.
+
+### Corrective verification
+
+- The designated interpreter attempted pytest on the macro Daily consumer,
+  financial input integrity and provider valuation modules. All 92 collected
+  cases stopped at setup with
+  `ACTIVE_WORKSPACE_REFUSED:checkout is not the active production writer` from
+  the existing autouse fixture's import of `tools/run_owner_daily.py`. This is
+  **not a test pass**. No guard, HOME, workspace binding or production setting
+  was changed, and the refused test run was not retried through a workaround.
+- Independent pure offline checks passed for the actual cockpit builder's
+  input/output lineage preservation and source immutability, public numeric
+  withholding (including `ps_ttm`), malformed numeric identity-body withholding,
+  projection idempotence, and whole-record empty-provider-input equality.
+- AST/JSON checks and `git diff --check` passed. All **1,323** capacity pins and
+  the exact source-path set match. The pre-D3 receipt restores byte-for-byte
+  under LF and CRLF; every historical measurement/member byte is preserved.
+  All eight D3 source archives match the recorded Git base, and active source
+  transitions and the active E4 digest validate. No new capacity measurement
+  or executable focused/extended suite pass is claimed.
+- The HL must rerun the affected suites/CI in an authorized test environment.
+  No Owner Daily, production/runtime write, commit, push or deployment occurred.
+
+| Updated pinned artifact | Active LF SHA-256 |
+|---|---|
+| `stocklookup_core/valuation/current_research_valuation_context.py` | `a6364bfab101125353656025064254a6337a958f7085c1cbd5e8c1ce817ca682` |
+| `stocklookup_core/valuation/provider_research_valuation.py` | `e3c0c64e4758ce253326dd4e0b6ae4e9383bf5722dded1ad494d406ce88a6e5d` |
+| `config/owner_daily_capacity_qualification.json` | `3f4984f9d052c2e28c694a61a1199751f7356837f46ab9fdfedfaa52f1e26c32` |
+| `tests/fixtures/d3_provider_rights_source_transition_v1.json` | `6d9bf8801fe3f70f3128a46eb8752c7fccf3a848edaadd3a987b387965af68d1` |
+
+The active E4 v2 digest remains
+`4e7498e667d9d078e03697c93a7d0b95ea622419924ea300b5d293e97817adf8`.
+
+READY_FOR_COMMIT (edit-only corrective; executable CI rerun remains required).

@@ -735,7 +735,10 @@ def test_valuation_b_materializer_kwarg_corrective_exact_chain_and_history():
     assert corrective["source_transition"] is None
     assert corrective["e4_v2_code_digest"] == schema_reference["e4_v2_code_digest"]
     for source, digest in corrective["active_source_sha256_lf"].items():
-        assert hashlib.sha256((root / source).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == digest == live["source_sha256"][source]
+        d3 = json.loads((root / relative).read_bytes())["d3_provider_rights_corrective"]
+        content = (subprocess.check_output(["git", "show", f"{d3['base_commit']}:{source}"], cwd=root)
+                   if source in d3["prior_source_sha256_lf"] else (root / source).read_bytes())
+        assert hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest() == digest == live["source_sha256"][source]
         old = subprocess.check_output(["git", "show", f"{corrective['base_commit']}:{source}"], cwd=root)
         assert hashlib.sha256(old.replace(b"\r\n", b"\n")).hexdigest() == corrective["prior_source_sha256_lf"][source] == prior["source_sha256"][source] != digest
     activation = json.loads((root / relative).read_bytes())["valuation_b_activation_corrective"]
@@ -1404,8 +1407,6 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
         del live_receipt["source_sha256"][path]
 
     def predecessor_source_bytes(path):
-        if path in d3_rights["prior_source_sha256_lf"]:
-            return subprocess.check_output(["git", "show", f"{d3_rights['base_commit']}:{path}"], cwd=root)
         if path in governance["prior_source_sha256_lf"]:
             return subprocess.check_output(["git", "show", f"{governance['base_commit']}:{path}"], cwd=root)
         if path in migration["prior_source_sha256_lf"]:
@@ -1423,6 +1424,10 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
             return subprocess.check_output(["git", "show", f"{monday['base_commit']}:{path}"], cwd=root)
         if path in form["prior_source_sha256_lf"]:
             return subprocess.check_output(["git", "show", f"{form['base_commit']}:{path}"], cwd=root)
+        # The first successor to the historical step owns its predecessor bytes.
+        # D3 is later than migration/B/incident/form transitions, so consult it last.
+        if path in d3_rights["prior_source_sha256_lf"]:
+            return subprocess.check_output(["git", "show", f"{d3_rights['base_commit']}:{path}"], cwd=root)
         return (root / path).read_bytes()
     spec = json.loads((root / "tests/fixtures/offline_financial_capacity_source_transition_v1.json").read_bytes())
     assert spec["scope"] == "EXACT_OFFLINE_FINANCIAL_SOURCE_ENUMERATION_ONLY"
@@ -2770,6 +2775,9 @@ def test_d2_admission_fixes_capacity_exact_chain_history_and_selectors():
         assert corrective["active_source_sha256_lf"][path] == receipt["source_sha256"][path] == digest
     assert not set(added).intersection(prior["source_sha256"])
     actual_paths = set(preflight.capacity_source_paths(root))
+    d3 = json.loads((root / relative).read_bytes())["d3_provider_rights_corrective"]
+    assert set(d3["added_source_paths"]) <= actual_paths
+    actual_paths -= set(d3["added_source_paths"])
     assert actual_paths - set(prior["source_sha256"]) == set(added)
     assert not set(prior["source_sha256"]) - actual_paths
     assert not any(path.startswith("config/dual_reader_admissions/") for path in actual_paths)

@@ -153,7 +153,7 @@ def test_official_and_d2_precedence_and_legacy_paths_unchanged():
     extended = owner.evaluate_ticker_valuation(ticker="TEST", feature_record=None, valuation_record=record,
         decision_session=args["session"], provider_financial_rows=[], provider_valuation_rights={})
     assert "EPS" not in legacy["methods"]
-    assert {k: extended["methods"][k] for k in legacy["methods"]} == legacy["methods"]
+    assert extended == legacy  # Empty inputs must not grow artifacts or change their identities.
 
 
 def test_label_propagation_to_axis_full_universe_summary_and_cockpit():
@@ -247,15 +247,34 @@ def test_private_projection_checks_target_surface_and_keeps_all_labels():
 
 
 def test_public_projection_aliases_provider_tiers_and_idempotence():
-    payload = {"pe_multiple": 12.3, "pb_multiple": "1.25", "ps_multiple": 1,
+    payload = {"pe_multiple": 12.3, "pb_multiple": "1.25", "ps_multiple": 1, "ps_ttm": 2,
                "financial": {"authority_tier": "PROVIDER_RESEARCH", "value": 500,
                              "operands": {"profit": 100}}, "close": 12345}
     public = d3.project_surface(payload)
     assert public["close"] == 12345
-    assert all(public[k] is None for k in ("pe_multiple", "pb_multiple", "ps_multiple"))
+    assert all(public[k] is None for k in ("pe_multiple", "pb_multiple", "ps_multiple", "ps_ttm"))
     assert public["financial"]["value"] is None
     assert "operands" not in public["financial"]
     assert d3.project_surface(public) == public
+
+
+def test_public_projection_preserves_exact_lineage_without_exempting_numeric_bodies():
+    refs = {"valuation": {"artifact_identity": "valuation:fixture", "contract_version": "v1",
+                          "session": "2026-11-28", "freshness_state": "CURRENT_SESSION_COHERENT"}}
+    payload = {"source": {"input_artifacts": refs, "output_artifacts": {"valuation": "valuation:out"}},
+               "source_artifact_identities": {"current_valuation": "valuation:fixture"},
+               "valuation": {"methods": {"P/E": {"value": 10, "status": "RESEARCH_USABLE"}}}}
+    before = deepcopy(payload)
+    public = d3.project_surface(payload)
+    assert public["source"] == payload["source"]
+    assert public["source_artifact_identities"] == payload["source_artifact_identities"]
+    assert public["valuation"]["methods"]["P/E"]["value"] is None
+    assert public["valuation"]["methods"]["P/E"]["distribution_status"] == "STATUS_ONLY"
+    assert d3.project_surface(public) == public and payload == before
+    # A numeric body under a lineage key is not an identity reference.
+    forged = {"source": {"input_artifacts": {"valuation": {"artifact_identity": "valuation:fixture", "value": 10}}}}
+    restricted = d3.project_surface(forged)["source"]["input_artifacts"]["valuation"]
+    assert restricted["value"] is None
 
 
 @pytest.mark.parametrize("filename,content", [
