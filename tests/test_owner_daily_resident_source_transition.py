@@ -164,7 +164,9 @@ def test_exact_merged_archives_and_feedback_dependencies():
     assert direction["previous_e4_v2_digest"] == truthfulness["active_e4_v2_digest"]
     parent_pe = json.loads((ROOT / "tests/fixtures/parent_attributable_pe_source_transition_v1.json").read_bytes())
     assert parent_pe["previous_e4_v2_digest"] == direction["active_e4_v2_digest"]
-    assert active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == parent_pe["active_e4_v2_digest"]
+    d3_rights = json.loads((ROOT / "tests/fixtures/d3_provider_rights_source_transition_v1.json").read_bytes())
+    assert d3_rights["previous_e4_v2_digest"] == parent_pe["active_e4_v2_digest"]
+    assert active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == d3_rights["active_e4_v2_digest"]
 
 
 @pytest.mark.parametrize("tamper", ["live", "archive", "scope", "forged_prior"])

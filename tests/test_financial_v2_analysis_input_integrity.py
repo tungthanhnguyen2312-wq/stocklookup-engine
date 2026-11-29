@@ -317,19 +317,27 @@ def _pb(scope: str) -> dict:
                                         equity_rows=[equity], decision_session=SESSION, verdict=pin.resolve(ROOT))
 
 
-def test_unknown_statement_scope_pb_is_research_usable_but_not_peer_comparable():
+@pytest.mark.parametrize("tier", ["PROVIDER_RESEARCH", "QUALIFIED_OFFICIAL"])
+def test_unknown_statement_scope_pb_is_research_usable_but_not_peer_comparable(tier):
     rows = {}
     for scope in ("consolidated", "unknown"):
         method = _pb(scope)
         assert method["status"] == "RESEARCH_USABLE" and "NCI_NOT_DEDUCTED" in method["limitations"]
+        # Synthetic tier variants exercise the independent scope and D3 gates.
+        method = {**method, "tier": tier}
         for i in range(6):
             rows[f"{scope[:1].upper()}{i}"] = {"entity_class": "corporate", "usable_relative_method_count": 1,
                                                 "methods": {valuation.PB_CURRENT_RESEARCH: {**method, "value": i + 1}}}
     peers = valuation.attach_peer_relative(deepcopy(rows))
     consolidated = peers["C0"]["peer_relative"][valuation.PB_CURRENT_RESEARCH]
     unknown = peers["U0"]["peer_relative"][valuation.PB_CURRENT_RESEARCH]
-    assert consolidated["status"] == "READY_RESEARCH_ONLY" and consolidated["peer_count"] == 6
-    assert unknown["status"] == "NOT_COMPARABLE" and unknown["reason"] == valuation.SCOPE_NOT_PEER_COMPARABLE
+    if tier == "PROVIDER_RESEARCH":
+        for peer in (consolidated, unknown):
+            assert peer["status"] == "NOT_COMPARABLE" and peer["reason"] == "OFFLINE_RESEARCH_ONLY_PEER_ISOLATED"
+            assert peer["peer_count"] == 0 and peer["percentile"] is peer["peer_median"] is None
+    else:
+        assert consolidated["status"] == "READY_RESEARCH_ONLY" and consolidated["peer_count"] == 6
+        assert unknown["status"] == "NOT_COMPARABLE" and unknown["reason"] == valuation.SCOPE_NOT_PEER_COMPARABLE
     assert peers["U0"]["relative_research_state"] == "ABSOLUTE_RESEARCH_ONLY"
     assert peers["U0"]["methods"][valuation.PB_CURRENT_RESEARCH] == rows["U0"]["methods"][valuation.PB_CURRENT_RESEARCH]
 

@@ -63,6 +63,8 @@ public Dashboard status-only (no provider raw or derived values). KBS scope is t
 bounded decision over the supplied review's UNVERIFIED terms finding, not a licence or
 general redistribution grant. This summary claims neither completed D3 release nor new coverage.
 
+The D3 DEV implementation enforces these scopes at public cockpit, workspace/read-model and publisher boundaries, including legacy P/B and numeric aliases; private outputs retain labelled methods. Official/D2 valuation also withholds numbers when public price-input rights lack exact proof. The grants and dated review reference live in [config](../config/provider_research_valuation_rights.json); [implementation/replay evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md) records remaining review-access and test-workspace guards. This is no release or capacity-measurement claim.
+
 VietstockFinance/Vietstock/CafeF automation and external-AI upload of Vietstock-derived
 documents/data stay prohibited unless applicable rights are verified. Preserve retained
 evidence restricted; an independently acquired official copy needs its own route and rights.

@@ -67,6 +67,19 @@ def _operation():
     return {"product": product, "manifest": manifest, "peer": {"records": {"AAA": {"status": "AVAILABLE"}}}, "scenario": {"records": {"AAA": {"probability_status": "UNKNOWN_UNCALIBRATED"}}}, "strategy": {"records": {"AAA": {"strategies": []}}}, "portfolio_risk": None}
 
 
+def test_public_cockpit_preserves_daily_input_identity_parity():
+    operation = _operation()
+    operation["manifest"]["input_artifacts"]["valuation"] = {
+        "artifact_identity": "valuation:fixture", "contract_version": "valuation/v1",
+        "session": "2026-08-21", "freshness_state": "CURRENT_SESSION_COHERENT"}
+    before = deepcopy(operation)
+    result = build_delivery(operation, {"descriptive": {"records": {"AAA": {}}}})
+    private, public = json.loads(result["primary"]), json.loads(result["projection"])
+    assert public["source"]["input_artifacts"] == private["lineage"]["input_artifacts"] == operation["manifest"]["input_artifacts"]
+    assert public["source"]["output_artifacts"] == operation["manifest"]["outputs"]
+    assert operation == before
+
+
 def test_lazy_delivery_keeps_all_five_eager_output_bytes_and_source_ownership(monkeypatch):
     import ai_research_session_delivery as delivery
     integrated = _integrated_delivery_fixture()
@@ -408,7 +421,6 @@ def test_actual_delivery_verifier_and_cockpit_preserve_prospective_accounting_la
     contexts = [primary["ticker_research_contexts"]["AAA"]["integrated_decision_v1"],
                 primary["owner_focus_research_contexts"][0]["integrated_decision_v1"], companion["integrated_decision_v1"]]
     method_views = [context["valuation_methods"] for context in contexts]
-    method_views.append(cockpit["decision_card_v1"]["AAA"]["valuation"]["methods"])
     for methods in method_views:
         pe, pb = methods["P/E_REPORTED_PERIOD"], methods["P/B_CURRENT_RESEARCH"]
         assert (pe["value"], pe["status"], pb["value"], pb["status"]) == (20.0, "RESEARCH_USABLE", 2.0, "RESEARCH_USABLE")
@@ -422,6 +434,24 @@ def test_actual_delivery_verifier_and_cockpit_preserve_prospective_accounting_la
             assert "earnings_definition" not in pe and "equity_definition" not in pb
         assert "earnings_definition" not in methods["P/E"]  # absent source labels are not inferred
         assert not {"target_price", "fair_value", "probability"}.intersection(pe)
+    # The AI primary/companion are private. The cockpit is public and retains
+    # accounting labels and availability while withholding unlicensed numbers.
+    public_methods = cockpit["decision_card_v1"]["AAA"]["valuation"]["methods"]
+    for method_id in ("P/E_REPORTED_PERIOD", "P/B_CURRENT_RESEARCH"):
+        public = public_methods[method_id]
+        private = method_views[0][method_id]
+        assert public["value"] is None
+        assert public["status"] == private["status"] == "RESEARCH_USABLE"
+        assert public["distribution_surface"] == "PUBLIC_DASHBOARD"
+        assert public["distribution_status"] == "STATUS_ONLY"
+        assert public["distribution_reason"] == "PUBLIC_LEGACY_VALUATION_OR_PRICE_INPUT_RIGHTS_UNVERIFIED"
+        assert not {"target_price", "fair_value", "probability"}.intersection(public)
+        for key in ("earnings_definition", "equity_definition", "limitations"):
+            if key in private:
+                assert public[key] == private[key]
+            else:
+                assert key not in public
+    assert "earnings_definition" not in public_methods["P/E"]
     assert all(context["research_action_posture"] == "INITIATE_ON_BREAKOUT" for context in contexts)
     assert cockpit["decision_card_v1"]["AAA"]["verdict"] == "INITIATE_ON_BREAKOUT"
     assert inputs == snapshot

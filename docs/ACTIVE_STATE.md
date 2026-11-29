@@ -95,6 +95,10 @@ T0 volume and leakage evaluation remain unavailable, not vacuously passing.
   P/E with semantics/provenance/freshness/period/calculation basis and per-surface rights.
   VCI/KBS private derived metrics are allowed under the HL's bounded scope; public provider
   values remain withheld. KBS terms remain UNVERIFIED in the supplied rights review.
+  DEV grants/public filters and the capacity compatibility chain are encoded; the retained
+  27/11 tail replay adds no usable numbers (scope/monetary/input blockers persist).
+  Review-file access and the production-writer test guard prevent independent acceptance;
+  see [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md). No release is claimed.
 - D4: Valuation B enabled in [config](../config/dual_reader_ttm_research_config.json);
   POW/NVL/HAH research activation does not imply broad P/E coverage or historical PIT.
 - Decision 2: SSI/EVF/PAN runner and admission corrections released (#304, #306); qualified-proof

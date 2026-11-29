@@ -108,10 +108,18 @@ class BuildPublicReadModelTests(unittest.TestCase):
             key = thin["detail_shard"]
             self.assertIn(ticker, shards[key]["tickers"])
 
-    def test_shard_contains_full_unmodified_card(self):
+    def test_shard_retains_diagnostics_with_public_values_withheld(self):
         index_doc, shards = wprm.build_public_read_model(self.payload)
         shard = shards["H"]
-        self.assertEqual(shard["tickers"]["HPG"], self.cards["HPG"])
+        public = shard["tickers"]["HPG"]
+        self.assertIsNone(public["valuation"]["method_diagnostics"]["pe_ttm"]["value"])
+        self.assertIsNone(public["display_metrics"]["pe_ttm"]["value"])
+        self.assertEqual(public["display_metrics"]["pe_ttm"]["display_state"], "AVAILABLE")
+        self.assertEqual(public["valuation"]["usable_relative_method_count"], 2)
+        for key in self.cards["HPG"]:
+            if key not in {"valuation", "display_metrics"}:
+                self.assertEqual(public[key], self.cards["HPG"][key])
+        self.assertEqual(self.cards["HPG"]["display_metrics"]["pe_ttm"]["value"], 8.1)
         self.assertIn("current_features", shard["tickers"]["HPG"]["fundamental"])
         self.assertIn("method_diagnostics", shard["tickers"]["HPG"]["valuation"])
         self.assertIn("compact", shard["tickers"]["HPG"]["why"]["financial_analysis"])

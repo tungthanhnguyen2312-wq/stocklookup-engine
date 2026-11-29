@@ -202,13 +202,17 @@ def test_mismatched_lineage_pair_rejected():
 # WORKSPACE_DIAGNOSTIC_TRANSPARENCY_AND_DAILY_DASHBOARD_BINDING_V1
 # ---------------------------------------------------------------------------
 
-def test_method_level_usable_value_survives_workspace_projection():
+def test_method_level_availability_survives_public_workspace_with_number_withheld():
     tickers = ("AAA", "BBB", "CCC", "DDD", "EEE")
     opportunity, decision = real_pair(tickers=tickers, pes={t: 10.0 + i for i, t in enumerate(tickers)})
     out = build_artifacts(opportunity_artifact=opportunity, decision_artifact=decision, requested_at="t")
     diagnostics = out["cards"]["AAA"]["valuation"]["method_diagnostics"]["P/E"]
     assert diagnostics["status"] == "RESEARCH_USABLE"
-    assert diagnostics["value"] == pytest.approx(10.0)
+    assert diagnostics["value"] is None
+    assert diagnostics["distribution_surface"] == "PUBLIC_DASHBOARD"
+    assert diagnostics["distribution_status"] == "STATUS_ONLY"
+    assert diagnostics["distribution_reason"] == "PUBLIC_LEGACY_VALUATION_OR_PRICE_INPUT_RIGHTS_UNVERIFIED"
+    assert opportunity["records"]["AAA"]["valuation"]["applicable_methods"]["P/E"]["value"] == pytest.approx(10.0)
     assert diagnostics["availability_state"] == "AVAILABLE_QUALIFIED"
 
 
@@ -253,7 +257,7 @@ def test_accounting_qualifiers_survive_actual_workspace_without_changing_authori
     card = after["cards"]["AAA"]
     diagnostics = card["valuation"]["method_diagnostics"]
     assert diagnostics["P/E_REPORTED_PERIOD"]["earnings_definition"] == earnings_definition
-    assert diagnostics["P/E_REPORTED_PERIOD"]["source_fact"] == methods["P/E_REPORTED_PERIOD"]["source_fact"]
+    assert "source_fact" not in diagnostics["P/E_REPORTED_PERIOD"]
     assert diagnostics["P/E_REPORTED_PERIOD"]["knowledge_cutoff"] == methods["P/E_REPORTED_PERIOD"]["knowledge_cutoff"]
     assert diagnostics["P/B_CURRENT_RESEARCH"]["equity_definition"] == methods["P/B_CURRENT_RESEARCH"]["equity_definition"]
     assert diagnostics["P/B_CURRENT_RESEARCH"]["limitations"] == ["CURRENT_RESEARCH_ONLY", "NCI_NOT_DEDUCTED"]
@@ -262,7 +266,7 @@ def test_accounting_qualifiers_survive_actual_workspace_without_changing_authori
     assert "limitations" not in diagnostics["P/B_OFFICIAL_RESEARCH"]
     old_card = before["cards"]["AAA"]
     for name in ("P/E_REPORTED_PERIOD", "P/B_CURRENT_RESEARCH", "P/B_OFFICIAL_RESEARCH"):
-        for key in ("value", "status", "availability_state", "blocker_reason_codes", "peer_relative"):
+        for key in ("value", "status", "availability_state", "blocker_reason_codes"):
             assert diagnostics[name][key] == old_card["valuation"]["method_diagnostics"][name][key]
     assert card["lineage"] == old_card["lineage"]
     assert after["source_artifacts"] == before["source_artifacts"]
@@ -275,14 +279,15 @@ def test_accounting_qualifiers_survive_actual_workspace_without_changing_authori
     assert opportunity == source
 
 
-def test_peer_relative_blocker_does_not_erase_available_underlying_multiple():
+def test_public_rights_withhold_multiple_without_erasing_underlying_availability():
     # Single ticker: well below MIN_COHORT_MEMBERS, so P/E has no qualified peer cohort --
-    # the multiple itself must still survive as AVAILABLE_REFERENCE_ONLY, not disappear.
+    # Availability remains visible; the public surface has no numeric distribution grant.
     opportunity, decision = real_pair(tickers=("AAA",), pes={"AAA": 12.0})
     out = build_artifacts(opportunity_artifact=opportunity, decision_artifact=decision, requested_at="t")
     diagnostics = out["cards"]["AAA"]["valuation"]["method_diagnostics"]["P/E"]
     assert diagnostics["status"] == "RESEARCH_USABLE"
-    assert diagnostics["value"] == pytest.approx(12.0)
+    assert diagnostics["value"] is None
+    assert diagnostics["distribution_status"] == "STATUS_ONLY"
     assert diagnostics["availability_state"] == "AVAILABLE_REFERENCE_ONLY"
     summary = out["cards"]["AAA"]["valuation"]["valuation_summary"]
     assert summary["qualified_relative_method_count"] == 0
@@ -401,7 +406,14 @@ def test_display_metrics_bridge_present_and_never_omits_a_registered_slot():
         assert record["display_state"] in display.DISPLAY_STATES
         # Compact per-ticker shape: label/family/tooltip are static, published once at
         # the artifact's top-level display_metric_catalog, never repeated per ticker.
-        assert set(record) == {"display_state", "value"}
+        if metric_id in {"ebitda", "roe", "roa", "pe_ttm", "pb", "ps_ttm", "ev_sales", "ev_ebitda"}:
+            assert set(record) == {"display_state", "value", "distribution_surface", "distribution_status", "distribution_reason"}
+            assert record["value"] is None
+            assert record["distribution_surface"] == "PUBLIC_DASHBOARD"
+            assert record["distribution_status"] == "STATUS_ONLY"
+            assert record["distribution_reason"] == "PUBLIC_LEGACY_VALUATION_OR_PRICE_INPUT_RIGHTS_UNVERIFIED"
+        else:
+            assert set(record) == {"display_state", "value"}
     assert "display_metric_catalog" in out
     assert set(out["display_metric_catalog"]) == set(display.INVESTOR_METRIC_ORDER)
     assert out["display_metric_catalog"]["ebitda"]["label"] == "EBITDA"

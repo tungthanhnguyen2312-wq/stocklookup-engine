@@ -14,9 +14,39 @@ The HL verifies provider terms, decides the permitted scopes and activates accep
 under [AI_RULES rule 4](AI_RULES.md). Vietstock restrictions remain until rights are verified.
 
 This policy does not relabel the original official lane below or waive its input checks.
-The D3 branch `dev/d3-provider-valuation-20261129` is built, pending rights scope; its
-implementation/release and per-surface rights must be verified before use. Existing D4
+The D3 branch `dev/d3-provider-valuation-20261129` encodes the HL's D5 rights decision;
+review-file access and executable acceptance remain blocked in DEV. Existing D4
 Valuation B activation is separate and does not establish provider distribution rights.
+
+### D3 provider research valuation
+
+[Rights registry](../config/provider_research_valuation_rights.json): VCI and KBS retained
+semantic fields permit derived personal research on `LOCAL`, `PRIVATE_AI_HANDOFF` and
+`PRIVATE_CONSUMER`; `PUBLIC_DASHBOARD` is `STATUS_ONLY`. KBS explicitly retains
+`UNVERIFIED_CONSERVATIVE_PERSONAL_USE`. Vietstock is denied on every surface and its
+`valuation_use` stays `CLOSED`. Each grant records source, reviewed fields, target surfaces,
+the HL decision, review-file reference and retrieval date. Private numeric methods carry
+`Data via vnstock (personal/research licence)`, verification status and full method labels.
+No bulk raw redistribution or provider runtime activation follows.
+
+The valuation-local fallback runs after official/D2 methods and cannot replace their usable
+or nonmeaningful outcomes. Fields require retained provider/hash/fact identity, known units,
+currency and scope, compatible period/duration, observation time and freshness. Parent
+profit cannot be replaced by group profit. Interim ratios stay explicitly reported-period,
+never annualized. EBITDA needs operating profit plus D&A; EV needs explicit interest-bearing
+debt and cash. EPS/BVPS use labelled current shares, and ROE/ROA labelled ending balances.
+Unresolved entity is blocked; industrial methods are N/A for financial intermediaries.
+The fallback writes only `PROVIDER_RESEARCH / RESEARCH_USABLE`, never strict READY, VALUE,
+authoritative peer ranking, historical/PIT or execution eligibility.
+
+Public cockpit, workspace, read-model and publisher gates remove provider numeric values,
+operands, peer statistics and formatted aliases, including legacy P/B. They retain
+availability, freshness, checks and counts. Exact `QUALIFIED_OFFICIAL` methods can retain
+numbers only when any price dependency has its own exact source-linked public grant;
+unknown price rights withhold the dependent method with an explicit reason. Legacy
+unlabelled valuation has no inferred distribution grant. Private grants never imply public
+rights. [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md) contains the
+dated retained-input replay, blockers and compatibility pins; it grants no release authority.
 
 ## Headline earnings attribution — Owner Decision 1, 2026-11-24
 
