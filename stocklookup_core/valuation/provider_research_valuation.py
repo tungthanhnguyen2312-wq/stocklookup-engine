@@ -34,7 +34,7 @@ METHOD_FIELDS = ("tier", "provider", "reporting_period", "period_end", "period_s
 TTM_METHOD = "PROVIDER_TTM_SUM_OF_4_STANDALONE_QUARTERS"
 TTM_FIELDS = ("method", "quarters_used", "quarter_vintages", "restatement_resolution", "corporate_action_basis",
               "eps_basis", "share_basis", "share_basis_date", "display_label", "weighted_average_share_evidence")
-METHOD_FIELDS += TTM_FIELDS
+METHOD_FIELDS += TTM_FIELDS + ("knowledge_clock", "equity_definition")
 PRIVATE_SURFACES = {"LOCAL", "PRIVATE_AI_HANDOFF", "PRIVATE_CONSUMER"}
 PUBLIC_SURFACE = "PUBLIC_DASHBOARD"
 ATTRIBUTION = "Data via vnstock (personal/research licence)"
@@ -55,6 +55,100 @@ SECTOR_PARENT_ITEMS = {
     "finance_company": {"net_profit_attributable_to_the_equity_holders_of_the_bank",
                         "net_profit_atttributable_to_the_equity_holders_of_the_bank"},
 }
+
+
+def verify_owner_snapshot(folder: Path, pin: Mapping[str, Any]) -> tuple[list[dict], list[dict]]:
+    """Verify exact normalized bytes before admitting any Owner-account facts."""
+    manifest = json.loads((folder / "manifest.json").read_bytes())
+    from stocklookup_core.financial.vietstock_owner_export_import import EXTRACTOR_VERSION
+    if (pin.get("enabled") is not True or pin.get("source_class") != "V-OWNER"
+            or pin.get("rights_grant_id") != OWNER_GRANT
+            or pin.get("knowledge_clock") != "VENDOR_DATES_ONLY_NOT_PIT"
+            or pin.get("extractor_version") != EXTRACTOR_VERSION
+            or any(manifest.get(k) != pin.get(k) for k in
+                   ("rows_sha256", "facts_sha256", "extractor_version", "source_class", "knowledge_clock"))):
+        raise ValueError("V_OWNER_SNAPSHOT_CONTRACT_MISMATCH")
+    raw = (folder / "research_facts.jsonl").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != pin["facts_sha256"]:
+        raise ValueError("V_OWNER_SNAPSHOT_HASH_MISMATCH:research_facts.jsonl")
+    facts = [json.loads(line) for line in raw.splitlines()]
+    needed = {oid for fact in facts for oid in fact.get("operands", ())}
+    observations, digest = [], hashlib.sha256()
+    with (folder / "observations.jsonl").open("rb") as stream:
+        for line in stream:
+            digest.update(line)
+            row = json.loads(line)
+            if row["observation_id"] in needed:
+                observations.append(row)
+    if digest.hexdigest() != pin["rows_sha256"]:
+        raise ValueError("V_OWNER_SNAPSHOT_HASH_MISMATCH:observations.jsonl")
+    if {r["observation_id"] for r in observations} != needed:
+        raise ValueError("V_OWNER_SNAPSHOT_OPERANDS_MISSING")
+    return observations, facts
+
+
+def load_owner_rows(*, retained_root: Path | None = None, repo_root: Path | None = None,
+                    snapshot_dir: Path | None = None, pin: Mapping[str, Any] | None = None) -> list[dict]:
+    """Optional private research input; corrupt/missing snapshots never stop Daily.
+
+    Vendor disclosure dates are descriptive clocks, never retained acquisition
+    or historical PIT evidence. No raw rows leave this loader.
+    """
+    import os
+    repo_root = repo_root or Path(__file__).resolve().parents[2]
+    try:
+        pin = pin if pin is not None else json.loads((repo_root / "config/vietstock_owner_research_snapshot.json").read_bytes())
+        relative = "operations-review/vietstock-owner-research-v1/" + pin["rows_sha256"]
+        if pin.get("relative_path") != relative:
+            raise ValueError("V_OWNER_SNAPSHOT_PATH_INVALID")
+        retained_root = Path(retained_root or os.environ.get("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT") or repo_root)
+        folder = Path(snapshot_dir) if snapshot_dir is not None else retained_root / relative
+        if snapshot_dir is None and not folder.resolve().is_relative_to(retained_root.resolve()):
+            raise ValueError("V_OWNER_SNAPSHOT_PATH_INVALID")
+        observations, facts = verify_owner_snapshot(folder, pin)
+        from stocklookup_core.financial.vietstock_owner_export_import import _structured_unit, _SCOPE_TOKENS
+        by_id = {r["observation_id"]: r for r in observations}
+        mapping = {"parent_profit_after_tax_ttm": "attributable_net_income", "net_revenue_ttm": "revenue",
+                   "profit_before_tax_ttm": "profit_before_tax", "operating_cash_flow_ttm": "operating_cash_flow",
+                   "parent_equity": "parent_equity", "total_equity": "total_equity", "total_assets": "total_assets",
+                   "cash_and_equivalents": "cash_and_cash_equivalents",
+                   "borrowings_and_finance_leases": "borrowings_and_finance_leases"}
+        result = []
+        for fact in facts:
+            metric = mapping.get(fact.get("metric"))
+            if not metric or fact.get("status") != "RESEARCH_USABLE" or not fact.get("operands"):
+                continue
+            operands = [by_id[oid] for oid in fact["operands"]]
+            unit = _structured_unit(fact["unit"])
+            scope = _SCOPE_TOKENS.get(fact["consolidation"])
+            if not unit or unit[2] != "VND" or not scope:
+                continue
+            clocks = [datetime.strptime(r["vendor_disclosure_date"], "%d-%m-%Y").date() for r in operands]
+            year, quarter = divmod(fact["target_fiscal_quarter_index"], 4)
+            month = (quarter + 1) * 3
+            end = date(year, month, calendar.monthrange(year, month)[1])
+            ttm = fact["metric"].endswith("_ttm")
+            start = date(year - 1, month + 1, 1) if month < 12 else date(year, 1, 1)
+            fact_id = hashlib.sha256(json.dumps(fact, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+            result.append({"ticker": fact["ticker"], "canonical_metric": metric,
+                "reported_value": fact["value"], "source_status": "provider_reported", "lineage_complete": True,
+                "statement_scope": scope, "period_end": end.isoformat(),
+                "period_start": start.isoformat() if ttm else None,
+                "period_semantic_state": "TTM" if ttm else "POINT_IN_TIME_BALANCE_SHEET",
+                "native_period_label": f"{year}-Q{quarter + 1}",
+                "knowledge_available_at": max(clocks).isoformat() + "T00:00:00+07:00",
+                "knowledge_time_basis": "VENDOR_DATES_ONLY_NOT_PIT", "source_class": "V-OWNER",
+                "ttm_operand_provenance": fact["operands"] if ttm else None,
+                "owner_derivation_method": fact["method"],
+                "monetary_basis": {"currency": "VND", "normalized_unit": "VND", "native_scale": unit[0],
+                    "multiplier_to_vnd": unit[1], "basis_status": basis.RESEARCH_CONTRACT_QUALIFIED,
+                    "basis_source": "V_OWNER_EXPLICIT_EXPORT_HEADER"},
+                "source_lineage": {"provider": "VietstockOwner", "source_file": "sha256:" + pin["rows_sha256"],
+                    "source_sha256": pin["rows_sha256"], "fact_id": fact_id,
+                    "source_observation_ids": fact["operands"]}})
+        return result
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+        return []
 
 
 def retain_candidate(row: Mapping[str, Any]) -> bool:
@@ -256,7 +350,9 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
         end = date.fromisoformat(row["period_end"])
         # Require retained, timezone-aware observation; an export/file clock is not proof.
         observed = datetime.fromisoformat(row["knowledge_available_at"].replace("Z", "+00:00"))
-        if observed.utcoffset() is None or row.get("knowledge_time_basis") != "RETAINED_ACQUISITION_RECORD":
+        if observed.utcoffset() is None or (row.get("knowledge_time_basis") != "RETAINED_ACQUISITION_RECORD"
+                and not (lineage.get("provider") == "VietstockOwner" and row.get("source_class") == "V-OWNER"
+                         and row.get("knowledge_time_basis") == "VENDOR_DATES_ONLY_NOT_PIT")):
             raise ValueError
         observed_day = observed.astimezone(timezone(timedelta(hours=7))).date()
         if end > day or observed_day > day:
@@ -300,6 +396,8 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
                                   "monetary_basis_source": monetary.get("basis_source"),
                                   **({"component_fact_refs": lineage["component_fact_refs"]} if lineage.get("component_fact_refs") else {}),
                                   "scope_evidence": row.get("scope_evidence") or "RETAINED_FACT_STATEMENT_SCOPE"}],
+            "knowledge_clock": row.get("knowledge_time_basis"),
+            "method": row.get("owner_derivation_method"),
             "rights_grant_ids": [grant], "distribution_surface": surface,
             **{k: next(g[k] for g in rights["grants"] if g["grant_id"] == grant)
                for k in ("rights_verification", "attribution")}}, None
@@ -506,6 +604,8 @@ def weighted_average_ttm(rows, ttm, *, session, rights, surface):
         return None, sorted(set(ttm[1]) | {"WEIGHTED_AVERAGE_SHARES_UNAVAILABLE"})
     parent = ttm[0]
     parts, bases = [], set()
+    if not parent.get("quarters_used"):
+        return None, ["WEIGHTED_AVERAGE_SHARES_UNAVAILABLE"]
     for quarter in parent["quarters_used"]:
         pool = [r for r in rows if r.get("canonical_metric") == WEIGHTED_SHARES
                 and r.get("native_period_label") == quarter]
@@ -605,16 +705,21 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
 
     profit = pick(PARENT, {"ANNUAL", "TTM", "SINGLE_QUARTER", "YEAR_TO_DATE"})
     annual = pick(PARENT, {"ANNUAL"})
-    ttm = derive_parent_ttm(candidates, entity=entity, session=session, rights=rights, surface=surface)
+    ttm = (pick(PARENT, {"TTM"}) if any((r.get("source_lineage") or {}).get("provider") == "VietstockOwner"
+                                     for r in candidates) else
+           derive_parent_ttm(candidates, entity=entity, session=session, rights=rights, surface=surface))
     weighted = weighted_average_ttm(candidates, ttm, session=session, rights=rights, surface=surface)
-    equity = pick({"shareholders_equity", "total_equity"}, {"POINT_IN_TIME_BALANCE_SHEET"})
+    equity = pick({"parent_equity"}, {"POINT_IN_TIME_BALANCE_SHEET"})
+    parent_equity = equity[0] is not None
+    if not parent_equity:
+        equity = pick({"shareholders_equity", "total_equity"}, {"POINT_IN_TIME_BALANCE_SHEET"})
     revenue = pick({"revenue"}, {"ANNUAL", "TTM", "SINGLE_QUARTER", "YEAR_TO_DATE"})
     op = pick({"operating_profit"}, {"ANNUAL", "TTM", "SINGLE_QUARTER", "YEAR_TO_DATE"})
     da = pick({"depreciation_and_amortization"}, {"ANNUAL", "TTM", "SINGLE_QUARTER", "YEAR_TO_DATE"})
     # Negative expense signs cannot be silently treated as a positive add-back.
     if da[0] is not None and da[0]["value"] < 0:
         da = None, ["PROVIDER_D_AND_A_ADD_BACK_SIGN_UNRESOLVED"]
-    debt = pick({"total_interest_bearing_debt"}, {"POINT_IN_TIME_BALANCE_SHEET"})
+    debt = pick({"total_interest_bearing_debt", "borrowings_and_finance_leases"}, {"POINT_IN_TIME_BALANCE_SHEET"})
     cash = pick({"cash_and_cash_equivalents"}, {"POINT_IN_TIME_BALANCE_SHEET"})
     assets = pick({"total_assets"}, {"POINT_IN_TIME_BALANCE_SHEET"})
     share_ok = (share.get("research_proxy_eligible") or share.get("authoritative_current_market_cap_eligible")) and (
@@ -675,15 +780,31 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
                         share_basis=share.get("authority"), share_basis_date=share.get("observation_date"),
                         source_fact_refs=[ref for r in values for ref in r["source_fact_refs"]],
                         rights_grant_ids=sorted({gid for r in values for gid in r["rights_grant_ids"]}))
+            if first["provider"] == "VietstockOwner":
+                item["labels"].append("PROVIDER_RESEARCH_V_OWNER")
+                item["limitations"].append("PROVIDER_RESEARCH_V_OWNER")
+                item["knowledge_clock"] = "VENDOR_DATES_ONLY_NOT_PIT"
+                if name == "P/E_TTM":
+                    item["calculation_basis"] = item["formula"] = "current_market_cap / retained_TTM_parent_profit"
+                if name == "EV":
+                    item["calculation_basis"] = item["formula"] = "current_market_cap + borrowings_and_finance_leases - cash"
+                    item["labels"].append("BORROWINGS_INCLUDE_FINANCE_LEASES")
             if name.startswith("P/E"):
                 item.update(earnings_attribution="PARENT_ATTRIBUTABLE", headline_pe_policy="OWNER_DECISION_D3_20261129",
                             display_label="P/E parent profit (" + first["reporting_period"] + "; PROVIDER_RESEARCH)")
-            if name in {"P/B", "BVPS"}:
+            if name in {"P/B", "BVPS"} and parent_equity:
+                item["equity_definition"] = "PARENT_EQUITY_EXCLUDES_NCI"
+            if name in {"P/B", "BVPS"} and not parent_equity:
                 item["equity_definition"] = "TOTAL_OWNERS_EQUITY_AS_REPORTED_INCLUDES_NCI_WHERE_PRESENT"
                 item["labels"].append("NCI_NOT_DEDUCTED")
                 item["limitations"].append("NCI_NOT_DEDUCTED")
             if any(ref.get("component_fact_refs") for r in values for ref in r["source_fact_refs"]):
                 item["labels"].append("TOTAL_DEBT_RETAINED_COMPONENTS_RECONCILED")
+        if (name.startswith("P/E") and errors == ["NONPOSITIVE_DENOMINATOR_NOT_MEANINGFUL"]
+                and values and values[0]["provider"] == "VietstockOwner"):
+            item.update(status="PE_NOT_MEANINGFUL", provider="VietstockOwner",
+                        labels=[*LABELS, "PROVIDER_RESEARCH_V_OWNER"],
+                        knowledge_clock="VENDOR_DATES_ONLY_NOT_PIT", rights_grant_ids=[OWNER_GRANT])
         result[name] = item
         return item
 
@@ -732,10 +853,24 @@ def legacy_sector_ttm_na(name, existing, entity):
 
 def apply(methods: dict, **kwargs) -> None:
     """Qualified official and D2 outcomes, including nonmeaningful earnings, win."""
-    for name, candidate in evaluate(**kwargs).items():
+    owner_rows = [r for r in kwargs.get("rows", ()) if (r.get("source_lineage") or {}).get("provider") == "VietstockOwner"]
+    legacy_rows = [r for r in kwargs.get("rows", ()) if (r.get("source_lineage") or {}).get("provider") != "VietstockOwner"]
+    candidates = evaluate(**{**kwargs, "rows": legacy_rows})
+    if owner_rows:
+        for name, candidate in evaluate(**{**kwargs, "rows": owner_rows}).items():
+            if candidate["status"] in {"RESEARCH_USABLE", "PE_NOT_MEANINGFUL"}:
+                candidates[name] = candidate
+    for name, candidate in candidates.items():
         existing = methods.get(name) or {}
         sector_ttm = legacy_sector_ttm_na(name, existing, kwargs.get("entity"))
-        if existing.get("status") in {"READY", "RESEARCH_USABLE", "PE_NOT_MEANINGFUL", "NOT_APPLICABLE"} and not sector_ttm:
+        if (candidate.get("provider") == "VietstockOwner" and name in {"P/B", "BVPS"}
+                and kwargs.get("entity") in FINANCIAL
+                and existing.get("status") == "NOT_APPLICABLE" and not existing.get("tier")
+                and existing.get("blocker_reason_codes") == ["SECTOR_ENTITY_METHOD_NOT_SUPPORTED"]):
+            sector_ttm = True
+        owner_supersedes = (candidate.get("provider") == "VietstockOwner"
+                            and existing.get("tier") == TIER and existing.get("provider") != "VietstockOwner")
+        if existing.get("status") in {"READY", "RESEARCH_USABLE", "PE_NOT_MEANINGFUL", "NOT_APPLICABLE"} and not sector_ttm and not owner_supersedes:
             continue
         if (kwargs.get("entity") in {"corporate", *FINANCIAL}
                 and "ENTITY_CLASS_UNRESOLVED" in (existing.get("blocker_reason_codes") or [])):
@@ -744,7 +879,7 @@ def apply(methods: dict, **kwargs) -> None:
             existing = {**existing, "blocker_reason_codes": [c for c in existing["blocker_reason_codes"]
                                                            if c != "ENTITY_CLASS_UNRESOLVED"]}
             methods[name] = existing
-        if not existing or name in NEW_METRICS or candidate["status"] == "RESEARCH_USABLE" or sector_ttm:
+        if not existing or name in NEW_METRICS or candidate["status"] in {"RESEARCH_USABLE", "PE_NOT_MEANINGFUL"} or sector_ttm:
             methods[name] = candidate
         elif any(code in {
                 "PROVIDER_RESEARCH_NOT_AUTHORIZED_FOR_ABSOLUTE_VALUATION_INPUTS",

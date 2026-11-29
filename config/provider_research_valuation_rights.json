@@ -91,7 +91,11 @@
         "depreciation_and_amortization",
         "total_interest_bearing_debt",
         "cash_and_cash_equivalents",
-        "total_assets"
+        "total_assets",
+        "parent_equity",
+        "profit_before_tax",
+        "operating_cash_flow",
+        "borrowings_and_finance_leases"
       ],
       "status": "REVIEWED_ALLOWED",
       "derived_research": true,

@@ -339,6 +339,7 @@ def build_evaluated_valuation_artifact(
     entity_applicability_artifact: Mapping[str, Any] | None = None,
     semantic_rows: Sequence[Mapping[str, Any]] | None = None,
     decision_session: str | None = None,
+    vietstock_owner_retained_root: Path | None = None,
     official_financial_facts: Sequence[Mapping[str, Any]] | None = None,
     include_metric_research: bool = False,
     divergence_financial_materialization: Mapping[str, Any] | None = None,
@@ -369,7 +370,8 @@ def build_evaluated_valuation_artifact(
     from stocklookup_core.valuation import provider_research_valuation as provider_valuation
     equity_by_ticker: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     provider_rows_by_ticker: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
-    for row in semantic_rows or ():
+    owner_rows = provider_valuation.load_owner_rows(retained_root=vietstock_owner_retained_root)
+    for row in [*(semantic_rows or ()), *owner_rows]:
         if provider_valuation.retain_candidate(row):
             provider_rows_by_ticker[str(row.get("ticker"))].append(row)
         if (row.get("canonical_metric") == "shareholders_equity"

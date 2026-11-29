@@ -22,7 +22,7 @@ OWNER_RESTRICTION = "Owner personal research; no public redistribution; no raw-f
 
 def owner_finance_provider(value: Any) -> bool:
     return isinstance(value, str) and value.upper().replace(" ", "_") in {
-        "VIETSTOCK", "VIETSTOCK_FINANCE_STANDARD", "VIETSTOCK_FINANCE"}
+        "VIETSTOCK", "VIETSTOCKOWNER", "VIETSTOCK_FINANCE_STANDARD", "VIETSTOCK_FINANCE"}
 
 
 def owner_research_labels() -> dict[str, Any]:
