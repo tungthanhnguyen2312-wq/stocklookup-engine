@@ -255,7 +255,8 @@ def plan_copy_artifacts() -> list[str]:
         source, target = BACKEND_ROOT / relative, WEB_ROOT / relative
         if not source.exists():
             continue
-        if target.exists() and target.read_text(encoding="utf-8-sig") == public_artifact_content(source):
+        safe = public_artifact_bytes(source)
+        if target.exists() and target.read_bytes() == safe:
             continue
         planned.append(relative)
     return planned
@@ -294,6 +295,17 @@ def public_artifact_content(source: Path) -> str:
     raise ValueError("PUBLIC_ASSET_RIGHTS_PROJECTION_UNSUPPORTED:" + source.name)
 
 
+def public_artifact_bytes(source: Path) -> bytes:
+    """Apply source withholding before surface projection can remove provenance."""
+    from stocklookup_core.acquisition.vietstock_policy import publication_bytes
+
+    raw = source.read_bytes()
+    safe = publication_bytes(raw, source.suffix)
+    if safe != raw:
+        return safe
+    return publication_bytes(public_artifact_content(source).encode("utf-8"), source.suffix)
+
+
 def copy_public_artifacts() -> list[str]:
     """Apply: actually copy the artifacts computed by plan_copy_artifacts(). LIVE only."""
     copied: list[str] = []
@@ -302,8 +314,12 @@ def copy_public_artifacts() -> list[str]:
         if not source.exists():
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
-        if write_if_changed(target, public_artifact_content(source)):
-            copied.append(relative)
+        validator = validate_json_file if relative.endswith(".json") else None
+        safe = public_artifact_bytes(source)
+        if target.exists() and target.read_bytes() == safe:
+            continue
+        atomic_write_file(target, safe, validator=validator)
+        copied.append(relative)
     log(f"Đã copy {len(copied)} artifact từ backend: {', '.join(copied) or '(không đổi)'}")
     return copied
 
@@ -697,9 +713,11 @@ def screener_fallback_content(rows: list[dict[str, str]], breadth: list[dict[str
 def file_entry(relative: str) -> dict[str, object]:
     path = source_root(relative) / relative
     stat = path.stat()
-    content = public_artifact_content(path).encode("utf-8") if relative in COPY_ARTIFACTS else path.read_bytes()
+    from stocklookup_core.acquisition.vietstock_policy import publication_bytes
+    safe = (public_artifact_bytes(path) if relative in COPY_ARTIFACTS
+            else publication_bytes(path.read_bytes(), path.suffix))
     return {
-        "sha256": hashlib.sha256(content).hexdigest(), "size": len(content),
+        "sha256": hashlib.sha256(safe).hexdigest(), "size": len(safe),
         "mtime": datetime.fromtimestamp(stat.st_mtime, VN_TZ).isoformat(timespec="seconds"),
     }
 
@@ -817,7 +835,8 @@ def compute_manifest(rows: list[dict[str, str]], breadth: list[dict[str, str]],
     }
     if bundle_path.exists():
         try:
-            b_data = json.loads(bundle_path.read_text(encoding="utf-8"))
+            from stocklookup_core.acquisition.vietstock_policy import publication_bytes
+            b_data = json.loads(publication_bytes(bundle_path.read_bytes(), ".json"))
             if isinstance(b_data, dict):
                 prov = b_data.get("price_basis_provenance")
                 if isinstance(prov, dict):
@@ -1338,6 +1357,16 @@ def main() -> int:
         whitelist = dashboard_session_companions.extend_whitelist(
             whitelist, companion_plan, web_root=WEB_ROOT, require_exist=not companion_plan.omitted,
         )
+        # Final egress includes already-present presentation artifacts and trusted
+        # subsets, not only the files copied by this invocation.
+        from stocklookup_core.acquisition.vietstock_policy import publication_bytes
+        for relative in whitelist:
+            public_copy = WEB_ROOT / relative
+            if public_copy.is_file() and public_copy.suffix in {".json", ".js", ".md"}:
+                raw = public_copy.read_bytes()
+                safe = publication_bytes(raw, public_copy.suffix)
+                if safe != raw:
+                    atomic_write_file(public_copy, safe)
     except (OSError, ValueError, json.JSONDecodeError, csv.Error,
             dashboard_session_companions.DashboardSessionCompanionError) as exc:
         return fail(str(exc))

@@ -127,12 +127,14 @@ def load_vnindex(conn):
 def load_news(per_region):
     """Chỉ lấy TIÊU ĐỀ (summary tốn token mà nhiễu), mới nhất mỗi khu vực."""
     news = pd.read_csv(NEWS_LATEST_PATH)
+    from stocklookup_core.acquisition.vietstock_policy import filter_news_frame, REASON
+    news = filter_news_frame(news)
     parts = []
     for region in ("world", "vn"):
         sub = news[news["region"] == region].head(per_region)
         lines = [f"- [{r.source}] {r.title}" for r in sub.itertuples()]
         parts.append(f"### Tin {region} ({len(lines)} tiêu đề mới nhất)\n" + "\n".join(lines))
-    return "\n\n".join(parts)
+    return "\n\n".join(parts) + f"\nRestricted source: UNAVAILABLE ({REASON})."
 
 def build_payload(top_n, news_n):
     """Đóng gói toàn bộ bối cảnh thành 1 chuỗi CSV/text ~6-9K token."""

@@ -11,6 +11,16 @@ delegated task. The offline TTM follow-up keeps failed later parent vintages in 
 valuation input path and preserves official/D2 precedence; no new stage or launch route.
 Its retained-input replay is not new Daily coverage; capacity integration remains pending.
 
+Vietstock collection defaults OFF in DEV under the
+[stop contract](vietstock_automated_collection_stop_contract.md), pending guarded validation
+and native release. Canonical Owner Daily bypasses the legacy RSS steps; direct/legacy RSS
+and document adapters skip restricted requests, including redirects, with
+`VIETSTOCK_AUTOMATED_COLLECTION_DISABLED_TERMS_OF_USE`. Restricted news/public values
+remain `UNAVAILABLE`. Owner-account manually downloaded Finance inputs and their compact
+private structured-financial handoff remain allowed as attributed PROVIDER_RESEARCH;
+no raw-file or bulk-table export. Retained evidence is untouched and no provider is
+silently substituted. No new Daily stage or launch is introduced.
+
 Oct-7 release: K2 projects immutable annual baseline + qualified overlay. [Prior pairing](official_prior_period_pairing_daily_frozen_source_transition_v1_contract.md) loads qualified originals for new projections only; historical cards never vote. USD income stays currency-preserving (excluded from VND citations/valuation). Disposal/audited provisions follow [earnings contract](reported_earnings_component_context_contract.md) (descriptive flags, period, recurrence UNKNOWN, no normalized EPS; future runs only). CI, valuation, research, opportunity & K6 event context receive frozen/attempt binding; completed locks immutable; AI preserves citations/event identity; Dashboard manifests carry bindings. No production Daily/publish ([Offline proof](internal/CURRENT_OFFICIAL_EVIDENCE_PROJECTION_INTEGRATION_20261007.md)).
 
 Phase C (2026-10-06) preserves order/identities: streamed IID, writable binding spine, buffered UTF-8, velocity-only T0 hash projection, bounded record hashing/pretty-write, exact native immutable bytes. Resource measurements/limits: [ACTIVE_STATE](ACTIVE_STATE.md), [closeout](internal/PHASE_C_WHOLE_PIPELINE_RESOURCE_CLOSEOUT_20261006.md). No new child boundary, GC, Daily or threshold change.

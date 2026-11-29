@@ -9,7 +9,8 @@ from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from typing import Any, Mapping
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from stocklookup_core.acquisition.vietstock_policy import guarded_urlopen as urlopen, collection_disabled_reason, VietstockCollectionDisabled, unavailable_source
 
 import stocklookup_core.evidence.hnx_disclosure_feed_parser as feed_parser
 import stocklookup_core.evidence.official_document_store as store
@@ -79,11 +80,14 @@ def discover(feed_payload: bytes, registry: Mapping[str, Any]) -> list[dict[str,
 
 
 def _fetch(url: str, document_type: str, registry: Mapping[str, Any]) -> dict[str, Any]:
+    reason = collection_disabled_reason(url)
+    if reason: return {"state": "UNAVAILABLE", "reason": reason, "url": url, **unavailable_source()}
     decision=admit(SOURCE_ID, url, document_type, registry=registry)
     if decision["decision"] != ADMITTED: return {"state":"REFUSED", "reason":decision["reason"], "url":url}
     try:
         with urlopen(Request(url,headers={"Accept":"application/pdf,text/html;q=0.9", "User-Agent":"StockLookup-HNX-Filing-Scaleout/1.0"}), timeout=15) as response:
             data=response.read(); status=response.status; content_type=response.headers.get_content_type(); final_url=response.geturl()
+    except VietstockCollectionDisabled as exc: return {"state": "UNAVAILABLE", "reason": str(exc), "url": url, **unavailable_source()}
     except Exception as exc: return {"state":"FAILED", "reason":type(exc).__name__, "url":url}
     if not 200 <= status < 300: return {"state":"HTTP_ERROR", "http_status":status, "url":url}
     if not data or content_type not in {"application/pdf","text/html","application/octet-stream"}: return {"state":"INVALID_CONTENT", "content_type":content_type, "url":url}

@@ -7,8 +7,11 @@ This is supplied activation state, not a fresh Daily coverage measurement.
 The 2026-11-27 P/E measurement is **0/1,683**; do not mix its date with the activation.
 Dashboard truthfulness fix is live (Dashboard PR #42). SSI/EVF/PAN Decision 2 runner
 and admission fixes released (#304, #306); qualified-proof admission is next.
-VCI/KBS derived metrics are allowed privately; public Dashboard stays status-only.
-Vietstock automated/derived use is denied; automated collection is being disabled.
+D3 is live per the HL: VCI/KBS derived metrics allowed privately; public Dashboard status-only.
+Vietstock V-AUTO stays default OFF. V-OWNER manually downloaded Finance files and
+structured imports are allowed privately as attributed PROVIDER_RESEARCH; raw/bulk
+exports and public values remain denied. DEV integration validation/native release are pending
+([contract](vietstock_automated_collection_stop_contract.md)).
 
 ## 0. Navigation
 
@@ -91,6 +94,12 @@ See [capture](prospective_pit_capture_completeness_contract.md) and
 and matching names. First capture does not establish RAW, CA or PIT. Without T0, native
 T0 volume and leakage evaluation remain unavailable, not vacuously passing.
 
+The Owner's final 2026-11-29 decision keeps the Vnstock runtime **RETIRED**;
+no reopening is pending. The three source directions are Vietstock Finance via the
+Owner's paid account (V-OWNER) for structured financials, issuer original BCTC for
+the Official 9M bridge, and DNSE/Livespeed for market data. This direction preserves
+the private-use, official qualification and market-source contracts below.
+
 ## 4. Product work in progress
 
 - D3: three use tiers in [AUTHORITY](AUTHORITY.md); provider Current Research extends beyond
@@ -98,6 +107,8 @@ T0 volume and leakage evaluation remain unavailable, not vacuously passing.
   VCI/KBS private derived metrics are allowed under the HL's bounded scope; public provider
   values remain withheld. KBS terms remain UNVERIFIED in the supplied rights review.
   DEV grants/public filters and the D3 capacity compatibility chain are encoded.
+  Vietstock V-OWNER/V-AUTO compatibility now follows the PE-unblock successor at
+  #310 (`d2089f93`), with exact post-PE archives and conserved E4 identity.
   The [P/E-unblock follow-up](internal/PE_UNBLOCK_20261129.md) bridges the already-pinned
   VCI balance-sheet monetary proof and retained acquisition timestamp: 27/11 private P/B
   research coverage 6 -> 327, BVPS 0 -> 415; exact borrowing-operand lineage repair
@@ -132,8 +143,12 @@ T0 volume and leakage evaluation remain unavailable, not vacuously passing.
 - Execution-grade liquidity, canonical participation/horizon and capital/risk bindings remain
   unavailable. Research posture is separate from real trading and execution authority.
 - Current provider research need not wait for historical PIT; only dependent uses withhold.
-- Vietstock automated acquisition/derived use is denied; collection is being disabled.
-  Retained evidence stays restricted. Retention is not distribution.
+- Vietstock V-AUTO collection remains OFF. V-OWNER Owner-account structured imports,
+  derived metrics and labeled figures are allowed locally and on private Consumer/AI
+  Handoff surfaces, with PROVIDER_RESEARCH tier and attribution. No raw/bulk export or
+  public values. Official issuer/exchange/VSDC/SSC sources remain independent.
+  DEV integration tests still require the canonical publisher/CIM environment; native
+  release is pending ([inventory](internal/VIETSTOCK_COLLECTION_STOP_20261129.md)).
 
 ## 6. HOST-LOCAL and HISTORICAL
 

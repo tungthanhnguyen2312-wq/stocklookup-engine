@@ -264,6 +264,70 @@ DUAL_READER_TTM_VALUATION_B_TRANSITION_MANIFEST = "tests/fixtures/dual_reader_tt
 DUAL_READER_TTM_VALUATION_B_SOURCES = ("ai_research_session_delivery.py",
     "stocklookup_core/valuation/current_research_valuation_context.py")
 
+VIETSTOCK_COLLECTION_STOP_MANIFEST = "tests/fixtures/vietstock_collection_stop_source_transition_v1.json"
+VIETSTOCK_COLLECTION_STOP_SOURCES = (
+    'ai_analyzer.py',
+    'config/provider_research_valuation_rights.json',
+    'dashboard_release_publisher.py',
+    'export_ai_bundle.py',
+    'news_sync.py',
+    'news_ticker_mapping.py',
+    'publish_dashboard.py',
+    'semantic_evidence_bridge.py',
+    'stock_analyzer.py',
+    'stocklookup_core/evidence/approved_issuer_ir_financial_evidence.py',
+    'stocklookup_core/evidence/bounded_official_route_evidence_enrichment.py',
+    'stocklookup_core/evidence/hnx_financial_filing_scaleout.py',
+    'stocklookup_core/evidence/hnx_official_issuer_profile_multi_gate.py',
+    'stocklookup_core/evidence/hose_source_surface_authority_qualification.py',
+    'stocklookup_core/evidence/official_document_acquisition.py',
+    'stocklookup_core/evidence/official_source_registry.py',
+    'stocklookup_core/evidence/official_source_route_coverage.py',
+    'stocklookup_core/research/ai_handoff_publication.py',
+    'stocklookup_core/valuation/provider_research_valuation.py',
+    'tools/run_liquidity_authority_closure.py',
+    'tools/run_official_issuer_disclosure_acquisition.py',
+    'tools/verify_retention_reader_transition.py',
+)
+
+
+def _vietstock_collection_stop_spec(root: Path) -> dict | None:
+    manifest = root / VIETSTOCK_COLLECTION_STOP_MANIFEST
+    if not manifest.is_file():
+        return None
+    spec = json.loads(manifest.read_bytes())
+    if (set(spec) != {"contract_version", "base_commit", "scope", "release_authority", "sources",
+                      "previous_e4_v2_digest", "active_e4_v2_digest"}
+            or spec.get("contract_version") != "vietstock_collection_stop_source_transition/v1"
+            or spec.get("base_commit") != "d2089f9399c89ec30ba2f4d38625b7aa6713d61c"
+            or spec.get("scope") != "V_AUTO_STOP_V_OWNER_PRIVATE_RESEARCH_NO_HISTORICAL_ADOPTION"
+            or spec.get("release_authority") != "NOT_GRANTED"
+            or spec.get("previous_e4_v2_digest") != "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+            or spec.get("active_e4_v2_digest") != "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+            or not isinstance(spec.get("sources"), dict) or tuple(spec["sources"]) != VIETSTOCK_COLLECTION_STOP_SOURCES):
+        raise ValueError("VIETSTOCK_COLLECTION_STOP_SOURCE_TRANSITION_SCOPE_INVALID")
+    return spec
+
+
+def _vietstock_collection_stop_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    if relative not in VIETSTOCK_COLLECTION_STOP_SOURCES:
+        return active
+    spec = _vietstock_collection_stop_spec(root)
+    if spec is None:
+        return active
+    row = spec["sources"][relative]
+    archive = "tests/fixtures/vietstock_collection_stop_v1_sources/" + relative.replace("/", "__") + ".txt"
+    if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row.get("archive") != archive:
+        raise ValueError("VIETSTOCK_COLLECTION_STOP_SOURCE_TRANSITION_SCOPE_INVALID")
+    prior = (root / archive).read_bytes().replace(b"\r\n", b"\n")
+    prior_sha = hashlib.sha256(prior).hexdigest()
+    active_sha = hashlib.sha256(active).hexdigest()
+    if (prior_sha != row["prior_sha256_lf"] or prior_sha == row["active_sha256_lf"]
+            or active_sha not in {prior_sha, row["active_sha256_lf"]}):
+        raise ValueError("VIETSTOCK_COLLECTION_STOP_SOURCE_TRANSITION_BINDING_INVALID")
+    return prior
+
+
 D3_PROVIDER_RIGHTS_MANIFEST = "tests/fixtures/d3_provider_rights_source_transition_v1.json"
 D3_PROVIDER_RIGHTS_SOURCES = (
     "ai_research_session_delivery.py", "canonical_daily_financial_v2_materialization.py",
@@ -348,6 +412,9 @@ def _pe_unblock_provider_ttm_prior_bytes(root: Path, relative: str, active: byte
     spec = _pe_unblock_provider_ttm_spec(root)
     if spec is None:
         return active
+    vietstock = _vietstock_collection_stop_spec(root) if relative in VIETSTOCK_COLLECTION_STOP_SOURCES else None
+    if vietstock and hashlib.sha256(active).hexdigest() == vietstock["sources"][relative]["active_sha256_lf"]:
+        active = _vietstock_collection_stop_prior_bytes(root, relative, active)
     row = spec["sources"][relative]
     archive = "tests/fixtures/pe_unblock_provider_ttm_v1_sources/" + relative.replace("/", "__") + ".txt"
     if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row.get("archive") != archive:
@@ -365,6 +432,9 @@ def _dual_reader_ttm_valuation_b_prior_bytes(root: Path, relative: str, active: 
     """Exact default-OFF B successor; peel before every historical layer on these files."""
     # Historical callers may already have peeled deeper predecessors. Only peel
     # D3 here when these are its exact active bytes; entrypoints validate live bytes.
+    vietstock = _vietstock_collection_stop_spec(root) if relative in VIETSTOCK_COLLECTION_STOP_SOURCES else None
+    if vietstock and hashlib.sha256(active).hexdigest() == vietstock["sources"][relative]["active_sha256_lf"]:
+        active = _vietstock_collection_stop_prior_bytes(root, relative, active)
     pe = _pe_unblock_provider_ttm_spec(root) if relative in PE_UNBLOCK_PROVIDER_TTM_SOURCES else None
     if pe and hashlib.sha256(active).hexdigest() == pe["sources"][relative]["active_sha256_lf"]:
         active = _pe_unblock_provider_ttm_prior_bytes(root, relative, active)
@@ -1988,6 +2058,7 @@ def _registry_daily_gate_prior_bytes(root: Path, relative: str, active: bytes) -
 def historical_bytes(root: Path, relative: str) -> bytes:
     """Verify both sides of an approved boundary before supplying legacy bytes."""
     content = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+    content = _vietstock_collection_stop_prior_bytes(root, relative, content)
     content = _pe_unblock_provider_ttm_prior_bytes(root, relative, content)
     content = _d3_provider_rights_prior_bytes(root, relative, content)
     content = _dual_reader_ttm_valuation_b_prior_bytes(root, relative, content)
@@ -2235,6 +2306,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if d3_rights is not None:
         for relative in D3_PROVIDER_RIGHTS_SOURCES:
             live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _vietstock_collection_stop_prior_bytes(root, relative, live)
             live = _pe_unblock_provider_ttm_prior_bytes(root, relative, live)
             if hashlib.sha256(live).hexdigest() != d3_rights["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("D3_PROVIDER_RIGHTS_SOURCE_TRANSITION_BINDING_INVALID")
@@ -2246,12 +2318,23 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if pe is not None:
         for relative in PE_UNBLOCK_PROVIDER_TTM_SOURCES:
             live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _vietstock_collection_stop_prior_bytes(root, relative, live)
             if hashlib.sha256(live).hexdigest() != pe["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("PE_UNBLOCK_PROVIDER_TTM_SOURCE_TRANSITION_BINDING_INVALID")
             _pe_unblock_provider_ttm_prior_bytes(root, relative, live)
         if pe["previous_e4_v2_digest"] != expected_execution:
             raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
         expected_execution = pe["active_e4_v2_digest"]
+    vietstock = _vietstock_collection_stop_spec(root)
+    if vietstock is not None:
+        for relative in VIETSTOCK_COLLECTION_STOP_SOURCES:
+            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            if hashlib.sha256(live).hexdigest() != vietstock["sources"][relative]["active_sha256_lf"]:
+                raise ValueError("VIETSTOCK_COLLECTION_STOP_SOURCE_TRANSITION_BINDING_INVALID")
+            _vietstock_collection_stop_prior_bytes(root, relative, live)
+        if vietstock["previous_e4_v2_digest"] != expected_execution:
+            raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
+        expected_execution = vietstock["active_e4_v2_digest"]
     if execution["code_digest"] != expected_execution or execution["code_digest"] == historical["code_digest"]:
         raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
     if spec["rejected_mixed_digest"] in {execution["code_digest"], historical["code_digest"]}:

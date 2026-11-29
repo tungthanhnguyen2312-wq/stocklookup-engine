@@ -17,6 +17,9 @@ from typing import Any, Mapping, Sequence
 from stocklookup_core.financial import monetary_basis_contract as basis
 from stocklookup_core.evidence.temporal_freshness import completed_quarter_lag
 from stocklookup_core.financial.operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
+from stocklookup_core.acquisition.vietstock_policy import (
+    contains_vietstock, unavailable_source, OWNER_GRANT, owner_finance_provider,
+)
 
 TIER = "PROVIDER_RESEARCH"
 CONTRACT = "provider_research_valuation/v1"
@@ -185,15 +188,15 @@ def rights_grant(row: Mapping[str, Any], rights: Mapping[str, Any],
                  surface: str = "LOCAL") -> tuple[str | None, str | None]:
     lineage = row.get("source_lineage") or {}
     provider = str(lineage.get("provider") or "")
-    # Existing closed source route must never be opened by a generic provider grant.
-    source = " ".join(str(row.get(k) or "") for k in ("provider", "source", "source_url", "rights_route"))
-    source += " " + " ".join(str(v) for v in lineage.values())
-    if "vietstock" in source.lower():
-        return None, "VIETSTOCK_VALUATION_USE_CLOSED_REMOTE_DISCLOSURE_NOT_ESTABLISHED"
+    owner_finance = owner_finance_provider(provider)
     if rights.get("schema") != RIGHTS_SCHEMA:
         return None, RIGHTS_BLOCKED
     for grant in rights.get("grants") or []:
-        if (grant.get("provider") == provider
+        matches = grant.get("provider") == provider
+        if contains_vietstock(row):
+            # Only the specific Owner-account grant can admit retained Finance fields.
+            matches = owner_finance and grant.get("grant_id") == OWNER_GRANT
+        if (matches
                 and ((grant.get("source_sha256") and grant.get("source_sha256") == lineage.get("source_sha256"))
                      or grant.get("source_scope") == "RETAINED_PROVIDER_SEMANTIC_FACTS")
                 and row.get("canonical_metric") in (grant.get("canonical_fields") or [])
@@ -796,6 +799,13 @@ def _status_metadata(key: str, value: Any) -> bool:
 def public_method(item: Mapping[str, Any], method_id: str = "", *, rights=None) -> dict:
     """Fail closed for legacy or D3 derived values, including official/price mixes."""
     rights = load_rights() if rights is None else rights
+    ids = item.get("rights_grant_ids") or []
+    if item.get("distribution_status") == "DENY" or contains_vietstock(item) or any(
+            g.get("grant_id") in ids and (g.get("surfaces") or {}).get(PUBLIC_SURFACE) == "DENY"
+            for g in rights.get("grants") or []):
+        # DENY is stricter than D3 STATUS_ONLY: no retained freshness/operand numbers.
+        return {**unavailable_source(), "distribution_surface": PUBLIC_SURFACE,
+                "distribution_status": "DENY", "value": None}
     provider = item.get("tier") == TIER
     official = not provider and (item.get("tier") == "QUALIFIED_OFFICIAL"
         or item.get("denominator_authority") == "QUALIFIED_OFFICIAL"
@@ -890,7 +900,7 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
             else:
                 result[key] = project_surface(value, surface, rights=rights,
                                               _valuation=restricted, _key=key)
-        if _valuation:
+        if _valuation and not all(isinstance(value, Mapping) for value in payload.values()):
             result.update(distribution_surface=surface, distribution_status="STATUS_ONLY",
                           distribution_reason="PUBLIC_VALUATION_INPUT_RIGHTS_UNVERIFIED")
         return result

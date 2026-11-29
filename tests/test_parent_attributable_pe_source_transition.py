@@ -66,9 +66,12 @@ def test_vsdc_valuation_parent_pe_successor_binds_and_rejects_tampering(tmp_path
         VSDC_VALUATION_PARENT_PE_SUCCESSOR_MANIFEST,
         VSDC_VALUATION_PARENT_PE_SUCCESSOR_SOURCE,
         _vsdc_valuation_parent_pe_successor_prior_bytes,
+        _dual_reader_ttm_valuation_b_prior_bytes,
     )
     spec = json.loads((ROOT / VSDC_VALUATION_PARENT_PE_SUCCESSOR_MANIFEST).read_bytes())
     live = (ROOT / VSDC_VALUATION_PARENT_PE_SUCCESSOR_SOURCE).read_bytes().replace(b"\r\n", b"\n")
+    # This test binds the VSDC boundary after the later D3/B successors are peeled.
+    live = _dual_reader_ttm_valuation_b_prior_bytes(ROOT, VSDC_VALUATION_PARENT_PE_SUCCESSOR_SOURCE, live)
     e31 = subprocess.check_output(
         ["git", "show", spec["base_commit"] + ":" + VSDC_VALUATION_PARENT_PE_SUCCESSOR_SOURCE], cwd=ROOT
     ).replace(b"\r\n", b"\n")

@@ -877,7 +877,18 @@ def test_real_vietstock_ai_research_accepts_bounded_questions():
     packet = build_structured_financial_research(path)
     assert packet["input_sha256"] == "66112662d2423c5e7a244b796c5bd007e1455b0a26738f264d39e1072525f854"
     assert packet["input_sha256"] == hashlib.sha256(path.read_bytes()).hexdigest()
-    assert packet["research_identity"] == "structured_financial_research:75a5ff600f3204354dd60df83b7dcd1c51015ef318d00dbeca82f0986b4b3bad"
+    from stocklookup_core.acquisition.vietstock_policy import owner_research_labels
+    from stocklookup_core.evidence.field_identity import stable_id
+    labels = owner_research_labels()
+    assert all(packet[key] == value for key, value in labels.items())
+    # The new identity binds the private-use labels; all prior research bytes
+    # apart from these labels/identity still reproduce the retained regression.
+    prior_body = {key: value for key, value in packet.items()
+                  if key not in labels and key != "research_identity"}
+    prior_body["attribution"] = "SOURCE_ATTRIBUTED"
+    assert stable_id(prior_body) == "75a5ff600f3204354dd60df83b7dcd1c51015ef318d00dbeca82f0986b4b3bad"
+    assert packet["research_identity"] == "structured_financial_research:" + stable_id(
+        {key: value for key, value in packet.items() if key != "research_identity"})
     assert packet["coverage"]["issuer_count"] == 13
     assert packet["coverage"]["issuer_period_metric_records"] == 2282
     assert packet["coverage"]["current_research_usable"] == 1542

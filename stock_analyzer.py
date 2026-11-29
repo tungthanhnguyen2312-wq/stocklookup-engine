@@ -665,6 +665,9 @@ class DataHub:
                 df = load_snapshot(self.FILES["snapshot"], self.FILES["db"])
             elif name in ("breadth", "macro", "news", "signals") and self.path_ok(name):
                 df = pd.read_csv(self.FILES[name])
+                if name == "news":
+                    from stocklookup_core.acquisition.vietstock_policy import filter_news_frame
+                    df = filter_news_frame(df)
         except Exception as e:
             log(f"[CẢNH BÁO] Nạp nguồn '{name}' lỗi ({type(e).__name__}) — coi như thiếu.")
             df = None

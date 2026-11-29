@@ -67,17 +67,37 @@ def test_rights_exact_fields_and_distribution_required(grant_change):
     assert all(item["value"] is None for item in d3.evaluate(**args).values())
 
 
-def test_hl_grants_are_surface_scoped_and_vietstock_stays_closed_even_with_a_grant():
-    grants = d3.load_rights()["grants"]
-    assert {g["provider"] for g in grants if g["status"] == "REVIEWED_ALLOWED"} == {"VCI", "KBS"}
+@pytest.mark.parametrize("provider", ["Vietstock", "VIETSTOCK_FINANCE_STANDARD", "Vietstock Finance Standard"])
+def test_owner_vietstock_grant_allows_private_research_and_denies_public_values(provider):
+    from stocklookup_core.acquisition.vietstock_policy import OWNER_GRANT, OWNER_ATTRIBUTION
+    rights = d3.load_rights()
+    grants = rights["grants"]
+    assert {g["provider"] for g in grants if g["status"] == "REVIEWED_ALLOWED"} == {"VCI", "KBS", "Vietstock"}
     assert all(g["surfaces"][d3.PUBLIC_SURFACE] != "ALLOWED" for g in grants)
+    grant = next(g for g in grants if g["grant_id"] == OWNER_GRANT)
+    assert grant["rights_verification"] == "OWNER_CONFIRMED_PAID_ACCOUNT_PERSONAL_RESEARCH"
+    assert grant["surfaces"][d3.PUBLIC_SURFACE] == "DENY"
     args = case()
-    args["rights"]["grants"][0]["provider"] = "Vietstock Finance Standard"
+    args["rights"] = rights
     for row in args["rows"]:
-        row["source_lineage"]["provider"] = "Vietstock Finance Standard"
-    result = d3.evaluate(**args)
-    assert all(item["value"] is None for item in result.values())
-    assert "VIETSTOCK_VALUATION_USE_CLOSED_REMOTE_DISCLOSURE_NOT_ESTABLISHED" in result["EPS"]["blocker_reason_codes"]
+        row["source_lineage"]["provider"] = provider
+    for surface in d3.PRIVATE_SURFACES:
+        result = d3.evaluate(**args, surface=surface)
+        assert result["EPS"]["value"] == 10
+        assert result["EPS"]["tier"] == "PROVIDER_RESEARCH"
+        assert result["EPS"]["attribution"] == OWNER_ATTRIBUTION
+        assert result["EPS"]["rights_grant_ids"] == [OWNER_GRANT]
+    assert all(item["value"] is None for item in d3.evaluate(**args, surface=d3.PUBLIC_SURFACE).values())
+    public = d3.project_surface(result)
+    for item in public.values():
+        assert item.get("value") is None
+        if item.get("distribution_status") == "DENY":
+            assert item["availability"] == "UNAVAILABLE"
+            assert "freshness" not in item and "source_fact_refs" not in item
+    assert d3.project_surface(public) == public
+    # An unrelated grant cannot open Vietstock or a news source.
+    args["rights"] = case()["rights"]
+    assert all(item["value"] is None for item in d3.evaluate(**args).values())
 
 
 @pytest.mark.parametrize("entity", ["bank", "securities", "finance_company", "insurance"])

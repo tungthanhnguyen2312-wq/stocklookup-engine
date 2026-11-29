@@ -16,6 +16,7 @@ from urllib.parse import urlsplit, urlunsplit
 
 try:
     from stocklookup_core.evidence.source_schema_guards import guard_alias_columns
+    from stocklookup_core.acquisition.vietstock_policy import contains_vietstock, unavailable_source
 except ModuleNotFoundError as exc:  # Loaded directly by AI ANALYZE via file location.
     if exc.name != "stocklookup_core":
         raise
@@ -24,6 +25,7 @@ except ModuleNotFoundError as exc:  # Loaded directly by AI ANALYZE via file loc
     sys.path.insert(0, _checkout_import_path)
     try:
         from stocklookup_core.evidence.source_schema_guards import guard_alias_columns
+        from stocklookup_core.acquisition.vietstock_policy import contains_vietstock, unavailable_source
     finally:
         sys.path.remove(_checkout_import_path)
 
@@ -178,6 +180,8 @@ def map_article(
     auto_accept_confidence: float = 0.90,
     candidate_confidence: float = 0.70,
 ) -> dict[str, list[dict[str, Any]]]:
+    if contains_vietstock(article):
+        return {"accepted": [], "candidates": []}
     raw_text = " ".join(str(article.get(field) or "") for field in ("title", "summary"))
     text = normalize_text(raw_text)
     published = _parse_datetime(article.get("published_utc"))
@@ -224,7 +228,7 @@ def map_articles(
 ) -> dict[str, list[dict[str, Any]]]:
     accepted: list[dict[str, Any]] = []
     candidates: list[dict[str, Any]] = []
-    for article in deduplicate_articles(articles):
+    for article in deduplicate_articles(article for article in articles if not contains_vietstock(article)):
         result = map_article(article, registry, **kwargs)
         accepted.extend(result["accepted"])
         candidates.extend(result["candidates"])
@@ -246,7 +250,7 @@ def summarize_news(
     settings = config or load_config()
     now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
     cutoff = now - timedelta(days=int(settings["lookback_days"]))
-    deduplicated = deduplicate_articles(articles)
+    deduplicated = deduplicate_articles(article for article in articles if not contains_vietstock(article))
     recent = [
         article for article in deduplicated
         if (published := _parse_datetime(article.get("published_utc"))) is not None and published >= cutoff
@@ -295,4 +299,5 @@ def summarize_news(
         "market_items": market_items[:max_fallback],
         "latest_published_utc": company_items[0].get("published_utc") if company_items else None,
         "mapping_version": settings["mapping_version"],
+        "restricted_source_status": unavailable_source(),
     }
