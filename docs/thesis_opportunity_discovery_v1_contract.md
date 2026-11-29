@@ -88,5 +88,5 @@ Native local checkpoint `53b4a21c385950a8f0a5e4d3f7d8acd0999c8a77`
   `restated_period_column_disagrees` for about 1,040–1,100 issuers, which breaks every Q3→Q4→Q1 run.
   Resolving this needs provider-structure forensics or re-acquisition. Evidence:
   `operations-review/kbs-quarterly-financial-lookback-and-semantic-retention-v1-20260828/raw/`.
-- Live use needs the stacked financial-research lineage released into Daily. Push, merge and
-  release stay behind Owner gates.
+- Live use needs the stacked financial-research lineage released into Daily. The HL decides push, merge and
+  release under the standing delegation and [AI_RULES](AI_RULES.md) safety conditions.

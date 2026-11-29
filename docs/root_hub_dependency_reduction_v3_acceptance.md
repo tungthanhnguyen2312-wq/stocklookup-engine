@@ -63,5 +63,5 @@ core-to-root pairs; the one partial case (`multi_period_financial_panel`) needs 
 
 Admitted at the exact starting HEAD `d53999b` before any source edit (owner-approved
 `--owner-override` admission). Local closeout checkpoint
-`45af8fcb67fccf04b3f322d400afc8f2793a98bb`: `LOCAL_IMPLEMENTATION_COMPLETE_NOT_PROMOTED`. Hosted Linux CI and the Owner merge decision remain release
-gates; no successor is admitted.
+`45af8fcb67fccf04b3f322d400afc8f2793a98bb`: `LOCAL_IMPLEMENTATION_COMPLETE_NOT_PROMOTED`. Hosted Linux CI and HL exact-head merge review under the standing delegation remain release
+gates ([AI_RULES](AI_RULES.md)); this historical acceptance admits no successor.

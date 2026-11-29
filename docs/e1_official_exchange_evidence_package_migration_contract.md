@@ -59,7 +59,7 @@ carried. The debt is carried, not approved. No new cycle, unresolved or unsuppor
 ## Acceptance
 
 Local implementation checkpoint `fbee4265a559255a7d91e707ccb8344928660288`; native disposition
-`LOCAL_IMPLEMENTATION_COMPLETE_NOT_PROMOTED`. Owner review/push/PR is the next gate; no E2.
+`LOCAL_IMPLEMENTATION_COMPLETE_NOT_PROMOTED`. HL review/push/PR follows the standing delegation and [AI_RULES](AI_RULES.md) safety gates; this historical checkpoint did not admit E2.
 [Retained acceptance](internal/E1_LOCAL_ACCEPTANCE_20261011.md).
 
 ## Verified release

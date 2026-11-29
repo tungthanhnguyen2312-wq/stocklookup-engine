@@ -29,4 +29,4 @@ historical conservation, layout/native-roadmap and relevant CI tests govern deli
 Normal commits, feature push and a PR explicitly dependent on PR180 authorized.
 No merge, deployment, production DB/runtime/publication writes, sealed-session
 rewrite, Daily, source/authority promotion, new provider, generic OCR or successor.
-Authority effect NONE; Owner controls source release and any future D-1 amendment.
+Authority effect NONE. The historical task stopped locally; current source release and future D-1 contract/code amendments are HL decisions under [AI_RULES](AI_RULES.md), with unchanged evidence, CI, capacity/frozen-identity and Owner-reserved risk/access gates.

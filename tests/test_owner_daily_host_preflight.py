@@ -16,8 +16,86 @@ from tools import run_owner_daily as owner
 GIB = preflight.GIB
 
 
+def _before_governance_rebaseline(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop("governance_rebaseline_corrective")
+    prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
+    assert corrective["added_source_paths"] == []
+    return prior, corrective
+
+
+def _before_governance_rebaseline_raw(raw):
+    receipt = json.loads(raw)
+    if "governance_rebaseline_corrective" not in receipt:
+        return raw
+    prior, corrective = _before_governance_rebaseline(receipt)
+    assert list(receipt)[-1] == "governance_rebaseline_corrective"
+    eol = b"\r\n" if b"\r\n" in raw else b"\n"
+    marker = b"," + eol + b'  "governance_rebaseline_corrective": '
+    assert raw.count(marker) == 1
+    peeled = raw[:raw.index(marker)] + eol + b"}" + eol
+    for path, digest in corrective["prior_source_sha256_lf"].items():
+        active_pin = eol + f'    "{path}": "{corrective["active_source_sha256_lf"][path]}"'.encode("ascii")
+        prior_pin = eol + f'    "{path}": "{digest}"'.encode("ascii")
+        assert peeled.count(active_pin) == 1
+        peeled = peeled.replace(active_pin, prior_pin, 1)
+    assert json.loads(peeled) == prior
+    return peeled
+
+
+def test_governance_rebaseline_capacity_exact_chain_and_history():
+    from tools.qualify_e4_infrastructure import source_identity
+
+    root = preflight.ROOT
+    relative = "config/owner_daily_capacity_qualification.json"
+    raw = (root / relative).read_bytes()
+    receipt = json.loads(raw)
+    prior, corrective = _before_governance_rebaseline(receipt)
+    assert list(receipt)[-2:] == ["d2_admission_fixes_corrective", "governance_rebaseline_corrective"]
+    assert corrective["base_commit"] == "40789bde40b08dba948f11f3eb377689c0185c9a"
+    assert corrective["predecessor_corrective"] == "d2_admission_fixes_corrective"
+    assert list(corrective) == list(prior["valuation_b_activation_corrective"])
+    assert corrective["scope"] == "GOVERNANCE_REBASELINE_DEPENDENCY_COMPATIBILITY_PIN_UPDATE_ONLY"
+    changed = ["constraints.txt", "requirements-test.txt"]
+    assert corrective["changed_source_paths"] == changed
+    assert corrective["added_source_paths"] == []
+    assert corrective["source_transition"] is None
+    assert corrective["new_capacity_measurement"] is corrective["whole_daily_requalification"] is False
+    assert corrective["release_authority"] == "NOT_GRANTED"
+    assert corrective["compatibility"] == (
+        "COMPATIBILITY pin update only. No new capacity measurement was performed. "
+        "Prior measured values, IID bounds, physical/commit limits, runtime safeguards, financial registry "
+        "selectors and E4 source identity are unchanged. Governance rebaseline D6 extraction/OCR test "
+        "dependency declarations only. No Daily launch or release authority is granted.")
+    base = subprocess.check_output(["git", "show", f"{corrective['base_commit']}:{relative}"], cwd=root)
+    assert prior == json.loads(base)
+    # Literal restoration protects every historical member, measurement, limit and selector.
+    assert _before_governance_rebaseline_raw(raw) == base
+    for eol in (b"\n", b"\r\n"):
+        assert _before_governance_rebaseline_raw(raw.replace(b"\r\n", b"\n").replace(b"\n", eol)) == (
+            base.replace(b"\r\n", b"\n").replace(b"\n", eol))
+    assert _before_governance_rebaseline_raw(base) == base
+    changed_names = set(subprocess.check_output(
+        ["git", "diff", "--name-only", corrective["base_commit"], "HEAD"], cwd=root, text=True).splitlines())
+    assert changed_names.intersection(prior["source_sha256"]) == set(changed)
+    assert set(corrective["prior_source_sha256_lf"]) == set(corrective["active_source_sha256_lf"]) == set(changed)
+    for path in changed:
+        old = subprocess.check_output(["git", "show", f"{corrective['base_commit']}:{path}"], cwd=root)
+        old_digest = hashlib.sha256(old.replace(b"\r\n", b"\n")).hexdigest()
+        active_digest = hashlib.sha256((root / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        assert corrective["prior_source_sha256_lf"][path] == prior["source_sha256"][path] == old_digest
+        assert corrective["active_source_sha256_lf"][path] == receipt["source_sha256"][path] == active_digest != old_digest
+    assert set(preflight.capacity_source_paths(root)) == set(prior["source_sha256"])
+    assert receipt["financial_registry_inputs"] == prior["financial_registry_inputs"]
+    assert corrective["e4_v2_code_digest"] == prior["d2_admission_fixes_corrective"]["e4_v2_code_digest"]
+    assert corrective["e4_v2_code_digest"] == source_identity(root, version="v2")["code_digest"]
+    assert preflight.capacity_qualification(root)["source_matches"] is True
+
+
 def _before_d2_admission_fixes(receipt):
     prior = copy.deepcopy(receipt)
+    if "governance_rebaseline_corrective" in prior:
+        prior, _ = _before_governance_rebaseline(prior)
     corrective = prior.pop("d2_admission_fixes_corrective")
     prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
     for relative in corrective["added_source_paths"]:
@@ -27,6 +105,7 @@ def _before_d2_admission_fixes(receipt):
 
 
 def _before_d2_admission_fixes_raw(raw):
+    raw = _before_governance_rebaseline_raw(raw)
     raw = raw.replace(b"\r\n", b"\n")
     receipt = json.loads(raw)
     if "d2_admission_fixes_corrective" not in receipt:
@@ -396,6 +475,7 @@ def test_valuation_b_capacity_corrective_exact_chain_and_history():
     form = json.loads(live_raw)["dual_reader_form_support_corrective"]
     enablement = json.loads(live_raw)["d2_admission_enablement_corrective"]
     activation = json.loads(live_raw)["valuation_b_activation_corrective"]
+    governance = json.loads(live_raw)["governance_rebaseline_corrective"]
     fixes = json.loads(live_raw)["d2_admission_fixes_corrective"]
     live_raw = _before_monday_readiness_hardening_raw(live_raw)
     live, evf = _before_evf_source_registry(json.loads(live_raw))
@@ -418,7 +498,7 @@ def test_valuation_b_capacity_corrective_exact_chain_and_history():
     assert set(corrective["active_source_sha256_lf"]) == set(changed + corrective["added_source_paths"])
     for path, digest in corrective["active_source_sha256_lf"].items():
         # The first later corrective that changed this path holds B's active bytes at its own base.
-        successor = next((c for c in (hah, kwarg, evf, form, enablement, activation, fixes) if path in c["prior_source_sha256_lf"]), None)
+        successor = next((c for c in (hah, kwarg, evf, form, enablement, activation, fixes, governance) if path in c["prior_source_sha256_lf"]), None)
         content = (subprocess.check_output(["git", "show", f"{successor['base_commit']}:{path}"], cwd=root)
             if successor else (root / path).read_bytes())
         assert hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest() == digest == live["source_sha256"][path]
@@ -588,7 +668,7 @@ def test_evf_source_registry_corrective_exact_chain_and_history():
     full = json.loads((root / relative).read_bytes())
     later = [full[key] for key in ("monday_readiness_hardening_corrective", "dual_reader_form_support_corrective",
                                    "d2_admission_enablement_corrective", "valuation_b_activation_corrective",
-                                   "d2_admission_fixes_corrective") if key in full]
+                                   "d2_admission_fixes_corrective", "governance_rebaseline_corrective") if key in full]
     for source, digest in corrective["active_source_sha256_lf"].items():
         # EVF's active bytes sit at the base of the first later corrective that changed the source.
         successor = next((c for c in later if source in c["prior_source_sha256_lf"]), None)
@@ -744,7 +824,7 @@ def test_dual_reader_form_support_corrective_exact_chain_and_history():
         "default corporate behaviour is unchanged. No Daily launch or release authority is granted.")
     full = json.loads((root / relative).read_bytes())
     later = [full[key] for key in ("d2_admission_enablement_corrective", "valuation_b_activation_corrective",
-                                   "d2_admission_fixes_corrective")]
+                                   "d2_admission_fixes_corrective", "governance_rebaseline_corrective")]
     for source, digest in corrective["active_source_sha256_lf"].items():
         successor = next((c for c in later if source in c["prior_source_sha256_lf"]), None)
         content = (subprocess.check_output(["git", "show", f"{successor['base_commit']}:{source}"], cwd=root)
@@ -1183,6 +1263,7 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
     root = preflight.ROOT
     receipt_path = "config/owner_daily_capacity_qualification.json"
     live_receipt = json.loads((root / receipt_path).read_bytes())
+    governance = live_receipt["governance_rebaseline_corrective"]
     live_receipt, form = _before_dual_reader_form_support(live_receipt)
     live_receipt, monday = _before_monday_readiness_hardening(live_receipt)
     live_receipt, evf = _before_evf_source_registry(live_receipt)
@@ -1199,6 +1280,8 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
         del live_receipt["source_sha256"][path]
 
     def predecessor_source_bytes(path):
+        if path in governance["prior_source_sha256_lf"]:
+            return subprocess.check_output(["git", "show", f"{governance['base_commit']}:{path}"], cwd=root)
         if path in migration["prior_source_sha256_lf"]:
             raw = subprocess.check_output(["git", "show", f"{migration['base_commit']}:{path}"], cwd=root)
             assert hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest() == migration["prior_source_sha256_lf"][path]
@@ -2315,7 +2398,7 @@ def test_registry_migration_capacity_corrective_is_exact_and_preserves_history()
     later = [live[key] for key in ("dual_reader_config_hah_corrective", "valuation_b_materializer_kwarg_corrective",
                                    "evf_source_registry_corrective", "monday_readiness_hardening_corrective",
                                    "dual_reader_form_support_corrective", "d2_admission_enablement_corrective",
-                                   "valuation_b_activation_corrective", "d2_admission_fixes_corrective")
+                                   "valuation_b_activation_corrective", "d2_admission_fixes_corrective", "governance_rebaseline_corrective")
              if key in live]
     raw = _before_d2_admission_enablement_raw(raw)
     live, _ = _before_dual_reader_config_hah(live)
@@ -2404,7 +2487,7 @@ def test_registry_migration_capacity_refuses_changed_pin(tmp_path, monkeypatch, 
     later = [receipt[key] for key in ("dual_reader_config_hah_corrective", "valuation_b_materializer_kwarg_corrective",
                                       "evf_source_registry_corrective", "monday_readiness_hardening_corrective",
                                       "dual_reader_form_support_corrective", "d2_admission_enablement_corrective",
-                                      "valuation_b_activation_corrective", "d2_admission_fixes_corrective")
+                                      "valuation_b_activation_corrective", "d2_admission_fixes_corrective", "governance_rebaseline_corrective")
              if key in receipt]
     receipt, _ = _before_dual_reader_config_hah(receipt)
     selected = {path: receipt["source_sha256"][path]
@@ -2493,7 +2576,7 @@ def test_d2_admission_enablement_capacity_exact_history_and_selectors():
     root = preflight.ROOT
     relative = "config/owner_daily_capacity_qualification.json"
     full = json.loads((root / relative).read_bytes())
-    later = [full[key] for key in ("valuation_b_activation_corrective", "d2_admission_fixes_corrective")]
+    later = [full[key] for key in ("valuation_b_activation_corrective", "d2_admission_fixes_corrective", "governance_rebaseline_corrective")]
     raw = _before_valuation_b_activation_raw((root / relative).read_bytes())
     receipt = json.loads(raw)
     prior, corrective = _before_d2_admission_enablement(receipt)
@@ -2522,7 +2605,7 @@ def test_d2_admission_fixes_capacity_exact_chain_history_and_selectors():
 
     root = preflight.ROOT
     relative = "config/owner_daily_capacity_qualification.json"
-    raw = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+    raw = _before_governance_rebaseline_raw((root / relative).read_bytes()).replace(b"\r\n", b"\n")
     receipt = json.loads(raw)
     prior, corrective = _before_d2_admission_fixes(receipt)
     assert list(receipt)[-2:] == ["valuation_b_activation_corrective", "d2_admission_fixes_corrective"]
@@ -2548,7 +2631,8 @@ def test_d2_admission_fixes_capacity_exact_chain_history_and_selectors():
     # Every historical member, measurement, limit and approval is byte-identical.
     assert _before_d2_admission_fixes_raw(raw) == base
     changed_names = set(subprocess.check_output(
-        ["git", "diff", "--name-only", corrective["base_commit"]], cwd=root, text=True).splitlines())
+        ["git", "diff", "--name-only", corrective["base_commit"],
+         json.loads((root / relative).read_bytes())["governance_rebaseline_corrective"]["base_commit"]], cwd=root, text=True).splitlines())
     assert changed_names.intersection(prior["source_sha256"]) == set(changed)
     for path in changed:
         old = subprocess.check_output(["git", "show", f"{corrective['base_commit']}:{path}"], cwd=root)

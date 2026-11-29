@@ -33,6 +33,10 @@ rather than reading it whole.
   default current-state source. A compact view never overrides a recorded invariant: surface the conflict
   and obtain an explicit owner decision.
 
+For routine engineering, the recorded 2026-11-29 standing delegation is that explicit
+Owner decision: the HL resolves the conflict and updates contracts/code/tests and views
+together. Ask the Owner again only for the reserved decisions listed below.
+
 | Question | Read |
 |---|---|
 | What is active? | `ACTIVE_STATE.md` + `CAPABILITIES.md` |
@@ -42,15 +46,15 @@ rather than reading it whole.
 | What happened historically? | `HISTORICAL_INDEX.md` → legacy STATE / ROADMAP / DECISIONS / `docs/internal/` |
 
 Chat memory, prior conversation and an agent's own recollection are **never** project authority; if a
-prompt conflicts with the rule above or the sources it names, surface the conflict and ask for an explicit
-owner override. When you change current state, update `ACTIVE_STATE.md` (and the capability/pipeline files
+prompt conflicts with the sources above, surface it and apply recorded standing authority for routine
+engineering; ask the Owner only for reserved decisions. When you change current state, update `ACTIVE_STATE.md` (and the capability/pipeline files
 if they change) in the same change.
 
 ## Current direction
 
 Core analytical product completion remains the priority. The native roadmap supplies
-current/queued state; completed programs are not reopened and queued work never starts
-without Owner authorization. Historical completions and supersessions are preserved in
+current/queued state; completed records remain preserved. The Head Leader selects and
+natively admits work under the standing delegation below; queued work never starts itself. Historical completions and supersessions are preserved in
 [the original direction section](docs/archive/agent_bootstrap_context_20261014.md), outside ordinary bootstrap.
 
 The architecture remains market universe → immutable raw lake → canonical/semantic/PIT →
@@ -110,6 +114,30 @@ agent, or a normal bounded milestone is not by itself a trigger.
 Operations reviews, handoffs, historical roadmaps and Consumer/Dashboard notes are evidence/reference,
 not competing current authority.
 
+## Standing execution authority — 2026-11-29
+
+Owner directive `PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY`, recorded in
+[DECISIONS](docs/DECISIONS.md#2026-11-29--product-completion-and-execution-autonomy-d3d4d5d6),
+supersedes conflicting per-item approval rules, including historical instructions.
+The Head Leader (Claude Code) decides roadmap, sequencing, architecture, implementation,
+agent assignment, milestones, code, config, contracts, docs and reasonable dependencies
+from trusted sources in suitable environments. Codex executes only its delegated scope.
+The HL commits, pushes, opens PRs, merges, releases and performs guarded Production ff-only;
+accepted research capabilities may be activated within granted data rights. This standing
+delegation supplies authorization; native admission and exact evidence remain required.
+
+Keep exact-head review/CI and verify post-merge CI `completed|success` immediately before
+native release. Preserve protected registry changes, session-input freezes and WIP; stop on
+conflict. Production ff-only requires ancestry, review of the full delta, valid preflight,
+capacity pins and frozen-identity/source-transition chains, no running Daily/PIT/runtime
+writer, and recorded before/after heads/checks. Never bypass tool confirmations or guards.
+Dependencies do not justify global Python or Production-environment changes without need.
+
+Ask the Owner only for cost/purchases, licences or information only the Owner holds,
+expanded computer/account/security access, investment goal/risk changes, or irreversible
+or out-of-scope actions. The Owner keeps Daily launch and real trading. When blocked,
+continue independent work; report the exact blocker. No fabricated rights or evidence.
+
 ## Owner-only Daily launch
 
 - Only the Owner starts Daily, by clicking the Desktop `Stock Lookup Daily.cmd` after freeing resources
@@ -142,5 +170,5 @@ Codex is the executor. Producer owns raw-source contracts, canonicalization, and
 - Keep repo docs portable (relative links only); machine-specific steps go in local operator docs.
 - Never edit databases, generated artifacts, backups, credentials, or deploy outputs unless requested.
 - Preserve raw observations/provenance when semantics are unknown; mark `UNKNOWN` and fail closed only where required.
-- No new market-data provider without owner decision (DNSE/Livespeed primary; EODHD rejected); no auto-starting later milestones without Owner authorization.
+- DNSE/Livespeed stays primary; EODHD rejected and Vnstock runtime retired. The HL decides source routing within verified rights and access; new cost, licences or access need the Owner.
 - Internal records: [`docs/internal/`](docs/internal/); decision archives: [`docs/archive/decisions/`](docs/archive/decisions/).

@@ -68,7 +68,7 @@ Issuers that fail closed:
 | PNJ line 61 | OCR damaged "công ty mẹ" |
 
 Higher fidelity would need amount-level repair (variant B) or a second OCR read of value cells.
-Both are policy changes that need Owner decisions.
+Both need an explicitly reviewed HL contract/code change under [AI_RULES](AI_RULES.md), with source-bound numeric proof; standing delegation never authorizes invented values or silent repair.
 
 ## Integration on released main (2026-10-22)
 

@@ -5,8 +5,10 @@ Milestone RESEARCH_CASE_LIFECYCLE_PORTABLE_ACCEPTANCE_V1; verified starting main
 Owner PROGRAM_LEAD_CONTINUATION_AND_STANDING_DELEGATION (2026-10-10) authorizes bounded
 selection/admission, recoverable fixes, validation, commits and safe PR continuation.
 Native admission records released workflow COMPLETE, one ACTIVE scope and empty queue.
-Separate exact-HEAD merge, Daily/deploy/production runtime/store writes, trust promotion,
-destructive/visibility/outside-program gates remain. One writer, dedicated checkout.
+The 2026-11-29 standing delegation lets the HL decide guarded merge/release/Production
+ff-only and accepted research activation ([AI_RULES](AI_RULES.md)); exact-head CI,
+evidence/capacity/frozen-identity gates persist. Daily/trading and Owner-reserved
+cost/access/risk/irreversible/out-of-scope actions remain. One writer, dedicated checkout.
 
 The actual expanded PR112 baseline has 61 historical-input-dependent failures. Its source
 move was covered by parity and synthetic temporal tests but had no portable full review/case

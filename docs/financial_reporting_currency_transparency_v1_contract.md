@@ -5,7 +5,8 @@ verified main `3d9abf8fdcd4f8f4a13276ae55d26da8bf2a66b2`, after PR119's approved
 release and closeout. Owner program `FINANCIAL_RESEARCH_COMPLETENESS_WEEKEND_20261011`
 and [standing delegation](financial_research_package_v1_contract.md) authorize
 one C checkout/writer, offline implementation and one feature PR. Future exact-HEAD
-merge remains owner-gated. No production activation follows this contract.
+merge is an HL decision under the standing delegation and [AI_RULES](AI_RULES.md) safety
+conditions. This source-only contract itself does not activate a capability.
 
 ## Owners and interface
 
@@ -136,8 +137,9 @@ currency. In 2027, the same 2026 H1 evidence can retain its measurement/basis an
 known-period context while the existing formal label becomes HISTORICAL.
 
 Q3 document types/period registration, unreviewed assurance, cohort widening and
-source cadence remain four separate owner/source-qualification gates from the
-Claude review. Fiscal mapping also needs source-bound issuer calendar, exact
+source cadence remain four separate source-qualification gates from the Claude review;
+the HL decides their engineering scope under standing authority, retaining rights and
+Owner-reserved cost/access/risk/irreversible gates. Fiscal mapping also needs source-bound issuer calendar, exact
 provider/statement/label linkage, covered dates and distinct publication/retrieval/
 qualification proof under the existing contract. No deadlines or calendars are
 fabricated. No provider activation, RAW/PIT authority, strict-share qualification,

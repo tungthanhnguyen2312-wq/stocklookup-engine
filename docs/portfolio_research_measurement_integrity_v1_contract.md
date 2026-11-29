@@ -9,7 +9,7 @@ not a separate bookkeeping milestone. All prior evidence and authority limits re
 Owner WEEKEND_PRODUCT_VALUE_CONTINUATION and standing program delegation explicitly
 authorize selection, recorded native admission, implementation, offline validation,
 local commits and a safe feature PR. One writer in a clean dedicated C: checkout.
-Exact-HEAD merge remains Owner-only. No USB drive access, Daily/deploy, private/runtime
+Exact-HEAD merge is an HL decision under the 2026-11-29 standing delegation and [AI_RULES](AI_RULES.md) safety conditions. No USB drive access, Daily/deploy, private/runtime
 write, heavy production data workload, deletion or authority promotion.
 
 ## Pre-execution challenge and demonstrated gap

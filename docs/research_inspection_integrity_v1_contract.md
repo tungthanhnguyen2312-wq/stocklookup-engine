@@ -8,7 +8,7 @@ Milestone RESEARCH_INSPECTION_INTEGRITY_V1. Authority effect NONE.
 Owner weekend direction and PROGRAM_LEAD_CONTINUATION_AND_STANDING_DELEGATION
 authorize native admission, offline implementation and safe feature PR publication.
 The explicit admission closes portfolio packaging at its actual merged checkpoint.
-One writer in the dedicated feature checkout. Exact-HEAD merge remains Owner-only;
+One writer in the dedicated feature checkout. Exact-HEAD merge is an HL decision under the standing delegation and [AI_RULES](AI_RULES.md) safety conditions;
 Daily/deploy/runtime/private-store writes, source promotion and deletion are excluded.
 The completed October9 incident is not reopened.
 

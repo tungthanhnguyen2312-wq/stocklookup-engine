@@ -70,5 +70,5 @@ before/after-metrics.json and before/after-graph.json. Total module count967->97
 Paths and bounded serialization are individually deferred as frozen feedback code_digest
 inputs. The scope contract specifies separate E4 versioned identity acceptance and byte/
 path/Windows-Linux regression requirements. No automatic E4. Native closeout is local-only;
-feature publication is authorized, E2/E3 merge remains separately Owner-gated at exact HEAD.
+feature publication is authorized, E2/E3 merge is now an HL decision under the standing delegation and exact-head [AI_RULES](AI_RULES.md) safety gates; the acceptance measurements remain historical.
 No Daily, acquisition, deployment, production/evidence write or authority promotion.

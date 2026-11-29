@@ -111,7 +111,7 @@ As of 2026-09-28 (the authoritative record is `docs/STATE.md` / `docs/ROADMAP_ST
 - No authority was promoted by M1. DNSE/Livespeed stays primary; the optional Vnstock/KBS/VCI supplemental runtime stays deferred and security-review blocked; RAW_AS_TRADED, liquidity/sizing, ACTIVE_UNIVERSE, and valuation authority boundaries are unchanged.
 - The validated local Current Research chain is verified locally: analytical checkpoint `f1e715c` on an unpushed branch forked from `6c40644`. It includes Current Research convergence, research P/B, Financial V2 input integrity, fundamental-state consumption reconciliation, signal-policy hardening, and promotion hardening.
 - Next execution gate: `CURRENT_RESEARCH_CHAIN_PROMOTION_REVIEW_INTEGRATION_V1` = `NEXT / NOT_STARTED`. Its first action is an exact-head promotion/readiness review, not implementation.
-- No local analytical checkpoint becomes production authority until review/integration/promotion gates are completed and the owner approves the merge.
+- No local analytical checkpoint becomes production authority until review/integration/promotion gates are completed. The HL decides merge/release under the standing delegation and exact-head safety conditions in [AI_RULES](AI_RULES.md).
 
 ## 5. Major remaining capability gaps
 
@@ -188,7 +188,7 @@ This is strategic ordering, not automatic execution authorization. Only `docs/RO
    - exact-head promotion/readiness review first;
    - reconcile the chain's docs/state with current main;
    - CI and same-session before/after replay;
-   - promote only after explicit owner approval.
+   - promote only after use-scoped evidence qualification and HL review under the standing delegation; retain Owner-reserved cost/access/risk/irreversible gates.
 
 3. **Missed Session Continuity and Catch-up**
    - detect missing completed sessions;

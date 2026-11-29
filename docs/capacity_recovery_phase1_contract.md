@@ -199,10 +199,12 @@ measurement, permit to launch Daily or unrelated scratch reclaim is implied. Con
 The proposed 5.0-GiB scenario permits about 26 whole sessions after 33.4-GiB recovery,
 excluding scratch, failed attempts and unrelated growth. It is not a guaranteed outcome.
 
-Remaining owner gates: production read-only dual-hash plan/legacy import; exact plan SHA
-and path approval for historical dedup; separate cold retirement approval plus verified
-second copy or accepted risk; explicit restore/event qualification; adapter activation;
-scratch cleanup; and a separate Phase 2 for MVA/T0 portability. PR99 merge requires all
+The HL may prepare the production read-only dual-hash plan/legacy-import design and admit
+restore/event qualification or accepted adapter activation under [AI_RULES](AI_RULES.md).
+Exact plan SHA/path validation, verified second copy and capacity/frozen-identity chains
+remain required. Historical dedup, cold/source retirement, deletion and other irreversible
+or out-of-scope Production state actions retain Owner approval. MVA/T0 portability needs
+separate native scope admission, not a per-item routine engineering approval. PR99 merge requires all
 exact-head CI/review/mergeability gates plus the measured writer integration. No successor.
 
 The deterministic `tools.capacity_retained_eligibility` report consumes only pinned small
@@ -228,13 +230,14 @@ remain mandatory. Standalone Vault calls keep their existing locking behavior.
 
 ## D4a storage reuse switches (2026-11-06, Owner-activated 2026-11-15)
 
-`config/daily_storage_reuse.json` (`daily_storage_reuse/v1`) holds two Owner switches. Both are
+`config/daily_storage_reuse.json` (`daily_storage_reuse/v1`) holds two governed switches. Both are
 `true` since the Owner-approved activation (config `4e6da55f`, capacity receipt `dae93f0f`; rollback
 restores both to `false` with receipt `8dfabcd8`). The first live session verifies three same-file
 pairs, SHA/identity bindings, the five delivery names and T+ fingerprint anchors; any discrepancy
 rolls back through the governed source path. Absent file means off; a present malformed file refuses the enrichment stage.
-Merging this change alters no Daily output. Turning a switch on is an Owner activation
-(config edit plus capacity source-pin refresh), separate from merge.
+Merging this change alters no Daily output. The HL may decide qualified switch activation
+under standing delegation, separate from merge; config/capacity source-pin qualification,
+protected registry/freeze preservation and all frozen-identity transitions remain required.
 
 - `reuse_immutable_delivery` passes the existing PR99 opt-in to `run_daily_producer`
   (full-universe NDJSON and session bundle: operation → run directory as one protected inode).

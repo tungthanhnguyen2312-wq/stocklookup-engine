@@ -64,7 +64,7 @@
     "config/retained_evidence_quarantine.json": "e1e10be6c2b0e9faa9741438a185e9015beeaa8a8ac697fea765c532631d653b",
     "config/shareholder_pipeline.json": "adc57bc7f843d9645458f1c2f92cebde2d63456eefd40ca20880d9342a00f55d",
     "config/strategy_registry.json": "588d6c4c57a51ba9f7627ff080132355eee80b9b1a2eb4ab1440496391e3a285",
-    "constraints.txt": "3dc565663315ed4be7a73a7ba080cd9a4f33bc31690090850c12043276046732",
+    "constraints.txt": "8ba822f7bd467c134a80ce070d5079dfd43e8b95b379b9e519da3074932e3bff",
     "contextual_technical_features.py": "a2088bd24ea336a0adac5aee95d0811ba34a308531ddcf65854247677c46be65",
     "contextual_technical_primitives.py": "66f1d7b46a28c85b0575055339c76d7965e5538b7eac978409ea028a7a6eb78f",
     "contracts/issuer_domains.json": "d35755c40b5ba98d9e4bd36f2e7bbedca40c5d711727c3deaba1bbc29da71761",
@@ -636,7 +636,7 @@
     "release_checkout_identity.py": "7afa67c3b955e7586d29964e6785d0e0cf59eac7b7abc04b64d42180efb4b42e",
     "release_session_contract.py": "df57040d6a0bd8847f87c34ee9d120f8a56b19bfc2abb73c5b9e611a8ca25a63",
     "requirements-providers.txt": "6e3abdb8b0fd1c9e74d717307fce272b74f7cbc65393f2e5ab402fb70ccee80c",
-    "requirements-test.txt": "06a8c31e0696b5be103584bbac5e00ced9d4204bc7204132ee28f351eea9e6fd",
+    "requirements-test.txt": "6f448e8147ffdae3b62eb5ae3e3d19477d681768ffea1cecd69f4be0965c5938",
     "requirements.txt": "8631a2003c4d92290f76b68b44e829e341d55715e1ecba37456c8f869b584d3b",
     "research_financial_fact_projection.py": "5ce33df3ecc74dd53c68fb48b66fbd4be6a108f820e2a776a81081d851ab2a8d",
     "retained_evidence_catalog.py": "76a323fe1a14f60f5235be256fce889891deac3e6c9ae59c3e28b4942d5904c8",
@@ -2894,5 +2894,29 @@
         "approved_at": "2026-11-29T00:08:30.695348+00:00"
       }
     }
+  },
+  "governance_rebaseline_corrective": {
+    "base_commit": "40789bde40b08dba948f11f3eb377689c0185c9a",
+    "predecessor_corrective": "d2_admission_fixes_corrective",
+    "scope": "GOVERNANCE_REBASELINE_DEPENDENCY_COMPATIBILITY_PIN_UPDATE_ONLY",
+    "changed_source_paths": [
+      "constraints.txt",
+      "requirements-test.txt"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "constraints.txt": "3dc565663315ed4be7a73a7ba080cd9a4f33bc31690090850c12043276046732",
+      "requirements-test.txt": "06a8c31e0696b5be103584bbac5e00ced9d4204bc7204132ee28f351eea9e6fd"
+    },
+    "active_source_sha256_lf": {
+      "constraints.txt": "8ba822f7bd467c134a80ce070d5079dfd43e8b95b379b9e519da3074932e3bff",
+      "requirements-test.txt": "6f448e8147ffdae3b62eb5ae3e3d19477d681768ffea1cecd69f4be0965c5938"
+    },
+    "source_transition": null,
+    "e4_v2_code_digest": "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "COMPATIBILITY pin update only. No new capacity measurement was performed. Prior measured values, IID bounds, physical/commit limits, runtime safeguards, financial registry selectors and E4 source identity are unchanged. Governance rebaseline D6 extraction/OCR test dependency declarations only. No Daily launch or release authority is granted."
   }
 }

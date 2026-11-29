@@ -153,15 +153,13 @@ Phase C (2026-10-06): record-wise IID hashing, borrowed binding leaves, bounded 
 [Business updates](official_business_update_research_contract.md): PR135; news blocked. [Intake](official_financial_quarterly_intake_contract.md): PR137; offline/source gate; HPG binding PR138 uses approved routes. [Q3 reconciliation](internal/Q3_FINANCIAL_EVIDENCE_RECOVERY_20261118.md): column gate fixed; no new official facts. HPG reviewed H1 OCR adds 4 facts (2026-11-09 cutoff); Producer PR #235 / Dashboard PR #32 expose 6 HPG Q3 shadow rows (0 official Q3 admissions, no valuation eligibility); PAN HOSE Q3 locator open for filing-type/share continuity. [Qualifier transport](current_financial_valuation_input_unlock_v1_contract.md): PR140; Workspace/AI labels (AI bound ≥2026-10-14); coverage unchanged. [CI extension](CI_AND_DEPENDENCY_TIERS.md): G2/business/quarterly mandatory; 367 files nonblocking; native lanes.
 
 ### 12. Current financial evidence
-- Decision 2 [dual-reader transcription](dual_reader_reviewed_transcription_v1_contract.md): local
-  retained-byte qualification and H1 bridge integration are implemented with synthetic end-to-end
-  tests. Two different model families, precomparison raw retention, explicit source rights and
-  completion-time knowledge floor are required. Tier: `DUAL_READER_REVIEWED_TRANSCRIPTION`,
-  `OFFLINE_RESEARCH_ONLY`; no Production/PIT authority is claimed. First real admission
-  (2026-11-24, knowledge floor 21:46:10+07:00): HPG 2025-H1 codes 10/60/61 from Claude +
-  Gemini readings of page 10 (subdir `h1-2025-dual-reader-hpg-20261124`). This unblocks the
-  offline H1 bridge for HPG net income TTM and parent net income TTM, and the research P/E
-  TTM, at the November 25 cutoff. Overlay, headline and Daily are unchanged.
+- Decision 2 [dual-reader transcription](dual_reader_reviewed_transcription_v1_contract.md):
+  SSI/EVF/PAN runner and admission fixes released (#304, #306) as of 2026-11-29;
+  qualified-proof admission is next.
+  Two different model families, precomparison raw retention, exact source bindings, verified
+  rights and completion-time knowledge floor remain required. Runner release does not prove
+  admitted facts. Earlier HPG admission/replays are dated historical evidence, not current
+  market-wide coverage. Accepted operands may feed Valuation B Current Research; no PIT promotion.
 - PR168/169 local: tainted KBS periods blocked; 6 unreviewed rows separate; authority unchanged ([release gate](ACTIVE_STATE.md)).
 - Frozen Aug-23 baseline; PNJ/VRE H1 & PVD USD keep [currency](currency_preserving_interim_context_contract.md)/[earnings](reported_earnings_component_context_contract.md) limits.
 - [Reviewed HPG/KBC/FPT](internal/FINANCIAL_EVIDENCE_INTEGRATION_20261113.md): `OFFLINE_ONLY / NON_VOTING`. FPT FY2025 line 03 Provisions = audited annual context only. 2026-H1 fields (known 2026-10-08): VNM cash 4,535,672,366,831 VND; QNS equity 10,647,823,148,609 VND (QNS detail page discovery only). FY2025 context (10 fields): HPG rev/profit, PNJ cash/OCF, PVD rev/profit/assets/equity, FPT rev/equity ([annual contract](audited_annual_exact_field_context_contract.md)); annual/share gates unchanged; geometry blockers remain.
@@ -173,7 +171,13 @@ Phase C (2026-10-06): record-wise IID hashing, borrowed binding leaves, bounded 
 HPG audited capital note: 1 dated common-outstanding observation (context only until continuity qualifies); listed/provider counts cannot prove common continuity; completed sessions immutable ([share contract](hpg_common_share_evidence_contract.md)).
 
 ### 13a. Relative valuation (current state)
-- Local Owner Decision 1 (2026-11-24, `HL-20261124-HOL-06`): parent-profit headline P/E; code-60 supplementary only; Nov 23 replay 5 → 0 headlines; missing upstream parent panel explicit ([acceptance](internal/PARENT_ATTRIBUTABLE_HEADLINE_PE_20261124.md)); unreleased, boundaries unchanged.
+- Owner Decision 1 parent-profit headline policy is released; code-60 remains supplementary.
+  Measured P/E coverage 2026-11-27: 0/1,683. Production `40789bde` has Valuation B ON
+  for POW/NVL/HAH research P/E TTM (D4, 2026-11-29); activation is not a fresh coverage count.
+  D3 provider valuation is being activated as of 2026-11-29: VCI/KBS private derived metrics
+  allowed under HL scope; public Dashboard status-only. KBS terms remain UNVERIFIED in the
+  supplied review. Vietstock automated/derived use denied; collection is being disabled.
+  [Three authority tiers](AUTHORITY.md) preserve provider/official/PIT distinctions and per-surface rights.
 - Contract: [current_state_relative_valuation_contract.md](current_state_relative_valuation_contract.md)
 - Runtime: `ACTIVE` · Authority: `SCOPED` (research context; no target price/probability) · Production: `IN_DAILY_BLOCKING` (inside enrichment)
 - Input: Financial V2 artifact, valuation inputs, entity applicability · Predecessor: raw valuation lane (frozen)
@@ -240,7 +244,7 @@ periods, retained receipts, unknown publication and cutoff limits; no valuation/
 - Runtime: `BLOCKED_EVIDENCE` · Authority: `BLOCKED` (RAW partially promoted, use-scoped) · Production: `OFFLINE_ONLY`
 - Input: qualified CA factor chain, volume unit documentation, effective-time membership
 - Predecessor: n/a · Blocker: 0 qualified CA factors; PIT backtest/execution replay blocked
-- Next trigger: exact evidence per contract, or explicit owner approval (never inferred)
+- Next trigger: exact use-scoped evidence per contract; HL admission under standing delegation never substitutes for missing evidence
 
 ## F. Delivery and operator gates
 
@@ -277,4 +281,4 @@ Retained H1 requalification (`PNJ_VRE_REVIEWED_H1_PROVISION_COMPONENT_AND_TOTAL_
 - Contract: [VSDC notice retention/replay](official_document_acquisition_pilot.md#vsdc-finite-operator-notice-scope-hl-20261124-hol-05); `corporate_action_events.parse_retained_vsdc_registration`, `retained_vsdc_share_events`, `tests/test_vsdc_hose_share_events.py`
 - Runtime: `EXPERIMENTAL` (flag `vsdc_hose_share_staleness_prototype` default OFF) · Authority: `NON_VOTING` (`official_registered_shares`; Owner 2026-11-24 admits VSDC registered counts/events market-wide where supported; no common-outstanding, continuity, factor, source or production promotion) · Production: `OFFLINE_ONLY`
 - Input: finite operator CSV of retained VSDC registration/record-date notices (`ISSUED_SHARES` only when enabled, published by cutoff, newer than provider date, linked by ticker/ISIN to a VSDC HOSE notice; unlinked venue UNKNOWN; record-date notices withhold only) · Predecessor: provider share count
-- Blocker: flag OFF; OFF/ON replay pending · Next trigger: explicit Owner activation decision
+- Blocker: flag OFF; OFF/ON replay pending · Next trigger: HL acceptance/activation within verified rights under standing delegation; preserve replay/config/capacity gates

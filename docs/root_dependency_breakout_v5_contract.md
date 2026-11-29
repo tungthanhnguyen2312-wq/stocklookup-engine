@@ -3,8 +3,10 @@
 Owner milestone: `PRODUCER_ROOT_DEPENDENCY_BREAKOUT_AND_REAL_CONSOLIDATION_V5`.
 Exact released base: `1471d448a514ae54728696945abe56f914287664` (V4 PR153).
 Authority effect: NONE; source ownership and imports only. Local implementation,
-validation and commits are authorized. Push, merge, production operations and
-automatic successors require separate Owner decisions.
+validation and commits are authorized. Current push/merge/release/guarded Production
+ff-only decisions belong to the HL under the standing delegation in [AI_RULES](AI_RULES.md).
+Native admission, exact-head CI, capacity/frozen-identity and protected registry/freeze
+gates persist. Daily/trading and Owner-reserved decisions remain; no automatic successor.
 
 ## Evidence and choice
 
@@ -176,6 +178,12 @@ own PR. The Owner personally supplied the receipt and ran the release/closeout;
 an extra JSON `owner_review` field was not itself authentication. Neither control
 is disabled here. A technical report does not grant merge authority or constitute
 an independently executed native review receipt.
+
+**Historical proposal, superseded 2026-11-29:** the standing delegation in
+[AI_RULES](AI_RULES.md) authorizes the HL to execute guarded merge/release without a
+per-item human approval. Existing review/CI/native receipts remain mandatory; do not
+add a human-signature wrapper or fabricate authorization. The proposal below records
+the prior design only, not a current approval requirement.
 
 A future single Owner-executable PowerShell action could accept one reviewed bundle
 (repository, PR, exact candidate/main/plan hashes, technical receipt and CI locators),

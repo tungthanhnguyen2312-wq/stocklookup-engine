@@ -72,7 +72,7 @@ worth trying only with a different request parameterization: page size, page or 
 on about 3–5 issuers. If that is still contradictory, official quarterly reports become the
 recovery source.
 
-## Recovery path (Owner-gated)
+## Recovery path (evidence-gated, HL-admitted)
 
 A relabel inferred from three anchors is not admitted, even though the HPG mapping is exact
 (label 2026-Q1 → Q4/25, 2025-Q4_1 → Q1/25, 2025-Q4 → Q3/25, 2025-Q3 → Q2/25). It would need either:
@@ -81,7 +81,7 @@ A relabel inferred from three anchors is not admitted, even though the HPG mappi
    per-payload head/value verification. This is a provider and evidence write.
 2. Official quarterly anchors per issuer.
 
-Both need Owner authorization. The 10-19 Daily runs on released code without this corrective.
+The HL may admit either path under the standing delegation after verifying data rights and existing access; new costs/licences/access require the Owner. The historical 10-19 Daily used released code without this corrective.
 
 Validation: the full CI hermetic selection passes locally (277 files), the new gate tests pass,
 and the module-scoped failure set is identical to the PR167 head.

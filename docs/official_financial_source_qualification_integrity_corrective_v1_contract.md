@@ -181,7 +181,9 @@ Zero new income facts are admitted; existing HOL-10 cutoff results remain unchan
 ## Release gate
 
 Focused and broad financial/valuation/packet regressions, native checks and four hosted
-CI jobs must pass on the exact candidate HEAD. A new corrective PR requires separate
-owner approval at that HEAD; PR120 approval does not authorize its merge.
+CI jobs must pass on the exact candidate HEAD. The HL decides corrective PR merge under
+the 2026-11-29 standing delegation in [AI_RULES](AI_RULES.md); verify post-merge CI
+completed|success immediately before native release. Protected registry/freeze, capacity
+and frozen-identity/source-transition gates remain mandatory.
 On quota interruption, retain a valid checkpoint and an exact local handoff recording
 worktree, branch, HEAD/base/main, files, tests, failures, PR status and next action.

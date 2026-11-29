@@ -105,5 +105,6 @@ Native local checkpoint: `7406176a443724fca24b06b5467dd4dd3d1dcb50`
 - The companion JSON is about 400 KB per security, because it carries full
   financial-measure provenance. The Markdown is about 4 KB per security.
 - Live use needs a Daily whose Integrated Decision carries the divergence, multi-period and
-  sector-relative fields. That requires releasing the predecessor capabilities. Push, merge,
-  release and promotion stay behind their Owner gates.
+  sector-relative fields. That requires releasing the predecessor capabilities. The HL decides push, merge,
+  release and accepted research activation under [AI_RULES](AI_RULES.md), retaining exact
+  evidence/rights, native admission, CI, capacity and frozen-identity gates.

@@ -193,8 +193,9 @@ Offline on the retained 11-16 file (1,683 records): 1,048,622,846 -> 392,036,587
 peak working set 66 -> 76 MB; full sequential decode 36.2 -> 56.3 s (65 -> 86 MB); extractor
 five-ticker lookup 13.6 -> 3.9 s. The codec is not on the T+ feedback path.
 
-Activation is a separate M3 admission: it needs an explicit Owner decision recorded in native
-state, a production caller passing the switch, and acceptance on a real Owner Daily (byte and
+Activation is a separate M3 admission: the HL records it in native state under the standing
+delegation ([AI_RULES](AI_RULES.md)); it needs a production caller passing the switch,
+valid capacity/frozen-identity qualification and acceptance on a real Owner-launched Daily (byte and
 identity parity, M1 verifier PASS, delivery runtime). Rollback is removing that caller; encoded
 retained sessions stay readable through `decode_record`. IID is out of scope: 22 modules read IID
 artifacts (7 through the shared loader) and T0 seals bind IID identities.

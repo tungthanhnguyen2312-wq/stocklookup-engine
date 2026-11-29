@@ -15,8 +15,8 @@ Run `python -B tools/check_owner_daily_host_preflight.py` immediately beforehand
 the Owner launcher repeats this read-only check before spawning Daily. AMBER
 requires operator action: close ordinary browsers/IDEs/unrelated Python workloads,
 rerun preflight and launch Daily alone when READY. BLOCKED prevents acquisition.
-Neither state triggers process termination or disk cleanup. Calendar registration
-remains owner-gated. First capture marker is `CAPTURE_COMPLETENESS_ONLY`; T0
+Neither state triggers process termination or disk cleanup. Offline calendar registration
+requires HL native admission and exact receipt checks under [AI_RULES](AI_RULES.md); Daily launch remains Owner-only. First capture marker is `CAPTURE_COMPLETENESS_ONLY`; T0
 availability remains independently evaluated. See the
 [host preflight contract](owner_daily_host_preflight_contract.md).
 
@@ -49,8 +49,8 @@ availability remains independently evaluated. See the
    human-review research. Do **not** upload `ai_research_full_universe.ndjson`
    as the primary file; that companion is `FULL_UNIVERSE_LOOKUP_ONLY`.
 6. A Dashboard projection is ready in `dashboard/current_decision_cockpit_projection.json`.
-   Publish it only later through the separately governed, owner-authorized
-   Dashboard release command.
+   Publish it only later through the governed Dashboard release command after HL review,
+   exact-head CI and verification of public distribution rights ([AI_RULES](AI_RULES.md)).
 7. Evaluate outcomes only when a genuinely later retained session exists through
    the separate prospective-learning contract.
 

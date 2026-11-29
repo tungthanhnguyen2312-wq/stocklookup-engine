@@ -66,4 +66,4 @@ base hashes to the old pin and the file hashes to the new pin.
   verified Dashboard reused, and the AI handoff published exactly once across two replays.
 
 No Owner Daily, production replay, AI handoff or Dashboard publication, provider call or merge
-belongs to this milestone. The completed-session replay is a separate Owner-approved step.
+belongs to this milestone. The completed-session publication replay is a separately scoped HL-admitted step under [AI_RULES](AI_RULES.md), with sealed inputs/identities preserved and no analytical Daily rerun.

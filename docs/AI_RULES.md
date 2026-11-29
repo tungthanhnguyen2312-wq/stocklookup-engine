@@ -18,10 +18,28 @@
    its code/tests; the compact current-state docs are navigation views that add no authority and yield to those
    two; `STATE.md` / `ROADMAP.md` / `DECISIONS.md` are preserved history, rationale and recorded invariants,
    not the default current-state source. Do not reconstruct authority from chat memory. If a prompt
-   conflicts with state, identify the conflict and obtain explicit owner direction.
-4. One session is one substantial bounded milestone. `READY_FOR_NEXT_MILESTONE` does not authorize
-   its execution. Commit, push, publish, deploy, or an authority promotion requires explicit
-   authorization.
+   conflicts with state, identify it; the recorded standing delegation supplies Owner direction
+   for routine engineering. The HL corrects contracts/code/tests and compact views together;
+   ask the Owner again only for the reserved decisions in rule 4.
+4. The Owner's 2026-11-29 `PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY` delegates routine
+   engineering to the Head Leader (Claude Code): roadmap, sequencing, architecture,
+   implementation, agent assignment, milestones, code, config, contracts, docs and reasonable
+   trusted dependencies in suitable environments. It also authorizes commit, push, PR, merge,
+   release, guarded Production ff-only and activation of accepted research within granted
+   data rights. No per-item Owner approval is needed. Delegates stay within their task scope.
+   `READY_FOR_NEXT_MILESTONE` does not itself start work: the HL decides and records native admission.
+
+   Exact-head review/CI, post-merge CI verified `completed|success` immediately before native
+   release, protected registry/freeze/WIP preservation, full-delta review, ff-only ancestry,
+   valid preflight/capacity pins and frozen-identity/source-transition chains remain mandatory.
+   No running Daily/PIT/runtime writer during Production update; record before/after heads
+   and checks, stop on conflicts, and never bypass guards or mandatory tool confirmations.
+   Do not change global Python or the Production environment without need.
+
+   Ask the Owner only for cost/purchases, licences or information only the Owner holds,
+   expanded computer/account/security access, investment goal/risk changes, or irreversible
+   or out-of-scope actions. The Owner keeps Daily launch and real trading. Continue independent
+   work when blocked. See [AGENTS.md](../AGENTS.md) and the dated [decision](DECISIONS.md#2026-11-29--product-completion-and-execution-autonomy-d3d4d5d6).
 
 4a. `docs/NORTH_STAR.md` is strategic product/program intent, not execution authority. Read it only
     for architecture, program-priority, product-roadmap, or owner rebaseline work. Do not load or
@@ -42,15 +60,28 @@
 7. Feature/strategy use must declare accepted feature status, method, quality, provenance,
    freshness, PIT semantics, price/share basis, blockers, lineage, and sector/instrument
    applicability. Python/deterministic engines own formalizable calculations and eligibility.
-8. DNSE/Livespeed is the provider direction. Do not add another provider without a new owner
-   decision; EODHD is rejected. Do not reopen arbitrary evidence cohorts or ticker-by-ticker
-   qualification merely to increase coverage.
+8. DNSE/Livespeed remains primary; EODHD stays rejected and Vnstock runtime retired. The HL
+   verifies provider terms and sets rights per target surface (local research, private Consumer,
+   private AI Handoff, public Dashboard). Retention is not distribution; never invent grants.
+   A restricted surface does not block permitted surfaces or unrestricted sources. Ask the Owner
+   for contracts, accounts, licences or purchases. Do not reopen arbitrary evidence cohorts or
+   ticker-by-ticker qualification merely to increase coverage.
 9. Price basis, volume basis, current shares, corporate-action timing, and PIT remain persistent
    blockers only for dependent features. Resolve price basis at dataset/provider-contract/
    representative-cohort/corporate-action level; never fabricate or over-generalize a verdict.
 10. Do not enable valuation, ranking, recommendations, sizing, execution, or backtesting from
     unqualified inputs. A fallback is a separately named `DERIVED_PROXY`, never an exact canonical
     metric.
+
+## D3 research authority and data rights
+
+`PROVIDER_RESEARCH`, `QUALIFIED_OFFICIAL` and `PIT_HISTORICAL` are distinct use tiers;
+see [AUTHORITY.md](AUTHORITY.md). Provider financial data may support Current Research
+valuation and analysis beyond P/E when semantics, provenance, freshness, reporting period,
+calculation basis and DATA RIGHTS for the target surface qualify. A provider research result
+does not become official or PIT. Historical-PIT limits block only PIT-dependent use.
+Vietstock/CafeF automation and external-AI upload of Vietstock-derived data/documents remain
+prohibited unless applicable rights are verified; retain existing evidence restricted.
 
 ## Evidence and semantic discipline
 
@@ -89,12 +120,14 @@ status and lineage that bounds it.
     (current/active/next/blocked/deferred/superseded milestone sequencing and Git-checkpoint
     verification), queried via `python tools/stocklookup_roadmap.py` (`--check`,
     `--can-start MILESTONE_ID`). No new roadmap milestone may start unless it reports
-    NEXT/ALLOWED, except an explicit, recorded owner override -- never inferred from a Git
-    commit, a completed dependency alone, or an agent's own judgment that a milestone is ready.
+    NEXT/ALLOWED or the HL records native admission/override under the standing delegation
+    in rule 4. Preserve the CLI's existing receipt and override fields; copied state, a Git
+    commit or a completed dependency alone never grants admission. A refused guard is a blocker,
+    not permission to bypass it.
     It governs milestone execution state only; it does not restate or override the technical content, rationale
     or recorded invariants of `docs/ROADMAP.md`/`docs/STATE.md`/`docs/DECISIONS.md`.
 
-11a. Owner-approved [development lanes](parallel_domain_development_control_plane_v1_contract.md)
+11a. HL-admitted [development lanes](parallel_domain_development_control_plane_v1_contract.md)
      may coexist only under native admission, disjoint file/domain ownership and one
      integration coordinator in the same ROADMAP_STATE. Shadow/research/reviewer work
      is not release or runtime authority. Shared files require integration ownership;

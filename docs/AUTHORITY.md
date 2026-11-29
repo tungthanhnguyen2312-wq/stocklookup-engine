@@ -3,7 +3,7 @@
 [Historical income pairing](official_prior_period_pairing_daily_frozen_source_transition_v1_contract.md): NON_VOTING; no current earnings, valuation, TTM or D-1 effect.
 
 Who may speak for what. This file **summarizes** authority; it promotes nothing. The controlling
-contract named in each row decides disputes. Written 2026-10-04 on main `920d579`. Current-state
+contract named in each row decides disputes. Rebaselined 2026-11-29 under the recorded Owner delegation. Current-state
 facts live in [ACTIVE_STATE.md](ACTIVE_STATE.md); capabilities in [CAPABILITIES.md](CAPABILITIES.md).
 
 **Status vocabulary:** `AUTHORITATIVE` (may speak for its stated scope) · `SCOPED` (valid only for
@@ -36,36 +36,43 @@ ticker verdict ([AI_RULES.md](AI_RULES.md) rules 5–10, [DATA_FIRST_DOCTRINE.md
 | RAW as traded | `SCOPED` | Prospective raw-as-traded only for bars equal to the official HOSE series; historical raw is `PARTIAL` (HOSE, research grade). RAW dimensions stay independent (capture fitness, representation tier, basis claim, official match, empirical unadjusted finding, CA comparability). Stable native scale never establishes global RAW or VND economics. | [prospective_raw_pit_authority.md](prospective_raw_pit_authority.md), capture contract |
 | Corporate actions (CA) | `BLOCKED` | 0 qualified executed factor events; no factor chain, no PIT-adjusted history. Source-record identity alone never establishes event identity, terms, lifecycle or knowledge time. | [portfolio_pit_execution_authority_contract.md](portfolio_pit_execution_authority_contract.md), [corporate_currency_daily_rollforward_contract.md](corporate_currency_daily_rollforward_contract.md) |
 
-## 3. Analytical context
+## 3. Analytical context and D3 tiers
 
-[Long-term company economics evidence](long_term_company_economics_evidence_contract.md)
-is an offline, opt-in `NON_VOTING` source-bound matrix. Exact observations are separate
-from structural interpretation. Provider Financial V2, tactical/sector and existing
-thesis items remain research references. No new lens reducer, posture, normalized
-economics, strict valuation/share authority or Portfolio capital allocation follows.
+The Owner's D3 approval is implemented through the controlling
+[current valuation contract](current_state_relative_valuation_contract.md#d3-provider-research-policy--2026-11-29)
+and [AI_RULES](AI_RULES.md). These tiers describe evidence fitness, not a new authority system:
 
-The [annual context contract](audited_annual_exact_field_context_contract.md) admits ten later-known FY2025 exact fields across HPG/PNJ/PVD/FPT. Auditor opinion continuation is source-bound; historical context does not replace annual valuation inputs or rewrite completed sessions.
+- `PROVIDER_RESEARCH`: labelled provider financial data may feed Current Research valuation
+  and analysis, beyond P/E, when semantics, provenance, freshness, reporting period and
+  calculation basis satisfy the method. Retain source, retrieval/knowledge time, units,
+  scope, denominator/share basis and limitations. No official or PIT claim follows.
+- `QUALIFIED_OFFICIAL`: exact source-linked official observations qualified under their
+  field/period/assurance contracts. Official status alone does not prove present-day freshness,
+  compatible units, share continuity or historical knowledge at a prior cutoff.
+- `PIT_HISTORICAL`: exact retained knowledge-time, universe, price/share/CA and method chains
+  qualify for the named historical use. Missing PIT blocks only dependent historical uses;
+  it must not block current research that does not depend on PIT.
 
-The [HPG share contract](hpg_common_share_evidence_contract.md) qualifies one audited
-historical common-outstanding observation. Listed quantity is separate. Complete
-subsequent continuity and knowledge eligibility remain mandatory for current valuation.
+Every tier also needs **DATA RIGHTS** for its target surface: local research, private Consumer,
+private AI Handoff or public Dashboard. The HL verifies terms and records each scope; retention
+is not distribution. Unknown rights withhold that surface; keep permitted surfaces and
+unrestricted sources working. Ask the Owner only for contracts, accounts, licences, purchase
+decisions or information only they hold. As of 2026-11-29, the HL reports D3 being activated:
+VCI/KBS derived metrics allowed for local research, private Consumer and private AI Handoff;
+public Dashboard status-only (no provider raw or derived values). KBS scope is the HL's
+bounded decision over the supplied review's UNVERIFIED terms finding, not a licence or
+general redistribution grant. This summary claims neither completed D3 release nor new coverage.
 
+VietstockFinance/Vietstock/CafeF automation and external-AI upload of Vietstock-derived
+documents/data stay prohibited unless applicable rights are verified. Preserve retained
+evidence restricted; an independently acquired official copy needs its own route and rights.
+Hash equivalence is not a licence.
+The 2026-11-29 HL follow-up denies Vietstock automated acquisition/derived use; automated
+collection is being disabled. This reports work in progress, not a verified completed shutdown.
 
-The local October-7 projection checkpoint distinguishes current official exact-field facts
-from annual research admissibility. Reviewed H1 income retains `RESEARCH_PERIOD_NOT_ANNUAL`;
-it cannot replace annual inputs, create TTM or upgrade other fields. Session event projection
-preserves source qualification, explicit dates and knowledge time; it grants no factor,
-governance, ownership, share, PIT or execution authority.
-The [currency context contract](currency_preserving_interim_context_contract.md) admits
-source-qualified USD income fields for context only. No FX conversion or VND valuation
-input/citation use follows.
-The [earnings component contract](reported_earnings_component_context_contract.md) admits
-explicit reported disposal results and audited annual provision components as descriptive
-context. Period stays explicit. Recurrence stays UNKNOWN; no normalized EPS, annual
-valuation input, action or score change follows. Superscript normalization is not authorized.
-Interim balance-sheet columns bind only by the literal period-end date; debt components need
-a literal loan label ([canonical contract](financial_statement_canonical_contract.md)).
-A QNS semi-annual detail page is a discovery resolver, not a financial fact.
+Existing official financial context, currency, component, annual and share-continuity limits
+remain in their controlling contracts; see [CAPABILITIES](CAPABILITIES.md) and
+[historical context](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261008.md).
 
 | Area | Status | Meaning | Controlling source |
 |---|---|---|---|
@@ -84,17 +91,6 @@ A QNS semi-annual detail page is a discovery resolver, not a financial fact.
 |---|---|---|---|
 | Portfolio / risk | `SCOPED` | Strict research sizing, exposure aggregation and risk-window readiness only; private portfolio inputs are explicit and never committed. | [portfolio_aware_decision_and_risk_contract.md](portfolio_aware_decision_and_risk_contract.md), [private_portfolio_context_contract.md](private_portfolio_context_contract.md) |
 | Execution / liquidity / sizing | `BLOCKED` | No execution-grade liquidity, canonical participation/horizon policy, capital binding, theoretical or execution size. | [portfolio_pit_execution_authority_contract.md](portfolio_pit_execution_authority_contract.md), [liquidity_execution_capacity_and_sizing.md](liquidity_execution_capacity_and_sizing.md) |
-| PIT backtest / replay / live eligibility | `BLOCKED` | Needs qualified CA chain, volume documentation and effective-time membership, or an explicit recorded owner approval. | same, [market_only_pit_eligibility_contract.md](market_only_pit_eligibility_contract.md) |
-| Authority promotion (any) | `DEFERRED` | Never by side effect: not by registry presence, canonical representation, software release, marker publication, a READY host, or a completed milestone. Requires exact evidence per contract or explicit owner decision. | [AI_RULES.md](AI_RULES.md) rules 4, 10, 11; STATE Invariant 6 |
+| PIT backtest / replay / live eligibility | `BLOCKED` | Needs the exact use-scoped CA, volume, membership and knowledge-time evidence; software release or research activation never supplies it. | same, [market_only_pit_eligibility_contract.md](market_only_pit_eligibility_contract.md) |
+| Authority promotion / research activation | `SCOPED` | The HL may activate accepted research within verified rights after contract qualification. Stronger authority needs exact evidence per contract; registry presence, release, markers or host READY never supply it. | [AI_RULES.md](AI_RULES.md) rules 4, 10, 11; STATE Invariant 6 |
 | Operator host gate | `SCOPED` | `NONE / OWNER_DAILY_HOST_PREFLIGHT_ONLY`: a point-in-time observation that gates launch; no analytical authority. | [owner_daily_host_preflight_contract.md](owner_daily_host_preflight_contract.md) |
-
-
-Retained reviewed H1 requalification (`PNJ_VRE_REVIEWED_H1_PROVISION_COMPONENT_AND_TOTAL_ASSET_IDENTITY_V1`): indirect cash-flow line 03
-is an earnings-quality component only (`NON_RECURRING_COMPONENT_PRESENT_OR_POSSIBLE`,
-recurrence UNKNOWN, no normalization). Total assets require a literal total label; 2026
-templates number `Tài sản dài hạn khác` 270. Facts first qualified now are known now.
-
-NVL's newly retained H1 filing proves reviewed consolidated assurance after explicit
-zero-candidate native fallback. Every exact financial value remains blocked; no current
-field, valuation input or quality score is added. Source receipt and exact blockers:
-[October8 campaign](internal/STOCK_LOOKUP_AUTONOMOUS_CAMPAIGN_20261008.md).
