@@ -188,3 +188,139 @@ def test_immutable_idempotency_rename_and_cli(tmp_path):
     with pytest.raises(ValueError, match="IMMUTABLE_OUTPUT_CONFLICT"):
         import_exports([path], out)
     assert (folder / "observations.jsonl").read_bytes() == rows_raw
+
+
+def owner_snapshot(tmp_path):
+    from stocklookup_core.acquisition.vietstock_policy import OWNER_GRANT
+    source = workbook(tmp_path / "owner.xlsx", ["Năm/2025", "9 tháng/2026", "9 tháng/2025"], [1000, 620, 480])
+    manifest = import_exports([source], tmp_path / "normalized")[0]
+    pin = {k: manifest[k] for k in ("rows_sha256", "facts_sha256", "extractor_version", "source_class", "knowledge_clock")}
+    pin.update(enabled=True, rights_grant_id=OWNER_GRANT,
+               relative_path="operations-review/vietstock-owner-research-v1/" + manifest["rows_sha256"])
+    return tmp_path / "normalized" / manifest["snapshot_sha256"], pin
+
+
+def test_owner_snapshot_retention_and_absent_invalid_provider(tmp_path):
+    from stocklookup_core.valuation import provider_research_valuation as d3
+    from tools.retain_vietstock_owner_snapshot import retain
+    folder, pin = owner_snapshot(tmp_path)
+    root = tmp_path / "retained"
+    assert d3.load_owner_rows(retained_root=root, pin=pin) == []
+    target = retain(folder, root, pin)
+    assert retain(folder, root, pin) == target
+    rows = d3.load_owner_rows(retained_root=root, pin=pin)
+    assert next(r for r in rows if r["canonical_metric"] == "attributable_net_income")["reported_value"] == 1140
+    assert all(r["knowledge_time_basis"] == "VENDOR_DATES_ONLY_NOT_PIT" for r in rows)
+    for field, bad in (("rows_sha256", "0" * 64), ("facts_sha256", "0" * 64),
+                       ("enabled", False), ("extractor_version", "unknown"),
+                       ("rights_grant_id", "unknown"), ("relative_path", "../escape")):
+        assert d3.load_owner_rows(snapshot_dir=folder, pin={**pin, field: bad}) == []
+    (target / "observations.jsonl").write_bytes(b"{}\n")
+    assert d3.load_owner_rows(retained_root=root, pin=pin) == []
+    with pytest.raises(ValueError, match="IMMUTABLE_OUTPUT_CONFLICT"):
+        retain(folder, root, pin)
+
+
+def test_owner_ttm_d3_precedence_gates_and_public_deny(tmp_path):
+    from stocklookup_core.valuation import provider_research_valuation as d3
+    folder, pin = owner_snapshot(tmp_path)
+    rows = d3.load_owner_rows(snapshot_dir=folder, pin=pin)
+    share = {"value": 10, "research_proxy_eligible": True, "retained_evidence": {"unit": "shares"},
+             "observation_date": "2026-11-27"}
+    cap = {"value": 11400, "status": "RESEARCH_USABLE", "monetary_basis": {
+        "currency": "VND", "basis_status": "RESEARCH_CONTRACT_QUALIFIED", "multiplier_to_vnd": 1}}
+    args = dict(ticker="AAA", entity="corporate", session="2026-11-27", rows=rows, share=share,
+                market_cap=cap, rights=d3.load_rights())
+    methods = {"P/E_TTM": {"tier": "PROVIDER_RESEARCH", "provider": "VCI", "status": "RESEARCH_USABLE", "value": 99}}
+    d3.apply(methods, **args)
+    assert methods["P/E_TTM"]["value"] == 10
+    assert methods["EPS_TTM_PROXY_CURRENT_SHARES"]["value"] == 114
+    assert "PROVIDER_RESEARCH_V_OWNER" in methods["P/E_TTM"]["labels"]
+    assert methods["P/E_TTM"]["knowledge_clock"] == "VENDOR_DATES_ONLY_NOT_PIT"
+    assert d3.project_surface(methods, "PRIVATE_AI_HANDOFF")["P/E_TTM"]["value"] == 10
+    public = d3.project_surface(methods)
+    assert public["P/E_TTM"]["distribution_status"] == "DENY"
+    assert public["P/E_TTM"]["value"] is None
+    assert not any(isinstance(v, (int, float)) and not isinstance(v, bool) for v in public["P/E_TTM"].values())
+    for status in ("READY", "RESEARCH_USABLE", "PE_NOT_MEANINGFUL"):
+        official = {"P/E_TTM": {"tier": "QUALIFIED_OFFICIAL", "status": status, "value": 12}}
+        d3.apply(official, **args)
+        assert official["P/E_TTM"]["value"] == 12
+    blocked = {}
+    d3.apply(blocked, **{**args, "share": {}, "market_cap": {}})
+    assert blocked["P/E_TTM"]["value"] is None
+    assert blocked["EPS_TTM_PROXY_CURRENT_SHARES"]["value"] is None
+    future = {}
+    d3.apply(future, **{**args, "session": "2026-10-01"})
+    assert future["P/E_TTM"]["value"] is None
+
+
+def test_securities_parent_pat_is_200_minus_203_never_201(tmp_path):
+    source = workbook(tmp_path / "ssi.xlsx", ["Năm/2025"], [1000], extra=[
+        ["B02-CTCK - Thông tư 334/2016"],
+        ["XI. LỢI NHUẬN KẾ TOÁN SAU THUẾ TNDN (90-100)", "200", 1000],
+        ["11.1. Lợi nhuận sau thuế phân bổ cho chủ sở hữu", "201", 750],
+        ["11.2. Lợi nhuận sau thuế trích các Quỹ", "202", 200],
+        ["11.3. Lợi nhuận thuần phân bổ cho lợi ích cổ đông không kiểm soát", "203", 50],
+    ])
+    rows = parse_export(source)
+    result = fact(rows, "parent_profit_after_tax_ttm")
+    assert result["value"] == 950
+    refs = {r["printed_ms_code"] for r in rows if r["observation_id"] in result["operands"]}
+    assert refs == {"200", "203"}
+    missing = [r for r in rows if r["printed_ms_code"] != "203"]
+    assert fact(missing, "parent_profit_after_tax_ttm")["value"] is None
+
+
+def test_parent_hierarchy_disambiguates_repeated_child_labels(tmp_path):
+    source = workbook(tmp_path / "hierarchy.xlsx", ["Năm/2025"], [1000], extra=[
+        ["I. Tài sản hữu hình", None, 100], ["a. Nguyên giá", None, 100],
+        ["II. Tài sản vô hình", None, 200], ["a. Nguyên giá", None, 200],
+    ])
+    rows = parse_export(source)
+    children = [r for r in rows if r["item"] == "a. Nguyên giá"]
+    assert len({r["parent_label"] for r in children}) == 2
+    assert derive_research_facts(rows)["conflicts"] == []
+
+
+def test_owner_nonpositive_ttm_does_not_reveal_older_provider_pe(tmp_path):
+    from stocklookup_core.valuation import provider_research_valuation as d3
+    folder, pin = owner_snapshot(tmp_path)
+    rows = d3.load_owner_rows(snapshot_dir=folder, pin=pin)
+    for row in rows:
+        if row["canonical_metric"] == "attributable_net_income":
+            row["reported_value"] = -100
+    methods = {"P/E_TTM": {"tier": d3.TIER, "provider": "VCI", "status": "RESEARCH_USABLE", "value": 12}}
+    d3.apply(methods, ticker="AAA", entity="corporate", session="2026-11-27", rows=rows,
+             share={}, market_cap={"value": 1000, "status": "RESEARCH_USABLE", "monetary_basis": {
+                 "currency": "VND", "basis_status": "RESEARCH_CONTRACT_QUALIFIED", "multiplier_to_vnd": 1}},
+             rights=d3.load_rights())
+    assert methods["P/E_TTM"]["status"] == "PE_NOT_MEANINGFUL"
+    assert methods["P/E_TTM"]["value"] is None
+
+
+def test_owner_materialization_joins_only_valuation_local_rows(tmp_path, monkeypatch):
+    import canonical_daily_financial_v2_materialization as materialization
+    from stocklookup_core.valuation import provider_research_valuation as d3
+    folder, pin = owner_snapshot(tmp_path)
+    rows = d3.load_owner_rows(snapshot_dir=folder, pin=pin)
+    observed = {}
+    def load(*, retained_root):
+        observed["root"] = retained_root
+        return rows
+    original = materialization.valuation_context.evaluate_ticker_valuation
+    def evaluate(**kwargs):
+        observed["rows"] = kwargs["provider_financial_rows"]
+        return original(**kwargs)
+    monkeypatch.setattr(d3, "load_owner_rows", load)
+    monkeypatch.setattr(materialization, "_official_equity_overlay", lambda _: [])
+    monkeypatch.setattr(materialization, "_load_dual_reader_ttm_research_overlay", lambda **_: {"state": "OFF"})
+    monkeypatch.setattr(materialization.valuation_context, "evaluate_ticker_valuation", evaluate)
+    engine = {"records": {}}
+    result = materialization.build_evaluated_valuation_artifact(
+        engine_artifact=engine, raw_valuation_artifact=None, product_tickers=["AAA"],
+        requested_at="2026-11-29T00:00:00+07:00", official_financial_facts=[],
+        vietstock_owner_retained_root=tmp_path)
+    assert observed == {"root": tmp_path, "rows": rows}
+    assert engine == {"records": {}}
+    assert "AAA" in result["records"]

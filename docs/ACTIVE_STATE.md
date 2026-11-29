@@ -12,6 +12,13 @@ Vietstock V-AUTO stays default OFF. V-OWNER manually downloaded Finance files an
 structured imports are allowed privately as attributed PROVIDER_RESEARCH; raw/bulk
 exports and public values remain denied. DEV integration validation/native release are pending
 ([contract](vietstock_automated_collection_stop_contract.md)).
+The delegated V-OWNER D3 wiring is implemented in DEV: the enabled snapshot pin
+loads verified retained Owner exports after Official/D2 and before retained VCI/KBS.
+Missing/corrupt snapshots remain absent without breaking Daily. The 27/11 replay
+is current research using vendor dates, not historical PIT or a new Daily result.
+See [wiring evidence](internal/VOWNER_D3_WIRING_20261129.md); HL staging, review,
+retention into Production and native release remain pending.
+
 
 ## 0. Navigation
 

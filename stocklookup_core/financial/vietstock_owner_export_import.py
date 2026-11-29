@@ -26,7 +26,7 @@ from stocklookup_core.financial.structured_financial_research_input import (
     _STOCK_LABELS, _structured_unit,
 )
 
-EXTRACTOR_VERSION = "vietstock_owner_export/1.0.0"
+EXTRACTOR_VERSION = "vietstock_owner_export/1.1.0"
 TIER = "PROVIDER_RESEARCH_V_OWNER"
 SOURCE = "VietstockOwner"
 NS = {"s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
@@ -172,6 +172,7 @@ def parse_export(path: str | Path, *, expected_sha256: str | None = None) -> lis
             statement = ("IS" if "ket qua kinh doanh" in folded_title else
                          "CF" if "luu chuyen tien te" in folded_title else
                          "BS" if any(s in folded_title for s in ("tinh hinh tai chinh", "can doi ke toan")) else "UNKNOWN")
+            hierarchy = {}
             for row_number, row in enumerate(rows[start:], start + 1):
                 if not row or not _text(row[0]):
                     continue
@@ -183,6 +184,26 @@ def parse_export(path: str | Path, *, expected_sha256: str | None = None) -> lis
                 # blank line items too, but not empty headings/footer addresses.
                 if len(row) < 3:
                     continue
+                item = _text(row[0])
+                # Printed hierarchy distinguishes repeated children (e.g. original
+                # cost under tangible/intangible assets and direct/indirect CF).
+                prefix = re.match(r"^([A-Z]|[IVX]+|\d+(?:\.\d+)*|[a-z])[.\s-]+", item)
+                if prefix:
+                    token = prefix[1]
+                    level = (1 if len(token) == 1 and token in "ABCDEFGH" else
+                             2 if re.fullmatch(r"[IVX]+", token) else
+                             3 + token.count(".") if token[0].isdigit() else 6)
+                    hierarchy = {k: v for k, v in hierarchy.items() if k < level}
+                    parent_label = " / ".join(hierarchy.values())
+                    hierarchy[level] = item
+                else:
+                    parent_label = " / ".join(hierarchy.values())
+                    # Unnumbered parents also have dash-prefixed children in
+                    # CTCK cash-flow tables (company cash vs customer cash).
+                    if not item.startswith("-"):
+                        hierarchy = {k: v for k, v in hierarchy.items() if k < 5}
+                        parent_label = " / ".join(hierarchy.values())
+                        hierarchy[5] = item
                 for column in range(2, len(metadata["ticker"])):
                     def meta(name: str) -> str:
                         values = metadata.get(name, ())
@@ -223,6 +244,7 @@ def parse_export(path: str | Path, *, expected_sha256: str | None = None) -> lis
                         "period_kind": kind, "period_basis": basis, "period_year": year,
                         "consolidation": meta("consolidation"), "unit": unit_text,
                         "statement": statement, "statement_family": family, "item": item,
+                        "parent_label": parent_label,
                         "printed_ms_code": _text(row[1]) or None, "value": value,
                         "native_text": native, "is_blank": not native and not formula,
                         "audit_status": meta("audit_status") or None, "auditor": meta("auditor") or None,
@@ -248,6 +270,27 @@ _FAMILIES = {"corporate": "INDUSTRIAL_STATEMENT", "bank": "BANK_STATEMENT", "sec
 
 def _metric(row: dict[str, Any]) -> str | None:
     family = _FAMILIES.get(row["statement_family"])
+    label = _label(row["item"])
+    code = row.get("printed_ms_code")
+    if family == "SECURITIES_STATEMENT" and row["statement"] == "IS":
+        # B02-CTCK 201 is allocation to owners, NOT NPATMI. Parent
+        # earnings are accounting PAT (200) less NCI (203), including funds 202.
+        if code == "200" and label == "loi nhuan ke toan sau thue tndn (90-100)":
+            return "group_profit_after_tax"
+        if code == "203" and label == "loi nhuan thuan phan bo cho loi ich co dong khong kiem soat":
+            return "noncontrolling_profit"
+        if code == "201":
+            return None
+    if family == "BANK_STATEMENT" and row["statement"] == "BS":
+        if label == "von va cac quy":
+            return "total_equity"
+        if label in {"loi ich co dong khong kiem soat", "loi ich cua co dong thieu so"}:
+            return "noncontrolling_equity"
+    if family == "SECURITIES_STATEMENT" and row["statement"] == "BS":
+        if code == "410" and label == "von chu so huu":
+            return "total_equity"
+        if code == "418" and label == "loi ich co dong khong nam quyen kiem soat":
+            return "noncontrolling_equity"
     for metric, statement, label in (*_FLOW_LABELS.get(family, ()), *_STOCK_LABELS.get(family, ())):
         if row["statement"] == statement and _label(row["item"]) == _label(label):
             return metric
@@ -285,12 +328,18 @@ def _quarter(row: dict[str, Any]) -> int | None:
 def derive_research_facts(observations: Iterable[dict[str, Any]]) -> dict[str, Any]:
     """No vintage overwrites, cross-scope splicing, annualization or EPS proxy."""
     rows = sorted(observations, key=lambda r: r["observation_id"])
+    # Reuse exact label classification across gap diagnostics; scanning every
+    # source row for each missing operand makes combined snapshots quadratic.
+    metrics = {r["observation_id"]: _metric(r) for r in rows}
+    alternatives_by_period = defaultdict(list)
+    for row in rows:
+        alternatives_by_period[(row["ticker"], metrics[row["observation_id"]], row["period_year"], row["period_kind"])].append(row)
     groups = defaultdict(list)
     cells = defaultdict(list)
     for row in rows:
         key = (row["ticker"], row["statement_family"], row["consolidation"], row["unit"])
         groups[key].append(row)
-        cells[key + (row["period_year"], row["period_kind"], row["period_basis"], row["statement"], row["item"])].append(row)
+        cells[key + (row["period_year"], row["period_kind"], row["period_basis"], row["statement"], row.get("parent_label", ""), row["item"])].append(row)
     conflicts = [{"cell": list(key), "values": sorted({r["value"] for r in values if r["value"] is not None}),
                   "observation_ids": sorted(r["observation_id"] for r in values)}
                  for key, values in sorted(cells.items(), key=lambda pair: str(pair[0]))
@@ -304,11 +353,14 @@ def derive_research_facts(observations: Iterable[dict[str, Any]]) -> dict[str, A
                                   if code != "VALUE_NOT_EXACT_INTEGER" and code != "FORMULA_NOT_SOURCE_VALUE"})
         metric_rows = defaultdict(list)
         for row in group:
-            metric = _metric(row)
+            metric = metrics[row["observation_id"]]
             if metric:
                 metric_rows[(metric, row["period_year"], row["period_kind"])].append(row)
 
         def get(metric: str, year: int, kind: str) -> dict[str, Any]:
+            if metric == "parent_profit_after_tax" and family == "securities":
+                return combine("B02_CTCK_200_MINUS_203_NOT_201",
+                               [get("group_profit_after_tax", year, kind), get("noncontrolling_profit", year, kind)], [1, -1])
             found = metric_rows.get((metric, year, kind), [])
             valid = [r for r in found if r["value"] is not None and not r["reason_codes"]]
             values = {r["value"] for r in valid}
@@ -317,9 +369,8 @@ def derive_research_facts(observations: Iterable[dict[str, Any]]) -> dict[str, A
                 errors.append("CONFLICTING_RESTATEMENT")
             if not values:
                 errors.append("ERR_GAP_QUARTER")
-                alternatives = [r for r in rows if r["ticker"] == ticker and _metric(r) == metric
-                                and r["period_year"] == year and r["period_kind"] == kind
-                                and r["value"] is not None]
+                alternatives = [r for r in alternatives_by_period.get((ticker, metric, year, kind), ())
+                                if r["value"] is not None]
                 if any(r["consolidation"] != scope for r in alternatives):
                     errors.append("ERR_SCOPE_MISMATCH")
                 if any(r["unit"] != unit for r in alternatives):
@@ -335,7 +386,8 @@ def derive_research_facts(observations: Iterable[dict[str, Any]]) -> dict[str, A
             value = sum(p["value"] * s for p, s in zip(parts, signs)) if not reasons else None
             return {"method": method, "status": "BLOCKED" if reasons else "RESEARCH_USABLE",
                     "value": int(value) if value is not None else None, "reason_codes": reasons,
-                    "operands": sorted({oid for p in parts for oid in p["operands"]})}
+                    "operands": sorted({oid for p in parts for oid in p["operands"]}),
+                    "audited": all(p.get("audited", False) for p in parts)}
 
         def fact(metric: str, result: dict[str, Any], **extra: Any) -> None:
             facts.append({"ticker": ticker, "statement_family": family, "consolidation": scope,

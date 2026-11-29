@@ -2,6 +2,41 @@
 
 ## D3 provider research policy — 2026-11-29
 
+The V-OWNER retained snapshot extension uses
+[config/vietstock_owner_research_snapshot.json](../config/vietstock_owner_research_snapshot.json)
+under the granted Owner-account private scope. Its relative retained-evidence path,
+rows/facts hashes, extractor version, source class and rights grant must match.
+Absent directories, invalid pins, missing operand links and hash mismatches yield
+an absent provider; Daily continues. The retention tool validates before copying,
+never overwrites retained bytes and introduces no acquisition route.
+
+Precedence is qualified Official/D2 (including nonmeaningful outcomes), then
+`VietstockOwner`, then retained VCI/KBS. Provider operands are evaluated separately;
+no cross-provider TTM/equity/debt splicing. V-OWNER TTM uses the importer's exact
+FY-prev + YTD-current - YTD-prev bridge or four reported standalone quarters,
+with method and operand identities retained. Its only clock is
+`VENDOR_DATES_ONLY_NOT_PIT`: vendor disclosure dates are never represented as
+retained acquisition clocks or historical-PIT knowledge. Future vendor dates and
+stale reporting periods still fail the research gates.
+
+Bank Circular 49 parent PAT is the explicit XV parent line. Securities Circular
+334 B02-CTCK parent PAT is **200 minus 203**, never 201 (an allocation line).
+B01 equity is 410 less explicit NCI 418. Bank VIII capital/funds maps to total
+equity, with explicit NCI deducted only when reported. Missing NCI is never zero;
+total-equity fallback retains `NCI_NOT_DEDUCTED`, while proven parent equity is
+`PARENT_EQUITY_EXCLUDES_NCI`. Repeated cell labels include their printed parent
+hierarchy. Cash and borrowings feed EV only for supported industrial methods;
+borrowings include finance leases and are explicitly labeled accordingly, without
+claiming qualified interest-bearing debt. Banks' interest income is not revenue.
+
+No share basis is added. Existing DNSE price, share and corporate-action/ex-date
+gates control market cap and current-share EPS/BVPS. V-OWNER methods retain
+`PROVIDER_RESEARCH_V_OWNER`, `NOT_OFFICIAL`, `HISTORICAL_PIT_UNKNOWN` and all D3
+forbidden-use labels. Private AI Handoff receives derived metrics and fact hashes,
+never raw rows or bulk tables. PUBLIC projection is DENY, including numeric
+freshness and nested operands. [Replay and compatibility evidence](internal/VOWNER_D3_WIRING_20261129.md)
+claims no Production activation or new capacity measurement.
+
 Owner D3 approval distinguishes `PROVIDER_RESEARCH`, `QUALIFIED_OFFICIAL` and
 `PIT_HISTORICAL`; [AUTHORITY.md](AUTHORITY.md) records their use limits. Provider financial
 data may feed labelled Current Research valuation and analysis beyond P/E when semantics,

@@ -1,0 +1,115 @@
+{
+  "schema": "provider_research_valuation_rights/v1",
+  "scope": "SURFACE_SCOPED_CURRENT_RESEARCH_DERIVED_METRICS",
+  "grants": [
+    {
+      "grant_id": "HL_D5_20261129_VCI",
+      "provider": "VCI",
+      "source": "VCI via vnstock",
+      "source_scope": "RETAINED_PROVIDER_SEMANTIC_FACTS",
+      "canonical_fields": [
+        "attributable_net_income",
+        "net_income_attributable_to_parent",
+        "net_income_parent",
+        "net_profit_parent",
+        "profit_after_tax_parent",
+        "shareholders_equity",
+        "total_equity",
+        "revenue",
+        "operating_profit",
+        "depreciation_and_amortization",
+        "total_interest_bearing_debt",
+        "cash_and_cash_equivalents",
+        "total_assets"
+      ],
+      "status": "REVIEWED_ALLOWED",
+      "derived_research": true,
+      "surfaces": {
+        "LOCAL": "ALLOWED",
+        "PRIVATE_AI_HANDOFF": "ALLOWED",
+        "PRIVATE_CONSUMER": "ALLOWED",
+        "PUBLIC_DASHBOARD": "STATUS_ONLY"
+      },
+      "rights_verification": "HL_REVIEWED_PERSONAL_RESEARCH_USE",
+      "review_decision_id": "HL-20261129-CODEX-D3-RIGHTS-ACTIVATION",
+      "terms_evidence_ref": "C:/StockLookupRemote/reports/DATA_RIGHTS_REVIEW_20261129.md",
+      "retrieval_date": "2026-11-29",
+      "attribution": "Data via vnstock (personal/research licence)",
+      "restriction": "Personal research derived metrics only; no bulk raw redistribution",
+      "executor_review_access": "ACCESS_DENIED_PENDING_HL_VERIFICATION"
+    },
+    {
+      "grant_id": "HL_D5_20261129_KBS",
+      "provider": "KBS",
+      "source": "KBS via vnstock",
+      "source_scope": "RETAINED_PROVIDER_SEMANTIC_FACTS",
+      "canonical_fields": [
+        "attributable_net_income",
+        "net_income_attributable_to_parent",
+        "net_income_parent",
+        "net_profit_parent",
+        "profit_after_tax_parent",
+        "shareholders_equity",
+        "total_equity",
+        "revenue",
+        "operating_profit",
+        "depreciation_and_amortization",
+        "total_interest_bearing_debt",
+        "cash_and_cash_equivalents",
+        "total_assets"
+      ],
+      "status": "REVIEWED_ALLOWED",
+      "derived_research": true,
+      "surfaces": {
+        "LOCAL": "ALLOWED",
+        "PRIVATE_AI_HANDOFF": "ALLOWED",
+        "PRIVATE_CONSUMER": "ALLOWED",
+        "PUBLIC_DASHBOARD": "STATUS_ONLY"
+      },
+      "rights_verification": "UNVERIFIED_CONSERVATIVE_PERSONAL_USE",
+      "review_decision_id": "HL-20261129-CODEX-D3-RIGHTS-ACTIVATION",
+      "terms_evidence_ref": "C:/StockLookupRemote/reports/DATA_RIGHTS_REVIEW_20261129.md",
+      "retrieval_date": "2026-11-29",
+      "attribution": "Data via vnstock (personal/research licence)",
+      "restriction": "Personal research derived metrics only; no bulk raw redistribution",
+      "executor_review_access": "ACCESS_DENIED_PENDING_HL_VERIFICATION"
+    },
+    {
+      "grant_id": "HL_OWNER_20261129_VIETSTOCK_OWNER_ACCOUNT_PERSONAL_RESEARCH",
+      "provider": "Vietstock",
+      "source": "Vietstock Finance (Owner personal account)",
+      "canonical_fields": [
+        "attributable_net_income",
+        "net_income_attributable_to_parent",
+        "net_income_parent",
+        "net_profit_parent",
+        "profit_after_tax_parent",
+        "shareholders_equity",
+        "total_equity",
+        "revenue",
+        "operating_profit",
+        "depreciation_and_amortization",
+        "total_interest_bearing_debt",
+        "cash_and_cash_equivalents",
+        "total_assets"
+      ],
+      "status": "REVIEWED_ALLOWED",
+      "derived_research": true,
+      "surfaces": {
+        "LOCAL": "ALLOWED",
+        "PRIVATE_AI_HANDOFF": "ALLOWED",
+        "PRIVATE_CONSUMER": "ALLOWED",
+        "PUBLIC_DASHBOARD": "DENY"
+      },
+      "rights_verification": "OWNER_CONFIRMED_PAID_ACCOUNT_PERSONAL_RESEARCH",
+      "review_decision_id": "HL-20261129-VIETSTOCK-RESCOPE",
+      "terms_evidence_ref": "C:/Projects/StockLookup/claude-reports/hl-tasks/HL-20261129-VIETSTOCK-RESCOPE/OWNER_DIRECTIVE_VIETSTOCK_20261129.txt",
+      "retrieval_date": "2026-11-29",
+      "source_scope": "RETAINED_PROVIDER_SEMANTIC_FACTS",
+      "restriction": "Owner personal research; no public redistribution; no raw-file export; no automated high-frequency collection",
+      "attribution": "Vietstock Finance (Owner personal account)"
+    }
+  ],
+  "price_input_grants": [],
+  "restriction": "Private permission never implies public distribution. Unknown price input distribution rights are status-only. Vietstock Owner-account derived personal research is private only; V-AUTO stays disabled."
+}

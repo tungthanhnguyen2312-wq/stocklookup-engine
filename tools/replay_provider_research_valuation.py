@@ -30,7 +30,7 @@ from stocklookup_core.evidence.entity_classification_contract import resolve_cur
 METRICS = ("market_cap", "P/E", "P/E_TTM", "P/B", "P/B_CURRENT_RESEARCH", "P/S", "P/S_TTM",
            "EPS", "EPS_TTM_PROXY_CURRENT_SHARES", "EPS_TTM_WEIGHTED_AVG", "BVPS", "EBITDA", "EV", "EV/EBITDA", "EV/Sales",
            "earnings_yield", "earnings_yield_TTM", "ROE", "ROA", "ROE_TTM", "ROA_TTM")
-FOCUS = ("HPG", "SSI", "PAN", "POW", "EVF")
+FOCUS = ("HPG", "SSI", "PAN", "POW", "EVF", "ACB", "BID", "CTG", "HDB", "MBB", "TCB", "VCB", "VPB")
 FIELDS = d3.PARENT | {"shareholders_equity", "total_equity", "revenue", "operating_profit",
                      "depreciation_and_amortization", "total_interest_bearing_debt", "cash_and_cash_equivalents", "total_assets",
                      d3.WEIGHTED_SHARES} | d3.DEBT_COMPONENTS
@@ -98,7 +98,7 @@ def stream_baseline(path, consume):
     return metadata, digest.hexdigest(), count
 
 
-def replay(evidence_root: Path, session: str, *, unblock: bool = False):
+def replay(evidence_root: Path, session: str, *, unblock: bool = False, vietstock_owner_root: Path | None = None):
     ops = evidence_root / "operations-review"
     stamp = session.replace("-", "")
     raw_path = ops / f"market-wide-current-valuation-v1-{stamp}-session{stamp}/market_wide_current_valuation_artifact.json"
@@ -143,6 +143,34 @@ def replay(evidence_root: Path, session: str, *, unblock: bool = False):
     # The payload binding is a digest over canonical JSONL, not the gzip container.
     if digest.hexdigest() != expected["canonical_jsonl_sha256"] or semantic_count != expected["record_count"]:
         raise ValueError("SEMANTIC_FACTS_PAYLOAD_BINDING_MISMATCH")
+    owner_rows = []
+    if vietstock_owner_root is not None:
+        pin = json.loads((ROOT / "config/vietstock_owner_research_snapshot.json").read_bytes())
+        if (vietstock_owner_root / "MANIFEST.jsonl").is_file():
+            # Read-only landing replay: rebuild the corrected extractor output
+            # in scratch; never modify the retained 1.0.0 normalized snapshots.
+            import tempfile
+            from stocklookup_core.financial.vietstock_owner_export_import import import_exports, parse_export
+            entries = [json.loads(line) for line in (vietstock_owner_root / "MANIFEST.jsonl").read_text(encoding="utf-8").splitlines()]
+            paths = sorted({vietstock_owner_root / entry["file"] for entry in entries})
+            for entry in entries:
+                path = vietstock_owner_root / entry["file"]
+                if source_hash(path) != entry["sha256"]:
+                    raise ValueError("OWNER_EXPORT_MANIFEST_HASH_MISMATCH")
+            with tempfile.TemporaryDirectory(dir=ROOT / ".stocklookup/scratch") as scratch:
+                manifests = import_exports(paths, Path(scratch))
+                combined = next(m for m in manifests if m["snapshot_kind"] == "SOURCE_SET")
+                snapshot = Path(scratch) / combined["snapshot_sha256"]
+                d3.verify_owner_snapshot(snapshot, pin)
+                owner_rows = d3.load_owner_rows(snapshot_dir=snapshot, pin=pin)
+        else:
+            d3.verify_owner_snapshot(vietstock_owner_root, pin)
+            owner_rows = d3.load_owner_rows(snapshot_dir=vietstock_owner_root, pin=pin)
+        if not owner_rows:
+            raise ValueError("V_OWNER_REPLAY_SNAPSHOT_ABSENT")
+    owner_by_ticker = defaultdict(list)
+    for item in owner_rows:
+        owner_by_ticker[item["ticker"]].append(item)
     before, after = coverage_counter(), coverage_counter()
     public_status_only, public_values_withheld, public_reasons = Counter(), Counter(), Counter()
     focus, footprint, changes, seen = {}, [], Counter(), set()
@@ -165,12 +193,17 @@ def replay(evidence_root: Path, session: str, *, unblock: bool = False):
             original = copy.deepcopy(original)
             d3.apply(original, ticker=ticker, entity=row.get("entity_class") or "unknown", session=session,
                      rows=rows_by_ticker.get(ticker, ()), share=share, market_cap=original.get("market_cap") or {}, rights=rights)
+        if vietstock_owner_root is not None:
+            original = copy.deepcopy(row["methods"])
+            d3.apply(original, ticker=ticker, entity=entity, session=session,
+                     rows=rows_by_ticker.get(ticker, ()), share=share,
+                     market_cap=original.get("market_cap") or {}, rights=rights, semantic_basis_verdict=verdict)
         tally(original, before)
-        methods = copy.deepcopy(row["methods"] if unblock else original)
+        methods = copy.deepcopy(original if vietstock_owner_root is not None else row["methods"] if unblock else original)
         cap = methods.get("market_cap") or {}
         rows = rows_by_ticker.get(ticker, ())
         d3.apply(methods, ticker=ticker, entity=entity, session=session,
-                 rows=rows, share=share, market_cap=cap, rights=rights, semantic_basis_verdict=verdict)
+                 rows=[*rows, *owner_by_ticker.get(ticker, ())], share=share, market_cap=cap, rights=rights, semantic_basis_verdict=verdict)
         tally(methods, after)
         if unblock:
             group = (raw_record.get("financial_input") or {}).get("authority") or "EVALUATED_ONLY_NO_RAW"
@@ -215,14 +248,27 @@ def replay(evidence_root: Path, session: str, *, unblock: bool = False):
                 public_reasons[public[key]["distribution_reason"]] += 1
                 if d3.numeric((methods.get(key) or {}).get("value")):
                     public_values_withheld[key] += 1
+            def numeric_leaks(value):
+                if isinstance(value, dict):
+                    return sum(numeric_leaks(v) for v in value.values())
+                if isinstance(value, list):
+                    return sum(numeric_leaks(v) for v in value)
+                return int(d3.numeric(value))
+            if methods.get(key, {}).get("provider") == "VietstockOwner" and numeric_leaks(public.get(key)):
+                raise ValueError("PUBLIC_V_OWNER_NUMERIC_SUBTREE_LEAK:" + key)
             if d3.numeric((public.get(key) or {}).get("value")):
                 raise ValueError("PUBLIC_REPLAY_VALUE_WITHOUT_DISTRIBUTION_PROOF:" + key)
         for key, value in original.items():
             if methods[key] != value:
                 changes["existing_methods_changed"] += 1
                 if (value.get("status") in {"READY", "RESEARCH_USABLE", "PE_NOT_MEANINGFUL", "NOT_APPLICABLE"}
-                        and not d3.legacy_sector_ttm_na(key, value, entity)):
-                    raise ValueError("OFFICIAL_OR_D2_PRECEDENCE_REGRESSION")
+                        and not d3.legacy_sector_ttm_na(key, value, entity)
+                        and not (value.get("tier") == d3.TIER and methods[key].get("provider") == "VietstockOwner")
+                        and not (key in {"P/B", "BVPS"} and entity in d3.FINANCIAL and not value.get("tier")
+                                 and value.get("status") == "NOT_APPLICABLE"
+                                 and value.get("blocker_reason_codes") == ["SECTOR_ENTITY_METHOD_NOT_SUPPORTED"]
+                                 and methods[key].get("provider") == "VietstockOwner")):
+                    raise ValueError("OFFICIAL_OR_D2_PRECEDENCE_REGRESSION:" + ticker + ":" + key)
         encoder = lambda obj: len(json.dumps(obj, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8"))
         footprint.append(encoder(methods) - encoder(original))
         if ticker in FOCUS:
@@ -266,6 +312,8 @@ def replay(evidence_root: Path, session: str, *, unblock: bool = False):
             "monetary_basis_verdict_identity": (verdict or {}).get("artifact_identity"),
             "monetary_anchor_cross_checks": anchor_checks,
             "entity_authority_identity": (entity_authority or {}).get("artifact_identity"),
+            "vietstock_owner_rows": len(owner_rows), "public_numeric_leaks": 0,
+            "vietstock_owner_snapshot": pin if vietstock_owner_root is not None else None,
             "public_status_only": public_status_only,
             "public_values_withheld": public_values_withheld, "public_distribution_reasons": public_reasons,
             "rights_grants": len(rights.get("grants") or []), "provider_rows_evaluated": sum(map(len, rows_by_ticker.values())),
@@ -277,7 +325,7 @@ def replay(evidence_root: Path, session: str, *, unblock: bool = False):
             "existing_methods_changed": changes["existing_methods_changed"],
             "added_compact_method_bytes": {"total": sum(footprint), "max_per_ticker": max(footprint), "mean_per_ticker": sum(footprint) / count},
             "limitations": ["No new grant or source qualification created", "No complete Daily rerun",
-                            "Vietstock CLOSED inputs not joined", "Official/D2 baseline preserved verbatim",
+                            "V-OWNER joined with vendor dates only; not a historical PIT replay" if vietstock_owner_root is not None else "V-OWNER snapshot not supplied", "Official/D2 baseline preserved verbatim",
                             "No production writes or publication"]}
 
 
@@ -286,13 +334,17 @@ def main():
     parser.add_argument("--evidence-root", type=Path, required=True)
     parser.add_argument("--session", required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--vietstock-owner-root", type=Path, help="Read-only Owner landing directory or verified normalized snapshot")
     parser.add_argument("--unblock", action="store_true", help="Compare the D3 tail with/without the pinned metadata bridge")
     parser.add_argument("--baseline", type=Path, help="Exact prior replay: use its after counts/cohort as the before measurement")
     args = parser.parse_args()
     target = args.output.resolve()
     if not target.is_relative_to((ROOT / ".stocklookup/scratch").resolve()):
         raise ValueError("OUTPUT_MUST_BE_WORKTREE_SCRATCH")
-    result = replay(args.evidence_root.resolve(), args.session, unblock=args.unblock)
+    result = replay(args.evidence_root.resolve(), args.session, unblock=args.unblock,
+                    vietstock_owner_root=args.vietstock_owner_root.resolve() if args.vietstock_owner_root else None)
+    if args.vietstock_owner_root:
+        result["task_id"] = "HL-20261129-CODEX-VOWNER-D3-WIRING"
     if args.baseline:
         prior = json.loads(args.baseline.read_bytes())
         if any(prior.get(k) != result[k] for k in ("session", "sources", "denominator", "raw_denominator")):

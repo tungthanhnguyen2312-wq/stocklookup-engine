@@ -1,8 +1,9 @@
 # Vietstock Owner export import — 2026-11-29
 
 Task `HL-20261129-CODEX-VIETSTOCK-OWNER-IMPORT`. This is an offline DEV
-importer and an integration proposal. Nothing is wired into D3, Daily, Consumer,
-AI Handoff or a publisher. Vnstock remains retired. No acquisition, account access,
+importer, originally delivered as an integration proposal. The subsequent
+[delegated D3 wiring](VOWNER_D3_WIRING_20261129.md) connects verified retained
+snapshots to private valuation in DEV, pending HL integration and release. Vnstock remains retired. No acquisition, account access,
 runtime writes, Git writes or network requests are part of this command.
 
 The supplied final Owner decision and HL V-OWNER policy dated 2026-11-29 permit
@@ -113,7 +114,7 @@ the statement header. `EPS_TTM_WEIGHTED_AVG` remains BLOCKED: qualified weighted
 shares, corporate-action basis and numerator adjustments are not provided here.
 `EPS_TTM_PROXY_CURRENT_SHARES` belongs downstream and is not computed here.
 
-## Proposed D3 integration — no wiring
+## Original D3 integration proposal (implemented by the follow-up)
 
 Admit only independently validated facts under `provider=VietstockOwner`,
 `source_class=V-OWNER`, tier `PROVIDER_RESEARCH_V_OWNER` within the existing D3
@@ -180,3 +181,13 @@ reruns including renamed files, and the command-line entrypoint. No raw samples 
 copied into the repository. All test writes use temporary DEV paths with empty test HOME.
 
 READY_FOR_COMMIT
+
+
+## Extractor 1.1.0 correction
+
+The follow-up includes the printed parent hierarchy in cell identity (including
+unnumbered CTCK cash parents). The combined 31-ticker import retains all 150,765
+observations with zero repeated-label conflicts. Securities B02 parent PAT is
+code 200 minus 203; 201 is never NPATMI. Bank VIII and CTCK B01 410/418 equity
+mappings retain missing-NCI limits. Old normalized 1.0.0 outputs remain unchanged;
+1.1.0 was regenerated into a separate scratch output root.

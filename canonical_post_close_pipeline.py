@@ -1302,6 +1302,7 @@ def build_enrichment_components(
             calculation_readiness_context=readiness_context,
             entity_applicability_artifact=entity_applicability,
             semantic_rows=semantic_rows, decision_session=session,
+            vietstock_owner_retained_root=retained_evidence_root,
             divergence_financial_materialization=financial_session_artifact,
             divergence_industry_authority=fin_authority,
         )
