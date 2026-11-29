@@ -2041,9 +2041,14 @@ def load_context_package_full(tk: str) -> dict | None:
     with path.open("r", encoding="utf-8") as f:
         payload = json.load(f)
     from stocklookup_core.acquisition.vietstock_policy import restricted_retained_record, unavailable_source
-    # Old Consumer packages may predate the RSS filter. Never re-export their
-    # restricted titles, aggregates or financial values; leave the file intact.
-    return unavailable_source() if restricted_retained_record(payload) else payload
+    # Old news packages stay withheld. V-OWNER compact research may cross privately;
+    # its validator excludes raw files and bulk tables. Leave source files intact.
+    if restricted_retained_record(payload):
+        from stocklookup_core.research.ai_handoff_publication import owner_private_research_allowed
+        from stocklookup_core.acquisition.vietstock_policy import contains_vietstock
+        if not (contains_vietstock(payload) and owner_private_research_allowed(payload)):
+            return unavailable_source()
+    return payload
 
 
 def context_package_basis_conflicts(

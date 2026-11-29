@@ -1,94 +1,91 @@
-# Vietstock automated collection and publication stop
+# Vietstock V-AUTO stop + V-OWNER private use
 
-Task `HL-20261129-CODEX-VIETSTOCK-STOP`, delegated by the Head Leader on
-2026-11-29. This implements the supplied HL rights determination: automated
-Vietstock collection and Vietstock-derived publication are denied. It does not
-claim a new legal review or a licence. See [AUTHORITY](AUTHORITY.md).
+The Owner directive `OWNER_DIRECTIVE_VIETSTOCK_20261129.txt`, task
+`HL-20261129-VIETSTOCK-RESCOPE`, and its HL policy supersede the earlier blanket
+Vietstock-derived-use denial. The exact operator-local evidence reference is in
+[the rights grant](../config/provider_research_valuation_rights.json). This contract
+records that supplied scope; it claims no independent legal review or public licence.
 
-## Collection
+The Owner's final 2026-11-29 decision keeps the Vnstock runtime **RETIRED**;
+no reopening is pending. The three source directions are Vietstock Finance via the
+Owner's paid account (V-OWNER) for structured financials, issuer original BCTC for
+the Official 9M bridge, and DNSE/Livespeed for market data. This direction preserves
+the private-use, official qualification and market-source contracts below.
 
-The single switch is `automated_collection_enabled` in
-[config/vietstock_collection.json](../config/vietstock_collection.json).
-Its checked-in value is **false**. Only literal JSON `true` enables collection;
-missing, unreadable, invalid, string or numeric values disable it. There is no
-environment, CLI or per-client override.
+## V-AUTO: automated collection stays stopped
 
-The shared [policy](../stocklookup_core/acquisition/vietstock_policy.py)
-recognizes Vietstock source identifiers and URLs (including finance/static
-subdomains). RSS, official-document/route adapters and bounded source probes
-admit the initial URL and each redirect before sending the next request. A stop
-returns an empty body or a source-local unavailable disposition with reason
-`VIETSTOCK_AUTOMATED_COLLECTION_DISABLED_TERMS_OF_USE`. No retry, alternate
-provider, credential request or Daily launch is used to recover that source.
-Independent sources retain their existing routing and authority.
+The single switch `automated_collection_enabled` in
+[config/vietstock_collection.json](../config/vietstock_collection.json) stays **false**.
+Only literal JSON true enables collection; missing, unreadable or invalid config
+fails closed. There is no environment, CLI or per-client override.
 
-The Owner's canonical Daily selects `run_canonical_daily_operation` before the
-legacy RSS steps. It does not run a Vietstock financial client or the RSS sync.
-The legacy noncanonical pipeline/scheduler and direct `news_sync.py` calls share
-the guarded RSS implementation. No installed Windows tasks were inspected or
-changed; the repository's capture-only scheduled tool has no Vietstock source.
+The shared [policy](../stocklookup_core/acquisition/vietstock_policy.py), RSS/news_sync
+and generic fetchers admit the initial URL and every redirect before I/O. Vietstock
+hosts and source labels stop with
+`VIETSTOCK_AUTOMATED_COLLECTION_DISABLED_TERMS_OF_USE`. No retry, alternate provider,
+credential request, bot or scheduler circumvents this stop. Canonical Owner Daily
+bypasses legacy RSS; no finance collector or new Daily stage is introduced.
 
-## Retained evidence and downstream views
+Official issuer, HOSE/HNX, VSDC and SSC sources are independent. Their URLs and
+redirects to non-Vietstock hosts keep their existing admission/authority rules.
+A Vietstock mention in an independent URL path/query is not a Vietstock host.
 
-Retained raw files, manifests, databases and completed-session artifacts are
-never deleted, relabelled in place, rewritten or made writable by this control.
-Restricted local research views carry
-`LOCAL_READ_ONLY_RESTRICTED_NO_PUBLICATION`. A restricted source in an output
-view is `UNAVAILABLE`, carries the exact collection-stop reason, and has
-`replacement_provider: null`. Collection permission does not open publication.
+## V-OWNER: Owner-account files and structured import
 
-The news CSV export, news ticker mapping, AI news prompt and DataHub exclude
-restricted rows without deleting the database/CSV input. Previously built
-Consumer context packages are withheld on re-export. Structured financial
-Daily/AI projections publish only an unavailable envelope. The handoff builder
-also checks core, previous-session and optional artifacts, so a replay cannot
-reintroduce an old restricted bundle. A tainted artifact is replaced **in the
-publication package only** with a status-only view, whose bytes/hash differ
-from the retained original; it does not reuse the source artifact identity.
-The package lineage records withheld filenames. Unrestricted package bytes are
-unchanged.
+Owner-account files manually downloaded at human pace through the supported account
+workflow, including retained `VIETSTOCK_FINANCE_STANDARD` inputs, may be retained,
+parsed, imported and computed locally by the existing structured import engine.
+No credentials or account material enter a research export.
 
-Dashboard publication copies and final allowlisted JSON/JS/Markdown artifacts
-receive the same status-only treatment before egress. JSON status replaces all
-original values; JS retains only its fallback global and status; Markdown is
-status-only. Raw evidence is not a publication destination. The old VCB mirror
-document is also denied by retained hash when its record omitted the hosting
-URL; an independently acquired official copy needs its own recorded route and
-rights. Hash equality alone supplies neither provenance nor a licence.
+| Surface | Permitted scope |
+|---|---|
+| LOCAL | ALLOWED: retain, parse, import and compute |
+| PRIVATE_CONSUMER | ALLOWED: derived metrics and labeled figures |
+| PRIVATE_AI_HANDOFF | ALLOWED: derived metrics and labeled figures; no raw downloaded files or bulk statement tables |
+| PUBLIC_DASHBOARD | DENY values: status and coverage only, no Vietstock-derived numbers |
+| AI_WEB / external chat / status mirror | No raw Vietstock files or bulk tables; status and derived summary only |
 
-These controls govern future builds/replays. This edit-only task neither
-changes nor removes historical local/remote publications, and does not claim
-to recover missing lineage from an unattributed historical narrative. Such a
-surface requires HL review before republication. Source attribution must be
-preserved; removing it cannot establish independent provenance.
+Grant `HL_OWNER_20261129_VIETSTOCK_OWNER_ACCOUNT_PERSONAL_RESEARCH` records
+`OWNER_CONFIRMED_PAID_ACCOUNT_PERSONAL_RESEARCH` with the restriction:
+"Owner personal research; no public redistribution; no raw-file export; no automated
+high-frequency collection". Collection permission and private permission never grant
+public distribution.
 
-## Re-enable after a licence
+Private structured-financial Daily contexts and conditional AI views retain their
+selected metrics/figures, provenance and identities, labeled `PROVIDER_RESEARCH` and
+attributed "Vietstock Finance (Owner personal account)". They never become official or
+PIT. Official/D2 values retain precedence. Existing semantic, freshness, units,
+knowledge-time and method gates still apply; the legacy structured context's
+`valuation_use=CLOSED` remains separate from D3's field-qualified research valuation.
 
-The Owner supplies the licence/consent. The HL records its permitted endpoints,
-automated uses, retention and target surfaces and reviews the implementation
-against that scope. If collection is covered, change the existing JSON switch
-to literal `true` in a reviewed change; restore `false` for immediate rollback.
-Run offline switch/redirect/retention regressions and the required native
-release checks. The Owner keeps the next Daily launch.
+The private handoff accepts validated compact structured contexts and granted D3
+metrics, including older valid contexts relabeled into new presentation bytes and
+identities. Raw/bulk containers and unqualified replayed news/source bundles remain
+withheld. Source bytes, raw files, databases and sealed artifacts are never rewritten.
 
-This switch grants **collection only**. Publication remains withheld, even with
-the switch true. Releasing retained or newly licensed content to Consumer, AI
-Handoff or Dashboard needs a separate scope-specific rights implementation and
-HL review; there is no second distribution switch or implied licence grant.
+## Public containment and independent evidence
+
+Dashboard copies and final JSON/JS/Markdown egress retain `publication_bytes`
+withholding. Source restriction is checked before D3 surface projection can erase
+provenance. D3 provider projection still removes other provider numbers. Copy plans,
+writes and manifest hashes use the same doubly-filtered bytes; an unchanged target
+is skipped only on exact byte equality. `PUBLIC_DASHBOARD=DENY` is stronger than
+D3 `STATUS_ONLY`: no Vietstock values or numeric freshness/operands survive.
+
+Restricted news stays excluded from new prompts and re-exported old news packages.
+The old VCB mirror hash still cannot establish official admission. An independently
+acquired official copy needs its own recorded route and rights; hash equality alone
+is neither provenance nor a licence. Nothing retracts historical remote publications.
 
 ## Validation and release
 
-Offline regressions are in
-[test_vietstock_collection_stop.py](../tests/test_vietstock_collection_stop.py).
-They cover default/invalid/missing config, disabled adapters and redirects,
-licensed collection without publication permission, retained-byte preservation,
-news/financial/Consumer/handoff/Dashboard degradation and independent official
-provenance. No test launches Daily or calls a provider.
+Offline tests cover the default-off switch, redirects, official routes, private
+structured figures/attribution, raw/bulk exclusion, D3 grant scopes, public containment,
+source preservation and exact copy/manifest bytes. No test launches Daily or calls a
+provider. The HL-approved isolated empty HOME/USERPROFILE matches hosted CI; the real
+workspace binding is untouched. See the [inventory](internal/VIETSTOCK_COLLECTION_STOP_20261129.md).
 
-The delegated interpreter's pytest attempt was blocked at shared fixture setup:
-`run_owner_daily.bind_active_workspace` rejected this DEV checkout as not the
-active production writer. No test body ran; the guard was not bypassed. See the
-[task inventory and digest report](internal/VIETSTOCK_COLLECTION_STOP_20261129.md).
-Capacity receipt and preflight test remain untouched. HL must chain any capacity
-compatibility corrective after `governance_rebaseline_corrective`; this task
-provides changed pinned paths and LF SHA-256 values, not a capacity approval.
+The capacity corrective follows `d3_provider_rights_corrective` at base `db406cd3`.
+Only active pins advance; exact peeling restores the predecessor receipt byte for
+byte. This is compatibility validation, not a capacity measurement or release grant.
+HL review/native release remain necessary; the Owner retains Daily launch.

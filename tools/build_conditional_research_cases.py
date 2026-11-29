@@ -855,6 +855,8 @@ def render_structured_financial_daily_markdown(artifact: Mapping[str, Any]) -> s
     lines = [
         "# Structured financial daily context",
         "",
+        *([f"Tier: {artifact['tier']}", f"Attribution: {artifact['attribution']}", ""]
+          if artifact.get("tier") == "PROVIDER_RESEARCH" else []),
         "Post-session current research for an existing AI handoff. Not official, not PIT, not valuation, and not original T0 evidence.",
         "",
         f"Availability: {artifact.get('availability')}",
@@ -875,6 +877,8 @@ def render_structured_financial_ai_markdown(artifact: Mapping[str, Any]) -> str:
     lines = [
         "# Structured financial AI research",
         "",
+        *([f"Tier: {artifact['tier']}", f"Attribution: {artifact['attribution']}", ""]
+          if artifact.get("tier") == "PROVIDER_RESEARCH" else []),
         "Local evidence-bound validator only. No remote model call was made.",
         "Licensed remote disclosure is not established. Daily is not activated.",
         "Financial V2 authority is unchanged. Official admission and historical PIT stay closed.",

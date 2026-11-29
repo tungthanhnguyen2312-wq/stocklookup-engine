@@ -4,7 +4,10 @@ import gzip, hashlib, io, json, re, subprocess
 from pathlib import Path
 from typing import Any, Mapping
 from stocklookup_core.evidence.field_identity import stable_id
-from stocklookup_core.acquisition.vietstock_policy import contains_vietstock, restricted_retained_record, REASON, unavailable_source
+from stocklookup_core.acquisition.vietstock_policy import (
+    contains_vietstock, restricted_retained_record, REASON, unavailable_source,
+    contains_raw_export, owner_research_labels, OWNER_GRANT, owner_finance_provider,
+)
 
 CONTRACT_VERSION = "stocklookup_ai_handoff_publication/v2"
 REQUIRED = ("ai_research_session_bundle.json", "daily_opportunity_decision_queue_artifact.json", "ai_research_bundle_manifest.json")
@@ -217,8 +220,6 @@ def _qualify_structured_financial_context(payload: Any, session: str) -> dict[st
         return None
     if not isinstance(session, str) or _SESSION_DATE.fullmatch(session) is None or session < eligible:
         return None
-    if contains_vietstock(payload):
-        return _unavailable_financial_context(REASON)
     if payload.get("availability") == "UNAVAILABLE" and REASON in (payload.get("reason_codes") or []):
         return _unavailable_financial_context(REASON)
     providers = payload.get("providers")
@@ -227,7 +228,50 @@ def _qualify_structured_financial_context(payload: Any, session: str) -> dict[st
     reason = _financial_context_rejection(payload)
     if reason or _unsafe_pointer(payload) is not None:
         return _unavailable_financial_context(reason or "STRUCTURED_FINANCIAL_CONTEXT_UNSAFE_PATH")
+    if contains_vietstock(payload):
+        if any(contains_vietstock(provider) and not owner_finance_provider(provider) for provider in providers):
+            return _unavailable_financial_context("VIETSTOCK_OWNER_FINANCE_SOURCE_UNPROVEN")
+        if contains_raw_export(payload):
+            return _unavailable_financial_context("VIETSTOCK_RAW_OR_BULK_EXPORT_FORBIDDEN")
+        body = {key: value for key, value in payload.items() if key != "context_sha256"}
+        body.update(owner_research_labels())
+        return {**body, "context_sha256": stable_id(body)}
     return dict(payload)
+
+
+def owner_private_research_allowed(payload: Any) -> bool:
+    """Only the validated compact context or granted D3 metrics may cross privately."""
+    if contains_raw_export(payload):
+        return False
+    if isinstance(payload, Mapping):
+        if payload.get("contract_version") == _STRUCTURED_FINANCIAL_CONTRACT:
+            return (_financial_context_rejection(payload) is None
+                    and payload.get("tier") == "PROVIDER_RESEARCH"
+                    and payload.get("rights_grant_ids") == [OWNER_GRANT]
+                    and any(owner_finance_provider(provider) for provider in payload.get("providers") or [])
+                    and all(not contains_vietstock(provider) or owner_finance_provider(provider)
+                            for provider in payload.get("providers") or []))
+        if payload.get("contract_version") == "structured_financial_ai_research/v1":
+            body = {key: value for key, value in payload.items() if key != "ai_research_identity"}
+            return (payload.get("tier") == "PROVIDER_RESEARCH"
+                    and payload.get("rights_grant_ids") == [OWNER_GRANT]
+                    and payload.get("ai_research_identity") == "structured_financial_ai_research:" + stable_id(body)
+                    and payload.get("official_fact_admitted") is False
+                    and payload.get("historical_pit") == "UNKNOWN")
+        if (payload.get("tier") == "PROVIDER_RESEARCH" and "value" in payload
+                and payload.get("method_id") and OWNER_GRANT in (payload.get("rights_grant_ids") or [])):
+            from stocklookup_core.valuation.provider_research_valuation import project_surface
+            projected = project_surface(payload, "PRIVATE_AI_HANDOFF")
+            return (projected.get("value") == payload.get("value")
+                    and projected.get("distribution_status") != "STATUS_ONLY")
+        # Mixed bundles may contain approved metrics, but no unqualified source leaf.
+        if any(contains_vietstock(key) for key in payload):
+            return False
+        return all(owner_private_research_allowed(value) for key, value in payload.items()
+                   if contains_vietstock(key) or contains_vietstock(value))
+    if isinstance(payload, list):
+        return all(owner_private_research_allowed(value) for value in payload if contains_vietstock(value))
+    return not contains_vietstock(payload)
 def _load_structured_financial_context(source: Path, session: str) -> bytes | None:
     local = source / STRUCTURED_FINANCIAL_CONTEXT
     shared = source.parent.parent / STRUCTURED_FINANCIAL_CONTEXT
@@ -345,9 +389,9 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
         del raw
         parsed[name] = json.loads(text)
         del text
-        if contains_vietstock(parsed[name]) or (
+        if (contains_vietstock(parsed[name]) or (
             isinstance(parsed[name], Mapping) and restricted_retained_record(parsed[name])
-        ):
+        )) and not (contains_vietstock(parsed[name]) and owner_private_research_allowed(parsed[name])):
             # A retained/replayed bundle can predate every upstream source filter.
             # Publish a new status-only view, never rewrite sealed source bytes or
             # attach the source artifact's identity to altered content.

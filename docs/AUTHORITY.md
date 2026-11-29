@@ -63,15 +63,26 @@ public Dashboard status-only (no provider raw or derived values). KBS scope is t
 bounded decision over the supplied review's UNVERIFIED terms finding, not a licence or
 general redistribution grant. This summary claims neither completed D3 release nor new coverage.
 
-VietstockFinance/Vietstock/CafeF automation and external-AI upload of Vietstock-derived
-documents/data stay prohibited unless applicable rights are verified. Preserve retained
-evidence restricted; an independently acquired official copy needs its own route and rights.
-Hash equivalence is not a licence.
-The 2026-11-29 HL follow-up denies Vietstock automated acquisition/derived use. The
-[stop contract](vietstock_automated_collection_stop_contract.md) controls the single default-off
-collection switch and status-only publication views. Retained evidence stays local/read-only;
-collection enablement grants no distribution rights. Implementation is in DEV, with tests
-blocked by the active production-writer guard and native release still pending.
+The D3 DEV implementation enforces these scopes at public cockpit, workspace/read-model and publisher boundaries, including legacy P/B and numeric aliases; private outputs retain labelled methods. Official/D2 valuation also withholds numbers when public price-input rights lack exact proof. The grants and dated review reference live in [config](../config/provider_research_valuation_rights.json); [implementation/replay evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md) records remaining review-access and test-workspace guards. This is no release or capacity-measurement claim.
+
+The Owner's final 2026-11-29 decision keeps the Vnstock runtime **RETIRED**;
+no reopening is pending. The three source directions are Vietstock Finance via the
+Owner's paid account (V-OWNER) for structured financials, issuer original BCTC for
+the Official 9M bridge, and DNSE/Livespeed for market data. This direction preserves
+the private-use, official qualification and market-source contracts below.
+
+Vietstock is split under the Owner's 2026-11-29 directive into V-AUTO and V-OWNER.
+The [controlling contract](vietstock_automated_collection_stop_contract.md) keeps
+V-AUTO collection disabled. V-OWNER manually downloaded Finance files and existing
+structured imports are allowed for local personal research, private Consumer and
+private AI Handoff derived metrics/labeled figures, with attribution "Vietstock
+Finance (Owner personal account)" and tier `PROVIDER_RESEARCH`. Raw files and bulk
+statement tables are not exported. PUBLIC_DASHBOARD denies values (status/coverage
+only). External AI/status mirrors receive no raw files or bulk tables. This private
+scope supplies no official/PIT promotion, automated collection or public licence.
+Official issuer/exchange/VSDC/SSC acquisition remains independent; official/D2 values
+retain precedence. Retained evidence is preserved. The old CafeF restrictions remain.
+HL review/native release remain pending; this DEV change claims no release.
 
 Existing official financial context, currency, component, annual and share-continuity limits
 remain in their controlling contracts; see [CAPABILITIES](CAPABILITIES.md) and

@@ -809,6 +809,8 @@ def build_dashboard_projection(
         market_context = brief_market_context(daily_integrated_brief)
         if market_context is not None:
             projection["brief_market_context_v1"] = market_context
+    from stocklookup_core.valuation.provider_research_valuation import project_surface
+    projection = project_surface(projection)
     projection["projection_identity"] = "dashboard_decision_cockpit_projection:" + stable_id(projection)
     return projection
 

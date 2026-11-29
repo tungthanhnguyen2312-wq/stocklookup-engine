@@ -28,8 +28,10 @@ def test_b_transition_peels_before_parent_and_truthfulness_and_preserves_e4():
         assert verifier._parent_pe_prior_bytes(ROOT, relative, live) == verifier._parent_pe_prior_bytes(ROOT, relative, prior)
         assert verifier._valuation_truthfulness_prior_bytes(ROOT, relative, live) == verifier._valuation_truthfulness_prior_bytes(ROOT, relative, prior)
     digest = "dc3befaed8cd461bcd083104b35f6cc210c3e6b383beecf4672550415533d1d7"
-    assert e4.source_identity(ROOT, version="v2")["code_digest"] == spec["e4_v2_code_digest"] == digest
-    assert verifier.active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == digest
+    d3_rights = json.loads((ROOT / verifier.D3_PROVIDER_RIGHTS_MANIFEST).read_bytes())
+    assert spec["e4_v2_code_digest"] == digest == d3_rights["previous_e4_v2_digest"]
+    assert e4.source_identity(ROOT, version="v2")["code_digest"] == d3_rights["active_e4_v2_digest"]
+    assert verifier.active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == d3_rights["active_e4_v2_digest"]
 
 
 @pytest.mark.parametrize("tamper", ["archive", "scope", "prior", "active"])

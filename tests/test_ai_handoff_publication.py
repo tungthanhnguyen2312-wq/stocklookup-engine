@@ -849,3 +849,44 @@ def test_real_limit_file_above_95_mib_is_gzip_stored(tmp_path):
     stored = target/"ai_research_session_bundle.json.gz"
     assert stored.is_file() and stored.stat().st_size < 1024 * 1024
     assert not (target/"ai_research_session_bundle.json").exists()
+
+
+@pytest.mark.parametrize("bulk_key", ["observations", "raw_files", "bulk_statement_tables"])
+def test_owner_finance_private_context_never_exports_raw_or_bulk(tmp_path, bulk_key):
+    from stocklookup_core.evidence.field_identity import stable_id
+    context = _financial_context()
+    context["providers"] = ["VIETSTOCK_FINANCE_STANDARD"]
+    context[bulk_key] = [{"retained_value": 987654321}]
+    context["context_sha256"] = stable_id({k: v for k, v in context.items() if k != "context_sha256"})
+    session = tmp_path / "source"
+    source(session)
+    sidecar = session / handoff.STRUCTURED_FINANCIAL_CONTEXT
+    sidecar.write_text(json.dumps(context), encoding="utf-8")
+    original = sidecar.read_bytes()
+    files, _ = build_package(session, "2026-11-29")
+    published = json.loads(files[handoff.STRUCTURED_FINANCIAL_CONTEXT])
+    assert published["availability"] == "UNAVAILABLE"
+    assert "987654321" not in json.dumps(published)
+    assert sidecar.read_bytes() == original
+
+
+def test_older_valid_owner_context_is_privately_labeled_with_new_identity(tmp_path):
+    from stocklookup_core.evidence.field_identity import stable_id
+    from stocklookup_core.acquisition.vietstock_policy import OWNER_ATTRIBUTION
+    context = _financial_context()
+    context["providers"] = ["VIETSTOCK_FINANCE_STANDARD"]
+    context["selected_measures"] = [{"metric": "net_revenue", "value": 987654321}]
+    context["context_sha256"] = stable_id({k: v for k, v in context.items() if k != "context_sha256"})
+    session = tmp_path / "source"
+    source(session)
+    sidecar = session / handoff.STRUCTURED_FINANCIAL_CONTEXT
+    sidecar.write_text(json.dumps(context), encoding="utf-8")
+    original = sidecar.read_bytes()
+    files, package = build_package(session, "2026-11-29")
+    published = json.loads(files[handoff.STRUCTURED_FINANCIAL_CONTEXT])
+    assert published["availability"] == "AVAILABLE"
+    assert published["selected_measures"] == context["selected_measures"]
+    assert published["tier"] == "PROVIDER_RESEARCH" and published["attribution"] == OWNER_ATTRIBUTION
+    assert published["context_sha256"] != context["context_sha256"]
+    assert package["files"][handoff.STRUCTURED_FINANCIAL_CONTEXT] == hashlib.sha256(files[handoff.STRUCTURED_FINANCIAL_CONTEXT]).hexdigest()
+    assert sidecar.read_bytes() == original

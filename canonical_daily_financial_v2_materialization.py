@@ -367,7 +367,10 @@ def build_evaluated_valuation_artifact(
     from collections import defaultdict
     from stocklookup_core.financial import provider_financial_monetary_basis_verdict as monetary_verdict
     equity_by_ticker: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
+    provider_rows_by_ticker: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     for row in semantic_rows or ():
+        if row.get("source_status") == "provider_reported":
+            provider_rows_by_ticker[str(row.get("ticker"))].append(row)
         if (row.get("canonical_metric") == "shareholders_equity"
                 and (row.get("source_lineage") or {}).get("provider") == "VCI"
                 and row.get("period_semantic_state") == "POINT_IN_TIME_BALANCE_SHEET"):
@@ -408,6 +411,8 @@ def build_evaluated_valuation_artifact(
                 if (merged.get(key) or {}).get("fitness") != "READY":
                     merged[key] = feature
             engine_records[ticker] = {**record, "features": merged}
+    from stocklookup_core.valuation import provider_research_valuation as provider_valuation
+    provider_rights = provider_valuation.load_rights()
     rows = {
         ticker: valuation_context.evaluate_ticker_valuation(
             ticker=ticker, feature_record=None,
@@ -422,6 +427,8 @@ def build_evaluated_valuation_artifact(
             book_equity_rows=equity_by_ticker.get(ticker), monetary_basis_verdict=verdict,
             official_equity_facts=official_equity_facts,
             official_financial_facts=official_financial_facts,
+            provider_financial_rows=provider_rows_by_ticker.get(ticker, ()),
+            provider_valuation_rights=provider_rights,
             **({"dual_reader_research_state": research} if research["state"] != "OFF" else {}),
         )
         for ticker in product_tickers

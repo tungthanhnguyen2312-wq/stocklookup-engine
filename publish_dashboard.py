@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import io
 import json
 import os
 import re
@@ -34,6 +35,7 @@ import dashboard_session_companions
 import release_session_contract
 import trusted_subset_contract
 from stocklookup_core.decision import workspace_public_read_model
+from stocklookup_core.valuation.provider_research_valuation import project_surface
 from release_checkout_identity import (
     CANONICAL_BACKEND_ROOT,
     CANONICAL_WEB_ROOT,
@@ -248,42 +250,75 @@ def normalize_exchange(value: object) -> str:
 
 def plan_copy_artifacts() -> list[str]:
     """Return the relative paths that a live run would copy. Never touches disk."""
-    if BACKEND_ROOT == WEB_ROOT:
-        return []
     planned: list[str] = []
-    from stocklookup_core.acquisition.vietstock_policy import publication_bytes
     for relative in COPY_ARTIFACTS:
         source, target = BACKEND_ROOT / relative, WEB_ROOT / relative
         if not source.exists():
             continue
-        safe = publication_bytes(source.read_bytes(), target.suffix)
-        if target.exists() and hashlib.sha256(safe).hexdigest() == sha256(target):
+        safe = public_artifact_bytes(source)
+        if target.exists() and target.read_bytes() == safe:
             continue
         planned.append(relative)
     return planned
 
 
+def public_artifact_content(source: Path) -> str:
+    """Render legacy public assets through the same surface gate, without I/O writes."""
+    text = source.read_text(encoding="utf-8-sig")
+    if source.name == "ai_report_latest.json":
+        payload = json.loads(text)
+        return json.dumps({"status": "STATUS_ONLY", "distribution_surface": "PUBLIC_DASHBOARD",
+                           "distribution_reason": "PUBLIC_REPORT_INPUT_DISTRIBUTION_RIGHTS_UNVERIFIED",
+                           **{k: payload[k] for k in ("session", "session_date", "generated_at") if k in payload}}) + "\n"
+    if source.suffix == ".json":
+        payload = json.loads(text)
+        public = project_surface(payload)
+        return text if public == payload else json.dumps(public, ensure_ascii=False) + "\n"
+    if source.suffix == ".csv":
+        rows = csv.DictReader(io.StringIO(text))
+        output = io.StringIO(newline="")
+        writer = csv.DictWriter(output, fieldnames=rows.fieldnames)
+        writer.writeheader()
+        for row in rows:
+            writer.writerow({key: "" if value is None else value
+                             for key, value in project_surface(row).items()})
+        return output.getvalue()
+    if source.name == "ai_report_latest.md":
+        # Free text has no field-level provenance; never guess which numbers it contains.
+        return "# Research report\n\nSTATUS_ONLY: public distribution rights for research report inputs are unverified.\n"
+    if source.suffix == ".js":
+        pattern = re.compile(r"(window\.[A-Za-z_][A-Za-z_0-9]*\s*=\s*)(.*?)(;\s*$)", re.M | re.S)
+        match = pattern.fullmatch(text.strip())
+        if match is None:
+            raise ValueError("PUBLIC_ASSET_UNSTRUCTURED_SCRIPT_RIGHTS_UNVERIFIED:" + source.name)
+        return match[1] + json.dumps(project_surface(json.loads(match[2])), ensure_ascii=False) + ";\n"
+    raise ValueError("PUBLIC_ASSET_RIGHTS_PROJECTION_UNSUPPORTED:" + source.name)
+
+
+def public_artifact_bytes(source: Path) -> bytes:
+    """Apply source withholding before surface projection can remove provenance."""
+    from stocklookup_core.acquisition.vietstock_policy import publication_bytes
+
+    raw = source.read_bytes()
+    safe = publication_bytes(raw, source.suffix)
+    if safe != raw:
+        return safe
+    return publication_bytes(public_artifact_content(source).encode("utf-8"), source.suffix)
+
+
 def copy_public_artifacts() -> list[str]:
     """Apply: actually copy the artifacts computed by plan_copy_artifacts(). LIVE only."""
-    if BACKEND_ROOT == WEB_ROOT:
-        log("Nguồn backend và web trùng nhau; bỏ qua self-copy.")
-        return []
     copied: list[str] = []
-    from stocklookup_core.acquisition.vietstock_policy import publication_bytes
     for relative in COPY_ARTIFACTS:
         source, target = BACKEND_ROOT / relative, WEB_ROOT / relative
         if not source.exists():
             continue
         target.parent.mkdir(parents=True, exist_ok=True)
         validator = validate_json_file if relative.endswith(".json") else None
-        raw = source.read_bytes()
-        safe = publication_bytes(raw, target.suffix)
-        if target.exists() and hashlib.sha256(safe).hexdigest() == sha256(target):
+        safe = public_artifact_bytes(source)
+        if target.exists() and target.read_bytes() == safe:
             continue
-        if safe == raw:
-            atomic_copy_file(source, target, validator=validator)
-        else:
-            atomic_write_file(target, safe, validator=validator)
+        atomic_write_file(target, safe, validator=validator)
         copied.append(relative)
     log(f"Đã copy {len(copied)} artifact từ backend: {', '.join(copied) or '(không đổi)'}")
     return copied
@@ -443,13 +478,11 @@ def copy_screener_master_projection(source: Path) -> bool:
 
     target = WEB_ROOT / SCREENER_MASTER_ASSET
     js_target = WEB_ROOT / SCREENER_MASTER_JS_ASSET
-    payload = json.loads(source.read_text(encoding="utf-8-sig"))
+    payload = project_surface(json.loads(source.read_text(encoding="utf-8-sig")))
     js_content = js_fallback(payload)
     changed = False
     target.parent.mkdir(parents=True, exist_ok=True)
-    if not (target.is_file() and sha256(target) == sha256(source)):
-        atomic_copy_file(source, target, validator=validate_json_file)
-        changed = True
+    changed = write_if_changed(target, json.dumps(payload, ensure_ascii=False) + "\n")
     if not js_target.is_file() or content_sha256(js_target.read_text(encoding="utf-8")) != content_sha256(js_content):
         atomic_write_file(js_target, js_content)
         changed = True
@@ -496,13 +529,11 @@ def copy_dashboard_home_summary(source: Path) -> bool:
 
     target = WEB_ROOT / HOME_SUMMARY_ASSET
     js_target = WEB_ROOT / HOME_SUMMARY_JS_ASSET
-    payload = json.loads(source.read_text(encoding="utf-8-sig"))
+    payload = project_surface(json.loads(source.read_text(encoding="utf-8-sig")))
     js_content = js_fallback(payload)
     changed = False
     target.parent.mkdir(parents=True, exist_ok=True)
-    if not (target.is_file() and sha256(target) == sha256(source)):
-        atomic_copy_file(source, target, validator=validate_json_file)
-        changed = True
+    changed = write_if_changed(target, json.dumps(payload, ensure_ascii=False) + "\n")
     if not js_target.is_file() or content_sha256(js_target.read_text(encoding="utf-8")) != content_sha256(js_content):
         atomic_write_file(js_target, js_content)
         changed = True
@@ -563,10 +594,8 @@ def copy_current_decision_cockpit(source: Path) -> bool:
     """Copy the release's validated same-session cockpit bytes into the served checkout."""
     target = WEB_ROOT / COCKPIT_ASSET
     target.parent.mkdir(parents=True, exist_ok=True)
-    if target.is_file() and sha256(target) == sha256(source):
-        return False
-    atomic_copy_file(source, target, validator=validate_json_file)
-    return True
+    payload = project_surface(json.loads(source.read_text(encoding="utf-8-sig")))
+    return write_if_changed(target, json.dumps(payload, ensure_ascii=False) + "\n")
 
 
 def read_csv_rows(path: Path) -> tuple[list[dict[str, str]], list[str]]:
@@ -676,7 +705,7 @@ def screener_fallback_content(rows: list[dict[str, str]], breadth: list[dict[str
     meta = {"schema_version": 1, "generated_at": generated_at, "market_session": market_session}
     return (
         "window.SCREENER_DATA_META = " + json.dumps(meta, ensure_ascii=False, separators=(",", ":")) + ";\n"
-        "window.SCREEN_ROWS = " + json.dumps(typed_rows(rows), ensure_ascii=False, separators=(",", ":")) + ";\n"
+        "window.SCREEN_ROWS = " + json.dumps(project_surface(typed_rows(rows)), ensure_ascii=False, separators=(",", ":")) + ";\n"
         "window.BREADTH_ROWS = " + json.dumps(typed_rows(breadth), ensure_ascii=False, separators=(",", ":")) + ";\n"
     )
 
@@ -685,7 +714,8 @@ def file_entry(relative: str) -> dict[str, object]:
     path = source_root(relative) / relative
     stat = path.stat()
     from stocklookup_core.acquisition.vietstock_policy import publication_bytes
-    safe = publication_bytes(path.read_bytes(), path.suffix)
+    safe = (public_artifact_bytes(path) if relative in COPY_ARTIFACTS
+            else publication_bytes(path.read_bytes(), path.suffix))
     return {
         "sha256": hashlib.sha256(safe).hexdigest(), "size": len(safe),
         "mtime": datetime.fromtimestamp(stat.st_mtime, VN_TZ).isoformat(timespec="seconds"),

@@ -6,9 +6,10 @@ The 2026-11-27 P/E measurement is **0/1,683**; do not mix its date with the acti
 Dashboard truthfulness fix is live (Dashboard PR #42). SSI/EVF/PAN Decision 2 runner
 and admission fixes released (#304, #306); qualified-proof admission is next. D3 is being
 activated: VCI/KBS derived metrics allowed privately; public Dashboard status-only.
-Vietstock automated/derived use is denied. The default-off collection switch and
-publication containment are implemented in this DEV tree; validation/native release
-remain pending ([contract](vietstock_automated_collection_stop_contract.md)).
+Vietstock V-AUTO stays default OFF. V-OWNER manually downloaded Finance files and
+structured imports are allowed privately as attributed PROVIDER_RESEARCH; raw/bulk
+exports and public values remain denied. DEV integration validation/native release are pending
+([contract](vietstock_automated_collection_stop_contract.md)).
 
 ## 0. Navigation
 
@@ -91,12 +92,22 @@ See [capture](prospective_pit_capture_completeness_contract.md) and
 and matching names. First capture does not establish RAW, CA or PIT. Without T0, native
 T0 volume and leakage evaluation remain unavailable, not vacuously passing.
 
+The Owner's final 2026-11-29 decision keeps the Vnstock runtime **RETIRED**;
+no reopening is pending. The three source directions are Vietstock Finance via the
+Owner's paid account (V-OWNER) for structured financials, issuer original BCTC for
+the Official 9M bridge, and DNSE/Livespeed for market data. This direction preserves
+the private-use, official qualification and market-source contracts below.
+
 ## 4. Product work in progress
 
 - D3: three use tiers in [AUTHORITY](AUTHORITY.md); provider Current Research extends beyond
   P/E with semantics/provenance/freshness/period/calculation basis and per-surface rights.
   VCI/KBS private derived metrics are allowed under the HL's bounded scope; public provider
   values remain withheld. KBS terms remain UNVERIFIED in the supplied rights review.
+  DEV grants/public filters and the capacity compatibility chain are encoded; the retained
+  27/11 tail replay adds no usable numbers (scope/monetary/input blockers persist).
+  Review-file access and the production-writer test guard prevent independent acceptance;
+  see [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md). No release is claimed.
 - D4: Valuation B enabled in [config](../config/dual_reader_ttm_research_config.json);
   POW/NVL/HAH research activation does not imply broad P/E coverage or historical PIT.
 - Decision 2: SSI/EVF/PAN runner and admission corrections released (#304, #306); qualified-proof
@@ -115,12 +126,12 @@ T0 volume and leakage evaluation remain unavailable, not vacuously passing.
 - Execution-grade liquidity, canonical participation/horizon and capital/risk bindings remain
   unavailable. Research posture is separate from real trading and execution authority.
 - Current provider research need not wait for historical PIT; only dependent uses withhold.
-- Vietstock automated acquisition/derived use is denied. DEV collection defaults OFF;
-  downstream publication views withhold restricted content as `UNAVAILABLE` with
-  `VIETSTOCK_AUTOMATED_COLLECTION_DISABLED_TERMS_OF_USE`. Retained evidence stays
-  local/read-only; no deletion or provider substitution. Tests were blocked at fixture
-  setup by the active production-writer guard; native release/capacity corrective are
-  pending ([inventory and digests](internal/VIETSTOCK_COLLECTION_STOP_20261129.md)).
+- Vietstock V-AUTO collection remains OFF. V-OWNER Owner-account structured imports,
+  derived metrics and labeled figures are allowed locally and on private Consumer/AI
+  Handoff surfaces, with PROVIDER_RESEARCH tier and attribution. No raw/bulk export or
+  public values. Official issuer/exchange/VSDC/SSC sources remain independent.
+  DEV integration tests still require the canonical publisher/CIM environment; native
+  release is pending ([inventory](internal/VIETSTOCK_COLLECTION_STOP_20261129.md)).
 
 ## 6. HOST-LOCAL and HISTORICAL
 

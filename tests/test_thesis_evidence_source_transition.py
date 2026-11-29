@@ -107,6 +107,11 @@ def _copy_domain(tmp_path: Path) -> None:
     parent_pe = "tests/fixtures/parent_attributable_pe_source_transition_v1.json"
     relatives.append(parent_pe)
     relatives.extend(row["archive"] for row in json.loads((ROOT / parent_pe).read_bytes())["sources"].values())
+    d3_manifest = "tests/fixtures/d3_provider_rights_source_transition_v1.json"
+    d3_spec = json.loads((ROOT / d3_manifest).read_bytes())
+    relatives.append(d3_manifest)
+    relatives.extend(d3_spec["sources"])
+    relatives.extend(row["archive"] for row in d3_spec["sources"].values())
     for relative in relatives:
         _copy_file(tmp_path, relative)
 
@@ -161,7 +166,9 @@ def test_exact_thesis_transition_keeps_historical_v2_and_hashes_active_bytes():
     assert direction["previous_e4_v2_digest"] == truthfulness["active_e4_v2_digest"]
     parent_pe = json.loads((ROOT / "tests/fixtures/parent_attributable_pe_source_transition_v1.json").read_bytes())
     assert parent_pe["previous_e4_v2_digest"] == direction["active_e4_v2_digest"]
-    assert identity["active_e4_v2_digest"] == parent_pe["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
+    d3_rights = json.loads((ROOT / "tests/fixtures/d3_provider_rights_source_transition_v1.json").read_bytes())
+    assert d3_rights["previous_e4_v2_digest"] == parent_pe["active_e4_v2_digest"]
+    assert identity["active_e4_v2_digest"] == d3_rights["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
     assert identity["active_e4_v2_digest"] not in {HISTORICAL_V2, MIXED_V2}
     assert identity["historical_receipt_adoption"] is False
     assert identity["release_authority"] == "NOT_GRANTED"

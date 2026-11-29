@@ -417,7 +417,7 @@ def _first_blocker(metric: Mapping[str, Any], *, price: Mapping[str, Any],
     if entity == "unknown" or "ENTITY_CLASS_UNRESOLVED" in joined:
         return "FINANCIAL_ENTITY_IDENTITY_MISMATCH"
     if any(token in joined for token in (
-        "PROVIDER_RESEARCH_NOT_AUTHORIZED", "NO_RETAINED_FINANCIAL_RECORD",
+        "PROVIDER_RESEARCH_NOT_AUTHORIZED", "PROVIDER_RESEARCH_REQUIRES_FIELD_LEVEL", "NO_RETAINED_FINANCIAL_RECORD",
         "OFFICIAL_QUALIFIED_FINANCIAL_INPUT_UNAVAILABLE", "FINANCIAL_IDENTITY_MISSING",
     )):
         return "FINANCIAL_FACT_MISSING"
@@ -449,7 +449,9 @@ def _financial_input(fundamental: Mapping[str, Any] | None, artifact: Mapping[st
     if tier != "OFFICIAL_QUALIFIED":
         return {
             "authority": tier, "calculation_grade": False,
-            "blocked_reasons": ["PROVIDER_RESEARCH_NOT_AUTHORIZED_FOR_ABSOLUTE_VALUATION_INPUTS"],
+            # D3 permits field-qualified provider research in the downstream
+            # valuation context. Tier presence alone supplies no absolute fact.
+            "blocked_reasons": ["PROVIDER_RESEARCH_REQUIRES_FIELD_LEVEL_RIGHTS_AND_SEMANTICS"],
             "source_artifact_identity": artifact.get("artifact_identity"), **context,
         }
     return {

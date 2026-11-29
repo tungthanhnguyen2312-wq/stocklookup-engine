@@ -1,0 +1,120 @@
+{
+  "contract_version": "vietstock_collection_stop_source_transition/v1",
+  "base_commit": "db406cd35d39bb82bc5fe4ed813dda95c4ff0fd7",
+  "scope": "V_AUTO_STOP_V_OWNER_PRIVATE_RESEARCH_NO_HISTORICAL_ADOPTION",
+  "release_authority": "NOT_GRANTED",
+  "sources": {
+    "ai_analyzer.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/ai_analyzer.py.txt",
+      "prior_sha256_lf": "fda937cc914c27c64a88de16ea56e36ac4d407ba57bffbd68eb8138256e334f1",
+      "active_sha256_lf": "2045b0525e24ef29e0524f259c5694428b113471cf7338828fe010d2e14203aa"
+    },
+    "config/provider_research_valuation_rights.json": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/config__provider_research_valuation_rights.json.txt",
+      "prior_sha256_lf": "5242980c914d9e88e035faca47effeabed08a89102cbd7631a3e71f93648b113",
+      "active_sha256_lf": "87594c208324cb0f3d2b74564c5f6eaf5e6a21cc1f9effe1c27ac266353d2751"
+    },
+    "dashboard_release_publisher.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/dashboard_release_publisher.py.txt",
+      "prior_sha256_lf": "16afe7e85646a9d5cdf7f97430f68d7371992f298dad0dc694ff86a4bce9d7e3",
+      "active_sha256_lf": "cefb94c0bdc4f31ab5c6938f2ef431219dc900e6d81e1c87e597aa60d5d39585"
+    },
+    "export_ai_bundle.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/export_ai_bundle.py.txt",
+      "prior_sha256_lf": "c6147a9badd3afa3c0a8af03438b9f78f478924e6a51ccb6df625860a9912c55",
+      "active_sha256_lf": "5aa914598e3ceac5d05cff93abbff2c2e36a91c10ac4e780e1699a292869fb38"
+    },
+    "news_sync.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/news_sync.py.txt",
+      "prior_sha256_lf": "8ceb5026e1a6d0ef5f8e77997616edc2b2e7f065918c18fe7b105768d1b97a7b",
+      "active_sha256_lf": "c355886015e8fbd4783a2976e886c1ea51feefc237696330cdd7022b87af728b"
+    },
+    "news_ticker_mapping.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/news_ticker_mapping.py.txt",
+      "prior_sha256_lf": "2ed838c176d79707bf0bd9e240cbb562c89fb0b29447ddc4419b8282bd820e1a",
+      "active_sha256_lf": "795e9fe98beadc225bb80a40dc311ecd0801c4adb2ae2127d25c6da109325d42"
+    },
+    "publish_dashboard.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/publish_dashboard.py.txt",
+      "prior_sha256_lf": "ff4b08ca2a77584ac6a0ecf0eb7f44b719f180be50067956ff1e08320a7efb9a",
+      "active_sha256_lf": "ef5e2f0369e8097890442277a146ffc1f3a1be0e9bb502f8c2122fec23364378"
+    },
+    "semantic_evidence_bridge.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/semantic_evidence_bridge.py.txt",
+      "prior_sha256_lf": "6a62ba626389d549bac23c253e468f6fab7e9aac256f759a5e2e71f10bb593e0",
+      "active_sha256_lf": "a87296b379381be8e112f1c4aef7dcc4b02ac901d083b60d0fa5241d8a11126c"
+    },
+    "stock_analyzer.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stock_analyzer.py.txt",
+      "prior_sha256_lf": "fbb39bcd8d42c09441804c3a4f38fe1960b767caf6fc3e1ce9af525850faadf4",
+      "active_sha256_lf": "4349e0fd7fe4a8acb8c001fd8f9f993f80f3939027e0fcb1b22e7b02f4c2da1d"
+    },
+    "stocklookup_core/evidence/approved_issuer_ir_financial_evidence.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__evidence__approved_issuer_ir_financial_evidence.py.txt",
+      "prior_sha256_lf": "5b0104dea3813b7a839d6087641efc3a57235b624d83e0b1286585458325c069",
+      "active_sha256_lf": "0aa2689cf12682e7f7e10b6b5977120c2d68e93d4da8f192cffb7993fe92f9d2"
+    },
+    "stocklookup_core/evidence/bounded_official_route_evidence_enrichment.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__evidence__bounded_official_route_evidence_enrichment.py.txt",
+      "prior_sha256_lf": "2cba013cbb5a801c6dcfad18421095824ca8ea3b37a34678ef7bcc5b14866ffe",
+      "active_sha256_lf": "5128aee2751a7b32df97224a6650fc78fc71aef9e03af1ad8d325aa7e5910bb0"
+    },
+    "stocklookup_core/evidence/hnx_financial_filing_scaleout.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__evidence__hnx_financial_filing_scaleout.py.txt",
+      "prior_sha256_lf": "087a15bf6db95d6598fbc23764f541872e0b1b5642c520e1040352c7e8b135d7",
+      "active_sha256_lf": "46eca821b101502097dfafc20413142de969222dd6f812910654d25ccbd8de90"
+    },
+    "stocklookup_core/evidence/hnx_official_issuer_profile_multi_gate.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__evidence__hnx_official_issuer_profile_multi_gate.py.txt",
+      "prior_sha256_lf": "b7e54c30d984fc2bfd5cdada853a52c2481ae7e1cf9050282c9bc9a3c2c5bf54",
+      "active_sha256_lf": "9e9e79f8dd8da960eddd0b8a969156480cff672ca73c9aac6117475b1b46d463"
+    },
+    "stocklookup_core/evidence/hose_source_surface_authority_qualification.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__evidence__hose_source_surface_authority_qualification.py.txt",
+      "prior_sha256_lf": "74e9784acbafd95d7a6e5afd17c119cedf8b27961a7832fc0816c354337b1723",
+      "active_sha256_lf": "392a7e795c21d710b684bd8907a3c68e65b1dd2855fa361af5b2d5f9a551c65b"
+    },
+    "stocklookup_core/evidence/official_document_acquisition.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__evidence__official_document_acquisition.py.txt",
+      "prior_sha256_lf": "c470f9489ceb58c651d16318e6e17531bb5ca437521f58349b4005a76e69ab39",
+      "active_sha256_lf": "cdf358acf998ff5ee115c2d2770e8de0efb88f1b9e5d8d041d411d3b124a2a1d"
+    },
+    "stocklookup_core/evidence/official_source_registry.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__evidence__official_source_registry.py.txt",
+      "prior_sha256_lf": "a68cac26c67d7827ad79368ea68377d259e0eef74d7bfe8700587eb712835d2f",
+      "active_sha256_lf": "262bb12dcf0cb21893262ece9c02986c38d4252d46148322941661c5b2ff468b"
+    },
+    "stocklookup_core/evidence/official_source_route_coverage.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__evidence__official_source_route_coverage.py.txt",
+      "prior_sha256_lf": "a6e9ae6fee3e6d4e2e137901470585d876cd2922ac7ecf549fe376bad3d13428",
+      "active_sha256_lf": "73ca38afd7b68be07aebcbc1d47d65b16778f75a0b5d9c29a247a5dc0d0cb86a"
+    },
+    "stocklookup_core/research/ai_handoff_publication.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__research__ai_handoff_publication.py.txt",
+      "prior_sha256_lf": "f700b1294a56b9d674ced2e87f2c931c8216c71fcaa298e86b94fa7dab8b935a",
+      "active_sha256_lf": "f71f574b4d475fd049cd57bde5e9f811ec5863e327392450ef6b1ae941c5d5c7"
+    },
+    "stocklookup_core/valuation/provider_research_valuation.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/stocklookup_core__valuation__provider_research_valuation.py.txt",
+      "prior_sha256_lf": "e3c0c64e4758ce253326dd4e0b6ae4e9383bf5722dded1ad494d406ce88a6e5d",
+      "active_sha256_lf": "f4499f24381368f466273f54f751ff7d096f78fdf7c5784127a7d290636bd2a0"
+    },
+    "tools/run_liquidity_authority_closure.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/tools__run_liquidity_authority_closure.py.txt",
+      "prior_sha256_lf": "fd59911c14dc1ed0c0db878f5efad11dbfc08e63cbfa8aa13e34a569930dc5df",
+      "active_sha256_lf": "554af9c47fc5e45927b238e365b45691c0c8e454336acd5319e9984bfa483842"
+    },
+    "tools/run_official_issuer_disclosure_acquisition.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/tools__run_official_issuer_disclosure_acquisition.py.txt",
+      "prior_sha256_lf": "c2c87420ebc23674f0857b90821ccea3f37564c4e32053f35a258494b7dc1420",
+      "active_sha256_lf": "71f21ce712cb3dbf15dcbccbe1d5ced5381db0c94f5419000691332a6cb5877c"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/vietstock_collection_stop_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "3e282f9b75a605881ad342f3c6cfc58245066f348db1853253758c064ce74e85",
+      "active_sha256_lf": "a7cb7cf49e32cc0b0cc5408eb2c2a82626ad1169af309b3089a2240d7bf3107d"
+    }
+  },
+  "previous_e4_v2_digest": "4e7498e667d9d078e03697c93a7d0b95ea622419924ea300b5d293e97817adf8",
+  "active_e4_v2_digest": "4e7498e667d9d078e03697c93a7d0b95ea622419924ea300b5d293e97817adf8"
+}

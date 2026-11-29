@@ -1,8 +1,6 @@
-"""Vietstock collection stop and retained-source publication boundary.
+"""V-AUTO collection stop and public egress boundary; V-OWNER private research.
 
-No retained files are modified. Collection permission does not grant distribution
-permission: retained Vietstock material remains local and read-only even after a
-licensed operator enables collection.
+Retained files are unchanged. The automated switch never grants public rights.
 """
 from __future__ import annotations
 
@@ -11,12 +9,39 @@ import re
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, build_opener
 
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "vietstock_collection.json"
 REASON = "VIETSTOCK_AUTOMATED_COLLECTION_DISABLED_TERMS_OF_USE"
 RETENTION_LABEL = "LOCAL_READ_ONLY_RESTRICTED_NO_PUBLICATION"
+OWNER_GRANT = "HL_OWNER_20261129_VIETSTOCK_OWNER_ACCOUNT_PERSONAL_RESEARCH"
+OWNER_ATTRIBUTION = "Vietstock Finance (Owner personal account)"
+OWNER_RESTRICTION = "Owner personal research; no public redistribution; no raw-file export; no automated high-frequency collection"
+
+
+def owner_finance_provider(value: Any) -> bool:
+    return isinstance(value, str) and value.upper().replace(" ", "_") in {
+        "VIETSTOCK", "VIETSTOCK_FINANCE_STANDARD", "VIETSTOCK_FINANCE"}
+
+
+def owner_research_labels() -> dict[str, Any]:
+    """Labels for existing structured imports, never a collection permission."""
+    return {"tier": "PROVIDER_RESEARCH", "attribution": OWNER_ATTRIBUTION,
+            "rights_grant_ids": [OWNER_GRANT], "restriction": OWNER_RESTRICTION,
+            "retained_data_policy": "OWNER_PERSONAL_RESEARCH_NO_PUBLIC_REDISTRIBUTION"}
+
+
+def contains_raw_export(value: Any) -> bool:
+    """Known raw/bulk payload containers are forbidden in a private research view."""
+    if isinstance(value, Mapping):
+        return any(str(key).lower() in {
+            "observations", "raw_files", "raw_file", "raw_bytes", "file_bytes", "raw_content",
+            "raw_rows", "statement_tables", "bulk_statement_tables", "statement_cells", "cells",
+        } or contains_raw_export(item) for key, item in value.items())
+    if isinstance(value, (list, tuple)):
+        return any(contains_raw_export(item) for item in value)
+    return False
 _INDEPENDENT_OFFICIAL_ROUTE = "OWNER_APPROVED_OFFICIAL_ISSUER_RESEARCH_NOT_VIETSTOCK"
 # Retained mirror provenance is documented in docs/vcb_fy2024_banking_identity_qualification.md.
 # This identifies old records that omit the hosting URL; hash equality grants no rights.
@@ -51,6 +76,16 @@ def contains_vietstock(value: Any) -> bool:
 
 
 def collection_disabled_reason(source: Any) -> str | None:
+    if isinstance(source, Mapping):
+        return next((reason for item in source.items() for value in item
+                     if (reason := collection_disabled_reason(value))), None)
+    if isinstance(source, (list, tuple)):
+        return next((reason for value in source if (reason := collection_disabled_reason(value))), None)
+    if isinstance(source, str) and urlsplit(source).scheme.lower() in {"http", "https"}:
+        # URL paths/query text on independent official hosts are not source identity.
+        host = (urlsplit(source).hostname or "").lower().rstrip(".")
+        restricted = host == "vietstock.vn" or host.endswith(".vietstock.vn")
+        return REASON if restricted and not automated_collection_enabled() else None
     return REASON if contains_vietstock(source) and not automated_collection_enabled() else None
 
 

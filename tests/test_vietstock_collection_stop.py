@@ -149,7 +149,7 @@ def test_retained_news_consumers_exclude_restricted_rows_without_deletion(tmp_pa
     assert path.read_bytes() == before
 
 
-def test_retained_financial_data_stays_local_and_handoff_is_status_only(tmp_path):
+def test_owner_financial_import_and_private_handoff_keep_labeled_figures(tmp_path, monkeypatch):
     from tools.build_conditional_research_cases import render_structured_financial_ai_markdown, render_structured_financial_daily_markdown
     row = {"ticker": "ZZZ", "period_label": "9 tháng/2026", "consolidation": "Hợp nhất",
            "audit_status": "Chưa kiểm toán", "unit": "Đơn vị tính: 1 VNĐ",
@@ -161,33 +161,45 @@ def test_retained_financial_data_stays_local_and_handoff_is_status_only(tmp_path
     path.write_text(json.dumps({"observations": [row]}, ensure_ascii=False), encoding="utf-8")
     before = path.read_bytes()
     packet = build_structured_financial_research(path)
-    assert packet["retained_data_policy"] == policy.RETENTION_LABEL
+    assert packet["tier"] == "PROVIDER_RESEARCH"
+    assert packet["attribution"] == policy.OWNER_ATTRIBUTION
     assert any(item.get("value") == 987654321 for item in packet["measures"])
     daily = build_structured_financial_daily_context(packet, first_eligible_session="2026-11-29")
-    ai = build_structured_financial_ai_research(packet, question="earnings_quality")
+    ai = build_structured_financial_ai_research(packet, question="industrial_profitability")
     for projection in (daily, ai):
-        assert projection["availability"] == "UNAVAILABLE"
-        assert projection["reason_codes"] == [policy.REASON]
-        assert "987654321" not in json.dumps(projection) and "ZZZ" not in json.dumps(projection)
-    assert policy.REASON in render_structured_financial_daily_markdown(daily)
-    assert policy.REASON in render_structured_financial_ai_markdown(ai)
-    # A previously generated AVAILABLE sidecar is also quarantined at the handoff boundary.
-    legacy = {"availability": "AVAILABLE", "first_eligible_session": "2026-11-29",
-              "providers": ["VIETSTOCK_FINANCE_STANDARD"], "selected_measures": [{"value": 987654321}]}
+        assert projection.get("availability") != "UNAVAILABLE"
+        assert projection["tier"] == "PROVIDER_RESEARCH"
+        assert projection["attribution"] == policy.OWNER_ATTRIBUTION
+        assert "987654321" in json.dumps(projection)
+        assert projection["official_fact_admitted"] is False
+        assert projection["historical_pit"] == "UNKNOWN"
+        assert not policy.contains_raw_export(projection)
+    assert policy.REASON not in render_structured_financial_daily_markdown(daily)
+    assert policy.REASON not in render_structured_financial_ai_markdown(ai)
+    assert policy.OWNER_ATTRIBUTION in render_structured_financial_daily_markdown(daily)
+    assert policy.OWNER_ATTRIBUTION in render_structured_financial_ai_markdown(ai)
+    assert handoff.owner_private_research_allowed(ai)
     source = tmp_path / "session" / "operation"
     source.mkdir(parents=True)
     for name in handoff.REQUIRED:
         (source / name).write_text(json.dumps({"artifact_identity": name}))
     sidecar = source / handoff.STRUCTURED_FINANCIAL_CONTEXT
-    sidecar.write_text(json.dumps(legacy))
+    sidecar.write_text(json.dumps(daily))
     sidecar_before = sidecar.read_bytes()
     files, result = handoff.build_package(source, "2026-11-29")
     published = json.loads(files[handoff.STRUCTURED_FINANCIAL_CONTEXT])
-    assert published["availability"] == "UNAVAILABLE" and published["reason_codes"] == [policy.REASON]
+    assert published == daily
     assert published["context_sha256"] == stable_id({k: v for k, v in published.items() if k != "context_sha256"})
-    assert "987654321" not in json.dumps(published)
-    assert result["lineage"]["structured_financial_research"]["reason_codes"] == [policy.REASON]
-    assert handoff._qualify_structured_financial_context(daily, "2026-11-29")["reason_codes"] == [policy.REASON]
+    assert result["lineage"]["structured_financial_research"]["availability"] == "AVAILABLE"
+    assert "restricted_source_status" not in result["lineage"]
+    assert b"987654321" not in policy.publication_bytes(files[handoff.STRUCTURED_FINANCIAL_CONTEXT], ".json")
+    import export_ai_bundle as export
+    consumer = tmp_path / "ZZZ_context.json"
+    consumer.write_text(json.dumps(daily), encoding="utf-8")
+    consumer_before = consumer.read_bytes()
+    monkeypatch.setattr(export, "context_packages_dir", lambda: tmp_path)
+    assert export.load_context_package_full("ZZZ") == daily
+    assert consumer.read_bytes() == consumer_before
     assert path.read_bytes() == before and sidecar.read_bytes() == sidecar_before
 
 
@@ -272,7 +284,7 @@ def test_other_source_tools_skip_without_network_or_retained_changes(disabled, m
         limiter = Mock()
         result = fetch_admitted(url, "annual_report", registry={}, limiter=limiter, temp_path=sentinel)
         limiter.wait.assert_not_called()
-    assert policy.REASON in json.dumps(result)
+    assert policy.REASON in str(result)
     assert sentinel.read_bytes() == b"keep original"
     network.assert_not_called()
 
@@ -339,6 +351,48 @@ def test_unrestricted_publication_bytes_are_identical():
     assert policy.restricted_retained_record({"citation": {"document_sha256": independent["document_sha256"]}})
 
 
+@pytest.mark.parametrize("filename,content,restricted", [
+    ("analysis_latest.json", '{"source":"VCI","pb_multiple":1.2,"close":5000}', False),
+    ("analysis_latest.json", '{"source":"Vietstock CK","pb_multiple":1.2,"close":5000}', True),
+    ("ai_report_latest.json", '{"source":"Vietstock CK","session":"2026-11-29","value":5000}', True),
+    ("ai_report_latest.md", 'Vietstock CK: retained value 5000', True),
+    ("data/macro_snapshot.js", 'window.MACRO = {"source":"Vietstock CK","value":5000};', True),
+])
+def test_public_copy_plan_matches_both_filters_and_exact_bytes(tmp_path, monkeypatch, filename, content, restricted):
+    import publish_dashboard as publisher
+
+    backend, web = tmp_path / "backend", tmp_path / "web"
+    source, target = backend / filename, web / filename
+    source.parent.mkdir(parents=True, exist_ok=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text(content, encoding="utf-8")
+    original = source.read_bytes()
+    monkeypatch.setattr(publisher, "BACKEND_ROOT", backend)
+    monkeypatch.setattr(publisher, "WEB_ROOT", web)
+    monkeypatch.setattr(publisher, "COPY_ARTIFACTS", (filename,))
+    monkeypatch.setattr(publisher, "BACKEND_SOURCED", {filename})
+    monkeypatch.setattr(publisher, "LIVE_MODE", False)
+    safe = publisher.public_artifact_bytes(source)
+    entry = publisher.file_entry(filename)
+    assert entry["sha256"] == hashlib.sha256(safe).hexdigest()
+    assert entry["size"] == len(safe)
+    assert b"1.2" not in safe
+    if restricted:
+        assert b"5000" not in safe and policy.REASON.encode() in safe
+    else:
+        assert b"5000" in safe
+    # A D3-only copy can have lost its source label: it must still be replaced.
+    target.write_bytes(publisher.public_artifact_content(source).encode("utf-8"))
+    assert publisher.plan_copy_artifacts() == ([filename] if target.read_bytes() != safe else [])
+    target.write_bytes(b"\xef\xbb\xbf" + safe)
+    assert publisher.plan_copy_artifacts() == [filename]
+    assert publisher.copy_public_artifacts() == [filename]
+    assert target.read_bytes() == safe
+    assert publisher.plan_copy_artifacts() == []
+    assert publisher.copy_public_artifacts() == []
+    assert source.read_bytes() == original
+
+
 def test_disabled_document_cache_is_unavailable_without_manifest_rewrite(disabled, tmp_path):
     retained = tmp_path / "retained.pdf"
     retained.write_bytes(b"retained original")
@@ -356,3 +410,38 @@ def test_disabled_document_cache_is_unavailable_without_manifest_rewrite(disable
     assert result["outcomes"][0]["availability"] == "UNAVAILABLE"
     assert result["outcomes"][0]["reason"] == policy.REASON
     assert manifest.read_bytes() == before and retained.read_bytes() == b"retained original"
+
+
+@pytest.mark.parametrize("url", [
+    "https://www.hsx.vn/Modules/Listed/Web/ReportView/123",
+    "https://hnx.vn/vi-vn/quan-he-co-dong.html",
+    "https://www.hoaphat.com.vn/quan-he-co-dong/bao-cao-tai-chinh",
+    "https://vsd.vn/vi/ad/123", "https://ssc.gov.vn/bao-cao",
+    "https://issuer.example/reports/vietstock-comparison.pdf?ref=vietstock",
+])
+def test_independent_official_urls_pass_fetch_guard(disabled, monkeypatch, url):
+    assert policy.collection_disabled_reason(url) is None
+    assert policy.collection_disabled_reason(["issuer_ir", url]) is None
+    assert policy.collection_disabled_reason({"source_id": "issuer_ir", "url": url}) is None
+    response = Mock(status_code=200, headers={}, content=b"official", url=url,
+                    is_redirect=False, is_permanent_redirect=False)
+    get = Mock(return_value=response)
+    assert policy.guarded_source_get(url, get=get, headers={}) == (200, {}, b"official", url)
+    get.assert_called_once_with(url, timeout=(5, 15), headers={}, allow_redirects=False)
+    opener = Mock()
+    monkeypatch.setattr(policy, "build_opener", Mock(return_value=opener))
+    assert policy.guarded_urlopen(url, timeout=5) is opener.open.return_value
+    opener.open.assert_called_once_with(url, timeout=5)
+
+
+def test_issuer_ir_redirect_to_independent_host_still_passes(disabled):
+    from urllib.request import Request
+    first, final = "https://issuer.example/ir/report", "https://cdn.issuer.example/report.pdf"
+    redirect = Mock(status_code=302, headers={"Location": final}, is_redirect=True, is_permanent_redirect=False)
+    response = Mock(status_code=200, headers={}, content=b"official filing", url=final,
+                    is_redirect=False, is_permanent_redirect=False)
+    get = Mock(side_effect=[redirect, response])
+    assert policy.guarded_source_get(first, get=get, headers={}) == (200, {}, b"official filing", final)
+    assert [call.args[0] for call in get.call_args_list] == [first, final]
+    request = policy._CollectionRedirectHandler().redirect_request(Request(first), Mock(), 302, "Found", {}, final)
+    assert request.full_url == final

@@ -164,6 +164,8 @@ def build_public_read_model(payload: Mapping[str, Any]) -> tuple[dict[str, Any],
     ``sum(len(s["tickers"]) for s in shards.values()) == len(payload["cards"])`` for a
     zero-silent-drop guarantee across the split itself.
     """
+    from stocklookup_core.valuation.provider_research_valuation import project_surface
+    payload = project_surface(payload)
     cards = payload.get("cards")
     if not isinstance(cards, Mapping) or not cards:
         raise ValueError("WORKSPACE_READ_MODEL_SOURCE_CARDS_MISSING")
