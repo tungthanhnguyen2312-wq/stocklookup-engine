@@ -107,10 +107,12 @@ T0 volume and leakage evaluation remain unavailable, not vacuously passing.
   P/E/TTM and both EPS variants remain 0/1,683: flow monetary/period/scope/gap/conflict
   proof is missing; no weighted-average share facts are retained. Legacy unimplemented
   sector P/E TTM N/A becomes a specific input blocker; official/D2 and industrial N/A win.
-  Isolated focused tests pass (100); broader bounded checks pass with four HEAD-reproduced
-  legacy assertions and one missing retained-evidence fixture explicitly excluded.
-  Two 27/11 replays are byte-identical. Six changed capacity pins await HL integration;
-  receipt/preflight test are untouched. See also [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md).
+  The seven-pin PE compatibility successor now follows D3 with exact predecessor archives
+  and historical E4 conservation; no new capacity measurement or release authority.
+  All four prior legacy-failure claims pass on clean D3 main and this branch.
+  Focused validation: 419 passed, one Windows/POSIX skip, two explicit exclusions
+  (baseline-reproduced sandbox inventory probe and missing September evidence).
+  The fresh 27/11 replay is awaiting its retained-evidence root; see the follow-up report. See also [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md).
   These are offline DEV replay measurements, with no release claimed.
 - D4: Valuation B enabled in [config](../config/dual_reader_ttm_research_config.json);
   POW/NVL/HAH research activation does not imply broad P/E coverage or historical PIT.

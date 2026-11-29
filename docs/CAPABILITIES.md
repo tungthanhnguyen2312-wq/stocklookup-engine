@@ -62,7 +62,10 @@ It reuses the accepted VCI balance-sheet proof and exact borrowing-operand linea
 Four-quarter parent TTM, explicit YTD identity, vintage/freshness/sector checks and
 separate current-share / weighted-average EPS are implemented; retained flow proof
 and weighted-average shares remain missing. Two replays are byte-identical; focused
-tests pass under the HL-approved empty-home isolation. Six capacity pins await integration.
+tests pass (419, with one platform skip and two explicit environment/evidence exclusions)
+under the HL-approved empty-home isolation. The seven-pin PE compatibility successor
+follows D3 and preserves historical E4; fresh replay awaits its retained-evidence root.
+The four old legacy-failure claims pass on clean D3 main and this branch.
 No VALUE/ranking/PIT use or release claim.
 
 Phase C (2026-10-06): record-wise IID hashing, borrowed binding leaves, bounded delivery encoding, full-hash 7-axis velocity, record-bounded T0/observer hashing/emission, immutable publication/reuse. Held-live heavy peak 4.03 GiB private; separate Owner completion/handoff 5.51 GiB (< 7-GiB limit). `RESIDUAL_PEAK_CORRECTIVE_READY`; no authority promotion or Daily launch; disk admission mandatory ([evidence](internal/PHASE_C_WHOLE_PIPELINE_RESOURCE_CLOSEOUT_20261006.md)).

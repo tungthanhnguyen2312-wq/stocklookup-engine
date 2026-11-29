@@ -2,7 +2,7 @@
 
 Task `HL-20261129-CODEX-PE-TTM-r2`, resumed from the partial edit under Head Leader delegation. The deterministic implementation is complete in DEV. **Retained-input P/E/TTM and both EPS TTM variants remain 0/1,683.** Existing private research P/B **327**, BVPS **415** and EV **333** are preserved. Missing evidence is not imputed.
 
-Edit-only: no Git writes, branch changes, agents, other agent CLIs, Daily launch, Production/runtime writes, deployment or credential access. The capacity receipt and preflight test remain untouched. The HL reports D3 live at Production `db406cd3`; that supplied release state was not independently rechecked here. This report measures the frozen 27/11 inputs, not a post-activation Daily.
+Edit-only: no Git writes, branch changes, agents, other agent CLIs, Daily launch, Production/runtime writes, deployment or credential access. The prior PE-TTM-r2 task left the capacity receipt and preflight test untouched; the release-readiness follow-up below supplies their exact successor chain. The HL reports D3 live at Production `db406cd3`; that supplied release state was not independently rechecked here. This report measures the frozen 27/11 inputs, not a post-activation Daily.
 
 ## Implemented calculation and boundaries
 
@@ -363,14 +363,14 @@ Each final replay rechecked unchanged source bytes after consumption. Paths belo
 | `stocklookup_core/decision/investment_decision_workspace_projection.py` | `faa9fc042a2095c8dc235a0f3dbf301db2b9bc00afdfc96054e21903f816788f` | `cfa3c844e8faef70ce36cfa4bf166750ed56e0c3d63308510e9f653c11658dbb` |
 | `stocklookup_core/valuation/current_research_valuation_context.py` | `8c33551f6a2560616f470084521060e2e1187ac25c3eeeea5ec2373ecc268411` | `d7e4eca01c6792f3f8d8d463018c8751c375cc63365020f38011b7055997cad4` |
 
-Protected files remain byte-unchanged in this worktree (LF digests checked against the prior task):
+Prior PE-TTM-r2 checkpoint: these protected files were byte-unchanged then (superseded by the release-readiness successor below):
 
 | File | Unchanged LF SHA-256 |
 |---|---|
 | `config/owner_daily_capacity_qualification.json` | `a8910b6a1b403c0369ee59c75e952e8aea447774327e4c4e2616d985d9f3e978` |
 | `tests/test_owner_daily_host_preflight.py` | `b2b8a169319fff21e35efc816e14f1b1c0bfceb0d0e0ea52de9005b722cc0b5e` |
 
-## Tests and remaining integration work
+## Prior PE-TTM-r2 validation and integration handoff (historical)
 
 - **100 focused provider tests pass** as part of the final bounded run. Coverage includes standalone/YTD arithmetic, cross-year/window predecessor handling, monetary/scope mismatch, quarter gaps and exact bounds, freshness boundary, latest/equal/conflicted vintages, timezone-aware clocks, sector mappings, separate EPS bases, share/CA/date gates, missing weighted evidence, public withholding, official/D2 precedence and downstream labels.
 - Final bounded run: **298 passed, 5 deselected** across provider valuation, current valuation, book value, integrated decision, workspace projection, output truthfulness and diagnostic availability. Log: `.stocklookup/scratch/pe-ttm/tests-final.txt`. The earlier broad run also passed all 31 repository-layout checks. No capacity/preflight test was edited or run to advance a receipt.
@@ -380,4 +380,85 @@ Protected files remain byte-unchanged in this worktree (LF digests checked again
 - `git diff --check` passes. Designated-coordinator read-only query: exit 0, revision 415, `ON_TRACK`, Git `VERIFIED`; structural checks pass with dirty-DEV warnings and `SKIPPED_NON_COORDINATOR_CLONE`, not lane admission. No native state mutation occurred.
 - To obtain nonzero real TTM coverage, retain qualified flow monetary/duration/scope evidence and four compatible parent quarters, including resolved latest conflicts. Weighted EPS additionally needs source-bound quarterly weighted-average shares/basic earnings evidence. HL integration must reconcile the six pins and the legacy test expectations on the live D3 base; no branch switch, merge or release is claimed here.
 
-BLOCKED:RETAINED_FLOW_TTM_AND_WEIGHTED_SHARE_EVIDENCE_MISSING;HL_CAPACITY_PIN_AND_LEGACY_TEST_INTEGRATION_REQUIRED
+Prior handoff status: capacity integration and verification remained pending. Missing flow/weighted-share evidence limits usable metrics; it does not itself prevent releasing fail-closed calculations.
+
+
+## Release readiness — HL-20261129-CODEX-PE-CAPACITY
+
+The receipt now appends `pe_unblock_provider_ttm_corrective` immediately after
+`d3_provider_rights_corrective`, based on `db406cd35d39bb82bc5fe4ed813dda95c4ff0fd7`.
+It covers every changed pinned source: the financial materializer, integrated decision,
+workspace projection, current research valuation, provider research valuation, replay tool,
+and transition verifier. No new pinned source is added. Exact LF prior/active SHA-256s
+are recorded in the receipt and the [source transition](../../tests/fixtures/pe_unblock_provider_ttm_source_transition_v1.json),
+with seven predecessor archives read directly from that base commit.
+
+This is a **COMPATIBILITY pin update only**: `new_capacity_measurement=false`,
+`whole_daily_requalification=false`, and `release_authority=NOT_GRANTED`.
+Every earlier receipt member, measurement, limit and registry selector is preserved;
+the peel tests restore the entire D3 receipt byte-for-byte for LF and CRLF.
+Historical E4 identities stay unchanged. D3 active E4 v2
+`4e7498e667d9d078e03697c93a7d0b95ea622419924ea300b5d293e97817adf8`
+chains to the actual PE execution E4 v2
+`788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719`.
+The helper peels PE before D3 and earlier layers, validates both archived and active bytes,
+and rejects altered bytes/archives or a granted release field. It grants no historical
+receipt adoption. A second lane merging after D3 will still require HL re-chaining.
+
+### Correction of the four legacy-failure claims
+
+The clean read-only main checkout was verified at exact `db406cd3`, with empty tracked
+status before and after. All four corresponding tests **pass** there (`4 passed`),
+and the branch run also passes them. The old four-failure log predates the D3 merge;
+it is not valid evidence of failures on the requested current main. No further production
+code repair or weakening of these expectations is required.
+
+| Earlier assertion/failure | Exact D3 result and reason |
+|---|---|
+| `test_b_off_exact_pre_b_valuation_materializer_and_ai_bytes`: artifact bytes differed | PASS. Current D3 compatibility preserves the tested pre-B materializer/AI bytes. |
+| `test_pb_research_usable_with_explicit_proxy_limitations_and_peer_context`: expected `READY_RESEARCH_ONLY`, got `NOT_COMPARABLE` | PASS. D3 now asserts `NOT_COMPARABLE`, `OFFLINE_RESEARCH_ONLY_PEER_ISOLATED`, zero peers and no percentile; the historical expectation was stale. |
+| `test_method_level_usable_value_survives_workspace_projection`: expected public P/E `10.0`, got null | The old node is absent. Its D3 replacement `test_method_level_availability_survives_public_workspace_with_number_withheld` PASSes and asserts withheld public numbers with retained availability. |
+| `test_display_metrics_bridge_present_and_never_omits_a_registered_slot`: extra distribution keys | PASS. D3 expects `distribution_status`, `distribution_surface`, and `distribution_reason` in each display slot. |
+
+Baseline log: `.stocklookup/scratch/pe-capacity/baseline-final.txt`.
+The Git ownership check was scoped to this exact checkout through process environment
+configuration for child read-only Git queries; no Git configuration file was written.
+Tests use the delegated interpreter, empty scratch `USERPROFILE`/`HOME`, scratch basetemp,
+`PYTHONDONTWRITEBYTECODE=1`, and `-p no:cacheprovider`; the main checkout was not edited.
+
+### Focused validation and remaining evidence
+
+Final focused rerun: **419 passed, 1 skipped, 2 deselected** in 201.67 seconds.
+It includes provider research valuation; current research valuation and book value; integrated
+decision and workspace projection; canonical Daily Financial V2 materialization; Owner Daily
+host preflight; retention reader transition; and AI research session delivery. The skip is
+the POSIX unsupported-host check on Windows. Log: `.stocklookup/scratch/pe-capacity/final-tests.txt`.
+All four prior legacy-failure cases run and pass; none is excluded as a legacy failure.
+The initial full run was made while a generated transition
+literal was being corrected and retained the obsolete module in memory; its ten transition
+failures are superseded by the corrected fresh-process chain run. That chain run has
+97 passes, one platform skip and one real Windows inventory probe failure. The probe also
+fails identically on clean main (`processes=None`), so it is a sandbox host-observation
+limitation, not a PE regression. Logs: `.stocklookup/scratch/pe-capacity/chain-1.txt` and
+`.stocklookup/scratch/pe-capacity/baseline-host.txt`.
+
+The unfiltered focused run also reports `RETAINED_EVIDENCE_REQUIRED` for the existing
+September 18 workspace live-path test: the exact workspace projection, technical
+coverage disposition, and coverage recovery artifacts named in that error are absent.
+The final rerun explicitly deselects that one test and the baseline-reproduced Windows
+probe; neither is counted as passing. No fixture or host evidence was fabricated.
+
+The fresh 27/11 replay is pending the read-only retained-evidence root. The saved reports
+and their hashes do not substitute for rerunning it. Both saved files were rehashed
+in this task and still match `1af80b697449f302db8e8fa5e3e12718c3dcfcbf47bc331b703ca8eca793bac8`
+(5,220,659 bytes each). The HL has been asked for that root;
+no raw/runtime source was modified or reacquired. The report's previous P/B 327, BVPS 415,
+EV 333, zero usable P/E/TTM or EPS variants and zero public numeric values therefore
+remain historical replay measurements until the fresh run completes.
+
+`git diff --check` passes. All seven active LF pins match both receipt and transition;
+there are no duplicate test function names. No Git writes, Daily launch, runtime writes,
+deployment, credential access or remote Git operation occurred. The code/capacity work is
+ready for HL review; full release readiness cannot be asserted before the fresh replay.
+
+BLOCKED:27_NOV_REPLAY_EVIDENCE_ROOT_REQUIRED

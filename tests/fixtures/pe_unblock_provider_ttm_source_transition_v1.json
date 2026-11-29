@@ -1,0 +1,45 @@
+{
+  "contract_version": "pe_unblock_provider_ttm_source_transition/v1",
+  "base_commit": "db406cd35d39bb82bc5fe4ed813dda95c4ff0fd7",
+  "scope": "PE_UNBLOCK_PROVIDER_TTM_PRIVATE_RESEARCH_NO_HISTORICAL_ADOPTION",
+  "release_authority": "NOT_GRANTED",
+  "sources": {
+    "canonical_daily_financial_v2_materialization.py": {
+      "archive": "tests/fixtures/pe_unblock_provider_ttm_v1_sources/canonical_daily_financial_v2_materialization.py.txt",
+      "prior_sha256_lf": "71b8768edbaceb55bea21925830daeb9fae2a4b65190209e311c51d9d38331c2",
+      "active_sha256_lf": "74b4f09b2465b368196a09637c74a1388c36dbec1eabe9b749c9dacc20f9a777"
+    },
+    "stocklookup_core/decision/integrated_investment_decision_product.py": {
+      "archive": "tests/fixtures/pe_unblock_provider_ttm_v1_sources/stocklookup_core__decision__integrated_investment_decision_product.py.txt",
+      "prior_sha256_lf": "27ef14776ed32fb89510397effef49ddee0b7cbf3ec5d3c4b4e99bb4d930cc4f",
+      "active_sha256_lf": "9dd0db0e22ca2a67cb966407f64284ced28a4a2f912f1f20de7f7c177aa0c895"
+    },
+    "stocklookup_core/decision/investment_decision_workspace_projection.py": {
+      "archive": "tests/fixtures/pe_unblock_provider_ttm_v1_sources/stocklookup_core__decision__investment_decision_workspace_projection.py.txt",
+      "prior_sha256_lf": "faa9fc042a2095c8dc235a0f3dbf301db2b9bc00afdfc96054e21903f816788f",
+      "active_sha256_lf": "cfa3c844e8faef70ce36cfa4bf166750ed56e0c3d63308510e9f653c11658dbb"
+    },
+    "stocklookup_core/valuation/current_research_valuation_context.py": {
+      "archive": "tests/fixtures/pe_unblock_provider_ttm_v1_sources/stocklookup_core__valuation__current_research_valuation_context.py.txt",
+      "prior_sha256_lf": "a6364bfab101125353656025064254a6337a958f7085c1cbd5e8c1ce817ca682",
+      "active_sha256_lf": "27558374353b5e17c2784197d55492817b7b6590bb88478a40ca5eab7a81b31a"
+    },
+    "stocklookup_core/valuation/provider_research_valuation.py": {
+      "archive": "tests/fixtures/pe_unblock_provider_ttm_v1_sources/stocklookup_core__valuation__provider_research_valuation.py.txt",
+      "prior_sha256_lf": "e3c0c64e4758ce253326dd4e0b6ae4e9383bf5722dded1ad494d406ce88a6e5d",
+      "active_sha256_lf": "3024e60471db8d94f12150a06c7d89882c98b462859b82b3d6eb72a9d6c5c0a7"
+    },
+    "tools/replay_provider_research_valuation.py": {
+      "archive": "tests/fixtures/pe_unblock_provider_ttm_v1_sources/tools__replay_provider_research_valuation.py.txt",
+      "prior_sha256_lf": "2c12bd112ec84ab445aff2aca35209f0e5b930a18d0ccc7f52e25a6d95d59256",
+      "active_sha256_lf": "b969cc3ed843b7b0c0ddef4d89dcc6b47943c2d8c519bd645fcdbcd0efa23c14"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/pe_unblock_provider_ttm_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "3e282f9b75a605881ad342f3c6cfc58245066f348db1853253758c064ce74e85",
+      "active_sha256_lf": "4c4fc23c60f0c516abe57f48eb715b19983dedf03016c196f7559419626cbeb1"
+    }
+  },
+  "previous_e4_v2_digest": "4e7498e667d9d078e03697c93a7d0b95ea622419924ea300b5d293e97817adf8",
+  "active_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+}
