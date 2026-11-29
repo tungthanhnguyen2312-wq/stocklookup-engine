@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 408,
+    "revision": 409,
     "history": [
       {
         "operation": "INIT",
@@ -11287,6 +11287,17 @@
         "agent": "Claude",
         "observed_head": "7b1a120eab5dc2c2b9030eb5389ed94134ae61b0",
         "revision": 408
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "GOVERNANCE_REBASELINE_STANDING_AUTHORITY_20261129",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "b8d9db0ae5327f6e39505db44c3490377d50e9d1",
+        "owner_note": "PR #307 merged 7590ca72 by Claude HL (standing authority 2026-11-29); pre-merge CI 46212826481 6/6 SUCCESS at exact head b8d9db0a",
+        "agent": "Claude",
+        "observed_head": "b0ef6322f01ce4e08e26915f2c5c959903a00663",
+        "revision": 409
       }
     ],
     "lanes": [
@@ -20359,8 +20370,8 @@
           "hosted-producer-ci",
           "exact-head-native-review"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "b8d9db0ae5327f6e39505db44c3490377d50e9d1",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -20669,6 +20680,14 @@
             "coordinator_head": "7b1a120eab5dc2c2b9030eb5389ed94134ae61b0",
             "lane_head": "10ee27429207b8e9ec9e0264c055cfe5c211c586",
             "owner_note": "Standing HL authority 2026-11-29: PR #307 CI fix needs tools/check_architecture.py DECLARED_EXTERNAL for the declared pillow/pymupdf"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "GOVERNANCE_REBASELINE_STANDING_AUTHORITY_20261129",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "b8d9db0ae5327f6e39505db44c3490377d50e9d1",
+            "owner_note": "PR #307 merged 7590ca72 by Claude HL (standing authority 2026-11-29); pre-merge CI 46212826481 6/6 SUCCESS at exact head b8d9db0a"
           }
         ]
       }
