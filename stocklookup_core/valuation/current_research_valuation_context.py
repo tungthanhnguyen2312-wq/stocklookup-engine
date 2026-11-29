@@ -1588,6 +1588,10 @@ def valuation_axis(*, ticker: str, decision_session: str, valuation_artifact: Ma
     }
     return {
         **({"intrinsic_scenario_valuation": copy.deepcopy(row["intrinsic_scenario_valuation"])} if "intrinsic_scenario_valuation" in row else {}),
+        **({"research_method_families": copy.deepcopy(row["research_method_families"])}
+           if "research_method_families" in row else {}),
+        **({"bank_kpi_research_context": copy.deepcopy(row["bank_kpi_research_context"])}
+           if "bank_kpi_research_context" in row else {}),
         "valuation_summary": _valuation_display_summary(methods_view),
         "readiness": readiness,
         "freshness": dict(freshness),

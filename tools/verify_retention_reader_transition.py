@@ -264,6 +264,52 @@ DUAL_READER_TTM_VALUATION_B_TRANSITION_MANIFEST = "tests/fixtures/dual_reader_tt
 DUAL_READER_TTM_VALUATION_B_SOURCES = ("ai_research_session_delivery.py",
     "stocklookup_core/valuation/current_research_valuation_context.py")
 
+EXTERNAL_RESEARCH_STORE_MANIFEST = "tests/fixtures/external_research_store_source_transition_v1.json"
+EXTERNAL_RESEARCH_STORE_SOURCES = (
+    'canonical_daily_financial_v2_materialization.py',
+    'stocklookup_core/research/ai_handoff_publication.py',
+    'stocklookup_core/valuation/current_research_valuation_context.py',
+    'stocklookup_core/valuation/provider_research_valuation.py',
+    'tools/verify_retention_reader_transition.py',
+)
+
+def _external_research_store_spec(root: Path) -> dict | None:
+    manifest = root / EXTERNAL_RESEARCH_STORE_MANIFEST
+    if not manifest.is_file():
+        return None
+    spec = json.loads(manifest.read_bytes())
+    if (set(spec) != {"contract_version", "base_commit", "scope", "release_authority", "sources",
+                      "previous_e4_v2_digest", "active_e4_v2_digest"}
+            or spec.get("contract_version") != "external_research_store_source_transition/v1"
+            or spec.get("base_commit") != "c9fba8c70c3bf5a51256248dfec72dd6bf04e44c"
+            or spec.get("scope") != "AI_WEB_PRIVATE_RESEARCH_NO_HISTORICAL_ADOPTION"
+            or spec.get("release_authority") != "NOT_GRANTED"
+            or spec.get("previous_e4_v2_digest") != "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+            or spec.get("active_e4_v2_digest") != "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+            or not isinstance(spec.get("sources"), dict) or tuple(spec["sources"]) != EXTERNAL_RESEARCH_STORE_SOURCES):
+        raise ValueError("EXTERNAL_RESEARCH_STORE_SOURCE_TRANSITION_SCOPE_INVALID")
+    return spec
+
+
+def _external_research_store_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    if relative not in EXTERNAL_RESEARCH_STORE_SOURCES:
+        return active
+    spec = _external_research_store_spec(root)
+    if spec is None:
+        return active
+    row = spec["sources"][relative]
+    archive = "tests/fixtures/external_research_store_v1_sources/" + relative.replace("/", "__") + ".txt"
+    if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row.get("archive") != archive:
+        raise ValueError("EXTERNAL_RESEARCH_STORE_SOURCE_TRANSITION_SCOPE_INVALID")
+    prior = (root / archive).read_bytes().replace(b"\r\n", b"\n")
+    prior_sha = hashlib.sha256(prior).hexdigest()
+    active_sha = hashlib.sha256(active).hexdigest()
+    if (prior_sha != row["prior_sha256_lf"] or prior_sha == row["active_sha256_lf"]
+            or active_sha not in {prior_sha, row["active_sha256_lf"]}):
+        raise ValueError("EXTERNAL_RESEARCH_STORE_SOURCE_TRANSITION_BINDING_INVALID")
+    return prior
+
+
 VOWNER_D3_WIRING_MANIFEST = "tests/fixtures/vowner_d3_wiring_source_transition_v1.json"
 VOWNER_D3_WIRING_SOURCES = (
     'canonical_daily_financial_v2_materialization.py',
@@ -295,6 +341,9 @@ def _vowner_d3_wiring_spec(root: Path) -> dict | None:
 
 
 def _vowner_d3_wiring_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    successor = _external_research_store_spec(root) if relative in EXTERNAL_RESEARCH_STORE_SOURCES else None
+    if successor and hashlib.sha256(active).hexdigest() == successor["sources"][relative]["active_sha256_lf"]:
+        active = _external_research_store_prior_bytes(root, relative, active)
     if relative not in VOWNER_D3_WIRING_SOURCES:
         return active
     spec = _vowner_d3_wiring_spec(root)
@@ -359,6 +408,9 @@ def _vietstock_collection_stop_spec(root: Path) -> dict | None:
 
 
 def _vietstock_collection_stop_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    successor = _external_research_store_spec(root) if relative in EXTERNAL_RESEARCH_STORE_SOURCES else None
+    if successor and hashlib.sha256(active).hexdigest() == successor["sources"][relative]["active_sha256_lf"]:
+        active = _external_research_store_prior_bytes(root, relative, active)
     successor = _vowner_d3_wiring_spec(root) if relative in VOWNER_D3_WIRING_SOURCES else None
     if successor and hashlib.sha256(active).hexdigest() == successor["sources"][relative]["active_sha256_lf"]:
         active = _vowner_d3_wiring_prior_bytes(root, relative, active)
@@ -410,6 +462,9 @@ def _d3_provider_rights_spec(root: Path) -> dict | None:
 
 
 def _d3_provider_rights_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    successor = _external_research_store_spec(root) if relative in EXTERNAL_RESEARCH_STORE_SOURCES else None
+    if successor and hashlib.sha256(active).hexdigest() == successor["sources"][relative]["active_sha256_lf"]:
+        active = _external_research_store_prior_bytes(root, relative, active)
     if relative not in D3_PROVIDER_RIGHTS_SOURCES:
         return active
     spec = _d3_provider_rights_spec(root)
@@ -459,6 +514,9 @@ def _pe_unblock_provider_ttm_spec(root: Path) -> dict | None:
 
 
 def _pe_unblock_provider_ttm_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    successor = _external_research_store_spec(root) if relative in EXTERNAL_RESEARCH_STORE_SOURCES else None
+    if successor and hashlib.sha256(active).hexdigest() == successor["sources"][relative]["active_sha256_lf"]:
+        active = _external_research_store_prior_bytes(root, relative, active)
     successor = _vowner_d3_wiring_spec(root) if relative in VOWNER_D3_WIRING_SOURCES else None
     if successor and hashlib.sha256(active).hexdigest() == successor["sources"][relative]["active_sha256_lf"]:
         active = _vowner_d3_wiring_prior_bytes(root, relative, active)
@@ -484,6 +542,9 @@ def _pe_unblock_provider_ttm_prior_bytes(root: Path, relative: str, active: byte
 
 
 def _dual_reader_ttm_valuation_b_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    successor = _external_research_store_spec(root) if relative in EXTERNAL_RESEARCH_STORE_SOURCES else None
+    if successor and hashlib.sha256(active).hexdigest() == successor["sources"][relative]["active_sha256_lf"]:
+        active = _external_research_store_prior_bytes(root, relative, active)
     successor = _vowner_d3_wiring_spec(root) if relative in VOWNER_D3_WIRING_SOURCES else None
     if successor and hashlib.sha256(active).hexdigest() == successor["sources"][relative]["active_sha256_lf"]:
         active = _vowner_d3_wiring_prior_bytes(root, relative, active)
@@ -2116,6 +2177,7 @@ def _registry_daily_gate_prior_bytes(root: Path, relative: str, active: bytes) -
 def historical_bytes(root: Path, relative: str) -> bytes:
     """Verify both sides of an approved boundary before supplying legacy bytes."""
     content = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+    content = _external_research_store_prior_bytes(root, relative, content)
     content = _vowner_d3_wiring_prior_bytes(root, relative, content)
     content = _vietstock_collection_stop_prior_bytes(root, relative, content)
     content = _pe_unblock_provider_ttm_prior_bytes(root, relative, content)
@@ -2365,6 +2427,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if d3_rights is not None:
         for relative in D3_PROVIDER_RIGHTS_SOURCES:
             live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _external_research_store_prior_bytes(root, relative, live)
             live = _vowner_d3_wiring_prior_bytes(root, relative, live)
             live = _vietstock_collection_stop_prior_bytes(root, relative, live)
             live = _pe_unblock_provider_ttm_prior_bytes(root, relative, live)
@@ -2378,6 +2441,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if pe is not None:
         for relative in PE_UNBLOCK_PROVIDER_TTM_SOURCES:
             live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _external_research_store_prior_bytes(root, relative, live)
             live = _vowner_d3_wiring_prior_bytes(root, relative, live)
             live = _vietstock_collection_stop_prior_bytes(root, relative, live)
             if hashlib.sha256(live).hexdigest() != pe["sources"][relative]["active_sha256_lf"]:
@@ -2390,6 +2454,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if vietstock is not None:
         for relative in VIETSTOCK_COLLECTION_STOP_SOURCES:
             live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _external_research_store_prior_bytes(root, relative, live)
             live = _vowner_d3_wiring_prior_bytes(root, relative, live)
             if hashlib.sha256(live).hexdigest() != vietstock["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("VIETSTOCK_COLLECTION_STOP_SOURCE_TRANSITION_BINDING_INVALID")
@@ -2401,12 +2466,23 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if owner is not None:
         for relative in VOWNER_D3_WIRING_SOURCES:
             live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _external_research_store_prior_bytes(root, relative, live)
             if hashlib.sha256(live).hexdigest() != owner["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("VOWNER_D3_WIRING_SOURCE_TRANSITION_BINDING_INVALID")
             _vowner_d3_wiring_prior_bytes(root, relative, live)
         if owner["previous_e4_v2_digest"] != expected_execution:
             raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
         expected_execution = owner["active_e4_v2_digest"]
+    external = _external_research_store_spec(root)
+    if external is not None:
+        for relative in EXTERNAL_RESEARCH_STORE_SOURCES:
+            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            if hashlib.sha256(live).hexdigest() != external["sources"][relative]["active_sha256_lf"]:
+                raise ValueError("EXTERNAL_RESEARCH_STORE_SOURCE_TRANSITION_BINDING_INVALID")
+            _external_research_store_prior_bytes(root, relative, live)
+        if external["previous_e4_v2_digest"] != expected_execution:
+            raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
+        expected_execution = external["active_e4_v2_digest"]
     if execution["code_digest"] != expected_execution or execution["code_digest"] == historical["code_digest"]:
         raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
     if spec["rejected_mixed_digest"] in {execution["code_digest"], historical["code_digest"]}:

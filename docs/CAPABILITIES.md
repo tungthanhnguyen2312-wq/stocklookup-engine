@@ -1,5 +1,10 @@
 # Stock Lookup — Capability Registry
 
+External AI-web research: **EXPERIMENTAL / NON_VOTING / NOT_RUN** in DEV.
+The pinned store supplies a separate private forward-broker family and reported
+bank KPI context; PUBLIC DENY, NOT_PIT, PRIVATE_ONLY. Price/share/CA replay and HL
+integration remain pending. [Contract](external_research_observations_contract.md).
+
 [Historical pairing](official_prior_period_pairing_daily_frozen_source_transition_v1_contract.md):
 local Daily integration/card validation; non-voting, gate/authority unchanged.
 

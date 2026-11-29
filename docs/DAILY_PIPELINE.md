@@ -1,5 +1,11 @@
 # Stock Lookup — Canonical Daily Pipeline
 
+DEV external AI-web research is optional in the existing materialization and
+private handoff paths: a separate forward-broker family, reported bank KPI
+context and a bounded external_research_context.json sidecar. No new Daily stage
+or launch route. Missing/corrupt research is absent; existing TTM and computed
+features retain authority. [Contract](external_research_observations_contract.md).
+
 Canonical Daily order (with Macro V1 corrective); code governs. Facts: [ACTIVE_STATE.md](ACTIVE_STATE.md); authority: [AUTHORITY.md](AUTHORITY.md).
 
 Offline opt-ins (no Daily/deploy): [Capacity](capacity_recovery_phase1_contract.md) (adapter offline; storage reuse switches qualified separately); [Coherence V2](scenario_and_opportunity_cost_decision_coherence_v2_contract.md) (PR101; original order); [Action Center cases](action_center_opportunity_cost_cases_consumer_v1_contract.md) (private; phase-8 supplies none); [Long-term company economics evidence](long_term_company_economics_evidence_contract.md) (no Daily stage/consumer). Oct 8 Macro live acceptance is historical.

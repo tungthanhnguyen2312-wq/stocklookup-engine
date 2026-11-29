@@ -1,5 +1,10 @@
 # Stock Lookup — Authority Map
 
+External AI-web observations are private **NON_VOTING** unverified research,
+not an additional factual authority. Forecasts are ESTIMATE_NOT_FACT; reported
+KPIs/actions remain THIRD_PARTY_REPORTED. No TTM, official/share/CA or PIT promotion.
+See the [contract](external_research_observations_contract.md).
+
 [Historical income pairing](official_prior_period_pairing_daily_frozen_source_transition_v1_contract.md): NON_VOTING; no current earnings, valuation, TTM or D-1 effect.
 
 Who may speak for what. This file **summarizes** authority; it promotes nothing. The controlling

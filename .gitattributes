@@ -28,3 +28,6 @@ operations-review/pit-minimum-viable-evidence-closure-v1-20261002/raw/* binary
 # Exact retained NSO CPI HTTP bodies; hash-bound test evidence.
 tests/fixtures/nso_cpi/*.html -text
 tests/fixtures/vsdc_notices/** -text
+
+# Immutable canonical research bytes are SHA-256 bound on every platform.
+config/external_research_observations/** -text
