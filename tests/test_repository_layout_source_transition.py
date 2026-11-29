@@ -128,6 +128,9 @@ def _copy_boundary(tmp_path: Path) -> None:
              "tests/fixtures/ndjson_subtree_codec_launcher_sources/tools/run_owner_daily.py.txt",
              "tests/fixtures/tplus_retry_integrity_source_transition_v1.json",
              "tests/fixtures/tplus_retry_integrity_v1_sources/canonical_post_close_pipeline.py.txt",
+             "tests/fixtures/vowner_d3_wiring_source_transition_v1.json",
+             *(str(p.relative_to(ROOT)).replace("\\", "/")
+               for p in (ROOT / "tests/fixtures/vowner_d3_wiring_v1_sources").iterdir()),
              *("tests/fixtures/owner_daily_launcher_v1_sources/" + p + ".txt" for p in LAUNCHER_SOURCES),
              *("tests/fixtures/owner_daily_iid_runtime_memory_v1_sources/" + p + ".txt"
                for p in ("tools/run_owner_daily.py", "canonical_post_close_pipeline.py",
