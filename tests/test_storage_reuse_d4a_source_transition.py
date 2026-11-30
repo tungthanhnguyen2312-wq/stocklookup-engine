@@ -9,9 +9,10 @@ import pytest
 
 from tools import qualify_e4_infrastructure as e4
 from tools.verify_retention_reader_transition import (
-    _velocity_projection_prior_bytes,
     STORAGE_REUSE_D4A_ARCHIVE, STORAGE_REUSE_D4A_BASE, STORAGE_REUSE_D4A_MANIFEST, STORAGE_REUSE_D4A_SOURCE,
-    TPLUS_FEEDBACK_IO_MANIFEST, TPLUS_M1B_MANIFEST, TPLUS_REAL_CORPUS_MANIFEST, _storage_reuse_d4a_prior_bytes, _tplus_real_corpus_prior_bytes,
+    TPLUS_FEEDBACK_IO_MANIFEST, TPLUS_M1B_MANIFEST, TPLUS_REAL_CORPUS_MANIFEST, VOWNER_D3_WIRING_MANIFEST,
+    _source_bytes_before_valuation_b_pdf_runtime, _storage_reuse_d4a_prior_bytes, _tplus_real_corpus_prior_bytes,
+    _velocity_projection_prior_bytes,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,7 +33,7 @@ def test_d4a_peels_to_base_bytes_and_the_real_corpus_active_source():
     assert prior == base
     real = json.loads((ROOT / TPLUS_REAL_CORPUS_MANIFEST).read_bytes())
     assert hashlib.sha256(prior).hexdigest() == row["prior_sha256_lf"] == real["sources"][STORAGE_REUSE_D4A_SOURCE]["active_sha256_lf"]
-    live = _lf((ROOT / STORAGE_REUSE_D4A_SOURCE).read_bytes())
+    live = _source_bytes_before_valuation_b_pdf_runtime(ROOT, STORAGE_REUSE_D4A_SOURCE)
     d4a_live = _velocity_projection_prior_bytes(ROOT, STORAGE_REUSE_D4A_SOURCE, live)
     assert hashlib.sha256(d4a_live).hexdigest() == row["active_sha256_lf"] != row["prior_sha256_lf"]
     assert _storage_reuse_d4a_prior_bytes(ROOT, STORAGE_REUSE_D4A_SOURCE, live) == prior
@@ -70,16 +71,19 @@ def test_other_sources_pass_through():
 
 @pytest.mark.parametrize("tamper", ["live", "archive", "scope"])
 def test_d4a_successor_rejects_tamper(tmp_path, tamper):
-    for relative in (STORAGE_REUSE_D4A_SOURCE, STORAGE_REUSE_D4A_ARCHIVE, STORAGE_REUSE_D4A_MANIFEST,
+    for relative in (STORAGE_REUSE_D4A_ARCHIVE, STORAGE_REUSE_D4A_MANIFEST,
                      TPLUS_REAL_CORPUS_MANIFEST, "tests/fixtures/tplus_real_t0_corpus_v1_sources/canonical_post_close_pipeline.py.txt",
                      "tests/fixtures/velocity_projection_and_producer_timing_v1.json",
                      "tests/fixtures/velocity_projection_and_producer_timing_v1_sources/canonical_post_close_pipeline.py.txt",
                      "tests/fixtures/tplus_retry_integrity_source_transition_v1.json",
-                     "tests/fixtures/tplus_retry_integrity_v1_sources/canonical_post_close_pipeline.py.txt"):
+                     "tests/fixtures/tplus_retry_integrity_v1_sources/canonical_post_close_pipeline.py.txt",
+                     VOWNER_D3_WIRING_MANIFEST,
+                     "tests/fixtures/vowner_d3_wiring_v1_sources/canonical_post_close_pipeline.py.txt"):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / relative, target)
-    live = _lf((tmp_path / STORAGE_REUSE_D4A_SOURCE).read_bytes())
+    # Verify the PDF runtime successor before tampering at the D4a boundary.
+    live = _source_bytes_before_valuation_b_pdf_runtime(ROOT, STORAGE_REUSE_D4A_SOURCE)
     if tamper == "live":
         live += b"# unqualified\n"  # neither D4a active nor real-corpus active: the older layer refuses
         pattern = "TPLUS_REAL_CORPUS_SOURCE_TRANSITION_BINDING_INVALID"
