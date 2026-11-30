@@ -15,6 +15,12 @@ requirement; no Daily caller or provider/runtime activation changes. This supers
 the historical "undeclared pypdf" description below only for this test dependency;
 other optional PDF/OCR tools and unrelated retained suites are not newly admitted.
 
+**2026-11-30 Valuation B PDF replay:** `requirements.txt` declares `pypdf==6.14.2`
+under the existing exact constraint. Daily uses it to replay page text from retained
+official filings before admitting dual-reader TTM operands. When Valuation B is
+enabled and the launch interpreter cannot import the parser, host preflight reports
+the advisory `VALUATION_B_PDF_PARSER_UNAVAILABLE` in `OWNER_DAILY_HOST_PREFLIGHT`.
+
 **2026-11-29 D6 / standing HL dependency authority:** `PyMuPDF==2.2` and
 `Pillow==13.0.0` are declared in `requirements-test.txt`, with exact pins and their
 installed transitive closure in `constraints.txt`. Versions were read with `pip show`
@@ -70,7 +76,7 @@ python -m pip install -r requirements.txt -r requirements-providers.txt -c const
 | pandas, numpy, requests, pyarrow | `CORE_RUNTIME` | the core pipeline, the feature/quant engines and the hermetic tests |
 | openpyxl | `CORE_RUNTIME` | private local-only portfolio workbook import (`private_portfolio_context.py`) |
 | pytest | `CORE_TEST` | the test runner |
-| pypdf | `CORE_TEST` | complete official PDF intake and strict cache/partial-response fixtures |
+| pypdf | `CORE_RUNTIME` | Daily retained PDF page-text replay for Valuation B, official PDF intake and PDF test fixtures |
 | PyMuPDF (`fitz`), Pillow (`PIL`) | `CORE_TEST` | extraction/OCR, page rendering and image verification tests; D6 admitted, exact venv versions pinned |
 | vnstock | `OPTIONAL_PROVIDER_RUNTIME` | production KBS/VCI supplemental lane: `daily_session_level2_package` → `vnstock_worker_client` → `vnstock_worker_process` → `vn_stock_pipeline`; also the `*_sync.py` provider scripts |
 | vnai | `OPTIONAL_PROVIDER_RUNTIME` | a transitive dependency of vnstock. `vnstock_worker_process` also imports it directly, inside `try/except`. It is never declared directly |
@@ -251,7 +257,7 @@ failures are dominated by:
 - **The sibling `ai-core-private` checkout** (`builders.*`, `metadata_registry_reader`).
 - **Optional imports:** `duckdb` and `websockets` remain separate optional lane dependencies.
   The older collection diagnosis for `pypdf`, `PyMuPDF` (`fitz`) and `Pillow` (`PIL`) is
-  superseded by the 2026-10-26 and 2026-11-29 test declarations above. Their declaration
+  superseded by the 2026-11-30 runtime and 2026-11-29 test declarations above. Their declaration
   does not supply missing retained fixtures or automatically admit unrelated suites.
 - **Genuine stale test:**
   `test_producer_sync_timestamp_contract.py::OperationalGeneratedAtBehavioralTests::test_bctc_sync_normalize_report_scraped_at_uses_frozen_vn_time`

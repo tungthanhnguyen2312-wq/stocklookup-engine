@@ -16,8 +16,38 @@ from tools import run_owner_daily as owner
 GIB = preflight.GIB
 
 
+def _before_valuation_b_pdf_runtime(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop("valuation_b_pdf_runtime_corrective")
+    prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
+    for path in corrective["added_source_paths"]:
+        del prior["source_sha256"][path]
+    return prior, corrective
+
+
+def _before_valuation_b_pdf_runtime_raw(raw):
+    receipt = json.loads(raw)
+    if "valuation_b_pdf_runtime_corrective" not in receipt:
+        return raw
+    prior, corrective = _before_valuation_b_pdf_runtime(receipt)
+    assert list(receipt)[-1] == "valuation_b_pdf_runtime_corrective"
+    eol = b"\r\n" if b"\r\n" in raw else b"\n"
+    marker = b"," + eol + b'  "valuation_b_pdf_runtime_corrective": '
+    assert raw.count(marker) == 1
+    peeled = raw[:raw.index(marker)] + eol + b"}" + eol
+    for path, digest in corrective["prior_source_sha256_lf"].items():
+        active_pin = eol + f'    "{path}": "{corrective["active_source_sha256_lf"][path]}"'.encode("ascii")
+        prior_pin = eol + f'    "{path}": "{digest}"'.encode("ascii")
+        assert peeled.count(active_pin) == 1
+        peeled = peeled.replace(active_pin, prior_pin, 1)
+    assert json.loads(peeled) == prior
+    return peeled
+
+
 def _before_external_research_store(receipt):
     prior = copy.deepcopy(receipt)
+    if "valuation_b_pdf_runtime_corrective" in prior:
+        prior, _ = _before_valuation_b_pdf_runtime(prior)
     corrective = prior.pop("external_research_store_corrective")
     prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
     for path in corrective["added_source_paths"]:
@@ -26,6 +56,7 @@ def _before_external_research_store(receipt):
 
 
 def _before_external_research_store_raw(raw):
+    raw = _before_valuation_b_pdf_runtime_raw(raw)
     receipt = json.loads(raw)
     if "external_research_store_corrective" not in receipt:
         return raw
@@ -90,12 +121,13 @@ def _external_corrective(root):
 
 def _source_bytes_before_external(root, path):
     from tools import verify_retention_reader_transition as transition
-    return transition._external_research_store_prior_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n"))
+    active = transition._source_bytes_before_valuation_b_pdf_runtime(root, path)
+    return transition._external_research_store_prior_bytes(root, path, active)
 
 
 def _source_bytes_before_vowner(root, path):
     from tools import verify_retention_reader_transition as transition
-    return transition._vowner_d3_wiring_prior_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n"))
+    return transition._vowner_d3_wiring_prior_bytes(root, path, _source_bytes_before_external(root, path))
 
 
 def _vowner_corrective(root):
@@ -574,7 +606,7 @@ def test_governance_rebaseline_capacity_exact_chain_and_history():
     for path in changed:
         old = subprocess.check_output(["git", "show", f"{corrective['base_commit']}:{path}"], cwd=root)
         old_digest = hashlib.sha256(old.replace(b"\r\n", b"\n")).hexdigest()
-        active_digest = hashlib.sha256((root / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        active_digest = hashlib.sha256(_source_bytes_before_external(root, path)).hexdigest()
         assert corrective["prior_source_sha256_lf"][path] == prior["source_sha256"][path] == old_digest
         assert corrective["active_source_sha256_lf"][path] == receipt["source_sha256"][path] == active_digest != old_digest
     assert set(_capacity_paths_before_vietstock(root)) - set(json.loads((root / relative).read_bytes())["d3_provider_rights_corrective"]["added_source_paths"]) == set(prior["source_sha256"])
@@ -1166,7 +1198,7 @@ def test_evf_source_registry_corrective_exact_chain_and_history():
     full = json.loads((root / relative).read_bytes())
     later = [full[key] for key in ("monday_readiness_hardening_corrective", "dual_reader_form_support_corrective",
                                    "d2_admission_enablement_corrective", "valuation_b_activation_corrective",
-                                   "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective") if key in full]
+                                   "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective", "valuation_b_pdf_runtime_corrective") if key in full]
     for source, digest in corrective["active_source_sha256_lf"].items():
         # EVF's active bytes sit at the base of the first later corrective that changed the source.
         successor = next((c for c in later if source in c["prior_source_sha256_lf"]), None)
@@ -1322,7 +1354,7 @@ def test_dual_reader_form_support_corrective_exact_chain_and_history():
         "default corporate behaviour is unchanged. No Daily launch or release authority is granted.")
     full = json.loads((root / relative).read_bytes())
     later = [full[key] for key in ("d2_admission_enablement_corrective", "valuation_b_activation_corrective",
-                                   "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective")]
+                                   "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective", "valuation_b_pdf_runtime_corrective")]
     for source, digest in corrective["active_source_sha256_lf"].items():
         successor = next((c for c in later if source in c["prior_source_sha256_lf"]), None)
         content = (subprocess.check_output(["git", "show", f"{successor['base_commit']}:{source}"], cwd=root)
@@ -1369,6 +1401,36 @@ def test_green_ready_and_deterministic_without_t0():
     assert "HOST_PREFLIGHT_READY" in result["reasons"]
     assert result["peak_model"]["peak_basis"] == "MODELED_FROM_RETAINED_CURRENT_MAIN"
     assert result["peak_model"]["monday_measured_peak_bytes"] is None
+
+
+@pytest.mark.parametrize("enabled, parser_available, warned", [(True, False, True), (True, True, False), (False, False, False)])
+def test_valuation_b_parser_readiness_is_nonfatal(tmp_path, monkeypatch, capsys, enabled, parser_available, warned):
+    from stocklookup_core.evidence.dual_reader_transcription import DUAL_READER_TTM_CONFIG_REL
+
+    config = json.loads((preflight.ROOT / DUAL_READER_TTM_CONFIG_REL).read_bytes())
+    path = tmp_path / DUAL_READER_TTM_CONFIG_REL
+    path.parent.mkdir()
+    raw = json.dumps({**config, "enabled": enabled}).encode("utf-8")
+    path.write_bytes(raw)
+    pin = path.parent / "owner_daily_capacity_qualification.json"
+    pin.write_text(json.dumps({"source_sha256": {DUAL_READER_TTM_CONFIG_REL: hashlib.sha256(raw).hexdigest()}}),
+                   encoding="utf-8")
+    if not parser_available:
+        monkeypatch.setitem(sys.modules, "pypdf", None)
+    monkeypatch.delenv("STOCK_LOOKUP_WORKSPACE_PROFILE", raising=False)
+    monkeypatch.delenv("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", raising=False)
+    monkeypatch.setattr(preflight, "windows_inventory", lambda: {})
+    monkeypatch.setattr(preflight, "windows_memory", lambda: {})
+    monkeypatch.setattr(preflight, "repository_observation", lambda root: {})
+    observe = preflight.observe
+    monkeypatch.setattr(preflight, "observe", lambda *args: observe(*args) | safe_observation())
+
+    result = owner._require_host_ready(tmp_path)
+    expected = ["VALUATION_B_PDF_PARSER_UNAVAILABLE"] if warned else []
+    assert result["classification"] == "READY"
+    assert result["observations"]["non_blocking_reasons"] == expected
+    log = json.loads(capsys.readouterr().out.removeprefix("OWNER_DAILY_HOST_PREFLIGHT="))
+    assert ("VALUATION_B_PDF_PARSER_UNAVAILABLE" in log["reasons"]) is warned
 
 
 @pytest.mark.parametrize("field,value,classification,reason", [
@@ -2907,7 +2969,7 @@ def test_registry_migration_capacity_corrective_is_exact_and_preserves_history()
     later = [live[key] for key in ("dual_reader_config_hah_corrective", "valuation_b_materializer_kwarg_corrective",
                                    "evf_source_registry_corrective", "monday_readiness_hardening_corrective",
                                    "dual_reader_form_support_corrective", "d2_admission_enablement_corrective",
-                                   "valuation_b_activation_corrective", "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective")
+                                   "valuation_b_activation_corrective", "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective", "valuation_b_pdf_runtime_corrective")
              if key in live]
     raw = _before_d2_admission_enablement_raw(raw)
     live, _ = _before_dual_reader_config_hah(live)
@@ -2996,7 +3058,7 @@ def test_registry_migration_capacity_refuses_changed_pin(tmp_path, monkeypatch, 
     later = [receipt[key] for key in ("dual_reader_config_hah_corrective", "valuation_b_materializer_kwarg_corrective",
                                       "evf_source_registry_corrective", "monday_readiness_hardening_corrective",
                                       "dual_reader_form_support_corrective", "d2_admission_enablement_corrective",
-                                      "valuation_b_activation_corrective", "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective")
+                                      "valuation_b_activation_corrective", "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective", "valuation_b_pdf_runtime_corrective")
              if key in receipt]
     receipt, _ = _before_dual_reader_config_hah(receipt)
     selected = {path: receipt["source_sha256"][path]
@@ -3085,7 +3147,7 @@ def test_d2_admission_enablement_capacity_exact_history_and_selectors():
     root = preflight.ROOT
     relative = "config/owner_daily_capacity_qualification.json"
     full = json.loads((root / relative).read_bytes())
-    later = [full[key] for key in ("valuation_b_activation_corrective", "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective")]
+    later = [full[key] for key in ("valuation_b_activation_corrective", "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective", "valuation_b_pdf_runtime_corrective")]
     raw = _before_valuation_b_activation_raw((root / relative).read_bytes())
     receipt = json.loads(raw)
     prior, corrective = _before_d2_admission_enablement(receipt)
@@ -3242,3 +3304,57 @@ def test_vowner_d3_wiring_source_transition_exact_archives_and_fail_closed(tmp_p
     target.write_text(json.dumps(spec), encoding="utf-8")
     with pytest.raises(ValueError, match="VOWNER_D3_WIRING_SOURCE_TRANSITION_SCOPE_INVALID"):
         transition._vowner_d3_wiring_spec(tmp_path)
+
+
+def test_valuation_b_pdf_runtime_capacity_appends_compatibility_only_corrective(tmp_path):
+    from tools import verify_retention_reader_transition as transition
+    from tools.qualify_e4_infrastructure import source_identity
+
+    root = preflight.ROOT
+    relative = "config/owner_daily_capacity_qualification.json"
+    raw = (root / relative).read_bytes()
+    receipt = json.loads(raw)
+    prior, corrective = _before_valuation_b_pdf_runtime(receipt)
+    spec = transition._valuation_b_pdf_runtime_spec(root)
+    assert list(receipt)[-2:] == ["external_research_store_corrective", "valuation_b_pdf_runtime_corrective"]
+    assert corrective["predecessor_corrective"] == "external_research_store_corrective"
+    assert list(corrective) == list(prior[corrective["predecessor_corrective"]])
+    assert corrective["base_commit"] == spec["base_commit"]
+    assert corrective["scope"] == spec["scope"]
+    assert corrective["source_transition"] == transition.VALUATION_B_PDF_RUNTIME_MANIFEST
+    assert corrective["added_source_paths"] == []
+    assert corrective["new_capacity_measurement"] is corrective["whole_daily_requalification"] is False
+    assert corrective["release_authority"] == "NOT_GRANTED"
+    assert corrective["e4_v2_code_digest"] == prior[corrective["predecessor_corrective"]]["e4_v2_code_digest"]
+    assert corrective["e4_v2_code_digest"] == spec["previous_e4_v2_digest"] == spec["active_e4_v2_digest"]
+    assert corrective["e4_v2_code_digest"] == source_identity(root, version="v2")["code_digest"]
+    base = subprocess.check_output(["git", "show", f"{spec['base_commit']}:{relative}"], cwd=root)
+    assert prior == json.loads(base)
+    for eol in (b"\n", b"\r\n"):
+        assert _before_valuation_b_pdf_runtime_raw(raw.replace(b"\r\n", b"\n").replace(b"\n", eol)) == base.replace(b"\r\n", b"\n").replace(b"\n", eol)
+    changed = corrective["changed_source_paths"]
+    assert tuple(changed) == transition.VALUATION_B_PDF_RUNTIME_SOURCES
+    assert set(changed) == set(corrective["prior_source_sha256_lf"]) == set(corrective["active_source_sha256_lf"])
+    assert {path for path, digest in receipt["source_sha256"].items() if digest != prior["source_sha256"][path]} == set(changed)
+    assert preflight.capacity_qualification(root)["source_matches"] is True
+
+    target = tmp_path / transition.VALUATION_B_PDF_RUNTIME_MANIFEST
+    target.parent.mkdir(parents=True)
+    target.write_text(json.dumps(spec), encoding="utf-8")
+    for path in changed:
+        row = spec["sources"][path]
+        old = subprocess.check_output(["git", "show", f"{spec['base_commit']}:{path}"], cwd=root).replace(b"\r\n", b"\n")
+        live = (root / path).read_bytes().replace(b"\r\n", b"\n")
+        assert (root / row["archive"]).read_bytes().replace(b"\r\n", b"\n") == old
+        assert hashlib.sha256(old).hexdigest() == row["prior_sha256_lf"] == corrective["prior_source_sha256_lf"][path]
+        assert hashlib.sha256(live).hexdigest() == row["active_sha256_lf"] == corrective["active_source_sha256_lf"][path]
+        assert corrective["active_source_sha256_lf"][path] == receipt["source_sha256"][path]
+        archive = tmp_path / row["archive"]
+        archive.parent.mkdir(parents=True, exist_ok=True)
+        archive.write_bytes(old)
+        assert transition._valuation_b_pdf_runtime_prior_bytes(tmp_path, path, live) == old
+        with pytest.raises(ValueError, match="VALUATION_B_PDF_RUNTIME_SOURCE_TRANSITION_BINDING_INVALID"):
+            transition._valuation_b_pdf_runtime_prior_bytes(tmp_path, path, live + b" ")
+        archive.write_bytes(old + b" ")
+        with pytest.raises(ValueError, match="VALUATION_B_PDF_RUNTIME_SOURCE_TRANSITION_BINDING_INVALID"):
+            transition._valuation_b_pdf_runtime_prior_bytes(tmp_path, path, live)

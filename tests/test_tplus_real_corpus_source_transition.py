@@ -10,7 +10,8 @@ import pytest
 from tools.verify_retention_reader_transition import (
     TPLUS_DAILY_MANIFEST, TPLUS_REAL_CORPUS_BASE, TPLUS_REAL_CORPUS_MANIFEST, TPLUS_REAL_CORPUS_SOURCES,
     TPLUS_RESUME_SOURCE, _iid_runtime_prior_bytes, _tplus_incremental_cost_prior_bytes, _tplus_m1b_prior_bytes,
-    _storage_reuse_d4a_prior_bytes, _tplus_real_corpus_prior_bytes, historical_bytes,
+    _source_bytes_before_valuation_b_pdf_runtime, _storage_reuse_d4a_prior_bytes,
+    _tplus_real_corpus_prior_bytes, historical_bytes,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,10 +26,10 @@ def test_successor_binds_the_merged_base_and_the_live_source(relative):
     row = json.loads((ROOT / TPLUS_REAL_CORPUS_MANIFEST).read_bytes())["sources"][relative]
     prior = _lf((ROOT / row["archive"]).read_bytes())
     assert prior == _lf(subprocess.check_output(["git", "show", f"{TPLUS_REAL_CORPUS_BASE}:{relative}"], cwd=ROOT))
-    live = _lf((ROOT / relative).read_bytes())
-    # The incremental-cost successor is peeled first. Its archived prior is this layer's active source.
-    live = _storage_reuse_d4a_prior_bytes(ROOT, relative, live)  # D4a successor (pipeline only) peels first
-    bound = _tplus_incremental_cost_prior_bytes(ROOT, relative, _tplus_m1b_prior_bytes(ROOT, relative, live))
+    # Peel the PDF runtime successor before the older pipeline and streaming successors.
+    active = _source_bytes_before_valuation_b_pdf_runtime(ROOT, relative)
+    active = _storage_reuse_d4a_prior_bytes(ROOT, relative, active)
+    bound = _tplus_incremental_cost_prior_bytes(ROOT, relative, _tplus_m1b_prior_bytes(ROOT, relative, active))
     assert hashlib.sha256(bound).hexdigest() == row["active_sha256_lf"] != row["prior_sha256_lf"]
     assert _tplus_real_corpus_prior_bytes(ROOT, relative, bound) == prior
     historical_bytes(ROOT, relative)  # every older layer still verifies through the new peel
@@ -38,9 +39,10 @@ def test_streaming_prior_is_the_daily_incremental_active_source_and_pipeline_pee
     daily = json.loads((ROOT / TPLUS_DAILY_MANIFEST).read_bytes())["sources"][TPLUS_RESUME_SOURCE]
     row = json.loads((ROOT / TPLUS_REAL_CORPUS_MANIFEST).read_bytes())["sources"][TPLUS_RESUME_SOURCE]
     assert row["prior_sha256_lf"] == daily["active_sha256_lf"]
-    live = _lf((ROOT / "canonical_post_close_pipeline.py").read_bytes())
-    # The IID runtime layer receives the real-corpus prior, never the new live bytes.
-    _iid_runtime_prior_bytes(ROOT, "canonical_post_close_pipeline.py", live)
+    relative = "canonical_post_close_pipeline.py"
+    active = _source_bytes_before_valuation_b_pdf_runtime(ROOT, relative)
+    # The IID runtime layer peels the real-corpus successor before checking its own pin.
+    _iid_runtime_prior_bytes(ROOT, relative, active)
 
 
 @pytest.mark.parametrize("tamper", ["live", "archive", "scope", "extra_source"])

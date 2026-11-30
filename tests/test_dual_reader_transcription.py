@@ -1,16 +1,69 @@
 """Owned synthetic image evidence through the common admission and H1 consumer.
 
-No real issuer facts, model calls, source acquisition or admission are performed.
+Synthetic unit cases and a bounded offline replay of one retained POW filing.
 """
 from copy import deepcopy
 import hashlib
 import json
+from pathlib import Path
+import shutil
+import sys
 import unicodedata
 
 import pytest
 from official_financial_filing_evidence import admit_official_financial_fact, qualify_document_metadata
 from stocklookup_core.evidence import dual_reader_transcription as dual
 from stocklookup_core.evidence.official_document_qualification import admit_retained_financial_fact
+
+POW_H1_2025 = "h1-2025-dual-reader-pow-r2-20261125"
+OFFICIAL_LANDING = "data-landing/official-financial-filings-v1"
+
+
+@pytest.mark.retained_evidence(f"{OFFICIAL_LANDING}/{POW_H1_2025}")
+def test_pow_retained_pdf_replay_uses_runtime_parser_and_fails_closed_without_it(tmp_path, monkeypatch):
+    from _test_tiers import retained_evidence_root
+    from canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay
+    import official_financial_ocr_table_evidence  # noqa: F401 - registers the native artifact builder
+
+    repo = Path(__file__).resolve().parents[1]
+    config = dual.load_dual_reader_ttm_research_config(repo)
+    entry, = [row for row in config["evidence_subdirs"] if row["subdir"] == POW_H1_2025]
+    retained = retained_evidence_root() / OFFICIAL_LANDING
+    source = (retained / POW_H1_2025).resolve()
+    rows = dual.load_admitted_rows(retained, [entry])
+    manifest_name = "official_document_acquisition_manifest.json"
+    manifest = json.loads((source / manifest_name).read_bytes())
+    document, = [item for item in manifest["records"] if item["sha256"] == entry["document_sha256"]]
+    relative_paths = {manifest_name, entry["rows_file"], document["relative_path"]}
+    for row in rows:
+        proof_path = row["dual_reader_transcription"]["relative_path"]
+        proof = json.loads((source / proof_path).read_bytes())
+        relative_paths.update({row["ocr_layout_proof"]["relative_path"], proof_path, proof["page_image"]["relative_path"]})
+        relative_paths.update(item["relative_path"] for item in proof["readings"])
+    for relative in relative_paths:
+        original = (source / relative).resolve()
+        copy = tmp_path / POW_H1_2025 / original.relative_to(source)
+        copy.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(original, copy)
+
+    rows = dual.load_admitted_rows(tmp_path, [entry])
+    assert sorted(row["canonical_metric"] for row in rows) == ["attributable_net_income", "revenue"]
+    cutoff = "2026-11-30T15:00:00+07:00"
+    for row in rows:
+        result = admit_retained_financial_fact(row, evidence_root=tmp_path, cutoff=cutoff)
+        assert result["state"] == "ADMITTED", result["reason_codes"]
+        assert result["reason_codes"] == []
+
+    monkeypatch.setitem(sys.modules, "pypdf", None)
+    result = _load_dual_reader_ttm_research_overlay(
+        repo_root=repo, decision_session="2026-11-30", product_tickers=("POW",), official_financial_facts=None,
+        config={**config, "enabled": True, "evidence_subdirs": [entry]}, evidence_root=tmp_path,
+    )
+    assert result["state"] == "INTEGRITY_BLOCKED"
+    assert result["reason"] == (
+        "DUAL_READER_TTM_RESEARCH_INTEGRITY_BLOCKED:OPERAND_REJECTED:RETAINED_DOCUMENT_TEXT_PROOF_UNAVAILABLE"
+    )
+    assert result["features_by_ticker"] == {}
 
 
 def _research_config(*, before_activation=False):
@@ -219,7 +272,7 @@ def _pdf(text, *, image_only=False):
 
 
 def _fixture(tmp_path, period="2026-H1", value=123, metric="attributable_net_income", *, image_only=False,
-             native_text_override=None, ticker="PNJ"):
+             native_text_override=None, ticker="PNJ", source_url=None):
     from official_financial_assurance_evidence import resolve_native_document_assurance
     from official_financial_period_identity import period_bounds
     from official_source_registry import load_registry
@@ -245,7 +298,7 @@ def _fixture(tmp_path, period="2026-H1", value=123, metric="attributable_net_inc
     label = ''.join(c for c in unicodedata.normalize('NFD', label.replace('đ', 'd').replace('Đ', 'D')) if not unicodedata.combining(c))
     code = {"revenue": "10", "net_income": "60", "attributable_net_income": "61"}[metric]
     raw = str(value) if value >= 0 else '(' + str(-value) + ')'
-    url = "https://" + urlsplit(ISSUER_IR_INDEX_SEEDS[ticker]).hostname + "/test-only-synthetic-fixture.pdf"
+    url = source_url or "https://" + urlsplit(ISSUER_IR_INDEX_SEEDS[ticker]).hostname + "/test-only-synthetic-fixture.pdf"
     image_bytes = b'owned synthetic page image fixture ' + period.encode()
     (proof_dir / 'page.png').write_bytes(image_bytes)
     image = {"relative_path": dual.PROOF_DIR + '/page.png', "sha256": _sha(image_bytes),
@@ -1324,7 +1377,7 @@ def _verify_form(row, context, directory):
 @pytest.mark.parametrize("case", ["valid", "pdf", "page", "image", "reader_hash", "literal", "other_ticker", "value", "pre_registration"])
 def test_pan_exact_registered_headers_replay_without_arbitration(tmp_path, monkeypatch, case):
     from stocklookup_core.evidence import official_ocr_layout_proof as registry
-    row, context, directory, proof = _fixture(tmp_path, ticker="PAN")
+    row, context, directory, proof = _fixture(tmp_path, ticker="PAN", source_url="https://pan-fixture.invalid/statement.pdf")
     literals = ["THE PAN GROUP JOINT STOCK COMPANY exact printed address",
                 "THE PAN GROUP JOINT STOCK COMPANY"]
     row["issuer_literal"] = context["source_record"]["issuer_name"] = literals[0]
