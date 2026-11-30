@@ -192,6 +192,7 @@ def main() -> None:
         "universe_denominator": artifact["coverage"]["universe_denominator"],
         "denominator_reconciles": artifact["coverage"]["denominator_reconciles"],
         "price_ready": artifact["coverage"]["price_ready"],
+        "valuation_count_basis": "RAW_METRIC_STATUS_ONLY",
         "metric_research_usable_counts": artifact["coverage"]["metric_research_usable_counts"],
         "metric_ready_counts": artifact["coverage"]["metric_ready_counts"],
         "value_strategy_eligible": artifact["value_strategy_readiness"]["eligible"],

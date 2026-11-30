@@ -1309,6 +1309,10 @@ def build_enrichment_components(
         del engine_artifact, semantic_rows, readiness_context
         _write_json(paths["financial_analysis_product"], financial_session_artifact)
         _write_json(paths["current_valuation_evaluated"], evaluated_valuation)
+        counts = evaluated_valuation.get("summary", {}).get("current_research_valuation_counts")
+        if counts is not None:
+            print("CURRENT_RESEARCH_VALUATION_COUNTS=" + json.dumps(counts, sort_keys=True, separators=(",", ":")),
+                  flush=True)
         _write_json(paths["current_research_entity_applicability"], entity_applicability)
         # Ordinary-Daily binding of the entity-aware operational fundamental bridge. It consumes
         # the SAME feature-store build the Daily Producer retains (same pinned semantics

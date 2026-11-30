@@ -202,11 +202,12 @@ def test_capacity_corrective_preserves_exact_predecessor_and_requires_staging():
     import hashlib
     import subprocess
     from tools import check_owner_daily_host_preflight as preflight
+    from tools import verify_retention_reader_transition as transition
     from tools.qualify_e4_infrastructure import source_identity
-    from tests.test_owner_daily_host_preflight import _before_external_research_store_raw
+    from tests.test_owner_daily_host_preflight import _before_external_research_store_raw, _before_valuation_b_pdf_runtime_raw
     root = e.ROOT
     relative = "config/owner_daily_capacity_qualification.json"
-    raw = (root / relative).read_bytes()
+    raw = _before_valuation_b_pdf_runtime_raw((root / relative).read_bytes()).replace(b"\r\n", b"\n")
     receipt = json.loads(raw)
     corrective = receipt["external_research_store_corrective"]
     base = subprocess.check_output(["git", "show", corrective["base_commit"] + ":" + relative], cwd=root)
@@ -221,10 +222,10 @@ def test_capacity_corrective_preserves_exact_predecessor_and_requires_staging():
     assert corrective["release_authority"] == "NOT_GRANTED"
     assert corrective["e4_v2_code_digest"] == source_identity(root, version="v2")["code_digest"]
     changed = {p for p, h in prior["source_sha256"].items()
-               if hashlib.sha256((root / p).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != h}
+               if hashlib.sha256(transition._source_bytes_before_valuation_b_pdf_runtime(root, p)).hexdigest() != h}
     assert changed == set(corrective["changed_source_paths"])
     for path, digest in receipt["source_sha256"].items():
-        assert hashlib.sha256((root / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == digest
+        assert hashlib.sha256(transition._source_bytes_before_valuation_b_pdf_runtime(root, path)).hexdigest() == digest
     tracked = set(preflight.capacity_source_paths(root))
     missing = set(receipt["source_sha256"]) - tracked
     assert missing <= set(corrective["added_source_paths"])
@@ -246,7 +247,7 @@ def test_external_source_transition_binds_archives_and_refuses_tampering(tmp_pat
         archive = tmp_path / record["archive"]
         archive.parent.mkdir(parents=True, exist_ok=True)
         archive.write_bytes(prior)
-        active = (e.ROOT / relative).read_bytes().replace(b"\r\n", b"\n")
+        active = transition._source_bytes_before_valuation_b_pdf_runtime(e.ROOT, relative)
         assert transition._external_research_store_prior_bytes(tmp_path, relative, active) == prior
         assert transition._external_research_store_prior_bytes(tmp_path, relative, prior) == prior
         with pytest.raises(ValueError, match="BINDING_INVALID"):

@@ -7,6 +7,7 @@ ONCE per test session via a module-scoped fixture and reused read-only by every 
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -133,6 +134,52 @@ def test_evaluated_valuation_handles_missing_raw_valuation_without_raising(engin
         product_tickers=["HPG"], requested_at=REQUESTED_AT,
     )
     assert valuation["records"]["HPG"]["methods"]["P/E"]["status"] in ("INPUT_BLOCKED", "NOT_APPLICABLE")
+
+
+def test_evaluated_valuation_summary_uses_methods_and_evidence_tiers(monkeypatch):
+    session = "2026-11-30"
+    methods = {
+        "POW": {"P/E": {"status": "INPUT_BLOCKED"},
+                "P/E_TTM": {"status": "RESEARCH_USABLE", "tier": "PROVIDER_RESEARCH"}},
+        "HAH": {"P/E": {"status": "INPUT_BLOCKED"},
+                "P/E_TTM": {"status": "RESEARCH_USABLE", "evidence_tier": "DUAL_READER_REVIEWED_TRANSCRIPTION"}},
+    }
+    monkeypatch.setattr(materialization, "_load_dual_reader_ttm_research_overlay", lambda **_: {"state": "OFF"})
+    monkeypatch.setattr(materialization.valuation_context, "evaluate_ticker_valuation",
+                        lambda *, ticker, **_: {"ticker": ticker, "methods": methods[ticker]})
+    monkeypatch.setattr(materialization.valuation_context, "attach_peer_relative", lambda rows: rows)
+    artifact = materialization.build_evaluated_valuation_artifact(
+        engine_artifact={}, raw_valuation_artifact={"records": {"POW": {"metrics": {"P/E": {"status": "RESEARCH_USABLE"}}}}},
+        product_tickers=list(methods), requested_at=session + "T15:00:00+07:00", decision_session=session,
+        official_financial_facts=[],
+    )
+    assert artifact["summary"]["current_research_valuation_counts"] == {
+        "session": session, "denominator": 2,
+        "by_method": {
+            "P/E": {"INPUT_BLOCKED": {"UNSPECIFIED": 2}},
+            "P/E_TTM": {"RESEARCH_USABLE": {"PROVIDER_RESEARCH": 1, "DUAL_READER_REVIEWED_TRANSCRIPTION": 1}},
+        },
+    }
+    assert artifact["artifact_identity"] == materialization._identity(artifact)["artifact_identity"]
+
+
+VALUATION_20261130 = "operations-review/financial-analysis-product-v2-20261130/current_research_valuation_context_artifact.json"
+
+
+@pytest.mark.retained_evidence(VALUATION_20261130)
+def test_evaluated_valuation_counts_reconcile_retained_pe_methods():
+    from _test_tiers import retained_evidence_root
+
+    artifact = json.loads((retained_evidence_root() / VALUATION_20261130).read_bytes())
+    assert artifact["requested_at"] == "2026-11-30T15:00:00+07:00"
+    counts = materialization._evaluated_valuation_counts(artifact["records"], "2026-11-30")
+    assert counts["denominator"] == 1683
+    assert counts["by_method"]["P/E"] == {"INPUT_BLOCKED": {"UNSPECIFIED": 1683}}
+    assert counts["by_method"]["P/E_TTM"] == {
+        "RESEARCH_USABLE": {"PROVIDER_RESEARCH": 24},
+        "INPUT_BLOCKED": {"UNSPECIFIED": 1645, "PROVIDER_RESEARCH": 13, "DUAL_READER_REVIEWED_TRANSCRIPTION": 1},
+    }
+    assert sum(counts["by_method"]["P/B"]["RESEARCH_USABLE"].values()) == 322
 
 
 # --- 5. financial period != decision session semantics; session-delivery identity ---

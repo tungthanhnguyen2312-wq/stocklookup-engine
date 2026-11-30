@@ -248,7 +248,26 @@ def repository_observation(root: Path) -> dict:
             "writer_state_observed": worktrees is not None and all(r["index_lock_present"] is not None for r in states)}
 
 
+def _research_readiness_reasons(root: Path) -> list[str]:
+    from stocklookup_core.evidence.dual_reader_transcription import (
+        DualReaderTtmConfigCorruptError, load_dual_reader_ttm_research_config,
+    )
+
+    try:
+        enabled = load_dual_reader_ttm_research_config(root)["enabled"]
+    except DualReaderTtmConfigCorruptError:
+        return []  # The valuation materializer reports the configuration integrity failure.
+    if enabled:
+        try:
+            from pypdf import PdfReader  # noqa: F401 - verify the replay import in this interpreter
+        except Exception:  # The optional research overlay owns its fail-closed admission.
+            return ["VALUATION_B_PDF_PARSER_UNAVAILABLE"]
+    return []
+
+
 def observe(root: Path, retained_root: Path | None = None) -> dict:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
     inventory = windows_inventory()
     try:
         disk = shutil.disk_usage("C:\\").free if os.name == "nt" else None
@@ -257,8 +276,6 @@ def observe(root: Path, retained_root: Path | None = None) -> dict:
     storage = None
     if os.environ.get("STOCK_LOOKUP_WORKSPACE_PROFILE"):
         try:
-            if str(ROOT) not in sys.path:
-                sys.path.insert(0, str(ROOT))
             from runtime_paths import workspace_profile
             from retained_evidence_catalog import capacity_admission
             profile = workspace_profile()
@@ -267,6 +284,7 @@ def observe(root: Path, retained_root: Path | None = None) -> dict:
         except (OSError, ValueError, KeyError, TypeError) as exc:
             storage = {"classification": "BLOCKED", "reason": str(exc)}
     return {**windows_memory(), "c_free_bytes": disk, "disk_path": "C:\\", "storage": storage,
+            "non_blocking_reasons": _research_readiness_reasons(root),
             "capacity_qualification": capacity_qualification(root) if os.name == "nt" else {},
             "pagefiles": inventory.get("pagefiles"), "pagefile_unit": "CIM_MEGABYTES",
             **process_summary(inventory.get("processes"), root, own_pid=os.getpid()),
@@ -303,7 +321,7 @@ def evaluate(observation: dict) -> dict:
     dimensions = {}
     if observation.get("storage") is not None:
         dimensions["storage"] = observation["storage"]
-    reasons = []
+    reasons = list(observation.get("non_blocking_reasons", []))
 
     def dimension(name, value, green, floor, prefix):
         green, floor = int(green), int(floor)

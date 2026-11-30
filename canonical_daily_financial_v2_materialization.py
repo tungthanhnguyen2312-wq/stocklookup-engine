@@ -342,6 +342,16 @@ def build_calculation_readiness_context(
     return payload
 
 
+def _evaluated_valuation_counts(records: Mapping[str, Mapping[str, Any]], session: str) -> dict[str, Any]:
+    by_method = {}
+    for record in records.values():
+        for name, method in record["methods"].items():
+            tier = method.get("evidence_tier") or method.get("tier") or "UNSPECIFIED"
+            by_tier = by_method.setdefault(name, {}).setdefault(method["status"], {})
+            by_tier[tier] = by_tier.get(tier, 0) + 1
+    return {"session": session, "denominator": len(records), "by_method": by_method}
+
+
 def build_evaluated_valuation_artifact(
     *, engine_artifact: Mapping[str, Any], raw_valuation_artifact: Mapping[str, Any] | None,
     product_tickers: Sequence[str], requested_at: str,
@@ -486,6 +496,8 @@ def build_evaluated_valuation_artifact(
         "source_calculation_readiness_identity": (calculation_readiness_context or {}).get("artifact_identity"),
         "records": rows,
     }
+    if model_session is not None:
+        payload["summary"] = {"current_research_valuation_counts": _evaluated_valuation_counts(rows, model_session)}
     if entity_applicability_artifact is not None:
         payload["source_entity_applicability_identity"] = entity_applicability_artifact.get("artifact_identity")
     if external_context is not None:

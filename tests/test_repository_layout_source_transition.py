@@ -11,7 +11,7 @@ import pytest
 from tools.verify_retention_reader_transition import (
     evf_registry_prior_manifest_bytes, issuer_registry_coverage_prior_manifest_bytes,
     LAYOUT_BASE, LAYOUT_MANIFEST, LAYOUT_SOURCES, historical_bytes, layout_source_receipt_admissible,
-    layout_transition_identity,
+    layout_transition_identity, VALUATION_B_PDF_RUNTIME_MANIFEST, _valuation_b_pdf_runtime_prior_bytes,
     CAPACITY_SOURCE, CAPACITY_ARCHIVE, CAPACITY_MANIFEST, _capacity_prior_bytes, _launcher_prior_bytes, LAUNCHER_MANIFEST, LAUNCHER_SOURCES,
 )
 
@@ -97,7 +97,8 @@ def test_only_import_lines_change_and_every_bound_name_is_preserved():
         # Preserve this historical import-only proof at its exact boundary.
         # The capacity successor is separately constrained to _run_daily below.
         from tools.verify_retention_reader_transition import _resident_prior_bytes
-        layout_live = _capacity_prior_bytes(ROOT, relative, _resident_prior_bytes(ROOT, relative, live))
+        prior_live = _valuation_b_pdf_runtime_prior_bytes(ROOT, relative, live)
+        layout_live = _capacity_prior_bytes(ROOT, relative, _resident_prior_bytes(ROOT, relative, prior_live))
         live_body, live_names = _without_imports(layout_live)
         assert base_body == live_body, relative
         assert base_names == live_names, relative
@@ -128,6 +129,8 @@ def _copy_boundary(tmp_path: Path) -> None:
              "tests/fixtures/ndjson_subtree_codec_launcher_sources/tools/run_owner_daily.py.txt",
              "tests/fixtures/tplus_retry_integrity_source_transition_v1.json",
              "tests/fixtures/tplus_retry_integrity_v1_sources/canonical_post_close_pipeline.py.txt",
+             VALUATION_B_PDF_RUNTIME_MANIFEST,
+             "tests/fixtures/valuation_b_pdf_runtime_v1_sources/canonical_post_close_pipeline.py.txt",
              "tests/fixtures/external_research_store_source_transition_v1.json",
              *(str(p.relative_to(ROOT)).replace("\\", "/")
                for p in (ROOT / "tests/fixtures/external_research_store_v1_sources").iterdir()),

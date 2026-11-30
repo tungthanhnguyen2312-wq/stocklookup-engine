@@ -264,6 +264,61 @@ DUAL_READER_TTM_VALUATION_B_TRANSITION_MANIFEST = "tests/fixtures/dual_reader_tt
 DUAL_READER_TTM_VALUATION_B_SOURCES = ("ai_research_session_delivery.py",
     "stocklookup_core/valuation/current_research_valuation_context.py")
 
+VALUATION_B_PDF_RUNTIME_MANIFEST = "tests/fixtures/valuation_b_pdf_runtime_source_transition_v1.json"
+VALUATION_B_PDF_RUNTIME_SOURCES = (
+    "canonical_daily_financial_v2_materialization.py",
+    "canonical_post_close_pipeline.py",
+    "config/daily_path_launchers.json",
+    "constraints.txt",
+    "requirements-test.txt",
+    "requirements.txt",
+    "tools/check_owner_daily_host_preflight.py",
+    "tools/derive_market_wide_current_valuation_input_scaleout.py",
+    "tools/verify_retention_reader_transition.py",
+)
+
+
+def _valuation_b_pdf_runtime_spec(root: Path) -> dict | None:
+    manifest = root / VALUATION_B_PDF_RUNTIME_MANIFEST
+    if not manifest.is_file():
+        return None
+    spec = json.loads(manifest.read_bytes())
+    if (set(spec) != {"contract_version", "base_commit", "scope", "release_authority", "sources",
+                      "previous_e4_v2_digest", "active_e4_v2_digest"}
+            or spec.get("contract_version") != "valuation_b_pdf_runtime_source_transition/v1"
+            or spec.get("base_commit") != "64035b59341ab2780e94c18feb6ee59c0b52a10d"
+            or spec.get("scope") != "VALUATION_B_PDF_RUNTIME_COMPATIBILITY_PIN_UPDATE_ONLY"
+            or spec.get("release_authority") != "NOT_GRANTED"
+            or spec.get("previous_e4_v2_digest") != "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+            or spec.get("active_e4_v2_digest") != spec["previous_e4_v2_digest"]
+            or not isinstance(spec.get("sources"), dict) or tuple(spec["sources"]) != VALUATION_B_PDF_RUNTIME_SOURCES):
+        raise ValueError("VALUATION_B_PDF_RUNTIME_SOURCE_TRANSITION_SCOPE_INVALID")
+    return spec
+
+
+def _valuation_b_pdf_runtime_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    if relative not in VALUATION_B_PDF_RUNTIME_SOURCES:
+        return active
+    spec = _valuation_b_pdf_runtime_spec(root)
+    if spec is None:
+        return active
+    row = spec["sources"][relative]
+    archive = "tests/fixtures/valuation_b_pdf_runtime_v1_sources/" + relative.replace("/", "__") + ".txt"
+    if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row.get("archive") != archive:
+        raise ValueError("VALUATION_B_PDF_RUNTIME_SOURCE_TRANSITION_SCOPE_INVALID")
+    prior = (root / archive).read_bytes().replace(b"\r\n", b"\n")
+    prior_sha = hashlib.sha256(prior).hexdigest()
+    if (prior_sha != row["prior_sha256_lf"] or prior_sha == row["active_sha256_lf"]
+            or hashlib.sha256(active).hexdigest() not in {prior_sha, row["active_sha256_lf"]}):
+        raise ValueError("VALUATION_B_PDF_RUNTIME_SOURCE_TRANSITION_BINDING_INVALID")
+    return prior
+
+
+def _source_bytes_before_valuation_b_pdf_runtime(root: Path, relative: str) -> bytes:
+    live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+    return _valuation_b_pdf_runtime_prior_bytes(root, relative, live)
+
+
 EXTERNAL_RESEARCH_STORE_MANIFEST = "tests/fixtures/external_research_store_source_transition_v1.json"
 EXTERNAL_RESEARCH_STORE_SOURCES = (
     'canonical_daily_financial_v2_materialization.py',
@@ -1531,7 +1586,7 @@ def _valuation_orchestration_prior_bytes(root: Path, relative: str) -> bytes:
     if row.get("base_commit") != VALUATION_BASE:
         raise ValueError("VALUATION_SOURCE_TRANSITION_BASE_INVALID")
     active = _iid_runtime_prior_bytes(
-        root, relative, _resident_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n")))
+        root, relative, _resident_prior_bytes(root, relative, _source_bytes_before_valuation_b_pdf_runtime(root, relative)))
     prior = (root / expected_archive).read_bytes().replace(b"\r\n", b"\n")
     pins = json.loads((root / "tests/fixtures/e2e3_frozen_sources.json").read_bytes())["source_sha256_lf"]
     prior_sha = hashlib.sha256(prior).hexdigest()
@@ -2176,7 +2231,7 @@ def _registry_daily_gate_prior_bytes(root: Path, relative: str, active: bytes) -
 
 def historical_bytes(root: Path, relative: str) -> bytes:
     """Verify both sides of an approved boundary before supplying legacy bytes."""
-    content = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+    content = _source_bytes_before_valuation_b_pdf_runtime(root, relative)
     content = _external_research_store_prior_bytes(root, relative, content)
     content = _vowner_d3_wiring_prior_bytes(root, relative, content)
     content = _vietstock_collection_stop_prior_bytes(root, relative, content)
@@ -2254,7 +2309,7 @@ def active_valuation_orchestration_identity(root: Path) -> dict:
     for relative in VALUATION_SOURCES:
         historical = historical_bytes(root, relative)
         active = _iid_runtime_prior_bytes(
-            root, relative, _resident_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n")))
+            root, relative, _resident_prior_bytes(root, relative, _source_bytes_before_valuation_b_pdf_runtime(root, relative)))
         historical_sha = hashlib.sha256(historical).hexdigest()
         active_sha = hashlib.sha256(active).hexdigest()
         declared = spec["sources"][relative]
@@ -2373,7 +2428,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     retry_manifest = root / TPLUS_RETRY_INTEGRITY_MANIFEST
     if retry_manifest.is_file():
         for relative in TPLUS_RETRY_INTEGRITY_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _source_bytes_before_valuation_b_pdf_runtime(root, relative)
             live = _dual_reader_ttm_valuation_b_prior_bytes(root, relative, live)
             live = _tplus_taxonomy_direction_prior_bytes(root, relative, live)
             live = _valuation_truthfulness_prior_bytes(root, relative, live)
@@ -2426,7 +2481,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     d3_rights = _d3_provider_rights_spec(root)
     if d3_rights is not None:
         for relative in D3_PROVIDER_RIGHTS_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _source_bytes_before_valuation_b_pdf_runtime(root, relative)
             live = _external_research_store_prior_bytes(root, relative, live)
             live = _vowner_d3_wiring_prior_bytes(root, relative, live)
             live = _vietstock_collection_stop_prior_bytes(root, relative, live)
@@ -2440,7 +2495,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     pe = _pe_unblock_provider_ttm_spec(root)
     if pe is not None:
         for relative in PE_UNBLOCK_PROVIDER_TTM_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _source_bytes_before_valuation_b_pdf_runtime(root, relative)
             live = _external_research_store_prior_bytes(root, relative, live)
             live = _vowner_d3_wiring_prior_bytes(root, relative, live)
             live = _vietstock_collection_stop_prior_bytes(root, relative, live)
@@ -2453,7 +2508,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     vietstock = _vietstock_collection_stop_spec(root)
     if vietstock is not None:
         for relative in VIETSTOCK_COLLECTION_STOP_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _source_bytes_before_valuation_b_pdf_runtime(root, relative)
             live = _external_research_store_prior_bytes(root, relative, live)
             live = _vowner_d3_wiring_prior_bytes(root, relative, live)
             if hashlib.sha256(live).hexdigest() != vietstock["sources"][relative]["active_sha256_lf"]:
@@ -2465,7 +2520,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     owner = _vowner_d3_wiring_spec(root)
     if owner is not None:
         for relative in VOWNER_D3_WIRING_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _source_bytes_before_valuation_b_pdf_runtime(root, relative)
             live = _external_research_store_prior_bytes(root, relative, live)
             if hashlib.sha256(live).hexdigest() != owner["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("VOWNER_D3_WIRING_SOURCE_TRANSITION_BINDING_INVALID")
@@ -2476,13 +2531,23 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     external = _external_research_store_spec(root)
     if external is not None:
         for relative in EXTERNAL_RESEARCH_STORE_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _source_bytes_before_valuation_b_pdf_runtime(root, relative)
             if hashlib.sha256(live).hexdigest() != external["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("EXTERNAL_RESEARCH_STORE_SOURCE_TRANSITION_BINDING_INVALID")
             _external_research_store_prior_bytes(root, relative, live)
         if external["previous_e4_v2_digest"] != expected_execution:
             raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
         expected_execution = external["active_e4_v2_digest"]
+    pdf_runtime = _valuation_b_pdf_runtime_spec(root)
+    if pdf_runtime is not None:
+        for relative in VALUATION_B_PDF_RUNTIME_SOURCES:
+            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            if hashlib.sha256(live).hexdigest() != pdf_runtime["sources"][relative]["active_sha256_lf"]:
+                raise ValueError("VALUATION_B_PDF_RUNTIME_SOURCE_TRANSITION_BINDING_INVALID")
+            _valuation_b_pdf_runtime_prior_bytes(root, relative, live)
+        if pdf_runtime["previous_e4_v2_digest"] != expected_execution:
+            raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
+        expected_execution = pdf_runtime["active_e4_v2_digest"]
     if execution["code_digest"] != expected_execution or execution["code_digest"] == historical["code_digest"]:
         raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
     if spec["rejected_mixed_digest"] in {execution["code_digest"], historical["code_digest"]}:
@@ -2540,7 +2605,8 @@ def layout_transition_identity(root: Path) -> dict:
             raise ValueError("LAYOUT_SOURCE_ARCHIVE_PATH_INVALID")
         prior_sha = hashlib.sha256((root / expected_archive).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
-        active_sha = hashlib.sha256(_capacity_prior_bytes(root, relative, _resident_prior_bytes(root, relative, live))).hexdigest()
+        prior_live = _valuation_b_pdf_runtime_prior_bytes(root, relative, live)
+        active_sha = hashlib.sha256(_capacity_prior_bytes(root, relative, _resident_prior_bytes(root, relative, prior_live))).hexdigest()
         declared = json.loads((root / governing).read_bytes())["sources"][relative]["active_sha256_lf"]
         if (row.get("prior_sha256_lf") != prior_sha or row.get("active_sha256_lf") != active_sha
                 or prior_sha == active_sha or declared != active_sha

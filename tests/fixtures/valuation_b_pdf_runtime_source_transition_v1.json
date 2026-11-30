@@ -1,0 +1,55 @@
+{
+  "contract_version": "valuation_b_pdf_runtime_source_transition/v1",
+  "base_commit": "64035b59341ab2780e94c18feb6ee59c0b52a10d",
+  "scope": "VALUATION_B_PDF_RUNTIME_COMPATIBILITY_PIN_UPDATE_ONLY",
+  "release_authority": "NOT_GRANTED",
+  "sources": {
+    "canonical_daily_financial_v2_materialization.py": {
+      "archive": "tests/fixtures/valuation_b_pdf_runtime_v1_sources/canonical_daily_financial_v2_materialization.py.txt",
+      "prior_sha256_lf": "0b4c0bff448e7c31c5f5e3d5d0d5e2c4728f58414c141789e9439594fc1284d2",
+      "active_sha256_lf": "41a54546ee87f56bf56bac1f3e179253d6ca518dcc8632a9b2b3c33300a3bbbc"
+    },
+    "canonical_post_close_pipeline.py": {
+      "archive": "tests/fixtures/valuation_b_pdf_runtime_v1_sources/canonical_post_close_pipeline.py.txt",
+      "prior_sha256_lf": "3d69624246e7acb08596393f47747fbfef243e14f2549ab40a9484c88f1e0e2a",
+      "active_sha256_lf": "168a4545738c31318273805fdd78e7c1bff32b0002563c2e75a4bb9c20ff92c6"
+    },
+    "config/daily_path_launchers.json": {
+      "archive": "tests/fixtures/valuation_b_pdf_runtime_v1_sources/config__daily_path_launchers.json.txt",
+      "prior_sha256_lf": "cfebdf418320e0197316f83a08066eabb060ab38e117a3b30e58baa61e3e01ce",
+      "active_sha256_lf": "4c17476ad4a4cecef63d1d3e288e7eeeaf9765d599c09a2b2345105275a72144"
+    },
+    "constraints.txt": {
+      "archive": "tests/fixtures/valuation_b_pdf_runtime_v1_sources/constraints.txt.txt",
+      "prior_sha256_lf": "8ba822f7bd467c134a80ce070d5079dfd43e8b95b379b9e519da3074932e3bff",
+      "active_sha256_lf": "fe67189bae77f11d35697e0f6fa0accfa49fe3b43faa4ddde00f2e2df521107b"
+    },
+    "requirements-test.txt": {
+      "archive": "tests/fixtures/valuation_b_pdf_runtime_v1_sources/requirements-test.txt.txt",
+      "prior_sha256_lf": "6f448e8147ffdae3b62eb5ae3e3d19477d681768ffea1cecd69f4be0965c5938",
+      "active_sha256_lf": "9428036522a7953b9d06427bc2dc8d55bdbeb1b00eb22dcbcebc54f3df787a30"
+    },
+    "requirements.txt": {
+      "archive": "tests/fixtures/valuation_b_pdf_runtime_v1_sources/requirements.txt.txt",
+      "prior_sha256_lf": "8631a2003c4d92290f76b68b44e829e341d55715e1ecba37456c8f869b584d3b",
+      "active_sha256_lf": "b82a4431ae7fa38ed55b1be7762c938537e0093311d26d6a8f17ea35517b7e08"
+    },
+    "tools/check_owner_daily_host_preflight.py": {
+      "archive": "tests/fixtures/valuation_b_pdf_runtime_v1_sources/tools__check_owner_daily_host_preflight.py.txt",
+      "prior_sha256_lf": "b8732a6fc7830e6976a6daaf6a98c8a4122ff8ca54f66d9da5b8ec7ef985a616",
+      "active_sha256_lf": "dd7748fb217523f2ad74cb5463885169ed875a0c23154078ef340c977d5a4744"
+    },
+    "tools/derive_market_wide_current_valuation_input_scaleout.py": {
+      "archive": "tests/fixtures/valuation_b_pdf_runtime_v1_sources/tools__derive_market_wide_current_valuation_input_scaleout.py.txt",
+      "prior_sha256_lf": "cfde07056b5711d9b2c17cf16dd798cbb8969e5404b06bdc941663f44cab2e94",
+      "active_sha256_lf": "74f26cda2d7b9f3ce51ef9a9bc7649c802f1b98fa2e6052b9cc7f53bfea28ef8"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/valuation_b_pdf_runtime_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "d40eb478c37b8d4237d241edc9bd93cfbb56887b3aa4e6ab635f7d6e5d0aa9c7",
+      "active_sha256_lf": "d1f2995e1eaffaf18b4413d814488a15554e8db6dd69e31bfc67e9d4fceba51b"
+    }
+  },
+  "previous_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+  "active_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+}
