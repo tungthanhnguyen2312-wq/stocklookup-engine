@@ -43,6 +43,9 @@ LIVE_REQUALIFICATION_STATUS = "CANONICAL_DAILY_BUILT_IID_UNDER_GUARD"
 TREE_QUALIFIED_IID_BYTES = 2468596284
 TREE_QUALIFIED_PHYSICAL_BYTES = 8 * GIB + OWNER_ALLOWANCE_BYTES + PHYSICAL_RESERVE_BYTES
 TREE_QUALIFICATION_STATUS = "RETAINED_GUARDED_DAILY_TREE_CEILING_20261130"
+RECOVERY_TREE_CEILING_BYTES = 7 * GIB
+RECOVERY_TREE_PHYSICAL_BYTES = RECOVERY_TREE_CEILING_BYTES + OWNER_ALLOWANCE_BYTES + PHYSICAL_RESERVE_BYTES
+RECOVERY_TREE_STATUS = "BOUNDED_RESTAGE_CORRECTIVE_UNDER_SEVEN_GIB_TREE_20261201"
 GUIDANCE = ["Re-run host preflight; launch Daily alone only when READY."]
 
 
@@ -101,8 +104,13 @@ def capacity_qualification(root: Path) -> dict:
     tree = receipt.get("daily_resource_recovery_corrective", {}) if matched else {}
     tree_bound = (TREE_QUALIFIED_IID_BYTES if isinstance(tree, dict) and tree.get("qualification_status") == TREE_QUALIFICATION_STATUS
                   and tree.get("iid_bytes") == TREE_QUALIFIED_IID_BYTES else None)
+    recovery = receipt.get("daily_immediate_resource_corrective", {}) if matched else {}
+    recovered = (isinstance(recovery, dict) and recovery.get("qualification_status") == RECOVERY_TREE_STATUS
+                 and recovery.get("iid_bytes") == TREE_QUALIFIED_IID_BYTES)
     return {"source_matches": matched, "profile": "PR195_CURRENT_SCALE_BOUNDED_V1" if matched else None,
-            "iid_max_bytes": iid_max, "tree_ceiling_iid_max_bytes": tree_bound}
+            "iid_max_bytes": iid_max, "tree_ceiling_iid_max_bytes": tree_bound,
+            "tree_ceiling_profile": RECOVERY_TREE_STATUS if recovered else None,
+            "tree_ceiling_bytes": RECOVERY_TREE_CEILING_BYTES if recovered else 8 * GIB}
 
 
 def _git(root: Path, *args: str) -> str | None:
@@ -320,10 +328,15 @@ def evaluate(observation: dict) -> dict:
                       and qualification["tree_ceiling_iid_max_bytes"] == TREE_QUALIFIED_IID_BYTES
                       and type(size) is int and LIVE_REQUALIFICATION_MAX_IID_BYTES < size <= TREE_QUALIFIED_IID_BYTES)
     legacy_physical = int(6 * GIB * factor)
+    recovered_tree = (tree_qualified and qualification.get("tree_ceiling_profile") == RECOVERY_TREE_STATUS
+                      and type(qualification.get("tree_ceiling_bytes")) is int
+                      and qualification["tree_ceiling_bytes"] == RECOVERY_TREE_CEILING_BYTES)
+    tree_ceiling = RECOVERY_TREE_CEILING_BYTES if recovered_tree else 8 * GIB
     legacy_commit_green = 12.0 * GIB * factor
     legacy_commit_floor = 9.2 * GIB * factor
     if qualified or tree_qualified:
-        physical_green = min(legacy_physical, TREE_QUALIFIED_PHYSICAL_BYTES if tree_qualified else QUALIFIED_PHYSICAL_BYTES)
+        tree_physical = RECOVERY_TREE_PHYSICAL_BYTES if recovered_tree else TREE_QUALIFIED_PHYSICAL_BYTES
+        physical_green = min(legacy_physical, tree_physical if tree_qualified else QUALIFIED_PHYSICAL_BYTES)
         commit_green = min(legacy_commit_green, QUALIFIED_COMMIT_BYTES)
         commit_floor = min(legacy_commit_floor, commit_green * 9.2 / 12.0)
     else:
@@ -388,11 +401,12 @@ def evaluate(observation: dict) -> dict:
                 "measured_max_private_bytes": MEASURED_MAX_PRIVATE_BYTES,
                 "measured_max_rss_bytes": MEASURED_MAX_RSS_BYTES,
                 "october30_max_stage_private_bytes": 5268992000,
-                "child_tree_commit_ceiling_bytes": 8 * GIB,
+                "child_tree_commit_ceiling_bytes": tree_ceiling,
                 "child_process_commit_ceiling_bytes": 7 * GIB,
                 "owner_allowance_bytes": OWNER_ALLOWANCE_BYTES, "physical_reserve_bytes": PHYSICAL_RESERVE_BYTES,
                 "runtime_commit_reserve_bytes": 2 * GIB,
-                "physical_green_basis": ("ENFORCED_8GIB_TREE_CEILING_PLUS_OWNER_ALLOWANCE_PLUS_RUNTIME_ENFORCED_RESERVE" if tree_qualified
+                "physical_green_basis": (("ENFORCED_7GIB_TREE_CEILING_PLUS_OWNER_ALLOWANCE_PLUS_RUNTIME_ENFORCED_RESERVE" if recovered_tree
+                                          else "ENFORCED_8GIB_TREE_CEILING_PLUS_OWNER_ALLOWANCE_PLUS_RUNTIME_ENFORCED_RESERVE") if tree_qualified
                                          else "MEASURED_MAX_PRIVATE_PLUS_OWNER_ALLOWANCE_PLUS_RUNTIME_ENFORCED_RESERVE"),
                 "superseded_ceiling_physical_green_bytes": SUPERSEDED_CEILING_PHYSICAL_BYTES,
                 "runtime_physical_floor_bytes": PHYSICAL_RESERVE_BYTES},

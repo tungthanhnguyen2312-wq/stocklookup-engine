@@ -197,6 +197,9 @@ env:
     tests/test_owner_daily_20261005_recovery.py
     tests/test_dashboard_companion_declared_producer_run.py
     tests/test_owner_daily_host_preflight.py
+    tests/test_daily_immediate_resource_recovery.py
+    tests/test_canonical_dashboard_runtime_release.py::test_workspace_coherence_checks_all_bytes_without_whole_file_text
+    tests/test_canonical_dashboard_runtime_release.py::test_workspace_header_checks_discarded_rows_and_trailing_data
     tests/test_active_control_plane.py
     tests/test_owner_daily_progress.py
     tests/test_storage_ledger.py

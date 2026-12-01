@@ -755,9 +755,16 @@ def _run_daily(root: Path, runtime_root: Path, *, telemetry: OwnerDailyProgress 
         from stocklookup_core.acquisition.feedback_resource_guard import run_capacity_guarded
         from tools.check_owner_daily_host_preflight import windows_memory
         try:
+            admission = host_ready.get("capacity_admission") or {}
+            ceiling = admission.get("child_tree_commit_ceiling_bytes", 8 * 1024**3)
+            if type(ceiling) is not int or ceiling not in {7 * 1024**3, 8 * 1024**3}:
+                raise OSError("DAILY_CAPACITY_QUALIFIED_TREE_CEILING_INVALID")
+            # The finite recovery profile budgets the full seven-GiB tree.
+            # Enforce that smaller kernel maximum; never admit it under eight.
+            capacity_kwargs = {"tree_ceiling_bytes": ceiling} if ceiling == 7 * 1024**3 else {}
             returncode = run_capacity_guarded(command, cwd=root, env=env,
                 memory_probe=windows_memory,
-                on_start=child_started)
+                on_start=child_started, **capacity_kwargs)
         except OSError as exc:
             diagnostics = dict(getattr(exc, "diagnostics", {}))
             diagnostics["last_child_stage"] = _last_capacity_stage(telemetry)

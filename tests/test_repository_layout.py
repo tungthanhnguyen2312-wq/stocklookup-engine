@@ -542,12 +542,14 @@ def test_capacity_successor_conserves_historical_launcher_and_rejects_tampering(
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((ROOT / name).read_bytes())
-    live = (ROOT / transition.CAPACITY_SOURCE).read_bytes().replace(b"\r\n", b"\n")
+    raw_live = (ROOT / transition.CAPACITY_SOURCE).read_bytes().replace(b"\r\n", b"\n")
+    # This isolated fixture starts before the later runtime/source successors.
+    live = transition._source_bytes_before_valuation_b_pdf_runtime(ROOT, transition.CAPACITY_SOURCE)
     prior = transition._capacity_prior_bytes(tmp_path, transition.CAPACITY_SOURCE, live)
     assert hashlib.sha256(prior).hexdigest() == "8201ddb26c8f3ace60a23fd86c4ffe8d07490c60b3e6061178f602adda08d84d"
     assert prior != live
     assert transition.layout_source_receipt_admissible(ROOT, transition.CAPACITY_SOURCE,
-        hashlib.sha256(live).hexdigest())
+        hashlib.sha256(raw_live).hexdigest())
     assert not transition.layout_source_receipt_admissible(ROOT, transition.CAPACITY_SOURCE,
         hashlib.sha256(prior).hexdigest())
     if tamper == "live":

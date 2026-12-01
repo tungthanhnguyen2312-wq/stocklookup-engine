@@ -1,12 +1,14 @@
 # Stock Lookup — Active State
 
-December 1 Daily recovery: source pins match but the 2,468,596,284-byte IID
-exceeds the old 2,418,715,772-byte measured-envelope cap. The reviewed finite
-tree-ceiling profile requires **9.25 GiB physical / 10.25 GiB commit** at this
-exact retained scale, with unchanged 7/8-GiB Job ceilings and 1/2-GiB runtime
-reserves. The old 8.202-GiB qualification stays limited to its old scale.
-Fresh Owner-launch preflight remains mandatory; no agent Daily launch.
-[Diagnosis and limits](internal/DAILY_20261201_RESOURCE_REGRESSION_RECOVERY.md).
+December 1 immediate recovery supersedes the insufficient 9.25-GiB profile:
+bounded runtime-coherence reads remove a measured 1.004-GiB private peak.
+The exact-source finite profile through IID **2,468,596,284 bytes** requires
+**8.25 GiB physical / 10.25 GiB commit** and now enforces a **7-GiB aggregate Job**,
+with the 7-GiB process maximum and 1/2-GiB physical/commit floors preserved.
+No eight-GiB tree may run under that admission budget. Prior measured/ceiling
+profiles remain scoped to their original bindings. Fresh Owner-launch READY
+remains mandatory; no agent Daily launch.
+[Measurements and limits](internal/DAILY_20261201_IMMEDIATE_RESOURCE_RECOVERY.md).
 
 The delegated external AI-web research store is implemented in DEV with a pinned
 222-observation private snapshot. Unverified forecasts, reported bank KPIs and
