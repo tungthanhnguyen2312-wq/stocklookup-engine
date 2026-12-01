@@ -16,7 +16,115 @@ from tools import run_owner_daily as owner
 GIB = preflight.GIB
 
 
+def _before_daily_resource_recovery(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop("daily_resource_recovery_corrective", None)
+    if corrective:
+        prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
+    return prior
+
+
+def tree_ceiling_observation():
+    observation = safe_observation()
+    observation.update(available_physical_bytes=10153132032, available_commit_bytes=31764877312,
+        capacity_qualification={"source_matches": True, "profile": "PR195_CURRENT_SCALE_BOUNDED_V1",
+            "iid_max_bytes": preflight.LIVE_REQUALIFICATION_MAX_IID_BYTES,
+            "tree_ceiling_iid_max_bytes": preflight.TREE_QUALIFIED_IID_BYTES})
+    observation["retained"]["iid"]["file_bytes"] = 2468596284
+    return observation
+
+
+def test_december01_exact_scale_uses_conservative_tree_ceiling_not_old_measured_peak():
+    observation = tree_ceiling_observation()
+    result = preflight.evaluate(observation)
+    assert result["classification"] == "READY"
+    assert result["runtime_capacity_guard_required"] is True
+    assert result["dimensions"]["physical"]["legacy_green_min_bytes"] == 10685495343
+    assert result["dimensions"]["physical"]["green_min_bytes"] == 8*GIB + GIB//4 + GIB == 9932111872
+    assert result["dimensions"]["physical"]["capacity_basis"] == "QUALIFIED_GUARDED_TREE_CEILING"
+    assert result["dimensions"]["commit"]["green_min_bytes"] == 11005853696
+    assert result["capacity_admission"]["qualified_iid_max_bytes"] == 2468596284
+    assert preflight.QUALIFIED_PHYSICAL_BYTES == 8807153664
+    assert preflight.LIVE_REQUALIFICATION_MAX_IID_BYTES == 2418715772
+    observation["available_physical_bytes"] = 9932111871
+    assert preflight.evaluate(observation)["classification"] == "AMBER"
+    observation["available_physical_bytes"] += 1
+    assert preflight.evaluate(observation)["classification"] == "READY"
+
+
+@pytest.mark.parametrize("cause", ["larger", "source", "missing", "forged", "boolean", "commit", "writer", "disk", "provenance"])
+def test_tree_ceiling_scope_and_every_other_gate_fail_closed(cause):
+    observation = tree_ceiling_observation()
+    if cause == "larger":
+        observation["retained"]["iid"]["file_bytes"] += 1
+    elif cause == "source":
+        observation["capacity_qualification"]["source_matches"] = False
+    elif cause == "missing":
+        del observation["capacity_qualification"]["tree_ceiling_iid_max_bytes"]
+    elif cause in {"forged", "boolean"}:
+        observation["capacity_qualification"]["tree_ceiling_iid_max_bytes"] = True if cause == "boolean" else 2468596285
+    elif cause == "commit":
+        observation["available_commit_bytes"] = preflight.QUALIFIED_COMMIT_BYTES-1
+    elif cause == "writer":
+        observation["active_writers"] = [{"pid":123}]
+    elif cause == "disk":
+        observation["c_free_bytes"] = 24*GIB
+    else:
+        observation["repository"]["head_sha"] = "other"
+    result = preflight.evaluate(observation)
+    assert result["classification"] != "READY"
+    if cause in {"larger", "source", "missing", "forged", "boolean"}:
+        assert result["dimensions"]["physical"]["capacity_basis"] == "LEGACY_IID_MODEL"
+
+
+def test_tree_recovery_exact_history_and_source_binding(tmp_path):
+    from tools import verify_retention_reader_transition as transition
+    root = preflight.ROOT
+    relative = "config/owner_daily_capacity_qualification.json"
+    raw = (root/relative).read_bytes()
+    receipt = json.loads(raw)
+    correction = receipt["daily_resource_recovery_corrective"]
+    base = subprocess.check_output(["git", "show", f"{correction['base_commit']}:{relative}"], cwd=root)
+    assert _before_daily_resource_recovery(receipt) == json.loads(base)
+    for eol in (b"\n", b"\r\n"):
+        assert _before_daily_resource_recovery_raw(raw.replace(b"\r\n", b"\n").replace(b"\n", eol)) == base.replace(b"\r\n", b"\n").replace(b"\n", eol)
+    assert preflight.capacity_qualification(root)["tree_ceiling_iid_max_bytes"] == 2468596284
+    assert correction["new_capacity_measurement"] is correction["whole_daily_requalification"] is False
+    spec_path = "tests/fixtures/daily_resource_recovery_source_transition_v1.json"
+    spec = json.loads((root/spec_path).read_bytes())
+    (tmp_path/spec_path).parent.mkdir(parents=True)
+    (tmp_path/spec_path).write_text(json.dumps(spec))
+    for path, row in spec["sources"].items():
+        live = (root/path).read_bytes().replace(b"\r\n", b"\n")
+        old = subprocess.check_output(["git", "show", f"{correction['base_commit']}:{path}"], cwd=root).replace(b"\r\n", b"\n")
+        assert hashlib.sha256(live).hexdigest() == row["active_sha256_lf"] == receipt["source_sha256"][path]
+        target = tmp_path/row["archive"]
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(old)
+        assert transition._daily_resource_recovery_prior_bytes(tmp_path,path,live) == old
+        with pytest.raises(ValueError,match="DAILY_RESOURCE_RECOVERY_SOURCE_TRANSITION_BINDING_INVALID"):
+            transition._daily_resource_recovery_prior_bytes(tmp_path,path,live+b" ")
+
+
+def _before_daily_resource_recovery_raw(raw):
+    receipt = json.loads(raw)
+    if "daily_resource_recovery_corrective" not in receipt:
+        return raw
+    corrective = receipt["daily_resource_recovery_corrective"]
+    eol = b"\r\n" if b"\r\n" in raw else b"\n"
+    marker = b"," + eol + b'  "daily_resource_recovery_corrective": '
+    assert raw.count(marker) == 1
+    peeled = raw[:raw.index(marker)] + eol + b"}" + eol
+    for path, digest in corrective["prior_source_sha256_lf"].items():
+        active = eol + f'    "{path}": "{corrective["active_source_sha256_lf"][path]}"'.encode("ascii")
+        assert peeled.count(active) == 1
+        peeled = peeled.replace(active, eol + f'    "{path}": "{digest}"'.encode("ascii"), 1)
+    assert json.loads(peeled) == _before_daily_resource_recovery(receipt)
+    return peeled
+
+
 def _before_valuation_b_pdf_runtime(receipt):
+    receipt = _before_daily_resource_recovery(receipt)
     prior = copy.deepcopy(receipt)
     corrective = prior.pop("valuation_b_pdf_runtime_corrective")
     prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
@@ -26,6 +134,7 @@ def _before_valuation_b_pdf_runtime(receipt):
 
 
 def _before_valuation_b_pdf_runtime_raw(raw):
+    raw = _before_daily_resource_recovery_raw(raw)
     receipt = json.loads(raw)
     if "valuation_b_pdf_runtime_corrective" not in receipt:
         return raw
@@ -3312,7 +3421,7 @@ def test_valuation_b_pdf_runtime_capacity_appends_compatibility_only_corrective(
 
     root = preflight.ROOT
     relative = "config/owner_daily_capacity_qualification.json"
-    raw = (root / relative).read_bytes()
+    raw = _before_daily_resource_recovery_raw((root / relative).read_bytes())
     receipt = json.loads(raw)
     prior, corrective = _before_valuation_b_pdf_runtime(receipt)
     spec = transition._valuation_b_pdf_runtime_spec(root)
@@ -3344,7 +3453,7 @@ def test_valuation_b_pdf_runtime_capacity_appends_compatibility_only_corrective(
     for path in changed:
         row = spec["sources"][path]
         old = subprocess.check_output(["git", "show", f"{spec['base_commit']}:{path}"], cwd=root).replace(b"\r\n", b"\n")
-        live = (root / path).read_bytes().replace(b"\r\n", b"\n")
+        live = transition._daily_resource_recovery_prior_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n"))
         assert (root / row["archive"]).read_bytes().replace(b"\r\n", b"\n") == old
         assert hashlib.sha256(old).hexdigest() == row["prior_sha256_lf"] == corrective["prior_source_sha256_lf"][path]
         assert hashlib.sha256(live).hexdigest() == row["active_sha256_lf"] == corrective["active_source_sha256_lf"][path]

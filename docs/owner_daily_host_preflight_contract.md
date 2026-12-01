@@ -29,7 +29,19 @@ entries support (at most +1 %, 2,418,715,772 bytes).
 Qualified commit READY is at most 10.25 GiB: the 8 GiB aggregate Job, the
 0.25 GiB Owner allowance, and the 2 GiB runtime reserve. Its floor keeps the
 9.2/12 ratio beneath that cap. The 7 GiB process ceiling is unchanged. Missing
-qualification or a larger IID retains the legacy scaled bands below.
+qualification or a larger IID retains the legacy scaled bands below, except for
+the separate finite tree-ceiling envelope described next.
+
+**December 1 recovery:** exact source pins and the retained guarded November-30
+Daily qualify IID scale through **2,468,596,284 bytes** with physical READY
+**9.25 GiB**: the enforced **8 GiB aggregate private-commit Job ceiling**,
+0.25 GiB Owner allowance and 1 GiB physical reserve. Commit READY is 10.25 GiB.
+This does not extend the old 8.202-GiB measured-peak envelope or extrapolate
+future growth. One byte beyond the new bound, a missing receipt or changed
+source falls back to legacy. The strict runtime guard (7 GiB process / 8 GiB
+tree, 1/2 GiB physical/commit floors) is mandatory. Using the full tree ceiling
+budgets added workload without assuming unchanged old stage peaks. See
+[the recovery record](internal/DAILY_20261201_RESOURCE_REGRESSION_RECOVERY.md).
 The unspecified 2.5–3.5 GiB physical band conservatively requires operator action.
 Unknown pagefile state, missing IID model input, or unqualified current-main
 provenance produces at least AMBER. Missing T0 is optional metadata and does not

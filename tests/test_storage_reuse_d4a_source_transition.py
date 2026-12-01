@@ -62,7 +62,13 @@ def test_d4a_does_not_change_the_e4_v2_digest():
     assert parent_pe["previous_e4_v2_digest"] == direction["active_e4_v2_digest"]
     d3_rights = json.loads((ROOT / "tests/fixtures/d3_provider_rights_source_transition_v1.json").read_bytes())
     assert d3_rights["previous_e4_v2_digest"] == parent_pe["active_e4_v2_digest"]
-    assert e4.source_identity(ROOT, version="v2")["code_digest"] == d3_rights["active_e4_v2_digest"]
+    pe_unblock = json.loads((ROOT / "tests/fixtures/pe_unblock_provider_ttm_source_transition_v1.json").read_bytes())
+    assert pe_unblock["previous_e4_v2_digest"] == d3_rights["active_e4_v2_digest"]
+    expected = pe_unblock["active_e4_v2_digest"]
+    for successor in ("vietstock_collection_stop", "vowner_d3_wiring", "external_research_store", "valuation_b_pdf_runtime"):
+        transition = json.loads((ROOT / f"tests/fixtures/{successor}_source_transition_v1.json").read_bytes())
+        assert transition["previous_e4_v2_digest"] == transition["active_e4_v2_digest"] == expected
+    assert e4.source_identity(ROOT, version="v2")["code_digest"] == expected
 
 
 def test_other_sources_pass_through():

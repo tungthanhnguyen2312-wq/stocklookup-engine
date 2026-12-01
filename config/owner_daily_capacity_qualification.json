@@ -1090,7 +1090,7 @@
     "tools/check_architecture.py": "4f821c01a681988dec01d58ca26b60278ea6d1ce96ee92fbab15dcad2bce7aab",
     "tools/check_daily_launchers.py": "4623a3a79e1d9c094876c85524c7408376fa57e19fc3214626f92fd694a412d5",
     "tools/check_eodhd_access.py": "c96114cfc713a909e3567da84643ae5bb74d6ccaaa20c14daaf24a711c2d14c2",
-    "tools/check_owner_daily_host_preflight.py": "dd7748fb217523f2ad74cb5463885169ed875a0c23154078ef340c977d5a4744",
+    "tools/check_owner_daily_host_preflight.py": "385a20ede39a1d1892aad05ca48ea91a058ea572a6f355453b0fbbfb367dfef0",
     "tools/collect_dnse_prospective_pit_shadow.py": "6c28199e19de272ed9aba6b81c7263aff0df36dc36ffcc0ff689e31963170137",
     "tools/collect_market_evidence.py": "49c99c17daa7cead6ff328b97c66442d7ba61956905f5d32e875a03ba8dd2d74",
     "tools/compare_zero_active_retained_session.py": "2b87f212ea9e5fc5e6e59ce47105dc2471f18a9d794c834ccf8f0a41f5c9fcec",
@@ -1322,7 +1322,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "b573546c4e54af40a79152f05cf53d4ad8236cf2903f32f87d01435196ecc65c",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "d1f2995e1eaffaf18b4413d814488a15554e8db6dd69e31bfc67e9d4fceba51b",
+    "tools/verify_retention_reader_transition.py": "d99dc069e4e4306af7b288b63b8a3760439fa21d5d7be3361cad84106ba0da36",
     "trusted_subset_contract.py": "6b6aa822af33dd84ac98b737778ebb4b458e23c520bfa4afd19d5cf1018ab3ba",
     "vci_financial_statement_retention.py": "7400b4fda1082ed943c839d3afe1fb166bd7ea1987d1e6ce797f41b348db632d",
     "vn_indicators.py": "0534c23ef3fea6437b60132023feed7f52a7b8dcbf7f3a7fe25abd8fdc1575d5",
@@ -3258,5 +3258,48 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "COMPATIBILITY pin update only. Reuses the predecessor's measured capacity bounds, registry selectors and E4 source identity. Daily reports the PDF parser capability and evaluated research coverage. Admission remains governed by the retained evidence checks."
+  },
+  "daily_resource_recovery_corrective": {
+    "base_commit": "331179a8ff35901132e5bf6c81f3e198f55fe095",
+    "predecessor_corrective": "valuation_b_pdf_runtime_corrective",
+    "scope": "FINITE_GUARDED_TREE_CEILING_ADMISSION_ONLY",
+    "qualification_status": "RETAINED_GUARDED_DAILY_TREE_CEILING_20261130",
+    "iid_bytes": 2468596284,
+    "changed_source_paths": [
+      "tools/check_owner_daily_host_preflight.py",
+      "tools/verify_retention_reader_transition.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "tools/check_owner_daily_host_preflight.py": "dd7748fb217523f2ad74cb5463885169ed875a0c23154078ef340c977d5a4744",
+      "tools/verify_retention_reader_transition.py": "d1f2995e1eaffaf18b4413d814488a15554e8db6dd69e31bfc67e9d4fceba51b"
+    },
+    "active_source_sha256_lf": {
+      "tools/check_owner_daily_host_preflight.py": "385a20ede39a1d1892aad05ca48ea91a058ea572a6f355453b0fbbfb367dfef0",
+      "tools/verify_retention_reader_transition.py": "d99dc069e4e4306af7b288b63b8a3760439fa21d5d7be3361cad84106ba0da36"
+    },
+    "source_transition": "tests/fixtures/daily_resource_recovery_source_transition_v1.json",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "qualification_basis": "REUSE_COMPLETED_GUARDED_DAILY_AT_EXACT_SCALE; CONSERVATIVE_ENFORCED_TREE_CEILING_NOT_MEASURED_PEAK",
+    "physical_green_bytes": 9932111872,
+    "commit_green_bytes": 11005853696,
+    "child_process_ceiling_bytes": 7516192768,
+    "child_tree_ceiling_bytes": 8589934592,
+    "physical_reserve_bytes": 1073741824,
+    "commit_reserve_bytes": 2147483648,
+    "e4_v2_code_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+    "release_authority": "NOT_GRANTED",
+    "evidence": {
+      "session": "2026-11-30",
+      "run_id": "917c7f63d0b74d1bb73817ce896164fc",
+      "run_head": "3a4897d5db6d7ca355fdd1e10052a3178afe672c",
+      "run_outcome": "PASS",
+      "peak_single_process_rss_bytes": 6821167104,
+      "result_sha256": "e7746a76cf16e112969ad8a1e62660f465a2a52d0f6a21d43edc06659e36c875",
+      "progress_sha256": "c826bd72425b0cb39caa7677b14db8db91fa6782026151d5aaeead898b25e59f",
+      "log_sha256": "2c17a82e2adca44c88c87c98e6ea26e6003b9abf5d5f869842629efb6a3c629a",
+      "iid_raw_sha256": "3eb31d86800076a8ad8916aefcbbac361fd1f9ac53ff23ee7bfe8484568ca336"
+    }
   }
 }
