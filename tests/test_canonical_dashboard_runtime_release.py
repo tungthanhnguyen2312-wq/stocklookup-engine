@@ -1,6 +1,7 @@
 import csv
 import copy
 import json
+from pathlib import Path
 
 import pytest
 
@@ -1044,6 +1045,31 @@ def test_coherence_verifier_detects_home_summary_bound_to_another_screener(tmp_p
     with pytest.raises(runtime_release.CanonicalRuntimeReleaseError,
                        match="RUNTIME_HOME_SUMMARY_SOURCE_SCREENER_IDENTITY_INCOHERENT_AFTER_RESTAGE"):
         runtime_release._verify_runtime_manifest_coherence(runtime)
+
+
+def test_workspace_coherence_checks_all_bytes_without_whole_file_text(tmp_path, monkeypatch):
+    root, source, workspace, _ = _workspace_release_fixture(tmp_path, monkeypatch)
+    runtime = tmp_path / 'runtime'
+    runtime_release.materialize_canonical_runtime_release(root, runtime, RESTAGE_SESSION)
+    original = Path.read_text
+    def bounded(path, *args, **kwargs):
+        if path.name in {'investment_decision_workspace.json', 'investment_decision_workspace_projection.json'}:
+            pytest.fail('whole-file Workspace Unicode materialization')
+        return original(path, *args, **kwargs)
+    monkeypatch.setattr(Path, 'read_text', bounded)
+    runtime_release._verify_runtime_manifest_coherence(runtime, root=root)
+    target = runtime / 'data/investment_decision_workspace.json'
+    target.write_bytes(target.read_bytes()+b' ')
+    with pytest.raises(runtime_release.CanonicalRuntimeReleaseError, match='SHA256'):
+        runtime_release._verify_runtime_manifest_coherence(runtime, root=root)
+
+
+@pytest.mark.parametrize('body', [b'{"cards":{"AAA":{"bad": }}}', b'{"cards":{}} {}'])
+def test_workspace_header_checks_discarded_rows_and_trailing_data(tmp_path, body):
+    path = tmp_path/'workspace.json'
+    path.write_bytes(body)
+    with pytest.raises(ValueError):
+        runtime_release._load_workspace_header(path)
 
 
 @pytest.mark.parametrize("key,relative,label", [

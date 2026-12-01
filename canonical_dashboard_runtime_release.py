@@ -818,6 +818,8 @@ def _load_workspace_header(path: Path) -> dict[str, Any]:
                     parser.value()
             else:
                 header[key] = parser.value()
+        if parser.peek():
+            raise ValueError("WORKSPACE_TRAILING_JSON")
     return header
 
 
@@ -1024,7 +1026,9 @@ def _verify_declared_physical_artifact(
         raise CanonicalRuntimeReleaseError(f"RUNTIME_MANIFEST_{label}_PATH_NOT_FOUND:{relative}")
     if _sha256(physical) != declared.get("sha256"):
         raise CanonicalRuntimeReleaseError(f"RUNTIME_MANIFEST_{label}_PATH_SHA256_MISMATCH:{relative}")
-    payload = _load(physical)
+    # The raw SHA above verifies every byte; this boundary consumes only the
+    # identity/session header. Parse every card without retaining a second graph.
+    payload = _load_workspace_header(physical) if label == "WORKSPACE" else _load(physical)
     if payload.get(identity_key) != declared.get(identity_key):
         raise CanonicalRuntimeReleaseError(f"RUNTIME_MANIFEST_{label}_PATH_IDENTITY_MISMATCH:{relative}")
     session = payload.get("as_of_session", payload.get("session"))
@@ -1049,7 +1053,9 @@ def _verify_runtime_manifest_coherence(runtime_root: Path, root: Path | None = N
         path = Path(runtime_root) / relative
         if key != "investment_decision_workspace" and not path.is_file():
             continue
-        payload = _load(path)
+        # Workspace cards were content-verified before promotion. Coherence here
+        # checks the complete file SHA and header, not another materialization.
+        payload = _load_workspace_header(path) if label == "WORKSPACE" else _load(path)
         declared = lineage.get(key) or {}
         if declared.get("artifact_identity") != payload.get("artifact_identity"):
             raise CanonicalRuntimeReleaseError(f"RUNTIME_MANIFEST_{label}_IDENTITY_INCOHERENT_AFTER_RESTAGE")

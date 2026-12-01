@@ -298,9 +298,40 @@ def _valuation_b_pdf_runtime_spec(root: Path) -> dict | None:
 
 DAILY_RESOURCE_RECOVERY_SOURCES = ("tools/check_owner_daily_host_preflight.py", "tools/verify_retention_reader_transition.py")
 
+DAILY_IMMEDIATE_RESOURCE_SOURCES = (
+    "canonical_dashboard_runtime_release.py", "config/daily_path_launchers.json",
+    "tools/check_owner_daily_host_preflight.py", "tools/run_owner_daily.py",
+    "tools/verify_retention_reader_transition.py",
+)
+
+
+def _daily_immediate_resource_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    """Exact allocation/containment successor; no older source pin is rewritten."""
+    manifest = root / "tests/fixtures/daily_immediate_resource_source_transition_v1.json"
+    if relative not in DAILY_IMMEDIATE_RESOURCE_SOURCES or not manifest.is_file():
+        return active
+    spec = json.loads(manifest.read_bytes())
+    if (spec.get("contract_version") != "daily_immediate_resource_source_transition/v1"
+            or spec.get("base_commit") != "e309b28603c832b0d8a7f2abc095d3be982166a3"
+            or spec.get("scope") != "BOUNDED_RUNTIME_COHERENCE_AND_SEVEN_GIB_TREE"
+            or spec.get("release_authority") != "NOT_GRANTED"
+            or tuple(spec.get("sources", {})) != DAILY_IMMEDIATE_RESOURCE_SOURCES):
+        raise ValueError("DAILY_IMMEDIATE_RESOURCE_SOURCE_TRANSITION_SCOPE_INVALID")
+    row = spec["sources"][relative]
+    archive = "tests/fixtures/daily_immediate_resource_v1_sources/" + relative.replace("/", "__") + ".txt"
+    if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row["archive"] != archive:
+        raise ValueError("DAILY_IMMEDIATE_RESOURCE_SOURCE_TRANSITION_SCOPE_INVALID")
+    prior = (root / archive).read_bytes().replace(b"\r\n", b"\n")
+    digest = hashlib.sha256(prior).hexdigest()
+    if (digest != row["prior_sha256_lf"] or digest == row["active_sha256_lf"]
+            or hashlib.sha256(active).hexdigest() not in {digest, row["active_sha256_lf"]}):
+        raise ValueError("DAILY_IMMEDIATE_RESOURCE_SOURCE_TRANSITION_BINDING_INVALID")
+    return prior
+
 
 def _daily_resource_recovery_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
     """Peel only the reviewed finite admission successor; preserve older pins."""
+    active = _daily_immediate_resource_prior_bytes(root, relative, active)
     manifest = root / "tests/fixtures/daily_resource_recovery_source_transition_v1.json"
     if relative not in DAILY_RESOURCE_RECOVERY_SOURCES or not manifest.is_file():
         return active
@@ -2569,11 +2600,11 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     pdf_runtime = _valuation_b_pdf_runtime_spec(root)
     if pdf_runtime is not None:
         for relative in VALUATION_B_PDF_RUNTIME_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
-            live = _daily_resource_recovery_prior_bytes(root, relative, live)
+            raw_live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _daily_resource_recovery_prior_bytes(root, relative, raw_live)
             if hashlib.sha256(live).hexdigest() != pdf_runtime["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("VALUATION_B_PDF_RUNTIME_SOURCE_TRANSITION_BINDING_INVALID")
-            _valuation_b_pdf_runtime_prior_bytes(root, relative, live)
+            _valuation_b_pdf_runtime_prior_bytes(root, relative, raw_live)
         if pdf_runtime["previous_e4_v2_digest"] != expected_execution:
             raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
         expected_execution = pdf_runtime["active_e4_v2_digest"]

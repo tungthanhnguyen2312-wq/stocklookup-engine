@@ -12,6 +12,7 @@ from tools.verify_retention_reader_transition import (
     evf_registry_prior_manifest_bytes, issuer_registry_coverage_prior_manifest_bytes,
     LAYOUT_BASE, LAYOUT_MANIFEST, LAYOUT_SOURCES, historical_bytes, layout_source_receipt_admissible,
     layout_transition_identity, VALUATION_B_PDF_RUNTIME_MANIFEST, _valuation_b_pdf_runtime_prior_bytes,
+    _source_bytes_before_valuation_b_pdf_runtime,
     CAPACITY_SOURCE, CAPACITY_ARCHIVE, CAPACITY_MANIFEST, _capacity_prior_bytes, _launcher_prior_bytes, LAUNCHER_MANIFEST, LAUNCHER_SOURCES,
 )
 
@@ -170,6 +171,9 @@ def _copy_boundary(tmp_path: Path) -> None:
     resident = "tests/fixtures/owner_daily_resident_iid_source_transition_v1.json"
     paths.add(resident)
     paths.update(row["archive"] for row in json.loads((ROOT / resident).read_bytes())["sources"].values())
+    immediate = "tests/fixtures/daily_immediate_resource_source_transition_v1.json"
+    paths.add(immediate)
+    paths.update(row["archive"] for row in json.loads((ROOT / immediate).read_bytes())["sources"].values())
     brief_inputs = "tests/fixtures/owner_daily_brief_inputs_source_transition_v1.json"
     paths.add(brief_inputs)
     paths.update(row["archive"] for row in json.loads((ROOT / brief_inputs).read_bytes())["sources"].values())
@@ -228,7 +232,7 @@ def test_capacity_changes_only_child_launch_control_and_preserves_all_historical
     base = "c19f72d794dccdeb34ecfe23a40e9ad7dbeef676"
     assert prior == _lf(subprocess.check_output(["git", "show", f"{base}:{CAPACITY_SOURCE}"], cwd=ROOT))
     before = ast.parse(prior.decode())
-    after = ast.parse(_launcher_prior_bytes(ROOT, CAPACITY_SOURCE, _lf((ROOT / CAPACITY_SOURCE).read_bytes())).decode())
+    after = ast.parse(_launcher_prior_bytes(ROOT, CAPACITY_SOURCE, _source_bytes_before_valuation_b_pdf_runtime(ROOT, CAPACITY_SOURCE)).decode())
     def without_launch(tree):
         tree.body = [node for node in tree.body if not (isinstance(node, ast.FunctionDef) and node.name == "_run_daily")]
         return ast.dump(tree, include_attributes=False)
@@ -257,7 +261,7 @@ def test_launcher_successor_preserves_every_workflow_body_and_historical_boundar
         archived = _lf((ROOT / row["archive"]).read_bytes())
         base = _lf(subprocess.check_output(["git", "show", f"{spec['base_commit']}:{relative}"], cwd=ROOT))
         assert archived == base
-        live = _lf((ROOT / relative).read_bytes())
+        live = _source_bytes_before_valuation_b_pdf_runtime(ROOT, relative)
         assert _launcher_prior_bytes(ROOT, relative, live) == base
         if relative == CAPACITY_SOURCE:
             pre_corrective = _lf((ROOT / "tests/fixtures/owner_daily_iid_runtime_memory_v1_sources/tools/run_owner_daily.py.txt").read_bytes())
@@ -275,6 +279,7 @@ def test_launcher_successor_preserves_every_workflow_body_and_historical_boundar
 def test_launcher_successor_rejects_tampering(tmp_path, tamper):
     _copy_boundary(tmp_path)
     source = tmp_path / CAPACITY_SOURCE
+    source.write_bytes(_source_bytes_before_valuation_b_pdf_runtime(ROOT, CAPACITY_SOURCE))
     if tamper == "live":
         source.write_bytes(source.read_bytes() + b"# tamper\n")
     elif tamper == "archive":
@@ -298,7 +303,7 @@ def test_pending_daily_commit_successor_refuses_tampering(tmp_path, tamper):
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / relative, target)
     source = tmp_path / 'tools/run_owner_daily.py'
-    live = source.read_bytes().replace(b'\r\n', b'\n')
+    live = _source_bytes_before_valuation_b_pdf_runtime(ROOT, 'tools/run_owner_daily.py')
     from tools.verify_retention_reader_transition import _core_ai_fast_path_prior_bytes, _publication_conclusion_prior_bytes
     publication = 'tests/fixtures/owner_daily_publication_conclusion_source_transition_v1.json'
     publication_spec = json.loads((ROOT / publication).read_bytes())
@@ -350,7 +355,7 @@ def test_core_ai_successor_leaves_daily_launch_guard_and_retention_bodies_unchan
     prior = _function_bodies((ROOT / spec['archive']).read_bytes().replace(b'\r\n', b'\n'))
     from tools.verify_retention_reader_transition import _tactical_shadow_prior_bytes
     live = _function_bodies(_tactical_shadow_prior_bytes(ROOT, 'tools/run_owner_daily.py',
-        (ROOT / 'tools/run_owner_daily.py').read_bytes().replace(b'\r\n', b'\n')))
+        _source_bytes_before_valuation_b_pdf_runtime(ROOT, 'tools/run_owner_daily.py')))
     assert set(CORE_AI_UNCHANGED_BODIES) <= set(prior)
     assert {name: live[name] for name in CORE_AI_UNCHANGED_BODIES} == {name: prior[name] for name in CORE_AI_UNCHANGED_BODIES}
     # Only the Owner orchestration and its argument parser changed; nothing was removed.
@@ -368,7 +373,7 @@ def test_core_ai_successor_refuses_tampering(tmp_path, tamper):
         shutil.copyfile(ROOT / relative, target)
     from tools.verify_retention_reader_transition import _tactical_shadow_prior_bytes
     live = _tactical_shadow_prior_bytes(ROOT, 'tools/run_owner_daily.py',
-        (ROOT / 'tools/run_owner_daily.py').read_bytes().replace(b'\r\n', b'\n'))
+        _source_bytes_before_valuation_b_pdf_runtime(ROOT, 'tools/run_owner_daily.py'))
     assert _core_ai_fast_path_prior_bytes(tmp_path, 'tools/run_owner_daily.py', live) == (
         ROOT / spec['archive']).read_bytes().replace(b'\r\n', b'\n')
     assert _core_ai_fast_path_prior_bytes(tmp_path, 'stocklookup.py', b'other') == b'other'

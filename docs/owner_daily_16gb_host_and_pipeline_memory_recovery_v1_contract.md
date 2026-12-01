@@ -505,3 +505,18 @@ No future IID growth or lower measured-peak threshold is inferred. Existing
 guarded whole-Daily evidence qualifies this ceiling model; bounded read-only
 M1 verification supplies additional exact retained-output parity, not another
 whole-Daily or five-stage benchmark claim. Owner alone launches Daily.
+
+## December 1 immediate measured corrective
+
+The first December-1 profile still refused the Owner's 9.188-GiB available RAM.
+The [immediate recovery](internal/DAILY_20261201_IMMEDIATE_RESOURCE_RECOVERY.md)
+uses the existing bounded Workspace header reader in the two runtime-coherence
+checks that need only identity/session metadata after full-file SHA checks.
+Every card is parsed, trailing data refuses, and the restage's preceding full
+Workspace content-identity validation, atomic promotion and rollback remain.
+The retained scale's new admission is **8.25 GiB physical / 10.25 GiB commit**
+only with an actually enforced **7-GiB aggregate Job**, unchanged 7-GiB process
+maximum and 1/2-GiB physical/commit runtime reserves. Its finite IID cap stays
+2,468,596,284 bytes. No future scale growth, feature disablement, weaker guard,
+or lower unmeasured stage peak is inferred. Bounded before/after evidence and
+conservative held-caller qualification are recorded in the linked incident.

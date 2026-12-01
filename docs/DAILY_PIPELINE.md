@@ -1,9 +1,10 @@
 # Stock Lookup — Canonical Daily Pipeline
 
-December 1 finite capacity recovery adds a conservative **9.25-GiB physical /
-10.25-GiB commit** envelope through the retained November-30 IID size. It keeps
-the strict 7/8-GiB Job guard and 1/2-GiB reserves; stage order and capability
-outputs are unchanged. [Qualification limits](owner_daily_host_preflight_contract.md).
+December 1 immediate recovery uses bounded runtime-coherence metadata reads and
+a **7-GiB aggregate Job / 7-GiB process maximum** through the retained November-30
+IID size. Its **8.25-GiB physical / 10.25-GiB commit** admission budget includes
+the unchanged Owner allowance and 1/2-GiB runtime reserves; stage order and all
+capabilities remain. [Qualification limits](owner_daily_host_preflight_contract.md).
 
 DEV external AI-web research is optional in the existing materialization and
 private handoff paths: a separate forward-broker family, reported bank KPI

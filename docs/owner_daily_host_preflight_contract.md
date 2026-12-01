@@ -42,6 +42,20 @@ source falls back to legacy. The strict runtime guard (7 GiB process / 8 GiB
 tree, 1/2 GiB physical/commit floors) is mandatory. Using the full tree ceiling
 budgets added workload without assuming unchanged old stage peaks. See
 [the recovery record](internal/DAILY_20261201_RESOURCE_REGRESSION_RECOVERY.md).
+
+**Immediate successor, same day:** the Owner's 9.188-GiB clean baseline still
+refused that 9.25-GiB profile. The measured runtime-coherence corrective removes
+two full Workspace text/graph loads. A separate exact-source receipt now admits
+the same finite IID scale at **8.25 GiB physical / 10.25 GiB commit**, conditional
+on a **strict 7-GiB aggregate Job**, also bounded at 7 GiB per process. The Owner
+launcher passes that qualified aggregate maximum to the existing kernel guard;
+it cannot launch an 8-GiB tree under the smaller budget. Physical is the full
+7-GiB maximum + 0.25-GiB Owner + the unchanged 1-GiB reserve. The 2-GiB runtime
+commit reserve stays intact. Missing/malformed new qualification retains the
+older 9.25-GiB profile; changed source or excess IID scale still refuses the
+lower budget. All capabilities remain enabled. This is bounded stage evidence
+and enforced conservative containment, not a new live-Daily acceptance. See
+[the immediate recovery record](internal/DAILY_20261201_IMMEDIATE_RESOURCE_RECOVERY.md).
 The unspecified 2.5–3.5 GiB physical band conservatively requires operator action.
 Unknown pagefile state, missing IID model input, or unqualified current-main
 provenance produces at least AMBER. Missing T0 is optional metadata and does not
