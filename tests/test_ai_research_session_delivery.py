@@ -827,3 +827,42 @@ def test_cockpit_carries_brief_market_context_verbatim_only_when_the_brief_has_i
     only_change = {**plain, "what_changed_today": {"market_participation_change": change}}
     assert "market_gated_entries" not in delivery.brief_market_context(only_change)
     assert delivery.brief_market_context(None) is None
+
+
+def test_discovery_projection_flags_ssi_structural_veto_without_mutating_membership():
+    from ai_research_session_delivery import _discovery_cohorts_with_veto, _analysis_scope
+    cohorts = {"EARLY_REVERSAL": {"count": 1, "tickers": ["SSI"]}}
+    integrated = {"records": {"SSI": {"tactical_phase": "BREAKDOWN", "decision_identity": "decision:ssi",
+                                      "counter_thesis": ["BEARISH_BOS_TRIGGER_FIRED"]}}}
+    projected = _discovery_cohorts_with_veto(cohorts, integrated)
+    scope = _analysis_scope({"research_cohorts": projected}, full_universe_record_count=1)
+    row = scope["deterministic_discovery_cohorts"]["EARLY_REVERSAL"]
+    assert row["tickers"] == ["SSI"]
+    assert row["structural_contradictions"]["SSI"]["coherent_constructive_setup"] is False
+    assert row["structural_contradictions"]["SSI"]["reason"] == "INTEGRATED_STRUCTURAL_VETO"
+    assert "structural_contradictions" not in cohorts["EARLY_REVERSAL"]
+    assert _discovery_cohorts_with_veto(cohorts, None)["EARLY_REVERSAL"]["contradiction_check_status"] == "INTEGRATED_LAYER_UNAVAILABLE"
+
+
+def test_composite_balance_sheet_direction_carries_lag_beside_state():
+    from ai_research_session_delivery import financial_research_composite
+    record = {"financial_composite_context": {"financial_composite_state": "FUNDAMENTALS_IMPROVING",
+        "evidence_basis": {"scope": "BALANCE_SHEET_ONLY", "observations": [{"completed_quarter_lag": 3}],
+                           "missing_income_components": ["QUALIFIED_COMPARABLE_REVENUE_AND_EARNINGS"]}}}
+    projected = financial_research_composite(record, truthfulness_labels=True)
+    assert projected["financial_composite_state"] == "FUNDAMENTALS_IMPROVING"
+    assert projected["evidence_basis_label"] == "BALANCE_SHEET_DIRECTION_ONLY"
+    assert projected["completed_quarter_lags"] == [3]
+    assert projected["missing_income_components"] == ["QUALIFIED_COMPARABLE_REVENUE_AND_EARNINGS"]
+
+
+def test_delivery_preserves_pe_window_and_inconsistency():
+    from ai_research_session_delivery import _valuation_methods_for_delivery
+    record = {"valuation_methods": {"P/E_TTM": {"method_id": "P/E_TTM", "value": 6.827,
+        "period_end": "2026-06-30", "earnings_window": {"end": "2026-06-30"},
+        "valuation_consistency": {"status": "INCONSISTENT", "coherent_pair": False},
+        "basis_alternatives": [{"period_end": "2026-09-30", "tier": "PROVIDER_RESEARCH"}]}}}
+    pe = _valuation_methods_for_delivery(record, source_session="2026-12-02")["P/E_TTM"]
+    assert pe["period_end"] == "2026-06-30"
+    assert pe["valuation_consistency"]["coherent_pair"] is False
+    assert pe["basis_alternatives"][0]["period_end"] == "2026-09-30"

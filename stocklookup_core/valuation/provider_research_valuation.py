@@ -106,7 +106,7 @@ def load_owner_rows(*, retained_root: Path | None = None, repo_root: Path | None
         if snapshot_dir is None and not folder.resolve().is_relative_to(retained_root.resolve()):
             raise ValueError("V_OWNER_SNAPSHOT_PATH_INVALID")
         observations, facts = verify_owner_snapshot(folder, pin)
-        from stocklookup_core.financial.vietstock_owner_export_import import _structured_unit, _SCOPE_TOKENS
+        from stocklookup_core.financial.vietstock_owner_export_import import _fold, _structured_unit, _SCOPE_TOKENS
         by_id = {r["observation_id"]: r for r in observations}
         mapping = {"parent_profit_after_tax_ttm": "attributable_net_income", "net_revenue_ttm": "revenue",
                    "profit_before_tax_ttm": "profit_before_tax", "operating_cash_flow_ttm": "operating_cash_flow",
@@ -130,6 +130,20 @@ def load_owner_rows(*, retained_root: Path | None = None, repo_root: Path | None
             ttm = fact["metric"].endswith("_ttm")
             start = date(year - 1, month + 1, 1) if month < 12 else date(year, 1, 1)
             fact_id = hashlib.sha256(json.dumps(fact, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+            vintages = []
+            for operand, clock in zip(operands, clocks):
+                assurance = {"kiem toan": "audited", "soat xet": "reviewed",
+                             "chua kiem toan": "unaudited"}.get(_fold(operand.get("audit_status")))
+                try:
+                    signed = datetime.strptime(operand["vendor_audit_sign_date"], "%d-%m-%Y").date()
+                except (KeyError, TypeError, ValueError):
+                    signed = None
+                vintage = {"reporting_period": f"{operand['period_year']}-{operand['period_kind']}",
+                           "assurance": assurance,
+                           "report_date": signed.isoformat() if signed and signed <= clock else None,
+                           "vendor_disclosure_date": clock.isoformat()}
+                if vintage not in vintages:
+                    vintages.append(vintage)
             result.append({"ticker": fact["ticker"], "canonical_metric": metric,
                 "reported_value": fact["value"], "source_status": "provider_reported", "lineage_complete": True,
                 "statement_scope": scope, "period_end": end.isoformat(),
@@ -140,6 +154,7 @@ def load_owner_rows(*, retained_root: Path | None = None, repo_root: Path | None
                 "knowledge_time_basis": "VENDOR_DATES_ONLY_NOT_PIT", "source_class": "V-OWNER",
                 "ttm_operand_provenance": fact["operands"] if ttm else None,
                 "owner_derivation_method": fact["method"],
+                "reporting_vintages": sorted(vintages, key=lambda v: json.dumps(v, sort_keys=True)),
                 "monetary_basis": {"currency": "VND", "normalized_unit": "VND", "native_scale": unit[0],
                     "multiplier_to_vnd": unit[1], "basis_status": basis.RESEARCH_CONTRACT_QUALIFIED,
                     "basis_source": "V_OWNER_EXPLICIT_EXPORT_HEADER"},
@@ -398,6 +413,11 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
                                   "scope_evidence": row.get("scope_evidence") or "RETAINED_FACT_STATEMENT_SCOPE"}],
             "knowledge_clock": row.get("knowledge_time_basis"),
             "method": row.get("owner_derivation_method"),
+            "reporting_vintages": row.get("reporting_vintages") or [{
+                "reporting_period": row.get("native_period_label") or row.get("reporting_period"),
+                "assurance": row.get("audit_or_review_status"), "report_date": row.get("report_date"),
+                "knowledge_available_at": observed.isoformat(),
+            }],
             "rights_grant_ids": [grant], "distribution_surface": surface,
             **{k: next(g[k] for g in rights["grants"] if g["grant_id"] == grant)
                for k in ("rights_verification", "attribution")}}, None
@@ -546,6 +566,7 @@ def derive_parent_ttm(rows: Sequence[Mapping[str, Any]], *, entity: str, session
                         "observation_age_days": max(value["freshness"]["observation_age_days"],
                                                     prev["freshness"]["observation_age_days"])}
                     part["source_fact_refs"] = value["source_fact_refs"] + prev["source_fact_refs"]
+                    part["reporting_vintages"] = value["reporting_vintages"] + prev["reporting_vintages"]
                     part["quarter_vintages"].append({"quarter": prev["reporting_period"],
                         "vintage": prev["freshness"]["knowledge_available_at"],
                         "vintage_basis": "RETAINED_ACQUISITION_RECORD", "role": "YTD_SUBTRACTION_OPERAND",
@@ -576,6 +597,7 @@ def derive_parent_ttm(rows: Sequence[Mapping[str, Any]], *, entity: str, session
         result.update(value=total, period_start=parts[0]["period_start"], period_semantics="TTM",
             method=TTM_METHOD, quarters_used=[v["reporting_period"] for v in parts],
             quarter_vintages=[vintage for v in parts for vintage in v["quarter_vintages"]],
+            reporting_vintages=[vintage for v in parts for vintage in v["reporting_vintages"]],
             restatement_resolution="LATEST_RETAINED_ACQUISITION_VINTAGE_PER_QUARTER",
             corporate_action_basis="TOTAL_PARENT_PROFIT_NO_PER_SHARE_BACK_ADJUSTMENT_CURRENT_SHARE_GATE_REQUIRED",
             source_fact_refs=[ref for v in parts for ref in v["source_fact_refs"]],
@@ -656,7 +678,8 @@ def weighted_average_ttm(rows, ttm, *, session, rights, surface):
 def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Mapping[str, Any]],
              share: Mapping[str, Any], market_cap: Mapping[str, Any],
              rights: Mapping[str, Any], surface: str = "LOCAL",
-             semantic_basis_verdict: Mapping[str, Any] | None = None) -> dict[str, dict]:
+             semantic_basis_verdict: Mapping[str, Any] | None = None,
+             pe_ttm_evidence: dict | None = None) -> dict[str, dict]:
     """Compute only compatible fields; denied amounts never leave this boundary."""
     candidates = [r for r in rows if r.get("ticker") == ticker]
     if semantic_basis_verdict is not None:
@@ -811,6 +834,19 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
     emit("P/E", [annual], "current_market_cap / reported_annual_parent_profit", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
     pe_ttm = emit("P/E_TTM", [ttm], "current_market_cap / sum_4_standalone_quarter_parent_profit", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
     pe_ttm["eps_basis"] = "EPS_TTM_PROXY_CURRENT_SHARES"
+    if pe_ttm_evidence is not None and pe_ttm["status"] == "RESEARCH_USABLE":
+        from stocklookup_core.valuation.current_valuation_denominator_integrity import PE_TTM_QUALITY_FIELDS
+        parent = ttm[0]
+        provider = parent["provider"]
+        evidence_id = "D3_V_OWNER" if provider == "VietstockOwner" else "D3_" + provider
+        pe_ttm_evidence[evidence_id] = {
+            "method": pe_ttm, "profit": {**parent, "earnings_line": "PARENT_ATTRIBUTABLE",
+                "restatement_resolution": parent.get("restatement_resolution") or
+                    ("VENDOR_CONFLICTS_BLOCKED_AT_IMPORT" if provider == "VietstockOwner" else None)},
+            "quality_rows": {field: [part for part in qualified.get(field, ()) if part["provider"] == provider]
+                             for field in PE_TTM_QUALITY_FIELDS},
+            "weighted_average": weighted[0],
+        }
     emit("P/E_REPORTED_PERIOD", [profit], "current_market_cap / reported_parent_profit_NOT_ANNUALIZED", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
     emit("P/B", [equity], "current_market_cap / reported_equity", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
     for name, rev in (("P/S", pick({"revenue"}, {"ANNUAL"})), ("P/S_TTM", pick({"revenue"}, {"TTM"})), ("P/S_REPORTED_PERIOD", revenue)):
@@ -871,6 +907,12 @@ def apply(methods: dict, **kwargs) -> None:
         owner_supersedes = (candidate.get("provider") == "VietstockOwner"
                             and existing.get("tier") == TIER and existing.get("provider") != "VietstockOwner")
         if existing.get("status") in {"READY", "RESEARCH_USABLE", "PE_NOT_MEANINGFUL", "NOT_APPLICABLE"} and not sector_ttm and not owner_supersedes:
+            if (name == "P/E_TTM" and candidate.get("status") == "RESEARCH_USABLE"
+                    and (kwargs.get("session") or "") >= "2026-12-02"):
+                existing["basis_alternatives"] = [{k: candidate.get(k) for k in (
+                    "method_id", "value", "tier", "provider", "period_start", "period_end",
+                    "period_basis", "share_basis", "share_basis_date", "rights_grant_ids") }]
+                existing["precedence_note"] = "TIER_PRECEDENCE_PRESERVED_COMPARE_WINDOWS_NO_NEW_WINNER"
             continue
         if (kwargs.get("entity") in {"corporate", *FINANCIAL}
                 and "ENTITY_CLASS_UNRESOLVED" in (existing.get("blocker_reason_codes") or [])):
@@ -954,7 +996,13 @@ def public_method(item: Mapping[str, Any], method_id: str = "", *, rights=None) 
         and (g.get("surfaces") or {}).get(PUBLIC_SURFACE) == "ALLOWED"
         for g in rights.get("price_input_grants") or [])
     if official and (not price_dependent or allowed_price):
-        return dict(item)
+        result = dict(item)
+        # A different provider lane cannot inherit this method's public grant.
+        result.pop("basis_alternatives", None)
+        if isinstance(result.get("valuation_consistency"), Mapping):
+            result["valuation_consistency"] = {k: result["valuation_consistency"][k]
+                for k in ("status", "coherent_pair", "reason_codes") if k in result["valuation_consistency"]}
+        return result
     reason = ("PUBLIC_PROVIDER_DERIVED_NUMBERS_STATUS_ONLY" if provider else
               "PUBLIC_PRICE_INPUT_DISTRIBUTION_RIGHTS_UNVERIFIED" if official else
               "PUBLIC_LEGACY_VALUATION_OR_PRICE_INPUT_RIGHTS_UNVERIFIED")
@@ -975,6 +1023,9 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
     rights = load_rights() if rights is None else rights
     if surface not in PRIVATE_SURFACES | {PUBLIC_SURFACE}:
         raise ValueError("UNKNOWN_DISTRIBUTION_SURFACE")
+    if isinstance(payload, Mapping) and payload.get("contract_version") == "pe_ttm_basis_and_earnings_quality/v1":
+        from stocklookup_core.valuation.current_valuation_denominator_integrity import project_pe_ttm_context
+        return project_pe_ttm_context(payload, surface=surface, rights=rights)
     if isinstance(payload, Mapping) and payload.get("tier") == "AI_WEB_RESEARCH_UNVERIFIED" and surface == PUBLIC_SURFACE:
         return {"tier": "AI_WEB_RESEARCH_UNVERIFIED", "PUBLIC": "DENY",
                 "status": "WITHHELD", "distribution_status": "STATUS_ONLY"}

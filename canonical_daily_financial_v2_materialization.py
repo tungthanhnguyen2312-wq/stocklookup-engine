@@ -95,9 +95,10 @@ def _load_dual_reader_ttm_research_overlay(*, repo_root: Path, decision_session:
             if result["state"] != "ADMITTED":
                 raise dual.DualReaderTtmIntegrityError("OPERAND_REJECTED:" + ",".join(result["reason_codes"]))
         # No partially verified result survives an integrity failure anywhere in this branch.
-        features, caveats = {}, {}
+        features, caveats, admitted = {}, {}, {}
         for ticker in state["tickers"]:
             ticker_rows = [r for r in retained if r["ticker"] == ticker]
+            admitted[ticker] = ticker_rows
             features[ticker] = official_h1_ttm_features(rows=ticker_rows, ticker=ticker,
                 cutoff=cutoff, evidence_root=evidence_root, current_year=int(decision_session[:4]))
             for feature in features[ticker].values():
@@ -117,7 +118,7 @@ def _load_dual_reader_ttm_research_overlay(*, repo_root: Path, decision_session:
                 feature.update(evidence_tier=dual.EVIDENCE_TIER, ttm_operand_provenance=provenance,
                     research_caveats=bound, compatibility_class=dual.RESEARCH_ONLY_COMPATIBILITY_CLASS)
             caveats[ticker] = dual.bind_sha_caveats(ticker=ticker, operands=ticker_rows, config=config, cutoff=cutoff)
-        state.update(features_by_ticker=features, caveats_by_ticker=caveats)
+        state.update(features_by_ticker=features, caveats_by_ticker=caveats, admitted_rows_by_ticker=admitted)
         return state
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         state.update(state="INTEGRITY_BLOCKED", reason="DUAL_READER_TTM_RESEARCH_INTEGRITY_BLOCKED:" + str(exc),
@@ -361,6 +362,7 @@ def build_evaluated_valuation_artifact(
     decision_session: str | None = None,
     vietstock_owner_retained_root: Path | None = None,
     official_financial_facts: Sequence[Mapping[str, Any]] | None = None,
+    official_evidence_root: Path | None = None,
     include_metric_research: bool = False,
     divergence_financial_materialization: Mapping[str, Any] | None = None,
     divergence_industry_by_ticker: Mapping[str, str] | None = None,
@@ -419,7 +421,8 @@ def build_evaluated_valuation_artifact(
         official_overlay_eligibility = "OFFICIAL_OVERLAY_MALFORMED_INELIGIBLE"
     research = _load_dual_reader_ttm_research_overlay(repo_root=Path(__file__).resolve().parent,
         decision_session=decision_session or (calculation_readiness_context or {}).get("decision_session"),
-        product_tickers=product_tickers, official_financial_facts=official_financial_facts)
+        product_tickers=product_tickers, official_financial_facts=official_financial_facts,
+        **({"evidence_root": official_evidence_root} if official_evidence_root is not None else {}))
     if research["state"] != "OFF":
         import logging
         logging.getLogger(__name__).warning("dual_reader_ttm_research state=%s reason=%s",
@@ -436,6 +439,7 @@ def build_evaluated_valuation_artifact(
             engine_records[ticker] = {**record, "features": merged}
     from stocklookup_core.valuation import provider_research_valuation as provider_valuation
     provider_rights = provider_valuation.load_rights()
+    from reviewed_interim_canonical_ingress import earnings_component_is_admitted
     rows = {
         ticker: valuation_context.evaluate_ticker_valuation(
             ticker=ticker, feature_record=None,
@@ -452,6 +456,8 @@ def build_evaluated_valuation_artifact(
             official_financial_facts=official_financial_facts,
             provider_financial_rows=provider_rows_by_ticker.get(ticker, ()),
             provider_valuation_rights=provider_rights,
+            include_pe_ttm_context=True, official_quality_evidence_root=official_evidence_root,
+            official_quality_component_admitter=earnings_component_is_admitted,
             **({"dual_reader_research_state": research} if research["state"] != "OFF" else {}),
         )
         for ticker in product_tickers

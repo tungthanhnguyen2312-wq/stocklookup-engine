@@ -170,6 +170,79 @@ PIT/execution authority or any runtime launch condition.
 Local implementation and retained-input coverage evidence:
 [2026-11-24 acceptance](internal/PARENT_ATTRIBUTABLE_HEADLINE_PE_20261124.md).
 
+## Earnings quality and valuation basis — 2026-11-30
+
+K6 adds `pe_ttm_basis_and_earnings_quality/v1` beside usable P/E TTM methods.
+It describes each admitted denominator's window, parent/total attribution,
+statement scope, filing vintage, retained knowledge clock, share and market-cap
+basis, price session and source fact references. Pairwise `basis_differences`
+select no preferred source. Earnings/share gaps use the symmetric percentage
+`200 * abs(a-b) / (a+b)` for positive, compatible operands. Both valuation
+methods consume the same K2 market-cap/share input; a zero share gap describes
+that shared operand and does not validate the provider's separately published EPS.
+
+Matched admitted operands support CFO/net-profit TTM (with the chosen total or
+parent PAT line stated), `(PAT-CFO)/mean(beginning,end total assets)`, and
+receivables growth minus revenue growth in percentage points. Scope, currency,
+units, exact windows and applicable filing vintages must agree. Missing,
+conflicting, nonfinite or invalid operands yield `UNAVAILABLE`, never zero.
+For admitted gain lines, a positive amount strictly greater than 10% of absolute
+matched parent PAT sets `NON_RECURRING_CANDIDATE`. The flag screens retained
+lines only; it is not a tax/NCI adjustment, proof of nonrecurrence, or a complete
+earnings decomposition. A cash-flow reconciliation adjustment alone does not
+prove a provision reversal. Share flags require qualified dated outstanding
+evidence; a weighted-average/outstanding gap is flagged strictly above 2%.
+
+Cycle position, accounting-policy changes, restatement consistency and recurring
+earnings remain explicitly `UNKNOWN` without admitted note-level evidence.
+Pinned filing operands resolve input identity only. No normalized earnings,
+cheapness verdict, target price, source promotion or historical PIT eligibility
+is created. Research-candidate Web reports do not supply numerical authority.
+
+The session-coherent private AI handoff retains grant-checked derived context.
+Public projection receives availability status only. Existing D3/V-OWNER rights
+continue to apply independently to each method. Capacity changes are an appended
+compatibility corrective after PR #313, not a new Daily measurement or release.
+Retained replay and limits: [implementation evidence](internal/EARNINGS_QUALITY_LAYER_20261130.md).
+
+## Cross-metric truthfulness
+
+For newly built sessions from 2026-12-02, P/E TTM carries `earnings_window`
+(start/end and retained input periods), `period_end` when proven, and a headline
+label naming its end. Missing exact period evidence is explicitly UNAVAILABLE;
+a bare `TTM_SUM` does not establish a coherent earnings window. Sealed earlier
+sessions retain their original delivery bytes. The optional earnings-quality
+comparison continues to describe each admitted denominator separately.
+
+`valuation_consistency` binds the selected reported P/E, current-share EPS TTM
+proxy, same-session close, market cap and retained share operand. Both positive
+arithmetic identities must agree within **1% relative to the retained price/cap
+identity**: `abs(PE*EPS/price - 1)` and `abs(cap/(price*shares) - 1)`.
+The tolerance accommodates display rounding only, with no authority effect.
+TTM window differences, scope differences, share-basis differences or arithmetic
+failures yield INCONSISTENT with reasons and `coherent_pair=false`. Missing
+operands, explicit windows, share units or same-session price yield NOT_CHECKABLE
+unless a known inconsistency already exists. Weighted-average EPS is a separate
+basis and never substituted into the current-share identity.
+
+Tier precedence and reported values stay unchanged. A retained higher-tier P/E
+may be older than the provider candidate. `basis_alternatives` exposes the
+provider window/value/tier and `HEADLINE_TTM_WINDOW_OLDER_THAN_PROVIDER_CANDIDATE`
+labels the conflict; freshness does not invent an authority winner. Private
+handoff preserves these fields; public numeric distribution rules still apply.
+
+Only admitted compatible quality operands can set `NON_RECURRING_CANDIDATE`.
+HPG/PAN/POW note-level research leads instead emit
+`non_recurring_research_candidate` with the supplying task/source pointer and
+`RESEARCH_CANDIDATE_NOT_ADMITTED`. These are leads to inspect, not verified note
+facts. Reported P/E remains intact; `normalized_pe` is UNAVAILABLE without an
+admitted tax/NCI adjustment bridge. No candidate amount enters a calculation.
+
+Existing C4/C3 work also projects discovery structural contradictions and places
+`BALANCE_SHEET_DIRECTION_ONLY`, quarter lags and missing income components beside
+financial composite states in new private AI deliveries. This changes no signal
+threshold, voting state or investment authority.
+
 ## Original current-state lane
 
 Schema/method version: `1.0.0` / `current_state_relative_valuation_v1_current_price_x_official_current_shares`.

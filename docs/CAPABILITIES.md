@@ -8,6 +8,12 @@ integration remain pending. [Contract](external_research_observations_contract.m
 [Historical pairing](official_prior_period_pairing_daily_frozen_source_transition_v1_contract.md):
 local Daily integration/card validation; non-voting, gate/authority unchanged.
 
+C4/C3 valuation truthfulness (2 December DEV, HL review pending): P/E/EPS
+window and price/cap/share consistency diagnostics, candidate-only one-off
+warnings with normalized P/E unavailable, structural discovery contradiction
+flags and balance-sheet direction/lag labels. Private new-session delivery only;
+no new numerical authority or Daily measurement. [Contract](current_state_relative_valuation_contract.md#cross-metric-truthfulness).
+
 Navigation; no scores. [Facts](ACTIVE_STATE.md), [authority](AUTHORITY.md), [run order](DAILY_PIPELINE.md).
 
 Local PR167 [comparison](integrated_investment_opportunity_comparison_v1_contract.md)/[discovery](thesis_opportunity_discovery_v1_contract.md): ratio, divergence and trajectory research;
@@ -195,6 +201,11 @@ Phase C (2026-10-06): record-wise IID hashing, borrowed binding leaves, bounded 
 HPG audited capital note: 1 dated common-outstanding observation (context only until continuity qualifies); listed/provider counts cannot prove common continuity; completed sessions immutable ([share contract](hpg_common_share_evidence_contract.md)).
 
 ### 13a. Relative valuation (current state)
+- Earnings Quality/Basis is implemented locally in DEV: K6/private handoff expose
+  admitted TTM basis comparisons and compatible cash/accrual/gain/share diagnostics;
+  public projection is status-only. Cycle, policies, restatement consistency and
+  recurring earnings stay UNKNOWN without evidence. Validation/release status:
+  [lane evidence](internal/EARNINGS_QUALITY_LAYER_20261130.md).
 - Owner Decision 1 parent-profit headline policy is released; code-60 remains supplementary.
   Measured P/E coverage 2026-11-27: 0/1,683. Production `40789bde` has Valuation B ON
   for POW/NVL/HAH research P/E TTM (D4, 2026-11-29); activation is not a fresh coverage count.

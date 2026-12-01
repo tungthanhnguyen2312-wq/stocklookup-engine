@@ -557,6 +557,7 @@ def run_session_operation(
     daily_integrated_decision_brief: Mapping[str, Any] | None = None,
     daily_integrated_decision_brief_builder: Callable[[Mapping[str, Any]], Mapping[str, Any]] | None = None,
     protect_delivery: bool = False,
+    evaluated_valuation: Mapping[str, Any] | None = None,
 ) -> tuple[dict[str, Any], Path]:
     """Build, Consumer-validate, and immutably materialize one exact operation.
 
@@ -589,6 +590,18 @@ def run_session_operation(
         integrated_investment_decision_product=integrated_investment_decision_product,
         daily_integrated_decision_brief=daily_integrated_decision_brief,
     )
+    if evaluated_valuation is not None:
+        from stocklookup_core.valuation.current_valuation_denominator_integrity import PE_TTM_CONTEXT_MEMBER, pe_ttm_handoff_context
+        context = pe_ttm_handoff_context(evaluated_valuation, raw_valuation=inputs.get("valuation"), session=session)
+        if context is not None:
+            operation[PE_TTM_CONTEXT_MEMBER] = context
+            manifest = operation["manifest"]
+            manifest["input_artifacts"]["current_research_valuation_context"] = {
+                "artifact_identity": context["source_evaluated_valuation_identity"],
+                "contract_version": evaluated_valuation["contract_version"],
+                "session": session, "freshness_state": "CURRENT_SESSION_COHERENT",
+            }
+            manifest["operation_identity"] = _identity(manifest)
     if daily_integrated_decision_brief is None and daily_integrated_decision_brief_builder is not None:
         generated_brief = daily_integrated_decision_brief_builder(operation)
         if not isinstance(generated_brief, Mapping):

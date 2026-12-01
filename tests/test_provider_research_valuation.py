@@ -791,3 +791,49 @@ def test_ttm_knowledge_clock_compares_instants_across_offsets():
     parents = [r for r in args["rows"] if r["canonical_metric"] in d3.PARENT]
     parents[0]["knowledge_available_at"] = "2026-01-01T04:00:00+00:00"
     assert d3.evaluate(**args)["P/E_TTM"]["freshness"]["knowledge_available_at"] == "2026-01-01T04:00:00+00:00"
+
+
+def test_new_session_preserves_authority_but_exposes_newer_provider_window(monkeypatch):
+    candidate = {"status": "RESEARCH_USABLE", "value": 13250 / 2283.1468079945357,
+        "period_start": "2025-10-01", "period_end": "2026-09-30", "tier": "PROVIDER_RESEARCH",
+        "provider": "VietstockOwner", "method_id": "P/E_TTM"}
+    monkeypatch.setattr(d3, "evaluate", lambda **kwargs: {"P/E_TTM": candidate})
+    headline = {"status": "RESEARCH_USABLE", "value": 6.827,
+                "period_end": "2026-06-30", "evidence_tier": "DUAL_READER_REVIEWED_TRANSCRIPTION"}
+    methods = {"P/E_TTM": headline}
+    d3.apply(methods, rows=[], session="2026-12-02", entity="corporate")
+    assert methods["P/E_TTM"] is headline
+    assert headline["value"] == 6.827
+    assert headline["evidence_tier"] == "DUAL_READER_REVIEWED_TRANSCRIPTION"
+    assert headline["basis_alternatives"][0]["period_end"] == "2026-09-30"
+    assert headline["precedence_note"] == "TIER_PRECEDENCE_PRESERVED_COMPARE_WINDOWS_NO_NEW_WINNER"
+
+
+def test_new_session_evaluation_emits_window_and_uncheckable_pair_without_price():
+    args = ttm_case(weighted=True)
+    args["session"] = "2026-12-02"
+    row = owner.evaluate_ticker_valuation(ticker="TEST", feature_record=None,
+        valuation_record={"entity_class": "corporate", "share_basis_input": args["share"],
+                          "metrics": {"market_cap": args["market_cap"]}},
+        decision_session=args["session"], provider_financial_rows=args["rows"], provider_valuation_rights=args["rights"])
+    pe = row["methods"]["P/E_TTM"]
+    assert pe["period_end"]
+    assert pe["earnings_window"]["end"] == pe["period_end"]
+    assert pe["valuation_consistency"]["coherent_pair"] is False
+    assert "SAME_SESSION_PRICE_UNAVAILABLE" in pe["valuation_consistency"]["reason_codes"]
+
+
+def test_provider_alternative_does_not_inherit_official_public_grant():
+    item = {"tier": "QUALIFIED_OFFICIAL", "value": 6.827,
+        "price_input": {"provider": "DNSE", "source_sha256": "a" * 64},
+        "basis_alternatives": [{"tier": "PROVIDER_RESEARCH", "value": 5.8}],
+        "valuation_consistency": {"status": "INCONSISTENT", "coherent_pair": False,
+                                  "pe_times_eps_price_relative_gap": .17}}
+    rights = {"price_input_grants": [{"status": "REVIEWED_ALLOWED", "provider": "DNSE",
+        "source_sha256": "a" * 64, "terms_evidence_ref": "fixture", "grant_id": "price-fixture",
+        "surfaces": {"PUBLIC_DASHBOARD": "ALLOWED"}}]}
+    public = d3.public_method(item, "P/E_TTM", rights=rights)
+    assert public["value"] == 6.827
+    assert "basis_alternatives" not in public
+    assert public["valuation_consistency"] == {"status": "INCONSISTENT", "coherent_pair": False}
+    assert item["basis_alternatives"][0]["value"] == 5.8

@@ -911,7 +911,10 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
                               denominator_observations: Sequence[Mapping[str, Any]] | None = None,
                               dual_reader_research_state: Mapping[str, Any] | None = None,
                               provider_financial_rows: Sequence[Mapping[str, Any]] | None = None,
-                              provider_valuation_rights: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                              provider_valuation_rights: Mapping[str, Any] | None = None,
+                              include_pe_ttm_context: bool = False,
+                              official_quality_evidence_root=None,
+                              official_quality_component_admitter=None) -> dict[str, Any]:
     entity, entity_detail = _entity(feature_record, valuation_record, entity_applicability)
     share = (valuation_record or {}).get("share_basis_input") or {}
     share_class = share_basis_class(share)
@@ -1004,13 +1007,39 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
         _apply_dual_reader_research_gates(methods, ticker=ticker, share=share,
             valuation_record=valuation_record or {}, financial_analysis_record=financial_analysis_record or {},
             research=dual_reader_research_state, decision_session=decision_session)
+    pe_ttm_evidence = None
+    if decision_session and (include_pe_ttm_context or decision_session >= "2026-12-02"):
+        pe_ttm_evidence = _pe_ttm_context_inputs(
+            method=methods[PE_TTM], ttm=ttm_ni, ticker=ticker, entity=entity,
+            feature_record=financial_analysis_record, valuation_record=valuation_record or {},
+            share=share, market_cap=market_cap, share_class=share_class,
+            research=dual_reader_research_state or {}, session=decision_session)
     # D3 is a valuation-local fallback after official/D2 gates, never a V2 engine input.
     # Empty or omitted input preserves older caller shapes and identities exactly.
     if provider_financial_rows:
         provider_valuation.apply(methods, ticker=ticker, entity=entity, session=decision_session,
             rows=provider_financial_rows, share=share, market_cap=market_cap,
             rights=provider_valuation_rights if provider_valuation_rights is not None else provider_valuation.load_rights(),
-            semantic_basis_verdict=monetary_basis_verdict)
+            semantic_basis_verdict=monetary_basis_verdict, pe_ttm_evidence=pe_ttm_evidence)
+    pe_ttm_context = {}
+    if pe_ttm_evidence and include_pe_ttm_context:
+        from stocklookup_core.valuation import current_valuation_denominator_integrity as quality
+        admitted_dual = (dual_reader_research_state or {}).get("admitted_rows_by_ticker", {}).get(ticker, ())
+        official_rows = list(admitted_dual)
+        if any(candidate["profit"].get("operands") for candidate in pe_ttm_evidence.values()):
+            official_rows.extend(quality.admit_official_quality_rows(
+                (row for row in official_financial_facts or () if row.get("ticker") == ticker),
+                cutoff=f"{decision_session}T15:00:00+07:00", evidence_root=official_quality_evidence_root,
+                component_is_admitted=official_quality_component_admitter))
+        context = quality.build_pe_ttm_context(pe_ttm_evidence, ticker=ticker, session=decision_session,
+            share=share, price=(valuation_record or {}).get("price_input") or {}, market_cap=market_cap,
+            official_rows=official_rows)
+        if context is not None:
+            pe_ttm_context[quality.PE_TTM_CONTEXT_MEMBER] = context
+    from stocklookup_core.valuation.current_valuation_denominator_integrity import bind_valuation_consistency
+    if decision_session and decision_session >= "2026-12-02":
+        bind_valuation_consistency(methods, candidates=pe_ttm_evidence, share=share,
+            price=(valuation_record or {}).get("price_input") or {}, market_cap=market_cap, session=decision_session, ticker=ticker)
     readiness_reconciliation = _calculation_readiness_reconciliation(methods, calculation_readiness_record)
     from stocklookup_core.valuation.current_valuation_denominator_integrity import diagnose_methods
     denominator_integrity = diagnose_methods(_denominator_integrity_observations(
@@ -1041,6 +1070,7 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
             valuation_record["intrinsic_scenario_valuation"], ticker=ticker, session=decision_session)
     return {
         **intrinsic_projection,
+        **pe_ttm_context,
         "ticker": ticker, "entity_class": entity, "entity_applicability": entity_detail, "share_basis": share_class,
         "share_authority": share.get("authority"), "share_status": share.get("status"),
         "share_concept": share.get("share_concept"),
@@ -1078,6 +1108,38 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
 #: value stays usable (FINANCIAL_V2_ANALYSIS_INPUT_INTEGRITY_V1).
 UNPROVEN_STATEMENT_SCOPES = frozenset({None, "", "unknown", "UNKNOWN"})
 SCOPE_NOT_PEER_COMPARABLE = "STATEMENT_SCOPE_UNKNOWN_NOT_PEER_COMPARABLE"
+
+
+def _pe_ttm_context_inputs(*, method, ttm, ticker, entity, feature_record, valuation_record,
+                           share, market_cap, share_class, research, session):
+    from stocklookup_core.valuation import current_valuation_denominator_integrity as quality
+
+    admitted = research.get("admitted_rows_by_ticker", {}).get(ticker, ())
+    features = (feature_record or {}).get("features") or {}
+    result = {}
+    if method["status"] == "RESEARCH_USABLE" and provider_valuation.numeric(method.get("value")):
+        valuation_b = method.get("evidence_tier") == dual.EVIDENCE_TIER
+        feature = (features.get(ttm.get("ttm_feature_id")) or {}
+                   if ttm.get("ttm_input_source") != "OLD_TTM_FALLBACK_SELECTED" else {})
+        profit = quality.ttm_profit({**ttm, "earnings_attribution": method["earnings_attribution"]}, feature,
+                                    admitted_parent_rows=admitted)
+        result["D4_VALUATION_B" if valuation_b else "RETAINED_TTM"] = {"method": method, "profit": profit}
+    # A READY ordinary feature can suppress the overlay in the headline path.
+    # Evaluate that already-admitted alternative using its original method gates.
+    dual_features = research.get("features_by_ticker", {}).get(ticker, {})
+    dual_profit = dual_features.get("attributable_net_income_ttm") or {}
+    if "D4_VALUATION_B" not in result and dual_profit.get("fitness") == "READY" and research.get("state") == "ON":
+        dual_record = {"features": dual_features}
+        operand = _qualified_ttm("attributable_net_income_ttm", dual_record, None)
+        alternatives = {PE_TTM: _ttm_method(method_id=PE_TTM, metric="attributable_net_income_ttm_sum",
+                        ttm=operand, market_cap=market_cap, share_class=share_class, entity=entity, earnings_state=None)}
+        _apply_dual_reader_research_gates(alternatives, ticker=ticker, share=share, valuation_record=valuation_record,
+                                        financial_analysis_record=dual_record, research=research, decision_session=session)
+        alternate = alternatives[PE_TTM]
+        if alternate["status"] == "RESEARCH_USABLE" and provider_valuation.numeric(alternate.get("value")):
+            profit = quality.ttm_profit(operand, dual_profit, admitted_parent_rows=admitted)
+            result["D4_VALUATION_B"] = {"method": alternate, "profit": profit}
+    return result
 
 
 def _scope_blocks_peers(method: Mapping[str, Any]) -> bool:

@@ -550,6 +550,7 @@ def run_daily_producer(
             integrated_investment_decision_product=integrated_investment_decision_product,
             daily_integrated_decision_brief=daily_integrated_decision_brief,
             daily_integrated_decision_brief_builder=daily_integrated_decision_brief_builder,
+            **({"evaluated_valuation": evaluated_valuation} if evaluated_valuation is not None else {}),
             **({"protect_delivery": True} if reuse_immutable_delivery else {}),
         )
     except ValueError as exc:

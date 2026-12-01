@@ -17,6 +17,8 @@ GIB = preflight.GIB
 
 
 def _before_daily_immediate_resource(receipt):
+    if "earnings_quality_corrective" in receipt:
+        receipt, _ = _before_earnings_quality(receipt)
     prior = copy.deepcopy(receipt)
     corrective = prior.pop("daily_immediate_resource_corrective", None)
     if corrective:
@@ -25,6 +27,7 @@ def _before_daily_immediate_resource(receipt):
 
 
 def _before_daily_immediate_resource_raw(raw):
+    raw = _before_earnings_quality_raw(raw)
     receipt = json.loads(raw)
     if "daily_immediate_resource_corrective" not in receipt:
         return raw
@@ -154,10 +157,72 @@ def _before_daily_resource_recovery_raw(raw):
     assert json.loads(peeled) == _before_daily_resource_recovery(receipt)
     return peeled
 
+def _before_earnings_quality(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop("earnings_quality_corrective")
+    prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
+    return prior, corrective
+
+
+def _before_earnings_quality_raw(raw):
+    receipt = json.loads(raw)
+    if "earnings_quality_corrective" not in receipt:
+        return raw
+    prior, corrective = _before_earnings_quality(receipt)
+    assert list(receipt)[-1] == "earnings_quality_corrective"
+    eol = b"\r\n" if b"\r\n" in raw else b"\n"
+    marker = b"," + eol + b'  "earnings_quality_corrective": '
+    assert raw.count(marker) == 1
+    peeled = raw[:raw.index(marker)] + eol + b"}" + eol
+    for path, digest in corrective["prior_source_sha256_lf"].items():
+        active_pin = eol + f'    "{path}": "{corrective["active_source_sha256_lf"][path]}"'.encode("ascii")
+        prior_pin = eol + f'    "{path}": "{digest}"'.encode("ascii")
+        assert peeled.count(active_pin) == 1
+        peeled = peeled.replace(active_pin, prior_pin, 1)
+    assert json.loads(peeled) == prior
+    return peeled
+
+
+def test_earnings_quality_capacity_preserves_exact_predecessor_and_rejects_tamper(tmp_path):
+    from tools import verify_retention_reader_transition as transition
+
+    root = preflight.ROOT
+    raw = (root / "config/owner_daily_capacity_qualification.json").read_bytes()
+    prior_bytes = subprocess.check_output([
+        "git", "show", "707ec26f:config/owner_daily_capacity_qualification.json"], cwd=root)
+    assert _before_earnings_quality_raw(raw).replace(b"\r\n", b"\n") == prior_bytes.replace(b"\r\n", b"\n")
+    receipt = json.loads(raw)
+    corrective = receipt["earnings_quality_corrective"]
+    spec = transition._earnings_quality_spec(root)
+    assert corrective["predecessor_corrective"] == "daily_immediate_resource_corrective"
+    assert corrective["new_capacity_measurement"] is corrective["whole_daily_requalification"] is False
+    assert corrective["release_authority"] == "NOT_GRANTED"
+    assert preflight.capacity_qualification(root)["source_matches"] is True
+    target = tmp_path / transition.EARNINGS_QUALITY_MANIFEST
+    target.parent.mkdir(parents=True)
+    target.write_text(json.dumps(spec), encoding="utf-8")
+    for path in transition.EARNINGS_QUALITY_SOURCES:
+        row = spec["sources"][path]
+        old = subprocess.check_output(["git", "show", f"707ec26f:{path}"], cwd=root).replace(b"\r\n", b"\n")
+        live = (root / path).read_bytes().replace(b"\r\n", b"\n")
+        assert receipt["source_sha256"][path] == hashlib.sha256(live).hexdigest() == row["active_sha256_lf"]
+        assert corrective["prior_source_sha256_lf"][path] == hashlib.sha256(old).hexdigest() == row["prior_sha256_lf"]
+        archive = tmp_path / row["archive"]
+        archive.parent.mkdir(parents=True, exist_ok=True)
+        archive.write_bytes(old)
+        assert transition._earnings_quality_prior_bytes(tmp_path, path, live) == old
+        with pytest.raises(ValueError, match="EARNINGS_QUALITY_SOURCE_TRANSITION_BINDING_INVALID"):
+            transition._earnings_quality_prior_bytes(tmp_path, path, live + b"# tamper")
+        archive.write_bytes(old + b"# tamper")
+        with pytest.raises(ValueError, match="EARNINGS_QUALITY_SOURCE_TRANSITION_BINDING_INVALID"):
+            transition._earnings_quality_prior_bytes(tmp_path, path, live)
+
 
 def _before_valuation_b_pdf_runtime(receipt):
     receipt = _before_daily_resource_recovery(receipt)
     prior = copy.deepcopy(receipt)
+    if "earnings_quality_corrective" in prior:
+        prior, _ = _before_earnings_quality(prior)
     corrective = prior.pop("valuation_b_pdf_runtime_corrective")
     prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
     for path in corrective["added_source_paths"]:
@@ -166,7 +231,7 @@ def _before_valuation_b_pdf_runtime(receipt):
 
 
 def _before_valuation_b_pdf_runtime_raw(raw):
-    raw = _before_daily_resource_recovery_raw(raw)
+    raw = _before_daily_resource_recovery_raw(_before_earnings_quality_raw(raw))
     receipt = json.loads(raw)
     if "valuation_b_pdf_runtime_corrective" not in receipt:
         return raw
@@ -2387,7 +2452,8 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
     assert lineage["changed_source_paths"] == [lineage_path]
     assert lineage["base_commit"] == "cf2e472c59575004aab7b5794dc93701459d212f"
     assert lineage["prior_source_sha256_lf"][lineage_path] == prior_receipt["source_sha256"][lineage_path]
-    current_lineage = (root / lineage_path).read_bytes().replace(b"\r\n", b"\n")
+    from tools.verify_retention_reader_transition import _source_bytes_before_earnings_quality
+    current_lineage = _source_bytes_before_earnings_quality(root, lineage_path)
     prior_receipt["source_sha256"][lineage_path] = hashlib.sha256(current_lineage).hexdigest()
     prior_receipt["sealed_session_operation_identity_guard"] = lineage
 
@@ -2399,7 +2465,7 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
     assert reuse["changed_source_paths"] == [reuse_path]
     assert reuse["base_commit"] == "0307dfba81237fd05f760fdfa951a31c4cb2208a"
     assert reuse["prior_source_sha256_lf"][reuse_path] == prior_receipt["source_sha256"][reuse_path]
-    current_reuse = (root / reuse_path).read_bytes().replace(b"\r\n", b"\n")
+    current_reuse = _source_bytes_before_earnings_quality(root, reuse_path)
     prior_receipt["source_sha256"][reuse_path] = hashlib.sha256(current_reuse).hexdigest()
     prior_receipt["sealed_producer_same_session_reuse"] = reuse
 
@@ -3473,7 +3539,7 @@ def test_valuation_b_pdf_runtime_capacity_appends_compatibility_only_corrective(
 
     root = preflight.ROOT
     relative = "config/owner_daily_capacity_qualification.json"
-    raw = _before_daily_resource_recovery_raw((root / relative).read_bytes())
+    raw = _before_daily_resource_recovery_raw(_before_earnings_quality_raw((root / relative).read_bytes()))
     receipt = json.loads(raw)
     prior, corrective = _before_valuation_b_pdf_runtime(receipt)
     spec = transition._valuation_b_pdf_runtime_spec(root)
@@ -3505,7 +3571,7 @@ def test_valuation_b_pdf_runtime_capacity_appends_compatibility_only_corrective(
     for path in changed:
         row = spec["sources"][path]
         old = subprocess.check_output(["git", "show", f"{spec['base_commit']}:{path}"], cwd=root).replace(b"\r\n", b"\n")
-        live = transition._daily_resource_recovery_prior_bytes(root, path, _bytes_before_immediate(root, path))
+        live = transition._daily_resource_recovery_prior_bytes(root, path, transition._source_bytes_before_earnings_quality(root, path))
         assert (root / row["archive"]).read_bytes().replace(b"\r\n", b"\n") == old
         assert hashlib.sha256(old).hexdigest() == row["prior_sha256_lf"] == corrective["prior_source_sha256_lf"][path]
         assert hashlib.sha256(live).hexdigest() == row["active_sha256_lf"] == corrective["active_source_sha256_lf"][path]
