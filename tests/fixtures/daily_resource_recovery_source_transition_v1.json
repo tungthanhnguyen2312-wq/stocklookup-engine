@@ -1,0 +1,18 @@
+{
+  "contract_version": "daily_resource_recovery_source_transition/v1",
+  "base_commit": "331179a8ff35901132e5bf6c81f3e198f55fe095",
+  "scope": "FINITE_GUARDED_TREE_CEILING_ADMISSION_ONLY",
+  "release_authority": "NOT_GRANTED",
+  "sources": {
+    "tools/check_owner_daily_host_preflight.py": {
+      "archive": "tests/fixtures/daily_resource_recovery_v1_sources/tools__check_owner_daily_host_preflight.py.txt",
+      "prior_sha256_lf": "dd7748fb217523f2ad74cb5463885169ed875a0c23154078ef340c977d5a4744",
+      "active_sha256_lf": "385a20ede39a1d1892aad05ca48ea91a058ea572a6f355453b0fbbfb367dfef0"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/daily_resource_recovery_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "d1f2995e1eaffaf18b4413d814488a15554e8db6dd69e31bfc67e9d4fceba51b",
+      "active_sha256_lf": "d99dc069e4e4306af7b288b63b8a3760439fa21d5d7be3361cad84106ba0da36"
+    }
+  }
+}

@@ -488,3 +488,20 @@ Beyond the cap, a new offline five-stage qualification is required.
 Unchanged: physical READY 8.202 GiB, commit READY 10.25 GiB, the 7/8 GiB Job ceilings,
 the 1 GiB physical / 2 GiB commit runtime floors, the source fingerprint and fail-closed
 behavior. This is admission evidence only, not a T0, authority or freshness claim.
+
+## December 1 finite tree-ceiling qualification
+
+The [December-1 recovery](internal/DAILY_20261201_RESOURCE_REGRESSION_RECOVERY.md)
+preserves the preceding measured-peak envelope and its +1% cap. Extending that
+8.202-GiB envelope still requires the larger-scale offline stage evidence above.
+A separate conservative profile now binds the completed guarded November-30
+IID, at most **2,468,596,284 bytes**, to the **full enforced 8-GiB aggregate Job
+ceiling**, rather than the old measured private peak. Adding the unchanged
+0.25-GiB Owner allowance and 1-GiB reserve requires **9.25 GiB physical**;
+commit READY remains **10.25 GiB**. The runtime 7/8-GiB process/tree ceilings and
+1/2-GiB physical/commit reserves are mandatory. Missing exact source/receipt
+bindings or one byte above this finite IID cap retains legacy scaled admission.
+No future IID growth or lower measured-peak threshold is inferred. Existing
+guarded whole-Daily evidence qualifies this ceiling model; bounded read-only
+M1 verification supplies additional exact retained-output parity, not another
+whole-Daily or five-stage benchmark claim. Owner alone launches Daily.

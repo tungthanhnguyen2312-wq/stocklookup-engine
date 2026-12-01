@@ -38,6 +38,11 @@ QUALIFIED_COMMIT_BYTES = 8 * GIB + GIB // 4 + 2 * GIB
 IID_PEAK_MULTIPLIER = 5.05
 LIVE_REQUALIFICATION_MAX_IID_BYTES = QUALIFIED_IID_BYTES + QUALIFIED_IID_BYTES // 100
 LIVE_REQUALIFICATION_STATUS = "CANONICAL_DAILY_BUILT_IID_UNDER_GUARD"
+# Separate conservative envelope for the retained November-30 scale. This does
+# not extend the measured-peak qualification or extrapolate to a future IID.
+TREE_QUALIFIED_IID_BYTES = 2468596284
+TREE_QUALIFIED_PHYSICAL_BYTES = 8 * GIB + OWNER_ALLOWANCE_BYTES + PHYSICAL_RESERVE_BYTES
+TREE_QUALIFICATION_STATUS = "RETAINED_GUARDED_DAILY_TREE_CEILING_20261130"
 GUIDANCE = ["Re-run host preflight; launch Daily alone only when READY."]
 
 
@@ -93,8 +98,11 @@ def capacity_qualification(root: Path) -> dict:
         iid_max = live_requalified_iid_bytes(receipt.get("live_daily_requalifications")) if matched else None
     except (OSError, ValueError, KeyError, TypeError):
         matched, iid_max = False, None
+    tree = receipt.get("daily_resource_recovery_corrective", {}) if matched else {}
+    tree_bound = (TREE_QUALIFIED_IID_BYTES if isinstance(tree, dict) and tree.get("qualification_status") == TREE_QUALIFICATION_STATUS
+                  and tree.get("iid_bytes") == TREE_QUALIFIED_IID_BYTES else None)
     return {"source_matches": matched, "profile": "PR195_CURRENT_SCALE_BOUNDED_V1" if matched else None,
-            "iid_max_bytes": iid_max}
+            "iid_max_bytes": iid_max, "tree_ceiling_iid_max_bytes": tree_bound}
 
 
 def _git(root: Path, *args: str) -> str | None:
@@ -306,11 +314,16 @@ def evaluate(observation: dict) -> dict:
     qualified = (qualification.get("source_matches") is True
                  and qualification.get("profile") == "PR195_CURRENT_SCALE_BOUNDED_V1"
                  and isinstance(size, int) and 0 < size <= iid_max)
+    tree_qualified = (not qualified and qualification.get("source_matches") is True
+                      and qualification.get("profile") == "PR195_CURRENT_SCALE_BOUNDED_V1"
+                      and type(qualification.get("tree_ceiling_iid_max_bytes")) is int
+                      and qualification["tree_ceiling_iid_max_bytes"] == TREE_QUALIFIED_IID_BYTES
+                      and type(size) is int and LIVE_REQUALIFICATION_MAX_IID_BYTES < size <= TREE_QUALIFIED_IID_BYTES)
     legacy_physical = int(6 * GIB * factor)
     legacy_commit_green = 12.0 * GIB * factor
     legacy_commit_floor = 9.2 * GIB * factor
-    if qualified:
-        physical_green = min(legacy_physical, QUALIFIED_PHYSICAL_BYTES)
+    if qualified or tree_qualified:
+        physical_green = min(legacy_physical, TREE_QUALIFIED_PHYSICAL_BYTES if tree_qualified else QUALIFIED_PHYSICAL_BYTES)
         commit_green = min(legacy_commit_green, QUALIFIED_COMMIT_BYTES)
         commit_floor = min(legacy_commit_floor, commit_green * 9.2 / 12.0)
     else:
@@ -335,7 +348,8 @@ def evaluate(observation: dict) -> dict:
     dimensions["commit"]["legacy_green_min_bytes"] = int(legacy_commit_green)
     dimension("physical", observation.get("available_physical_bytes"), physical_green, 2.5 * GIB * factor, "PHYSICAL_HEADROOM")
     dimensions["physical"]["legacy_green_min_bytes"] = legacy_physical
-    dimensions["physical"]["capacity_basis"] = "QUALIFIED_BOUNDED_PIPELINE" if bounded_physical else "LEGACY_IID_MODEL"
+    dimensions["physical"]["capacity_basis"] = ("QUALIFIED_GUARDED_TREE_CEILING" if tree_qualified
+                                               else "QUALIFIED_BOUNDED_PIPELINE" if bounded_physical else "LEGACY_IID_MODEL")
     dimension("disk", observation.get("c_free_bytes"), 25 * GIB, 17 * GIB, "DISK_HEADROOM")
     dimensions["physical"]["recommended_amber_min_bytes"] = int(3.5 * GIB * factor)
     repo = observation.get("repository", {})
@@ -361,10 +375,12 @@ def evaluate(observation: dict) -> dict:
     if classification == "READY":
         reasons.append("HOST_PREFLIGHT_READY")
     return {"contract_version": CONTRACT_VERSION, "classification": classification,
-            "runtime_capacity_guard_required": bounded_physical,
-            "capacity_admission": {"qualified_current_scale": qualified,
-                "basis": "MEASURED_STAGES_PLUS_MODELED_RESERVES_NOT_LIVE_DAILY",
-                "qualified_iid_max_bytes": iid_max,
+            "runtime_capacity_guard_required": bounded_physical or tree_qualified,
+            "capacity_admission": {"qualified_current_scale": qualified or tree_qualified,
+                "basis": ("GUARDED_TREE_COMMIT_CEILING_PLUS_OWNER_AND_PHYSICAL_RESERVE" if tree_qualified
+                          else "MEASURED_STAGES_PLUS_MODELED_RESERVES_NOT_LIVE_DAILY"),
+                "qualified_iid_max_bytes": TREE_QUALIFIED_IID_BYTES if tree_qualified else iid_max,
+                "tree_ceiling_qualified_iid_max_bytes": TREE_QUALIFIED_IID_BYTES if tree_qualified else None,
                 "offline_qualified_iid_bytes": QUALIFIED_IID_BYTES,
                 "live_requalification_max_iid_bytes": LIVE_REQUALIFICATION_MAX_IID_BYTES,
                 "observed_iid_bytes": size,
@@ -376,7 +392,8 @@ def evaluate(observation: dict) -> dict:
                 "child_process_commit_ceiling_bytes": 7 * GIB,
                 "owner_allowance_bytes": OWNER_ALLOWANCE_BYTES, "physical_reserve_bytes": PHYSICAL_RESERVE_BYTES,
                 "runtime_commit_reserve_bytes": 2 * GIB,
-                "physical_green_basis": "MEASURED_MAX_PRIVATE_PLUS_OWNER_ALLOWANCE_PLUS_RUNTIME_ENFORCED_RESERVE",
+                "physical_green_basis": ("ENFORCED_8GIB_TREE_CEILING_PLUS_OWNER_ALLOWANCE_PLUS_RUNTIME_ENFORCED_RESERVE" if tree_qualified
+                                         else "MEASURED_MAX_PRIVATE_PLUS_OWNER_ALLOWANCE_PLUS_RUNTIME_ENFORCED_RESERVE"),
                 "superseded_ceiling_physical_green_bytes": SUPERSEDED_CEILING_PHYSICAL_BYTES,
                 "runtime_physical_floor_bytes": PHYSICAL_RESERVE_BYTES},
             "authority_effect": "NONE / OWNER_DAILY_HOST_PREFLIGHT_ONLY", "dimensions": dimensions,
