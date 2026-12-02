@@ -1,14 +1,15 @@
 # Stock Lookup — Active State
 
-2 December retained acceptance supersedes the older DEV/release and coverage
-statements below: Production source `ba6199d6` (#317), completed-session checkpoint
-`4e20c640`; Owner CORE_AI Daily PASS, private handoff remote-verified, genuine T0
-retained and raw-hash checked. Dashboard publication was NOT_REQUESTED. P/E TTM
-research coverage is 25/1,683; Earnings Quality and consistency diagnostics are live,
-with POW/NVL window mismatches explicit and recurring earnings still UNKNOWN.
-31 complete captures remain DEPTH_PENDING. The HOSE-specific timeout/retry fix is
-DEV-only, with exact capacity compatibility pins; it is not deployed.
-[Verification and limits](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md).
+2 December: CORE_AI Daily PASS at #317/`4e20c640`; private handoff remote-verified,
+genuine T0 retained; Dashboard NOT_REQUESTED. Research P/E TTM 25/1,683; quality/consistency
+live, recurring UNKNOWN; 31 captures DEPTH_PENDING. HOSE recovery released in #318
+with exact capacity pins. [Acceptance](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md).
+
+Private research candidate #319: 620 observations/52 tickers, ten C3 replacements
+and quarantines, ten prospective warning leads. Context 506,741/524,288 bytes;
+605 selected, 15 explicit omissions. PUBLIC DENY, NOT_PIT, PRIVATE_ONLY; financial
+authority unchanged. Source deployment uses governed release receipts; sealed
+Daily/PIT/T0 unchanged. [Validation](internal/EXTERNAL_RESEARCH_INTEGRATION_20261202.md).
 
 December 1 immediate recovery supersedes the insufficient 9.25-GiB profile:
 bounded runtime-coherence reads remove a measured 1.004-GiB private peak.

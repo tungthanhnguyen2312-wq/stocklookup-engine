@@ -6,6 +6,9 @@
   "measurement_basis": "OCTOBER30_FIVE_STAGE_EXACT_IID_NOT_LIVE_WHOLE_DAILY",
   "source_byte_normalization": "CRLF_TO_LF",
   "source_sha256": {
+    "config/external_research_c3_unit_review.json": "b852542feb1cda56d9f55571de0472a59fb7f5a1546fc64a7d9371d1d28fdcab",
+    "config/external_research_observations/b8efc73815734b1737928273e783d1bff45570d21192f6bd0cd9ecce133072c4/manifest.json": "b8efc73815734b1737928273e783d1bff45570d21192f6bd0cd9ecce133072c4",
+    "config/non_recurring_research_leads.json": "9451fcade00ab563cd4c6e8e51a84baab2f93a326e381060f73691ad4fe6b892",
     "config/vietstock_owner_research_snapshot.json": "0492f1dc41000b2a761be9a851c67c49abe89baa3da30e58d78182481831152b",
     "stocklookup_core/financial/structured_financial_research_input.py": "046885c1fce4601dfdd753458e46e470fc5f04f17aa8a10bc3ab20ccfe1a8a13",
     "stocklookup_core/financial/vietstock_owner_export_import.py": "9ea052d697c57d6e3236de4492f828d22830eb814da0dc9bd8605db73b49ca4e",
@@ -50,7 +53,7 @@
     "config/daily_storage_reuse.json": "4e6da55fc9cb55b6c0d5c8ee86dd72e134bc59b06ebb617d309dfef545c8cd68",
     "config/demonstration_portfolio_risk_input.json": "d0e262b237fb0a7f7ca298d72926a9212d6d0498b763f097259cb2339a79dc7f",
     "config/external_research_observations/875e33ca735e484ee4becc98e47420a56d70c5e5aaa84d0f1282485e087b9814/manifest.json": "9229fcb2fa62df18d32c93ae36e0c7f0b886b08982e9ba39fabdc3e4a97c2615",
-    "config/external_research_snapshot.json": "3d76e14a93e2dfbc1e474a2171617ecaff6a6add3a0ad5dd7f4124d787a16af0",
+    "config/external_research_snapshot.json": "721ce795f74aabe8a3e6b530cb7d60ba06af5d20cd78371c16188894d1c5b74f",
     "config/feature_dictionary.json": "cd75526ff92f9c61a352b551943a3bbfaea13206ebf44a26b99aae8752ce2067",
     "config/financial_item_map.meta.json": "4d759d8f64e11715f9fde02b1c92234ab063641797832fa53d00c51e3b52e5e8",
     "config/governed_trading_session_calendar_v1.json": "05dc601456370117918771fa10817891ae09e03e01c556aac0eb1f1574e71a2b",
@@ -981,7 +984,7 @@
     "stocklookup_core/research/evidence_bound_ai_research_human_review.py": "d87460c7e9ba548d7d4839c6555e5ce4ec5dde056ed1209012d3ac277325aff5",
     "stocklookup_core/research/evidence_gated_research_decision_workflow.py": "e2dc9fdf21518047519b10ca2fcde51514b92f48566f3eeef7428060ebb2588d",
     "stocklookup_core/research/expectations_scenario_research.py": "1c0f1db47c0b74e9b560fc28eaa9376a0e5d046742fef3ffa3e918e5ef5ea3eb",
-    "stocklookup_core/research/external_research_observations.py": "1fbdf9e8b158317542897c9d89c2cd4c2341815b9c841d5bf44e9abcad8ae539",
+    "stocklookup_core/research/external_research_observations.py": "5483de8391e8f1dee2303cccc5d49836145bc8c6ec0e4a96c17954038320e303",
     "stocklookup_core/research/historical_decision_analysis.py": "d2484a3012dfbc1988d9fcf4778bf6a92f534c014f999ac99cc0af36d6c94de4",
     "stocklookup_core/research/historical_temporal_research_panel.py": "5d55db710b839875de60a8bb6ac12d7ecd4abc38acb76e87ef3cf9ac4e491e9c",
     "stocklookup_core/research/human_research_review_pack.py": "35b24aa9e441f4f53c757d0df1132955ebbb18a1019fb1729d190d591271a845",
@@ -3435,5 +3438,36 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Exact two-file acquisition successor. Only HOSE market_disclosures gets 90-second timeout and at most one serial timeout/reset retry after 2 seconds. Existing 180-second total, 64 requests, response/total bytes, pages, writer lease, 7-GiB Job/process limits and 8.25/10.25-GiB admission remain. No unbounded buffers or concurrent requests; failed attempts remain within the same capped request list. Body reads refresh the remaining deadline. No analytical, retention-reader, E4 or output-policy source changes."
+  },
+  "external_research_integration_corrective": {
+    "base_commit": "90b5178437d8fac35f7541a5a557d55c0b23d15d",
+    "predecessor_corrective": "hose_disclosure_recovery_corrective",
+    "scope": "PRIVATE_EXTERNAL_RESEARCH_UNIT_CORRECTIVE_AND_BOUNDED_CONTEXT",
+    "changed_source_paths": [
+      "config/external_research_snapshot.json",
+      "stocklookup_core/research/external_research_observations.py"
+    ],
+    "added_source_paths": [
+      "config/external_research_c3_unit_review.json",
+      "config/external_research_observations/b8efc73815734b1737928273e783d1bff45570d21192f6bd0cd9ecce133072c4/manifest.json",
+      "config/non_recurring_research_leads.json"
+    ],
+    "prior_source_sha256_lf": {
+      "config/external_research_snapshot.json": "3d76e14a93e2dfbc1e474a2171617ecaff6a6add3a0ad5dd7f4124d787a16af0",
+      "stocklookup_core/research/external_research_observations.py": "1fbdf9e8b158317542897c9d89c2cd4c2341815b9c841d5bf44e9abcad8ae539"
+    },
+    "active_source_sha256_lf": {
+      "config/external_research_snapshot.json": "721ce795f74aabe8a3e6b530cb7d60ba06af5d20cd78371c16188894d1c5b74f",
+      "stocklookup_core/research/external_research_observations.py": "5483de8391e8f1dee2303cccc5d49836145bc8c6ec0e4a96c17954038320e303",
+      "config/external_research_c3_unit_review.json": "b852542feb1cda56d9f55571de0472a59fb7f5a1546fc64a7d9371d1d28fdcab",
+      "config/external_research_observations/b8efc73815734b1737928273e783d1bff45570d21192f6bd0cd9ecce133072c4/manifest.json": "b8efc73815734b1737928273e783d1bff45570d21192f6bd0cd9ecce133072c4",
+      "config/non_recurring_research_leads.json": "9451fcade00ab563cd4c6e8e51a84baab2f93a326e381060f73691ad4fe6b892"
+    },
+    "predecessor_receipt_sha256_lf": "85cbadd8d165faf1bb8344e05250b5106cf505010b3f15af04aa42a90cc28bb3",
+    "e4_v2_code_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Owner-authorized bounded integration after PR #318. Preserves the exact HOSE predecessor receipt and both independently validated corrective implementations. Research data and runtime source bytes remain identical to checkpoint 546c1f91. No new capacity measurement, Daily replay, authority or publication change."
   }
 }
