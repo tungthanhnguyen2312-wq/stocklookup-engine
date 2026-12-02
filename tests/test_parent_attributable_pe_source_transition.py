@@ -8,7 +8,10 @@ import subprocess
 import pytest
 
 from tools.qualify_e4_infrastructure import source_identity
-from tools.verify_retention_reader_transition import PARENT_PE_MANIFEST, PARENT_PE_SOURCES, _parent_pe_prior_bytes, active_thesis_evidence_identity
+from tools.verify_retention_reader_transition import (
+    PARENT_PE_MANIFEST, PARENT_PE_SOURCES, _parent_pe_prior_bytes, _source_bytes_before_earnings_quality,
+    active_thesis_evidence_identity,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -33,7 +36,8 @@ def test_parent_pe_transition_binds_exact_base_sources_pins_and_digest():
         assert corrective["prior_source_sha256_lf"][relative] == sha(prior)
         assert receipt["source_sha256"][relative] == sha(active)
         if relative in PARENT_PE_SOURCES:
-            assert _parent_pe_prior_bytes(ROOT, relative, active) == prior.replace(b"\r\n", b"\n")
+            predecessor = _source_bytes_before_earnings_quality(ROOT, relative)
+            assert _parent_pe_prior_bytes(ROOT, relative, predecessor) == prior.replace(b"\r\n", b"\n")
             assert _parent_pe_prior_bytes(ROOT, relative, prior) == prior
 
 

@@ -10,6 +10,21 @@ profiles remain scoped to their original bindings. Fresh Owner-launch READY
 remains mandatory; no agent Daily launch.
 [Measurements and limits](internal/DAILY_20261201_IMMEDIATE_RESOURCE_RECOVERY.md).
 
+The Earnings Quality and Valuation Basis continuation is implemented locally in
+DEV beside K6 P/E TTM and the private AI handoff. Public output is status-only;
+missing quality operands and note-level/cycle conclusions remain unavailable or
+unknown. It has not been released. See [lane evidence](internal/EARNINGS_QUALITY_LAYER_20261130.md)
+and the [valuation contract](current_state_relative_valuation_contract.md#earnings-quality-and-valuation-basis--2026-11-30).
+
+The 2 December delegated DEV correction folds D1-D5 into existing C4/C3
+valuation truthfulness: explicit P/E/EPS TTM windows and consistency reasons;
+reported versus research-candidate normalization separation; retained PNJ
+price/share tracing; discovery structural-veto flags; and balance-sheet-only
+composite labels with quarter lag. No new milestone or Daily measurement.
+New delivery fields apply from the 2026-12-02 session; earlier sealed bytes remain
+unchanged. HL review and native integration/release remain pending. See the
+[valuation invariant](current_state_relative_valuation_contract.md#cross-metric-truthfulness).
+
 The delegated external AI-web research store is implemented in DEV with a pinned
 222-observation private snapshot. Unverified forecasts, reported bank KPIs and
 share/CA observations remain separate from official, computed and TTM authority.

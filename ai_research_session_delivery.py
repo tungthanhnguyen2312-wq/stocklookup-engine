@@ -115,6 +115,14 @@ def _accounting_qualifiers_enabled(source_session: Any) -> bool:
     return parsed.isoformat() == source_session and source_session >= ACCOUNTING_QUALIFIER_FIRST_SESSION
 
 
+def _consistency_labels_enabled(source_session):
+    from datetime import date
+    try:
+        return isinstance(source_session, str) and date.fromisoformat(source_session).isoformat() == source_session and source_session >= "2026-12-02"
+    except ValueError:
+        return False
+
+
 def _valuation_methods_for_delivery(record: Mapping[str, Any], *, source_session: str | None = None) -> dict[str, Any]:
     """Pass through qualified valuation values and blocked states without a calculation."""
     result: dict[str, Any] = {}
@@ -133,6 +141,9 @@ def _valuation_methods_for_delivery(record: Mapping[str, Any], *, source_session
             "method_id", "status", "applicability", "blocker_reason_codes",
             "period_basis", "value", "source_status", "p3f_method_status",
         )) or {}
+        if _consistency_labels_enabled(source_session):
+            row.update(_selected_fields(method, ("period_start", "period_end", "earnings_window", "display_label",
+                "basis_alternatives", "valuation_consistency", "precedence_note", "tier", "provider", "warnings", "normalized_pe")) or {})
         if include_qualifiers:
             row.update(_selected_fields(method, (
                 "earnings_definition", "equity_definition", "statement_scope", "share_basis",
@@ -228,7 +239,7 @@ def project_integrated_decision_for_ai_delivery(record: Any, *, integrated_ident
         **({"financial_peer_context": copy.deepcopy(record["financial_peer_context"])} if "financial_peer_context" in record else {}),
         **({"valuation_balance_sheet_divergence": copy.deepcopy(record["valuation_balance_sheet_divergence"])}
            if "valuation_balance_sheet_divergence" in record else {}),
-        "financial_composite_context": financial_research_composite(record),
+        "financial_composite_context": financial_research_composite(record, truthfulness_labels=_consistency_labels_enabled(source_session)),
         "corporate_intelligence_context": copy.deepcopy(record.get("corporate_intelligence_context")),
         "material_uncertainties": copy.deepcopy(record.get("material_uncertainties")),
         "counter_thesis": copy.deepcopy(record.get("counter_thesis")),
@@ -251,7 +262,7 @@ def project_integrated_decision_for_ai_delivery(record: Any, *, integrated_ident
     }
 
 
-def financial_research_composite(record: Mapping[str, Any]) -> Any:
+def financial_research_composite(record: Mapping[str, Any], *, truthfulness_labels: bool = False) -> Any:
     """Scope the existing verdict without changing state, votes or identity."""
     from stocklookup_core.financial.fundamental_signal_consumption_contract import (
         headline_evidence_scope, research_evidence_basis)
@@ -261,6 +272,15 @@ def financial_research_composite(record: Mapping[str, Any]) -> Any:
         if isinstance(context, Mapping) and context.get("synthesis_contract"):
             composite["evidence_basis"] = research_evidence_basis(context)
             composite["evidence_scope"] = headline_evidence_scope(composite["evidence_basis"])
+    if isinstance(composite, dict) and truthfulness_labels:
+        basis = composite.get("evidence_basis") or {}
+        scope = (composite.get("evidence_scope") or {}).get("scope") or basis.get("scope")
+        composite["evidence_basis_label"] = ("BALANCE_SHEET_DIRECTION_ONLY" if scope == "BALANCE_SHEET_ONLY"
+                                             else scope or "UNAVAILABLE")
+        observations = basis.get("observations") or []
+        composite["completed_quarter_lags"] = sorted({o["completed_quarter_lag"] for o in observations
+            if type(o.get("completed_quarter_lag")) is int})
+        composite["missing_income_components"] = copy.deepcopy(basis.get("missing_income_components") or [])
     return composite
 
 
@@ -275,7 +295,7 @@ def financial_research_card(card: Mapping[str, Any], fundamental: Mapping[str, A
         ticker=card.get("ticker"), cutoff=cutoff or f"{(integrated or {}).get('as_of_session')}T15:00:00+07:00",
         financial_record=fundamental, inherited_context=inherited)
     result["fundamental_research_context"] = {
-        "composite": financial_research_composite(integrated or {}),
+        "composite": financial_research_composite(integrated or {}, truthfulness_labels=_consistency_labels_enabled((integrated or {}).get("as_of_session"))),
         "official_income": official_income_research_context(fundamental, cutoff=cutoff, ticker=card.get("ticker")),
         "earnings_cash": interim_earnings_cash_research_context(fundamental, cutoff=cutoff, ticker=card.get("ticker")),
         "use": "NON_VOTING_RESEARCH_ONLY", "is_actionable": False}
@@ -605,6 +625,29 @@ def _authority_boundary(product: Mapping[str, Any]) -> dict[str, Any]:
     return boundary
 
 
+def _discovery_cohorts_with_veto(cohorts, integrated):
+    """Keep membership visible and flag contradictions with integrated structure."""
+    projected = copy.deepcopy(cohorts)
+    records = _records(integrated)
+    for name, cohort in projected.items():
+        if not isinstance(cohort, dict):
+            continue
+        contradictions = {}
+        for ticker in cohort.get("tickers") or []:
+            record = records.get(ticker) or {}
+            trigger = record.get("trigger") or {}
+            reason_codes = list(trigger.get("reason_codes") or []) + list(record.get("counter_thesis") or [])
+            bearish = record.get("tactical_phase") == "BREAKDOWN" or "BEARISH_BOS_TRIGGER_FIRED" in reason_codes
+            if bearish and name in {"EARLY_REVERSAL", "BREAKOUT_READY", "BASE_BUILDING", "UPTREND_CONFIRMED"}:
+                contradictions[ticker] = {"reason": "INTEGRATED_STRUCTURAL_VETO",
+                    "tactical_phase": record.get("tactical_phase"),
+                    "integrated_decision_identity": record.get("decision_identity"),
+                    "coherent_constructive_setup": False}
+        cohort["structural_contradictions"] = contradictions
+        cohort["contradiction_check_status"] = "CHECKED" if integrated is not None else "INTEGRATED_LAYER_UNAVAILABLE"
+    return projected
+
+
 def _analysis_scope(product: Mapping[str, Any], *, full_universe_record_count: int) -> dict[str, Any]:
     focus_config = load_owner_research_focus()
     owner_focus = list(product.get("owner_focus", {}).get("tickers") or focus_config["owner_focus_tickers"])
@@ -624,7 +667,10 @@ def _analysis_scope(product: Mapping[str, Any], *, full_universe_record_count: i
         "broader_watchlist": watchlist,
         "mandatory_owner_focus_coverage_count": len(owner_focus),
         "deterministic_discovery_cohorts": {
-            name: {"count": (value or {}).get("count"), "tickers": list((value or {}).get("tickers") or []), "ordering": (value or {}).get("ordering") or "TICKER_ASCENDING_NOT_RANKING"}
+            name: {"count": (value or {}).get("count"), "tickers": list((value or {}).get("tickers") or []), "ordering": (value or {}).get("ordering") or "TICKER_ASCENDING_NOT_RANKING",
+                   **({"structural_contradictions": copy.deepcopy(value["structural_contradictions"]),
+                       "contradiction_check_status": value.get("contradiction_check_status")}
+                      if "structural_contradictions" in value else {}) }
             for name, value in cohorts.items() if isinstance(value, Mapping)
         },
         "high_priority_review": {
@@ -809,10 +855,25 @@ def build_dashboard_projection(
         market_context = brief_market_context(daily_integrated_brief)
         if market_context is not None:
             projection["brief_market_context_v1"] = market_context
+    _attach_pe_ttm_context(projection, operation, surface="PUBLIC_DASHBOARD")
     from stocklookup_core.valuation.provider_research_valuation import project_surface
     projection = project_surface(projection)
     projection["projection_identity"] = "dashboard_decision_cockpit_projection:" + stable_id(projection)
     return projection
+
+
+def _attach_pe_ttm_context(target, operation, *, surface):
+    from stocklookup_core.valuation.current_valuation_denominator_integrity import PE_TTM_CONTEXT_MEMBER
+    from stocklookup_core.valuation.provider_research_valuation import load_rights, project_surface
+
+    member = operation.get(PE_TTM_CONTEXT_MEMBER)
+    if not member:
+        return
+    rights = load_rights()
+    target[PE_TTM_CONTEXT_MEMBER] = {"records": {ticker: project_surface(row, surface, rights=rights)
+                                 for ticker, row in member["records"].items()}}
+    if surface == "PRIVATE_AI_HANDOFF":
+        target[PE_TTM_CONTEXT_MEMBER]["source_evaluated_valuation_identity"] = member["source_evaluated_valuation_identity"]
 
 
 def project_opportunity_comparison_for_ai_delivery(comparison):
@@ -855,10 +916,13 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
     cards = product["detailed_research_cards"]
     useful_tickers = sorted(cards)
     universe = sorted(_records(inputs.get("descriptive")))
-    scope = _analysis_scope(product, full_universe_record_count=len(universe))
     routing = recommended_ai_inputs()
     boundary = _authority_boundary(product)
     integrated_decision, daily_integrated_brief = _integrated_delivery_inputs(session, inputs)
+    if _consistency_labels_enabled(session):
+        product = {**product, "research_cohorts": _discovery_cohorts_with_veto(
+            product.get("research_cohorts") or {}, integrated_decision)}
+    scope = _analysis_scope(product, full_universe_record_count=len(universe))
     integrated_overlay = (
         {**_integrated_overlay_header(session, integrated_decision, daily_integrated_brief),
          "records": _DeliveryRecordProjections(integrated_decision, session)}
@@ -936,6 +1000,7 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
             raise ValueError("THESIS_DISCOVERY_REQUIRES_VERIFIED_INTEGRATED_DECISION")
         primary["thesis_opportunity_discovery"] = verified_thesis_discovery(
             build_thesis_discovery(integrated_decision=integrated_decision, bind_scenarios=bind_integrated_scenarios))
+    _attach_pe_ttm_context(primary, operation, surface="PRIVATE_AI_HANDOFF")
     primary_bytes = (_canon(primary) + "\n").encode("utf-8")
     # Preseal consumes only this bundle. Do not construct and discard its full-universe
     # companion or Dashboard projection beside the caller-owned IID.

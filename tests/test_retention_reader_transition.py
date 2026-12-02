@@ -21,7 +21,7 @@ def test_b_transition_peels_before_parent_and_truthfulness_and_preserves_e4():
     from tools import verify_retention_reader_transition as verifier
     spec = json.loads((ROOT / verifier.DUAL_READER_TTM_VALUATION_B_TRANSITION_MANIFEST).read_bytes())
     for relative, row in spec["sources"].items():
-        live = (ROOT / relative).read_bytes().replace(b"\r\n", b"\n")
+        live = verifier._source_bytes_before_earnings_quality(ROOT, relative)
         prior = (ROOT / row["archive"]).read_bytes().replace(b"\r\n", b"\n")
         assert verifier._dual_reader_ttm_valuation_b_prior_bytes(ROOT, relative, live) == prior
         assert verifier._dual_reader_ttm_valuation_b_prior_bytes(ROOT, relative, prior) == prior
@@ -43,11 +43,12 @@ def test_b_transition_temp_root_copies_all_new_inputs_and_refuses_tampering(tmp_
     spec = json.loads((ROOT / manifest).read_bytes())
     relative = verifier.DUAL_READER_TTM_VALUATION_B_SOURCES[0]
     row = spec["sources"][relative]
-    for path in (manifest, relative, *(r["archive"] for r in spec["sources"].values())):
+    for path in (manifest, *(r["archive"] for r in spec["sources"].values())):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / path, target)
-    active = (tmp_path / relative).read_bytes().replace(b"\r\n", b"\n")
+    active = verifier._source_bytes_before_earnings_quality(ROOT, relative)
+    (tmp_path / relative).write_bytes(active)
     if tamper == "archive": (tmp_path / row["archive"]).write_bytes(b"tampered")
     elif tamper == "scope": spec["scope"] = "EXPANDED"
     elif tamper == "prior": row["prior_sha256_lf"] = "0" * 64

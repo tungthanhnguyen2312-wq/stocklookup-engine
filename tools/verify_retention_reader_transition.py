@@ -277,6 +277,58 @@ VALUATION_B_PDF_RUNTIME_SOURCES = (
     "tools/verify_retention_reader_transition.py",
 )
 
+EARNINGS_QUALITY_MANIFEST = "tests/fixtures/earnings_quality_source_transition_v1.json"
+EARNINGS_QUALITY_SOURCES = (
+    "ai_research_session_delivery.py",
+    "canonical_daily_financial_v2_materialization.py",
+    "daily_producer_pipeline.py",
+    "daily_research_session_operations.py",
+    "stocklookup_core/valuation/current_research_valuation_context.py",
+    "stocklookup_core/valuation/current_valuation_denominator_integrity.py",
+    "stocklookup_core/valuation/provider_research_valuation.py",
+    "tools/verify_retention_reader_transition.py",
+)
+
+
+def _earnings_quality_spec(root: Path) -> dict | None:
+    manifest = root / EARNINGS_QUALITY_MANIFEST
+    if not manifest.is_file():
+        return None
+    spec = json.loads(manifest.read_bytes())
+    if (set(spec) != {"contract_version", "base_commit", "scope", "release_authority", "sources",
+                      "previous_e4_v2_digest", "active_e4_v2_digest"}
+            or spec.get("contract_version") != "earnings_quality_source_transition/v1"
+            or spec.get("base_commit") != "707ec26f8166dcc30e039d4113d8dc6b4b8b7fe0"
+            or spec.get("scope") != "EARNINGS_QUALITY_COMPATIBILITY_PIN_UPDATE_ONLY"
+            or spec.get("release_authority") != "NOT_GRANTED"
+            or spec.get("previous_e4_v2_digest") != "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+            or spec.get("active_e4_v2_digest") != spec["previous_e4_v2_digest"]
+            or not isinstance(spec.get("sources"), dict) or tuple(spec["sources"]) != EARNINGS_QUALITY_SOURCES):
+        raise ValueError("EARNINGS_QUALITY_SOURCE_TRANSITION_SCOPE_INVALID")
+    return spec
+
+
+def _earnings_quality_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    if relative not in EARNINGS_QUALITY_SOURCES:
+        return active
+    spec = _earnings_quality_spec(root)
+    if spec is None:
+        return active
+    row = spec["sources"][relative]
+    archive = "tests/fixtures/earnings_quality_v1_sources/" + relative.replace("/", "__") + ".txt"
+    if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row.get("archive") != archive:
+        raise ValueError("EARNINGS_QUALITY_SOURCE_TRANSITION_SCOPE_INVALID")
+    prior = (root / archive).read_bytes().replace(b"\r\n", b"\n")
+    prior_sha = hashlib.sha256(prior).hexdigest()
+    if (prior_sha != row["prior_sha256_lf"] or prior_sha == row["active_sha256_lf"]
+            or hashlib.sha256(active).hexdigest() not in {prior_sha, row["active_sha256_lf"]}):
+        raise ValueError("EARNINGS_QUALITY_SOURCE_TRANSITION_BINDING_INVALID")
+    return prior
+
+
+def _source_bytes_before_earnings_quality(root: Path, relative: str) -> bytes:
+    return _earnings_quality_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+
 
 def _valuation_b_pdf_runtime_spec(root: Path) -> dict | None:
     manifest = root / VALUATION_B_PDF_RUNTIME_MANIFEST
@@ -307,6 +359,7 @@ DAILY_IMMEDIATE_RESOURCE_SOURCES = (
 
 def _daily_immediate_resource_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
     """Exact allocation/containment successor; no older source pin is rewritten."""
+    active = _earnings_quality_prior_bytes(root, relative, active)
     manifest = root / "tests/fixtures/daily_immediate_resource_source_transition_v1.json"
     if relative not in DAILY_IMMEDIATE_RESOURCE_SOURCES or not manifest.is_file():
         return active
@@ -374,7 +427,7 @@ def _valuation_b_pdf_runtime_prior_bytes(root: Path, relative: str, active: byte
 
 
 def _source_bytes_before_valuation_b_pdf_runtime(root: Path, relative: str) -> bytes:
-    live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+    live = _source_bytes_before_earnings_quality(root, relative)
     return _valuation_b_pdf_runtime_prior_bytes(root, relative, live)
 
 
@@ -2503,7 +2556,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if truthfulness_manifest.is_file():
         truthfulness = json.loads(truthfulness_manifest.read_bytes())
         for relative in VALUATION_TRUTHFULNESS_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _source_bytes_before_earnings_quality(root, relative)
             live = _dual_reader_ttm_valuation_b_prior_bytes(root, relative, live)
             live = _parent_pe_prior_bytes(root, relative, live)
             if hashlib.sha256(live).hexdigest() != truthfulness["sources"][relative]["active_sha256_lf"]:
@@ -2516,7 +2569,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if direction_manifest.is_file():
         direction = json.loads(direction_manifest.read_bytes())
         for relative in TPLUS_TAXONOMY_DIRECTION_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _source_bytes_before_earnings_quality(root, relative)
             live = _dual_reader_ttm_valuation_b_prior_bytes(root, relative, live)
             if hashlib.sha256(live).hexdigest() != direction["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("TPLUS_TAXONOMY_DIRECTION_SOURCE_TRANSITION_BINDING_INVALID")
@@ -2528,7 +2581,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if parent_pe_manifest.is_file():
         parent_pe = json.loads(parent_pe_manifest.read_bytes())
         for relative in PARENT_PE_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _source_bytes_before_earnings_quality(root, relative)
             live = _dual_reader_ttm_valuation_b_prior_bytes(root, relative, live)
             live = _vsdc_valuation_parent_pe_successor_prior_bytes(root, relative, live)
             if hashlib.sha256(live).hexdigest() != parent_pe["sources"][relative]["active_sha256_lf"]:
@@ -2600,7 +2653,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     pdf_runtime = _valuation_b_pdf_runtime_spec(root)
     if pdf_runtime is not None:
         for relative in VALUATION_B_PDF_RUNTIME_SOURCES:
-            raw_live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            raw_live = _source_bytes_before_earnings_quality(root, relative)
             live = _daily_resource_recovery_prior_bytes(root, relative, raw_live)
             if hashlib.sha256(live).hexdigest() != pdf_runtime["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("VALUATION_B_PDF_RUNTIME_SOURCE_TRANSITION_BINDING_INVALID")
@@ -2608,6 +2661,16 @@ def active_thesis_evidence_identity(root: Path) -> dict:
         if pdf_runtime["previous_e4_v2_digest"] != expected_execution:
             raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
         expected_execution = pdf_runtime["active_e4_v2_digest"]
+    earnings_quality = _earnings_quality_spec(root)
+    if earnings_quality is not None:
+        for relative in EARNINGS_QUALITY_SOURCES:
+            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            if hashlib.sha256(live).hexdigest() != earnings_quality["sources"][relative]["active_sha256_lf"]:
+                raise ValueError("EARNINGS_QUALITY_SOURCE_TRANSITION_BINDING_INVALID")
+            _earnings_quality_prior_bytes(root, relative, live)
+        if earnings_quality["previous_e4_v2_digest"] != expected_execution:
+            raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
+        expected_execution = earnings_quality["active_e4_v2_digest"]
     if execution["code_digest"] != expected_execution or execution["code_digest"] == historical["code_digest"]:
         raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
     if spec["rejected_mixed_digest"] in {execution["code_digest"], historical["code_digest"]}:

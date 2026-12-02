@@ -53,7 +53,11 @@ def test_recovery_never_forges_capacity_or_bypasses_a_host_dimension(cause):
 
 def test_exact_current_sources_and_preserved_history_reject_tampering(tmp_path):
     root=host.ROOT;relative='config/owner_daily_capacity_qualification.json'
-    receipt=json.loads((root/relative).read_bytes());correction=receipt.pop('daily_immediate_resource_corrective')
+    receipt=json.loads((root/relative).read_bytes())
+    # Later successors are peeled first, in chain order, before this corrective is checked.
+    successor=receipt.pop('earnings_quality_corrective',None)
+    if successor:receipt['source_sha256'].update(successor['prior_source_sha256_lf'])
+    correction=receipt.pop('daily_immediate_resource_corrective')
     receipt['source_sha256'].update(correction['prior_source_sha256_lf'])
     base=json.loads(subprocess.check_output(['git','show',correction['base_commit']+':'+relative],cwd=root))
     assert receipt==base
@@ -70,6 +74,11 @@ def test_exact_current_sources_and_preserved_history_reject_tampering(tmp_path):
     target.parent.mkdir(parents=True);target.write_text(json.dumps(spec))
     for path,row in spec['sources'].items():
         active=(root/path).read_bytes().replace(b'\r\n',b'\n')
+        if successor and path in successor['prior_source_sha256_lf']:
+            # This corrective's active bytes are the successor's exact archived predecessor.
+            later=json.loads((root/'tests/fixtures/earnings_quality_source_transition_v1.json').read_bytes())['sources'][path]
+            active=(root/later['archive']).read_bytes().replace(b'\r\n',b'\n')
+            assert hashlib.sha256(active).hexdigest()==later['prior_sha256_lf']==successor['prior_source_sha256_lf'][path]
         archived=(root/row['archive']).read_bytes().replace(b'\r\n',b'\n')
         assert hashlib.sha256(active).hexdigest()==row['active_sha256_lf']
         assert archived==subprocess.check_output(['git','show',correction['base_commit']+':'+path],cwd=root).replace(b'\r\n',b'\n')

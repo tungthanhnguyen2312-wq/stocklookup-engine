@@ -1,0 +1,50 @@
+{
+  "contract_version": "earnings_quality_source_transition/v1",
+  "base_commit": "707ec26f8166dcc30e039d4113d8dc6b4b8b7fe0",
+  "scope": "EARNINGS_QUALITY_COMPATIBILITY_PIN_UPDATE_ONLY",
+  "release_authority": "NOT_GRANTED",
+  "sources": {
+    "ai_research_session_delivery.py": {
+      "archive": "tests/fixtures/earnings_quality_v1_sources/ai_research_session_delivery.py.txt",
+      "prior_sha256_lf": "a79c87a96c77f88a0c16ecba117d095c4e11ca0fbd00f209bf10e5c7c29e8589",
+      "active_sha256_lf": "3c1523a8bdf38bf12cfea9928a6f5864c4e745ff7e07c5a10f87195a8c39a877"
+    },
+    "canonical_daily_financial_v2_materialization.py": {
+      "archive": "tests/fixtures/earnings_quality_v1_sources/canonical_daily_financial_v2_materialization.py.txt",
+      "prior_sha256_lf": "41a54546ee87f56bf56bac1f3e179253d6ca518dcc8632a9b2b3c33300a3bbbc",
+      "active_sha256_lf": "c1285a1f24cc0dda34f9c5319bec31be6ba6ce76d735c450f546912ea1a8d09e"
+    },
+    "daily_producer_pipeline.py": {
+      "archive": "tests/fixtures/earnings_quality_v1_sources/daily_producer_pipeline.py.txt",
+      "prior_sha256_lf": "6b6261e6c71aafe6d9093b4bc36db577b40573aaeb3f414343f199e9e095a04f",
+      "active_sha256_lf": "be0fb3e3ad0a775b92874b5166aafe1917b1e79f8d8ba42402fe5fd604285133"
+    },
+    "daily_research_session_operations.py": {
+      "archive": "tests/fixtures/earnings_quality_v1_sources/daily_research_session_operations.py.txt",
+      "prior_sha256_lf": "40d20abeb5c4d013e4ad2d761a5e9698e8d325ee77222dab5032c464f0a2e645",
+      "active_sha256_lf": "53b401c83ef6fd2aa684bccf3f4c7dd8dc7a21edd2b0c29610814cbd0377cfce"
+    },
+    "stocklookup_core/valuation/current_research_valuation_context.py": {
+      "archive": "tests/fixtures/earnings_quality_v1_sources/stocklookup_core__valuation__current_research_valuation_context.py.txt",
+      "prior_sha256_lf": "d63b55da5aef314d64eaa95aefad391079c470e417049f0c56f76d218e585c3c",
+      "active_sha256_lf": "dffb5f0c66c0e895c9a66a0dd5b0891824668d1196687ef488b3d10d270f639a"
+    },
+    "stocklookup_core/valuation/current_valuation_denominator_integrity.py": {
+      "archive": "tests/fixtures/earnings_quality_v1_sources/stocklookup_core__valuation__current_valuation_denominator_integrity.py.txt",
+      "prior_sha256_lf": "4f7d4a814a8e796ca7323683a9efaf86bd90b00762997aabf895ca90548a7657",
+      "active_sha256_lf": "0bf955e206c6c55f2941e88e5413c6501df49427fa3693a5436def36c3ca7cdc"
+    },
+    "stocklookup_core/valuation/provider_research_valuation.py": {
+      "archive": "tests/fixtures/earnings_quality_v1_sources/stocklookup_core__valuation__provider_research_valuation.py.txt",
+      "prior_sha256_lf": "0105a89d7b6c925314622fb09b617024006ed078747792bbec91ed56f1f20464",
+      "active_sha256_lf": "0116af24861556e26de0fdd4b13dbe0aa2a2c95320c409bcbba632d2a7fc14c5"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/earnings_quality_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "4ae164431b094565b97c4b0c483cf72f7c0366dacb3df179a9c2d71c2da87849",
+      "active_sha256_lf": "52bd53264b6a0282d3ac4c44b560a4b28f0ceb0611c58a28146f099098847a44"
+    }
+  },
+  "previous_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+  "active_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+}
