@@ -1,5 +1,15 @@
 # Stock Lookup — Active State
 
+2 December retained acceptance supersedes the older DEV/release and coverage
+statements below: Production source `ba6199d6` (#317), completed-session checkpoint
+`4e20c640`; Owner CORE_AI Daily PASS, private handoff remote-verified, genuine T0
+retained and raw-hash checked. Dashboard publication was NOT_REQUESTED. P/E TTM
+research coverage is 25/1,683; Earnings Quality and consistency diagnostics are live,
+with POW/NVL window mismatches explicit and recurring earnings still UNKNOWN.
+31 complete captures remain DEPTH_PENDING. The HOSE-specific timeout/retry fix is
+DEV-only, with exact capacity compatibility pins; it is not deployed.
+[Verification and limits](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md).
+
 December 1 immediate recovery supersedes the insufficient 9.25-GiB profile:
 bounded runtime-coherence reads remove a measured 1.004-GiB private peak.
 The exact-source finite profile through IID **2,468,596,284 bytes** requires
@@ -10,10 +20,10 @@ profiles remain scoped to their original bindings. Fresh Owner-launch READY
 remains mandatory; no agent Daily launch.
 [Measurements and limits](internal/DAILY_20261201_IMMEDIATE_RESOURCE_RECOVERY.md).
 
-The Earnings Quality and Valuation Basis continuation is implemented locally in
-DEV beside K6 P/E TTM and the private AI handoff. Public output is status-only;
+The Earnings Quality and Valuation Basis continuation is released in #317 beside
+K6 P/E TTM and the private AI handoff. Public output is status-only;
 missing quality operands and note-level/cycle conclusions remain unavailable or
-unknown. It has not been released. See [lane evidence](internal/EARNINGS_QUALITY_LAYER_20261130.md)
+unknown. See [lane evidence](internal/EARNINGS_QUALITY_LAYER_20261130.md)
 and the [valuation contract](current_state_relative_valuation_contract.md#earnings-quality-and-valuation-basis--2026-11-30).
 
 The 2 December delegated DEV correction folds D1-D5 into existing C4/C3

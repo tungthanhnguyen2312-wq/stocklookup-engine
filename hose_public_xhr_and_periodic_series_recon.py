@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import tempfile
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Mapping
@@ -105,6 +106,33 @@ def fetch(url: str, *, _budget: AcquisitionBudget | None = None) -> dict[str, An
 fetch.bounded_transport = True
 
 
+def _request_surface(budget, fetcher, url, *, surface, page):
+    # Only this measured slow HOSE route receives the longer transport timeout.
+    # A second attempt is serial, inside the caller's existing writer lease and
+    # shared request/byte/page/wall-clock budget. HTTP 429 is deliberately terminal:
+    # never retry through a source rate-limit response or shorten Retry-After.
+    slow_disclosure = surface == 'market_disclosures'
+    attempts = 2 if slow_disclosure else 1
+    for attempt in range(attempts):
+        response = budget.request(
+            fetcher, url, surface=surface, page=page,
+            request_timeout_seconds=90 if slow_disclosure else None)
+        transient = (
+            (response.get('http_status') in (None, 200) and
+             (response.get('error') in ('TimeoutError', 'ConnectionResetError') or
+              response.get('error_reason_type') in ('TimeoutError', 'ConnectionResetError'))))
+        if not transient or attempt + 1 == attempts:
+            return response
+        receipt = budget.requests[-1]
+        receipt['retry_classification'] = 'TRANSIENT_SOURCE_FAILURE'
+        receipt['retry_delay_seconds'] = 2
+        budget.check_time()
+        if budget.limits.max_seconds - budget.elapsed() <= 2:
+            budget.fail('WALL_CLOCK_BUDGET_EXHAUSTED')
+        time.sleep(2)
+        budget.check_time()
+
+
 def retain(*, response: Mapping[str, Any], destination: Path, surface: str) -> dict[str, Any]:
     data = bytes(response["data"])
     digest = _sha(data)
@@ -180,8 +208,8 @@ def build(*, destination: Path, stocklookup_universe: Path, hnx_universe: Path, 
     public_xhr = {**PUBLIC_XHR, **_disclosure_urls(resolved_as_of_date)}
     captures: dict[str, dict[str, Any]] = {}
     for surface, url in public_xhr.items():
-        response = budget.request(fetcher, url, surface=surface, page=1 if "pageIndex=" in url else None)
-        if response.get("http_status") != 200 or not response.get("data"):
+        response = _request_surface(budget, fetcher, url, surface=surface, page=1 if "pageIndex=" in url else None)
+        if response.get("error") or response.get("http_status") != 200 or not response.get("data"):
             raise ValueError(f"PUBLIC_XHR_FETCH_FAILED:{surface}")
         captures[surface] = retain(response=response, destination=destination, surface=surface)
 

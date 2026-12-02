@@ -73,7 +73,9 @@ class AcquisitionBudget:
 
     def timeout(self):
         self.check_time()
-        return min(self.limits.request_timeout_seconds, self.limits.max_seconds - self.elapsed())
+        request_timeout = (self.requests[-1].get('request_timeout_seconds', self.limits.request_timeout_seconds)
+                           if self.requests else self.limits.request_timeout_seconds)
+        return min(request_timeout, self.limits.max_seconds - self.elapsed())
 
     def _account(self, receipt, count):
         receipt['response_bytes'] += count
@@ -94,6 +96,11 @@ class AcquisitionBudget:
         chunks = []
         while True:
             self.check_time()
+            # HTTP headers may consume most of the remaining overall budget.
+            # Refresh urllib's body socket before each bounded blocking read.
+            sock = getattr(getattr(getattr(response, 'fp', None), 'raw', None), '_sock', None)
+            if sock is not None:
+                sock.settimeout(self.timeout())
             remaining = min(self.limits.max_response_bytes - receipt['response_bytes'],
                             self.limits.max_total_bytes - self.downloaded_bytes)
             # A bounded read and a one-byte overflow probe; never response.read() unbounded.
@@ -105,7 +112,12 @@ class AcquisitionBudget:
                 return b''.join(chunks)
             chunks.append(chunk)
 
-    def request(self, fetcher, url, *, surface, page=None, **kwargs):
+    def request(self, fetcher, url, *, surface, page=None, request_timeout_seconds=None, **kwargs):
+        if request_timeout_seconds is not None and (
+                isinstance(request_timeout_seconds, bool) or
+                not isinstance(request_timeout_seconds, (int, float)) or
+                not 0 < request_timeout_seconds < float('inf')):
+            raise ValueError('INVALID_REQUEST_TIMEOUT')
         self.termination = dict(surface=surface, requested_url=url, page=page)
         self.check_page(page, surface=surface)
         if len(self.requests) >= self.limits.max_requests:
@@ -116,6 +128,8 @@ class AcquisitionBudget:
                        page=page, response_bytes=0, cumulative_bytes=self.downloaded_bytes,
                        elapsed_seconds=round(self.elapsed(), 6), status='STARTED')
         self.requests.append(receipt)
+        if request_timeout_seconds is not None:
+            receipt['request_timeout_seconds'] = request_timeout_seconds
         try:
             if getattr(fetcher, 'bounded_transport', False):
                 response = fetcher(url, _budget=self, **kwargs)
