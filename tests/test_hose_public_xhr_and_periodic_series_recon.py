@@ -140,7 +140,7 @@ def test_success_retains_actual_completed_clock_separate_from_request(tmp_path,m
     assert budget.requests[0]['status']=='RETURNED'
 
 
-def test_market_source_failure_is_saved_without_retry_or_false_success(tmp_path,monkeypatch):
+def test_market_source_failure_is_saved_after_bounded_retry_without_false_success(tmp_path,monkeypatch):
     import official_corporate_event_incremental_acquisition as acquisition
     import stocklookup_core.evidence.hnx_enumerable_universe_kllh_event_disclosure_scaleout as hnx
     from test_official_corporate_event_incremental_acquisition import _stocklookup_universe,_make_hnx_fetch,_hose_response
@@ -161,4 +161,5 @@ def test_market_source_failure_is_saved_without_retry_or_false_success(tmp_path,
     assert receipt['error']=='TimeoutError' and receipt['error_phase']=='OPEN_OR_WAIT_HTTP_HEADERS'
     saved=tmp_path/acquisition.SESSIONS_RELATIVE/'2026-10-28'/acquisition.ATTEMPT_FILENAME
     assert json.loads(saved.read_bytes())==result
-    assert sum('news/securitiesType' in url for url in calls)==1
+    assert sum('news/securitiesType' in url for url in calls)==2
+    assert result['budget_usage']['requests'][-2]['retry_classification']=='TRANSIENT_SOURCE_FAILURE'

@@ -1,5 +1,20 @@
 # Stock Lookup — Current Roadmap
 
+## 2 December retained update
+
+This measured update supersedes the older release/coverage snapshot below; its
+27 November table remains dated history. Production is `4e20c640` (completed-session
+commit after #317 `ba6199d6`). Owner Daily PASS / CORE_AI, handoff remote-verified,
+genuine T0 retained. B/D3 and Earnings Quality/Consistency are live: P/E TTM 25/1,683,
+P/B 310 and current-research P/B 626 (separate methods), current-share EPS TTM 24,
+weighted-average EPS TTM 0. POW/NVL's differing TTM windows remain explicit.
+Dashboard was NOT_REQUESTED; last locally observed public session remains 27 November.
+Capture has 31 complete sessions, zero tickers at depth 20, DEPTH_PENDING.
+T+ remains ACTIVE: today's two completed stages do not alone prove governed paired
+warm acceptance. No new governance milestone or successor is opened. The bounded
+HOSE corrective is validated in DEV and awaits separate release authorization.
+[Evidence and limitations](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md).
+
 As of **2026-11-29**. Native milestone state is queried through
 `tools/stocklookup_roadmap.py --check --json`. Nothing below grants auto-start authority;
 the HL decides sequencing and records native admission under [AI_RULES](AI_RULES.md).
