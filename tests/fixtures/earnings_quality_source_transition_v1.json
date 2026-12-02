@@ -32,7 +32,7 @@
     "stocklookup_core/valuation/current_valuation_denominator_integrity.py": {
       "archive": "tests/fixtures/earnings_quality_v1_sources/stocklookup_core__valuation__current_valuation_denominator_integrity.py.txt",
       "prior_sha256_lf": "4f7d4a814a8e796ca7323683a9efaf86bd90b00762997aabf895ca90548a7657",
-      "active_sha256_lf": "e3ce77251d29065e9f036b3b96b2de8f1e884029d45200bd585d00241542f897"
+      "active_sha256_lf": "0bf955e206c6c55f2941e88e5413c6501df49427fa3693a5436def36c3ca7cdc"
     },
     "stocklookup_core/valuation/provider_research_valuation.py": {
       "archive": "tests/fixtures/earnings_quality_v1_sources/stocklookup_core__valuation__provider_research_valuation.py.txt",

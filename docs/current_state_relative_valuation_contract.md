@@ -232,9 +232,13 @@ labels the conflict; freshness does not invent an authority winner. Private
 handoff preserves these fields; public numeric distribution rules still apply.
 
 Only admitted compatible quality operands can set `NON_RECURRING_CANDIDATE`.
-HPG/PAN/POW note-level research leads instead emit
-`non_recurring_research_candidate` with the supplying task/source pointer and
-`RESEARCH_CANDIDATE_NOT_ADMITTED`. These are leads to inspect, not verified note
+Note-level research leads are data, never ticker code: an optional
+`config/non_recurring_research_leads.json` (schema `non_recurring_research_leads/v1`,
+per-lead `available_from_session`, no amounts) may supply them for any ticker and
+then emits `non_recurring_research_candidate` with the source pointer and
+`RESEARCH_CANDIDATE_NOT_ADMITTED`. Adding that file is a capacity-pinned source
+change handled through the capacity corrective chain; until then no lead warnings
+are emitted. These are leads to inspect, not verified note
 facts. Reported P/E remains intact; `normalized_pe` is UNAVAILABLE without an
 admitted tax/NCI adjustment bridge. No candidate amount enters a calculation.
 

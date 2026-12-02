@@ -533,6 +533,14 @@ def test_nonrecurring_research_leads_never_normalize_reported_pe(ticker):
     assert "NON_RECURRING_CANDIDATE" not in str(pe["warnings"])
 
 
-def test_task_research_leads_are_not_backdated_into_prior_sessions():
-    assert integrity.non_recurring_research_warnings("HPG", session="2026-12-01") == []
-    assert integrity.non_recurring_research_warnings("HPG", session="2026-12-02")
+def test_research_leads_are_data_driven_and_not_backdated(monkeypatch):
+    # No ticker is hard-coded in product code; absent lead data yields no warnings.
+    assert not hasattr(integrity, "NON_RECURRING_RESEARCH_LEADS")
+    monkeypatch.setattr(integrity, "_research_leads", lambda: [])
+    assert integrity.non_recurring_research_warnings("HPG", session="2026-12-02") == []
+    leads = [{"ticker": "ANY", "available_from_session": "2026-12-02", "source_pointer": "task: note"}]
+    monkeypatch.setattr(integrity, "_research_leads", lambda: leads)
+    assert integrity.non_recurring_research_warnings("ANY", session="2026-12-01") == []
+    assert integrity.non_recurring_research_warnings("OTHER", session="2026-12-02") == []
+    [warning] = integrity.non_recurring_research_warnings("ANY", session="2026-12-02")
+    assert warning["evidence_status"] == "RESEARCH_CANDIDATE_NOT_ADMITTED" and warning["never_adjust_multiples"]

@@ -800,23 +800,35 @@ def bind_valuation_consistency(methods, *, candidates=None, share, price, market
         "authority_effect": "NONE_REPORTED_VALUES_AND_TIER_PRECEDENCE_UNCHANGED"}
 
 
-# Owner-supplied research leads, not admitted note facts or adjustment operands.
-# These pointers identify the submitting task and described source; no amount is used.
-NON_RECURRING_RESEARCH_LEADS = {
-    "HPG": ["HL-20261202-CODEX-VALUATION-CONSISTENCY: HPG Q1/2026 FS Note VI.4 investment-transfer gain"],
-    "PAN": ["config/dual_reader_ttm_research_config.json: MATERIAL_NON_RECURRING_DISPOSAL_GAIN_PENDING_SHA",
-            "HL-20261202-CODEX-VALUATION-CONSISTENCY: Q1/2026 Bibica divestment"],
-    "POW": ["HL-20261202-CODEX-VALUATION-CONSISTENCY: 6M/2026 retroactive FX/gas settlement/O&M and Q3 O&M reversal"],
-}
+# Research leads are data (config/non_recurring_research_leads.json), not code: any
+# ticker may carry them, each only from its available_from_session. They are not
+# admitted note facts or adjustment operands; no amount is ever used.
+NON_RECURRING_RESEARCH_LEADS_PATH = "config/non_recurring_research_leads.json"
+
+
+def _research_leads() -> list[dict]:
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[2] / NON_RECURRING_RESEARCH_LEADS_PATH
+    try:
+        payload = json.loads(path.read_bytes())
+    except FileNotFoundError:
+        return []
+    if payload.get("schema") != "non_recurring_research_leads/v1":
+        raise ValueError("NON_RECURRING_RESEARCH_LEADS_SCHEMA_INVALID")
+    return [lead for lead in payload.get("leads") or ()
+            if isinstance(lead.get("ticker"), str) and _day(lead.get("available_from_session"))
+            and isinstance(lead.get("source_pointer"), str) and lead["source_pointer"]]
 
 
 def non_recurring_research_warnings(ticker, *, session):
-    # The supplying task was available on December 2; never backdate its leads.
-    if not _day(session) or session < "2026-12-02":
+    # Never backdate a lead into sessions before it was available.
+    day = _day(session)
+    if not day:
         return []
-    return [{"code": "non_recurring_research_candidate", "source_pointer": pointer,
+    return [{"code": "non_recurring_research_candidate", "source_pointer": lead["source_pointer"],
              "evidence_status": "RESEARCH_CANDIDATE_NOT_ADMITTED", "never_adjust_multiples": True}
-            for pointer in NON_RECURRING_RESEARCH_LEADS.get(ticker, ())]
+            for lead in _research_leads()
+            if lead["ticker"] == ticker and day >= _day(lead["available_from_session"])]
 
 
 def build_pe_ttm_context(candidates, *, ticker, session, share, price, market_cap, official_rows=()):
