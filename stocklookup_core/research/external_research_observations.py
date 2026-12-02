@@ -40,7 +40,7 @@ BROKER = {**fields("ticker broker report_date title url page confidence"), "reco
 KPI_FIELDS = "nim_pct npl_pct group2_pct llr_coverage_pct casa_pct car_pct ldr_pct credit_growth_ytd_pct cir_pct roe_pct"
 KPI = {**fields("ticker period_end"), **fields(KPI_FIELDS, "number?"),
        "sources": [{**fields("metric url page")} ]}
-READING_FIELDS = "fy2025_parent_pat fy2025_parent_equity q3_2026_parent_pat ytd9m_2026_parent_pat ytd9m_2025_parent_pat parent_equity_2026_09_30 charter_capital_2026_09_30"
+READING_FIELDS = "fy2025_parent_pat fy2025_parent_equity q3_2026_parent_pat q3_2025_parent_pat ytd9m_2026_parent_pat ytd9m_2025_parent_pat parent_equity_2026_09_30 charter_capital_2026_09_30"
 READING = {**fields("ticker"), "unit": "text?", **fields(READING_FIELDS, "number?"),
            "sources": [{**fields("field url page")} ]}
 EVENT = {"type": TEXT, "ratio": "text?", **fields("record_date ex_date listing_date", "text?"),
@@ -190,7 +190,13 @@ def admit_document(document, *, filename, input_sha256, conversation_url=None):
             except ValueError as exc:
                 reject(str(exc), field, urls[0] if urls else None)
         try:
-            validate(row, spec)
+            # Optional semantic metadata stays descriptive; never inferred from a URL.
+            row_spec = {**spec, **{key: TEXT for key in ('statement_scope', 'knowledge_available_at') if key in row}}
+            if spec is READING and 'q3_2025_parent_pat' not in row:
+                row_spec.pop('q3_2025_parent_pat')
+            validate(row, row_spec)
+            if row.get('knowledge_available_at'):
+                day(row['knowledge_available_at'])
             if "ticker" in row and not re.fullmatch(r"[A-Z0-9]{2,10}", row["ticker"]):
                 raise ValueError("TICKER_INVALID")
             for key in ("report_date", "period_end", "shares_as_of"):
@@ -224,13 +230,20 @@ def admit_document(document, *, filename, input_sha256, conversation_url=None):
                 factor = 0.01 if spec is KPI else {"VND": 1, "VNĐ": 1, "VND_THOUSAND": 1000,
                          "VND_MILLION": 1000000, "Triệu VND": 1000000, "VND million": 1000000,
                          "VND_BILLION": 1000000000}.get(row["unit"])
-                if spec is READING and not any(row[k] is not None for k in keys):
+                if spec is READING and not any(row.get(k) is not None for k in keys):
                     reject("NO_SOURCED_OBSERVATION")
                     continue
                 if factor is None:
                     raise ValueError("UNIT_UNKNOWN")
+                if spec is READING and factor != 1 and any(
+                        re.search(r'multiplied\s+by\s+1[ ,]?000[ ,]?000', s.get('page', ''), re.I)
+                        for s in row['sources']):
+                    # Contradictory submission: the locator explicitly says conversion
+                    # has already occurred. Quarantine for source review, never guess
+                    # scale from magnitude or silently divide the number.
+                    raise ValueError('UNIT_ALREADY_NORMALIZED_REQUIRES_REVIEW')
                 for key in keys:
-                    if row[key] is None:
+                    if row.get(key) is None:
                         continue
                     citations = [s for s in row["sources"] if s[selector] == key]
                     emit("bank_kpi" if spec is KPI else "official_statement_reading",
@@ -238,7 +251,8 @@ def admit_document(document, *, filename, input_sha256, conversation_url=None):
                           "reported_value": row[key], "reported_unit": "percent" if spec is KPI else row["unit"],
                           "value": scaled(row[key], factor),
                           "unit": "ratio" if spec is KPI else "VND", "citations": citations,
-                          "computed": False}, [s["url"] for s in citations], key)
+                          "computed": False,
+                          **{k: row[k] for k in ('statement_scope', 'knowledge_available_at') if k in row}}, [s["url"] for s in citations], key)
             elif spec is SHARES:
                 for key in ("listed_shares", "treasury_shares", "outstanding_shares"):
                     if row[key] is None:
@@ -264,9 +278,21 @@ def admit_document(document, *, filename, input_sha256, conversation_url=None):
             reject(str(exc))
     return accepted, rejected
 
-def write_snapshot(documents, output_root):
+def write_snapshot(documents, output_root, *, base_pin=None, quarantines=(), research_conflicts=()):
     """Content address the exact canonical rows; refuse to replace any retained bytes."""
     rows, rejects, inputs = [], [], []
+    if quarantines and base_pin is None:
+        raise ValueError('QUARANTINE_REQUIRES_PREDECESSOR')
+    predecessor = None
+    if base_pin is not None:
+        retained, predecessor = load_snapshot(base_pin)
+        ids = [q['observation_id'] for q in quarantines]
+        if len(set(ids)) != len(ids) or not set(ids) <= {r['observation_id'] for r in retained}:
+            raise ValueError('QUARANTINE_IDENTITY_INVALID')
+        for q in quarantines:
+            if not q.get('reason') or not q.get('evidence_pointer'):
+                raise ValueError('QUARANTINE_PROVENANCE_REQUIRED')
+        rows.extend(r for r in retained if r['observation_id'] not in ids)
     for path, conversation in sorted(documents, key=lambda entry: str(entry[0])):
         path = Path(path)
         raw = path.read_bytes()
@@ -277,14 +303,28 @@ def write_snapshot(documents, output_root):
         rejects.extend(rejected)
         inputs.append({"name": path.name, "sha256": input_sha,
                        "admitted": len(accepted), "rejected": len(rejected)})
-    rows.sort(key=lambda row: row["observation_id"])
+    # Exact repeated occurrences are idempotent; distinct reader/source occurrences
+    # retain distinct identities. No numeric-value or ticker-only deduplication.
+    unique = {}
+    for row in rows:
+        identity = row['observation_id']
+        if identity in unique and unique[identity] != row:
+            raise ValueError('OBSERVATION_IDENTITY_CONFLICT')
+        unique[identity] = row
+    rows = sorted(unique.values(), key=lambda row: row["observation_id"])
     raw_rows = b"".join(encoded(row) for row in rows)
     digest = sha(raw_rows)
     manifest = {"contract_version": CONTRACT, "rows_sha256": digest, "row_count": len(rows),
                 "tier": TIER, "PUBLIC": "DENY", "inputs": inputs,
                 "counts_by_schema": dict(sorted(Counter(r["schema"] for r in rows).items())),
                 "rejected": rejects}
-    target = Path(output_root) / digest
+    if predecessor is not None:
+        manifest.update(predecessor_rows_sha256=predecessor, quarantined=list(quarantines),
+                        research_conflicts=list(research_conflicts),
+                        predecessor_snapshot=json.loads(Path(base_pin).read_bytes()))
+    # Versioned dispositions can change without changing the conserved row bytes.
+    # Bind that review metadata into the new snapshot directory identity as well.
+    target = Path(output_root) / (sha(encoded(manifest)) if predecessor is not None else digest)
     payloads = {"rows.jsonl": raw_rows, "manifest.json": encoded(manifest)}
     for name, raw in payloads.items():
         if (target / name).exists() and (target / name).read_bytes() != raw:
@@ -433,9 +473,76 @@ def reconcile_shares(rows, *, current_shares=None, official_events=None, owner_c
     return {"tier": TIER, "PUBLIC": "DENY", "report_only": True, "authority_admitted": False,
             "share_basis_conflicts": conflicts, "ex_dates_missing_from_official_pillar": missing, "uncheckable": uncheckable}
 
-def build_context(rows, *, snapshot_sha256, as_of, prices=None, price_session=None, surface="LOCAL"):
+def _compact_provenance(context):
+    """Lossless document metadata dictionary; field locators and citations stay local."""
+    documents, urls = {}, {}
+    document_keys = {'file', 'schema', 'input_sha256', 'generated_by', 'conversation_url', 'research_provenance'}
+    def project(value):
+        if isinstance(value, list):
+            return [project(v) for v in value]
+        if isinstance(value, str) and value.startswith(('https://', 'http://')):
+            reference = sha(encoded(value))[:16]
+            if reference in urls and urls[reference] != value:
+                raise ValueError('SOURCE_ATTRIBUTION_IDENTITY_CONFLICT')
+            urls[reference] = value
+            return {'source_ref': reference}
+        if not isinstance(value, dict):
+            return value
+        result = {}
+        for key, item in value.items():
+            if key == 'provenance' and isinstance(item, dict):
+                shared = {k: v for k, v in item.items() if k in document_keys}
+                reference = sha(encoded(shared))[:16]
+                if reference in documents and documents[reference] != shared:
+                    raise ValueError('PROVENANCE_IDENTITY_CONFLICT')
+                documents[reference] = shared
+                result[key] = {**{k: v for k, v in item.items() if k not in document_keys}, 'document_ref': reference}
+            else:
+                result[key] = project(item)
+        return result
+    result = project(context)
+    result['document_provenance'] = dict(sorted(documents.items()))
+    result['source_attribution'] = dict(sorted(urls.items()))
+    result['projection'] = 'LOSSLESS_DOCUMENT_PROVENANCE_DICTIONARY_V1'
+    return result
+
+
+def expand_context(context):
+    """Hydrate existing private consumer interfaces; reject broken reference bindings."""
+    documents = context.get('document_provenance', {})
+    urls = context.get('source_attribution', {})
+    for reference, url in urls.items():
+        if sha(encoded(url))[:16] != reference:
+            raise ValueError('SOURCE_ATTRIBUTION_REFERENCE_INVALID')
+    for reference, document in documents.items():
+        if sha(encoded(document))[:16] != reference:
+            raise ValueError('PROVENANCE_REFERENCE_INVALID')
+    def expand(value):
+        if isinstance(value, list):
+            return [expand(v) for v in value]
+        if not isinstance(value, dict):
+            return value
+        if set(value) == {'source_ref'}:
+            if value['source_ref'] not in urls:
+                raise ValueError('SOURCE_ATTRIBUTION_REFERENCE_INVALID')
+            return urls[value['source_ref']]
+        result = {}
+        for key, item in value.items():
+            if key == 'provenance' and isinstance(item, dict) and 'document_ref' in item:
+                reference = item['document_ref']
+                if reference not in documents or set(documents[reference]) & (set(item) - {'document_ref'}):
+                    raise ValueError('PROVENANCE_REFERENCE_INVALID')
+                result[key] = {**documents[reference], **{k: v for k, v in item.items() if k != 'document_ref'}}
+            else:
+                result[key] = expand(item)
+        return result
+    return expand({k: v for k, v in context.items() if k not in ('document_provenance', 'source_attribution', 'projection')})
+
+
+def build_context(rows, *, snapshot_sha256, as_of, prices=None, price_session=None, surface="LOCAL", research_conflicts=()):
     if surface not in {"LOCAL", "PRIVATE_CONSUMER", "PRIVATE_AI_HANDOFF"}:
         return {"contract_version": CONTRACT, "tier": TIER, "PUBLIC": "DENY", "status": "WITHHELD"}
+    rows = sorted(rows, key=lambda row: row['observation_id'])
     context = {"contract_version": CONTRACT, "tier": TIER, "PUBLIC": "DENY", "labels": LABELS,
         "is_actionable": False, "snapshot_sha256": snapshot_sha256, "as_of": as_of,
         "attachment_role": "POST_SESSION_CURRENT_RESEARCH", "sealed_session_evidence": False,
@@ -443,6 +550,26 @@ def build_context(rows, *, snapshot_sha256, as_of, prices=None, price_session=No
         "bank_kpi_research": [r for r in rows if r["kind"] == "bank_kpi"],
         "corporate_action_research": [r for r in rows if r["kind"] in {"corporate_action", "current_shares", "pending_corporate_action"}],
         "statement_reading_research": [r for r in rows if r["kind"] == "official_statement_reading"]}
+    selected = set()
+    def identifiers(value):
+        if isinstance(value, dict):
+            if 'observation_id' in value:
+                selected.add(value['observation_id'])
+            for item in value.values(): identifiers(item)
+        elif isinstance(value, list):
+            for item in value: identifiers(item)
+    identifiers(context)
+    omitted = [{'observation_id': r['observation_id'], 'kind': r['kind'],
+                'reason': 'SUPERSEDED_BROKER_VINTAGE' if r['kind'] == 'broker_forecast' else 'NO_CONTEXT_CONSUMER'}
+               for r in sorted(rows, key=lambda r: r['observation_id']) if r['observation_id'] not in selected]
+    context['coverage'] = {'retained_observations': len(rows), 'selected_observations': len(selected),
+        'omitted_observations': len(omitted), 'omitted': omitted,
+        'retained_tickers': len({r['ticker'] for r in rows if r.get('ticker')}),
+        'selected_tickers': len({r['ticker'] for r in rows if r.get('ticker') and r['observation_id'] in selected})}
+    if research_conflicts:
+        context['research_conflicts'] = list(research_conflicts)
+    if len(encoded(context)) + 86 > MAX_BYTES:
+        context = _compact_provenance(context)
     context["context_sha256"] = sha(encoded(context))
     if len(encoded(context)) > MAX_BYTES:
         raise ValueError("EXTERNAL_CONTEXT_SIZE_CAP")
@@ -453,7 +580,10 @@ def load_context(*, as_of, prices=None, price_session=None, pin_path=None):
     if (price_session or as_of) < pin["first_eligible_session"]:
         raise ValueError("EXTERNAL_RESEARCH_SESSION_INELIGIBLE")
     rows, digest = load_snapshot(pin_path)
-    return build_context(rows, snapshot_sha256=digest, as_of=as_of, prices=prices, price_session=price_session)
+    target = Path(pin_path or ROOT / 'config/external_research_snapshot.json').parent.parent / pin['relative_path']
+    manifest = json.loads((target / 'manifest.json').read_bytes())
+    return build_context(rows, snapshot_sha256=digest, as_of=as_of, prices=prices, price_session=price_session,
+                         research_conflicts=manifest.get('research_conflicts', ()))
 
 
 def prices_from_valuation_records(records, *, session):
@@ -470,6 +600,7 @@ def prices_from_valuation_records(records, *, session):
 
 def attach_private_context(records, context):
     """Add research next to computed features; do not mutate method/feature selections."""
+    context = expand_context(context)
     for ticker, record in records.items():
         forward = context["forward_valuation"]
         cohorts = [r for r in forward["records"] if r["ticker"] == ticker]

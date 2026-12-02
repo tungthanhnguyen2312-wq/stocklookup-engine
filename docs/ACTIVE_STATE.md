@@ -1,5 +1,15 @@
 # Stock Lookup — Active State
 
+2 December DEV research integration (`EXTERNAL_RESEARCH_INTEGRATION_AND_DATA_CORRECTNESS_V1`):
+isolated candidate from Production checkpoint `4e20c640`, with ten source-reviewed
+C3 unit corrections/quarantines, all 369 staged observations conserved, and a
+620-observation / 52-ticker private store. Context is 506,741 bytes with retained
+2 December prices under the unchanged 512-KiB limit. Bank/forward research and
+quality-warning coverage grow; canonical TTM, headline valuation, share gates and
+authority remain unchanged. The independent HOSE candidate stays `ba569d4d`.
+No release, Daily rerun or sealed evidence update.
+[Validation and remaining gaps](internal/EXTERNAL_RESEARCH_INTEGRATION_20261202.md).
+
 December 1 immediate recovery supersedes the insufficient 9.25-GiB profile:
 bounded runtime-coherence reads remove a measured 1.004-GiB private peak.
 The exact-source finite profile through IID **2,468,596,284 bytes** requires

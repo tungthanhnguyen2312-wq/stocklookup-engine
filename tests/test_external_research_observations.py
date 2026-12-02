@@ -96,7 +96,7 @@ def test_snapshot_is_deterministic_immutable_and_hash_verified(tmp_path):
 
 def test_admitted_corpus_private_projection_sidecar_and_feature_isolation():
     rows, digest = e.load_snapshot()
-    assert len(rows) == 222
+    assert len(rows) == 620
     assert not any(e.source_class(url) == "SECONDARY_VENDOR" for row in rows for url in row["source_urls"])
     assert all(row["provenance"]["generated_by"] for row in rows)
     assert any(row["provenance"]["conversation_url"] for row in rows)
@@ -155,7 +155,7 @@ def test_compact_bank_context_and_private_valuation_axis_keep_research_separate(
     compact = {"contract_version": "financial_analysis_product_integration/v1", "records": {
         "ACB": {"feature_fitness": {"nim": {"value": .02}}, "methods": {}}}}
     monkeypatch.setattr(daily.product_projection, "build_product_projection", lambda **kwargs: copy.deepcopy(compact))
-    product = daily.build_compact_product(engine_artifact={}, product_tickers=["ACB"], requested_at="2026-11-29T10:00:00+07:00")
+    product = daily.build_compact_product(engine_artifact={}, product_tickers=["ACB"], requested_at="2026-12-02T10:00:00+07:00")
     assert product["records"]["ACB"]["feature_fitness"] == compact["records"]["ACB"]["feature_fitness"]
     assert product["records"]["ACB"]["bank_kpi_research_context"]["computed"] is False
     row = {"methods": {}, "research_method_families": {e.FAMILY: {"tier": e.TIER, "PUBLIC": "DENY", "records": [{"forward_pe": 10}]}}}
@@ -171,7 +171,7 @@ def test_private_handoff_adds_bounded_sidecar_without_touching_sealed_inputs(tmp
     tmp_path = tmp_path / "source"
     source(tmp_path)
     saved = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
-    files, package = build_package(tmp_path, "2026-11-27")
+    files, package = build_package(tmp_path, "2026-12-02")
     assert e.SIDECAR in files
     raw = files[e.SIDECAR]
     context = json.loads(raw)
@@ -204,7 +204,8 @@ def test_capacity_corrective_preserves_exact_predecessor_and_requires_staging():
     from tools import check_owner_daily_host_preflight as preflight
     from tools import verify_retention_reader_transition as transition
     from tools.qualify_e4_infrastructure import source_identity
-    from tests.test_owner_daily_host_preflight import _before_external_research_store_raw, _before_valuation_b_pdf_runtime_raw
+    from tests.test_owner_daily_host_preflight import (_before_external_research_store_raw, _before_valuation_b_pdf_runtime_raw,
+        _before_research_bytes, _paths_before_research)
     root = e.ROOT
     relative = "config/owner_daily_capacity_qualification.json"
     raw = _before_valuation_b_pdf_runtime_raw((root / relative).read_bytes()).replace(b"\r\n", b"\n")
@@ -222,11 +223,11 @@ def test_capacity_corrective_preserves_exact_predecessor_and_requires_staging():
     assert corrective["release_authority"] == "NOT_GRANTED"
     assert corrective["e4_v2_code_digest"] == source_identity(root, version="v2")["code_digest"]
     changed = {p for p, h in prior["source_sha256"].items()
-               if hashlib.sha256(transition._source_bytes_before_valuation_b_pdf_runtime(root, p)).hexdigest() != h}
+               if hashlib.sha256(_before_research_bytes(root,p,transition._source_bytes_before_valuation_b_pdf_runtime(root, p))).hexdigest() != h}
     assert changed == set(corrective["changed_source_paths"])
     for path, digest in receipt["source_sha256"].items():
-        assert hashlib.sha256(transition._source_bytes_before_valuation_b_pdf_runtime(root, path)).hexdigest() == digest
-    tracked = set(preflight.capacity_source_paths(root))
+        assert hashlib.sha256(_before_research_bytes(root,path,transition._source_bytes_before_valuation_b_pdf_runtime(root, path))).hexdigest() == digest
+    tracked = _paths_before_research(root)
     missing = set(receipt["source_sha256"]) - tracked
     assert missing <= set(corrective["added_source_paths"])
     assert not tracked - set(receipt["source_sha256"])

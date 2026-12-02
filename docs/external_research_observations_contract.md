@@ -1,5 +1,69 @@
 # Private external AI-web research observations
 
+## 2 December DEV integration and source-unit correction
+
+The Owner-delegated `EXTERNAL_RESEARCH_INTEGRATION_AND_DATA_CORRECTNESS_V1`
+candidate is based on `4e20c640`; it does not include or change the independent
+HOSE reliability checkpoint `ba569d4d`. No release is claimed.
+
+The existing store supports a verified `base_pin` plus explicit quarantine
+identities. Every unaffected prior occurrence is conserved; corrected readings
+are new source-reviewed research occurrences. Versioned snapshots address the
+manifest as well as row hashes so a changed disposition cannot overwrite a
+previous manifest with identical row bytes. The predecessor pin/store stays
+immutable, with the complete predecessor pin retained in the successor manifest.
+Quarantine without a predecessor is refused. The selected pin remains hash-verified
+and private.
+
+Source-page review found ten C3 double-scaled occurrences for EVF/TCB/VCB,
+including two FY2025 equity fields beyond the eight initially reported.
+[Exact review](../config/external_research_c3_unit_review.json) records source
+PDF hashes, page selectors, units, scope, prior identities and replacement values.
+The candidate manifest quarantines all ten originals. Explicit conversion text
+in a submission's locator combined with a scaled declared unit fails closed as
+`UNIT_ALREADY_NORMALIZED_REQUIRES_REVIEW`; no magnitude heuristic or automatic
+division repairs ambiguous submissions. Corrected source readings remain
+`AI_WEB_RESEARCH_UNVERIFIED`, never canonical/official/PIT facts.
+
+The statement-reading schema adds the already compatible comparative field
+`q3_2025_parent_pat`. Optional `statement_scope` and `knowledge_available_at`
+metadata are preserved when supplied, never guessed from an issuer URL. Missing
+scope/knowledge-time proof remains unavailable. Other arbitrary statement lines,
+issuer guidance, sector KPIs and quantified tax/NCI bridges remain unsupported.
+
+Coverage in the retained store is independent of sidecar size. The unchanged
+512-KiB cap triggers a lossless projection: `document_provenance` shares repeated
+document metadata and `source_attribution` shares URL strings. References use
+deterministic hash prefixes with collision checks; every observation identity,
+field locator, citation and value can be restored by `expand_context`. Broken
+references fail closed. `attach_private_context` hydrates the existing consumer
+interfaces, preserving full URLs and provenance beside computed fields.
+
+`coverage` explicitly counts retained, selected and omitted observations/tickers.
+Omitted identities name superseded broker vintages or kinds without a context
+consumer. There is no implicit relevance truncation in this candidate: all
+statement, share/CA and KPI observations are represented. Mapping candidates
+stay retained as nonexecutable rules; older broker vintages stay in the store.
+Research conflicts remain explicit. Resolved unit warnings link the review rather
+than repeat quarantined numeric values in the current context.
+
+Measured candidate: 620 observations / 52 tickers, including all 369 staged
+observations, ten replacements and 29 comparative readings. Ten old occurrences
+are quarantined in the predecessor chain; 15 comparative candidates lack page
+selectors and stay staged. Context is 500,576 bytes without prices and 506,741
+bytes with 788 retained 2 December price envelopes; 605 observations selected,
+15 explicitly omitted. Source/provenance compaction round-trips without loss.
+
+The ten existing-schema earnings-quality leads become prospectively available
+from 2 December, with their earlier supplied dates preserved in source pointers.
+They produce research warnings only. They never normalize earnings or change
+headline/TTM/share selection. Direct bank/forward consumer validation and the
+seven-ticker retained replay are described in the
+[closeout](internal/EXTERNAL_RESEARCH_INTEGRATION_20261202.md).
+
+The remainder below records the original PR312 contract. Its 222-row measurements
+are the baseline, not the candidate's measured coverage.
+
 Task `HL-20261129-CODEX-WEB-RESEARCH-STORE`, delegated by the Head Leader on
 2026-11-29. This is candidate research, not a source/capability authority promotion.
 The [data-first doctrine](DATA_FIRST_DOCTRINE.md) and

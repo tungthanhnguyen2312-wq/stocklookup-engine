@@ -1,5 +1,13 @@
 # Stock Lookup — Capability Registry
 
+External research DEV candidate, 2 December: 620 retained observations / 52 tickers;
+lossless bounded private context, ten source-reviewed C3 scale replacements and
+ten prospective earnings-warning leads. Retained replay grows bank KPI coverage
+9→14 banks and usable forward cohorts 14→16, without new canonical TTM, normalized
+earnings or share authority. Public DENY remains. This supersedes only the older
+external-store `NOT_RUN` label below for this isolated validation; no deployment.
+[Evidence](internal/EXTERNAL_RESEARCH_INTEGRATION_20261202.md).
+
 External AI-web research: **EXPERIMENTAL / NON_VOTING / NOT_RUN** in DEV.
 The pinned store supplies a separate private forward-broker family and reported
 bank KPI context; PUBLIC DENY, NOT_PIT, PRIVATE_ONLY. Price/share/CA replay and HL

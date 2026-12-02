@@ -46,7 +46,72 @@ def _before_daily_immediate_resource_raw(raw):
 
 def _bytes_before_immediate(root, path):
     from tools.verify_retention_reader_transition import _daily_immediate_resource_prior_bytes
-    return _daily_immediate_resource_prior_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n"))
+    return _daily_immediate_resource_prior_bytes(root, path, _before_research_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n")))
+
+
+def _before_research_receipt(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop('external_research_integration_corrective', None)
+    if corrective:
+        prior['source_sha256'].update(corrective['prior_source_sha256_lf'])
+        for path in corrective['added_source_paths']:
+            del prior['source_sha256'][path]
+    return prior
+
+
+def _before_research_raw(raw):
+    receipt = json.loads(raw)
+    corrective = receipt.get('external_research_integration_corrective')
+    if corrective is None:
+        return raw
+    eol = b'\r\n' if b'\r\n' in raw else b'\n'
+    marker = b',' + eol + b'  "external_research_integration_corrective": '
+    assert raw.count(marker) == 1
+    assert list(receipt)[-1] == 'external_research_integration_corrective'
+    peeled = raw[:raw.index(marker)] + eol + b'}' + eol
+    for path, digest in corrective['prior_source_sha256_lf'].items():
+        active = eol + f'    "{path}": "{corrective["active_source_sha256_lf"][path]}"'.encode()
+        assert peeled.count(active) == 1
+        peeled = peeled.replace(active, eol + f'    "{path}": "{digest}"'.encode(), 1)
+    for path in corrective['added_source_paths']:
+        pin = eol + f'    "{path}": "{corrective["active_source_sha256_lf"][path]}",'.encode()
+        assert peeled.count(pin) == 1
+        peeled = peeled.replace(pin, b'', 1)
+    assert json.loads(peeled) == _before_research_receipt(receipt)
+    assert hashlib.sha256(peeled.replace(b'\r\n', b'\n')).hexdigest() == corrective['predecessor_receipt_sha256_lf']
+    return peeled
+
+
+def _before_research_bytes(root, path, active):
+    receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
+    corrective = receipt.get('external_research_integration_corrective', {})
+    if path not in corrective.get('changed_source_paths', []):
+        return active
+    assert hashlib.sha256(active.replace(b'\r\n',b'\n')).hexdigest() == corrective['active_source_sha256_lf'][path]
+    prior = subprocess.check_output(['git','show',f'{corrective["base_commit"]}:{path}'],cwd=root).replace(b'\r\n',b'\n')
+    assert hashlib.sha256(prior).hexdigest() == corrective['prior_source_sha256_lf'][path]
+    return prior
+
+
+def _paths_before_research(root):
+    receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
+    return set(preflight.capacity_source_paths(root)) - set(receipt.get('external_research_integration_corrective',{}).get('added_source_paths',[]))
+
+
+def test_research_capacity_preserves_exact_predecessor_receipt_and_e4():
+    root = preflight.ROOT
+    raw = (root / 'config/owner_daily_capacity_qualification.json').read_bytes()
+    receipt = json.loads(raw)
+    corrective = receipt['external_research_integration_corrective']
+    expected = subprocess.check_output(['git','show',f'{corrective["base_commit"]}:config/owner_daily_capacity_qualification.json'],cwd=root)
+    assert _before_research_raw(raw).replace(b'\r\n',b'\n') == expected.replace(b'\r\n',b'\n')
+    assert preflight.capacity_qualification(root)['source_matches'] is True
+    assert corrective['new_capacity_measurement'] is corrective['whole_daily_requalification'] is False
+    assert corrective['release_authority'] == 'NOT_GRANTED'
+    from tools.qualify_e4_infrastructure import source_identity
+    assert corrective['e4_v2_code_digest'] == source_identity(root,version='v2')['code_digest']
+    for path in corrective['changed_source_paths'] + corrective['added_source_paths']:
+        assert hashlib.sha256((root/path).read_bytes().replace(b'\r\n',b'\n')).hexdigest() == corrective['active_source_sha256_lf'][path] == receipt['source_sha256'][path]
 
 
 def _before_daily_resource_recovery(receipt):
@@ -158,6 +223,7 @@ def _before_daily_resource_recovery_raw(raw):
     return peeled
 
 def _before_earnings_quality(receipt):
+    receipt = _before_research_receipt(receipt)
     prior = copy.deepcopy(receipt)
     corrective = prior.pop("earnings_quality_corrective")
     prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
@@ -165,6 +231,7 @@ def _before_earnings_quality(receipt):
 
 
 def _before_earnings_quality_raw(raw):
+    raw = _before_research_raw(raw)
     receipt = json.loads(raw)
     if "earnings_quality_corrective" not in receipt:
         return raw
@@ -328,6 +395,7 @@ def _external_corrective(root):
 def _source_bytes_before_external(root, path):
     from tools import verify_retention_reader_transition as transition
     active = transition._source_bytes_before_valuation_b_pdf_runtime(root, path)
+    active = _before_research_bytes(root, path, active)
     return transition._external_research_store_prior_bytes(root, path, active)
 
 
@@ -439,7 +507,7 @@ def test_vietstock_collection_stop_capacity_exact_chain_and_history():
         assert hashlib.sha256(_source_bytes_before_vowner(root, path).replace(b"\r\n", b"\n")).hexdigest() == (
             corrective["active_source_sha256_lf"][path]) == receipt["source_sha256"][path]
     assert not set(added).intersection(prior["source_sha256"])
-    assert (set(preflight.capacity_source_paths(root)) - set(_external_corrective(root)["added_source_paths"])
+    assert (_paths_before_research(root) - set(_external_corrective(root)["added_source_paths"])
             - set(_vowner_corrective(root)["added_source_paths"])) == set(prior["source_sha256"]) | set(added)
     assert receipt["financial_registry_inputs"] == prior["financial_registry_inputs"]
     identity = source_identity(root, version="v2")
@@ -466,7 +534,7 @@ def _source_bytes_before_vietstock(root, path):
 
 def _capacity_paths_before_vietstock(root):
     receipt = json.loads((root / "config/owner_daily_capacity_qualification.json").read_bytes())
-    return (set(preflight.capacity_source_paths(root)) - set(receipt.get("external_research_store_corrective", {}).get("added_source_paths", [])) - set(_vowner_corrective(root)["added_source_paths"])
+    return (_paths_before_research(root) - set(receipt.get("external_research_store_corrective", {}).get("added_source_paths", [])) - set(_vowner_corrective(root)["added_source_paths"])
             - set(receipt["vietstock_collection_stop_corrective"]["added_source_paths"]))
 
 
@@ -1570,7 +1638,7 @@ def test_dual_reader_form_support_corrective_exact_chain_and_history():
             old = subprocess.check_output(["git", "show", f"{corrective['base_commit']}:{source}"], cwd=root)
             assert hashlib.sha256(old.replace(b"\r\n", b"\n")).hexdigest() == corrective["prior_source_sha256_lf"][source] == prior["source_sha256"][source] != digest
     assert not set(added).intersection(prior["source_sha256"])
-    actual_paths = set(preflight.capacity_source_paths(root)) - {path for c in later for path in c["added_source_paths"]}
+    actual_paths = _paths_before_research(root) - {path for c in later for path in c["added_source_paths"]}
     assert set(actual_paths) - set(prior["source_sha256"]) == set(added)
     assert not set(prior["source_sha256"]) - set(actual_paths)
     # Protect every old member's literal bytes, including all measured values and history.
@@ -3499,7 +3567,7 @@ def test_vowner_d3_wiring_capacity_exact_chain_and_history():
         assert hashlib.sha256(old.replace(b"\r\n", b"\n")).hexdigest() == corrective["prior_source_sha256_lf"][path]
     for path in changed + added:
         assert hashlib.sha256(_source_bytes_before_external(root, path)).hexdigest() == corrective["active_source_sha256_lf"][path] == receipt["source_sha256"][path]
-    assert set(preflight.capacity_source_paths(root)) - set(_external_corrective(root)["added_source_paths"]) == set(receipt["source_sha256"])
+    assert _paths_before_research(root) - set(_external_corrective(root)["added_source_paths"]) == set(receipt["source_sha256"])
     assert receipt["financial_registry_inputs"] == prior["financial_registry_inputs"]
     assert corrective["e4_v2_code_digest"] == prior["vietstock_collection_stop_corrective"]["e4_v2_code_digest"] == source_identity(root, version="v2")["code_digest"]
     assert preflight.capacity_qualification(root)["source_matches"] is True
