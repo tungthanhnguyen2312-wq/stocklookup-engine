@@ -205,7 +205,7 @@ def test_capacity_corrective_preserves_exact_predecessor_and_requires_staging():
     from tools import verify_retention_reader_transition as transition
     from tools.qualify_e4_infrastructure import source_identity
     from tests.test_owner_daily_host_preflight import (_before_external_research_store_raw, _before_valuation_b_pdf_runtime_raw,
-        _before_research_bytes, _paths_before_research)
+        _before_research_bytes, _paths_before_research, _bytes_before_hose)
     root = e.ROOT
     relative = "config/owner_daily_capacity_qualification.json"
     raw = _before_valuation_b_pdf_runtime_raw((root / relative).read_bytes()).replace(b"\r\n", b"\n")
@@ -223,10 +223,10 @@ def test_capacity_corrective_preserves_exact_predecessor_and_requires_staging():
     assert corrective["release_authority"] == "NOT_GRANTED"
     assert corrective["e4_v2_code_digest"] == source_identity(root, version="v2")["code_digest"]
     changed = {p for p, h in prior["source_sha256"].items()
-               if hashlib.sha256(_before_research_bytes(root,p,transition._source_bytes_before_valuation_b_pdf_runtime(root, p))).hexdigest() != h}
+               if hashlib.sha256(_bytes_before_hose(root,p,_before_research_bytes(root,p,transition._source_bytes_before_valuation_b_pdf_runtime(root, p)))).hexdigest() != h}
     assert changed == set(corrective["changed_source_paths"])
     for path, digest in receipt["source_sha256"].items():
-        assert hashlib.sha256(_before_research_bytes(root,path,transition._source_bytes_before_valuation_b_pdf_runtime(root, path))).hexdigest() == digest
+        assert hashlib.sha256(_bytes_before_hose(root,path,_before_research_bytes(root,path,transition._source_bytes_before_valuation_b_pdf_runtime(root, path)))).hexdigest() == digest
     tracked = _paths_before_research(root)
     missing = set(receipt["source_sha256"]) - tracked
     assert missing <= set(corrective["added_source_paths"])

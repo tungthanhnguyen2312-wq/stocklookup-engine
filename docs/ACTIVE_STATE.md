@@ -1,5 +1,7 @@
 # Stock Lookup — Active State
 
+Release integration: PR #318 is released separately before this research candidate. The following DEV validation statements describe the retained candidate evidence; they do not modify historical Daily/PIT/private publication. The combined source release remains gated by this PR exact-head review, CI and guarded Production sync.
+
 2 December DEV research integration (`EXTERNAL_RESEARCH_INTEGRATION_AND_DATA_CORRECTNESS_V1`):
 isolated candidate from Production checkpoint `4e20c640`, with ten source-reviewed
 C3 unit corrections/quarantines, all 369 staged observations conserved, and a
@@ -7,8 +9,18 @@ C3 unit corrections/quarantines, all 369 staged observations conserved, and a
 2 December prices under the unchanged 512-KiB limit. Bank/forward research and
 quality-warning coverage grow; canonical TTM, headline valuation, share gates and
 authority remain unchanged. The independent HOSE candidate stays `ba569d4d`.
-No release, Daily rerun or sealed evidence update.
+The original DEV validation performed no release, Daily rerun or sealed evidence update.
 [Validation and remaining gaps](internal/EXTERNAL_RESEARCH_INTEGRATION_20261202.md).
+
+2 December retained acceptance supersedes the older DEV/release and coverage
+statements below: Production source `ba6199d6` (#317), completed-session checkpoint
+`4e20c640`; Owner CORE_AI Daily PASS, private handoff remote-verified, genuine T0
+retained and raw-hash checked. Dashboard publication was NOT_REQUESTED. P/E TTM
+research coverage is 25/1,683; Earnings Quality and consistency diagnostics are live,
+with POW/NVL window mismatches explicit and recurring earnings still UNKNOWN.
+31 complete captures remain DEPTH_PENDING. The HOSE-specific timeout/retry fix is
+released separately in PR #318, with exact capacity compatibility pins.
+[Verification and limits](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md).
 
 December 1 immediate recovery supersedes the insufficient 9.25-GiB profile:
 bounded runtime-coherence reads remove a measured 1.004-GiB private peak.
@@ -20,10 +32,10 @@ profiles remain scoped to their original bindings. Fresh Owner-launch READY
 remains mandatory; no agent Daily launch.
 [Measurements and limits](internal/DAILY_20261201_IMMEDIATE_RESOURCE_RECOVERY.md).
 
-The Earnings Quality and Valuation Basis continuation is implemented locally in
-DEV beside K6 P/E TTM and the private AI handoff. Public output is status-only;
+The Earnings Quality and Valuation Basis continuation is released in #317 beside
+K6 P/E TTM and the private AI handoff. Public output is status-only;
 missing quality operands and note-level/cycle conclusions remain unavailable or
-unknown. It has not been released. See [lane evidence](internal/EARNINGS_QUALITY_LAYER_20261130.md)
+unknown. See [lane evidence](internal/EARNINGS_QUALITY_LAYER_20261130.md)
 and the [valuation contract](current_state_relative_valuation_contract.md#earnings-quality-and-valuation-basis--2026-11-30).
 
 The 2 December delegated DEV correction folds D1-D5 into existing C4/C3

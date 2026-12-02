@@ -1,5 +1,12 @@
 # Stock Lookup — Canonical Daily Pipeline
 
+2 December CORE_AI completed with private handoff remote-verified and genuine T0;
+Dashboard publication was NOT_REQUESTED. Earnings Quality and Valuation Consistency
+from #317 are live, without a stage/order change. DEV HOSE market_disclosures now
+uses 90 seconds and at most one timeout/reset retry in the existing shared 180-second
+budget; other routes keep 30 seconds. No Production rerun or release in this task.
+[Evidence and boundaries](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md).
+
 December 1 immediate recovery uses bounded runtime-coherence metadata reads and
 a **7-GiB aggregate Job / 7-GiB process maximum** through the retained November-30
 IID size. Its **8.25-GiB physical / 10.25-GiB commit** admission budget includes

@@ -1,12 +1,22 @@
 # Stock Lookup — Capability Registry
 
+Release integration: PR #318 is released separately before this research candidate. The following DEV validation statements describe the retained candidate evidence; they do not modify historical Daily/PIT/private publication. The combined source release remains gated by this PR exact-head review, CI and guarded Production sync.
+
 External research DEV candidate, 2 December: 620 retained observations / 52 tickers;
 lossless bounded private context, ten source-reviewed C3 scale replacements and
 ten prospective earnings-warning leads. Retained replay grows bank KPI coverage
 9→14 banks and usable forward cohorts 14→16, without new canonical TTM, normalized
 earnings or share authority. Public DENY remains. This supersedes only the older
-external-store `NOT_RUN` label below for this isolated validation; no deployment.
+external-store `NOT_RUN` label below for this isolated validation. That DEV validation
+did not deploy; governed source-release receipts are retained separately.
 [Evidence](internal/EXTERNAL_RESEARCH_INTEGRATION_20261202.md).
+
+2 December verified Production acceptance (#317, followed by completed-session
+checkpoint `4e20c640`) supersedes the earlier DEV/pending labels below for Earnings
+Quality and C4/C3 truthfulness. Both diagnostics are live in retained Daily/private
+handoff outputs. P/E TTM research 25/1,683; weighted-average EPS TTM 0; recurring
+quality remains UNKNOWN, not a promoted earnings conclusion. HOSE bounded recovery
+is released separately in PR #318. [Measured acceptance](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md).
 
 External AI-web research: **EXPERIMENTAL / NON_VOTING / NOT_RUN** in DEV.
 The pinned store supplies a separate private forward-broker family and reported

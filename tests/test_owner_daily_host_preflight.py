@@ -46,7 +46,7 @@ def _before_daily_immediate_resource_raw(raw):
 
 def _bytes_before_immediate(root, path):
     from tools.verify_retention_reader_transition import _daily_immediate_resource_prior_bytes
-    return _daily_immediate_resource_prior_bytes(root, path, _before_research_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n")))
+    return _daily_immediate_resource_prior_bytes(root, path, _bytes_before_hose(root, path, _before_research_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n"))))
 
 
 def _before_research_receipt(receipt):
@@ -112,6 +112,18 @@ def test_research_capacity_preserves_exact_predecessor_receipt_and_e4():
     assert corrective['e4_v2_code_digest'] == source_identity(root,version='v2')['code_digest']
     for path in corrective['changed_source_paths'] + corrective['added_source_paths']:
         assert hashlib.sha256((root/path).read_bytes().replace(b'\r\n',b'\n')).hexdigest() == corrective['active_source_sha256_lf'][path] == receipt['source_sha256'][path]
+
+
+def _bytes_before_hose(root, path, active):
+    receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
+    corrective = receipt.get('hose_disclosure_recovery_corrective', {})
+    if path not in corrective.get('changed_source_paths', []):
+        return active
+    assert hashlib.sha256(active.replace(b'\r\n', b'\n')).hexdigest() == corrective['active_source_sha256_lf'][path]
+    prior = subprocess.check_output(['git', 'show', f'{corrective["base_commit"]}:{path}'], cwd=root).replace(b'\r\n', b'\n')
+    assert hashlib.sha256(prior).hexdigest() == corrective['prior_source_sha256_lf'][path]
+    return prior
+
 
 
 def _before_daily_resource_recovery(receipt):
@@ -222,8 +234,73 @@ def _before_daily_resource_recovery_raw(raw):
     assert json.loads(peeled) == _before_daily_resource_recovery(receipt)
     return peeled
 
+def _before_hose_disclosure_recovery(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop('hose_disclosure_recovery_corrective', None)
+    if corrective:
+        prior['source_sha256'].update(corrective['prior_source_sha256_lf'])
+    return prior
+
+
+
+def _before_hose_disclosure_recovery_raw(raw):
+    receipt = json.loads(raw)
+    corrective = receipt.get('hose_disclosure_recovery_corrective')
+    if corrective is None:
+        return raw
+    eol = b'\r\n' if b'\r\n' in raw else b'\n'
+    marker = b',' + eol + b'  "hose_disclosure_recovery_corrective": '
+    assert list(receipt)[-1] == 'hose_disclosure_recovery_corrective'
+    assert raw.count(marker) == 1
+    peeled = raw[:raw.index(marker)] + eol + b'}' + eol
+    for path, digest in corrective['prior_source_sha256_lf'].items():
+        active = eol + f'    "{path}": "{corrective["active_source_sha256_lf"][path]}"'.encode()
+        assert peeled.count(active) == 1
+        peeled = peeled.replace(active, eol + f'    "{path}": "{digest}"'.encode(), 1)
+    assert json.loads(peeled) == _before_hose_disclosure_recovery(receipt)
+    assert hashlib.sha256(peeled.replace(b'\r\n', b'\n')).hexdigest() == corrective['predecessor_receipt_sha256_lf']
+    return peeled
+
+
+
+def test_hose_capacity_successor_preserves_exact_predecessor_and_bounds(tmp_path, monkeypatch):
+    root = preflight.ROOT
+    raw = _before_research_raw((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
+    receipt = json.loads(raw)
+    corrective = receipt['hose_disclosure_recovery_corrective']
+    old = subprocess.check_output(['git', 'show', f'{corrective["base_commit"]}:config/owner_daily_capacity_qualification.json'], cwd=root)
+    assert _before_hose_disclosure_recovery_raw(raw).replace(b'\r\n', b'\n') == old.replace(b'\r\n', b'\n')
+    assert corrective['new_capacity_measurement'] is corrective['whole_daily_requalification'] is False
+    assert corrective['release_authority'] == 'NOT_GRANTED'
+    before = json.loads(old)
+    for key in ('daily_immediate_resource_corrective', 'daily_resource_recovery_corrective', 'earnings_quality_corrective'):
+        assert receipt[key] == before[key]
+    assert corrective['e4_v2_code_digest'] == before['earnings_quality_corrective']['e4_v2_code_digest']
+    assert corrective['changed_source_paths'] == ['hose_public_xhr_and_periodic_series_recon.py', 'stocklookup_core/acquisition/official_acquisition_budget.py']
+    assert preflight.capacity_qualification(root)['source_matches'] is True
+    for path in corrective['changed_source_paths']:
+        previous = subprocess.check_output(['git','show',f'{corrective["base_commit"]}:{path}'],cwd=root)
+        live = (root / path).read_bytes()
+        assert hashlib.sha256(previous.replace(b'\r\n',b'\n')).hexdigest() == corrective['prior_source_sha256_lf'][path]
+        assert hashlib.sha256(live.replace(b'\r\n',b'\n')).hexdigest() == corrective['active_source_sha256_lf'][path] == receipt['source_sha256'][path]
+    (tmp_path / 'config').mkdir()
+    bounded_receipt = copy.deepcopy(receipt)
+    bounded_receipt['source_sha256'] = corrective['active_source_sha256_lf']
+    (tmp_path / 'config/owner_daily_capacity_qualification.json').write_text(json.dumps(bounded_receipt), encoding='utf-8')
+    monkeypatch.setattr(preflight, 'capacity_source_paths', lambda root: corrective['changed_source_paths'])
+    for path in corrective['changed_source_paths']:
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((root / path).read_bytes())
+    assert preflight.capacity_qualification(tmp_path)['source_matches'] is True
+    # Even a single unreviewed byte fails the complete-source equality gate.
+    (tmp_path / corrective['changed_source_paths'][0]).write_bytes(b'# tamper')
+    assert preflight.capacity_qualification(tmp_path)['source_matches'] is False
+
+
+
 def _before_earnings_quality(receipt):
-    receipt = _before_research_receipt(receipt)
+    receipt = _before_hose_disclosure_recovery(_before_research_receipt(receipt))
     prior = copy.deepcopy(receipt)
     corrective = prior.pop("earnings_quality_corrective")
     prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
@@ -231,7 +308,7 @@ def _before_earnings_quality(receipt):
 
 
 def _before_earnings_quality_raw(raw):
-    raw = _before_research_raw(raw)
+    raw = _before_hose_disclosure_recovery_raw(_before_research_raw(raw))
     receipt = json.loads(raw)
     if "earnings_quality_corrective" not in receipt:
         return raw
@@ -395,7 +472,7 @@ def _external_corrective(root):
 def _source_bytes_before_external(root, path):
     from tools import verify_retention_reader_transition as transition
     active = transition._source_bytes_before_valuation_b_pdf_runtime(root, path)
-    active = _before_research_bytes(root, path, active)
+    active = _bytes_before_hose(root, path, _before_research_bytes(root, path, active))
     return transition._external_research_store_prior_bytes(root, path, active)
 
 
