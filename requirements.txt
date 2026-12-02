@@ -14,7 +14,7 @@ numpy>=2.2
 requests>=2.33
 pyarrow>=24.0
 openpyxl>=3.1            # private local-only portfolio workbook import
-pypdf==6.14.2            # retained official filing text replay
+pypdf==6.21.4            # retained official filing text replay
 
 # pandas_ta               # chỉ cần cho `vn_indicators.py full` (~130 chỉ báo mở rộng, hiếm dùng);
 #                           đã bọc try/except trong code — bỏ qua êm nếu chưa cài, bỏ comment nếu cần
