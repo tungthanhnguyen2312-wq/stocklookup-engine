@@ -55,6 +55,8 @@ def test_exact_current_sources_and_preserved_history_reject_tampering(tmp_path):
     root=host.ROOT;relative='config/owner_daily_capacity_qualification.json'
     receipt=json.loads((root/relative).read_bytes())
     # Later successors are peeled first, in chain order, before this corrective is checked.
+    governed_prev=receipt.pop('governed_previous_valuation_context_corrective',None)
+    if governed_prev:receipt['source_sha256'].update(governed_prev['prior_source_sha256_lf'])
     research=receipt.pop('external_research_integration_corrective',None)
     if research:
         receipt['source_sha256'].update(research['prior_source_sha256_lf'])

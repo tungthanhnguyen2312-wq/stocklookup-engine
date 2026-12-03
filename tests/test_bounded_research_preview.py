@@ -178,10 +178,21 @@ def test_known_optional_manifest_input_is_not_a_frozen_registry_input(tmp_path):
     path = locations[CURRENT] / "run_manifest.json"
     manifest = json.loads(path.read_text())
     manifest["input_artifacts"]["macro"] = {"artifact_identity": "synthetic:macro-not-consumed"}
+    manifest["input_artifacts"]["current_research_valuation_context"] = {
+        "artifact_identity": "canonical_daily_financial_v2_materialization/v1:attached"
+    }
     manifest["operation_identity"] = ops._identity(manifest)
     locations[CURRENT] = path.parent.parent / manifest["operation_identity"].split(":")[1]
     write(locations[CURRENT] / "run_manifest.json", manifest)
     assert evaluate(tmp_path, locations, ["AAA_SAME"])["verification"] == "FULL_NATIVE_CONTENT_VERIFIED"
+
+    unknown_manifest = json.loads(json.dumps(manifest))
+    unknown_manifest["input_artifacts"]["unexpected_extra"] = {"artifact_identity": "unexpected:1"}
+    unknown_manifest["operation_identity"] = ops._identity(unknown_manifest)
+    locations[CURRENT] = path.parent.parent / unknown_manifest["operation_identity"].split(":")[1]
+    write(locations[CURRENT] / "run_manifest.json", unknown_manifest)
+    with pytest.raises(ac.ActionCenterError, match="PREVIEW_MANIFEST_INPUT_REFERENCE_MISMATCH"):
+        evaluate(tmp_path, locations, ["AAA_SAME"])
 
 
 @pytest.mark.parametrize("mutation,reason", [

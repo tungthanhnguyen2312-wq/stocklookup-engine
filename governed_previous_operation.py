@@ -24,13 +24,16 @@ _OPERATIONS = Path("operations-review") / "daily-research-session-operations-v1"
 _PRODUCER_RUNS = Path("operations-review") / "daily-producer-runs-v1"
 
 # The completed-session registry freezes registry inputs only. The operation writer
-# additionally records macro on input_artifacts (daily_research_session_operations,
-# after the registry-backed manifest is built). Macro is not a registry freeze key.
-# Exact key equality therefore rejects the only retained operation for a session that
-# bound macro, including the completed 2026-10-08 run. Frozen identities must still
-# match exactly. Any other extra key, including a registry key such as event_context,
-# remains a lineage mismatch.
-_ATTACHED_INPUTS_OUTSIDE_SESSION_LOCK = frozenset({"macro"})
+# additionally records macro (in build_operation) and current_research_valuation_context
+# (in run_session_operation when evaluated_valuation is supplied, starting from session
+# 2026-12-02) on input_artifacts outside the registry freeze keys. Exact key equality
+# therefore rejects the only retained operation for a session that attached those inputs.
+# Frozen identities must still match exactly. Any other extra key, including a registry
+# key such as event_context, remains a lineage mismatch.
+_ATTACHED_INPUTS_OUTSIDE_SESSION_LOCK = frozenset({
+    "macro",
+    "current_research_valuation_context",
+})
 
 
 def _read(path: Path) -> Mapping[str, Any] | None:

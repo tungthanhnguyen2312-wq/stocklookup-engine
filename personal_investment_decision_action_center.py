@@ -149,9 +149,10 @@ def evaluate_selected_research_preview(*, repo_root: Path, session: str, tickers
         if Path(operation).resolve() != native_operation.resolve():
             raise ActionCenterError("PREVIEW_UNREGISTERED_OPERATION_LOCATOR")
         manifest_inputs = manifest.get("input_artifacts") or {}
-        # build_operation adds these two separate optional inputs outside the session registry.
+        # build_operation and run_session_operation attach these separate optional inputs outside
+        # the session registry (macro, explicit_portfolio, current_research_valuation_context).
         # They are not read or consumed by this preview. Every frozen input must still match.
-        if (set(manifest_inputs) - set(locked) - {"macro", "explicit_portfolio"}
+        if (set(manifest_inputs) - set(locked) - {"macro", "explicit_portfolio", "current_research_valuation_context"}
                 or {k: (manifest_inputs.get(k) or {}).get("artifact_identity") for k in locked} != locked):
             raise ActionCenterError("PREVIEW_MANIFEST_INPUT_REFERENCE_MISMATCH")
         expected_iid = (manifest.get("outputs") or {}).get("integrated_investment_decision_product")
