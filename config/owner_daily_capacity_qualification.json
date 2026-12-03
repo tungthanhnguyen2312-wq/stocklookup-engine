@@ -178,7 +178,7 @@
     "freshness_history.py": "ebf343fa663901573dd173839e98d4062e5daaec98f9c7811b0d51b54ebeb661",
     "full_universe_entry_candidate_triage.py": "95d9473d26b66b9f98332a27f54b38946245e90b553c48d3938b0cb034613af6",
     "generic_financial_canonicalizer.py": "61ee6137ed281a9a6ec61f46543de27a7c96cae1961d5d3983e6cbdbb1e9f709",
-    "governed_previous_operation.py": "53bd8fdae641241bbaf0217f9733042866407b7958a1f7dc04e474ee4e60b425",
+    "governed_previous_operation.py": "e616c1d41fdad39d53c28aec53f069c0d61df4804f5e72ef51a3d3040a419f83",
     "governed_publication_completion.py": "b3b8120e95085be1ac0c39ee97b25c8f5f50bc0b18ce546860e3c9cd6bad8b68",
     "governed_session_chain.py": "e57f9544d7ed3df77aac0f1bba42d876133fbcaeb640778fce94e5845b32e5fd",
     "historical_net_income_semantic_correction.py": "8248a29c7ea83fdfb5e085081adcb95a4dcbbba2cdc86a21db840a742dbf7c30",
@@ -616,7 +616,7 @@
     "ownership_structure_sync.py": "f9c0e276eb9e76352dfe603c78f20aa10b6b2b4597f715fb28b69ed01c8bba8a",
     "p3f13_official_financial_evidence_scaleout.py": "496bc755d7b9df2312f58e8c34159d3ac015c7d766407d740ed4b25a7bf47188",
     "pending_session_input_freeze.py": "cf916c1a85f90c00fb26507f63fa6551b687c5feee2edf2d4e0a0c6b1c7f39c0",
-    "personal_investment_decision_action_center.py": "14961aad2a43091744ef0569fcac35eff830e571cf3a63c3a3f7843f73c3fbc0",
+    "personal_investment_decision_action_center.py": "29139899bcd9faddd162facc49cd61db3ded49c58f6a88382786ce8505e79429",
     "pipeline_scheduler.py": "d23dcf1fc1070fcd8b0b60e0cf7e7990775c3eca71da665ee90077719e56553e",
     "pit_price_reconstruction_contract.py": "37e02ba6e4562ad29d59b9f7f94819b7488ecad4a75a6056252b4abf6f3a5697",
     "point_in_time_adjusted_prices.py": "e7475eebcf612b0f7a1b3443765688c1f0460cd975a213b12c2692f7a30cd1b9",
@@ -3469,5 +3469,28 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Owner-authorized bounded integration after PR #318. Preserves the exact HOSE predecessor receipt and both independently validated corrective implementations. Research data and runtime source bytes remain identical to checkpoint 546c1f91. No new capacity measurement, Daily replay, authority or publication change."
+  },
+  "governed_previous_valuation_context_corrective": {
+    "base_commit": "c1041922922b7a2e26b7f9188e71fabb4add807a",
+    "predecessor_corrective": "external_research_integration_corrective",
+    "scope": "GOVERNED_PREVIOUS_OPERATION_VALUATION_CONTEXT_LINEAGE_RECOVERY_ONLY",
+    "changed_source_paths": [
+      "governed_previous_operation.py",
+      "personal_investment_decision_action_center.py"
+    ],
+    "prior_source_sha256_lf": {
+      "governed_previous_operation.py": "53bd8fdae641241bbaf0217f9733042866407b7958a1f7dc04e474ee4e60b425",
+      "personal_investment_decision_action_center.py": "14961aad2a43091744ef0569fcac35eff830e571cf3a63c3a3f7843f73c3fbc0"
+    },
+    "active_source_sha256_lf": {
+      "governed_previous_operation.py": "e616c1d41fdad39d53c28aec53f069c0d61df4804f5e72ef51a3d3040a419f83",
+      "personal_investment_decision_action_center.py": "29139899bcd9faddd162facc49cd61db3ded49c58f6a88382786ce8505e79429"
+    },
+    "predecessor_receipt_sha256_lf": "58f63c2bc99993081f4b3c1832174032425a120362e17773afc5cca90b95a2df",
+    "e4_v2_code_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Exact two-file Daily incident recovery successor. Allows PR #317's post-lock current_research_valuation_context manifest input alongside macro in governed_previous_operation.py and personal_investment_decision_action_center.py while keeping all frozen registry identity checks fail-closed. No new capacity measurement, resource limit change, E4 change, analytical authority change, or release grant."
   }
 }

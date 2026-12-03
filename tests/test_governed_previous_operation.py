@@ -325,3 +325,71 @@ def test_pending_freeze_with_a_retained_operation_stays_on_lineage_rules(tmp_pat
     assert resolved["status"] == selector.AVAILABLE
     assert resolved["previous_session"] == UNSEALED_FREEZE
     assert "excluded_pending_input_freeze_session" not in resolved
+
+
+def test_operation_with_attached_current_research_valuation_context_matches_frozen_lineage(tmp_path):
+    registry = _registry(tmp_path)
+    chosen, identity = _operation(
+        tmp_path,
+        "valuation-context-attached",
+        frozen={
+            **FROZEN,
+            "macro": "current_macro_regime:attached",
+            "current_research_valuation_context": "canonical_daily_financial_v2_materialization/v1:attached",
+        },
+    )
+    _latest_pointer(tmp_path, chosen, identity)
+
+    resolved = selector.resolve_governed_previous_operation(CURRENT, registry, tmp_path)
+    preflight = next(
+        item for item in environment.required_retained_inputs(tmp_path, CURRENT)
+        if item["contract"] == "governed_previous_session_bundle"
+    )
+    preseal = cdo._previous_qualified_operation_source(tmp_path, session=CURRENT, registry=registry)
+    public_bundle = stocklookup._previous(CURRENT, tmp_path)
+
+    assert resolved["status"] == selector.AVAILABLE
+    assert resolved["operation_identity"] == identity
+    assert resolved["selection_basis"] == "LATEST_COMPLETED_RUN_IMMUTABLE_PRODUCER_RUN_LINEAGE"
+    assert preflight["status"] == "AVAILABLE"
+    assert preflight["operation_identity"] == identity
+    assert preseal == (PRIOR, chosen)
+    assert public_bundle == chosen / "ai_research_session_bundle.json"
+    assert public_bundle == Path(resolved["bundle_path"])
+
+
+def test_current_research_valuation_context_does_not_weaken_frozen_or_unknown_extra_checks(tmp_path):
+    registry = _registry(tmp_path)
+    _operation(
+        tmp_path,
+        "wrong-frozen",
+        frozen={
+            "descriptive": "descriptive:other",
+            "current_research_valuation_context": "canonical_daily_financial_v2_materialization/v1:attached",
+        },
+    )
+    _operation(
+        tmp_path,
+        "unknown-extra",
+        frozen={
+            **FROZEN,
+            "current_research_valuation_context": "canonical_daily_financial_v2_materialization/v1:attached",
+            "event_context": "event:other",
+        },
+    )
+    missing_id_dir, _ = _operation(
+        tmp_path,
+        "missing-valuation-identity",
+        frozen={**FROZEN},
+    )
+    manifest_path = missing_id_dir / "run_manifest.json"
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    manifest["input_artifacts"]["current_research_valuation_context"] = {"artifact_identity": None}
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+    resolved = selector.resolve_governed_previous_operation(CURRENT, registry, tmp_path)
+    assert resolved["status"] == selector.GOVERNED_PREVIOUS_OPERATION_LINEAGE_MISMATCH
+    assert resolved["qualified_candidate_count"] == 0
+    assert {candidate["reason_code"] for candidate in resolved["candidates"]} == {
+        "FROZEN_INPUT_LINEAGE_MISMATCH",
+    }

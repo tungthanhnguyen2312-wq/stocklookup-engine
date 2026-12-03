@@ -46,10 +46,88 @@ def _before_daily_immediate_resource_raw(raw):
 
 def _bytes_before_immediate(root, path):
     from tools.verify_retention_reader_transition import _daily_immediate_resource_prior_bytes
-    return _daily_immediate_resource_prior_bytes(root, path, _bytes_before_hose(root, path, _before_research_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n"))))
+    active = _before_governed_previous_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n"))
+    return _daily_immediate_resource_prior_bytes(root, path, _bytes_before_hose(root, path, _before_research_bytes(root, path, active)))
+
+
+def _before_governed_previous_receipt(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop('governed_previous_valuation_context_corrective', None)
+    if corrective:
+        prior['source_sha256'].update(corrective['prior_source_sha256_lf'])
+    return prior
+
+
+def _before_governed_previous_raw(raw):
+    receipt = json.loads(raw)
+    corrective = receipt.get('governed_previous_valuation_context_corrective')
+    if corrective is None:
+        return raw
+    eol = b'\r\n' if b'\r\n' in raw else b'\n'
+    marker = b',' + eol + b'  "governed_previous_valuation_context_corrective": '
+    assert raw.count(marker) == 1
+    assert list(receipt)[-1] == 'governed_previous_valuation_context_corrective'
+    peeled = raw[:raw.index(marker)] + eol + b'}' + eol
+    for path, digest in corrective['prior_source_sha256_lf'].items():
+        active = eol + f'    "{path}": "{corrective["active_source_sha256_lf"][path]}"'.encode()
+        assert peeled.count(active) == 1
+        peeled = peeled.replace(active, eol + f'    "{path}": "{digest}"'.encode(), 1)
+    assert json.loads(peeled) == _before_governed_previous_receipt(receipt)
+    assert hashlib.sha256(peeled.replace(b'\r\n', b'\n')).hexdigest() == corrective['predecessor_receipt_sha256_lf']
+    return peeled
+
+
+def _before_governed_previous_bytes(root, path, active):
+    receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
+    corrective = receipt.get('governed_previous_valuation_context_corrective', {})
+    if path not in corrective.get('changed_source_paths', []):
+        return active
+    assert hashlib.sha256(active.replace(b'\r\n', b'\n')).hexdigest() == corrective['active_source_sha256_lf'][path]
+    prior = subprocess.check_output(['git', 'show', f'{corrective["base_commit"]}:{path}'], cwd=root).replace(b'\r\n', b'\n')
+    assert hashlib.sha256(prior).hexdigest() == corrective['prior_source_sha256_lf'][path]
+    return prior
+
+
+def test_governed_previous_valuation_context_capacity_successor_preserves_predecessor(tmp_path, monkeypatch):
+    root = preflight.ROOT
+    raw = (root / 'config/owner_daily_capacity_qualification.json').read_bytes()
+    receipt = json.loads(raw)
+    corrective = receipt['governed_previous_valuation_context_corrective']
+    expected = subprocess.check_output(
+        ['git', 'show', f'{corrective["base_commit"]}:config/owner_daily_capacity_qualification.json'],
+        cwd=root,
+    )
+    assert _before_governed_previous_raw(raw).replace(b'\r\n', b'\n') == expected.replace(b'\r\n', b'\n')
+    assert preflight.capacity_qualification(root)['source_matches'] is True
+    assert corrective['new_capacity_measurement'] is corrective['whole_daily_requalification'] is False
+    assert corrective['release_authority'] == 'NOT_GRANTED'
+    from tools.qualify_e4_infrastructure import source_identity
+    assert corrective['e4_v2_code_digest'] == source_identity(root, version='v2')['code_digest']
+    assert corrective['changed_source_paths'] == [
+        'governed_previous_operation.py',
+        'personal_investment_decision_action_center.py',
+    ]
+    for path in corrective['changed_source_paths']:
+        previous = subprocess.check_output(['git', 'show', f'{corrective["base_commit"]}:{path}'], cwd=root)
+        live = (root / path).read_bytes()
+        assert hashlib.sha256(previous.replace(b'\r\n', b'\n')).hexdigest() == corrective['prior_source_sha256_lf'][path]
+        assert hashlib.sha256(live.replace(b'\r\n', b'\n')).hexdigest() == corrective['active_source_sha256_lf'][path] == receipt['source_sha256'][path]
+    (tmp_path / 'config').mkdir()
+    bounded_receipt = copy.deepcopy(receipt)
+    bounded_receipt['source_sha256'] = corrective['active_source_sha256_lf']
+    (tmp_path / 'config/owner_daily_capacity_qualification.json').write_text(json.dumps(bounded_receipt), encoding='utf-8')
+    monkeypatch.setattr(preflight, 'capacity_source_paths', lambda root: corrective['changed_source_paths'])
+    for path in corrective['changed_source_paths']:
+        target = tmp_path / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((root / path).read_bytes())
+    assert preflight.capacity_qualification(tmp_path)['source_matches'] is True
+    (tmp_path / 'governed_previous_operation.py').write_bytes(b'# tamper')
+    assert preflight.capacity_qualification(tmp_path)['source_matches'] is False
 
 
 def _before_research_receipt(receipt):
+    receipt = _before_governed_previous_receipt(receipt)
     prior = copy.deepcopy(receipt)
     corrective = prior.pop('external_research_integration_corrective', None)
     if corrective:
@@ -60,6 +138,7 @@ def _before_research_receipt(receipt):
 
 
 def _before_research_raw(raw):
+    raw = _before_governed_previous_raw(raw)
     receipt = json.loads(raw)
     corrective = receipt.get('external_research_integration_corrective')
     if corrective is None:
@@ -100,7 +179,7 @@ def _paths_before_research(root):
 
 def test_research_capacity_preserves_exact_predecessor_receipt_and_e4():
     root = preflight.ROOT
-    raw = (root / 'config/owner_daily_capacity_qualification.json').read_bytes()
+    raw = _before_governed_previous_raw((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
     receipt = json.loads(raw)
     corrective = receipt['external_research_integration_corrective']
     expected = subprocess.check_output(['git','show',f'{corrective["base_commit"]}:config/owner_daily_capacity_qualification.json'],cwd=root)
@@ -472,7 +551,7 @@ def _external_corrective(root):
 def _source_bytes_before_external(root, path):
     from tools import verify_retention_reader_transition as transition
     active = transition._source_bytes_before_valuation_b_pdf_runtime(root, path)
-    active = _bytes_before_hose(root, path, _before_research_bytes(root, path, active))
+    active = _bytes_before_hose(root, path, _before_research_bytes(root, path, _before_governed_previous_bytes(root, path, active)))
     return transition._external_research_store_prior_bytes(root, path, active)
 
 
