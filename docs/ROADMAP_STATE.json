@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 421,
+    "revision": 422,
     "history": [
       {
         "operation": "INIT",
@@ -11615,6 +11615,100 @@
         "agent": "Antigravity",
         "observed_head": "c912462a0959a72c2fe862b724880720be62216a",
         "revision": 421
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "expected_revision": 421,
+        "coordinator_head": "a79883ee553ccb6c8d51c930f471a40f43b8f9ce",
+        "lane_head": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
+        "before": {
+          "base_sha": "bd6ad4142463ea19bcc1c3cd758bc49c4b47ce9a",
+          "allowed_paths": [
+            "stocklookup_core/research/ai_handoff_publication.py",
+            "stocklookup_core/acquisition/vietstock_policy.py",
+            "tests/test_ai_handoff_publication.py",
+            "tests/test_p0_handoff_recovery.py",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/test_daily_immediate_resource_recovery.py",
+            "tools/check_owner_daily_host_preflight.py",
+            "tools/run_owner_daily.py",
+            "canonical_post_close_pipeline.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/fixtures/p0_handoff_capacity_source_transition_v1.json",
+            "tests/fixtures/p0_handoff_capacity_v1_sources/",
+            "AGENTS.md",
+            "docs/AI_RULES.md",
+            "docs/ACTIVE_STATE.md",
+            "docs/AUTHORITY.md",
+            "docs/CAPABILITIES.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "docs/parallel_domain_development_control_plane_v1_contract.md",
+            "docs/vietstock_automated_collection_stop_contract.md",
+            "docs/owner_daily_host_preflight_contract.md",
+            "docs/internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md"
+          ],
+          "shared_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "AGENTS.md",
+            "docs/AI_RULES.md",
+            "docs/ACTIVE_STATE.md",
+            "docs/AUTHORITY.md",
+            "docs/CAPABILITIES.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "canonical_post_close_pipeline.py",
+            "tools/run_owner_daily.py"
+          ]
+        },
+        "after": {
+          "base_sha": "bd6ad4142463ea19bcc1c3cd758bc49c4b47ce9a",
+          "allowed_paths": [
+            "stocklookup_core/research/ai_handoff_publication.py",
+            "stocklookup_core/acquisition/vietstock_policy.py",
+            "tests/test_ai_handoff_publication.py",
+            "tests/test_p0_handoff_recovery.py",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/test_daily_immediate_resource_recovery.py",
+            "tests/test_record_subtree_codec.py",
+            "tools/check_owner_daily_host_preflight.py",
+            "tools/run_owner_daily.py",
+            "tools/verify_retention_reader_transition.py",
+            "canonical_post_close_pipeline.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/fixtures/p0_handoff_capacity_source_transition_v1.json",
+            "tests/fixtures/p0_handoff_capacity_v1_sources/",
+            "AGENTS.md",
+            "docs/AI_RULES.md",
+            "docs/ACTIVE_STATE.md",
+            "docs/AUTHORITY.md",
+            "docs/CAPABILITIES.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "docs/parallel_domain_development_control_plane_v1_contract.md",
+            "docs/vietstock_automated_collection_stop_contract.md",
+            "docs/owner_daily_host_preflight_contract.md",
+            "docs/internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md"
+          ],
+          "shared_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "AGENTS.md",
+            "docs/AI_RULES.md",
+            "docs/ACTIVE_STATE.md",
+            "docs/AUTHORITY.md",
+            "docs/CAPABILITIES.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "canonical_post_close_pipeline.py",
+            "tools/run_owner_daily.py",
+            "tools/verify_retention_reader_transition.py"
+          ]
+        },
+        "owner_note": "Add transition verifier and test_record_subtree_codec for P0 source-transition compatibility",
+        "agent": "Antigravity",
+        "observed_head": "a79883ee553ccb6c8d51c930f471a40f43b8f9ce",
+        "revision": 422
       }
     ],
     "lanes": [
@@ -21365,8 +21459,10 @@
           "tests/test_p0_handoff_recovery.py",
           "tests/test_owner_daily_host_preflight.py",
           "tests/test_daily_immediate_resource_recovery.py",
+          "tests/test_record_subtree_codec.py",
           "tools/check_owner_daily_host_preflight.py",
           "tools/run_owner_daily.py",
+          "tools/verify_retention_reader_transition.py",
           "canonical_post_close_pipeline.py",
           "config/owner_daily_capacity_qualification.json",
           "tests/fixtures/p0_handoff_capacity_source_transition_v1.json",
@@ -21393,7 +21489,8 @@
           "docs/DAILY_PIPELINE.md",
           "docs/ROADMAP_CURRENT.md",
           "canonical_post_close_pipeline.py",
-          "tools/run_owner_daily.py"
+          "tools/run_owner_daily.py",
+          "tools/verify_retention_reader_transition.py"
         ],
         "lease_note": "Owner-appointed Codex Integration Owner exact leases for minimal role clarification, P0 capacity pins and active-state handoff only; preserve histories and Production WIP. No release/runtime authority.",
         "dependencies": [],
@@ -21444,6 +21541,95 @@
             "to": "ACTIVE",
             "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
             "owner_note": "Resume existing P0 lane under Owner directive to resolve P0-B source-transition compatibility and bounded current-scale capacity qualification while preserving P0-A."
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "bd6ad4142463ea19bcc1c3cd758bc49c4b47ce9a",
+              "allowed_paths": [
+                "stocklookup_core/research/ai_handoff_publication.py",
+                "stocklookup_core/acquisition/vietstock_policy.py",
+                "tests/test_ai_handoff_publication.py",
+                "tests/test_p0_handoff_recovery.py",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/test_daily_immediate_resource_recovery.py",
+                "tools/check_owner_daily_host_preflight.py",
+                "tools/run_owner_daily.py",
+                "canonical_post_close_pipeline.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/fixtures/p0_handoff_capacity_source_transition_v1.json",
+                "tests/fixtures/p0_handoff_capacity_v1_sources/",
+                "AGENTS.md",
+                "docs/AI_RULES.md",
+                "docs/ACTIVE_STATE.md",
+                "docs/AUTHORITY.md",
+                "docs/CAPABILITIES.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "docs/parallel_domain_development_control_plane_v1_contract.md",
+                "docs/vietstock_automated_collection_stop_contract.md",
+                "docs/owner_daily_host_preflight_contract.md",
+                "docs/internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md"
+              ],
+              "shared_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "AGENTS.md",
+                "docs/AI_RULES.md",
+                "docs/ACTIVE_STATE.md",
+                "docs/AUTHORITY.md",
+                "docs/CAPABILITIES.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "canonical_post_close_pipeline.py",
+                "tools/run_owner_daily.py"
+              ]
+            },
+            "after": {
+              "base_sha": "bd6ad4142463ea19bcc1c3cd758bc49c4b47ce9a",
+              "allowed_paths": [
+                "stocklookup_core/research/ai_handoff_publication.py",
+                "stocklookup_core/acquisition/vietstock_policy.py",
+                "tests/test_ai_handoff_publication.py",
+                "tests/test_p0_handoff_recovery.py",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/test_daily_immediate_resource_recovery.py",
+                "tests/test_record_subtree_codec.py",
+                "tools/check_owner_daily_host_preflight.py",
+                "tools/run_owner_daily.py",
+                "tools/verify_retention_reader_transition.py",
+                "canonical_post_close_pipeline.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/fixtures/p0_handoff_capacity_source_transition_v1.json",
+                "tests/fixtures/p0_handoff_capacity_v1_sources/",
+                "AGENTS.md",
+                "docs/AI_RULES.md",
+                "docs/ACTIVE_STATE.md",
+                "docs/AUTHORITY.md",
+                "docs/CAPABILITIES.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "docs/parallel_domain_development_control_plane_v1_contract.md",
+                "docs/vietstock_automated_collection_stop_contract.md",
+                "docs/owner_daily_host_preflight_contract.md",
+                "docs/internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md"
+              ],
+              "shared_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "AGENTS.md",
+                "docs/AI_RULES.md",
+                "docs/ACTIVE_STATE.md",
+                "docs/AUTHORITY.md",
+                "docs/CAPABILITIES.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "canonical_post_close_pipeline.py",
+                "tools/run_owner_daily.py",
+                "tools/verify_retention_reader_transition.py"
+              ]
+            },
+            "coordinator_head": "a79883ee553ccb6c8d51c930f471a40f43b8f9ce",
+            "lane_head": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
+            "owner_note": "Add transition verifier and test_record_subtree_codec for P0 source-transition compatibility"
           }
         ]
       }
