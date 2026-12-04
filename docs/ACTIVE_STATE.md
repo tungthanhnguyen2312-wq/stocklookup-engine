@@ -1,9 +1,10 @@
 # Stock Lookup — Active State
 
-> HOST-LOCAL coordination, 2026-11-27: Owner-appointed Head Leader is Antigravity
-> (native development_control revision 370). Claude is standby; Codex remains the
-> engineering writer only under native lane admission. This role handover grants
-> no implementation, runtime or capability authority. Native state governs.
+> HOST-LOCAL coordination, 2026-12-04: Owner appointed Codex Head Leader and single
+> Integration Owner by native succession Claude -> Codex, revision 416. Roles are
+> transferable by Owner designation through the existing native mechanism. Prior lane
+> states, checkpoints, owners and leases are preserved. No runtime/release authority
+> follows from succession; this P0 task permits local corrective checkpoints only.
 
 Observed base/main 2026-10-14: `f582bfab80dac6d206083a0bd4a0ba57db199691`.
 PR145 released; all five post-merge CI jobs PASS (38491150319).

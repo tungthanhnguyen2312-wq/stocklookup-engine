@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 415,
+    "revision": 416,
     "history": [
       {
         "operation": "INIT",
@@ -11543,6 +11543,18 @@
         "agent": "Claude",
         "observed_head": "3be41dc94ee805eccd2072a6695f7fbf01bed09e",
         "revision": 415
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Claude",
+        "to_agent": "Codex",
+        "expected_revision": 415,
+        "coordinator_head": "a7584250b6f912ce2f5043360b7ce7abeb93d644",
+        "successor_lanes": [],
+        "owner_note": "OWNER DIRECTIVE 2026-12-04 HEAD LEADER SUCCESSION AND CONTINUE P0: Owner directly appoints Codex successor to native predecessor Claude as Head Leader and single Integration Owner under standing delegation 2026-11-29. Preserve lanes, checkpoints, leases, WIP and history. Bounded P0 local implementation/checkpoint only; no push merge deploy publish or Daily. Exact directive retained in external OWNER_SUCCESSION_DIRECTIVE.md.",
+        "agent": "Codex",
+        "observed_head": "a7584250b6f912ce2f5043360b7ce7abeb93d644",
+        "revision": 416
       }
     ],
     "lanes": [
@@ -21279,7 +21291,7 @@
         "release_sha": "db406cd35d39bb82bc5fe4ed813dda95c4ff0fd7"
       }
     ],
-    "integration_agent": "Claude",
+    "integration_agent": "Codex",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -21384,6 +21396,12 @@
         "to_agent": "Claude",
         "revision": 373,
         "owner_note": "Owner chat directive 2026-11-28 (~13:00 +07): Claude granted full operational coordination authority within the approved roadmap; dispatch Codex directly, coordinate native transitions; if integration ownership genuinely needs transfer use the existing authorized procedure. Antigravity is reachable only via its GUI chat (headless agy denies commands), so native lane transitions require Claude as integration owner. PR296 lane ACTIVE head 1b76eb75 transfers; no reopen, runtime or authority effect."
+      },
+      {
+        "from_agent": "Claude",
+        "to_agent": "Codex",
+        "revision": 416,
+        "owner_note": "OWNER DIRECTIVE 2026-12-04 HEAD LEADER SUCCESSION AND CONTINUE P0: Owner directly appoints Codex successor to native predecessor Claude as Head Leader and single Integration Owner under standing delegation 2026-11-29. Preserve lanes, checkpoints, leases, WIP and history. Bounded P0 local implementation/checkpoint only; no push merge deploy publish or Daily. Exact directive retained in external OWNER_SUCCESSION_DIRECTIVE.md."
       }
     ]
   }
