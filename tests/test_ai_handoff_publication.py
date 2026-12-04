@@ -345,7 +345,7 @@ def _incident_brief(path):
         "request_contract": {"from": 1760288400, "resolution": "1D", "to": 1791910799, "type": "STOCK"},
         "no_older_session_substitution": True, "intraday_observations_used": False,
     }
-    records = [{"valuation_methods": {}} for _ in range(11)]
+    records = [{"ticker": f"T{index:02d}", "valuation_methods": {}} for index in range(11)]
     for index, ticker, methods in (
         (5, "PNJ", ("P/E_REPORTED_PERIOD", "P/S_REPORTED_PERIOD")),
         (8, "QNS", ("P/B_OFFICIAL_RESEARCH",)),
@@ -364,9 +364,20 @@ def _incident_brief(path):
         "daily_integrated_decision_brief": {"watchlist": {"records": records}},
         "source_frozen_input_identities": {"valuation_context": "retained-valuation:test"},
     }
-    identity = hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
-    payload.update({"artifact_identity": "daily_session_integrated_decision_brief_artifact:" + identity,
-                    "artifact_sha256": identity})
+    manifest_path = path.parent / "ai_research_bundle_manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    brief = payload["daily_integrated_decision_brief"]
+    brief.update(contract_version="daily_integrated_decision_brief/v1", session="2026-10-13")
+    identity = handoff.stable_id(brief)
+    brief.update(artifact_sha256=identity, artifact_identity="daily_integrated_decision_brief/v1:" + identity)
+    payload["daily_operation_identity"] = manifest["operation_identity"]
+    payload["integrated_investment_decision_product_identity"] = "integrated_investment_decision_product/v1:test"
+    manifest.update(daily_integrated_decision_brief_identity=brief["artifact_identity"],
+                    integrated_investment_decision_product_identity=payload["integrated_investment_decision_product_identity"])
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    identity = handoff.stable_id(payload)
+    payload.update(artifact_identity="daily_session_integrated_decision_brief_artifact:" + identity,
+                   artifact_sha256=identity)
     path.write_text(json.dumps(payload, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     return payload
 

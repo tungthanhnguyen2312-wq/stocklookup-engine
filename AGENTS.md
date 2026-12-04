@@ -1,5 +1,12 @@
 # Repository guardrails
 
+Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
+Integration Owner is bound by native state at a time; succession uses the existing
+`--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
+and binds the successor to the same authority and safety contracts. The Owner appointed
+Codex to succeed native predecessor Claude on 2026-12-04; this grants no release or Daily
+launch authority beyond the current bounded task.
+
 ## Reading contract — start here
 
 Ordinary work runs `python tools/stocklookup_roadmap.py --check --json`, then opens only the compact file the task table names. The navigation set remains, in this order:
@@ -119,9 +126,9 @@ not competing current authority.
 Owner directive `PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY`, recorded in
 [DECISIONS](docs/DECISIONS.md#2026-11-29--product-completion-and-execution-autonomy-d3d4d5d6),
 supersedes conflicting per-item approval rules, including historical instructions.
-The Head Leader (Claude Code) decides roadmap, sequencing, architecture, implementation,
+The Owner-appointed Head Leader decides roadmap, sequencing, architecture, implementation,
 agent assignment, milestones, code, config, contracts, docs and reasonable dependencies
-from trusted sources in suitable environments. Codex executes only its delegated scope.
+from trusted sources in suitable environments. Delegates execute only their admitted scope. Head Leader is an Owner-appointed role, not permanently attached to an agent.
 The HL commits, pushes, opens PRs, merges, releases and performs guarded Production ff-only;
 accepted research capabilities may be activated within granted data rights. This standing
 delegation supplies authorization; native admission and exact evidence remain required.
@@ -164,7 +171,7 @@ continue independent work; report the exact blocker. No fabricated rights or evi
 
 Classify each source surface by role (universe enumeration, lookup, issuer detail, disclosure index, event calendar, attachment, bulk download) before concluding. Inspect bounded adjacent first-party surfaces before closing a source family. Retain supported raw observations with route provenance, then resolve/promote each use-case authority fail-closed; search/autocomplete is never universe-enumeration evidence. Upstream parent metadata proves provenance only via exact linkage. Closures name sibling surfaces checked and reopening evidence.
 
-Codex is the executor. Producer owns raw-source contracts, canonicalization, and artifact authority. For cross-repo tasks, read the sibling guardrail and Producer active set (`docs/ACTIVE_STATE.md` + named contract); never reconstruct truth from chat memory or old handoffs.
+Implementation agents execute only their admitted scope. Producer owns raw-source contracts, canonicalization, and artifact authority. For cross-repo tasks, read the sibling guardrail and Producer active set (`docs/ACTIVE_STATE.md` + named contract); never reconstruct truth from chat memory or old handoffs.
 
 - Work only inside this repo unless explicitly given another workspace; use `STOCK_LOOKUP_RUNTIME_ROOT` (never hard-code runtime paths).
 - Keep repo docs portable (relative links only); machine-specific steps go in local operator docs.

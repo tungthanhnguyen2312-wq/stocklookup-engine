@@ -132,7 +132,8 @@ with the same exact-head review/CI, native receipts and protected identity gates
 ## Integration owner succession
 
 `--transfer-integration-owner --transfer-spec <owner-reviewed-spec>` hands the single
-integration-owner role to a successor assigned by the HL under the standing delegation,
+integration-owner role to a successor appointed directly by the Owner or assigned by
+the current HL under the standing delegation,
 for example when the bound agent can no longer run. It runs only in the bound coordinator
 worktree and branch, retaining the explicit directive field (record the standing delegation
 and exact assignment), lock, byte CAS and atomic writer. `--agent` must equal the

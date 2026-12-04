@@ -1,8 +1,15 @@
 # AI authority and safety rules
 
+Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
+Integration Owner is bound by native state at a time; succession uses the existing
+`--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
+and binds the successor to the same authority and safety contracts. The Owner appointed
+Codex to succeed native predecessor Claude on 2026-12-04; this grants no release or Daily
+launch authority beyond the current bounded task.
+
 ## Bootstrap and authority
 
-1. Codex is the implementation executor. For a normal bounded milestone, read the active set in
+1. Implementation agents execute only their admitted scope. For a normal bounded milestone, read the active set in
    [AGENTS.md](../AGENTS.md) "Reading contract" in full (AGENTS, [ACTIVE_STATE.md](ACTIVE_STATE.md),
    [CAPABILITIES.md](CAPABILITIES.md), [AUTHORITY.md](AUTHORITY.md), [DAILY_PIPELINE.md](DAILY_PIPELINE.md),
    [ROADMAP_CURRENT.md](ROADMAP_CURRENT.md)), then only the contracts/sections/files the milestone directly
@@ -22,7 +29,7 @@
    for routine engineering. The HL corrects contracts/code/tests and compact views together;
    ask the Owner again only for the reserved decisions in rule 4.
 4. The Owner's 2026-11-29 `PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY` delegates routine
-   engineering to the Head Leader (Claude Code): roadmap, sequencing, architecture,
+   engineering to the Owner-appointed Head Leader: roadmap, sequencing, architecture,
    implementation, agent assignment, milestones, code, config, contracts, docs and reasonable
    trusted dependencies in suitable environments. It also authorizes commit, push, PR, merge,
    release, guarded Production ff-only and activation of accepted research within granted

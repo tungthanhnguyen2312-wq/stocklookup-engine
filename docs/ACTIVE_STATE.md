@@ -1,5 +1,20 @@
 # Stock Lookup — Active State
 
+Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
+Integration Owner is bound by native state at a time; succession uses the existing
+`--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
+and binds the successor to the same authority and safety contracts. The Owner appointed
+Codex to succeed native predecessor Claude on 2026-12-04; this grants no release or Daily
+launch authority beyond the current bounded task.
+
+4 December P0 is a local corrective candidate: required Handoff false-ready refusal,
+private schema-aware method validation and isolated retained-session Consumer acceptance.
+No Production change or new Daily result. Capacity remains BLOCKED for requalification:
+current IID exceeds the finite tree bound; an existing-reader streaming experiment is
+not a whole-Daily profile. Active capacity receipt is intentionally not repinned here.
+See [P0 checkpoint](internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md).
+
+
 2 December: CORE_AI Daily PASS at #317/`4e20c640`; private handoff remote-verified,
 genuine T0 retained; Dashboard NOT_REQUESTED. Research P/E TTM 25/1,683; quality/consistency
 live, recurring UNKNOWN; 31 captures DEPTH_PENDING. HOSE recovery released in #318
@@ -92,10 +107,10 @@ Kinds: **CURRENT FACT**, **HOST-LOCAL** (re-verify), **BLOCKED**, **DEFERRED**, 
 ## 1. Execution and release (CURRENT FACT)
 
 The Owner's 2026-11-29 standing delegation in [AGENTS](../AGENTS.md) and
-[AI_RULES](AI_RULES.md) lets the Head Leader (Claude Code) decide roadmap, sequencing,
+[AI_RULES](AI_RULES.md) lets the Owner-appointed Head Leader decide roadmap, sequencing,
 architecture, implementation, agents, milestones, code, config, contracts, docs and
 dependencies; execute commit/push/PR/merge/release/guarded Production ff-only; and activate
-accepted research within granted rights. Codex remains a scoped executor.
+accepted research within granted rights. Codex acts as Head Leader / Integration Owner following the Owner-directed native succession on 4 December; implementation remains scoped by native admission.
 Native admission is required; this DEV checkout is not itself an admitted lane.
 The designated coordinator check reports revision 415, `ON_TRACK`, Git `VERIFIED`;
 host lane observations are `SKIPPED_NON_COORDINATOR_CLONE`, not live admission proof.
