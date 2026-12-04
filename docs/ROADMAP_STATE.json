@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 419,
+    "revision": 420,
     "history": [
       {
         "operation": "INIT",
@@ -11585,6 +11585,25 @@
         "agent": "Codex",
         "observed_head": "a500d7dc604e7a886f5456f85073a20a1039bdf7",
         "revision": 419
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Codex",
+        "to_agent": "Antigravity",
+        "expected_revision": 419,
+        "coordinator_head": "a73f1c93d246c6bd33cfbf09b2eed86b994f6193",
+        "successor_lanes": [
+          {
+            "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+            "state": "REVIEW_READY",
+            "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
+            "head": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1"
+          }
+        ],
+        "owner_note": "OWNER DIRECTIVE 2026-12-04 CONTINUE EXISTING P0 RECOVERY: Owner appoints Antigravity successor to Codex as Integration Owner via native succession, preserving all unrelated lanes, history, checkpoints and leases. Bounded P0 local continuation only; no push, merge, deploy, publish or Daily.",
+        "agent": "Antigravity",
+        "observed_head": "a73f1c93d246c6bd33cfbf09b2eed86b994f6193",
+        "revision": 420
       }
     ],
     "lanes": [
@@ -21322,7 +21341,7 @@
       },
       {
         "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
-        "responsible_agent": "Codex",
+        "responsible_agent": "Antigravity",
         "branch": "fix/p0-handoff-capacity-20261204",
         "worktree": "C:/Projects/StockLookup/worktrees/p0-handoff-capacity-20261204",
         "base_sha": "bd6ad4142463ea19bcc1c3cd758bc49c4b47ce9a",
@@ -21399,11 +21418,18 @@
             "to": "REVIEW_READY",
             "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
             "owner_note": "Bounded local P0 checkpoint: P0-A functional corrective, 140 focused tests and actual retained 04 Dec Consumer acceptance. P0-B BLOCKED_EVIDENCE: no current-scale whole-Daily qualification; source pins intentionally unrepinned. REVIEW_READY for partial corrective review only; no release/runtime authority or automatic continuation."
+          },
+          {
+            "operation": "INTEGRATION_OWNER_TRANSFER",
+            "from_agent": "Codex",
+            "to_agent": "Antigravity",
+            "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
+            "owner_note": "OWNER DIRECTIVE 2026-12-04 CONTINUE EXISTING P0 RECOVERY: Owner appoints Antigravity successor to Codex as Integration Owner via native succession, preserving all unrelated lanes, history, checkpoints and leases. Bounded P0 local continuation only; no push, merge, deploy, publish or Daily."
           }
         ]
       }
     ],
-    "integration_agent": "Codex",
+    "integration_agent": "Antigravity",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -21514,6 +21540,12 @@
         "to_agent": "Codex",
         "revision": 416,
         "owner_note": "OWNER DIRECTIVE 2026-12-04 HEAD LEADER SUCCESSION AND CONTINUE P0: Owner directly appoints Codex successor to native predecessor Claude as Head Leader and single Integration Owner under standing delegation 2026-11-29. Preserve lanes, checkpoints, leases, WIP and history. Bounded P0 local implementation/checkpoint only; no push merge deploy publish or Daily. Exact directive retained in external OWNER_SUCCESSION_DIRECTIVE.md."
+      },
+      {
+        "from_agent": "Codex",
+        "to_agent": "Antigravity",
+        "revision": 420,
+        "owner_note": "OWNER DIRECTIVE 2026-12-04 CONTINUE EXISTING P0 RECOVERY: Owner appoints Antigravity successor to Codex as Integration Owner via native succession, preserving all unrelated lanes, history, checkpoints and leases. Bounded P0 local continuation only; no push, merge, deploy, publish or Daily."
       }
     ]
   }
