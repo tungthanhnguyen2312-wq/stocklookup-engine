@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 420,
+    "revision": 421,
     "history": [
       {
         "operation": "INIT",
@@ -11604,6 +11604,17 @@
         "agent": "Antigravity",
         "observed_head": "a73f1c93d246c6bd33cfbf09b2eed86b994f6193",
         "revision": 420
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
+        "owner_note": "Resume existing P0 lane under Owner directive to resolve P0-B source-transition compatibility and bounded current-scale capacity qualification while preserving P0-A.",
+        "agent": "Antigravity",
+        "observed_head": "c912462a0959a72c2fe862b724880720be62216a",
+        "revision": 421
       }
     ],
     "lanes": [
@@ -21394,7 +21405,7 @@
           "capacity-finite-guarded-validation-or-explicit-blocker",
           "source-identity-and-protected-wip-conservation"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -21425,6 +21436,14 @@
             "to_agent": "Antigravity",
             "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
             "owner_note": "OWNER DIRECTIVE 2026-12-04 CONTINUE EXISTING P0 RECOVERY: Owner appoints Antigravity successor to Codex as Integration Owner via native succession, preserving all unrelated lanes, history, checkpoints and leases. Bounded P0 local continuation only; no push, merge, deploy, publish or Daily."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
+            "owner_note": "Resume existing P0 lane under Owner directive to resolve P0-B source-transition compatibility and bounded current-scale capacity qualification while preserving P0-A."
           }
         ]
       }
