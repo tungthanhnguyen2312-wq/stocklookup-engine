@@ -1,0 +1,35 @@
+{
+  "contract_version": "p0_handoff_capacity_source_transition/v1",
+  "base_commit": "bd6ad4142463ea19bcc1c3cd758bc49c4b47ce9a",
+  "scope": "P0_HANDOFF_RIGHTS_AND_CAPACITY_RECOVERY_ONLY",
+  "release_authority": "NOT_GRANTED",
+  "previous_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+  "active_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+  "sources": {
+    "config/daily_path_launchers.json": {
+      "archive": "tests/fixtures/p0_handoff_capacity_v1_sources/config__daily_path_launchers.json.txt",
+      "prior_sha256_lf": "c1ebc55b4b8108bdd3b384535290a2d0a4c2f2308e440600b35142f2e353ce16",
+      "active_sha256_lf": "beda72082068d7eeb230f9326fd156aec45731ccd6fe1c6639941846263c3687"
+    },
+    "stocklookup_core/research/ai_handoff_publication.py": {
+      "archive": "tests/fixtures/p0_handoff_capacity_v1_sources/stocklookup_core__research__ai_handoff_publication.py.txt",
+      "prior_sha256_lf": "a09b8749a702a3d19a53a879be2bf37623b27e2612533c80232b9a38ed0c942f",
+      "active_sha256_lf": "6dfe22a983a265a5a3a83e9c6f2e30ef721a272ff9238568502d10dc9989cf1e"
+    },
+    "tools/check_owner_daily_host_preflight.py": {
+      "archive": "tests/fixtures/p0_handoff_capacity_v1_sources/tools__check_owner_daily_host_preflight.py.txt",
+      "prior_sha256_lf": "0a6a109d2ed9aebbade48d1b05770584ecceb53a7af09fd79b05e0b373c797ef",
+      "active_sha256_lf": "150d83bd1c03e9ae49fb1523af4466b232d7884cf3a6b5337b278ffdb565389c"
+    },
+    "tools/run_owner_daily.py": {
+      "archive": "tests/fixtures/p0_handoff_capacity_v1_sources/tools__run_owner_daily.py.txt",
+      "prior_sha256_lf": "cde0c874e7b3d0688398ffc761f2f32d723d0414363d0f573aa800ba75dce372",
+      "active_sha256_lf": "1aeabcdb28260d3c0b0ec57dc2b1b06479119d93566bb891f77824e9a7957a76"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/p0_handoff_capacity_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "52bd53264b6a0282d3ac4c44b560a4b28f0ceb0611c58a28146f099098847a44",
+      "active_sha256_lf": "6abba6e5b03fd86f680471f4d0c94798794ae25a81ad2168bde16c0efc83c950"
+    }
+  }
+}

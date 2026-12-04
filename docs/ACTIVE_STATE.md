@@ -3,15 +3,22 @@
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
-and binds the successor to the same authority and safety contracts. The Owner appointed
-Codex to succeed native predecessor Claude on 2026-12-04; this grants no release or Daily
-launch authority beyond the current bounded task.
+and binds the successor to the same authority and safety contracts. The Owner appointed Codex to succeed native predecessor Claude on 2026-12-04, and subsequently
+appointed Antigravity to succeed Codex (`revision 420 -> 422`) to complete bounded P0-B recovery;
+this grants no release or Daily launch authority beyond the current bounded DEV checkpoint.
 
-4 December P0 is a local corrective candidate: required Handoff false-ready refusal,
-private schema-aware method validation and isolated retained-session Consumer acceptance.
-No Production change or new Daily result. Capacity remains BLOCKED for requalification:
-current IID exceeds the finite tree bound; an existing-reader streaming experiment is
-not a whole-Daily profile. Active capacity receipt is intentionally not repinned here.
+4 December P0 resolves both P0-A (Handoff false-ready refusal, private schema-aware method
+validation, isolated retained-session Consumer acceptance) and P0-B on the local `REVIEW_READY`
+DEV candidate: (1) `resolve_m1_handoff_authority` now streams `integrated_investment_decision_product`
+and retains compact `_ProjectionDigest` hashes (`3.534 GiB -> 0.706 GiB` commit peak, `-80.0%`,
+under `1.5 GiB` guard with exact parity); (2) bounded retained `2026-12-04` (`2,475,560,867 B`)
+presentation + restage passed both standalone (`5,036,204,032 B`) and with `2 GiB` held caller
+data (`7,189,733,376 B` / `6.696 GiB <= 7 GiB` enforced process/aggregate Job limit) with byte-identical
+outputs alongside the retained `2026-12-04` Production guarded Daily; and (3) exact source-transition
+compatibility (`p0_handoff_capacity_source_transition_v1.json`) restores `source_matches=True` under
+`BOUNDED_RESTAGE_AND_STREAMING_HANDOFF_UNDER_SEVEN_GIB_TREE_20261204` (`8.25 GiB` physical / `10.25 GiB`
+commit / `7 GiB` enforced tree ceiling; `+1 B` fails closed to `LEGACY_IID_MODEL`).
+No Production change, Daily launch, or release authority yet.
 See [P0 checkpoint](internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md).
 
 

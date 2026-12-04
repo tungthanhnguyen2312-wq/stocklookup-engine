@@ -55,6 +55,8 @@ def test_exact_current_sources_and_preserved_history_reject_tampering(tmp_path):
     root=host.ROOT;relative='config/owner_daily_capacity_qualification.json'
     receipt=json.loads((root/relative).read_bytes())
     # Later successors are peeled first, in chain order, before this corrective is checked.
+    p0_handoff=receipt.pop('p0_handoff_capacity_recovery_corrective',None)
+    if p0_handoff:receipt['source_sha256'].update(p0_handoff['prior_source_sha256_lf'])
     governed_prev=receipt.pop('governed_previous_valuation_context_corrective',None)
     if governed_prev:receipt['source_sha256'].update(governed_prev['prior_source_sha256_lf'])
     research=receipt.pop('external_research_integration_corrective',None)
@@ -82,6 +84,8 @@ def test_exact_current_sources_and_preserved_history_reject_tampering(tmp_path):
     target.parent.mkdir(parents=True);target.write_text(json.dumps(spec))
     for path,row in spec['sources'].items():
         active=(root/path).read_bytes().replace(b'\r\n',b'\n')
+        if p0_handoff and path in p0_handoff['prior_source_sha256_lf']:
+            active=transition._p0_handoff_capacity_prior_bytes(root,path,active)
         if successor and path in successor['prior_source_sha256_lf']:
             # This corrective's active bytes are the successor's exact archived predecessor.
             later=json.loads((root/'tests/fixtures/earnings_quality_source_transition_v1.json').read_bytes())['sources'][path]

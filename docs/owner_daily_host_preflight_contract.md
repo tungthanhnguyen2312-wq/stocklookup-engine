@@ -125,3 +125,15 @@ HL admission under standing delegation; only the Owner launches Daily. The origi
 calendar/first-real acceptance state here is historical; see [ACTIVE_STATE](ACTIVE_STATE.md). Capture marker semantics remain
 `CAPTURE_COMPLETENESS_ONLY`; T0 availability is independently exposed by Monday
 acceptance. No core memory refactor or analytical capability/authority change.
+
+### 2026-12-04 P0 streaming handoff & bounded restage qualification (`P0_RECOVERY_TREE_STATUS`)
+
+The finite `2026-12-04` successor profile (`BOUNDED_RESTAGE_AND_STREAMING_HANDOFF_UNDER_SEVEN_GIB_TREE_20261204`)
+bounds IID through **2,475,560,867 bytes** under the enforced **7 GiB** per-process and aggregate Job tree
+ceiling (**8.25 GiB physical / 10.25 GiB commit**, with 1 GiB physical / 2 GiB commit runtime reserves preserved),
+supported by: (a) compact streaming M1 handoff verification in `tools/run_owner_daily.py` (`resolve_m1_handoff_authority`,
+3.534 GiB to 0.706 GiB commit peak under 1.5 GiB guard), (b) bounded `2,475,560,867 B` presentation + restage with
+2 GiB held caller data (`7,189,733,376 B` / 6.696 GiB peak private & aggregate Job commit under 7 GiB guard, byte-identical
+outputs), and (c) the retained `2026-12-04` Production guarded Daily at the exact `2,475,560,867 B` IID under 7 GiB limits.
+Exceeding `2,475,560,867` bytes (even `+1` byte), missing/mismatched `p0_handoff_capacity_source_transition_v1.json`
+source pins, or lowering/removing the 7 GiB tree ceiling fails closed to `LEGACY_IID_MODEL`. No release authority is implied.

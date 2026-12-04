@@ -173,3 +173,91 @@ def test_current_iid_excess_does_not_inherit_old_tree_profile():
     assert result["classification"] != "READY"
     assert result["capacity_admission"]["qualified_current_scale"] is False
     assert result["dimensions"]["physical"]["green_min_bytes"] > int(9.813 * 1024**3)
+
+
+def test_p0_capacity_recovery_qualifies_20261204_scale_under_seven_gib_and_fails_closed():
+    from tools import check_owner_daily_host_preflight as host
+    from test_daily_immediate_resource_recovery import observation
+
+    gib = 1024**3
+    qual = host.capacity_qualification(host.ROOT)
+    assert qual["source_matches"] is True
+    assert qual["tree_ceiling_iid_max_bytes"] == 2475560867
+    assert qual["tree_ceiling_profile"] == host.P0_RECOVERY_TREE_STATUS
+    assert qual["tree_ceiling_bytes"] == 7 * gib
+
+    supplied = observation()
+    supplied["retained"]["iid"]["file_bytes"] = 2475560867
+    supplied["available_physical_bytes"] = int(8.25 * gib)
+    supplied["available_commit_bytes"] = int(10.25 * gib)
+    supplied["capacity_qualification"].update(qual)
+    ready = host.evaluate(supplied)
+    assert ready["classification"] == "READY"
+    assert ready["runtime_capacity_guard_required"] is True
+    assert ready["dimensions"]["physical"]["capacity_basis"] == "QUALIFIED_GUARDED_TREE_CEILING"
+    assert ready["dimensions"]["physical"]["green_min_bytes"] == int(8.25 * gib)
+    assert ready["dimensions"]["commit"]["green_min_bytes"] == int(10.25 * gib)
+    assert ready["capacity_admission"]["child_tree_commit_ceiling_bytes"] == 7 * gib
+    assert ready["capacity_admission"]["child_process_commit_ceiling_bytes"] == 7 * gib
+    assert ready["capacity_admission"]["qualified_iid_max_bytes"] == 2475560867
+    assert ready["capacity_admission"]["tree_ceiling_qualified_iid_max_bytes"] == 2475560867
+
+    oversize = observation()
+    oversize["retained"]["iid"]["file_bytes"] = 2475560868
+    oversize["available_physical_bytes"] = int(9.813 * gib)
+    oversize["capacity_qualification"].update(qual)
+    res_oversize = host.evaluate(oversize)
+    assert res_oversize["dimensions"]["physical"]["capacity_basis"] == "LEGACY_IID_MODEL"
+    assert res_oversize["capacity_admission"]["qualified_current_scale"] is False
+
+    for bad_key, bad_val in (
+        ("source_matches", False),
+        ("tree_ceiling_profile", "UNQUALIFIED_PROFILE"),
+        ("tree_ceiling_bytes", 8 * gib),
+        ("tree_ceiling_bytes", 6 * gib),
+        ("tree_ceiling_bytes", True),
+    ):
+        tampered = observation()
+        tampered["retained"]["iid"]["file_bytes"] = 2475560867
+        tampered["available_physical_bytes"] = int(8.25 * gib)
+        tampered["capacity_qualification"].update(qual)
+        tampered["capacity_qualification"][bad_key] = bad_val
+        res_bad = host.evaluate(tampered)
+        assert res_bad["dimensions"]["physical"]["capacity_basis"] == "LEGACY_IID_MODEL"
+        assert res_bad["capacity_admission"]["qualified_current_scale"] is False
+
+
+def test_p0_source_transition_conserves_prior_bytes_and_refuses_tampering(tmp_path):
+    import hashlib
+    import json
+    import shutil
+    import subprocess
+    import pytest
+    from tools import verify_retention_reader_transition as transition
+
+    spec = transition._p0_handoff_capacity_spec(transition.ROOT if hasattr(transition, "ROOT") else __import__("pathlib").Path(__file__).resolve().parents[1])
+    root = __import__("pathlib").Path(__file__).resolve().parents[1]
+    assert spec is not None
+    manifest_target = tmp_path / transition.P0_HANDOFF_CAPACITY_MANIFEST
+    manifest_target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(root / transition.P0_HANDOFF_CAPACITY_MANIFEST, manifest_target)
+    for relative, row in spec["sources"].items():
+        archive_target = tmp_path / row["archive"]
+        archive_target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(root / row["archive"], archive_target)
+        prior = subprocess.check_output(["git", "show", f"{spec['base_commit']}:{relative}"], cwd=root).replace(b"\r\n", b"\n")
+        live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+        assert hashlib.sha256(prior).hexdigest() == row["prior_sha256_lf"]
+        assert hashlib.sha256(live).hexdigest() == row["active_sha256_lf"]
+        assert transition._p0_handoff_capacity_prior_bytes(tmp_path, relative, live) == prior
+        assert transition._p0_handoff_capacity_prior_bytes(tmp_path, relative, prior) == prior
+        with pytest.raises(ValueError, match="P0_HANDOFF_CAPACITY_SOURCE_TRANSITION_BINDING_INVALID"):
+            transition._p0_handoff_capacity_prior_bytes(tmp_path, relative, live + b"# tampered\n")
+        archive_target.write_bytes(prior + b"# tampered\n")
+        with pytest.raises(ValueError, match="P0_HANDOFF_CAPACITY_SOURCE_TRANSITION_BINDING_INVALID"):
+            transition._p0_handoff_capacity_prior_bytes(tmp_path, relative, live)
+        shutil.copyfile(root / row["archive"], archive_target)
+    bad_spec = dict(spec, scope="UNBOUNDED")
+    manifest_target.write_text(json.dumps(bad_spec), encoding="utf-8")
+    with pytest.raises(ValueError, match="P0_HANDOFF_CAPACITY_SOURCE_TRANSITION_SCOPE_INVALID"):
+        transition._p0_handoff_capacity_spec(tmp_path)

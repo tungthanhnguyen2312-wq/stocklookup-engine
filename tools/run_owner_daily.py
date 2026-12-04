@@ -874,9 +874,11 @@ def resolve_m1_handoff_authority(source: Path, session: str, *, root: Path | Non
     import stocklookup_core.decision.current_daily_decision_research_product as daily_product_contract
     import stocklookup_core.decision.daily_integrated_decision_brief as brief_contract
     import stocklookup_core.decision.integrated_investment_decision_product as integrated_contract
-    from ai_research_session_delivery import project_integrated_decision_delivery_overlay
+    from ai_research_session_delivery import project_integrated_decision_delivery_overlay, project_integrated_decision_for_ai_delivery
     from daily_research_session_operations import BRIEF_RETENTION_CONTRACT, brief_retention_identity
-    from stocklookup_core.portfolio.portfolio_aware_decision import IntegratedDecisionResolutionError, resolve_operation_bound_integrated_decision
+    from stocklookup_core.evidence.artifact_stream import stream_artifact
+    from stocklookup_core.evidence.record_artifact_loading import load_record_artifact
+    from stocklookup_core.portfolio.portfolio_aware_decision import operation_bound_integrated_decision_candidates
 
     outputs = manifest.get("outputs") if isinstance(manifest.get("outputs"), Mapping) else {}
     integrated_identity = outputs.get("integrated_investment_decision_product")
@@ -889,21 +891,110 @@ def resolve_m1_handoff_authority(source: Path, session: str, *, root: Path | Non
     if root is None:
         raise _handoff_brief_error("M1_CANONICAL_ROOT_NOT_SUPPLIED")
 
-    # Declared Integrated Decision: the exact retained artifact the sealed operation is bound to
-    # (resolved by its declared identity over the session-addressed retained copies, never "latest").
-    try:
-        integrated, _integrated_path = resolve_operation_bound_integrated_decision(Path(root), session, integrated_identity)
-    except IntegratedDecisionResolutionError as exc:
-        if exc.reason == "IDENTITY_MISMATCH":
-            raise _handoff_brief_error("M1_CANONICAL_INTEGRATED_DECISION_IDENTITY_MISMATCH") from None
-        raise _handoff_brief_error("M1_CANONICAL_INTEGRATED_DECISION_UNAVAILABLE") from None
-    records = integrated.get("records") if isinstance(integrated, Mapping) else None
-    if (not isinstance(records, Mapping) or integrated.get("session") != session
-            or integrated.get("contract_version") != integrated_contract.CONTRACT_VERSION
-            or integrated.get("artifact_identity") != integrated_identity
-            or integrated_contract.content_identity(integrated)["artifact_identity"] != integrated_identity
-            or _canonical_json(integrated.get("coverage")) != _canonical_json(manifest["coverage_summary"]["integrated_investment_decision"])):
-        raise _handoff_brief_error("M1_CANONICAL_INTEGRATED_DECISION_IDENTITY_MISMATCH")
+    # Declared Integrated Decision: stream-verify and project one record at a time over the
+    # exact session-addressed retained candidates without holding the multi-GiB graph in RAM.
+    expected_coverage = _canonical_json(manifest["coverage_summary"]["integrated_investment_decision"])
+    outcomes: list[str] = []
+    record_index_fields: dict[str, tuple[Any, Any, Any] | None] = {}
+    projections: dict[str, Any] = {}
+    integrated_meta: dict[str, Any] | None = None
+
+    def _record_summary_and_project(ticker: str, record: Any) -> None:
+        if isinstance(record, Mapping):
+            record_index_fields[ticker] = (
+                record.get("ticker"),
+                record.get("research_action_posture"),
+                record.get("evidence_currency"),
+            )
+            projected = project_integrated_decision_for_ai_delivery(
+                record, integrated_identity=integrated_identity, source_session=session,
+            )
+            projections[ticker] = _digest_projection(projected)
+            del projected
+        else:
+            record_index_fields[ticker] = None
+
+    for candidate in operation_bound_integrated_decision_candidates(Path(root), session):
+        if not candidate.is_file():
+            outcomes.append("MISSING")
+            continue
+        try:
+            if candidate.stat().st_size == 0:
+                outcomes.append("EMPTY")
+                continue
+        except OSError:
+            outcomes.append("UNREADABLE")
+            continue
+
+        record_index_fields.clear()
+        projections.clear()
+        try:
+            meta, digest, _count = stream_artifact(
+                candidate,
+                excluded=integrated_contract._IDENTITY_EXCLUDED,
+                on_record=_record_summary_and_project,
+            )
+        except OSError:
+            outcomes.append("UNREADABLE")
+            continue
+        except ValueError as exc:
+            if str(exc) != "ACCEPTANCE_OBJECT_NOT_SORTED_UNIQUE":
+                outcomes.append("MALFORMED")
+                continue
+            # Synthetic test fixtures written without sort_keys=True still verify via
+            # bounded ObjectStream decoding without Path.read_text or whole-file text retention.
+            record_index_fields.clear()
+            projections.clear()
+            try:
+                artifact = load_record_artifact(candidate)
+            except OSError:
+                outcomes.append("UNREADABLE")
+                continue
+            except (ValueError, UnicodeError):
+                outcomes.append("MALFORMED")
+                continue
+            if not isinstance(artifact, Mapping) or not isinstance(artifact.get("records"), Mapping):
+                outcomes.append("MALFORMED")
+                continue
+            if artifact.get("session") != session:
+                outcomes.append("SESSION_MISMATCH")
+                continue
+            if (artifact.get("contract_version") != integrated_contract.CONTRACT_VERSION
+                    or artifact.get("artifact_identity") != integrated_identity
+                    or integrated_contract.content_identity(artifact)["artifact_identity"] != integrated_identity
+                    or _canonical_json(artifact.get("coverage")) != expected_coverage):
+                outcomes.append("IDENTITY_MISMATCH")
+                continue
+            for ticker, record in artifact["records"].items():
+                _record_summary_and_project(ticker, record)
+            integrated_meta = {k: v for k, v in artifact.items() if k != "records"}
+            del artifact
+            break
+        except UnicodeError:
+            outcomes.append("MALFORMED")
+            continue
+        else:
+            # stream_artifact skips the "records" check only if the "records" key itself is absent.
+            if not isinstance(meta, Mapping) or "records" in meta:
+                outcomes.append("MALFORMED")
+                continue
+            if meta.get("session") != session:
+                outcomes.append("SESSION_MISMATCH")
+                continue
+            computed_identity = f"{integrated_contract.CONTRACT_VERSION}:{digest}"
+            if (meta.get("contract_version") != integrated_contract.CONTRACT_VERSION
+                    or meta.get("artifact_identity") != integrated_identity
+                    or computed_identity != integrated_identity
+                    or _canonical_json(meta.get("coverage")) != expected_coverage):
+                outcomes.append("IDENTITY_MISMATCH")
+                continue
+            integrated_meta = dict(meta)
+            break
+
+    if integrated_meta is None:
+        if any(o in ("SESSION_MISMATCH", "IDENTITY_MISMATCH") for o in outcomes):
+            raise _handoff_brief_error("M1_CANONICAL_INTEGRATED_DECISION_IDENTITY_MISMATCH")
+        raise _handoff_brief_error("M1_CANONICAL_INTEGRATED_DECISION_UNAVAILABLE")
 
     # Declared Brief, retained with this operation and bound to it and to the Integrated Decision.
     path = source / _DAILY_BRIEF_FILENAME
@@ -936,7 +1027,7 @@ def resolve_m1_handoff_authority(source: Path, session: str, *, root: Path | Non
     if not isinstance(index, Mapping) or not isinstance(index.get("rows"), list):
         raise _handoff_brief_error("M1_DECISION_SURFACE_INDEX_MISSING")
     rows = index["rows"]
-    denominator = (integrated.get("coverage") or {}).get("universe_denominator")
+    denominator = (integrated_meta.get("coverage") or {}).get("universe_denominator")
     if not isinstance(denominator, int) or isinstance(denominator, bool) or denominator <= 0:
         raise _handoff_brief_error("M1_CANONICAL_DENOMINATOR_UNAVAILABLE")
     if index.get("denominator") != denominator or len(rows) != denominator:
@@ -954,12 +1045,12 @@ def resolve_m1_handoff_authority(source: Path, session: str, *, root: Path | Non
         index_rows[row["ticker"]] = row
         if row["evidence_currency"] == "NO_CURRENT_EVIDENCE" and row["research_action_posture"] == "WAIT_FOR_CONFIRMATION":
             raise _handoff_brief_error("M1_NO_CURRENT_EVIDENCE_WAIT_PRESENT:" + row["ticker"])
-    if set(index_rows) != set(records):
+    if set(index_rows) != set(record_index_fields):
         raise _handoff_brief_error("M1_DECISION_SURFACE_INDEX_DIVERGES_FROM_CANONICAL_IID:ticker_set")
     for ticker, row in index_rows.items():
-        record = records[ticker]
-        if not isinstance(record, Mapping) or any(
-                record.get(key) != row.get(key) for key in ("ticker", "research_action_posture", "evidence_currency")):
+        fields = record_index_fields[ticker]
+        if fields is None or any(
+                fields[i] != row.get(key) for i, key in enumerate(("ticker", "research_action_posture", "evidence_currency"))):
             raise _handoff_brief_error(f"M1_DECISION_SURFACE_INDEX_DIVERGES_FROM_CANONICAL_IID:{ticker}")
 
     # Declared Daily product: the only source of the scoped and owner-focus sets.
@@ -980,15 +1071,45 @@ def resolve_m1_handoff_authority(source: Path, session: str, *, root: Path | Non
             or len(set(owner_focus)) != len(owner_focus)):
         raise _handoff_brief_error("M1_CANONICAL_DELIVERY_SCOPE_MALFORMED")
 
-    overlay = project_integrated_decision_delivery_overlay(session, integrated, brief)
-    projections = overlay.pop("records")
+    overlay = project_integrated_decision_delivery_overlay(session, {**integrated_meta, "records": {}}, brief)
+    overlay.pop("records")
     return {
         "manifest": manifest, "operation_identity": manifest.get("operation_identity"),
         "integrated_identity": integrated_identity, "brief_identity": brief_identity,
         "product_identity": product_identity, "brief_path": path, "denominator": denominator,
         "overlay_header": overlay, "projections": projections,
-        "scoped": sorted(scoped), "owner_focus": list(owner_focus), "full_universe": sorted(records),
+        "scoped": sorted(scoped), "owner_focus": list(owner_focus), "full_universe": sorted(record_index_fields),
     }
+
+
+class _ProjectionDigest:
+    """Compact SHA-256 digest of a projected Integrated Decision record for low-RAM verification."""
+
+    __slots__ = ("full_sha256", "field_sha256")
+
+    def __init__(self, full_sha256: str, field_sha256: dict[str, str]) -> None:
+        self.full_sha256 = full_sha256
+        self.field_sha256 = field_sha256
+
+
+def _digest_projection(projected: Mapping[str, Any]) -> _ProjectionDigest:
+    return _ProjectionDigest(
+        full_sha256=hashlib.sha256(_canonical_json(projected).encode("utf-8")).hexdigest(),
+        field_sha256={
+            key: hashlib.sha256(_canonical_json(value).encode("utf-8")).hexdigest()
+            for key, value in projected.items()
+        },
+    )
+
+
+def _first_digest_difference(delivered: Mapping[str, Any], expected: _ProjectionDigest) -> str:
+    """The first top-level field (sorted) where a delivered projection differs from its digest."""
+    for key in sorted(set(delivered) | set(expected.field_sha256)):
+        left = hashlib.sha256(_canonical_json(delivered[key]).encode("utf-8")).hexdigest() if key in delivered else None
+        right = expected.field_sha256.get(key)
+        if left != right:
+            return key
+    return "<object>"
 
 
 def _first_difference(delivered: Mapping[str, Any], expected: Mapping[str, Any]) -> str:
@@ -1009,6 +1130,12 @@ def _verify_m1_projection(label: str, ticker: Any, delivered: Any, projections: 
     if not isinstance(delivered, Mapping):
         raise _handoff_delivery_error(f"M1_AI_DELIVERY_INTEGRATED_DECISION_MISSING:{label}:{ticker}")
     expected = projections[ticker]
+    if isinstance(expected, _ProjectionDigest):
+        delivered_sha = hashlib.sha256(_canonical_json(delivered).encode("utf-8")).hexdigest()
+        if delivered_sha != expected.full_sha256:
+            raise _handoff_delivery_error(f"M1_AI_DELIVERY_PROJECTION_MISMATCH:{label}:{ticker}:"
+                                          f"{_first_digest_difference(delivered, expected)}")
+        return
     if _canonical_json(delivered) != _canonical_json(expected):
         raise _handoff_delivery_error(f"M1_AI_DELIVERY_PROJECTION_MISMATCH:{label}:{ticker}:"
                                       f"{_first_difference(delivered, expected)}")
