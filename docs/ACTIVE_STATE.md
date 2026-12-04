@@ -2,9 +2,10 @@
 
 > HOST-LOCAL coordination, 2026-12-04: Owner appointed Codex Head Leader and single
 > Integration Owner by native succession Claude -> Codex, revision 416. Roles are
-> transferable by Owner designation through the existing native mechanism. Prior lane
-> states, checkpoints, owners and leases are preserved. No runtime/release authority
-> follows from succession; this P0 task permits local corrective checkpoints only.
+> transferable by Owner designation. P0 admission 417 / ACTIVE 418 / REVIEW_READY 419
+> retains local corrective checkpoint 7a0c55ed: P0-A isolated Consumer acceptance,
+> P0-B BLOCKED_EVIDENCE. Prior lane states/checkpoints/leases/history are preserved.
+> No release, runtime, Production publication or Daily authority follows from this checkpoint.
 
 Observed base/main 2026-10-14: `f582bfab80dac6d206083a0bd4a0ba57db199691`.
 PR145 released; all five post-merge CI jobs PASS (38491150319).

@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 416,
+    "revision": 419,
     "history": [
       {
         "operation": "INIT",
@@ -11555,6 +11555,36 @@
         "agent": "Codex",
         "observed_head": "a7584250b6f912ce2f5043360b7ce7abeb93d644",
         "revision": 416
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "owner_note": "Owner-appointed Codex HL 2026-12-04 admits bounded P0. Exact frozen leases tools/run_owner_daily.py and canonical_post_close_pipeline.py cover only bounded-read/reuse corrective if demonstrated, retaining source/identity chains. Other exact leases as spec. Local implementation/test/checkpoint only; no release or Daily.",
+        "agent": "Codex",
+        "observed_head": "a500d7dc604e7a886f5456f85073a20a1039bdf7",
+        "revision": 417
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Begin Owner-authorized bounded P0 in clean exact-base DEV worktree; sequential handoff then capacity; no runtime/release actions.",
+        "agent": "Codex",
+        "observed_head": "a500d7dc604e7a886f5456f85073a20a1039bdf7",
+        "revision": 418
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
+        "owner_note": "Bounded local P0 checkpoint: P0-A functional corrective, 140 focused tests and actual retained 04 Dec Consumer acceptance. P0-B BLOCKED_EVIDENCE: no current-scale whole-Daily qualification; source pins intentionally unrepinned. REVIEW_READY for partial corrective review only; no release/runtime authority or automatic continuation.",
+        "agent": "Codex",
+        "observed_head": "a500d7dc604e7a886f5456f85073a20a1039bdf7",
+        "revision": 419
       }
     ],
     "lanes": [
@@ -21289,6 +21319,88 @@
           }
         ],
         "release_sha": "db406cd35d39bb82bc5fe4ed813dda95c4ff0fd7"
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "responsible_agent": "Codex",
+        "branch": "fix/p0-handoff-capacity-20261204",
+        "worktree": "C:/Projects/StockLookup/worktrees/p0-handoff-capacity-20261204",
+        "base_sha": "bd6ad4142463ea19bcc1c3cd758bc49c4b47ce9a",
+        "domain": "p0-handoff-capacity-recovery",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/research/ai_handoff_publication.py",
+          "stocklookup_core/acquisition/vietstock_policy.py",
+          "tests/test_ai_handoff_publication.py",
+          "tests/test_p0_handoff_recovery.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tests/test_daily_immediate_resource_recovery.py",
+          "tools/check_owner_daily_host_preflight.py",
+          "tools/run_owner_daily.py",
+          "canonical_post_close_pipeline.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/fixtures/p0_handoff_capacity_source_transition_v1.json",
+          "tests/fixtures/p0_handoff_capacity_v1_sources/",
+          "AGENTS.md",
+          "docs/AI_RULES.md",
+          "docs/ACTIVE_STATE.md",
+          "docs/AUTHORITY.md",
+          "docs/CAPABILITIES.md",
+          "docs/DAILY_PIPELINE.md",
+          "docs/ROADMAP_CURRENT.md",
+          "docs/parallel_domain_development_control_plane_v1_contract.md",
+          "docs/vietstock_automated_collection_stop_contract.md",
+          "docs/owner_daily_host_preflight_contract.md",
+          "docs/internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md"
+        ],
+        "shared_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "AGENTS.md",
+          "docs/AI_RULES.md",
+          "docs/ACTIVE_STATE.md",
+          "docs/AUTHORITY.md",
+          "docs/CAPABILITIES.md",
+          "docs/DAILY_PIPELINE.md",
+          "docs/ROADMAP_CURRENT.md",
+          "canonical_post_close_pipeline.py",
+          "tools/run_owner_daily.py"
+        ],
+        "lease_note": "Owner-appointed Codex Integration Owner exact leases for minimal role clarification, P0 capacity pins and active-state handoff only; preserve histories and Production WIP. No release/runtime authority.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-handoff-rights-regressions",
+          "retained-20261204-consumer-acceptance",
+          "capacity-finite-guarded-validation-or-explicit-blocker",
+          "source-identity-and-protected-wip-conservation"
+        ],
+        "state": "REVIEW_READY",
+        "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner-appointed Codex HL 2026-12-04 admits bounded P0. Exact frozen leases tools/run_owner_daily.py and canonical_post_close_pipeline.py cover only bounded-read/reuse corrective if demonstrated, retaining source/identity chains. Other exact leases as spec. Local implementation/test/checkpoint only; no release or Daily.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Begin Owner-authorized bounded P0 in clean exact-base DEV worktree; sequential handoff then capacity; no runtime/release actions."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "7a0c55ed7b1179f0ab946d2203ed47660b08c4b1",
+            "owner_note": "Bounded local P0 checkpoint: P0-A functional corrective, 140 focused tests and actual retained 04 Dec Consumer acceptance. P0-B BLOCKED_EVIDENCE: no current-scale whole-Daily qualification; source pins intentionally unrepinned. REVIEW_READY for partial corrective review only; no release/runtime authority or automatic continuation."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",

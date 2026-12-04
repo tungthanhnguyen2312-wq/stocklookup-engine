@@ -1,5 +1,11 @@
 # Repository guardrails
 
+Owner directive 2026-12-04: Head Leader and Integration Owner are transferable
+Owner-appointed roles, not permanent agent identities. Native succession transferred
+the single bound Integration Owner from Claude to Codex at revision 416. Prior lane
+states/checkpoints/leases/history and all safety contracts remain binding. The current
+P0 task grants local implementation/checkpoints only, with no release or Daily launch.
+
 ## Reading contract — start here
 
 Ordinary work runs `python tools/stocklookup_roadmap.py --check --json`, then opens only the compact file the task table names. The navigation set remains, in this order:
