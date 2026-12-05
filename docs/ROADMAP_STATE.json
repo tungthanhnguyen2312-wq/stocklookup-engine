@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 429,
+    "revision": 430,
     "history": [
       {
         "operation": "INIT",
@@ -11969,6 +11969,17 @@
         "agent": "Antigravity",
         "observed_head": "25b341a7253468513540c78686c1001aa5dccf36",
         "revision": 429
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "a487c59a48ee5ce7c0943bd6f3b09e7de4ce47fb",
+        "owner_note": "Owner-authorized P0 governed release merged (PR #321, f278b54138491fb91128d122d75ea41715869c11), deployed to Production preserving 2026-10-26 freeze, and 2026-12-04 AI Handoff recovered via immutable successor build handoff_build_79252188276e03283632da58c2038c65869f4cad5c563d08ca2ed28a54cfad64; LIVE_ACCEPTED remains pending next real trading-day Daily.",
+        "agent": "Antigravity",
+        "observed_head": "44954a4828f1102c7e447d3cd6acc29c85d38cb0",
+        "revision": 430
       }
     ],
     "lanes": [
@@ -21767,7 +21778,7 @@
           "capacity-finite-guarded-validation-or-explicit-blocker",
           "source-identity-and-protected-wip-conservation"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "a487c59a48ee5ce7c0943bd6f3b09e7de4ce47fb",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -22130,8 +22141,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "a487c59a48ee5ce7c0943bd6f3b09e7de4ce47fb",
             "owner_note": "Aligned 2 pre-P0 synthetic handoff test fixtures (112 passed locally across macro consumer, 1005 recovery, P0 recovery, and publication suites) without weakening P0-A checks."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "a487c59a48ee5ce7c0943bd6f3b09e7de4ce47fb",
+            "owner_note": "Owner-authorized P0 governed release merged (PR #321, f278b54138491fb91128d122d75ea41715869c11), deployed to Production preserving 2026-10-26 freeze, and 2026-12-04 AI Handoff recovered via immutable successor build handoff_build_79252188276e03283632da58c2038c65869f4cad5c563d08ca2ed28a54cfad64; LIVE_ACCEPTED remains pending next real trading-day Daily."
           }
-        ]
+        ],
+        "release_sha": "f278b54138491fb91128d122d75ea41715869c11"
       }
     ],
     "integration_agent": "Antigravity",
