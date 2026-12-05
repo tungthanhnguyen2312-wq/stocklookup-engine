@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 424,
+    "revision": 426,
     "history": [
       {
         "operation": "INIT",
@@ -11820,6 +11820,28 @@
         "agent": "Antigravity",
         "observed_head": "ef61ffd94275fe6764227ce31862d9e27a02df4f",
         "revision": 424
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "300258ce0d81b7527d3504f9d4e5e30c1546878f",
+        "owner_note": "Record Active State release wording update prior to Owner-authorized P0 PR/release.",
+        "agent": "Antigravity",
+        "observed_head": "e3c78fd6a0c02b6c2e7299dfc4fce7a6883bf55f",
+        "revision": 425
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "cd9ea4759d0ef2e4ccd77fac8803febdb64c6350",
+        "owner_note": "Updated exact clean DEV checkpoint with Active State release wording ready for PR/CI/merge.",
+        "agent": "Antigravity",
+        "observed_head": "e3c78fd6a0c02b6c2e7299dfc4fce7a6883bf55f",
+        "revision": 426
       }
     ],
     "lanes": [
@@ -21617,7 +21639,7 @@
           "source-identity-and-protected-wip-conservation"
         ],
         "state": "REVIEW_READY",
-        "checkpoint": "300258ce0d81b7527d3504f9d4e5e30c1546878f",
+        "checkpoint": "cd9ea4759d0ef2e4ccd77fac8803febdb64c6350",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -21847,6 +21869,22 @@
             "to": "REVIEW_READY",
             "checkpoint": "300258ce0d81b7527d3504f9d4e5e30c1546878f",
             "owner_note": "Antigravity P0 continuation checkpoint REVIEW_READY after P0-B resolution, source transition, and focused validation"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "300258ce0d81b7527d3504f9d4e5e30c1546878f",
+            "owner_note": "Record Active State release wording update prior to Owner-authorized P0 PR/release."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "cd9ea4759d0ef2e4ccd77fac8803febdb64c6350",
+            "owner_note": "Updated exact clean DEV checkpoint with Active State release wording ready for PR/CI/merge."
           }
         ]
       }
