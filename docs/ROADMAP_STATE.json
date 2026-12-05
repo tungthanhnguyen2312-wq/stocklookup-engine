@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 444,
+    "revision": 445,
     "history": [
       {
         "operation": "INIT",
@@ -12568,6 +12568,17 @@
         "agent": "Claude",
         "observed_head": "cb459b9a7e79153dfd2f68df4f9354dfda2b8177",
         "revision": 444
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE0B_SPARSE_IID_20261205",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "8466e6064595e4a4e44c09eedcf10d600f0bc062",
+        "owner_note": "Phase0B CI fixes: E4 chain extensions + sparse resolver in tests; branch-only failures none vs base",
+        "agent": "Claude",
+        "observed_head": "0d76a2b8a5c06b035198c2c825041a50376376c9",
+        "revision": 445
       }
     ],
     "lanes": [
@@ -22956,8 +22967,8 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "17eddf75e4fa50ad01f9676b7729099e62b55907",
+        "state": "REVIEW_READY",
+        "checkpoint": "8466e6064595e4a4e44c09eedcf10d600f0bc062",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -23392,6 +23403,14 @@
             "coordinator_head": "cb459b9a7e79153dfd2f68df4f9354dfda2b8177",
             "lane_head": "17eddf75e4fa50ad01f9676b7729099e62b55907",
             "owner_note": "Phase0B CI: add two E4-chain transition tests that must extend the chain with phase0/phase0b links"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE0B_SPARSE_IID_20261205",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "8466e6064595e4a4e44c09eedcf10d600f0bc062",
+            "owner_note": "Phase0B CI fixes: E4 chain extensions + sparse resolver in tests; branch-only failures none vs base"
           }
         ]
       }
