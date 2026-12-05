@@ -17,7 +17,14 @@ import json
 STANDARD_SUCCESSORS = (
     "phase0d_valuation_context_dedup_corrective",
     "phase1a1_lean_daily_corrective",
+    "phase1c_financial_parse_cache_corrective",
 )
+
+
+def standard_added_paths(receipt) -> set:
+    """Source paths added by standard successors (absent from every older surface)."""
+    return {path for name in STANDARD_SUCCESSORS
+            for path in (receipt.get(name) or {}).get("added_source_paths", [])}
 
 
 def receipt_bytes(receipt) -> bytes:

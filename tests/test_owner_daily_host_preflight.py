@@ -311,13 +311,19 @@ def _before_research_bytes(root, path, active):
     return prior
 
 
+def _standard_added_paths(receipt):
+    from _capacity_receipt_chain import standard_added_paths
+    return standard_added_paths(receipt)
+
+
 def _paths_before_research(root):
     receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
     return (set(preflight.capacity_source_paths(root))
             - set(receipt.get('external_research_integration_corrective',{}).get('added_source_paths',[]))
             - set(receipt.get('phase0_storage_survival_corrective',{}).get('added_source_paths',[]))
             - set(receipt.get('phase0b_sparse_iid_corrective',{}).get('added_source_paths',[]))
-            - set(receipt.get('phase0c_feedback_publication_corrective',{}).get('added_source_paths',[])))
+            - set(receipt.get('phase0c_feedback_publication_corrective',{}).get('added_source_paths',[]))
+            - _standard_added_paths(receipt))
 
 
 def test_research_capacity_preserves_exact_predecessor_receipt_and_e4():

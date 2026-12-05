@@ -45,9 +45,29 @@ class CanonicalFinancialV2MaterializationError(ValueError):
     pass
 
 
+def _document_parse_cache_root() -> Path | None:
+    """Parse cache under the existing mutable runtime role, never a sealed session."""
+    import os
+    from runtime_paths import RUNTIME_ROOT_ENV, workspace_profile
+    from stocklookup_core.evidence.document_parse_cache import CACHE_DIRECTORY
+
+    profile = workspace_profile()
+    if profile:
+        runtime = Path(profile["paths"]["runtime"])
+    else:
+        configured = os.environ.get(RUNTIME_ROOT_ENV, "").strip()
+        if not configured:
+            return None
+        runtime = Path(configured).expanduser().resolve()
+    return runtime / "evidence-cache" / CACHE_DIRECTORY
+
+
 def _load_dual_reader_ttm_research_overlay(*, repo_root: Path, decision_session: str | None,
         product_tickers: Sequence[str], official_financial_facts: Sequence[Mapping[str, Any]] | None,
-        evidence_root: Path | None = None, config: Mapping[str, Any] | None = None) -> dict[str, Any]:
+        evidence_root: Path | None = None, config: Mapping[str, Any] | None = None,
+        document_parse_cache_enabled: bool = True,
+        document_parse_cache_root: Path | None = None,
+        document_parse_cache_metrics: dict[str, int] | None = None) -> dict[str, Any]:
     """Composition-root-only retained replay. Explicit evidence_root is for offline replay."""
     import os
     from stocklookup_core.evidence import dual_reader_transcription as dual
@@ -86,40 +106,69 @@ def _load_dual_reader_ttm_research_overlay(*, repo_root: Path, decision_session:
             evidence_root = official_landing_root()
         if not Path(evidence_root).is_dir():
             raise dual.DualReaderTtmIntegrityError("LANDING_ROOT_MISSING")
-        from stocklookup_core.evidence.official_document_qualification import admit_retained_financial_fact
+        from stocklookup_core.evidence.official_document_qualification import (
+            admit_retained_financial_fact,
+            load_retained_document_parse_pages,
+            load_retained_native_verification_projections,
+            retained_document_parse_page_context,
+        )
         import official_financial_ocr_table_evidence  # noqa: F401 - composition-root native builder
         from stocklookup_core.financial.financial_analysis_engine_v2 import official_h1_ttm_features
         retained = dual.load_admitted_rows(evidence_root, entries)
-        for row in retained:
-            result = admit_retained_financial_fact(row, evidence_root=evidence_root, cutoff=cutoff)
-            if result["state"] != "ADMITTED":
-                raise dual.DualReaderTtmIntegrityError("OPERAND_REJECTED:" + ",".join(result["reason_codes"]))
-        # No partially verified result survives an integrity failure anywhere in this branch.
-        features, caveats, admitted = {}, {}, {}
-        for ticker in state["tickers"]:
-            ticker_rows = [r for r in retained if r["ticker"] == ticker]
-            admitted[ticker] = ticker_rows
-            features[ticker] = official_h1_ttm_features(rows=ticker_rows, ticker=ticker,
-                cutoff=cutoff, evidence_root=evidence_root, current_year=int(decision_session[:4]))
-            for feature in features[ticker].values():
-                provenance = [{"reporting_period": p["reporting_period"],
-                    "document_sha256": p["source_sha256"],
-                    "proof_sha256": next(r["dual_reader_transcription"]["proof_sha256"] for r in ticker_rows
-                        if r["document_sha256"] == p["source_sha256"]),
-                    "knowledge_available_at": p["knowledge_available_at"]}
-                    for p in feature.get("provider_source_provenance") or []]
-                bound = dual.bind_sha_caveats(ticker=ticker, operands=provenance, config=config, cutoff=cutoff)
-                expected = [c for c in config["research_caveats"] if c["ticker"] == ticker
-                    and c["document_sha256"] is not None and any(
-                        (p["reporting_period"], p["document_sha256"]) == (c["reporting_period"], c["document_sha256"])
-                        for p in provenance)]
-                if len(bound) != len(expected):
-                    raise dual.DualReaderTtmIntegrityError("CAVEAT_AFTER_KNOWLEDGE_CUTOFF")
-                feature.update(evidence_tier=dual.EVIDENCE_TIER, ttm_operand_provenance=provenance,
-                    research_caveats=bound, compatibility_class=dual.RESEARCH_ONLY_COMPATIBILITY_CLASS)
-            caveats[ticker] = dual.bind_sha_caveats(ticker=ticker, operands=ticker_rows, config=config, cutoff=cutoff)
-        state.update(features_by_ticker=features, caveats_by_ticker=caveats, admitted_rows_by_ticker=admitted)
-        return state
+        cached_pages: dict[str, dict[int, str]] = {}
+        native_projections: dict[str, dict[str, Any]] = {}
+        if document_parse_cache_enabled:
+            try:
+                if document_parse_cache_root is None:
+                    document_parse_cache_root = _document_parse_cache_root()
+                config_digest = hashlib.sha256(_canonical(config).encode("utf-8")).hexdigest()
+                cached_pages = load_retained_document_parse_pages(
+                    retained, evidence_root=evidence_root, cache_root=document_parse_cache_root,
+                    relevant_config_digest=config_digest,
+                    cache_metrics=document_parse_cache_metrics)
+                native_projections = load_retained_native_verification_projections(
+                    retained, evidence_root=evidence_root, cache_root=document_parse_cache_root,
+                    relevant_config_digest=config_digest,
+                    cache_metrics=document_parse_cache_metrics)
+            except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError):
+                # A cache failure is never an admission result; replay through the original parser.
+                cached_pages = {}
+                native_projections = {}
+        with retained_document_parse_page_context(cached_pages, native_projections):
+            for row in retained:
+                result = admit_retained_financial_fact(
+                    row, evidence_root=evidence_root, cutoff=cutoff,
+                    document_pages=cached_pages.get(str(row.get("document_sha256"))))
+                if result["state"] != "ADMITTED":
+                    raise dual.DualReaderTtmIntegrityError("OPERAND_REJECTED:" + ",".join(result["reason_codes"]))
+            # No partially verified result survives an integrity failure anywhere in this branch.
+            features, caveats, admitted = {}, {}, {}
+            for ticker in state["tickers"]:
+                ticker_rows = [r for r in retained if r["ticker"] == ticker]
+                admitted[ticker] = ticker_rows
+                features[ticker] = official_h1_ttm_features(rows=ticker_rows, ticker=ticker,
+                    cutoff=cutoff, evidence_root=evidence_root, current_year=int(decision_session[:4]))
+                for feature in features[ticker].values():
+                    provenance = [{"reporting_period": p["reporting_period"],
+                        "document_sha256": p["source_sha256"],
+                        "proof_sha256": next(r["dual_reader_transcription"]["proof_sha256"] for r in ticker_rows
+                            if r["document_sha256"] == p["source_sha256"]),
+                        "knowledge_available_at": p["knowledge_available_at"]}
+                        for p in feature.get("provider_source_provenance") or []]
+                    bound = dual.bind_sha_caveats(ticker=ticker, operands=provenance, config=config, cutoff=cutoff)
+                    expected = [c for c in config["research_caveats"] if c["ticker"] == ticker
+                        and c["document_sha256"] is not None and any(
+                            (p["reporting_period"], p["document_sha256"]) == (c["reporting_period"], c["document_sha256"])
+                            for p in provenance)]
+                    if len(bound) != len(expected):
+                        raise dual.DualReaderTtmIntegrityError("CAVEAT_AFTER_KNOWLEDGE_CUTOFF")
+                    feature.update(evidence_tier=dual.EVIDENCE_TIER, ttm_operand_provenance=provenance,
+                        research_caveats=bound, compatibility_class=dual.RESEARCH_ONLY_COMPATIBILITY_CLASS)
+                caveats[ticker] = dual.bind_sha_caveats(ticker=ticker, operands=ticker_rows,
+                                                        config=config, cutoff=cutoff)
+            state.update(features_by_ticker=features, caveats_by_ticker=caveats,
+                         admitted_rows_by_ticker=admitted)
+            return state
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         state.update(state="INTEGRITY_BLOCKED", reason="DUAL_READER_TTM_RESEARCH_INTEGRITY_BLOCKED:" + str(exc),
                      integrity_blocked=True, features_by_ticker={}, caveats_by_ticker={})
