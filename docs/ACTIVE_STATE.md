@@ -30,6 +30,12 @@ reversible, no deletion). Compatibility-only capacity successor; no bound repin.
 See [Phase 0](internal/PHASE0_STORAGE_SURVIVAL_20261205.md).
 
 
+Phase 0-C is an implementation candidate in the admitted feedback-publication lane: immutable
+row deltas plus a dual-format reader preserve the full v3 logical object and canonical identity.
+Validation/release remain pending; no Daily or Production migration was performed. See
+[implementation status](internal/PHASE0C_FEEDBACK_PUBLICATION_20261205.md).
+
+
 2 December: CORE_AI Daily PASS at #317/`4e20c640`; private handoff remote-verified,
 genuine T0 retained; Dashboard NOT_REQUESTED. Research P/E TTM 25/1,683; quality/consistency
 live, recurring UNKNOWN; 31 captures DEPTH_PENDING. HOSE recovery released in #318

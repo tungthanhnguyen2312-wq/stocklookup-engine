@@ -92,6 +92,7 @@ def test_source_transition_is_exact_and_rejects_archive_tampering(tmp_path):
     manifest.write_bytes((root / transition.PHASE0B_SPARSE_IID_MANIFEST).read_bytes())
     for relative, row in spec["sources"].items():
         live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+        live = transition._phase0c_feedback_publication_prior_bytes(root, relative, live)
         prior = (root / row["archive"]).read_bytes().replace(b"\r\n", b"\n")
         assert transition._phase0b_sparse_iid_prior_bytes(root, relative, live) == prior
         assert transition._phase0b_sparse_iid_prior_bytes(root, relative, live + b" ") == live + b" "

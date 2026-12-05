@@ -2353,6 +2353,9 @@ def run_bounded_prospective_feedback(
     attempt_path = Path(tempfile.gettempdir()) / ("feedback-attempt-" + uuid.uuid4().hex + ".json")
     command = [sys.executable, str(code_dir / "tools" / "run_prospective_decision_outcome_feedback.py"), "--root", str(evidence_root),
                "--output", str(output), "--result", str(attempt_path), "--status", str(status_path)]
+    # Historical full destinations stay immutable and readable; only future sessions migrate.
+    if stage == FEEDBACK_STAGE_POST_HANDOFF and session > "2026-12-05":
+        command += ["--incremental-publication"]
     if prior_status_path is not None and Path(prior_status_path).is_file():
         command += ["--prior-result", str(prior_status_path)]
     if state_root is not None:  # offline rehearsal / tests: keep derived caches out of the evidence root
