@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 461,
+    "revision": 463,
     "history": [
       {
         "operation": "INIT",
@@ -12798,6 +12798,28 @@
         "agent": "Claude",
         "observed_head": "f22ab6ac5aef6e6e98bebc0bb1ef510b76fef0d4",
         "revision": 461
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE0D_VALUATION_CONTEXT_DEDUP_20261205",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "79e51aa32baba4db8f707564f202e6ecee550690",
+        "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval",
+        "agent": "Claude",
+        "observed_head": "08bbbf9b22b002ca84f3201011805b46ea721e13",
+        "revision": 462
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE0D_VALUATION_CONTEXT_DEDUP_20261205",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "79e51aa32baba4db8f707564f202e6ecee550690",
+        "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval",
+        "agent": "Claude",
+        "observed_head": "08bbbf9b22b002ca84f3201011805b46ea721e13",
+        "revision": 463
       }
     ],
     "lanes": [
@@ -23812,8 +23834,8 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "MERGED_RELEASED",
+        "checkpoint": "79e51aa32baba4db8f707564f202e6ecee550690",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -23892,8 +23914,25 @@
             "coordinator_head": "146180f857cee0c67b3bf0533de636a17f88b5dc",
             "lane_head": "79e51aa32baba4db8f707564f202e6ecee550690",
             "owner_note": "OWNER HL DIRECTIVE 2026-12-05: Phase 0-D generic capacity-successor peel needs conftest, helper and host-preflight chain test; program note for successors."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE0D_VALUATION_CONTEXT_DEDUP_20261205",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "79e51aa32baba4db8f707564f202e6ecee550690",
+            "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE0D_VALUATION_CONTEXT_DEDUP_20261205",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "79e51aa32baba4db8f707564f202e6ecee550690",
+            "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval"
           }
-        ]
+        ],
+        "release_sha": "f6124ba01e18718c2af51c3dce3d95d584b779cc"
       },
       {
         "milestone_id": "STOCKLOOKUP_PHASE1A_DAILY_LEAN_20261205",
