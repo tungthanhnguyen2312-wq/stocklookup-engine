@@ -289,6 +289,53 @@ EARNINGS_QUALITY_SOURCES = (
     "tools/verify_retention_reader_transition.py",
 )
 
+P0_HANDOFF_CAPACITY_MANIFEST = "tests/fixtures/p0_handoff_capacity_source_transition_v1.json"
+P0_HANDOFF_CAPACITY_BASE = "bd6ad4142463ea19bcc1c3cd758bc49c4b47ce9a"
+P0_HANDOFF_CAPACITY_SCOPE = "P0_HANDOFF_RIGHTS_AND_CAPACITY_RECOVERY_ONLY"
+P0_HANDOFF_CAPACITY_SOURCES = (
+    "config/daily_path_launchers.json",
+    "stocklookup_core/research/ai_handoff_publication.py",
+    "tools/check_owner_daily_host_preflight.py",
+    "tools/run_owner_daily.py",
+    "tools/verify_retention_reader_transition.py",
+)
+
+
+def _p0_handoff_capacity_spec(root: Path) -> dict | None:
+    manifest = root / P0_HANDOFF_CAPACITY_MANIFEST
+    if not manifest.is_file():
+        return None
+    spec = json.loads(manifest.read_bytes())
+    if (set(spec) != {"contract_version", "base_commit", "scope", "release_authority", "sources",
+                      "previous_e4_v2_digest", "active_e4_v2_digest"}
+            or spec.get("contract_version") != "p0_handoff_capacity_source_transition/v1"
+            or spec.get("base_commit") != P0_HANDOFF_CAPACITY_BASE
+            or spec.get("scope") != P0_HANDOFF_CAPACITY_SCOPE
+            or spec.get("release_authority") != "NOT_GRANTED"
+            or spec.get("previous_e4_v2_digest") != "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719"
+            or spec.get("active_e4_v2_digest") != spec["previous_e4_v2_digest"]
+            or not isinstance(spec.get("sources"), dict) or tuple(spec["sources"]) != P0_HANDOFF_CAPACITY_SOURCES):
+        raise ValueError("P0_HANDOFF_CAPACITY_SOURCE_TRANSITION_SCOPE_INVALID")
+    return spec
+
+
+def _p0_handoff_capacity_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    if relative not in P0_HANDOFF_CAPACITY_SOURCES:
+        return active
+    spec = _p0_handoff_capacity_spec(root)
+    if spec is None:
+        return active
+    row = spec["sources"][relative]
+    archive = "tests/fixtures/p0_handoff_capacity_v1_sources/" + relative.replace("/", "__") + ".txt"
+    if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row.get("archive") != archive:
+        raise ValueError("P0_HANDOFF_CAPACITY_SOURCE_TRANSITION_SCOPE_INVALID")
+    prior = (root / archive).read_bytes().replace(b"\r\n", b"\n")
+    prior_sha = hashlib.sha256(prior).hexdigest()
+    if (prior_sha != row["prior_sha256_lf"] or prior_sha == row["active_sha256_lf"]
+            or hashlib.sha256(active).hexdigest() not in {prior_sha, row["active_sha256_lf"]}):
+        raise ValueError("P0_HANDOFF_CAPACITY_SOURCE_TRANSITION_BINDING_INVALID")
+    return prior
+
 
 def _earnings_quality_spec(root: Path) -> dict | None:
     manifest = root / EARNINGS_QUALITY_MANIFEST
@@ -309,6 +356,10 @@ def _earnings_quality_spec(root: Path) -> dict | None:
 
 
 def _earnings_quality_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    if relative in P0_HANDOFF_CAPACITY_SOURCES:
+        p0_spec = _p0_handoff_capacity_spec(root)
+        if p0_spec is not None and hashlib.sha256(active).hexdigest() == p0_spec["sources"][relative]["active_sha256_lf"]:
+            active = _p0_handoff_capacity_prior_bytes(root, relative, active)
     if relative not in EARNINGS_QUALITY_SOURCES:
         return active
     spec = _earnings_quality_spec(root)
@@ -327,7 +378,8 @@ def _earnings_quality_prior_bytes(root: Path, relative: str, active: bytes) -> b
 
 
 def _source_bytes_before_earnings_quality(root: Path, relative: str) -> bytes:
-    return _earnings_quality_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+    live = _p0_handoff_capacity_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+    return _earnings_quality_prior_bytes(root, relative, live)
 
 
 def _valuation_b_pdf_runtime_spec(root: Path) -> dict | None:
@@ -971,6 +1023,11 @@ def _subtree_codec_launcher_prior_bytes(root: Path, relative: str, active: bytes
             or set(spec.get("sources", {})) != {relative}):
         raise ValueError("SUBTREE_CODEC_LAUNCHER_SOURCE_TRANSITION_SCOPE_INVALID")
     row = spec["sources"][relative]
+    if hashlib.sha256(active).hexdigest() != row.get("active_sha256_lf"):
+        try:
+            active = _p0_handoff_capacity_prior_bytes(root, relative, active)
+        except (ValueError, OSError):
+            pass
     if hashlib.sha256(active).hexdigest() != row.get("active_sha256_lf"):
         # Direct callers may still supply the registry-gated successor. Verify both
         # sides of that boundary before checking the immutable historical fixture.
@@ -2664,13 +2721,23 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     earnings_quality = _earnings_quality_spec(root)
     if earnings_quality is not None:
         for relative in EARNINGS_QUALITY_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _p0_handoff_capacity_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
             if hashlib.sha256(live).hexdigest() != earnings_quality["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("EARNINGS_QUALITY_SOURCE_TRANSITION_BINDING_INVALID")
             _earnings_quality_prior_bytes(root, relative, live)
         if earnings_quality["previous_e4_v2_digest"] != expected_execution:
             raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
         expected_execution = earnings_quality["active_e4_v2_digest"]
+    p0_handoff = _p0_handoff_capacity_spec(root)
+    if p0_handoff is not None:
+        for relative in P0_HANDOFF_CAPACITY_SOURCES:
+            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            if hashlib.sha256(live).hexdigest() != p0_handoff["sources"][relative]["active_sha256_lf"]:
+                raise ValueError("P0_HANDOFF_CAPACITY_SOURCE_TRANSITION_BINDING_INVALID")
+            _p0_handoff_capacity_prior_bytes(root, relative, live)
+        if p0_handoff["previous_e4_v2_digest"] != expected_execution:
+            raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
+        expected_execution = p0_handoff["active_e4_v2_digest"]
     if execution["code_digest"] != expected_execution or execution["code_digest"] == historical["code_digest"]:
         raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
     if spec["rejected_mixed_digest"] in {execution["code_digest"], historical["code_digest"]}:
@@ -2728,7 +2795,9 @@ def layout_transition_identity(root: Path) -> dict:
             raise ValueError("LAYOUT_SOURCE_ARCHIVE_PATH_INVALID")
         prior_sha = hashlib.sha256((root / expected_archive).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
         live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
-        prior_live = _valuation_b_pdf_runtime_prior_bytes(root, relative, live)
+        prior_live = _valuation_b_pdf_runtime_prior_bytes(
+            root, relative, _p0_handoff_capacity_prior_bytes(root, relative, live),
+        )
         active_sha = hashlib.sha256(_capacity_prior_bytes(root, relative, _resident_prior_bytes(root, relative, prior_live))).hexdigest()
         declared = json.loads((root / governing).read_bytes())["sources"][relative]["active_sha256_lf"]
         if (row.get("prior_sha256_lf") != prior_sha or row.get("active_sha256_lf") != active_sha

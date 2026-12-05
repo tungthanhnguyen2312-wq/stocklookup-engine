@@ -50,7 +50,47 @@ def _bytes_before_immediate(root, path):
     return _daily_immediate_resource_prior_bytes(root, path, _bytes_before_hose(root, path, _before_research_bytes(root, path, active)))
 
 
+def _before_p0_handoff_capacity_receipt(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop('p0_handoff_capacity_recovery_corrective', None)
+    if corrective:
+        prior['source_sha256'].update(corrective['prior_source_sha256_lf'])
+    return prior
+
+
+def _before_p0_handoff_capacity_raw(raw):
+    receipt = json.loads(raw)
+    corrective = receipt.get('p0_handoff_capacity_recovery_corrective')
+    if corrective is None:
+        return raw
+    eol = b'\r\n' if b'\r\n' in raw else b'\n'
+    marker = b',' + eol + b'  "p0_handoff_capacity_recovery_corrective": '
+    assert raw.count(marker) == 1
+    assert list(receipt)[-1] == 'p0_handoff_capacity_recovery_corrective'
+    peeled = raw[:raw.index(marker)] + eol + b'}' + eol
+    for path, digest in corrective['prior_source_sha256_lf'].items():
+        active = eol + f'    "{path}": "{corrective["active_source_sha256_lf"][path]}"'.encode()
+        assert peeled.count(active) == 1
+        peeled = peeled.replace(active, eol + f'    "{path}": "{digest}"'.encode(), 1)
+    assert json.loads(peeled) == _before_p0_handoff_capacity_receipt(receipt)
+    assert hashlib.sha256(peeled.replace(b'\r\n', b'\n')).hexdigest() == corrective['predecessor_receipt_sha256_lf']
+    return peeled
+
+
+def _before_p0_handoff_capacity_bytes(root, path, active):
+    receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
+    corrective = receipt.get('p0_handoff_capacity_recovery_corrective', {})
+    if path not in corrective.get('changed_source_paths', []):
+        return active
+    if hashlib.sha256(active.replace(b'\r\n', b'\n')).hexdigest() != corrective['active_source_sha256_lf'][path]:
+        return active
+    prior = (root / 'tests/fixtures/p0_handoff_capacity_v1_sources' / (path.replace('/', '__') + '.txt')).read_bytes().replace(b'\r\n', b'\n')
+    assert hashlib.sha256(prior).hexdigest() == corrective['prior_source_sha256_lf'][path]
+    return prior
+
+
 def _before_governed_previous_receipt(receipt):
+    receipt = _before_p0_handoff_capacity_receipt(receipt)
     prior = copy.deepcopy(receipt)
     corrective = prior.pop('governed_previous_valuation_context_corrective', None)
     if corrective:
@@ -59,6 +99,7 @@ def _before_governed_previous_receipt(receipt):
 
 
 def _before_governed_previous_raw(raw):
+    raw = _before_p0_handoff_capacity_raw(raw)
     receipt = json.loads(raw)
     corrective = receipt.get('governed_previous_valuation_context_corrective')
     if corrective is None:
@@ -78,6 +119,7 @@ def _before_governed_previous_raw(raw):
 
 
 def _before_governed_previous_bytes(root, path, active):
+    active = _before_p0_handoff_capacity_bytes(root, path, active)
     receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
     corrective = receipt.get('governed_previous_valuation_context_corrective', {})
     if path not in corrective.get('changed_source_paths', []):
@@ -278,7 +320,8 @@ def test_tree_recovery_exact_history_and_source_binding(tmp_path):
     assert _before_daily_resource_recovery(receipt) == json.loads(base)
     for eol in (b"\n", b"\r\n"):
         assert _before_daily_resource_recovery_raw(raw.replace(b"\r\n", b"\n").replace(b"\n", eol)) == base.replace(b"\r\n", b"\n").replace(b"\n", eol)
-    assert preflight.capacity_qualification(root)["tree_ceiling_iid_max_bytes"] == 2468596284
+    assert correction["iid_bytes"] == 2468596284
+    assert preflight.capacity_qualification(root)["tree_ceiling_iid_max_bytes"] == preflight.P0_RECOVERY_TREE_QUALIFIED_IID_BYTES
     assert correction["new_capacity_measurement"] is correction["whole_daily_requalification"] is False
     spec_path = "tests/fixtures/daily_resource_recovery_source_transition_v1.json"
     spec = json.loads((root/spec_path).read_bytes())
@@ -410,7 +453,7 @@ def test_earnings_quality_capacity_preserves_exact_predecessor_and_rejects_tampe
     from tools import verify_retention_reader_transition as transition
 
     root = preflight.ROOT
-    raw = (root / "config/owner_daily_capacity_qualification.json").read_bytes()
+    raw = _before_p0_handoff_capacity_raw((root / "config/owner_daily_capacity_qualification.json").read_bytes())
     prior_bytes = subprocess.check_output([
         "git", "show", "707ec26f:config/owner_daily_capacity_qualification.json"], cwd=root)
     assert _before_earnings_quality_raw(raw).replace(b"\r\n", b"\n") == prior_bytes.replace(b"\r\n", b"\n")
@@ -427,7 +470,7 @@ def test_earnings_quality_capacity_preserves_exact_predecessor_and_rejects_tampe
     for path in transition.EARNINGS_QUALITY_SOURCES:
         row = spec["sources"][path]
         old = subprocess.check_output(["git", "show", f"707ec26f:{path}"], cwd=root).replace(b"\r\n", b"\n")
-        live = (root / path).read_bytes().replace(b"\r\n", b"\n")
+        live = transition._p0_handoff_capacity_prior_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n"))
         assert receipt["source_sha256"][path] == hashlib.sha256(live).hexdigest() == row["active_sha256_lf"]
         assert corrective["prior_source_sha256_lf"][path] == hashlib.sha256(old).hexdigest() == row["prior_sha256_lf"]
         archive = tmp_path / row["archive"]

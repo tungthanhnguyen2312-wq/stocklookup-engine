@@ -46,6 +46,8 @@ TREE_QUALIFICATION_STATUS = "RETAINED_GUARDED_DAILY_TREE_CEILING_20261130"
 RECOVERY_TREE_CEILING_BYTES = 7 * GIB
 RECOVERY_TREE_PHYSICAL_BYTES = RECOVERY_TREE_CEILING_BYTES + OWNER_ALLOWANCE_BYTES + PHYSICAL_RESERVE_BYTES
 RECOVERY_TREE_STATUS = "BOUNDED_RESTAGE_CORRECTIVE_UNDER_SEVEN_GIB_TREE_20261201"
+P0_RECOVERY_TREE_QUALIFIED_IID_BYTES = 2475560867
+P0_RECOVERY_TREE_STATUS = "BOUNDED_RESTAGE_AND_STREAMING_HANDOFF_UNDER_SEVEN_GIB_TREE_20261204"
 GUIDANCE = ["Re-run host preflight; launch Daily alone only when READY."]
 
 
@@ -107,10 +109,18 @@ def capacity_qualification(root: Path) -> dict:
     recovery = receipt.get("daily_immediate_resource_corrective", {}) if matched else {}
     recovered = (isinstance(recovery, dict) and recovery.get("qualification_status") == RECOVERY_TREE_STATUS
                  and recovery.get("iid_bytes") == TREE_QUALIFIED_IID_BYTES)
+    p0_recovery = receipt.get("p0_handoff_capacity_recovery_corrective", {}) if matched else {}
+    p0_recovered = (isinstance(p0_recovery, dict)
+                    and p0_recovery.get("qualification_status") == P0_RECOVERY_TREE_STATUS
+                    and p0_recovery.get("iid_bytes") == P0_RECOVERY_TREE_QUALIFIED_IID_BYTES
+                    and p0_recovery.get("child_tree_ceiling_bytes") == RECOVERY_TREE_CEILING_BYTES
+                    and p0_recovery.get("child_process_ceiling_bytes") == RECOVERY_TREE_CEILING_BYTES)
     return {"source_matches": matched, "profile": "PR195_CURRENT_SCALE_BOUNDED_V1" if matched else None,
-            "iid_max_bytes": iid_max, "tree_ceiling_iid_max_bytes": tree_bound,
-            "tree_ceiling_profile": RECOVERY_TREE_STATUS if recovered else None,
-            "tree_ceiling_bytes": RECOVERY_TREE_CEILING_BYTES if recovered else 8 * GIB}
+            "iid_max_bytes": iid_max,
+            "tree_ceiling_iid_max_bytes": P0_RECOVERY_TREE_QUALIFIED_IID_BYTES if p0_recovered else tree_bound,
+            "tree_ceiling_profile": (P0_RECOVERY_TREE_STATUS if p0_recovered
+                                     else RECOVERY_TREE_STATUS if recovered else None),
+            "tree_ceiling_bytes": RECOVERY_TREE_CEILING_BYTES if (p0_recovered or recovered) else 8 * GIB}
 
 
 def _git(root: Path, *args: str) -> str | None:
@@ -322,15 +332,26 @@ def evaluate(observation: dict) -> dict:
     qualified = (qualification.get("source_matches") is True
                  and qualification.get("profile") == "PR195_CURRENT_SCALE_BOUNDED_V1"
                  and isinstance(size, int) and 0 < size <= iid_max)
-    tree_qualified = (not qualified and qualification.get("source_matches") is True
-                      and qualification.get("profile") == "PR195_CURRENT_SCALE_BOUNDED_V1"
-                      and type(qualification.get("tree_ceiling_iid_max_bytes")) is int
-                      and qualification["tree_ceiling_iid_max_bytes"] == TREE_QUALIFIED_IID_BYTES
-                      and type(size) is int and LIVE_REQUALIFICATION_MAX_IID_BYTES < size <= TREE_QUALIFIED_IID_BYTES)
+    p0_tree_qualified = (not qualified and qualification.get("source_matches") is True
+                         and qualification.get("profile") == "PR195_CURRENT_SCALE_BOUNDED_V1"
+                         and type(qualification.get("tree_ceiling_iid_max_bytes")) is int
+                         and qualification["tree_ceiling_iid_max_bytes"] == P0_RECOVERY_TREE_QUALIFIED_IID_BYTES
+                         and qualification.get("tree_ceiling_profile") == P0_RECOVERY_TREE_STATUS
+                         and type(qualification.get("tree_ceiling_bytes")) is int
+                         and qualification["tree_ceiling_bytes"] == RECOVERY_TREE_CEILING_BYTES
+                         and type(size) is int
+                         and LIVE_REQUALIFICATION_MAX_IID_BYTES < size <= P0_RECOVERY_TREE_QUALIFIED_IID_BYTES)
+    legacy_tree_qualified = (not qualified and not p0_tree_qualified and qualification.get("source_matches") is True
+                             and qualification.get("profile") == "PR195_CURRENT_SCALE_BOUNDED_V1"
+                             and type(qualification.get("tree_ceiling_iid_max_bytes")) is int
+                             and qualification["tree_ceiling_iid_max_bytes"] == TREE_QUALIFIED_IID_BYTES
+                             and type(size) is int and LIVE_REQUALIFICATION_MAX_IID_BYTES < size <= TREE_QUALIFIED_IID_BYTES)
+    tree_qualified = p0_tree_qualified or legacy_tree_qualified
     legacy_physical = int(6 * GIB * factor)
-    recovered_tree = (tree_qualified and qualification.get("tree_ceiling_profile") == RECOVERY_TREE_STATUS
-                      and type(qualification.get("tree_ceiling_bytes")) is int
-                      and qualification["tree_ceiling_bytes"] == RECOVERY_TREE_CEILING_BYTES)
+    recovered_tree = p0_tree_qualified or (
+        legacy_tree_qualified and qualification.get("tree_ceiling_profile") == RECOVERY_TREE_STATUS
+        and type(qualification.get("tree_ceiling_bytes")) is int
+        and qualification["tree_ceiling_bytes"] == RECOVERY_TREE_CEILING_BYTES)
     tree_ceiling = RECOVERY_TREE_CEILING_BYTES if recovered_tree else 8 * GIB
     legacy_commit_green = 12.0 * GIB * factor
     legacy_commit_floor = 9.2 * GIB * factor
@@ -392,8 +413,10 @@ def evaluate(observation: dict) -> dict:
             "capacity_admission": {"qualified_current_scale": qualified or tree_qualified,
                 "basis": ("GUARDED_TREE_COMMIT_CEILING_PLUS_OWNER_AND_PHYSICAL_RESERVE" if tree_qualified
                           else "MEASURED_STAGES_PLUS_MODELED_RESERVES_NOT_LIVE_DAILY"),
-                "qualified_iid_max_bytes": TREE_QUALIFIED_IID_BYTES if tree_qualified else iid_max,
-                "tree_ceiling_qualified_iid_max_bytes": TREE_QUALIFIED_IID_BYTES if tree_qualified else None,
+                "qualified_iid_max_bytes": (P0_RECOVERY_TREE_QUALIFIED_IID_BYTES if p0_tree_qualified
+                                            else TREE_QUALIFIED_IID_BYTES if tree_qualified else iid_max),
+                "tree_ceiling_qualified_iid_max_bytes": (P0_RECOVERY_TREE_QUALIFIED_IID_BYTES if p0_tree_qualified
+                                                         else TREE_QUALIFIED_IID_BYTES if tree_qualified else None),
                 "offline_qualified_iid_bytes": QUALIFIED_IID_BYTES,
                 "live_requalification_max_iid_bytes": LIVE_REQUALIFICATION_MAX_IID_BYTES,
                 "observed_iid_bytes": size,

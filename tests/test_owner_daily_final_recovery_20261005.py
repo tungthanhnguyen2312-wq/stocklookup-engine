@@ -75,9 +75,9 @@ def _operation(root: Path, *, declare_queue: bool, write_queue: bool, session: s
     source = root / "operations-review" / "daily-research-session-operations-v1" / SESSION / manifest["operation_identity"].split(":")[1]
     source.mkdir(parents=True)
     (source / "run_manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
-    (source / "ai_research_session_bundle.json").write_text(json.dumps({"session": session}), encoding="utf-8")
+    (source / "ai_research_session_bundle.json").write_text(json.dumps({"artifact_identity": "ai_research_session_bundle:test", "session": session}), encoding="utf-8")
     (source / "ai_research_bundle_manifest.json").write_text(json.dumps({
-        "operation_identity": manifest["operation_identity"], "producer_head": "producer",
+        "artifact_identity": "ai_research_bundle_manifest:test", "operation_identity": manifest["operation_identity"], "producer_head": "producer",
         "daily_product_identity": "current_daily_decision_research_product:test", "session": session}), encoding="utf-8")
     if write_queue:
         (source / QUEUE).write_text(json.dumps({"artifact_identity": queue_identity}), encoding="utf-8")

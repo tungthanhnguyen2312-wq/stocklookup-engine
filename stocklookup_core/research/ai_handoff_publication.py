@@ -239,11 +239,160 @@ def _qualify_structured_financial_context(payload: Any, session: str) -> dict[st
     return dict(payload)
 
 
-def owner_private_research_allowed(payload: Any) -> bool:
-    """Only the validated compact context or granted D3 metrics may cross privately."""
-    if contains_raw_export(payload):
+# These are independent analytical metadata containers, not imported statement rows.
+# The exception is local to this private transport validator; the source/public raw
+# guards remain unchanged. Unknown observations shapes still refuse export.
+_ANALYTICAL_OBSERVATION_PARENTS = frozenset({
+    "financial_evidence_period_label_context", "bank_kpi_research_context", "evidence_basis",
+    "reference_window", "trajectory", "cash_to_assets", "debt_to_assets", "debt_to_equity",
+    "macro_context", "macro", "gross_margin", "net_margin", "pbt_margin",
+})
+_BASIS_FIELDS = frozenset({
+    "method", "tier", "provider", "reporting_period", "period_end", "period_semantics",
+    "freshness", "calculation_basis", "share_basis_label", "labels", "source_fact_refs",
+    "rights_grant_ids", "rights_verification", "attribution", "distribution_surface",
+    "quarters_used", "quarter_vintages", "restatement_resolution", "corporate_action_basis",
+    "eps_basis", "share_basis", "share_basis_date", "weighted_average_share_evidence",
+    "provider_ttm_method", "display_label", "claim", "formula", "denominator_class",
+    "denominator_periods", "denominator_period_end", "denominator_metrics", "statement_scopes",
+    "price_session", "source_lineage", "denominator_freshness", "integrity", "alternative_methods",
+    "earnings_attribution", "limitations",
+})
+_BASIS_SOURCE_FIELDS = frozenset({
+    "tier", "provider", "reporting_period", "period_end", "period_semantics", "freshness",
+    "calculation_basis", "share_basis_label", "labels", "source_fact_refs", "rights_grant_ids",
+    "rights_verification", "attribution", "distribution_surface", "quarters_used", "quarter_vintages",
+    "restatement_resolution", "corporate_action_basis", "eps_basis", "share_basis", "share_basis_date",
+    "weighted_average_share_evidence", "display_label", "formula",
+})
+
+
+def _private_raw_export(value: Any, path: tuple[str, ...] = ()) -> bool:
+    if isinstance(value, Mapping):
+        for key, item in value.items():
+            if contains_raw_export({key: None}):
+                metadata = (key == "observations" and path and path[-1] in _ANALYTICAL_OBSERVATION_PARENTS
+                            and not contains_vietstock(value))
+                if not metadata:
+                    return True
+            if _private_raw_export(item, path + (str(key),)):
+                return True
+    elif isinstance(value, list):
+        return any(_private_raw_export(item, path) for item in value)
+    return False
+
+
+def _owner_basis_allowed(payload: Mapping[str, Any], methods: Mapping[str, Any] | None) -> bool:
+    if (not set(payload) <= _BASIS_FIELDS or "claim" not in payload
+            or payload.get("tier") != "PROVIDER_RESEARCH" or contains_raw_export(payload)
+            or not owner_finance_provider(payload.get("provider"))
+            or payload.get("rights_grant_ids") != [OWNER_GRANT]
+            or payload.get("method") not in {"P/E", "P/E_TTM", "P/E_REPORTED_PERIOD", "P/S", "P/S_TTM", "P/S_REPORTED_PERIOD"}
+            or not payload.get("source_fact_refs") or not payload.get("formula")):
         return False
+    from stocklookup_core.valuation.provider_research_valuation import load_rights
+    grant = next((g for g in load_rights().get("grants", []) if g.get("grant_id") == OWNER_GRANT), {})
+    if (grant.get("status") != "REVIEWED_ALLOWED"
+            or (grant.get("surfaces") or {}).get("PRIVATE_AI_HANDOFF") != "ALLOWED"):
+        return False
+    source = (methods or {}).get(payload.get("method"))
+    # Some existing compact consumers intentionally omit the selected method from
+    # research_metrics. Its fixed, figure-free basis schema still carries granted
+    # source references. When the full method is present it must agree exactly.
+    if source is not None:
+        if not isinstance(source, Mapping) or not _owner_private_research_allowed(source):
+            return False
+        if any(payload.get(k) != source.get(k) for k in _BASIS_SOURCE_FIELDS if k in payload):
+            return False
+        if payload.get("provider_ttm_method") != source.get("method"):
+            return False
+    for row in payload.get("source_lineage") or []:
+        if not isinstance(row, Mapping) or not set(row) <= {
+            "feature_id", "provider", "source_context_identity", "input_source", "canonical_metric",
+            "reporting_period", "period_type", "statement_scope", "evidence_id"}:
+            return False
+    alternatives = payload.get("alternative_methods") or {}
+    if not isinstance(alternatives, Mapping) or any(not isinstance(v, Mapping) or not set(v) <= {
+            "status", "period_basis", "blocker_reason_codes"} for v in alternatives.values()):
+        return False
+    return True
+
+
+def _local_full_methods(payload: Mapping[str, Any], inherited=None):
+    summary = payload.get("valuation_context_summary")
+    candidates = summary.get("research_metrics") if isinstance(summary, Mapping) else None
+    candidates = candidates or payload.get("research_metrics")
+    if not isinstance(candidates, Mapping):
+        return inherited
+    return {**candidates, **{item["method_id"]: item for item in candidates.values()
+                            if isinstance(item, Mapping) and isinstance(item.get("method_id"), str)}}
+
+
+def _owner_compact_method_allowed(payload, methods):
+    if not methods or not isinstance(payload, Mapping) or "value" not in payload:
+        return False
+    full = methods.get(payload.get("method_id"))
+    return (isinstance(full, Mapping) and full is not payload and bool(full.get("rights_grant_ids"))
+            and all(key in full and type(value) is type(full[key]) and value == full[key] for key, value in payload.items())
+            and _owner_private_research_allowed(full))
+
+
+def _project_optional_compact_methods(bundle):
+    """Withhold only unproven legacy method copies; never alter analytical source files.
+
+    Complete granted methods remain the authority. A compact copy with no local
+    full proof is status-only, rather than laundering its provider/value through
+    another ticker's grant or losing the whole session bundle.
+    """
+    withheld = []
+    def visit(value, path=(), methods=None):
+        if isinstance(value, Mapping):
+            if "ticker" in value:
+                methods = None
+            methods = _local_full_methods(value, methods)
+            for key, child in list(value.items()):
+                if key == "valuation_methods" and isinstance(child, dict):
+                    for method_id, method in list(child.items()):
+                        if contains_vietstock(method) and not _owner_private_research_allowed(method, methods):
+                            child[method_id] = {"status": "UNAVAILABLE", "distribution_status": "STATUS_ONLY",
+                                "blocker_reason_codes": ["PRIVATE_METHOD_PROVENANCE_INCOMPLETE"],
+                                "is_actionable": False}
+                            withheld.append("#/" + "/".join(str(p).replace("~", "~0").replace("/", "~1")
+                                                         for p in path + (key, method_id)))
+                visit(child, path + (str(key),), methods)
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                visit(item, path + (str(index),), methods)
+    visit(bundle)
+    return withheld
+
+
+def owner_private_research_allowed(payload: Any) -> bool:
+    """Validate attributed private leaves without conflating unrelated metadata with raw tables."""
+    return not _private_raw_export(payload) and _owner_private_research_allowed(payload)
+
+
+def _owner_private_research_allowed(payload: Any, methods: Mapping[str, Any] | None = None) -> bool:
+    """Only the validated compact context or granted D3 metrics may cross privately."""
     if isinstance(payload, Mapping):
+        # Local method maps bind a summary to this issuer/record, never another ticker.
+        if "ticker" in payload:
+            methods = None
+        for field in ("valuation_methods", "research_metrics"):
+            if isinstance(payload.get(field), Mapping):
+                methods = payload[field]
+        methods = _local_full_methods(payload, methods)
+        if _owner_compact_method_allowed(payload, methods):
+            return True
+        if _owner_basis_allowed(payload, methods):
+            return True
+        if payload.get("contract_version") == "pe_ttm_basis_and_earnings_quality/v1":
+            from stocklookup_core.valuation.current_valuation_denominator_integrity import project_pe_ttm_context
+            from stocklookup_core.valuation.provider_research_valuation import load_rights
+            return project_pe_ttm_context(payload, surface="PRIVATE_AI_HANDOFF", rights=load_rights()) == payload
+        if payload.get("tier") == "PROVIDER_RESEARCH" and contains_vietstock(payload):
+            if contains_raw_export(payload):
+                return False
         if payload.get("contract_version") == _STRUCTURED_FINANCIAL_CONTRACT:
             return (_financial_context_rejection(payload) is None
                     and payload.get("tier") == "PROVIDER_RESEARCH"
@@ -264,13 +413,15 @@ def owner_private_research_allowed(payload: Any) -> bool:
             projected = project_surface(payload, "PRIVATE_AI_HANDOFF")
             return (projected.get("value") == payload.get("value")
                     and projected.get("distribution_status") != "STATUS_ONLY")
+        if any(contains_vietstock(payload.get(key)) for key in ("provider", "source", "providers")):
+            return False
         # Mixed bundles may contain approved metrics, but no unqualified source leaf.
         if any(contains_vietstock(key) for key in payload):
             return False
-        return all(owner_private_research_allowed(value) for key, value in payload.items()
+        return all(_owner_private_research_allowed(value, methods) for key, value in payload.items()
                    if contains_vietstock(key) or contains_vietstock(value))
     if isinstance(payload, list):
-        return all(owner_private_research_allowed(value) for value in payload if contains_vietstock(value))
+        return all(_owner_private_research_allowed(value, methods) for value in payload if contains_vietstock(value))
     return not contains_vietstock(payload)
 def _load_structured_financial_context(source: Path, session: str) -> bytes | None:
     local = source / STRUCTURED_FINANCIAL_CONTEXT
@@ -347,6 +498,77 @@ def _presentation_observer_payload(session: str, attestation: Mapping[str, Any])
                                                      **({"reason_code": feedback["reason_code"]} if feedback.get("reason_code") else {})},
         **({"thesis_evidence":attestation["thesis_evidence"]} if "thesis_evidence" in attestation else {}),
     }
+def _required_usability_errors(parsed: Mapping[str, Any], hashes: Mapping[str, str], session: str) -> list[str]:
+    errors = []
+    names = list(CORE_REQUIRED)
+    if OPPORTUNITY_QUEUE in parsed:
+        names.append(OPPORTUNITY_QUEUE)
+    if "daily_integrated_decision_brief.json" in parsed:
+        names.append("daily_integrated_decision_brief.json")
+    for name in names:
+        item = parsed.get(name)
+        if not isinstance(item, Mapping) or not item or item.get("availability") == "UNAVAILABLE":
+            errors.append("REQUIRED_ARTIFACT_UNAVAILABLE:" + name)
+    if errors:
+        return errors
+    bundle = parsed["ai_research_session_bundle.json"]
+    manifest = parsed["ai_research_bundle_manifest.json"]
+    # Existing pre-schema transport fixtures remain a distinct legacy contract.
+    # Unknown declared versions never inherit that compatibility path.
+    modern = "schema_version" in bundle or "schema_version" in manifest
+    if modern:
+        if (bundle.get("schema_version") != "ai_research_session_bundle/v1"
+                or manifest.get("schema_version") != "ai_research_bundle_manifest/v1"):
+            errors.append("REQUIRED_SCHEMA_UNSUPPORTED")
+        if any(item.get("session") != session for item in (bundle, manifest)):
+            errors.append("REQUIRED_SESSION_MISMATCH")
+        if (not bundle.get("operation_identity") or bundle.get("operation_identity") != manifest.get("operation_identity")
+                or not bundle.get("producer_head") or bundle.get("producer_head") != manifest.get("producer_head")):
+            errors.append("REQUIRED_PRODUCER_LINEAGE_MISMATCH")
+        if (not isinstance(bundle.get("producer_head"), str) or re.fullmatch(r"[a-f0-9]{40}", bundle["producer_head"]) is None
+                or not str(bundle.get("operation_identity") or "").startswith("daily_research_session_operation:")):
+            errors.append("REQUIRED_PRODUCER_IDENTITY_INVALID")
+        record = (manifest.get("files") or {}).get("ai_research_session_bundle.json")
+        expected = record.get("sha256") if isinstance(record, Mapping) else record
+        if expected != hashes.get("ai_research_session_bundle.json"):
+            errors.append("REQUIRED_BUNDLE_HASH_MISMATCH")
+    elif not all(item.get("artifact_identity") for item in (bundle, manifest)):
+        errors.append("LEGACY_REQUIRED_IDENTITY_MISSING")
+    elif session >= "2026-12-02":
+        errors.append("MODERN_REQUIRED_SCHEMA_MISSING")
+    envelope = parsed.get("daily_integrated_decision_brief.json")
+    if modern and manifest.get("daily_integrated_decision_brief_identity") and envelope is None:
+        errors.append("DECLARED_DAILY_BRIEF_MISSING")
+    if isinstance(envelope, Mapping) and (modern or "contract_version" in envelope):
+        brief = envelope.get("daily_integrated_decision_brief")
+        if (envelope.get("contract_version") != "daily_session_integrated_decision_brief_artifact/v1"
+                or not isinstance(brief, Mapping) or brief.get("contract_version") != "daily_integrated_decision_brief/v1"):
+            errors.append("DAILY_BRIEF_CONTRACT_UNSUPPORTED")
+        else:
+            if any(item.get("session") != session for item in (envelope, brief)):
+                errors.append("DAILY_BRIEF_SESSION_MISMATCH")
+            if (envelope.get("daily_operation_identity") != manifest.get("operation_identity")
+                    or envelope.get("integrated_investment_decision_product_identity") != manifest.get("integrated_investment_decision_product_identity")
+                    or brief.get("artifact_identity") != manifest.get("daily_integrated_decision_brief_identity")):
+                errors.append("DAILY_BRIEF_LINEAGE_MISMATCH")
+            for item, excluded, prefix in (
+                (envelope, {"artifact_sha256", "artifact_identity"}, "daily_session_integrated_decision_brief_artifact"),
+                (brief, {"artifact_sha256", "artifact_identity", "requested_at"}, "daily_integrated_decision_brief/v1"),
+            ):
+                digest = stable_id({k: v for k, v in item.items() if k not in excluded})
+                if item.get("artifact_sha256") != digest or item.get("artifact_identity") != prefix + ":" + digest:
+                    errors.append("DAILY_BRIEF_CONTENT_IDENTITY_MISMATCH")
+            watchlist = brief.get("watchlist")
+            if not isinstance(watchlist, Mapping) or not isinstance(watchlist.get("records"), list) or not watchlist["records"]:
+                errors.append("DAILY_BRIEF_WATCHLIST_UNUSABLE")
+            else:
+                tickers = [row.get("ticker") if isinstance(row, Mapping) else None for row in watchlist["records"]]
+                if (any(not isinstance(ticker, str) or re.fullmatch(r"[A-Z0-9]{2,12}", ticker) is None for ticker in tickers)
+                        or len(set(tickers)) != len(tickers)):
+                    errors.append("DAILY_BRIEF_WATCHLIST_UNUSABLE")
+    return sorted(set(errors))
+
+
 def build_package(source: Path, session: str, previous: Path|None=None, *, producer_checkpoint: str="UNKNOWN", decision_brief: Path|None=None, daily_integrated_decision_brief: Path|None=None, post_handoff_presentation: Mapping[str, Any]|None=None) -> tuple[dict[str,Any],dict[str,Any]]:
     queue = opportunity_queue_requirement(source)
     if not queue["required"] and (source / OPPORTUNITY_QUEUE).exists():
@@ -386,6 +608,7 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
     parsed: dict[str, Any] = {}
     hashes: dict[str, str] = {}
     withheld: list[str] = []
+    bundle_projection = None
     for name, entry in files.items():
         if isinstance(entry, (bytes, bytearray)):
             raw = entry
@@ -398,6 +621,32 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
         del raw
         parsed[name] = json.loads(text)
         del text
+        if name == "ai_research_session_bundle.json" and isinstance(parsed[name], dict) and parsed[name].get("schema_version") == "ai_research_session_bundle/v1":
+            original_hash = hashes[name]
+            pointers = _project_optional_compact_methods(parsed[name])
+            if pointers:
+                if "artifact_identity" in parsed[name] or "artifact_sha256" in parsed[name]:
+                    raise HandoffPublicationError("HANDOFF_SELF_IDENTIFIED_PROJECTION_UNSUPPORTED")
+                bundle_projection = {"contract_version": "private_handoff_method_projection/v1",
+                    "source_bundle_sha256": original_hash, "withheld_method_pointers": pointers,
+                    "authority_effect": "NONE_SOURCE_FACTS_UNCHANGED"}
+                parsed[name]["private_transport_projection"] = bundle_projection
+                safe = (json.dumps(parsed[name], ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+                files[name] = safe
+                hashes[name] = hashlib.sha256(safe).hexdigest()
+        if name == "ai_research_bundle_manifest.json" and bundle_projection is not None:
+            manifest = parsed[name]
+            entry = (manifest.get("files") or {}).get("ai_research_session_bundle.json")
+            if (not isinstance(entry, dict) or entry.get("sha256") != bundle_projection["source_bundle_sha256"]
+                    or "artifact_identity" in manifest or "artifact_sha256" in manifest):
+                raise HandoffPublicationError("HANDOFF_PROJECTION_SOURCE_BINDING_INVALID")
+            original_manifest_hash = hashes[name]
+            entry.update(sha256=hashes["ai_research_session_bundle.json"], bytes=len(files["ai_research_session_bundle.json"]))
+            manifest["private_transport_projection"] = {**bundle_projection,
+                "source_manifest_sha256": original_manifest_hash, "projected_bundle_sha256": entry["sha256"]}
+            safe = (json.dumps(manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+            files[name] = safe
+            hashes[name] = hashlib.sha256(safe).hexdigest()
         if (contains_vietstock(parsed[name]) or (
             isinstance(parsed[name], Mapping) and restricted_retained_record(parsed[name])
         )) and not (contains_vietstock(parsed[name]) and owner_private_research_allowed(parsed[name])):
@@ -411,6 +660,8 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
             files[name] = safe_bytes
             hashes[name] = hashlib.sha256(safe_bytes).hexdigest()
             withheld.append(name)
+        if name in REQUIRED and not isinstance(parsed[name], Mapping):
+            raise HandoffPublicationError("HANDOFF_REQUIRED_ARTIFACT_SCHEMA:" + name)
         rejected = _unsafe_pointer(parsed[name])
         if rejected is not None:
             raise HandoffPublicationError("HANDOFF_ABSOLUTE_PATH_FORBIDDEN:" + name + ":" + rejected)
@@ -420,6 +671,7 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
             del parsed[name]
     if OPPORTUNITY_QUEUE not in withheld and queue["identity"] is not None and (parsed.get(OPPORTUNITY_QUEUE) or {}).get("artifact_identity") != queue["identity"]:
         raise HandoffPublicationError("HANDOFF_OPPORTUNITY_QUEUE_IDENTITY_MISMATCH")
+    usability_errors = _required_usability_errors(parsed, hashes, session)
     package_identity = _identity({"session": session, "files": hashes})
     lineage = _manifest_lineage(parsed["ai_research_bundle_manifest.json"], producer_checkpoint)
     if withheld:
@@ -462,9 +714,13 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
             "reason_codes": item.get("reason_codes", []),
         }
     handoff_build_id="handoff_build_"+_identity({"session":session,"package_sha256":package_identity,"lineage":lineage})
-    payload={"schema_version":CONTRACT_VERSION,"session":session,"status":"READY_FOR_AI","files":hashes,"package_sha256":package_identity,"lineage":lineage,"handoff_build_id":handoff_build_id}
+    payload={"schema_version":CONTRACT_VERSION,"session":session,"status":"NOT_READY_FOR_AI" if usability_errors else "READY_FOR_AI","files":hashes,"package_sha256":package_identity,"lineage":lineage,"handoff_build_id":handoff_build_id}
+    if usability_errors:
+        payload["usability_errors"] = usability_errors
     return files,payload
 def _latest_payload(session: str, payload: Mapping[str, Any], *, immutable_session_path: str, handoff_commit: str, previous: Path|None) -> dict[str, Any]:
+    if payload.get("status") != "READY_FOR_AI":
+        raise HandoffPublicationError("HANDOFF_REQUIRED_ARTIFACT_NOT_USABLE")
     latest={"schema_version":"stocklookup_ai_handoff_latest/v2","latest_session":session,"status":"READY_FOR_AI","handoff_build_id":payload["handoff_build_id"],"immutable_session_path":immutable_session_path,"handoff_commit":handoff_commit,"producer_checkpoint":payload["lineage"]["producer_checkpoint"],"producer_lineage":payload["lineage"],"session_bundle_sha256":payload["files"]["ai_research_session_bundle.json"],"opportunity_artifact_sha256":payload["files"].get(OPPORTUNITY_QUEUE),"manifest_sha256":payload["files"]["ai_research_bundle_manifest.json"],"previous_session":previous.parent.parent.name if previous else None}
     if OPPORTUNITY_QUEUE not in payload["files"]: latest["opportunity_decision_queue_status"]=QUEUE_NOT_DECLARED
     if "next_session_decision_brief.json" in payload["files"]:
@@ -485,6 +741,8 @@ def publish(repo: Path, source: Path, session: str, *, previous: Path|None=None,
     a caller never needs to remember to also pass ``push=False``; there is exactly one way to
     ask for zero Git mutation, not two flags that must agree."""
     files,payload=build_package(source,session,previous,producer_checkpoint=producer_checkpoint,decision_brief=decision_brief,daily_integrated_decision_brief=daily_integrated_decision_brief,post_handoff_presentation=post_handoff_presentation)
+    if payload.get("status") != "READY_FOR_AI":
+        raise HandoffPublicationError("HANDOFF_REQUIRED_ARTIFACT_NOT_USABLE")
     target=repo/"sessions"/session/"builds"/payload["handoff_build_id"]
     if local_only:
         return {"status":"LOCAL_VALIDATED_NO_GIT_MUTATION","session":session,"package":payload,"immutable_session_path":target.relative_to(repo).as_posix()}
@@ -553,6 +811,11 @@ def publish(repo: Path, source: Path, session: str, *, previous: Path|None=None,
 
 def verify_remote_publication(repo: Path, published: Mapping[str, Any]) -> dict[str, Any]:
     """Verify the handoff from ``origin/main``, never just the working tree."""
+    supplied = published.get("package") or {}
+    unavailable = ((supplied.get("lineage") or {}).get("restricted_source_status") or {}).get("withheld_files") or []
+    if (supplied.get("status") not in {None, "READY_FOR_AI"}
+            or set(unavailable).intersection(set(REQUIRED) | {"daily_integrated_decision_brief.json"})):
+        raise HandoffPublicationError("HANDOFF_REQUIRED_ARTIFACT_NOT_USABLE")
     _git(repo, "fetch", "origin")
     remote_sha = _git(repo, "rev-parse", "origin/main")
     expected_commit = str(published.get("handoff_commit") or "")

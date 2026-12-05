@@ -179,7 +179,12 @@ def test_real_daily_to_packet_handoff_and_cockpit(monkeypatch, tmp_path, missing
     monkeypatch.setattr(daily, "build_decision_packet", post_close.build_decision_packet)
     monkeypatch.setattr(daily, "run_daily_producer", produce)
     monkeypatch.setattr(daily, "build_enrichment_components", lambda *a, **k: {"integrated_investment_decision_product": {"artifact": integrated}})
-    monkeypatch.setattr(daily, "_build_preseal_daily_integrated_brief", lambda *a, **k: _daily_brief_fixture(integrated, session=SESSION))
+    monkeypatch.setattr(daily, "_git_head", lambda path: "a" * 40 if path == tmp_path else None)
+    brief = _daily_brief_fixture(integrated, session=SESSION)
+    brief["watchlist"] = {"records": [{"ticker": "AAA"}]}
+    brief_digest = stable_id({k: v for k, v in brief.items() if k not in {"artifact_sha256", "artifact_identity", "requested_at"}})
+    brief.update(artifact_sha256=brief_digest, artifact_identity="daily_integrated_decision_brief/v1:" + brief_digest)
+    monkeypatch.setattr(daily, "_build_preseal_daily_integrated_brief", lambda *a, **k: copy.deepcopy(brief))
     runtime = tmp_path / "runtime"
     _write_runtime(runtime, SESSION)
     daily.run_canonical_daily_operation(tmp_path, runtime, SESSION, now=datetime(2026, 10, 8, 17, 0, tzinfo=VN_TZ), working_dates_evidence={"workingDates": [SESSION]}, producer_fn=None, acquire_fn=lambda *a, **k: _acquired(tmp_path, SESSION), runtime_fn=lambda *a, **k: {"session": SESSION, "live_count": 7}, trusted_fn=lambda *a, **k: {"session": SESSION, "trusted_subset_ready": True}, macro_regime_acquirer=acquire, macro_cutoff_fn=lambda: CUTOFF, macro_refresh_fn=lambda *a: {"status": "UNAVAILABLE"}, macro_presentation_context_fn=lambda *a, **k: {"status": "UNAVAILABLE"})
@@ -207,7 +212,7 @@ def test_real_daily_to_packet_handoff_and_cockpit(monkeypatch, tmp_path, missing
     assert bundle["ticker_research_contexts"]["AAA"]["integrated_decision_v1"]["research_action_posture"] == original["records"]["AAA"]["research_action_posture"]
     assert bundle["ticker_research_contexts"]["AAA"]["integrated_decision_v1"]["posture_condition_class"] == security["posture_condition_class"]
     assert cockpit["decision_card_v1"]["AAA"]["posture_condition_class"] == security["posture_condition_class"]
-    files, publication = build_package(captured["operation_dir"], SESSION)
+    files, publication = build_package(captured["operation_dir"], SESSION, daily_integrated_decision_brief=captured["operation_dir"] / "daily_integrated_decision_brief_artifact.json")
     assert publication["status"] == "READY_FOR_AI"
     assert json.loads(files["ai_research_session_bundle.json"].read_text(encoding="utf-8"))["macro_market_regime_context"] == context
     forged = copy.deepcopy(packet)
