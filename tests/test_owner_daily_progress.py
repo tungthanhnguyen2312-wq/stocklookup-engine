@@ -206,11 +206,19 @@ def test_snapshot_callback_is_identity_compatible_and_does_not_add_requests():
 
 
 def test_level2_batch_callbacks_are_structured_and_do_not_parse_console(tmp_path, monkeypatch):
+    import market_wide_current_liquidity_research as liquidity_research
+    import dnse_secrets_env
+
     snapshot = tmp_path / "exact.json"
-    snapshot.write_text(json.dumps({"records": {f"T{i:03d}": {} for i in range(201)}}), encoding="utf-8")
-    calls: list[list[str]] = []
+    snapshot.write_text(json.dumps({"snapshot_identity": "snap:1", "records": {f"T{i:03d}": {} for i in range(201)}}), encoding="utf-8")
+    batch_calls: list[int] = []
+    consolidate_calls: list[str] = []
     events: list[dict] = []
-    monkeypatch.setattr(level2, "run_cmd", lambda _root, argv: calls.append(argv))
+    monkeypatch.setattr(level2, "run_cmd", lambda _root, _argv: pytest.fail("liquidity batches must run in-process"))
+    monkeypatch.setattr(dnse_secrets_env, "ensure_credentials_loaded", lambda: {"configured": True})
+    monkeypatch.setattr("dnse_access.credentials_for_request", lambda: ("k", "s"))
+    monkeypatch.setattr(liquidity_research, "run_batch_from_meta", lambda _sid, _c, _o, idx, *_a, **_kw: batch_calls.append(idx))
+    monkeypatch.setattr(liquidity_research, "consolidate_from_meta", lambda _sid, _c, _o, sess: consolidate_calls.append(sess))
 
     level2._materialize_liquidity_batches(tmp_path, snapshot, tmp_path / "liquidity", "2026-09-30", 12, events.append)
 
@@ -218,7 +226,8 @@ def test_level2_batch_callbacks_are_structured_and_do_not_parse_console(tmp_path
     assert [event["completed"] for event in batch_events] == [0, 1, 2, 3]
     assert all(event["total"] == 3 for event in batch_events)
     assert all(event.get("qualified_count") is None for event in events)
-    assert len(calls) == 4 and calls[-1][-1] == "--consolidate"
+    assert batch_calls == [0, 1, 2]
+    assert consolidate_calls == ["2026-09-30"]
 
 
 def test_owner_result_receives_only_additive_operational_telemetry(tmp_path, monkeypatch):

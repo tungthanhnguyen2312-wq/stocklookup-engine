@@ -1763,42 +1763,50 @@ def _materialize_liquidity_batches(
     execution_root: Path, p3f9b_snapshot: Path, liq_dir: Path, session: str, workers: int,
     progress_callback: Callable[[Mapping[str, Any]], None] | None,
 ) -> None:
-    """Run existing deterministic liquidity batches while exposing only their work counters."""
-    snapshot_data = json.loads(p3f9b_snapshot.read_text(encoding="utf-8"))
-    num_candidates = len(snapshot_data.get("records", {}))
-    num_batches = math.ceil(num_candidates / 100)
-    _emit_progress(progress_callback, {
-        "component": "Current liquidity", "subtask": "batch_materialization",
-        "progress_kind": "BATCHES", "completed": 0, "total": num_batches,
-        "candidate_denominator": num_candidates, "status": "BEGIN",
-    })
-    for i in range(num_batches):
-        run_cmd(execution_root, [
-            "tools/run_market_wide_current_liquidity_research.py",
-            "--universe-snapshot", str(p3f9b_snapshot), "--out-dir", str(liq_dir),
-            "--session", session, "--batch-index", str(i), "--batch-size", "100", "--workers", str(workers),
-        ])
+    """Run existing deterministic liquidity batches in-process while exposing only their work counters."""
+    import market_wide_current_liquidity_research as liquidity_research
+
+    def _on_batch_begin(num_batches: int, num_candidates: int) -> None:
         _emit_progress(progress_callback, {
             "component": "Current liquidity", "subtask": "batch_materialization",
-            "progress_kind": "BATCHES", "completed": i + 1, "total": num_batches,
-            "current_item": f"batch {i}", "candidate_denominator": num_candidates,
-            "status": "COMPLETED" if i + 1 == num_batches else "IN_PROGRESS",
+            "progress_kind": "BATCHES", "completed": 0, "total": num_batches,
+            "candidate_denominator": num_candidates, "status": "BEGIN",
         })
-    _emit_progress(progress_callback, {
-        "component": "Current liquidity", "subtask": "consolidate",
-        "progress_kind": "BATCHES", "completed": num_batches, "total": num_batches,
-        "candidate_denominator": num_candidates, "status": "BEGIN",
-    })
-    run_cmd(execution_root, [
-        "tools/run_market_wide_current_liquidity_research.py",
-        "--universe-snapshot", str(p3f9b_snapshot), "--out-dir", str(liq_dir),
-        "--session", session, "--consolidate",
-    ])
-    _emit_progress(progress_callback, {
-        "component": "Current liquidity", "subtask": "consolidate",
-        "progress_kind": "BATCHES", "completed": num_batches, "total": num_batches,
-        "candidate_denominator": num_candidates, "status": "END",
-    })
+
+    def _on_batch_complete(index: int, num_batches: int, num_candidates: int) -> None:
+        _emit_progress(progress_callback, {
+            "component": "Current liquidity", "subtask": "batch_materialization",
+            "progress_kind": "BATCHES", "completed": index + 1, "total": num_batches,
+            "current_item": f"batch {index}", "candidate_denominator": num_candidates,
+            "status": "COMPLETED" if index + 1 == num_batches else "IN_PROGRESS",
+        })
+
+    def _on_consolidate_begin(num_batches: int, num_candidates: int) -> None:
+        _emit_progress(progress_callback, {
+            "component": "Current liquidity", "subtask": "consolidate",
+            "progress_kind": "BATCHES", "completed": num_batches, "total": num_batches,
+            "candidate_denominator": num_candidates, "status": "BEGIN",
+        })
+
+    def _on_consolidate_end(num_batches: int, num_candidates: int) -> None:
+        _emit_progress(progress_callback, {
+            "component": "Current liquidity", "subtask": "consolidate",
+            "progress_kind": "BATCHES", "completed": num_batches, "total": num_batches,
+            "candidate_denominator": num_candidates, "status": "END",
+        })
+
+    liquidity_research.run_all_batches(
+        p3f9b_snapshot,
+        liq_dir,
+        session,
+        batch_size=100,
+        workers=workers,
+        consolidate_after=True,
+        on_batch_begin=_on_batch_begin,
+        on_batch_complete=_on_batch_complete,
+        on_consolidate_begin=_on_consolidate_begin,
+        on_consolidate_end=_on_consolidate_end,
+    )
 
 
 def materialize_independent_components(

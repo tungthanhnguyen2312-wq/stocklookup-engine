@@ -124,3 +124,261 @@ def build_artifact(*, candidates: list[str], trades: Mapping[str, Mapping[str, A
     artifact["artifact_sha256"] = identity["artifact_sha256"]
     artifact["artifact_identity"] = identity["artifact_identity"]
     return artifact
+
+
+def _norm_fetch_result(result: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "ok": bool(result.get("ok")),
+        "body": result.get("body"),
+        "disposition": "PROVIDER_REJECTED" if not result.get("ok") else None,
+        "reason": result.get("error_code"),
+    }
+
+
+def fetch_ticker_liquidity(ticker: str, api_key: str, api_secret: str, session: str) -> tuple[str, dict[str, Any], dict[str, Any]]:
+    from datetime import datetime, timedelta
+    import vn_time
+    from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw
+
+    start = datetime.fromisoformat(session).replace(tzinfo=vn_time.VN_TZ)
+    end = start + timedelta(days=1) - timedelta(seconds=1)
+    return (
+        ticker,
+        _norm_fetch_result(fetch_capability_raw("trades_latest", api_key=api_key, api_secret=api_secret, symbol=ticker, query={})),
+        _norm_fetch_result(fetch_capability_raw(
+            "ohlc",
+            api_key=api_key,
+            api_secret=api_secret,
+            symbol=None,
+            query={"type": "STOCK", "symbol": ticker, "resolution": "1D", "from": int(start.timestamp()), "to": int(end.timestamp())},
+        )),
+    )
+
+
+def load_snapshot_meta(path: Any) -> tuple[Any, list[str]]:
+    """Stream-extract ``(snapshot_identity, sorted_candidates)`` without retaining record bodies."""
+    from pathlib import Path
+    from stocklookup_core.evidence.artifact_stream import ObjectStream
+
+    snapshot_identity = None
+    candidates: list[str] | None = None
+    with Path(path).open("r", encoding="utf-8") as source:
+        parser = ObjectStream(source, limit=64 * 1024 * 1024, sorted_required=False)
+        for key in parser.members():
+            if key == "snapshot_identity":
+                snapshot_identity = parser.value()
+            elif key == "records":
+                if parser.peek() == "{":
+                    keys: list[str] = []
+                    for ticker in parser.members():
+                        keys.append(ticker)
+                        row = parser.value()
+                        del row
+                    candidates = sorted(keys)
+                else:
+                    candidates = sorted(parser.value())
+            else:
+                value = parser.value()
+                del value
+        if parser.peek():
+            raise ValueError("ACCEPTANCE_TRAILING_JSON")
+    if candidates is None:
+        raise KeyError("records")
+    return snapshot_identity, candidates
+
+
+def batch_path(out: Any, index: int):
+    from pathlib import Path
+
+    return Path(out) / "batches" / f"batch-{index:03d}.json"
+
+
+def run_batch_from_meta(
+    snapshot_identity: Any,
+    candidates: list[str],
+    out: Any,
+    index: int,
+    size: int,
+    session: str,
+    workers: int,
+    *,
+    creds: tuple[str, str] | None = None,
+    clear_env: bool = True,
+    fetcher=None,
+) -> None:
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    import os
+    from pathlib import Path
+    import dnse_secrets_env
+    from dnse_access import CREDENTIAL_ENV_PAIRS, credentials_for_request
+
+    out_dir = Path(out)
+    symbols = candidates[index * size:(index + 1) * size]
+    target = batch_path(out_dir, index)
+    if not symbols:
+        raise ValueError("BATCH_INDEX_OUT_OF_RANGE")
+    if target.exists():
+        old = json.loads(target.read_text(encoding="utf-8"))
+        if old["symbols"] == symbols and old["session"] == session:
+            print(f"REUSED {target}")
+            return
+        raise ValueError("BATCH_PATH_CONFLICT")
+    local_creds = creds
+    if local_creds is None:
+        dnse_secrets_env.ensure_credentials_loaded()
+        local_creds = credentials_for_request()
+    if not local_creds:
+        raise RuntimeError("DNSE_CREDENTIAL_INJECTION_REQUIRED")
+    fetch_one = fetcher or fetch_ticker_liquidity
+    try:
+        trades: dict[str, Any] = {}
+        ohlc: dict[str, Any] = {}
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            futures = [pool.submit(fetch_one, ticker, *local_creds, session) for ticker in symbols]
+            for future in as_completed(futures):
+                ticker, trade_row, ohlc_row = future.result()
+                trades[ticker] = trade_row
+                ohlc[ticker] = ohlc_row
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            json.dumps(
+                {
+                    "snapshot_identity": snapshot_identity,
+                    "session": session,
+                    "symbols": symbols,
+                    "trades": trades,
+                    "ohlc": ohlc,
+                },
+                ensure_ascii=False,
+                sort_keys=True,
+            ) + "\n",
+            encoding="utf-8",
+        )
+        print(target)
+        trades.clear()
+        ohlc.clear()
+    finally:
+        if clear_env:
+            for key_a, key_b in CREDENTIAL_ENV_PAIRS:
+                os.environ.pop(key_a, None)
+                os.environ.pop(key_b, None)
+
+
+def consolidate_from_meta(snapshot_identity: Any, candidates: list[str], out: Any, session: str) -> None:
+    from pathlib import Path
+
+    out_dir = Path(out)
+    seen: list[str] = []
+    trades: dict[str, Any] = {}
+    ohlc: dict[str, Any] = {}
+    for path in sorted((out_dir / "batches").glob("batch-*.json")):
+        payload = json.loads(path.read_text(encoding="utf-8"))
+        if payload.get("snapshot_identity") != snapshot_identity or payload.get("session") != session:
+            raise ValueError("BATCH_IDENTITY_MISMATCH")
+        seen += payload["symbols"]
+        trades.update(payload["trades"])
+        ohlc.update(payload["ohlc"])
+    if sorted(seen) != candidates or len(seen) != len(set(seen)):
+        raise ValueError(f"INCOMPLETE_BATCH_SET:{len(set(seen))}/{len(candidates)}")
+    artifact = build_artifact(
+        candidates=candidates,
+        trades=trades,
+        ohlc=ohlc,
+        requested_at=f"SESSION_BOUND:{session}",
+    )
+    artifact["resolved_completed_session"] = session
+    artifact["universe"]["source_snapshot_identity"] = snapshot_identity
+    # build_artifact() stamps artifact_sha256/artifact_identity BEFORE the two lines above add
+    # resolved_completed_session and universe.source_snapshot_identity, so that stamp used to
+    # cover a strict subset of the persisted payload. Re-stamp over the complete final dict so
+    # the recorded hash actually reproduces from 100% of what gets written to disk -- the same
+    # contract every content_identity() sibling (dnse_fhsc_market_composition_scaleout.py,
+    # dnse_fhsc_volume_basis.py) already guarantees.
+    identity = content_identity(artifact)
+    artifact["artifact_sha256"] = identity["artifact_sha256"]
+    artifact["artifact_identity"] = identity["artifact_identity"]
+    (out_dir / "market_wide_current_liquidity_research_artifact.json").write_text(
+        json.dumps(artifact, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(artifact["artifact_identity"])
+    trades.clear()
+    ohlc.clear()
+
+
+def run_all_batches(
+    snapshot: Any,
+    out: Any,
+    session: str,
+    *,
+    batch_size: int = 100,
+    workers: int = 8,
+    consolidate_after: bool = True,
+    on_batch_begin=None,
+    on_batch_complete=None,
+    on_consolidate_begin=None,
+    on_consolidate_end=None,
+    fetcher=None,
+) -> None:
+    """Run all liquidity batches (and optional consolidate) in one process, reading snapshot once."""
+    import gc
+    import math
+    import os
+    from pathlib import Path
+    import dnse_secrets_env
+    from dnse_access import CREDENTIAL_ENV_PAIRS, credentials_for_request
+
+    out_dir = Path(out)
+    snapshot_identity, candidates = load_snapshot_meta(snapshot)
+    num_candidates = len(candidates)
+    num_batches = math.ceil(num_candidates / batch_size) if num_candidates else 0
+    if on_batch_begin is not None:
+        on_batch_begin(num_batches, num_candidates)
+    prior_env = {key: os.environ.get(key) for pair in CREDENTIAL_ENV_PAIRS for key in pair}
+    loaded_creds: tuple[str, str] | None = None
+    try:
+        for index in range(num_batches):
+            symbols = candidates[index * batch_size:(index + 1) * batch_size]
+            target = batch_path(out_dir, index)
+            needs_fetch = True
+            if target.exists():
+                old = json.loads(target.read_text(encoding="utf-8"))
+                if old["symbols"] == symbols and old["session"] == session:
+                    print(f"REUSED {target}")
+                    needs_fetch = False
+                else:
+                    raise ValueError("BATCH_PATH_CONFLICT")
+            if needs_fetch:
+                if loaded_creds is None:
+                    dnse_secrets_env.ensure_credentials_loaded()
+                    loaded_creds = credentials_for_request()
+                    if not loaded_creds:
+                        raise RuntimeError("DNSE_CREDENTIAL_INJECTION_REQUIRED")
+                run_batch_from_meta(
+                    snapshot_identity,
+                    candidates,
+                    out_dir,
+                    index,
+                    batch_size,
+                    session,
+                    workers,
+                    creds=loaded_creds,
+                    clear_env=False,
+                    fetcher=fetcher,
+                )
+            if on_batch_complete is not None:
+                on_batch_complete(index, num_batches, num_candidates)
+            gc.collect()
+    finally:
+        for key_a, key_b in CREDENTIAL_ENV_PAIRS:
+            if prior_env[key_a] is None:
+                os.environ.pop(key_a, None)
+            if prior_env[key_b] is None:
+                os.environ.pop(key_b, None)
+    if consolidate_after:
+        if on_consolidate_begin is not None:
+            on_consolidate_begin(num_batches, num_candidates)
+        consolidate_from_meta(snapshot_identity, candidates, out_dir, session)
+        gc.collect()
+        if on_consolidate_end is not None:
+            on_consolidate_end(num_batches, num_candidates)
