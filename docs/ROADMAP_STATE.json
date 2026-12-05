@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 426,
+    "revision": 427,
     "history": [
       {
         "operation": "INIT",
@@ -11842,6 +11842,17 @@
         "agent": "Antigravity",
         "observed_head": "e3c78fd6a0c02b6c2e7299dfc4fce7a6883bf55f",
         "revision": 426
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "cd9ea4759d0ef2e4ccd77fac8803febdb64c6350",
+        "owner_note": "Reopen P0 lane to align 2 pre-P0 synthetic handoff test fixtures in focused-regressions CI without weakening P0-A usability checks.",
+        "agent": "Antigravity",
+        "observed_head": "9b05195cbf5a1a1efd44a8dd2940e5a3f40eb9dc",
+        "revision": 427
       }
     ],
     "lanes": [
@@ -21638,7 +21649,7 @@
           "capacity-finite-guarded-validation-or-explicit-blocker",
           "source-identity-and-protected-wip-conservation"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "cd9ea4759d0ef2e4ccd77fac8803febdb64c6350",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -21885,6 +21896,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "cd9ea4759d0ef2e4ccd77fac8803febdb64c6350",
             "owner_note": "Updated exact clean DEV checkpoint with Active State release wording ready for PR/CI/merge."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "cd9ea4759d0ef2e4ccd77fac8803febdb64c6350",
+            "owner_note": "Reopen P0 lane to align 2 pre-P0 synthetic handoff test fixtures in focused-regressions CI without weakening P0-A usability checks."
           }
         ]
       }
