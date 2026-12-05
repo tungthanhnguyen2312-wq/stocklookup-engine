@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 455,
+    "revision": 458,
     "history": [
       {
         "operation": "INIT",
@@ -12677,6 +12677,39 @@
         "agent": "Claude",
         "observed_head": "fcce44d1a60469245991d97e64d35c14196a7251",
         "revision": 455
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE0D_VALUATION_CONTEXT_DEDUP_20261205",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "OWNER HL DIRECTIVE 2026-12-05: HL implementing",
+        "agent": "Claude",
+        "observed_head": "a913f80f144549949c650be631433860387cd92a",
+        "revision": 456
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1A_DAILY_LEAN_20261205",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "OWNER HL DIRECTIVE 2026-12-05: Antigravity implementing (brief PHASE1A_BRIEF_ANTIGRAVITY.md)",
+        "agent": "Claude",
+        "observed_head": "a913f80f144549949c650be631433860387cd92a",
+        "revision": 457
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "OWNER HL DIRECTIVE 2026-12-05: Codex implementing (brief PHASE1B_BRIEF_CODEX.md)",
+        "agent": "Claude",
+        "observed_head": "a913f80f144549949c650be631433860387cd92a",
+        "revision": 458
       }
     ],
     "lanes": [
@@ -23687,7 +23720,7 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -23695,7 +23728,16 @@
           "note": "OWNER HL DIRECTIVE 2026-12-05 CONTINUE PROGRAM: complete Phase 0 residuals (valuation-context dedup with proven equivalence and retention compatibility), sync roadmap to approved Phase 0-4, coordinate Phase 1 Lean Daily & AI-independent Dashboard via Antigravity/Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
           "integration_agent": "Claude"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE0D_VALUATION_CONTEXT_DEDUP_20261205",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "OWNER HL DIRECTIVE 2026-12-05: HL implementing"
+          }
+        ]
       },
       {
         "milestone_id": "STOCKLOOKUP_PHASE1A_DAILY_LEAN_20261205",
@@ -23743,7 +23785,7 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -23751,7 +23793,16 @@
           "note": "OWNER HL DIRECTIVE 2026-12-05 CONTINUE PROGRAM: complete Phase 0 residuals (valuation-context dedup with proven equivalence and retention compatibility), sync roadmap to approved Phase 0-4, coordinate Phase 1 Lean Daily & AI-independent Dashboard via Antigravity/Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
           "integration_agent": "Claude"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1A_DAILY_LEAN_20261205",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "OWNER HL DIRECTIVE 2026-12-05: Antigravity implementing (brief PHASE1A_BRIEF_ANTIGRAVITY.md)"
+          }
+        ]
       },
       {
         "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
@@ -23797,7 +23848,7 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -23805,7 +23856,16 @@
           "note": "OWNER HL DIRECTIVE 2026-12-05 CONTINUE PROGRAM: complete Phase 0 residuals (valuation-context dedup with proven equivalence and retention compatibility), sync roadmap to approved Phase 0-4, coordinate Phase 1 Lean Daily & AI-independent Dashboard via Antigravity/Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
           "integration_agent": "Claude"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "OWNER HL DIRECTIVE 2026-12-05: Codex implementing (brief PHASE1B_BRIEF_CODEX.md)"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
