@@ -212,21 +212,32 @@ def retain_alias(source, target, *, expected_sha, expected_size, volume=None):
     before = source.stat()
     if before.st_size != expected_size or sha(source) != expected_sha:
         raise AtomicWriteError("DELIVERY_SOURCE_PROOF_MISMATCH")
-    if reuse_existing:
-        if target.stat().st_size != expected_size or sha(target) != expected_sha:
+    def _verify_existing_target():
+        existing = target.stat()
+        if existing.st_size != expected_size:
             raise AtomicWriteError("IMMUTABLE_DELIVERY_CONTENT_CONFLICT:" + target.name)
+        if (before.st_dev, before.st_ino) == (existing.st_dev, existing.st_ino) and protected(target):
+            after_existing = source.stat()
+            if ((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+                    != (after_existing.st_dev, after_existing.st_ino, after_existing.st_size, after_existing.st_mtime_ns)):
+                raise AtomicWriteError("DELIVERY_PUBLICATION_IDENTITY_MISMATCH")
+            return
+        if sha(target) != expected_sha:
+            raise AtomicWriteError("IMMUTABLE_DELIVERY_CONTENT_CONFLICT:" + target.name)
+    if reuse_existing:
+        _verify_existing_target()
         return "REUSED"
     try:
         os.link(source, target)
     except FileExistsError:
-        if target.stat().st_size != expected_size or sha(target) != expected_sha:
-            raise AtomicWriteError("IMMUTABLE_DELIVERY_CONTENT_CONFLICT:" + target.name)
+        _verify_existing_target()
         return "REUSED"
     after, linked = source.stat(), target.stat()
     if ((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
             != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
             or (after.st_dev, after.st_ino) != (linked.st_dev, linked.st_ino)
-            or not protected(target) or sha(target) != expected_sha
+            or (after.st_size, after.st_mtime_ns) != (linked.st_size, linked.st_mtime_ns)
+            or not protected(target)
             or observe(source) != source_volume or observe(target.parent) != source_volume):
         raise AtomicWriteError("DELIVERY_PUBLICATION_IDENTITY_MISMATCH")
     _sync_directory(target.parent)

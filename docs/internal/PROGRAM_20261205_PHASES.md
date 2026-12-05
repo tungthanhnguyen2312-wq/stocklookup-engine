@@ -57,3 +57,30 @@ Capacity-receipt successors from Phase 0-D on follow one standard schema and are
 by `tests/_capacity_receipt_chain.py` (append the successor name to `STANDARD_SUCCESSORS`). They need
 no bespoke `*_prior_bytes` block in `tools/verify_retention_reader_transition.py` as long as they do
 not change an E4 source.
+
+## Verification rules for optimization work (Owner supplement, 2026-12-05)
+
+AI may change an implementation; it may not change the standard that proves it correct.
+
+- Profile first, from existing progress logs and telemetry; unmeasured values are `NOT_MEASURED`
+  (never wall minus CPU). Fix the 1-2 largest measured stages only. Technology order: remove
+  redundant work, then Python streaming/incremental, then SQLite/I/O, then benchmarked native-backed
+  libraries (orjson, Polars, DuckDB) under existing authority; custom Rust/PyO3 only for a proven
+  CPU-bound batch boundary. No rewrite.
+- Behavioral oracle: pinned baseline commit on the same retained immutable inputs, offline and
+  sequential, no provider calls, no writes to PIT/T0/sealed sessions; keep digests and bounded
+  mismatch records only. Financial oracle: source documents and independently reconciled golden
+  values; a baseline business bug is recorded and fixed in its own scope, never reproduced or
+  silently fixed in a performance patch.
+- Parity levels: exact (identity, integers, money per contract, units, dates, PIT, provenance,
+  eligibility, authority, missing states, contract bytes); numerical (per-metric tolerance fixed
+  before evaluation, explicit null/NaN/near-zero rules, never widened to pass); decision (gates,
+  classification, ranking/ties, posture, triggers). No aggregate parity percentage is an acceptance bar.
+- Protected baseline: golden/contract/authority/PIT tests, fixtures, expected outputs, reference
+  hashes and their helpers are not edited by the optimizing agent; a deliberate contract change goes
+  through its approval with rationale and expected difference. Agents add tests freely; never remove
+  assertions, loosen tolerances or fixtures, or add skip/xfail to hide a regression.
+- Loops: inner (agent focused tests and diff), outer (bounded retained-session replay, resource
+  measurement, CI/release gates), memory (a recurring failure becomes a test or invariant, not a document).
+- Known trap: `daily_session_level2_package.py` and the other E4 sources feed the E4 v2 code digest;
+  changing them resets incremental feedback reuse and needs an explicit E4 transition.
