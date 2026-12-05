@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 433,
+    "revision": 434,
     "history": [
       {
         "operation": "INIT",
@@ -12070,6 +12070,17 @@
         "agent": "Claude",
         "observed_head": "9affdd08026d74621aeed4d191cae73ed2e0946f",
         "revision": 433
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE0_STORAGE_SURVIVAL_20261205",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner HL directive 2026-12-05 Phase 0: implementation started",
+        "agent": "Claude",
+        "observed_head": "a164650eee518bbea7181d561702ca1679703ba7",
+        "revision": 434
       }
     ],
     "lanes": [
@@ -22290,7 +22301,7 @@
           "full-hermetic-suite",
           "source-identity-and-protected-wip-conservation"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -22363,6 +22374,14 @@
             "coordinator_head": "9affdd08026d74621aeed4d191cae73ed2e0946f",
             "lane_head": "cad0592e463e4c4021d76548c02c2ae962078458",
             "owner_note": "Owner HL directive 2026-12-05: Phase 0 reviewed launcher AST digest refresh + two tests for superseded pre-handoff feedback default and PASS-path compaction stub"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE0_STORAGE_SURVIVAL_20261205",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner HL directive 2026-12-05 Phase 0: implementation started"
           }
         ]
       }
