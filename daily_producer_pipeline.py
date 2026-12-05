@@ -533,26 +533,28 @@ def run_daily_producer(
     del inputs
     report("Giải quyết đầu vào và báo cáo shadow", "END")
     report("Tạo sản phẩm phiên và gói bàn giao", "BEGIN")
+    from ai_research_session_delivery import delivery_reuse_scope
     try:
-        operation, operation_dir = run_session_operation(
-            root,
-            session=selected,
-            producer_head=producer_head,
-            consumer_head=consumer_head,
-            output_root=operation_output_root,
-            registry_path=registry_path,
-            generation_context="DAILY_PRODUCER_RETAINED_COMPLETED_SESSION",
-            portfolio=portfolio,
-            macro=macro,
-            macro_presentation_context=macro_presentation_context,
-            macro_cutoff=macro_cutoff, decision_packet_inputs=decision_packet_inputs,
-            shadow_security_recommendation=resolved_shadow_security_recommendation,
-            integrated_investment_decision_product=integrated_investment_decision_product,
-            daily_integrated_decision_brief=daily_integrated_decision_brief,
-            daily_integrated_decision_brief_builder=daily_integrated_decision_brief_builder,
-            **({"evaluated_valuation": evaluated_valuation} if evaluated_valuation is not None else {}),
-            **({"protect_delivery": True} if reuse_immutable_delivery else {}),
-        )
+        with delivery_reuse_scope():
+            operation, operation_dir = run_session_operation(
+                root,
+                session=selected,
+                producer_head=producer_head,
+                consumer_head=consumer_head,
+                output_root=operation_output_root,
+                registry_path=registry_path,
+                generation_context="DAILY_PRODUCER_RETAINED_COMPLETED_SESSION",
+                portfolio=portfolio,
+                macro=macro,
+                macro_presentation_context=macro_presentation_context,
+                macro_cutoff=macro_cutoff, decision_packet_inputs=decision_packet_inputs,
+                shadow_security_recommendation=resolved_shadow_security_recommendation,
+                integrated_investment_decision_product=integrated_investment_decision_product,
+                daily_integrated_decision_brief=daily_integrated_decision_brief,
+                daily_integrated_decision_brief_builder=daily_integrated_decision_brief_builder,
+                **({"evaluated_valuation": evaluated_valuation} if evaluated_valuation is not None else {}),
+                **({"protect_delivery": True} if reuse_immutable_delivery else {}),
+            )
     except ValueError as exc:
         if str(exc).startswith("SEALED_SESSION_OPERATION_"):
             raise DailyProducerError(str(exc)) from exc

@@ -6,11 +6,14 @@ recommendation, target, probability, or execution instruction.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import copy
 from datetime import date
 import hashlib
 import io
 import json
+import tempfile
+import threading
 from typing import Any, Mapping
 
 from stocklookup_core.evidence.field_identity import stable_id
@@ -905,6 +908,170 @@ class _DeliveryRecordProjections(Mapping):
             self.records[ticker], integrated_identity=self.identity, source_session=self.session)
 
 
+_PRIMARY_VOLATILE_KEYS = frozenset({"operation_identity", "lineage", "integrated_decision_overlay_v1"})
+_PRIMARY_SPOOL_MAX_MEMORY_BYTES = 8 * 1024 * 1024
+_DELIVERY_REUSE_LOCAL = threading.local()
+
+
+class _DeliveryPrimaryReuseEntry:
+    """Single-scope reuse state for the invariant serialized sections of ``primary``.
+
+    Spools invariant key-value UTF-8 JSON slices to a SpooledTemporaryFile (>8 MiB on disk)
+    so pre-seal Draft -> final Seal reuses the ~86 MiB primary bundle without adding RAM
+    during pre-seal Brief construction.
+    """
+
+    def __init__(
+        self,
+        *,
+        cache_key: tuple[Any, ...],
+        spool: tempfile.SpooledTemporaryFile,
+        index: list[tuple[str, int, int]],
+        transformed_cards: dict[str, Any],
+        research_cohorts: Any,
+        scope: dict[str, Any],
+    ) -> None:
+        self.cache_key = cache_key
+        self.spool = spool
+        self.index = index
+        self.transformed_cards = transformed_cards
+        self.research_cohorts = research_cohorts
+        self.scope = scope
+
+    def close(self) -> None:
+        spool = self.spool
+        self.spool = None
+        self.index = []
+        self.transformed_cards = {}
+        self.research_cohorts = None
+        self.scope = {}
+        if spool is not None:
+            try:
+                spool.close()
+            except Exception:
+                pass
+
+
+class _DeliveryReuseScope:
+    def __init__(self) -> None:
+        self.entry: _DeliveryPrimaryReuseEntry | None = None
+        self.hits = 0
+        self.stores = 0
+
+    def clear(self) -> None:
+        if self.entry is not None:
+            self.entry.close()
+            self.entry = None
+
+
+@contextmanager
+def delivery_reuse_scope():
+    """Explicit lifecycle boundary for reusing invariant primary delivery bytes across pre-seal and seal."""
+    stack: list[_DeliveryReuseScope] = getattr(_DELIVERY_REUSE_LOCAL, "stack", None)
+    if stack is None:
+        stack = []
+        _DELIVERY_REUSE_LOCAL.stack = stack
+    scope = _DeliveryReuseScope()
+    stack.append(scope)
+    try:
+        yield scope
+    finally:
+        scope.clear()
+        stack.pop()
+
+
+def _active_delivery_reuse_scope() -> _DeliveryReuseScope | None:
+    stack: list[_DeliveryReuseScope] | None = getattr(_DELIVERY_REUSE_LOCAL, "stack", None)
+    return stack[-1] if stack else None
+
+
+def _primary_reuse_key(
+    *,
+    session: str,
+    product: Mapping[str, Any],
+    manifest: Mapping[str, Any],
+    operation: Mapping[str, Any],
+    inputs: Mapping[str, Any],
+    integrated_decision: Mapping[str, Any] | None,
+    financial_context: Mapping[str, Any] | None,
+    universe_count: int,
+) -> tuple[Any, ...]:
+    from stocklookup_core.valuation.current_valuation_denominator_integrity import PE_TTM_CONTEXT_MEMBER
+
+    fundamental = inputs.get("fundamental")
+    return (
+        session,
+        id(product),
+        product.get("artifact_identity"),
+        universe_count,
+        None if integrated_decision is None else (id(integrated_decision), integrated_decision.get("artifact_identity")),
+        None if not isinstance(fundamental, Mapping) else (id(fundamental), fundamental.get("artifact_identity"), fundamental.get("session_cutoff")),
+        None if financial_context is None else (id(financial_context), financial_context.get("source_context_identity")),
+        manifest.get("producer_head"),
+        _canon((manifest.get("coverage_summary") or {}).get("market_flow_positioning")),
+        _canon(manifest.get("warnings")),
+        id(operation.get("macro_presentation_context")),
+        id(operation.get("source_freshness_matrix")),
+        id(operation.get("portfolio_risk")),
+        id(operation.get(PE_TTM_CONTEXT_MEMBER)),
+    )
+
+
+def _serialize_primary_and_capture_invariant(
+    primary: Mapping[str, Any],
+) -> tuple[bytes, tempfile.SpooledTemporaryFile, list[tuple[str, int, int]]]:
+    """Serialize ``primary`` into exact canonical UTF-8 bytes while spooling invariant key slices."""
+    spool = tempfile.SpooledTemporaryFile(max_size=_PRIMARY_SPOOL_MAX_MEMORY_BYTES, mode="w+b")
+    index: list[tuple[str, int, int]] = []
+    parts: list[bytes] = [b"{"]
+    first = True
+    offset = 0
+    for key in sorted(primary):
+        if not first:
+            parts.append(b",")
+        first = False
+        encoded = f"{_canon(key)}:{_canon(primary[key])}".encode("utf-8")
+        parts.append(encoded)
+        if key not in _PRIMARY_VOLATILE_KEYS:
+            spool.write(encoded)
+            length = len(encoded)
+            index.append((key, offset, length))
+            offset += length
+    parts.append(b"}\n")
+    return b"".join(parts), spool, index
+
+
+def _assemble_primary_from_reuse(
+    entry: _DeliveryPrimaryReuseEntry,
+    volatile: Mapping[str, Any],
+) -> bytes:
+    """Reassemble canonical UTF-8 primary bytes from spooled invariant slices and fresh volatile keys."""
+    volatile_encoded = {
+        key: f"{_canon(key)}:{_canon(value)}".encode("utf-8")
+        for key, value in volatile.items()
+    }
+    invariant_map = {key: (offset, length) for key, offset, length in entry.index}
+    all_keys = sorted(set(invariant_map) | set(volatile_encoded))
+    parts: list[bytes] = [b"{"]
+    first = True
+    spool = entry.spool
+    for key in all_keys:
+        if not first:
+            parts.append(b",")
+        first = False
+        if key in volatile_encoded:
+            parts.append(volatile_encoded[key])
+        else:
+            offset, length = invariant_map[key]
+            spool.seek(offset)
+            chunk = spool.read(length)
+            if len(chunk) != length:
+                raise OSError("DELIVERY_REUSE_SPOOL_SHORT_READ")
+            parts.append(chunk)
+    parts.append(b"}\n")
+    return b"".join(parts)
+
+
 def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, opportunity_comparison_request=None,
                    include_thesis_discovery: bool = False, retain_delivery_companions: bool = True,
                    full_universe_stream=None, full_universe_subtree_codec: bool = False) -> dict[str, Any]:
@@ -921,89 +1088,148 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
     routing = recommended_ai_inputs()
     boundary = _authority_boundary(product)
     integrated_decision, daily_integrated_brief = _integrated_delivery_inputs(session, inputs)
-    if _consistency_labels_enabled(session):
-        product = {**product, "research_cohorts": _discovery_cohorts_with_veto(
-            product.get("research_cohorts") or {}, integrated_decision)}
-    scope = _analysis_scope(product, full_universe_record_count=len(universe))
+    financial_context = validate_product_context(inputs.get("financial_analysis_product_context"))
     integrated_overlay = (
         {**_integrated_overlay_header(session, integrated_decision, daily_integrated_brief),
          "records": _DeliveryRecordProjections(integrated_decision, session)}
         if integrated_decision is not None else None
     )
-    # A presentation copy only: immutable producer records/identities are untouched.
-    product = {**product, "detailed_research_cards": {
-        ticker: financial_research_card(card, _records(inputs.get("fundamental")).get(ticker),
-            ((integrated_decision or {}).get("records") or {}).get(ticker),
-            cutoff=(inputs.get("fundamental") or {}).get("session_cutoff"))
-        for ticker, card in cards.items()}}
-    operation = {**operation, "product": product}
-    cards = product["detailed_research_cards"]
-    financial_context = validate_product_context(inputs.get("financial_analysis_product_context"))
-    financial_summary = None
-    financial_index = None
-    if financial_context is not None:
-        financial_summary = copy.deepcopy(financial_context.get("financial_analysis_market_summary"))
-        financial_index = copy.deepcopy(financial_context.get("financial_analysis_ticker_index"))
-    primary: dict[str, Any] = {
-        "schema_version": AI_CONTRACT,
-        "artifact_role": PRIMARY_HUMAN_REVIEW_ROLE,
-        "session": session,
-        "operation_identity": manifest["operation_identity"],
-        "product_identity": product["artifact_identity"],
-        "producer_head": manifest["producer_head"],
-        "consumer_compatible_contract_version": "current_daily_decision_research_contract/v1",
-        "authority_boundary": boundary,
-        "recommended_ai_inputs": routing,
-        "analysis_scope": scope,
-        "entry_action_is_research_label_not_execution_instruction": True,
-        "is_actionable": False,
-        "no_alphabetical_sampling": True,
-        "market": {"summary": copy.deepcopy(product["market_brief"]), "macro": copy.deepcopy(product.get("macro_context")), "macro_presentation_context": copy.deepcopy(operation.get("macro_presentation_context")), "flow_coverage": copy.deepcopy((manifest.get("coverage_summary") or {}).get("market_flow_positioning")), "limitations": copy.deepcopy(manifest["warnings"])},
-        "source_freshness_matrix": copy.deepcopy(operation.get("source_freshness_matrix")),
-        **({"macro_market_regime_context": copy.deepcopy(product["macro_market_regime_context"]), "canonical_decision_packet_identity": product.get("canonical_decision_packet_identity")} if product.get("macro_market_regime_context") is not None else {}),
-        **({"market_close_intelligence": copy.deepcopy(product["market_close_intelligence"])} if product.get("market_close_intelligence") is not None else {}),
-        "financial_analysis": {"market_summary": financial_summary, "ticker_index": financial_index,
-                               "source_context_identity": (financial_context or {}).get("source_context_identity")},
-        "owner_focus_research_contexts": _owner_focus_contexts(product, integrated_overlay),
-        "research_cohorts": {"watchlist": copy.deepcopy(product["watchlist"]), "owner_focus": copy.deepcopy(product.get("owner_focus") or {"tickers": list(owner_focus_tickers()), "is_portfolio_holdings": False}), "high_priority_review": copy.deepcopy(product["high_priority_full_universe_review_set"]), "deterministic_cohorts": copy.deepcopy(product["research_cohorts"]), "entry_relevant_90_count": product["aggregate_validation"]["entry_relevant_90_count"]},
-        "ticker_research_contexts": {
-            ticker: {**copy.deepcopy(cards[ticker]), **({"financial_analysis": _delivery_financial_context(financial_context, ticker)} if financial_context is not None else {})}
-            for ticker in useful_tickers
-        },
-        "portfolio_risk": copy.deepcopy(operation.get("portfolio_risk") or {"status": "NO_EXPLICIT_PORTFOLIO_SUPPLIED", "is_actionable": False}),
-        "lineage": {"input_artifacts": copy.deepcopy(manifest["input_artifacts"]), "output_artifacts": copy.deepcopy(manifest["outputs"]), "session_coherence": copy.deepcopy(manifest["session_coherence"])},
-        "what_to_verify_next": copy.deepcopy(product["what_to_verify_next"]),
-    }
-    if integrated_overlay is not None:
-        primary["integrated_decision_overlay_v1"] = {
-            key: copy.deepcopy(value)
-            for key, value in integrated_overlay.items()
-            if key != "records"
+    reuse_scope = _active_delivery_reuse_scope()
+    can_reuse = (
+        reuse_scope is not None
+        and opportunity_comparison_request is None
+        and not include_thesis_discovery
+    )
+    cache_key = (
+        _primary_reuse_key(
+            session=session,
+            product=product,
+            manifest=manifest,
+            operation=operation,
+            inputs=inputs,
+            integrated_decision=integrated_decision,
+            financial_context=financial_context,
+            universe_count=len(universe),
+        )
+        if can_reuse else None
+    )
+    primary = None
+    if can_reuse and reuse_scope.entry is not None and reuse_scope.entry.cache_key == cache_key:
+        entry = reuse_scope.entry
+        if _consistency_labels_enabled(session):
+            product = {**product, "research_cohorts": entry.research_cohorts}
+        scope = entry.scope
+        product = {**product, "detailed_research_cards": entry.transformed_cards}
+        operation = {**operation, "product": product}
+        volatile: dict[str, Any] = {
+            "operation_identity": manifest["operation_identity"],
+            "lineage": {
+                "input_artifacts": copy.deepcopy(manifest["input_artifacts"]),
+                "output_artifacts": copy.deepcopy(manifest["outputs"]),
+                "session_coherence": copy.deepcopy(manifest["session_coherence"]),
+            },
         }
-        # Existing Product V2 contexts retain their original keys.  The rich
-        # surface is deliberately additive and versioned on each available card.
-        for ticker in list(primary["ticker_research_contexts"]):
-            record = (integrated_overlay["records"] or {}).get(ticker)
-            context = reconcile_card_peer_valuation(primary["ticker_research_contexts"][ticker], record)
-            context["integrated_decision_v1"] = copy.deepcopy(record)
-            primary["ticker_research_contexts"][ticker] = context
-    if opportunity_comparison_request is not None:
-        from current_evidence_bound_scenario import bind_integrated_scenarios
-        from stocklookup_core.research.evidence_aware_candidate_comparison import build_integrated_comparison
-        if integrated_decision is None:
-            raise ValueError("SELECTED_COMPARISON_REQUIRES_VERIFIED_INTEGRATED_DECISION")
-        primary["selected_opportunity_comparison"] = project_opportunity_comparison_for_ai_delivery(
-            build_integrated_comparison(opportunity_comparison_request, integrated_decision=integrated_decision,
-                                        bind_scenarios=bind_integrated_scenarios))
-    if include_thesis_discovery:
-        from current_evidence_bound_scenario import bind_integrated_scenarios
-        from stocklookup_core.research.evidence_aware_candidate_comparison import build_thesis_discovery, verified_thesis_discovery
-        if integrated_decision is None:
-            raise ValueError("THESIS_DISCOVERY_REQUIRES_VERIFIED_INTEGRATED_DECISION")
-        primary["thesis_opportunity_discovery"] = verified_thesis_discovery(
-            build_thesis_discovery(integrated_decision=integrated_decision, bind_scenarios=bind_integrated_scenarios))
-    _attach_pe_ttm_context(primary, operation, surface="PRIVATE_AI_HANDOFF")
-    primary_bytes = (_canon(primary) + "\n").encode("utf-8")
+        if integrated_overlay is not None:
+            volatile["integrated_decision_overlay_v1"] = {
+                key: copy.deepcopy(value)
+                for key, value in integrated_overlay.items()
+                if key != "records"
+            }
+        primary_bytes = _assemble_primary_from_reuse(entry, volatile)
+        reuse_scope.hits += 1
+        if retain_delivery_companions:
+            reuse_scope.clear()
+    else:
+        if _consistency_labels_enabled(session):
+            product = {**product, "research_cohorts": _discovery_cohorts_with_veto(
+                product.get("research_cohorts") or {}, integrated_decision)}
+        scope = _analysis_scope(product, full_universe_record_count=len(universe))
+        # A presentation copy only: immutable producer records/identities are untouched.
+        product = {**product, "detailed_research_cards": {
+            ticker: financial_research_card(card, _records(inputs.get("fundamental")).get(ticker),
+                ((integrated_decision or {}).get("records") or {}).get(ticker),
+                cutoff=(inputs.get("fundamental") or {}).get("session_cutoff"))
+            for ticker, card in cards.items()}}
+        operation = {**operation, "product": product}
+        cards = product["detailed_research_cards"]
+        financial_summary = None
+        financial_index = None
+        if financial_context is not None:
+            financial_summary = copy.deepcopy(financial_context.get("financial_analysis_market_summary"))
+            financial_index = copy.deepcopy(financial_context.get("financial_analysis_ticker_index"))
+        primary = {
+            "schema_version": AI_CONTRACT,
+            "artifact_role": PRIMARY_HUMAN_REVIEW_ROLE,
+            "session": session,
+            "operation_identity": manifest["operation_identity"],
+            "product_identity": product["artifact_identity"],
+            "producer_head": manifest["producer_head"],
+            "consumer_compatible_contract_version": "current_daily_decision_research_contract/v1",
+            "authority_boundary": boundary,
+            "recommended_ai_inputs": routing,
+            "analysis_scope": scope,
+            "entry_action_is_research_label_not_execution_instruction": True,
+            "is_actionable": False,
+            "no_alphabetical_sampling": True,
+            "market": {"summary": copy.deepcopy(product["market_brief"]), "macro": copy.deepcopy(product.get("macro_context")), "macro_presentation_context": copy.deepcopy(operation.get("macro_presentation_context")), "flow_coverage": copy.deepcopy((manifest.get("coverage_summary") or {}).get("market_flow_positioning")), "limitations": copy.deepcopy(manifest["warnings"])},
+            "source_freshness_matrix": copy.deepcopy(operation.get("source_freshness_matrix")),
+            **({"macro_market_regime_context": copy.deepcopy(product["macro_market_regime_context"]), "canonical_decision_packet_identity": product.get("canonical_decision_packet_identity")} if product.get("macro_market_regime_context") is not None else {}),
+            **({"market_close_intelligence": copy.deepcopy(product["market_close_intelligence"])} if product.get("market_close_intelligence") is not None else {}),
+            "financial_analysis": {"market_summary": financial_summary, "ticker_index": financial_index,
+                                   "source_context_identity": (financial_context or {}).get("source_context_identity")},
+            "owner_focus_research_contexts": _owner_focus_contexts(product, integrated_overlay),
+            "research_cohorts": {"watchlist": copy.deepcopy(product["watchlist"]), "owner_focus": copy.deepcopy(product.get("owner_focus") or {"tickers": list(owner_focus_tickers()), "is_portfolio_holdings": False}), "high_priority_review": copy.deepcopy(product["high_priority_full_universe_review_set"]), "deterministic_cohorts": copy.deepcopy(product["research_cohorts"]), "entry_relevant_90_count": product["aggregate_validation"]["entry_relevant_90_count"]},
+            "ticker_research_contexts": {
+                ticker: {**copy.deepcopy(cards[ticker]), **({"financial_analysis": _delivery_financial_context(financial_context, ticker)} if financial_context is not None else {})}
+                for ticker in useful_tickers
+            },
+            "portfolio_risk": copy.deepcopy(operation.get("portfolio_risk") or {"status": "NO_EXPLICIT_PORTFOLIO_SUPPLIED", "is_actionable": False}),
+            "lineage": {"input_artifacts": copy.deepcopy(manifest["input_artifacts"]), "output_artifacts": copy.deepcopy(manifest["outputs"]), "session_coherence": copy.deepcopy(manifest["session_coherence"])},
+            "what_to_verify_next": copy.deepcopy(product["what_to_verify_next"]),
+        }
+        if integrated_overlay is not None:
+            primary["integrated_decision_overlay_v1"] = {
+                key: copy.deepcopy(value)
+                for key, value in integrated_overlay.items()
+                if key != "records"
+            }
+            # Existing Product V2 contexts retain their original keys.  The rich
+            # surface is deliberately additive and versioned on each available card.
+            for ticker in list(primary["ticker_research_contexts"]):
+                record = (integrated_overlay["records"] or {}).get(ticker)
+                context = reconcile_card_peer_valuation(primary["ticker_research_contexts"][ticker], record)
+                context["integrated_decision_v1"] = copy.deepcopy(record)
+                primary["ticker_research_contexts"][ticker] = context
+        if opportunity_comparison_request is not None:
+            from current_evidence_bound_scenario import bind_integrated_scenarios
+            from stocklookup_core.research.evidence_aware_candidate_comparison import build_integrated_comparison
+            if integrated_decision is None:
+                raise ValueError("SELECTED_COMPARISON_REQUIRES_VERIFIED_INTEGRATED_DECISION")
+            primary["selected_opportunity_comparison"] = project_opportunity_comparison_for_ai_delivery(
+                build_integrated_comparison(opportunity_comparison_request, integrated_decision=integrated_decision,
+                                            bind_scenarios=bind_integrated_scenarios))
+        if include_thesis_discovery:
+            from current_evidence_bound_scenario import bind_integrated_scenarios
+            from stocklookup_core.research.evidence_aware_candidate_comparison import build_thesis_discovery, verified_thesis_discovery
+            if integrated_decision is None:
+                raise ValueError("THESIS_DISCOVERY_REQUIRES_VERIFIED_INTEGRATED_DECISION")
+            primary["thesis_opportunity_discovery"] = verified_thesis_discovery(
+                build_thesis_discovery(integrated_decision=integrated_decision, bind_scenarios=bind_integrated_scenarios))
+        _attach_pe_ttm_context(primary, operation, surface="PRIVATE_AI_HANDOFF")
+        if can_reuse and not retain_delivery_companions:
+            primary_bytes, spool, index = _serialize_primary_and_capture_invariant(primary)
+            reuse_scope.clear()
+            reuse_scope.entry = _DeliveryPrimaryReuseEntry(
+                cache_key=cache_key,
+                spool=spool,
+                index=index,
+                transformed_cards=cards,
+                research_cohorts=product.get("research_cohorts"),
+                scope=scope,
+            )
+            reuse_scope.stores += 1
+        else:
+            primary_bytes = (_canon(primary) + "\n").encode("utf-8")
     # Preseal consumes only this bundle. Do not construct and discard its full-universe
     # companion or Dashboard projection beside the caller-owned IID.
     if not retain_delivery_companions:
