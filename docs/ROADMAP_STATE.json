@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 463,
+    "revision": 466,
     "history": [
       {
         "operation": "INIT",
@@ -12820,6 +12820,36 @@
         "agent": "Claude",
         "observed_head": "08bbbf9b22b002ca84f3201011805b46ea721e13",
         "revision": 463
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1A_DAILY_LEAN_20261205",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end; HL splits 1-A to keep E4 digest stable before Phase 0 live acceptance (1-A superseded by 1-A.1 now and 1-A.2 later; branch feat/phase1a-daily-lean-20261205 preserved)",
+        "agent": "Claude",
+        "observed_head": "91ff7559ebecb3c50a53c0e7b5d35ad6fbab31cb",
+        "revision": 464
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_PHASE1A1_LEAN_DAILY_20261205",
+        "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end; HL splits 1-A to keep E4 digest stable before Phase 0 live acceptance",
+        "agent": "Claude",
+        "observed_head": "91ff7559ebecb3c50a53c0e7b5d35ad6fbab31cb",
+        "revision": 465
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1A1_LEAN_DAILY_20261205",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end; HL splits 1-A to keep E4 digest stable before Phase 0 live acceptance",
+        "agent": "Claude",
+        "observed_head": "91ff7559ebecb3c50a53c0e7b5d35ad6fbab31cb",
+        "revision": 466
       }
     ],
     "lanes": [
@@ -23980,7 +24010,7 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "ACTIVE",
+        "state": "ABANDONED",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -23996,6 +24026,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "OWNER HL DIRECTIVE 2026-12-05: Antigravity implementing (brief PHASE1A_BRIEF_ANTIGRAVITY.md)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1A_DAILY_LEAN_20261205",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end; HL splits 1-A to keep E4 digest stable before Phase 0 live acceptance (1-A superseded by 1-A.1 now and 1-A.2 later; branch feat/phase1a-daily-lean-20261205 preserved)"
           }
         ]
       },
@@ -24113,6 +24151,67 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "OWNER HL DIRECTIVE 2026-12-05 (follow-up): Owner granted full authority to set up and use Codex; Phase 1 Valuation B/pypdf cross-session cache delegated to Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch. Codex implementing (brief PHASE1C_BRIEF_CODEX.md)."
+          }
+        ]
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_PHASE1A1_LEAN_DAILY_20261205",
+        "responsible_agent": "Claude",
+        "branch": "feat/phase1a1-lean-daily-20261205",
+        "worktree": "C:/Projects/StockLookup/worktrees/phase1a1-integration-20261205",
+        "base_sha": "f6124ba01e18718c2af51c3dce3d95d584b779cc",
+        "domain": "phase1a1-lean-daily",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "ai_research_session_delivery.py",
+          "daily_producer_pipeline.py",
+          "stocklookup_core/acquisition/immutable_delivery.py",
+          "owner_daily_progress.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/_capacity_receipt_chain.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "docs/internal/PHASE1A_DAILY_LEAN_20261205.md",
+          "tests/test_phase1a_daily_lean.py",
+          "tests/test_lean_daily_source_transition.py",
+          "tests/fixtures/phase1a1_lean_daily_v1_sources/"
+        ],
+        "shared_paths": [
+          "ai_research_session_delivery.py",
+          "daily_producer_pipeline.py",
+          "stocklookup_core/acquisition/immutable_delivery.py",
+          "owner_daily_progress.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/_capacity_receipt_chain.py",
+          "tests/test_owner_daily_host_preflight.py"
+        ],
+        "lease_note": "Owner 2026-12-05 HL directive Phase 1-A Lean Daily, split by HL: 1-A.1 = CP5 delivery reuse, retain_alias single hash, DAILY_CHILD Job telemetry (Antigravity implementation, HL integration) with standard capacity successor phase1a1_lean_daily_corrective. CP2 in-process (E4 source daily_session_level2_package.py) deferred to 1-A.2 after Phase 0 LIVE_ACCEPTED.",
+        "dependencies": [
+          "STOCKLOOKUP_PHASE0D_VALUATION_CONTEXT_DEDUP_20261205"
+        ],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-daily-lean-regressions",
+          "byte-identical-outputs-replay",
+          "capacity-transition-exact-no-e4-change",
+          "full-hermetic-suite"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end; HL splits 1-A to keep E4 digest stable before Phase 0 live acceptance",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1A1_LEAN_DAILY_20261205",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end; HL splits 1-A to keep E4 digest stable before Phase 0 live acceptance"
           }
         ]
       }
