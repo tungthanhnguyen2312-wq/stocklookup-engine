@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 469,
+    "revision": 470,
     "history": [
       {
         "operation": "INIT",
@@ -12934,6 +12934,65 @@
         "agent": "Claude",
         "observed_head": "60d044a493927ee3f3b980b8656ac668c80df24c",
         "revision": 469
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "STOCKLOOKUP_PHASE1C_FINANCIAL_PARSE_CACHE_20261205",
+        "expected_revision": 469,
+        "coordinator_head": "8ea618a0278a402390758aaeaa7009f8746b4411",
+        "lane_head": "3e833673484789a06d3e4dbd1b8fbdbe5dbb5857",
+        "before": {
+          "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+          "allowed_paths": [
+            "canonical_daily_financial_v2_materialization.py",
+            "stocklookup_core/evidence/official_document_qualification.py",
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/document_parse_cache.py",
+            "docs/internal/PHASE1C_FINANCIAL_PARSE_CACHE_20261205.md",
+            "tests/test_document_parse_cache.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_canonical_daily_financial_v2_materialization.py",
+            "tests/test_official_document_qualification.py"
+          ],
+          "shared_paths": [
+            "canonical_daily_financial_v2_materialization.py",
+            "stocklookup_core/evidence/official_document_qualification.py",
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/document_parse_cache.py"
+          ]
+        },
+        "after": {
+          "base_sha": "589ec83697dcd68ca91ef59861217dc99948c474",
+          "allowed_paths": [
+            "canonical_daily_financial_v2_materialization.py",
+            "stocklookup_core/evidence/official_document_qualification.py",
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/document_parse_cache.py",
+            "docs/internal/PHASE1C_FINANCIAL_PARSE_CACHE_20261205.md",
+            "tests/test_document_parse_cache.py",
+            "tests/test_dual_reader_transcription.py",
+            "tests/test_canonical_daily_financial_v2_materialization.py",
+            "tests/test_official_document_qualification.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/test_financial_parse_cache_source_transition.py",
+            "tests/fixtures/phase1c_financial_parse_cache_v1_sources/"
+          ],
+          "shared_paths": [
+            "canonical_daily_financial_v2_materialization.py",
+            "stocklookup_core/evidence/official_document_qualification.py",
+            "stocklookup_core/evidence/dual_reader_transcription.py",
+            "stocklookup_core/evidence/document_parse_cache.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_owner_daily_host_preflight.py"
+          ]
+        },
+        "owner_note": "Owner directive 2026-12-05: HL integrates Phase 1-C with its standard capacity successor; lane rebased on released main 589ec836",
+        "agent": "Claude",
+        "observed_head": "8ea618a0278a402390758aaeaa7009f8746b4411",
+        "revision": 470
       }
     ],
     "lanes": [
@@ -24189,7 +24248,7 @@
         "responsible_agent": "Claude",
         "branch": "feat/phase1c-financial-cache-20261205",
         "worktree": "C:/Projects/StockLookup/worktrees/phase1c-financial-cache-20261205",
-        "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+        "base_sha": "589ec83697dcd68ca91ef59861217dc99948c474",
         "domain": "phase1c-financial-parse-cache",
         "mode": "IMPLEMENTATION",
         "allowed_paths": [
@@ -24201,13 +24260,21 @@
           "tests/test_document_parse_cache.py",
           "tests/test_dual_reader_transcription.py",
           "tests/test_canonical_daily_financial_v2_materialization.py",
-          "tests/test_official_document_qualification.py"
+          "tests/test_official_document_qualification.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/_capacity_receipt_chain.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tests/test_financial_parse_cache_source_transition.py",
+          "tests/fixtures/phase1c_financial_parse_cache_v1_sources/"
         ],
         "shared_paths": [
           "canonical_daily_financial_v2_materialization.py",
           "stocklookup_core/evidence/official_document_qualification.py",
           "stocklookup_core/evidence/dual_reader_transcription.py",
-          "stocklookup_core/evidence/document_parse_cache.py"
+          "stocklookup_core/evidence/document_parse_cache.py",
+          "config/owner_daily_capacity_qualification.json",
+          "tests/_capacity_receipt_chain.py",
+          "tests/test_owner_daily_host_preflight.py"
         ],
         "lease_note": "Owner 2026-12-05 HL directive Phase 1 item 'cache pypdf/Valuation B': measure, then reuse PIT-safe per-document parse results (pure function of document bytes + parser version) across sessions; per-session admission/knowledge-time filtering unchanged; outputs byte-identical. Implementation delegated to Codex under the Claude integration lease. Capacity receipt/docs stay with the HL.",
         "dependencies": [],
@@ -24235,6 +24302,60 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "OWNER HL DIRECTIVE 2026-12-05 (follow-up): Owner granted full authority to set up and use Codex; Phase 1 Valuation B/pypdf cross-session cache delegated to Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch. Codex implementing (brief PHASE1C_BRIEF_CODEX.md)."
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+              "allowed_paths": [
+                "canonical_daily_financial_v2_materialization.py",
+                "stocklookup_core/evidence/official_document_qualification.py",
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/document_parse_cache.py",
+                "docs/internal/PHASE1C_FINANCIAL_PARSE_CACHE_20261205.md",
+                "tests/test_document_parse_cache.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_canonical_daily_financial_v2_materialization.py",
+                "tests/test_official_document_qualification.py"
+              ],
+              "shared_paths": [
+                "canonical_daily_financial_v2_materialization.py",
+                "stocklookup_core/evidence/official_document_qualification.py",
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/document_parse_cache.py"
+              ]
+            },
+            "after": {
+              "base_sha": "589ec83697dcd68ca91ef59861217dc99948c474",
+              "allowed_paths": [
+                "canonical_daily_financial_v2_materialization.py",
+                "stocklookup_core/evidence/official_document_qualification.py",
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/document_parse_cache.py",
+                "docs/internal/PHASE1C_FINANCIAL_PARSE_CACHE_20261205.md",
+                "tests/test_document_parse_cache.py",
+                "tests/test_dual_reader_transcription.py",
+                "tests/test_canonical_daily_financial_v2_materialization.py",
+                "tests/test_official_document_qualification.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/test_financial_parse_cache_source_transition.py",
+                "tests/fixtures/phase1c_financial_parse_cache_v1_sources/"
+              ],
+              "shared_paths": [
+                "canonical_daily_financial_v2_materialization.py",
+                "stocklookup_core/evidence/official_document_qualification.py",
+                "stocklookup_core/evidence/dual_reader_transcription.py",
+                "stocklookup_core/evidence/document_parse_cache.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_owner_daily_host_preflight.py"
+              ]
+            },
+            "coordinator_head": "8ea618a0278a402390758aaeaa7009f8746b4411",
+            "lane_head": "3e833673484789a06d3e4dbd1b8fbdbe5dbb5857",
+            "owner_note": "Owner directive 2026-12-05: HL integrates Phase 1-C with its standard capacity successor; lane rebased on released main 589ec836"
           }
         ]
       },
