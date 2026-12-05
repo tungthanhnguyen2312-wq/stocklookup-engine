@@ -229,8 +229,46 @@ class PROCESS_MEMORY_COUNTERS_EX(ctypes.Structure):
     ]
 
 
+class _JOBOBJECT_IO_COUNTERS(ctypes.Structure):
+    _fields_ = [
+        ("ReadOperationCount", ctypes.c_ulonglong),
+        ("WriteOperationCount", ctypes.c_ulonglong),
+        ("OtherOperationCount", ctypes.c_ulonglong),
+        ("ReadTransferCount", ctypes.c_ulonglong),
+        ("WriteTransferCount", ctypes.c_ulonglong),
+        ("OtherTransferCount", ctypes.c_ulonglong),
+    ]
+
+
+class _JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
+    _fields_ = [
+        ("PerProcessUserTimeLimit", ctypes.c_longlong),
+        ("PerJobUserTimeLimit", ctypes.c_longlong),
+        ("LimitFlags", ctypes.c_ulong),
+        ("MinimumWorkingSetSize", ctypes.c_size_t),
+        ("MaximumWorkingSetSize", ctypes.c_size_t),
+        ("ActiveProcessLimit", ctypes.c_ulong),
+        ("Affinity", ctypes.c_size_t),
+        ("PriorityClass", ctypes.c_ulong),
+        ("SchedulingClass", ctypes.c_ulong),
+    ]
+
+
+class _JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
+    _fields_ = [
+        ("BasicLimitInformation", _JOBOBJECT_BASIC_LIMIT_INFORMATION),
+        ("IoInfo", _JOBOBJECT_IO_COUNTERS),
+        ("ProcessMemoryLimit", ctypes.c_size_t),
+        ("JobMemoryLimit", ctypes.c_size_t),
+        ("PeakProcessMemoryUsed", ctypes.c_size_t),
+        ("PeakJobMemoryUsed", ctypes.c_size_t),
+    ]
+
+
 _WINDOWS_APIS: tuple[Any, Any] | None = None
 _WINDOWS_API_UNAVAILABLE = False
+_WINDOWS_JOB_API: Any | None = None
+_WINDOWS_JOB_API_UNAVAILABLE = False
 
 
 def _windows_apis() -> tuple[Any, Any] | None:
@@ -262,28 +300,79 @@ def _windows_apis() -> tuple[Any, Any] | None:
     return _WINDOWS_APIS
 
 
-def _memory_for_pid(pid: int) -> tuple[int | None, int | None]:
-    """Return current and OS-reported peak working set for one process, if observable."""
+def _windows_job_api() -> Any | None:
+    """Load Windows Job Object query bindings once; non-Windows hosts return None."""
+    global _WINDOWS_JOB_API, _WINDOWS_JOB_API_UNAVAILABLE
+    if os.name != "nt" or _WINDOWS_JOB_API_UNAVAILABLE:
+        return None
+    if _WINDOWS_JOB_API is None:
+        try:
+            kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel32.GetCurrentProcess.argtypes = []
+            kernel32.GetCurrentProcess.restype = ctypes.c_void_p
+            kernel32.IsProcessInJob.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(ctypes.c_int)]
+            kernel32.IsProcessInJob.restype = ctypes.c_int
+            kernel32.QueryInformationJobObject.argtypes = [
+                ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p, ctypes.c_ulong, ctypes.POINTER(ctypes.c_ulong),
+            ]
+            kernel32.QueryInformationJobObject.restype = ctypes.c_int
+            _WINDOWS_JOB_API = kernel32
+        except Exception:
+            _WINDOWS_JOB_API_UNAVAILABLE = True
+            return None
+    return _WINDOWS_JOB_API
+
+
+def _process_memory_counters(pid: int) -> tuple[int | None, int | None, int | None, int | None]:
+    """Return (rss, peak_rss, private_bytes, peak_private_bytes) for one process, if observable."""
     apis = _windows_apis()
     if apis is None:
-        return None, None
+        return None, None, None, None
     kernel32, psapi = apis
     try:
         is_current = pid == os.getpid()
         handle = kernel32.GetCurrentProcess() if is_current else kernel32.OpenProcess(0x1000 | 0x0010, False, pid)
         if not handle:
-            return None, None
+            return None, None, None, None
         try:
             counters = PROCESS_MEMORY_COUNTERS_EX()
             counters.cb = ctypes.sizeof(counters)
             if not psapi.GetProcessMemoryInfo(handle, ctypes.byref(counters), counters.cb):
-                return None, None
-            return int(counters.WorkingSetSize), int(counters.PeakWorkingSetSize)
+                return None, None, None, None
+            private_now = int(counters.PrivateUsage)
+            peak_private = max(int(counters.PeakPagefileUsage), private_now)
+            return int(counters.WorkingSetSize), int(counters.PeakWorkingSetSize), private_now, peak_private
         finally:
             if not is_current:
                 kernel32.CloseHandle(handle)
     except Exception:
-        return None, None
+        return None, None, None, None
+
+
+def _memory_for_pid(pid: int) -> tuple[int | None, int | None]:
+    """Return current and OS-reported peak working set for one process, if observable."""
+    rss, peak, _, _ = _process_memory_counters(pid)
+    return rss, peak
+
+
+def _current_job_peak_committed_bytes() -> int | None:
+    """Return Windows Job Object PeakJobMemoryUsed for the calling process's immediate job, or None."""
+    kernel32 = _windows_job_api()
+    if kernel32 is None:
+        return None
+    try:
+        in_job = ctypes.c_int(0)
+        if not kernel32.IsProcessInJob(kernel32.GetCurrentProcess(), None, ctypes.byref(in_job)) or not in_job.value:
+            return None
+        info = _JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+        returned = ctypes.c_ulong(0)
+        if not kernel32.QueryInformationJobObject(None, 9, ctypes.byref(info), ctypes.sizeof(info), ctypes.byref(returned)):
+            return None
+        if returned.value == 0:
+            return None
+        return int(info.PeakJobMemoryUsed)
+    except Exception:
+        return None
 
 
 def _path_size(paths: tuple[Path, ...]) -> int | None:
@@ -409,12 +498,15 @@ class ResourceSampler:
                 disk_free = int(shutil.disk_usage(self.disk_path).free)
             except Exception:
                 disk_free = None
-        rss, peak = _memory_for_pid(os.getpid())
+        rss, peak, _private_now, peak_private = _process_memory_counters(os.getpid())
+        peak_job = _current_job_peak_committed_bytes()
         return {
             "rss_bytes": rss,
             "peak_rss_bytes": peak,
             "child_rss_bytes": None,
             "recursive_child_tree_rss_bytes": None,
+            "peak_job_committed_bytes": peak_job,
+            "peak_process_private_bytes": peak_private,
             "disk_free_bytes": disk_free,
             "run_output_bytes": self.run_output_bytes,
         }
@@ -462,6 +554,8 @@ class OwnerDailyProgress:
         self.writer_role = writer_role
         self.event_count = 0
         self.peak_observed_single_process_rss_bytes: int | None = None
+        self.peak_job_committed_bytes: int | None = None
+        self.peak_process_private_bytes: int | None = None
         self.maximum_run_output_bytes: int | None = None
         self.final_disk_free_bytes: int | None = None
         self.degraded_reasons: list[str] = []
@@ -562,15 +656,28 @@ class OwnerDailyProgress:
 
     def _record_resources(self, resources: Mapping[str, int | None]) -> None:
         peak = resources.get("peak_rss_bytes") or resources.get("rss_bytes")
-        if isinstance(peak, int):
+        if isinstance(peak, int) and not isinstance(peak, bool):
             self.peak_observed_single_process_rss_bytes = max(
                 self.peak_observed_single_process_rss_bytes or peak, peak,
             )
+        if self.writer_role == "DAILY_CHILD":
+            job_peak = resources.get("peak_job_committed_bytes")
+            if isinstance(job_peak, int) and not isinstance(job_peak, bool):
+                self.peak_job_committed_bytes = max(
+                    self.peak_job_committed_bytes if self.peak_job_committed_bytes is not None else job_peak,
+                    job_peak,
+                )
+            private_peak = resources.get("peak_process_private_bytes")
+            if isinstance(private_peak, int) and not isinstance(private_peak, bool):
+                self.peak_process_private_bytes = max(
+                    self.peak_process_private_bytes if self.peak_process_private_bytes is not None else private_peak,
+                    private_peak,
+                )
         output = resources.get("run_output_bytes")
-        if isinstance(output, int):
+        if isinstance(output, int) and not isinstance(output, bool):
             self.maximum_run_output_bytes = max(self.maximum_run_output_bytes or output, output)
         disk = resources.get("disk_free_bytes")
-        if isinstance(disk, int):
+        if isinstance(disk, int) and not isinstance(disk, bool):
             self.final_disk_free_bytes = disk
 
     def _resources(self, now: float, *, force: bool = False, size_outputs: bool = False) -> dict[str, int | None]:
@@ -816,6 +923,8 @@ class OwnerDailyProgress:
                 "child_rss_bytes": None,
                 "recursive_child_tree_rss_bytes": None,
                 "peak_rss_bytes": self.peak_observed_single_process_rss_bytes,
+                "peak_job_committed_bytes": self.peak_job_committed_bytes if self.writer_role == "DAILY_CHILD" else None,
+                "peak_process_private_bytes": self.peak_process_private_bytes if self.writer_role == "DAILY_CHILD" else None,
                 "downloaded_bytes": downloaded_bytes,
                 "downloaded_bytes_reason": downloaded_bytes_reason,
                 "written_bytes": written_bytes,
@@ -879,15 +988,28 @@ class OwnerDailyProgress:
 
     def _ingest_event_summary(self, event: Mapping[str, Any]) -> None:
         peak = event.get("peak_rss_bytes")
-        if isinstance(peak, int):
+        if isinstance(peak, int) and not isinstance(peak, bool):
             self.peak_observed_single_process_rss_bytes = max(
                 self.peak_observed_single_process_rss_bytes or peak, peak,
             )
+        if event.get("writer_role") == "DAILY_CHILD":
+            job_peak = event.get("peak_job_committed_bytes")
+            if isinstance(job_peak, int) and not isinstance(job_peak, bool):
+                self.peak_job_committed_bytes = max(
+                    self.peak_job_committed_bytes if self.peak_job_committed_bytes is not None else job_peak,
+                    job_peak,
+                )
+            private_peak = event.get("peak_process_private_bytes")
+            if isinstance(private_peak, int) and not isinstance(private_peak, bool):
+                self.peak_process_private_bytes = max(
+                    self.peak_process_private_bytes if self.peak_process_private_bytes is not None else private_peak,
+                    private_peak,
+                )
         output = event.get("run_output_bytes")
-        if isinstance(output, int):
+        if isinstance(output, int) and not isinstance(output, bool):
             self.maximum_run_output_bytes = max(self.maximum_run_output_bytes or output, output)
         disk = event.get("disk_free_bytes")
-        if isinstance(disk, int):
+        if isinstance(disk, int) and not isinstance(disk, bool):
             self.final_disk_free_bytes = disk
 
     def summary(self) -> dict[str, Any]:
@@ -929,6 +1051,8 @@ class OwnerDailyProgress:
             "progress_path": str(self.progress_path) if self.progress_path is not None else None,
             "elapsed_seconds": round(elapsed, 3),
             "peak_observed_single_process_rss_bytes": self.peak_observed_single_process_rss_bytes,
+            "peak_job_committed_bytes": self.peak_job_committed_bytes,
+            "peak_process_private_bytes": self.peak_process_private_bytes,
             "recursive_child_tree_rss_bytes": None,
             "maximum_run_output_bytes": self.maximum_run_output_bytes,
             "final_disk_free_bytes": self.final_disk_free_bytes,
