@@ -21,6 +21,12 @@ STANDARD_SUCCESSORS = (
 )
 
 
+def standard_added_paths(receipt) -> set:
+    """Source paths added by standard successors (absent from every older surface)."""
+    return {path for name in STANDARD_SUCCESSORS
+            for path in (receipt.get(name) or {}).get("added_source_paths", [])}
+
+
 def receipt_bytes(receipt) -> bytes:
     return (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode()
 

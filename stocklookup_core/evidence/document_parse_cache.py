@@ -41,21 +41,6 @@ def extraction_code_identity() -> str:
     return _sha256(Path(__file__).read_bytes())
 
 
-def resolve_cache_root() -> Path | None:
-    """Resolve beneath the existing mutable runtime role, never a sealed session."""
-    from runtime_paths import RUNTIME_ROOT_ENV, workspace_profile
-
-    profile = workspace_profile()
-    if profile:
-        runtime = Path(profile["paths"]["runtime"])
-    else:
-        configured = os.environ.get(RUNTIME_ROOT_ENV, "").strip()
-        if not configured:
-            return None
-        runtime = Path(configured).expanduser().resolve()
-    return runtime / "evidence-cache" / CACHE_DIRECTORY
-
-
 def build_cache_key(*, document_sha256: str, parser_version: str,
                     extraction_identity: str, relevant_config_digest: str) -> str:
     inputs = {

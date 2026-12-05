@@ -32,7 +32,7 @@
     "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
     "candle_scan.py": "98a5dff289e1a199fb7e3279d13d2e5684089da372ae5bea7103cd3ed8eb1844",
     "canonical_current_product_projections.py": "8b3a002412898da37a513cb0abb282330862bac6d01b2587ef8878b2b0377572",
-    "canonical_daily_financial_v2_materialization.py": "81b34e050ee7e8ee629418940cc511fc777e5e5ab3edd2faed8d656eb49b5c9d",
+    "canonical_daily_financial_v2_materialization.py": "9d9106a6fafb0efc10c149c7b40ae3683009c22422e727e93c022cb1087cd2ee",
     "canonical_daily_operation.py": "c27cdf0cd3e35f7eaaa878154b814db397bac9f147b5ee04f3f0b522b10b7f59",
     "canonical_dashboard_runtime_release.py": "f33b06a6b7365028ce7574d5f8db974c09955b8924994e3c42a67e58069b864d",
     "canonical_fact_store.py": "786abad14d8cce997367322507549cae8c2a843ec86ed8c92e9d3fa2d5c17cf4",
@@ -1348,7 +1348,7 @@
     "config/official_financial_issuers/r0003.json": "7225337b11004bc42970b32df846fa1b06db98f9cbfd4a2c09d6d6674b0187ed",
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
-    "stocklookup_core/evidence/document_parse_cache.py": "c9d253232d6bd1cb93e3e3786cc22bb7c8a58848774b0ba2bb16885116f9abb5"
+    "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -3791,11 +3791,11 @@
       "stocklookup_core/evidence/official_document_qualification.py": "c607b0625a619fb878717571c4a09e532e2879c3f99453890a5623e9d4956712"
     },
     "active_source_sha256_lf": {
-      "canonical_daily_financial_v2_materialization.py": "81b34e050ee7e8ee629418940cc511fc777e5e5ab3edd2faed8d656eb49b5c9d",
+      "canonical_daily_financial_v2_materialization.py": "9d9106a6fafb0efc10c149c7b40ae3683009c22422e727e93c022cb1087cd2ee",
       "stocklookup_core/evidence/official_document_qualification.py": "99d01d089e0392fac3b8604a422fce891184c05969dbc7bca68d7280370c2f36"
     },
     "added_source_sha256_lf": {
-      "stocklookup_core/evidence/document_parse_cache.py": "c9d253232d6bd1cb93e3e3786cc22bb7c8a58848774b0ba2bb16885116f9abb5"
+      "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055"
     },
     "source_archive": "tests/fixtures/phase1c_financial_parse_cache_v1_sources/",
     "new_capacity_measurement": false,

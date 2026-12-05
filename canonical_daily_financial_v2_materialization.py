@@ -45,6 +45,23 @@ class CanonicalFinancialV2MaterializationError(ValueError):
     pass
 
 
+def _document_parse_cache_root() -> Path | None:
+    """Parse cache under the existing mutable runtime role, never a sealed session."""
+    import os
+    from runtime_paths import RUNTIME_ROOT_ENV, workspace_profile
+    from stocklookup_core.evidence.document_parse_cache import CACHE_DIRECTORY
+
+    profile = workspace_profile()
+    if profile:
+        runtime = Path(profile["paths"]["runtime"])
+    else:
+        configured = os.environ.get(RUNTIME_ROOT_ENV, "").strip()
+        if not configured:
+            return None
+        runtime = Path(configured).expanduser().resolve()
+    return runtime / "evidence-cache" / CACHE_DIRECTORY
+
+
 def _load_dual_reader_ttm_research_overlay(*, repo_root: Path, decision_session: str | None,
         product_tickers: Sequence[str], official_financial_facts: Sequence[Mapping[str, Any]] | None,
         evidence_root: Path | None = None, config: Mapping[str, Any] | None = None,
@@ -103,8 +120,7 @@ def _load_dual_reader_ttm_research_overlay(*, repo_root: Path, decision_session:
         if document_parse_cache_enabled:
             try:
                 if document_parse_cache_root is None:
-                    from stocklookup_core.evidence.document_parse_cache import resolve_cache_root
-                    document_parse_cache_root = resolve_cache_root()
+                    document_parse_cache_root = _document_parse_cache_root()
                 config_digest = hashlib.sha256(_canonical(config).encode("utf-8")).hexdigest()
                 cached_pages = load_retained_document_parse_pages(
                     retained, evidence_root=evidence_root, cache_root=document_parse_cache_root,
