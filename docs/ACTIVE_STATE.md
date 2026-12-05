@@ -21,17 +21,17 @@ Owner authorized governed P0 release, controlled Production fast-forward preserv
 See [P0 checkpoint](internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md).
 
 5 December: Owner appointed Claude Head Leader/Integration Owner (`revision 430 -> 431`) for the
-approved Phase 0-4 roadmap. Phase 0 storage survival (lane rev 432): T: grew ~17-20 GiB per Daily
-and the workload preflight blocks below the 140 GiB reserve + 20 GiB writer (160 GiB free), so the
-Daily after 07/12 would have been BLOCKED. The redundant pre-handoff outcome-feedback child (~2.4 GiB,
-~5 min, subset of the post-handoff run) is no longer run, and sealed sessions older than the newest
-two are NTFS-LZNT1 compressed in place after verified handoff (~2.2x, bytes/identity unchanged,
-reversible, no deletion). Compatibility-only capacity successor; no bound repin.
+approved Phase 0-4 roadmap. Phase 0-A: T: grew ~17-20 GiB per Daily against the 160 GiB launch floor;
+the redundant pre-handoff feedback child is no longer run and sealed sessions older than the newest
+two are LZNT1-compressed after verified handoff (bytes/identity unchanged, reversible, no deletion).
 See [Phase 0](internal/PHASE0_STORAGE_SURVIVAL_20261205.md).
 
 
 Phase 0-C: post-handoff feedback after 2026-12-05 publishes immutable row deltas; byte-equal
 v3 view ([details](internal/PHASE0C_FEEDBACK_PUBLICATION_20261205.md)).
+Phase 0-D: per-session valuation-context copies hardlink the identical primary (~1.1 GB less;
+[details](internal/PHASE0D_VALUATION_CONTEXT_DEDUP_20261205.md)). Phase 0 is LIVE_ACCEPTED only on
+the next Owner Daily. Program: [note](internal/PROGRAM_20261205_PHASES.md).
 
 
 2 December: CORE_AI Daily PASS at #317/`4e20c640`; private handoff remote-verified,
@@ -198,6 +198,7 @@ old local/unreleased labels are retained in
 
 ## 7. DEFERRED and next action
 
+Next action: Phase 1 lanes 1-A lean Daily and 1-B private surface ACTIVE under the HL.
 Evidence-dependent PIT/backtest and calibration promotion await qualified inputs and samples.
 The HL decides bounded product work and native sequencing; no automatic successor is implied.
 Complete qualified-proof Decision 2 admission and D3 scoped activation, then measure Current Research

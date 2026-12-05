@@ -1,50 +1,45 @@
 # Stock Lookup — Current Roadmap
 
+## Approved program (Owner, 2026-12-05) — sequencing for every agent
+
+The Owner approved a five-phase program on 2026-12-05
+([program note](internal/PROGRAM_20261205_PHASES.md)). It sets the order of work; the
+capability table under NOW stays the per-capability detail. Lane execution state is native
+(`tools/stocklookup_roadmap.py`, coordinator `ops/integration-coordinator-20261013`); this view
+adds no authority. A phase is COMPLETE only when it is *usable* by the Owner, measured on real
+Owner Dailies, never by PR count. Nothing below grants auto-start authority.
+
+| Phase | Owner-visible outcome | Exit measurement | State (2026-12-05) |
+|---|---|---|---|
+| **0 Operational survival** | Daily keeps running without filling `T:` | 2 real Dailies at ≤ 6 GiB net growth each; `T:` ≥ 150 GiB free; preflight READY at ≥ 1,000 traded tickers or with ≥ 15 % IID margin | 0-A/B/C RELEASED (#322-#324), LIVE_ACCEPTED pending next Owner Daily; 0-D dedup in release. |
+| **1 Lean Daily & AI-independent surface** | Daily lighter; Owner reads the session without opening an AI | Daily ≤ 45 min; Job peak commit ≤ 5 GiB; ≤ 1 GiB net growth/session; private surface current after 10 consecutive Dailies; questions 1–2 answered on it | ACTIVE: 1-A lean Daily; 1-B private surface after every Daily. |
+| **2 Financial data automation** | Correct financial data for the investable universe | Golden benchmark (8 issuers) passes in CI; ≥ 80 % Tier 1 with research P/E TTM, parent P/B, ROE, cash-dividend history; EPS WASO > 0 for the golden set | Prep: golden-benchmark evidence. |
+| **3 Investment decision workbench** | Questions 3–5 answered without AI for Tier 1 | Reverse DCF, own-history P/E–P/B bands, earnings quality, dividend durability, real-position risk on the surface | After Phase 2. |
+| **4 Learning & calibration** | Honest track record | Starts only with ≥ 120 sessions of T+ depth incl. T+60 across regimes; until then compact append-only accumulation | Accumulating. |
+
+Excluded for six months: see the program note.
+
 ## 2 December retained update
 
-This measured update supersedes the older release/coverage snapshot below; its
-27 November table remains dated history. Production is `4e20c640` (completed-session
-commit after #317 `ba6199d6`). Owner Daily PASS / CORE_AI, handoff remote-verified,
-genuine T0 retained. B/D3 and Earnings Quality/Consistency are live: P/E TTM 25/1,683,
-P/B 310 and current-research P/B 626 (separate methods), current-share EPS TTM 24,
-weighted-average EPS TTM 0. POW/NVL's differing TTM windows remain explicit.
-Dashboard was NOT_REQUESTED; last locally observed public session remains 27 November.
-Capture has 31 complete sessions, zero tickers at depth 20, DEPTH_PENDING.
-T+ remains ACTIVE: today's two completed stages do not alone prove governed paired
-warm acceptance. No new governance milestone or successor is opened. The bounded
-HOSE corrective is validated in DEV and awaits separate release authorization.
-[Evidence and limitations](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md).
+Dated history: 2 December CORE_AI Daily PASS at `4e20c640`; research P/E TTM 25/1,683; Dashboard
+NOT_REQUESTED (last public session 27/11); 31 capture sessions DEPTH_PENDING
+([closeout](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md)).
 
 As of **2026-11-29**. Native milestone state is queried through
 `tools/stocklookup_roadmap.py --check --json`. Nothing below grants auto-start authority;
 the HL decides sequencing and records native admission under [AI_RULES](AI_RULES.md).
 Historical completions remain in [HISTORICAL_INDEX](HISTORICAL_INDEX.md).
 
-Measurement basis: HL-provided `STOCKLOOKUP_EXECUTIVE_STATUS_20261128.md` and
-`AUDIT_RAW_PIT_TPLUS_20261128.md` measure the **2026-11-27 Daily**, not a new Daily.
-`DATA_RIGHTS_REVIEW_20261129.md` supplies the per-surface review. The HL's 2026-11-29
-follow-up supplies the later Production/release/activation state below, superseding the
-reports' earlier B-OFF, runner-pending and rights-pending snapshots. Review copies are
-in local `.hl-context/`; these are evidence references, not another authority layer.
+Measurement basis: the 2026-11-27 Daily and the 2026-11-29 rights review (host-local evidence).
 
 ## NOW — finish the analytical product
 
-Production is **40789bde**, **Valuation B ON** for POW/NVL/HAH research P/E TTM (D4).
-Measured P/E coverage on **2026-11-27 remains 0/1,683**; later activation is not a fresh
-coverage measurement. SSI/EVF/PAN Decision 2 runner and admission fixes are released
-(Producer PRs #304, #306); **qualified-proof admission is next**, not already accepted.
-Dashboard truthfulness fix is **live** (Dashboard PR #42).
+Production is `c8890158` (Phase 0-C). Valuation B is ON for POW/NVL/HAH research P/E TTM (D4).
+Rights are per surface: VCI/KBS derived metrics and V-OWNER imports serve local/private research,
+private Consumer and private AI Handoff; the **public Dashboard is status-only**. Vietstock V-AUTO
+stays OFF; Vnstock runtime retired; DNSE primary.
 
-**D3 is being activated**, with surface-specific rights: VCI and KBS derived metrics are
-allowed for local/private research, private Consumer and private AI Handoff; the **public
-Dashboard is status-only**, withholding provider raw and derived values. KBS scope follows
-the HL's bounded decision over the review's UNVERIFIED finding; it is not a licence or a
-general redistribution grant. **Vietstock V-AUTO stays OFF in DEV**; V-OWNER manually downloaded Finance files and
-structured imports support private personal research with attribution, no raw/bulk export
-and no public values. Native release remains pending. Vnstock runtime remains retired; DNSE stays primary.
-
-The table separates completed foundations from partial coverage and blocked uses. Counts
-are the dated measurements above; no completion percentage is inferred.
+The table separates done, partial and blocked uses; counts are dated, no percentage inferred.
 `FIRST_REAL_POST_RELEASE_CAPTURE_ACCEPTANCE` was recorded on October 5, not reopened.
 
 | Capability | Done / measured available | Partial / in progress / blocked (why) | Next measurable result |

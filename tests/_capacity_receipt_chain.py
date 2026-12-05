@@ -1,0 +1,110 @@
+"""Generic peel of standard capacity-receipt successors (Phase 0-D onwards).
+
+A standard successor is the last key of ``config/owner_daily_capacity_qualification.json``
+and carries ``predecessor_corrective``, ``predecessor_receipt_sha256_lf``,
+``prior_source_sha256_lf`` and ``added_source_paths``. Peeling it restores the exact
+predecessor receipt bytes, which the successor's own digest proves. Older tests that bind a
+fixed historical corrective peel every later standard successor first, so a new successor
+does not need another bespoke peel in each of them.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+
+#: Successors that follow the standard schema, oldest first. Append new successors here.
+STANDARD_SUCCESSORS = (
+    "phase0d_valuation_context_dedup_corrective",
+)
+
+
+def receipt_bytes(receipt) -> bytes:
+    return (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode()
+
+
+def peel_one(receipt, name):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop(name)
+    prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
+    for path in corrective["added_source_paths"]:
+        del prior["source_sha256"][path]
+    if hashlib.sha256(receipt_bytes(prior)).hexdigest() != corrective["predecessor_receipt_sha256_lf"]:
+        raise AssertionError(f"CAPACITY_SUCCESSOR_PEEL_MISMATCH:{name}")
+    return prior
+
+
+def peel_standard_successors(receipt, *, keep=()):
+    """Peel standard successors newest first, stopping at any name in ``keep``."""
+    for name in reversed(STANDARD_SUCCESSORS):
+        if name in keep:
+            break
+        if name in receipt:
+            if list(receipt)[-1] != name:
+                raise AssertionError(f"CAPACITY_SUCCESSOR_NOT_LAST:{name}")
+            receipt = peel_one(receipt, name)
+    return receipt
+
+
+def _sha_lf(data: bytes) -> str:
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+_RECEIPTS: dict = {}
+
+
+def _receipt(path):
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return None
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    if key not in _RECEIPTS:
+        _RECEIPTS.clear()
+        _RECEIPTS[key] = json.loads(path.read_bytes())
+    return _RECEIPTS[key]
+
+
+def peel_standard_source(root, relative, data: bytes) -> bytes:
+    """Map live source bytes back to the bytes before every standard successor that changed them.
+
+    Uses the successor's own active/prior pins and its archived prior source; any mismatch leaves
+    the bytes unchanged, so a tampered or unrelated file is never silently substituted.
+    """
+    from pathlib import Path
+    root = Path(root)
+    receipt = _receipt(root / "config/owner_daily_capacity_qualification.json")
+    if receipt is None:
+        return data
+    for name in reversed(STANDARD_SUCCESSORS):
+        corrective = receipt.get(name)
+        if not corrective or relative not in corrective.get("prior_source_sha256_lf", {}):
+            continue
+        if _sha_lf(data) != corrective["active_source_sha256_lf"][relative]:
+            continue
+        archive = root / corrective["source_archive"] / (relative.replace("/", "__") + ".txt")
+        prior = archive.read_bytes().replace(b"\r\n", b"\n")
+        if _sha_lf(prior) != corrective["prior_source_sha256_lf"][relative]:
+            raise AssertionError(f"CAPACITY_SUCCESSOR_ARCHIVE_INVALID:{name}:{relative}")
+        data = prior
+    return data
+
+
+def install_standard_source_peel():
+    """Make the historical source-transition peel chain start from pre-standard-successor bytes.
+
+    The chain's first link for every historical corrective is
+    ``_phase0c_feedback_publication_prior_bytes``; wrapping it once means later standard
+    successors need no bespoke ``*_prior_bytes`` block in the tools module.
+    """
+    from tools import verify_retention_reader_transition as transition
+    original = transition._phase0c_feedback_publication_prior_bytes
+    if getattr(original, "_standard_successor_peel", False):
+        return
+
+    def peeled(root, relative, active):
+        return original(root, relative, peel_standard_source(root, relative, active))
+
+    peeled._standard_successor_peel = True
+    peeled.__wrapped__ = original
+    transition._phase0c_feedback_publication_prior_bytes = peeled

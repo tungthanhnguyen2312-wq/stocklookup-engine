@@ -31,7 +31,7 @@
     "bounded_orchestration_pilot.py": "c2fddbc5ba290d154a9b5d0905b611fcf068911a4be7da1cc2f1dda26a90b0c9",
     "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
     "candle_scan.py": "98a5dff289e1a199fb7e3279d13d2e5684089da372ae5bea7103cd3ed8eb1844",
-    "canonical_current_product_projections.py": "119b8a7895642ff50e759b33b0ec9ef449e7eb83716ce928f81b68f8b2908c76",
+    "canonical_current_product_projections.py": "8b3a002412898da37a513cb0abb282330862bac6d01b2587ef8878b2b0377572",
     "canonical_daily_financial_v2_materialization.py": "c1285a1f24cc0dda34f9c5319bec31be6ba6ce76d735c450f546912ea1a8d09e",
     "canonical_daily_operation.py": "c27cdf0cd3e35f7eaaa878154b814db397bac9f147b5ee04f3f0b522b10b7f59",
     "canonical_dashboard_runtime_release.py": "f33b06a6b7365028ce7574d5f8db974c09955b8924994e3c42a67e58069b864d",
@@ -3719,5 +3719,27 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Immutable complete-row deltas and canonical full-view reconstruction preserve semantic v3 identity. Legacy full artifacts remain read-only; future post-handoff sessions use permanent objects. No bounds, thresholds, tree ceiling, analytical authority or release changes. Test qualification and Head Leader review remain required."
+  },
+  "phase0d_valuation_context_dedup_corrective": {
+    "base_commit": "c8890158363a1bf701148b2b43c404adc6b42b15",
+    "predecessor_corrective": "phase0c_feedback_publication_corrective",
+    "predecessor_receipt_sha256_lf": "856c9816be6301e119e57e48cc79b2a403b4240797dff7225875bd9e06d523e1",
+    "scope": "EXACT_VALUATION_CONTEXT_COPY_DEDUP_ONLY",
+    "changed_source_paths": [
+      "canonical_current_product_projections.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "canonical_current_product_projections.py": "119b8a7895642ff50e759b33b0ec9ef449e7eb83716ce928f81b68f8b2908c76"
+    },
+    "active_source_sha256_lf": {
+      "canonical_current_product_projections.py": "8b3a002412898da37a513cb0abb282330862bac6d01b2587ef8878b2b0377572"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/phase0d_valuation_context_dedup_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "The two per-session evaluated valuation context copies keep their exact paths and bytes; when byte-identical to the Financial V2 primary on the same volume they are verified hardlinks of it, otherwise an independent file as before. Peak memory unchanged (same encoder, same validation); disk -~1.1 GB per session. No bounds, thresholds, tree ceiling, analytical authority or release changes."
   }
 }

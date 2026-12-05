@@ -48,7 +48,8 @@ def test_transition_exact_and_all_prior_chains_peel_first(tmp_path):
 
 
 def test_corrective_conserves_predecessor_and_all_bounds():
-    receipt = json.loads((ROOT / 'config/owner_daily_capacity_qualification.json').read_bytes())
+    from _capacity_receipt_chain import peel_standard_successors
+    receipt = peel_standard_successors(json.loads((ROOT / 'config/owner_daily_capacity_qualification.json').read_bytes()))
     before_bytes = (ROOT / 'tests/fixtures/phase0c_feedback_publication_v1_sources/owner_daily_capacity_qualification.json.txt').read_bytes()
     before = json.loads(before_bytes)
     prior = copy.deepcopy(receipt)
