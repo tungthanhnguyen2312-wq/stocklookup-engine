@@ -30,6 +30,10 @@ reversible, no deletion). Compatibility-only capacity successor; no bound repin.
 See [Phase 0](internal/PHASE0_STORAGE_SURVIVAL_20261205.md).
 
 
+Phase 0-C: post-handoff feedback after 2026-12-05 publishes immutable row deltas; byte-equal
+v3 view ([details](internal/PHASE0C_FEEDBACK_PUBLICATION_20261205.md)).
+
+
 2 December: CORE_AI Daily PASS at #317/`4e20c640`; private handoff remote-verified,
 genuine T0 retained; Dashboard NOT_REQUESTED. Research P/E TTM 25/1,683; quality/consistency
 live, recurring UNKNOWN; 31 captures DEPTH_PENDING. HOSE recovery released in #318

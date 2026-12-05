@@ -1,0 +1,49 @@
+{
+  "contract_version": "phase0c_feedback_publication_source_transition/v1",
+  "base_commit": "ce7554ccca904ee43e949dc007a1c233a9f646c1",
+  "scope": "EXACT_INCREMENTAL_FEEDBACK_PUBLICATION_ONLY",
+  "release_authority": "NOT_GRANTED",
+  "sources": {
+    "prospective_feedback_streaming.py": {
+      "archive": "tests/fixtures/phase0c_feedback_publication_v1_sources/prospective_feedback_streaming.py.txt",
+      "prior_sha256_lf": "d2f7a2b64d7fd1bcbad6f5a51081e50612eff8d197f37a7f5e2dc85ff7e45067",
+      "active_sha256_lf": "8568ea2a144a95e7d6065f7373f70b6c9119358c750cae2ec83097ab9382b69a"
+    },
+    "tools/run_prospective_decision_outcome_feedback.py": {
+      "archive": "tests/fixtures/phase0c_feedback_publication_v1_sources/tools__run_prospective_decision_outcome_feedback.py.txt",
+      "prior_sha256_lf": "5ed98a9ff868605aa11c6c8838e7d0630e9f407a5f4ad1a591dc744cfebfc107",
+      "active_sha256_lf": "d7ad81b682d6044b4b502f6c35da7414ba0a033c7d4c8a37c6b2e3a6fac2cad1"
+    },
+    "canonical_post_close_pipeline.py": {
+      "archive": "tests/fixtures/phase0c_feedback_publication_v1_sources/canonical_post_close_pipeline.py.txt",
+      "prior_sha256_lf": "376d3d94a933f5b5cf5ac87110add244749da141242bcb8bdfcb7e1a0c92b315",
+      "active_sha256_lf": "265a63ee6154989cad7f8306c6bbf990e38ca3eec4a2ca4f41cb7010671a332c"
+    },
+    "decision_outcome_calibration_review.py": {
+      "archive": "tests/fixtures/phase0c_feedback_publication_v1_sources/decision_outcome_calibration_review.py.txt",
+      "prior_sha256_lf": "67453740a0aae06f918a9b98be3a0b3d2081342209ee728eaa7e85e39dce9c23",
+      "active_sha256_lf": "685bb50e9b76b0941aacf5a6407e3e28b431c094bf658dd218869f346d14017f"
+    },
+    "tools/inspect_decision_research.py": {
+      "archive": "tests/fixtures/phase0c_feedback_publication_v1_sources/tools__inspect_decision_research.py.txt",
+      "prior_sha256_lf": "fd2f4d71c59983827073db8db0fc831644f69b3cd5f739910949ae7137e4413c",
+      "active_sha256_lf": "55f16b1db167102b8f253ceeef2b7e4de6f514397066df01fc3d7849a582d6eb"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/phase0c_feedback_publication_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "7ba284b489722544c4ee6665572e502894bb7a888960112f1719733cab5c7520",
+      "active_sha256_lf": "5be86fd392b804c33c0d5de43aa1cd2980bae936196ae4f7ec815a940cfcb7f6"
+    },
+    "config/daily_path_launchers.json": {
+      "archive": "tests/fixtures/phase0c_feedback_publication_v1_sources/config__daily_path_launchers.json.txt",
+      "prior_sha256_lf": "818af818cb27260eecdc019f5c83fd23fcd8e00f82956851dffd5aa546ca7b1c",
+      "active_sha256_lf": "b33a97560ff5f82cb60bd3ddf14afd7a97df21f08aa3b9ccb7261161de04a6a5"
+    }
+  },
+  "previous_e4_v2_digest": "b36692ab39021c6b0f483b2ab4dc66c3ebd3bf3a7d5fe1b3deeaf0a396774a95",
+  "active_e4_v2_digest": "2b6ab82dc7ed67a82046e1128593807c26f821a6769c3768e1ac1fd63c5963d9",
+  "added_source_sha256_lf": {
+    "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f"
+  },
+  "publication_source_digest": "b046055cdefde2f80827050aa2ad0006eec03b26ae96bbe15993f6cabb21c1c2"
+}

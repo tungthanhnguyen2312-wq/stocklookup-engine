@@ -175,6 +175,10 @@ def _copy_boundary(tmp_path: Path) -> None:
     paths.add(immediate)
     paths.update(row["archive"] for row in json.loads((ROOT / immediate).read_bytes())["sources"].values())
     sparse = "tests/fixtures/phase0b_sparse_iid_source_transition_v1.json"
+    publication = "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json"
+    paths.add(publication)
+    paths.update(json.loads((ROOT / publication).read_bytes())["sources"])
+    paths.update(row["archive"] for row in json.loads((ROOT / publication).read_bytes())["sources"].values())
     paths.add(sparse)
     paths.update(json.loads((ROOT / sparse).read_bytes())["sources"])
     paths.update(row["archive"] for row in json.loads((ROOT / sparse).read_bytes())["sources"].values())

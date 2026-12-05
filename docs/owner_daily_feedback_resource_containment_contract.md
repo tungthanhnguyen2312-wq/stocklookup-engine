@@ -125,7 +125,7 @@ result; the handoff and attestation carry the reason. Stages were not moved.
 
 New artifacts are ≈ 27 % smaller (canonical compact layout); spools are removed on completion, failure, timeout (dead-writer temporaries are
 swept at the next run) and never become authoritative; a retry/resume with identical inputs writes nothing. No historical artifact is touched.
-Deeper reduction (a single rolling feedback artifact, pointer-based rows) is a product-contract change and is intentionally out of scope.
+Phase 0-C adds a separate immutable representation; the semantic v3 object and its identity remain unchanged (see below).
 
 ## 9. Known limits / reopen gates
 
@@ -289,3 +289,42 @@ run the row evaluator. The round-2 cold build measured discovery 1,241.808 s and
 966 s, is the T0 parse and sidecar write the seed still has to do. Expected seed wall time is
 therefore about 2,210 s. It was not executed against Production. The full cold build, which also
 evaluated and published, was 2,761.949 s.
+
+
+## Phase 0-C incremental publication (implementation candidate, 2026-12-05)
+
+The semantic `prospective_decision_outcome_feedback/v3` contract is unchanged. The
+representation contracts are `prospective_feedback_publication/v1`,
+`prospective_feedback_delta/v1` and `prospective_feedback_completion/v2`.
+Historical full artifacts remain readable and untouched. Future post-handoff sessions
+(after 2026-12-05) select incremental publication; pre-handoff stays NOT_REQUESTED by default.
+
+After qualified partition selection, complete-row changes are compared across all historical
+rows using source identity, decision session, ticker, decision identity and occurrence index.
+`feedback_identity` is content identity, never the upsert key. Removals name the prior row
+explicitly. Row and trigger segment proofs are retained as hashes, never cache paths.
+
+Permanent packed objects, offset indexes and ordered index pages live under
+`operations-review/prospective-feedback-objects-v1/sha256/<prefix>/<digest>`.
+A legacy initial parent must have a matching v1 completion receipt; its offset index is
+additive. Publications never depend on `_partitions`, `_settled_store` or settled packs.
+Required-ticker row copies use ordered row references; trigger projections use the versioned
+reconstruction recipe. Summaries and bounded case arrays retain their original exact values.
+
+`open_feedback(path)` exposes metadata, repeatable full row iteration, section iteration,
+canonical-byte iteration and requested/full verification. Canonical export is the exact compact
+full artifact, including its unchanged logical artifact_identity. Logical size/raw SHA-256 are
+separate from manifest physical size/raw SHA-256. Full verification traverses dependencies,
+checks delta predecessor/removal completeness, and recomputes logical identity and bytes.
+Inspection binds the transitive dependency closure before and after use.
+
+The existing publication/state leases remain in force. Objects are fsynced and published first,
+the no-clobber session manifest second, completion last. Unsealed manifests cannot be consumed.
+Retries may finish an interrupted manifest but never replace a sealed destination. Missing,
+corrupt, wrong-parent, cyclic, unsupported-recipe, duplicate-locator, predecessor, ordering,
+count or source-change defects fail closed. Daily remains fail-soft under its existing
+1,200-second deadline, 2-GiB feedback Job limit and unchanged host/tree admission bounds.
+
+The appended capacity corrective is compatibility-only: no new whole-Daily measurement,
+resource increase, launch authority or release acceptance. Validation status and remaining
+blockers are recorded in [the implementation report](internal/PHASE0C_FEEDBACK_PUBLICATION_20261205.md).

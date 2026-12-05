@@ -1291,7 +1291,20 @@ def completion_manifest_path(output: Path) -> Path:
 def read_completion(output: Path) -> dict[str, Any] | None:
     """A COMPLETE output has a matching manifest whose size and raw hash equal the artifact's current bytes."""
     manifest = _read_state_json(completion_manifest_path(output))
-    if not manifest or manifest.get("contract_version") != COMPLETION_CONTRACT_VERSION:
+    if not manifest:
+        return None
+    from stocklookup_core.evidence.feedback_publication import COMPLETION, open_feedback
+    if manifest.get("contract_version") == COMPLETION:
+        try:
+            reader = open_feedback(output)
+            reader.verify("full", _transitive=False)
+            if (reader.manifest["artifact_identity"] != manifest.get("artifact_identity")
+                    or reader.manifest["logical_size"] != manifest.get("logical_size")
+                    or reader.manifest["logical_raw_sha256"] != manifest.get("logical_raw_sha256")):
+                return None
+        except (OSError, ValueError, KeyError, AttributeError):
+            return None
+    elif manifest.get("contract_version") != COMPLETION_CONTRACT_VERSION:
         return None
     try:
         if output.stat().st_size != manifest.get("artifact_size"):
@@ -1477,7 +1490,8 @@ def build_streaming_feedback(root: str | Path, output: str | Path, **kwargs) -> 
 
 def _build_streaming_feedback(root: str | Path, output: str | Path, *, state_root: str | Path | None = None,
                              metrics: dict[str, Any] | None = None, prior_summary: Mapping[str, Any] | None = None,
-                             stale_temp_seconds: float = 6 * 3600, pre_handoff_session: str | None = None) -> dict[str, Any]:
+                             stale_temp_seconds: float = 6 * 3600, pre_handoff_session: str | None = None,
+                             incremental_publication: bool = False) -> dict[str, Any]:
     """Build (or reuse) one feedback artifact. Returns a small structured result; never returns the artifact."""
     root, output = Path(root), Path(output)
     state_root = Path(state_root) if state_root is not None else root
@@ -1574,6 +1588,12 @@ def _build_streaming_feedback(root: str | Path, output: str | Path, *, state_roo
 
     # -- Input identity (cheap: hashes already taken during discovery) --------------------------------
     code = code_digest()
+    if incremental_publication and not pre_handoff_session:
+        from stocklookup_core.evidence import feedback_publication
+        code = _sha256_bytes(_canon_bytes({"domain": "prospective_feedback_publication_source/v1",
+            "feedback_code_digest": code,
+            "publication_module_sha256_lf": _sha256_bytes(
+                Path(feedback_publication.__file__).read_bytes().replace(b"\r\n", b"\n"))}))
     # Preserve E4's frozen V1 digest construction. Only explicitly registered
     # storage inputs use the additional reuse domain; historical evidence IDs stay intact.
     from retained_evidence_catalog import load as load_storage_catalog
@@ -1668,9 +1688,44 @@ def _build_streaming_feedback(root: str | Path, output: str | Path, *, state_roo
                              aggregate=aggregate)
         segments = {kind: _Segments([partitions.segment(p, s, kind) for p, s in enumerate(sessions)],
                                     sum(m["row_count"] for m in manifests)) for kind in ("rows", "trigger")}
-        identity, size, raw_sha, record_count = _assemble(final_tmp, sections, segments["rows"], segments["trigger"], metrics)
+        if incremental_publication and not pre_handoff_session:
+            from stocklookup_core.evidence.feedback_publication import publish_feedback, STORE
+            # Only earlier sealed sessions can be a parent; current output remains no-clobber.
+            candidates = sorted((p for p in output.parent.parent.glob("*/" + output.name)
+                                 if p.parent.name < output.parent.name), reverse=True)
+            parent = None
+            for candidate in candidates:
+                if completion_manifest_path(candidate).is_file():
+                    if read_completion(candidate) is None:
+                        raise SourceIntegrityError("FEEDBACK_PARENT_COMPLETION_INVALID")
+                    parent = candidate
+                    break
+            def selected_rows():
+                for position, (session, selected) in enumerate(zip(sessions, manifests)):
+                    yield from partitions.rows(position, session, selected)
+            segment_proofs = [{"session": session, "rows": selected["rows"],
+                               "trigger": selected["trigger"], "row_count": selected["row_count"]}
+                              for session, selected in zip(sessions, manifests)]
+            row_partitions = [(proof, lambda p=position, s=session, m=selected: partitions.rows(p, s, m))
+                              for position, (session, selected, proof) in enumerate(zip(sessions, manifests, segment_proofs))]
+            already_exists = output.exists()
+            try:
+                completed = publish_feedback(output, rows=selected_rows, sections=sections,
+                    store_root=root / "operations-review" / STORE, parent=parent,
+                    session=output.parent.name, input_digest=input_digest, code_digest=code,
+                    inputs_summary=inputs_summary,
+                    segment_proofs=segment_proofs, row_partitions=row_partitions)
+            except ValueError as exc:
+                if "IMMUTABLE_OUTPUT_CONFLICT" in str(exc):
+                    raise ImmutableOutputConflict(str(exc)) from exc
+                raise SourceIntegrityError(str(exc)) from exc
+            identity, size, raw_sha, record_count = (completed["artifact_identity"], completed["artifact_size"],
+                completed["artifact_raw_sha256"], completed["record_count"])
+            outcome = OUTCOME_ALREADY_RETAINED_EQUAL if already_exists else OUTCOME_BUILT
+        else:
+            identity, size, raw_sha, record_count = _assemble(final_tmp, sections, segments["rows"], segments["trigger"], metrics)
+            outcome = _publish(final_tmp, output, identity, size, raw_sha, aggregate.count, input_digest, code, inputs_summary)
         phases["assemble_s"] = clock() - t
-        outcome = _publish(final_tmp, output, identity, size, raw_sha, aggregate.count, input_digest, code, inputs_summary)
     finally:
         try:
             final_tmp.unlink(missing_ok=True)
@@ -2143,6 +2198,11 @@ ARRAY_MEMBERS = frozenset({"feedback_records", "trigger_invalidation_outcomes"})
 
 def stream_artifact_identity(path: Path) -> str:
     """Recompute ``artifact_identity`` of a feedback artifact of either layout without materialising it."""
+    from stocklookup_core.evidence.feedback_publication import open_feedback, PublishedFeedback
+    reader = open_feedback(path)
+    if isinstance(reader, PublishedFeedback):
+        reader.verify("full")
+        return reader.manifest["artifact_identity"]
     digest = hashlib.sha256()
     digest.update(b"{")
     first = True
@@ -2247,6 +2307,8 @@ def _result(outcome: str, output: Path, manifest: Mapping[str, Any] | None, inpu
     manifest = manifest or {}
     return {"contract_version": RESULT_CONTRACT_VERSION, "outcome": outcome, "artifact_identity": manifest.get("artifact_identity"),
             "path": str(output), "artifact_size": manifest.get("artifact_size"), "artifact_raw_sha256": manifest.get("artifact_raw_sha256"),
-            "record_count": manifest.get("record_count"), "input_digest": inputs_summary["input_digest"],
+            "record_count": manifest.get("record_count"),
+            **({k: manifest[k] for k in ("logical_size", "logical_raw_sha256")} if "logical_size" in manifest else {}),
+            "input_digest": inputs_summary["input_digest"],
             "inputs_summary": dict(inputs_summary), "relation": relation, "metrics": dict(metrics),
             "phases_seconds": {k: round(v, 3) for k, v in phases.items()}}

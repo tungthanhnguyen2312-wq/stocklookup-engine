@@ -113,6 +113,11 @@ def _copy_domain(tmp_path: Path) -> None:
     relatives.extend(d3_spec["sources"])
     relatives.extend(row["archive"] for row in d3_spec["sources"].values())
     sparse = "tests/fixtures/phase0b_sparse_iid_source_transition_v1.json"
+    publication = "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json"
+    relatives.append(publication)
+    publication_spec = json.loads((ROOT / publication).read_bytes())
+    relatives.extend(publication_spec["sources"])
+    relatives.extend(row["archive"] for row in publication_spec["sources"].values())
     relatives.append(sparse)
     sparse_spec = json.loads((ROOT / sparse).read_bytes())
     relatives.extend(sparse_spec["sources"])
@@ -187,7 +192,9 @@ def test_exact_thesis_transition_keeps_historical_v2_and_hashes_active_bytes():
     sparse = json.loads((ROOT / "tests/fixtures/phase0b_sparse_iid_source_transition_v1.json").read_bytes())
     predecessor = json.loads((ROOT / "tests/fixtures/phase0_storage_survival_source_transition_v1.json").read_bytes())
     assert sparse["previous_e4_v2_digest"] == predecessor["active_e4_v2_digest"]
-    assert identity["active_e4_v2_digest"] == sparse["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
+    publication = json.loads((ROOT / "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json").read_bytes())
+    assert publication["previous_e4_v2_digest"] == sparse["active_e4_v2_digest"]
+    assert identity["active_e4_v2_digest"] == publication["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
     assert identity["active_e4_v2_digest"] not in {HISTORICAL_V2, MIXED_V2}
     assert identity["historical_receipt_adoption"] is False
     assert identity["release_authority"] == "NOT_GRANTED"

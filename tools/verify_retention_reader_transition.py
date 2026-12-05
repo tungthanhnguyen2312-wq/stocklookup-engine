@@ -198,6 +198,7 @@ OFFICIAL_SOURCE_REGISTRY_VSDC_FLAG_LINE = b'  "feature_flags": {"vsdc_hose_share
 
 
 def _official_source_registry_vsdc_flag_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the single default-OFF VSDC prototype flag line from official_source_registry.json."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -232,6 +233,7 @@ VSDC_VALUATION_PARENT_PE_SUCCESSOR_SCOPE = "VSDC_REGISTERED_SHARES_VALUATION_ELI
 
 
 def _vsdc_valuation_parent_pe_successor_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel PR #284's default-OFF VSDC registered-share additions back to e31e560b parent-PE bytes."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -305,6 +307,55 @@ P0_HANDOFF_CAPACITY_SOURCES = (
 )
 
 
+PHASE0C_FEEDBACK_PUBLICATION_MANIFEST = "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json"
+PHASE0C_FEEDBACK_PUBLICATION_SOURCES = (
+    "prospective_feedback_streaming.py",
+    "tools/run_prospective_decision_outcome_feedback.py",
+    "canonical_post_close_pipeline.py",
+    "decision_outcome_calibration_review.py",
+    "tools/inspect_decision_research.py",
+    "tools/verify_retention_reader_transition.py",
+    "config/daily_path_launchers.json",
+)
+
+
+def _phase0c_feedback_publication_spec(root: Path) -> dict | None:
+    manifest = root / PHASE0C_FEEDBACK_PUBLICATION_MANIFEST
+    if not manifest.is_file():
+        return None
+    spec = json.loads(manifest.read_bytes())
+    if (set(spec) != {"contract_version", "base_commit", "scope", "release_authority", "sources",
+                      "previous_e4_v2_digest", "active_e4_v2_digest", "added_source_sha256_lf", "publication_source_digest"}
+            or spec.get("contract_version") != "phase0c_feedback_publication_source_transition/v1"
+            or spec.get("base_commit") != "ce7554ccca904ee43e949dc007a1c233a9f646c1"
+            or spec.get("scope") != "EXACT_INCREMENTAL_FEEDBACK_PUBLICATION_ONLY"
+            or spec.get("release_authority") != "NOT_GRANTED"
+            or spec.get("previous_e4_v2_digest") != "b36692ab39021c6b0f483b2ab4dc66c3ebd3bf3a7d5fe1b3deeaf0a396774a95"
+            or not isinstance(spec.get("sources"), dict) or tuple(spec["sources"]) != PHASE0C_FEEDBACK_PUBLICATION_SOURCES
+            or set(spec.get("added_source_sha256_lf", {})) != {"stocklookup_core/evidence/feedback_publication.py"}):
+        raise ValueError("PHASE0C_FEEDBACK_PUBLICATION_SOURCE_TRANSITION_SCOPE_INVALID")
+    return spec
+
+
+def _phase0c_feedback_publication_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    if relative not in PHASE0C_FEEDBACK_PUBLICATION_SOURCES:
+        return active
+    spec = _phase0c_feedback_publication_spec(root)
+    if spec is None:
+        return active
+    row = spec["sources"][relative]
+    archive = "tests/fixtures/phase0c_feedback_publication_v1_sources/" + relative.replace("/", "__") + ".txt"
+    if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row.get("archive") != archive:
+        raise ValueError("PHASE0C_FEEDBACK_PUBLICATION_SOURCE_TRANSITION_SCOPE_INVALID")
+    if hashlib.sha256(active).hexdigest() != row["active_sha256_lf"]:
+        return active
+    prior = (root / archive).read_bytes().replace(b"\r\n", b"\n")
+    if (hashlib.sha256(prior).hexdigest() != row["prior_sha256_lf"]
+            or row["prior_sha256_lf"] == row["active_sha256_lf"]):
+        raise ValueError("PHASE0C_FEEDBACK_PUBLICATION_SOURCE_TRANSITION_BINDING_INVALID")
+    return prior
+
+
 PHASE0B_SPARSE_IID_MANIFEST = "tests/fixtures/phase0b_sparse_iid_source_transition_v1.json"
 PHASE0B_SPARSE_IID_SOURCES = (
     "ai_research_session_delivery.py",
@@ -334,6 +385,7 @@ def _phase0b_sparse_iid_spec(root: Path) -> dict | None:
 
 
 def _phase0b_sparse_iid_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     if relative not in PHASE0B_SPARSE_IID_SOURCES:
         return active
     spec = _phase0b_sparse_iid_spec(root)
@@ -382,6 +434,7 @@ def _phase0_storage_survival_spec(root: Path) -> dict | None:
 
 
 def _phase0_storage_survival_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the newest successor: its exact live bytes map to the archived P0-era bytes.
 
@@ -424,6 +477,7 @@ def _p0_handoff_capacity_spec(root: Path) -> dict | None:
 
 
 def _p0_handoff_capacity_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     if relative not in P0_HANDOFF_CAPACITY_SOURCES:
@@ -462,6 +516,7 @@ def _earnings_quality_spec(root: Path) -> dict | None:
 
 
 def _earnings_quality_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     if relative in P0_HANDOFF_CAPACITY_SOURCES:
@@ -518,6 +573,7 @@ DAILY_IMMEDIATE_RESOURCE_SOURCES = (
 
 
 def _daily_immediate_resource_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Exact allocation/containment successor; no older source pin is rewritten."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -545,6 +601,7 @@ def _daily_immediate_resource_prior_bytes(root: Path, relative: str, active: byt
 
 
 def _daily_resource_recovery_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel only the reviewed finite admission successor; preserve older pins."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -572,6 +629,7 @@ def _daily_resource_recovery_prior_bytes(root: Path, relative: str, active: byte
 
 
 def _valuation_b_pdf_runtime_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     active = _daily_resource_recovery_prior_bytes(root, relative, active)
@@ -625,6 +683,7 @@ def _external_research_store_spec(root: Path) -> dict | None:
 
 
 def _external_research_store_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     if relative not in EXTERNAL_RESEARCH_STORE_SOURCES:
@@ -676,6 +735,7 @@ def _vowner_d3_wiring_spec(root: Path) -> dict | None:
 
 
 def _vowner_d3_wiring_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     successor = _external_research_store_spec(root) if relative in EXTERNAL_RESEARCH_STORE_SOURCES else None
@@ -745,6 +805,7 @@ def _vietstock_collection_stop_spec(root: Path) -> dict | None:
 
 
 def _vietstock_collection_stop_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     successor = _external_research_store_spec(root) if relative in EXTERNAL_RESEARCH_STORE_SOURCES else None
@@ -801,6 +862,7 @@ def _d3_provider_rights_spec(root: Path) -> dict | None:
 
 
 def _d3_provider_rights_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     successor = _external_research_store_spec(root) if relative in EXTERNAL_RESEARCH_STORE_SOURCES else None
@@ -855,6 +917,7 @@ def _pe_unblock_provider_ttm_spec(root: Path) -> dict | None:
 
 
 def _pe_unblock_provider_ttm_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     successor = _external_research_store_spec(root) if relative in EXTERNAL_RESEARCH_STORE_SOURCES else None
@@ -885,6 +948,7 @@ def _pe_unblock_provider_ttm_prior_bytes(root: Path, relative: str, active: byte
 
 
 def _dual_reader_ttm_valuation_b_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     successor = _external_research_store_spec(root) if relative in EXTERNAL_RESEARCH_STORE_SOURCES else None
@@ -936,6 +1000,7 @@ PARENT_PE_SOURCES = ("stocklookup_core/decision/daily_integrated_decision_brief.
 
 
 def _parent_pe_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Exact Owner Decision 1 source successor; historical receipts remain frozen."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -966,6 +1031,7 @@ def _parent_pe_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
 
 
 def _tplus_taxonomy_direction_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the 2026-11-22 T+ taxonomy downside-confirmation successor (newest layer) to its base bytes.
 
@@ -1002,6 +1068,7 @@ def _tplus_taxonomy_direction_prior_bytes(root: Path, relative: str, active: byt
 
 
 def _valuation_truthfulness_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the 2026-11-22 valuation output truthfulness successor (newest layer) to its base bytes.
 
@@ -1039,6 +1106,7 @@ def _valuation_truthfulness_prior_bytes(root: Path, relative: str, active: bytes
 
 
 def _tplus_retry_integrity_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the 2026-11-21 T+ retry-integrity successor back to its base-commit bytes.
 
@@ -1078,6 +1146,7 @@ def _tplus_retry_integrity_prior_bytes(root: Path, relative: str, active: bytes)
 
 
 def _observer_resident_release_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     active = _tplus_retry_integrity_prior_bytes(root, relative, active)
@@ -1118,6 +1187,7 @@ def _observer_resident_release_prior_bytes(root: Path, relative: str, active: by
 
 
 def _velocity_projection_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Conserve exact predecessor bytes across the Daily receipt and timing changes."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -1148,6 +1218,7 @@ SUBTREE_CODEC_LAUNCHER_MANIFEST = "tests/fixtures/ndjson_subtree_codec_launcher_
 
 
 def _subtree_codec_launcher_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the registry successor, then the conserved M1 decode launcher transition."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -1187,6 +1258,7 @@ def _subtree_codec_launcher_prior_bytes(root: Path, relative: str, active: bytes
 
 
 def _d4a_canonical_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     active = _subtree_codec_launcher_prior_bytes(root, relative, active)
@@ -1212,6 +1284,7 @@ def _d4a_canonical_prior_bytes(root: Path, relative: str, active: bytes) -> byte
 
 
 def _tactical_shadow_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Conserve both historical source chains across the optional observer dispatch."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -1248,6 +1321,7 @@ def _tactical_shadow_prior_bytes(root: Path, relative: str, active: bytes) -> by
 
 
 def _post_producer_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     if relative != EVALUATED_INPUT_SOURCE:
@@ -1287,6 +1361,7 @@ def _evaluated_input_spec(root: Path) -> dict | None:
 
 
 def _evaluated_input_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     active = _post_producer_prior_bytes(root, relative, active)
@@ -1326,6 +1401,7 @@ def _brief_input_spec(root: Path) -> dict | None:
 
 
 def _brief_input_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     if relative != BRIEF_INPUT_SOURCE:
@@ -1364,6 +1440,7 @@ def _resident_spec(root: Path) -> dict | None:
 
 
 def _resident_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     active = _evaluated_input_prior_bytes(root, relative, active)
@@ -1388,6 +1465,7 @@ def _resident_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
 
 
 def _storage_reuse_d4a_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the D4a storage-reuse successor before the 2026-11-03 evidence-root pin.
 
@@ -1427,6 +1505,7 @@ def _storage_reuse_d4a_prior_bytes(root: Path, relative: str, active: bytes) -> 
 
 
 def _tplus_real_corpus_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the 2026-11-03 T+ evidence-root successor before every older pin of the same source.
 
@@ -1461,6 +1540,7 @@ def _tplus_real_corpus_prior_bytes(root: Path, relative: str, active: bytes) -> 
 
 
 def _tplus_feedback_io_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Conserve the released M1b bytes across the offline-verified I/O corrective."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -1493,6 +1573,7 @@ def _tplus_feedback_io_prior_bytes(root: Path, relative: str, active: bytes) -> 
 
 
 def _tplus_m1b_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the M1b successor before the M1 incremental-cost pin.
 
@@ -1528,6 +1609,7 @@ def _tplus_m1b_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
 
 
 def _tplus_incremental_cost_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the fingerprint and sidecar cost successor before the 2026-11-03 evidence-root pin.
 
@@ -1579,6 +1661,7 @@ def _tplus_daily_spec(root: Path) -> dict | None:
 
 
 def _tplus_daily_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     spec = _tplus_daily_spec(root)
@@ -1614,6 +1697,7 @@ def _tplus_resume_spec(root: Path) -> dict | None:
 
 
 def _tplus_resume_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the resumable T+ feedback successor before every older source pin.
 
@@ -1637,6 +1721,7 @@ def _tplus_resume_prior_bytes(root: Path, relative: str, active: bytes) -> bytes
 
 
 def _iid_runtime_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the IID runtime-memory successor before every older source pin.
 
@@ -1675,6 +1760,7 @@ def _iid_runtime_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
 
 
 def _capture_only_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     manifest = root / "tests/fixtures/owner_daily_capture_only_source_transition_v1.json"
@@ -1698,6 +1784,7 @@ def _capture_only_prior_bytes(root: Path, relative: str, active: bytes) -> bytes
 
 
 def _multi_freeze_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the 2026-11-02 sealed-row registry commit successor before the capture-only pin."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -1721,6 +1808,7 @@ def _multi_freeze_prior_bytes(root: Path, relative: str, active: bytes) -> bytes
 
 
 def _core_ai_fast_path_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the Owner workflow-mode successor before the publication-conclusion pin."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -1746,6 +1834,7 @@ def _core_ai_fast_path_prior_bytes(root: Path, relative: str, active: bytes) -> 
 
 
 def _publication_conclusion_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the Dashboard CI conclusion classifier before the pending-commit pin."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -1770,6 +1859,7 @@ def _publication_conclusion_prior_bytes(root: Path, relative: str, active: bytes
 
 
 def _pending_commit_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the 2026-11-04 exact pending commit recovery successor before the capture-only pin."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -1793,6 +1883,7 @@ def _pending_commit_prior_bytes(root: Path, relative: str, active: bytes) -> byt
 
 
 def _launcher_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Exact lifecycle/import successor; no earlier manifest or source pin changes."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -1824,6 +1915,7 @@ def _launcher_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
 
 
 def _capacity_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Verify the one-file capacity successor while conserving all earlier pins.
 
@@ -1854,6 +1946,7 @@ def _capacity_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
 
 
 def _financial_research_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Same conservation rule as the storage transition, for the divergence pipeline leg."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -1881,6 +1974,7 @@ def _financial_research_prior_bytes(root: Path, relative: str, active: bytes) ->
 
 
 def _storage_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Conserve exact pre-storage sources without repinning either historical domain."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -2055,6 +2149,7 @@ def _architecture_baseline_prior_bytes(root: Path, active: bytes) -> bytes:
 
 
 def _ocr_recognition_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the 2026-11-07 OCR recognition successor (Owner approved "fix the parser").
 
@@ -2090,6 +2185,7 @@ def _ocr_recognition_prior_bytes(root: Path, relative: str, active: bytes) -> by
 
 
 def _legacy_summary_fingerprint_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the legacy summary-fingerprint reuse before the frozen storage pin.
 
@@ -2125,6 +2221,7 @@ def _legacy_summary_fingerprint_prior_bytes(root: Path, relative: str, active: b
 
 
 def _decision_context_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel the 2026-11-08 additive brief fields (matched-cohort change, market-gated set).
 
@@ -2168,6 +2265,7 @@ OFFICIAL_FINANCIAL_PERIOD_IDENTITY_ARCHIVE = "tests/fixtures/official_financial_
 
 
 def _official_financial_period_identity_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Bind the exact Decision 2 successor to the protected E6 baseline; fail closed."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -2198,6 +2296,7 @@ OFFICIAL_FINANCIAL_ASSURANCE_EVIDENCE_ARCHIVE = "tests/fixtures/official_financi
 
 
 def _official_financial_assurance_evidence_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Bind the exact Decision 2 successor to the protected E6 baseline; fail closed."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -2319,6 +2418,7 @@ def _d2_admission_enablement_prior_bytes(relative, active, spec):
 
 
 def _financial_evidence_currency_contract_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Bind the HAH family/locator additions to protected E6 bytes; fail closed."""
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
@@ -2452,6 +2552,7 @@ def _evf_registry_structure_valid(prior: bytes, active: bytes) -> bool:
 
 
 def evf_source_registry_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     """Peel only the exact EVF acquisition delta, without granting downstream authority."""
     if relative != EVF_REGISTRY_AMENDMENT["source_path"]:
@@ -2536,6 +2637,7 @@ REGISTRY_CURRENCY_SUCCESSOR = {'contract_version': 'financial_registry_snapshot_
 
 
 def _registry_snapshot_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     if relative not in REGISTRY_SNAPSHOT_TRANSITIONS:
@@ -2587,6 +2689,7 @@ def _registry_transition_spec(root: Path, relative: str, prefix: str):
 
 
 def _registry_daily_gate_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _phase0c_feedback_publication_prior_bytes(root, relative, active)
     active = _phase0b_sparse_iid_prior_bytes(root, relative, active)
     active = _phase0_storage_survival_prior_bytes(root, relative, active)
     if relative != "tools/run_owner_daily.py":
@@ -2955,13 +3058,24 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     sparse = _phase0b_sparse_iid_spec(root)
     if sparse is not None:
         for relative in PHASE0B_SPARSE_IID_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _phase0c_feedback_publication_prior_bytes(
+                root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
             if hashlib.sha256(live).hexdigest() != sparse["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("PHASE0B_SPARSE_IID_SOURCE_TRANSITION_BINDING_INVALID")
             _phase0b_sparse_iid_prior_bytes(root, relative, live)
         if sparse["previous_e4_v2_digest"] != expected_execution:
             raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
         expected_execution = sparse["active_e4_v2_digest"]
+    feedback_publication = _phase0c_feedback_publication_spec(root)
+    if feedback_publication is not None:
+        for relative in PHASE0C_FEEDBACK_PUBLICATION_SOURCES:
+            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            if hashlib.sha256(live).hexdigest() != feedback_publication["sources"][relative]["active_sha256_lf"]:
+                raise ValueError("PHASE0C_FEEDBACK_PUBLICATION_SOURCE_TRANSITION_BINDING_INVALID")
+            _phase0c_feedback_publication_prior_bytes(root, relative, live)
+        if feedback_publication["previous_e4_v2_digest"] != expected_execution:
+            raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
+        expected_execution = feedback_publication["active_e4_v2_digest"]
     if execution["code_digest"] != expected_execution or execution["code_digest"] == historical["code_digest"]:
         raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
     if spec["rejected_mixed_digest"] in {execution["code_digest"], historical["code_digest"]}:

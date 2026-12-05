@@ -297,6 +297,9 @@ def inspect(args):
     else:
         import decision_outcome_calibration_review as calibration
         import prospective_decision_outcome_feedback as feedback
+        from stocklookup_core.evidence.feedback_publication import open_feedback
+        feedback_reader = open_feedback(paths["feedback"])
+        feedback_closure = feedback_reader.verify("full")["closure"]
         metadata = {}
 
         def retain_header(key, value):
@@ -310,6 +313,10 @@ def inspect(args):
             raise ValueError("SOURCE_CONTRACT_MISMATCH:feedback")
         result = calibration.review_observations(rows)
         result["temporal_use"] = "RETAINED_OUTCOME_REVIEW_NOT_DECISION_TIME"
+        if feedback_reader.verify("full")["closure"] != feedback_closure:
+            raise ValueError("SOURCE_CHANGED_DURING_INSPECTION")
+        result["feedback_dependency_closure"] = [
+            {"name": Path(path).name, "sha256": digest} for path, digest in sorted(feedback_closure.items())]
     if before != {name: _digest(path) for name, path in paths.items()}:
         raise ValueError("SOURCE_CHANGED_DURING_INSPECTION")
     result.update(status="AVAILABLE", persisted=False, authority_effect="NONE",

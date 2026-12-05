@@ -255,10 +255,10 @@ HPG audited capital note: 1 dated common-outstanding observation (context only u
 
 ### 16. Outcomes / outcome feedback
 - Contract: [owner_daily_feedback_resource_containment_contract.md](owner_daily_feedback_resource_containment_contract.md); `prospective_decision_outcome_feedback.py`, `prospective_feedback_streaming.py`, `acquisition/feedback_resource_guard.py`
-- Runtime: `ACTIVE_FAILSOFT` (two child calls per Daily, `INCREMENTAL`, 1,200 s total deadline, Job-Object contained) · Authority: `NON_VOTING` (resource/defect status is never feedback evidence) · Production: `IN_DAILY_FAILSOFT`
+- Runtime: `ACTIVE_FAILSOFT` (post-handoff child only by default, `INCREMENTAL`, 1,200 s total deadline, Job-Object contained) · Authority: `NON_VOTING` (resource/defect status is never feedback evidence) · Production: `IN_DAILY_FAILSOFT`
 - Input: T0 snapshots, exact-session price snapshots, governed session chain · Predecessor: legacy whole-load builder (identity-equal; superseded)
 - Blocker: T20/T60 not yet mature; growth linear in sessions; reopen if cold run > half the deadline
-- Next trigger: depth accumulation
+- Next trigger: depth accumulation; row-delta publication ([Phase 0-C](internal/PHASE0C_FEEDBACK_PUBLICATION_20261205.md))
 
 ### 17. Prospective learning / calibration
 - Contract: [empirical_setup_outcome_calibration_contract.md](empirical_setup_outcome_calibration_contract.md); `prospective_daily_rollforward.py`

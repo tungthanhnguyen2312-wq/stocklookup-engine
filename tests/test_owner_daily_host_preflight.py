@@ -63,8 +63,18 @@ def _e4_before_phase0b(root):
         digest.update(label.encode() + b"\0" + hashlib.sha256(content).digest())
     return digest.hexdigest()
 
-def _before_phase0b_receipt(receipt):
+def _before_phase0c_receipt(receipt):
     prior = copy.deepcopy(receipt)
+    corrective = prior.pop('phase0c_feedback_publication_corrective', None)
+    if corrective:
+        prior['source_sha256'].update(corrective['prior_source_sha256_lf'])
+        for path in corrective['added_source_paths']:
+            del prior['source_sha256'][path]
+    return prior
+
+
+def _before_phase0b_receipt(receipt):
+    prior = _before_phase0c_receipt(receipt)
     corrective = prior.pop('phase0b_sparse_iid_corrective', None)
     if corrective:
         prior['source_sha256'].update(corrective['prior_source_sha256_lf'])
@@ -75,6 +85,11 @@ def _before_phase0b_receipt(receipt):
 
 def _before_phase0b_raw(raw):
     receipt = json.loads(raw)
+    phase0c = receipt.get('phase0c_feedback_publication_corrective')
+    if phase0c:
+        receipt = _before_phase0c_receipt(receipt)
+        raw = (json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode()
+        assert hashlib.sha256(raw).hexdigest() == phase0c['predecessor_receipt_sha256_lf']
     corrective = receipt.get('phase0b_sparse_iid_corrective')
     if corrective is None:
         return raw
@@ -296,7 +311,8 @@ def _paths_before_research(root):
     return (set(preflight.capacity_source_paths(root))
             - set(receipt.get('external_research_integration_corrective',{}).get('added_source_paths',[]))
             - set(receipt.get('phase0_storage_survival_corrective',{}).get('added_source_paths',[]))
-            - set(receipt.get('phase0b_sparse_iid_corrective',{}).get('added_source_paths',[])))
+            - set(receipt.get('phase0b_sparse_iid_corrective',{}).get('added_source_paths',[]))
+            - set(receipt.get('phase0c_feedback_publication_corrective',{}).get('added_source_paths',[])))
 
 
 def test_research_capacity_preserves_exact_predecessor_receipt_and_e4():
