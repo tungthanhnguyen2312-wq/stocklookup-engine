@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 452,
+    "revision": 455,
     "history": [
       {
         "operation": "INIT",
@@ -12653,6 +12653,30 @@
         "agent": "Claude",
         "observed_head": "8a0a5692edce15e03b82c55055d76c98d356f3ff",
         "revision": 452
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_PHASE0D_VALUATION_CONTEXT_DEDUP_20261205",
+        "owner_note": "OWNER HL DIRECTIVE 2026-12-05 CONTINUE PROGRAM: complete Phase 0 residuals (valuation-context dedup with proven equivalence and retention compatibility), sync roadmap to approved Phase 0-4, coordinate Phase 1 Lean Daily & AI-independent Dashboard via Antigravity/Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
+        "agent": "Claude",
+        "observed_head": "fcce44d1a60469245991d97e64d35c14196a7251",
+        "revision": 453
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_PHASE1A_DAILY_LEAN_20261205",
+        "owner_note": "OWNER HL DIRECTIVE 2026-12-05 CONTINUE PROGRAM: complete Phase 0 residuals (valuation-context dedup with proven equivalence and retention compatibility), sync roadmap to approved Phase 0-4, coordinate Phase 1 Lean Daily & AI-independent Dashboard via Antigravity/Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
+        "agent": "Claude",
+        "observed_head": "fcce44d1a60469245991d97e64d35c14196a7251",
+        "revision": 454
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+        "owner_note": "OWNER HL DIRECTIVE 2026-12-05 CONTINUE PROGRAM: complete Phase 0 residuals (valuation-context dedup with proven equivalence and retention compatibility), sync roadmap to approved Phase 0-4, coordinate Phase 1 Lean Daily & AI-independent Dashboard via Antigravity/Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
+        "agent": "Claude",
+        "observed_head": "fcce44d1a60469245991d97e64d35c14196a7251",
+        "revision": 455
       }
     ],
     "lanes": [
@@ -23620,6 +23644,168 @@
           }
         ],
         "release_sha": "c8890158363a1bf701148b2b43c404adc6b42b15"
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_PHASE0D_VALUATION_CONTEXT_DEDUP_20261205",
+        "responsible_agent": "Claude",
+        "branch": "feat/phase0d-valctx-roadmap-20261205",
+        "worktree": "C:/Projects/StockLookup/worktrees/phase1-hl-20261205",
+        "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+        "domain": "phase0d-valuation-context-dedup",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "canonical_current_product_projections.py",
+          "config/owner_daily_capacity_qualification.json",
+          "docs/ROADMAP_CURRENT.md",
+          "docs/internal/PHASE0D_VALUATION_CONTEXT_DEDUP_20261205.md",
+          "tests/test_valuation_context_dedup.py",
+          "tests/test_valuation_context_dedup_source_transition.py",
+          "tests/fixtures/phase0d_valuation_context_dedup_source_transition_v1.json",
+          "tests/fixtures/phase0d_valuation_context_dedup_v1_sources/",
+          "tests/test_financial_registry_daily_gate.py",
+          "tests/test_feedback_publication_source_transition.py",
+          "docs/ACTIVE_STATE.md",
+          "docs/CAPABILITIES.md",
+          "docs/DAILY_PIPELINE.md"
+        ],
+        "shared_paths": [
+          "config/owner_daily_capacity_qualification.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/CAPABILITIES.md",
+          "docs/DAILY_PIPELINE.md",
+          "docs/ROADMAP_CURRENT.md",
+          "tests/test_financial_registry_daily_gate.py",
+          "tests/test_feedback_publication_source_transition.py"
+        ],
+        "lease_note": "Owner 2026-12-05 HL directive: Phase 0 residual valuation-context dedup (3 byte-identical 565 MB copies per session -> 1 file + verified same-volume hardlinks, fallback to existing write) plus roadmap sync to the approved Phase 0-4 program. No sealed evidence rewritten; readers and paths unchanged; capacity successor compatibility-only.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-valctx-dedup-regressions",
+          "byte-identity-and-retention-compat",
+          "capacity-and-e4-transition-exact",
+          "full-hermetic-suite"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "OWNER HL DIRECTIVE 2026-12-05 CONTINUE PROGRAM: complete Phase 0 residuals (valuation-context dedup with proven equivalence and retention compatibility), sync roadmap to approved Phase 0-4, coordinate Phase 1 Lean Daily & AI-independent Dashboard via Antigravity/Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
+          "integration_agent": "Claude"
+        },
+        "history": []
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_PHASE1A_DAILY_LEAN_20261205",
+        "responsible_agent": "Claude",
+        "branch": "feat/phase1a-daily-lean-20261205",
+        "worktree": "C:/Projects/StockLookup/worktrees/phase1a-daily-lean-20261205",
+        "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+        "domain": "phase1a-daily-lean",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "daily_session_level2_package.py",
+          "tools/run_market_wide_current_liquidity_research.py",
+          "market_wide_current_liquidity_research.py",
+          "ai_research_session_delivery.py",
+          "daily_producer_pipeline.py",
+          "stocklookup_core/acquisition/immutable_delivery.py",
+          "owner_daily_progress.py",
+          "docs/internal/PHASE1A_DAILY_LEAN_20261205.md",
+          "tests/test_phase1a_daily_lean.py",
+          "tests/test_phase1a_daily_lean_source_transition.py",
+          "tests/fixtures/phase1a_daily_lean_source_transition_v1.json",
+          "tests/fixtures/phase1a_daily_lean_v1_sources/",
+          "tests/test_daily_session_level2_package.py",
+          "tests/test_ai_research_session_delivery.py",
+          "tests/test_daily_producer_pipeline.py",
+          "tests/test_immutable_delivery.py",
+          "tests/test_owner_daily_progress.py"
+        ],
+        "shared_paths": [
+          "daily_session_level2_package.py",
+          "tools/run_market_wide_current_liquidity_research.py",
+          "market_wide_current_liquidity_research.py",
+          "ai_research_session_delivery.py",
+          "daily_producer_pipeline.py",
+          "stocklookup_core/acquisition/immutable_delivery.py",
+          "owner_daily_progress.py"
+        ],
+        "lease_note": "Owner 2026-12-05 HL directive Phase 1-A Lean Daily: evidence-backed SYSTEM_REBASELINE OPTIMIZE items - CP2 ~20 sequential liquidity subprocesses consolidated in-process with byte-identical outputs; CP5 single build_delivery and single verified hash; DAILY_CHILD Job Object peak commit and private bytes telemetry. Implementation delegated to Antigravity under the Claude integration lease. canonical_current_product_projections.py and tools/run_owner_daily.py are NOT in scope. Shared paths (capacity qualification config, compact docs, Daily gate pin test) stay with the HL integration lane and are added by scope amendment at integration time.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-daily-lean-regressions",
+          "byte-identical-outputs-replay",
+          "capacity-and-e4-transition-exact",
+          "full-hermetic-suite"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "OWNER HL DIRECTIVE 2026-12-05 CONTINUE PROGRAM: complete Phase 0 residuals (valuation-context dedup with proven equivalence and retention compatibility), sync roadmap to approved Phase 0-4, coordinate Phase 1 Lean Daily & AI-independent Dashboard via Antigravity/Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
+          "integration_agent": "Claude"
+        },
+        "history": []
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+        "responsible_agent": "Claude",
+        "branch": "feat/phase1b-private-dashboard-20261205",
+        "worktree": "C:/Projects/StockLookup/worktrees/phase1b-private-dashboard-20261205",
+        "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+        "domain": "phase1b-private-dashboard",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "tools/run_owner_daily.py",
+          "dashboard_release_publisher.py",
+          "publish_dashboard.py",
+          "canonical_dashboard_runtime_release.py",
+          "tools/release_orchestrator.py",
+          "stocklookup_core/decision/private_owner_surface.py",
+          "tools/open_private_dashboard.py",
+          "docs/internal/PHASE1B_PRIVATE_DASHBOARD_20261205.md",
+          "docs/private_owner_surface_contract.md",
+          "tests/test_private_owner_surface.py",
+          "tests/test_phase1b_private_dashboard_source_transition.py",
+          "tests/fixtures/phase1b_private_dashboard_source_transition_v1.json",
+          "tests/fixtures/phase1b_private_dashboard_v1_sources/",
+          "tests/test_run_owner_daily.py",
+          "tests/test_dashboard_release_publisher.py"
+        ],
+        "shared_paths": [
+          "tools/run_owner_daily.py",
+          "dashboard_release_publisher.py",
+          "publish_dashboard.py",
+          "canonical_dashboard_runtime_release.py",
+          "tools/release_orchestrator.py",
+          "stocklookup_core/decision/private_owner_surface.py",
+          "tools/open_private_dashboard.py"
+        ],
+        "lease_note": "Owner 2026-12-05 HL directive Phase 1-B AI-independent private surface: after every Owner Daily (incl. CORE_AI) a local/private read surface for the exact session is refreshed from already-produced artifacts (no new analytics, no public push of rights-restricted values; public Dashboard stays status-only). Reuse dashboard-runtime / market-dashboard / private action center. Implementation delegated to Codex under the Claude integration lease. Shared paths (capacity qualification config, compact docs, Daily gate pin test) stay with the HL integration lane and are added by scope amendment at integration time.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-private-surface-regressions",
+          "session-exactness-and-rights-filter",
+          "capacity-and-e4-transition-exact",
+          "full-hermetic-suite"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "OWNER HL DIRECTIVE 2026-12-05 CONTINUE PROGRAM: complete Phase 0 residuals (valuation-context dedup with proven equivalence and retention compatibility), sync roadmap to approved Phase 0-4, coordinate Phase 1 Lean Daily & AI-independent Dashboard via Antigravity/Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
