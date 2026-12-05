@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 441,
+    "revision": 442,
     "history": [
       {
         "operation": "INIT",
@@ -12336,6 +12336,17 @@
         "agent": "Claude",
         "observed_head": "939323d678953d02f908c286b20ef1ea58a6f013",
         "revision": 441
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE0B_SPARSE_IID_20261205",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "17eddf75e4fa50ad01f9676b7729099e62b55907",
+        "owner_note": "Owner HL directive 2026-12-05: CI found 3 test regressions (E4 chain x2, resilience nested view); reopen",
+        "agent": "Claude",
+        "observed_head": "9afc5f8e8a64944c974d87c5f0e5e06baa9201df",
+        "revision": 442
       }
     ],
     "lanes": [
@@ -22719,7 +22730,7 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "17eddf75e4fa50ad01f9676b7729099e62b55907",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -22936,6 +22947,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "17eddf75e4fa50ad01f9676b7729099e62b55907",
             "owner_note": "Owner HL directive 2026-12-05: PR #323 at 17eddf75; IID -40.9% 0 mismatches; focused green vs base"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE0B_SPARSE_IID_20261205",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "17eddf75e4fa50ad01f9676b7729099e62b55907",
+            "owner_note": "Owner HL directive 2026-12-05: CI found 3 test regressions (E4 chain x2, resilience nested view); reopen"
           }
         ]
       }
