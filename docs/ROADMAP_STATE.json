@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 458,
+    "revision": 459,
     "history": [
       {
         "operation": "INIT",
@@ -12710,6 +12710,75 @@
         "agent": "Claude",
         "observed_head": "a913f80f144549949c650be631433860387cd92a",
         "revision": 458
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "STOCKLOOKUP_PHASE0D_VALUATION_CONTEXT_DEDUP_20261205",
+        "expected_revision": 458,
+        "coordinator_head": "146180f857cee0c67b3bf0533de636a17f88b5dc",
+        "lane_head": "79e51aa32baba4db8f707564f202e6ecee550690",
+        "before": {
+          "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+          "allowed_paths": [
+            "canonical_current_product_projections.py",
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ROADMAP_CURRENT.md",
+            "docs/internal/PHASE0D_VALUATION_CONTEXT_DEDUP_20261205.md",
+            "tests/test_valuation_context_dedup.py",
+            "tests/test_valuation_context_dedup_source_transition.py",
+            "tests/fixtures/phase0d_valuation_context_dedup_source_transition_v1.json",
+            "tests/fixtures/phase0d_valuation_context_dedup_v1_sources/",
+            "tests/test_financial_registry_daily_gate.py",
+            "tests/test_feedback_publication_source_transition.py",
+            "docs/ACTIVE_STATE.md",
+            "docs/CAPABILITIES.md",
+            "docs/DAILY_PIPELINE.md"
+          ],
+          "shared_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ACTIVE_STATE.md",
+            "docs/CAPABILITIES.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "tests/test_financial_registry_daily_gate.py",
+            "tests/test_feedback_publication_source_transition.py"
+          ]
+        },
+        "after": {
+          "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+          "allowed_paths": [
+            "canonical_current_product_projections.py",
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ROADMAP_CURRENT.md",
+            "docs/internal/PHASE0D_VALUATION_CONTEXT_DEDUP_20261205.md",
+            "tests/test_valuation_context_dedup.py",
+            "tests/test_valuation_context_dedup_source_transition.py",
+            "tests/fixtures/phase0d_valuation_context_dedup_source_transition_v1.json",
+            "tests/fixtures/phase0d_valuation_context_dedup_v1_sources/",
+            "tests/test_financial_registry_daily_gate.py",
+            "tests/test_feedback_publication_source_transition.py",
+            "docs/ACTIVE_STATE.md",
+            "docs/CAPABILITIES.md",
+            "docs/DAILY_PIPELINE.md",
+            "tests/conftest.py",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/internal/PROGRAM_20261205_PHASES.md"
+          ],
+          "shared_paths": [
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ACTIVE_STATE.md",
+            "docs/CAPABILITIES.md",
+            "docs/DAILY_PIPELINE.md",
+            "docs/ROADMAP_CURRENT.md",
+            "tests/test_financial_registry_daily_gate.py",
+            "tests/test_feedback_publication_source_transition.py"
+          ]
+        },
+        "owner_note": "OWNER HL DIRECTIVE 2026-12-05: Phase 0-D generic capacity-successor peel needs conftest, helper and host-preflight chain test; program note for successors.",
+        "agent": "Claude",
+        "observed_head": "146180f857cee0c67b3bf0533de636a17f88b5dc",
+        "revision": 459
       }
     ],
     "lanes": [
@@ -23699,7 +23768,11 @@
           "tests/test_feedback_publication_source_transition.py",
           "docs/ACTIVE_STATE.md",
           "docs/CAPABILITIES.md",
-          "docs/DAILY_PIPELINE.md"
+          "docs/DAILY_PIPELINE.md",
+          "tests/conftest.py",
+          "tests/_capacity_receipt_chain.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "docs/internal/PROGRAM_20261205_PHASES.md"
         ],
         "shared_paths": [
           "config/owner_daily_capacity_qualification.json",
@@ -23736,6 +23809,70 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "OWNER HL DIRECTIVE 2026-12-05: HL implementing"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+              "allowed_paths": [
+                "canonical_current_product_projections.py",
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ROADMAP_CURRENT.md",
+                "docs/internal/PHASE0D_VALUATION_CONTEXT_DEDUP_20261205.md",
+                "tests/test_valuation_context_dedup.py",
+                "tests/test_valuation_context_dedup_source_transition.py",
+                "tests/fixtures/phase0d_valuation_context_dedup_source_transition_v1.json",
+                "tests/fixtures/phase0d_valuation_context_dedup_v1_sources/",
+                "tests/test_financial_registry_daily_gate.py",
+                "tests/test_feedback_publication_source_transition.py",
+                "docs/ACTIVE_STATE.md",
+                "docs/CAPABILITIES.md",
+                "docs/DAILY_PIPELINE.md"
+              ],
+              "shared_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ACTIVE_STATE.md",
+                "docs/CAPABILITIES.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "tests/test_financial_registry_daily_gate.py",
+                "tests/test_feedback_publication_source_transition.py"
+              ]
+            },
+            "after": {
+              "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+              "allowed_paths": [
+                "canonical_current_product_projections.py",
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ROADMAP_CURRENT.md",
+                "docs/internal/PHASE0D_VALUATION_CONTEXT_DEDUP_20261205.md",
+                "tests/test_valuation_context_dedup.py",
+                "tests/test_valuation_context_dedup_source_transition.py",
+                "tests/fixtures/phase0d_valuation_context_dedup_source_transition_v1.json",
+                "tests/fixtures/phase0d_valuation_context_dedup_v1_sources/",
+                "tests/test_financial_registry_daily_gate.py",
+                "tests/test_feedback_publication_source_transition.py",
+                "docs/ACTIVE_STATE.md",
+                "docs/CAPABILITIES.md",
+                "docs/DAILY_PIPELINE.md",
+                "tests/conftest.py",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/internal/PROGRAM_20261205_PHASES.md"
+              ],
+              "shared_paths": [
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ACTIVE_STATE.md",
+                "docs/CAPABILITIES.md",
+                "docs/DAILY_PIPELINE.md",
+                "docs/ROADMAP_CURRENT.md",
+                "tests/test_financial_registry_daily_gate.py",
+                "tests/test_feedback_publication_source_transition.py"
+              ]
+            },
+            "coordinator_head": "146180f857cee0c67b3bf0533de636a17f88b5dc",
+            "lane_head": "79e51aa32baba4db8f707564f202e6ecee550690",
+            "owner_note": "OWNER HL DIRECTIVE 2026-12-05: Phase 0-D generic capacity-successor peel needs conftest, helper and host-preflight chain test; program note for successors."
           }
         ]
       },
