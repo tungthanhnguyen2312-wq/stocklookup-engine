@@ -47,6 +47,12 @@ from _canonical_evidence_write_guard import (  # noqa: E402,F401 -- re-exported 
 
 _evidence_write_guard.install()
 
+# Standard capacity-receipt successors (Phase 0-D onwards) peel generically at the head of the
+# historical source-transition chain; see tests/_capacity_receipt_chain.py.
+from _capacity_receipt_chain import install_standard_source_peel  # noqa: E402
+
+install_standard_source_peel()
+
 
 def pytest_configure(config):
     _configure_test_tiers(config)

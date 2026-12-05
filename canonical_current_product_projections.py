@@ -71,6 +71,7 @@ import gzip
 import hashlib
 import json
 import gc
+import os
 import tempfile
 from pathlib import Path
 from typing import Any, Mapping
@@ -223,6 +224,83 @@ def _write_workspace_json(path: Path, workspace: Mapping[str, Any], *, validatio
             lambda candidate: load_record_artifact(candidate, record_tickers=validation_record_tickers))
         from stocklookup_core.acquisition.artifact_io import atomic_copy_file_bounded
         atomic_copy_file_bounded(prepared, path, validator=validator)
+
+
+#: Phase 0-D: the evaluated valuation context is the same ~0.5 GiB graph in three operation
+#: directories per session (Financial V2 primary, Daily Research Session Operation, current
+#: corporate presentation projection). The copies keep their exact paths and bytes; when the
+#: encoded copy is byte-identical to the primary on the same volume it becomes a hardlink.
+EVALUATED_VALUATION_PRIMARY_DIR = "financial-analysis-product-v2-{session}"
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with Path(path).open("rb") as handle:
+        for chunk in iter(lambda: handle.read(8 * 1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _evaluated_valuation_primary(root: Path, session: str) -> Path:
+    name = current_valuation_opportunity_integration.EVALUATED_VALUATION_PRODUCT_COPY
+    return _first_governed_path(
+        root, Path("operations-review") / EVALUATED_VALUATION_PRIMARY_DIR.format(session=_session_compact(session)) / name)
+
+
+def _write_evaluated_valuation_copy(path: Path, evaluated_valuation: Mapping[str, Any], *, primary: Path | None) -> str:
+    """Write the evaluated valuation copy; share the primary's file when the bytes are identical.
+
+    The copy is encoded and validated exactly as before. Only when the primary exists on the same
+    volume, the target does not exist yet, and size and SHA-256 of the encoded bytes equal the
+    primary's, the target is created as a hardlink of the primary and re-verified (same file id,
+    same digest). Any other case, or any failure, publishes the encoded bytes as an independent file
+    -- the previous behaviour. Readers see the same path and the same bytes either way.
+    """
+    from stocklookup_core.evidence.record_artifact_loading import load_record_artifact
+    from stocklookup_core.acquisition.artifact_io import atomic_copy_file_bounded
+    path = Path(path)
+    encoder = json.JSONEncoder(ensure_ascii=False, indent=2, allow_nan=False)
+    with tempfile.TemporaryDirectory(dir=path.parent, prefix=".workspace-json-") as staging:
+        prepared = Path(staging) / "workspace.json"
+        with prepared.open("w", encoding="utf-8", newline="\n") as handle:
+            handle.writelines(encoder.iterencode(evaluated_valuation))
+            handle.write("\n")
+        validator = lambda candidate: load_record_artifact(candidate, record_tickers=())  # noqa: E731
+        try:
+            shared = _share_identical_primary(prepared, path, primary)
+        except OSError:
+            shared = False
+        if shared:
+            validator(path)
+            return "SHARED_IDENTICAL_PRIMARY"
+        atomic_copy_file_bounded(prepared, path, validator=validator)
+        return "WRITTEN_INDEPENDENT"
+
+
+def _share_identical_primary(prepared: Path, target: Path, primary: Path | None) -> bool:
+    if primary is None or not primary.is_file() or primary.is_symlink() or target.exists() or target.is_symlink():
+        return False
+    if primary.resolve() == target.resolve():
+        return False
+    size = prepared.stat().st_size
+    before = primary.stat()
+    if before.st_size != size or before.st_dev != target.parent.stat().st_dev:
+        return False
+    expected = _sha256_file(prepared)
+    if _sha256_file(primary) != expected:
+        return False
+    os.link(primary, target)
+    try:
+        after, linked = primary.stat(), target.stat()
+        if ((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+                != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+                or (after.st_dev, after.st_ino) != (linked.st_dev, linked.st_ino)
+                or _sha256_file(target) != expected):
+            raise OSError("EVALUATED_VALUATION_SHARED_IDENTITY_MISMATCH")
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
+    return True
 
 
 def resolve_supplementary_inputs(root: Path, session: str) -> dict[str, dict[str, Any] | None]:
@@ -793,11 +871,12 @@ def materialize_and_write_current_product_projections(
     thesis_case_result = workspace_bundle.get("thesis_case_context") or {}
     del supplementary, workspace_bundle
     operation_dir.mkdir(parents=True, exist_ok=True)
+    evaluated_valuation_copy = None
     if evaluated_valuation is not None:
-        _write_workspace_json(
+        evaluated_valuation_copy = _write_evaluated_valuation_copy(
             operation_dir / current_valuation_opportunity_integration.EVALUATED_VALUATION_PRODUCT_COPY,
             evaluated_valuation,
-            validation_record_tickers=(),
+            primary=_evaluated_valuation_primary(root, session),
         )
     workspace_path = operation_dir / WORKSPACE_ARTIFACT_FILENAME
     screener_json_path = operation_dir / SCREENER_MASTER_JSON_FILENAME
@@ -961,4 +1040,5 @@ def materialize_and_write_current_product_projections(
         "context_axes": context_axis_status,
         "supplementary_inputs_available": supplementary_available,
         "unavailable_optional_axes": sorted(unavailable_optional_axes),
+        "evaluated_valuation_copy": evaluated_valuation_copy,
     }

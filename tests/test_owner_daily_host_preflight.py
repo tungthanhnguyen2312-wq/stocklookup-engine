@@ -64,7 +64,8 @@ def _e4_before_phase0b(root):
     return digest.hexdigest()
 
 def _before_phase0c_receipt(receipt):
-    prior = copy.deepcopy(receipt)
+    from _capacity_receipt_chain import peel_standard_successors
+    prior = copy.deepcopy(peel_standard_successors(receipt))
     corrective = prior.pop('phase0c_feedback_publication_corrective', None)
     if corrective:
         prior['source_sha256'].update(corrective['prior_source_sha256_lf'])
@@ -84,7 +85,11 @@ def _before_phase0b_receipt(receipt):
 
 
 def _before_phase0b_raw(raw):
+    from _capacity_receipt_chain import peel_standard_successors, receipt_bytes
     receipt = json.loads(raw)
+    peeled_standard = peel_standard_successors(receipt)
+    if peeled_standard is not receipt:
+        receipt, raw = peeled_standard, receipt_bytes(peeled_standard)
     phase0c = receipt.get('phase0c_feedback_publication_corrective')
     if phase0c:
         receipt = _before_phase0c_receipt(receipt)
