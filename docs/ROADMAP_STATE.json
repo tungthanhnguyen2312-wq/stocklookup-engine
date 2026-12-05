@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 466,
+    "revision": 469,
     "history": [
       {
         "operation": "INIT",
@@ -12850,6 +12850,90 @@
         "agent": "Claude",
         "observed_head": "91ff7559ebecb3c50a53c0e7b5d35ad6fbab31cb",
         "revision": 466
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "STOCKLOOKUP_PHASE1A1_LEAN_DAILY_20261205",
+        "expected_revision": 466,
+        "coordinator_head": "60d044a493927ee3f3b980b8656ac668c80df24c",
+        "lane_head": "0e2330e4cfae1a40d772ea3463d663fbcab9a526",
+        "before": {
+          "base_sha": "f6124ba01e18718c2af51c3dce3d95d584b779cc",
+          "allowed_paths": [
+            "ai_research_session_delivery.py",
+            "daily_producer_pipeline.py",
+            "stocklookup_core/acquisition/immutable_delivery.py",
+            "owner_daily_progress.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/internal/PHASE1A_DAILY_LEAN_20261205.md",
+            "tests/test_phase1a_daily_lean.py",
+            "tests/test_lean_daily_source_transition.py",
+            "tests/fixtures/phase1a1_lean_daily_v1_sources/"
+          ],
+          "shared_paths": [
+            "ai_research_session_delivery.py",
+            "daily_producer_pipeline.py",
+            "stocklookup_core/acquisition/immutable_delivery.py",
+            "owner_daily_progress.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_owner_daily_host_preflight.py"
+          ]
+        },
+        "after": {
+          "base_sha": "f6124ba01e18718c2af51c3dce3d95d584b779cc",
+          "allowed_paths": [
+            "ai_research_session_delivery.py",
+            "daily_producer_pipeline.py",
+            "stocklookup_core/acquisition/immutable_delivery.py",
+            "owner_daily_progress.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_owner_daily_host_preflight.py",
+            "docs/internal/PHASE1A_DAILY_LEAN_20261205.md",
+            "tests/test_phase1a_daily_lean.py",
+            "tests/test_lean_daily_source_transition.py",
+            "tests/fixtures/phase1a1_lean_daily_v1_sources/",
+            "docs/internal/PROGRAM_20261205_PHASES.md"
+          ],
+          "shared_paths": [
+            "ai_research_session_delivery.py",
+            "daily_producer_pipeline.py",
+            "stocklookup_core/acquisition/immutable_delivery.py",
+            "owner_daily_progress.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_owner_daily_host_preflight.py"
+          ]
+        },
+        "owner_note": "Owner 2026-12-05 supplement: AI-coding verification principles go into the existing program handoff note (no new docs)",
+        "agent": "Claude",
+        "observed_head": "60d044a493927ee3f3b980b8656ac668c80df24c",
+        "revision": 467
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1A1_LEAN_DAILY_20261205",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "41b31dee26f4457019debd28f8d337d29c60a41d",
+        "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval",
+        "agent": "Claude",
+        "observed_head": "60d044a493927ee3f3b980b8656ac668c80df24c",
+        "revision": 468
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1A1_LEAN_DAILY_20261205",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "41b31dee26f4457019debd28f8d337d29c60a41d",
+        "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval",
+        "agent": "Claude",
+        "observed_head": "60d044a493927ee3f3b980b8656ac668c80df24c",
+        "revision": 469
       }
     ],
     "lanes": [
@@ -24173,7 +24257,8 @@
           "docs/internal/PHASE1A_DAILY_LEAN_20261205.md",
           "tests/test_phase1a_daily_lean.py",
           "tests/test_lean_daily_source_transition.py",
-          "tests/fixtures/phase1a1_lean_daily_v1_sources/"
+          "tests/fixtures/phase1a1_lean_daily_v1_sources/",
+          "docs/internal/PROGRAM_20261205_PHASES.md"
         ],
         "shared_paths": [
           "ai_research_session_delivery.py",
@@ -24196,8 +24281,8 @@
           "capacity-transition-exact-no-e4-change",
           "full-hermetic-suite"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "MERGED_RELEASED",
+        "checkpoint": "41b31dee26f4457019debd28f8d337d29c60a41d",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -24212,8 +24297,82 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end; HL splits 1-A to keep E4 digest stable before Phase 0 live acceptance"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "f6124ba01e18718c2af51c3dce3d95d584b779cc",
+              "allowed_paths": [
+                "ai_research_session_delivery.py",
+                "daily_producer_pipeline.py",
+                "stocklookup_core/acquisition/immutable_delivery.py",
+                "owner_daily_progress.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/internal/PHASE1A_DAILY_LEAN_20261205.md",
+                "tests/test_phase1a_daily_lean.py",
+                "tests/test_lean_daily_source_transition.py",
+                "tests/fixtures/phase1a1_lean_daily_v1_sources/"
+              ],
+              "shared_paths": [
+                "ai_research_session_delivery.py",
+                "daily_producer_pipeline.py",
+                "stocklookup_core/acquisition/immutable_delivery.py",
+                "owner_daily_progress.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_owner_daily_host_preflight.py"
+              ]
+            },
+            "after": {
+              "base_sha": "f6124ba01e18718c2af51c3dce3d95d584b779cc",
+              "allowed_paths": [
+                "ai_research_session_delivery.py",
+                "daily_producer_pipeline.py",
+                "stocklookup_core/acquisition/immutable_delivery.py",
+                "owner_daily_progress.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_owner_daily_host_preflight.py",
+                "docs/internal/PHASE1A_DAILY_LEAN_20261205.md",
+                "tests/test_phase1a_daily_lean.py",
+                "tests/test_lean_daily_source_transition.py",
+                "tests/fixtures/phase1a1_lean_daily_v1_sources/",
+                "docs/internal/PROGRAM_20261205_PHASES.md"
+              ],
+              "shared_paths": [
+                "ai_research_session_delivery.py",
+                "daily_producer_pipeline.py",
+                "stocklookup_core/acquisition/immutable_delivery.py",
+                "owner_daily_progress.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_owner_daily_host_preflight.py"
+              ]
+            },
+            "coordinator_head": "60d044a493927ee3f3b980b8656ac668c80df24c",
+            "lane_head": "0e2330e4cfae1a40d772ea3463d663fbcab9a526",
+            "owner_note": "Owner 2026-12-05 supplement: AI-coding verification principles go into the existing program handoff note (no new docs)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1A1_LEAN_DAILY_20261205",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "41b31dee26f4457019debd28f8d337d29c60a41d",
+            "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1A1_LEAN_DAILY_20261205",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "41b31dee26f4457019debd28f8d337d29c60a41d",
+            "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval"
           }
-        ]
+        ],
+        "release_sha": "589ec83697dcd68ca91ef59861217dc99948c474"
       }
     ],
     "integration_agent": "Claude",
