@@ -1478,6 +1478,12 @@ def test_pre_handoff_collection_keeps_only_a_compact_feedback_status_in_the_pare
     monkeypatch.setattr(cpc, "run_observed_subprocess", lambda cmd, **kwargs: fake_collection(cmd))
     _admit_everything(monkeypatch)
     monkeypatch.setattr(guard, "run_bounded", _completed_bounded())
+    # PHASE0_STORAGE_SURVIVAL_20261205: superseded by the post-handoff run unless explicitly requested.
+    monkeypatch.delenv("STOCKLOOKUP_PRE_HANDOFF_FEEDBACK", raising=False)
+    default = cpc.run_prospective_collection(tmp_path, session)["decision_feedback"]
+    assert default["status"] == "NOT_REQUESTED"
+    assert default["reason_code"] == cpc.PRE_HANDOFF_FEEDBACK_SUPERSEDED
+    monkeypatch.setenv("STOCKLOOKUP_PRE_HANDOFF_FEEDBACK", "1")
     collected = cpc.run_prospective_collection(tmp_path, session)
     feedback = collected["decision_feedback"]
     assert feedback["status"] == "COLLECTED" and feedback["artifact_identity"] == "prospective_decision_outcome_feedback:test"
@@ -1512,6 +1518,7 @@ def test_both_feedback_stages_read_the_operation_evidence_root_not_the_code_chec
     monkeypatch.setattr(cpc, "run_observed_subprocess", lambda cmd, **kwargs: fake_collection(cmd))
     _admit_everything(monkeypatch)
     monkeypatch.setattr(guard, "run_bounded", recording)
+    monkeypatch.setenv("STOCKLOOKUP_PRE_HANDOFF_FEEDBACK", "1")  # opt-in pre-handoff stage (PHASE0)
     cpc.run_prospective_collection(code, session, output_root=evidence)
     cpc.run_post_handoff_prospective_outcome_feedback(code, session, output_root=evidence)
     assert [root for root, _ in roots] == [evidence, evidence]

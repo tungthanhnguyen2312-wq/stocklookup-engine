@@ -246,7 +246,8 @@ def test_p0_source_transition_conserves_prior_bytes_and_refuses_tampering(tmp_pa
         archive_target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(root / row["archive"], archive_target)
         prior = subprocess.check_output(["git", "show", f"{spec['base_commit']}:{relative}"], cwd=root).replace(b"\r\n", b"\n")
-        live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+        live = transition._phase0_storage_survival_prior_bytes(
+            root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
         assert hashlib.sha256(prior).hexdigest() == row["prior_sha256_lf"]
         assert hashlib.sha256(live).hexdigest() == row["active_sha256_lf"]
         assert transition._p0_handoff_capacity_prior_bytes(tmp_path, relative, live) == prior

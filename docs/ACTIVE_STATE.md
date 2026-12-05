@@ -20,6 +20,15 @@ commit / `7 GiB` enforced tree ceiling; `+1 B` fails closed to `LEGACY_IID_MODEL
 Owner authorized governed P0 release, controlled Production fast-forward preserving the `2026-10-26` `PENDING_INPUT_FREEZE`, and recovery of the `2026-12-04` AI Handoff via a corrected immutable successor build (`RELEASED` upon merge, deploy, and Consumer-verified handoff recovery; `LIVE_ACCEPTED` remains pending the next real Owner-launched trading-day Daily run; no weekend Production Daily launch and no `2026-12-02`/`2026-12-03` backfill).
 See [P0 checkpoint](internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md).
 
+5 December: Owner appointed Claude Head Leader/Integration Owner (`revision 430 -> 431`) for the
+approved Phase 0-4 roadmap. Phase 0 storage survival (lane rev 432): T: grew ~17-20 GiB per Daily
+and the workload preflight blocks below the 140 GiB reserve + 20 GiB writer (160 GiB free), so the
+Daily after 07/12 would have been BLOCKED. The redundant pre-handoff outcome-feedback child (~2.4 GiB,
+~5 min, subset of the post-handoff run) is no longer run, and sealed sessions older than the newest
+two are NTFS-LZNT1 compressed in place after verified handoff (~2.2x, bytes/identity unchanged,
+reversible, no deletion). Compatibility-only capacity successor; no bound repin.
+See [Phase 0](internal/PHASE0_STORAGE_SURVIVAL_20261205.md).
+
 
 2 December: CORE_AI Daily PASS at #317/`4e20c640`; private handoff remote-verified,
 genuine T0 retained; Dashboard NOT_REQUESTED. Research P/E TTM 25/1,683; quality/consistency

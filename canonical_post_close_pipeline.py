@@ -2299,6 +2299,7 @@ def build_decision_packet(
 
 FEEDBACK_STAGE_PRE_HANDOFF = "PRE_HANDOFF"
 FEEDBACK_STAGE_POST_HANDOFF = "POST_HANDOFF"
+PRE_HANDOFF_FEEDBACK_SUPERSEDED = "PRE_HANDOFF_FEEDBACK_SUPERSEDED_BY_POST_HANDOFF"
 
 
 def run_bounded_prospective_feedback(
@@ -2442,17 +2443,23 @@ def run_prospective_collection(
     if result.returncode != 0:
         return {"status": "UNAVAILABLE", "reason": (result.stderr or result.stdout).strip()[-2000:]}
     snapshot = _load(output)
-    # The same bounded post-close hook rolls forward already-retained integrated
-    # decisions.  It scans only canonical handoffs from *earlier* sessions (the
-    # current handoff has not been written yet), so it cannot feed current or
-    # future outcome data back into today's decision.  A diagnostic failure is
-    # deliberately localized just like the existing prospective cohort step.
-    feedback_output = (
-        output_root / "operations-review" / "prospective-decision-outcome-feedback-v1" / session
-        / "prospective_decision_feedback_artifact.json"
-    )
-    # Bounded child: the parent keeps only a compact status (identity + path), never the multi-hundred-MB artifact.
-    feedback = run_bounded_prospective_feedback(output_root, session, output=feedback_output, stage=FEEDBACK_STAGE_PRE_HANDOFF)
+    # PHASE0_STORAGE_SURVIVAL_20261205: the pre-handoff outcome-feedback child is no longer run
+    # by default. It evaluated the same read-only builder over a strict subset of the sealed T0
+    # snapshots that ``run_post_handoff_prospective_outcome_feedback`` evaluates later in the same
+    # Daily (only the current session's own T0 differs), wrote a second ~2.4 GiB full-history
+    # artifact and cost ~5 minutes, and had no live consumer. Every outcome remains measured by the
+    # post-handoff run; historical pre-handoff artifacts stay untouched. The bounded runner and
+    # stage constant are kept for offline rehearsal and an explicit opt-in.
+    if os.environ.get("STOCKLOOKUP_PRE_HANDOFF_FEEDBACK") == "1":
+        feedback_output = (
+            output_root / "operations-review" / "prospective-decision-outcome-feedback-v1" / session
+            / "prospective_decision_feedback_artifact.json"
+        )
+        feedback = run_bounded_prospective_feedback(output_root, session, output=feedback_output, stage=FEEDBACK_STAGE_PRE_HANDOFF)
+    else:
+        feedback = {"status": "NOT_REQUESTED", "session": session, "stage": FEEDBACK_STAGE_PRE_HANDOFF,
+                    "reason_code": PRE_HANDOFF_FEEDBACK_SUPERSEDED,
+                    "superseded_by": "post_handoff_prospective_decision_feedback"}
     return {"status": "COLLECTED", "stdout": result.stdout, "snapshot": snapshot, "path": str(output), "decision_feedback": feedback}
 
 

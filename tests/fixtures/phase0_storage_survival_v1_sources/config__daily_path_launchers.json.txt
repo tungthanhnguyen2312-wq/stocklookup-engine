@@ -1,0 +1,435 @@
+{
+  "basis": "Reviewed 2026-10-11 research invocation inventory at cdef38e8, verified against E0 base 6f0c483. Includes ordinary Daily, legacy CLI, offline/provider qualification and CI compile targets; not 31 ordinary Daily stages. External sibling targets excluded.",
+  "bounded_callers": {
+    "bounded_orchestration_pilot.py": {
+      "ast_sha256": "f27d3de55674888ca5d0b563a68359d3e0920a44f57866e02b7b7c1f9e05514e",
+      "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof.",
+      "targets": [
+        "export_ai_bundle.py",
+        "metadata_registry_export.py"
+      ]
+    },
+    "canonical_daily_operation.py": {
+      "ast_sha256": "e38c2fcb10660c3d65e19c46decc806769aa733e4cb97f4ba4eadb830aa68f4e",
+      "reason": "Macro argv resolved; release_orchestrator called in-process via import/parse_args, injected runner is bounded. 2026-10-21 review: AST refresh is the approved evaluated-valuation read only; resolved subprocess argv is unchanged from origin/main. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. Resident-IID and post-seal allocation bounds only; subprocess argv remains macro_sync.py. CORE + AI defers the retained tactical shadow child. 2026-11-19 observer-window record release: AST refresh drops the sealed Integrated Decision record map during observers and restores it through the bounded record reader only at presentation; resolved subprocess argv is unchanged. 2026-11-19 sealed-lineage reuse: a verified same-session Producer seal supplies its existing heads before a new identity is hashed; resolved subprocess argv is unchanged. 2026-11-19 sealed-producer resume: one verified same-session seal is returned without a new macro acquisition or cutoff; resolved subprocess argv is unchanged. 2026-11-20 late-stage capacity corrective: release already-sealed post-handoff producer/packet/enrichment graphs and drop restored Integrated Decision records immediately after presentation before runtime restage; resolved subprocess argv is unchanged.",
+      "targets": [
+        "macro_sync.py",
+        "tools/release_orchestrator.py"
+      ]
+    },
+    "canonical_post_close_pipeline.py": {
+      "ast_sha256": "d781323716c385d4d7ef78d01aefe39f318e7069677de83dcc5c410fdd4401c9",
+      "reason": "Child argv passed to imported run_observed_subprocess and progress wrapper; exact source contract covers delegation. 2026-10-21 review: AST refresh is the approved evaluated-valuation join only; resolved subprocess argv is unchanged from origin/main. Shareholder research join only; invocation paths and unresolved argv sites match e86b5f96 exactly. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. IID runtime-memory corrective: resolved subprocess argv and unresolved sites are unchanged; AST refresh is graph lifetime only. T+ real-corpus corrective: the feedback child's --root is the operation evidence root (output_root); child argv shape and targets unchanged. 2026-11-06 D4a storage reuse: AST refresh adds the Owner storage-reuse switch loader, an IID working-view hardlink branch and one run_daily_producer keyword; resolved and unresolved subprocess argv are identical to 0258f391. 2026-11-20 late-stage capacity corrective: bounded streaming Workspace metadata reads in _sealed_workspace_lineage and run_post_handoff_presentation_projection without full-file reload; resolved subprocess argv is unchanged. 2026-11-21 T+ retry integrity: the Pre-handoff feedback child additionally receives --pre-handoff-session <session> (accepted by the same target, tools/run_prospective_decision_outcome_feedback.py) and an IMMUTABLE_CONFLICT result names the retained COMPLETE artifact; child targets, interpreter and every other argv element are unchanged. 2026-11-29 V-OWNER wiring: passes the existing retained-evidence root to the valuation materializer; resolved subprocess paths and unresolved argv sites are identical to 5eca21bd. 2026-11-30 Valuation B PDF runtime: logs K6 evaluated-method coverage. Invocation paths and unresolved argv sites match 64035b59.",
+      "targets": [
+        "tools/run_prospective_decision_outcome_feedback.py",
+        "tools/run_prospective_research_cohort_collection.py",
+        "tools/run_tactical_reversal_prospective_shadow_collection.py"
+      ]
+    },
+    "daily_analysis_pipeline.py": {
+      "ast_sha256": "1ccc1164864359b3dbaf20414c7718552ea022b1a1805ee45af8d706055ffc66",
+      "reason": "Producer step matrix and injected runner; loops and producer_script helper are bounded by reviewed caller AST. CORE + AI passes the tactical shadow deferral to the canonical kernel.",
+      "targets": [
+        "candle_scan.py",
+        "export_ai_bundle.py",
+        "macro_sync.py",
+        "news_sync.py",
+        "publish_dashboard.py",
+        "stock_analyzer.py",
+        "vn_indicators.py"
+      ]
+    },
+    "run.py": {
+      "ast_sha256": "db75e14b452cda079855263aaf00b4f49c3a449c1eb9af3aceb3e389b97703b7",
+      "reason": "TASKS dictionary selection to subprocess.run; exact source covers selected script and argv.",
+      "targets": [
+        "ai_analyzer.py",
+        "bctc_processor.py",
+        "candle_scan.py",
+        "macro_sync.py",
+        "news_sync.py",
+        "publish_dashboard.py",
+        "stock_analyzer.py",
+        "vn_indicators.py"
+      ]
+    },
+    "stocklookup.py": {
+      "ast_sha256": "c99b4008056c8580dfe02f438776f5c8fe5978452e3cb707d9bd24939e4c96c4",
+      "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. Launcher corrective: same canonical argv and guards; sequential supervisor handoff and deferred publication imports only.",
+      "targets": [
+        "daily_analysis_pipeline.py",
+        "tools/stocklookup_roadmap.py"
+      ]
+    },
+    "stocklookup_core/research/thesis_production_runtime.py": {
+      "ast_sha256": "e38b984bf932cd2c3b6b1b9505ef8dbca6c9079490db2f0cd6f465eb36cd9548",
+      "reason": "Mutated stage2 argv to subprocess.run; exact source covers construction.",
+      "targets": [
+        "tools/run_thesis_evidence_stage2.py"
+      ]
+    },
+    "tools/operate_stocklookup.py": {
+      "ast_sha256": "4f7f8fe242ae170f8edc347f82ced5ef6a5c5c7a9f066d49e891429e6e97c35d",
+      "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof.",
+      "targets": [
+        "candle_scan.py",
+        "export_ai_bundle.py",
+        "meta_sync.py",
+        "stock_analyzer.py",
+        "tools/build_statement_taxonomy_sidecar.py",
+        "tools/ingest_canonical_financial_facts.py",
+        "tools/publish_release.py"
+      ]
+    },
+    "tools/release_orchestrator.py": {
+      "ast_sha256": "a74696fd9359a8c12c39096a815eb9fc811e7c5829dd2f900f0f8eccbb452af8",
+      "reason": "Command plans to subprocess.run with cwd; loop dataflow is bounded.",
+      "targets": [
+        "publish_dashboard.py",
+        "tools/build_frontend.py",
+        "tools/operate_stocklookup.py",
+        "tools/publish_release.py"
+      ]
+    },
+    "tools/run_owner_daily.py": {
+      "ast_sha256": "26542d306422f653cc6f5c36e3a40b8f8d9233ca13bc05ab70efd9046c30259d",
+      "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. October-27 capacity corrective: same canonical argv, strict contained child for the qualified physical admission band; session/publication code unchanged. Launcher corrective: same canonical argv and guards; sequential supervisor handoff and deferred publication imports only. IID runtime-memory corrective: same canonical argv; capacity diagnostics only. Capture-only corrective: shared exclusive writer lease only; existing Daily argv and workflow body unchanged. Multi-freeze recovery corrective: commit_daily_state commits only the sealed session's registry rows via git hash-object/update-index; Daily argv unchanged. November-4 publication recovery: exact completed-session pending commit admission and non-force push retry with remote SHA verification; canonical Daily argv unchanged. November-9 publication conclusion: phase 5 emits FAILED unless Dashboard publication is READY, SKIPPED, or disabled; canonical Daily argv unchanged. November-13 CORE + AI default: run_workflow takes the Owner workflow mode; Dashboard publication, Action Center and Owner view run only on --full-publish; remote handoff attestation is checked in the handoff phase; _run_daily and the host gate were preserved there. Tactical shadow deferral adds only a CORE + AI argument to the same canonical child. 2026-11-16 subtree codec: the M1 full-universe verifier decodes record_subtree_refs/v1 rows; argv references unchanged. 2026-12-04 P0 streaming handoff verify: resolve_m1_handoff_authority streams IID records into compact _ProjectionDigest hashes; argv references unchanged.",
+      "targets": [
+        "daily_analysis_pipeline.py",
+        "tools/release_orchestrator.py",
+        "tools/run_owner_daily.py"
+      ]
+    },
+    "tools/run_provider_os_containment_qualification.py": {
+      "ast_sha256": "fcff8685b8619c667f85ca8ed0bb80438401e39bd1b8c81868fabee074b1b2d3",
+      "reason": "Reviewed flat provider bundle copy then backend.spawn_suspended_in_job(argv=...); bundle path is not repository-relative at runtime.",
+      "targets": [
+        "tools/provider_containment_probe.py"
+      ]
+    },
+    "tools/run_thesis_evidence_stage2_acceptance.py": {
+      "ast_sha256": "ce314a965f13604faaec0136b16b87a35487d081476427e383ecb6afa6a39200",
+      "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof.",
+      "targets": [
+        "tools/run_thesis_evidence_stage2.py"
+      ]
+    }
+  },
+  "non_python_callers": {
+    ".github/workflows/producer-ci.yml": {
+      "kind": "compile_and_cli",
+      "reason": "Focused selection includes the offline Vault boundary-emitter and relocated-restore requalification and T0 archive-location and current-session candlestick projection/post-Daily release and offline dedup-relink and record-artifact streaming-loader regression suites; launcher commands, CI environments and required checks unchanged.",
+      "sha256": "01825103c61e4f94d0212d6ac84d39240fba23c9aab267bc90c9d1a6054d8a18",
+      "targets": [
+        "canonical_daily_operation.py",
+        "daily_analysis_pipeline.py",
+        "daily_producer_pipeline.py",
+        "daily_research_session_operations.py",
+        "roadmap_execution_state.py",
+        "stocklookup.py",
+        "tools/stocklookup_roadmap.py",
+        "tools/verify_dependency_tiers.py"
+      ]
+    },
+    "stocklookup.ps1": {
+      "kind": "shell_dispatch",
+      "reason": "Exact reviewed shell/CI command contract, normalized line endings.",
+      "sha256": "fa1f8b6121dcc6d81837a5174ea5650e9dc83c50c50e077b9f000ae06f551afc",
+      "targets": [
+        "stocklookup.py"
+      ]
+    },
+    "sync_and_publish.bat": {
+      "kind": "shell_dispatch",
+      "reason": "Exact reviewed shell/CI command contract, normalized line endings.",
+      "sha256": "9c7e87d97a76a6b548c4cb750a576a6752e48980381ed16f1cf20cd579597efc",
+      "targets": [
+        "tools/release_orchestrator.py"
+      ]
+    },
+    "tools/provision_provider_os_containment.ps1": {
+      "kind": "operator_instruction",
+      "reason": "Pinned owner next-step instruction, not an executed subprocess in this script.",
+      "sha256": "50a6f2ce0a1d254073085672681bd447f1df1e3042dd3d6535bac0dcba62dab9",
+      "targets": [
+        "tools/run_provider_os_containment_qualification.py"
+      ]
+    }
+  },
+  "python_callers": {
+    "bounded_orchestration_pilot.py": [
+      "export_ai_bundle.py",
+      "metadata_registry_export.py"
+    ],
+    "canonical_daily_operation.py": [
+      "macro_sync.py",
+      "tools/release_orchestrator.py"
+    ],
+    "canonical_post_close_pipeline.py": [
+      "tools/run_prospective_decision_outcome_feedback.py",
+      "tools/run_prospective_research_cohort_collection.py",
+      "tools/run_tactical_reversal_prospective_shadow_collection.py"
+    ],
+    "daily_analysis_pipeline.py": [
+      "candle_scan.py",
+      "export_ai_bundle.py",
+      "macro_sync.py",
+      "news_sync.py",
+      "publish_dashboard.py",
+      "stock_analyzer.py",
+      "vn_indicators.py"
+    ],
+    "run.py": [
+      "ai_analyzer.py",
+      "bctc_processor.py",
+      "candle_scan.py",
+      "macro_sync.py",
+      "news_sync.py",
+      "publish_dashboard.py",
+      "stock_analyzer.py",
+      "vn_indicators.py"
+    ],
+    "stocklookup.py": [
+      "daily_analysis_pipeline.py",
+      "tools/stocklookup_roadmap.py"
+    ],
+    "stocklookup_core/research/thesis_production_runtime.py": [
+      "tools/run_thesis_evidence_stage2.py"
+    ],
+    "tools/operate_stocklookup.py": [
+      "candle_scan.py",
+      "export_ai_bundle.py",
+      "meta_sync.py",
+      "stock_analyzer.py",
+      "tools/build_statement_taxonomy_sidecar.py",
+      "tools/ingest_canonical_financial_facts.py",
+      "tools/publish_release.py"
+    ],
+    "tools/release_orchestrator.py": [
+      "publish_dashboard.py",
+      "tools/build_frontend.py",
+      "tools/operate_stocklookup.py",
+      "tools/publish_release.py"
+    ],
+    "tools/run_owner_daily.py": [
+      "daily_analysis_pipeline.py",
+      "tools/release_orchestrator.py",
+      "tools/run_owner_daily.py"
+    ],
+    "tools/run_provider_os_containment_qualification.py": [
+      "tools/provider_containment_probe.py"
+    ],
+    "tools/run_thesis_evidence_stage2_acceptance.py": [
+      "tools/run_thesis_evidence_stage2.py"
+    ]
+  },
+  "schema": 2,
+  "targets": [
+    {
+      "callers": [
+        "run.py"
+      ],
+      "path": "ai_analyzer.py"
+    },
+    {
+      "callers": [
+        "run.py"
+      ],
+      "path": "bctc_processor.py"
+    },
+    {
+      "callers": [
+        "daily_analysis_pipeline.py",
+        "run.py",
+        "tools/operate_stocklookup.py"
+      ],
+      "path": "candle_scan.py"
+    },
+    {
+      "callers": [
+        ".github/workflows/producer-ci.yml"
+      ],
+      "path": "canonical_daily_operation.py"
+    },
+    {
+      "callers": [
+        ".github/workflows/producer-ci.yml",
+        "stocklookup.py",
+        "tools/run_owner_daily.py"
+      ],
+      "path": "daily_analysis_pipeline.py"
+    },
+    {
+      "callers": [
+        ".github/workflows/producer-ci.yml"
+      ],
+      "path": "daily_producer_pipeline.py"
+    },
+    {
+      "callers": [
+        ".github/workflows/producer-ci.yml"
+      ],
+      "path": "daily_research_session_operations.py"
+    },
+    {
+      "callers": [
+        "bounded_orchestration_pilot.py",
+        "daily_analysis_pipeline.py",
+        "tools/operate_stocklookup.py"
+      ],
+      "path": "export_ai_bundle.py"
+    },
+    {
+      "callers": [
+        "canonical_daily_operation.py",
+        "daily_analysis_pipeline.py",
+        "run.py"
+      ],
+      "path": "macro_sync.py"
+    },
+    {
+      "callers": [
+        "tools/operate_stocklookup.py"
+      ],
+      "path": "meta_sync.py"
+    },
+    {
+      "callers": [
+        "bounded_orchestration_pilot.py"
+      ],
+      "path": "metadata_registry_export.py"
+    },
+    {
+      "callers": [
+        "daily_analysis_pipeline.py",
+        "run.py"
+      ],
+      "path": "news_sync.py"
+    },
+    {
+      "callers": [
+        "daily_analysis_pipeline.py",
+        "run.py",
+        "tools/release_orchestrator.py"
+      ],
+      "path": "publish_dashboard.py"
+    },
+    {
+      "callers": [
+        ".github/workflows/producer-ci.yml"
+      ],
+      "path": "roadmap_execution_state.py"
+    },
+    {
+      "callers": [
+        "daily_analysis_pipeline.py",
+        "run.py",
+        "tools/operate_stocklookup.py"
+      ],
+      "path": "stock_analyzer.py"
+    },
+    {
+      "callers": [
+        ".github/workflows/producer-ci.yml",
+        "stocklookup.ps1"
+      ],
+      "path": "stocklookup.py"
+    },
+    {
+      "callers": [
+        "tools/release_orchestrator.py"
+      ],
+      "path": "tools/build_frontend.py"
+    },
+    {
+      "callers": [
+        "tools/operate_stocklookup.py"
+      ],
+      "path": "tools/build_statement_taxonomy_sidecar.py"
+    },
+    {
+      "callers": [
+        "tools/operate_stocklookup.py"
+      ],
+      "path": "tools/ingest_canonical_financial_facts.py"
+    },
+    {
+      "callers": [
+        "tools/release_orchestrator.py"
+      ],
+      "path": "tools/operate_stocklookup.py"
+    },
+    {
+      "callers": [
+        "tools/run_provider_os_containment_qualification.py"
+      ],
+      "path": "tools/provider_containment_probe.py"
+    },
+    {
+      "callers": [
+        "tools/operate_stocklookup.py",
+        "tools/release_orchestrator.py"
+      ],
+      "path": "tools/publish_release.py"
+    },
+    {
+      "callers": [
+        "canonical_daily_operation.py",
+        "sync_and_publish.bat",
+        "tools/run_owner_daily.py"
+      ],
+      "path": "tools/release_orchestrator.py"
+    },
+    {
+      "callers": [
+        "canonical_post_close_pipeline.py"
+      ],
+      "path": "tools/run_prospective_decision_outcome_feedback.py"
+    },
+    {
+      "callers": [
+        "canonical_post_close_pipeline.py"
+      ],
+      "path": "tools/run_prospective_research_cohort_collection.py"
+    },
+    {
+      "callers": [
+        "tools/provision_provider_os_containment.ps1"
+      ],
+      "path": "tools/run_provider_os_containment_qualification.py"
+    },
+    {
+      "callers": [
+        "canonical_post_close_pipeline.py"
+      ],
+      "path": "tools/run_tactical_reversal_prospective_shadow_collection.py"
+    },
+    {
+      "callers": [
+        "stocklookup_core/research/thesis_production_runtime.py",
+        "tools/run_thesis_evidence_stage2_acceptance.py"
+      ],
+      "path": "tools/run_thesis_evidence_stage2.py"
+    },
+    {
+      "callers": [
+        ".github/workflows/producer-ci.yml",
+        "stocklookup.py"
+      ],
+      "path": "tools/stocklookup_roadmap.py"
+    },
+    {
+      "callers": [
+        ".github/workflows/producer-ci.yml"
+      ],
+      "path": "tools/verify_dependency_tiers.py"
+    },
+    {
+      "callers": [
+        "daily_analysis_pipeline.py",
+        "run.py"
+      ],
+      "path": "vn_indicators.py"
+    }
+  ]
+}

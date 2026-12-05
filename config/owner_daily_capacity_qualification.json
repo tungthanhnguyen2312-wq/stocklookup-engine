@@ -39,7 +39,7 @@
     "canonical_financial_bundle_section.py": "5efebfd2f0a9a9c8c72cde263a1fc88b8aed703079584c03291bc504a91af93d",
     "canonical_financial_qualification_policy.py": "89a2ca58547aa7c3283a564199184eaeabbfa046b667d1e7e193c7a2324d0dd3",
     "canonical_market_bars.py": "41fb1d38e571e08e3849bd5300c6308c5f0e61a42e8a3f9143fd8380e5e02754",
-    "canonical_post_close_pipeline.py": "168a4545738c31318273805fdd78e7c1bff32b0002563c2e75a4bb9c20ff92c6",
+    "canonical_post_close_pipeline.py": "376d3d94a933f5b5cf5ac87110add244749da141242bcb8bdfcb7e1a0c92b315",
     "canonical_trusted_subset_release.py": "cee8f5e46103912297ee73cdeab97884f2433068f5fb86321f9c0250f5a9f817",
     "company_profile_sync.py": "e2f20f65e4c43ef1870815b0b36a011a4f8897be1e7305ac67f6629480c62a9a",
     "company_subsidiaries_sync.py": "fd8ac7a4c5f4ebfe66a159b712d3ce81dfb7a2f443f21c7d473de9ab0834c033",
@@ -48,7 +48,7 @@
     "config/architecture_dependency_policy.json": "75341e5cae99db89289b7cc0c2d91a57465424a68836f10faea88a41939f1bf8",
     "config/capability_first_eod_operation.json": "a2a6806a3bf31f730acdafdea216cfb3960d71158c63576a99d3169bc02121c9",
     "config/current_research_valuation_assumptions.json": "db25b5fe333bbd08fd6b304b1f97ea42c5c2f6f801cfaaec485d623e84471ad8",
-    "config/daily_path_launchers.json": "beda72082068d7eeb230f9326fd156aec45731ccd6fe1c6639941846263c3687",
+    "config/daily_path_launchers.json": "818af818cb27260eecdc019f5c83fd23fcd8e00f82956851dffd5aa546ca7b1c",
     "config/daily_static_inputs.json": "81fab394f88cb6e705a16e8bf2f09da821b9dd837426510786cbc1af5c293895",
     "config/daily_storage_reuse.json": "4e6da55fc9cb55b6c0d5c8ee86dd72e134bc59b06ebb617d309dfef545c8cd68",
     "config/demonstration_portfolio_risk_input.json": "d0e262b237fb0a7f7ca298d72926a9212d6d0498b763f097259cb2339a79dc7f",
@@ -109,7 +109,7 @@
     "daily_session_level2_package.py": "7bfb48d66554918c2bddda4e446e03690adabe9a962e5caa26ac9a09cd1f1a05",
     "dashboard_release_publisher.py": "cefb94c0bdc4f31ab5c6938f2ef431219dc900e6d81e1c87e597aa60d5d39585",
     "dashboard_session_companions.py": "ab2f33fe0aaf9f9e47d2770c3089c9695a9dbbfc3733855117d11371b9f57976",
-    "decision_intelligence_coverage_calibration.py": "42518effbaa18811f3e718fffe53a95235d97d76f304474cc867921928eef8db",
+    "decision_intelligence_coverage_calibration.py": "7b6cc8b0732ba757b3d85a0d09fe064eec97c5b4ef81826b70e6d7130f591ef7",
     "decision_outcome_calibration_review.py": "67453740a0aae06f918a9b98be3a0b3d2081342209ee728eaa7e85e39dce9c23",
     "derived/annual_financial_ocr_materialization_v1/gas-fy2025.json": "16d38edfabee29eea104bf687c3813c88f17f5b871d1dab917850b20832c5846",
     "derived/annual_financial_ocr_materialization_v1/vre-fy2025.json": "3777d24d74304538fef39a5b1fdce70ca612833cb75373d00a7daf1e3782c710",
@@ -864,6 +864,7 @@
     "stocklookup_core/evidence/research_output_fields.py": "24989b4036d13d543a0c6a00893d2639027e28895e44dd5033103352c0a7d315",
     "stocklookup_core/evidence/retained_evidence_quarantine.py": "ecf43bc232b4c496089555e4a0798d13604af5ae2570380bed58b6be00eb4bcf",
     "stocklookup_core/evidence/retained_official_route_ownership_evidence.py": "4fd0c2bb7144dce6a71ac55786831a71b143fa6fbf734bd1ada8ee71a49f5390",
+    "stocklookup_core/evidence/retained_session_compaction.py": "0f57420b85b18153d9379a30dbabb3ce41cb11d8721657f1074e55ac43c2cb3e",
     "stocklookup_core/evidence/sector_aware_downstream_facts.py": "0dd39681d29b5133b08869e30919b926b4a757840eae4478a73b8499f3b08a0d",
     "stocklookup_core/evidence/session_comparison_semantics.py": "fef4a421f110b55bb17d68371ef2105fced1846fb51024c2d244fab885f6d9db",
     "stocklookup_core/evidence/session_paths.py": "ebc6509c78576c47e4d655c5989110ac28c6f84d129b4a6ef1d358fadb3e539c",
@@ -1266,7 +1267,7 @@
     "tools/run_opportunity_decision_prospective_freeze.py": "f0416bac537485f01dc2fa08463ffe29c26cc55a84047f21de9e89ed1eaef21d",
     "tools/run_owner_daily.cmd": "fd62709ebd133ed950ad204ea2aef115104d3b6d65ddafba9df8cc0b3df4602a",
     "tools/run_owner_daily.ps1": "371de90a4e7853a35f8c851c59f627c6b9e6212688331df3df1c1822df02aa6c",
-    "tools/run_owner_daily.py": "1aeabcdb28260d3c0b0ec57dc2b1b06479119d93566bb891f77824e9a7957a76",
+    "tools/run_owner_daily.py": "2bfe6e635cbcc2023bc09da4f9b8114e0e38cb759959dc6bd1d45524b4a3250d",
     "tools/run_p2_closeout_financial_panel.py": "d72a8f828f4a95a111c6bfd49ebd44669b5651256a294c966a9f33c63d191d93",
     "tools/run_p2c2_corporate_evidence_onboarding.py": "1ee8d15eca4ff404ebc5fc4741c56f04a42971e1aa497569a5bba648682c33f8",
     "tools/run_p2c_corporate_evidence_scale_out.py": "82901920dd779d156136afd4acd8353284a9d52f393a1321308356d8cb6404f3",
@@ -1325,7 +1326,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "b573546c4e54af40a79152f05cf53d4ad8236cf2903f32f87d01435196ecc65c",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "6abba6e5b03fd86f680471f4d0c94798794ae25a81ad2168bde16c0efc83c950",
+    "tools/verify_retention_reader_transition.py": "78e77ce6c94cb69b79460e9584b6149d1af5efa637720b5316ef88a46f9c9d3c",
     "trusted_subset_contract.py": "6b6aa822af33dd84ac98b737778ebb4b458e23c520bfa4afd19d5cf1018ab3ba",
     "vci_financial_statement_retention.py": "7400b4fda1082ed943c839d3afe1fb166bd7ea1987d1e6ce797f41b348db632d",
     "vn_indicators.py": "0534c23ef3fea6437b60132023feed7f52a7b8dcbf7f3a7fe25abd8fdc1575d5",
@@ -3586,5 +3587,44 @@
         "data/dashboard_home_summary.json": "05d0d205d6dd5fb67006182b2c29ac5558f6f536d1d9f93c2860548daca94881"
       }
     }
+  },
+  "phase0_storage_survival_corrective": {
+    "base_commit": "f278b54138491fb91128d122d75ea41715869c11",
+    "predecessor_corrective": "p0_handoff_capacity_recovery_corrective",
+    "predecessor_receipt_sha256_lf": "47bee66aae07d004c9149bcc83654332261e57503d314b6d05301c599e4feaa9",
+    "scope": "PHASE0_STORAGE_SURVIVAL_FEEDBACK_DEDUP_AND_SEALED_SESSION_COMPACTION_ONLY",
+    "changed_source_paths": [
+      "canonical_post_close_pipeline.py",
+      "decision_intelligence_coverage_calibration.py",
+      "tools/run_owner_daily.py",
+      "tools/verify_retention_reader_transition.py",
+      "config/daily_path_launchers.json"
+    ],
+    "added_source_paths": [
+      "stocklookup_core/evidence/retained_session_compaction.py"
+    ],
+    "prior_source_sha256_lf": {
+      "canonical_post_close_pipeline.py": "168a4545738c31318273805fdd78e7c1bff32b0002563c2e75a4bb9c20ff92c6",
+      "decision_intelligence_coverage_calibration.py": "42518effbaa18811f3e718fffe53a95235d97d76f304474cc867921928eef8db",
+      "tools/run_owner_daily.py": "1aeabcdb28260d3c0b0ec57dc2b1b06479119d93566bb891f77824e9a7957a76",
+      "tools/verify_retention_reader_transition.py": "6abba6e5b03fd86f680471f4d0c94798794ae25a81ad2168bde16c0efc83c950",
+      "config/daily_path_launchers.json": "beda72082068d7eeb230f9326fd156aec45731ccd6fe1c6639941846263c3687"
+    },
+    "active_source_sha256_lf": {
+      "canonical_post_close_pipeline.py": "376d3d94a933f5b5cf5ac87110add244749da141242bcb8bdfcb7e1a0c92b315",
+      "decision_intelligence_coverage_calibration.py": "7b6cc8b0732ba757b3d85a0d09fe064eec97c5b4ef81826b70e6d7130f591ef7",
+      "tools/run_owner_daily.py": "2bfe6e635cbcc2023bc09da4f9b8114e0e38cb759959dc6bd1d45524b4a3250d",
+      "tools/verify_retention_reader_transition.py": "78e77ce6c94cb69b79460e9584b6149d1af5efa637720b5316ef88a46f9c9d3c",
+      "config/daily_path_launchers.json": "818af818cb27260eecdc019f5c83fd23fcd8e00f82956851dffd5aa546ca7b1c"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/evidence/retained_session_compaction.py": "0f57420b85b18153d9379a30dbabb3ce41cb11d8721657f1074e55ac43c2cb3e"
+    },
+    "source_transition": "tests/fixtures/phase0_storage_survival_source_transition_v1.json",
+    "e4_v2_code_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Compatibility-only successor of the P0 seven-GiB tree qualification. Removes the redundant pre-handoff prospective feedback child (a strict subset of the post-handoff run; opt back in with STOCKLOOKUP_PRE_HANDOFF_FEEDBACK=1), adds a calibration fallback to the post-handoff artifact, refreshes the two reviewed bounded-launcher AST digests, and runs bounded fail-soft NTFS LZNT1 compaction of sealed sessions older than the newest two only after the AI handoff is remotely verified. No resource limit, admission threshold, IID bound, E4, analytical authority or release change; peak memory can only fall because one child is removed."
   }
 }
