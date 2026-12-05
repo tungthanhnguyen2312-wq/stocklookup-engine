@@ -4,12 +4,11 @@ Head Leader and Integration Owner are transferable Owner-appointed roles. Exactl
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
 and binds the successor to the same authority and safety contracts. The Owner appointed Codex to succeed native predecessor Claude on 2026-12-04, and subsequently
-appointed Antigravity to succeed Codex (`revision 420 -> 422`) to complete bounded P0-B recovery;
-this grants no release or Daily launch authority beyond the current bounded DEV checkpoint.
+appointed Antigravity to succeed Codex (`revision 420 -> 422`) to complete P0 recovery and execute its Owner-authorized governed release.
 
 4 December P0 resolves both P0-A (Handoff false-ready refusal, private schema-aware method
-validation, isolated retained-session Consumer acceptance) and P0-B on the local `REVIEW_READY`
-DEV candidate: (1) `resolve_m1_handoff_authority` now streams `integrated_investment_decision_product`
+validation, isolated retained-session Consumer acceptance) and P0-B on the P0 release
+candidate: (1) `resolve_m1_handoff_authority` streams `integrated_investment_decision_product`
 and retains compact `_ProjectionDigest` hashes (`3.534 GiB -> 0.706 GiB` commit peak, `-80.0%`,
 under `1.5 GiB` guard with exact parity); (2) bounded retained `2026-12-04` (`2,475,560,867 B`)
 presentation + restage passed both standalone (`5,036,204,032 B`) and with `2 GiB` held caller
@@ -18,7 +17,7 @@ outputs alongside the retained `2026-12-04` Production guarded Daily; and (3) ex
 compatibility (`p0_handoff_capacity_source_transition_v1.json`) restores `source_matches=True` under
 `BOUNDED_RESTAGE_AND_STREAMING_HANDOFF_UNDER_SEVEN_GIB_TREE_20261204` (`8.25 GiB` physical / `10.25 GiB`
 commit / `7 GiB` enforced tree ceiling; `+1 B` fails closed to `LEGACY_IID_MODEL`).
-No Production change, Daily launch, or release authority yet.
+Owner authorized governed P0 release, controlled Production fast-forward preserving the `2026-10-26` `PENDING_INPUT_FREEZE`, and recovery of the `2026-12-04` AI Handoff via a corrected immutable successor build (`RELEASED` upon merge, deploy, and Consumer-verified handoff recovery; `LIVE_ACCEPTED` remains pending the next real Owner-launched trading-day Daily run; no weekend Production Daily launch and no `2026-12-02`/`2026-12-03` backfill).
 See [P0 checkpoint](internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md).
 
 
@@ -43,46 +42,21 @@ profiles remain scoped to their original bindings. Fresh Owner-launch READY
 remains mandatory; no agent Daily launch.
 [Measurements and limits](internal/DAILY_20261201_IMMEDIATE_RESOURCE_RECOVERY.md).
 
-The Earnings Quality and Valuation Basis continuation is released in #317 beside
-K6 P/E TTM and the private AI handoff. Public output is status-only;
-missing quality operands and note-level/cycle conclusions remain unavailable or
-unknown. See [lane evidence](internal/EARNINGS_QUALITY_LAYER_20261130.md)
-and the [valuation contract](current_state_relative_valuation_contract.md#earnings-quality-and-valuation-basis--2026-11-30).
+Earnings Quality and Valuation Basis (#317) plus C4/C3 D1-D5 truthfulness updates run beside
+K6 P/E TTM (`25/1,683` live research) and private AI handoff; public output is status-only
+([lane evidence](internal/EARNINGS_QUALITY_LAYER_20261130.md),
+[valuation contract](current_state_relative_valuation_contract.md#earnings-quality-and-valuation-basis--2026-11-30)).
 
-The 2 December delegated DEV correction folds D1-D5 into existing C4/C3
-valuation truthfulness: explicit P/E/EPS TTM windows and consistency reasons;
-reported versus research-candidate normalization separation; retained PNJ
-price/share tracing; discovery structural-veto flags; and balance-sheet-only
-composite labels with quarter lag. No new milestone or Daily measurement.
-New delivery fields apply from the 2026-12-02 session; earlier sealed bytes remain
-unchanged. HL review and native integration/release remain pending. See the
-[valuation invariant](current_state_relative_valuation_contract.md#cross-metric-truthfulness).
+External AI-web research store (#319: 620 observations/52 tickers, 506,741/524,288 B,
+`PUBLIC DENY`, `NOT_PIT`, `PRIVATE_ONLY`; financial authority unchanged) is tracked in
+[external research](internal/EXTERNAL_RESEARCH_INTEGRATION_20261202.md) and
+[store contract](external_research_observations_contract.md).
 
-The delegated external AI-web research store is implemented in DEV with a pinned
-222-observation private snapshot. Unverified forecasts, reported bank KPIs and
-share/CA observations remain separate from official, computed and TTM authority.
-The 27/11 price/share/CA replay awaits explicit retained inputs; HL staging/review
-and native release remain pending. See the [contract](external_research_observations_contract.md)
-and [task evidence](internal/EXTERNAL_RESEARCH_STORE_20261129.md).
-
-As of 2026-11-29. The HL's delegated task reports Production `db406cd3`, D3 live,
-and Valuation B ON for POW/NVL/HAH research P/E TTM (Owner D4). Production/remote
-heads were not independently rechecked by this edit-only DEV task.
-This is supplied activation state, not a fresh Daily coverage measurement.
-The 2026-11-27 P/E measurement is **0/1,683**; do not mix its date with the activation.
-Dashboard truthfulness fix is live (Dashboard PR #42). SSI/EVF/PAN Decision 2 runner
-and admission fixes released (#304, #306); qualified-proof admission is next.
-D3 is live per the HL: VCI/KBS derived metrics allowed privately; public Dashboard status-only.
-Vietstock V-AUTO stays default OFF. V-OWNER manually downloaded Finance files and
-structured imports are allowed privately as attributed PROVIDER_RESEARCH; raw/bulk
-exports and public values remain denied. DEV integration validation/native release are pending
-([contract](vietstock_automated_collection_stop_contract.md)).
-The delegated V-OWNER D3 wiring is implemented in DEV: the enabled snapshot pin
-loads verified retained Owner exports after Official/D2 and before retained VCI/KBS.
-Missing/corrupt snapshots remain absent without breaking Daily. The 27/11 replay
-is current research using vendor dates, not historical PIT or a new Daily result.
-See [wiring evidence](internal/VOWNER_D3_WIRING_20261129.md); HL staging, review,
-retention into Production and native release remain pending.
+D3 (#310/`d2089f93`, [evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md)) allows
+VCI/KBS/V-OWNER labeled `PROVIDER_RESEARCH` privately with public status-only; V-AUTO stays OFF
+([contract](vietstock_automated_collection_stop_contract.md), [wiring](internal/VOWNER_D3_WIRING_20261129.md)).
+Decision 2 (#304, #306) and D4 Valuation B (`POW`/`NVL`/`HAH`) are enabled cleanly without implying
+broad P/E coverage or historical PIT.
 
 
 ## 0. Navigation
@@ -117,7 +91,7 @@ The Owner's 2026-11-29 standing delegation in [AGENTS](../AGENTS.md) and
 [AI_RULES](AI_RULES.md) lets the Owner-appointed Head Leader decide roadmap, sequencing,
 architecture, implementation, agents, milestones, code, config, contracts, docs and
 dependencies; execute commit/push/PR/merge/release/guarded Production ff-only; and activate
-accepted research within granted rights. Codex acts as Head Leader / Integration Owner following the Owner-directed native succession on 4 December; implementation remains scoped by native admission.
+accepted research within granted rights. Antigravity acts as Head Leader / Integration Owner following the Owner-directed native succession from Codex (who succeeded Claude on 4 December); implementation remains scoped by native admission.
 Native admission is required; this DEV checkout is not itself an admitted lane.
 The designated coordinator check reports revision 415, `ON_TRACK`, Git `VERIFIED`;
 host lane observations are `SKIPPED_NON_COORDINATOR_CLONE`, not live admission proof.
@@ -176,36 +150,14 @@ the private-use, official qualification and market-source contracts below.
 
 - D3: three use tiers in [AUTHORITY](AUTHORITY.md); provider Current Research extends beyond
   P/E with semantics/provenance/freshness/period/calculation basis and per-surface rights.
-  VCI/KBS private derived metrics are allowed under the HL's bounded scope; public provider
-  values remain withheld. KBS terms remain UNVERIFIED in the supplied rights review.
-  DEV grants/public filters and the D3 capacity compatibility chain are encoded.
-  Vietstock V-OWNER/V-AUTO compatibility now follows the PE-unblock successor at
-  #310 (`d2089f93`), with exact post-PE archives and conserved E4 identity.
-  The [P/E-unblock follow-up](internal/PE_UNBLOCK_20261129.md) bridges the already-pinned
-  VCI balance-sheet monetary proof and retained acquisition timestamp: 27/11 private P/B
-  research coverage 6 -> 327, BVPS 0 -> 415; exact borrowing-operand lineage repair
-  raises EV 0 -> 333. The resumed TTM implementation sums four proven standalone
-  quarters, selects latest retained vintages, supports proven YTD subtraction and
-  emits separate current-share proxy / weighted-average EPS, yield and ROE/ROA TTM.
-  P/E/TTM and both EPS variants remain 0/1,683: flow monetary/period/scope/gap/conflict
-  proof is missing; no weighted-average share facts are retained. Legacy unimplemented
-  sector P/E TTM N/A becomes a specific input blocker; official/D2 and industrial N/A win.
-  The seven-pin PE compatibility successor now follows D3 with exact predecessor archives
-  and historical E4 conservation; no new capacity measurement or release authority.
-  All four prior legacy-failure claims pass on clean D3 main and this branch.
-  Focused validation: 419 passed, one Windows/POSIX skip, two explicit exclusions
-  (baseline-reproduced sandbox inventory probe and missing September evidence).
-  The fresh 27/11 replay is awaiting its retained-evidence root; see the follow-up report. See also [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md).
-  These are offline DEV replay measurements, with no release claimed.
+  VCI/KBS/V-OWNER private derived metrics are allowed under granted rights; public values
+  remain withheld. Historical pins: [P/E-unblock](internal/PE_UNBLOCK_20261129.md),
+  [D3 evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md).
 - D4: Valuation B enabled in [config](../config/dual_reader_ttm_research_config.json);
   POW/NVL/HAH research activation does not imply broad P/E coverage or historical PIT.
 - Decision 2: SSI/EVF/PAN runner and admission corrections released (#304, #306); qualified-proof
   admission and usable-output measurement are next. Release is not proof of admitted facts.
 - Product measures and next steps are in the nine-capability [roadmap](ROADMAP_CURRENT.md).
-  The HL-supplied executive, RAW/PIT/T+ audit and rights-review copies in `.hl-context/`
-  supply the dated measurements: 28 PIT sessions, current run 15; 20-session gate around
-  04/12 if none missed; RAW live qualified 0. Matured T+5/T+10/T+20: 19,233/15,357/12,406;
-  T+60 missing. These measure 27/11, not new post-activation coverage.
 
 ## 5. BLOCKED — use-scoped evidence/rights
 
