@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
+from contextlib import contextmanager
+from contextvars import ContextVar
 import hashlib
 import json
 import os
@@ -39,6 +41,10 @@ def _native_page_text_sha256(value: str | None) -> str:
 
 
 _NATIVE_ARTIFACT_BUILDER: Any = None
+_DOCUMENT_PARSE_PAGES: ContextVar[Mapping[str, Mapping[int, str]] | None] = ContextVar(
+    "official_document_parse_pages", default=None)
+_NATIVE_PARSE_PROJECTIONS: ContextVar[Mapping[str, Mapping[str, Any]] | None] = ContextVar(
+    "official_document_native_parse_projections", default=None)
 
 
 def register_native_artifact_builder(builder: Any | None) -> Any | None:
@@ -54,6 +60,19 @@ def register_native_artifact_builder(builder: Any | None) -> Any | None:
     previous = _NATIVE_ARTIFACT_BUILDER
     _NATIVE_ARTIFACT_BUILDER = builder
     return previous
+
+
+@contextmanager
+def retained_document_parse_page_context(pages_by_sha: Mapping[str, Mapping[int, str]],
+        native_projections_by_sha: Mapping[str, Mapping[str, Any]] | None = None):
+    """Make pure parser pages available to nested admission calls for this replay only."""
+    token = _DOCUMENT_PARSE_PAGES.set(pages_by_sha)
+    native_token = _NATIVE_PARSE_PROJECTIONS.set(native_projections_by_sha or {})
+    try:
+        yield
+    finally:
+        _NATIVE_PARSE_PROJECTIONS.reset(native_token)
+        _DOCUMENT_PARSE_PAGES.reset(token)
 
 
 def retained_assurance_is_bound(status, evidence, *, document_sha256):
@@ -329,10 +348,149 @@ def official_landing_root(legacy: str | os.PathLike[str] | None = None) -> Path:
     return Path(legacy).expanduser().resolve()
 
 
+def _required_document_pages(row: Mapping[str, Any]) -> tuple[int, ...]:
+    metadata = row.get("document_metadata") or {}
+    required = {((claim or {}).get("evidence_span") or {}).get("source_page")
+                for claim in (metadata.get("metadata_claims") or {}).values()}
+    proof = row.get("assurance_evidence") or {}
+    required.update((proof.get("native_text_evidence") or {}).get("page_numbers") or [])
+    required.update((proof.get("page_number"), (proof.get("opinion_evidence") or {}).get("page_number"),
+                     (row.get("source_span") or {}).get("source_page")))
+    required.discard(None)
+    return tuple(sorted(required)) if all(type(number) is int and number >= 1 for number in required) else ()
+
+
+def load_retained_document_parse_pages(rows: Sequence[Mapping[str, Any]], *, evidence_root: Path,
+        cache_root: Path | None, relevant_config_digest: str,
+        cache_metrics: dict[str, int] | None = None) -> dict[str, dict[int, str]]:
+    """Preload session-independent PDF text once per document.
+
+    This helper returns parser text only. The caller must still invoke common admission for
+    every row and session; failures here deliberately degrade to the existing parser path.
+    """
+    from stocklookup_core.evidence.document_parse_cache import load_or_extract_document_pages
+
+    base = Path(evidence_root).resolve()
+    groups: dict[tuple[str, str], list[Mapping[str, Any]]] = {}
+    for row in rows:
+        sha = row.get("document_sha256")
+        subdir = row.get("evidence_subdir")
+        if isinstance(sha, str) and isinstance(subdir, str):
+            groups.setdefault((subdir, sha), []).append(row)
+    result: dict[str, dict[int, str]] = {}
+    for (subdir, sha), document_rows in groups.items():
+        try:
+            required = tuple(sorted({page for row in document_rows for page in _required_document_pages(row)}))
+            if not required:
+                continue
+            landing = (base / subdir).resolve()
+            if not landing.is_relative_to(base):
+                continue
+            manifest = json.loads((landing / "official_document_acquisition_manifest.json").read_text(encoding="utf8"))
+            matches = [record for record in manifest.get("records", []) if record.get("sha256") == sha]
+            if len(matches) != 1:
+                continue
+            path = (landing / str(matches[0].get("relative_path") or "")).resolve()
+            if not path.is_relative_to(landing) or not path.is_file():
+                continue
+            payload = path.read_bytes()
+            if not payload.startswith(b"%PDF"):
+                continue
+            config = {"overlay_config_digest": relevant_config_digest,
+                      "document_sha256": sha, "required_pages": list(required)}
+            document_config_digest = hashlib.sha256(json.dumps(
+                config, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                allow_nan=False).encode("utf-8")).hexdigest()
+            result[sha] = load_or_extract_document_pages(
+                document_bytes=payload, document_sha256=sha, required_pages=required,
+                relevant_config_digest=document_config_digest, cache_root=cache_root,
+                metrics=cache_metrics)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError):
+            continue
+    return result
+
+
+def load_retained_native_verification_projections(rows: Sequence[Mapping[str, Any]], *,
+        evidence_root: Path, cache_root: Path | None, relevant_config_digest: str,
+        cache_metrics: dict[str, int] | None = None) -> dict[str, dict[str, Any]]:
+    """Cache the pure full-document native extraction used by OCR-fallback verification."""
+    from stocklookup_core.evidence.document_parse_cache import load_or_build_native_projection
+
+    if not callable(_NATIVE_ARTIFACT_BUILDER):
+        return {}
+    base = Path(evidence_root).resolve()
+    groups: dict[tuple[str, str], list[Mapping[str, Any]]] = {}
+    for row in rows:
+        sha = row.get("document_sha256")
+        subdir = row.get("evidence_subdir")
+        if (isinstance(sha, str) and isinstance(subdir, str)
+                and isinstance(row.get("ocr_layout_proof"), Mapping)):
+            groups.setdefault((subdir, sha), []).append(row)
+    repo_root = Path(__file__).resolve().parents[2]
+    identity_hasher = hashlib.sha256()
+    for source in (
+            Path(__file__), repo_root / "official_financial_pdf_page_evidence.py",
+            repo_root / "official_financial_ocr_table_evidence.py",
+            repo_root / "annual_financial_ocr_materialization.py",
+            repo_root / "financial_statement_template_recognizer.py",
+            repo_root / "official_financial_structural_table.py",
+            repo_root / "financial_evidence_currency_refresh.py",
+            repo_root / "official_financial_assurance_evidence.py",
+            repo_root / "official_financial_period_identity.py",
+            repo_root / "official_source_registry.py",
+            repo_root / "financial_evidence_currency_contract.py",
+            repo_root / "config" / "official_source_registry.json"):
+        identity_hasher.update(source.name.encode("utf-8") + b"\0" + source.read_bytes())
+    extraction_identity = identity_hasher.hexdigest()
+    result: dict[str, dict[str, Any]] = {}
+    for (subdir, sha), _document_rows in groups.items():
+        try:
+            landing = (base / subdir).resolve()
+            if not landing.is_relative_to(base):
+                continue
+            manifest = json.loads((landing / "official_document_acquisition_manifest.json").read_text(encoding="utf8"))
+            matches = [record for record in manifest.get("records", []) if record.get("sha256") == sha]
+            if len(matches) != 1:
+                continue
+            record = matches[0]
+            path = (landing / str(record.get("relative_path") or "")).resolve()
+            if not path.is_relative_to(landing) or not path.is_file():
+                continue
+            payload = path.read_bytes()
+            if not payload.startswith(b"%PDF"):
+                continue
+            config = {"overlay_config_digest": relevant_config_digest,
+                      "output_kind": "native_verification_projection", "source_record": record}
+            document_config_digest = hashlib.sha256(json.dumps(
+                config, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+                allow_nan=False).encode("utf-8")).hexdigest()
+
+            def build_projection(record=record, path=path):
+                native = _NATIVE_ARTIFACT_BUILDER(document={**record, 'entity_type': 'corporate',
+                    'official_url': record['canonical_url'], 'retrieved_at': record['observed_at']}, path=path)
+                return {
+                    "artifact_identity": native["artifact_identity"],
+                    "fact_candidates_empty": not bool(native.get("fact_candidates")),
+                    "p3f13_panel_facts_empty": not bool(native.get("p3f13_panel_facts")),
+                    "page_text_by_number": {str(page["page_number"]): page["page_text"]
+                                            for page in native["page_evidence"]},
+                }
+
+            result[sha] = load_or_build_native_projection(
+                document_bytes=payload, document_sha256=sha,
+                relevant_config_digest=document_config_digest, cache_root=cache_root,
+                extraction_identity=extraction_identity, builder=build_projection,
+                metrics=cache_metrics)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError, RuntimeError):
+            continue
+    return result
+
+
 def admit_retained_financial_fact(row: Mapping[str, Any], *, evidence_root: Path | None = None,
         registry: Mapping[str, Any] | None = None, cutoff: str | None = None,
         intended_use: str = "CURRENT_RESEARCH_FACTUAL_AUTHORITY",
-        native_artifact_builder: Any | None = None) -> dict[str, Any]:
+        native_artifact_builder: Any | None = None,
+        document_pages: Mapping[int, str] | None = None) -> dict[str, Any]:
     """Read-only source replay around the pure filing admission rule.
 
     The source record comes from the retained manifest, never from an overlay's
@@ -360,7 +518,15 @@ def admit_retained_financial_fact(row: Mapping[str, Any], *, evidence_root: Path
         source_registry = registry if registry is not None else load_registry()
     except (OSError, ValueError, TypeError, AttributeError):
         return admit_official_financial_fact(row, **kwargs)
-    pages = None
+    if document_pages is None:
+        page_context = _DOCUMENT_PARSE_PAGES.get()
+        if page_context is not None:
+            document_pages = page_context.get(str(row.get("document_sha256")))
+    required = _required_document_pages(row)
+    pages = ({number: document_pages[number] for number in required}
+             if (document_pages is not None and 0 < len(required) <= 8
+                 and all(number in document_pages and isinstance(document_pages[number], str)
+                         for number in required)) else None)
     layout_proof = None
     if row.get("dual_reader_transcription") is not None:
         from stocklookup_core.evidence.dual_reader_transcription import load_retained_dual_reader_proof
@@ -375,53 +541,55 @@ def admit_retained_financial_fact(row: Mapping[str, Any], *, evidence_root: Path
                 layout_proof = json.loads(proof_path.read_text(encoding="utf-8"))
         except (OSError, ValueError, TypeError):
             layout_proof = None
-    if payload.startswith(b"%PDF"):
+    if payload.startswith(b"%PDF") and pages is None:
         try:
             from pypdf import PdfReader
             import io
             reader = PdfReader(io.BytesIO(payload))
-            metadata = row["document_metadata"]
-            required = {((claim or {}).get("evidence_span") or {}).get("source_page")
-                        for claim in (metadata.get("metadata_claims") or {}).values()}
-            proof = row.get("assurance_evidence") or {}
-            required.update((proof.get("native_text_evidence") or {}).get("page_numbers") or [])
-            required.update((proof.get("page_number"), (proof.get("opinion_evidence") or {}).get("page_number"),
-                             (row.get("source_span") or {}).get("source_page")))
-            required.discard(None)
-            if len(required) <= 8 and all(isinstance(number, int) and 1 <= number <= len(reader.pages) for number in required):
+            if 0 < len(required) <= 8 and all(number <= len(reader.pages) for number in required):
                 pages = {number: reader.pages[number-1].extract_text() or "" for number in sorted(required)}
-                if layout_proof is not None and any(text.strip() for text in pages.values()):
-                    # Replay the already-governed explicit zero-native-candidate
-                    # fallback, including its original artifact and page hashes.
-                    # A caller flag or a nonempty text layer alone never qualifies.
-                    # When no native artifact builder is injected or registered,
-                    # fail closed and retain the native text layer.
-                    from stocklookup_core.evidence.official_ocr_layout_proof import verify_proof_identity, page_text
-                    build_artifact = (native_artifact_builder if native_artifact_builder is not None
-                                      else _NATIVE_ARTIFACT_BUILDER)
-                    proof_pages = layout_proof.get('pages') or {}
-                    failures = [proof_pages.get(str(n), {}).get('native_failure_evidence') for n, t in pages.items() if t.strip()]
-                    if (callable(build_artifact) and failures and all(isinstance(f, Mapping) for f in failures)
-                            and not verify_proof_identity(layout_proof, document_sha256=row.get('document_sha256'),
-                                                        proof_sha256=ref.get('proof_sha256'))):
+        except Exception:  # An unavailable/malformed retained parser leaves proof UNKNOWN.
+            pass
+    if payload.startswith(b"%PDF") and pages is not None and layout_proof is not None:
+        try:
+            if any(text.strip() for text in pages.values()):
+                # Replay the already-governed explicit zero-native-candidate fallback.
+                from stocklookup_core.evidence.official_ocr_layout_proof import verify_proof_identity, page_text
+                build_artifact = (native_artifact_builder if native_artifact_builder is not None
+                                  else _NATIVE_ARTIFACT_BUILDER)
+                proof_pages = layout_proof.get('pages') or {}
+                failures = [proof_pages.get(str(n), {}).get('native_failure_evidence')
+                            for n, text in pages.items() if text.strip()]
+                if (callable(build_artifact) and failures and all(isinstance(f, Mapping) for f in failures)
+                        and not verify_proof_identity(layout_proof, document_sha256=row.get('document_sha256'),
+                                                    proof_sha256=ref.get('proof_sha256'))):
+                    native_context = _NATIVE_PARSE_PROJECTIONS.get() or {}
+                    projection = native_context.get(str(row.get("document_sha256")))
+                    if projection is None:
                         native = build_artifact(document={**record, 'entity_type': 'corporate',
                             'official_url': record['canonical_url'], 'retrieved_at': record['observed_at']}, path=path)
-                        native_pages = {p['page_number']: p['page_text'] for p in native['page_evidence']}
-                        if (not native.get('fact_candidates') and not native.get('p3f13_panel_facts')
-                                and all(f.get('document_sha256') == row.get('document_sha256')
-                                    and f.get('native_artifact_identity') == native['artifact_identity']
-                                    and f.get('candidate_count') == 0
-                                    and f.get('trigger') == 'EXPLICIT_OPT_IN_AFTER_NATIVE_ZERO_CANDIDATES'
-                                    and f.get('native_page_text_sha256')
-                                    and all(_native_page_text_sha256(native_pages.get(int(n))) == h
-                                            for n, h in f['native_page_text_sha256'].items()) for f in failures)):
-                            pages = {n: page_text(layout_proof, n) for n in sorted(required)}
-                if layout_proof is not None and not any(text.strip() for text in pages.values()):
-                    # Image-only document: literals replay from the hash-bound retained OCR proof,
-                    # never from a fresh OCR run and never when a native text layer exists.
-                    from stocklookup_core.evidence.official_ocr_layout_proof import page_text
-                    pages = {number: page_text(layout_proof, number) for number in sorted(required)}
-        except Exception:  # An unavailable/malformed retained parser leaves proof UNKNOWN.
+                        projection = {
+                            "artifact_identity": native["artifact_identity"],
+                            "fact_candidates_empty": not bool(native.get("fact_candidates")),
+                            "p3f13_panel_facts_empty": not bool(native.get("p3f13_panel_facts")),
+                            "page_text_by_number": {str(p['page_number']): p['page_text']
+                                                    for p in native['page_evidence']},
+                        }
+                    native_pages = {int(n): text for n, text in projection["page_text_by_number"].items()}
+                    if (projection["fact_candidates_empty"] and projection["p3f13_panel_facts_empty"]
+                            and all(f.get('document_sha256') == row.get('document_sha256')
+                                and f.get('native_artifact_identity') == projection['artifact_identity']
+                                and f.get('candidate_count') == 0
+                                and f.get('trigger') == 'EXPLICIT_OPT_IN_AFTER_NATIVE_ZERO_CANDIDATES'
+                                and f.get('native_page_text_sha256')
+                                and all(_native_page_text_sha256(native_pages.get(int(n))) == h
+                                        for n, h in f['native_page_text_sha256'].items()) for f in failures)):
+                        pages = {n: page_text(layout_proof, n) for n in required}
+            if not any(text.strip() for text in pages.values()):
+                # Image-only literals replay only from the hash-bound retained OCR proof.
+                from stocklookup_core.evidence.official_ocr_layout_proof import page_text
+                pages = {number: page_text(layout_proof, number) for number in required}
+        except Exception:
             pass
     if layout_proof is not None:
         kwargs["ocr_layout_proof"] = layout_proof
