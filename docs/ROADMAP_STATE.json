@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 436,
+    "revision": 437,
     "history": [
       {
         "operation": "INIT",
@@ -12103,6 +12103,14 @@
         "agent": "Claude",
         "observed_head": "57a936d294307f5672a507013185af4b41662e66",
         "revision": 436
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_PHASE0B_SPARSE_IID_20261205",
+        "owner_note": "Owner HL directive 2026-12-05 (reaffirmed): continue Sparse IID and Capacity Margin; Codex implements under Claude lease",
+        "agent": "Claude",
+        "observed_head": "e1cc30d85c4eca2833390a6229964aba4b31b6f6",
+        "revision": 437
       }
     ],
     "lanes": [
@@ -22423,6 +22431,73 @@
           }
         ],
         "release_sha": "3c6e6c01eba56c64225859200102ad77559ca1e1"
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_PHASE0B_SPARSE_IID_20261205",
+        "responsible_agent": "Claude",
+        "branch": "fix/phase0b-sparse-iid-20261205",
+        "worktree": "C:/Projects/StockLookup/worktrees/phase0b-sparse-iid-20261205",
+        "base_sha": "3c6e6c01eba56c64225859200102ad77559ca1e1",
+        "domain": "phase0b-sparse-iid",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/decision/",
+          "stocklookup_core/portfolio/action_center_opportunity_cost.py",
+          "prospective_decision_outcome_feedback.py",
+          "canonical_post_close_pipeline.py",
+          "tools/measure_sparse_iid.py",
+          "tools/verify_retention_reader_transition.py",
+          "tools/qualify_e4_infrastructure.py",
+          "config/owner_daily_capacity_qualification.json",
+          "config/daily_path_launchers.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/internal/PHASE0B_SPARSE_IID_20261205.md",
+          "tests/test_sparse_iid.py",
+          "tests/fixtures/phase0b_sparse_iid_source_transition_v1.json",
+          "tests/fixtures/phase0b_sparse_iid_v1_sources/",
+          "tests/test_owner_daily_host_preflight.py",
+          "tests/test_daily_immediate_resource_recovery.py",
+          "tests/test_p0_handoff_recovery.py",
+          "tests/test_repository_layout_source_transition.py",
+          "tests/test_phase0_storage_survival.py",
+          "tests/test_thesis_evidence_source_transition.py",
+          "tests/test_integrated_investment_decision_product.py",
+          "tests/test_current_research_decision_input.py",
+          "tests/test_financial_registry_daily_gate.py",
+          "tests/test_canonical_post_close_pipeline.py",
+          "stocklookup_core/decision/integrated_investment_decision_product.py",
+          "stocklookup_core/decision/current_research_decision_input.py"
+        ],
+        "shared_paths": [
+          "stocklookup_core/decision/integrated_investment_decision_product.py",
+          "stocklookup_core/decision/current_research_decision_input.py",
+          "prospective_decision_outcome_feedback.py",
+          "canonical_post_close_pipeline.py",
+          "tools/verify_retention_reader_transition.py",
+          "config/owner_daily_capacity_qualification.json",
+          "config/daily_path_launchers.json",
+          "docs/ACTIVE_STATE.md",
+          "tests/test_financial_registry_daily_gate.py"
+        ],
+        "lease_note": "Owner 2026-12-05 HL directive Phase 0-B sparse IID: remove duplicated intrinsic_scenario_valuation / valuation_balance_sheet_divergence copies inside IID records and empty/BLOCKED payload repetition without losing semantics, missing reasons, provenance, rights, identity or cutoff; replay-measured size; no IID bound repin. Implementation delegated to Codex under the Claude integration lease.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-sparse-iid-regressions",
+          "replay-size-and-semantic-equivalence",
+          "capacity-and-e4-transition-exact",
+          "full-hermetic-suite"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner HL directive 2026-12-05 (reaffirmed): continue Sparse IID and Capacity Margin; Codex implements under Claude lease",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
