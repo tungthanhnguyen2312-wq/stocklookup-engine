@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 450,
+    "revision": 451,
     "history": [
       {
         "operation": "INIT",
@@ -12631,6 +12631,17 @@
         "agent": "Claude",
         "observed_head": "30c7a2bc3106daf6342e8a76bbdfd9bf4f3175c5",
         "revision": 450
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE0C_FEEDBACK_PUBLICATION_20261205",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "7bfc57be1d425aa6c932fe578794efa3df12812b",
+        "owner_note": "Phase0C docs fix; control-plane tests pass",
+        "agent": "Claude",
+        "observed_head": "2d2a35b06e97835e393ed8d6434cb4bdb3611e8a",
+        "revision": 451
       }
     ],
     "lanes": [
@@ -23547,8 +23558,8 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "f195827f116fa38fc32b28233ddafeaf10034ab8",
+        "state": "REVIEW_READY",
+        "checkpoint": "7bfc57be1d425aa6c932fe578794efa3df12812b",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -23579,6 +23590,14 @@
             "to": "ACTIVE",
             "checkpoint": "f195827f116fa38fc32b28233ddafeaf10034ab8",
             "owner_note": "CI control-plane doc fix"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE0C_FEEDBACK_PUBLICATION_20261205",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "7bfc57be1d425aa6c932fe578794efa3df12812b",
+            "owner_note": "Phase0C docs fix; control-plane tests pass"
           }
         ]
       }
