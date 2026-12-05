@@ -61,7 +61,10 @@ def test_parent_pe_transition_rejects_tampering(tmp_path, tamper):
     manifest.parent.mkdir(parents=True, exist_ok=True)
     manifest.write_text(json.dumps(spec), encoding="utf-8")
     with pytest.raises(ValueError, match="PARENT_PE_SOURCE_TRANSITION"):
-        _parent_pe_prior_bytes(tmp_path, relative, (ROOT / relative).read_bytes().replace(b"\r\n", b"\n"))
+        # Peel the newer Phase 0-B successor against the real root first; the tampered layer is parent P/E.
+        from tools.verify_retention_reader_transition import _phase0b_sparse_iid_prior_bytes
+        live = (ROOT / relative).read_bytes().replace(b"\r\n", b"\n")
+        _parent_pe_prior_bytes(tmp_path, relative, _phase0b_sparse_iid_prior_bytes(ROOT, relative, live))
 
 
 @pytest.mark.parametrize("tamper", ["scope", "forged_prior", "missing_hunk"])

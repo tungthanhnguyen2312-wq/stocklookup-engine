@@ -242,7 +242,11 @@ def test_active_coupled_digest_refuses_both_prior_declared_and_main_receipts():
     assert external["previous_e4_v2_digest"] == owner["active_e4_v2_digest"]
     pdf_runtime = json.loads((ROOT / "tests/fixtures/valuation_b_pdf_runtime_source_transition_v1.json").read_bytes())
     assert pdf_runtime["previous_e4_v2_digest"] == external["active_e4_v2_digest"]
-    assert live["code_digest"] == pdf_runtime["active_e4_v2_digest"]
+    phase0 = json.loads((ROOT / "tests/fixtures/phase0_storage_survival_source_transition_v1.json").read_bytes())
+    assert phase0["previous_e4_v2_digest"] == phase0["active_e4_v2_digest"] == pdf_runtime["active_e4_v2_digest"]
+    sparse = json.loads((ROOT / "tests/fixtures/phase0b_sparse_iid_source_transition_v1.json").read_bytes())
+    assert sparse["previous_e4_v2_digest"] == phase0["active_e4_v2_digest"]
+    assert live["code_digest"] == sparse["active_e4_v2_digest"]
     for old in (row["prior_declared_e4_v2_digest"], row["base_live_e4_v2_digest"], row["active_e4_v2_digest"],
                 feedback_io["active_e4_v2_digest"], retry["active_e4_v2_digest"]):
         assert old != live["code_digest"]
