@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 446,
+    "revision": 447,
     "history": [
       {
         "operation": "INIT",
@@ -12590,6 +12590,14 @@
         "agent": "Claude",
         "observed_head": "e27924270cc2951d466fcc384d6a304720daa52f",
         "revision": 446
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_PHASE0C_FEEDBACK_PUBLICATION_20261205",
+        "owner_note": "Phase 0-C incremental feedback publication (Codex design HL-20261205-CODEX-PHASE0C-FEEDBACK-DESIGN)",
+        "agent": "Claude",
+        "observed_head": "f9c6e874d79a77996076d1b82e918dc7102569ec",
+        "revision": 447
       }
     ],
     "lanes": [
@@ -23433,6 +23441,88 @@
           }
         ],
         "release_sha": "ce7554ccca904ee43e949dc007a1c233a9f646c1"
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_PHASE0C_FEEDBACK_PUBLICATION_20261205",
+        "responsible_agent": "Claude",
+        "branch": "feat/phase0c-feedback-publication-20261205",
+        "worktree": "C:/Projects/StockLookup/worktrees/phase0c-feedback-publication-20261205",
+        "base_sha": "ce7554ccca904ee43e949dc007a1c233a9f646c1",
+        "domain": "phase0c-feedback-publication",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/evidence/feedback_publication.py",
+          "prospective_feedback_streaming.py",
+          "tools/run_prospective_decision_outcome_feedback.py",
+          "canonical_post_close_pipeline.py",
+          "decision_outcome_calibration_review.py",
+          "tools/inspect_decision_research.py",
+          "tools/verify_retention_reader_transition.py",
+          "tools/qualify_e4_infrastructure.py",
+          "config/owner_daily_capacity_qualification.json",
+          "config/daily_path_launchers.json",
+          "docs/owner_daily_feedback_resource_containment_contract.md",
+          "docs/ACTIVE_STATE.md",
+          "docs/CAPABILITIES.md",
+          "docs/DAILY_PIPELINE.md",
+          "docs/internal/PHASE0C_FEEDBACK_PUBLICATION_20261205.md",
+          "tests/test_feedback_publication.py",
+          "tests/test_feedback_publication_source_transition.py",
+          "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json",
+          "tests/fixtures/phase0c_feedback_publication_v1_sources/",
+          "tests/test_prospective_feedback_streaming.py",
+          "tests/test_prospective_feedback_incremental.py",
+          "tests/test_e4_infrastructure.py",
+          "tests/test_research_inspection_integrity.py",
+          "tests/test_decision_intelligence_coverage_calibration.py",
+          "tests/test_canonical_post_close_pipeline.py",
+          "tests/test_financial_registry_daily_gate.py",
+          "tests/test_sparse_iid.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tests/test_daily_immediate_resource_recovery.py",
+          "tests/test_p0_handoff_recovery.py",
+          "tests/test_repository_layout_source_transition.py",
+          "tests/test_phase0_storage_survival.py",
+          "tests/test_thesis_evidence_source_transition.py",
+          "tests/test_integrated_investment_decision_product.py",
+          "tests/test_current_research_decision_input.py",
+          "tests/test_ai_research_session_delivery.py",
+          "tests/test_official_prior_period_pairing_daily.py",
+          "tests/test_sector_relative_financial_resilience.py",
+          "tests/test_retention_reader_transition.py",
+          "tests/test_parent_attributable_pe_source_transition.py",
+          "tests/test_storage_reuse_d4a_source_transition.py"
+        ],
+        "shared_paths": [
+          "prospective_feedback_streaming.py",
+          "canonical_post_close_pipeline.py",
+          "tools/verify_retention_reader_transition.py",
+          "config/owner_daily_capacity_qualification.json",
+          "config/daily_path_launchers.json",
+          "docs/ACTIVE_STATE.md",
+          "tests/test_financial_registry_daily_gate.py",
+          "docs/CAPABILITIES.md",
+          "docs/DAILY_PIPELINE.md"
+        ],
+        "lease_note": "Owner 2026-12-05 HL directive Phase 0-C: publish post-handoff prospective feedback as immutable content-addressed row deltas + session manifest with a lazy, byte-equivalent dual-format reader; semantic contract v3 and logical artifact_identity unchanged; historical full artifacts untouched; no deletion/rewrite of sealed evidence; capacity successor compatibility-only. Implementation delegated to Codex under the Claude integration lease.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-feedback-publication-regressions",
+          "full-view-identity-and-byte-parity",
+          "capacity-and-e4-transition-exact",
+          "full-hermetic-suite"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Phase 0-C incremental feedback publication (Codex design HL-20261205-CODEX-PHASE0C-FEEDBACK-DESIGN)",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
