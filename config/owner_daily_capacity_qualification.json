@@ -32,7 +32,7 @@
     "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
     "candle_scan.py": "98a5dff289e1a199fb7e3279d13d2e5684089da372ae5bea7103cd3ed8eb1844",
     "canonical_current_product_projections.py": "8b3a002412898da37a513cb0abb282330862bac6d01b2587ef8878b2b0377572",
-    "canonical_daily_financial_v2_materialization.py": "c1285a1f24cc0dda34f9c5319bec31be6ba6ce76d735c450f546912ea1a8d09e",
+    "canonical_daily_financial_v2_materialization.py": "81b34e050ee7e8ee629418940cc511fc777e5e5ab3edd2faed8d656eb49b5c9d",
     "canonical_daily_operation.py": "c27cdf0cd3e35f7eaaa878154b814db397bac9f147b5ee04f3f0b522b10b7f59",
     "canonical_dashboard_runtime_release.py": "f33b06a6b7365028ce7574d5f8db974c09955b8924994e3c42a67e58069b864d",
     "canonical_fact_store.py": "786abad14d8cce997367322507549cae8c2a843ec86ed8c92e9d3fa2d5c17cf4",
@@ -824,7 +824,7 @@
     "stocklookup_core/evidence/official_document_discovery.py": "e3b1290e5ca397748f56cd9aad7fcf880d9eb444d8b36c05493efdc1843d1d18",
     "stocklookup_core/evidence/official_document_downstream_shadow.py": "1db6fa9b69d0fda1db1a9f25ed1e10fd819be29cc2c5b88e3370f182b7c59e10",
     "stocklookup_core/evidence/official_document_ocr_handoff.py": "0cef468fc7a1a069e5e8bb3d7812a62cc633610a976f855a3c656612ebb9cd2c",
-    "stocklookup_core/evidence/official_document_qualification.py": "c607b0625a619fb878717571c4a09e532e2879c3f99453890a5623e9d4956712",
+    "stocklookup_core/evidence/official_document_qualification.py": "99d01d089e0392fac3b8604a422fce891184c05969dbc7bca68d7280370c2f36",
     "stocklookup_core/evidence/official_document_retrieval.py": "c060564aaa976d1230583adf6cda3f0300b7ef006e07045418c6e6e4fbc0bb6e",
     "stocklookup_core/evidence/official_document_store.py": "d301fbbd86c29cba47bdda51f065bc42454c830cfab02e6bdc17648fca9e8d77",
     "stocklookup_core/evidence/official_exchange_trading_statistics.py": "902a4172bd4ac5bb9a7c2b5654737d9621be2a09f75eb31087026add33dfb955",
@@ -1347,7 +1347,8 @@
     "config/official_financial_layouts/r0002.json": "d2ad75605d519e3f68dc58e0a3c20d417cfb84b9747be5aeab4bde983ecaaf37",
     "config/official_financial_issuers/r0003.json": "7225337b11004bc42970b32df846fa1b06db98f9cbfd4a2c09d6d6674b0187ed",
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
-    "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f"
+    "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
+    "stocklookup_core/evidence/document_parse_cache.py": "c9d253232d6bd1cb93e3e3786cc22bb7c8a58848774b0ba2bb16885116f9abb5"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -3772,5 +3773,34 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "CP5 pre-seal and seal share the invariant canonical slices of the primary delivery inside one explicit scope (any identity or fingerprint mismatch rebuilds fully); retain_alias hashes the source once and skips re-hashing only a verified same-inode protected target; DAILY_CHILD progress adds Job Object peak commit and private bytes (fail-soft null). Output bytes unchanged; no E4 source, bounds, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "phase1c_financial_parse_cache_corrective": {
+    "base_commit": "589ec83697dcd68ca91ef59861217dc99948c474",
+    "predecessor_corrective": "phase1a1_lean_daily_corrective",
+    "predecessor_receipt_sha256_lf": "3a3598ac4f134bec2e8f68af40d2bcb7c985c7971d03048f8de144bb656a65be",
+    "scope": "EXACT_RETAINED_PDF_PARSE_CACHE_ONLY",
+    "changed_source_paths": [
+      "canonical_daily_financial_v2_materialization.py",
+      "stocklookup_core/evidence/official_document_qualification.py"
+    ],
+    "added_source_paths": [
+      "stocklookup_core/evidence/document_parse_cache.py"
+    ],
+    "prior_source_sha256_lf": {
+      "canonical_daily_financial_v2_materialization.py": "c1285a1f24cc0dda34f9c5319bec31be6ba6ce76d735c450f546912ea1a8d09e",
+      "stocklookup_core/evidence/official_document_qualification.py": "c607b0625a619fb878717571c4a09e532e2879c3f99453890a5623e9d4956712"
+    },
+    "active_source_sha256_lf": {
+      "canonical_daily_financial_v2_materialization.py": "81b34e050ee7e8ee629418940cc511fc777e5e5ab3edd2faed8d656eb49b5c9d",
+      "stocklookup_core/evidence/official_document_qualification.py": "99d01d089e0392fac3b8604a422fce891184c05969dbc7bca68d7280370c2f36"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/evidence/document_parse_cache.py": "c9d253232d6bd1cb93e3e3786cc22bb7c8a58848774b0ba2bb16885116f9abb5"
+    },
+    "source_archive": "tests/fixtures/phase1c_financial_parse_cache_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Valuation B dual-reader overlay reuses a bounded (128 entries, 256 MiB) content-addressed cache of session-independent pypdf page text and native verification projections under the runtime role (evidence-cache/official-document-parse-v1, never a sealed session); keys bind document SHA-256, parser version, extraction code identity and config digest; digest-verified reads, immutable writes; any miss or corruption reparses. Admission, proofs, knowledge cutoff and decision-session logic unchanged and executed every Daily. Output bytes unchanged; no E4 source, bounds, thresholds, tree ceiling, analytical authority or release changes."
   }
 }

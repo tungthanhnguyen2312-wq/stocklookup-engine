@@ -17,6 +17,7 @@ import json
 STANDARD_SUCCESSORS = (
     "phase0d_valuation_context_dedup_corrective",
     "phase1a1_lean_daily_corrective",
+    "phase1c_financial_parse_cache_corrective",
 )
 
 
