@@ -624,6 +624,10 @@ def retained_closure(evidence_root: Path, *, session: str = "2026-10-06") -> dic
     keys = {(str(row.get("session")), str(row.get("ticker"))) for row in historical.get("rows") or []}
     overlays: dict[tuple[str, str], dict[str, Any]] = {}
     feedback_path = Path(evidence_root) / "prospective-decision-outcome-feedback-v1" / session / "prospective_decision_feedback_artifact.json"
+    if not feedback_path.is_file():
+        # Since PHASE0_STORAGE_SURVIVAL_20261205 only the post-handoff run (a superset) is retained.
+        feedback_path = (Path(evidence_root) / "prospective-decision-outcome-feedback-post-handoff-v1" / session
+                         / "prospective_decision_feedback_artifact.json")
     review_rows = []
     earliest = None
     warning_rows = 0

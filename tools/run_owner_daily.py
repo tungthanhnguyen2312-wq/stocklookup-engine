@@ -1472,6 +1472,27 @@ def _auto_resumable_session(root: Path, runtime_root: Path, *, intended_session:
     return session
 
 
+def _compact_sealed_retained_sessions(session: str) -> dict[str, Any]:
+    """PHASE0_STORAGE_SURVIVAL_20261205: post-publication, fail-soft NTFS compression of sealed
+    prior sessions. Runs only after the AI handoff is remotely verified; never changes PASS."""
+    evidence = os.environ.get("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", "").strip()
+    if os.environ.get("STOCKLOOKUP_RETAINED_COMPACTION", "1") == "0" or not evidence:
+        return {"status": _NOT_REQUESTED, "reason_code": "NO_RETAINED_EVIDENCE_ROOT" if not evidence else "DISABLED"}
+    try:
+        from stocklookup_core.evidence.retained_session_compaction import compact_sealed_sessions
+        result = compact_sealed_sessions(Path(evidence) / "operations-review", str(session))
+    except Exception as exc:  # noqa: BLE001 -- storage hygiene never revises the Daily result
+        result = {"status": "UNAVAILABLE", "reason_code": "COMPACTION_ERROR:" + type(exc).__name__}
+    return result
+
+
+def _compaction_summary(result: Mapping[str, Any]) -> dict[str, Any]:
+    return {key: result.get(key) for key in ("status", "reason_code", "reclaimed_bytes", "logical_bytes",
+                                             "allocated_before", "allocated_after", "wall_seconds",
+                                             "skipped_already_compressed") if key in result} | {
+        "directories": len(result.get("compacted") or []), "defects": (result.get("defects") or [])[:5]}
+
+
 def _t0_snapshot_attestation(root: Path, completion: Mapping[str, Any]) -> dict[str, Any]:
     """Resolve the already-retained T0 snapshot identity. Never recomputes it."""
     record = completion.get("record") if isinstance(completion.get("record"), Mapping) else {}
@@ -1962,6 +1983,7 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
             action_center["view_open"] = open_action_center_view(str(action_center["view_path"]))
             if telemetry is not None:
                 telemetry.emit(phase_index=9, progress_kind="PIPELINE", status="END")
+        retained_compaction = _compact_sealed_retained_sessions(session)
         completion_scope = _workflow_completion(dashboard, action_center)
         # OWNER_COMPLETE_ATTESTATION: the durable, single terminal record of every identity a
         # PASS is supposed to attest -- see CANONICAL_DAILY_OWNER_PUBLICATION_RESUME_AND_
@@ -2011,10 +2033,12 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
             "ai_handoff": {"session": session, "remote_sha": (handoff.get("remote") or {}).get("remote_sha"),
                            "handoff_build_id": (handoff.get("remote") or {}).get("handoff_build_id")},
             "action_center": {"session": session, "status": action_center.get("status"), "identity": action_center.get("identity")},
+            "retained_session_compaction": _compaction_summary(retained_compaction),
         })
         return {"status": "PASS", "session": completion["session"], "daily_status": daily_status,
                 "producer_preflight": producer, "dashboard_preflight": dashboard_preflight, "consumer_preflight": consumer_preflight, "producer_state": producer_state,
                 "dashboard": dashboard, "ai_handoff": handoff, "action_center": action_center,
+                "retained_session_compaction": _compaction_summary(retained_compaction),
                 "workflow_mode": workflow_mode, "completion": completion_scope,
                 "journal_run_id": run_id, "financial_registry_child_attestations": financial_registry_child_attestations,
                 "financial_registry_inputs": financial_registry_inputs}

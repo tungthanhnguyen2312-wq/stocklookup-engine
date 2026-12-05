@@ -50,7 +50,46 @@ def _bytes_before_immediate(root, path):
     return _daily_immediate_resource_prior_bytes(root, path, _bytes_before_hose(root, path, _before_research_bytes(root, path, active)))
 
 
+def _before_phase0_storage_receipt(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop('phase0_storage_survival_corrective', None)
+    if corrective:
+        prior['source_sha256'].update(corrective['prior_source_sha256_lf'])
+        for path in corrective['added_source_paths']:
+            del prior['source_sha256'][path]
+    return prior
+
+
+def _before_phase0_storage_raw(raw):
+    receipt = json.loads(raw)
+    corrective = receipt.get('phase0_storage_survival_corrective')
+    if corrective is None:
+        return raw
+    eol = b'\r\n' if b'\r\n' in raw else b'\n'
+    marker = b',' + eol + b'  "phase0_storage_survival_corrective": '
+    assert raw.count(marker) == 1
+    assert list(receipt)[-1] == 'phase0_storage_survival_corrective'
+    peeled = raw[:raw.index(marker)] + eol + b'}' + eol
+    for path, digest in corrective['prior_source_sha256_lf'].items():
+        active = eol + f'    "{path}": "{corrective["active_source_sha256_lf"][path]}"'.encode()
+        assert peeled.count(active) == 1
+        peeled = peeled.replace(active, eol + f'    "{path}": "{digest}"'.encode(), 1)
+    for path, digest in corrective['added_source_sha256_lf'].items():
+        line = eol + f'    "{path}": "{digest}",'.encode()
+        assert peeled.count(line) == 1
+        peeled = peeled.replace(line, b'', 1)
+    assert json.loads(peeled) == _before_phase0_storage_receipt(receipt)
+    assert hashlib.sha256(peeled.replace(b'\r\n', b'\n')).hexdigest() == corrective['predecessor_receipt_sha256_lf']
+    return peeled
+
+
+def _before_phase0_storage_bytes(root, path, active):
+    from tools.verify_retention_reader_transition import _phase0_storage_survival_prior_bytes
+    return _phase0_storage_survival_prior_bytes(root, path, active.replace(b'\r\n', b'\n'))
+
+
 def _before_p0_handoff_capacity_receipt(receipt):
+    receipt = _before_phase0_storage_receipt(receipt)
     prior = copy.deepcopy(receipt)
     corrective = prior.pop('p0_handoff_capacity_recovery_corrective', None)
     if corrective:
@@ -59,6 +98,7 @@ def _before_p0_handoff_capacity_receipt(receipt):
 
 
 def _before_p0_handoff_capacity_raw(raw):
+    raw = _before_phase0_storage_raw(raw)
     receipt = json.loads(raw)
     corrective = receipt.get('p0_handoff_capacity_recovery_corrective')
     if corrective is None:
@@ -78,6 +118,7 @@ def _before_p0_handoff_capacity_raw(raw):
 
 
 def _before_p0_handoff_capacity_bytes(root, path, active):
+    active = _before_phase0_storage_bytes(root, path, active)
     receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
     corrective = receipt.get('p0_handoff_capacity_recovery_corrective', {})
     if path not in corrective.get('changed_source_paths', []):
@@ -216,7 +257,9 @@ def _before_research_bytes(root, path, active):
 
 def _paths_before_research(root):
     receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
-    return set(preflight.capacity_source_paths(root)) - set(receipt.get('external_research_integration_corrective',{}).get('added_source_paths',[]))
+    return (set(preflight.capacity_source_paths(root))
+            - set(receipt.get('external_research_integration_corrective',{}).get('added_source_paths',[]))
+            - set(receipt.get('phase0_storage_survival_corrective',{}).get('added_source_paths',[])))
 
 
 def test_research_capacity_preserves_exact_predecessor_receipt_and_e4():

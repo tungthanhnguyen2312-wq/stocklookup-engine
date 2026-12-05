@@ -1,0 +1,35 @@
+{
+  "contract_version": "phase0_storage_survival_source_transition/v1",
+  "base_commit": "f278b54138491fb91128d122d75ea41715869c11",
+  "scope": "PHASE0_STORAGE_SURVIVAL_FEEDBACK_DEDUP_AND_SEALED_SESSION_COMPACTION_ONLY",
+  "release_authority": "NOT_GRANTED",
+  "previous_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+  "active_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+  "sources": {
+    "canonical_post_close_pipeline.py": {
+      "archive": "tests/fixtures/phase0_storage_survival_v1_sources/canonical_post_close_pipeline.py.txt",
+      "prior_sha256_lf": "168a4545738c31318273805fdd78e7c1bff32b0002563c2e75a4bb9c20ff92c6",
+      "active_sha256_lf": "376d3d94a933f5b5cf5ac87110add244749da141242bcb8bdfcb7e1a0c92b315"
+    },
+    "decision_intelligence_coverage_calibration.py": {
+      "archive": "tests/fixtures/phase0_storage_survival_v1_sources/decision_intelligence_coverage_calibration.py.txt",
+      "prior_sha256_lf": "42518effbaa18811f3e718fffe53a95235d97d76f304474cc867921928eef8db",
+      "active_sha256_lf": "7b6cc8b0732ba757b3d85a0d09fe064eec97c5b4ef81826b70e6d7130f591ef7"
+    },
+    "tools/run_owner_daily.py": {
+      "archive": "tests/fixtures/phase0_storage_survival_v1_sources/tools__run_owner_daily.py.txt",
+      "prior_sha256_lf": "1aeabcdb28260d3c0b0ec57dc2b1b06479119d93566bb891f77824e9a7957a76",
+      "active_sha256_lf": "2bfe6e635cbcc2023bc09da4f9b8114e0e38cb759959dc6bd1d45524b4a3250d"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/phase0_storage_survival_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "6abba6e5b03fd86f680471f4d0c94798794ae25a81ad2168bde16c0efc83c950",
+      "active_sha256_lf": "78e77ce6c94cb69b79460e9584b6149d1af5efa637720b5316ef88a46f9c9d3c"
+    },
+    "config/daily_path_launchers.json": {
+      "archive": "tests/fixtures/phase0_storage_survival_v1_sources/config__daily_path_launchers.json.txt",
+      "prior_sha256_lf": "beda72082068d7eeb230f9326fd156aec45731ccd6fe1c6639941846263c3687",
+      "active_sha256_lf": "818af818cb27260eecdc019f5c83fd23fcd8e00f82956851dffd5aa546ca7b1c"
+    }
+  }
+}
