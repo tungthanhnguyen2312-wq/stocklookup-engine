@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 435,
+    "revision": 436,
     "history": [
       {
         "operation": "INIT",
@@ -12092,6 +12092,17 @@
         "agent": "Claude",
         "observed_head": "fd1b11b621fa18b0e80eabb213de0cce2a25fa3c",
         "revision": 435
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE0_STORAGE_SURVIVAL_20261205",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "cad0592e463e4c4021d76548c02c2ae962078458",
+        "owner_note": "Owner-authorized Phase 0 governed release: PR #322 merged 3c6e6c01 (post-merge CI 6/6 run 47493187785), Production ff-only with 2026-10-26 freeze and protected WIP byte-identical; RELEASED, LIVE_ACCEPTED pending next Owner Daily.",
+        "agent": "Claude",
+        "observed_head": "57a936d294307f5672a507013185af4b41662e66",
+        "revision": 436
       }
     ],
     "lanes": [
@@ -22312,7 +22323,7 @@
           "full-hermetic-suite",
           "source-identity-and-protected-wip-conservation"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "cad0592e463e4c4021d76548c02c2ae962078458",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -22401,8 +22412,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "cad0592e463e4c4021d76548c02c2ae962078458",
             "owner_note": "Owner HL directive 2026-12-05 Phase 0: PR #322 at cad0592e; focused+pin-chain green; full-suite residue = base f278b541 failures/env"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE0_STORAGE_SURVIVAL_20261205",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "cad0592e463e4c4021d76548c02c2ae962078458",
+            "owner_note": "Owner-authorized Phase 0 governed release: PR #322 merged 3c6e6c01 (post-merge CI 6/6 run 47493187785), Production ff-only with 2026-10-26 freeze and protected WIP byte-identical; RELEASED, LIVE_ACCEPTED pending next Owner Daily."
           }
-        ]
+        ],
+        "release_sha": "3c6e6c01eba56c64225859200102ad77559ca1e1"
       }
     ],
     "integration_agent": "Claude",
