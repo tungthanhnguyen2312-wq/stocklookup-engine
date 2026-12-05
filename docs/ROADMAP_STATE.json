@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 459,
+    "revision": 461,
     "history": [
       {
         "operation": "INIT",
@@ -12779,6 +12779,25 @@
         "agent": "Claude",
         "observed_head": "146180f857cee0c67b3bf0533de636a17f88b5dc",
         "revision": 459
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_PHASE1C_FINANCIAL_PARSE_CACHE_20261205",
+        "owner_note": "OWNER HL DIRECTIVE 2026-12-05 (follow-up): Owner granted full authority to set up and use Codex; Phase 1 Valuation B/pypdf cross-session cache delegated to Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
+        "agent": "Claude",
+        "observed_head": "f22ab6ac5aef6e6e98bebc0bb1ef510b76fef0d4",
+        "revision": 460
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1C_FINANCIAL_PARSE_CACHE_20261205",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "OWNER HL DIRECTIVE 2026-12-05 (follow-up): Owner granted full authority to set up and use Codex; Phase 1 Valuation B/pypdf cross-session cache delegated to Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch. Codex implementing (brief PHASE1C_BRIEF_CODEX.md).",
+        "agent": "Claude",
+        "observed_head": "f22ab6ac5aef6e6e98bebc0bb1ef510b76fef0d4",
+        "revision": 461
       }
     ],
     "lanes": [
@@ -24001,6 +24020,60 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "OWNER HL DIRECTIVE 2026-12-05: Codex implementing (brief PHASE1B_BRIEF_CODEX.md)"
+          }
+        ]
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_PHASE1C_FINANCIAL_PARSE_CACHE_20261205",
+        "responsible_agent": "Claude",
+        "branch": "feat/phase1c-financial-cache-20261205",
+        "worktree": "C:/Projects/StockLookup/worktrees/phase1c-financial-cache-20261205",
+        "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+        "domain": "phase1c-financial-parse-cache",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "canonical_daily_financial_v2_materialization.py",
+          "stocklookup_core/evidence/official_document_qualification.py",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "stocklookup_core/evidence/document_parse_cache.py",
+          "docs/internal/PHASE1C_FINANCIAL_PARSE_CACHE_20261205.md",
+          "tests/test_document_parse_cache.py",
+          "tests/test_dual_reader_transcription.py",
+          "tests/test_canonical_daily_financial_v2_materialization.py",
+          "tests/test_official_document_qualification.py"
+        ],
+        "shared_paths": [
+          "canonical_daily_financial_v2_materialization.py",
+          "stocklookup_core/evidence/official_document_qualification.py",
+          "stocklookup_core/evidence/dual_reader_transcription.py",
+          "stocklookup_core/evidence/document_parse_cache.py"
+        ],
+        "lease_note": "Owner 2026-12-05 HL directive Phase 1 item 'cache pypdf/Valuation B': measure, then reuse PIT-safe per-document parse results (pure function of document bytes + parser version) across sessions; per-session admission/knowledge-time filtering unchanged; outputs byte-identical. Implementation delegated to Codex under the Claude integration lease. Capacity receipt/docs stay with the HL.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "focused-parse-cache-regressions",
+          "byte-identical-financial-v2-replay",
+          "capacity-and-e4-transition-exact",
+          "full-hermetic-suite"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "OWNER HL DIRECTIVE 2026-12-05 (follow-up): Owner granted full authority to set up and use Codex; Phase 1 Valuation B/pypdf cross-session cache delegated to Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch.",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1C_FINANCIAL_PARSE_CACHE_20261205",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "OWNER HL DIRECTIVE 2026-12-05 (follow-up): Owner granted full authority to set up and use Codex; Phase 1 Valuation B/pypdf cross-session cache delegated to Codex under Claude integration; standing HL CI/merge/release authority; no Owner Daily launch. Codex implementing (brief PHASE1C_BRIEF_CODEX.md)."
           }
         ]
       }
