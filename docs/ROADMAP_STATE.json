@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 434,
+    "revision": 435,
     "history": [
       {
         "operation": "INIT",
@@ -12081,6 +12081,17 @@
         "agent": "Claude",
         "observed_head": "a164650eee518bbea7181d561702ca1679703ba7",
         "revision": 434
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE0_STORAGE_SURVIVAL_20261205",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "cad0592e463e4c4021d76548c02c2ae962078458",
+        "owner_note": "Owner HL directive 2026-12-05 Phase 0: PR #322 at cad0592e; focused+pin-chain green; full-suite residue = base f278b541 failures/env",
+        "agent": "Claude",
+        "observed_head": "fd1b11b621fa18b0e80eabb213de0cce2a25fa3c",
+        "revision": 435
       }
     ],
     "lanes": [
@@ -22301,8 +22312,8 @@
           "full-hermetic-suite",
           "source-identity-and-protected-wip-conservation"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "cad0592e463e4c4021d76548c02c2ae962078458",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -22382,6 +22393,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner HL directive 2026-12-05 Phase 0: implementation started"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE0_STORAGE_SURVIVAL_20261205",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "cad0592e463e4c4021d76548c02c2ae962078458",
+            "owner_note": "Owner HL directive 2026-12-05 Phase 0: PR #322 at cad0592e; focused+pin-chain green; full-suite residue = base f278b541 failures/env"
           }
         ]
       }
