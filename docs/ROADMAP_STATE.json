@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 432,
+    "revision": 433,
     "history": [
       {
         "operation": "INIT",
@@ -12000,6 +12000,76 @@
         "agent": "Claude",
         "observed_head": "5a4d0f15316b215da487ca5b37edb9fce4de81e2",
         "revision": 432
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "STOCKLOOKUP_PHASE0_STORAGE_SURVIVAL_20261205",
+        "expected_revision": 432,
+        "coordinator_head": "9affdd08026d74621aeed4d191cae73ed2e0946f",
+        "lane_head": "cad0592e463e4c4021d76548c02c2ae962078458",
+        "before": {
+          "base_sha": "f278b54138491fb91128d122d75ea41715869c11",
+          "allowed_paths": [
+            "canonical_post_close_pipeline.py",
+            "decision_intelligence_coverage_calibration.py",
+            "stocklookup_core/evidence/retained_session_compaction.py",
+            "tools/run_owner_daily.py",
+            "tools/verify_retention_reader_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_phase0_storage_survival.py",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/test_daily_immediate_resource_recovery.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tests/test_p0_handoff_recovery.py",
+            "tests/fixtures/phase0_storage_survival_source_transition_v1.json",
+            "tests/fixtures/phase0_storage_survival_v1_sources/",
+            "docs/ACTIVE_STATE.md",
+            "docs/internal/PHASE0_STORAGE_SURVIVAL_20261205.md"
+          ],
+          "shared_paths": [
+            "canonical_post_close_pipeline.py",
+            "tools/run_owner_daily.py",
+            "tools/verify_retention_reader_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ACTIVE_STATE.md"
+          ]
+        },
+        "after": {
+          "base_sha": "f278b54138491fb91128d122d75ea41715869c11",
+          "allowed_paths": [
+            "canonical_post_close_pipeline.py",
+            "decision_intelligence_coverage_calibration.py",
+            "stocklookup_core/evidence/retained_session_compaction.py",
+            "tools/run_owner_daily.py",
+            "tools/verify_retention_reader_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "tests/test_phase0_storage_survival.py",
+            "tests/test_owner_daily_host_preflight.py",
+            "tests/test_daily_immediate_resource_recovery.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tests/test_p0_handoff_recovery.py",
+            "tests/fixtures/phase0_storage_survival_source_transition_v1.json",
+            "tests/fixtures/phase0_storage_survival_v1_sources/",
+            "docs/ACTIVE_STATE.md",
+            "docs/internal/PHASE0_STORAGE_SURVIVAL_20261205.md",
+            "config/daily_path_launchers.json",
+            "tests/test_canonical_post_close_pipeline.py",
+            "tests/test_financial_registry_daily_gate.py"
+          ],
+          "shared_paths": [
+            "canonical_post_close_pipeline.py",
+            "tools/run_owner_daily.py",
+            "tools/verify_retention_reader_transition.py",
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ACTIVE_STATE.md",
+            "config/daily_path_launchers.json",
+            "tests/test_financial_registry_daily_gate.py"
+          ]
+        },
+        "owner_note": "Owner HL directive 2026-12-05: Phase 0 reviewed launcher AST digest refresh + two tests for superseded pre-handoff feedback default and PASS-path compaction stub",
+        "agent": "Claude",
+        "observed_head": "9affdd08026d74621aeed4d191cae73ed2e0946f",
+        "revision": 433
       }
     ],
     "lanes": [
@@ -22196,14 +22266,19 @@
           "tests/fixtures/phase0_storage_survival_source_transition_v1.json",
           "tests/fixtures/phase0_storage_survival_v1_sources/",
           "docs/ACTIVE_STATE.md",
-          "docs/internal/PHASE0_STORAGE_SURVIVAL_20261205.md"
+          "docs/internal/PHASE0_STORAGE_SURVIVAL_20261205.md",
+          "config/daily_path_launchers.json",
+          "tests/test_canonical_post_close_pipeline.py",
+          "tests/test_financial_registry_daily_gate.py"
         ],
         "shared_paths": [
           "canonical_post_close_pipeline.py",
           "tools/run_owner_daily.py",
           "tools/verify_retention_reader_transition.py",
           "config/owner_daily_capacity_qualification.json",
-          "docs/ACTIVE_STATE.md"
+          "docs/ACTIVE_STATE.md",
+          "config/daily_path_launchers.json",
+          "tests/test_financial_registry_daily_gate.py"
         ],
         "lease_note": "Owner 2026-12-05 HL directive Phase 0 storage survival: skip redundant pre-handoff feedback child, bounded post-handoff sealed-session LZNT1 compaction, compatibility capacity successor. Preserve all chains, histories and Production WIP.",
         "dependencies": [],
@@ -22223,7 +22298,73 @@
           "note": "Owner 2026-12-05 HEAD LEADER & END-TO-END ROADMAP EXECUTION directive: execute approved Phase 0 storage survival (A storage, C outcome feedback).",
           "integration_agent": "Claude"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "f278b54138491fb91128d122d75ea41715869c11",
+              "allowed_paths": [
+                "canonical_post_close_pipeline.py",
+                "decision_intelligence_coverage_calibration.py",
+                "stocklookup_core/evidence/retained_session_compaction.py",
+                "tools/run_owner_daily.py",
+                "tools/verify_retention_reader_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_phase0_storage_survival.py",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/test_daily_immediate_resource_recovery.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tests/test_p0_handoff_recovery.py",
+                "tests/fixtures/phase0_storage_survival_source_transition_v1.json",
+                "tests/fixtures/phase0_storage_survival_v1_sources/",
+                "docs/ACTIVE_STATE.md",
+                "docs/internal/PHASE0_STORAGE_SURVIVAL_20261205.md"
+              ],
+              "shared_paths": [
+                "canonical_post_close_pipeline.py",
+                "tools/run_owner_daily.py",
+                "tools/verify_retention_reader_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ACTIVE_STATE.md"
+              ]
+            },
+            "after": {
+              "base_sha": "f278b54138491fb91128d122d75ea41715869c11",
+              "allowed_paths": [
+                "canonical_post_close_pipeline.py",
+                "decision_intelligence_coverage_calibration.py",
+                "stocklookup_core/evidence/retained_session_compaction.py",
+                "tools/run_owner_daily.py",
+                "tools/verify_retention_reader_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "tests/test_phase0_storage_survival.py",
+                "tests/test_owner_daily_host_preflight.py",
+                "tests/test_daily_immediate_resource_recovery.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tests/test_p0_handoff_recovery.py",
+                "tests/fixtures/phase0_storage_survival_source_transition_v1.json",
+                "tests/fixtures/phase0_storage_survival_v1_sources/",
+                "docs/ACTIVE_STATE.md",
+                "docs/internal/PHASE0_STORAGE_SURVIVAL_20261205.md",
+                "config/daily_path_launchers.json",
+                "tests/test_canonical_post_close_pipeline.py",
+                "tests/test_financial_registry_daily_gate.py"
+              ],
+              "shared_paths": [
+                "canonical_post_close_pipeline.py",
+                "tools/run_owner_daily.py",
+                "tools/verify_retention_reader_transition.py",
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ACTIVE_STATE.md",
+                "config/daily_path_launchers.json",
+                "tests/test_financial_registry_daily_gate.py"
+              ]
+            },
+            "coordinator_head": "9affdd08026d74621aeed4d191cae73ed2e0946f",
+            "lane_head": "cad0592e463e4c4021d76548c02c2ae962078458",
+            "owner_note": "Owner HL directive 2026-12-05: Phase 0 reviewed launcher AST digest refresh + two tests for superseded pre-handoff feedback default and PASS-path compaction stub"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
