@@ -367,6 +367,7 @@ def build_watchlist_record(*, ticker: str, current: Mapping[str, Any] | None, ta
                 "is_actionable": False,
             }),
         }
+    current = integrated_decision_module.decision_input.resolve_iid_record(current)
     val = current.get("valuation_context_summary") or {}
     trig = current.get("trigger") or {}
     inv = current.get("invalidation") or {}

@@ -11,6 +11,19 @@ from tools import verify_retention_reader_transition as transition
 GIB=1024**3
 
 
+
+def _e4_before_phase0b(root):
+    """E4 v2 digest of the sources with the Phase 0-B sparse IID successor peeled (older correctives bind it)."""
+    from tools.qualify_e4_infrastructure import source_identity
+    from tools import verify_retention_reader_transition as transition
+    identity = source_identity(root, version="v2")
+    digest = hashlib.sha256(b"e4_infrastructure_source/v2\0")
+    for label, row in identity["sources"].items():
+        content = (root / row["path"]).read_bytes().replace(b"\r\n", b"\n")
+        content = transition._phase0b_sparse_iid_prior_bytes(root, row["path"], content)
+        digest.update(label.encode() + b"\0" + hashlib.sha256(content).digest())
+    return digest.hexdigest()
+
 def observation():
     return dict(available_physical_bytes=int(9.188*GIB), available_commit_bytes=28*GIB,
         c_free_bytes=100*GIB,pagefiles=[],writer_observation='OBSERVED',active_writers=[],
@@ -55,6 +68,8 @@ def test_exact_current_sources_and_preserved_history_reject_tampering(tmp_path):
     root=host.ROOT;relative='config/owner_daily_capacity_qualification.json'
     receipt=json.loads((root/relative).read_bytes())
     # Later successors are peeled first, in chain order, before this corrective is checked.
+    from tests.test_owner_daily_host_preflight import _before_phase0b_receipt
+    receipt = _before_phase0b_receipt(receipt)
     phase0=receipt.pop('phase0_storage_survival_corrective',None)
     if phase0:
         receipt['source_sha256'].update(phase0['prior_source_sha256_lf'])
@@ -79,7 +94,7 @@ def test_exact_current_sources_and_preserved_history_reject_tampering(tmp_path):
     assert host.capacity_qualification(root)['tree_ceiling_bytes']==7*GIB
     assert transition.active_thesis_evidence_identity(root)
     from tools.qualify_e4_infrastructure import source_identity
-    assert source_identity(root,version='v2')['code_digest']==correction['e4_v2_code_digest']
+    assert _e4_before_phase0b(root)==correction['e4_v2_code_digest']
     assert correction['measurement']['artifacts_byte_identical'] is True
     assert correction['measurement']['saved_process_private_bytes']>GIB
     assert correction['measurement']['candidate_job_private_peak_bytes']<7*GIB

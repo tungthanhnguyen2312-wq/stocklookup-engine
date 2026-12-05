@@ -25,6 +25,11 @@ from stocklookup_core.financial.operational_fundamental_context_integration impo
 from stocklookup_core.decision.opportunity_axis_freshness import STALE_BUT_RESEARCH_USABLE, classify_financial_period_freshness
 
 CONTRACT_VERSION = "current_research_decision_input/v1"
+# Sparse IID record references live in the evidence layer; re-exported for decision readers.
+from stocklookup_core.evidence.iid_record_references import (  # noqa: E402,F401
+    SPARSE_REFERENCE_CONTRACT, resolve_iid_record, sparse_iid_record,
+)
+
 #: Every market-wide count this contract emits is over all Integrated Decision records.
 COVERAGE_DENOMINATOR = "ATTEMPTED_COHORT"
 

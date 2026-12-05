@@ -2668,7 +2668,7 @@ def build_artifact(
             "research_support_not_execution_instruction": True,
             "unknown_is_local": True,
         },
-        "records": records,
+        "records": {ticker: decision_input.sparse_iid_record(record) for ticker, record in records.items()},
     }
     payload.update(content_identity(payload))
     return payload

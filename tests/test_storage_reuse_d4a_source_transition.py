@@ -68,7 +68,11 @@ def test_d4a_does_not_change_the_e4_v2_digest():
     for successor in ("vietstock_collection_stop", "vowner_d3_wiring", "external_research_store", "valuation_b_pdf_runtime"):
         transition = json.loads((ROOT / f"tests/fixtures/{successor}_source_transition_v1.json").read_bytes())
         assert transition["previous_e4_v2_digest"] == transition["active_e4_v2_digest"] == expected
-    assert e4.source_identity(ROOT, version="v2")["code_digest"] == expected
+    phase0 = json.loads((ROOT / "tests/fixtures/phase0_storage_survival_source_transition_v1.json").read_bytes())
+    assert phase0["previous_e4_v2_digest"] == phase0["active_e4_v2_digest"] == expected
+    sparse = json.loads((ROOT / "tests/fixtures/phase0b_sparse_iid_source_transition_v1.json").read_bytes())
+    assert sparse["previous_e4_v2_digest"] == expected
+    assert e4.source_identity(ROOT, version="v2")["code_digest"] == sparse["active_e4_v2_digest"]
 
 
 def test_other_sources_pass_through():

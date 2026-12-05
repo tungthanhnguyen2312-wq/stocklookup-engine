@@ -169,7 +169,9 @@ def test_material_findings_reach_actual_decision_card_and_ai_without_policy_chan
         financial_analysis_artifact=w["financial_analysis_product"],financial_peer_materialization_artifact=w)
     old = decision.build_artifact(**kwargs,current_valuation_artifact=before)
     new = decision.build_artifact(**kwargs,current_valuation_artifact=e)
-    result = new["records"]["T0"]
+    # PHASE0B: IID records are written sparse; readers resolve the verified record-local references.
+    from stocklookup_core.evidence.iid_record_references import resolve_iid_record
+    result = resolve_iid_record(new["records"]["T0"])
     expected = result["valuation_balance_sheet_divergence"]
     assert expected["sector_relative_financial_resilience"]["assessment"] == "RESILIENCE_AGAINST_WEAK_PEERS"
     for field in ("research_action_posture","fundamental_state","fundamental_synthesis","valuation_methods","evidence_axis_coherence"):
