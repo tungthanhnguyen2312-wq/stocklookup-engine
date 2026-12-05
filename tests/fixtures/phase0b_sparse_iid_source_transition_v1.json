@@ -1,0 +1,40 @@
+{
+  "contract_version": "phase0b_sparse_iid_source_transition/v1",
+  "base_commit": "3c6e6c01eba56c64225859200102ad77559ca1e1",
+  "scope": "EXACT_SPARSE_IID_RECORD_REFERENCES_ONLY",
+  "release_authority": "NOT_GRANTED",
+  "previous_e4_v2_digest": "788006c176614dfd2f927ce35125ba65299a380ff6cfdf289dacc9c0c719c719",
+  "active_e4_v2_digest": "b36692ab39021c6b0f483b2ab4dc66c3ebd3bf3a7d5fe1b3deeaf0a396774a95",
+  "sources": {
+    "ai_research_session_delivery.py": {
+      "archive": "tests/fixtures/phase0b_sparse_iid_v1_sources/ai_research_session_delivery.py.txt",
+      "prior_sha256_lf": "3c1523a8bdf38bf12cfea9928a6f5864c4e745ff7e07c5a10f87195a8c39a877",
+      "active_sha256_lf": "d43a108b61e9991460aa7a97776710c649ac450d4ddb58f7f5b0b6dbf0dbed66"
+    },
+    "stocklookup_core/decision/current_research_decision_input.py": {
+      "archive": "tests/fixtures/phase0b_sparse_iid_v1_sources/stocklookup_core__decision__current_research_decision_input.py.txt",
+      "prior_sha256_lf": "40823a5bfee88da795da713636e261ae7176672925fa036d648f77d5fd4cf85e",
+      "active_sha256_lf": "a736b882afc1ca9246a2fd52b08848526dd0c88978cce4268aa094d906de386c"
+    },
+    "stocklookup_core/decision/daily_integrated_decision_brief.py": {
+      "archive": "tests/fixtures/phase0b_sparse_iid_v1_sources/stocklookup_core__decision__daily_integrated_decision_brief.py.txt",
+      "prior_sha256_lf": "7b5ba1e421c12a96d8fb8d43e98f29e9420b4684268d48fde69e6c8e9ed3b75e",
+      "active_sha256_lf": "053f136502945c1033ffea7eb66144e0b69694ce0dc7c77880507a437f99251e"
+    },
+    "stocklookup_core/decision/integrated_investment_decision_product.py": {
+      "archive": "tests/fixtures/phase0b_sparse_iid_v1_sources/stocklookup_core__decision__integrated_investment_decision_product.py.txt",
+      "prior_sha256_lf": "9dd0db0e22ca2a67cb966407f64284ced28a4a2f912f1f20de7f7c177aa0c895",
+      "active_sha256_lf": "640595f4a233dcf90040448f497e4f6371c57e186aaf3b360fcc9638058c14af"
+    },
+    "stocklookup_core/portfolio/action_center_opportunity_cost.py": {
+      "archive": "tests/fixtures/phase0b_sparse_iid_v1_sources/stocklookup_core__portfolio__action_center_opportunity_cost.py.txt",
+      "prior_sha256_lf": "727223b088fcf3d32782df8dd2e03679e3400f7a45abde07a98603b8fe6eade9",
+      "active_sha256_lf": "e3d11632984b6757da3181fb5fc657b689e06e09bbe97b840ee95559c68b467b"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/phase0b_sparse_iid_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "78e77ce6c94cb69b79460e9584b6149d1af5efa637720b5316ef88a46f9c9d3c",
+      "active_sha256_lf": "7ba284b489722544c4ee6665572e502894bb7a888960112f1719733cab5c7520"
+    }
+  }
+}

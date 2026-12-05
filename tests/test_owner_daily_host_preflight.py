@@ -50,7 +50,42 @@ def _bytes_before_immediate(root, path):
     return _daily_immediate_resource_prior_bytes(root, path, _bytes_before_hose(root, path, _before_research_bytes(root, path, active)))
 
 
+
+def _e4_before_phase0b(root):
+    """E4 v2 digest of the sources with the Phase 0-B sparse IID successor peeled (older correctives bind it)."""
+    from tools.qualify_e4_infrastructure import source_identity
+    from tools import verify_retention_reader_transition as transition
+    identity = source_identity(root, version="v2")
+    digest = hashlib.sha256(b"e4_infrastructure_source/v2\0")
+    for label, row in identity["sources"].items():
+        content = (root / row["path"]).read_bytes().replace(b"\r\n", b"\n")
+        content = transition._phase0b_sparse_iid_prior_bytes(root, row["path"], content)
+        digest.update(label.encode() + b"\0" + hashlib.sha256(content).digest())
+    return digest.hexdigest()
+
+def _before_phase0b_receipt(receipt):
+    prior = copy.deepcopy(receipt)
+    corrective = prior.pop('phase0b_sparse_iid_corrective', None)
+    if corrective:
+        prior['source_sha256'].update(corrective['prior_source_sha256_lf'])
+        for path in corrective['added_source_paths']:
+            del prior['source_sha256'][path]
+    return prior
+
+
+def _before_phase0b_raw(raw):
+    receipt = json.loads(raw)
+    corrective = receipt.get('phase0b_sparse_iid_corrective')
+    if corrective is None:
+        return raw
+    prior = _before_phase0b_receipt(receipt)
+    peeled = (json.dumps(prior, indent=2, ensure_ascii=False) + "\n").encode()
+    assert hashlib.sha256(peeled).hexdigest() == corrective['predecessor_receipt_sha256_lf']
+    return peeled
+
+
 def _before_phase0_storage_receipt(receipt):
+    receipt = _before_phase0b_receipt(receipt)
     prior = copy.deepcopy(receipt)
     corrective = prior.pop('phase0_storage_survival_corrective', None)
     if corrective:
@@ -61,6 +96,7 @@ def _before_phase0_storage_receipt(receipt):
 
 
 def _before_phase0_storage_raw(raw):
+    raw = _before_phase0b_raw(raw)
     receipt = json.loads(raw)
     corrective = receipt.get('phase0_storage_survival_corrective')
     if corrective is None:
@@ -185,7 +221,7 @@ def test_governed_previous_valuation_context_capacity_successor_preserves_predec
     assert corrective['new_capacity_measurement'] is corrective['whole_daily_requalification'] is False
     assert corrective['release_authority'] == 'NOT_GRANTED'
     from tools.qualify_e4_infrastructure import source_identity
-    assert corrective['e4_v2_code_digest'] == source_identity(root, version='v2')['code_digest']
+    assert corrective['e4_v2_code_digest'] == _e4_before_phase0b(root)
     assert corrective['changed_source_paths'] == [
         'governed_previous_operation.py',
         'personal_investment_decision_action_center.py',
@@ -259,7 +295,8 @@ def _paths_before_research(root):
     receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
     return (set(preflight.capacity_source_paths(root))
             - set(receipt.get('external_research_integration_corrective',{}).get('added_source_paths',[]))
-            - set(receipt.get('phase0_storage_survival_corrective',{}).get('added_source_paths',[])))
+            - set(receipt.get('phase0_storage_survival_corrective',{}).get('added_source_paths',[]))
+            - set(receipt.get('phase0b_sparse_iid_corrective',{}).get('added_source_paths',[])))
 
 
 def test_research_capacity_preserves_exact_predecessor_receipt_and_e4():
@@ -273,7 +310,7 @@ def test_research_capacity_preserves_exact_predecessor_receipt_and_e4():
     assert corrective['new_capacity_measurement'] is corrective['whole_daily_requalification'] is False
     assert corrective['release_authority'] == 'NOT_GRANTED'
     from tools.qualify_e4_infrastructure import source_identity
-    assert corrective['e4_v2_code_digest'] == source_identity(root,version='v2')['code_digest']
+    assert corrective['e4_v2_code_digest'] == _e4_before_phase0b(root)
     for path in corrective['changed_source_paths'] + corrective['added_source_paths']:
         assert hashlib.sha256((root/path).read_bytes().replace(b'\r\n',b'\n')).hexdigest() == corrective['active_source_sha256_lf'][path] == receipt['source_sha256'][path]
 
@@ -754,7 +791,7 @@ def test_vietstock_collection_stop_capacity_exact_chain_and_history():
     assert receipt["financial_registry_inputs"] == prior["financial_registry_inputs"]
     identity = source_identity(root, version="v2")
     assert corrective["e4_v2_code_digest"] == prior["pe_unblock_provider_ttm_corrective"]["e4_v2_code_digest"]
-    assert corrective["e4_v2_code_digest"] == identity["code_digest"]
+    assert corrective["e4_v2_code_digest"] == _e4_before_phase0b(root)
     frozen = json.loads((root / "tests/fixtures/e2e3_frozen_sources.json").read_bytes())
     protected = set(frozen["source_sha256_lf"])
     # A relocation alone is not a frozen identity; only relocate actual hash pins.
@@ -880,7 +917,7 @@ def test_pe_unblock_provider_ttm_capacity_exact_chain_and_history():
         assert hashlib.sha256(_source_bytes_before_vietstock(root, path).replace(b"\r\n", b"\n")).hexdigest() == receipt["source_sha256"][path] == corrective["active_source_sha256_lf"][path]
     assert set(_capacity_paths_before_vietstock(root)) == set(receipt["source_sha256"])
     assert receipt["financial_registry_inputs"] == prior["financial_registry_inputs"]
-    assert corrective["e4_v2_code_digest"] == source_identity(root, version="v2")["code_digest"]
+    assert corrective["e4_v2_code_digest"] == _e4_before_phase0b(root)
     assert corrective["e4_v2_code_digest"] != prior["d3_provider_rights_corrective"]["e4_v2_code_digest"]
     assert prior["d3_provider_rights_corrective"]["e4_v2_code_digest"] == _e4_identity_before_pe(root)["code_digest"]
     assert preflight.capacity_qualification(root)["source_matches"] is True
@@ -3811,7 +3848,7 @@ def test_vowner_d3_wiring_capacity_exact_chain_and_history():
         assert hashlib.sha256(_source_bytes_before_external(root, path)).hexdigest() == corrective["active_source_sha256_lf"][path] == receipt["source_sha256"][path]
     assert _paths_before_research(root) - set(_external_corrective(root)["added_source_paths"]) == set(receipt["source_sha256"])
     assert receipt["financial_registry_inputs"] == prior["financial_registry_inputs"]
-    assert corrective["e4_v2_code_digest"] == prior["vietstock_collection_stop_corrective"]["e4_v2_code_digest"] == source_identity(root, version="v2")["code_digest"]
+    assert corrective["e4_v2_code_digest"] == prior["vietstock_collection_stop_corrective"]["e4_v2_code_digest"] == _e4_before_phase0b(root)
     assert preflight.capacity_qualification(root)["source_matches"] is True
 
 
@@ -3864,7 +3901,7 @@ def test_valuation_b_pdf_runtime_capacity_appends_compatibility_only_corrective(
     assert corrective["release_authority"] == "NOT_GRANTED"
     assert corrective["e4_v2_code_digest"] == prior[corrective["predecessor_corrective"]]["e4_v2_code_digest"]
     assert corrective["e4_v2_code_digest"] == spec["previous_e4_v2_digest"] == spec["active_e4_v2_digest"]
-    assert corrective["e4_v2_code_digest"] == source_identity(root, version="v2")["code_digest"]
+    assert corrective["e4_v2_code_digest"] == _e4_before_phase0b(root)
     base = subprocess.check_output(["git", "show", f"{spec['base_commit']}:{relative}"], cwd=root)
     assert prior == json.loads(base)
     for eol in (b"\n", b"\r\n"):

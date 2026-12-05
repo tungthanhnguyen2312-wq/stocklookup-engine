@@ -146,7 +146,8 @@ def build_view(*, session: str, integrated_decision: Mapping[str, Any], request:
     iid_source = integrated_decision["artifact_identity"]
     for frame in frames:
         ticker = frame["ticker"]
-        record = integrated_decision["records"][ticker]
+        from stocklookup_core.evidence.iid_record_references import resolve_iid_record
+        record = resolve_iid_record(integrated_decision["records"][ticker])
         structural = {"source_identity": iid_source, "session": session, "fundamental_state": record["fundamental_state"],
                       "fitness": (record.get("evidence_axes", {}).get("FUNDAMENTAL") or {}).get("fitness"),
                       "thesis_status": frame.get("thesis_status", "UNKNOWN"), "thesis_source": frame.get("thesis_source")}

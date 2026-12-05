@@ -207,6 +207,8 @@ def project_integrated_decision_for_ai_delivery(record: Any, *, integrated_ident
     """
     if not isinstance(record, Mapping):
         return None
+    from stocklookup_core.evidence.iid_record_references import resolve_iid_record
+    record = resolve_iid_record(record)
     trigger = _selected_fields(record.get("trigger"), (
         "horizon", "price_basis", "warning",
         "trigger_type", "trigger_level", "trigger_state", "distance_to_trigger_pct",

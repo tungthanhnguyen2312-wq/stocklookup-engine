@@ -20,7 +20,7 @@
     "stocklookup_core/valuation/provider_research_valuation.py": "0116af24861556e26de0fdd4b13dbe0aa2a2c95320c409bcbba632d2a7fc14c5",
     "tools/replay_provider_research_valuation.py": "cc568c0da71c03bb96254376165fcd5e02de30b79f5835b08aff52e034b56441",
     "ai_analyzer.py": "2045b0525e24ef29e0524f259c5694428b113471cf7338828fe010d2e14203aa",
-    "ai_research_session_delivery.py": "3c1523a8bdf38bf12cfea9928a6f5864c4e745ff7e07c5a10f87195a8c39a877",
+    "ai_research_session_delivery.py": "d43a108b61e9991460aa7a97776710c649ac450d4ddb58f7f5b0b6dbf0dbed66",
     "annual_financial_ocr_materialization.py": "8966fb81dbef6e43da2ccafed0471b669b66a8a65ae11d214a4a9d79571b9eba",
     "annual_provider_financial_recovery.py": "26458d4b77fe876c1dfa3231123030f4c2e1bd079fe287f596f4a7d6c1a594f5",
     "atomic_io.py": "87cdc583c1d3be4c2185cc8640beac6a9f8f5d9bb35733354605bcc6417f0a89",
@@ -705,12 +705,12 @@
     "stocklookup_core/decision/current_market_screening_opportunity_comparison_foundation.py": "3778efbed269be46c3089f9b7b5000715e9e24b03eb37eb60e110fd4d513e008",
     "stocklookup_core/decision/current_opportunity_prioritization.py": "d762a329978afe1ce3f5e25064f8a281fb753d1f8a8a8e1bf8cf7cf9b1bbf1ff",
     "stocklookup_core/decision/current_research_ai_handoff_packet.py": "82c4d19edf33fc7cd0be2489d22d727a0c4d553357efe355ea930faa16a431ad",
-    "stocklookup_core/decision/current_research_decision_input.py": "40823a5bfee88da795da713636e261ae7176672925fa036d648f77d5fd4cf85e",
+    "stocklookup_core/decision/current_research_decision_input.py": "a736b882afc1ca9246a2fd52b08848526dd0c88978cce4268aa094d906de386c",
     "stocklookup_core/decision/current_research_decision_packet.py": "a378047c7f13aaeb4a869fe4d22b992eaa9dba387913be3828fbff6800d16027",
     "stocklookup_core/decision/current_research_decision_packet_product.py": "44cd022e0a87fd7d1bff806773d404f68e19220859ea957cc6c08a9db29d7d8b",
     "stocklookup_core/decision/current_research_risk_register.py": "1ddc7bb52b75eaf731fa944c3661c60a7ad23bb8c2effada48465808ae1476ed",
     "stocklookup_core/decision/current_thesis_case_context.py": "3e0f72f2d1b3da333e01061ac758eb59c4565f6ec8c5c09c27c1f86f3c1bfecf",
-    "stocklookup_core/decision/daily_integrated_decision_brief.py": "7b5ba1e421c12a96d8fb8d43e98f29e9420b4684268d48fde69e6c8e9ed3b75e",
+    "stocklookup_core/decision/daily_integrated_decision_brief.py": "053f136502945c1033ffea7eb66144e0b69694ce0dc7c77880507a437f99251e",
     "stocklookup_core/decision/daily_opportunity_decision_queue.py": "3fb18fe0dd537fc71635f10fd84059261312b745b96aaf2a4249b58d4f48a498",
     "stocklookup_core/decision/daily_session_shadow_recommendation.py": "5a06655726407d6e91aa59a659174016006c8848e2e552299f64d7c2d203e8bc",
     "stocklookup_core/decision/dashboard_home_summary.py": "78d207bedd576cd0b8a0426bada4aa73d230306c05f18248fc92dd498e747543",
@@ -718,7 +718,7 @@
     "stocklookup_core/decision/human_ai_decision_evidence_packet.py": "53d94121a63858d5e8520a81740a47deafb4f95a35027fd3f6487e1c1d30db95",
     "stocklookup_core/decision/indicator_metric_availability.py": "ee7ce2346e3b8da0922ac557be9bcf8f0a25380240c35c6fac9a72888135a65c",
     "stocklookup_core/decision/indicator_metric_display_state.py": "658e7f1593968818fc7fac2766f32a6c12ca7df139546b5c3267a578ec205a05",
-    "stocklookup_core/decision/integrated_investment_decision_product.py": "9dd0db0e22ca2a67cb966407f64284ced28a4a2f912f1f20de7f7c177aa0c895",
+    "stocklookup_core/decision/integrated_investment_decision_product.py": "640595f4a233dcf90040448f497e4f6371c57e186aaf3b360fcc9638058c14af",
     "stocklookup_core/decision/investment_decision_workspace_projection.py": "cfa3c844e8faef70ce36cfa4bf166750ed56e0c3d63308510e9f653c11658dbb",
     "stocklookup_core/decision/macro_market_regime_decision_context.py": "70151e45eb01f6f28e594896b1d22658175d34de80a66ff4ce0ae7bb2b83d0fb",
     "stocklookup_core/decision/market_close_current_research.py": "826776076f38c186b238253953a817566ceeee7f8152c6c1783d5016a935e33c",
@@ -799,6 +799,7 @@
     "stocklookup_core/evidence/hnx_multi_attachment_binding.py": "d8993a6e50b1aff6afb5e5b994121f24f659528800d7faaa406e4994d46ca3ef",
     "stocklookup_core/evidence/hnx_official_issuer_profile_multi_gate.py": "9e9e79f8dd8da960eddd0b8a969156480cff672ca73c9aac6117475b1b46d463",
     "stocklookup_core/evidence/hose_source_surface_authority_qualification.py": "392a7e795c21d710b684bd8907a3c68e65b1dd2855fa361af5b2d5f9a551c65b",
+    "stocklookup_core/evidence/iid_record_references.py": "55150758101191ce19672513ab1e13d1a3ab38a5cd460c9123c54bb2c8ce174c",
     "stocklookup_core/evidence/insider_and_major_holder_events.py": "598221f81e909bf34145ce175f9af80c2cf5baf5618f61d48e8bde61f5fc61c3",
     "stocklookup_core/evidence/kbs_capability_matrix.py": "cd2e872aee288768d2cc6111293635e0bc9f5161d1297a37f1aec81af40d453e",
     "stocklookup_core/evidence/kbs_empirical_basis.py": "e4f8b060b6a796c995c4a4dda15f5e4572d8cad5ec5391215f296a450f44587f",
@@ -948,7 +949,7 @@
     "stocklookup_core/financial/tcbs_bank_capture_import.py": "dd97b1a7e3b67219ef577309b49a609227ea279e2e6b03a71c728181320bfcc2",
     "stocklookup_core/financial/two_tier_fundamental_research.py": "84759f0344c74975cce65a31f61d643b6759eeed12587c86101bce07927f8ba6",
     "stocklookup_core/portfolio/__init__.py": "8bf9b2e3727a888c26aaf090c76c4b52f13833762b375e6247b6da865ac3f27b",
-    "stocklookup_core/portfolio/action_center_opportunity_cost.py": "727223b088fcf3d32782df8dd2e03679e3400f7a45abde07a98603b8fe6eade9",
+    "stocklookup_core/portfolio/action_center_opportunity_cost.py": "e3d11632984b6757da3181fb5fc657b689e06e09bbe97b840ee95559c68b467b",
     "stocklookup_core/portfolio/correlation_concentration_guard.py": "335b66451b6716aad445a9de40197ed6412171aba223ae4ee3fc5949ea35f876",
     "stocklookup_core/portfolio/current_portfolio_risk_envelope.py": "e14c7a8cb2cacd17ed22ee00a140cd3fa4b9eba30f190c0d5a0385e18568d975",
     "stocklookup_core/portfolio/current_portfolio_risk_research.py": "5da8af0dca70e7ae1fff6a2d3f02bab48a612a0c7772a5caf8917bdc7ec46d4d",
@@ -1134,6 +1135,7 @@
     "tools/materialize_daily_market_research.py": "b8163a24d641bd9ec7efd78dcfda140b95c168cb21b2f998750b7b297d323867",
     "tools/materialize_dnse_trades_canonical_shadow.py": "2423608ebbc170c97c4fd59b88bcdd221c7fad3b2b8ef68d67097fbe324af160",
     "tools/materialize_hnx_enumerable_universe_artifact.py": "44fee2aed9cda2554291980406917ceb095b5866063ee377d3fe63458871e272",
+    "tools/measure_sparse_iid.py": "833fee10cdb38ba81957e12456988f8451cdd468e0f277c5844776330531a536",
     "tools/operate_stocklookup.py": "ac3ec2712f0f4326a453ddbc4bd5407c86ab5f11bf19fa4c29cf3823ef4abfa7",
     "tools/ops/Invoke-M1bActivation.ps1": "1f37a9ad79304b4a31cadc50d95cd23c95c461e9b90d829cbbfa54e4a1cbe138",
     "tools/owner_daily_host.py": "97e3443bebfbab65cc0034f379e98256a3bf1948c836e48cc4952e01be1618f8",
@@ -1326,7 +1328,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "b573546c4e54af40a79152f05cf53d4ad8236cf2903f32f87d01435196ecc65c",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "78e77ce6c94cb69b79460e9584b6149d1af5efa637720b5316ef88a46f9c9d3c",
+    "tools/verify_retention_reader_transition.py": "7ba284b489722544c4ee6665572e502894bb7a888960112f1719733cab5c7520",
     "trusted_subset_contract.py": "6b6aa822af33dd84ac98b737778ebb4b458e23c520bfa4afd19d5cf1018ab3ba",
     "vci_financial_statement_retention.py": "7400b4fda1082ed943c839d3afe1fb166bd7ea1987d1e6ce797f41b348db632d",
     "vn_indicators.py": "0534c23ef3fea6437b60132023feed7f52a7b8dcbf7f3a7fe25abd8fdc1575d5",
@@ -3626,5 +3628,49 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Compatibility-only successor of the P0 seven-GiB tree qualification. Removes the redundant pre-handoff prospective feedback child (a strict subset of the post-handoff run; opt back in with STOCKLOOKUP_PRE_HANDOFF_FEEDBACK=1), adds a calibration fallback to the post-handoff artifact, refreshes the two reviewed bounded-launcher AST digests, and runs bounded fail-soft NTFS LZNT1 compaction of sealed sessions older than the newest two only after the AI handoff is remotely verified. No resource limit, admission threshold, IID bound, E4, analytical authority or release change; peak memory can only fall because one child is removed."
+  },
+  "phase0b_sparse_iid_corrective": {
+    "base_commit": "3c6e6c01eba56c64225859200102ad77559ca1e1",
+    "predecessor_corrective": "phase0_storage_survival_corrective",
+    "predecessor_receipt_sha256_lf": "49af543fc17df6fcbaecba415f70e4fa94590d805a6fc06a32ca29eb896f1cba",
+    "scope": "EXACT_SPARSE_IID_RECORD_REFERENCES_ONLY",
+    "changed_source_paths": [
+      "ai_research_session_delivery.py",
+      "stocklookup_core/decision/current_research_decision_input.py",
+      "stocklookup_core/decision/daily_integrated_decision_brief.py",
+      "stocklookup_core/decision/integrated_investment_decision_product.py",
+      "stocklookup_core/portfolio/action_center_opportunity_cost.py",
+      "tools/verify_retention_reader_transition.py"
+    ],
+    "added_source_paths": [
+      "stocklookup_core/evidence/iid_record_references.py",
+      "tools/measure_sparse_iid.py"
+    ],
+    "prior_source_sha256_lf": {
+      "ai_research_session_delivery.py": "3c1523a8bdf38bf12cfea9928a6f5864c4e745ff7e07c5a10f87195a8c39a877",
+      "stocklookup_core/decision/current_research_decision_input.py": "40823a5bfee88da795da713636e261ae7176672925fa036d648f77d5fd4cf85e",
+      "stocklookup_core/decision/daily_integrated_decision_brief.py": "7b5ba1e421c12a96d8fb8d43e98f29e9420b4684268d48fde69e6c8e9ed3b75e",
+      "stocklookup_core/decision/integrated_investment_decision_product.py": "9dd0db0e22ca2a67cb966407f64284ced28a4a2f912f1f20de7f7c177aa0c895",
+      "stocklookup_core/portfolio/action_center_opportunity_cost.py": "727223b088fcf3d32782df8dd2e03679e3400f7a45abde07a98603b8fe6eade9",
+      "tools/verify_retention_reader_transition.py": "78e77ce6c94cb69b79460e9584b6149d1af5efa637720b5316ef88a46f9c9d3c"
+    },
+    "active_source_sha256_lf": {
+      "ai_research_session_delivery.py": "d43a108b61e9991460aa7a97776710c649ac450d4ddb58f7f5b0b6dbf0dbed66",
+      "stocklookup_core/decision/current_research_decision_input.py": "a736b882afc1ca9246a2fd52b08848526dd0c88978cce4268aa094d906de386c",
+      "stocklookup_core/decision/daily_integrated_decision_brief.py": "053f136502945c1033ffea7eb66144e0b69694ce0dc7c77880507a437f99251e",
+      "stocklookup_core/decision/integrated_investment_decision_product.py": "640595f4a233dcf90040448f497e4f6371c57e186aaf3b360fcc9638058c14af",
+      "stocklookup_core/portfolio/action_center_opportunity_cost.py": "e3d11632984b6757da3181fb5fc657b689e06e09bbe97b840ee95559c68b467b",
+      "tools/verify_retention_reader_transition.py": "7ba284b489722544c4ee6665572e502894bb7a888960112f1719733cab5c7520"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/evidence/iid_record_references.py": "55150758101191ce19672513ab1e13d1a3ab38a5cd460c9123c54bb2c8ce174c",
+      "tools/measure_sparse_iid.py": "833fee10cdb38ba81957e12456988f8451cdd468e0f277c5844776330531a536"
+    },
+    "source_transition": "tests/fixtures/phase0b_sparse_iid_source_transition_v1.json",
+    "e4_v2_code_digest": "b36692ab39021c6b0f483b2ab4dc66c3ebd3bf3a7d5fe1b3deeaf0a396774a95",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Exact duplicate IID valuation payloads become verified record-local references; historical full copies still read. Presentation boundaries resolve references. No IID bound, tree ceiling, admission threshold or release authority changes. Whole-process-tree margin qualification remains a separate Head Leader step."
   }
 }

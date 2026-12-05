@@ -112,6 +112,22 @@ def _copy_domain(tmp_path: Path) -> None:
     relatives.append(d3_manifest)
     relatives.extend(d3_spec["sources"])
     relatives.extend(row["archive"] for row in d3_spec["sources"].values())
+    sparse = "tests/fixtures/phase0b_sparse_iid_source_transition_v1.json"
+    relatives.append(sparse)
+    sparse_spec = json.loads((ROOT / sparse).read_bytes())
+    relatives.extend(sparse_spec["sources"])
+    relatives.extend(row["archive"] for row in sparse_spec["sources"].values())
+    for name in (
+        "pe_unblock_provider_ttm", "vietstock_collection_stop", "vowner_d3_wiring",
+        "external_research_store", "valuation_b_pdf_runtime", "daily_resource_recovery",
+        "daily_immediate_resource", "earnings_quality", "p0_handoff_capacity", "phase0_storage_survival",
+        "dual_reader_ttm_valuation_b",
+    ):
+        manifest = "tests/fixtures/" + name + "_source_transition_v1.json"
+        relatives.append(manifest)
+        modern = json.loads((ROOT / manifest).read_bytes())
+        relatives.extend(modern["sources"])
+        relatives.extend(row["archive"] for row in modern["sources"].values())
     for relative in relatives:
         _copy_file(tmp_path, relative)
 
@@ -168,7 +184,10 @@ def test_exact_thesis_transition_keeps_historical_v2_and_hashes_active_bytes():
     assert parent_pe["previous_e4_v2_digest"] == direction["active_e4_v2_digest"]
     d3_rights = json.loads((ROOT / "tests/fixtures/d3_provider_rights_source_transition_v1.json").read_bytes())
     assert d3_rights["previous_e4_v2_digest"] == parent_pe["active_e4_v2_digest"]
-    assert identity["active_e4_v2_digest"] == d3_rights["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
+    sparse = json.loads((ROOT / "tests/fixtures/phase0b_sparse_iid_source_transition_v1.json").read_bytes())
+    predecessor = json.loads((ROOT / "tests/fixtures/phase0_storage_survival_source_transition_v1.json").read_bytes())
+    assert sparse["previous_e4_v2_digest"] == predecessor["active_e4_v2_digest"]
+    assert identity["active_e4_v2_digest"] == sparse["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
     assert identity["active_e4_v2_digest"] not in {HISTORICAL_V2, MIXED_V2}
     assert identity["historical_receipt_adoption"] is False
     assert identity["release_authority"] == "NOT_GRANTED"
