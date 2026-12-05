@@ -16,6 +16,7 @@ import json
 #: Successors that follow the standard schema, oldest first. Append new successors here.
 STANDARD_SUCCESSORS = (
     "phase0d_valuation_context_dedup_corrective",
+    "phase1a1_lean_daily_corrective",
 )
 
 

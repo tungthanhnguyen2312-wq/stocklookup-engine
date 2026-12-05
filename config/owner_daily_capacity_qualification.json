@@ -20,7 +20,7 @@
     "stocklookup_core/valuation/provider_research_valuation.py": "0116af24861556e26de0fdd4b13dbe0aa2a2c95320c409bcbba632d2a7fc14c5",
     "tools/replay_provider_research_valuation.py": "cc568c0da71c03bb96254376165fcd5e02de30b79f5835b08aff52e034b56441",
     "ai_analyzer.py": "2045b0525e24ef29e0524f259c5694428b113471cf7338828fe010d2e14203aa",
-    "ai_research_session_delivery.py": "d43a108b61e9991460aa7a97776710c649ac450d4ddb58f7f5b0b6dbf0dbed66",
+    "ai_research_session_delivery.py": "aa9911e16c75a16305b2f579b44139d204931e818352c75a3f8d7b9cbc69c303",
     "annual_financial_ocr_materialization.py": "8966fb81dbef6e43da2ccafed0471b669b66a8a65ae11d214a4a9d79571b9eba",
     "annual_provider_financial_recovery.py": "26458d4b77fe876c1dfa3231123030f4c2e1bd079fe287f596f4a7d6c1a594f5",
     "atomic_io.py": "87cdc583c1d3be4c2185cc8640beac6a9f8f5d9bb35733354605bcc6417f0a89",
@@ -103,7 +103,7 @@
     "daily_analysis_pipeline.py": "89cd6f316e58f8ed516a254cd159ebdf1539b5835f536f5323dc003f251be031",
     "daily_execution_environment.py": "dd9a95a6ebe4cfedfb521d98f6f0809fd224599aabd647cb6069f7c865c18186",
     "daily_official_liquidity_rollforward.py": "3899c0fdeb14e00c3b318d89167b05936a73f7cf60f4a98f6235ed3d933a9640",
-    "daily_producer_pipeline.py": "be0fb3e3ad0a775b92874b5166aafe1917b1e79f8d8ba42402fe5fd604285133",
+    "daily_producer_pipeline.py": "69ed9f686a3e39da6c4d1f796adb69e3a54ed210aacb62ab80f3b4dba73aff9a",
     "daily_recovery_eligibility_projection.py": "c7ddd40cd868b0137437405d95ea3a247bef524e242bee99b322b4146d7c75e4",
     "daily_research_session_operations.py": "53b401c83ef6fd2aa684bccf3f4c7dd8dc7a21edd2b0c29610814cbd0377cfce",
     "daily_session_level2_package.py": "7bfb48d66554918c2bddda4e446e03690adabe9a962e5caa26ac9a09cd1f1a05",
@@ -610,7 +610,7 @@
     "operations-review/vci-volume-composition-20260804/probe_observation.json": "311c97d01919a8445a41d656280f1246c987a6458e089c3b4a157ec1db88d685",
     "operations-review/vci-volume-composition-20260804/raw/vci_price_board_VCB_20260804T051433Z_b59c2965eee9f303.raw.json": "b59c2965eee9f303f493ce1e3f647ef06e08309bf57a89044867211317a77b6e",
     "operations-review/vnm-listing-discovery-20260804/pilot_run.json": "5f7e90cd252a8bbfeeaf70178d05cd1a91d02e2fb77c23b2e35cca2266b7d014",
-    "owner_daily_progress.py": "5152f6c1f2ecd3816142427bef6bb8d38b911a8180bd428e3014ccd5d309926f",
+    "owner_daily_progress.py": "03170dd140cba84980134e0c38930c3980d3d0d90f22be6169563ff42ebf1a76",
     "owner_focus_core_financial_panel_coverage.py": "ad926ec1f594e4ed28ad999781a8f1cdfb20963c7cb122b0483d0f152d164df9",
     "owner_research_focus.py": "f2e213808b259b93028d9268718ec8107649b8d628f88cfaf9a1daef09b451cb",
     "ownership_structure_sync.py": "f9c0e276eb9e76352dfe603c78f20aa10b6b2b4597f715fb28b69ed01c8bba8a",
@@ -691,7 +691,7 @@
     "stocklookup_core/acquisition/eodhd_access.py": "19ce541522ec8c7d3baf19a055a8c404476bb21e9c5be0ee8831c9315a92e378",
     "stocklookup_core/acquisition/eodhd_market_data.py": "ac4f0c6489e098f2d7ac637d58c2a12a6fee450e9cbe0e0068f0923605274348",
     "stocklookup_core/acquisition/feedback_resource_guard.py": "45b4a700311f46cda990b792aa9b0e99ef4186350c8bae8285394210dff5c949",
-    "stocklookup_core/acquisition/immutable_delivery.py": "30dc3cc3cdb38d73c91b21230f246f9a178d96cc6a926931dfccfd604d72a490",
+    "stocklookup_core/acquisition/immutable_delivery.py": "9f6404bedb0f13414936b33fee49a4e18f93207e2fbaf4dfd8cf6f23945b81ca",
     "stocklookup_core/acquisition/macro_sjc_adapter.py": "6a2cf87be5134684e56a13b56c56ed08f24bcebaf27d2861a3bc7078055aacec",
     "stocklookup_core/acquisition/macro_vcb_adapter.py": "01c7c9b43a4b42794ff87497ebe7e7f2bc5b47d3215278feddee9c06aa1fcd6b",
     "stocklookup_core/acquisition/market_wide_coverage_report.py": "79c586016f79df47825cd92244471918b3b9f8d908c53d5795ec45565f19cfef",
@@ -3741,5 +3741,36 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "The two per-session evaluated valuation context copies keep their exact paths and bytes; when byte-identical to the Financial V2 primary on the same volume they are verified hardlinks of it, otherwise an independent file as before. Peak memory unchanged (same encoder, same validation); disk -~1.1 GB per session. No bounds, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "phase1a1_lean_daily_corrective": {
+    "base_commit": "f6124ba01e18718c2af51c3dce3d95d584b779cc",
+    "predecessor_corrective": "phase0d_valuation_context_dedup_corrective",
+    "predecessor_receipt_sha256_lf": "67b89ea9439c17c56e6254fb2e4ee37c5ddf930ca888eaf3f713f75fe84270f2",
+    "scope": "EXACT_DELIVERY_REUSE_SINGLE_HASH_AND_JOB_TELEMETRY_ONLY",
+    "changed_source_paths": [
+      "ai_research_session_delivery.py",
+      "daily_producer_pipeline.py",
+      "stocklookup_core/acquisition/immutable_delivery.py",
+      "owner_daily_progress.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "ai_research_session_delivery.py": "d43a108b61e9991460aa7a97776710c649ac450d4ddb58f7f5b0b6dbf0dbed66",
+      "daily_producer_pipeline.py": "be0fb3e3ad0a775b92874b5166aafe1917b1e79f8d8ba42402fe5fd604285133",
+      "stocklookup_core/acquisition/immutable_delivery.py": "30dc3cc3cdb38d73c91b21230f246f9a178d96cc6a926931dfccfd604d72a490",
+      "owner_daily_progress.py": "5152f6c1f2ecd3816142427bef6bb8d38b911a8180bd428e3014ccd5d309926f"
+    },
+    "active_source_sha256_lf": {
+      "ai_research_session_delivery.py": "aa9911e16c75a16305b2f579b44139d204931e818352c75a3f8d7b9cbc69c303",
+      "daily_producer_pipeline.py": "69ed9f686a3e39da6c4d1f796adb69e3a54ed210aacb62ab80f3b4dba73aff9a",
+      "stocklookup_core/acquisition/immutable_delivery.py": "9f6404bedb0f13414936b33fee49a4e18f93207e2fbaf4dfd8cf6f23945b81ca",
+      "owner_daily_progress.py": "03170dd140cba84980134e0c38930c3980d3d0d90f22be6169563ff42ebf1a76"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/phase1a1_lean_daily_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "CP5 pre-seal and seal share the invariant canonical slices of the primary delivery inside one explicit scope (any identity or fingerprint mismatch rebuilds fully); retain_alias hashes the source once and skips re-hashing only a verified same-inode protected target; DAILY_CHILD progress adds Job Object peak commit and private bytes (fail-soft null). Output bytes unchanged; no E4 source, bounds, thresholds, tree ceiling, analytical authority or release changes."
   }
 }

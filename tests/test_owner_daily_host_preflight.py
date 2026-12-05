@@ -2646,8 +2646,9 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
     old = subprocess.check_output(["git", "show", f"{copy_corrective['base_commit']}:{copy_source}"], cwd=root)
     assert (copy_corrective["prior_source_sha256_lf"][copy_source]
             == hashlib.sha256(old).hexdigest() == prior_receipt["source_sha256"][copy_source])
-    prior_receipt["source_sha256"][copy_source] = hashlib.sha256(
-        (root / copy_source).read_bytes().replace(b"\r\n", b"\n")
+    from _capacity_receipt_chain import peel_standard_source
+    prior_receipt["source_sha256"][copy_source] = hashlib.sha256(peel_standard_source(
+        root, copy_source, (root / copy_source).read_bytes().replace(b"\r\n", b"\n"))
     ).hexdigest()
     prior_receipt["immutable_delivery_copy_corrective"] = copy_corrective
     # D4a Owner activation: only the storage-reuse config pin changes, from its exact predecessor bytes.
