@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 449,
+    "revision": 450,
     "history": [
       {
         "operation": "INIT",
@@ -12620,6 +12620,17 @@
         "agent": "Claude",
         "observed_head": "4fcd456b00e966366bb17f1baf8c01de10f2aee4",
         "revision": 449
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE0C_FEEDBACK_PUBLICATION_20261205",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "f195827f116fa38fc32b28233ddafeaf10034ab8",
+        "owner_note": "CI control-plane doc fix",
+        "agent": "Claude",
+        "observed_head": "30c7a2bc3106daf6342e8a76bbdfd9bf4f3175c5",
+        "revision": 450
       }
     ],
     "lanes": [
@@ -23536,7 +23547,7 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "f195827f116fa38fc32b28233ddafeaf10034ab8",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -23560,6 +23571,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "f195827f116fa38fc32b28233ddafeaf10034ab8",
             "owner_note": "Phase0C PR #324; retained-scale parity exact; 945 related tests pass"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE0C_FEEDBACK_PUBLICATION_20261205",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "f195827f116fa38fc32b28233ddafeaf10034ab8",
+            "owner_note": "CI control-plane doc fix"
           }
         ]
       }
