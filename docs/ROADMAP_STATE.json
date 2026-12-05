@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 428,
+    "revision": 429,
     "history": [
       {
         "operation": "INIT",
@@ -11958,6 +11958,17 @@
         "agent": "Antigravity",
         "observed_head": "83cea063d29349a38f037d49bec058524dfae5c0",
         "revision": 428
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "a487c59a48ee5ce7c0943bd6f3b09e7de4ce47fb",
+        "owner_note": "Aligned 2 pre-P0 synthetic handoff test fixtures (112 passed locally across macro consumer, 1005 recovery, P0 recovery, and publication suites) without weakening P0-A checks.",
+        "agent": "Antigravity",
+        "observed_head": "25b341a7253468513540c78686c1001aa5dccf36",
+        "revision": 429
       }
     ],
     "lanes": [
@@ -21756,8 +21767,8 @@
           "capacity-finite-guarded-validation-or-explicit-blocker",
           "source-identity-and-protected-wip-conservation"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "cd9ea4759d0ef2e4ccd77fac8803febdb64c6350",
+        "state": "REVIEW_READY",
+        "checkpoint": "a487c59a48ee5ce7c0943bd6f3b09e7de4ce47fb",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -22111,6 +22122,14 @@
             "coordinator_head": "83cea063d29349a38f037d49bec058524dfae5c0",
             "lane_head": "cd9ea4759d0ef2e4ccd77fac8803febdb64c6350",
             "owner_note": "Add two pre-P0 handoff fixture test files to P0 allowed_paths so CI focused-regressions aligns with P0-A usability checks without weakening production guards."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "a487c59a48ee5ce7c0943bd6f3b09e7de4ce47fb",
+            "owner_note": "Aligned 2 pre-P0 synthetic handoff test fixtures (112 passed locally across macro consumer, 1005 recovery, P0 recovery, and publication suites) without weakening P0-A checks."
           }
         ]
       }
