@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 470,
+    "revision": 472,
     "history": [
       {
         "operation": "INIT",
@@ -12993,6 +12993,28 @@
         "agent": "Claude",
         "observed_head": "8ea618a0278a402390758aaeaa7009f8746b4411",
         "revision": 470
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1C_FINANCIAL_PARSE_CACHE_20261205",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "3e833673484789a06d3e4dbd1b8fbdbe5dbb5857",
+        "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval",
+        "agent": "Claude",
+        "observed_head": "ccf653bd342243236a89d3291efb83c145c487ff",
+        "revision": 471
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1C_FINANCIAL_PARSE_CACHE_20261205",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "3e833673484789a06d3e4dbd1b8fbdbe5dbb5857",
+        "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval",
+        "agent": "Claude",
+        "observed_head": "ccf653bd342243236a89d3291efb83c145c487ff",
+        "revision": 472
       }
     ],
     "lanes": [
@@ -24286,8 +24308,8 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "MERGED_RELEASED",
+        "checkpoint": "3e833673484789a06d3e4dbd1b8fbdbe5dbb5857",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -24356,8 +24378,25 @@
             "coordinator_head": "8ea618a0278a402390758aaeaa7009f8746b4411",
             "lane_head": "3e833673484789a06d3e4dbd1b8fbdbe5dbb5857",
             "owner_note": "Owner directive 2026-12-05: HL integrates Phase 1-C with its standard capacity successor; lane rebased on released main 589ec836"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1C_FINANCIAL_PARSE_CACHE_20261205",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "3e833673484789a06d3e4dbd1b8fbdbe5dbb5857",
+            "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1C_FINANCIAL_PARSE_CACHE_20261205",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "3e833673484789a06d3e4dbd1b8fbdbe5dbb5857",
+            "owner_note": "Owner directive 2026-12-05: HL continues Phase 0-4 program end to end incl. CI, merge and release without re-approval"
           }
-        ]
+        ],
+        "release_sha": "8c4d1ed4191a86f5b135c5d9624f1ea254303514"
       },
       {
         "milestone_id": "STOCKLOOKUP_PHASE1A1_LEAN_DAILY_20261205",
