@@ -48,7 +48,7 @@
     "config/architecture_dependency_policy.json": "75341e5cae99db89289b7cc0c2d91a57465424a68836f10faea88a41939f1bf8",
     "config/capability_first_eod_operation.json": "a2a6806a3bf31f730acdafdea216cfb3960d71158c63576a99d3169bc02121c9",
     "config/current_research_valuation_assumptions.json": "db25b5fe333bbd08fd6b304b1f97ea42c5c2f6f801cfaaec485d623e84471ad8",
-    "config/daily_path_launchers.json": "b33a97560ff5f82cb60bd3ddf14afd7a97df21f08aa3b9ccb7261161de04a6a5",
+    "config/daily_path_launchers.json": "16a1eeecadc70ae4f2a42905f91360d9b9a64d9d6ef937f27d576180fbe3d115",
     "config/daily_static_inputs.json": "81fab394f88cb6e705a16e8bf2f09da821b9dd837426510786cbc1af5c293895",
     "config/daily_storage_reuse.json": "4e6da55fc9cb55b6c0d5c8ee86dd72e134bc59b06ebb617d309dfef545c8cd68",
     "config/demonstration_portfolio_risk_input.json": "d0e262b237fb0a7f7ca298d72926a9212d6d0498b763f097259cb2339a79dc7f",
@@ -1269,7 +1269,7 @@
     "tools/run_opportunity_decision_prospective_freeze.py": "f0416bac537485f01dc2fa08463ffe29c26cc55a84047f21de9e89ed1eaef21d",
     "tools/run_owner_daily.cmd": "fd62709ebd133ed950ad204ea2aef115104d3b6d65ddafba9df8cc0b3df4602a",
     "tools/run_owner_daily.ps1": "371de90a4e7853a35f8c851c59f627c6b9e6212688331df3df1c1822df02aa6c",
-    "tools/run_owner_daily.py": "2bfe6e635cbcc2023bc09da4f9b8114e0e38cb759959dc6bd1d45524b4a3250d",
+    "tools/run_owner_daily.py": "d230c304b4b92cbdfa501d511669ff5e4aa7720e117e86427dc79a98c48896cf",
     "tools/run_p2_closeout_financial_panel.py": "d72a8f828f4a95a111c6bfd49ebd44669b5651256a294c966a9f33c63d191d93",
     "tools/run_p2c2_corporate_evidence_onboarding.py": "1ee8d15eca4ff404ebc5fc4741c56f04a42971e1aa497569a5bba648682c33f8",
     "tools/run_p2c_corporate_evidence_scale_out.py": "82901920dd779d156136afd4acd8353284a9d52f393a1321308356d8cb6404f3",
@@ -1328,7 +1328,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "b573546c4e54af40a79152f05cf53d4ad8236cf2903f32f87d01435196ecc65c",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "5be86fd392b804c33c0d5de43aa1cd2980bae936196ae4f7ec815a940cfcb7f6",
+    "tools/verify_retention_reader_transition.py": "22b8b995df963b63e286af2ba9c4fe56a72324f5a992726a549fed3d875a7eeb",
     "trusted_subset_contract.py": "6b6aa822af33dd84ac98b737778ebb4b458e23c520bfa4afd19d5cf1018ab3ba",
     "vci_financial_statement_retention.py": "7400b4fda1082ed943c839d3afe1fb166bd7ea1987d1e6ce797f41b348db632d",
     "vn_indicators.py": "0534c23ef3fea6437b60132023feed7f52a7b8dcbf7f3a7fe25abd8fdc1575d5",
@@ -1348,7 +1348,9 @@
     "config/official_financial_issuers/r0003.json": "7225337b11004bc42970b32df846fa1b06db98f9cbfd4a2c09d6d6674b0187ed",
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
-    "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055"
+    "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
+    "stocklookup_core/decision/private_owner_surface.py": "3b418d143cd9c97a84200060c0f1093a87ddb0026a3fb4b28240917231ab89c3",
+    "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -3802,5 +3804,39 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Valuation B dual-reader overlay reuses a bounded (128 entries, 256 MiB) content-addressed cache of session-independent pypdf page text and native verification projections under the runtime role (evidence-cache/official-document-parse-v1, never a sealed session); keys bind document SHA-256, parser version, extraction code identity and config digest; digest-verified reads, immutable writes; any miss or corruption reparses. Admission, proofs, knowledge cutoff and decision-session logic unchanged and executed every Daily. Output bytes unchanged; no E4 source, bounds, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "phase1b_private_surface_corrective": {
+    "base_commit": "8c4d1ed4191a86f5b135c5d9624f1ea254303514",
+    "predecessor_corrective": "phase1c_financial_parse_cache_corrective",
+    "predecessor_receipt_sha256_lf": "9885219bd9f5fe627999e1205b904e3ee77252e657c06164b43b9fc5a007140c",
+    "scope": "POST_HANDOFF_PARENT_PRIVATE_SURFACE_REFRESH_ONLY",
+    "changed_source_paths": [
+      "tools/run_owner_daily.py",
+      "config/daily_path_launchers.json",
+      "tools/verify_retention_reader_transition.py"
+    ],
+    "added_source_paths": [
+      "stocklookup_core/decision/private_owner_surface.py",
+      "tools/open_private_dashboard.py"
+    ],
+    "prior_source_sha256_lf": {
+      "tools/run_owner_daily.py": "2bfe6e635cbcc2023bc09da4f9b8114e0e38cb759959dc6bd1d45524b4a3250d",
+      "config/daily_path_launchers.json": "b33a97560ff5f82cb60bd3ddf14afd7a97df21f08aa3b9ccb7261161de04a6a5",
+      "tools/verify_retention_reader_transition.py": "5be86fd392b804c33c0d5de43aa1cd2980bae936196ae4f7ec815a940cfcb7f6"
+    },
+    "active_source_sha256_lf": {
+      "tools/run_owner_daily.py": "d230c304b4b92cbdfa501d511669ff5e4aa7720e117e86427dc79a98c48896cf",
+      "config/daily_path_launchers.json": "16a1eeecadc70ae4f2a42905f91360d9b9a64d9d6ef937f27d576180fbe3d115",
+      "tools/verify_retention_reader_transition.py": "22b8b995df963b63e286af2ba9c4fe56a72324f5a992726a549fed3d875a7eeb"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/decision/private_owner_surface.py": "3b418d143cd9c97a84200060c0f1093a87ddb0026a3fb4b28240917231ab89c3",
+      "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b"
+    },
+    "source_archive": "tests/fixtures/phase1b_private_surface_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "After the Daily child has exited and the AI handoff is remotely verified, the parent process refreshes a LOCAL private Dashboard directory for the exact session from already-produced runtime and retained artifacts (no new analytics, streamed workspace shards, no git, no network). Fail-soft: any error is recorded as private_owner_surface UNAVAILABLE and never changes the Daily result, completion scope, AI Handoff bytes, Dashboard or Action Center. Retained 2026-12-04 dry run: READY in 41.7 s, process-tree peak RSS 0.44 GiB, outside the Daily child Job. No E4 source, bounds, thresholds, tree ceiling, analytical authority or release changes."
   }
 }

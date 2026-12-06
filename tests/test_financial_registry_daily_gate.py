@@ -335,7 +335,9 @@ def daily_functions(registry_root, monkeypatch):
                  _resolve_intended_session=lambda: "2026-11-26", _auto_resumable_session=lambda *a, **kw: None,
                  _require_financial_registry_inputs=lambda root, **kw: registry.verify_financial_registry_inputs(root, **kw)[0],
                  _compact_sealed_retained_sessions=lambda session: {"status": "NOT_REQUESTED"},
-                 _compaction_summary=lambda result: dict(result))
+                 _compaction_summary=lambda result: dict(result),
+                 _refresh_private_owner_surface=lambda *a, **kw: {"status": "NOT_REQUESTED"},
+                 _private_owner_surface_summary=lambda result: dict(result))
     for key in (registry.REGISTRY_BINDINGS_ENV, registry.REGISTRY_RUN_ENV,
                 "STOCKLOOKUP_FINANCIAL_REGISTRY_OWNER_PID", "TEST_ONLY_CODE_HEAD"):
         monkeypatch.delenv(key, raising=False)

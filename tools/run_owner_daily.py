@@ -1493,6 +1493,72 @@ def _compaction_summary(result: Mapping[str, Any]) -> dict[str, Any]:
         "directories": len(result.get("compacted") or []), "defects": (result.get("defects") or [])[:5]}
 
 
+def _refresh_private_owner_surface(
+    root: Path,
+    runtime_root: Path,
+    session: str,
+    *,
+    web_dir: Path,
+    completion: Mapping[str, Any],
+) -> dict[str, Any]:
+    """PHASE1B_PRIVATE_DASHBOARD_20261205: post-handoff, fail-soft refresh of the local/private
+    Dashboard surface for the exact completed session. Runs in the parent process after the
+    Daily child has exited and the AI handoff is remotely verified; never fails or blocks Daily,
+    never mutates AI Handoff bytes, and never pushes or publishes to GitHub Pages."""
+    if os.environ.get("STOCKLOOKUP_PRIVATE_OWNER_SURFACE", "1") == "0":
+        return {"status": _NOT_REQUESTED, "session": session, "publication_surface": "LOCAL", "reason_code": "DISABLED"}
+    try:
+        import release_session_contract
+        from stocklookup_core.decision.private_owner_surface import materialize_private_owner_surface
+        record = completion.get("record") if isinstance(completion.get("record"), Mapping) else {}
+        source = completion.get("source")
+        retained_root = workspace_path("retained", root)
+        return materialize_private_owner_surface(
+            session=str(session),
+            runtime_root=runtime_root,
+            web_dir=web_dir,
+            repo_root=root,
+            retained_evidence_root=retained_root,
+            operation_dir=Path(source) if source else None,
+            producer_run_identity=record.get("daily_producer_run_identity"),
+            expected_operation_identity=completion.get("operation_id"),
+            resolve_release_session=release_session_contract.resolve_release_session,
+            materialize_runtime=materialize_release_ready_runtime,
+            workspace_profile=workspace_profile(),
+        )
+    except Exception as exc:  # noqa: BLE001 -- private surface refresh never revises the Daily result
+        return {
+            "status": "UNAVAILABLE",
+            "session": session,
+            "publication_surface": "LOCAL",
+            "reason_code": f"PRIVATE_OWNER_SURFACE_ERROR:{type(exc).__name__}:{exc}",
+        }
+
+
+def _private_owner_surface_summary(result: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        key: result.get(key)
+        for key in (
+            "status",
+            "session",
+            "publication_surface",
+            "reason_code",
+            "output_dir",
+            "entry_page",
+            "brief_path",
+            "build_id",
+            "brief_identity",
+            "runtime_action",
+            "portfolio_status",
+            "confirmed_holdings_count",
+            "owner_focus_count",
+            "wall_seconds",
+            "peak_rss_bytes",
+        )
+        if key in result
+    }
+
+
 def _t0_snapshot_attestation(root: Path, completion: Mapping[str, Any]) -> dict[str, Any]:
     """Resolve the already-retained T0 snapshot identity. Never recomputes it."""
     record = completion.get("record") if isinstance(completion.get("record"), Mapping) else {}
@@ -1983,6 +2049,9 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
             action_center["view_open"] = open_action_center_view(str(action_center["view_path"]))
             if telemetry is not None:
                 telemetry.emit(phase_index=9, progress_kind="PIPELINE", status="END")
+        private_owner_surface = _refresh_private_owner_surface(
+            root, runtime_root, session, web_dir=dashboard_web_dir, completion=completion,
+        )
         retained_compaction = _compact_sealed_retained_sessions(session)
         completion_scope = _workflow_completion(dashboard, action_center)
         # OWNER_COMPLETE_ATTESTATION: the durable, single terminal record of every identity a
@@ -2033,11 +2102,13 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
             "ai_handoff": {"session": session, "remote_sha": (handoff.get("remote") or {}).get("remote_sha"),
                            "handoff_build_id": (handoff.get("remote") or {}).get("handoff_build_id")},
             "action_center": {"session": session, "status": action_center.get("status"), "identity": action_center.get("identity")},
+            "private_owner_surface": _private_owner_surface_summary(private_owner_surface),
             "retained_session_compaction": _compaction_summary(retained_compaction),
         })
         return {"status": "PASS", "session": completion["session"], "daily_status": daily_status,
                 "producer_preflight": producer, "dashboard_preflight": dashboard_preflight, "consumer_preflight": consumer_preflight, "producer_state": producer_state,
                 "dashboard": dashboard, "ai_handoff": handoff, "action_center": action_center,
+                "private_owner_surface": _private_owner_surface_summary(private_owner_surface),
                 "retained_session_compaction": _compaction_summary(retained_compaction),
                 "workflow_mode": workflow_mode, "completion": completion_scope,
                 "journal_run_id": run_id, "financial_registry_child_attestations": financial_registry_child_attestations,

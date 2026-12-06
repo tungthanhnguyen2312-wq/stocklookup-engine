@@ -66,6 +66,7 @@ Legend — **Block**: stops run. **Soft**: component-local `UNAVAILABLE`/`WARN`;
 | 6 | AI handoff build | Build/publish the compact private AI handoff; refuses without the exact retained Brief and Integrated Decision overlay; verifies the remote | Block | parent | `stocklookup-ai-handoffs` publication | `ALREADY_PUBLISHED_VERIFIED` on replay |
 | 7 | Remote verification | Display of phase 6 remote proof (exact session/SHA) | FULL only | parent | none | rerun |
 | 8 | Personal Action Center | Owner view over retained artifacts | FULL only; Soft | parent | action-center artifact | rerun |
+| 8b | Private Owner surface ([contract](private_owner_surface_contract.md)) | LOCAL exact-session Dashboard after verified handoff | Soft | parent | `private-dashboard/` | `tools/open_private_dashboard.py --refresh` |
 | 9 | Open owner view | Open local view | FULL only | parent | none | — |
 
 `FINAL STATUS: PASS` means the remote AI handoff is `READY_FOR_AI`. It says nothing about T0 (see
