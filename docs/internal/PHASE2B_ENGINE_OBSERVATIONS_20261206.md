@@ -102,3 +102,59 @@ regression of the 276 PASS records (`golden_benchmark_pass_baseline_v1.json`).
    which satisfies both; the v1 convention text ("must not emit a number") is consistent with it.
 6. **Benchmark notes for v2 (no change made)**: `accounting_circular` scope differs between records
    (regime paragraph vs form header); treasury-share sign follows the printed parentheses.
+
+## Delegated results adjudicated (2026-12-06, HEAD `e47e3a2f`)
+
+Independent readings were used to locate rows, headers, units and failure causes only; no
+observed value from any executor enters the engine or the fixtures.
+
+**OCR preprocessing candidate (Antigravity, P2B-AG-OCR-01).** The provenance checked out: there are
+7 pages from 6 PDFs, every SHA-256 matches `SHA256SUMS.txt`, and the cache contract is
+`phase2b_engine_ocr_cache/v1`. Candidate C2 used one parameter set for every page. It was merged
+into a copy of the contract cache, and the contract cache itself was left unchanged.
+- C2 scored 271 PASS, 1 FAIL_VALUE, 8 regressions and 3 gains. **C2 was not adopted.** Its higher
+  OCR-quality proxy score is not evidence that the numbers are right.
+- The single FAIL_VALUE exposed a real engine gap. The NCI amount `18.714 887,80? 220.5` had been
+  split by OCR, and the engine read its first part as the value. The engine now refuses any value
+  that sits next to a damaged digit fragment containing no letters (`_split_by_damage`). After the
+  fix, C2 gives 0 wrong values.
+
+**ChatGPT Web and Deep Research semantic reviews (R1–R4)** were checked against the
+implementation:
+- **R1 (restated three-column table).** The column is chosen from the printed restatement scope
+  (only pages that print `trinh bay lai`) and from column position. Arithmetic is used only to
+  validate that choice. No tolerance applies; both reviewers' rounding relaxation was not adopted.
+- **R2 (parent profit after the NCI row).** Fixed. The net row is now adopted only when it
+  reconciles with the after-tax total and the NCI row printed on the same page (total − |NCI|).
+  Label and position alone are not enough. A template that prints XIII, XIV and then EPS yields
+  nothing. No derived value is ever emitted as PRINTED.
+- **R3 (small values).** Small, zero and negative EPS values are kept when the column count fits.
+  Otherwise a small token is dropped only when both readings agree, and the engine fails closed
+  if they do not. Geometry-based classification of cells needs positioned tokens in the engine
+  input. That is a **residual design item** and is not done here.
+- **R4 (quarter/YTD order).** Making the header the sole authority was tried and **reverted**: it
+  lost 51 PASS records with 0 wrong values. Most headers are split across OCR lines, or name the
+  quarter group "Kỳ báo cáo", so text lines cannot rebuild them. The current mitigation stays:
+  only revenue/income rows vote, the vote must be unanimous, and a contradicting header means fail
+  closed. Rebuilding the header from token geometry is the same **residual design item** as R3.
+
+**Gemini PRIMARY (P2B-PRI-ROWS-01, 7 of 11 read).** Every row is classified as an OCR or evidence
+ceiling. The engine cannot fix these without the risks listed below.
+- HPG 9M `net_revenue`: the label was destroyed by OCR; only `(10 = 01 − 02)` survives, two lines
+  below the values.
+- HPG 9M `npat_parent`: the digits are corrupted.
+- POW FY `basic_eps`: a stamp covers the digits.
+- NVL FY `cfo`: an underline touches the digits.
+- NVL Q3 `equity_parent`: printed only in Note 27, on a page rotated 90°.
+- NVL Q3 NCI: a stamp covers the value on the balance sheet. It is readable in Note 28(a) on p74,
+  so a future NCI-note reader could get it.
+- EVF 9M `diluted_eps`: the comparative column in Note 21.4 is unreadable (`4D`), so the engine
+  correctly fails closed.
+
+**Gemini SECONDARY (P2B-SEC-FORM-01).** Of the 16 records, 14 agree with the v2 candidate on both
+the state and the normalized code. NVL FY differs only in page (8 vs 9), with the same code. The
+2 PAN records are UNKNOWN because the issuer site returned HTTP 503. The retained PDFs go to a
+second reader. Benchmark v2 is still a candidate and has not been promoted.
+
+**Result.** PASS 276 / FAIL_MISSING 35 / 0 FAIL_VALUE / 0 FAIL_FABRICATED, under both the contract
+cache and the 400 dpi stress cache. The C2 candidate cache also gives 0 wrong values.
