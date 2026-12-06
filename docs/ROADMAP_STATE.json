@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 481,
+    "revision": 482,
     "history": [
       {
         "operation": "INIT",
@@ -13186,6 +13186,14 @@
         "agent": "Claude",
         "observed_head": "06b723e18cc8f82c664945e062afbd88c02b7842",
         "revision": 481
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_PHASE2B_ENGINE_OBSERVATIONS_20261206",
+        "owner_note": "Owner direction 2026-12-06 VERIFY RECENT PROGRESS AND CONTINUE EXECUTION: Phase 2-B engine observation runner",
+        "agent": "Claude",
+        "observed_head": "d1ac3464540c686644d32ba0fd98e7a4a5a507a5",
+        "revision": 482
       }
     ],
     "lanes": [
@@ -24894,6 +24902,46 @@
           }
         ],
         "release_sha": "0347c3e656d9d70d946f9e2b65fe452808652e4a"
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_PHASE2B_ENGINE_OBSERVATIONS_20261206",
+        "responsible_agent": "Claude",
+        "branch": "feat/phase2b-engine-observations-20261206",
+        "worktree": "C:/Projects/StockLookup/worktrees/phase2b-engine-observations-20261206",
+        "base_sha": "0347c3e656d9d70d946f9e2b65fe452808652e4a",
+        "domain": "phase2b-engine-observations",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "tools/golden_benchmark_engine_runner.py",
+          "stocklookup_core/financial/golden_benchmark_observation.py",
+          "financial_statement_template_recognizer.py",
+          "official_financial_pdf_page_evidence.py",
+          "official_financial_structural_table.py",
+          "financial_statement_unit_resolution.py",
+          "tests/_golden_benchmark.py",
+          "tests/test_golden_benchmark.py",
+          "tests/test_golden_benchmark_engine_observations.py",
+          "tests/fixtures/golden_benchmark/",
+          "docs/internal/PHASE2B_ENGINE_OBSERVATIONS_20261206.md"
+        ],
+        "shared_paths": [],
+        "lease_note": "Owner direction 2026-12-06 VERIFY RECENT PROGRESS AND CONTINUE EXECUTION item 3: Phase 2-B offline engine observation runner over the 19 retained source PDFs; observations from documents (never expected values), comparator against the protected 311-record benchmark, fix real extraction/normalization/period/scope/form/missing-value defects with regression tests; tolerance and expected values are never changed. No E4 v2 source, capacity pin or Daily-path change. HL implements directly.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "golden-benchmark-engine-observations",
+          "full-hermetic-suite"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner direction 2026-12-06 VERIFY RECENT PROGRESS AND CONTINUE EXECUTION: Phase 2-B engine observation runner",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
