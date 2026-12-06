@@ -281,3 +281,73 @@ vào) hoạt động kinh doanh
 7. Loiichctacé déngkhéngkiém soat 429 3.735.122.493.283 3.789.463.547.777
 """
     assert _value({1: bs}, "non_controlling_interest", S.PERIOD_INSTANT, S.FORM_CORPORATE) == "3735122493283"
+
+
+def test_scaled_currency_column_header_declares_the_unit():
+    page = """Báo cáo kết quả hoạt động hợp nhất Mẫu B03/TCTD-HN
+STT Chỉ tiêu Thuyết 2025 2024
+minh Triệu VND Triệu VND
+XIIH — LOINHUAN SAU THUE 35.197.940 33.853.117
+"""
+    assert S.page_unit_scale(page) == 1_000_000
+    assert _value({1: page}, "npat", S.PERIOD_ANNUAL) == "35197940000000"
+    assert S.page_unit_scale("minh Triệu VND Nghìn VND\n") is None
+
+
+_RESTATEMENT_TABLE = """PHỤ LỤC I: TRÌNH BÀY LẠI SỐ LIỆU NĂM 2025
+BÁO CÁO KẾT QUẢ HOẠT ĐỘNG HỢP NHẤT Mẫu B03/TCTD-HN
+Đơn vị: Triệu VND
+Năm 2025 (Trình bày lại) Năm 2025 (Đã công bố) Chênh lệch
+I Thu nhập lãi thuần 58.777.199 58.771.410 5.789
+XIII LỢI NHUẬN SAU THUẾ 35.231.688 35.197.940 33.748
+XIV Lợi ích của cổ đông thiểu số (20.277) (20.277) —
+"""
+
+
+def test_restated_prior_year_is_read_only_where_the_difference_reconciles():
+    pages = {1: _RESTATEMENT_TABLE}
+    assert _value(pages, "npat", S.PERIOD_RESTATED_ANNUAL) == "35231688000000"
+    assert _value(pages, "net_interest_income", S.PERIOD_RESTATED_ANNUAL) == "58777199000000"
+    assert _value({1: _RESTATEMENT_TABLE.replace("33.748", "33.000")}, "npat", S.PERIOD_RESTATED_ANNUAL) is None
+    assert _value({1: _RESTATEMENT_TABLE.replace("TRÌNH BÀY LẠI", "").replace("Trình bày lại", "")},
+                  "npat", S.PERIOD_RESTATED_ANNUAL) is None
+
+
+def test_literal_label_outranks_an_ocr_tolerant_detail_line():
+    cf = """BÁO CÁO LƯU CHUYỂN TIỀN TỆ HỢP NHẤT Mẫu B04/TCTD-HN
+Đơn vị: Triệu VND
+08 Tiền thuế thu nhập doanh nghiệp thực nộp trong năm (9.241.965) (8.854.401)
+I Lưu chuyển tiền thuần từ hoạt động kinh doanh 116.230.551 59.122.831
+"""
+    assert _value({1: cf}, "cfo", S.PERIOD_ANNUAL) == "116230551000000"
+
+
+def test_capitalised_next_row_label_is_not_a_continuation_and_separate_statements_rank_last():
+    cf = """BÁO CÁO LƯU CHUYỂN TIỀN TỆ HỢP NHẤT Mẫu B04/TCTD-HN
+Đơn vị: Triệu VND
+08 Tiền thuế thu nhập doanh nghiệp thực nộp trong năm (9.241.965) (8.854.401)
+Lưu chuyển tiền thuần từ hoạt động kinh doanh
+trước những thay đổi về tài sản và nợ hoạt động 38.419.635 30.183.878
+I Lưu chuyển tiền thuần từ hoạt động kinh doanh 116.230.551 59.122.831
+"""
+    assert _value({1: cf}, "cfo", S.PERIOD_ANNUAL) == "116230551000000"
+    separate = _RESTATEMENT_TABLE.replace("HỢP NHẤT", "RIÊNG").replace("35.231.688 35.197.940 33.748",
+                                                                         "34.540.468 34.506.669 33.799")
+    pages = {1: separate, 2: _RESTATEMENT_TABLE}
+    assert _value(pages, "npat", S.PERIOD_RESTATED_ANNUAL) == "35231688000000"
+
+
+def test_unreadable_code_needs_the_primary_label_on_the_row_and_split_rows_are_not_the_total():
+    is_page = """BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH HỢP NHẤT GIỮA NIÊN ĐỘ Mẫu số B 02a-DN/HN
+Đơn vị tính: VND
+20. Lợi nhuận sau thuế của công ty mẹ | o | | 1.859.571.515.433 809.300.749.571 6.434.493.112.525 1.856.808.001.611
+"""
+    assert _value({1: is_page}, "npat", S.PERIOD_QUARTER, S.FORM_CORPORATE) is None
+    cf = """BÁO CÁO LƯU CHUYỂN TIỀN TỆ HỢP NHẤT GIỮA NIÊN ĐỘ
+Đơn vị tính: VND
+I. Lưu chuyển tiền từ hoạt động kinh doanh
+1. Lợi nhuận trước thuế | 7 |. 743.502.646.042 2.332.117.178.740
+— Tiền chi khác cho hoạt động kinh doanh | 7 | (224.122.149.460) (180.544.591.090)
+Luu chuyén tién thudn tic hoat dong kink dºanh | 2 =| | 2.738.981.106.106 | 3.414.230.602.443
+"""
+    assert _value({1: cf}, "cfo", S.PERIOD_YEAR_TO_DATE, S.FORM_CORPORATE) == "2738981106106"

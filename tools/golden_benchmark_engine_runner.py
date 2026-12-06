@@ -46,6 +46,8 @@ INSTANT_FIELDS = {"total_equity", "non_controlling_interest", "equity_parent", "
 
 
 def period_kind(period: str, field_name: str) -> str:
+    if "RESTATED" in period:
+        return lines.PERIOD_RESTATED_INSTANT if field_name in INSTANT_FIELDS else lines.PERIOD_RESTATED_ANNUAL
     if field_name in INSTANT_FIELDS:
         return lines.PERIOD_INSTANT
     if period.startswith("FY"):

@@ -38,11 +38,56 @@ The existing extraction path produced **0 of 311** observations on these filings
 | stray single digit after EPS values | per-share values below 10 ignored |
 | owners' share for an entity without NCI | single owner class: the printed total is the owners' share; never substituted when a split is printed on that statement |
 | summary pages and notes ranked before the statement itself | statement pages ranked by heading title, unit declaration and form code |
+| interim continuation page with no all-positive row | column order and unit inherited from the statement's previous page (at most two pages back) |
+| unit printed only as column headers (`VND VND VND VND`, `Triệu VND Triệu VND`, a lone `VND`) | read as the declaration when no `Đơn vị` line exists |
+| line code on the first line of a label that wraps onto the value line; item numbers (`15.`) read as codes | a leading code opens a row and ends the previous label; a trailing period marks an item number |
+| a following capitalised line taken as a label continuation | only a lower-case line continues a label |
+| unreadable column (`m.7`, `3,66`) shifted the remaining values | annual/instant rows need both columns; per-share rows with a garbled token after the first value are not read |
+| OCR space inside a digit group (`3,855,460, 149,352`), glyph junk glued to amounts (`~`, `_`, `º`) | rejoined only when the row as read does not fit the columns; end junk stripped |
+| printed cell separators (`\| — 1.475…`) read as dash columns | dashes dropped only when every column already holds a number |
+| form code printed with an em dash (`B 02 — DN/HN`); label words run together (`Loinhuansauthué`) | dash variants accepted; space-insensitive literal match for long labels |
+| parent/NCI split rows taken as the total, or a heading leaking into a row without a readable code | split rows excluded from totals; without a readable code the row's own label must be the primary label |
+| OCR-tolerant match outranked the literal row (`thực nộp` vs `tiền thuần`) | literal matches first |
+| separate (`riêng`) statements beside consolidated ones | never read when the document prints the consolidated statement |
+| restated prior year (`FY2025_RESTATED_KTNN`) | restated comparative balance (BS) or restated column of a `[restated, published, difference]` table, read only on a page that declares `trình bày lại` and only when the difference reconciles |
+
+Note fields (`statement_note_observations.py`, Antigravity under this lane, reviewed and integrated by
+the HL): share counts with wrapped labels and OCR share wording; cash dividend per share excluding par,
+issue and conversion prices; accounting circulars from the regime paragraph with form-header consensus
+fallback. HL change at integration: the regime paragraph's "from … to …" transition keeps both
+circulars (only ids printed as replaced/repealed are dropped).
 
 ## Result
 
-(filled at checkpoint)
+Offline run over the 19 retained filings, observations committed as
+`tests/fixtures/golden_benchmark/golden_benchmark_observations_v1.json` and bound to the benchmark SHA
+and the engine source identity:
 
-## Open items
+| | Records |
+|---|---:|
+| PASS | 268 |
+| FAIL_MISSING | 43 |
+| FAIL_VALUE | 0 |
+| FAIL_FABRICATED | 0 |
 
-(filled at checkpoint)
+Every emitted value is correct: the engine fails closed. CI pins no wrong/fabricated value and no
+regression of the 268 PASS records (`golden_benchmark_pass_baseline_v1.json`).
+
+## Open items (Phase 2 exit = 311/311)
+
+1. **`reporting_form_family` (16 records) — benchmark v1 issue, reported to the Owner, not worked
+   around.** Expected values are heterogeneous free text (single form code, code lists, statement title
+   plus date, issuer name) that no generic rule can reproduce from the page; the comparator needs a
+   normalized form-family value or a documented match rule in a v2 benchmark.
+2. **NVL FY2025 (6 records)**: the native text layer is column-major; full-page OCR of that filing was
+   skipped by stage 2 (a two-page cache existed) and is the next run.
+3. **OCR-damaged per-share rows (9 records)**: EPS cells unreadable at 240 dpi (PAN, POW, EVF diluted EPS
+   printed only in a note). Next: re-OCR of the affected statement crops at higher dpi under the same
+   contract, and a note-level EPS reader.
+4. **Remaining statement rows (POW Q3/9M, HPG 9M, NVL Q3 balance-sheet rows, PAN Q3 parent equity in a
+   note, VCB restated EPS/parent profit)**: OCR row loss or values printed only in notes.
+5. **PRINTED_DASH**: treasury-share dashes are a zero balance (`NULL_OR_ZERO_WITH_DASH_PROVENANCE`);
+   POW diluted EPS dash must be null. The engine emits `value: null` with `PRINTED_DASH` provenance,
+   which satisfies both; the v1 convention text ("must not emit a number") is consistent with it.
+6. **Benchmark notes for v2 (no change made)**: `accounting_circular` scope differs between records
+   (regime paragraph vs form header); treasury-share sign follows the printed parentheses.

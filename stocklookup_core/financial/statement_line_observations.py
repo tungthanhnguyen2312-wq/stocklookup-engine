@@ -147,18 +147,19 @@ class LineSpec:
 LINE_SPECS: dict[str, dict[str, LineSpec]] = {
     FORM_CORPORATE: {
         "net_revenue": LineSpec("IS", ("10",), ("doanh thu thuan",)),
-        "npat": LineSpec("IS", ("60",), ("loi nhuan sau thue",)),
+        # The first anchor is the primary label: it alone identifies a row whose code is unreadable.
+        "npat": LineSpec("IS", ("60",), ("loi nhuan sau thue",), excludes=("cong ty me", "kiem soat", "thieu so", "chu so huu", "phan bo cho")),
         "npat_parent": LineSpec("IS", ("61",), ("cong ty me", "chu so huu cua cong ty")),
         "basic_eps": LineSpec("IS", ("70",), ("lai co ban",), "VND_PER_SHARE"),
         "diluted_eps": LineSpec("IS", ("71",), ("suy giam", "pha loang"), "VND_PER_SHARE"),
         "total_equity": LineSpec("BS", ("400",), ("von chu so huu",)),
         "non_controlling_interest": LineSpec("BS", ("429",), ("khong kiem soat", "kiem soat")),
-        "cfo": LineSpec("CF", ("20",), ("hoat dong kinh doanh", "chuyen tien thuan tu"),
+        "cfo": LineSpec("CF", ("20",), ("tien thuan tu hoat dong kinh doanh", "hoat dong kinh doanh", "chuyen tien thuan tu"),
                        excludes=("truoc nhung thay", "truoc thay doi")),
     },
     FORM_SECURITIES: {
         "operating_revenue": LineSpec("IS", ("20",), ("cong doanh thu hoat dong",)),
-        "npat": LineSpec("IS", ("200",), ("loi nhuan ke toan sau thue",)),
+        "npat": LineSpec("IS", ("200",), ("loi nhuan ke toan sau thue",), excludes=("cong ty me", "kiem soat", "thieu so", "chu so huu", "phan bo cho")),
         "npat_parent": LineSpec("IS", ("201",), ("chu so huu", "sau thue phan bo cho")),
         "basic_eps": LineSpec("IS", ("501",), ("lai co ban",), "VND_PER_SHARE"),
         "diluted_eps": LineSpec("IS", ("502",), ("pha loang", "suy giam"), "VND_PER_SHARE"),
@@ -256,6 +257,13 @@ def page_unit_scale(text: str) -> int | None:
                           and not re.search(r"trieu|nghin|ngan|ty dong", folded)
                           for folded in (fold(line) for line in str(text).splitlines()[:15])):
         scales = {1}
+    if not scales:
+        # "Triệu VND Triệu VND": the scaled currency printed over every value column.  A header that
+        # prints the currency over several columns with a single scale word in it is read the same way.
+        for folded in (fold(line) for line in str(text).splitlines()[:15]):
+            pairs = re.findall(r"\b(trieu|nghin|ngan|ty)\s+(?:vnd|dong)\b", folded)
+            if len(set(pairs)) == 1 and (len(pairs) >= 2 or len(re.findall(r"\bvnd\b", folded)) >= 3):
+                scales.add({"trieu": 1_000_000, "nghin": 1_000, "ngan": 1_000, "ty": 1_000_000_000}[pairs[0]])
     return scales.pop() if len(scales) == 1 else None
 
 
@@ -293,6 +301,7 @@ class RowMatch:
     values: list[Any]           # int or PRINTED_DASH, in printed column order
     label: str
     damaged: bool = False       # a value column is printed but unreadable (OCR garbage with digits)
+    exact: bool = True          # the anchor matched literally (not only OCR-tolerantly)
     rejoined: list[Any] | None = None  # values with OCR-split digit groups rejoined, if that differs
 
 
@@ -382,7 +391,10 @@ def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineS
             # A label that wraps after the values ("... của Công ty" / "mẹ") continues on the next
             # line when that line carries no values.
             following = lines[i + 1] if i + 1 < len(lines) else ""
-            if following and not _carries_values(following) and _leading_code(following) is None:
+            first_letter = next((c for c in following if c.isalpha()), "")
+            # A wrapped label continues in lower case ("mẹ"); a capitalised line opens the next row.
+            if (following and not _carries_values(following) and _leading_code(following) is None
+                    and first_letter.islower()):
                 parts_with_next = parts + [following]
             else:
                 parts_with_next = parts
@@ -392,8 +404,9 @@ def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineS
                                     if parse_amount(t) is None and not is_dash(t)))
             if not any(anchor_in(context, a) for a in spec.anchors):
                 continue
+            exact = any(a in context or a.replace(" ", "") in context.replace(" ", "") for a in spec.anchors)
             # Label words only, so amounts printed inside a wrapped label do not hide a sub-total.
-            own = fold(" ".join(t for t in " ".join(parts + lines[i + 1:i + 2]).split()
+            own = fold(" ".join(t for t in " ".join(parts_with_next).split()
                                 if parse_amount(t) is None and not is_dash(t)))
             if any(anchor_in(own, x) for x in spec.excludes):
                 continue
@@ -407,6 +420,10 @@ def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineS
                     idx = last_alpha
                 if idx is None and own_code is not None:
                     continue  # the row prints another line code
+                if idx is None and not anchor_in(fold(" ".join(t for t in line.split()
+                                                         if parse_amount(t) is None and not is_dash(t))),
+                                                 spec.anchors[0]):
+                    continue  # without a readable code, the row's own label must be the primary label
                 if idx is None:
                     # An unreadable code glyph ("60" read as "çç") still identifies the row when the
                     # label matches and no other line code is printed before the values.
@@ -422,7 +439,7 @@ def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineS
             values = _row_values(tail)
             if values:
                 found.append(RowMatch(number, line, values, " ".join(parts), _damaged_after_first_value(tail),
-                                      _rejoined_values(tail)))
+                                      exact, _rejoined_values(tail)))
     return found
 
 
@@ -438,6 +455,10 @@ PERIOD_ANNUAL = "ANNUAL"
 PERIOD_QUARTER = "QUARTER"
 PERIOD_YEAR_TO_DATE = "YEAR_TO_DATE"
 PERIOD_INSTANT = "INSTANT"
+# Prior year as restated (e.g. after a State Audit): the restated comparative balance of an interim
+# balance sheet, or the restated column of a restatement table [restated, published, difference].
+PERIOD_RESTATED_INSTANT = "RESTATED_INSTANT"
+PERIOD_RESTATED_ANNUAL = "RESTATED_ANNUAL"
 
 
 def interim_layout(page_text: str) -> str:
@@ -494,6 +515,15 @@ def select_column(values: Sequence[Any], *, statement: str, period_kind: str, un
         vals = vals[1:]
     if unit != "VND" and len(vals) > 4:
         vals = vals[-4:]
+    if period_kind == PERIOD_RESTATED_INSTANT:
+        nums = [v for v in vals if v != PRINTED_DASH]
+        return nums[1] if statement == "BS" and len(nums) == 2 == len(vals) else None
+    if period_kind == PERIOD_RESTATED_ANNUAL:
+        if len(vals) != 3 or vals[0] == PRINTED_DASH or vals[1] == PRINTED_DASH:
+            return None
+        difference = 0 if vals[2] == PRINTED_DASH else vals[2]
+        # Read only when the printed difference reconciles the two columns.
+        return vals[0] if vals[0] - vals[1] == difference else None
     if period_kind in (PERIOD_ANNUAL, PERIOD_INSTANT) or (period_kind == PERIOD_YEAR_TO_DATE and statement == "CF"):
         if len(vals) >= 2 and unit != "VND":
             return vals[-2]  # a short note reference may precede [current, comparative]
@@ -572,9 +602,23 @@ def observe_statement_field(pages: Mapping[int, str], *, field_name: str, period
                          statement_pages=statement_pages)
 
 
+def _separate_statement_page(text: str) -> bool:
+    return any(re.search(r"\brieng\b", fold(line)) for line in str(text).splitlines()[:8])
+
+
 def _observe_spec(pages, spec, *, field_name, period_kind, statement_pages):
     candidates = list(statement_pages.get(spec.statement, []))
-    for row in find_rows(pages, candidates, spec):
+    rows = find_rows(pages, candidates, spec)
+    # A literal label match outranks an OCR-tolerant one (a detail line that only resembles it).
+    rows = [r for r in rows if r.exact] + [r for r in rows if not r.exact]
+    # Separate ("riêng") statements printed beside the consolidated ones are a different reporting
+    # entity: when the document prints the consolidated statement, the separate one is never read.
+    if any(not _separate_statement_page(pages[p]) for p in candidates[:3]):
+        rows = [r for r in rows if not _separate_statement_page(pages[r.page])]
+    restated = period_kind in (PERIOD_RESTATED_INSTANT, PERIOD_RESTATED_ANNUAL)
+    for row in rows:
+        if restated and "trinh bay lai" not in fold(pages[row.page]):
+            continue  # a restated figure is read only from a page that declares the restatement
         if row.damaged and spec.unit != "VND":
             continue  # fail closed: a short per-share row lost a column, so position is unknown
         ytd_first = interim_ytd_first(pages[row.page])
