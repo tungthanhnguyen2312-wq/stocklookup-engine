@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 479,
+    "revision": 480,
     "history": [
       {
         "operation": "INIT",
@@ -13164,6 +13164,17 @@
         "agent": "Claude",
         "observed_head": "af889aa6d383dedd3e1465786bfb16f220ed52a8",
         "revision": 479
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "474e3d7fb4a10b2fde1aebd0cdf27e0696319bf3",
+        "owner_note": "Owner direction 2026-12-06 item 1: Phase 1-B governed release at 0526f511 (PR #328, post-merge CI 47603628428 success, Production ff-only, capacity source_matches)",
+        "agent": "Claude",
+        "observed_head": "315dbe06390fddcc98a672dbb11a0c6f468a3263",
+        "revision": 480
       }
     ],
     "lanes": [
@@ -24412,7 +24423,7 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "474e3d7fb4a10b2fde1aebd0cdf27e0696319bf3",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -24533,8 +24544,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "474e3d7fb4a10b2fde1aebd0cdf27e0696319bf3",
             "owner_note": "Owner directive 2026-12-06: Phase 1-B at 474e3d7fb4a10b2fde1aebd0cdf27e0696319bf3; compact docs within reading budget; ready for exact-head CI"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "474e3d7fb4a10b2fde1aebd0cdf27e0696319bf3",
+            "owner_note": "Owner direction 2026-12-06 item 1: Phase 1-B governed release at 0526f511 (PR #328, post-merge CI 47603628428 success, Production ff-only, capacity source_matches)"
           }
-        ]
+        ],
+        "release_sha": "0526f511376b84b381a182920c11f80804ebbf7d"
       },
       {
         "milestone_id": "STOCKLOOKUP_PHASE1C_FINANCIAL_PARSE_CACHE_20261205",
