@@ -111,9 +111,9 @@ def recognize_form_family(page_texts: Iterable[str]) -> str | None:
     counts = {FORM_CORPORATE: 0, FORM_SECURITIES: 0, FORM_CREDIT_INSTITUTION: 0}
     for text in page_texts:
         f = fold(text).replace(" ", "")
-        counts[FORM_SECURITIES] += len(re.findall(r"b0[1-4][a-z]?-ctck", f))
+        counts[FORM_SECURITIES] += len(re.findall(r"b0[1-4][a-z]?[-–—−]ctck", f))
         counts[FORM_CREDIT_INSTITUTION] += len(re.findall(r"b0[1-5][a-z]?/tctd", f))
-        counts[FORM_CORPORATE] += len(re.findall(r"b0[1-3][a-z]?[-–]dn", f))
+        counts[FORM_CORPORATE] += len(re.findall(r"b0[1-3][a-z]?[-–—−]dn", f))
     best = max(counts.values())
     if best == 0:
         return _family_from_statement_labels(page_texts)
@@ -262,6 +262,8 @@ def anchor_in(text: str, anchor: str, *, min_ratio: float = 0.8) -> bool:
     """Folded ``anchor`` occurs in folded ``text`` exactly, or OCR-tolerantly word-aligned."""
     if anchor in text:
         return True
+    if len(anchor) >= 12 and anchor.replace(" ", "") in text.replace(" ", ""):
+        return True  # OCR ran the label's words together ("Loinhuansauthue")
     from difflib import SequenceMatcher
     words, target = text.split(), anchor.split()
     n = len(target)
@@ -290,6 +292,17 @@ class RowMatch:
     values: list[Any]           # int or PRINTED_DASH, in printed column order
     label: str
     damaged: bool = False       # a value column is printed but unreadable (OCR garbage with digits)
+    rejoined: list[Any] | None = None  # values with OCR-split digit groups rejoined, if that differs
+
+
+_SPLIT_GROUP = (re.compile(r"(\d[.,])\s+(\d{3}(?:[.,]\d{3})*\)?)(?=\s|$)"), re.compile(r"(\d)\s+([.,]\d{3})"))
+
+
+def _rejoined_values(tail: str) -> list[Any] | None:
+    joined = tail
+    for pattern in _SPLIT_GROUP:
+        joined = pattern.sub(r"\1\2", joined)
+    return _row_values(joined) if joined != tail else None
 
 
 _NOTE_REF = re.compile(r"^\d{1,2}(?:\.\d{1,2})?(?:\([a-z0-9]{1,3}\))?$")
@@ -407,7 +420,8 @@ def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineS
                 tail = " ".join(tokens[last_alpha + 1:])
             values = _row_values(tail)
             if values:
-                found.append(RowMatch(number, line, values, " ".join(parts), _damaged_after_first_value(tail)))
+                found.append(RowMatch(number, line, values, " ".join(parts), _damaged_after_first_value(tail),
+                                      _rejoined_values(tail)))
     return found
 
 
@@ -463,6 +477,11 @@ def select_column(values: Sequence[Any], *, statement: str, period_kind: str, un
     row whose column count does not fit the requested layout is not observed (fail closed).
     """
     vals = _usable_values(values, unit)
+    if (unit != "VND" and statement == "IS" and period_kind in (PERIOD_QUARTER, PERIOD_YEAR_TO_DATE)
+            and len(values) == 4 and len(vals) < 4):
+        # Exactly the four interim columns are printed: a short garbled comparative ("6") keeps
+        # its position, so the current quarter and year-to-date columns stay identified.
+        vals = list(values)
     # A dash between the label and the first value is a leader/separator, not a column value.
     while len(vals) in (3, 5) and vals[0] == PRINTED_DASH:
         vals = vals[1:]
@@ -558,6 +577,9 @@ def _observe_spec(pages, spec, *, field_name, period_kind, statement_pages):
             ytd_first = next((y for p in reversed(prior) if (y := interim_ytd_first(pages[p])) is not None), None)
         value = select_column(row.values, statement=spec.statement, period_kind=period_kind, unit=spec.unit,
                               layout=interim_layout(pages[row.page]), ytd_first=ytd_first)
+        if value is None and row.rejoined is not None:
+            value = select_column(row.rejoined, statement=spec.statement, period_kind=period_kind, unit=spec.unit,
+                                  layout=interim_layout(pages[row.page]), ytd_first=ytd_first)
         if value is None:
             continue
         if value == PRINTED_DASH:

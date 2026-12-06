@@ -222,3 +222,33 @@ def test_garbled_note_reference_before_the_values_is_not_a_lost_column():
 21, Lãi cơ bản trên cổ phiếu 70 — vũ.ī3 867 (3.229)
 """
     assert _value({1: page}, "basic_eps", S.PERIOD_ANNUAL, S.FORM_CORPORATE) == "867"
+
+
+_PAN_STYLE_IS = """BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH HỢP NHẤT GIỮA NIÊN ĐỘ Mẫu số B 02 — DN/HN
+Đơn vị tính: VND
+STT CHỈ TIÊU Mã Thuyết Kỳ báo cáo Lũy kế từ đầu năm đến cuối kỳ báo cáo
+số Quý 3/2026 Quý 3/2025 Năm 2026 Năm 2025
+1 Doanh thu bán hàng và 1 23 4,111,272,326,123 5,212,102,498,828 11,694,900,115,257 13,598,363,874,816
+17 Loinhuansauthué thu — 60 335,736,615,861 266,378,896,981 1,363,519,879,034 724,316,240,835
+nhập doanh nghiệp
+18 : Lãi cơ bản trên cổ phiếu 70 781 6 3,793 1,584
+"""
+
+
+def test_em_dash_form_code_run_together_label_and_garbled_comparative_eps():
+    pages = {1: _PAN_STYLE_IS}
+    assert S.recognize_form_family(pages.values()) == S.FORM_CORPORATE
+    assert _value(pages, "npat", S.PERIOD_QUARTER, S.FORM_CORPORATE) == "335736615861"
+    assert _value(pages, "npat", S.PERIOD_YEAR_TO_DATE, S.FORM_CORPORATE) == "1363519879034"
+    assert _value(pages, "basic_eps", S.PERIOD_QUARTER, S.FORM_CORPORATE) == "781"
+    assert _value(pages, "basic_eps", S.PERIOD_YEAR_TO_DATE, S.FORM_CORPORATE) == "3793"
+
+
+def test_space_inside_a_digit_group_is_rejoined_only_when_the_row_does_not_fit():
+    bs = """BẢNG CÂN ĐỐI KẾ TOÁN HỢP NHẤT
+Đơn vị tính: VND
+7 Lợi ích cổ đông không kiểm soát 429 3,855,460, 149,352 3,735,122,493,283
+"""
+    assert _value({1: bs}, "non_controlling_interest", S.PERIOD_INSTANT, S.FORM_CORPORATE) == "3855460149352"
+    # Two well-formed columns (a trailing period on the first) are never joined.
+    assert S._row_values("835.339. 736.213") == [835339, 736213]
