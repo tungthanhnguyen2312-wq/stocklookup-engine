@@ -19,6 +19,7 @@ STANDARD_SUCCESSORS = (
     "phase1a1_lean_daily_corrective",
     "phase1c_financial_parse_cache_corrective",
     "phase1b_private_surface_corrective",
+    "phase2b_engine_observations_corrective",
 )
 
 

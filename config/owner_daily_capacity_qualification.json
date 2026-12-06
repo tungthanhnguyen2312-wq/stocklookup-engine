@@ -1350,7 +1350,10 @@
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
     "stocklookup_core/decision/private_owner_surface.py": "3b418d143cd9c97a84200060c0f1093a87ddb0026a3fb4b28240917231ab89c3",
-    "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b"
+    "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
+    "stocklookup_core/financial/statement_line_observations.py": "65d8cb443db3cdd43513414d5bd6c15716df4d1908d2db9562bdee274a09d16d",
+    "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
+    "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -3838,5 +3841,29 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "After the Daily child has exited and the AI handoff is remotely verified, the parent process refreshes a LOCAL private Dashboard directory for the exact session from already-produced runtime and retained artifacts (no new analytics, streamed workspace shards, no git, no network). Fail-soft: any error is recorded as private_owner_surface UNAVAILABLE and never changes the Daily result, completion scope, AI Handoff bytes, Dashboard or Action Center. Retained 2026-12-04 dry run: READY in 41.7 s, process-tree peak RSS 0.44 GiB, outside the Daily child Job. No E4 source, bounds, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "phase2b_engine_observations_corrective": {
+    "base_commit": "0347c3e656d9d70d946f9e2b65fe452808652e4a",
+    "predecessor_corrective": "phase1b_private_surface_corrective",
+    "predecessor_receipt_sha256_lf": "10c87ace133808057e69e3f6b9f39f31506b8aee4bd61404f1b31f61f42ed56c",
+    "scope": "OFFLINE_GOLDEN_BENCHMARK_ENGINE_OBSERVATIONS_ONLY",
+    "changed_source_paths": [],
+    "added_source_paths": [
+      "stocklookup_core/financial/statement_line_observations.py",
+      "stocklookup_core/financial/statement_note_observations.py",
+      "tools/golden_benchmark_engine_runner.py"
+    ],
+    "prior_source_sha256_lf": {},
+    "active_source_sha256_lf": {},
+    "added_source_sha256_lf": {
+      "stocklookup_core/financial/statement_line_observations.py": "65d8cb443db3cdd43513414d5bd6c15716df4d1908d2db9562bdee274a09d16d",
+      "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
+      "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5"
+    },
+    "source_archive": "tests/fixtures/phase2b_engine_observations_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Offline statement-line and note observers plus the golden-benchmark runner read retained filing text/OCR and write benchmark observations only. No Daily, launcher, runtime, Dashboard or Action Center module imports them; no Daily call shape, bounds, thresholds, tree ceiling, E4 source, analytical authority or release changes."
   }
 }
