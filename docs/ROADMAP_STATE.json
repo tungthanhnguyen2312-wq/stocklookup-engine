@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 472,
+    "revision": 474,
     "history": [
       {
         "operation": "INIT",
@@ -13015,6 +13015,103 @@
         "agent": "Claude",
         "observed_head": "ccf653bd342243236a89d3291efb83c145c487ff",
         "revision": 472
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+        "expected_revision": 472,
+        "coordinator_head": "0caf75791aad5d82c5ecbb0e11572f4b77a68cba",
+        "lane_head": "274b43e16bdd4b24b1e6777fe5913d1adff22a8d",
+        "before": {
+          "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+          "allowed_paths": [
+            "tools/run_owner_daily.py",
+            "dashboard_release_publisher.py",
+            "publish_dashboard.py",
+            "canonical_dashboard_runtime_release.py",
+            "tools/release_orchestrator.py",
+            "stocklookup_core/decision/private_owner_surface.py",
+            "tools/open_private_dashboard.py",
+            "docs/internal/PHASE1B_PRIVATE_DASHBOARD_20261205.md",
+            "docs/private_owner_surface_contract.md",
+            "tests/test_private_owner_surface.py",
+            "tests/test_phase1b_private_dashboard_source_transition.py",
+            "tests/fixtures/phase1b_private_dashboard_source_transition_v1.json",
+            "tests/fixtures/phase1b_private_dashboard_v1_sources/",
+            "tests/test_run_owner_daily.py",
+            "tests/test_dashboard_release_publisher.py"
+          ],
+          "shared_paths": [
+            "tools/run_owner_daily.py",
+            "dashboard_release_publisher.py",
+            "publish_dashboard.py",
+            "canonical_dashboard_runtime_release.py",
+            "tools/release_orchestrator.py",
+            "stocklookup_core/decision/private_owner_surface.py",
+            "tools/open_private_dashboard.py"
+          ]
+        },
+        "after": {
+          "base_sha": "8c4d1ed4191a86f5b135c5d9624f1ea254303514",
+          "allowed_paths": [
+            "tools/run_owner_daily.py",
+            "dashboard_release_publisher.py",
+            "publish_dashboard.py",
+            "canonical_dashboard_runtime_release.py",
+            "tools/release_orchestrator.py",
+            "stocklookup_core/decision/private_owner_surface.py",
+            "tools/open_private_dashboard.py",
+            "docs/internal/PHASE1B_PRIVATE_DASHBOARD_20261205.md",
+            "docs/private_owner_surface_contract.md",
+            "tests/test_private_owner_surface.py",
+            "tests/test_phase1b_private_dashboard_source_transition.py",
+            "tests/fixtures/phase1b_private_dashboard_source_transition_v1.json",
+            "tests/fixtures/phase1b_private_dashboard_v1_sources/",
+            "tests/test_run_owner_daily.py",
+            "tests/test_dashboard_release_publisher.py",
+            "config/owner_daily_capacity_qualification.json",
+            "config/daily_path_launchers.json",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_financial_registry_daily_gate.py",
+            "tests/test_feedback_publication_source_transition.py",
+            "tests/test_repository_layout_source_transition.py",
+            "tools/verify_retention_reader_transition.py",
+            "tests/fixtures/phase1b_private_surface_v1_sources/",
+            "docs/ACTIVE_STATE.md",
+            "docs/DAILY_PIPELINE.md"
+          ],
+          "shared_paths": [
+            "tools/run_owner_daily.py",
+            "dashboard_release_publisher.py",
+            "publish_dashboard.py",
+            "canonical_dashboard_runtime_release.py",
+            "tools/release_orchestrator.py",
+            "stocklookup_core/decision/private_owner_surface.py",
+            "tools/open_private_dashboard.py",
+            "config/owner_daily_capacity_qualification.json",
+            "config/daily_path_launchers.json",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_financial_registry_daily_gate.py",
+            "tools/verify_retention_reader_transition.py",
+            "docs/ACTIVE_STATE.md",
+            "docs/DAILY_PIPELINE.md"
+          ]
+        },
+        "owner_note": "Owner directive 2026-12-06 CONTINUE PRODUCTIVE EXECUTION BEFORE MONDAY DAILY: HL integrates Phase 1-B with its standard capacity successor and Daily docs; lane rebased on released main 8c4d1ed4",
+        "agent": "Claude",
+        "observed_head": "0caf75791aad5d82c5ecbb0e11572f4b77a68cba",
+        "revision": 473
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "274b43e16bdd4b24b1e6777fe5913d1adff22a8d",
+        "owner_note": "Owner directive 2026-12-06: Phase 1-B integrated at 274b43e1; focused, transition and broad suites equal clean main except pre-existing local environment failures; ready for exact-head CI",
+        "agent": "Claude",
+        "observed_head": "0caf75791aad5d82c5ecbb0e11572f4b77a68cba",
+        "revision": 474
       }
     ],
     "lanes": [
@@ -24207,7 +24304,7 @@
         "responsible_agent": "Claude",
         "branch": "feat/phase1b-private-dashboard-20261205",
         "worktree": "C:/Projects/StockLookup/worktrees/phase1b-private-dashboard-20261205",
-        "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+        "base_sha": "8c4d1ed4191a86f5b135c5d9624f1ea254303514",
         "domain": "phase1b-private-dashboard",
         "mode": "IMPLEMENTATION",
         "allowed_paths": [
@@ -24225,7 +24322,17 @@
           "tests/fixtures/phase1b_private_dashboard_source_transition_v1.json",
           "tests/fixtures/phase1b_private_dashboard_v1_sources/",
           "tests/test_run_owner_daily.py",
-          "tests/test_dashboard_release_publisher.py"
+          "tests/test_dashboard_release_publisher.py",
+          "config/owner_daily_capacity_qualification.json",
+          "config/daily_path_launchers.json",
+          "tests/_capacity_receipt_chain.py",
+          "tests/test_financial_registry_daily_gate.py",
+          "tests/test_feedback_publication_source_transition.py",
+          "tests/test_repository_layout_source_transition.py",
+          "tools/verify_retention_reader_transition.py",
+          "tests/fixtures/phase1b_private_surface_v1_sources/",
+          "docs/ACTIVE_STATE.md",
+          "docs/DAILY_PIPELINE.md"
         ],
         "shared_paths": [
           "tools/run_owner_daily.py",
@@ -24234,7 +24341,14 @@
           "canonical_dashboard_runtime_release.py",
           "tools/release_orchestrator.py",
           "stocklookup_core/decision/private_owner_surface.py",
-          "tools/open_private_dashboard.py"
+          "tools/open_private_dashboard.py",
+          "config/owner_daily_capacity_qualification.json",
+          "config/daily_path_launchers.json",
+          "tests/_capacity_receipt_chain.py",
+          "tests/test_financial_registry_daily_gate.py",
+          "tools/verify_retention_reader_transition.py",
+          "docs/ACTIVE_STATE.md",
+          "docs/DAILY_PIPELINE.md"
         ],
         "lease_note": "Owner 2026-12-05 HL directive Phase 1-B AI-independent private surface: after every Owner Daily (incl. CORE_AI) a local/private read surface for the exact session is refreshed from already-produced artifacts (no new analytics, no public push of rights-restricted values; public Dashboard stays status-only). Reuse dashboard-runtime / market-dashboard / private action center. Implementation delegated to Codex under the Claude integration lease. Shared paths (capacity qualification config, compact docs, Daily gate pin test) stay with the HL integration lane and are added by scope amendment at integration time.",
         "dependencies": [],
@@ -24246,8 +24360,8 @@
           "capacity-and-e4-transition-exact",
           "full-hermetic-suite"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "274b43e16bdd4b24b1e6777fe5913d1adff22a8d",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -24262,6 +24376,95 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "OWNER HL DIRECTIVE 2026-12-05: Codex implementing (brief PHASE1B_BRIEF_CODEX.md)"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "c8890158363a1bf701148b2b43c404adc6b42b15",
+              "allowed_paths": [
+                "tools/run_owner_daily.py",
+                "dashboard_release_publisher.py",
+                "publish_dashboard.py",
+                "canonical_dashboard_runtime_release.py",
+                "tools/release_orchestrator.py",
+                "stocklookup_core/decision/private_owner_surface.py",
+                "tools/open_private_dashboard.py",
+                "docs/internal/PHASE1B_PRIVATE_DASHBOARD_20261205.md",
+                "docs/private_owner_surface_contract.md",
+                "tests/test_private_owner_surface.py",
+                "tests/test_phase1b_private_dashboard_source_transition.py",
+                "tests/fixtures/phase1b_private_dashboard_source_transition_v1.json",
+                "tests/fixtures/phase1b_private_dashboard_v1_sources/",
+                "tests/test_run_owner_daily.py",
+                "tests/test_dashboard_release_publisher.py"
+              ],
+              "shared_paths": [
+                "tools/run_owner_daily.py",
+                "dashboard_release_publisher.py",
+                "publish_dashboard.py",
+                "canonical_dashboard_runtime_release.py",
+                "tools/release_orchestrator.py",
+                "stocklookup_core/decision/private_owner_surface.py",
+                "tools/open_private_dashboard.py"
+              ]
+            },
+            "after": {
+              "base_sha": "8c4d1ed4191a86f5b135c5d9624f1ea254303514",
+              "allowed_paths": [
+                "tools/run_owner_daily.py",
+                "dashboard_release_publisher.py",
+                "publish_dashboard.py",
+                "canonical_dashboard_runtime_release.py",
+                "tools/release_orchestrator.py",
+                "stocklookup_core/decision/private_owner_surface.py",
+                "tools/open_private_dashboard.py",
+                "docs/internal/PHASE1B_PRIVATE_DASHBOARD_20261205.md",
+                "docs/private_owner_surface_contract.md",
+                "tests/test_private_owner_surface.py",
+                "tests/test_phase1b_private_dashboard_source_transition.py",
+                "tests/fixtures/phase1b_private_dashboard_source_transition_v1.json",
+                "tests/fixtures/phase1b_private_dashboard_v1_sources/",
+                "tests/test_run_owner_daily.py",
+                "tests/test_dashboard_release_publisher.py",
+                "config/owner_daily_capacity_qualification.json",
+                "config/daily_path_launchers.json",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_financial_registry_daily_gate.py",
+                "tests/test_feedback_publication_source_transition.py",
+                "tests/test_repository_layout_source_transition.py",
+                "tools/verify_retention_reader_transition.py",
+                "tests/fixtures/phase1b_private_surface_v1_sources/",
+                "docs/ACTIVE_STATE.md",
+                "docs/DAILY_PIPELINE.md"
+              ],
+              "shared_paths": [
+                "tools/run_owner_daily.py",
+                "dashboard_release_publisher.py",
+                "publish_dashboard.py",
+                "canonical_dashboard_runtime_release.py",
+                "tools/release_orchestrator.py",
+                "stocklookup_core/decision/private_owner_surface.py",
+                "tools/open_private_dashboard.py",
+                "config/owner_daily_capacity_qualification.json",
+                "config/daily_path_launchers.json",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_financial_registry_daily_gate.py",
+                "tools/verify_retention_reader_transition.py",
+                "docs/ACTIVE_STATE.md",
+                "docs/DAILY_PIPELINE.md"
+              ]
+            },
+            "coordinator_head": "0caf75791aad5d82c5ecbb0e11572f4b77a68cba",
+            "lane_head": "274b43e16bdd4b24b1e6777fe5913d1adff22a8d",
+            "owner_note": "Owner directive 2026-12-06 CONTINUE PRODUCTIVE EXECUTION BEFORE MONDAY DAILY: HL integrates Phase 1-B with its standard capacity successor and Daily docs; lane rebased on released main 8c4d1ed4"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "274b43e16bdd4b24b1e6777fe5913d1adff22a8d",
+            "owner_note": "Owner directive 2026-12-06: Phase 1-B integrated at 274b43e1; focused, transition and broad suites equal clean main except pre-existing local environment failures; ready for exact-head CI"
           }
         ]
       },
