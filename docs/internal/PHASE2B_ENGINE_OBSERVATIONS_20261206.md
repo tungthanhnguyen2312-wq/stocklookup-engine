@@ -65,13 +65,13 @@ and the engine source identity:
 
 | | Records |
 |---|---:|
-| PASS | 268 |
-| FAIL_MISSING | 43 |
+| PASS | 273 |
+| FAIL_MISSING | 38 |
 | FAIL_VALUE | 0 |
 | FAIL_FABRICATED | 0 |
 
 Every emitted value is correct: the engine fails closed. CI pins no wrong/fabricated value and no
-regression of the 268 PASS records (`golden_benchmark_pass_baseline_v1.json`).
+regression of the 273 PASS records (`golden_benchmark_pass_baseline_v1.json`).
 
 ## Open items (Phase 2 exit = 311/311)
 
@@ -79,8 +79,8 @@ regression of the 268 PASS records (`golden_benchmark_pass_baseline_v1.json`).
    around.** Expected values are heterogeneous free text (single form code, code lists, statement title
    plus date, issuer name) that no generic rule can reproduce from the page; the comparator needs a
    normalized form-family value or a documented match rule in a v2 benchmark.
-2. **NVL FY2025 (6 records)**: the native text layer is column-major; full-page OCR of that filing was
-   skipped by stage 2 (a two-page cache existed) and is the next run.
+2. **NVL FY2025**: full-page OCR (the native text layer is column-major) recovered 5 of 6 records; the
+   operating cash flow row remains open.
 3. **OCR-damaged per-share rows (9 records)**: EPS cells unreadable at 240 dpi (PAN, POW, EVF diluted EPS
    printed only in a note). Next: re-OCR of the affected statement crops at higher dpi under the same
    contract, and a note-level EPS reader.
