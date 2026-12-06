@@ -1,6 +1,6 @@
 {
  "benchmark_sha256": "c67d5aaecb10a34b774f7cbab360e9c0f13a2feb6904db1b7000ba52e6dcd941",
- "engine_source_identity": "302dc55a220fb5c58893bf1bdcea6cc6c5bedba33efe701f0cfdcc88843a3fa8",
+ "engine_source_identity": "80d15e2afa8de24d66f245ad57957c5dd6b14bcbc8b781208991d5d1632f33be",
  "pass_record_ids": [
   "EVF|9M/2026|basic_eps",
   "EVF|9M/2026|cash_dividend_per_share",
@@ -13,6 +13,7 @@
   "EVF|FY2025|basic_eps",
   "EVF|FY2025|cash_dividend_per_share",
   "EVF|FY2025|cfo",
+  "EVF|FY2025|diluted_eps",
   "EVF|FY2025|equity_parent",
   "EVF|FY2025|issued_shares",
   "EVF|FY2025|net_interest_income",

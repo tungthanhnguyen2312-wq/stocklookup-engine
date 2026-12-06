@@ -67,13 +67,13 @@ and the engine source identity:
 
 | | Records |
 |---|---:|
-| PASS | 273 |
-| FAIL_MISSING | 38 |
+| PASS | 274 |
+| FAIL_MISSING | 37 |
 | FAIL_VALUE | 0 |
 | FAIL_FABRICATED | 0 |
 
 Every emitted value is correct: the engine fails closed. CI pins no wrong/fabricated value and no
-regression of the 273 PASS records (`golden_benchmark_pass_baseline_v1.json`).
+regression of the 274 PASS records (`golden_benchmark_pass_baseline_v1.json`).
 
 ## Open items (Phase 2 exit = 311/311)
 
@@ -88,9 +88,13 @@ regression of the 273 PASS records (`golden_benchmark_pass_baseline_v1.json`).
    touched. EVF FY2025 cites the cover page (no form code printed) and needs a source re-check.
 2. **NVL FY2025**: full-page OCR (the native text layer is column-major) recovered 5 of 6 records; the
    operating cash flow row remains open.
-3. **OCR-damaged per-share rows (9 records)**: EPS cells unreadable at 240 dpi (PAN, POW, EVF diluted EPS
-   printed only in a note). Next: re-OCR of the affected statement crops at higher dpi under the same
-   contract, and a note-level EPS reader.
+3. **OCR-damaged per-share rows (8 records)**: an EPS-note reader (`EPS_NOTE_SECTION`, year/YTD only,
+   restatement sub-tables excluded) now reads diluted EPS printed only in the note (EVF FY2025). Still open: EPS cells unreadable
+   at 240 dpi (PAN, POW) and the EVF 9M note row whose comparative is garbled. A 400 dpi re-read of the
+   22 missing-record pages was run as a stress test, not adopted: it recovers EVF 9M but loses 7 other
+   records, and choosing dpi per page by benchmark outcome would fit the benchmark. It exposed two
+   wrong-value paths (damaged header scale word, split amount) that are now fixed; both caches give
+   0 FAIL_VALUE / 0 FAIL_FABRICATED.
 4. **Remaining statement rows (POW Q3/9M, HPG 9M, NVL Q3 balance-sheet rows, PAN Q3 parent equity in a
    note, VCB restated EPS/parent profit)**: OCR row loss or values printed only in notes.
 5. **PRINTED_DASH**: treasury-share dashes are a zero balance (`NULL_OR_ZERO_WITH_DASH_PROVENANCE`);

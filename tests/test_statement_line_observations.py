@@ -444,3 +444,24 @@ def test_split_amount_with_a_leading_separator_is_read_only_rejoined():
     [row] = S.find_rows({1: page}, [1], spec)
     assert row.values == [195_756_189_127, 156_192_900_845, 963_087_575_991, 402_892_023_559]
     assert row.rejoined is None
+
+
+def _eps_note(rows_text):
+    return {41: "Thuyết minh báo cáo tài chính (tiếp theo)\n21.4 Lãi cơ bản trên cổ phiếu\n" + rows_text}
+
+
+def test_diluted_eps_printed_only_in_the_eps_note_is_read_for_the_year_not_the_quarter():
+    pages = _eps_note("Lãi cơ bản trên mỗi cổ phiếu 1.123 704\nLãi suy giảm trên cổ phiếu 1.123 704\n"
+                      "21.5 Chi tiết vốn đầu tư\nLãi suy giảm trên cổ phiếu 9.999 8.888\n")
+    obs = S.observe_statement_field(pages, field_name="diluted_eps", period_kind=S.PERIOD_ANNUAL,
+                                    family=S.FORM_CREDIT_INSTITUTION, statement_pages={})
+    assert (obs.value, obs.page, obs.notes) == ("1123", 41, ["EPS_NOTE_SECTION"])
+    assert S.observe_statement_field(pages, field_name="diluted_eps", period_kind=S.PERIOD_QUARTER,
+                                     family=S.FORM_CREDIT_INSTITUTION, statement_pages={}) is None
+
+
+def test_eps_note_restatement_subtable_and_lost_columns_are_not_read():
+    restated = _eps_note("Lãi cơ bản trên mỗi cổ phiếu — 1076 CD\nTrình bày lại\nTrước điều chỉnh Sau điều chỉnh\n"
+                         "Lãi cơ bản trên cổ phiếu (đồng) 924 949\n")
+    assert S.observe_statement_field(restated, field_name="basic_eps", period_kind=S.PERIOD_YEAR_TO_DATE,
+                                     family=S.FORM_CREDIT_INSTITUTION, statement_pages={}) is None

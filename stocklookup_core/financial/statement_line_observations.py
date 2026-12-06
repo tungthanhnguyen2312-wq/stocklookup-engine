@@ -681,10 +681,63 @@ def observe_statement_field(pages: Mapping[int, str], *, field_name: str, period
         return _observe_owner_share(pages, field_name=field_name, period_kind=period_kind, family=family,
                                     statement_pages=statement_pages)
     spec = LINE_SPECS.get(family or "", {}).get(field_name)
-    if spec is None:
-        return None
-    return _observe_spec(pages, spec, field_name=field_name, period_kind=period_kind,
-                         statement_pages=statement_pages)
+    observed = None if spec is None else _observe_spec(pages, spec, field_name=field_name,
+                                                        period_kind=period_kind, statement_pages=statement_pages)
+    if observed is None and field_name in _EPS_NOTE_ANCHORS and family is not None:
+        observed = _observe_eps_note(pages, field_name=field_name, period_kind=period_kind)
+    return observed
+
+
+# Earnings per share are also printed in their own note ("Lãi cơ bản trên cổ phiếu"), the only place
+# some filings print diluted EPS.  The note table prints [current, comparative] for the year or the
+# year to date; it is read only when the statement line gives nothing.
+_EPS_NOTE_ANCHORS = {"basic_eps": ("lai co ban tren",), "diluted_eps": ("lai suy giam tren", "pha loang")}
+_EPS_NOTE_TITLE = "lai co ban tren co phieu"
+_NOTE_SECTION = re.compile(r"(?:^|\s)\S{0,2}\d{1,2}\.\d{1,2}\.?\s+\D")
+# A restatement sub-table inside the note prints the comparative period before/after adjustment.
+_RESTATEMENT_SUBTABLE = ("trinh bay lai", "truoc dieu chinh", "sau dieu chinh")
+
+
+def _eps_note_sections(pages: Mapping[int, str]):
+    """(page, lines) of each EPS note section, ending at the next numbered note or a restatement."""
+    for page, text in sorted(pages.items()):
+        if _separate_statement_page(text):
+            continue
+        section = None
+        for line in str(text).splitlines():
+            folded = fold(line)
+            heading = _NOTE_SECTION.search(folded) and not _carries_values(line)
+            if heading and anchor_in(folded, _EPS_NOTE_TITLE):
+                section = []
+                continue
+            if section is None:
+                continue
+            if heading or any(marker in folded for marker in _RESTATEMENT_SUBTABLE):
+                yield page, section
+                section = None
+                continue
+            section.append(line)
+        if section:
+            yield page, section
+
+
+def _observe_eps_note(pages, *, field_name, period_kind):
+    if period_kind not in (PERIOD_ANNUAL, PERIOD_YEAR_TO_DATE):
+        return None  # the note prints the year or the year to date, never the quarter
+    spec = LineSpec("NOTE", (), _EPS_NOTE_ANCHORS[field_name], "VND_PER_SHARE")
+    found = []
+    for page, section in _eps_note_sections(pages):
+        for row in find_rows({page: "\n".join(section)}, [page], spec):
+            if row.damaged:
+                continue  # a lost column leaves the position unknown
+            value = select_column(row.values, statement="NOTE", period_kind=PERIOD_ANNUAL,
+                                  unit=spec.unit, note_column=False)
+            if value is not None and value != PRINTED_DASH:
+                found.append((value, page, row.label))
+    if len({value for value, _, _ in found}) != 1:
+        return None  # absent, or sections that disagree
+    value, page, label = found[0]
+    return Observation(field_name, str(value), PRINTED, page, label, 1, ["EPS_NOTE_SECTION"])
 
 
 def _prints_note_column(text: str) -> bool:

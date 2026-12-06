@@ -767,7 +767,7 @@
   "contract": "statement_line_observations/v1",
   "name": "statement_line_observations",
   "page_text": "positioned TSV OCR (official_financial_ocr_table_evidence contract) else native text",
-  "source_identity": "302dc55a220fb5c58893bf1bdcea6cc6c5bedba33efe701f0cfdcc88843a3fa8"
+  "source_identity": "80d15e2afa8de24d66f245ad57957c5dd6b14bcbc8b781208991d5d1632f33be"
  },
  "observations": {
   "EVF|9M/2026|basic_eps": {
@@ -835,6 +835,13 @@
    "provenance": "PRINTED",
    "source_file_sha256": "78b8a73a59a7d216430b9b789f8496dd2c62a62c041e1a3b40833b59b5414080",
    "value": "1546431000000"
+  },
+  "EVF|FY2025|diluted_eps": {
+   "evidence": "# Lai suy giảm trên cổ phiéu 1.1²3 704",
+   "page": 41,
+   "provenance": "PRINTED",
+   "source_file_sha256": "78b8a73a59a7d216430b9b789f8496dd2c62a62c041e1a3b40833b59b5414080",
+   "value": "1123"
   },
   "EVF|FY2025|equity_parent": {
    "evidence": "FS TONG VON CHU Sở Hữu 9.876.289 9.007.188",
