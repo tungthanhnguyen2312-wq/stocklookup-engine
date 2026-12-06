@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 474,
+    "revision": 479,
     "history": [
       {
         "operation": "INIT",
@@ -13112,6 +13112,58 @@
         "agent": "Claude",
         "observed_head": "0caf75791aad5d82c5ecbb0e11572f4b77a68cba",
         "revision": 474
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "274b43e16bdd4b24b1e6777fe5913d1adff22a8d",
+        "owner_note": "Owner directive 2026-12-06: reopen for compact-doc budget fix found by exact-head CI",
+        "agent": "Claude",
+        "observed_head": "af889aa6d383dedd3e1465786bfb16f220ed52a8",
+        "revision": 475
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "474e3d7fb4a10b2fde1aebd0cdf27e0696319bf3",
+        "owner_note": "Owner directive 2026-12-06: Phase 1-B at 474e3d7fb4a10b2fde1aebd0cdf27e0696319bf3; compact docs within reading budget; ready for exact-head CI",
+        "agent": "Claude",
+        "observed_head": "af889aa6d383dedd3e1465786bfb16f220ed52a8",
+        "revision": 476
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_PHASE2A_GOLDEN_BENCHMARK_20261206",
+        "owner_note": "Owner direction 2026-12-06 CONTINUE PRODUCTIVE EXECUTION BEFORE MONDAY DAILY item 2: CI-executable Golden Benchmark v1 (Phase 2 preparation, tests only)",
+        "agent": "Claude",
+        "observed_head": "af889aa6d383dedd3e1465786bfb16f220ed52a8",
+        "revision": 477
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE2A_GOLDEN_BENCHMARK_20261206",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner direction 2026-12-06 CONTINUE PRODUCTIVE EXECUTION BEFORE MONDAY DAILY item 2: CI-executable Golden Benchmark v1 (Phase 2 preparation, tests only); ACTIVE",
+        "agent": "Claude",
+        "observed_head": "af889aa6d383dedd3e1465786bfb16f220ed52a8",
+        "revision": 478
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE2A_GOLDEN_BENCHMARK_20261206",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "c6e3fcf582351bfb38d6eed1b8d556bcfdd76055",
+        "owner_note": "Owner direction 2026-12-06 CONTINUE PRODUCTIVE EXECUTION BEFORE MONDAY DAILY item 2: CI-executable Golden Benchmark v1 (Phase 2 preparation, tests only); REVIEW_READY at c6e3fcf582351bfb38d6eed1b8d556bcfdd76055: 14 focused tests, layout/capacity guards 385 passed",
+        "agent": "Claude",
+        "observed_head": "af889aa6d383dedd3e1465786bfb16f220ed52a8",
+        "revision": 479
       }
     ],
     "lanes": [
@@ -24361,7 +24413,7 @@
           "full-hermetic-suite"
         ],
         "state": "REVIEW_READY",
-        "checkpoint": "274b43e16bdd4b24b1e6777fe5913d1adff22a8d",
+        "checkpoint": "474e3d7fb4a10b2fde1aebd0cdf27e0696319bf3",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -24465,6 +24517,22 @@
             "to": "REVIEW_READY",
             "checkpoint": "274b43e16bdd4b24b1e6777fe5913d1adff22a8d",
             "owner_note": "Owner directive 2026-12-06: Phase 1-B integrated at 274b43e1; focused, transition and broad suites equal clean main except pre-existing local environment failures; ready for exact-head CI"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "274b43e16bdd4b24b1e6777fe5913d1adff22a8d",
+            "owner_note": "Owner directive 2026-12-06: reopen for compact-doc budget fix found by exact-head CI"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE1B_PRIVATE_DASHBOARD_20261205",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "474e3d7fb4a10b2fde1aebd0cdf27e0696319bf3",
+            "owner_note": "Owner directive 2026-12-06: Phase 1-B at 474e3d7fb4a10b2fde1aebd0cdf27e0696319bf3; compact docs within reading budget; ready for exact-head CI"
           }
         ]
       },
@@ -24736,6 +24804,56 @@
           }
         ],
         "release_sha": "589ec83697dcd68ca91ef59861217dc99948c474"
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_PHASE2A_GOLDEN_BENCHMARK_20261206",
+        "responsible_agent": "Claude",
+        "branch": "feat/phase2a-golden-benchmark-20261206",
+        "worktree": "C:/Projects/StockLookup/worktrees/phase2a-golden-benchmark-20261206",
+        "base_sha": "8c4d1ed4191a86f5b135c5d9624f1ea254303514",
+        "domain": "phase2a-golden-benchmark",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "tests/_golden_benchmark.py",
+          "tests/test_golden_benchmark.py",
+          "tests/fixtures/golden_benchmark/",
+          "docs/internal/PHASE2A_GOLDEN_BENCHMARK_20261206.md"
+        ],
+        "shared_paths": [],
+        "lease_note": "Owner direction 2026-12-06 CONTINUE PRODUCTIVE EXECUTION BEFORE MONDAY DAILY item 2: Golden Benchmark v1 from the independently reconciled and adjudicated v0, toward a CI-executable benchmark (Phase 2). Tests-only: fixture, schema validator and Decimal comparator with fixed per-unit tolerances; no Daily source, capacity pin or authority change. HL implements directly.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "golden-benchmark-validator-and-comparator",
+          "full-hermetic-suite"
+        ],
+        "state": "REVIEW_READY",
+        "checkpoint": "c6e3fcf582351bfb38d6eed1b8d556bcfdd76055",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner direction 2026-12-06 CONTINUE PRODUCTIVE EXECUTION BEFORE MONDAY DAILY item 2: CI-executable Golden Benchmark v1 (Phase 2 preparation, tests only)",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE2A_GOLDEN_BENCHMARK_20261206",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner direction 2026-12-06 CONTINUE PRODUCTIVE EXECUTION BEFORE MONDAY DAILY item 2: CI-executable Golden Benchmark v1 (Phase 2 preparation, tests only); ACTIVE"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE2A_GOLDEN_BENCHMARK_20261206",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "c6e3fcf582351bfb38d6eed1b8d556bcfdd76055",
+            "owner_note": "Owner direction 2026-12-06 CONTINUE PRODUCTIVE EXECUTION BEFORE MONDAY DAILY item 2: CI-executable Golden Benchmark v1 (Phase 2 preparation, tests only); REVIEW_READY at c6e3fcf582351bfb38d6eed1b8d556bcfdd76055: 14 focused tests, layout/capacity guards 385 passed"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
