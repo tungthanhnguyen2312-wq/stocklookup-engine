@@ -351,3 +351,77 @@ I. Lưu chuyển tiền từ hoạt động kinh doanh
 Luu chuyén tién thudn tic hoat dong kink dºanh | 2 =| | 2.738.981.106.106 | 3.414.230.602.443
 """
     assert _value({1: cf}, "cfo", S.PERIOD_YEAR_TO_DATE, S.FORM_CORPORATE) == "2738981106106"
+
+
+# --- Generalization risks (review 2026-12-06): small per-share values and interim column order ---
+
+_ANNUAL = dict(statement="IS", period_kind=S.PERIOD_ANNUAL, unit="VND/share")
+_QTR = dict(statement="IS", period_kind=S.PERIOD_QUARTER, unit="VND/share", layout="QUARTER_AND_YTD")
+_YTD = dict(statement="IS", period_kind=S.PERIOD_YEAR_TO_DATE, unit="VND/share", layout="QUARTER_AND_YTD")
+
+
+def test_small_zero_and_negative_eps_are_values_when_the_columns_are_exact():
+    # Exactly [current, comparative] on a page without a note column: no position is ambiguous.
+    assert S.select_column([0, 1_200], note_column=False, **_ANNUAL) == 0
+    assert S.select_column([5, 1_200], note_column=False, **_ANNUAL) == 5
+    assert S.select_column([-3, 150], note_column=False, **_ANNUAL) == -3
+    assert S.select_column([1_200, 7], note_column=False, **_ANNUAL) == 1_200
+    assert S.select_column([4, -2, 9, 1], note_column=False, ytd_first=False, **_QTR) == 4
+    assert S.select_column([4, -2, 9, 1], note_column=False, ytd_first=False, **_YTD) == 9
+
+
+def test_small_eps_never_returns_the_comparative_when_a_note_column_makes_it_ambiguous():
+    # "5" may be a note reference (comparative lost) or a valid EPS: the row is not read.
+    assert S.select_column([5, 1_200], note_column=True, **_ANNUAL) is None
+    # A small comparative after a two-digit note reference: never the note reference itself.
+    assert S.select_column([37, 6_830, 4], note_column=True, **_ANNUAL) is None
+    # Note reference, both columns, then a stray mark at the page edge.
+    assert S.select_column([37, 6_830, 3_773, 4], note_column=True, **_ANNUAL) == 6_830
+    # A leading single-digit note reference before two large columns reads the same either way.
+    assert S.select_column([7, 6_830, 3_773], note_column=True, **_ANNUAL) == 6_830
+
+
+def _interim_page(header, rows):
+    return "\n".join([header] + [f"{label} {' '.join(values)}" for label, values in rows])
+
+
+def test_interim_order_is_decided_by_revenue_not_by_a_profit_row_after_earlier_losses():
+    # Quarter first.  The profit row's quarter exceeds its year-to-date (earlier quarters were
+    # losses), which alone would imply year-to-date first; the revenue row decides.
+    page = _interim_page("Chỉ tiêu Mã số", [
+        ("01. Doanh thu bán hàng và cung cấp dịch vụ", ["5.000.000", "4.000.000", "14.000.000", "12.000.000"]),
+        ("16. Lợi nhuận sau thuế", ["900.000", "800.000", "300.000", "200.000"]),
+    ])
+    assert S.interim_ytd_first(page) is False
+
+
+def test_interim_order_with_negative_or_mixed_profit_rows_only_uses_monotone_rows():
+    page = _interim_page("Chỉ tiêu", [
+        ("Doanh thu thuần", ["14.000.000", "12.000.000", "5.000.000", "4.000.000"]),
+        ("Lợi nhuận sau thuế", ["(300.000)", "200.000", "900.000", "(100.000)"]),
+        ("Lợi nhuận khác", ["400.000", "(50.000)", "(20.000)", "10.000"]),
+    ])
+    assert S.interim_ytd_first(page) is True
+
+
+def test_interim_order_fails_closed_when_monotone_rows_or_header_disagree():
+    contradicting = _interim_page("Chỉ tiêu", [
+        ("Doanh thu bán hàng", ["5.000.000", "4.000.000", "14.000.000", "12.000.000"]),
+        ("Doanh thu hoạt động tài chính", ["9.000.000", "8.000.000", "3.000.000", "2.000.000"]),
+    ])
+    assert S.interim_ytd_first(contradicting) is None
+    header_disagrees = _interim_page("Lũy kế từ đầu năm Quý 3", [
+        ("Doanh thu bán hàng", ["5.000.000", "4.000.000", "14.000.000", "12.000.000"]),
+    ])
+    assert S.interim_ytd_first(header_disagrees) is None
+
+
+def test_interim_order_from_the_printed_header_when_no_row_decides():
+    rows = [("Lợi nhuận sau thuế", ["(300.000)", "200.000", "(900.000)", "100.000"])]
+    assert S.interim_ytd_first(_interim_page("Chỉ tiêu Quý 3 Lũy kế từ đầu năm", rows)) is False
+    assert S.interim_ytd_first(_interim_page("Chỉ tiêu 9 tháng Quý 3", rows)) is True
+    # A title or period caption naming both periods is not a column header.
+    assert S.interim_ytd_first(_interim_page("Báo cáo kết quả quý 3 và lũy kế 9 tháng", rows)) is None
+    # No header and no deciding row: the quarter column is unknown, so nothing is read.
+    assert S.interim_ytd_first(_interim_page("Chỉ tiêu", rows)) is None
+    assert S.select_column([1, 2, 3, 4], ytd_first=None, note_column=False, **_QTR) is None

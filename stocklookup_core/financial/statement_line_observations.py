@@ -471,34 +471,105 @@ def interim_layout(page_text: str) -> str:
     return "QUARTER" if quarter else ("YTD" if ytd else "UNKNOWN")
 
 
+# Revenue and income lines are non-negative in every quarter, so their year-to-date can never be
+# smaller than the last quarter.  Profit and cash lines carry no such bound (earlier quarters can
+# be losses), so they only decide the order when no revenue/income line does.
+_MONOTONE_LABEL = re.compile(r"\bdoanh thu\b|\bthu nhap\b")
+_QUARTER_WORD = re.compile(r"\bquy\b|\bquarter\b")
+_YTD_WORD = re.compile(r"\bluy ke\b|\btu dau nam\b|\b(?:6|9|sau|chin) thang\b")
+
+
+def _header_ytd_first(page_text: str) -> bool | None:
+    """Column order printed in the table header: a header line naming both column groups."""
+    votes = set()
+    for line in str(page_text).splitlines()[:40]:
+        folded = fold(line)
+        if "bao cao" in folded or "cho ky" in folded or "ket thuc" in folded:
+            continue  # titles and period captions name both periods but are not column headers
+        quarter, ytd = _QUARTER_WORD.search(folded), _YTD_WORD.search(folded)
+        if quarter and ytd:
+            votes.add(ytd.start() < quarter.start())
+    return votes.pop() if len(votes) == 1 else None
+
+
 def interim_ytd_first(page_text: str) -> bool | None:
     """Whether a four-column interim income statement prints year-to-date before the quarter.
 
-    Read from the page itself: on a row whose four values are all positive (gross revenue or
-    income lines), year-to-date of a year can never be smaller than its last quarter.  ``None``
-    when no such row decides it.
+    Read from the page itself.  Rows with four positive values vote: year-to-date >= quarter in
+    both the current and the comparative pair.  Revenue/income rows decide when present (they are
+    non-negative every quarter); other rows only when no such row exists.  The votes used must be
+    unanimous and must agree with a printed header naming both column groups; otherwise ``None``
+    (the column is ambiguous and the row is not read).
     """
+    strong, weak = set(), set()
     for line in str(page_text).splitlines():
         tokens = line.split()
         last_alpha = max((k for k, t in enumerate(tokens) if _is_word(t)), default=-1)
         vals = [v for v in _row_values(" ".join(tokens[last_alpha + 1:])) if v != PRINTED_DASH and abs(v) >= 1000]
-        if len(vals) == 4 and all(v > 0 for v in vals):
-            if vals[0] > vals[2] and vals[1] > vals[3]:
-                return True
-            if vals[0] < vals[2] and vals[1] < vals[3]:
-                return False
-    return None
+        if len(vals) != 4 or not all(v > 0 for v in vals):
+            continue
+        if vals[0] > vals[2] and vals[1] > vals[3]:
+            vote = True
+        elif vals[0] < vals[2] and vals[1] < vals[3]:
+            vote = False
+        else:
+            continue
+        label = fold(" ".join(tokens[:last_alpha + 1]))
+        (strong if _MONOTONE_LABEL.search(label) else weak).add(vote)
+    rows = strong or weak
+    if len(rows) > 1:
+        return None
+    row_vote = next(iter(rows), None)
+    header = _header_ytd_first(page_text)
+    if row_vote is not None and header is not None and row_vote != header:
+        return None
+    return row_vote if row_vote is not None else header
+
+
+def _small(v: Any) -> bool:
+    return v != PRINTED_DASH and abs(v) < 10
 
 
 def select_column(values: Sequence[Any], *, statement: str, period_kind: str, unit: str,
-                  layout: str = "UNKNOWN", ytd_first: bool | None = None) -> Any | None:
+                  layout: str = "UNKNOWN", ytd_first: bool | None = None,
+                  note_column: bool = True) -> Any | None:
     """Printed value for the requested period from a row's value columns.
 
     Vietnamese statements print the current period first and the comparative second; an interim
     income statement prints [quarter, prior-year quarter, year-to-date, prior year-to-date].  A
     row whose column count does not fit the requested layout is not observed (fail closed).
+
+    Per-share values below 10 (zero, small profits or losses) are valid values, but a single digit
+    can also be a note reference or an OCR stray.  They are kept when the row prints exactly the
+    expected columns on a page without a note column; otherwise the value is read only when both
+    readings (kept and dropped) give the same column, else the row is not read.
     """
-    vals = _usable_values(values, unit)
+    if unit != "VND" and any(_small(v) for v in values):
+        interim = statement == "IS" and period_kind in (PERIOD_QUARTER, PERIOD_YEAR_TO_DATE)
+        expected = 4 if interim and layout not in ("QUARTER", "YTD") else 2
+        if len(values) == expected and not note_column:
+            return _select_column(values, statement=statement, period_kind=period_kind, unit=unit,
+                                  layout=layout, ytd_first=ytd_first, keep_small=True)
+        # Columns end with the comparative: a small token after [note reference, columns...] is a
+        # stray mark at the page edge, not a column value.
+        values = list(values)
+        while len(values) > expected + 1 and _small(values[-1]):
+            values = values[:-1]
+        if not any(_small(v) for v in values):
+            return _select_column(values, statement=statement, period_kind=period_kind, unit=unit,
+                                  layout=layout, ytd_first=ytd_first, keep_small=False)
+        kept = _select_column(values, statement=statement, period_kind=period_kind, unit=unit,
+                              layout=layout, ytd_first=ytd_first, keep_small=True)
+        dropped = _select_column(values, statement=statement, period_kind=period_kind, unit=unit,
+                                 layout=layout, ytd_first=ytd_first, keep_small=False)
+        return kept if kept == dropped else None
+    return _select_column(values, statement=statement, period_kind=period_kind, unit=unit,
+                          layout=layout, ytd_first=ytd_first, keep_small=False)
+
+
+def _select_column(values: Sequence[Any], *, statement: str, period_kind: str, unit: str,
+                   layout: str, ytd_first: bool | None, keep_small: bool) -> Any | None:
+    vals = list(values) if keep_small else _usable_values(values, unit)
     numbers = [v for v in vals if v != PRINTED_DASH]
     if len(numbers) in (2, 4) and len(vals) > len(numbers) and (
             len(numbers) == 4 or period_kind != PERIOD_QUARTER and statement != "IS"
@@ -602,6 +673,12 @@ def observe_statement_field(pages: Mapping[int, str], *, field_name: str, period
                          statement_pages=statement_pages)
 
 
+def _prints_note_column(text: str) -> bool:
+    """Whether the statement table prints a note-reference column ("Thuyết minh" / "TM")."""
+    head = fold(" ".join(str(text).splitlines()[:40]))
+    return bool(re.search(r"\bthuyet minh\b|\btm\b", head))
+
+
 def _separate_statement_page(text: str) -> bool:
     return any(re.search(r"\brieng\b", fold(line)) for line in str(text).splitlines()[:8])
 
@@ -626,11 +703,14 @@ def _observe_spec(pages, spec, *, field_name, period_kind, statement_pages):
             # Continuation pages of an interim income statement keep the first page's column order.
             prior = sorted(p for p in candidates if p < row.page and p >= row.page - 2)
             ytd_first = next((y for p in reversed(prior) if (y := interim_ytd_first(pages[p])) is not None), None)
+        note_column = _prints_note_column(pages[row.page])
         value = select_column(row.values, statement=spec.statement, period_kind=period_kind, unit=spec.unit,
-                              layout=interim_layout(pages[row.page]), ytd_first=ytd_first)
+                              layout=interim_layout(pages[row.page]), ytd_first=ytd_first,
+                              note_column=note_column)
         if value is None and row.rejoined is not None:
             value = select_column(row.rejoined, statement=spec.statement, period_kind=period_kind, unit=spec.unit,
-                                  layout=interim_layout(pages[row.page]), ytd_first=ytd_first)
+                                  layout=interim_layout(pages[row.page]), ytd_first=ytd_first,
+                                  note_column=note_column)
         if value is None:
             continue
         if value == PRINTED_DASH:

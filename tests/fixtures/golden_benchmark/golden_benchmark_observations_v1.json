@@ -767,7 +767,7 @@
   "contract": "statement_line_observations/v1",
   "name": "statement_line_observations",
   "page_text": "positioned TSV OCR (official_financial_ocr_table_evidence contract) else native text",
-  "source_identity": "7bcb7d6c913b3f54a992e6aa714039750818ae427f26bf8b0d632b9372f18e73"
+  "source_identity": "e65909d759a62730084be36993b9a3d70181cc9be815cd7589a6577e6fb28bb0"
  },
  "observations": {
   "EVF|9M/2026|basic_eps": {
