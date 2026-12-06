@@ -281,6 +281,13 @@ def anchor_in(text: str, anchor: str, *, min_ratio: float = 0.8) -> bool:
     if len(anchor) >= 12 and anchor.replace(" ", "") in text.replace(" ", ""):
         return True  # OCR ran the label's words together ("Loinhuansauthue")
     from difflib import SequenceMatcher
+    if len(anchor) >= 16:
+        # Words run together AND one letter misread ("Laico ban trén cé phiếu"): a near-literal match
+        # of the whole unspaced label, anchored on its first letters.
+        packed, target = re.sub(r"[^a-z0-9]", "", text), anchor.replace(" ", "")
+        for k in (m.start() for m in re.finditer(re.escape(target[:3]), packed)):
+            if SequenceMatcher(None, packed[k:k + len(target)], target).ratio() >= 0.88:
+                return True
     words, target = text.split(), anchor.split()
     n = len(target)
 
@@ -485,9 +492,10 @@ def interim_layout(page_text: str) -> str:
     return "QUARTER" if quarter else ("YTD" if ytd else "UNKNOWN")
 
 
-# Revenue and income lines are non-negative in every quarter, so their year-to-date can never be
-# smaller than the last quarter.  Profit and cash lines carry no such bound (earlier quarters can
-# be losses), so they only decide the order when no revenue/income line does.
+# Gross revenue and income lines are normally non-negative in every quarter, so their year-to-date
+# is not smaller than the last quarter.  Profit and cash lines carry no such bound (earlier quarters
+# can be losses) and never decide the order.  Because the revenue bound is not absolute either, the
+# printed header outranks it: they must agree, and either alone decides only when the other is silent.
 _MONOTONE_LABEL = re.compile(r"\bdoanh thu\b|\bthu nhap\b")
 _QUARTER_WORD = re.compile(r"\bquy\b|\bquarter\b")
 _YTD_WORD = re.compile(r"\bluy ke\b|\btu dau nam\b|\b(?:6|9|sau|chin) thang\b")
@@ -509,13 +517,12 @@ def _header_ytd_first(page_text: str) -> bool | None:
 def interim_ytd_first(page_text: str) -> bool | None:
     """Whether a four-column interim income statement prints year-to-date before the quarter.
 
-    Read from the page itself.  Rows with four positive values vote: year-to-date >= quarter in
-    both the current and the comparative pair.  Revenue/income rows decide when present (they are
-    non-negative every quarter); other rows only when no such row exists.  The votes used must be
-    unanimous and must agree with a printed header naming both column groups; otherwise ``None``
-    (the column is ambiguous and the row is not read).
+    Read from the page itself: a printed header naming both column groups, and revenue/income rows
+    with four positive values (year-to-date >= quarter in both the current and comparative pair).
+    Row votes must be unanimous and agree with the header; otherwise ``None`` (the column is
+    ambiguous and the row is not read).
     """
-    strong, weak = set(), set()
+    strong = set()
     for line in str(page_text).splitlines():
         tokens = line.split()
         last_alpha = max((k for k, t in enumerate(tokens) if _is_word(t)), default=-1)
@@ -529,8 +536,9 @@ def interim_ytd_first(page_text: str) -> bool | None:
         else:
             continue
         label = fold(" ".join(tokens[:last_alpha + 1]))
-        (strong if _MONOTONE_LABEL.search(label) else weak).add(vote)
-    rows = strong or weak
+        if _MONOTONE_LABEL.search(label):
+            strong.add(vote)
+    rows = strong
     if len(rows) > 1:
         return None
     row_vote = next(iter(rows), None)
@@ -560,7 +568,8 @@ def select_column(values: Sequence[Any], *, statement: str, period_kind: str, un
     """
     if unit != "VND" and any(_small(v) for v in values):
         interim = statement == "IS" and period_kind in (PERIOD_QUARTER, PERIOD_YEAR_TO_DATE)
-        expected = 4 if interim and layout not in ("QUARTER", "YTD") else 2
+        expected = (3 if period_kind == PERIOD_RESTATED_ANNUAL
+                    else 4 if interim and layout not in ("QUARTER", "YTD") else 2)
         if len(values) == expected and not note_column:
             return _select_column(values, statement=statement, period_kind=period_kind, unit=unit,
                                   layout=layout, ytd_first=ytd_first, keep_small=True)
@@ -652,6 +661,27 @@ def _prints_nci(pages: Mapping[int, str], page_numbers: Sequence[int]) -> bool:
                for folded in (fold(line),) for a in _NCI_ANCHORS)
 
 
+_NET_AFTER_NCI = LineSpec("IS", (), ("loi nhuan thuan trong nam", "loi nhuan thuan trong ky"))
+
+
+def _follows_nci_deduction(pages, row) -> bool:
+    lines = [l for l in str(pages[row.page]).splitlines() if l.strip()]
+    for k, line in enumerate(lines):
+        if line == row.line:
+            previous = fold(" ".join(lines[max(0, k - 2):k]))
+            return any(anchor_in(previous, a) for a in _NCI_ANCHORS)
+    return False
+
+
+def _observe_after_nci_deduction(pages, *, field_name, period_kind, statement_pages):
+    """The net-profit row printed directly after the non-controlling deduction row, or ``None``."""
+    observed = _observe_spec(pages, _NET_AFTER_NCI, field_name=field_name, period_kind=period_kind,
+                             statement_pages=statement_pages, row_filter=_follows_nci_deduction)
+    if observed is not None:
+        observed.notes.append("NET_PROFIT_AFTER_NCI_DEDUCTION")
+    return observed
+
+
 def _observe_owner_share(pages, *, field_name, period_kind, family, statement_pages):
     total_field, statement = _OWNER_SHARE_OF[field_name]
     spec = LINE_SPECS.get(family or "", {}).get(field_name)
@@ -660,6 +690,11 @@ def _observe_owner_share(pages, *, field_name, period_kind, family, statement_pa
                                statement_pages=statement_pages)
         if direct is not None:
             return direct
+    if field_name == "npat_parent" and family == FORM_CREDIT_INSTITUTION:
+        after_nci = _observe_after_nci_deduction(pages, field_name=field_name, period_kind=period_kind,
+                                                 statement_pages=statement_pages)
+        if after_nci is not None:
+            return after_nci
     total = observe_statement_field(pages, field_name=total_field, period_kind=period_kind, family=family,
                                     statement_pages=statement_pages)
     if total is None:
@@ -750,9 +785,11 @@ def _separate_statement_page(text: str) -> bool:
     return any(re.search(r"\brieng\b", fold(line)) for line in str(text).splitlines()[:8])
 
 
-def _observe_spec(pages, spec, *, field_name, period_kind, statement_pages):
+def _observe_spec(pages, spec, *, field_name, period_kind, statement_pages, row_filter=None):
     candidates = list(statement_pages.get(spec.statement, []))
     rows = find_rows(pages, candidates, spec)
+    if row_filter is not None:
+        rows = [r for r in rows if row_filter(pages, r)]
     # A literal label match outranks an OCR-tolerant one (a detail line that only resembles it).
     rows = [r for r in rows if r.exact] + [r for r in rows if not r.exact]
     # Separate ("riêng") statements printed beside the consolidated ones are a different reporting

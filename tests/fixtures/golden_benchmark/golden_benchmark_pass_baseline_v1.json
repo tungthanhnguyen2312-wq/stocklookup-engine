@@ -1,6 +1,6 @@
 {
  "benchmark_sha256": "c67d5aaecb10a34b774f7cbab360e9c0f13a2feb6904db1b7000ba52e6dcd941",
- "engine_source_identity": "80d15e2afa8de24d66f245ad57957c5dd6b14bcbc8b781208991d5d1632f33be",
+ "engine_source_identity": "063f6559c333853f4634bd38da5928949f26c7ce6faada8c69ef476a1184cafc",
  "pass_record_ids": [
   "EVF|9M/2026|basic_eps",
   "EVF|9M/2026|cash_dividend_per_share",
@@ -239,11 +239,13 @@
   "VCB|9M/2026|npat",
   "VCB|9M/2026|npat_parent",
   "VCB|9M/2026|total_operating_income",
+  "VCB|FY2025_RESTATED_KTNN|basic_eps",
   "VCB|FY2025_RESTATED_KTNN|cfo",
   "VCB|FY2025_RESTATED_KTNN|equity_parent",
   "VCB|FY2025_RESTATED_KTNN|net_interest_income",
   "VCB|FY2025_RESTATED_KTNN|non_controlling_interest",
   "VCB|FY2025_RESTATED_KTNN|npat",
+  "VCB|FY2025_RESTATED_KTNN|npat_parent",
   "VCB|FY2025_RESTATED_KTNN|total_equity",
   "VCB|FY2025_RESTATED_KTNN|total_operating_income",
   "VCB|FY2025|accounting_circular",

@@ -67,13 +67,13 @@ and the engine source identity:
 
 | | Records |
 |---|---:|
-| PASS | 274 |
-| FAIL_MISSING | 37 |
+| PASS | 276 |
+| FAIL_MISSING | 35 |
 | FAIL_VALUE | 0 |
 | FAIL_FABRICATED | 0 |
 
 Every emitted value is correct: the engine fails closed. CI pins no wrong/fabricated value and no
-regression of the 274 PASS records (`golden_benchmark_pass_baseline_v1.json`).
+regression of the 276 PASS records (`golden_benchmark_pass_baseline_v1.json`).
 
 ## Open items (Phase 2 exit = 311/311)
 
@@ -96,7 +96,7 @@ regression of the 274 PASS records (`golden_benchmark_pass_baseline_v1.json`).
    wrong-value paths (damaged header scale word, split amount) that are now fixed; both caches give
    0 FAIL_VALUE / 0 FAIL_FABRICATED.
 4. **Remaining statement rows (POW Q3/9M, HPG 9M, NVL Q3 balance-sheet rows, PAN Q3 parent equity in a
-   note, VCB restated EPS/parent profit)**: OCR row loss or values printed only in notes.
+   note, VCB restated rows now read: 3-column restatement EPS, parent profit after the NCI deduction row)**: OCR row loss or values printed only in notes.
 5. **PRINTED_DASH**: treasury-share dashes are a zero balance (`NULL_OR_ZERO_WITH_DASH_PROVENANCE`);
    POW diluted EPS dash must be null. The engine emits `value: null` with `PRINTED_DASH` provenance,
    which satisfies both; the v1 convention text ("must not emit a number") is consistent with it.

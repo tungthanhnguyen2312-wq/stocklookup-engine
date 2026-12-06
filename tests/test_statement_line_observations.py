@@ -465,3 +465,37 @@ def test_eps_note_restatement_subtable_and_lost_columns_are_not_read():
                          "Lãi cơ bản trên cổ phiếu (đồng) 924 949\n")
     assert S.observe_statement_field(restated, field_name="basic_eps", period_kind=S.PERIOD_YEAR_TO_DATE,
                                      family=S.FORM_CREDIT_INSTITUTION, statement_pages={}) is None
+
+
+def test_profit_rows_alone_never_decide_the_interim_column_order():
+    page = _interim_page("Chỉ tiêu", [("Lợi nhuận sau thuế", ["900.000", "800.000", "300.000", "200.000"])])
+    assert S.interim_ytd_first(page) is None
+    # A negative revenue line (e.g. net of returns in a loss quarter) does not vote either.
+    page = _interim_page("Chỉ tiêu", [("Doanh thu thuần", ["(5.000)", "4.000.000", "14.000.000", "12.000.000"])])
+    assert S.interim_ytd_first(page) is None
+
+
+def test_restated_three_column_eps_keeps_a_small_printed_difference():
+    restated = dict(statement="IS", period_kind=S.PERIOD_RESTATED_ANNUAL, unit="VND_PER_SHARE")
+    assert S.select_column([3_858, 3_854, 4], note_column=False, **restated) == 3_858
+    assert S.select_column([3_858, 3_854, 5], note_column=False, **restated) is None  # does not reconcile
+
+
+def test_run_together_label_with_one_misread_letter_matches_only_the_same_label():
+    assert S.anchor_in(S.fold("XV _Laico ban trén cé phiếu (VND)"), "lai co ban tren co phieu")
+    assert not S.anchor_in(S.fold("Laisuy giảm trén cổ phiếu"), "lai co ban tren co phieu")
+
+
+def test_credit_institution_parent_profit_is_the_net_row_after_the_nci_deduction():
+    page = ("BÁO CÁO KẾT QUẢ HOẠT ĐỘNG HỢP NHẤT\nĐơn vị: Triệu VND\n"
+            "XIII LỢI NHUẬN SAU THUẾ 35.231.688 35.197.940\n"
+            "XIV Lợi ích của cổ đông thiểu số (20.277) (20.277)\n"
+            "XVI Lợi nhuận thuần trong năm 35.211.411 35.177.663\n")
+    obs = S.observe_statement_field({3: page}, field_name="npat_parent", period_kind=S.PERIOD_ANNUAL,
+                                    family=S.FORM_CREDIT_INSTITUTION, statement_pages={"IS": [3]})
+    assert (obs.value, obs.notes) == ("35211411000000", ["NET_PROFIT_AFTER_NCI_DEDUCTION"])
+    # Without the deduction row directly above, the net row is not taken as the parent's share.
+    moved = page.replace("XIV Lợi ích của cổ đông thiểu số (20.277) (20.277)\n", "") + "Ghi chú thiểu số\n"
+    obs = S.observe_statement_field({3: moved}, field_name="npat_parent", period_kind=S.PERIOD_ANNUAL,
+                                    family=S.FORM_CREDIT_INSTITUTION, statement_pages={"IS": [3]})
+    assert obs is None or "NET_PROFIT_AFTER_NCI_DEDUCTION" not in obs.notes

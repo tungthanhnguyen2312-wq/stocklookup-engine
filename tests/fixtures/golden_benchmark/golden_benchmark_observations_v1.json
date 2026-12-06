@@ -17,6 +17,7 @@
     ],
     "CF": [
      12,
+     5,
      7,
      13,
      2
@@ -54,11 +55,13 @@
      12,
      13,
      5,
+     44,
      2,
      6
     ],
     "IS": [
      11,
+     42,
      5,
      20,
      38,
@@ -128,6 +131,7 @@
      5,
      7,
      21,
+     23,
      27,
      51,
      8
@@ -136,6 +140,7 @@
      14,
      15,
      5,
+     8,
      21
     ],
     "IS": [
@@ -203,6 +208,7 @@
      2,
      5,
      20,
+     22,
      26,
      27
     ],
@@ -271,10 +277,10 @@
      38,
      81,
      2,
+     5,
      26,
      31,
      34,
-     5,
      6,
      30
     ],
@@ -283,6 +289,7 @@
      14,
      33,
      5,
+     7,
      2,
      6
     ],
@@ -466,6 +473,7 @@
      18,
      21,
      7,
+     16,
      17,
      20
     ],
@@ -500,7 +508,8 @@
      6,
      4,
      14,
-     15
+     15,
+     21
     ],
     "CF": [
      10,
@@ -571,6 +580,7 @@
      9,
      32,
      39,
+     30,
      42,
      43,
      56,
@@ -674,7 +684,8 @@
      14,
      5,
      7,
-     2
+     2,
+     6
     ],
     "IS": [
      11,
@@ -767,7 +778,7 @@
   "contract": "statement_line_observations/v1",
   "name": "statement_line_observations",
   "page_text": "positioned TSV OCR (official_financial_ocr_table_evidence contract) else native text",
-  "source_identity": "80d15e2afa8de24d66f245ad57957c5dd6b14bcbc8b781208991d5d1632f33be"
+  "source_identity": "063f6559c333853f4634bd38da5928949f26c7ce6faada8c69ef476a1184cafc"
  },
  "observations": {
   "EVF|9M/2026|basic_eps": {
@@ -2031,6 +2042,13 @@
    "source_file_sha256": "13caf1e063f5f3b551a793646833a9598a99a67aec439ab69c3ed6d2b2b4ba3a",
    "value": "33032144000000"
   },
+  "VCB|FY2025_RESTATED_KTNN|basic_eps": {
+   "evidence": "XV _Laico ban trén cé phiếu (VND) 3.858 3.854 4",
+   "page": 12,
+   "provenance": "PRINTED",
+   "source_file_sha256": "357d40970068e83e2c4e8b895a0c3824607b447780ff0505fc1b84bcf0feb204",
+   "value": "3858"
+  },
   "VCB|FY2025_RESTATED_KTNN|net_interest_income": {
    "evidence": "I Thu nhập lãi thuan 58.777.199 58.771.410 5.789",
    "page": 12,
@@ -2051,6 +2069,13 @@
    "provenance": "PRINTED",
    "source_file_sha256": "357d40970068e83e2c4e8b895a0c3824607b447780ff0505fc1b84bcf0feb204",
    "value": "35231688000000"
+  },
+  "VCB|FY2025_RESTATED_KTNN|npat_parent": {
+   "evidence": "XVI — Lợi nhuận thuần trong nam 35.²11.411 35.177.663 33.748",
+   "page": 12,
+   "provenance": "PRINTED",
+   "source_file_sha256": "357d40970068e83e2c4e8b895a0c3824607b447780ff0505fc1b84bcf0feb204",
+   "value": "35211411000000"
   },
   "VCB|FY2025_RESTATED_KTNN|total_equity": {
    "evidence": "TONG VON CHU SO HUU 14 253.761.146 224.587.750",
