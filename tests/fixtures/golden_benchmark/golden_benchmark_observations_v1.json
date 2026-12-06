@@ -262,39 +262,54 @@
    "statement_pages": {
     "BS": [
      9,
-     5,
-     8,
      10,
+     8,
      11,
+     24,
+     27,
      37,
+     38,
      81,
+     2,
+     26,
+     31,
+     34,
+     5,
      6,
+     30
+    ],
+    "CF": [
+     13,
+     14,
+     33,
+     5,
+     2,
+     6
+    ],
+    "IS": [
+     12,
+     35,
+     77,
+     85,
+     2,
+     5,
      24,
      26,
      27,
-     30,
-     31,
-     34,
-     76
-    ],
-    "CF": [],
-    "IS": [
-     12,
-     5,
-     77,
-     2,
-     24,
-     26,
+     29,
      33,
-     36,
      37,
-     73
+     73,
+     6,
+     23,
+     25,
+     30,
+     36
     ],
     "OFF_BS": [
      26,
      27,
-     31,
-     76
+     31
     ]
    }
   },
@@ -1365,6 +1380,17 @@
    "source_file_sha256": "bda9bbefd267912493ac3c08d7e4bfe099b7dcba007cbf121852ec7d45ee82c0",
    "value": "2988780736353"
   },
+  "NVL|FY2025|accounting_circular": {
+   "evidence": "p19: Il. CHUAN MUC VA CHE BO Ki TOÁN CHU YEU AP DUNG",
+   "page": 19,
+   "provenance": "PRINTED",
+   "source_file_sha256": "8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353",
+   "value": [
+    "TT 200/2014/TT-BTC",
+    "TT 53/2016/TT-BTC",
+    "TT 202/2014/TT-BTC"
+   ]
+  },
   "NVL|FY2025|basic_eps": {
    "evidence": "21, Lai cơ ban trén cé phiéu 70 — vũ.ī3 867 (3.229) DO",
    "page": 12,
@@ -1379,12 +1405,26 @@
    "source_file_sha256": "8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353",
    "value": "867"
   },
+  "NVL|FY2025|issued_shares": {
+   "evidence": "p76: Số lượng cé phiéu da ban ra cong ching 2.232.018.549 1.950,104.538",
+   "page": 76,
+   "provenance": "PRINTED",
+   "source_file_sha256": "8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353",
+   "value": "2232018549"
+  },
   "NVL|FY2025|net_revenue": {
    "evidence": "3. Doanh thu thuan về ban hang va cung cấp dich vu 10 VII3 6.965.748.286.065 9.073.375.473.961",
    "page": 12,
    "provenance": "PRINTED",
    "source_file_sha256": "8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353",
    "value": "6965748286065"
+  },
+  "NVL|FY2025|non_controlling_interest": {
+   "evidence": "4. Loi ich cổ déng khéng kiém soat 429 13.553.829.162.892 9.457.²58.311.909",
+   "page": 11,
+   "provenance": "PRINTED",
+   "source_file_sha256": "8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353",
+   "value": "13553829162892"
   },
   "NVL|FY2025|npat": {
    "evidence": "18. Loi nhuận sau thué thu nhập doanh nghiệp 60 1.861.407.508.²11 (4.394.64².²03.703)",
@@ -1399,6 +1439,20 @@
    "provenance": "PRINTED",
    "source_file_sha256": "8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353",
    "value": "1743741158759"
+  },
+  "NVL|FY2025|outstanding_shares": {
+   "evidence": "p76: Số luong cé phiéu dang lưư hanh 2.232.018.549 1.950. 104.538",
+   "page": 76,
+   "provenance": "PRINTED",
+   "source_file_sha256": "8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353",
+   "value": "2232018549"
+  },
+  "NVL|FY2025|total_equity": {
+   "evidence": "minh } / D. VON CHU SO HỮU 400 58.892.990.375.863 47.291.024.358.614",
+   "page": 11,
+   "provenance": "PRINTED",
+   "source_file_sha256": "8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353",
+   "value": "58892990375863"
   },
   "NVL|Q3/2026|accounting_circular": {
    "evidence": "p29: 2.35 Thay déi trong cac chinh sach kế toan va thuyét minh",
