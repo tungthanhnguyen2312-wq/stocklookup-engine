@@ -50,6 +50,8 @@ The existing extraction path produced **0 of 311** observations on these filings
 | OCR-tolerant match outranked the literal row (`thực nộp` vs `tiền thuần`) | literal matches first |
 | separate (`riêng`) statements beside consolidated ones | never read when the document prints the consolidated statement |
 | restated prior year (`FY2025_RESTATED_KTNN`) | restated comparative balance (BS) or restated column of a `[restated, published, difference]` table, read only on a page that declares `trình bày lại` and only when the difference reconciles |
+| per-share values below 10 (zero, small profit/loss) dropped as noise, shifting columns to the comparative or note reference | kept when the row prints exactly the expected columns on a page without a note column; otherwise read only when kept and dropped readings agree; a trailing stray after [note, columns] dropped by position |
+| interim quarter/YTD order inferred from any all-positive row (a profit row after loss quarters inverts it) | revenue/income rows decide (non-negative every quarter), votes must be unanimous and agree with a printed header naming both column groups; otherwise not read |
 
 Note fields (`statement_note_observations.py`, Antigravity under this lane, reviewed and integrated by
 the HL): share counts with wrapped labels and OCR share wording; cash dividend per share excluding par,
@@ -79,6 +81,11 @@ regression of the 273 PASS records (`golden_benchmark_pass_baseline_v1.json`).
    around.** Expected values are heterogeneous free text (single form code, code lists, statement title
    plus date, issuer name) that no generic rule can reproduce from the page; the comparator needs a
    normalized form-family value or a documented match rule in a v2 benchmark.
+   v1 already separates the derived category; the mix is in `value_as_printed` (single code, code lists,
+   code + statement title, cover title + issuer). Draft v2 proposal (not applied, Owner approval needed):
+   `printed_form_identifier` (primary-statement code only), `normalized_form_code` (e.g. `B01-DN/HN`,
+   `B02a/TCTD-HN`), `reporting_form_family` derived from it; 16 record ids preserved 1:1, no other record
+   touched. EVF FY2025 cites the cover page (no form code printed) and needs a source re-check.
 2. **NVL FY2025**: full-page OCR (the native text layer is column-major) recovered 5 of 6 records; the
    operating cash flow row remains open.
 3. **OCR-damaged per-share rows (9 records)**: EPS cells unreadable at 240 dpi (PAN, POW, EVF diluted EPS
