@@ -18,6 +18,17 @@ SESSION = "2026-12-04"
 PREV_SESSION = "2026-12-03"
 
 
+
+def _materialize(**kwargs):
+    """Inject the composition-root dependencies the Daily tail and the CLI inject."""
+    import release_session_contract
+    import canonical_dashboard_runtime_release as cdrr
+
+    kwargs.setdefault("resolve_release_session", release_session_contract.resolve_release_session)
+    kwargs.setdefault("materialize_runtime",
+                      lambda *a, **k: cdrr.materialize_release_ready_runtime(*a, **k))
+    return pos.materialize_private_owner_surface(**kwargs)
+
 def _make_runtime_fixture(
     tmp_path: Path,
     *,
@@ -283,7 +294,7 @@ def test_materialize_private_owner_surface_local_rights_and_exact_session(tmp_pa
     runtime, web, output, op_dir = _make_runtime_fixture(tmp_path)
     web_before = {p.relative_to(web).as_posix(): p.read_bytes() for p in web.rglob("*") if p.is_file()}
 
-    result = pos.materialize_private_owner_surface(
+    result = _materialize(
         session=SESSION,
         runtime_root=runtime,
         web_dir=web,
@@ -363,7 +374,7 @@ def test_materialize_private_owner_surface_local_rights_and_exact_session(tmp_pa
 def test_session_mismatch_and_git_target_refuse_fail_closed(tmp_path):
     runtime, web, output, op_dir = _make_runtime_fixture(tmp_path, cockpit_session="2026-12-03")
     with pytest.raises(pos.PrivateOwnerSurfaceError, match="RUNTIME_NOT_SESSION_EXACT"):
-        pos.materialize_private_owner_surface(
+        _materialize(
             session=SESSION,
             runtime_root=runtime,
             web_dir=web,
@@ -377,7 +388,7 @@ def test_session_mismatch_and_git_target_refuse_fail_closed(tmp_path):
     git_target = tmp_path / "some-git-repo"
     (git_target / ".git").mkdir(parents=True)
     with pytest.raises(pos.PrivateOwnerSurfaceError, match="PRIVATE_SURFACE_TARGET_MUST_NOT_BE_GIT_CHECKOUT"):
-        pos.materialize_private_owner_surface(
+        _materialize(
             session=SESSION,
             runtime_root=runtime,
             web_dir=web,
@@ -389,7 +400,7 @@ def test_session_mismatch_and_git_target_refuse_fail_closed(tmp_path):
 
 def test_verify_private_surface_flags_stale_session_and_non_local_surface(tmp_path):
     runtime, web, output, op_dir = _make_runtime_fixture(tmp_path)
-    pos.materialize_private_owner_surface(
+    _materialize(
         session=SESSION,
         runtime_root=runtime,
         web_dir=web,
@@ -413,7 +424,7 @@ def test_verify_private_surface_flags_stale_session_and_non_local_surface(tmp_pa
 def test_portfolio_not_supplied_keeps_owner_focus_separate_from_holdings(tmp_path):
     runtime, web, output, op_dir = _make_runtime_fixture(tmp_path)
     empty_portfolio = tmp_path / "empty-portfolio"
-    result = pos.materialize_private_owner_surface(
+    result = _materialize(
         session=SESSION,
         runtime_root=runtime,
         web_dir=web,
@@ -447,7 +458,7 @@ def test_ensure_runtime_invokes_canonical_release_when_runtime_stale(monkeypatch
     import canonical_dashboard_runtime_release as cdrr
     monkeypatch.setattr(cdrr, "materialize_release_ready_runtime", fake_materialize)
 
-    result = pos.materialize_private_owner_surface(
+    result = _materialize(
         session=SESSION,
         runtime_root=runtime,
         web_dir=web,
@@ -464,7 +475,7 @@ def test_ensure_runtime_invokes_canonical_release_when_runtime_stale(monkeypatch
 
 def test_open_private_dashboard_check_only_and_loopback_server(tmp_path):
     runtime, web, output, op_dir = _make_runtime_fixture(tmp_path)
-    pos.materialize_private_owner_surface(
+    _materialize(
         session=SESSION,
         runtime_root=runtime,
         web_dir=web,

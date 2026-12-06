@@ -26,6 +26,26 @@ if str(PRODUCER_ROOT) not in sys.path:
 from stocklookup_core.decision import private_owner_surface as pos
 
 
+def composition_dependencies() -> dict[str, Any]:
+    """Root-module dependencies injected into the core private surface (composition root)."""
+    import release_session_contract
+
+    def materialize_runtime(*args: Any, **kwargs: Any) -> Any:
+        from canonical_dashboard_runtime_release import materialize_release_ready_runtime
+        return materialize_release_ready_runtime(*args, **kwargs)
+
+    try:
+        from runtime_paths import workspace_profile
+        profile = workspace_profile()
+    except Exception:  # noqa: BLE001 -- no qualified profile: fall back to the runtime sibling
+        profile = None
+    return {
+        "resolve_release_session": release_session_contract.resolve_release_session,
+        "materialize_runtime": materialize_runtime,
+        "workspace_profile": profile,
+    }
+
+
 class _QuietLoopbackHandler(http.server.SimpleHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
         return
@@ -107,7 +127,9 @@ def main(argv: list[str] | None = None) -> int:
         if os.environ.get("STOCK_LOOKUP_RUNTIME_ROOT")
         else None
     )
-    surface_dir = args.dir.resolve() if args.dir else pos.default_private_surface_root(runtime_root=runtime_root)
+    deps = composition_dependencies()
+    surface_dir = args.dir.resolve() if args.dir else pos.default_private_surface_root(
+        runtime_root=runtime_root, profile=deps["workspace_profile"])
 
     if args.refresh:
         if not args.session:
@@ -126,6 +148,7 @@ def main(argv: list[str] | None = None) -> int:
             explicit_held_tickers=held,
             ensure_runtime=not args.no_ensure_runtime,
             run_dashboard_tools=not args.no_dashboard_tools,
+            **deps,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         if args.check_only:

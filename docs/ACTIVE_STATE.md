@@ -32,6 +32,10 @@ v3 view ([details](internal/PHASE0C_FEEDBACK_PUBLICATION_20261205.md)).
 Phase 0-D: per-session valuation-context copies hardlink the identical primary (~1.1 GB less;
 [details](internal/PHASE0D_VALUATION_CONTEXT_DEDUP_20261205.md)). Phase 0 is LIVE_ACCEPTED only on
 the next Owner Daily. Program: [note](internal/PROGRAM_20261205_PHASES.md).
+Phase 1-B: after every Owner Daily (CORE_AI included) the parent refreshes a LOCAL private Dashboard
+for the exact session from produced artifacts (fail-soft, no git/network; open with
+`tools/open_private_dashboard.py`; [contract](private_owner_surface_contract.md),
+[details](internal/PHASE1B_PRIVATE_DASHBOARD_20261205.md)). LIVE_ACCEPTED only on the next Owner Daily.
 
 
 2 December: CORE_AI Daily PASS at #317/`4e20c640`; private handoff remote-verified,

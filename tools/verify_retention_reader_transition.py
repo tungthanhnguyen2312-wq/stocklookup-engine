@@ -337,6 +337,16 @@ def _phase0c_feedback_publication_spec(root: Path) -> dict | None:
     return spec
 
 
+def _standard_successor_live_bytes(root: Path, relative: str, live: bytes) -> bytes:
+    """Live bytes as of the newest historical corrective (identity here).
+
+    The test suite replaces this with the digest-verified standard-successor peel
+    (``tests/_capacity_receipt_chain.peel_standard_source``) so later standard capacity
+    successors need no bespoke block in this module.
+    """
+    return live
+
+
 def _phase0c_feedback_publication_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
     if relative not in PHASE0C_FEEDBACK_PUBLICATION_SOURCES:
         return active
@@ -3069,7 +3079,8 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     feedback_publication = _phase0c_feedback_publication_spec(root)
     if feedback_publication is not None:
         for relative in PHASE0C_FEEDBACK_PUBLICATION_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _standard_successor_live_bytes(
+                root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
             if hashlib.sha256(live).hexdigest() != feedback_publication["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("PHASE0C_FEEDBACK_PUBLICATION_SOURCE_TRANSITION_BINDING_INVALID")
             _phase0c_feedback_publication_prior_bytes(root, relative, live)

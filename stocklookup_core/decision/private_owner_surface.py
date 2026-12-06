@@ -7,7 +7,7 @@ Refreshes a local-only, session-exact private Dashboard directory after every Ow
    events, local/private relative valuation & own-history status)?
 
 Reuses existing artifacts and engines:
-- ``canonical_dashboard_runtime_release.materialize_release_ready_runtime``
+- ``canonical_dashboard_runtime_release.materialize_release_ready_runtime`` (injected by the caller)
 - ``dashboard-runtime`` artifacts (``screen_snapshot.csv``, ``market_breadth.csv``,
   ``dashboard_home_summary.json``, ``screener_master_projection.json``,
   ``current_decision_cockpit.json``, ``investment_decision_workspace.json``,
@@ -35,10 +35,9 @@ import tempfile
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
-from atomic_io import atomic_copy_file, atomic_write_file
-import release_session_contract
+from stocklookup_core.acquisition.artifact_io import atomic_copy_file, atomic_write_file
 from stocklookup_core.decision import workspace_public_read_model as wprm
 from stocklookup_core.evidence.artifact_stream import ObjectStream
 from stocklookup_core.valuation.provider_research_valuation import (
@@ -415,16 +414,17 @@ def _load_json(path: Path) -> dict[str, Any] | None:
     return data if isinstance(data, dict) else None
 
 
-def default_private_surface_root(*, runtime_root: Path | None = None) -> Path:
-    """Resolve the local-only output root outside Git (never inside market-dashboard)."""
+def default_private_surface_root(
+    *, runtime_root: Path | None = None, profile: Mapping[str, Any] | None = None,
+) -> Path:
+    """Resolve the local-only output root outside Git (never inside market-dashboard).
+
+    ``profile`` is the qualified workspace profile resolved by the composition root
+    (``runtime_paths.workspace_profile()``); this core module never imports runtime paths.
+    """
     configured = os.environ.get(OUTPUT_ROOT_ENV, "").strip()
     if configured:
         return Path(configured).expanduser().resolve()
-    try:
-        from runtime_paths import workspace_profile
-        profile = workspace_profile()
-    except Exception:
-        profile = None
     if profile:
         destination = profile["paths"]["logs"].parent / "private-dashboard"
         if destination.is_symlink() or destination.is_junction():
@@ -452,7 +452,9 @@ def _read_workspace_header(path: Path) -> dict[str, Any]:
     return header
 
 
-def _check_runtime_exact_session(runtime_root: Path, session: str) -> tuple[bool, list[str]]:
+def _check_runtime_exact_session(
+    runtime_root: Path, session: str, resolve_release_session: Callable[..., Any],
+) -> tuple[bool, list[str]]:
     """Verify whether dashboard-runtime already serves exact-session coherent artifacts."""
     reasons: list[str] = []
     required_session_files = [
@@ -463,7 +465,7 @@ def _check_runtime_exact_session(runtime_root: Path, session: str) -> tuple[bool
         missing = sorted({"screen_snapshot.csv", "market_breadth.csv", "analysis_latest.json"} - set(required_session_files))
         reasons.append("RUNTIME_SESSION_FILES_MISSING:" + ",".join(missing))
     else:
-        report = release_session_contract.resolve_release_session(runtime_root, required_session_files)
+        report = resolve_release_session(runtime_root, required_session_files)
         if not report.ready or report.session != session:
             detail = "|".join([*report.problems, *report.mismatch_lines()])
             reasons.append(
@@ -502,23 +504,19 @@ def _ensure_exact_session_runtime(
     *,
     producer_run_identity: str | None = None,
     ensure_runtime: bool = True,
+    resolve_release_session: Callable[..., Any],
+    materialize_runtime: Callable[..., Any] | None = None,
 ) -> str:
-    ok, reasons = _check_runtime_exact_session(runtime_root, session)
+    ok, reasons = _check_runtime_exact_session(runtime_root, session, resolve_release_session)
     if ok:
         return "REUSED_EXACT_SESSION_RUNTIME"
-    if not ensure_runtime or repo_root is None:
+    if not ensure_runtime or repo_root is None or materialize_runtime is None:
         raise PrivateOwnerSurfaceError("RUNTIME_NOT_SESSION_EXACT:" + ";".join(reasons))
-    from canonical_dashboard_runtime_release import (
-        CanonicalRuntimeReleaseError,
-        materialize_release_ready_runtime,
-    )
     try:
-        materialize_release_ready_runtime(
-            repo_root, runtime_root, session, producer_run_identity=producer_run_identity,
-        )
-    except CanonicalRuntimeReleaseError as exc:
+        materialize_runtime(repo_root, runtime_root, session, producer_run_identity=producer_run_identity)
+    except Exception as exc:  # noqa: BLE001 -- the injected governed boundary owns its error types
         raise PrivateOwnerSurfaceError(f"CANONICAL_RUNTIME_MATERIALIZATION_FAILED:{exc}") from exc
-    ok_after, reasons_after = _check_runtime_exact_session(runtime_root, session)
+    ok_after, reasons_after = _check_runtime_exact_session(runtime_root, session, resolve_release_session)
     if not ok_after:
         raise PrivateOwnerSurfaceError("RUNTIME_STILL_NOT_SESSION_EXACT:" + ";".join(reasons_after))
     return "MATERIALIZED_RELEASE_READY_RUNTIME"
@@ -1431,15 +1429,25 @@ def materialize_private_owner_surface(
     explicit_held_tickers: Sequence[str] | None = None,
     ensure_runtime: bool = True,
     run_dashboard_tools: bool = True,
+    resolve_release_session: Callable[..., Any],
+    materialize_runtime: Callable[..., Any] | None = None,
+    workspace_profile: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Materialize a complete, session-exact LOCAL private Dashboard surface on local disk."""
+    """Materialize a complete, session-exact LOCAL private Dashboard surface on local disk.
+
+    Composition-root dependencies are injected so this core module imports no root module:
+    ``resolve_release_session`` is ``release_session_contract.resolve_release_session``;
+    ``materialize_runtime`` is the governed ``materialize_release_ready_runtime`` boundary
+    (only used when the runtime is stale and ``ensure_runtime``); ``workspace_profile`` is
+    ``runtime_paths.workspace_profile()`` for the default output root.
+    """
     started = time.monotonic()
     if not isinstance(session, str) or not SESSION_RE.fullmatch(session):
         raise PrivateOwnerSurfaceError(f"INVALID_SESSION:{session!r}")
 
     runtime_root = Path(runtime_root).resolve()
     web_dir = Path(web_dir).resolve()
-    destination = Path(output_dir).resolve() if output_dir is not None else default_private_surface_root(runtime_root=runtime_root)
+    destination = Path(output_dir).resolve() if output_dir is not None else default_private_surface_root(runtime_root=runtime_root, profile=workspace_profile)
 
     # Guard: never overwrite the public Dashboard git checkout, and require app shell before work.
     if destination == web_dir or (destination / ".git").exists():
@@ -1453,6 +1461,8 @@ def materialize_private_owner_surface(
         session,
         producer_run_identity=producer_run_identity,
         ensure_runtime=ensure_runtime,
+        resolve_release_session=resolve_release_session,
+        materialize_runtime=materialize_runtime,
     )
 
     destination.mkdir(parents=True, exist_ok=True)

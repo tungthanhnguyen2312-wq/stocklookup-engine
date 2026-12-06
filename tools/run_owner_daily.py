@@ -1508,6 +1508,7 @@ def _refresh_private_owner_surface(
     if os.environ.get("STOCKLOOKUP_PRIVATE_OWNER_SURFACE", "1") == "0":
         return {"status": _NOT_REQUESTED, "session": session, "publication_surface": "LOCAL", "reason_code": "DISABLED"}
     try:
+        import release_session_contract
         from stocklookup_core.decision.private_owner_surface import materialize_private_owner_surface
         record = completion.get("record") if isinstance(completion.get("record"), Mapping) else {}
         source = completion.get("source")
@@ -1521,6 +1522,9 @@ def _refresh_private_owner_surface(
             operation_dir=Path(source) if source else None,
             producer_run_identity=record.get("daily_producer_run_identity"),
             expected_operation_identity=completion.get("operation_id"),
+            resolve_release_session=release_session_contract.resolve_release_session,
+            materialize_runtime=materialize_release_ready_runtime,
+            workspace_profile=workspace_profile(),
         )
     except Exception as exc:  # noqa: BLE001 -- private surface refresh never revises the Daily result
         return {

@@ -205,6 +205,8 @@ def _copy_boundary(tmp_path: Path) -> None:
         OBSERVER_RESIDENT_RELEASE_ARCHIVE, OBSERVER_RESIDENT_RELEASE_MANIFEST,
     )
     paths.update({OBSERVER_RESIDENT_RELEASE_MANIFEST, OBSERVER_RESIDENT_RELEASE_ARCHIVE})
+    from _capacity_receipt_chain import standard_successor_files
+    paths.update(standard_successor_files(ROOT))
     for relative in paths:
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)

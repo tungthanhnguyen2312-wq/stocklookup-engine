@@ -18,6 +18,7 @@ STANDARD_SUCCESSORS = (
     "phase0d_valuation_context_dedup_corrective",
     "phase1a1_lean_daily_corrective",
     "phase1c_financial_parse_cache_corrective",
+    "phase1b_private_surface_corrective",
 )
 
 
@@ -116,3 +117,17 @@ def install_standard_source_peel():
     peeled._standard_successor_peel = True
     peeled.__wrapped__ = original
     transition._phase0c_feedback_publication_prior_bytes = peeled
+    transition._standard_successor_live_bytes = peel_standard_source
+
+
+def standard_successor_files(root) -> set:
+    """Receipt and archived prior sources a copied boundary needs for the standard peel."""
+    from pathlib import Path
+    root = Path(root)
+    receipt = _receipt(root / "config/owner_daily_capacity_qualification.json") or {}
+    files = {"config/owner_daily_capacity_qualification.json"}
+    for name in STANDARD_SUCCESSORS:
+        archive = (receipt.get(name) or {}).get("source_archive")
+        if archive and (root / archive).is_dir():
+            files.update(p.relative_to(root).as_posix() for p in (root / archive).iterdir())
+    return files
