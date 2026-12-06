@@ -1351,7 +1351,7 @@
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
     "stocklookup_core/decision/private_owner_surface.py": "3b418d143cd9c97a84200060c0f1093a87ddb0026a3fb4b28240917231ab89c3",
     "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
-    "stocklookup_core/financial/statement_line_observations.py": "5e81f761d46f4e313674d552657395966ce9780ad12498e32aafbe36fa5a623f",
+    "stocklookup_core/financial/statement_line_observations.py": "bbdc30c3f2ad3ebe98af66e18c405eb74fdc7f593646975617f3a75bfb7779b7",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5"
   },
@@ -3856,7 +3856,7 @@
     "prior_source_sha256_lf": {},
     "active_source_sha256_lf": {},
     "added_source_sha256_lf": {
-      "stocklookup_core/financial/statement_line_observations.py": "5e81f761d46f4e313674d552657395966ce9780ad12498e32aafbe36fa5a623f",
+      "stocklookup_core/financial/statement_line_observations.py": "bbdc30c3f2ad3ebe98af66e18c405eb74fdc7f593646975617f3a75bfb7779b7",
       "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
       "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5"
     },

@@ -425,3 +425,22 @@ def test_interim_order_from_the_printed_header_when_no_row_decides():
     # No header and no deciding row: the quarter column is unknown, so nothing is read.
     assert S.interim_ytd_first(_interim_page("Chỉ tiêu", rows)) is None
     assert S.select_column([1, 2, 3, 4], ytd_first=None, note_column=False, **_QTR) is None
+
+
+# --- Robustness found by re-reading the retained filings at a different OCR resolution ---
+
+def test_damaged_scale_word_in_a_column_header_is_not_a_base_unit_declaration():
+    page = "BÁO CÁO KẾT QUẢ HOẠT ĐỘNG\nNăm 2025 Năm 2025 Chênh lệch\nea i VND mL VND Trigu VND\nThu nhập lãi thuần 58.777.199"
+    assert S.page_unit_scale(page) == 1_000_000
+    assert S.page_unit_scale("BÁO CÁO\nVND VND VND VND\nDoanh thu 1.000.000") == 1
+    # Conflicting scale words in one header line: no declaration.
+    assert S.page_unit_scale("BÁO CÁO\nTriệu VND Nghìn VND\nDoanh thu 1.000") is None
+
+
+def test_split_amount_with_a_leading_separator_is_read_only_rejoined():
+    page = ("BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH HỢP NHẤT\nĐơn vị: VND\n"
+            "17.1 Phần thuộc về các cổ đông của công ty mẹ 61 195,756,189,127 156,192,900,845 963,087 ,575,991 402,892,023,559\n")
+    spec = S.LineSpec("IS", ("61",), ("thuoc ve cac co dong",))
+    [row] = S.find_rows({1: page}, [1], spec)
+    assert row.values == [195_756_189_127, 156_192_900_845, 963_087_575_991, 402_892_023_559]
+    assert row.rejoined is None

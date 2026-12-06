@@ -246,6 +246,13 @@ def unit_scale_of_line(line: str) -> int | None:
     return scales.pop() if scales else 1
 
 
+# Scale words of a column header, OCR-tolerant in the one letter OCR most often damages
+# ("Trigu"/"Tri¢u" for "Triệu"); "ty dong" needs the currency word to tell it from other text.
+_HEADER_SCALE = re.compile(r"\btri\Su\b|\bnghin\b|\bngan\b|\bty (?:vnd|dong)\b")
+_HEADER_SCALE_PAIR = re.compile(r"\b(tri\Su|nghin|ngan|ty)\s+(?:vnd|dong)\b")
+_HEADER_SCALE_VALUE = {"tri": 1_000_000, "ngh": 1_000, "nga": 1_000, "ty": 1_000_000_000}
+
+
 def page_unit_scale(text: str) -> int | None:
     """Scale from an explicit unit declaration on the page; ``None`` if absent or conflicting.
 
@@ -254,16 +261,16 @@ def page_unit_scale(text: str) -> int | None:
     """
     scales = {s for line in str(text).splitlines() if (s := unit_scale_of_line(line)) is not None}
     if not scales and any((len(re.findall(r"\bvnd\b", folded)) >= 2 or re.fullmatch(r"\W*vnd\W*", folded))
-                          and not re.search(r"trieu|nghin|ngan|ty dong", folded)
+                          and not _HEADER_SCALE.search(folded)
                           for folded in (fold(line) for line in str(text).splitlines()[:15])):
         scales = {1}
     if not scales:
         # "Triệu VND Triệu VND": the scaled currency printed over every value column.  A header that
         # prints the currency over several columns with a single scale word in it is read the same way.
         for folded in (fold(line) for line in str(text).splitlines()[:15]):
-            pairs = re.findall(r"\b(trieu|nghin|ngan|ty)\s+(?:vnd|dong)\b", folded)
+            pairs = [_HEADER_SCALE_VALUE[w[:3]] for w in _HEADER_SCALE_PAIR.findall(folded)]
             if len(set(pairs)) == 1 and (len(pairs) >= 2 or len(re.findall(r"\bvnd\b", folded)) >= 3):
-                scales.add({"trieu": 1_000_000, "nghin": 1_000, "ngan": 1_000, "ty": 1_000_000_000}[pairs[0]])
+                scales.add(pairs[0])
     return scales.pop() if len(scales) == 1 else None
 
 
@@ -306,6 +313,9 @@ class RowMatch:
 
 
 _SPLIT_GROUP = (re.compile(r"(\d[.,])\s+(\d{3}(?:[.,]\d{3})*\)?)(?=\s|$)"), re.compile(r"(\d)\s+([.,]\d{3})"))
+
+
+_BROKEN_GROUP = re.compile(r"(?:^|\s)[.,]\d{3}(?:[.,]\d{3})*\)?(?=\s|$)")
 
 
 def _rejoined_values(tail: str) -> list[Any] | None:
@@ -437,9 +447,13 @@ def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineS
                 # Label-only rows: values are the amount tokens after the last alphabetic token.
                 tail = " ".join(tokens[last_alpha + 1:])
             values = _row_values(tail)
+            rejoined = _rejoined_values(tail)
+            if _BROKEN_GROUP.search(tail):
+                # A split amount ("963,087 ,575,991"): the raw columns are not values.
+                values, rejoined = (rejoined or []), None
             if values:
                 found.append(RowMatch(number, line, values, " ".join(parts), _damaged_after_first_value(tail),
-                                      exact, _rejoined_values(tail)))
+                                      exact, rejoined))
     return found
 
 
