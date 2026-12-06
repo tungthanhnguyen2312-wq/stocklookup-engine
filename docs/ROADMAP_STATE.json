@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 482,
+    "revision": 483,
     "history": [
       {
         "operation": "INIT",
@@ -13194,6 +13194,54 @@
         "agent": "Claude",
         "observed_head": "d1ac3464540c686644d32ba0fd98e7a4a5a507a5",
         "revision": 482
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "STOCKLOOKUP_PHASE2B_ENGINE_OBSERVATIONS_20261206",
+        "expected_revision": 482,
+        "coordinator_head": "476d05b888757257a696123580a69e567af72917",
+        "lane_head": "0347c3e656d9d70d946f9e2b65fe452808652e4a",
+        "before": {
+          "base_sha": "0347c3e656d9d70d946f9e2b65fe452808652e4a",
+          "allowed_paths": [
+            "tools/golden_benchmark_engine_runner.py",
+            "stocklookup_core/financial/golden_benchmark_observation.py",
+            "financial_statement_template_recognizer.py",
+            "official_financial_pdf_page_evidence.py",
+            "official_financial_structural_table.py",
+            "financial_statement_unit_resolution.py",
+            "tests/_golden_benchmark.py",
+            "tests/test_golden_benchmark.py",
+            "tests/test_golden_benchmark_engine_observations.py",
+            "tests/fixtures/golden_benchmark/",
+            "docs/internal/PHASE2B_ENGINE_OBSERVATIONS_20261206.md"
+          ],
+          "shared_paths": []
+        },
+        "after": {
+          "base_sha": "0347c3e656d9d70d946f9e2b65fe452808652e4a",
+          "allowed_paths": [
+            "tools/golden_benchmark_engine_runner.py",
+            "financial_statement_template_recognizer.py",
+            "official_financial_pdf_page_evidence.py",
+            "official_financial_structural_table.py",
+            "financial_statement_unit_resolution.py",
+            "tests/_golden_benchmark.py",
+            "tests/test_golden_benchmark.py",
+            "tests/test_golden_benchmark_engine_observations.py",
+            "tests/fixtures/golden_benchmark/",
+            "docs/internal/PHASE2B_ENGINE_OBSERVATIONS_20261206.md",
+            "stocklookup_core/financial/statement_line_observations.py",
+            "stocklookup_core/financial/statement_note_observations.py",
+            "tests/test_statement_line_observations.py",
+            "tests/test_statement_note_observations.py"
+          ],
+          "shared_paths": []
+        },
+        "owner_note": "Phase 2-B: generic statement line/note observation modules",
+        "agent": "Claude",
+        "observed_head": "476d05b888757257a696123580a69e567af72917",
+        "revision": 483
       }
     ],
     "lanes": [
@@ -24913,7 +24961,6 @@
         "mode": "IMPLEMENTATION",
         "allowed_paths": [
           "tools/golden_benchmark_engine_runner.py",
-          "stocklookup_core/financial/golden_benchmark_observation.py",
           "financial_statement_template_recognizer.py",
           "official_financial_pdf_page_evidence.py",
           "official_financial_structural_table.py",
@@ -24922,7 +24969,11 @@
           "tests/test_golden_benchmark.py",
           "tests/test_golden_benchmark_engine_observations.py",
           "tests/fixtures/golden_benchmark/",
-          "docs/internal/PHASE2B_ENGINE_OBSERVATIONS_20261206.md"
+          "docs/internal/PHASE2B_ENGINE_OBSERVATIONS_20261206.md",
+          "stocklookup_core/financial/statement_line_observations.py",
+          "stocklookup_core/financial/statement_note_observations.py",
+          "tests/test_statement_line_observations.py",
+          "tests/test_statement_note_observations.py"
         ],
         "shared_paths": [],
         "lease_note": "Owner direction 2026-12-06 VERIFY RECENT PROGRESS AND CONTINUE EXECUTION item 3: Phase 2-B offline engine observation runner over the 19 retained source PDFs; observations from documents (never expected values), comparator against the protected 311-record benchmark, fix real extraction/normalization/period/scope/form/missing-value defects with regression tests; tolerance and expected values are never changed. No E4 v2 source, capacity pin or Daily-path change. HL implements directly.",
@@ -24941,7 +24992,51 @@
           "note": "Owner direction 2026-12-06 VERIFY RECENT PROGRESS AND CONTINUE EXECUTION: Phase 2-B engine observation runner",
           "integration_agent": "Claude"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "0347c3e656d9d70d946f9e2b65fe452808652e4a",
+              "allowed_paths": [
+                "tools/golden_benchmark_engine_runner.py",
+                "stocklookup_core/financial/golden_benchmark_observation.py",
+                "financial_statement_template_recognizer.py",
+                "official_financial_pdf_page_evidence.py",
+                "official_financial_structural_table.py",
+                "financial_statement_unit_resolution.py",
+                "tests/_golden_benchmark.py",
+                "tests/test_golden_benchmark.py",
+                "tests/test_golden_benchmark_engine_observations.py",
+                "tests/fixtures/golden_benchmark/",
+                "docs/internal/PHASE2B_ENGINE_OBSERVATIONS_20261206.md"
+              ],
+              "shared_paths": []
+            },
+            "after": {
+              "base_sha": "0347c3e656d9d70d946f9e2b65fe452808652e4a",
+              "allowed_paths": [
+                "tools/golden_benchmark_engine_runner.py",
+                "financial_statement_template_recognizer.py",
+                "official_financial_pdf_page_evidence.py",
+                "official_financial_structural_table.py",
+                "financial_statement_unit_resolution.py",
+                "tests/_golden_benchmark.py",
+                "tests/test_golden_benchmark.py",
+                "tests/test_golden_benchmark_engine_observations.py",
+                "tests/fixtures/golden_benchmark/",
+                "docs/internal/PHASE2B_ENGINE_OBSERVATIONS_20261206.md",
+                "stocklookup_core/financial/statement_line_observations.py",
+                "stocklookup_core/financial/statement_note_observations.py",
+                "tests/test_statement_line_observations.py",
+                "tests/test_statement_note_observations.py"
+              ],
+              "shared_paths": []
+            },
+            "coordinator_head": "476d05b888757257a696123580a69e567af72917",
+            "lane_head": "0347c3e656d9d70d946f9e2b65fe452808652e4a",
+            "owner_note": "Phase 2-B: generic statement line/note observation modules"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
