@@ -3,8 +3,7 @@
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
-and binds the successor to the same authority and safety contracts. The Owner appointed Codex to succeed native predecessor Claude on 2026-12-04, and subsequently
-appointed Antigravity to succeed Codex (`revision 420 -> 422`) to complete P0 recovery and execute its Owner-authorized governed release.
+and binds the successor to the same authority and safety contracts. Claude has held the role since `revision 431` (2026-12-05).
 
 4 December P0 resolves both P0-A (Handoff false-ready refusal, private schema-aware method
 validation, isolated retained-session Consumer acceptance) and P0-B on the P0 release
@@ -32,10 +31,8 @@ v3 view ([details](internal/PHASE0C_FEEDBACK_PUBLICATION_20261205.md)).
 Phase 0-D: per-session valuation-context copies hardlink the identical primary (~1.1 GB less;
 [details](internal/PHASE0D_VALUATION_CONTEXT_DEDUP_20261205.md)). Phase 0 is LIVE_ACCEPTED only on
 the next Owner Daily. Program: [note](internal/PROGRAM_20261205_PHASES.md).
-Phase 1-B: after every Owner Daily (CORE_AI included) the parent refreshes a LOCAL private Dashboard
-for the exact session from produced artifacts (fail-soft, no git/network; open with
-`tools/open_private_dashboard.py`; [contract](private_owner_surface_contract.md),
-[details](internal/PHASE1B_PRIVATE_DASHBOARD_20261205.md)). LIVE_ACCEPTED only on the next Owner Daily.
+Phase 1-B: a LOCAL private Dashboard is refreshed after every Daily
+([details](internal/PHASE1B_PRIVATE_DASHBOARD_20261205.md)).
 
 
 2 December: CORE_AI Daily PASS at #317/`4e20c640`; private handoff remote-verified,
@@ -108,9 +105,9 @@ The Owner's 2026-11-29 standing delegation in [AGENTS](../AGENTS.md) and
 [AI_RULES](AI_RULES.md) lets the Owner-appointed Head Leader decide roadmap, sequencing,
 architecture, implementation, agents, milestones, code, config, contracts, docs and
 dependencies; execute commit/push/PR/merge/release/guarded Production ff-only; and activate
-accepted research within granted rights. Antigravity acts as Head Leader / Integration Owner following the Owner-directed native succession from Codex (who succeeded Claude on 4 December); implementation remains scoped by native admission.
+accepted research within granted rights. Claude acts as Head Leader / Integration Owner (native succession, `revision 431`); implementation remains scoped by native admission.
 Native admission is required; this DEV checkout is not itself an admitted lane.
-The designated coordinator check reports revision 415, `ON_TRACK`, Git `VERIFIED`;
+The designated coordinator check reports revision 474, `ON_TRACK`, Git `VERIFIED`;
 host lane observations are `SKIPPED_NON_COORDINATOR_CLONE`, not live admission proof.
 
 Preserve exact-head review/CI, post-merge CI verified `completed|success` immediately before
@@ -123,7 +120,6 @@ The Owner keeps Daily launch and real trading. Guard refusals are reported, neve
 
 `git fetch origin main` / `git ls-remote origin refs/heads/main` are live remote verification
 methods for an authorized release executor; **local** remote-tracking refs may be stale.
-This edit-only task performs neither remote Git operations nor release/deployment.
 
 ## 2. Daily launch conditions
 
