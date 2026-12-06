@@ -144,3 +144,81 @@ def test_form_family_from_printed_code_or_unique_statement_labels():
     assert S.recognize_form_family(["Mẫu số B 02a/TCTD"]) == S.FORM_CREDIT_INSTITUTION
     assert S.recognize_form_family(["B01-CTCK/HN"]) == S.FORM_SECURITIES
     assert S.recognize_form_family(iter([_BANK_IS])) == S.FORM_CREDIT_INSTITUTION
+
+
+_CORP_INTERIM_P1 = """BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH HỢP NHẤT
+Kỳ kế toán kết thúc ngày
+Mã Thuyết Quý 3/2026 Quý 3/2025 30/09/2026 30/09/2025
+số minh VND VND VND VND
+01 Doanh thu bán hàng và cung cấp dịch vụ 5.209.188.121.622 1.683.601.162.966 10.306.740.617.317 5.386.610.283.074
+02 Các khoản giảm trừ doanh thu (89.075.291.040) (470.738.091) (90.825.216.694) (598.010.950)
+10 Doanh thu thuần về bán hàng và
+cung cấp dịch vụ 31 5.120.112.830.582 1.683.130.424.875 10.215.915.400.623 5.386.012.272.124
+"""
+_CORP_INTERIM_P2 = """BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH HỢP NHẤT
+(tiếp theo)
+Mã Thuyết Quý 3/2026 Quý 3/2025 30/09/2026 30/09/2025
+số minh VND VND VND VND
+61 Lợi nhuận sau thuế của Công ty mẹ 1.118.731.451.578 (878.216.892.727) 2.988.780.736.353 (1.482.134.560.848)
+70 Lãi cơ bản trên cổ phiếu 29(a) 466 (405) 1.245 (684)
+"""
+
+
+def test_column_currency_header_wrapped_code_row_and_continuation_page_order():
+    pages = {1: _CORP_INTERIM_P1, 2: _CORP_INTERIM_P2}
+    assert S.page_unit_scale(_CORP_INTERIM_P1) == 1
+    # Code 10 opens a label that wraps onto the value line; row 02 above it is another row.
+    assert _value(pages, "net_revenue", S.PERIOD_QUARTER, S.FORM_CORPORATE) == "5120112830582"
+    assert _value(pages, "net_revenue", S.PERIOD_YEAR_TO_DATE, S.FORM_CORPORATE) == "10215915400623"
+    # The continuation page has no all-positive row: it keeps the first page's column order.
+    assert _value(pages, "npat_parent", S.PERIOD_YEAR_TO_DATE, S.FORM_CORPORATE) == "2988780736353"
+    assert _value(pages, "basic_eps", S.PERIOD_QUARTER, S.FORM_CORPORATE) == "466"
+
+
+def test_item_number_is_not_a_line_code_and_glued_ocr_marks_are_dropped():
+    page = """BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH HỢP NHẤT
+Đơn vị tính: VND
+15. Lợi nhuận sau thuế thu nhập doanh nghiệp — çç 1.400.895.156.847 800.²²6.²11.464~
+"""
+    assert S.parse_amount("1.167.068.107.309~") == 1_167_068_107_309
+    assert _value({1: page}, "npat", S.PERIOD_ANNUAL, S.FORM_CORPORATE) == "1400895156847"
+
+
+def test_fail_closed_when_a_value_column_is_unreadable():
+    bs = """BẢNG CÂN ĐỐI KẾ TOÁN HỢP NHẤT
+Đơn vị tính: VND
+429 Lợi ích cổ đông không kiểm soát 28 m.7 3.553.829.162.892
+"""
+    assert _value({1: bs}, "non_controlling_interest", S.PERIOD_INSTANT, S.FORM_CORPORATE) is None
+    eps = """BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH HỢP NHẤT
+Đơn vị tính: VND
+19. Lãi cơ bản trên cổ phiếu 70 38 ~º 3,66 2.509
+"""
+    assert _value({1: eps}, "basic_eps", S.PERIOD_ANNUAL, S.FORM_CORPORATE) is None
+
+
+def test_operating_cash_flow_subtotal_excluded_when_amounts_split_its_label():
+    cf = """BÁO CÁO LƯU CHUYỂN TIỀN TỆ HỢP NHẤT
+Đơn vị tính: VND
+LƯU CHUYỂN TIỀN TỪ HOẠT ĐỘNG KINH DOANH
+gờ Lợi nhuận từ hoạt động kinh doanh trước 2.834.617.830.522 116.798.858.485
+những thay đổi vốn lưu động
+"""
+    assert _value({1: cf}, "cfo", S.PERIOD_YEAR_TO_DATE, S.FORM_CORPORATE) is None
+
+
+def test_owner_share_withheld_when_non_controlling_label_words_run_together():
+    bs = """BẢNG CÂN ĐỐI KẾ TOÁN HỢP NHẤT
+Đơn vị tính: VND
+D. VỐN CHỦ SỞ HỮU 400 9.077.319.930.386 8.859.450.516.042
+7. Loiichctacé déngkhéngkiém soat 429 3.735.122.493.283 3.789.463.547.777
+"""
+    assert _value({1: bs}, "equity_parent", S.PERIOD_INSTANT, S.FORM_CORPORATE) is None
+
+
+def test_garbled_note_reference_before_the_values_is_not_a_lost_column():
+    page = """BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH HỢP NHẤT
+Đơn vị tính: VND
+21, Lãi cơ bản trên cổ phiếu 70 — vũ.ī3 867 (3.229)
+"""
+    assert _value({1: page}, "basic_eps", S.PERIOD_ANNUAL, S.FORM_CORPORATE) == "867"

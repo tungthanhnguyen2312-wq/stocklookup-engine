@@ -71,7 +71,8 @@ _GLYPH_DIGITS = str.maketrans({"²": "2", "³": "3", "¹": "1"})
 
 def parse_amount(token: str) -> int | None:
     """Integer value of one printed amount token; ``None`` when it is not an amount."""
-    t = token.strip().strip(";:|'\"").lstrip("—–=").rstrip(".,").translate(_GLYPH_DIGITS)
+    # OCR marks glued to either end (``~``, ``º``, quotes, bars) are not part of the amount.
+    t = token.strip().strip(";:|'\"~º°`‘’“”»«›‹*").lstrip("—–=").rstrip(".,").translate(_GLYPH_DIGITS)
     if not _AMOUNT.match(t):
         return None
     negative = t.startswith("(") and t.endswith(")") or t.startswith("-") or t.startswith("(-")
@@ -152,7 +153,8 @@ LINE_SPECS: dict[str, dict[str, LineSpec]] = {
         "diluted_eps": LineSpec("IS", ("71",), ("suy giam", "pha loang"), "VND_PER_SHARE"),
         "total_equity": LineSpec("BS", ("400",), ("von chu so huu",)),
         "non_controlling_interest": LineSpec("BS", ("429",), ("khong kiem soat",)),
-        "cfo": LineSpec("CF", ("20",), ("hoat dong kinh doanh", "chuyen tien thuan tu")),
+        "cfo": LineSpec("CF", ("20",), ("hoat dong kinh doanh", "chuyen tien thuan tu"),
+                       excludes=("truoc nhung thay", "truoc thay doi")),
     },
     FORM_SECURITIES: {
         "operating_revenue": LineSpec("IS", ("20",), ("cong doanh thu hoat dong",)),
@@ -162,7 +164,7 @@ LINE_SPECS: dict[str, dict[str, LineSpec]] = {
         "diluted_eps": LineSpec("IS", ("502",), ("pha loang", "suy giam"), "VND_PER_SHARE"),
         "total_equity": LineSpec("BS", ("400",), ("von chu so huu",)),
         "non_controlling_interest": LineSpec("BS", ("418",), ("khong kiem soat",)),
-        "cfo": LineSpec("CF", ("60",), ("hoat dong kinh doanh",)),
+        "cfo": LineSpec("CF", ("60",), ("hoat dong kinh doanh",), excludes=("truoc nhung thay", "truoc thay doi")),
         "outstanding_shares": LineSpec("OFF_BS", ("006",), ("dang luu hanh",), "SHARES"),
         "treasury_shares": LineSpec("OFF_BS", ("007",), ("co phieu quy",), "SHARES"),
     },
@@ -175,6 +177,9 @@ LINE_SPECS[FORM_CREDIT_INSTITUTION] = {
     "net_interest_income": LineSpec("IS", (), ("thu nhap lai thuan",)),
     "total_operating_income": LineSpec("IS", (), ("tong thu nhap hoat dong",)),
     "npat": LineSpec("IS", (), ("loi nhuan sau thue",)),
+    # Consolidated credit-institution statements print the owners' share as profit "of the bank's
+    # shareholders" (allocated to them); a standalone entity has no such line (single owner class).
+    "npat_parent": LineSpec("IS", (), ("co dong cua ngan hang", "cho co dong cua ngan", "co dong ngan hang")),
     "basic_eps": LineSpec("IS", (), ("lai co ban tren co phieu",), "VND_PER_SHARE"),
     "total_equity": LineSpec("BS", (), ("tong von chu so huu",)),
     "non_controlling_interest": LineSpec("BS", (), ("khong kiem soat",)),
@@ -241,8 +246,15 @@ def unit_scale_of_line(line: str) -> int | None:
 
 
 def page_unit_scale(text: str) -> int | None:
-    """Scale from an explicit unit declaration on the page; ``None`` if absent or conflicting."""
+    """Scale from an explicit unit declaration on the page; ``None`` if absent or conflicting.
+
+    A column-header line that prints the currency over every value column ("VND VND VND VND") is
+    an explicit declaration of base units.
+    """
     scales = {s for line in str(text).splitlines() if (s := unit_scale_of_line(line)) is not None}
+    if not scales and any(len(re.findall(r"\bvnd\b", folded)) >= 2 and not re.search(r"trieu|nghin|ngan|ty dong", folded)
+                          for folded in (fold(line) for line in str(text).splitlines()[:15])):
+        scales = {1}
     return scales.pop() if len(scales) == 1 else None
 
 
@@ -277,6 +289,28 @@ class RowMatch:
     line: str
     values: list[Any]           # int or PRINTED_DASH, in printed column order
     label: str
+    damaged: bool = False       # a value column is printed but unreadable (OCR garbage with digits)
+
+
+_NOTE_REF = re.compile(r"^\d{1,2}(?:\.\d{1,2})?(?:\([a-z0-9]{1,3}\))?$")
+
+
+def _damaged_after_first_value(tail: str) -> bool:
+    """An unreadable digit-bearing token after the first printed value: a column was lost."""
+    tokens = tail.split()
+    first = next((k for k, t in enumerate(tokens) if parse_amount(t) is not None), None)
+    return first is not None and _damaged_tail(" ".join(tokens[first + 1:]))
+
+
+def _damaged_tail(tail: str) -> bool:
+    """A token that holds digits yet is neither an amount, a dash nor a note reference."""
+    for tok in tail.split():
+        if not re.search(r"\d", tok.translate(_GLYPH_DIGITS)) or is_dash(tok) or parse_amount(tok) is not None:
+            continue
+        if _NOTE_REF.match(tok.translate(_GLYPH_DIGITS).strip(".,;:|")):
+            continue
+        return True
+    return False
 
 
 def _row_values(tail: str) -> list[Any]:
@@ -291,6 +325,29 @@ def _row_values(tail: str) -> list[Any]:
     return vals
 
 
+def _leading_code(line: str) -> str | None:
+    """The printed line code that opens a statement row ("10 Doanh thu ..."), if any."""
+    tokens = line.split()
+    if not tokens:
+        return None
+    # "15." numbers a line item in the printed order; a line code carries no trailing period.
+    head = tokens[0].translate(_GLYPH_DIGITS).strip("():")
+    return head if re.fullmatch(r"\d{2,3}", head) else None
+
+
+def _carries_values(line: str) -> bool:
+    """A line prints statement values: a digit-grouped amount or a dash outside the label words."""
+    for tok in line.split():
+        if _has_letter(tok):
+            continue
+        if is_dash(tok):
+            return True
+        value = parse_amount(tok)
+        if value is not None and re.search(r"\d[.,]\d{3}", tok.translate(_GLYPH_DIGITS)):
+            return True
+    return False
+
+
 def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineSpec) -> list[RowMatch]:
     """Every printed row on the given pages that carries the spec's line code (if any) and anchor."""
     found: list[RowMatch] = []
@@ -300,14 +357,18 @@ def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineS
             # The label is on the row itself, or wrapped onto the row's preceding line(s) when
             # those lines carry no values of their own (a value-bearing line is another row).
             parts = [line]
-            for k in (i - 1, i - 2):
-                if k < 0 or _row_values(" ".join(t for t in lines[k].split() if not _has_letter(t))):
-                    break
-                parts.insert(0, lines[k])
+            if _leading_code(line) is None:
+                for k in (i - 1, i - 2):
+                    if k < 0 or _carries_values(lines[k]):
+                        break
+                    parts.insert(0, lines[k])
+                    if _leading_code(lines[k]) is not None:
+                        break  # the row's own first line
+            own_code = _leading_code(parts[0])
             # A label that wraps after the values ("... của Công ty" / "mẹ") continues on the next
             # line when that line carries no values.
             following = lines[i + 1] if i + 1 < len(lines) else ""
-            if following and not _row_values(" ".join(t for t in following.split() if not _has_letter(t))):
+            if following and not _carries_values(following) and _leading_code(following) is None:
                 parts_with_next = parts + [following]
             else:
                 parts_with_next = parts
@@ -317,13 +378,21 @@ def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineS
                                     if parse_amount(t) is None and not is_dash(t)))
             if not any(anchor_in(context, a) for a in spec.anchors):
                 continue
-            own = fold(" ".join(parts + lines[i + 1:i + 2]))
+            # Label words only, so amounts printed inside a wrapped label do not hide a sub-total.
+            own = fold(" ".join(t for t in " ".join(parts + lines[i + 1:i + 2]).split()
+                                if parse_amount(t) is None and not is_dash(t)))
             if any(anchor_in(own, x) for x in spec.excludes):
                 continue
             tokens = line.split()
             last_alpha = max((k for k, t in enumerate(tokens) if _is_word(t)), default=-1)
             if spec.codes:
                 idx = next((k for k, t in enumerate(tokens) if t.translate(_GLYPH_DIGITS).strip("().:") in spec.codes), None)
+                if idx is None and len(parts) > 1 and any(
+                        p.split() and p.split()[0].translate(_GLYPH_DIGITS).strip("().:") in spec.codes for p in parts[:-1]):
+                    # Code printed at the start of a label that wraps onto the value line.
+                    idx = last_alpha
+                if idx is None and own_code is not None:
+                    continue  # the row prints another line code
                 if idx is None:
                     # An unreadable code glyph ("60" read as "çç") still identifies the row when the
                     # label matches and no other line code is printed before the values.
@@ -338,7 +407,7 @@ def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineS
                 tail = " ".join(tokens[last_alpha + 1:])
             values = _row_values(tail)
             if values:
-                found.append(RowMatch(number, line, values, " ".join(parts)))
+                found.append(RowMatch(number, line, values, " ".join(parts), _damaged_after_first_value(tail)))
     return found
 
 
@@ -402,7 +471,8 @@ def select_column(values: Sequence[Any], *, statement: str, period_kind: str, un
     if period_kind in (PERIOD_ANNUAL, PERIOD_INSTANT) or (period_kind == PERIOD_YEAR_TO_DATE and statement == "CF"):
         if len(vals) >= 2 and unit != "VND":
             return vals[-2]  # a short note reference may precede [current, comparative]
-        return vals[0] if len(vals) in (1, 2) or (unit == "VND" and vals) else None
+        # [current, comparative]: both columns must be read, else the column is ambiguous.
+        return vals[0] if len(vals) == 2 or (len(vals) == 1 and unit != "VND") else None
     if statement != "IS":
         return None
     if len(vals) >= 4:
@@ -435,8 +505,10 @@ _NCI_ANCHORS = ("khong kiem soat", "co dong thieu so", "loi ich cua co dong thie
 
 
 def _prints_nci(pages: Mapping[int, str], page_numbers: Sequence[int]) -> bool:
-    return any(anchor_in(fold(line), a) for p in page_numbers for line in str(pages[p]).splitlines()
-               for a in _NCI_ANCHORS)
+    # OCR may run the label's words together ("Loiichctacé déngkhéngkiém soat").
+    return any(anchor_in(folded, a) or any(x in folded.replace(" ", "") for x in ("kiemsoat", "thieuso"))
+               for p in page_numbers for line in str(pages[p]).splitlines()
+               for folded in (fold(line),) for a in _NCI_ANCHORS)
 
 
 def _observe_owner_share(pages, *, field_name, period_kind, family, statement_pages):
@@ -477,9 +549,15 @@ def observe_statement_field(pages: Mapping[int, str], *, field_name: str, period
 def _observe_spec(pages, spec, *, field_name, period_kind, statement_pages):
     candidates = list(statement_pages.get(spec.statement, []))
     for row in find_rows(pages, candidates, spec):
+        if row.damaged and spec.unit != "VND":
+            continue  # fail closed: a short per-share row lost a column, so position is unknown
+        ytd_first = interim_ytd_first(pages[row.page])
+        if ytd_first is None:
+            # Continuation pages of an interim income statement keep the first page's column order.
+            prior = sorted(p for p in candidates if p < row.page and p >= row.page - 2)
+            ytd_first = next((y for p in reversed(prior) if (y := interim_ytd_first(pages[p])) is not None), None)
         value = select_column(row.values, statement=spec.statement, period_kind=period_kind, unit=spec.unit,
-                              layout=interim_layout(pages[row.page]),
-                              ytd_first=interim_ytd_first(pages[row.page]))
+                              layout=interim_layout(pages[row.page]), ytd_first=ytd_first)
         if value is None:
             continue
         if value == PRINTED_DASH:
@@ -489,7 +567,7 @@ def _observe_spec(pages, spec, *, field_name, period_kind, statement_pages):
             scale = page_unit_scale(pages[row.page])
             if scale is None:
                 # The statement's unit is declared once per statement; continuation pages inherit.
-                prior = [p for p in candidates if p < row.page]
+                prior = [p for p in candidates if row.page - 2 <= p < row.page]
                 scale = next((s for p in reversed(prior) if (s := page_unit_scale(pages[p])) is not None), None)
             if scale is None:
                 continue

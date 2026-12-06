@@ -22,6 +22,24 @@ sys.path.insert(0, str(REPO / "tests"))
 
 from stocklookup_core.financial import statement_line_observations as lines  # noqa: E402
 
+ENGINE_SOURCES = (
+    "stocklookup_core/financial/statement_line_observations.py",
+    "stocklookup_core/financial/statement_note_observations.py",
+    "tools/golden_benchmark_engine_runner.py",
+    "official_financial_ocr_table_evidence.py",
+)
+
+
+def engine_source_identity() -> str:
+    """SHA-256 over the LF-normalized engine sources: committed observations must match them."""
+    digest = hashlib.sha256()
+    for rel in ENGINE_SOURCES:
+        path = REPO / rel
+        digest.update(rel.encode() + b"\0")
+        digest.update(path.read_bytes().replace(b"\r\n", b"\n") if path.is_file() else b"<absent>")
+    return digest.hexdigest()
+
+
 PERIOD_KIND = {"FY": lines.PERIOD_ANNUAL, "Q": lines.PERIOD_QUARTER, "9M": lines.PERIOD_YEAR_TO_DATE}
 INSTANT_FIELDS = {"total_equity", "non_controlling_interest", "equity_parent", "issued_shares",
                   "treasury_shares", "outstanding_shares"}
@@ -80,7 +98,9 @@ def run(benchmark: dict, *, sources: Path, ocr_cache: Path | None, benchmark_sha
                    "page": obs.page, "evidence": obs.evidence[:300]}
             observations[r["record_id"]] = row
     return {"schema": "golden_benchmark_observations/v1", "benchmark_sha256": benchmark_sha256,
-            "engine": {"name": "statement_line_observations", "contract": lines.CONTRACT_VERSION},
+            "engine": {"name": "statement_line_observations", "contract": lines.CONTRACT_VERSION,
+                       "source_identity": engine_source_identity(),
+                       "page_text": "positioned TSV OCR (official_financial_ocr_table_evidence contract) else native text"},
             "observations": observations, "diagnostics": diagnostics}
 
 
@@ -91,6 +111,7 @@ def main() -> int:
     ap.add_argument("--ocr-cache", type=Path)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--report", type=Path)
+    ap.add_argument("--pass-baseline", type=Path, help="write the sorted PASS record ids (regression baseline)")
     a = ap.parse_args()
     bench = gb.load()
     sha = gb.file_sha256(gb.BENCHMARK_PATH)
@@ -98,6 +119,10 @@ def main() -> int:
     a.out.write_text(json.dumps(result, ensure_ascii=False, indent=1, sort_keys=True), encoding="utf-8")
     cmp = gb.compare(bench, result, benchmark_sha256=sha)
     print(json.dumps(cmp["counts"], sort_keys=True))
+    if a.pass_baseline:
+        a.pass_baseline.write_text(json.dumps({"benchmark_sha256": sha, "engine_source_identity": engine_source_identity(),
+                                               "pass_record_ids": sorted(k for k, v in cmp["verdicts"].items() if v == "PASS")},
+                                              indent=1) + "\n", encoding="utf-8")
     by_field = Counter((rid.split("|")[2], v) for rid, v in cmp["verdicts"].items())
     if a.report:
         a.report.write_text(json.dumps({"counts": cmp["counts"], "failures": cmp["failures"],
