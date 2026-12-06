@@ -21,10 +21,11 @@ authority. It only evaluates use-specific fitness for retained snapshots.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import math
-from collections import Counter
+from collections import Counter, OrderedDict
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -89,6 +90,39 @@ def content_identity(value: Mapping[str, Any], *, kind: str) -> dict[str, str]:
     body = {k: v for k, v in value.items() if k not in {"artifact_sha256", "artifact_identity", "snapshot_identity"}}
     digest = sha256_hex(canonical(body))
     return {"artifact_sha256": digest, "artifact_identity": f"{kind}:{digest}"}
+
+
+_REPEATED_IDENTITY_CACHE: OrderedDict = OrderedDict()
+_REPEATED_IDENTITY_CACHE_SIZE = 8
+
+
+def _numberless_tree(value: Any) -> bool:
+    if isinstance(value, dict):
+        return all(isinstance(k, str) and _numberless_tree(v) for k, v in value.items())
+    if isinstance(value, list):
+        return all(_numberless_tree(v) for v in value)
+    return value is None or isinstance(value, (str, bool))
+
+
+def repeated_content_identity(value: Mapping[str, Any], *, kind: str) -> dict[str, str]:
+    """``content_identity`` for one read-only projection checked many times in a run.
+
+    The digest is reused only while ``value`` equals a private deep copy taken when it was
+    computed, and only for trees of str/bool/None/list/dict (no int or float), where equality
+    implies identical canonical bytes. Anything else, or any change, recomputes the digest, so
+    the result always equals ``content_identity``. Bounded to a few recent projections.
+    """
+    key = (id(value), kind)
+    hit = _REPEATED_IDENTITY_CACHE.get(key)
+    if hit is not None and hit[0] == value:
+        _REPEATED_IDENTITY_CACHE.move_to_end(key)
+        return dict(hit[1])
+    identity = content_identity(value, kind=kind)
+    if _numberless_tree(value):
+        _REPEATED_IDENTITY_CACHE[key] = (copy.deepcopy(dict(value)), identity)
+        while len(_REPEATED_IDENTITY_CACHE) > _REPEATED_IDENTITY_CACHE_SIZE:
+            _REPEATED_IDENTITY_CACHE.popitem(last=False)
+    return dict(identity)
 
 
 def _utc(value: datetime | str, name: str) -> datetime:
