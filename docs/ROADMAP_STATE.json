@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 480,
+    "revision": 481,
     "history": [
       {
         "operation": "INIT",
@@ -13175,6 +13175,17 @@
         "agent": "Claude",
         "observed_head": "315dbe06390fddcc98a672dbb11a0c6f468a3263",
         "revision": 480
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_PHASE2A_GOLDEN_BENCHMARK_20261206",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "c6e3fcf582351bfb38d6eed1b8d556bcfdd76055",
+        "owner_note": "Owner direction 2026-12-06 item 2: Phase 2-A golden benchmark in CI released at 0347c3e6 (PR #329, post-merge CI 47605102213 success, Production ff-only)",
+        "agent": "Claude",
+        "observed_head": "06b723e18cc8f82c664945e062afbd88c02b7842",
+        "revision": 481
       }
     ],
     "lanes": [
@@ -24848,7 +24859,7 @@
           "golden-benchmark-validator-and-comparator",
           "full-hermetic-suite"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "c6e3fcf582351bfb38d6eed1b8d556bcfdd76055",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -24872,8 +24883,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "c6e3fcf582351bfb38d6eed1b8d556bcfdd76055",
             "owner_note": "Owner direction 2026-12-06 CONTINUE PRODUCTIVE EXECUTION BEFORE MONDAY DAILY item 2: CI-executable Golden Benchmark v1 (Phase 2 preparation, tests only); REVIEW_READY at c6e3fcf582351bfb38d6eed1b8d556bcfdd76055: 14 focused tests, layout/capacity guards 385 passed"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_PHASE2A_GOLDEN_BENCHMARK_20261206",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "c6e3fcf582351bfb38d6eed1b8d556bcfdd76055",
+            "owner_note": "Owner direction 2026-12-06 item 2: Phase 2-A golden benchmark in CI released at 0347c3e6 (PR #329, post-merge CI 47605102213 success, Production ff-only)"
           }
-        ]
+        ],
+        "release_sha": "0347c3e656d9d70d946f9e2b65fe452808652e4a"
       }
     ],
     "integration_agent": "Claude",
