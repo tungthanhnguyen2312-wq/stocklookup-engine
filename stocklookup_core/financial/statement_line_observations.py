@@ -72,7 +72,7 @@ _GLYPH_DIGITS = str.maketrans({"²": "2", "³": "3", "¹": "1"})
 def parse_amount(token: str) -> int | None:
     """Integer value of one printed amount token; ``None`` when it is not an amount."""
     # OCR marks glued to either end (``~``, ``º``, quotes, bars) are not part of the amount.
-    t = token.strip().strip(";:|'\"~º°`‘’“”»«›‹*").lstrip("—–=").rstrip(".,").translate(_GLYPH_DIGITS)
+    t = token.strip().strip(";:|'\"~º°`‘’“”»«›‹*_").lstrip("—–=").rstrip(".,").translate(_GLYPH_DIGITS)
     if not _AMOUNT.match(t):
         return None
     negative = t.startswith("(") and t.endswith(")") or t.startswith("-") or t.startswith("(-")
@@ -152,18 +152,18 @@ LINE_SPECS: dict[str, dict[str, LineSpec]] = {
         "basic_eps": LineSpec("IS", ("70",), ("lai co ban",), "VND_PER_SHARE"),
         "diluted_eps": LineSpec("IS", ("71",), ("suy giam", "pha loang"), "VND_PER_SHARE"),
         "total_equity": LineSpec("BS", ("400",), ("von chu so huu",)),
-        "non_controlling_interest": LineSpec("BS", ("429",), ("khong kiem soat",)),
+        "non_controlling_interest": LineSpec("BS", ("429",), ("khong kiem soat", "kiem soat")),
         "cfo": LineSpec("CF", ("20",), ("hoat dong kinh doanh", "chuyen tien thuan tu"),
                        excludes=("truoc nhung thay", "truoc thay doi")),
     },
     FORM_SECURITIES: {
         "operating_revenue": LineSpec("IS", ("20",), ("cong doanh thu hoat dong",)),
         "npat": LineSpec("IS", ("200",), ("loi nhuan ke toan sau thue",)),
-        "npat_parent": LineSpec("IS", ("201",), ("chu so huu",)),
+        "npat_parent": LineSpec("IS", ("201",), ("chu so huu", "sau thue phan bo cho")),
         "basic_eps": LineSpec("IS", ("501",), ("lai co ban",), "VND_PER_SHARE"),
         "diluted_eps": LineSpec("IS", ("502",), ("pha loang", "suy giam"), "VND_PER_SHARE"),
         "total_equity": LineSpec("BS", ("400",), ("von chu so huu",)),
-        "non_controlling_interest": LineSpec("BS", ("418",), ("khong kiem soat",)),
+        "non_controlling_interest": LineSpec("BS", ("418",), ("khong kiem soat", "kiem soat")),
         "cfo": LineSpec("CF", ("60",), ("hoat dong kinh doanh",), excludes=("truoc nhung thay", "truoc thay doi")),
         "outstanding_shares": LineSpec("OFF_BS", ("006",), ("dang luu hanh",), "SHARES"),
         "treasury_shares": LineSpec("OFF_BS", ("007",), ("co phieu quy",), "SHARES"),
@@ -252,7 +252,8 @@ def page_unit_scale(text: str) -> int | None:
     an explicit declaration of base units.
     """
     scales = {s for line in str(text).splitlines() if (s := unit_scale_of_line(line)) is not None}
-    if not scales and any(len(re.findall(r"\bvnd\b", folded)) >= 2 and not re.search(r"trieu|nghin|ngan|ty dong", folded)
+    if not scales and any((len(re.findall(r"\bvnd\b", folded)) >= 2 or re.fullmatch(r"\W*vnd\W*", folded))
+                          and not re.search(r"trieu|nghin|ngan|ty dong", folded)
                           for folded in (fold(line) for line in str(text).splitlines()[:15])):
         scales = {1}
     return scales.pop() if len(scales) == 1 else None
@@ -477,6 +478,12 @@ def select_column(values: Sequence[Any], *, statement: str, period_kind: str, un
     row whose column count does not fit the requested layout is not observed (fail closed).
     """
     vals = _usable_values(values, unit)
+    numbers = [v for v in vals if v != PRINTED_DASH]
+    if len(numbers) in (2, 4) and len(vals) > len(numbers) and (
+            len(numbers) == 4 or period_kind != PERIOD_QUARTER and statement != "IS"
+            or period_kind in (PERIOD_ANNUAL, PERIOD_INSTANT)):
+        # Every column holds a number, so the dashes are printed cell separators ("| — 1.475...").
+        vals = numbers
     if (unit != "VND" and statement == "IS" and period_kind in (PERIOD_QUARTER, PERIOD_YEAR_TO_DATE)
             and len(values) == 4 and len(vals) < 4):
         # Exactly the four interim columns are printed: a short garbled comparative ("6") keeps

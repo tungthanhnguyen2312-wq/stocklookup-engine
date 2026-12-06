@@ -252,3 +252,32 @@ def test_space_inside_a_digit_group_is_rejoined_only_when_the_row_does_not_fit()
     assert _value({1: bs}, "non_controlling_interest", S.PERIOD_INSTANT, S.FORM_CORPORATE) == "3855460149352"
     # Two well-formed columns (a trailing period on the first) are never joined.
     assert S._row_values("835.339. 736.213") == [835339, 736213]
+
+
+def test_securities_interim_row_with_printed_cell_separators():
+    page = """Mẫu B02-CTCK/HN
+BÁO CÁO KẾT QUẢ HOẠT ĐỘNG HỢP NHẤT QUÝ 3 NĂM 2026
+Mã số CHỈ TIÊU Thuyết minh VND VND VND VND
+71 | Thu nhập khác 14.415.129.876 347.981.023 15.338.891.274 3.525.138.949 |
+²00 | X. LỢI NHUẬN KE TOAN SAU THUE TNDN 1.124.990.953.724 | — 1.475.598.669.616 | — 3.634.470.6²5.951 | — 3.²87.191.543.805
+²01 | 1. Lợi nhuận sau thuế phan bd cho chi sé how 1.124.923.539.033 | — 1.475.127.883.911 | 3.633.959.467.672 | _3.288.629.106.949
+"""
+    pages = {1: page}
+    assert _value(pages, "npat", S.PERIOD_QUARTER, S.FORM_SECURITIES) == "1124990953724"
+    assert _value(pages, "npat", S.PERIOD_YEAR_TO_DATE, S.FORM_SECURITIES) == "3634470625951"
+    assert _value(pages, "npat_parent", S.PERIOD_YEAR_TO_DATE, S.FORM_SECURITIES) == "3633959467672"
+
+
+def test_lone_currency_column_header_and_coded_non_controlling_row_with_run_together_words():
+    cf = """BÁO CÁO LƯU CHUYỂN TIỀN TỆ HỢP NHẤT GIỮA NIÊN ĐỘ
+Cho kỳ kế toán chín tháng kết thúc ngày 30 tháng 9 năm 2026
+VND
+Lưu chuyển tiền thuần từ (sử dụng 20 (619,520,988,619) 5,576,732,880,830
+vào) hoạt động kinh doanh
+"""
+    assert _value({1: cf}, "cfo", S.PERIOD_YEAR_TO_DATE, S.FORM_CORPORATE) == "-619520988619"
+    bs = """BẢNG CÂN ĐỐI KẾ TOÁN HỢP NHẤT
+Đơn vị tính: VND
+7. Loiichctacé déngkhéngkiém soat 429 3.735.122.493.283 3.789.463.547.777
+"""
+    assert _value({1: bs}, "non_controlling_interest", S.PERIOD_INSTANT, S.FORM_CORPORATE) == "3735122493283"
