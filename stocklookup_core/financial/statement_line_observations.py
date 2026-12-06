@@ -662,6 +662,8 @@ def _prints_nci(pages: Mapping[int, str], page_numbers: Sequence[int]) -> bool:
 
 
 _NET_AFTER_NCI = LineSpec("IS", (), ("loi nhuan thuan trong nam", "loi nhuan thuan trong ky"))
+_TOTAL_BEFORE_NCI = LineSpec("IS", (), ("loi nhuan sau thue",))
+_NCI_ROW = LineSpec("IS", (), _NCI_ANCHORS)
 
 
 def _follows_nci_deduction(pages, row) -> bool:
@@ -677,8 +679,20 @@ def _observe_after_nci_deduction(pages, *, field_name, period_kind, statement_pa
     """The net-profit row printed directly after the non-controlling deduction row, or ``None``."""
     observed = _observe_spec(pages, _NET_AFTER_NCI, field_name=field_name, period_kind=period_kind,
                              statement_pages=statement_pages, row_filter=_follows_nci_deduction)
-    if observed is not None:
-        observed.notes.append("NET_PROFIT_AFTER_NCI_DEDUCTION")
+    if observed is None:
+        return None
+    # Position and label alone do not make a row the owners' share: it must reconcile with the
+    # after-tax total and the non-controlling row printed on the same page (total - |NCI|).
+    on_page = {"IS": [observed.page]}
+    total = _observe_spec(pages, _TOTAL_BEFORE_NCI, field_name="npat", period_kind=period_kind,
+                          statement_pages=on_page)
+    nci = _observe_spec(pages, _NCI_ROW, field_name="npat_nci", period_kind=period_kind,
+                        statement_pages=on_page)
+    if total is None or nci is None or total.value is None or nci.value is None:
+        return None
+    if int(total.value) - abs(int(nci.value)) != int(observed.value):
+        return None
+    observed.notes.append("NET_PROFIT_AFTER_NCI_DEDUCTION_RECONCILED")
     return observed
 
 
@@ -828,5 +842,23 @@ def _observe_spec(pages, spec, *, field_name, period_kind, statement_pages, row_
                 scale = next((s for p in reversed(prior) if (s := page_unit_scale(pages[p])) is not None), None)
             if scale is None:
                 continue
+        if row.damaged and _split_by_damage(row.line, value):
+            continue  # fail closed: the value may be the head or tail of an amount OCR split apart
         return Observation(field_name, str(value * scale), PRINTED, row.page, row.label, scale)
     return None
+
+
+def _split_by_damage(line: str, value: Any) -> bool:
+    """Whether every printed token of ``value`` touches an unreadable digit-bearing token.
+
+    "18.714 887,80? 220.5" is one amount split by OCR: its readable head is not the printed value.
+    """
+    tokens = str(line).split()
+
+    def fragment(j: int) -> bool:
+        # A damaged digit token with no letters is a piece of an amount; one with letters ("VỊ.17")
+        # is a damaged note reference or label and leaves its neighbour intact.
+        return 0 <= j < len(tokens) and _damaged_tail(tokens[j]) and not re.search(r"[^\W\d_]", tokens[j])
+
+    hits = [k for k, t in enumerate(tokens) if parse_amount(t) == value]
+    return bool(hits) and all(fragment(k - 1) or fragment(k + 1) for k in hits)

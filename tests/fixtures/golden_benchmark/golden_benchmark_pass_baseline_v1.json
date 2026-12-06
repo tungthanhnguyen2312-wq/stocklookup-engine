@@ -1,6 +1,6 @@
 {
  "benchmark_sha256": "c67d5aaecb10a34b774f7cbab360e9c0f13a2feb6904db1b7000ba52e6dcd941",
- "engine_source_identity": "063f6559c333853f4634bd38da5928949f26c7ce6faada8c69ef476a1184cafc",
+ "engine_source_identity": "10bfdfb0637f1cd46c2c1636b2397113c3c22177d819fa305d4525a1d65e4b18",
  "pass_record_ids": [
   "EVF|9M/2026|basic_eps",
   "EVF|9M/2026|cash_dividend_per_share",

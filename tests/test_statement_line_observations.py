@@ -493,9 +493,38 @@ def test_credit_institution_parent_profit_is_the_net_row_after_the_nci_deduction
             "XVI Lợi nhuận thuần trong năm 35.211.411 35.177.663\n")
     obs = S.observe_statement_field({3: page}, field_name="npat_parent", period_kind=S.PERIOD_ANNUAL,
                                     family=S.FORM_CREDIT_INSTITUTION, statement_pages={"IS": [3]})
-    assert (obs.value, obs.notes) == ("35211411000000", ["NET_PROFIT_AFTER_NCI_DEDUCTION"])
+    assert (obs.value, obs.notes) == ("35211411000000", ["NET_PROFIT_AFTER_NCI_DEDUCTION_RECONCILED"])
     # Without the deduction row directly above, the net row is not taken as the parent's share.
     moved = page.replace("XIV Lợi ích của cổ đông thiểu số (20.277) (20.277)\n", "") + "Ghi chú thiểu số\n"
     obs = S.observe_statement_field({3: moved}, field_name="npat_parent", period_kind=S.PERIOD_ANNUAL,
                                     family=S.FORM_CREDIT_INSTITUTION, statement_pages={"IS": [3]})
     assert obs is None or "NET_PROFIT_AFTER_NCI_DEDUCTION" not in obs.notes
+
+
+
+def test_credit_institution_net_row_must_reconcile_with_total_and_nci():
+    base = ("BÁO CÁO KẾT QUẢ HOẠT ĐỘNG HỢP NHẤT\nĐơn vị: Triệu VND\n"
+            "XIII LỢI NHUẬN SAU THUẾ 35.231.688 35.197.940\n"
+            "XIV Lợi ích của cổ đông thiểu số (20.277) (20.277)\n"
+            "XVI Lợi nhuận thuần trong năm 35.111.411 35.177.663\n")
+    kw = dict(field_name="npat_parent", period_kind=S.PERIOD_ANNUAL, family=S.FORM_CREDIT_INSTITUTION,
+              statement_pages={"IS": [3]})
+    obs = S.observe_statement_field({3: base}, **kw)
+    assert obs is None or "NET_PROFIT_AFTER_NCI_DEDUCTION_RECONCILED" not in obs.notes  # does not reconcile
+    # A template-conforming statement prints XIII, XIV and then EPS (XV): no parent row is inferred.
+    template = ("BÁO CÁO KẾT QUẢ HOẠT ĐỘNG HỢP NHẤT\nĐơn vị: Triệu VND\n"
+                "XIII LỢI NHUẬN SAU THUẾ 35.231.688 35.197.940\n"
+                "XIV Lợi ích của cổ đông thiểu số (20.277) (20.277)\n"
+                "XV Lãi cơ bản trên cổ phiếu (VND) 3.858 3.854\n")
+    assert S.observe_statement_field({3: template}, **kw) is None
+    # The total row unreadable: the net row is not adopted on position and label alone.
+    unread = base.replace("35.111.411", "35.211.411").replace("XIII LỢI NHUẬN SAU THUẾ 35.231.688 35.197.940\n", "")
+    assert S.observe_statement_field({3: unread}, **kw) is None
+
+
+def test_value_beside_letterless_digit_fragments_is_a_split_amount():
+    line = "429 Lợi ích cổ đông không kiểm soát 28 18.714 887,80? 220.5 13.553.829.162.892"
+    assert S._split_by_damage(line, 18714)
+    # A damaged note reference with letters ("VỊ.17") leaves the amount beside it intact.
+    assert not S._split_by_damage("VON CHU SO HUU 400 VỊ.17 149.568.352.619.326 131.220.010.876.575",
+                                  149568352619326)
