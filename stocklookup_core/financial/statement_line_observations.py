@@ -1,0 +1,497 @@
+"""Generic statement-line observations from retained official filing page text.
+
+Offline engine boundary used by the Phase 2 golden-benchmark runner.  It reads page text that
+was produced from the retained document itself (native text layer, or positioned TSV OCR of the
+rendered page under ``official_financial_ocr_table_evidence``) and emits literal observations:
+the printed value of a statement line selected by the form's line code and a supporting label,
+in the requested period column.  It never infers a value that is not printed: a line printed
+with a dash is reported as ``PRINTED_DASH`` and a line that is not found is not observed.
+
+Line-code knowledge is keyed by the printed form family (corporate ``DN``, securities company
+``CTCK``, credit institution ``TCTD``), never by ticker, issuer name or document hash.
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from typing import Any, Iterable, Mapping, Sequence
+
+CONTRACT_VERSION = "statement_line_observations/v1"
+
+PRINTED = "PRINTED"
+PRINTED_DASH = "PRINTED_DASH"
+
+
+def fold(text: str) -> str:
+    """Accent-insensitive, case-insensitive, whitespace-collapsed form of ``text``."""
+    # Tesseract reads a small "o" as MASCULINE ORDINAL ("dºanh", "khºản").
+    text = str(text).replace("đ", "d").replace("Đ", "D").replace("º", "o")
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    # OCR renders the horn of "Ư/Ơ" as an apostrophe ("LU'U"); it carries no letter of its own.
+    text = re.sub(r"(?<=\w)['’`‘](?=\w)", "", text)
+    return " ".join(text.casefold().split())
+
+
+# --------------------------------------------------------------------------------------------
+# Page text layer
+# --------------------------------------------------------------------------------------------
+
+def ocr_page_lines(page: Mapping[str, Any]) -> list[str]:
+    """Physical lines of one ``materialize_tsv_pages`` page, in reading order."""
+    tokens = ((page.get("ocr_derived_text_evidence") or {}).get("tokens")) or []
+    lines: dict[tuple[int, int, int], list[Mapping[str, Any]]] = {}
+    for token in tokens:
+        h = token.get("tsv_hierarchy") or {}
+        lines.setdefault((h.get("block_num", 0), h.get("par_num", 0), h.get("line_num", 0)), []).append(token)
+    ordered = sorted(lines.values(), key=lambda toks: (min(t["top"] for t in toks), min(t["x0"] for t in toks)))
+    return [" ".join(t["text"] for t in sorted(toks, key=lambda t: t["x0"])) for toks in ordered]
+
+
+def ocr_page_tokens(page: Mapping[str, Any]) -> list[Mapping[str, Any]]:
+    return list(((page.get("ocr_derived_text_evidence") or {}).get("tokens")) or [])
+
+
+# --------------------------------------------------------------------------------------------
+# Numbers
+# --------------------------------------------------------------------------------------------
+
+_DASH_TOKENS = {"-", "–", "—", "−"}
+# Vietnamese filings group thousands with '.' (or ',' in some English-layout filings).  A value
+# is a run of 1-3 digits followed by groups of exactly 3, optionally in parentheses (negative).
+# Values of 1,000 or more are always grouped: an ungrouped four-digit number is a year.
+_AMOUNT = re.compile(r"^\(?-?\d{1,3}(?:[.,]\d{3})+\)?$|^\(?-?\d{1,3}\)?$")
+
+
+# Tesseract renders some printed '2' glyphs as SUPERSCRIPT TWO inside amounts ("10.²10.7²3").
+# The substitution is accepted only when the result is a well-formed grouped amount.
+_GLYPH_DIGITS = str.maketrans({"²": "2", "³": "3", "¹": "1"})
+
+
+def parse_amount(token: str) -> int | None:
+    """Integer value of one printed amount token; ``None`` when it is not an amount."""
+    t = token.strip().strip(";:|'\"").lstrip("—–=").rstrip(".,").translate(_GLYPH_DIGITS)
+    if not _AMOUNT.match(t):
+        return None
+    negative = t.startswith("(") and t.endswith(")") or t.startswith("-") or t.startswith("(-")
+    digits = re.sub(r"[^\d]", "", t)
+    if not digits:
+        return None
+    value = int(digits)
+    return -value if negative else value
+
+
+def _is_word(token: str) -> bool:
+    """A label word: two letters in a row once OCR digit glyphs ("\u00b2") are read as digits."""
+    return re.search(r"[^\W\d_]{2,}", token.translate(_GLYPH_DIGITS)) is not None
+
+
+def _has_letter(token: str) -> bool:
+    return re.search(r"[^\W\d_]", token.translate(_GLYPH_DIGITS)) is not None
+
+
+def is_dash(token: str) -> bool:
+    return token.strip() in _DASH_TOKENS
+
+
+# --------------------------------------------------------------------------------------------
+# Form families and line semantics
+# --------------------------------------------------------------------------------------------
+
+FORM_CORPORATE = "DN"
+FORM_SECURITIES = "CTCK"
+FORM_CREDIT_INSTITUTION = "TCTD"
+
+
+def recognize_form_family(page_texts: Iterable[str]) -> str | None:
+    """The printed statement form family, from literal form codes only."""
+    page_texts = list(page_texts)
+    counts = {FORM_CORPORATE: 0, FORM_SECURITIES: 0, FORM_CREDIT_INSTITUTION: 0}
+    for text in page_texts:
+        f = fold(text).replace(" ", "")
+        counts[FORM_SECURITIES] += len(re.findall(r"b0[1-4][a-z]?-ctck", f))
+        counts[FORM_CREDIT_INSTITUTION] += len(re.findall(r"b0[1-5][a-z]?/tctd", f))
+        counts[FORM_CORPORATE] += len(re.findall(r"b0[1-3][a-z]?[-–]dn", f))
+    best = max(counts.values())
+    if best == 0:
+        return _family_from_statement_labels(page_texts)
+    winners = [k for k, v in counts.items() if v == best]
+    return winners[0] if len(winners) == 1 else None
+
+
+# Statement line labels that exist in only one form family (used only when no form code is printed).
+_FAMILY_LABELS = {
+    FORM_CREDIT_INSTITUTION: ("thu nhap lai thuan", "tong thu nhap hoat dong"),
+    FORM_SECURITIES: ("cong doanh thu hoat dong", "loi nhuan ke toan sau thue"),
+    FORM_CORPORATE: ("doanh thu thuan ve ban hang va cung cap dich vu",),
+}
+
+
+def _family_from_statement_labels(page_texts: Iterable[str]) -> str | None:
+    folded = fold(" ".join(page_texts))
+    hits = [k for k, labels in _FAMILY_LABELS.items() if all(l in folded for l in labels)]
+    return hits[0] if len(hits) == 1 else None
+
+
+@dataclass(frozen=True)
+class LineSpec:
+    statement: str            # "BS", "IS", "CF", "OFF_BS"
+    codes: tuple[str, ...]    # printed line codes, any accepted
+    anchors: tuple[str, ...]  # folded label fragments; at least one must be on the row
+    unit: str = "VND"
+    excludes: tuple[str, ...] = ()  # folded fragments that disqualify a row (e.g. sub-totals)
+
+
+LINE_SPECS: dict[str, dict[str, LineSpec]] = {
+    FORM_CORPORATE: {
+        "net_revenue": LineSpec("IS", ("10",), ("doanh thu thuan",)),
+        "npat": LineSpec("IS", ("60",), ("loi nhuan sau thue",)),
+        "npat_parent": LineSpec("IS", ("61",), ("cong ty me", "chu so huu cua cong ty")),
+        "basic_eps": LineSpec("IS", ("70",), ("lai co ban",), "VND_PER_SHARE"),
+        "diluted_eps": LineSpec("IS", ("71",), ("suy giam", "pha loang"), "VND_PER_SHARE"),
+        "total_equity": LineSpec("BS", ("400",), ("von chu so huu",)),
+        "non_controlling_interest": LineSpec("BS", ("429",), ("khong kiem soat",)),
+        "cfo": LineSpec("CF", ("20",), ("hoat dong kinh doanh", "chuyen tien thuan tu")),
+    },
+    FORM_SECURITIES: {
+        "operating_revenue": LineSpec("IS", ("20",), ("cong doanh thu hoat dong",)),
+        "npat": LineSpec("IS", ("200",), ("loi nhuan ke toan sau thue",)),
+        "npat_parent": LineSpec("IS", ("201",), ("chu so huu",)),
+        "basic_eps": LineSpec("IS", ("501",), ("lai co ban",), "VND_PER_SHARE"),
+        "diluted_eps": LineSpec("IS", ("502",), ("pha loang", "suy giam"), "VND_PER_SHARE"),
+        "total_equity": LineSpec("BS", ("400",), ("von chu so huu",)),
+        "non_controlling_interest": LineSpec("BS", ("418",), ("khong kiem soat",)),
+        "cfo": LineSpec("CF", ("60",), ("hoat dong kinh doanh",)),
+        "outstanding_shares": LineSpec("OFF_BS", ("006",), ("dang luu hanh",), "SHARES"),
+        "treasury_shares": LineSpec("OFF_BS", ("007",), ("co phieu quy",), "SHARES"),
+    },
+    FORM_CREDIT_INSTITUTION: {},
+}
+
+# Credit-institution statements print roman-numeral section codes that move between years
+# (e.g. profit after tax XIII in one filing, XII in another); rows are selected by label only.
+LINE_SPECS[FORM_CREDIT_INSTITUTION] = {
+    "net_interest_income": LineSpec("IS", (), ("thu nhap lai thuan",)),
+    "total_operating_income": LineSpec("IS", (), ("tong thu nhap hoat dong",)),
+    "npat": LineSpec("IS", (), ("loi nhuan sau thue",)),
+    "basic_eps": LineSpec("IS", (), ("lai co ban tren co phieu",), "VND_PER_SHARE"),
+    "total_equity": LineSpec("BS", (), ("tong von chu so huu",)),
+    "non_controlling_interest": LineSpec("BS", (), ("khong kiem soat",)),
+    "cfo": LineSpec("CF", (), ("tien thuan tu hoat dong kinh doanh",), excludes=("truoc nhung thay", "truoc thay doi")),
+}
+
+STATEMENT_TITLES = {
+    "BS": ("bang can doi ke toan", "tinh hinh tai chinh"),
+    "IS": ("ket qua hoat dong", "bao cao thu nhap", "ket qua kinh doanh"),
+    "CF": ("luu chuyen tien te",),
+    "OFF_BS": ("chi tieu ngoai bang", "ngoai bao cao tinh hinh tai chinh", "ngoai bang can doi"),
+}
+
+
+def _statement_page_rank(text: str, titles: Sequence[str]) -> int:
+    """How strongly a page is the statement itself rather than a mention of it.
+
+    The primary statement page prints its title in the page heading together with an explicit
+    unit declaration; summaries, auditor letters and notes mention the title elsewhere.
+    """
+    lines = str(text).splitlines()
+    heading = fold(" ".join(lines[:10]))
+    rank = 2 if any(anchor_in(heading, t) for t in titles) else 0
+    if any(unit_scale_of_line(line) is not None for line in lines[:15]):
+        rank += 1
+    if re.search(r"b\s*0[1-5]", heading):
+        rank += 1
+    return rank
+
+
+def classify_statement_pages(pages: Mapping[int, str]) -> dict[str, list[int]]:
+    """Pages whose heading carries a statement title, strongest statement pages first."""
+    out: dict[str, list[int]] = {k: [] for k in STATEMENT_TITLES}
+    ranks: dict[tuple[str, int], int] = {}
+    for number in sorted(pages):
+        head = fold("\n".join(str(pages[number]).splitlines()[:25]))
+        for kind, titles in STATEMENT_TITLES.items():
+            if any(anchor_in(head, t) for t in titles):
+                out[kind].append(number)
+                ranks[(kind, number)] = _statement_page_rank(pages[number], titles)
+    for kind in out:
+        out[kind].sort(key=lambda n: (-ranks[(kind, n)], n))
+    return out
+
+
+_UNIT_LINE = re.compile(r"(?:^|\W)[bdo][oe]n\s*v[ij1l](?:\s*tinh)?\s*[:;.]?\s*(.*)$")
+_SCALE_WORDS = (("trieu", 1_000_000), ("nghin", 1_000), ("ngan", 1_000), ("ty", 1_000_000_000))
+
+
+def unit_scale_of_line(line: str) -> int | None:
+    """Scale of one explicit VND unit declaration line ("Đơn vị tính: triệu VND"), OCR-tolerant."""
+    found = _UNIT_LINE.search(fold(line))
+    if not found:
+        return None
+    rest = found.group(1).split()
+    if not any(w.strip(".:;()") in ("vnd", "vnd.", "dong", "vnđ") for w in rest):
+        return None
+    from difflib import SequenceMatcher
+    scales = {scale for w in rest for word, scale in _SCALE_WORDS
+              if (w == word if len(word) <= 2 else SequenceMatcher(None, w, word).ratio() >= 0.6)}
+    if len(scales) > 1:
+        return None
+    return scales.pop() if scales else 1
+
+
+def page_unit_scale(text: str) -> int | None:
+    """Scale from an explicit unit declaration on the page; ``None`` if absent or conflicting."""
+    scales = {s for line in str(text).splitlines() if (s := unit_scale_of_line(line)) is not None}
+    return scales.pop() if len(scales) == 1 else None
+
+
+def anchor_in(text: str, anchor: str, *, min_ratio: float = 0.8) -> bool:
+    """Folded ``anchor`` occurs in folded ``text`` exactly, or OCR-tolerantly word-aligned."""
+    if anchor in text:
+        return True
+    from difflib import SequenceMatcher
+    words, target = text.split(), anchor.split()
+    n = len(target)
+
+    def close(a: str, b: str) -> bool:
+        return SequenceMatcher(None, a, b).ratio() >= 0.6
+
+    for k in range(0, max(0, len(words) - n) + 1):
+        window = words[k:k + n]
+        # Every word of three letters or more must stay recognisable, so that OCR noise is
+        # tolerated but a different word ("truoc" for "sau") never is.
+        if (len(window) == n and close(window[0], target[0]) and close(window[-1], target[-1])
+                and all(len(b) < 3 or SequenceMatcher(None, a, b).ratio() >= 0.5 for a, b in zip(window, target))
+                and SequenceMatcher(None, " ".join(window), anchor).ratio() >= min_ratio):
+            return True
+    return False
+
+
+_TOKEN = re.compile(r"\(?-?[\d.,]+\)?|[-–—−]|\S+")
+
+
+@dataclass
+class RowMatch:
+    page: int
+    line: str
+    values: list[Any]           # int or PRINTED_DASH, in printed column order
+    label: str
+
+
+def _row_values(tail: str) -> list[Any]:
+    vals: list[Any] = []
+    for tok in tail.split():
+        if is_dash(tok):
+            vals.append(PRINTED_DASH)
+            continue
+        v = parse_amount(tok)
+        if v is not None:
+            vals.append(v)
+    return vals
+
+
+def find_rows(pages: Mapping[int, str], page_numbers: Sequence[int], spec: LineSpec) -> list[RowMatch]:
+    """Every printed row on the given pages that carries the spec's line code (if any) and anchor."""
+    found: list[RowMatch] = []
+    for number in page_numbers:
+        lines = str(pages[number]).splitlines()
+        for i, line in enumerate(lines):
+            # The label is on the row itself, or wrapped onto the row's preceding line(s) when
+            # those lines carry no values of their own (a value-bearing line is another row).
+            parts = [line]
+            for k in (i - 1, i - 2):
+                if k < 0 or _row_values(" ".join(t for t in lines[k].split() if not _has_letter(t))):
+                    break
+                parts.insert(0, lines[k])
+            # A label that wraps after the values ("... của Công ty" / "mẹ") continues on the next
+            # line when that line carries no values.
+            following = lines[i + 1] if i + 1 < len(lines) else ""
+            if following and not _row_values(" ".join(t for t in following.split() if not _has_letter(t))):
+                parts_with_next = parts + [following]
+            else:
+                parts_with_next = parts
+            # Match the label words only: values and codes printed between two halves of a wrapped
+            # label must not break the label apart.
+            context = fold(" ".join(t for t in " ".join(parts_with_next).split()
+                                    if parse_amount(t) is None and not is_dash(t)))
+            if not any(anchor_in(context, a) for a in spec.anchors):
+                continue
+            own = fold(" ".join(parts + lines[i + 1:i + 2]))
+            if any(anchor_in(own, x) for x in spec.excludes):
+                continue
+            tokens = line.split()
+            last_alpha = max((k for k, t in enumerate(tokens) if _is_word(t)), default=-1)
+            if spec.codes:
+                idx = next((k for k, t in enumerate(tokens) if t.translate(_GLYPH_DIGITS).strip("().:") in spec.codes), None)
+                if idx is None:
+                    # An unreadable code glyph ("60" read as "çç") still identifies the row when the
+                    # label matches and no other line code is printed before the values.
+                    first_amount = next((k for k in range(last_alpha + 1, len(tokens))
+                                         if parse_amount(tokens[k]) is not None), None)
+                    if first_amount is None or re.fullmatch(r"\d{2,3}", tokens[first_amount]):
+                        continue
+                    idx = last_alpha
+                tail = " ".join(tokens[idx + 1:])
+            else:
+                # Label-only rows: values are the amount tokens after the last alphabetic token.
+                tail = " ".join(tokens[last_alpha + 1:])
+            values = _row_values(tail)
+            if values:
+                found.append(RowMatch(number, line, values, " ".join(parts)))
+    return found
+
+
+def _usable_values(values: Sequence[Any], unit: str) -> list[Any]:
+    """Drop note references and stray marks.  VND amounts on statements are digit-grouped."""
+    if unit == "VND":
+        return [v for v in values if v == PRINTED_DASH or abs(v) >= 1000 or v == 0]
+    # Per-share and share counts: a single stray digit (OCR of a mark or page edge) is not a value.
+    return [v for v in values if v == PRINTED_DASH or abs(v) >= 10]
+
+
+PERIOD_ANNUAL = "ANNUAL"
+PERIOD_QUARTER = "QUARTER"
+PERIOD_YEAR_TO_DATE = "YEAR_TO_DATE"
+PERIOD_INSTANT = "INSTANT"
+
+
+def interim_layout(page_text: str) -> str:
+    """Which interim columns an income-statement page prints: ``QUARTER_AND_YTD``, ``QUARTER``, ``YTD``."""
+    head = fold(" ".join(str(page_text).splitlines()[:30]))
+    quarter = bool(re.search(r"\bquy\b|\bquarter\b", head))
+    ytd = bool(re.search(r"\b(9|chin) thang\b|\bluy ke\b|\btu dau nam\b", head))
+    if quarter and ytd:
+        return "QUARTER_AND_YTD"
+    return "QUARTER" if quarter else ("YTD" if ytd else "UNKNOWN")
+
+
+def interim_ytd_first(page_text: str) -> bool | None:
+    """Whether a four-column interim income statement prints year-to-date before the quarter.
+
+    Read from the page itself: on a row whose four values are all positive (gross revenue or
+    income lines), year-to-date of a year can never be smaller than its last quarter.  ``None``
+    when no such row decides it.
+    """
+    for line in str(page_text).splitlines():
+        tokens = line.split()
+        last_alpha = max((k for k, t in enumerate(tokens) if _is_word(t)), default=-1)
+        vals = [v for v in _row_values(" ".join(tokens[last_alpha + 1:])) if v != PRINTED_DASH and abs(v) >= 1000]
+        if len(vals) == 4 and all(v > 0 for v in vals):
+            if vals[0] > vals[2] and vals[1] > vals[3]:
+                return True
+            if vals[0] < vals[2] and vals[1] < vals[3]:
+                return False
+    return None
+
+
+def select_column(values: Sequence[Any], *, statement: str, period_kind: str, unit: str,
+                  layout: str = "UNKNOWN", ytd_first: bool | None = None) -> Any | None:
+    """Printed value for the requested period from a row's value columns.
+
+    Vietnamese statements print the current period first and the comparative second; an interim
+    income statement prints [quarter, prior-year quarter, year-to-date, prior year-to-date].  A
+    row whose column count does not fit the requested layout is not observed (fail closed).
+    """
+    vals = _usable_values(values, unit)
+    # A dash between the label and the first value is a leader/separator, not a column value.
+    while len(vals) in (3, 5) and vals[0] == PRINTED_DASH:
+        vals = vals[1:]
+    if unit != "VND" and len(vals) > 4:
+        vals = vals[-4:]
+    if period_kind in (PERIOD_ANNUAL, PERIOD_INSTANT) or (period_kind == PERIOD_YEAR_TO_DATE and statement == "CF"):
+        if len(vals) >= 2 and unit != "VND":
+            return vals[-2]  # a short note reference may precede [current, comparative]
+        return vals[0] if len(vals) in (1, 2) or (unit == "VND" and vals) else None
+    if statement != "IS":
+        return None
+    if len(vals) >= 4:
+        vals = vals[-4:]
+        if ytd_first is None:
+            return None
+        quarter, ytd = (vals[2], vals[0]) if ytd_first else (vals[0], vals[2])
+        return quarter if period_kind == PERIOD_QUARTER else ytd
+    if len(vals) == 2 and (layout, period_kind) in (("QUARTER", PERIOD_QUARTER), ("YTD", PERIOD_YEAR_TO_DATE)):
+        return vals[0]
+    return None
+
+
+@dataclass
+class Observation:
+    field: str
+    value: str | None
+    provenance: str
+    page: int | None
+    evidence: str
+    scale: int | None = None
+    notes: list[str] = field(default_factory=list)
+
+
+# The owners'-share line exists only when a statement splits a total between the parent's owners
+# and non-controlling interests.  An entity whose statements print no non-controlling interest
+# line has a single owner class: its printed total IS the owners' share (same printed line).
+_OWNER_SHARE_OF = {"npat_parent": ("npat", "IS"), "equity_parent": ("total_equity", "BS")}
+_NCI_ANCHORS = ("khong kiem soat", "co dong thieu so", "loi ich cua co dong thieu so")
+
+
+def _prints_nci(pages: Mapping[int, str], page_numbers: Sequence[int]) -> bool:
+    return any(anchor_in(fold(line), a) for p in page_numbers for line in str(pages[p]).splitlines()
+               for a in _NCI_ANCHORS)
+
+
+def _observe_owner_share(pages, *, field_name, period_kind, family, statement_pages):
+    total_field, statement = _OWNER_SHARE_OF[field_name]
+    spec = LINE_SPECS.get(family or "", {}).get(field_name)
+    if spec is not None:
+        direct = _observe_spec(pages, spec, field_name=field_name, period_kind=period_kind,
+                               statement_pages=statement_pages)
+        if direct is not None:
+            return direct
+    total = observe_statement_field(pages, field_name=total_field, period_kind=period_kind, family=family,
+                                    statement_pages=statement_pages)
+    if total is None:
+        return None
+    # The split, when it exists, is printed on the statement that prints the total.
+    if _prints_nci(pages, [p for p in (total.page, total.page + 1) if p in pages and
+                           (p == total.page or p in statement_pages.get(statement, []))]):
+        return None  # split exists but the owners' line was not read: never substitute the total
+    return Observation(field_name, total.value, total.provenance, total.page, total.evidence, total.scale,
+                       ["SINGLE_OWNER_CLASS_NO_NON_CONTROLLING_INTEREST_PRINTED"])
+
+
+def observe_statement_field(pages: Mapping[int, str], *, field_name: str, period_kind: str,
+                            family: str | None, statement_pages: Mapping[str, Sequence[int]] | None = None
+                            ) -> Observation | None:
+    """Literal value of one statement line for one period, or ``None`` when not observed."""
+    statement_pages = statement_pages or classify_statement_pages(pages)
+    if field_name in _OWNER_SHARE_OF:
+        return _observe_owner_share(pages, field_name=field_name, period_kind=period_kind, family=family,
+                                    statement_pages=statement_pages)
+    spec = LINE_SPECS.get(family or "", {}).get(field_name)
+    if spec is None:
+        return None
+    return _observe_spec(pages, spec, field_name=field_name, period_kind=period_kind,
+                         statement_pages=statement_pages)
+
+
+def _observe_spec(pages, spec, *, field_name, period_kind, statement_pages):
+    candidates = list(statement_pages.get(spec.statement, []))
+    for row in find_rows(pages, candidates, spec):
+        value = select_column(row.values, statement=spec.statement, period_kind=period_kind, unit=spec.unit,
+                              layout=interim_layout(pages[row.page]),
+                              ytd_first=interim_ytd_first(pages[row.page]))
+        if value is None:
+            continue
+        if value == PRINTED_DASH:
+            return Observation(field_name, None, PRINTED_DASH, row.page, row.label)
+        scale = 1
+        if spec.unit == "VND":
+            scale = page_unit_scale(pages[row.page])
+            if scale is None:
+                # The statement's unit is declared once per statement; continuation pages inherit.
+                prior = [p for p in candidates if p < row.page]
+                scale = next((s for p in reversed(prior) if (s := page_unit_scale(pages[p])) is not None), None)
+            if scale is None:
+                continue
+        return Observation(field_name, str(value * scale), PRINTED, row.page, row.label, scale)
+    return None
