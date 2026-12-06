@@ -39,7 +39,8 @@ _SHA = re.compile(r"[0-9a-f]{64}")
 
 
 def file_sha256(path: Path) -> str:
-    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    """SHA-256 of the LF-normalized bytes (checkout line endings never change identity)."""
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def load(path: Path = BENCHMARK_PATH) -> dict:

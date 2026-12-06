@@ -3,7 +3,7 @@
 Lane `STOCKLOOKUP_PHASE2A_GOLDEN_BENCHMARK_20261206`. Tests only: no Daily source, capacity pin or
 analytical authority changes.
 
-- Fixture `tests/fixtures/golden_benchmark/golden_benchmark_v1.json` (sha256 `cb343cbe…6da19`): 311
+- Fixture `tests/fixtures/golden_benchmark/golden_benchmark_v1.json` (LF sha256 `c67d5aae…dcd941`; CRLF build `cb343cbe…6da19`): 311
   records, 8 issuers (HPG, SSI, PAN, POW, EVF, NVL, HAH, VCB), 19 retained official filings bound by
   SHA-256. Values read by two independent readers (Gemini/Antigravity, Codex), two disagreements
   adjudicated by footing; v1 separates the printed form code from the derived form category, keeps

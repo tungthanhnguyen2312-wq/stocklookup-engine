@@ -7,8 +7,9 @@ import pytest
 import _golden_benchmark as gb
 
 # Protected baseline: built by the HL from the independently reconciled and adjudicated v0
-# (program evidence golden_benchmark_evidence/v1). Never edit to make an engine pass.
-BENCHMARK_SHA256 = "cb343cbec1fed22e9e4e011d2bff75c3c54be367f78d91dad58e379bbf86da19"
+# (program evidence golden_benchmark_evidence/v1, CRLF build sha256 cb343cbe...6da19).
+# LF-normalized digest. Never edit to make an engine pass.
+BENCHMARK_SHA256 = "c67d5aaecb10a34b774f7cbab360e9c0f13a2feb6904db1b7000ba52e6dcd941"
 GOLDEN_ISSUERS = ["HPG", "SSI", "PAN", "POW", "EVF", "NVL", "HAH", "VCB"]
 
 
