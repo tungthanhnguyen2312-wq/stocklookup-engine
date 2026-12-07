@@ -92,6 +92,33 @@ def _read_proof(reference, *, backend):
     return proof
 
 
+FILE_ATTRIBUTE_COMPRESSED = 0x800
+# Storage layout, not identity: transparent NTFS (LZNT1) compression of sealed evidence
+# (retained_session_compaction, PHASE0_STORAGE_SURVIVAL_20261205) changes only the
+# allocation. Bytes, size, mtime, ChangeTime, file id, links and volume stay pinned.
+_LAYOUT_ONLY_FIELDS = frozenset({"physical_bytes"})
+
+
+def _transparently_compressed(path) -> bool:
+    try:
+        return bool(getattr(os.stat(path), "st_file_attributes", 0) & FILE_ATTRIBUTE_COMPRESSED)
+    except OSError:
+        return False
+
+
+def location_identity_matches(target, current, pinned) -> bool:
+    """Exact pinned fingerprint, or one that differs only in allocation because the file now
+    carries the NTFS compressed attribute. Content is still proved by SHA-256 (the caller's
+    re-hash or this process's own earlier full hash of the identical current fingerprint)."""
+    if current == pinned:
+        return True
+    if not isinstance(current, dict) or not isinstance(pinned, dict) or set(current) != set(pinned):
+        return False
+    differing = {key for key in pinned if current[key] != pinned[key]}
+    return (differing <= _LAYOUT_ONLY_FIELDS and isinstance(current.get("physical_bytes"), int)
+            and current["physical_bytes"] > 0 and _transparently_compressed(target))
+
+
 def verify_location(reference, *, backend, original_path, artifact_identity, session,
                     observer=None, content_memo=None):
     """Verify the pinned registration and current bytes, never infer a new identity.
@@ -110,7 +137,8 @@ def verify_location(reference, *, backend, original_path, artifact_identity, ses
         before = vault.fingerprint(target)
         key = (str(target), proof["sha256"])
         hashed = content_memo is not None and content_memo.get(key) == before
-        vault.require(before == proof["location_fingerprint"] and target.stat().st_size == proof["bytes"]
+        vault.require(location_identity_matches(target, before, proof["location_fingerprint"])
+                      and target.stat().st_size == proof["bytes"]
                       and (hashed or vault.sha(target) == proof["sha256"])
                       and vault.fingerprint(target) == before, "STORAGE_CONTENT_OR_FINGERPRINT_CHANGED")
         qualify_volume(target, proof["volume"], backend=vault, observer=observer)
