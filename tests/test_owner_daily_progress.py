@@ -266,8 +266,15 @@ def test_replay_emits_begin_and_end_for_all_existing_owner_phases(tmp_path, monk
     for phase in range(1, 10):
         statuses = [event["status"] for event in events if event["phase_index"] == phase]
         assert "BEGIN" in statuses and "END" in statuses
-    begins = [event["phase_index"] for event in events if event["status"] == "BEGIN"]
+    begins = [event["phase_index"] for event in events if event["status"] == "BEGIN" and not event.get("subtask")]
     assert begins == list(range(1, 10))
+    # DAILY_FINALIZATION_VISIBILITY_20261207: post-handoff finalization is announced after phase 9 ends,
+    # on the last owner phase, as a subtask that never reads as an owner-phase boundary.
+    finals = [event for event in events if event.get("subtask") == "finalization"]
+    last_end = max(i for i, event in enumerate(events) if event["phase_index"] == 9 and event["status"] == "END"
+                   and not event.get("subtask"))
+    assert finals and all(event["phase_index"] == 9 for event in finals)
+    assert events.index(finals[0]) > last_end and finals[0]["status"] == "BEGIN"
 
 
 class CountingSampler(FakeSampler):

@@ -334,7 +334,8 @@ def daily_functions(registry_root, monkeypatch):
     scope.update(bind_active_workspace=lambda root: None, workspace_profile=lambda: None,
                  _resolve_intended_session=lambda: "2026-11-26", _auto_resumable_session=lambda *a, **kw: None,
                  _require_financial_registry_inputs=lambda root, **kw: registry.verify_financial_registry_inputs(root, **kw)[0],
-                 _compact_sealed_retained_sessions=lambda session: {"status": "NOT_REQUESTED"},
+                 _compact_sealed_retained_sessions=lambda session, telemetry=None, phase_index=6: {"status": "NOT_REQUESTED"},
+                 _finalization_event=lambda *a, **kw: None,
                  _compaction_summary=lambda result: dict(result),
                  _refresh_private_owner_surface=lambda *a, **kw: {"status": "NOT_REQUESTED"},
                  _private_owner_surface_summary=lambda result: dict(result))
