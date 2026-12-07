@@ -8,7 +8,7 @@ See the [contract](external_research_observations_contract.md).
 [Historical income pairing](official_prior_period_pairing_daily_frozen_source_transition_v1_contract.md): NON_VOTING; no current earnings, valuation, TTM or D-1 effect.
 
 Who may speak for what. This file **summarizes** authority; it promotes nothing. The controlling
-contract named in each row decides disputes. Rebaselined 2026-11-29 under the recorded Owner delegation, extended 2026-12-07 to full program authority (see [DECISIONS.md](DECISIONS.md) 2026-12-07; Codex removed from the team; evidence gates unchanged). Current-state
+contract named in each row decides disputes. Rebaselined 2026-11-29 under the recorded Owner delegation. Current-state
 facts live in [ACTIVE_STATE.md](ACTIVE_STATE.md); capabilities in [CAPABILITIES.md](CAPABILITIES.md).
 
 **Status vocabulary:** `AUTHORITATIVE` (may speak for its stated scope) · `SCOPED` (valid only for
