@@ -1472,17 +1472,39 @@ def _auto_resumable_session(root: Path, runtime_root: Path, *, intended_session:
     return session
 
 
-def _compact_sealed_retained_sessions(session: str) -> dict[str, Any]:
+POST_HANDOFF_FINALIZATION_COMPONENT = "Post-handoff finalization"
+
+
+def _finalization_event(telemetry: Any, status: str, label: str, *, phase_index: int = 6, **extra: Any) -> None:
+    """DAILY_FINALIZATION_VISIBILITY_20261207: after [5/5] reads XONG the parent still refreshes
+    the private surface and compacts sealed sessions (measured 2026-12-07: ~9.5 min) before the
+    terminal banner. Without an event the console looked finished while the writer was live.
+    Events ride the workflow's last owner phase (6 for CORE + AI, 9 for full publish) as a subtask."""
+    if telemetry is None:
+        return
+    telemetry.emit(phase_index=phase_index, component=POST_HANDOFF_FINALIZATION_COMPONENT, subtask="finalization",
+                   progress_kind="OTHER", status=status, extra={"task_label": label, **extra})
+
+
+def _compact_sealed_retained_sessions(session: str, telemetry: Any = None, phase_index: int = 6) -> dict[str, Any]:
     """PHASE0_STORAGE_SURVIVAL_20261205: post-publication, fail-soft NTFS compression of sealed
     prior sessions. Runs only after the AI handoff is remotely verified; never changes PASS."""
     evidence = os.environ.get("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", "").strip()
     if os.environ.get("STOCKLOOKUP_RETAINED_COMPACTION", "1") == "0" or not evidence:
         return {"status": _NOT_REQUESTED, "reason_code": "NO_RETAINED_EVIDENCE_ROOT" if not evidence else "DISABLED"}
+    label = "Nén lưu trữ các phiên cũ — vui lòng chưa đóng cửa sổ"
+    _finalization_event(telemetry, "BEGIN", label, phase_index=phase_index)
+
+    def progress(done: int, total: int) -> None:
+        _finalization_event(telemetry, "RUNNING", f"{label} ({done}/{total} thư mục)", phase_index=phase_index)
+
     try:
         from stocklookup_core.evidence.retained_session_compaction import compact_sealed_sessions
-        result = compact_sealed_sessions(Path(evidence) / "operations-review", str(session))
+        result = compact_sealed_sessions(Path(evidence) / "operations-review", str(session), progress=progress)
     except Exception as exc:  # noqa: BLE001 -- storage hygiene never revises the Daily result
         result = {"status": "UNAVAILABLE", "reason_code": "COMPACTION_ERROR:" + type(exc).__name__}
+    _finalization_event(telemetry, "END", "Nén lưu trữ các phiên cũ: " + str(result.get("status")),
+                        phase_index=phase_index, compaction_status=result.get("status"), reclaimed_bytes=result.get("reclaimed_bytes"))
     return result
 
 
@@ -2049,10 +2071,15 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
             action_center["view_open"] = open_action_center_view(str(action_center["view_path"]))
             if telemetry is not None:
                 telemetry.emit(phase_index=9, progress_kind="PIPELINE", status="END")
+        final_phase = 9 if full_publish else 6
+        _finalization_event(telemetry, "BEGIN", "Làm mới màn hình riêng tư — vui lòng chưa đóng cửa sổ",
+                            phase_index=final_phase)
         private_owner_surface = _refresh_private_owner_surface(
             root, runtime_root, session, web_dir=dashboard_web_dir, completion=completion,
         )
-        retained_compaction = _compact_sealed_retained_sessions(session)
+        _finalization_event(telemetry, "END", "Làm mới màn hình riêng tư: " + str(private_owner_surface.get("status")),
+                            phase_index=final_phase)
+        retained_compaction = _compact_sealed_retained_sessions(session, telemetry, final_phase)
         completion_scope = _workflow_completion(dashboard, action_center)
         # OWNER_COMPLETE_ATTESTATION: the durable, single terminal record of every identity a
         # PASS is supposed to attest -- see CANONICAL_DAILY_OWNER_PUBLICATION_RESUME_AND_

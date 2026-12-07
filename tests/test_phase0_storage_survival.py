@@ -151,3 +151,50 @@ def test_calibration_falls_back_to_post_handoff_feedback(tmp_path):
 
     source = Path(calibration.__file__).read_text(encoding="utf-8")
     assert "prospective-decision-outcome-feedback-post-handoff-v1" in source
+
+
+# --- DAILY_FINALIZATION_VISIBILITY_20261207 ----------------------------------------------------
+# On 2026-12-07 the console showed [5/5] XONG at 17:23 while the parent refreshed the private
+# surface and compacted 42 directories for ~9.5 min with no event before the 17:32 banner.
+
+def test_progress_reports_only_directories_actually_compressed(tmp_path, monkeypatch):
+    _tree(tmp_path)
+    already = tmp_path / "thesis-evidence-t0-v1/20261101"
+    monkeypatch.setattr(rc, "_is_compressed", lambda d: Path(d) == already)
+    seen: list[tuple[int, int]] = []
+    result = rc.compact_sealed_sessions(tmp_path, "2026-11-03", keep_recent=2, runner=_ok_runner([]),
+                                        progress=lambda done, total: seen.append((done, total)))
+    assert result["skipped_already_compressed"] == 1 and len(result["compacted"]) == 2
+    assert seen == [(0, 2), (1, 2), (2, 2)]
+
+
+def test_failing_progress_callback_never_changes_the_result(tmp_path):
+    _tree(tmp_path)
+    def boom(done, total):
+        raise RuntimeError("view gone")
+    result = rc.compact_sealed_sessions(tmp_path, "2026-11-03", keep_recent=2, runner=_ok_runner([]), progress=boom)
+    assert result["status"] == "COMPLETED" and len(result["compacted"]) == 3
+
+
+def test_daily_parent_announces_post_handoff_finalization(tmp_path, monkeypatch):
+    import importlib
+    daily = importlib.import_module("tools.run_owner_daily")
+    events: list[dict] = []
+    telemetry = types.SimpleNamespace(emit=lambda **kw: events.append(kw))
+    _tree(tmp_path / "operations-review")
+    monkeypatch.setenv("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", str(tmp_path))
+    monkeypatch.delenv("STOCKLOOKUP_RETAINED_COMPACTION", raising=False)
+    monkeypatch.setattr(rc, "_is_compressed", lambda d: False)
+    real = rc.compact_sealed_sessions
+    monkeypatch.setattr(rc, "compact_sealed_sessions",
+                        lambda root, session, **kw: real(root, session, runner=_ok_runner([]), **kw))
+    result = daily._compact_sealed_retained_sessions("2026-11-03", telemetry)
+    assert result["status"] == "COMPLETED"
+    statuses = [e["status"] for e in events]
+    assert statuses[0] == "BEGIN" and statuses[-1] == "END" and "RUNNING" in statuses
+    assert all(e["phase_index"] == 6 and e["subtask"] == "finalization"
+               and e["component"] == daily.POST_HANDOFF_FINALIZATION_COMPONENT for e in events)
+    assert "chưa đóng cửa sổ" in events[0]["extra"]["task_label"]
+    assert events[-1]["extra"]["compaction_status"] == "COMPLETED"
+    # Without telemetry (tests, replays) nothing is emitted and the result is unchanged.
+    assert daily._compact_sealed_retained_sessions("2026-11-03")["status"] == "COMPLETED"

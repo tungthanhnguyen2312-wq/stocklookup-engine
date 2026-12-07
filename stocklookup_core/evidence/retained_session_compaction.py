@@ -12,8 +12,10 @@ Only dated session directories strictly older than the newest ``keep_recent`` se
 touched; mutable family stores (``_partitions``, ``_settled_store``, caches) are never matched.
 Each directory's files are fingerprinted before and after. A change of volume, file id, size or
 mtime is a defect. ``compact`` briefly clears READONLY on protected delivery files, which moves
-only their ChangeTime; that is counted separately. Every fingerprint consumer treats the
-fingerprint as a cache key and re-hashes on mismatch, so it costs one hash, never trust. The step is bounded by a wall-clock budget, is idempotent (a directory already
+only their ChangeTime; that is counted separately. Source-file fingerprint consumers treat the
+fingerprint as a cache key and re-hash on mismatch. Catalog location proofs (`vault_snapshot.fingerprint`)
+also pin allocation; `storage_portability.location_identity_matches` accepts an allocation-only change on a
+compressed file and still proves content by SHA-256 (PIT_CAPTURE_COMPACTION_LOCATION_FINGERPRINT_20261207). The step is bounded by a wall-clock budget, is idempotent (a directory already
 carrying the NTFS compressed attribute is skipped) and is fail-soft: it never changes a Daily
 result. It is a no-op on non-Windows hosts.
 """
@@ -93,9 +95,19 @@ def _allocated(path: Path) -> int | None:
     return (high.value << 32) + low
 
 
+def _report(progress: Any, done: int, total: int) -> None:
+    """Observability only (DAILY_FINALIZATION_VISIBILITY_20261207); a failing callback never matters."""
+    if progress is None:
+        return
+    try:
+        progress(done, total)
+    except Exception:  # noqa: BLE001
+        pass
+
+
 def compact_sealed_sessions(
     evidence_root: Path, current_session: str, *, keep_recent: int = 2, budget_seconds: float = 900.0,
-    runner: Any = None,
+    runner: Any = None, progress: Any = None,
 ) -> dict[str, Any]:
     """Compress dated directories of sessions older than the newest ``keep_recent`` sessions."""
     started = time.monotonic()
@@ -115,6 +127,8 @@ def compact_sealed_sessions(
     run = runner or (lambda directory: subprocess.run(
         ["compact", "/c", "/s:" + str(directory), "/i", "/q"], capture_output=True, text=True, timeout=1800))
     pending = [(s, d) for s, d in dirs if s <= current_session and s not in protected]
+    todo = sum(1 for _s, d in pending if not _is_compressed(d)) if progress is not None else 0
+    done = 0
     for session, directory in pending:
         if time.monotonic() - started > budget_seconds:
             result["status"] = "PARTIAL_BUDGET_EXHAUSTED"
@@ -122,6 +136,8 @@ def compact_sealed_sessions(
         if _is_compressed(directory):
             result["skipped_already_compressed"] += 1
             continue
+        _report(progress, done, todo)
+        done += 1
         files = list(_files(directory))
         before = {p: source_file_fingerprint(p) for p in files}
         readonly = {p: _is_readonly(p) for p in files}
@@ -153,6 +169,7 @@ def compact_sealed_sessions(
         result["allocated_after"] += alloc_after
         result["compacted"].append({"session": session, "dir": str(directory.relative_to(evidence_root)),
                                     "files": len(files), "allocated_before": alloc_before, "allocated_after": alloc_after})
+    _report(progress, done, todo)
     if result["defects"] and result["status"] == "COMPLETED":
         result["status"] = "COMPLETED_WITH_DEFECTS"
     result["reclaimed_bytes"] = result["allocated_before"] - result["allocated_after"]

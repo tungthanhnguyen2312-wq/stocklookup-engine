@@ -27,7 +27,7 @@ def test_corrective_conserves_predecessor_and_all_bounds():
     for later in reversed(names[index + 1:]):
         receipt = peel_one(receipt, later)
     correction = receipt[NAME]
-    assert correction["predecessor_corrective"] == "phase1b_private_surface_corrective"
+    assert correction["predecessor_corrective"] == "compaction_location_fingerprint_corrective"
     assert correction["changed_source_paths"] == [] and correction["prior_source_sha256_lf"] == {}
     assert tuple(correction["added_source_paths"]) == OFFLINE
     prior = peel_one(receipt, NAME)

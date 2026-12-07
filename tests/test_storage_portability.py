@@ -16,6 +16,7 @@ import retained_evidence_catalog as catalog
 import prospective_t0_seal_index as seals
 import retained_evidence_catalog as storage
 from tools import vault_snapshot as vault
+from stocklookup_core.evidence import storage_portability as portability
 
 
 @pytest.fixture
@@ -514,3 +515,85 @@ def test_draft_provider_worker_bundle_pins_portable_runtime_paths_without_profil
     result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", code, str(bundle)], cwd=bundle,
                             env=environment, capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+# --- PIT_CAPTURE_COMPACTION_LOCATION_FINGERPRINT_20261207 -------------------------------------
+# The 2026-12-05 LZNT1 rollout compressed 47 of 57 catalog-registered locations. Allocation
+# (``physical_bytes``) shrank; bytes, size, mtime, ChangeTime and file id did not. Every
+# catalog read refused STORAGE_CONTENT_OR_FINGERPRINT_CHANGED and the 2026-12-07 scheduled
+# PIT capture exited BLOCKED at its first-marker re-verification.
+
+def compressible_location(volumes):
+    source, hot, cold, ids, observer = volumes
+    original = source / "operations-review/prospective-decision-retention-v1/2026-10-05/digest/prospective_decision_snapshot.json"
+    original.parent.mkdir(parents=True)
+    original.write_bytes(json.dumps({"sealed": [{"ticker": "AAA", "row": i, "state": "READY"} for i in range(20000)]}).encode())
+    metadata = dict(contract_version="prospective_decision_snapshot/v1", decision_count=1,
+                    session="2026-10-05", snapshot_identity="snapshot:original",
+                    source_integrated_decision_artifact={"artifact_identity": "iid:original"},
+                    daily_session_operation_identity="operation:original")
+    ref = seals.publish(original, metadata, {}, created_at="2026-10-05T09:00:00+00:00", file_sha256=vault.sha(original))
+    target = hot / original.relative_to(source)
+    target.parent.mkdir(parents=True)
+    shutil.copyfile(original, target)
+    proof = seals.register_portable_copy(original, target, hot / "location.json", artifact_identity="snapshot:original",
+        session="2026-10-05", expected_volume=ids["T"], provenance={"operation": "operation:original"}, t0_reference=ref)
+    return original, target, proof
+
+
+def _verify(proof, original):
+    return storage.verify_location(proof, original_path=str(original), artifact_identity="snapshot:original",
+                                   session="2026-10-05", content_memo={})
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="NTFS transparent compression")
+def test_real_ntfs_compression_keeps_pinned_location_verifiable(volumes):
+    original, target, proof = compressible_location(volumes)
+    pinned = json.loads(Path(proof["path"]).read_bytes())["location_fingerprint"]
+    completed = subprocess.run(["compact", "/c", "/i", "/q", str(target)], capture_output=True, text=True, timeout=60)
+    assert completed.returncode == 0, completed.stdout
+    now = vault.fingerprint(target)
+    if now == pinned:
+        pytest.skip("volume does not support NTFS compression")
+    assert {k for k in pinned if pinned[k] != now[k]} == {"physical_bytes"}  # the 2026-12-07 shape
+    located, _ = _verify(proof, original)
+    assert located == target
+    # The content is still proved: a corrupted hash after compression refuses.
+    sha = vault.sha
+    try:
+        vault.sha = lambda p: "0" * 64
+        with pytest.raises(vault.Refused, match="STORAGE_CONTENT_OR_FINGERPRINT_CHANGED"):
+            _verify(proof, original)
+    finally:
+        vault.sha = sha
+
+
+def test_allocation_change_without_compressed_attribute_refuses(volumes, monkeypatch):
+    original, target, proof = compressible_location(volumes)
+    real = vault.fingerprint
+    monkeypatch.setattr(vault, "fingerprint", lambda p: {**real(p), "physical_bytes": real(p)["physical_bytes"] + 4096})
+    monkeypatch.setattr(portability, "_transparently_compressed", lambda p: False)
+    with pytest.raises(vault.Refused, match="STORAGE_CONTENT_OR_FINGERPRINT_CHANGED"):
+        _verify(proof, original)
+    monkeypatch.setattr(portability, "_transparently_compressed", lambda p: True)
+    assert _verify(proof, original)[0] == target
+
+
+@pytest.mark.parametrize("field", ["size", "mtime_ns", "inode", "device", "links", "change"])
+def test_compressed_location_still_pins_every_identity_field(volumes, monkeypatch, field):
+    original, target, proof = compressible_location(volumes)
+    real = vault.fingerprint
+    monkeypatch.setattr(vault, "fingerprint", lambda p: {**real(p), "physical_bytes": 4096, field: real(p)[field] + 1})
+    monkeypatch.setattr(portability, "_transparently_compressed", lambda p: True)
+    with pytest.raises(vault.Refused, match="STORAGE_CONTENT_OR_FINGERPRINT_CHANGED"):
+        _verify(proof, original)
+
+
+def test_location_identity_matches_shape_rules(monkeypatch):
+    monkeypatch.setattr(portability, "_transparently_compressed", lambda p: True)
+    pinned = dict(size=10, mtime_ns=1, device=2, inode=3, links=1, change=4, physical_bytes=8192)
+    assert portability.location_identity_matches("x", dict(pinned), pinned)
+    assert portability.location_identity_matches("x", {**pinned, "physical_bytes": 4096}, pinned)
+    assert not portability.location_identity_matches("x", {**pinned, "physical_bytes": 0}, pinned)
+    assert not portability.location_identity_matches("x", {k: v for k, v in pinned.items() if k != "change"}, pinned)
+    assert not portability.location_identity_matches("x", {**pinned, "extra": 1}, pinned)
