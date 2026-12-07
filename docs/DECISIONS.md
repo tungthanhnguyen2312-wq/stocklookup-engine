@@ -8742,3 +8742,29 @@ capacity receipt untouched and reports before/after LF SHA-256 for HL integratio
 
 The requested 2026-11-28 executive status report is sandbox-inaccessible. C1–C9 source
 reconciliation remains blocked pending its contents; no missing measurements are invented.
+
+## 2026-12-07 — Master directive: full program authority; Codex removed from the team
+
+Owner authority: `STOCKLOOKUP_MASTER_PROGRAM_AUTONOMOUS_EXECUTION`, Owner directive effective
+2026-12-07, delivered directly to the Claude Code Head Leader session. It extends the 2026-11-29
+entry and supersedes conflicting per-item approval rules. Evidence, integrity, CI, source-semantics
+and PIT gates are unchanged: the Owner delegated decisions, not evidence.
+
+Team: Claude Code (Head Leader), Antigravity, Gemini PRIMARY, Gemini SECONDARY, ChatGPT (research,
+Deep Research, independent critique). **Codex has left the team:** assign it nothing, create no
+dependency on it, do not wait for it. Its idle processes are left untouched.
+
+The HL decides without asking: roadmap, milestones, architecture, executor choice; direct tasking
+of Antigravity/Gemini and coordination with ChatGPT; Gemini prompts, Scheduled Tasks, research
+schedules and notebook organisation; implementation, commit, push, PR, review, merge, release;
+guarded Production deployment, targeted recovery, runtime configuration and the Stock Lookup
+operating schedule; source qualification, benchmark promotion and analytical-authority promotion
+when the contract's evidence is met (with a decision record); resource, quota and ordering.
+
+Still excluded: real trades, money movement or financial-account changes; purchases or new
+financial obligations; expanded access, disabled security controls or credentials beyond those
+granted; publishing private financial data, private research, secrets or private repositories;
+FamilyFinance, LegalCrawler or other projects; deleting immutable evidence or irreversible
+destruction. The Owner still launches the Daily (not revoked by this directive). When a tool or
+access limit blocks an action, record the blocker, take an available alternative and continue
+independent work; the Owner is not a relay between AIs.

@@ -20,6 +20,7 @@ STANDARD_SUCCESSORS = (
     "phase1c_financial_parse_cache_corrective",
     "phase1b_private_surface_corrective",
     "compaction_location_fingerprint_corrective",
+    "phase2b_engine_observations_corrective",
 )
 
 
