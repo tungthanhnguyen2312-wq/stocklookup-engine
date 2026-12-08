@@ -60,7 +60,7 @@
     "config/interim_earnings_cash_issuer_gates_v1.json": "858e6889016318cd4e5616c2b028820eb78e9b2b9c527a443a0a7f594b9b5a1f",
     "config/news_mapping_config.json": "ca7d8a99eb70ed02c2029e7ff926ec7b4339bf6e5d5efd57029cac225559356d",
     "config/official_financial_legacy_row_admission_v1.json": "e1515f7a22229f12c83bc9a443afebe8a008aafa56580012f67dc1a174ac5db8",
-    "config/official_source_registry.json": "2d4852b70ca341ee1ca52ec1867504e9cf5a8c44c8c405e4b1d34d7bf7de02d0",
+    "config/official_source_registry.json": "18f0f029e83fcaf4d5f73bc928fb3113612433fb284dd676dbab0631b14a2d41",
     "config/owner_research_focus.json": "31d801e91ab4674e375efd571070a7ca6f9ee2013a2825b6d2a0372fef36d973",
     "config/promoted_comparative_financial_evidence.json": "9c794102ac95edc99690dc630e7257c39c87a839f60e83ea86336cf694b88060",
     "config/promoted_entity_classifications.json": "08647c542d214730ef0ff93c6273fe0d8498c80305cd7019d567382f8d75160e",
@@ -205,7 +205,7 @@
     "market_wide_current_descriptive_research.py": "5b5608e42956ae23e2241a38a51edc6335a2c26bf235d38d56312ef07263e209",
     "market_wide_current_fundamental_research.py": "bce0d93a49825137503e6bfb93181468650c1cbd3f96f262c051f6bdc48704d7",
     "market_wide_current_liquidity_research.py": "cc178a0a99d32145da5094aea81bc58bb854299eb7c888ae9022f2155af5dece",
-    "market_wide_current_shares_resolver.py": "8de5a534c7bf2509d6418b0e118c0696988ee91fc6ec6ad2be39da293ddc2693",
+    "market_wide_current_shares_resolver.py": "49b8035a6b81f7b7c30542fd23eec747d6c7283379f812063800a4613f00c472",
     "market_wide_current_technical_coverage_scaleout.py": "d1ff39f394a46b9b2749dc9a206424cc121fd8f8c1a52cd6e16d20061dbd5a3c",
     "market_wide_historical_fundamentals_scaleout.py": "233f4d104124d61e06b4ce8147d8c4bc69cef42cd953a871524917511e72b53b",
     "market_wide_historical_research_context.py": "0cfef7d5f8b66cb01a721a3ae78d600133f4e8014b1f55c0a93f8c5af72ee502",
@@ -749,7 +749,7 @@
     "stocklookup_core/evidence/canonical_universe_tiers.py": "79f1596c8ceb9285a00f42e41232362f845cba7ad74d2f0e13fc5f2538812df9",
     "stocklookup_core/evidence/capture_only.py": "2720fbd714d74f66d7c553fe1bfb0466952610934e22403b3d2909c569caae15",
     "stocklookup_core/evidence/cited_evidence_backup.py": "e8dcdd5cb891acce80401dc78e8e8a5f43ad49309f513606bf51b1221eb0c8cc",
-    "stocklookup_core/evidence/corporate_action_events.py": "c500b25da57ef50d5b45e27f5789795ab483f7f574e49f78fef105e2f86e2578",
+    "stocklookup_core/evidence/corporate_action_events.py": "a2dbade3a8a53880178b5ba63c4c134bf1e55e3d647cd990894edd9db363b895",
     "stocklookup_core/evidence/corporate_action_evidence_registry.py": "d283a5799c74fa9982d91a92e2579d378ee7f86575f8263be8036954bf46c32e",
     "stocklookup_core/evidence/corporate_actions.py": "fb3fa6510bef6f06736b24acf8b3a4e5435b850f6ad2e07e2ee0f798cc1c280d",
     "stocklookup_core/evidence/corporate_actions_export.py": "1fe95a8920baa4cf11bb85e300cf40d491179133b66ad3bace1ddbb3eb14140d",
@@ -1055,7 +1055,7 @@
     "stocklookup_core/valuation/historical_matched_trading_value_authority.py": "45bd6c4584ddb17481af0987017f00c2977a6d2cef71073752216f1440b84373",
     "stocklookup_core/valuation/historical_valuation_snapshot.py": "a4936a8593fad92c015f7353e6f5c35ad730c7300c7219da6ec8f52407814bbf",
     "stocklookup_core/valuation/intrinsic_valuation.py": "0f436d884f92b86a0a0193d48142129ba2e89b147a50ba3d0ba007fe1c7a5f1b",
-    "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "8933c04b1c39cd8dea3d62b2dc9f5ed7b775755d41e7af2a6986c9af285d371c",
+    "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "3f3a0b4764f2eeb55c664c2738bf36b668cdc36265da0e598f4bdb32ec2b6bae",
     "stocklookup_core/valuation/market_wide_implied_growth_reverse_valuation_research.py": "e14837fc247bb1bffbb3accff2332d4a778d03046634b17628d61cf0e44d2007",
     "stocklookup_core/valuation/mva_provider_share_proxy.py": "44c204545280f3e7d38c58c8e1d49d4137809277baefe79463d30918a2a79505",
     "stocklookup_core/valuation/p3f_current_market_valuation.py": "06533bfb35f018be5ae039d173b87eaa2f36fa02dea5c5b53ed43d02ef1a26ab",
@@ -1354,7 +1354,7 @@
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "c22a84a7ffb941ab8308697943224fa42588726f420ff89d565a8d79ac71fa33"
+    "stocklookup_core/decision/private_local_valuation_index.py": "74440618d9b9f1743c1ea57571dd9069450e759c6bb7d24e2fca113754215545"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -3923,5 +3923,39 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Inside the existing fail-soft post-handoff private-surface refresh (parent process, outside the Daily child Job), the LOCAL surface additionally streams the already-retained financial-analysis-product-v2-<session>/current_research_valuation_context_artifact.json with the bounded ObjectStream reader, applies project_surface LOCAL rights per method and writes data/local_valuation_index.json/.js plus a LOCAL-only table in the private copy of investment-workspace.html. Display/filter/sort only: no new analytics, score, rank or authority; public projections, Dashboard publication, AI Handoff, Action Center and the Daily result are unchanged. Offline 2026-12-08 dry run: private surface READY in ~70-100 s (index stream ~37 s). No E4 source, bounds, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "l2_current_share_basis_corrective": {
+    "base_commit": "ef03d4d589554d78b763637003ac7f50e9c6fe6a",
+    "predecessor_corrective": "l1_private_local_valuation_corrective",
+    "predecessor_receipt_sha256_lf": "032c57c7035abd2b9f527146a2f7b97a64b325d54a79aa46adee4efa74598779",
+    "scope": "CURRENT_RESEARCH_SHARE_BASIS_VSDC_REGISTERED_ONLY",
+    "changed_source_paths": [
+      "market_wide_current_shares_resolver.py",
+      "stocklookup_core/evidence/corporate_action_events.py",
+      "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py",
+      "stocklookup_core/decision/private_local_valuation_index.py",
+      "config/official_source_registry.json"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "market_wide_current_shares_resolver.py": "8de5a534c7bf2509d6418b0e118c0696988ee91fc6ec6ad2be39da293ddc2693",
+      "stocklookup_core/evidence/corporate_action_events.py": "c500b25da57ef50d5b45e27f5789795ab483f7f574e49f78fef105e2f86e2578",
+      "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "8933c04b1c39cd8dea3d62b2dc9f5ed7b775755d41e7af2a6986c9af285d371c",
+      "stocklookup_core/decision/private_local_valuation_index.py": "c22a84a7ffb941ab8308697943224fa42588726f420ff89d565a8d79ac71fa33",
+      "config/official_source_registry.json": "2d4852b70ca341ee1ca52ec1867504e9cf5a8c44c8c405e4b1d34d7bf7de02d0"
+    },
+    "active_source_sha256_lf": {
+      "market_wide_current_shares_resolver.py": "49b8035a6b81f7b7c30542fd23eec747d6c7283379f812063800a4613f00c472",
+      "stocklookup_core/evidence/corporate_action_events.py": "a2dbade3a8a53880178b5ba63c4c134bf1e55e3d647cd990894edd9db363b895",
+      "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "3f3a0b4764f2eeb55c664c2738bf36b668cdc36265da0e598f4bdb32ec2b6bae",
+      "stocklookup_core/decision/private_local_valuation_index.py": "74440618d9b9f1743c1ea57571dd9069450e759c6bb7d24e2fca113754215545",
+      "config/official_source_registry.json": "18f0f029e83fcaf4d5f73bc928fb3113612433fb284dd676dbab0631b14a2d41"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/l2_current_share_basis_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Activates the existing default-OFF vsdc_hose_share_staleness_prototype flag (VSDC admitted 2026-11-24) for the already-bounded share resolver inside the market-wide current valuation input stage: retained VSDC registration notices (including the older 'Chung nhan dieu chinh' certificate format, reconciled by par value arithmetic) may supply official_registered_shares when published after the provider observation, or, only where the provider count is already withheld, when the latest registration equals to the share the session-known HOSE listed/outstanding row (witness never used as the count). Share basis observation_date is now the ISO publication date. The private LOCAL index drops the PNJ share-count review hold. Offline 2026-12-08 replay: retained OFF reproduction byte-identical; same record count, per-ticker JSON work only, no new reads beyond retained VSDC manifests in governed roots. No PIT/T0, E4 bounds, thresholds, tree ceiling, analytical authority or release changes."
   }
 }

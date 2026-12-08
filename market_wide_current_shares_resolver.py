@@ -488,6 +488,11 @@ def retained_exchange_share_observations(evidence_roots: Iterable[Path | str], s
                 observations[ticker] = {"value": value, "field": field, "semantic": semantic,
                                         "source": projection.get("official_source"),
                                         "known_at": row.get("knowledge_available_at")}
+                # Same first-party row: HOSE also prints the registered (listed) volume, which
+                # includes treasury shares. A corroboration witness only, never a count.
+                registered = _exchange_count(source.get("listing_registration_volume"))
+                if registered is not None:
+                    observations[ticker]["listing_registration_volume"] = registered
                 break
     return {"status": "APPLIED", "session_date": session.isoformat(), "artifact_identity": identity,
             "knowledge_available_at": known.isoformat(), "observations": observations}
@@ -736,6 +741,26 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
         observed = _as_date(store.metadata.get(t, (None, None))[1])
         eligible = [r for r in registrations.get(t, []) if observed is not None
                     and datetime.fromisoformat(r["published_at"]).date() > observed]
+        corroboration = None
+        if not eligible and registrations.get(t) and result["value"] is None:
+            # L2 2026-12-08: only where the provider count is withheld. A registration published
+            # before the provider observation is still the session's registered count when the
+            # latest retained registration equals, to the share, the first-party exchange row
+            # known by the session (HOSE listed or outstanding volume). The exchange figure stays
+            # a witness and is never the count.
+            latest_all = max(r["published_at"] for r in registrations[t])
+            newest = [r for r in registrations[t] if r["published_at"] == latest_all]
+            witness = store.exchange_shares.get(t) or {}
+            witness_on = _as_date(witness.get("known_at"))
+            if (len({(r["isin"], r["shares_after"]) for r in newest}) == 1 and witness_on is not None
+                    and witness_on >= datetime.fromisoformat(latest_all).date()):
+                matched = [field for field in ("value", "listing_registration_volume")
+                           if witness.get(field) == newest[0]["shares_after"]]
+                if matched:
+                    eligible = newest
+                    corroboration = {"source": witness.get("source"), "known_at": witness.get("known_at"),
+                                     "matched_fields": matched, "exact_match": True,
+                                     "used_as_share_count": False}
         if eligible and result["authority"] != "qualified_official":
             latest = max(r["published_at"] for r in eligible)
             candidates = [r for r in eligible if r["published_at"] == latest]
@@ -745,9 +770,11 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
             result = _result(t, session, "official_registered_shares", value=record["shares_after"],
                              status="dated_official_registration", share_concept="ISSUED_SHARES",
                              unit="shares", source="vsdc_retained_registration_prototype/v1",
-                             observation_date=record["published_at"], provider_observation_date=observed.isoformat(),
+                             observation_date=record["published_at"],
+                             provider_observation_date=observed.isoformat() if observed else None,
                              isin=record["isin"], official_registration_evidence=record,
-                             freshness_proof="DATED_REGISTERED_COUNT_NOT_CURRENT_OUTSTANDING_CONTINUITY")
+                             freshness_proof="DATED_REGISTERED_COUNT_NOT_CURRENT_OUTSTANDING_CONTINUITY",
+                             **({"exchange_registration_corroboration": corroboration} if corroboration else {}))
         tickers[t] = result
         authority = str(result["authority"])
         counts[authority] = counts.get(authority, 0) + 1

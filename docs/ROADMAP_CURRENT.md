@@ -19,6 +19,9 @@ Owner Dailies, never by PR count. Nothing below grants auto-start authority.
 
 Excluded for six months: see the program note.
 
+**8 Dec:** scope A (personal use); L1 RELEASED (#332); L2 awaits release
+([L2](internal/L2_CURRENT_SHARE_BASIS_20261208.md)).
+
 ## 2 December retained update
 
 Dated history: 2 December CORE_AI Daily PASS at `4e20c640`; research P/E TTM 25/1,683; Dashboard
