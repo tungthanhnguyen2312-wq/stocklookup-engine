@@ -1521,6 +1521,14 @@ def materialize_private_owner_surface(
         rights=rights,
     )
 
+    # 3b. LOCAL per-metric valuation index from the retained PRE-redaction evaluated valuation
+    #     context (the runtime workspace is already PUBLIC_DASHBOARD-projected at build time).
+    from stocklookup_core.decision import private_local_valuation_index as lvi
+
+    local_valuation = lvi.build_local_valuation_index(retained_evidence_root, session, rights=rights)
+    _write_if_changed(destination / "data/local_valuation_index.json", json.dumps(local_valuation, ensure_ascii=False) + "\n")
+    _write_if_changed(destination / "data/local_valuation_index.js", lvi.js_fallback(local_valuation))
+
     # 4. Resolve retained operation brief & bundle sections (compact streaming) for Question 1 & 2.
     resolved_op = _resolve_operation_dir(
         retained_evidence_root,
@@ -1675,6 +1683,15 @@ def materialize_private_owner_surface(
             "confirmed_holdings_count": private_brief["question_2_holdings"]["confirmed_count"],
             "owner_focus_count": private_brief["question_2_holdings"]["owner_focus_scope"]["count"],
         },
+        "local_valuation_index": {
+            "status": local_valuation["status"],
+            "reason": local_valuation.get("reason"),
+            "source_session": local_valuation["session"],
+            "artifact_identity": local_valuation.get("artifact_identity"),
+            "source_artifact_identity": (local_valuation.get("source") or {}).get("artifact_identity"),
+            "ticker_count": local_valuation["ticker_count"],
+            "coverage": local_valuation["coverage"],
+        },
     }
     _write_if_changed(destination / "data/build_info.json", json.dumps(build_info, ensure_ascii=False, indent=2) + "\n")
     _write_if_changed(
@@ -1684,6 +1701,7 @@ def materialize_private_owner_surface(
         + ";\nwindow.BUILD_INFO = window.STOCK_LOOKUP_BUILD_INFO;\n",
     )
     panel_mounted = _mount_private_holdings_panel_in_local_dashboard(destination)
+    valuation_mounted = lvi.mount_local_valuation_view(destination)
     html_versioned = _version_html_assets(destination, build_id)
 
     # 9. Verify output directory session exactness using verify_dashboard_session semantics.
@@ -1710,6 +1728,13 @@ def materialize_private_owner_surface(
         "confirmed_holdings_count": private_brief["question_2_holdings"]["confirmed_count"],
         "owner_focus_count": private_brief["question_2_holdings"]["owner_focus_scope"]["count"],
         "tools": tool_results,
+        "local_valuation_index": {
+            "status": local_valuation["status"],
+            "reason": local_valuation.get("reason"),
+            "ticker_count": local_valuation["ticker_count"],
+            "coverage": local_valuation["coverage"],
+            "view_mounted": valuation_mounted,
+        },
         "verification": verification,
         "wall_seconds": wall_seconds,
         "peak_rss_bytes": _peak_rss_bytes(),

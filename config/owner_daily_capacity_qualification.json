@@ -1349,11 +1349,12 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "3b418d143cd9c97a84200060c0f1093a87ddb0026a3fb4b28240917231ab89c3",
+    "stocklookup_core/decision/private_owner_surface.py": "b94c556bff046e823c8f8a524f29cbd8f59b5ff3ff06979e49938c6cd2108075",
     "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
-    "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5"
+    "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
+    "stocklookup_core/decision/private_local_valuation_index.py": "919c06bb6bf552403d31b28ea93f3966c6762fcdf16c638325e7a4425aa6fbaf"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -3896,5 +3897,31 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Offline statement-line and note observers plus the golden-benchmark runner read retained filing text/OCR and write benchmark observations only. No Daily, launcher, runtime, Dashboard or Action Center module imports them; no Daily call shape, bounds, thresholds, tree ceiling, E4 source, analytical authority or release changes."
+  },
+  "l1_private_local_valuation_corrective": {
+    "base_commit": "fd561b32188f9518b35e341d94707eb524fb91ad",
+    "predecessor_corrective": "phase2b_engine_observations_corrective",
+    "predecessor_receipt_sha256_lf": "83ab7bef8277e42f997fa9353aab105e88677c9115ac9658933a1757966b1984",
+    "scope": "POST_HANDOFF_PARENT_PRIVATE_SURFACE_LOCAL_VALUATION_INDEX_ONLY",
+    "changed_source_paths": [
+      "stocklookup_core/decision/private_owner_surface.py"
+    ],
+    "added_source_paths": [
+      "stocklookup_core/decision/private_local_valuation_index.py"
+    ],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/decision/private_owner_surface.py": "3b418d143cd9c97a84200060c0f1093a87ddb0026a3fb4b28240917231ab89c3"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/decision/private_owner_surface.py": "b94c556bff046e823c8f8a524f29cbd8f59b5ff3ff06979e49938c6cd2108075"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/decision/private_local_valuation_index.py": "919c06bb6bf552403d31b28ea93f3966c6762fcdf16c638325e7a4425aa6fbaf"
+    },
+    "source_archive": "tests/fixtures/l1_private_local_valuation_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Inside the existing fail-soft post-handoff private-surface refresh (parent process, outside the Daily child Job), the LOCAL surface additionally streams the already-retained financial-analysis-product-v2-<session>/current_research_valuation_context_artifact.json with the bounded ObjectStream reader, applies project_surface LOCAL rights per method and writes data/local_valuation_index.json/.js plus a LOCAL-only table in the private copy of investment-workspace.html. Display/filter/sort only: no new analytics, score, rank or authority; public projections, Dashboard publication, AI Handoff, Action Center and the Daily result are unchanged. Offline 2026-12-08 dry run: private surface READY in ~70-100 s (index stream ~37 s). No E4 source, bounds, thresholds, tree ceiling, analytical authority or release changes."
   }
 }
