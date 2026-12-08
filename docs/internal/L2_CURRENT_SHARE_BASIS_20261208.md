@@ -36,6 +36,9 @@ the L1 index for an apparent ~275M vs 511.7M share conflict.
    D3 EPS proxy with `PROVIDER_SHARE_BASIS_DATE_UNRESOLVED`).
 5. PNJ hold removed: 511,721,959 = HOSE outstanding 08/12 = VCI; HOSE listed 511,891,518 = VSDC
    26/05/2026 after the 1:2 bonus. The ~275M figure was a sum of quarterly EPS on mixed share bases.
+   Resolving the share count does not resolve the price: independent PNJ price correctness
+   remains unproven (2026-12-02 closeout), so a separate `UNRESOLVED_PRICE_BASIS_REVIEW` keeps
+   PNJ's price-based columns (P/E, P/B, EV/Sales) observe-only (`PRICE_BASIS_UNPROVEN_OBSERVE_ONLY`).
 
 **Share sources.** VSDC `vsdc.vn/vi/ad/<id>`: BID 200382 (7,778,229,473), HDB 202038
 (6,506,859,219), VPB 201785 (10,000,000,000), FPT 202030 (1,885,727,648), SSI 200444
@@ -62,12 +65,12 @@ from VSDC record-date notices). Tiers ON: registered 123, lagged 1,342, stale 41
 | SSI | 12.18 | 1.37 | 1,482.18 | 13,026.30 | P/E observe-only (non-recurring warning) |
 | FPT | 8.77 | 2.10 | 5,455.51 | 22,735.83 | P/E observe-only (non-recurring warning) |
 | MSN | 10.81 | 2.35 | 6,199.43 | 28,487.57 | eligible |
-| PNJ | 3.36 | 0.43 | 3,302.05 | 25,760.69 | still LAGGED (VCI); P/E observe-only (warning); P/B/EPS/BVPS eligible |
+| PNJ | 3.36 | 0.43 | 3,302.05 | 25,760.69 | still LAGGED (VCI); price basis unproven → P/E, P/B observe-only; EPS/BVPS eligible |
 
 All eight targets: `OFFICIAL_REGISTERED_SHARES`, valuation consistency COHERENT (gaps 0.0).
 
 LOCAL index coverage (eligible in brackets), L1 published → L2 replay: rows 760 → 817;
-P/E 24 (16) → 32 (22); P/B 645 (642) → 711 (709); EPS 23 (20) → 31 (29); BVPS 419 (418) → 462 (462);
+P/E 24 (16) → 32 (22); P/B 645 (642) → 711 (708); EPS 23 (20) → 31 (29); BVPS 419 (418) → 462 (462);
 ROE/ROA 31/31 unchanged; EV/Sales 16 → 18. All 31 V-OWNER tickers now carry a P/E.
 
 **Capacity.** Standard successor `l2_current_share_basis_corrective` (archive

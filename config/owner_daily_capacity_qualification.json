@@ -1354,7 +1354,7 @@
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "0c165a1de972e23127329d66af2feb48f59449994fb138f4dd263102c6078aef"
+    "stocklookup_core/decision/private_local_valuation_index.py": "74440618d9b9f1743c1ea57571dd9069450e759c6bb7d24e2fca113754215545"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -3948,7 +3948,7 @@
       "market_wide_current_shares_resolver.py": "49b8035a6b81f7b7c30542fd23eec747d6c7283379f812063800a4613f00c472",
       "stocklookup_core/evidence/corporate_action_events.py": "a2dbade3a8a53880178b5ba63c4c134bf1e55e3d647cd990894edd9db363b895",
       "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "3f3a0b4764f2eeb55c664c2738bf36b668cdc36265da0e598f4bdb32ec2b6bae",
-      "stocklookup_core/decision/private_local_valuation_index.py": "0c165a1de972e23127329d66af2feb48f59449994fb138f4dd263102c6078aef",
+      "stocklookup_core/decision/private_local_valuation_index.py": "74440618d9b9f1743c1ea57571dd9069450e759c6bb7d24e2fca113754215545",
       "config/official_source_registry.json": "18f0f029e83fcaf4d5f73bc928fb3113612433fb284dd676dbab0631b14a2d41"
     },
     "added_source_sha256_lf": {},

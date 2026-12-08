@@ -56,6 +56,18 @@ SHARE_BASED_COLUMNS = frozenset({"pe_ttm", "pb", "eps_ttm", "bvps", "ev_sales"})
 # different bases (Q4/2025-Q1/2026 before the bonus issue), not from a share count.
 UNRESOLVED_SHARE_COUNT_REVIEW: dict[str, str] = {}
 
+PRICE_BASIS_UNPROVEN = "PRICE_BASIS_UNPROVEN_OBSERVE_ONLY"
+# Columns whose value uses the session price (EPS/BVPS/ROE/ROA do not).
+PRICE_BASED_COLUMNS = frozenset({"pe_ttm", "pb", "ev_sales"})
+# Explicit price-basis review, separate from share counts: resolving a share-count conflict
+# never resolves the price. Values stay visible; price-based columns are never screen-eligible.
+# Remove an entry only when independent price correctness is proven.
+UNRESOLVED_PRICE_BASIS_REVIEW: dict[str, str] = {
+    "PNJ": ("Session price 11,100 VND is arithmetically coherent on retained inputs, but independent "
+            "price correctness remains unproven (DAILY_PIT_RELIABILITY_CLOSEOUT_20261202); the L2 "
+            "share-count resolution does not prove the price basis."),
+}
+
 
 def source_path(retained_evidence_root: Path, session: str) -> Path:
     nodash = session.replace("-", "")
@@ -157,6 +169,9 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
     hold = UNRESOLVED_SHARE_COUNT_REVIEW.get(ticker)
     if hold:
         row_warnings.append(SHARE_COUNT_CONFLICT_UNRESOLVED)
+    price_hold = UNRESOLVED_PRICE_BASIS_REVIEW.get(ticker)
+    if price_hold:
+        row_warnings.append(PRICE_BASIS_UNPROVEN)
     presentation = _presentation_flags(record)
     for name, cell in cells.items():
         if not cell or cell.get("value") is None:
@@ -169,6 +184,8 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
             reasons.append("RESEARCH_PRESENTATION_NOT_ALLOWED")
         if hold and name in SHARE_BASED_COLUMNS:
             reasons.append(SHARE_COUNT_CONFLICT_UNRESOLVED)
+        if price_hold and name in PRICE_BASED_COLUMNS:
+            reasons.append(PRICE_BASIS_UNPROVEN)
         cell["screen_eligible"] = not reasons
         cell["screen_ineligible_reasons"] = reasons
     share_status = record.get("share_status")
@@ -178,6 +195,7 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
         "share_status": share_status if isinstance(share_status, str) else None,
         "row_warnings": row_warnings,
         "review_hold": hold,
+        "price_basis_review": price_hold,
         "metrics": cells,
     }
 
@@ -281,8 +299,10 @@ def build_local_valuation_index(
         "screen_eligible_coverage": eligible,
         "screen_eligibility_rule": ("value present AND valuation_consistency not INCONSISTENT AND no existing "
                                     "method warning AND denominator research_presentation_allowed not false AND "
-                                    "no unresolved share-count review hold for share-based columns"),
+                                    "no unresolved share-count review hold for share-based columns AND no unresolved "
+                                    "price-basis review for price-based columns"),
         "review_holds": dict(UNRESOLVED_SHARE_COUNT_REVIEW),
+        "price_basis_reviews": dict(UNRESOLVED_PRICE_BASIS_REVIEW),
         "coverage_by_method": dict(sorted(by_method.items())),
         "rows": rows,
     }
