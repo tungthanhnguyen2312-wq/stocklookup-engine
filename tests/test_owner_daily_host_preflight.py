@@ -1778,7 +1778,7 @@ def test_evf_source_registry_corrective_exact_chain_and_history():
     full = json.loads((root / relative).read_bytes())
     later = [full[key] for key in ("monday_readiness_hardening_corrective", "dual_reader_form_support_corrective",
                                    "d2_admission_enablement_corrective", "valuation_b_activation_corrective",
-                                   "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective", "valuation_b_pdf_runtime_corrective", "daily_resource_recovery_corrective", "daily_immediate_resource_corrective") if key in full]
+                                   "d2_admission_fixes_corrective", "governance_rebaseline_corrective", "d3_provider_rights_corrective", "pe_unblock_provider_ttm_corrective", "vietstock_collection_stop_corrective", "vowner_d3_wiring_corrective", "external_research_store_corrective", "valuation_b_pdf_runtime_corrective", "daily_resource_recovery_corrective", "daily_immediate_resource_corrective", "l2_current_share_basis_corrective") if key in full]
     for source, digest in corrective["active_source_sha256_lf"].items():
         # EVF's active bytes sit at the base of the first later corrective that changed the source.
         successor = next((c for c in later if source in c["prior_source_sha256_lf"]), None)
@@ -1789,7 +1789,10 @@ def test_evf_source_registry_corrective_exact_chain_and_history():
         assert hashlib.sha256(old.replace(b"\r\n", b"\n")).hexdigest() == corrective["prior_source_sha256_lf"][source] == prior["source_sha256"][source] != digest
     baseline_registry = json.loads(subprocess.check_output(
         ["git", "show", f"{corrective['base_commit']}:{path}"], cwd=root))
-    assert json.loads((root / path).read_bytes())["feature_flags"] == baseline_registry["feature_flags"]
+    # EVF kept the flags; the later L2 standard successor alone flipped the VSDC flag (peeled here).
+    from _capacity_receipt_chain import peel_standard_source
+    live_registry = peel_standard_source(root, path, (root / path).read_bytes())
+    assert json.loads(live_registry)["feature_flags"] == baseline_registry["feature_flags"]
     # Every historical member keeps its literal bytes; only the two active pins change.
     decoder = json.JSONDecoder()
     def member(data, key):
@@ -3451,6 +3454,8 @@ def test_evf_reviewed_amendment_exact_successor_and_fail_closed(tmp_path):
     spec = vrt.EVF_REGISTRY_AMENDMENT
     relative = spec["source_path"]
     active = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+    from _capacity_receipt_chain import peel_standard_source
+    active = peel_standard_source(root, relative, active)   # L2 standard successor flipped the VSDC flag
     prior = vrt.evf_source_registry_prior_bytes(root, relative, active)
     baseline = subprocess.check_output(["git", "show", f"{spec['base_commit']}:{relative}"], cwd=root)
     assert prior == baseline.replace(b"\r\n", b"\n")

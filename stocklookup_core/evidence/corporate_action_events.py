@@ -1582,11 +1582,34 @@ def parse_retained_vsdc_registration(document: Mapping[str, Any], payload: bytes
             raise ValueError("VSDC_REGISTRATION_COUNT_OUT_OF_RANGE")
         return value
     directions = [d for d in ("tăng", "giảm") if "Số lượng chứng khoán " + d + ":" in fields]
-    if len(directions) != 1 or fields.get("Loại chứng khoán:") != "Cổ phiếu":
-        raise ValueError("VSDC_REGISTRATION_CHANGE_UNPROVEN")
-    change = count("Số lượng chứng khoán " + directions[0] + ":")
-    after = count("Số lượng chứng khoán hiện tại:")
-    reason = fields.get("Lý do:", "")
+    if not directions and "Tổng số lượng chứng khoán:" in fields:
+        # L2 2026-12-08: VSDC's older "Chứng nhận điều chỉnh thông tin số lượng cổ phiếu đăng
+        # ký lần thứ N" page prints the added and total registered counts, plus the prior
+        # charter capital, the par value and the total registered value. The total is admitted
+        # only when every printed figure reconciles exactly; nothing is inferred.
+        if fields.get("Loại chứng khoán:") != "Cổ phiếu phổ thông":
+            raise ValueError("VSDC_REGISTRATION_CHANGE_UNPROVEN")
+        change = count("Số lượng chứng khoán bổ sung:")
+        after = count("Tổng số lượng chứng khoán:")
+
+        def vnd(key):
+            match = re.fullmatch(r"(\d{1,3}(?:\.\d{3})+|\d+) đồng", fields.get(key, ""))
+            if not match:
+                raise ValueError("VSDC_REGISTRATION_CERTIFICATE_UNRECONCILED:" + key)
+            return int(match.group(1).replace(".", ""))
+        par = vnd("Mệnh giá:")
+        if (par <= 0 or vnd("Tổng giá trị chứng khoán:") != after * par
+                or vnd("Giá trị chứng khoán bổ sung:") != change * par
+                or vnd("Vốn điều lệ:") != (after - change) * par):
+            raise ValueError("VSDC_REGISTRATION_CERTIFICATE_UNRECONCILED")
+        directions = ["tăng"]
+        reason = "VSDC_REGISTRATION_CERTIFICATE_NO_PRINTED_REASON"
+    else:
+        if len(directions) != 1 or fields.get("Loại chứng khoán:") != "Cổ phiếu":
+            raise ValueError("VSDC_REGISTRATION_CHANGE_UNPROVEN")
+        change = count("Số lượng chứng khoán " + directions[0] + ":")
+        after = count("Số lượng chứng khoán hiện tại:")
+        reason = fields.get("Lý do:", "")
     if not reason:
         raise ValueError("VSDC_REGISTRATION_REASON_UNPROVEN")
     reason_class = "UNKNOWN"

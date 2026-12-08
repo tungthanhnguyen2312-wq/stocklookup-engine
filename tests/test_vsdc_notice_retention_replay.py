@@ -286,7 +286,8 @@ def test_four_retained_registration_fixtures_through_real_resolver_and_valuation
     assert basis["share_basis"] == "VSDC_REGISTERED_SHARES"
     assert basis["share_concept"] == "ISSUED_SHARES"
     assert basis["status"] == "OFFICIAL_REGISTERED_SHARES"
-    assert basis["observation_date"] == published
+    assert basis["observation_date"] == published[:10]
+    assert basis["observation_published_at"] == published
     assert basis["authoritative_current_market_cap_eligible"] is False
     assert "includes treasury shares" in basis["limitations"][0]
     assert "not outstanding ex-treasury" in basis["limitations"][0]
@@ -320,7 +321,7 @@ def test_four_retained_registration_fixtures_through_real_resolver_and_valuation
         assert metric["share_basis"] == "VSDC_REGISTERED_SHARES"
         assert metric["share_concept"] == "ISSUED_SHARES"
         assert metric["share_authority_tier"] == "OFFICIAL_REGISTERED_SHARES"
-        assert metric["observation_date"] == published
+        assert metric["observation_date"] == published[:10]
         assert metric["limitations"] == basis["limitations"]
         if metric["status"] == "RESEARCH_USABLE":
             assert "NOT_COMMON_OUTSTANDING_SHARE_BASIS" in metric["labels"]

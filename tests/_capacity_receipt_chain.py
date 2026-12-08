@@ -22,6 +22,7 @@ STANDARD_SUCCESSORS = (
     "compaction_location_fingerprint_corrective",
     "phase2b_engine_observations_corrective",
     "l1_private_local_valuation_corrective",
+    "l2_current_share_basis_corrective",
 )
 
 

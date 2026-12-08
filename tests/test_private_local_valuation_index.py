@@ -131,16 +131,29 @@ def test_index_reads_pre_redaction_values_and_enforces_local_rights(tmp_path):
     assert aaa["pb"]["screen_eligible"] is True and aaa["roe_ttm"]["screen_eligible"] is True
     assert bbb["ev_sales"]["screen_eligible"] is False
     assert bbb["ev_sales"]["screen_ineligible_reasons"] == ["RESEARCH_PRESENTATION_NOT_ALLOWED"]
+    # L2 2026-12-08: PNJ share count resolved (VCI 511,721,959 = HOSE outstanding; the ~275M
+    # figure was a mixed-basis quarterly EPS sum), so no share-count review hold remains.
     pnj = rows["PNJ"]
+    assert not pnj["review_hold"] and lvi.SHARE_COUNT_CONFLICT_UNRESOLVED not in pnj["row_warnings"]
+    assert pnj["metrics"]["pe_ttm"]["value"] == 3.36 and pnj["metrics"]["pe_ttm"]["screen_eligible"] is True
+    assert pnj["metrics"]["bvps"]["screen_eligible"] is True
+    assert index["review_holds"] == {}
+    assert index["screen_eligible_coverage"] == {"pe_ttm": 1, "pb": 2, "eps_ttm": 0, "bvps": 2,
+                                                 "roe_ttm": 3, "roa_ttm": 0, "ev_sales": 0}
+    assert index["authority"] == "DISPLAY_ONLY_NO_SCORE_NO_RANK_NO_TRADE_INSTRUCTION"
+    assert index["artifact_identity"].startswith(lvi.CONTRACT_VERSION + ":")
+
+
+def test_share_count_review_hold_still_blocks_share_based_screening(tmp_path, monkeypatch):
+    monkeypatch.setattr(lvi, "UNRESOLVED_SHARE_COUNT_REVIEW", {"PNJ": "fixture hold"})
+    _write_context(tmp_path, _context())
+    index = lvi.build_local_valuation_index(tmp_path, SESSION, rights=RIGHTS)
+    pnj = {row["ticker"]: row for row in index["rows"]}["PNJ"]
     assert pnj["review_hold"] and lvi.SHARE_COUNT_CONFLICT_UNRESOLVED in pnj["row_warnings"]
     assert pnj["metrics"]["pe_ttm"]["value"] == 3.36
     assert pnj["metrics"]["pe_ttm"]["screen_ineligible_reasons"] == [lvi.SHARE_COUNT_CONFLICT_UNRESOLVED]
     assert pnj["metrics"]["bvps"]["screen_eligible"] is False
     assert pnj["metrics"]["roe_ttm"]["screen_eligible"] is True   # not share-count based
-    assert index["screen_eligible_coverage"] == {"pe_ttm": 0, "pb": 2, "eps_ttm": 0, "bvps": 1,
-                                                 "roe_ttm": 3, "roa_ttm": 0, "ev_sales": 0}
-    assert index["authority"] == "DISPLAY_ONLY_NO_SCORE_NO_RANK_NO_TRADE_INSTRUCTION"
-    assert index["artifact_identity"].startswith(lvi.CONTRACT_VERSION + ":")
 
 
 def test_index_fails_soft_on_missing_mismatched_or_wrong_contract(tmp_path):

@@ -19,6 +19,9 @@ commit / `7 GiB` enforced tree ceiling; `+1 B` fails closed to `LEGACY_IID_MODEL
 Owner authorized governed P0 release, controlled Production fast-forward preserving the `2026-10-26` `PENDING_INPUT_FREEZE`, and recovery of the `2026-12-04` AI Handoff via a corrected immutable successor build (`RELEASED` upon merge, deploy, and Consumer-verified handoff recovery; `LIVE_ACCEPTED` remains pending the next real Owner-launched trading-day Daily run; no weekend Production Daily launch and no `2026-12-02`/`2026-12-03` backfill).
 See [P0 checkpoint](internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md).
 
+8 Dec: scope A (personal use, no-AI analysis); L1 RELEASED (#332); L2 share basis
+local ([L2](internal/L2_CURRENT_SHARE_BASIS_20261208.md)).
+
 5 December: Owner appointed Claude Head Leader/Integration Owner (`revision 430 -> 431`) for the
 approved Phase 0-4 roadmap. Phase 0-A: T: grew ~17-20 GiB per Daily against the 160 GiB launch floor;
 the redundant pre-handoff feedback child is no longer run and sealed sessions older than the newest
@@ -60,11 +63,6 @@ Earnings Quality and Valuation Basis (#317) plus C4/C3 D1-D5 truthfulness update
 K6 P/E TTM (`25/1,683` live research) and private AI handoff; public output is status-only
 ([lane evidence](internal/EARNINGS_QUALITY_LAYER_20261130.md),
 [valuation contract](current_state_relative_valuation_contract.md#earnings-quality-and-valuation-basis--2026-11-30)).
-
-External AI-web research store (#319: 620 observations/52 tickers, 506,741/524,288 B,
-`PUBLIC DENY`, `NOT_PIT`, `PRIVATE_ONLY`; financial authority unchanged) is tracked in
-[external research](internal/EXTERNAL_RESEARCH_INTEGRATION_20261202.md) and
-[store contract](external_research_observations_contract.md).
 
 D3 (#310/`d2089f93`, [evidence](internal/D3_PROVIDER_RESEARCH_VALUATION_20261129.md)) allows
 VCI/KBS/V-OWNER labeled `PROVIDER_RESEARCH` privately with public status-only; V-AUTO stays OFF

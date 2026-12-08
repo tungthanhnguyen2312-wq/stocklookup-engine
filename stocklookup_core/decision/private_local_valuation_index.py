@@ -49,10 +49,12 @@ SHARE_BASED_COLUMNS = frozenset({"pe_ttm", "pb", "eps_ttm", "bvps", "ev_sales"})
 # Explicit review holds for share-count conflicts the engine does not yet flag. Values stay
 # visible for observation but are never screen-eligible. Remove an entry only when the share
 # count is resolved (L2); never add one to hide an inconvenient value.
-UNRESOLVED_SHARE_COUNT_REVIEW: dict[str, str] = {
-    "PNJ": ("L1_REVIEW_20261208: current-share EPS proxy (VCI share count 2026-08-14, ~511.7M) "
-            "vs Vietstock quarterly EPS implying ~275M shares; unresolved until share count is qualified"),
-}
+#
+# L2 2026-12-08 resolved PNJ (hold removed): 511,721,959 shares equals the HOSE 2026-12-08
+# outstanding volume; VSDC 2026-05-26 and HOSE list 511,891,518 registered after the 1:2 bonus
+# issue (+170,572,852). The ~275M figure came from summing quarterly basic EPS printed on
+# different bases (Q4/2025-Q1/2026 before the bonus issue), not from a share count.
+UNRESOLVED_SHARE_COUNT_REVIEW: dict[str, str] = {}
 
 
 def source_path(retained_evidence_root: Path, session: str) -> Path:

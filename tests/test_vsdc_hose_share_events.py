@@ -138,8 +138,9 @@ def test_record_entitlement_bound_never_means_effective_count(tmp_path, session,
     assert row["value"] == (None if stale else 1000)
 
 
-def test_flag_defaults_off_and_no_vsd_acquisition_when_off(tmp_path, monkeypatch):
-    assert load_registry()["feature_flags"]["vsdc_hose_share_staleness_prototype"] is False
+def test_flag_active_since_l2_and_no_vsd_acquisition_when_off(tmp_path, monkeypatch):
+    # L2 (2026-12-08) activated the VSDC registered-share basis; disabling still reads nothing.
+    assert load_registry()["feature_flags"]["vsdc_hose_share_staleness_prototype"] is True
     (tmp_path / MANIFEST).write_text("invalid JSON", encoding="utf-8")
     assert _load(tmp_path, enabled=False)["events"] == {}
     with pytest.raises(shares.ShareStoreUnreadable):
@@ -332,6 +333,9 @@ def test_official_source_registry_vsdc_flag_source_transition_reconstructs_and_f
     root = Path(__file__).resolve().parents[1]
     rel = vrt.OFFICIAL_SOURCE_REGISTRY_VSDC_FLAG_SOURCE
     current = (root / rel).read_bytes().replace(b'\r\n', b'\n')
+    # Standard capacity successors (L2 activated the flag) are peeled first, as in historical_bytes.
+    from _capacity_receipt_chain import peel_standard_source
+    current = peel_standard_source(root, rel, current)
     prior_e31 = subprocess.check_output(
         ['git', 'show', vrt.OFFICIAL_SOURCE_REGISTRY_VSDC_FLAG_BASE + ':' + rel], cwd=root
     ).replace(b'\r\n', b'\n')
@@ -368,3 +372,88 @@ def test_official_source_registry_vsdc_flag_source_transition_reconstructs_and_f
     archive_dst.write_bytes(prior_e31 + b'x')
     with pytest.raises(ValueError, match='OFFICIAL_SOURCE_REGISTRY_VSDC_FLAG_SOURCE_TRANSITION_BINDING_INVALID'):
         vrt._official_source_registry_vsdc_flag_prior_bytes(tmp_path, rel, live)
+
+
+# --- L2 2026-12-08: older VSDC registration-certificate format and HOSE exact corroboration ---
+
+VCB_CERT = ('vcb_181754_registration_retained_20261208.html', '181754',
+            '6f3c9b403d59062d98429a90131c99e3db07ce8b89a1ac62c9930e9ef03f19dd')
+
+
+def _certificate(root, payload=None):
+    name, number, digest = VCB_CERT
+    raw = (FIXTURES / name).read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == digest
+    payload = raw if payload is None else payload
+    url = 'https://vsdc.vn/vi/ad/' + number
+    acquire([dict(ticker='VCB', source_id='vsdc', canonical_url=url,
+                  document_class='corporate_action_notice', reporting_period='2025')], root,
+            fetcher=lambda *a, **k: (200, {'Content-Type': 'text/html'}, payload, url),
+            observed_at='2026-12-08T12:44:00Z', additional_allowed_tickers=None if 'VCB' in TICKERS else ['VCB'])
+    return json.loads((root / MANIFEST).read_text(encoding='utf8'))['records'][-1], payload
+
+
+def test_registration_certificate_format_reconciles_by_par_value(tmp_path):
+    doc, payload = _certificate(tmp_path)
+    row = parse_retained_vsdc_registration(doc, payload)
+    assert (row['ticker'], row['isin']) == ('VCB', 'VN000000VCB4')
+    assert (row['shares_change'], row['shares_after']) == (2766583832, 8355675094)
+    assert row['change_direction'] == 'INCREASE' and row['share_concept'] == 'ISSUED_SHARES'
+    assert row['published_at'].startswith('2025-04-16')
+
+
+@pytest.mark.parametrize('old,new', [
+    ('Tổng số lượng chứng khoán: 8.355.675.094', 'Tổng số lượng chứng khoán: 8.355.675.095'),
+    ('Số lượng chứng khoán bổ sung: 2.766.583.832', 'Số lượng chứng khoán bổ sung: 2.766.583.833'),
+    ('55.890.912.620.000', '55.890.912.630.000'),
+    ('Cổ phiếu phổ thông', 'Cổ phiếu ưu đãi'),
+])
+def test_registration_certificate_unreconciled_or_non_common_blocks(tmp_path, old, new):
+    import html, re
+    _, raw = _certificate(tmp_path)
+    text = html.unescape(raw.decode('utf8'))
+    assert re.search(re.escape(old).replace(r'\ ', r'\s*(?:<[^>]+>\s*)*'), text), old
+    payload = re.sub(re.escape(old).replace(r'\ ', r'(\s*(?:<[^>]+>\s*)*)'),
+                     lambda m: new.replace(' ', m.group(1) or ' ', 1) if m.groups() else new, text, count=1).encode('utf8')
+    doc, payload = _certificate(tmp_path / 'damaged', payload)
+    with pytest.raises(ValueError):
+        parse_retained_vsdc_registration(doc, payload)
+
+
+def _vds_with_witness(tmp_path, witness):
+    _registration(tmp_path)
+    _synthetic_venue(tmp_path)
+    clock = datetime.fromisoformat('2026-11-24T10:00:00+00:00')
+    events = _load(tmp_path, cutoff=clock)['events']
+    root = _runtime(tmp_path / 'runtime', [('VDS', 1000.0, '2026-11-24')])
+    return shares.resolve_market_wide_shares(root, '2026-11-24', official_events=events, known_by=clock,
+                                             exchange_observations={'VDS': witness} if witness else None)['tickers']['VDS']
+
+
+@pytest.mark.parametrize('witness,expected', [
+    ({'value': 299200000, 'known_at': '2026-11-24T08:00:00+07:00'}, ['value']),
+    ({'value': 298000000, 'listing_registration_volume': 299200000,
+      'known_at': '2026-11-24T08:00:00+07:00'}, ['listing_registration_volume']),
+])
+def test_withheld_provider_registration_admitted_only_on_exact_exchange_match(tmp_path, witness, expected):
+    row = _vds_with_witness(tmp_path, witness)
+    assert row['authority'] == 'official_registered_shares' and row['value'] == 299200000
+    corroboration = row['exchange_registration_corroboration']
+    assert corroboration['matched_fields'] == expected and corroboration['exact_match'] is True
+    assert corroboration['used_as_share_count'] is False
+
+
+@pytest.mark.parametrize('witness', [
+    {'value': 299199999, 'known_at': '2026-11-24T08:00:00+07:00'},                       # off by one share
+    {'value': 298000000, 'listing_registration_volume': 299200001,
+     'known_at': '2026-11-24T08:00:00+07:00'},                                          # listed volume off by one
+])
+def test_registration_not_admitted_without_exact_session_known_match(tmp_path, witness):
+    row = _vds_with_witness(tmp_path, witness)
+    assert row['authority'] != 'official_registered_shares' and row['value'] is None
+    assert 'exchange_registration_corroboration' not in row
+
+
+def test_corroboration_never_overrides_a_usable_provider_count(tmp_path):
+    row = _vds_with_witness(tmp_path, None)
+    assert row['value'] == 1000 and 'exchange_registration_corroboration' not in row

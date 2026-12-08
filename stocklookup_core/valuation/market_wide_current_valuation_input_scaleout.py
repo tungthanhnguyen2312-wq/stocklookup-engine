@@ -203,7 +203,10 @@ def _share_from_resolver(resolved: Mapping[str, Any], authoritative: Mapping[str
             "share_basis": "VSDC_REGISTERED_SHARES",
             "source_artifact_identity": resolved.get("source") or resolved.get("resolver_version"),
             "freshness": str(resolved.get("status") or authority),
-            "observation_date": evidence.get("published_at"),
+            # L2 2026-12-08: a date, like every other share basis. The +07:00 publication
+            # timestamp stays whole beside it; downstream readers parse this as an ISO date.
+            "observation_date": str(evidence.get("published_at") or "")[:10] or None,
+            "observation_published_at": evidence.get("published_at"),
             "observation_lag_days": resolved.get("observation_lag_days"),
             "authoritative_current_market_cap_eligible": False,
             "research_proxy_eligible": resolved.get("value") is not None,
