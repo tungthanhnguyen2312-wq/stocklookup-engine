@@ -43,6 +43,16 @@ COLUMNS: tuple[tuple[str, tuple[str, ...]], ...] = (
 COLUMN_KEYS = tuple(name for name, _ in COLUMNS)
 
 PE_EPS_BASIS_INCONSISTENT = "PE_EPS_TTM_BASIS_INCONSISTENT_DO_NOT_PAIR"
+SHARE_COUNT_CONFLICT_UNRESOLVED = "SHARE_COUNT_CONFLICT_UNRESOLVED_OBSERVE_ONLY"
+# Columns whose value depends on the share count (price x shares or per-share figures).
+SHARE_BASED_COLUMNS = frozenset({"pe_ttm", "pb", "eps_ttm", "bvps", "ev_sales"})
+# Explicit review holds for share-count conflicts the engine does not yet flag. Values stay
+# visible for observation but are never screen-eligible. Remove an entry only when the share
+# count is resolved (L2); never add one to hide an inconvenient value.
+UNRESOLVED_SHARE_COUNT_REVIEW: dict[str, str] = {
+    "PNJ": ("L1_REVIEW_20261208: current-share EPS proxy (VCI share count 2026-08-14, ~511.7M) "
+            "vs Vietstock quarterly EPS implying ~275M shares; unresolved until share count is qualified"),
+}
 
 
 def source_path(retained_evidence_root: Path, session: str) -> Path:
@@ -142,14 +152,43 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
         eps = cells.get("eps_ttm")
         if eps is not None:
             eps["warnings"] = list(eps.get("warnings") or []) + [PE_EPS_BASIS_INCONSISTENT]
+    hold = UNRESOLVED_SHARE_COUNT_REVIEW.get(ticker)
+    if hold:
+        row_warnings.append(SHARE_COUNT_CONFLICT_UNRESOLVED)
+    presentation = _presentation_flags(record)
+    for name, cell in cells.items():
+        if not cell or cell.get("value") is None:
+            continue
+        reasons: list[str] = []
+        if cell.get("consistency_status") == "INCONSISTENT" or PE_EPS_BASIS_INCONSISTENT in (cell.get("warnings") or []):
+            reasons.append(PE_EPS_BASIS_INCONSISTENT)
+        reasons.extend(f"WARNING:{code}" for code in cell.get("warnings") or [] if code != PE_EPS_BASIS_INCONSISTENT)
+        if presentation.get(cell.get("method")) is False:
+            reasons.append("RESEARCH_PRESENTATION_NOT_ALLOWED")
+        if hold and name in SHARE_BASED_COLUMNS:
+            reasons.append(SHARE_COUNT_CONFLICT_UNRESOLVED)
+        cell["screen_eligible"] = not reasons
+        cell["screen_ineligible_reasons"] = reasons
     share_status = record.get("share_status")
     return {
         "ticker": ticker,
         "entity_class": record.get("entity_class"),
         "share_status": share_status if isinstance(share_status, str) else None,
         "row_warnings": row_warnings,
+        "review_hold": hold,
         "metrics": cells,
     }
+
+
+def _presentation_flags(record: Mapping[str, Any]) -> dict[str, bool]:
+    """Existing denominator-integrity ``research_presentation_allowed`` per method (read only)."""
+    integrity = record.get("denominator_integrity")
+    multiples = integrity.get("multiples") if isinstance(integrity, Mapping) else None
+    flags: dict[str, bool] = {}
+    for item in multiples or []:
+        if isinstance(item, Mapping) and isinstance(item.get("research_presentation_allowed"), bool):
+            flags[str(item.get("method_id"))] = item["research_presentation_allowed"]
+    return flags
 
 
 def _unavailable(reason: str, path: Path | None, session: str) -> dict[str, Any]:
@@ -208,6 +247,8 @@ def build_local_valuation_index(
     rows = [row for row in rows if any((cell or {}).get("value") is not None for cell in row["metrics"].values())]
     coverage = {key: sum(1 for row in rows if (row["metrics"].get(key) or {}).get("value") is not None)
                 for key in COLUMN_KEYS}
+    eligible = {key: sum(1 for row in rows if (row["metrics"].get(key) or {}).get("screen_eligible") is True)
+                for key in COLUMN_KEYS}
     by_method: dict[str, int] = {}
     for row in rows:
         for key in COLUMN_KEYS:
@@ -235,6 +276,11 @@ def build_local_valuation_index(
         "ticker_count": len(rows),
         "tickers_without_any_value": evaluated - len(rows),
         "coverage": coverage,
+        "screen_eligible_coverage": eligible,
+        "screen_eligibility_rule": ("value present AND valuation_consistency not INCONSISTENT AND no existing "
+                                    "method warning AND denominator research_presentation_allowed not false AND "
+                                    "no unresolved share-count review hold for share-based columns"),
+        "review_holds": dict(UNRESOLVED_SHARE_COUNT_REVIEW),
         "coverage_by_method": dict(sorted(by_method.items())),
         "rows": rows,
     }
@@ -329,15 +375,19 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     if (cell.share_basis_date) parts.push("Số CP tại: " + cell.share_basis_date);
     if (cell.consistency_status) parts.push("Nhất quán: " + cell.consistency_status + (cell.consistency_reasons && cell.consistency_reasons.length ? " [" + cell.consistency_reasons.join(", ") + "]" : ""));
     if (cell.warnings && cell.warnings.length) parts.push("Cảnh báo: " + cell.warnings.join(", "));
+    if (cell.screen_eligible === false) parts.push("CHỈ QUAN SÁT — không đủ điều kiện sàng lọc: " + (cell.screen_ineligible_reasons || []).join(", "));
     return parts.join("\n");
   }
+  function eligible(cell) { return Boolean(cell && cell.screen_eligible === true); }
   function cellHtml(col, cell) {
     var v = displayValue(col, cell);
+    var observe = v != null && !eligible(cell);
     var text = v == null ? '<span class="text-muted">—</span>'
       : esc(v.toLocaleString("vi-VN", { minimumFractionDigits: col.digits, maximumFractionDigits: col.digits }));
+    if (observe) text = '<span class="text-muted" style="text-decoration:underline dotted">' + text + "</span>";
     var src = v == null ? "" : '<div class="text-muted" style="font-size:0.7rem">' + esc((cell.provider || cell.tier || cell.method || "") + " " + (cell.reporting_period || "")) + "</div>";
-    return '<td class="text-end" data-lv-key="' + col.key + '" title="' + esc(tooltip(cell)) + '">' + text
-      + (v != null && hasWarning(cell) ? ' <span class="badge-soft bs-amber" aria-label="có cảnh báo">!</span>' : "") + src + "</td>";
+    return '<td class="text-end" data-lv-key="' + col.key + '" data-lv-eligible="' + (v == null ? "" : String(!observe)) + '" title="' + esc(tooltip(cell)) + '">' + text
+      + (observe ? ' <span class="badge-soft bs-amber" aria-label="chỉ quan sát">quan sát</span>' : "") + src + "</td>";
   }
 
   function render(payload) {
@@ -359,9 +409,11 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     }
     badge.textContent = "Phiên " + payload.session;
     var cov = payload.coverage || {};
+    var ok = payload.screen_eligible_coverage || {};
     meta.innerHTML = "Nguồn: " + esc((payload.source || {}).file) + " · " + esc(payload.ticker_count)
-      + " mã có ít nhất một chỉ tiêu (trên " + esc(payload.evaluated_ticker_count) + " mã được đánh giá) · Có giá trị: "
-      + COLS.map(function (c) { return esc(c.label) + " " + esc(cov[c.key] || 0); }).join(" · ");
+      + " mã có ít nhất một chỉ tiêu (trên " + esc(payload.evaluated_ticker_count) + " mã được đánh giá) · Có giá trị / đủ điều kiện sàng lọc: "
+      + COLS.map(function (c) { return esc(c.label) + " " + esc(cov[c.key] || 0) + "/" + esc(ok[c.key] || 0); }).join(" · ")
+      + ". Giá trị “quan sát” (bất nhất kỳ, có cảnh báo, hoặc xung đột số cổ phiếu chưa giải quyết) không được dùng để lọc trừ khi bật tùy chọn.";
 
     var toolbar = document.getElementById("local-valuation-toolbar");
     toolbar.innerHTML = '<label class="cockpit-note">Tìm mã <input id="lv-query" type="search" placeholder="Mã" style="width:6em"></label>'
@@ -371,6 +423,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
         return '<label class="cockpit-note">' + esc(c.label) + ' <input type="number" step="any" placeholder="từ" data-lv-min="' + c.key + '" style="width:5em">'
           + ' <input type="number" step="any" placeholder="đến" data-lv-max="' + c.key + '" style="width:5em"></label>';
       }).join("")
+      + '<label class="cockpit-note"><input type="checkbox" id="lv-include-observe"> Lọc cả giá trị chỉ quan sát</label>'
       + '<label class="cockpit-note"><input type="checkbox" id="lv-no-warn"> Ẩn mã có cảnh báo</label>'
       + '<span class="badge-soft bs-blue" id="lv-count"></span>';
 
@@ -379,7 +432,8 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       COLS.forEach(function (c) {
         var cell = row.metrics && row.metrics[c.key];
         out[c.key] = displayValue(c, cell);
-        if (out[c.key] != null && hasWarning(cell)) out.anyWarn = true;
+        out[c.key + "__ok"] = out[c.key] != null && eligible(cell);
+        if (out[c.key] != null && (hasWarning(cell) || !eligible(cell))) out.anyWarn = true;
       });
       return out;
     });
@@ -394,15 +448,17 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     function visible(r) {
       var q = (document.getElementById("lv-query").value || "").trim().toUpperCase();
       if (q && r.ticker.indexOf(q) !== 0) return false;
+      var includeObserve = document.getElementById("lv-include-observe").checked;
+      function usable(key) { return r[key] != null && (includeObserve || r[key + "__ok"]); }
       var has = document.getElementById("lv-has").value;
-      if (has && r[has] == null) return false;
+      if (has && !usable(has)) return false;
       if (document.getElementById("lv-no-warn").checked && r.anyWarn) return false;
       for (var j = 0; j < COLS.length; j++) {
         var key = COLS[j].key;
         var lo = num(toolbar.querySelector('[data-lv-min="' + key + '"]'));
         var hi = num(toolbar.querySelector('[data-lv-max="' + key + '"]'));
         if (lo == null && hi == null) continue;
-        if (r[key] == null) return false;
+        if (!usable(key)) return false;
         if (lo != null && r[key] < lo) return false;
         if (hi != null && r[key] > hi) return false;
       }

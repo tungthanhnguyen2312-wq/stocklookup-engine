@@ -69,7 +69,13 @@ def _context(session=SESSION, contract=lvi.SOURCE_CONTRACT):
                                                         reporting_period="2026-Q1"),
                         "EV/Sales": {"value": 1.7, "status": "RESEARCH_USABLE", "period_basis": "2024",
                                      "formula": "(market_cap + debt - cash) / revenue"},
-                    }},
+                    },
+                    "denominator_integrity": {"multiples": [
+                        {"method_id": "EV/Sales", "research_presentation_allowed": False},
+                        {"method_id": "P/B_CURRENT_RESEARCH", "research_presentation_allowed": True},
+                    ]}},
+            "PNJ": {"entity_class": "corporate", "share_status": "PROVIDER_REPORTED_LAGGED",
+                    "methods": {"P/E_TTM": _method(3.36), "ROE_TTM": _method(0.128), "BVPS": _method(25760.0)}},
         },
         "requested_at": f"{session}T15:00:00+07:00",
         "summary": {"n": 2},
@@ -87,7 +93,7 @@ def test_index_reads_pre_redaction_values_and_enforces_local_rights(tmp_path):
     _write_context(tmp_path, _context())
     index = lvi.build_local_valuation_index(tmp_path, SESSION, rights=RIGHTS)
     assert index["status"] == "AVAILABLE" and index["publication_surface"] == "LOCAL"
-    assert index["ticker_count"] == 2
+    assert index["ticker_count"] == 3
     rows = {row["ticker"]: row for row in index["rows"]}
     aaa = rows["AAA"]["metrics"]
     assert aaa["pe_ttm"]["value"] == 7.5
@@ -115,8 +121,24 @@ def test_index_reads_pre_redaction_values_and_enforces_local_rights(tmp_path):
     assert bbb["ev_sales"]["reporting_period"] == "2024"
     assert bbb["ev_sales"]["calculation_basis"].startswith("(market_cap")
     assert bbb["ev_sales"]["provider"] is None and bbb["ev_sales"]["tier"] is None
-    assert index["coverage"] == {"pe_ttm": 1, "pb": 2, "eps_ttm": 1, "bvps": 1,
-                                 "roe_ttm": 2, "roa_ttm": 0, "ev_sales": 1}
+    assert index["coverage"] == {"pe_ttm": 2, "pb": 2, "eps_ttm": 1, "bvps": 2,
+                                 "roe_ttm": 3, "roa_ttm": 0, "ev_sales": 1}
+    # Screening eligibility reuses existing engine signals; values stay visible for observation.
+    assert aaa["pe_ttm"]["screen_eligible"] is False
+    assert lvi.PE_EPS_BASIS_INCONSISTENT in aaa["pe_ttm"]["screen_ineligible_reasons"]
+    assert "WARNING:non_recurring_research_candidate" in aaa["pe_ttm"]["screen_ineligible_reasons"]
+    assert aaa["eps_ttm"]["screen_eligible"] is False and aaa["eps_ttm"]["value"] == 3000.0
+    assert aaa["pb"]["screen_eligible"] is True and aaa["roe_ttm"]["screen_eligible"] is True
+    assert bbb["ev_sales"]["screen_eligible"] is False
+    assert bbb["ev_sales"]["screen_ineligible_reasons"] == ["RESEARCH_PRESENTATION_NOT_ALLOWED"]
+    pnj = rows["PNJ"]
+    assert pnj["review_hold"] and lvi.SHARE_COUNT_CONFLICT_UNRESOLVED in pnj["row_warnings"]
+    assert pnj["metrics"]["pe_ttm"]["value"] == 3.36
+    assert pnj["metrics"]["pe_ttm"]["screen_ineligible_reasons"] == [lvi.SHARE_COUNT_CONFLICT_UNRESOLVED]
+    assert pnj["metrics"]["bvps"]["screen_eligible"] is False
+    assert pnj["metrics"]["roe_ttm"]["screen_eligible"] is True   # not share-count based
+    assert index["screen_eligible_coverage"] == {"pe_ttm": 0, "pb": 2, "eps_ttm": 0, "bvps": 1,
+                                                 "roe_ttm": 3, "roa_ttm": 0, "ev_sales": 0}
     assert index["authority"] == "DISPLAY_ONLY_NO_SCORE_NO_RANK_NO_TRADE_INSTRUCTION"
     assert index["artifact_identity"].startswith(lvi.CONTRACT_VERSION + ":")
 
@@ -166,11 +188,11 @@ def test_materialize_mounts_local_table_only_in_private_copy(tmp_path):
     assert result["local_valuation_index"]["status"] == "AVAILABLE"
     assert result["local_valuation_index"]["view_mounted"] is True
     index = json.loads((output / "data/local_valuation_index.json").read_text(encoding="utf-8"))
-    assert index["coverage"]["pe_ttm"] == 1
+    assert index["coverage"]["pe_ttm"] == 2
     assert (output / "data/local_valuation_index.js").read_text(encoding="utf-8").startswith(
         "window.LOCAL_VALUATION_INDEX = ")
     build_info = json.loads((output / "data/build_info.json").read_text(encoding="utf-8"))
-    assert build_info["local_valuation_index"]["coverage"]["roe_ttm"] == 2
+    assert build_info["local_valuation_index"]["coverage"]["roe_ttm"] == 3
     html = (output / lvi.MOUNT_PAGE).read_text(encoding="utf-8")
     assert lvi.MOUNT_MARKER in html and "tblLocalValuation" in html
     assert html.index("tblLocalValuation") > html.index(lvi.MOUNT_ANCHOR)
