@@ -402,6 +402,30 @@ def _evaluated_valuation_counts(records: Mapping[str, Mapping[str, Any]], sessio
     return {"session": session, "denominator": len(records), "by_method": by_method}
 
 
+def _frozen_owner_snapshot_pin(
+    divergence_financial_materialization: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], Mapping[str, Any]] | None:
+    if not isinstance(divergence_financial_materialization, Mapping):
+        return None
+    frozen = divergence_financial_materialization.get("vietstock_owner_snapshot")
+    if not isinstance(frozen, Mapping):
+        return None
+    required = (
+        "rows_sha256",
+        "facts_sha256",
+        "extractor_version",
+        "source_class",
+        "knowledge_clock",
+        "rights_grant_id",
+        "relative_path",
+    )
+    if any(not frozen.get(key) for key in required):
+        raise CanonicalFinancialV2MaterializationError("V_OWNER_SESSION_SNAPSHOT_DRIFT")
+    pin = {key: frozen[key] for key in required}
+    pin["enabled"] = True
+    return pin, frozen
+
+
 def build_evaluated_valuation_artifact(
     *, engine_artifact: Mapping[str, Any], raw_valuation_artifact: Mapping[str, Any] | None,
     product_tickers: Sequence[str], requested_at: str,
@@ -443,7 +467,24 @@ def build_evaluated_valuation_artifact(
     provider_rows_by_ticker: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     owner_snapshot: Mapping[str, Any] | None = None
     if provider_valuation.load_owner_rows is provider_valuation._DEFAULT_LOAD_OWNER_ROWS:
-        owner_rows, owner_snapshot = provider_valuation.load_owner_snapshot(retained_root=vietstock_owner_retained_root)
+        frozen_pair = _frozen_owner_snapshot_pin(divergence_financial_materialization)
+        if frozen_pair is not None:
+            frozen_pin, frozen_meta = frozen_pair
+            owner_rows, owner_snapshot = provider_valuation.load_owner_snapshot(
+                retained_root=vietstock_owner_retained_root,
+                pin=frozen_pin,
+            )
+            if owner_snapshot is None or owner_snapshot.get("snapshot_identity") != frozen_meta.get("snapshot_identity"):
+                raise CanonicalFinancialV2MaterializationError("V_OWNER_SESSION_SNAPSHOT_DRIFT")
+            owner_snapshot = {
+                **owner_snapshot,
+                "selection_source": frozen_meta.get("selection_source") or owner_snapshot.get("selection_source"),
+                "session_frozen": True,
+            }
+        else:
+            owner_rows, owner_snapshot = provider_valuation.load_owner_snapshot(
+                retained_root=vietstock_owner_retained_root,
+            )
     else:
         owner_rows = provider_valuation.load_owner_rows(retained_root=vietstock_owner_retained_root)
     for row in [*(semantic_rows or ()), *owner_rows]:

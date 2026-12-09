@@ -52,9 +52,13 @@ def resolve_retained_root(explicit: Path | None, repo_root: Path = ROOT) -> Path
 def _acquire_refresh_locks(stack: ExitStack, retained_root: Path, repo_root: Path = ROOT) -> None:
     lock_target = owner_store.store_root(retained_root, owner_store.load_policy(repo_root)) / ".vowner-refresh.lock"
     stack.enter_context(publication_lock(lock_target, blocking=False))
+    resolved_retained = retained_root.resolve()
     sibling_retained = (Path(repo_root).resolve().parent / "retained-evidence").resolve()
-    if retained_root.resolve() == sibling_retained:
+    sibling_repo = (resolved_retained.parent / "stock-core-private").resolve()
+    if resolved_retained == sibling_retained:
         stack.enter_context(writer_lease(Path(repo_root).resolve()))
+    elif resolved_retained.name == "retained-evidence" and sibling_repo.is_dir():
+        stack.enter_context(writer_lease(sibling_repo))
 
 
 def run_cli(argv: list[str] | None = None, *, repo_root: Path = ROOT) -> dict:
@@ -66,6 +70,11 @@ def run_cli(argv: list[str] | None = None, *, repo_root: Path = ROOT) -> dict:
     parser.add_argument("--rollback", action="store_true", help="Atomically roll back ACTIVE_SNAPSHOT.json to previous_snapshot")
     parser.add_argument("--activate", metavar="ROWS_SHA256", default=None, help="Activate an already-retained snapshot by rows_sha256")
     parser.add_argument("--require-manifest", action="store_true", help="Require a verified MANIFEST.jsonl in the input directory")
+    parser.add_argument(
+        "--replace-all",
+        action="store_true",
+        help="Explicitly allow full replacement even when active tickers would be dropped",
+    )
     args = parser.parse_args(argv)
 
     modes = int(bool(args.status)) + int(bool(args.rollback)) + int(bool(args.activate)) + int(bool(args.inputs))
@@ -73,6 +82,8 @@ def run_cli(argv: list[str] | None = None, *, repo_root: Path = ROOT) -> dict:
         raise ValueError("SPECIFY_EXACTLY_ONE_OF_INPUTS_STATUS_ROLLBACK_OR_ACTIVATE")
     if args.dry_run and not args.inputs:
         raise ValueError("DRY_RUN_REQUIRES_XLSX_INPUTS")
+    if args.replace_all and not (args.inputs or args.activate):
+        raise ValueError("REPLACE_ALL_REQUIRES_INPUTS_OR_ACTIVATE")
 
     retained_root = resolve_retained_root(args.retained_root, repo_root=repo_root)
 
@@ -86,6 +97,7 @@ def run_cli(argv: list[str] | None = None, *, repo_root: Path = ROOT) -> dict:
             repo_root=repo_root,
             require_manifest=args.require_manifest,
             dry_run=True,
+            allow_coverage_drop=args.replace_all,
         )
 
     with ExitStack() as stack:
@@ -93,13 +105,19 @@ def run_cli(argv: list[str] | None = None, *, repo_root: Path = ROOT) -> dict:
         if args.rollback:
             return owner_store.rollback_snapshot(retained_root, repo_root=repo_root)
         if args.activate:
-            return owner_store.activate_snapshot(retained_root, args.activate, repo_root=repo_root)
+            return owner_store.activate_snapshot(
+                retained_root,
+                args.activate,
+                repo_root=repo_root,
+                allow_coverage_drop=args.replace_all,
+            )
         return owner_store.refresh_from_exports(
             args.inputs,
             retained_root,
             repo_root=repo_root,
             require_manifest=args.require_manifest,
             dry_run=False,
+            allow_coverage_drop=args.replace_all,
         )
 
 

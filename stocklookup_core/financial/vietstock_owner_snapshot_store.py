@@ -649,6 +649,7 @@ def _pin_from_manifest(manifest: Mapping[str, Any], policy: Mapping[str, Any]) -
     if not SHA256_RE.fullmatch(rows_sha) or not SHA256_RE.fullmatch(facts_sha):
         raise ValueError("V_OWNER_SNAPSHOT_CONTRACT_MISMATCH")
     return {
+        "snapshot_identity": snapshot_identity(rows_sha, facts_sha),
         "rows_sha256": rows_sha,
         "facts_sha256": facts_sha,
         "extractor_version": policy["extractor_version"],
@@ -748,6 +749,80 @@ def _current_previous_record(
     return None
 
 
+def _active_ticker_coverage(
+    retained_root: Path,
+    policy: Mapping[str, Any],
+    repo_root: Path,
+) -> tuple[set[str], set[str]] | None:
+    """Return `(all_tickers, usable_tickers)` for the active snapshot, or `None` when none exists on disk."""
+    resolved = resolve_active_snapshot(retained_root=retained_root, repo_root=repo_root)
+    if resolved is None:
+        return None
+    folder = Path(resolved["folder"])
+    if not folder.exists() and resolved.get("selection_source") == "TRACKED_POLICY_FALLBACK":
+        return None
+    bounds = resolve_limits(policy)
+    facts_path = folder / "research_facts.jsonl"
+    _safe_stat_size(facts_path, label="research_facts.jsonl", max_bytes=bounds["max_facts_bytes"])
+    raw_facts = facts_path.read_bytes()
+    if _sha256_bytes(raw_facts) != resolved["facts_sha256"]:
+        raise ValueError("V_OWNER_SNAPSHOT_HASH_MISMATCH:research_facts.jsonl")
+    fact_lines = raw_facts.splitlines()
+    if len(fact_lines) > bounds["max_fact_count"]:
+        raise ValueError("V_OWNER_SNAPSHOT_OVERSIZED:fact_count")
+    facts = [json.loads(line) for line in fact_lines]
+    all_tickers = {str(fact["ticker"]) for fact in facts if fact.get("ticker")}
+    usable_tickers = {
+        str(fact["ticker"]) for fact in facts
+        if fact.get("ticker") and fact.get("status") == "RESEARCH_USABLE"
+    }
+    return all_tickers, usable_tickers
+
+
+def _check_coverage_preservation(
+    retained_root: Path,
+    policy: Mapping[str, Any],
+    repo_root: Path,
+    *,
+    candidate_facts: Sequence[Mapping[str, Any]],
+    allow_coverage_drop: bool,
+) -> dict[str, Any]:
+    """Block accidental ticker coverage loss from partial exports unless full replacement is requested."""
+    candidate_tickers = {str(fact["ticker"]) for fact in candidate_facts if fact.get("ticker")}
+    candidate_usable = {
+        str(fact["ticker"]) for fact in candidate_facts
+        if fact.get("ticker") and fact.get("status") == "RESEARCH_USABLE"
+    }
+    existing = _active_ticker_coverage(retained_root, policy, repo_root)
+    if existing is None:
+        existing_tickers: set[str] = set()
+        existing_usable: set[str] = set()
+    else:
+        existing_tickers, existing_usable = existing
+
+    dropped_tickers = sorted(existing_tickers - candidate_tickers)
+    dropped_usable = sorted(existing_usable - candidate_usable)
+    added_tickers = sorted(candidate_tickers - existing_tickers)
+    if (dropped_tickers or dropped_usable) and not allow_coverage_drop:
+        dropped = sorted(set(dropped_tickers) | set(dropped_usable))
+        preview = ",".join(dropped[:10]) + ("..." if len(dropped) > 10 else "")
+        raise ValueError(
+            f"V_OWNER_COVERAGE_LOSS_BLOCKED:existing_usable={len(existing_usable)}:"
+            f"candidate_usable={len(candidate_usable)}:dropped_count={len(dropped)}:"
+            f"dropped={preview}:PASS_FULL_EXPORT_SET_OR_REPLACE_ALL"
+        )
+    return {
+        "mode": "EXPLICIT_FULL_REPLACEMENT" if allow_coverage_drop else "COVERAGE_PRESERVING_FULL_SET",
+        "existing_ticker_count": len(existing_tickers),
+        "existing_usable_ticker_count": len(existing_usable),
+        "candidate_ticker_count": len(candidate_tickers),
+        "candidate_usable_ticker_count": len(candidate_usable),
+        "added_tickers": added_tickers,
+        "dropped_tickers": dropped_tickers,
+        "dropped_usable_tickers": dropped_usable,
+    }
+
+
 def activate_snapshot(
     retained_root: Path,
     rows_sha256: str,
@@ -756,6 +831,7 @@ def activate_snapshot(
     repo_root: Path | None = None,
     rights: Mapping[str, Any] | None = None,
     activated_at: str | None = None,
+    allow_coverage_drop: bool = False,
 ) -> dict[str, Any]:
     """Atomically switch ``ACTIVE_SNAPSHOT.json`` to an already-retained verified snapshot."""
     root = _repo_root(repo_root)
@@ -769,7 +845,7 @@ def activate_snapshot(
     _safe_stat_size(manifest_file, label="manifest.json", max_bytes=limits["max_manifest_bytes"])
     manifest = json.loads(manifest_file.read_bytes())
     pin = _pin_from_manifest(manifest, policy)
-    _, _, summary = verify_snapshot_dir(
+    _, facts, summary = verify_snapshot_dir(
         target,
         pin,
         limits=limits,
@@ -799,6 +875,14 @@ def activate_snapshot(
             },
             "previous_snapshot": json.loads(pointer_file.read_bytes()).get("previous_snapshot"),
         }
+
+    coverage_delta = _check_coverage_preservation(
+        retained_root,
+        policy,
+        root,
+        candidate_facts=facts,
+        allow_coverage_drop=allow_coverage_drop,
+    )
 
     stamp = activated_at or datetime.now(VN_TZ).isoformat(timespec="seconds")
     payload: dict[str, Any] = {
@@ -830,6 +914,8 @@ def activate_snapshot(
     return {
         "status": "ACTIVATED",
         "pointer_path": str(pointer_file),
+        "refresh_mode": coverage_delta["mode"],
+        "coverage_delta": coverage_delta,
         "active_snapshot": {
             **summary,
             "extractor_version": policy["extractor_version"],
@@ -874,6 +960,7 @@ def rollback_snapshot(
         repo_root=root,
         rights=rights,
         activated_at=activated_at,
+        allow_coverage_drop=True,
     )
     return {**result, "status": "ROLLED_BACK"}
 
@@ -889,6 +976,7 @@ def refresh_from_exports(
     require_manifest: bool = False,
     dry_run: bool = False,
     activated_at: str | None = None,
+    allow_coverage_drop: bool = False,
 ) -> dict[str, Any]:
     """Import, validate, immutably retain, and atomically activate V-OWNER XLSX exports."""
     root = _repo_root(repo_root)
@@ -911,18 +999,27 @@ def refresh_from_exports(
         selected = next((m for m in manifests if m.get("snapshot_kind") == "SOURCE_SET"), manifests[-1])
         staged_snapshot = temp_dir / selected["snapshot_sha256"]
         pin = _pin_from_manifest(selected, policy)
-        _, _, summary = verify_snapshot_dir(
+        _, facts, summary = verify_snapshot_dir(
             staged_snapshot,
             pin,
             limits=limits,
             require_zero_conflicts=True,
             require_usable_facts=True,
         )
+        coverage_delta = _check_coverage_preservation(
+            retained_root,
+            policy,
+            root,
+            candidate_facts=facts,
+            allow_coverage_drop=allow_coverage_drop,
+        )
         if dry_run:
             return {
                 "status": "VALIDATED_DRY_RUN",
                 "input_files": len(paths),
                 "manifest_checked": landing_manifest is not None,
+                "refresh_mode": coverage_delta["mode"],
+                "coverage_delta": coverage_delta,
                 "candidate_snapshot": {
                     **summary,
                     "extractor_version": policy["extractor_version"],
@@ -946,6 +1043,7 @@ def refresh_from_exports(
             repo_root=root,
             rights=rights,
             activated_at=activated_at,
+            allow_coverage_drop=allow_coverage_drop,
         )
         return {
             **activated,

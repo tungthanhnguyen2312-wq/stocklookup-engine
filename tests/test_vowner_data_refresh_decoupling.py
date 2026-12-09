@@ -488,3 +488,205 @@ def test_end_to_end_consumers_switch_snapshots_without_code_or_pin_changes(tmp_p
     assert dash_b["local_valuation_index"]["vietstock_owner_snapshot"]["snapshot_identity"] == snap_b_id
     build_info_b = json.loads((output_b / "data/build_info.json").read_text(encoding="utf-8"))
     assert build_info_b["local_valuation_index"]["vietstock_owner_snapshot"]["snapshot_identity"] == snap_b_id
+
+
+def test_partial_export_blocks_coverage_loss_while_superset_and_replace_all_succeed(tmp_path):
+    """Normal refresh requires preserving active ticker coverage; --replace-all permits intentional drops."""
+    retained = tmp_path / "retained"
+    two_dir = tmp_path / "two_tickers"
+    two_dir.mkdir()
+    _make_valid_export(two_dir / "hpg.xlsx", ticker="HPG", pat_values=(1000, 620, 480))
+    _make_valid_export(two_dir / "fpt.xlsx", ticker="FPT", pat_values=(1200, 700, 500))
+    _write_manifest(two_dir)
+
+    res_two = run_cli([str(two_dir), "--retained-root", str(retained), "--require-manifest"], repo_root=ROOT)
+    assert res_two["status"] == "ACTIVATED"
+    assert res_two["refresh_mode"] == "COVERAGE_PRESERVING_FULL_SET"
+    assert res_two["coverage_delta"]["candidate_usable_ticker_count"] == 2
+    snap_two_sha = res_two["active_snapshot"]["rows_sha256"]
+    pointer_path = owner_store.active_pointer_path(retained)
+    pointer_before = pointer_path.read_bytes()
+    store_dir = owner_store.store_root(retained)
+    dirs_before = {p.name for p in store_dir.iterdir() if p.is_dir()}
+
+    # Partial 1-ticker export (only HPG, dropping FPT) fails closed in both --dry-run and live refresh.
+    partial_dir = tmp_path / "partial_one"
+    partial_dir.mkdir()
+    _make_valid_export(partial_dir / "hpg_new.xlsx", ticker="HPG", pat_values=(1500, 750, 500))
+    _write_manifest(partial_dir)
+    for extra in (["--dry-run"], []):
+        with pytest.raises(ValueError, match="V_OWNER_COVERAGE_LOSS_BLOCKED:existing_usable=2:candidate_usable=1:dropped_count=1:dropped=FPT"):
+            run_cli([str(partial_dir), "--retained-root", str(retained), "--require-manifest", *extra], repo_root=ROOT)
+    assert pointer_path.read_bytes() == pointer_before
+    assert {p.name for p in store_dir.iterdir() if p.is_dir()} == dirs_before
+
+    # Superset 3-ticker export (HPG + FPT + VNM) succeeds without --replace-all.
+    three_dir = tmp_path / "three_tickers"
+    three_dir.mkdir()
+    _make_valid_export(three_dir / "hpg.xlsx", ticker="HPG", pat_values=(1500, 750, 500))
+    _make_valid_export(three_dir / "fpt.xlsx", ticker="FPT", pat_values=(1200, 700, 500))
+    _make_valid_export(three_dir / "vnm.xlsx", ticker="VNM", pat_values=(1800, 900, 600))
+    _write_manifest(three_dir)
+    res_three = run_cli([str(three_dir), "--retained-root", str(retained), "--require-manifest"], repo_root=ROOT)
+    assert res_three["status"] == "ACTIVATED"
+    assert res_three["refresh_mode"] == "COVERAGE_PRESERVING_FULL_SET"
+    assert res_three["coverage_delta"]["added_tickers"] == ["VNM"]
+    assert res_three["coverage_delta"]["dropped_tickers"] == []
+    snap_three_sha = res_three["active_snapshot"]["rows_sha256"]
+
+    # Explicit --replace-all allows intentional full replacement with fewer tickers in dry-run and live.
+    dry_replace = run_cli(
+        [str(partial_dir), "--retained-root", str(retained), "--dry-run", "--replace-all"],
+        repo_root=ROOT,
+    )
+    assert dry_replace["status"] == "VALIDATED_DRY_RUN"
+    assert dry_replace["refresh_mode"] == "EXPLICIT_FULL_REPLACEMENT"
+    assert dry_replace["coverage_delta"]["dropped_usable_tickers"] == ["FPT", "VNM"]
+
+    act_replace = run_cli(
+        [str(partial_dir), "--retained-root", str(retained), "--replace-all"],
+        repo_root=ROOT,
+    )
+    assert act_replace["status"] == "ACTIVATED"
+    assert act_replace["refresh_mode"] == "EXPLICIT_FULL_REPLACEMENT"
+    assert act_replace["previous_snapshot"]["rows_sha256"] == snap_three_sha
+
+    # --rollback restores the prior 3-ticker snapshot even though it adds back previously dropped tickers,
+    # and rolling back from 3-ticker to 2-ticker also succeeds unconditionally.
+    rb_three = run_cli(["--rollback", "--retained-root", str(retained)], repo_root=ROOT)
+    assert rb_three["status"] == "ROLLED_BACK"
+    assert rb_three["active_snapshot"]["rows_sha256"] == snap_three_sha
+
+    act_three_to_two = run_cli(
+        ["--activate", snap_two_sha, "--retained-root", str(retained), "--replace-all"],
+        repo_root=ROOT,
+    )
+    assert act_three_to_two["status"] == "ACTIVATED"
+    rb_from_two = run_cli(["--rollback", "--retained-root", str(retained)], repo_root=ROOT)
+    assert rb_from_two["status"] == "ROLLED_BACK"
+    assert rb_from_two["active_snapshot"]["rows_sha256"] == snap_three_sha
+
+
+def test_partial_export_blocks_coverage_loss_over_seeded_policy_fallback(tmp_path):
+    """Coverage preservation also protects an on-disk TRACKED_POLICY_FALLBACK snapshot when ACTIVE_SNAPSHOT.json is absent."""
+    retained = tmp_path / "retained"
+    seed_src = tmp_path / "seed_src"
+    seed_src.mkdir()
+    _make_valid_export(seed_src / "hpg.xlsx", ticker="HPG", pat_values=(1000, 620, 480))
+    _make_valid_export(seed_src / "fpt.xlsx", ticker="FPT", pat_values=(1200, 700, 500))
+    manifests = import_exports(sorted(seed_src.glob("*.xlsx")), tmp_path / "norm")
+    combined = next(m for m in manifests if m["snapshot_kind"] == "SOURCE_SET")
+
+    policy = owner_store.load_policy(ROOT)
+    src_dir = tmp_path / "norm" / combined["snapshot_sha256"]
+    rows_sha = combined["rows_sha256"]
+    facts_sha = combined["facts_sha256"]
+    real_seed = owner_store.snapshot_folder(retained, rows_sha, policy)
+    real_seed.mkdir(parents=True)
+    for fname in ("manifest.json", "observations.jsonl", "research_facts.jsonl"):
+        (real_seed / fname).write_bytes((src_dir / fname).read_bytes())
+    patched_policy = {
+        **policy,
+        "rows_sha256": rows_sha,
+        "facts_sha256": facts_sha,
+        "relative_path": f"{owner_store.STORE_RELATIVE_ROOT}/{rows_sha}",
+    }
+    orig_load_policy = owner_store.load_policy
+    try:
+        owner_store.load_policy = lambda repo_root=None: dict(patched_policy)
+        partial_dir = tmp_path / "partial"
+        partial_dir.mkdir()
+        _make_valid_export(partial_dir / "hpg.xlsx", ticker="HPG", pat_values=(1500, 700, 450))
+        with pytest.raises(ValueError, match="V_OWNER_COVERAGE_LOSS_BLOCKED:existing_usable=2:candidate_usable=1:dropped_count=1:dropped=FPT"):
+            owner_store.refresh_from_exports([partial_dir], retained, repo_root=ROOT)
+        assert not owner_store.active_pointer_path(retained).exists()
+    finally:
+        owner_store.load_policy = orig_load_policy
+
+
+def test_session_freezes_active_snapshot_and_retained_replay_stays_immutable(tmp_path, monkeypatch):
+    """If ACTIVE_SNAPSHOT.json flips mid-session, Valuation/Dashboard keep session-frozen Snapshot A, and replay stays pinned."""
+    retained = tmp_path / "retained"
+    authority = fin_auth.resolve(ROOT)
+    engine_artifact = {"artifact_identity": "financial_analysis_context/v2:test", "records": {}, "coverage": {"ticker_denominator": 1}}
+    monkeypatch.setattr(materialization, "build_compact_product", lambda **_: {
+        "artifact_identity": "financial_analysis_product_integration/v1:test",
+        "records": {"HPG": {"status": "AVAILABLE"}},
+        "financial_analysis_market_summary": {"compact_coverage": 1, "absent_coverage": 0},
+        "coverage": {"zero_silent_ticker_drops": True},
+    })
+    monkeypatch.setattr(materialization, "build_peer_context", lambda **_: {})
+    monkeypatch.setattr(materialization, "_official_equity_overlay", lambda _: [])
+    monkeypatch.setattr(materialization, "_load_dual_reader_ttm_research_overlay", lambda **_: {"state": "OFF"})
+
+    raw_val = {
+        "artifact_identity": "market_wide_current_valuation/v1:test",
+        "valuation_session": SESSION,
+        "records": {
+            "HPG": {
+                "entity_class": "corporate",
+                "share_basis_input": {
+                    "value": 100,
+                    "research_proxy_eligible": True,
+                    "retained_evidence": {"unit": "shares"},
+                    "observation_date": SESSION,
+                    "authority": "OFFICIAL_REGISTERED_SHARES",
+                    "status": "OFFICIAL_REGISTERED_SHARES",
+                },
+                "metrics": {
+                    "market_cap": {
+                        "value": 20000,
+                        "status": "RESEARCH_USABLE",
+                        "monetary_basis": {
+                            "currency": "VND",
+                            "basis_status": "RESEARCH_CONTRACT_QUALIFIED",
+                            "multiplier_to_vnd": 1,
+                        },
+                    },
+                },
+            },
+        },
+    }
+    applicability = {"artifact_identity": "entity:test", "records": {"HPG": {"applicability_status": "RESOLVED", "entity_class": "corporate"}}}
+
+    landing_a = tmp_path / "landing_a"
+    landing_a.mkdir()
+    _make_valid_export(landing_a / "hpg_a.xlsx", ticker="HPG", pat_values=(1000, 620, 480), equity=5000, disclosure_date="01-11-2026")
+    res_a = run_cli([str(landing_a), "--retained-root", str(retained)], repo_root=ROOT)
+    snap_a_id = res_a["active_snapshot"]["snapshot_identity"]
+    snap_a_dir = retained / res_a["active_snapshot"]["relative_path"]
+
+    # Step 1 of Daily freezes Snapshot A inside financial_session_artifact.
+    session_a = materialization.build_session_artifact(
+        root=retained, decision_session=SESSION, product_tickers=["HPG"],
+        requested_at=f"{SESSION}T15:00:00+07:00", authority=authority, engine_artifact=engine_artifact,
+    )
+    assert session_a["vietstock_owner_snapshot"]["snapshot_identity"] == snap_a_id
+
+    # Flip ACTIVE_SNAPSHOT.json to Snapshot B BEFORE Valuation builds in the same Daily session.
+    landing_b = tmp_path / "landing_b"
+    landing_b.mkdir()
+    _make_valid_export(landing_b / "hpg_b.xlsx", ticker="HPG", pat_values=(2000, 700, 500), equity=8000, disclosure_date="04-12-2026")
+    res_b = run_cli([str(landing_b), "--retained-root", str(retained)], repo_root=ROOT)
+    assert res_b["active_snapshot"]["snapshot_identity"] != snap_a_id
+
+    val_frozen = materialization.build_evaluated_valuation_artifact(
+        engine_artifact=engine_artifact, raw_valuation_artifact=raw_val,
+        product_tickers=["HPG"], requested_at=f"{SESSION}T15:00:00+07:00",
+        entity_applicability_artifact=applicability, semantic_rows=[],
+        decision_session=SESSION, vietstock_owner_retained_root=retained,
+        official_financial_facts=[],
+        divergence_financial_materialization=session_a,
+    )
+    assert val_frozen["vietstock_owner_snapshot"]["snapshot_identity"] == snap_a_id
+    assert val_frozen["vietstock_owner_snapshot"]["session_frozen"] is True
+    assert val_frozen["records"]["HPG"]["methods"]["P/E_TTM"]["value"] == pytest.approx(20000 / 1140)
+
+    # Retained replay using Snapshot A's directory & manifest still reproduces Snapshot A even while B is active.
+    manifest_a = json.loads((snap_a_dir / "manifest.json").read_bytes())
+    replay_pin = owner_store._pin_from_manifest(manifest_a, owner_store.load_policy(ROOT))
+    assert replay_pin["snapshot_identity"] == snap_a_id
+    replay_rows, replay_meta = d3.load_owner_snapshot(snapshot_dir=snap_a_dir, pin=replay_pin)
+    assert len(replay_rows) > 0
+    assert replay_meta["snapshot_identity"] == snap_a_id
+    assert replay_meta["selection_source"] == "EXPLICIT_PIN"

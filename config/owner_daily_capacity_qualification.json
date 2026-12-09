@@ -32,7 +32,7 @@
     "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
     "candle_scan.py": "98a5dff289e1a199fb7e3279d13d2e5684089da372ae5bea7103cd3ed8eb1844",
     "canonical_current_product_projections.py": "8b3a002412898da37a513cb0abb282330862bac6d01b2587ef8878b2b0377572",
-    "canonical_daily_financial_v2_materialization.py": "aa580d6934537213f5b3b2357f92d3914df69dabf185289bd343c4a3ef2ec8c5",
+    "canonical_daily_financial_v2_materialization.py": "915ad103f8529a3a7f731ef18c62094d8fdf017ed36fa6cc14043bda744fc120",
     "canonical_daily_operation.py": "c27cdf0cd3e35f7eaaa878154b814db397bac9f147b5ee04f3f0b522b10b7f59",
     "canonical_dashboard_runtime_release.py": "f33b06a6b7365028ce7574d5f8db974c09955b8924994e3c42a67e58069b864d",
     "canonical_fact_store.py": "786abad14d8cce997367322507549cae8c2a843ec86ed8c92e9d3fa2d5c17cf4",
@@ -1355,8 +1355,8 @@
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
     "stocklookup_core/decision/private_local_valuation_index.py": "fd5842ce7e54c90110e76bc695dba450a2fa96cc799ba495c0b1f8def1f693ed",
-    "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "576f2d0ee408abe453aa7e3d3b17ffdaa1f916556d24f99798167e917b03420e",
-    "tools/refresh_vietstock_owner_snapshot.py": "397c2f1d9f7800e870d70ea5d50e31d9397deadd51e3f269cc9dac32ad8d1259"
+    "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
+    "tools/refresh_vietstock_owner_snapshot.py": "f79f84089bce1f5cbaf6fe16497fdcc068382cc10d16924ee91f28fa3909c324"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -3986,7 +3986,7 @@
       "tools/replay_provider_research_valuation.py": "cc568c0da71c03bb96254376165fcd5e02de30b79f5835b08aff52e034b56441"
     },
     "active_source_sha256_lf": {
-      "canonical_daily_financial_v2_materialization.py": "aa580d6934537213f5b3b2357f92d3914df69dabf185289bd343c4a3ef2ec8c5",
+      "canonical_daily_financial_v2_materialization.py": "915ad103f8529a3a7f731ef18c62094d8fdf017ed36fa6cc14043bda744fc120",
       "config/vietstock_owner_research_snapshot.json": "a225f6ad4ddde462e1fca35b666d8cd1aac8c5f6928ad8785ea38d38f7d5ebca",
       "stocklookup_core/decision/private_local_valuation_index.py": "fd5842ce7e54c90110e76bc695dba450a2fa96cc799ba495c0b1f8def1f693ed",
       "stocklookup_core/decision/private_owner_surface.py": "303dd3bc464941c56f3823bb2f815618a681e7aa514a0627591f031aa14a6a88",
@@ -3994,8 +3994,8 @@
       "tools/replay_provider_research_valuation.py": "23355d652818d94657026f7eed5e4721dcb12dd6861c7f8e5702b51778c8fe34"
     },
     "added_source_sha256_lf": {
-      "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "576f2d0ee408abe453aa7e3d3b17ffdaa1f916556d24f99798167e917b03420e",
-      "tools/refresh_vietstock_owner_snapshot.py": "397c2f1d9f7800e870d70ea5d50e31d9397deadd51e3f269cc9dac32ad8d1259"
+      "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
+      "tools/refresh_vietstock_owner_snapshot.py": "f79f84089bce1f5cbaf6fe16497fdcc068382cc10d16924ee91f28fa3909c324"
     },
     "source_archive": "tests/fixtures/l3_vowner_data_refresh_v1_sources/",
     "new_capacity_measurement": false,
