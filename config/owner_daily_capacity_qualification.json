@@ -1349,7 +1349,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "b01a05e38e90347e81686efcf5a6e9b80bcf53332722d0e7ff275144ee509c88",
+    "stocklookup_core/decision/private_owner_surface.py": "a54ec73669eca24b08f9b2c6dba4a35c6fbc472db6bdb920aa09009d8b7c19f4",
     "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -4021,7 +4021,7 @@
       "stocklookup_core/decision/private_owner_surface.py": "303dd3bc464941c56f3823bb2f815618a681e7aa514a0627591f031aa14a6a88"
     },
     "active_source_sha256_lf": {
-      "stocklookup_core/decision/private_owner_surface.py": "b01a05e38e90347e81686efcf5a6e9b80bcf53332722d0e7ff275144ee509c88"
+      "stocklookup_core/decision/private_owner_surface.py": "a54ec73669eca24b08f9b2c6dba4a35c6fbc472db6bdb920aa09009d8b7c19f4"
     },
     "added_source_sha256_lf": {
       "config/vowner_fundamental_trends_config.json": "2c18ddba780612c856c375926b76c3e6e3be0c6a175aa368810ee988b5123ca4",

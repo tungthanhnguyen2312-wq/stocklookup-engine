@@ -1534,13 +1534,19 @@ def materialize_private_owner_surface(
     from stocklookup_core.decision import vowner_fundamental_trends as vft
 
     frozen_vowner_pin = (local_valuation.get("source") or {}).get("vietstock_owner_snapshot")
-    vowner_trends = vft.build_vowner_fundamental_trends(
-        retained_evidence_root,
-        session,
-        repo_root=repo_root,
-        rights=rights,
-        session_pin=frozen_vowner_pin if isinstance(frozen_vowner_pin, Mapping) else None,
-    )
+    try:
+        vowner_trends = vft.build_vowner_fundamental_trends(
+            retained_evidence_root,
+            session,
+            repo_root=repo_root,
+            rights=rights,
+            session_pin=frozen_vowner_pin if isinstance(frozen_vowner_pin, Mapping) else None,
+        )
+    except Exception as exc:  # noqa: BLE001 -- display-only panel must never fail the private surface build
+        vowner_trends = vft._unavailable_payload(
+            session=session,
+            reason=f"VOWNER_TRENDS_COMPUTATION_ERROR:{type(exc).__name__}:{str(exc)[:120]}",
+        )
     _write_if_changed(
         destination / "data/vowner_fundamental_trends.json",
         json.dumps(vowner_trends, ensure_ascii=False) + "\n",
@@ -1736,7 +1742,10 @@ def materialize_private_owner_surface(
     )
     panel_mounted = _mount_private_holdings_panel_in_local_dashboard(destination)
     valuation_mounted = lvi.mount_local_valuation_view(destination)
-    trends_mounted = vft.mount_vowner_fundamental_trends_view(destination)
+    try:
+        trends_mounted = vft.mount_vowner_fundamental_trends_view(destination)
+    except Exception:  # noqa: BLE001 -- display-only panel must never fail the private surface build
+        trends_mounted = False
     html_versioned = _version_html_assets(destination, build_id)
 
     # 9. Verify output directory session exactness using verify_dashboard_session semantics.

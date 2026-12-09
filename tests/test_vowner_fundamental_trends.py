@@ -595,3 +595,31 @@ def test_trends_module_stays_out_of_public_publication_paths():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         assert "vowner_fundamental_trends" not in text, rel
+
+
+def test_private_owner_surface_stays_ready_when_trends_computation_fails(tmp_path, monkeypatch):
+    """HL review: a defect in the display-only trends panel degrades to UNAVAILABLE, never fails the surface."""
+    runtime, web, output, op_dir = pos_base._make_runtime_fixture(tmp_path)
+
+    def boom(*_args, **_kwargs):
+        raise ZeroDivisionError("synthetic")
+
+    monkeypatch.setattr(vft, "build_vowner_fundamental_trends", boom)
+    result = pos_base._materialize(
+        session=SESSION,
+        runtime_root=runtime,
+        web_dir=web,
+        output_dir=output,
+        operation_dir=op_dir,
+        retained_evidence_root=tmp_path / "retained",
+        explicit_held_tickers=["HPG"],
+        ensure_runtime=False,
+        run_dashboard_tools=False,
+    )
+    assert result["status"] == "READY"
+    trends = result["vowner_fundamental_trends"]
+    assert trends["status"] == "UNAVAILABLE"
+    assert trends["reason"].startswith("VOWNER_TRENDS_COMPUTATION_ERROR:ZeroDivisionError")
+    assert trends["ticker_count"] == 0
+    saved = json.loads((output / "data/vowner_fundamental_trends.json").read_text(encoding="utf-8"))
+    assert saved["rows"] == []
