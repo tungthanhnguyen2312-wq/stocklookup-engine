@@ -4,11 +4,16 @@
 
 The V-OWNER retained snapshot extension uses
 [config/vietstock_owner_research_snapshot.json](../config/vietstock_owner_research_snapshot.json)
-under the granted Owner-account private scope. Its relative retained-evidence path,
-rows/facts hashes, extractor version, source class and rights grant must match.
-Absent directories, invalid pins, missing operand links and hash mismatches yield
-an absent provider; Daily continues. The retention tool validates before copying,
-never overwrites retained bytes and introduces no acquisition route.
+as the source-pinned contract, rights binding, resource-limit policy, and Day-0 seed fallback.
+Active data snapshot selection decouples mutable data from Git via an atomic
+`ACTIVE_SNAPSHOT.json` pointer (`vietstock_owner_active_snapshot/v1`) under
+`operations-review/vietstock-owner-research-v1/` (falling back to the tracked seed pin only
+when `ACTIVE_SNAPSHOT.json` is absent). Snapshot rows/facts hashes, extractor version,
+source class, rights grant, and proportional input/snapshot resource limits must pass;
+absent directories, invalid pointers, oversized payloads, missing operand links, and hash
+mismatches fail closed (`[]`), and Daily continues. Both `tools/refresh_vietstock_owner_snapshot.py`
+and `tools/retain_vietstock_owner_snapshot.py` validate before writing, never overwrite
+retained bytes, preserve `previous_snapshot` for rollback, and introduce no acquisition route.
 
 Precedence is qualified Official/D2 (including nonmeaningful outcomes), then
 `VietstockOwner`, then retained VCI/KBS. Provider operands are evaluated separately;

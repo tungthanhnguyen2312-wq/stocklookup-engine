@@ -1689,6 +1689,8 @@ def materialize_private_owner_surface(
             "source_session": local_valuation["session"],
             "artifact_identity": local_valuation.get("artifact_identity"),
             "source_artifact_identity": (local_valuation.get("source") or {}).get("artifact_identity"),
+            **({"vietstock_owner_snapshot": (local_valuation.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (local_valuation.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
             "ticker_count": local_valuation["ticker_count"],
             "coverage": local_valuation["coverage"],
         },
@@ -1734,6 +1736,8 @@ def materialize_private_owner_surface(
             "ticker_count": local_valuation["ticker_count"],
             "coverage": local_valuation["coverage"],
             "view_mounted": valuation_mounted,
+            **({"vietstock_owner_snapshot": (local_valuation.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (local_valuation.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
         },
         "verification": verification,
         "wall_seconds": wall_seconds,

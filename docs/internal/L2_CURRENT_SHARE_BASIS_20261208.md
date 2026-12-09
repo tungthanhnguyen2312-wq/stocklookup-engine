@@ -14,7 +14,7 @@ and writes a LOCAL-only valuation table (P/E, P/B, EPS, BVPS, ROE, ROA, EV/Sales
 source, period, share-basis date, warnings and screen eligibility. Display/filter/sort only.
 `LIVE_ACCEPTED` is pending the next Owner Daily.
 
-## L2 — current share basis recovery (local checkpoint, not released)
+## L2 — current share basis recovery (RELEASED, #333 / `e6bb276e`; live acceptance pending next Owner Daily)
 
 **Problem (08/12 retained session).** Provider (VCI) share counts dated 14/08 were withheld for
 the large caps: BID, HDB, TCB, VPB, FPT, MSN `PROVIDER_REPORTED_STALE` (HOSE 08/12 outstanding

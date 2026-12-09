@@ -6,5 +6,21 @@
   "knowledge_clock": "VENDOR_DATES_ONLY_NOT_PIT",
   "relative_path": "operations-review/vietstock-owner-research-v1/bdc1d7598fb9ab3f8fa7e5eea1553e6e0aa2e53a8d56fc7d1faec7dab5b5e73f",
   "rights_grant_id": "HL_OWNER_20261129_VIETSTOCK_OWNER_ACCOUNT_PERSONAL_RESEARCH",
-  "enabled": true
+  "enabled": true,
+  "store_relative_root": "operations-review/vietstock-owner-research-v1",
+  "active_pointer_filename": "ACTIVE_SNAPSHOT.json",
+  "active_pointer_schema": "vietstock_owner_active_snapshot/v1",
+  "resource_limits": {
+    "max_xlsx_files": 250,
+    "max_xlsx_file_bytes": 10485760,
+    "max_xlsx_uncompressed_bytes": 67108864,
+    "max_total_xlsx_bytes": 134217728,
+    "max_manifest_bytes": 1048576,
+    "max_facts_bytes": 8388608,
+    "max_observations_bytes": 629145600,
+    "max_observation_count": 600000,
+    "max_fact_count": 10000,
+    "max_usable_facts": 5000,
+    "max_ticker_count": 200
+  }
 }

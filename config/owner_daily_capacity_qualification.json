@@ -9,7 +9,7 @@
     "config/external_research_c3_unit_review.json": "b852542feb1cda56d9f55571de0472a59fb7f5a1546fc64a7d9371d1d28fdcab",
     "config/external_research_observations/b8efc73815734b1737928273e783d1bff45570d21192f6bd0cd9ecce133072c4/manifest.json": "b8efc73815734b1737928273e783d1bff45570d21192f6bd0cd9ecce133072c4",
     "config/non_recurring_research_leads.json": "9451fcade00ab563cd4c6e8e51a84baab2f93a326e381060f73691ad4fe6b892",
-    "config/vietstock_owner_research_snapshot.json": "0492f1dc41000b2a761be9a851c67c49abe89baa3da30e58d78182481831152b",
+    "config/vietstock_owner_research_snapshot.json": "a225f6ad4ddde462e1fca35b666d8cd1aac8c5f6928ad8785ea38d38f7d5ebca",
     "stocklookup_core/financial/structured_financial_research_input.py": "046885c1fce4601dfdd753458e46e470fc5f04f17aa8a10bc3ab20ccfe1a8a13",
     "stocklookup_core/financial/vietstock_owner_export_import.py": "9ea052d697c57d6e3236de4492f828d22830eb814da0dc9bd8605db73b49ca4e",
     "tools/import_vietstock_owner_export.py": "7a5332e0768b4bb160c5421957e186ecad9177c82fc1d405a9e7601c030ef869",
@@ -17,8 +17,8 @@
     "config/vietstock_collection.json": "3d2eccc54d5f74bfe84ec5290ec1b38483ec4b78eafac47a796a519afc5546a6",
     "stocklookup_core/acquisition/vietstock_policy.py": "06d92e3c1f030f8e1cb3f954185b690148e17a6d2257320b77fda89df15a044c",
     "config/provider_research_valuation_rights.json": "242259d3a85c34c2deec27ff28b73d8ce7858fb2a54df7ab708ab9d6942f4013",
-    "stocklookup_core/valuation/provider_research_valuation.py": "0116af24861556e26de0fdd4b13dbe0aa2a2c95320c409bcbba632d2a7fc14c5",
-    "tools/replay_provider_research_valuation.py": "cc568c0da71c03bb96254376165fcd5e02de30b79f5835b08aff52e034b56441",
+    "stocklookup_core/valuation/provider_research_valuation.py": "d1d72bb89d19f4b3acc2645ed5ec5863855243f27429669706ae0ea9498faeae",
+    "tools/replay_provider_research_valuation.py": "23355d652818d94657026f7eed5e4721dcb12dd6861c7f8e5702b51778c8fe34",
     "ai_analyzer.py": "2045b0525e24ef29e0524f259c5694428b113471cf7338828fe010d2e14203aa",
     "ai_research_session_delivery.py": "aa9911e16c75a16305b2f579b44139d204931e818352c75a3f8d7b9cbc69c303",
     "annual_financial_ocr_materialization.py": "8966fb81dbef6e43da2ccafed0471b669b66a8a65ae11d214a4a9d79571b9eba",
@@ -32,7 +32,7 @@
     "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
     "candle_scan.py": "98a5dff289e1a199fb7e3279d13d2e5684089da372ae5bea7103cd3ed8eb1844",
     "canonical_current_product_projections.py": "8b3a002412898da37a513cb0abb282330862bac6d01b2587ef8878b2b0377572",
-    "canonical_daily_financial_v2_materialization.py": "9d9106a6fafb0efc10c149c7b40ae3683009c22422e727e93c022cb1087cd2ee",
+    "canonical_daily_financial_v2_materialization.py": "aa580d6934537213f5b3b2357f92d3914df69dabf185289bd343c4a3ef2ec8c5",
     "canonical_daily_operation.py": "c27cdf0cd3e35f7eaaa878154b814db397bac9f147b5ee04f3f0b522b10b7f59",
     "canonical_dashboard_runtime_release.py": "f33b06a6b7365028ce7574d5f8db974c09955b8924994e3c42a67e58069b864d",
     "canonical_fact_store.py": "786abad14d8cce997367322507549cae8c2a843ec86ed8c92e9d3fa2d5c17cf4",
@@ -1349,12 +1349,14 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "b94c556bff046e823c8f8a524f29cbd8f59b5ff3ff06979e49938c6cd2108075",
+    "stocklookup_core/decision/private_owner_surface.py": "303dd3bc464941c56f3823bb2f815618a681e7aa514a0627591f031aa14a6a88",
     "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "74440618d9b9f1743c1ea57571dd9069450e759c6bb7d24e2fca113754215545"
+    "stocklookup_core/decision/private_local_valuation_index.py": "fd5842ce7e54c90110e76bc695dba450a2fa96cc799ba495c0b1f8def1f693ed",
+    "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "576f2d0ee408abe453aa7e3d3b17ffdaa1f916556d24f99798167e917b03420e",
+    "tools/refresh_vietstock_owner_snapshot.py": "397c2f1d9f7800e870d70ea5d50e31d9397deadd51e3f269cc9dac32ad8d1259"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -3957,5 +3959,48 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Activates the existing default-OFF vsdc_hose_share_staleness_prototype flag (VSDC admitted 2026-11-24) for the already-bounded share resolver inside the market-wide current valuation input stage: retained VSDC registration notices (including the older 'Chung nhan dieu chinh' certificate format, reconciled by par value arithmetic) may supply official_registered_shares when published after the provider observation, or, only where the provider count is already withheld, when the latest registration equals to the share the session-known HOSE listed/outstanding row (witness never used as the count). Share basis observation_date is now the ISO publication date. The private LOCAL index drops the PNJ share-count review hold. Offline 2026-12-08 replay: retained OFF reproduction byte-identical; same record count, per-ticker JSON work only, no new reads beyond retained VSDC manifests in governed roots. No PIT/T0, E4 bounds, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "l3_vowner_data_refresh_corrective": {
+    "base_commit": "e6bb276e0a4f033d6621c58a99df15f7e9b3c88f",
+    "predecessor_corrective": "l2_current_share_basis_corrective",
+    "predecessor_receipt_sha256_lf": "afbbfc8936b015f43c03bb99c8c5198b9fd9f299fcb71bcd94dd7ade4e87f92b",
+    "scope": "VOWNER_MUTABLE_SNAPSHOT_DECOUPLING_AND_RESOURCE_LIMITS_ONLY",
+    "changed_source_paths": [
+      "canonical_daily_financial_v2_materialization.py",
+      "config/vietstock_owner_research_snapshot.json",
+      "stocklookup_core/decision/private_local_valuation_index.py",
+      "stocklookup_core/decision/private_owner_surface.py",
+      "stocklookup_core/valuation/provider_research_valuation.py",
+      "tools/replay_provider_research_valuation.py"
+    ],
+    "added_source_paths": [
+      "stocklookup_core/financial/vietstock_owner_snapshot_store.py",
+      "tools/refresh_vietstock_owner_snapshot.py"
+    ],
+    "prior_source_sha256_lf": {
+      "canonical_daily_financial_v2_materialization.py": "9d9106a6fafb0efc10c149c7b40ae3683009c22422e727e93c022cb1087cd2ee",
+      "config/vietstock_owner_research_snapshot.json": "0492f1dc41000b2a761be9a851c67c49abe89baa3da30e58d78182481831152b",
+      "stocklookup_core/decision/private_local_valuation_index.py": "74440618d9b9f1743c1ea57571dd9069450e759c6bb7d24e2fca113754215545",
+      "stocklookup_core/decision/private_owner_surface.py": "b94c556bff046e823c8f8a524f29cbd8f59b5ff3ff06979e49938c6cd2108075",
+      "stocklookup_core/valuation/provider_research_valuation.py": "0116af24861556e26de0fdd4b13dbe0aa2a2c95320c409bcbba632d2a7fc14c5",
+      "tools/replay_provider_research_valuation.py": "cc568c0da71c03bb96254376165fcd5e02de30b79f5835b08aff52e034b56441"
+    },
+    "active_source_sha256_lf": {
+      "canonical_daily_financial_v2_materialization.py": "aa580d6934537213f5b3b2357f92d3914df69dabf185289bd343c4a3ef2ec8c5",
+      "config/vietstock_owner_research_snapshot.json": "a225f6ad4ddde462e1fca35b666d8cd1aac8c5f6928ad8785ea38d38f7d5ebca",
+      "stocklookup_core/decision/private_local_valuation_index.py": "fd5842ce7e54c90110e76bc695dba450a2fa96cc799ba495c0b1f8def1f693ed",
+      "stocklookup_core/decision/private_owner_surface.py": "303dd3bc464941c56f3823bb2f815618a681e7aa514a0627591f031aa14a6a88",
+      "stocklookup_core/valuation/provider_research_valuation.py": "d1d72bb89d19f4b3acc2645ed5ec5863855243f27429669706ae0ea9498faeae",
+      "tools/replay_provider_research_valuation.py": "23355d652818d94657026f7eed5e4721dcb12dd6861c7f8e5702b51778c8fe34"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "576f2d0ee408abe453aa7e3d3b17ffdaa1f916556d24f99798167e917b03420e",
+      "tools/refresh_vietstock_owner_snapshot.py": "397c2f1d9f7800e870d70ea5d50e31d9397deadd51e3f269cc9dac32ad8d1259"
+    },
+    "source_archive": "tests/fixtures/l3_vowner_data_refresh_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Decouples mutable V-OWNER financial data snapshot selection from Git-tracked source pins: executable code and calculation/rights contracts remain source-pinned, while active data snapshot selection resolves an atomic ACTIVE_SNAPSHOT.json pointer (with previous_snapshot preservation for rollback) under retained-evidence/operations-review/vietstock-owner-research-v1/ and falls back to the tracked seed pin only when ACTIVE_SNAPSHOT.json is absent. Enforces proportional V-OWNER input/snapshot resource limits (250 files, 10 MiB/file, 64 MiB uncompressed/file, 128 MiB total XLSX, 600 MiB observations / 600k rows, 8 MiB facts / 10k facts, 5k usable facts, 200 tickers) at refresh and runtime load. No PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
   }
 }

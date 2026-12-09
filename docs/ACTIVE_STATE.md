@@ -19,8 +19,8 @@ commit / `7 GiB` enforced tree ceiling; `+1 B` fails closed to `LEGACY_IID_MODEL
 Owner authorized governed P0 release, controlled Production fast-forward preserving the `2026-10-26` `PENDING_INPUT_FREEZE`, and recovery of the `2026-12-04` AI Handoff via a corrected immutable successor build (`RELEASED` upon merge, deploy, and Consumer-verified handoff recovery; `LIVE_ACCEPTED` remains pending the next real Owner-launched trading-day Daily run; no weekend Production Daily launch and no `2026-12-02`/`2026-12-03` backfill).
 See [P0 checkpoint](internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md).
 
-8 Dec: scope A (personal use, no-AI analysis); L1 RELEASED (#332); L2 share basis
-local ([L2](internal/L2_CURRENT_SHARE_BASIS_20261208.md)).
+8-9 Dec: scope A; L1/L2 RELEASED (#332/#333, live pending);
+[L2](internal/L2_CURRENT_SHARE_BASIS_20261208.md); [L3](internal/L3_VOWNER_DATA_REFRESH_20261209.md).
 
 5 December: Owner appointed Claude Head Leader/Integration Owner (`revision 430 -> 431`) for the
 approved Phase 0-4 roadmap. Phase 0-A: T: grew ~17-20 GiB per Daily against the 160 GiB launch floor;
