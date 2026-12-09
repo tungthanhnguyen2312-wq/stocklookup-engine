@@ -251,7 +251,7 @@ def build_local_valuation_index(
                         record = parser.value()
                         if isinstance(record, Mapping):
                             rows.append(index_record(str(ticker), record, rights=rights))
-                elif key in {"contract_version", "artifact_identity", "artifact_sha256", "requested_at"}:
+                elif key in {"contract_version", "artifact_identity", "artifact_sha256", "requested_at", "vietstock_owner_snapshot"}:
                     header[key] = parser.value()
                 else:
                     _skip(parser)
@@ -289,6 +289,8 @@ def build_local_valuation_index(
             "artifact_sha256": header.get("artifact_sha256"),
             "requested_at": header.get("requested_at"),
             "file": f"{SOURCE_DIR_TEMPLATE.format(nodash=session.replace('-', ''))}/{SOURCE_FILE}",
+            **({"vietstock_owner_snapshot": dict(header["vietstock_owner_snapshot"])}
+               if isinstance(header.get("vietstock_owner_snapshot"), Mapping) else {}),
         },
         "columns": [{"key": name, "methods": list(ids)} for name, ids in COLUMNS],
         "authority": "DISPLAY_ONLY_NO_SCORE_NO_RANK_NO_TRADE_INSTRUCTION",
@@ -432,7 +434,9 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     badge.textContent = "Phiên " + payload.session;
     var cov = payload.coverage || {};
     var ok = payload.screen_eligible_coverage || {};
-    meta.innerHTML = "Nguồn: " + esc((payload.source || {}).file) + " · " + esc(payload.ticker_count)
+    var ownerSnap = (payload.source || {}).vietstock_owner_snapshot;
+    var ownerTag = ownerSnap && ownerSnap.rows_sha256 ? " · V-OWNER " + esc(String(ownerSnap.rows_sha256).slice(0, 12)) : "";
+    meta.innerHTML = "Nguồn: " + esc((payload.source || {}).file) + ownerTag + " · " + esc(payload.ticker_count)
       + " mã có ít nhất một chỉ tiêu (trên " + esc(payload.evaluated_ticker_count) + " mã được đánh giá) · Có giá trị / đủ điều kiện sàng lọc: "
       + COLS.map(function (c) { return esc(c.label) + " " + esc(cov[c.key] || 0) + "/" + esc(ok[c.key] || 0); }).join(" · ")
       + ". Giá trị “quan sát” (bất nhất kỳ, có cảnh báo, hoặc xung đột số cổ phiếu chưa giải quyết) không được dùng để lọc trừ khi bật tùy chọn.";

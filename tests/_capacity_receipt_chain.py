@@ -23,6 +23,7 @@ STANDARD_SUCCESSORS = (
     "phase2b_engine_observations_corrective",
     "l1_private_local_valuation_corrective",
     "l2_current_share_basis_corrective",
+    "l3_vowner_data_refresh_corrective",
 )
 
 

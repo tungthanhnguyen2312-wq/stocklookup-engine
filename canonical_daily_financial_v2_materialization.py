@@ -402,6 +402,30 @@ def _evaluated_valuation_counts(records: Mapping[str, Mapping[str, Any]], sessio
     return {"session": session, "denominator": len(records), "by_method": by_method}
 
 
+def _frozen_owner_snapshot_pin(
+    divergence_financial_materialization: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], Mapping[str, Any]] | None:
+    if not isinstance(divergence_financial_materialization, Mapping):
+        return None
+    frozen = divergence_financial_materialization.get("vietstock_owner_snapshot")
+    if not isinstance(frozen, Mapping):
+        return None
+    required = (
+        "rows_sha256",
+        "facts_sha256",
+        "extractor_version",
+        "source_class",
+        "knowledge_clock",
+        "rights_grant_id",
+        "relative_path",
+    )
+    if any(not frozen.get(key) for key in required):
+        raise CanonicalFinancialV2MaterializationError("V_OWNER_SESSION_SNAPSHOT_DRIFT")
+    pin = {key: frozen[key] for key in required}
+    pin["enabled"] = True
+    return pin, frozen
+
+
 def build_evaluated_valuation_artifact(
     *, engine_artifact: Mapping[str, Any], raw_valuation_artifact: Mapping[str, Any] | None,
     product_tickers: Sequence[str], requested_at: str,
@@ -441,7 +465,28 @@ def build_evaluated_valuation_artifact(
     from stocklookup_core.valuation import provider_research_valuation as provider_valuation
     equity_by_ticker: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
     provider_rows_by_ticker: dict[str, list[Mapping[str, Any]]] = defaultdict(list)
-    owner_rows = provider_valuation.load_owner_rows(retained_root=vietstock_owner_retained_root)
+    owner_snapshot: Mapping[str, Any] | None = None
+    if provider_valuation.load_owner_rows is provider_valuation._DEFAULT_LOAD_OWNER_ROWS:
+        frozen_pair = _frozen_owner_snapshot_pin(divergence_financial_materialization)
+        if frozen_pair is not None:
+            frozen_pin, frozen_meta = frozen_pair
+            owner_rows, owner_snapshot = provider_valuation.load_owner_snapshot(
+                retained_root=vietstock_owner_retained_root,
+                pin=frozen_pin,
+            )
+            if owner_snapshot is None or owner_snapshot.get("snapshot_identity") != frozen_meta.get("snapshot_identity"):
+                raise CanonicalFinancialV2MaterializationError("V_OWNER_SESSION_SNAPSHOT_DRIFT")
+            owner_snapshot = {
+                **owner_snapshot,
+                "selection_source": frozen_meta.get("selection_source") or owner_snapshot.get("selection_source"),
+                "session_frozen": True,
+            }
+        else:
+            owner_rows, owner_snapshot = provider_valuation.load_owner_snapshot(
+                retained_root=vietstock_owner_retained_root,
+            )
+    else:
+        owner_rows = provider_valuation.load_owner_rows(retained_root=vietstock_owner_retained_root)
     for row in [*(semantic_rows or ()), *owner_rows]:
         if provider_valuation.retain_candidate(row):
             provider_rows_by_ticker[str(row.get("ticker"))].append(row)
@@ -562,6 +607,8 @@ def build_evaluated_valuation_artifact(
             ("state", "reason", "tickers", "excluded_subdirs") if key in research}
     if official_overlay_eligibility is not None:
         payload["official_overlay_eligibility"] = official_overlay_eligibility
+    if owner_snapshot is not None:
+        payload["vietstock_owner_snapshot"] = dict(owner_snapshot)
     if include_metric_research:
         if not decision_session:
             raise CanonicalFinancialV2MaterializationError("METRIC_RESEARCH_DECISION_SESSION_REQUIRED")
@@ -642,6 +689,7 @@ def build_session_artifact(
     *, root: Path, decision_session: str, product_tickers: Sequence[str], requested_at: str,
     authority: input_authority.FinancialV2InputAuthority | None = None,
     engine_artifact: Mapping[str, Any] | None = None,
+    vietstock_owner_snapshot: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build the full canonical session-delivery artifact.
 
@@ -659,6 +707,9 @@ def build_session_artifact(
     build it once via ``build_engine_artifact`` and pass it to both call sites.
     """
     authority = authority or input_authority.resolve(root)
+    if vietstock_owner_snapshot is None:
+        from stocklookup_core.valuation import provider_research_valuation as provider_valuation
+        vietstock_owner_snapshot = provider_valuation.resolve_owner_snapshot_metadata(retained_root=root)
     engine_artifact = engine_artifact if engine_artifact is not None else build_engine_artifact(
         root=root, requested_at=requested_at, authority=authority,
     )
@@ -714,5 +765,7 @@ def build_session_artifact(
             "no_target_price": True, "no_probability": True, "proxies_never_promoted_to_ready": True,
         },
     }
+    if vietstock_owner_snapshot is not None:
+        payload["vietstock_owner_snapshot"] = dict(vietstock_owner_snapshot)
     payload.update(_identity(payload))
     return payload

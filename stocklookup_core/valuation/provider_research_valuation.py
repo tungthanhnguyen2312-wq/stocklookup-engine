@@ -58,54 +58,40 @@ SECTOR_PARENT_ITEMS = {
 
 
 def verify_owner_snapshot(folder: Path, pin: Mapping[str, Any]) -> tuple[list[dict], list[dict]]:
-    """Verify exact normalized bytes before admitting any Owner-account facts."""
-    manifest = json.loads((folder / "manifest.json").read_bytes())
-    from stocklookup_core.financial.vietstock_owner_export_import import EXTRACTOR_VERSION
-    if (pin.get("enabled") is not True or pin.get("source_class") != "V-OWNER"
-            or pin.get("rights_grant_id") != OWNER_GRANT
-            or pin.get("knowledge_clock") != "VENDOR_DATES_ONLY_NOT_PIT"
-            or pin.get("extractor_version") != EXTRACTOR_VERSION
-            or any(manifest.get(k) != pin.get(k) for k in
-                   ("rows_sha256", "facts_sha256", "extractor_version", "source_class", "knowledge_clock"))):
-        raise ValueError("V_OWNER_SNAPSHOT_CONTRACT_MISMATCH")
-    raw = (folder / "research_facts.jsonl").read_bytes()
-    if hashlib.sha256(raw).hexdigest() != pin["facts_sha256"]:
-        raise ValueError("V_OWNER_SNAPSHOT_HASH_MISMATCH:research_facts.jsonl")
-    facts = [json.loads(line) for line in raw.splitlines()]
-    needed = {oid for fact in facts for oid in fact.get("operands", ())}
-    observations, digest = [], hashlib.sha256()
-    with (folder / "observations.jsonl").open("rb") as stream:
-        for line in stream:
-            digest.update(line)
-            row = json.loads(line)
-            if row["observation_id"] in needed:
-                observations.append(row)
-    if digest.hexdigest() != pin["rows_sha256"]:
-        raise ValueError("V_OWNER_SNAPSHOT_HASH_MISMATCH:observations.jsonl")
-    if {r["observation_id"] for r in observations} != needed:
-        raise ValueError("V_OWNER_SNAPSHOT_OPERANDS_MISSING")
+    """Verify exact normalized bytes and resource bounds before admitting any Owner-account facts."""
+    from stocklookup_core.financial import vietstock_owner_snapshot_store as owner_store
+    limits = None
+    if "resource_limits" not in pin:
+        try:
+            limits = owner_store.load_policy(Path(__file__).resolve().parents[2]).get("resource_limits")
+        except (OSError, ValueError):
+            limits = None
+    observations, facts, _summary = owner_store.verify_snapshot_dir(folder, pin, limits=limits)
     return observations, facts
 
 
-def load_owner_rows(*, retained_root: Path | None = None, repo_root: Path | None = None,
-                    snapshot_dir: Path | None = None, pin: Mapping[str, Any] | None = None) -> list[dict]:
-    """Optional private research input; corrupt/missing snapshots never stop Daily.
+def load_owner_snapshot(*, retained_root: Path | None = None, repo_root: Path | None = None,
+                        snapshot_dir: Path | None = None, pin: Mapping[str, Any] | None = None) -> tuple[list[dict], dict[str, Any] | None]:
+    """Load verified V-OWNER rows plus compact active snapshot metadata.
 
-    Vendor disclosure dates are descriptive clocks, never retained acquisition
-    or historical PIT evidence. No raw rows leave this loader.
+    Optional private research input; corrupt/missing/oversized snapshots fail closed
+    and never stop Daily. Vendor disclosure dates are descriptive clocks, never
+    retained acquisition or historical PIT evidence. No raw rows leave this loader.
     """
-    import os
+    from stocklookup_core.financial import vietstock_owner_snapshot_store as owner_store
     repo_root = repo_root or Path(__file__).resolve().parents[2]
     try:
-        pin = pin if pin is not None else json.loads((repo_root / "config/vietstock_owner_research_snapshot.json").read_bytes())
-        relative = "operations-review/vietstock-owner-research-v1/" + pin["rows_sha256"]
-        if pin.get("relative_path") != relative:
-            raise ValueError("V_OWNER_SNAPSHOT_PATH_INVALID")
-        retained_root = Path(retained_root or os.environ.get("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT") or repo_root)
-        folder = Path(snapshot_dir) if snapshot_dir is not None else retained_root / relative
-        if snapshot_dir is None and not folder.resolve().is_relative_to(retained_root.resolve()):
-            raise ValueError("V_OWNER_SNAPSHOT_PATH_INVALID")
-        observations, facts = verify_owner_snapshot(folder, pin)
+        resolved = owner_store.resolve_active_snapshot(
+            retained_root=retained_root,
+            repo_root=repo_root,
+            snapshot_dir=snapshot_dir,
+            pin=pin,
+        )
+        if resolved is None:
+            return [], None
+        observations, facts, verified = owner_store.verify_snapshot_dir(
+            resolved["folder"], resolved, limits=resolved.get("resource_limits"),
+        )
         from stocklookup_core.financial.vietstock_owner_export_import import _fold, _structured_unit, _SCOPE_TOKENS
         by_id = {r["observation_id"]: r for r in observations}
         mapping = {"parent_profit_after_tax_ttm": "attributable_net_income", "net_revenue_ttm": "revenue",
@@ -113,6 +99,8 @@ def load_owner_rows(*, retained_root: Path | None = None, repo_root: Path | None
                    "parent_equity": "parent_equity", "total_equity": "total_equity", "total_assets": "total_assets",
                    "cash_and_equivalents": "cash_and_cash_equivalents",
                    "borrowings_and_finance_leases": "borrowings_and_finance_leases"}
+        snap_id = resolved["snapshot_identity"]
+        rows_sha = resolved["rows_sha256"]
         result = []
         for fact in facts:
             metric = mapping.get(fact.get("metric"))
@@ -158,12 +146,44 @@ def load_owner_rows(*, retained_root: Path | None = None, repo_root: Path | None
                 "monetary_basis": {"currency": "VND", "normalized_unit": "VND", "native_scale": unit[0],
                     "multiplier_to_vnd": unit[1], "basis_status": basis.RESEARCH_CONTRACT_QUALIFIED,
                     "basis_source": "V_OWNER_EXPLICIT_EXPORT_HEADER"},
-                "source_lineage": {"provider": "VietstockOwner", "source_file": "sha256:" + pin["rows_sha256"],
-                    "source_sha256": pin["rows_sha256"], "fact_id": fact_id,
+                "source_lineage": {"provider": "VietstockOwner", "source_file": "sha256:" + rows_sha,
+                    "source_sha256": rows_sha, "snapshot_identity": snap_id, "fact_id": fact_id,
                     "source_observation_ids": fact["operands"]}})
-        return result
+        return result, owner_store.public_snapshot_summary(resolved, verified)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
-        return []
+        return [], None
+
+
+def load_owner_rows(*, retained_root: Path | None = None, repo_root: Path | None = None,
+                    snapshot_dir: Path | None = None, pin: Mapping[str, Any] | None = None) -> list[dict]:
+    """Optional private research input; corrupt/missing snapshots never stop Daily.
+
+    Vendor disclosure dates are descriptive clocks, never retained acquisition
+    or historical PIT evidence. No raw rows leave this loader.
+    """
+    return load_owner_snapshot(
+        retained_root=retained_root, repo_root=repo_root, snapshot_dir=snapshot_dir, pin=pin,
+    )[0]
+
+
+_DEFAULT_LOAD_OWNER_ROWS = load_owner_rows
+
+
+def resolve_owner_snapshot_metadata(*, retained_root: Path | None = None,
+                                    repo_root: Path | None = None) -> dict[str, Any] | None:
+    """Fast verified metadata lookup for non-valuation consumers (Financial Engine session wrapper)."""
+    from stocklookup_core.financial import vietstock_owner_snapshot_store as owner_store
+    repo_root = repo_root or Path(__file__).resolve().parents[2]
+    try:
+        resolved = owner_store.resolve_active_snapshot(retained_root=retained_root, repo_root=repo_root)
+        if resolved is None:
+            return None
+        verified = owner_store.verify_snapshot_metadata(
+            resolved["folder"], resolved, limits=resolved.get("resource_limits"),
+        )
+        return owner_store.public_snapshot_summary(resolved, verified)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError):
+        return None
 
 
 def retain_candidate(row: Mapping[str, Any]) -> bool:
@@ -408,6 +428,7 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
             "freshness": {"period_age_days": (day - end).days, "observation_age_days": (day - observed_day).days,
                           "completed_quarter_lag": lag, "knowledge_available_at": observed.isoformat()},
             "source_fact_refs": [{**{k: lineage[k] for k in ("provider", "source_sha256", "fact_id")},
+                                  **({"snapshot_identity": lineage["snapshot_identity"]} if lineage.get("snapshot_identity") else {}),
                                   "monetary_basis_source": monetary.get("basis_source"),
                                   **({"component_fact_refs": lineage["component_fact_refs"]} if lineage.get("component_fact_refs") else {}),
                                   "scope_evidence": row.get("scope_evidence") or "RETAINED_FACT_STATEMENT_SCOPE"}],

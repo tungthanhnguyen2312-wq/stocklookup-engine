@@ -145,12 +145,13 @@ def replay(evidence_root: Path, session: str, *, unblock: bool = False, vietstoc
         raise ValueError("SEMANTIC_FACTS_PAYLOAD_BINDING_MISMATCH")
     owner_rows = []
     if vietstock_owner_root is not None:
-        pin = json.loads((ROOT / "config/vietstock_owner_research_snapshot.json").read_bytes())
+        from stocklookup_core.financial import vietstock_owner_snapshot_store as owner_store
+        policy = owner_store.load_policy(ROOT)
         if (vietstock_owner_root / "MANIFEST.jsonl").is_file():
             # Read-only landing replay: rebuild the corrected extractor output
             # in scratch; never modify the retained 1.0.0 normalized snapshots.
             import tempfile
-            from stocklookup_core.financial.vietstock_owner_export_import import import_exports, parse_export
+            from stocklookup_core.financial.vietstock_owner_export_import import import_exports
             entries = [json.loads(line) for line in (vietstock_owner_root / "MANIFEST.jsonl").read_text(encoding="utf-8").splitlines()]
             paths = sorted({vietstock_owner_root / entry["file"] for entry in entries})
             for entry in entries:
@@ -159,11 +160,14 @@ def replay(evidence_root: Path, session: str, *, unblock: bool = False, vietstoc
                     raise ValueError("OWNER_EXPORT_MANIFEST_HASH_MISMATCH")
             with tempfile.TemporaryDirectory(dir=ROOT / ".stocklookup/scratch") as scratch:
                 manifests = import_exports(paths, Path(scratch))
-                combined = next(m for m in manifests if m["snapshot_kind"] == "SOURCE_SET")
+                combined = next((m for m in manifests if m["snapshot_kind"] == "SOURCE_SET"), manifests[-1])
                 snapshot = Path(scratch) / combined["snapshot_sha256"]
+                pin = owner_store._pin_from_manifest(combined, policy)
                 d3.verify_owner_snapshot(snapshot, pin)
                 owner_rows = d3.load_owner_rows(snapshot_dir=snapshot, pin=pin)
         else:
+            manifest = json.loads((vietstock_owner_root / "manifest.json").read_bytes())
+            pin = owner_store._pin_from_manifest(manifest, policy)
             d3.verify_owner_snapshot(vietstock_owner_root, pin)
             owner_rows = d3.load_owner_rows(snapshot_dir=vietstock_owner_root, pin=pin)
         if not owner_rows:
