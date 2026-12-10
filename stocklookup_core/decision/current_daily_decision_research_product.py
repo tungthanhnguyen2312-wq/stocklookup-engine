@@ -87,7 +87,8 @@ def decision_card_boundaries(record: Mapping[str, Any] | None) -> dict[str, Any]
             "reference_level": t_level,
             "reference": "FIRED_TRIGGER_LEVEL_PIVOT_TOP_OF_BASE",
             "invalidation_level": i_level if integrity == "DISTINCT_BOUNDARIES" and i_level < t_level else None,
-            "triggered_same_session": (prior_above is False) if isinstance(prior_above, bool) else None,
+            "triggered_same_session": ((prior_above is False) if isinstance(prior_above, bool) else None)
+            if record.get("evidence_currency") == "CURRENT_SESSION" else False,
             "evaluation": "EXISTING_ACCUMULATE_ON_RETEST_RULE_ON_A_LATER_PIVOT_TEST_FROM_ABOVE",
             "is_actionable": False,
         }
