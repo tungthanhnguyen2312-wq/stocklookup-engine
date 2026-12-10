@@ -13,6 +13,7 @@ score/rank/composite is produced, and the public surface is untouched.
 """
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import re
@@ -41,6 +42,11 @@ COLUMNS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("ev_sales", ("EV/Sales",)),
 )
 COLUMN_KEYS = tuple(name for name, _ in COLUMNS)
+
+PB_METHODS = frozenset({"P/B", "P/B_CURRENT_RESEARCH"})
+PB_BASIS_PARENT = "PARENT_EQUITY_EXCLUDES_NCI"
+PB_BASIS_TOTAL = "TOTAL_EQUITY_INCLUDES_NCI"
+PB_BASIS_UNLABELED = "EQUITY_BASIS_UNLABELED"
 
 PE_EPS_BASIS_INCONSISTENT = "PE_EPS_TTM_BASIS_INCONSISTENT_DO_NOT_PAIR"
 SHARE_COUNT_CONFLICT_UNRESOLVED = "SHARE_COUNT_CONFLICT_UNRESOLVED_OBSERVE_ONLY"
@@ -131,6 +137,8 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
     if consistency.get("status"):
         cell["consistency_status"] = consistency.get("status")
         cell["consistency_reasons"] = _codes(consistency.get("reason_codes"))
+    if method_id in PB_METHODS:
+        cell["equity_basis"] = _equity_basis(item)
     if not usable:
         # Compact unavailable cell: why it is missing, never a value (missing != 0).
         cell = {"value": None, "status": item.get("status"), "method": method_id,
@@ -138,6 +146,26 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
         if item.get("distribution_reason"):
             cell["distribution_reason"] = item.get("distribution_reason")
     return cell
+
+
+def _equity_basis(item: Mapping[str, Any]) -> str:
+    """Book-equity basis of a P/B cell, read from the engine labels (never inferred from values)."""
+    definition = item.get("equity_definition")
+    if definition == "PARENT_EQUITY_EXCLUDES_NCI":
+        return PB_BASIS_PARENT
+    if definition == "TOTAL_OWNERS_EQUITY_AS_REPORTED_INCLUDES_NCI_WHERE_PRESENT":
+        return PB_BASIS_TOTAL
+    return PB_BASIS_UNLABELED
+
+
+def _pb_alternatives(item: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Engine-computed parent-equity P/B basis alternatives attached to a kept headline P/B (L7)."""
+    out = []
+    for alt in item.get("basis_alternatives") or ():
+        if (isinstance(alt, Mapping) and alt.get("equity_definition") == "PARENT_EQUITY_EXCLUDES_NCI"
+                and str(alt.get("method_id") or "") == "P/B"):
+            out.append({**dict(alt), "status": USABLE})
+    return out
 
 
 def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str, Any]) -> dict[str, Any]:
@@ -149,7 +177,15 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
     cells: dict[str, Any] = {}
     for name, ids in COLUMNS:
         candidates = [_cell(mid, local[mid]) for mid in ids if isinstance(local.get(mid), Mapping)]
+        if name == "pb":
+            for mid in ids:
+                if isinstance(local.get(mid), Mapping):
+                    candidates.extend(_cell(mid, alt) for alt in _pb_alternatives(local[mid]))
         usable = [cell for cell in candidates if cell["value"] is not None]
+        if name == "pb" and any(cell.get("equity_basis") == PB_BASIS_PARENT for cell in usable):
+            # L7: P/B pairs with parent-attributable BVPS/ROE/P/E; a parent-equity P/B wins over a
+            # newer total (NCI-inclusive) or unlabeled equity P/B.
+            usable = [cell for cell in usable if cell.get("equity_basis") == PB_BASIS_PARENT]
         if usable:
             # Most recent fiscal period wins; ties keep the declared method order (stable max).
             best = usable[0]
@@ -314,6 +350,97 @@ def build_local_valuation_index(
     return payload
 
 
+EQ_SPIKE = "EARNINGS_QUALITY:SINGLE_QUARTER_PROFIT_SPIKE"
+EQ_CASH = "EARNINGS_QUALITY:EARNINGS_NOT_BACKED_BY_CASH"
+# Columns whose value is the TTM parent profit (or a ratio of it).
+TTM_EARNINGS_COLUMNS = ("pe_ttm", "eps_ttm", "roe_ttm", "roa_ttm")
+
+
+def _identity(payload: dict[str, Any]) -> dict[str, Any]:
+    payload.pop("artifact_identity", None)
+    digest = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
+                                       separators=(",", ":")).encode("utf-8")).hexdigest()
+    payload["artifact_identity"] = f"{CONTRACT_VERSION}:{digest}"
+    return payload
+
+
+def apply_earnings_quality(payload: Mapping[str, Any], trends: Mapping[str, Any] | None) -> dict[str, Any]:
+    """L7: gate TTM-earnings columns on the existing L4 earnings-quality checks (LOCAL only).
+
+    A headline P/E/EPS/ROE/ROA TTM built on a detected single-quarter profit spike, or a P/E whose
+    earnings are not backed by cash (EARNINGS_NOT_BACKED_BY_CASH, including the one-quarter OCF
+    case), stays visible but is observe-only, so a value trap cannot sort as the cheapest name.
+    The normalized P/E (spike quarter replaced by the median of the other TTM quarters) is shown
+    alongside, never in place of the headline. Applied only when L4 is AVAILABLE for the same
+    session and V-OWNER snapshot, and only to cells whose TTM window equals the L4 window.
+    """
+    out = copy.deepcopy(dict(payload))
+    if out.get("status") != "AVAILABLE":
+        return out
+    pin = (out.get("source") or {}).get("vietstock_owner_snapshot") or {}
+    trend_pin = (trends or {}).get("source") if isinstance((trends or {}).get("source"), Mapping) else {}
+    trend_pin = (trend_pin or {}).get("vietstock_owner_snapshot") or {}
+    reason = None
+    if not isinstance(trends, Mapping) or trends.get("status") != "AVAILABLE":
+        reason = "VOWNER_TRENDS_UNAVAILABLE"
+    elif trends.get("session") != out.get("session"):
+        reason = "VOWNER_TRENDS_SESSION_MISMATCH"
+    elif pin.get("rows_sha256") != trend_pin.get("rows_sha256"):
+        reason = "VOWNER_SNAPSHOT_MISMATCH"
+    overlay: dict[str, Any] = {"status": "UNAVAILABLE" if reason else "APPLIED", "reason": reason,
+                               "source_artifact_identity": (trends or {}).get("artifact_identity"),
+                               "rule": ("TTM-earnings columns observe-only when L4 NON_RECURRING_RESEARCH_LEAD "
+                                        "detects a single-quarter profit spike in the same TTM window; P/E TTM "
+                                        "also observe-only when L4 EARNINGS_NOT_BACKED_BY_CASH is TRIGGERED"),
+                               "spike_flagged": 0, "cash_flagged": 0, "window_mismatch": 0}
+    if reason is None:
+        by_ticker = {str(r.get("ticker")): r for r in trends.get("rows") or () if isinstance(r, Mapping)}
+        for row in out.get("rows") or ():
+            trend = by_ticker.get(row.get("ticker"))
+            if not trend:
+                continue
+            checks = trend.get("warning_checks") or {}
+            spike = ((checks.get("NON_RECURRING_RESEARCH_LEAD") or {}).get("detected_profit_spike") or None)
+            cash = (checks.get("EARNINGS_NOT_BACKED_BY_CASH") or {}).get("status") == "TRIGGERED"
+            if not spike and not cash:
+                continue
+            window = trend.get("latest_period")
+            flags: dict[str, Any] = {"ttm_window": window}
+            for name in TTM_EARNINGS_COLUMNS:
+                cell = row["metrics"].get(name)
+                if not cell or cell.get("value") is None:
+                    continue
+                if cell.get("reporting_period") != window:
+                    overlay["window_mismatch"] += 1 if name == "pe_ttm" else 0
+                    continue
+                added = []
+                if spike:
+                    added.append(EQ_SPIKE)
+                if cash and name == "pe_ttm":
+                    added.append(EQ_CASH)
+                if not added:
+                    continue
+                cell["screen_ineligible_reasons"] = list(cell.get("screen_ineligible_reasons") or []) + added
+                cell["screen_eligible"] = False
+                if name == "pe_ttm" and spike:
+                    ttm, normalized = spike.get("parent_pat_ttm"), spike.get("parent_pat_ttm_normalized")
+                    if isinstance(ttm, (int, float)) and isinstance(normalized, (int, float)) and normalized > 0:
+                        cell["normalized_value"] = cell["value"] * ttm / normalized
+                        cell["normalized_basis"] = "SPIKE_QUARTER_REPLACED_BY_MEDIAN_OF_OTHER_TTM_QUARTERS"
+            if spike:
+                flags["single_quarter_profit_spike"] = dict(spike)
+                overlay["spike_flagged"] += 1
+            if cash:
+                flags["earnings_not_backed_by_cash"] = (checks.get("EARNINGS_NOT_BACKED_BY_CASH") or {}).get("reason")
+                overlay["cash_flagged"] += 1
+            row["earnings_quality"] = flags
+        out["screen_eligible_coverage"] = {
+            key: sum(1 for row in out.get("rows") or () if (row["metrics"].get(key) or {}).get("screen_eligible") is True)
+            for key in COLUMN_KEYS}
+    out["earnings_quality_overlay"] = overlay
+    return _identity(out)
+
+
 def js_fallback(payload: Mapping[str, Any]) -> str:
     return ("window.LOCAL_VALUATION_INDEX = "
             + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n")
@@ -397,6 +524,8 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     if (cell.reporting_period || cell.period_end) parts.push("Kỳ: " + (cell.reporting_period || "?") + " (đến " + (cell.period_end || "?") + ")");
     if (cell.calculation_basis) parts.push("Cơ sở: " + cell.calculation_basis);
     if (cell.share_basis_date) parts.push("Số CP tại: " + cell.share_basis_date);
+    if (cell.equity_basis) parts.push("Cơ sở vốn chủ sở hữu: " + cell.equity_basis);
+    if (typeof cell.normalized_value === "number") parts.push("P/E chuẩn hóa (quý lợi nhuận đột biến thay bằng trung vị 3 quý còn lại): " + cell.normalized_value.toFixed(2));
     if (cell.consistency_status) parts.push("Nhất quán: " + cell.consistency_status + (cell.consistency_reasons && cell.consistency_reasons.length ? " [" + cell.consistency_reasons.join(", ") + "]" : ""));
     if (cell.warnings && cell.warnings.length) parts.push("Cảnh báo: " + cell.warnings.join(", "));
     if (cell.screen_eligible === false) parts.push("CHỈ QUAN SÁT — không đủ điều kiện sàng lọc: " + (cell.screen_ineligible_reasons || []).join(", "));
@@ -410,6 +539,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       : esc(v.toLocaleString("vi-VN", { minimumFractionDigits: col.digits, maximumFractionDigits: col.digits }));
     if (observe) text = '<span class="text-muted" style="text-decoration:underline dotted">' + text + "</span>";
     var src = v == null ? "" : '<div class="text-muted" style="font-size:0.7rem">' + esc((cell.provider || cell.tier || cell.method || "") + " " + (cell.reporting_period || "")) + "</div>";
+    if (v != null && typeof cell.normalized_value === "number") src += '<div class="text-muted" style="font-size:0.7rem">chuẩn hóa ' + esc(cell.normalized_value.toFixed(col.digits)) + "</div>";
     return '<td class="text-end" data-lv-key="' + col.key + '" data-lv-eligible="' + (v == null ? "" : String(!observe)) + '" title="' + esc(tooltip(cell)) + '">' + text
       + (observe ? ' <span class="badge-soft bs-amber" aria-label="chỉ quan sát">quan sát</span>' : "") + src + "</td>";
   }

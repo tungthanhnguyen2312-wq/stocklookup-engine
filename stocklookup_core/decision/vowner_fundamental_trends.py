@@ -83,7 +83,20 @@ _DEFAULT_THRESHOLDS: dict[str, float] = {
     "ocf_down_max_growth": -0.10,
     "dilution_max_share_growth_yoy": 0.05,
     "dividend_to_ocf_max_ratio": 1.0,
+    # L7 earnings quality (generic, not fitted): one TTM quarter is a profit spike when its parent PAT
+    # is >= 2x the median of the other three TTM quarters (or that median is <= 0), >= 2x the same
+    # quarter a year earlier (or that quarter was <= 0), and its revenue is <= 1.5x the median revenue
+    # of the other three quarters (the profit jump is not explained by sales).
+    "profit_spike_quarter_to_median_min_ratio": 2.0,
+    "profit_spike_quarter_yoy_min_ratio": 2.0,
+    "profit_spike_revenue_max_ratio": 1.5,
 }
+# Thresholds added after the first config schema; an older config without them keeps the defaults.
+_OPTIONAL_THRESHOLDS = frozenset({
+    "profit_spike_quarter_to_median_min_ratio",
+    "profit_spike_quarter_yoy_min_ratio",
+    "profit_spike_revenue_max_ratio",
+})
 
 _DEFAULT_NON_CORPORATE_CLASSES = frozenset({"bank", "securities", "insurance", "finance_company"})
 
@@ -129,6 +142,8 @@ def load_trends_config(
     if not isinstance(raw_thresholds, Mapping):
         raise ValueError("V_OWNER_TRENDS_CONFIG_THRESHOLDS_INVALID")
     for key in _DEFAULT_THRESHOLDS:
+        if key in _OPTIONAL_THRESHOLDS and key not in raw_thresholds:
+            continue
         val = raw_thresholds.get(key)
         if not isinstance(val, (int, float)) or isinstance(val, bool) or not math.isfinite(val):
             raise ValueError(f"V_OWNER_TRENDS_CONFIG_THRESHOLD_INVALID:{key}")
@@ -513,6 +528,72 @@ def _na_metric(reason: str = NOT_APPLICABLE_ENTITY_CLASS) -> dict[str, Any]:
         "reason": reason,
         "period_label": None,
         "observation_ids": [],
+    }
+
+
+def _median(values: Sequence[float]) -> float:
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    return float(ordered[mid]) if len(ordered) % 2 else (ordered[mid - 1] + ordered[mid]) / 2.0
+
+
+def _ttm_window_quarters(series_entry: Mapping[str, Any], latest_qidx: int | None) -> list[int | float | None]:
+    if latest_qidx is None:
+        return [None] * 4
+    periods = series_entry.get("periods") or {}
+    return [(periods.get(_quarter_label(q)) or {}).get("value") for q in range(latest_qidx - 3, latest_qidx + 1)]
+
+
+def _profit_spike_metric(
+    series: Mapping[str, Any],
+    latest_qidx: int | None,
+    thresholds: Mapping[str, float],
+) -> dict[str, Any]:
+    """L7: single-quarter parent-PAT spike inside the TTM window, plus a normalized TTM.
+
+    Generic and deterministic: it never claims the spike is non-recurring (that needs filings);
+    it only says the headline TTM is dominated by one quarter that sales do not explain. The
+    normalized TTM replaces the spike quarter with the median of the other three TTM quarters.
+    """
+    pat = _ttm_window_quarters(series["parent_profit_after_tax"], latest_qidx)
+    rev = _ttm_window_quarters(series["net_revenue"], latest_qidx)
+    ttm = (series["parent_profit_after_tax"]["ttm"]["current"] or {}).get("value")
+    label = f"TTM {_quarter_label(latest_qidx)}" if latest_qidx is not None else None
+    base = {"value": None, "status": INSUFFICIENT_HISTORY, "reason": None, "period_label": label,
+            "observation_ids": [], "spike_detected": False}
+    if any(v is None for v in pat) or ttm is None:
+        return {**base, "reason": "TTM_STANDALONE_QUARTERS_INCOMPLETE"}
+    if ttm <= 0:
+        return {**base, "status": "NOT_MEANINGFUL", "reason": "NONPOSITIVE_PAT_TTM"}
+    idx = max(range(4), key=lambda k: pat[k])
+    spike_q = latest_qidx - 3 + idx
+    others = [pat[k] for k in range(4) if k != idx]
+    median_others = _median(others)
+    prior_same_q = ((series["parent_profit_after_tax"].get("periods") or {}).get(_quarter_label(spike_q - 4)) or {}).get("value")
+    vs_median = median_others <= 0 or pat[idx] >= thresholds["profit_spike_quarter_to_median_min_ratio"] * median_others
+    vs_prior = (prior_same_q is None or prior_same_q <= 0
+                or pat[idx] >= thresholds["profit_spike_quarter_yoy_min_ratio"] * prior_same_q)
+    revenue_ratio = None
+    if all(v is not None for v in rev):
+        rev_median = _median([rev[k] for k in range(4) if k != idx])
+        revenue_ratio = (rev[idx] / rev_median) if rev_median > 0 else None
+    sales_unexplained = revenue_ratio is not None and revenue_ratio <= thresholds["profit_spike_revenue_max_ratio"]
+    detected = bool(pat[idx] > 0 and vs_median and vs_prior and sales_unexplained)
+    normalized = ttm - pat[idx] + median_others
+    return {
+        **base,
+        "value": round(pat[idx] / ttm, 6),
+        "status": "AVAILABLE",
+        "reason": "SINGLE_QUARTER_PROFIT_SPIKE_NOT_EXPLAINED_BY_REVENUE" if detected else None,
+        "spike_detected": detected,
+        "max_quarter": _quarter_label(spike_q),
+        "max_quarter_parent_pat": pat[idx],
+        "median_other_quarters_parent_pat": median_others,
+        "same_quarter_prior_year_parent_pat": prior_same_q,
+        "max_quarter_revenue_to_median_other_quarters": round(revenue_ratio, 6) if revenue_ratio is not None else None,
+        "parent_pat_ttm": ttm,
+        "parent_pat_ttm_normalized": normalized if detected else ttm,
+        "normalization": "SPIKE_QUARTER_REPLACED_BY_MEDIAN_OF_OTHER_TTM_QUARTERS" if detected else "NONE",
     }
 
 
@@ -1286,6 +1367,7 @@ def _evaluate_ticker(
         "share_count_change_yoy": share_count_change_yoy,
         "cash_dividends_paid_to_ocf_ttm": cash_dividends_paid_to_ocf_ttm,
         "roe_ttm": roe_ttm,
+        "parent_pat_ttm_max_quarter_share": _profit_spike_metric(series, latest_qidx, thresholds),
     }
 
     # --- Deterministic Value-Trap Warning Checks (Scope 4) ---
@@ -1350,17 +1432,29 @@ def _evaluate_ticker(
     else:
         ratio = ocf_ttm_curr["value"] / pat_ttm_curr["value"]
         triggered = ocf_ttm_curr["value"] <= 0 or ratio < thresholds["ocf_to_parent_pat_min_ratio"]
+        # L7: a TTM ratio that passes only because of one quarter is not cash backing. When the
+        # other three TTM quarters' OCF sum to <= 0, the single best quarter carries all of it.
+        ocf_q = _ttm_window_quarters(series["operating_cash_flow"], latest_qidx)
+        ocf_ex_best = None
+        single_quarter = False
+        if not triggered and all(v is not None for v in ocf_q):
+            best = max(range(4), key=lambda k: ocf_q[k])
+            ocf_ex_best = sum(ocf_q) - ocf_q[best]
+            single_quarter = ocf_ex_best <= 0
         warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": "TRIGGERED" if triggered else "CLEAR",
+            "status": "TRIGGERED" if triggered or single_quarter else "CLEAR",
             "reason": (
                 "NEGATIVE_OR_ZERO_OCF_WITH_POSITIVE_PAT"
                 if ocf_ttm_curr["value"] <= 0
                 else "OCF_TO_PAT_BELOW_THRESHOLD"
                 if triggered
+                else "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER"
+                if single_quarter
                 else None
             ),
             "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
             "observed": round(ratio, 6),
+            **({"ocf_ttm_ex_best_quarter": ocf_ex_best} if ocf_ex_best is not None else {}),
         }
 
     # 3. RECEIVABLES_OUTGROW_REVENUE
@@ -1553,17 +1647,28 @@ def _evaluate_ticker(
             }
 
     # 8. NON_RECURRING_RESEARCH_LEAD (from config/non_recurring_research_leads.json)
-    if non_recurring_leads:
+    #    L7: also TRIGGERED by a detected single-quarter profit spike (a research lead to verify in
+    #    filings, never proof of a non-recurring item and never a multiple adjustment).
+    spike = metrics["parent_pat_ttm_max_quarter_share"]
+    detection = {k: spike.get(k) for k in ("max_quarter", "value", "parent_pat_ttm", "parent_pat_ttm_normalized")} \
+        if spike.get("spike_detected") else None
+    if non_recurring_leads or detection:
         warning_checks["NON_RECURRING_RESEARCH_LEAD"] = {
             "status": "TRIGGERED",
-            "reason": "EXISTING_NON_RECURRING_RESEARCH_LEAD",
+            "reason": (
+                "EXISTING_NON_RECURRING_RESEARCH_LEAD" if non_recurring_leads and not detection
+                else "DETECTED_SINGLE_QUARTER_PROFIT_SPIKE" if not non_recurring_leads
+                else "EXISTING_NON_RECURRING_RESEARCH_LEAD_AND_DETECTED_SINGLE_QUARTER_PROFIT_SPIKE"
+            ),
             "leads": [dict(entry) for entry in non_recurring_leads],
+            "detected_profit_spike": detection,
         }
     else:
         warning_checks["NON_RECURRING_RESEARCH_LEAD"] = {
             "status": "CLEAR",
             "reason": None,
             "leads": [],
+            "detected_profit_spike": None,
         }
 
     triggered_warnings = [code for code in WARNING_CODES if warning_checks[code]["status"] == "TRIGGERED"]
@@ -1894,6 +1999,14 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
       var tip = code + (chk.reason ? ": " + chk.reason : "");
       if (code === "NON_RECURRING_RESEARCH_LEAD" && chk.leads && chk.leads.length) {
         tip += "\n" + chk.leads.map(function (l) { return l.source_pointer || ""; }).join("\n");
+      }
+      if (code === "NON_RECURRING_RESEARCH_LEAD" && chk.detected_profit_spike) {
+        var sp = chk.detected_profit_spike;
+        tip += "\nQuý lợi nhuận đột biến " + (sp.max_quarter || "?") + ": " + Math.round((sp.value || 0) * 100)
+          + "% LNST cổ đông mẹ TTM; TTM chuẩn hóa ≈ " + Math.round((sp.parent_pat_ttm_normalized || 0) / 1e9).toLocaleString("vi-VN") + " tỷ (cần kiểm chứng trên BCTC)";
+      }
+      if (code === "EARNINGS_NOT_BACKED_BY_CASH" && chk.reason === "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER") {
+        tip += "\nOCF TTM chỉ dương nhờ một quý; ba quý còn lại cộng ≤ 0";
       }
       var cls = code === "NON_RECURRING_RESEARCH_LEAD" ? "bs-blue" : "bs-amber";
       return '<span class="badge-soft ' + cls + ' me-1 mb-1" title="' + esc(tip) + '">' + esc(code) + "</span>";
