@@ -77,3 +77,46 @@ def test_governed_chain_and_bars_still_refuse_tampered_calendar():
     with pytest.raises(ValueError, match="GOVERNED_CALENDAR_PROJECTION_INVALID"):
         chain.are_consecutive_governed_sessions("2026-12-03", "2026-12-04", "2026-12-04T10:00:00+00:00", tampered)
     assert "repeated_content_identity" in bars.derive.__code__.co_names or "snapshot_contract" in bars.derive.__code__.co_names
+
+
+def _governed_calendar():
+    cal = _calendar()
+    for key in ("artifact_identity", "artifact_sha256"):
+        cal.pop(key)
+    cal.update({"knowledge_cutoff": "2026-12-04T09:00:00+00:00", "overlap_disagreements": [],
+                "segments": [{"start": "2026-12-01", "end": "2026-12-04", "source_identities": ["dnse:x"],
+                              "sessions": ["2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04"]}]})
+    cal.update(market.content_identity(cal, kind="governed_calendar_evidence_at_cutoff"))
+    return cal
+
+
+def test_flow_store_pair_proof_memo_equals_direct_proof_and_refuses_tampering(monkeypatch):
+    import dnse_foreign_flow_store as store
+    import governed_session_chain as chain
+    store._PAIR_PROOF_MEMO.clear()
+    cal = _governed_calendar()
+    cutoff = "2026-12-04T10:00:00+00:00"
+    pairs = [("2026-12-01", "2026-12-02"), ("2026-12-02", "2026-12-04"), ("2026-12-03", "2026-12-04")]
+    direct = [chain.are_consecutive_governed_sessions(a, b, cutoff, cal) for a, b in pairs]
+    first = [store._governed_pair_proof(a, b, cutoff, cal) for a, b in pairs]
+    calls = []
+    original = chain.are_consecutive_governed_sessions
+    monkeypatch.setattr(chain, "are_consecutive_governed_sessions", lambda *a: calls.append(a) or original(*a))
+    again = [store._governed_pair_proof(a, b, cutoff, cal) for a, b in pairs]
+    assert first == again == direct and not calls  # every repeat is a memo hit
+    again[0]["sessions"].append("mutated")
+    again[0]["state"] = "mutated"
+    assert store._governed_pair_proof(*pairs[0], cutoff, cal) == direct[0]  # callers get their own dict and sessions
+    assert again[1]["source_identities"] is cal["segments"][0]["source_identities"]  # same aliasing as a direct call
+    changed = copy.deepcopy(cal)
+    changed["segments"][0]["sessions"].remove("2026-12-03")
+    changed.update(market.content_identity({k: v for k, v in changed.items() if k not in ("artifact_identity", "artifact_sha256")},
+                                           kind="governed_calendar_evidence_at_cutoff"))
+    assert store._governed_pair_proof("2026-12-02", "2026-12-04", cutoff, changed)["state"] == "TRUE"
+    assert calls  # a changed calendar is a different key, so it is recomputed
+    tampered = copy.deepcopy(cal)
+    tampered["sessions"].append("2026-12-05")
+    for _ in range(2):  # failures are never memoized
+        with pytest.raises(ValueError, match="GOVERNED_CALENDAR_PROJECTION_INVALID"):
+            store._governed_pair_proof("2026-12-01", "2026-12-02", cutoff, tampered)
+    store._PAIR_PROOF_MEMO.clear()
