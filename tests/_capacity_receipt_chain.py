@@ -28,6 +28,7 @@ STANDARD_SUCCESSORS = (
     "l5_vowner_research_screen_corrective",
     "phase1a2_calendar_identity_corrective",
     "l9_price_freshness_corrective",
+    "l6_decision_communication_corrective",
 )
 
 

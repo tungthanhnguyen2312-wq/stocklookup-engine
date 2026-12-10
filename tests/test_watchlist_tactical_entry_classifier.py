@@ -50,7 +50,7 @@ def _liquidity(*, eligible=True):
 _TICKER_SPECS = {
     "BRK": (115.0, 100.0, 0.15, 0.02, 0.01, 2.0, True),    # BREAKOUT_READY
     "UPT": (105.0, 100.0, 0.05, 0.005, 0.02, 0.8, True),   # UPTREND_CONFIRMED (default, volume not elevated)
-    "DST": (110.0, 100.0, -0.05, 0.005, 0.02, 1.0, False), # DISTRIBUTION_RISK
+    "DST": (110.0, 100.0, -0.05, -0.005, 0.02, 1.6, False), # DISTRIBUTION_RISK (down close on elevated volume)
     "BRD": (90.0, 100.0, -0.20, -0.03, 0.02, 2.5, True),   # BREAKDOWN_RISK
     "REV": (92.0, 100.0, 0.01, 0.005, 0.02, 1.0, True),    # EARLY_REVERSAL_CANDIDATE
     "BAS": (94.0, 100.0, -0.02, 0.005, 0.01, 0.9, False),  # BASE_BUILDING
@@ -444,6 +444,33 @@ class TightenedEarlyReversalAndBaseBuildingTests(unittest.TestCase):
         self.assertNotEqual(record["entry_state"], "BASE_BUILDING")
         self.assertEqual(record["entry_state"], "DOWNTREND")
         self.assertEqual(record["entry_action"], "AVOID")
+
+
+class DistributionRiskRequiresDistributionEvidenceTests(unittest.TestCase):
+    """L6: above MA20 with negative 20-day momentum is DISTRIBUTION_RISK only on actual price-volume
+    distribution evidence (non-positive close on above-median relative volume)."""
+
+    @staticmethod
+    def _rule(**overrides):
+        kwargs = dict(near_ma20=False, above_ma20=True, momentum_positive=False, momentum_bucket="UPPER_MIDDLE",
+                      today_positive=True, elevated_volume=True, volatility_regime="AT_OR_ABOVE_MARKET_MEDIAN",
+                      sector_momentum_bucket=None)
+        kwargs.update(overrides)
+        return classifier._entry_state_rule(**kwargs)
+
+    def test_high_volume_up_close_reclaiming_ma20_is_not_distribution(self) -> None:
+        self.assertEqual(self._rule(), ("R4B_ABOVE_MA20_MOMENTUM_NEGATIVE_NO_DISTRIBUTION_EVIDENCE", "SIDEWAYS_NEUTRAL"))
+
+    def test_down_close_on_elevated_volume_is_distribution(self) -> None:
+        self.assertEqual(self._rule(today_positive=False), ("R4_DISTRIBUTION_RISK", "DISTRIBUTION_RISK"))
+
+    def test_negative_momentum_alone_is_not_distribution(self) -> None:
+        for today_positive, elevated in ((False, False), (False, None), (None, True), (True, False)):
+            with self.subTest(today_positive=today_positive, elevated=elevated):
+                self.assertEqual(self._rule(today_positive=today_positive, elevated_volume=elevated)[1], "SIDEWAYS_NEUTRAL")
+
+    def test_every_rule_id_is_defined(self) -> None:
+        self.assertIn("R4B_ABOVE_MA20_MOMENTUM_NEGATIVE_NO_DISTRIBUTION_EVIDENCE", classifier.RULE_DEFINITIONS)
 
 
 if __name__ == "__main__":
