@@ -10,7 +10,6 @@ from datetime import date
 from typing import Any, Mapping
 
 import prospective_market_snapshot_contract as market
-import stocklookup_core.evidence.prospective_market_snapshot_contract as snapshot_contract
 
 CONTRACT_VERSION = "governed_session_chain/v1"
 CALENDAR_KIND = "dnse_working_dates_calendar_receipt"
@@ -51,7 +50,7 @@ def are_consecutive_governed_sessions(previous, current, cutoff, calendar_eviden
     date.fromisoformat(previous); date.fromisoformat(current)
     if not calendar_evidence:
         return {"state": "UNKNOWN", "reason": "CALENDAR_EVIDENCE_UNAVAILABLE", "source_identities": []}
-    expected = snapshot_contract.repeated_content_identity(calendar_evidence, kind="governed_calendar_evidence_at_cutoff")
+    expected = market.content_identity(calendar_evidence, kind="governed_calendar_evidence_at_cutoff")
     if (calendar_evidence.get("contract_version") != CALENDAR_RESOLVER_VERSION or
         any(calendar_evidence.get(k) != v for k, v in expected.items()) or
         market._utc(calendar_evidence["knowledge_cutoff"], "calendar_cutoff") > market._utc(cutoff, "cutoff")):

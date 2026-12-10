@@ -38,7 +38,7 @@
     "canonical_fact_store.py": "786abad14d8cce997367322507549cae8c2a843ec86ed8c92e9d3fa2d5c17cf4",
     "canonical_financial_bundle_section.py": "5efebfd2f0a9a9c8c72cde263a1fc88b8aed703079584c03291bc504a91af93d",
     "canonical_financial_qualification_policy.py": "89a2ca58547aa7c3283a564199184eaeabbfa046b667d1e7e193c7a2324d0dd3",
-    "canonical_market_bars.py": "41fb1d38e571e08e3849bd5300c6308c5f0e61a42e8a3f9143fd8380e5e02754",
+    "canonical_market_bars.py": "a4fff2d54e70c445c20ffc43302dcfc5d3b66ac00731d863f64ed4cd18102dd2",
     "canonical_post_close_pipeline.py": "265a63ee6154989cad7f8306c6bbf990e38ca3eec4a2ca4f41cb7010671a332c",
     "canonical_trusted_subset_release.py": "cee8f5e46103912297ee73cdeab97884f2433068f5fb86321f9c0250f5a9f817",
     "company_profile_sync.py": "e2f20f65e4c43ef1870815b0b36a011a4f8897be1e7305ac67f6629480c62a9a",
@@ -150,7 +150,7 @@
     "dnse_access.py": "49bb2c9e1b1c8465d39fefb625974c0d085df87d26a8e669892f2a5c2cf395c4",
     "dnse_current_state_market_risk.py": "6b6fcefd13564afe59b9f473b9a98b26a4d9e47d36bbf12135db777e49bcf013",
     "dnse_current_state_price_analytics.py": "ea538fab066b98bb82574b0b97adba0b08df4302c98eef909ea6dfdf3531106e",
-    "dnse_foreign_flow_store.py": "e2bee2685fc1f0e049f2dfbf169c6947fbc76599a5d451901b6460cd189a9696",
+    "dnse_foreign_flow_store.py": "2bd7a5adde77a04d1949110c5917732d316e985992d2cc84bdc3d0aeaa2e3359",
     "dnse_foreign_trading_raw.py": "911ded64bf79a3c54192545bbcc168ffd9059358662eab4b38315cb1a2635373",
     "dnse_index_return_series_capability.py": "34f970c2df4c4dbde4b58d4c4416157e74486840abefdd44722c88eebbe00946",
     "dnse_secrets_env.py": "ce685ee2bdafb3299f4ded75fae07642c0e1fc0180d3f948c956aa6c706e1297",
@@ -632,7 +632,7 @@
     "prospective_decision_retention.py": "dabd8e247eed85a912cfa5306d82f768c7f8627dcc9f6579d37d3e7d87409241",
     "prospective_feedback_streaming.py": "8568ea2a144a95e7d6065f7373f70b6c9119358c750cae2ec83097ab9382b69a",
     "prospective_market_evidence_retention.py": "9bf33abdd28233d8c71eb45d3dc46cb49170206107413275be614934f0a2c5c1",
-    "prospective_market_snapshot_contract.py": "2c2f675c498edd8a1b5ce1006c83191c24005e0542094218a9ce1f803a0b7bbf",
+    "prospective_market_snapshot_contract.py": "d6e337983fc06327093ec9aab15ac75a194a169b78c0d9f3d66a85357e68f440",
     "prospective_pit_capture.py": "7aadc9731c7950451868c08b672e5de561fc52f716fda71b2b2f5fb4e395b2d4",
     "prospective_pit_capture_retention.py": "f69a7622452ec2c0973b29c4b187e37ea7d1a05d3c9b333288196aa2e87d2ebf",
     "prospective_t0_seal_index.py": "63726e915af1f577d44ad06adca0b952176ed439e4cd539eb833fd262dc2c181",
@@ -847,7 +847,7 @@
     "stocklookup_core/evidence/price_basis_events.py": "656f7d02c9ab38e926d13fc133ff4a6c4d2f60adf9654a37146cdb164af167b2",
     "stocklookup_core/evidence/price_basis_feature_fitness.py": "6a416b0c23e0903cc5dd46328bc7621871f4003777afa0417405ef39a8cd1403",
     "stocklookup_core/evidence/price_representation_contract.py": "225c7e94fbaf247707771e5c8b2df6ebc6dc69ea1660ed86ed8fbda056ea623e",
-    "stocklookup_core/evidence/prospective_market_snapshot_contract.py": "e9ac78829f9070059aa900ca37ca1cccc729b127f6d05206f8580132c001f095",
+    "stocklookup_core/evidence/prospective_market_snapshot_contract.py": "cb5c1db5e228a187ada7bca4c76d355efd74cab87a9e68a6499e54ae72f0721b",
     "stocklookup_core/evidence/prospective_pit_capture.py": "30b5e93907a3d522589b5f807fa1b83749b5f26255f6dcd66b000b982e1224f0",
     "stocklookup_core/evidence/prospective_pit_evidence_analysis.py": "1f44b0fc59fb55632496a24471cc10dd4ad3c9312b64d0a45b278f61bba4e654",
     "stocklookup_core/evidence/prospective_route_ownership_review.py": "4c6a24e83719afb3c400a752d4333a85155f9e845a305141634c23bdc2d75b5a",
@@ -4062,5 +4062,36 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Adds LOCAL-only V-OWNER research screener (L5) inside the existing private Owner surface build (data/vowner_research_screen.json/.js and private Explore view mount next to L4). Joins the already-built in-memory L1 local_valuation_index and L4 vowner_fundamental_trends payloads without recomputing valuation or trends and without re-reading snapshots; requires both AVAILABLE with identical session and V-OWNER snapshot identity; evaluates Owner-editable deterministic filter presets (no score, no composite rank, no buy/sell); degrades fail-soft to UNAVAILABLE while keeping the private surface READY; enforces LOCAL rights fail-closed with PUBLIC_DASHBOARD DENY. No new Daily stage, no new pipeline, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "phase1a2_calendar_identity_corrective": {
+    "base_commit": "bb11d479920fb6fcd86089c58c321b05946c5b0e",
+    "predecessor_corrective": "l5_vowner_research_screen_corrective",
+    "predecessor_receipt_sha256_lf": "99becd3eccbd1034f1c78325c83082a1d64fb94fc89019ecd29bbff1f6bab85d",
+    "scope": "VOLUME_FLOW_REPEATED_CALENDAR_IDENTITY_MEMO_ONLY",
+    "changed_source_paths": [
+      "canonical_market_bars.py",
+      "dnse_foreign_flow_store.py",
+      "prospective_market_snapshot_contract.py",
+      "stocklookup_core/evidence/prospective_market_snapshot_contract.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "canonical_market_bars.py": "41fb1d38e571e08e3849bd5300c6308c5f0e61a42e8a3f9143fd8380e5e02754",
+      "dnse_foreign_flow_store.py": "e2bee2685fc1f0e049f2dfbf169c6947fbc76599a5d451901b6460cd189a9696",
+      "prospective_market_snapshot_contract.py": "2c2f675c498edd8a1b5ce1006c83191c24005e0542094218a9ce1f803a0b7bbf",
+      "stocklookup_core/evidence/prospective_market_snapshot_contract.py": "e9ac78829f9070059aa900ca37ca1cccc729b127f6d05206f8580132c001f095"
+    },
+    "active_source_sha256_lf": {
+      "canonical_market_bars.py": "a4fff2d54e70c445c20ffc43302dcfc5d3b66ac00731d863f64ed4cd18102dd2",
+      "dnse_foreign_flow_store.py": "2bd7a5adde77a04d1949110c5917732d316e985992d2cc84bdc3d0aeaa2e3359",
+      "prospective_market_snapshot_contract.py": "d6e337983fc06327093ec9aab15ac75a194a169b78c0d9f3d66a85357e68f440",
+      "stocklookup_core/evidence/prospective_market_snapshot_contract.py": "cb5c1db5e228a187ada7bca4c76d355efd74cab87a9e68a6499e54ae72f0721b"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/phase1a2_calendar_identity_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Volume & Flow reuses one verified governed-calendar content identity per read-only projection (repeated_content_identity: memo only for number-free str/bool/None/list/dict trees, guarded by deep-copy equality, bounded LRU of 8, any change recomputes; the root interface re-exports the new names) and reuses each governed consecutive-session pair proof across tickers in dnse_foreign_flow_store (key = recomputed calendar content digest + pair + cutoff, failures never memoized, bounded). governed_session_chain.py and every other E4 V1/V2 source are unchanged, so the feedback code digest and incremental reuse are unaffected. 10/12 oracle replay: artifact byte-identical to the retained Production artifact (sha256 41b94b4f..., 899,657,888 B); Volume & Flow collect 1,366 s -> 207 s on a shared host; peak working set 4.92 -> 5.01 GB, peak commit 6.241 -> 6.242 GB. No E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
   }
 }
