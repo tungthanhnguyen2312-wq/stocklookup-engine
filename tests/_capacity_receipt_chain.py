@@ -25,6 +25,7 @@ STANDARD_SUCCESSORS = (
     "l2_current_share_basis_corrective",
     "l3_vowner_data_refresh_corrective",
     "l4_vowner_fundamental_trends_corrective",
+    "l5_vowner_research_screen_corrective",
 )
 
 

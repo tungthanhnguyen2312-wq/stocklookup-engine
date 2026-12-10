@@ -1556,6 +1556,32 @@ def materialize_private_owner_surface(
         vft.js_fallback(vowner_trends),
     )
 
+    # 3d. LOCAL V-OWNER research screener (L5): joins the already-built in-memory L1 valuation
+    #     index and L4 fundamental trends payloads (no recomputation, no snapshot re-read).
+    from stocklookup_core.decision import vowner_research_screen as vrs
+
+    try:
+        vowner_screen = vrs.build_vowner_research_screen(
+            local_valuation,
+            vowner_trends,
+            session=session,
+            repo_root=repo_root,
+            rights=rights,
+        )
+    except Exception as exc:  # noqa: BLE001 -- display-only panel must never fail the private surface build
+        vowner_screen = vrs._unavailable_payload(
+            session=session,
+            reason=f"VOWNER_SCREEN_COMPUTATION_ERROR:{type(exc).__name__}:{str(exc)[:120]}",
+        )
+    _write_if_changed(
+        destination / "data/vowner_research_screen.json",
+        json.dumps(vowner_screen, ensure_ascii=False) + "\n",
+    )
+    _write_if_changed(
+        destination / "data/vowner_research_screen.js",
+        vrs.js_fallback(vowner_screen),
+    )
+
     # 4. Resolve retained operation brief & bundle sections (compact streaming) for Question 1 & 2.
     resolved_op = _resolve_operation_dir(
         retained_evidence_root,
@@ -1732,6 +1758,17 @@ def materialize_private_owner_surface(
             "tickers_with_warnings": vowner_trends.get("tickers_with_warnings", 0),
             "warning_summary": vowner_trends.get("warning_summary") or {},
         },
+        "vowner_research_screen": {
+            "status": vowner_screen["status"],
+            "reason": vowner_screen.get("reason"),
+            "source_session": vowner_screen["session"],
+            "artifact_identity": vowner_screen.get("artifact_identity"),
+            **({"vietstock_owner_snapshot": (vowner_screen.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (vowner_screen.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+            "ticker_count": vowner_screen["ticker_count"],
+            "valuation_matched_count": vowner_screen.get("valuation_matched_count", 0),
+            "preset_summary": vowner_screen.get("preset_summary") or {},
+        },
     }
     _write_if_changed(destination / "data/build_info.json", json.dumps(build_info, ensure_ascii=False, indent=2) + "\n")
     _write_if_changed(
@@ -1746,6 +1783,10 @@ def materialize_private_owner_surface(
         trends_mounted = vft.mount_vowner_fundamental_trends_view(destination)
     except Exception:  # noqa: BLE001 -- display-only panel must never fail the private surface build
         trends_mounted = False
+    try:
+        screen_mounted = vrs.mount_vowner_research_screen_view(destination)
+    except Exception:  # noqa: BLE001 -- display-only panel must never fail the private surface build
+        screen_mounted = False
     html_versioned = _version_html_assets(destination, build_id)
 
     # 9. Verify output directory session exactness using verify_dashboard_session semantics.
@@ -1790,6 +1831,16 @@ def materialize_private_owner_surface(
             "view_mounted": trends_mounted,
             **({"vietstock_owner_snapshot": (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot")}
                if (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+        },
+        "vowner_research_screen": {
+            "status": vowner_screen["status"],
+            "reason": vowner_screen.get("reason"),
+            "ticker_count": vowner_screen["ticker_count"],
+            "valuation_matched_count": vowner_screen.get("valuation_matched_count", 0),
+            "preset_summary": vowner_screen.get("preset_summary") or {},
+            "view_mounted": screen_mounted,
+            **({"vietstock_owner_snapshot": (vowner_screen.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (vowner_screen.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
         },
         "verification": verification,
         "wall_seconds": wall_seconds,
