@@ -29,6 +29,7 @@ STANDARD_SUCCESSORS = (
     "phase1a2_calendar_identity_corrective",
     "l9_price_freshness_corrective",
     "l6_decision_communication_corrective",
+    "l7_valuation_basis_integrity_corrective",
 )
 
 

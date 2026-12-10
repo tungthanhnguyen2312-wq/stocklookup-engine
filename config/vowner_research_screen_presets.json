@@ -88,7 +88,7 @@
     {
       "id": "CHEAP_BUT_FLAGGED",
       "label": "Cheap But Flagged (Value-Trap Review)",
-      "description": "Value-trap review list: screen-eligible P/E TTM <= 10 (positive) OR screen-eligible P/B <= 1 (positive), and >= 1 value-trap warning (excluding informational NON_RECURRING_RESEARCH_LEAD).",
+      "description": "Value-trap review list: screen-eligible P/E TTM <= 10 (positive) OR screen-eligible P/B <= 1 (positive), and >= 1 value-trap warning (excluding informational NON_RECURRING_RESEARCH_LEAD). A value that is observe-only only because of the L1 earnings-quality gate (EARNINGS_QUALITY:*) still counts here, so flagged names stay on this review list.",
       "criteria": [],
       "any_of_criteria": [
         {
@@ -96,14 +96,16 @@
           "op": "<=",
           "threshold": 10.0,
           "require_screen_eligible": true,
-          "require_positive": true
+          "require_positive": true,
+          "allow_earnings_quality_observe_only": true
         },
         {
           "metric": "valuation.pb",
           "op": "<=",
           "threshold": 1.0,
           "require_screen_eligible": true,
-          "require_positive": true
+          "require_positive": true,
+          "allow_earnings_quality_observe_only": true
         }
       ],
       "require_no_warnings": false,
