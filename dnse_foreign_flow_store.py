@@ -258,22 +258,31 @@ def _governed_pair_proof(previous, current, cutoff, calendar_evidence):
     the calendar's recomputed canonical content digest (``repeated_content_identity`` equals
     ``content_identity``), so any calendar change misses. Failures are never memoized, so an invalid
     or tampered calendar still raises on every call. Each caller gets its own dict and ``sessions`` list;
-    ``source_identities`` stays the calendar segment's list, exactly as a direct call returns it. Bounded.
+    ``source_identities`` stays its own calendar segment's list, as in a direct call. The memo
+    retains no caller-owned lists. Bounded.
     """
     from governed_session_chain import are_consecutive_governed_sessions
-    if not calendar_evidence:
+    if (not isinstance(calendar_evidence, Mapping) or
+        calendar_evidence.get("contract_version") != "governed_calendar_evidence_at_cutoff/v1" or
+        not all(isinstance(v, str) for v in (previous, current, cutoff))):
         return are_consecutive_governed_sessions(previous, current, cutoff, calendar_evidence)
     content = snapshot_contract.repeated_content_identity(calendar_evidence, kind="governed_calendar_evidence_at_cutoff")
+    if any(calendar_evidence.get(k) != v for k, v in content.items()):
+        return are_consecutive_governed_sessions(previous, current, cutoff, calendar_evidence)
     key = (content["artifact_sha256"], previous, current, cutoff)
     proof = _PAIR_PROOF_MEMO.get(key)
     if proof is None:
         proof = are_consecutive_governed_sessions(previous, current, cutoff, calendar_evidence)
         if len(_PAIR_PROOF_MEMO) >= _PAIR_PROOF_MEMO_MAX_ENTRIES:
             _PAIR_PROOF_MEMO.clear()
-        _PAIR_PROOF_MEMO[key] = proof
+        _PAIR_PROOF_MEMO[key] = {k: tuple(v) if isinstance(v, list) else v for k, v in proof.items()}
     proof = {**proof}
     if "sessions" in proof:
         proof["sessions"] = list(proof["sessions"])
+        part = next(p for p in calendar_evidence["segments"] if p["start"] <= previous <= current <= p["end"])
+        proof["source_identities"] = part["source_identities"]
+    else:
+        proof["source_identities"] = []
     return proof
 
 

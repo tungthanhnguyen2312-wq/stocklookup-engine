@@ -25,6 +25,7 @@ import copy
 import hashlib
 import json
 import math
+import threading
 from collections import Counter, OrderedDict
 from datetime import date, datetime, timedelta, timezone
 from typing import Any, Iterable, Mapping, Sequence
@@ -94,6 +95,7 @@ def content_identity(value: Mapping[str, Any], *, kind: str) -> dict[str, str]:
 
 _REPEATED_IDENTITY_CACHE: OrderedDict = OrderedDict()
 _REPEATED_IDENTITY_CACHE_SIZE = 8
+_REPEATED_IDENTITY_CACHE_LOCK = threading.Lock()
 
 
 def _numberless_tree(value: Any) -> bool:
@@ -102,6 +104,28 @@ def _numberless_tree(value: Any) -> bool:
     if isinstance(value, list):
         return all(_numberless_tree(v) for v in value)
     return value is None or isinstance(value, (str, bool))
+
+
+def _boolean_paths(value: Any, path: tuple = ()):
+    """Boolean leaves are the only number-free leaves that compare equal to numbers."""
+    if isinstance(value, dict):
+        for key, item in value.items():
+            yield from _boolean_paths(item, (*path, key))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            yield from _boolean_paths(item, (*path, index))
+    elif isinstance(value, bool):
+        yield path
+
+
+def _boolean_types_match(value: Any, paths: tuple) -> bool:
+    for path in paths:
+        item = value
+        for key in path:
+            item = item[key]
+        if type(item) is not bool:
+            return False
+    return True
 
 
 def repeated_content_identity(value: Mapping[str, Any], *, kind: str) -> dict[str, str]:
@@ -113,16 +137,21 @@ def repeated_content_identity(value: Mapping[str, Any], *, kind: str) -> dict[st
     the result always equals ``content_identity``. Bounded to a few recent projections.
     """
     key = (id(value), kind)
-    hit = _REPEATED_IDENTITY_CACHE.get(key)
-    if hit is not None and hit[0] == value:
-        _REPEATED_IDENTITY_CACHE.move_to_end(key)
-        return dict(hit[1])
-    identity = content_identity(value, kind=kind)
-    if _numberless_tree(value):
-        _REPEATED_IDENTITY_CACHE[key] = (copy.deepcopy(dict(value)), identity)
-        while len(_REPEATED_IDENTITY_CACHE) > _REPEATED_IDENTITY_CACHE_SIZE:
-            _REPEATED_IDENTITY_CACHE.popitem(last=False)
-    return dict(identity)
+    # Python equality conflates True/1 and False/0. On an otherwise equal tree,
+    # checking the cached Boolean paths is sufficient to rule out every numeric
+    # collision, without walking every string leaf again on this hot path.
+    with _REPEATED_IDENTITY_CACHE_LOCK:
+        hit = _REPEATED_IDENTITY_CACHE.get(key)
+        if hit is not None and hit[0] == value and _boolean_types_match(value, hit[2]):
+            _REPEATED_IDENTITY_CACHE.move_to_end(key)
+            return dict(hit[1])
+        _REPEATED_IDENTITY_CACHE.pop(key, None)
+        identity = content_identity(value, kind=kind)
+        if _numberless_tree(value):
+            _REPEATED_IDENTITY_CACHE[key] = (copy.deepcopy(dict(value)), identity, tuple(_boolean_paths(value)))
+            while len(_REPEATED_IDENTITY_CACHE) > _REPEATED_IDENTITY_CACHE_SIZE:
+                _REPEATED_IDENTITY_CACHE.popitem(last=False)
+        return dict(identity)
 
 
 def _utc(value: datetime | str, name: str) -> datetime:
