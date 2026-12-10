@@ -31,6 +31,7 @@ STANDARD_SUCCESSORS = (
     "l6_decision_communication_corrective",
     "l7_valuation_basis_integrity_corrective",
     "l8_structure_base_setup_watch_corrective",
+    "w2_bounded_release_snapshot_corrective",
 )
 
 
