@@ -27,6 +27,7 @@ STANDARD_SUCCESSORS = (
     "l4_vowner_fundamental_trends_corrective",
     "l5_vowner_research_screen_corrective",
     "phase1a2_calendar_identity_corrective",
+    "l9_price_freshness_corrective",
 )
 
 
