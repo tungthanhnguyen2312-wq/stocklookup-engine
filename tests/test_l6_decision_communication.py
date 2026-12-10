@@ -135,6 +135,16 @@ def _extended(ticker="EXT", prior_close_above_pivot=False):
     return ext
 
 
+@pytest.mark.parametrize("currency", ["STALE", "UNKNOWN", None])
+def test_stale_extended_setup_is_never_communicated_as_triggered_today(currency):
+    record = _extended()
+    record["evidence_currency"] = currency
+    boundaries = product.decision_card_boundaries(record)
+    assert boundaries["retest_boundary"]["reference_level"] == record["trigger"]["trigger_level"]
+    assert boundaries["retest_boundary"]["triggered_same_session"] is False
+    assert product.build_setup_visibility({"EXT": record})["triggered_extended_today"]["count"] == 0
+
+
 def test_e4_bound_brief_and_decision_modules_are_untouched():
     import subprocess
     from pathlib import Path

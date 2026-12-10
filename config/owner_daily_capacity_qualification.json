@@ -701,7 +701,7 @@
     "stocklookup_core/acquisition/subprocess_capture.py": "d8bfd2deba97e81496d2cd6a233d777a9647785d78b84ea973251713de542fdc",
     "stocklookup_core/decision/__init__.py": "168e3050ab6d4e0ae513325716510c6084e17a71cf10ccea5ce9569efd3204cd",
     "stocklookup_core/decision/bounded_research_preview.py": "f64c9b427a19f7e381757531cd547dbc9116f94670bae5cb6b24d18aaa5dc1df",
-    "stocklookup_core/decision/current_daily_decision_research_product.py": "92f276b5f93bce2d3984949a703774c48cd1610284d09d52e2dd1666b859c7f6",
+    "stocklookup_core/decision/current_daily_decision_research_product.py": "b257c1c82663d679c72997be186fff7b7b408effff9d1f2965535b40899e8b15",
     "stocklookup_core/decision/current_market_screening_opportunity_comparison_foundation.py": "3778efbed269be46c3089f9b7b5000715e9e24b03eb37eb60e110fd4d513e008",
     "stocklookup_core/decision/current_opportunity_prioritization.py": "d762a329978afe1ce3f5e25064f8a281fb753d1f8a8a8e1bf8cf7cf9b1bbf1ff",
     "stocklookup_core/decision/current_research_ai_handoff_packet.py": "82c4d19edf33fc7cd0be2489d22d727a0c4d553357efe355ea930faa16a431ad",
@@ -4084,7 +4084,7 @@
     "active_source_sha256_lf": {
       "ai_research_session_delivery.py": "ac6b40066fc85b094effcd78005b21245f2340955a1b03fcfc785d81b45bd11f",
       "daily_research_session_operations.py": "cbbb9d054884a1c9597003242211ee552e810784305e505586a8554b70aaeb22",
-      "stocklookup_core/decision/current_daily_decision_research_product.py": "92f276b5f93bce2d3984949a703774c48cd1610284d09d52e2dd1666b859c7f6",
+      "stocklookup_core/decision/current_daily_decision_research_product.py": "b257c1c82663d679c72997be186fff7b7b408effff9d1f2965535b40899e8b15",
       "stocklookup_core/tactical/watchlist_tactical_entry_classifier.py": "51aeb70822959deeb7fc79bac04b3faf71ad129fbd0cc702a4b5ec35f215e7f5"
     },
     "added_source_sha256_lf": {},
