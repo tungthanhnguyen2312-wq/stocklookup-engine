@@ -21,6 +21,7 @@ baseline's -10% tail. No probability, target, score, size or execution authority
 """
 from __future__ import annotations
 
+import math
 from statistics import fmean
 from typing import Any, Callable, Mapping, Sequence
 
@@ -41,7 +42,7 @@ SURFACED_ELSEWHERE = frozenset({"INITIATE_ON_BREAKOUT", "ACCUMULATE_ON_RETEST", 
 
 RULE = {
     "base": f"20-session base (sessions T-20..T-1): pivot/base_low-1 <= {MAX_BASE_WIDTH}; higher low "
-            "(min low T-9..T > min low T-20..T-10); range contraction <= "
+            "(min low T-9..T > min low T-20..T-11; T-10 excluded, original evaluated rule); range contraction <= "
             f"{CONTRACTION_MAX} OR volume dry-up <= {DRY_UP_MAX}",
     "near_pivot": f"{NEAR_PIVOT_MIN:+.0%} <= close/pivot-1 <= 0",
     "just_fired": f"0 < close/pivot-1 <= {FIRED_MAX_EXTENSION:.0%} AND volume >= {FIRE_VOLUME_RATIO}x 20-session mean",
@@ -54,13 +55,37 @@ RULE = {
 }
 
 
+def _finite_number(value: Any) -> bool:
+    if not isinstance(value, (int, float)) or isinstance(value, bool):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def compact_bars(row: Mapping[str, Any] | None) -> list[tuple[str, float, float, float, float]]:
     """Session-ordered (session, high, low, close, volume) tail of a p3f9b record; tiny and pure."""
+    if not isinstance(row, Mapping):
+        return []
+    observations = row.get("observations")
+    if not isinstance(observations, (list, tuple)):
+        return []
     bars = []
-    for obs in (row or {}).get("observations") or []:
+    sessions = set()
+    for obs in observations:
+        if not isinstance(obs, Mapping):
+            return []
         values = tuple(obs.get(k) for k in ("high", "low", "close", "volume"))
-        if isinstance(obs.get("session"), str) and all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in values):
-            bars.append((obs["session"], *map(float, values)))
+        session = obs.get("session")
+        if (not isinstance(session, str) or not session or session in sessions
+                or not all(_finite_number(v) for v in values)):
+            return []
+        high, low, close, volume = values
+        if not (high >= close >= low > 0 and volume >= 0):
+            return []
+        sessions.add(session)
+        bars.append((session, *map(float, values)))
     bars.sort(key=lambda bar: bar[0])
     return bars[-RETAINED_BARS:]
 
@@ -79,6 +104,13 @@ def features(bars: Sequence[tuple[str, float, float, float, float]], session: st
     """Structure features at T0 == ``session`` from bars up to and including T0 only."""
     if len(bars) < RETAINED_BARS or bars[-1][0] != session:
         return None
+    previous = None
+    for day, high, low, close, volume in bars:
+        if (not isinstance(day, str) or (previous is not None and day <= previous)
+                or not all(_finite_number(v) for v in (high, low, close, volume))
+                or not (high >= close >= low > 0 and volume >= 0)):
+            return None
+        previous = day
     high = [b[1] for b in bars]; low = [b[2] for b in bars]; close = [b[3] for b in bars]; volume = [b[4] for b in bars]
     i = len(bars) - 1
     pivot, base_low = max(high[i - BASE_SESSIONS:i]), min(low[i - BASE_SESSIONS:i])
@@ -125,7 +157,11 @@ def build(*, session: str, bars_by_ticker: Mapping[str, Sequence], current_recor
         record = current_records.get(ticker)
         if not isinstance(record, Mapping):
             continue
-        f = features(bars_by_ticker[ticker], session)
+        try:
+            f = features(bars_by_ticker[ticker], session)
+        except (ArithmeticError, IndexError, KeyError, TypeError, ValueError):
+            # A corrupt ticker cannot hide valid setups elsewhere in the universe.
+            continue
         if f is None:
             continue
         eligible_count += 1
@@ -151,7 +187,7 @@ def build(*, session: str, bars_by_ticker: Mapping[str, Sequence], current_recor
     candidates.sort(key=lambda c: (abs(c["distance_to_pivot_pct"]), c["base_width_pct"], c["ticker"]))
     listed = candidates[:MAX_LISTED]
     return {
-        "contract_version": CONTRACT_VERSION, "session": session,
+        "contract_version": CONTRACT_VERSION, "session": session, "status": "AVAILABLE",
         "rule": RULE, "evaluated_count": eligible_count,
         "qualifying_count": len(candidates), "listed_count": len(listed), "cap": MAX_LISTED,
         "overflow_tickers": [c["ticker"] for c in candidates[MAX_LISTED:]],
@@ -162,3 +198,10 @@ def build(*, session: str, bars_by_ticker: Mapping[str, Sequence], current_recor
             "activity_floor_is_not_liquidity_authority": True, "is_actionable": False,
         },
     }
+
+
+def unavailable(session: str, reason: str) -> dict[str, Any]:
+    """Same result schema for an absent/unreadable optional input."""
+    result = build(session=session, bars_by_ticker={}, current_records={})
+    result.update(status="UNAVAILABLE", reason=reason)
+    return result
