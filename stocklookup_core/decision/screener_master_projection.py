@@ -205,8 +205,13 @@ def _price_view(row: Mapping[str, Any], *, session: str, source_identity: str | 
     change = _number(row.get("chg_today_pct"))
     observation = _text(row.get("canonical_observation_status")) or None
     basis = _text(row.get("canonical_price_basis")) or None
-    as_of = _text(row.get("date") or row.get("latest_price_date")) or None
-    if value is None:
+    as_of = _text(row.get("date")) or _text(row.get("latest_price_date")) or None
+    if as_of and as_of > session:
+        value = change = None
+        status = PRICE_UNAVAILABLE
+        reason = "FUTURE_PRICE_SESSION_REFUSED"
+        freshness = UNAVAILABLE
+    elif value is None:
         status = PRICE_UNAVAILABLE
         reason = observation or "UNAVAILABLE_NO_EXACT_SESSION_OBSERVATION"
         freshness = UNAVAILABLE
@@ -616,12 +621,14 @@ def price_freshness_assertion(
     """
     priced = [card["price"] for card in cards.values() if card["price"]["status"] == PRICE_AVAILABLE]
     current = sum(price.get("freshness") == CURRENT for price in priced)
-    dates = [_text(row.get("date") or row.get("latest_price_date")) for row in snapshot_rows]
+    dates = [price.get("as_of") for price in priced]
     snapshot_session = max((item for item in dates if item), default=None)
     if not priced:
         status = PRICE_FRESHNESS_NO_PRICED_ROWS
     elif current == len(priced):
         status = PRICE_FRESHNESS_CURRENT
+    elif len({item for item in dates if item}) > 1:
+        status = "SNAPSHOT_MIXED_PRICE_SESSIONS"
     else:
         status = PRICE_FRESHNESS_SNAPSHOT_SESSION_LAG
     return {
@@ -632,7 +639,8 @@ def price_freshness_assertion(
         "priced_current_session_count": current,
         "priced_not_current_session_count": len(priced) - current,
         "reason": None if status == PRICE_FRESHNESS_CURRENT else (
-            f"SCREEN_SNAPSHOT_PRICES_{snapshot_session}_NOT_{session}" if priced else "NO_PRICE_IN_SCREEN_SNAPSHOT"),
+            "SCREEN_SNAPSHOT_MIXED_PRICE_SESSIONS" if status == "SNAPSHOT_MIXED_PRICE_SESSIONS" else (
+                f"SCREEN_SNAPSHOT_PRICES_{snapshot_session}_NOT_{session}" if priced else "NO_PRICE_IN_SCREEN_SNAPSHOT")),
     }
 
 

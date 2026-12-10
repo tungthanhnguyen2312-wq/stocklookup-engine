@@ -653,6 +653,20 @@ def test_top_level_writes_matching_json_js_pair_and_workspace_file_on_success(tm
     assert js_payload["contract_version"] == screener_json_on_disk["contract_version"]
 
 
+def test_missing_screener_prices_preserves_independent_workspace(tmp_path, monkeypatch):
+    runtime_dir = tmp_path / "runtime"
+    runtime_dir.mkdir()
+    monkeypatch.setenv("STOCK_LOOKUP_RUNTIME_ROOT", str(runtime_dir))
+    operation_dir = tmp_path / "operation"
+    result = _materialize_and_write(
+        root=tmp_path, session=SESSION, operation_dir=operation_dir,
+        registry_inputs=_registry_inputs(), requested_at=f"{SESSION}T18:00:00+07:00")
+    assert result["status"] == "MATERIALIZED"
+    assert (operation_dir / ccpp.WORKSPACE_ARTIFACT_FILENAME).is_file()
+    assert result["screener_master_projection"]["status"] == "SKIPPED"
+    assert not (operation_dir / ccpp.SCREENER_MASTER_JSON_FILENAME).exists()
+
+
 def test_no_hardcoded_decision_session_default_in_this_module():
     """The historical one-off tools hardcode ``DECISION_SESSION = "2026-08-28"``-style
     defaults; this module must never do the same -- session always comes from the explicit
