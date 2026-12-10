@@ -1349,16 +1349,16 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "780debc9a8552a64a58274713ab39be087a1622fb59e027fad0b0090ba687484",
+    "stocklookup_core/decision/private_owner_surface.py": "0c59dad52105762c88ff8202b64caf50f9c51c1420be58209e7a3bd7a0def6e9",
     "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "731a98825c49e67d7ae7d64cf42bd411fb12392081d6c6eb185fe6a4dcfc9c55",
+    "stocklookup_core/decision/private_local_valuation_index.py": "89a344fdfddae771acb893c1dd2bf96b57a7516669d621373d75c9194ae1386f",
     "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
     "tools/refresh_vietstock_owner_snapshot.py": "f79f84089bce1f5cbaf6fe16497fdcc068382cc10d16924ee91f28fa3909c324",
     "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
-    "stocklookup_core/decision/vowner_fundamental_trends.py": "33d0620237f2d19c0f6f32172680f81f2b28dc858012723b3f77b9307286be2b",
+    "stocklookup_core/decision/vowner_fundamental_trends.py": "b658e050f52442e7708402b0530e30194b8faa5bc96e42f06624f840fe90cdf0",
     "config/vowner_research_screen_presets.json": "85fab5be9d6d3a05f3c7fdd1f7ec71c37c9e85cd0151ff10d5d50e3a46b6d6a3",
     "stocklookup_core/decision/vowner_research_screen.py": "dbcc4ba366f7bdb23a7b4d32a4c1e47e93df382a36c629135e436f7e92dfb8e2"
   },
@@ -4089,18 +4089,18 @@
     },
     "active_source_sha256_lf": {
       "stocklookup_core/valuation/provider_research_valuation.py": "605df9b0811fdc0134169234df9602da0bb77529dc9d43a367b86237c3ad27a9",
-      "stocklookup_core/decision/private_local_valuation_index.py": "731a98825c49e67d7ae7d64cf42bd411fb12392081d6c6eb185fe6a4dcfc9c55",
-      "stocklookup_core/decision/vowner_fundamental_trends.py": "33d0620237f2d19c0f6f32172680f81f2b28dc858012723b3f77b9307286be2b",
+      "stocklookup_core/decision/private_local_valuation_index.py": "89a344fdfddae771acb893c1dd2bf96b57a7516669d621373d75c9194ae1386f",
+      "stocklookup_core/decision/vowner_fundamental_trends.py": "b658e050f52442e7708402b0530e30194b8faa5bc96e42f06624f840fe90cdf0",
       "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
       "stocklookup_core/decision/vowner_research_screen.py": "dbcc4ba366f7bdb23a7b4d32a4c1e47e93df382a36c629135e436f7e92dfb8e2",
       "config/vowner_research_screen_presets.json": "85fab5be9d6d3a05f3c7fdd1f7ec71c37c9e85cd0151ff10d5d50e3a46b6d6a3",
-      "stocklookup_core/decision/private_owner_surface.py": "780debc9a8552a64a58274713ab39be087a1622fb59e027fad0b0090ba687484"
+      "stocklookup_core/decision/private_owner_surface.py": "0c59dad52105762c88ff8202b64caf50f9c51c1420be58209e7a3bd7a0def6e9"
     },
     "added_source_sha256_lf": {},
     "source_archive": "tests/fixtures/l7_valuation_basis_integrity_v1_sources/",
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
-    "compatibility": "Engine: provider_research_valuation.apply attaches the V-OWNER parent-equity P/B as a basis_alternatives entry on a kept total/unlabeled-equity headline P/B from session 2026-12-14 (headline value and tier precedence unchanged; public projection strips it). LOCAL only: L1 pb column prefers parent-equity P/B and labels equity_basis; L4 adds a generic single-quarter parent-PAT spike metric (feeding NON_RECURRING_RESEARCH_LEAD) and makes EARNINGS_NOT_BACKED_BY_CASH robust to one-quarter OCF; L1 TTM-earnings columns become observe-only on those flags with a normalized P/E alongside; L5 trap-review preset still reads EARNINGS_QUALITY-gated values. No new Daily stage, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling or release changes."
+    "compatibility": "Engine: provider_research_valuation.apply attaches the V-OWNER parent-equity P/B as a basis_alternatives entry on a kept total/unlabeled-equity headline P/B from session 2026-12-14 (headline value and tier precedence unchanged; public projection strips it). LOCAL only: L1 pb column prefers parent-equity P/B and labels equity_basis; L4 adds a generic single-quarter parent-PAT spike metric (feeding NON_RECURRING_RESEARCH_LEAD) and makes EARNINGS_NOT_BACKED_BY_CASH robust to one-quarter OCF; L1 TTM-earnings columns become observe-only on those flags with a normalized P/E alongside; L5 trap-review preset still reads EARNINGS_QUALITY-gated values. No new Daily stage, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling or release changes. Local follow-up requires valid same snapshot and quarter windows, retains missing seasonal comparators as insufficient evidence, limits normalized PE to matching V-OWNER parent-PAT basis and scope, and recomputes failure output identity. Both quality gates and the 2026-12-14 alternative session gate are preserved. No new coverage or resource measurement."
   }
 }

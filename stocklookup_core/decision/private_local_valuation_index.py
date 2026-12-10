@@ -16,6 +16,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+import math
 import re
 from pathlib import Path
 from typing import Any, Mapping
@@ -127,6 +128,8 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
         "provider": item.get("provider") or item.get("ttm_provider"),
         "label": item.get("display_label"),
         "calculation_basis": item.get("calculation_basis") or item.get("formula"),
+        "statement_scope": item.get("statement_scope"),
+        "earnings_attribution": item.get("earnings_attribution"),
         "period_end": item.get("period_end"),
         "reporting_period": item.get("reporting_period")
         or (period_basis if isinstance(period_basis, str) and _ANNUAL.match(period_basis) else None),
@@ -364,6 +367,17 @@ def _identity(payload: dict[str, Any]) -> dict[str, Any]:
     return payload
 
 
+def _mapping(value: Any) -> Mapping[str, Any]:
+    return value if isinstance(value, Mapping) else {}
+
+
+def _finite_positive(value: Any) -> bool:
+    try:
+        return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0
+    except OverflowError:
+        return False
+
+
 def apply_earnings_quality(payload: Mapping[str, Any], trends: Mapping[str, Any] | None) -> dict[str, Any]:
     """L7: gate TTM-earnings columns on the existing L4 earnings-quality checks (LOCAL only).
 
@@ -377,18 +391,22 @@ def apply_earnings_quality(payload: Mapping[str, Any], trends: Mapping[str, Any]
     out = copy.deepcopy(dict(payload))
     if out.get("status") != "AVAILABLE":
         return out
-    pin = (out.get("source") or {}).get("vietstock_owner_snapshot") or {}
-    trend_pin = (trends or {}).get("source") if isinstance((trends or {}).get("source"), Mapping) else {}
-    trend_pin = (trend_pin or {}).get("vietstock_owner_snapshot") or {}
+    pin = _mapping(_mapping(out.get("source")).get("vietstock_owner_snapshot"))
+    trend_payload = _mapping(trends)
+    trend_pin = _mapping(_mapping(trend_payload.get("source")).get("vietstock_owner_snapshot"))
     reason = None
     if not isinstance(trends, Mapping) or trends.get("status") != "AVAILABLE":
         reason = "VOWNER_TRENDS_UNAVAILABLE"
     elif trends.get("session") != out.get("session"):
         reason = "VOWNER_TRENDS_SESSION_MISMATCH"
-    elif pin.get("rows_sha256") != trend_pin.get("rows_sha256"):
+    elif (not isinstance(pin.get("rows_sha256"), str)
+          or re.fullmatch(r"[0-9a-fA-F]{64}", pin["rows_sha256"]) is None
+          or pin.get("rows_sha256") != trend_pin.get("rows_sha256")):
         reason = "VOWNER_SNAPSHOT_MISMATCH"
+    elif not isinstance(trends.get("rows"), (list, tuple)):
+        reason = "VOWNER_TRENDS_ROWS_INVALID"
     overlay: dict[str, Any] = {"status": "UNAVAILABLE" if reason else "APPLIED", "reason": reason,
-                               "source_artifact_identity": (trends or {}).get("artifact_identity"),
+                               "source_artifact_identity": trend_payload.get("artifact_identity"),
                                "rule": ("TTM-earnings columns observe-only when L4 NON_RECURRING_RESEARCH_LEAD "
                                         "detects a single-quarter profit spike in the same TTM window; P/E TTM "
                                         "also observe-only when L4 EARNINGS_NOT_BACKED_BY_CASH is TRIGGERED"),
@@ -396,46 +414,63 @@ def apply_earnings_quality(payload: Mapping[str, Any], trends: Mapping[str, Any]
     if reason is None:
         by_ticker = {str(r.get("ticker")): r for r in trends.get("rows") or () if isinstance(r, Mapping)}
         for row in out.get("rows") or ():
+            if not isinstance(row, Mapping):
+                continue
             trend = by_ticker.get(row.get("ticker"))
             if not trend:
                 continue
-            checks = trend.get("warning_checks") or {}
-            spike = ((checks.get("NON_RECURRING_RESEARCH_LEAD") or {}).get("detected_profit_spike") or None)
-            cash = (checks.get("EARNINGS_NOT_BACKED_BY_CASH") or {}).get("status") == "TRIGGERED"
+            checks = _mapping(trend.get("warning_checks"))
+            spike = _mapping(_mapping(checks.get("NON_RECURRING_RESEARCH_LEAD")).get("detected_profit_spike"))
+            cash = _mapping(checks.get("EARNINGS_NOT_BACKED_BY_CASH")).get("status") == "TRIGGERED"
             if not spike and not cash:
                 continue
             window = trend.get("latest_period")
+            valid_window = isinstance(window, str) and re.fullmatch(r"\d{4}-Q[1-4]", window) is not None
             flags: dict[str, Any] = {"ttm_window": window}
+            spike_applied, cash_applied = False, False
             for name in TTM_EARNINGS_COLUMNS:
-                cell = row["metrics"].get(name)
-                if not cell or cell.get("value") is None:
+                cell = _mapping(row.get("metrics")).get(name)
+                if not isinstance(cell, dict) or not _finite_positive(cell.get("value")):
                     continue
-                if cell.get("reporting_period") != window:
+                if not valid_window or cell.get("reporting_period") != window:
                     overlay["window_mismatch"] += 1 if name == "pe_ttm" else 0
                     continue
                 added = []
                 if spike:
                     added.append(EQ_SPIKE)
+                    spike_applied = True
                 if cash and name == "pe_ttm":
                     added.append(EQ_CASH)
+                    cash_applied = True
                 if not added:
                     continue
-                cell["screen_ineligible_reasons"] = list(cell.get("screen_ineligible_reasons") or []) + added
+                cell["screen_ineligible_reasons"] = list(dict.fromkeys(list(cell.get("screen_ineligible_reasons") or []) + added))
                 cell["screen_eligible"] = False
                 if name == "pe_ttm" and spike:
                     ttm, normalized = spike.get("parent_pat_ttm"), spike.get("parent_pat_ttm_normalized")
-                    if isinstance(ttm, (int, float)) and isinstance(normalized, (int, float)) and normalized > 0:
-                        cell["normalized_value"] = cell["value"] * ttm / normalized
-                        cell["normalized_basis"] = "SPIKE_QUARTER_REPLACED_BY_MEDIAN_OF_OTHER_TTM_QUARTERS"
-            if spike:
+                    cell.pop("normalized_value", None)
+                    cell.pop("normalized_basis", None)
+                    compatible = (cell.get("provider") == "VietstockOwner"
+                                  and cell.get("earnings_attribution") == "PARENT_ATTRIBUTABLE"
+                                  and cell.get("calculation_basis") == "current_market_cap / retained_TTM_parent_profit"
+                                  and bool(cell.get("statement_scope"))
+                                  and cell.get("statement_scope") == trend.get("statement_scope"))
+                    if compatible and _finite_positive(ttm) and _finite_positive(normalized):
+                        normalized_value = cell["value"] * (ttm / normalized)
+                        if _finite_positive(normalized_value):
+                            cell["normalized_value"] = normalized_value
+                            cell["normalized_basis"] = "SPIKE_QUARTER_REPLACED_BY_MEDIAN_OF_OTHER_TTM_QUARTERS"
+            if spike_applied:
                 flags["single_quarter_profit_spike"] = dict(spike)
                 overlay["spike_flagged"] += 1
-            if cash:
+            if cash_applied:
                 flags["earnings_not_backed_by_cash"] = (checks.get("EARNINGS_NOT_BACKED_BY_CASH") or {}).get("reason")
                 overlay["cash_flagged"] += 1
-            row["earnings_quality"] = flags
+            if spike_applied or cash_applied:
+                row["earnings_quality"] = flags
         out["screen_eligible_coverage"] = {
-            key: sum(1 for row in out.get("rows") or () if (row["metrics"].get(key) or {}).get("screen_eligible") is True)
+            key: sum(1 for row in out.get("rows") or () if isinstance(row, Mapping)
+                     and _mapping(_mapping(row.get("metrics")).get(key)).get("screen_eligible") is True)
             for key in COLUMN_KEYS}
     out["earnings_quality_overlay"] = overlay
     return _identity(out)

@@ -1561,6 +1561,7 @@ def materialize_private_owner_surface(
     except Exception as exc:  # noqa: BLE001 -- display-only overlay must never fail the private surface build
         local_valuation = {**local_valuation, "earnings_quality_overlay": {
             "status": "UNAVAILABLE", "reason": f"EARNINGS_QUALITY_OVERLAY_ERROR:{type(exc).__name__}:{str(exc)[:120]}"}}
+        local_valuation = lvi._identity(local_valuation)
     _write_if_changed(destination / "data/local_valuation_index.json", json.dumps(local_valuation, ensure_ascii=False) + "\n")
     _write_if_changed(destination / "data/local_valuation_index.js", lvi.js_fallback(local_valuation))
 

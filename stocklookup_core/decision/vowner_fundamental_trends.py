@@ -570,8 +570,10 @@ def _profit_spike_metric(
     others = [pat[k] for k in range(4) if k != idx]
     median_others = _median(others)
     prior_same_q = ((series["parent_profit_after_tax"].get("periods") or {}).get(_quarter_label(spike_q - 4)) or {}).get("value")
+    if prior_same_q is None:
+        return {**base, "reason": "SAME_QUARTER_PRIOR_YEAR_PAT_UNAVAILABLE"}
     vs_median = median_others <= 0 or pat[idx] >= thresholds["profit_spike_quarter_to_median_min_ratio"] * median_others
-    vs_prior = (prior_same_q is None or prior_same_q <= 0
+    vs_prior = (prior_same_q <= 0
                 or pat[idx] >= thresholds["profit_spike_quarter_yoy_min_ratio"] * prior_same_q)
     revenue_ratio = None
     if all(v is not None for v in rev):

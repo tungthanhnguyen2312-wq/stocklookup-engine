@@ -139,11 +139,13 @@ def test_old_config_without_spike_thresholds_keeps_defaults(tmp_path):
     assert loaded["thresholds"]["profit_spike_quarter_to_median_min_ratio"] == 2.0
 
 
-PIN = {"rows_sha256": "r" * 64}
+PIN = {"rows_sha256": "a" * 64}
 
 
 def _index_and_trends():
-    pe = {**l1_base._method(3.34), "screen_eligible": True, "screen_ineligible_reasons": []}
+    pe = {**l1_base._method(3.34), "screen_eligible": True, "screen_ineligible_reasons": [],
+          "calculation_basis": "current_market_cap / retained_TTM_parent_profit",
+          "earnings_attribution": "PARENT_ATTRIBUTABLE", "statement_scope": "consolidated"}
     roe = {**l1_base._method(0.22), "screen_eligible": True, "screen_ineligible_reasons": []}
     pb = {**l1_base._method(0.74), "screen_eligible": True, "screen_ineligible_reasons": []}
     index = {"contract_version": lvi.CONTRACT_VERSION, "session": "2026-12-10", "status": "AVAILABLE",
@@ -153,7 +155,7 @@ def _index_and_trends():
     spike = {"max_quarter": "2026-Q1", "value": 0.47, "parent_pat_ttm": 1232.9, "parent_pat_ttm_normalized": 858.1}
     trends = {"status": "AVAILABLE", "session": "2026-12-10", "artifact_identity": "vowner_fundamental_trends/v1:x",
               "source": {"vietstock_owner_snapshot": PIN},
-              "rows": [{"ticker": "PAN", "latest_period": "2026-Q3", "warning_checks": {
+              "rows": [{"ticker": "PAN", "latest_period": "2026-Q3", "statement_scope": "consolidated", "warning_checks": {
                   "NON_RECURRING_RESEARCH_LEAD": {"status": "TRIGGERED", "detected_profit_spike": spike},
                   "EARNINGS_NOT_BACKED_BY_CASH": {"status": "TRIGGERED", "reason": "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER"}}},
                   {"ticker": "GOOD", "latest_period": "2026-Q3", "warning_checks": {
@@ -214,3 +216,81 @@ def test_value_trap_review_preset_still_sees_earnings_quality_gated_values():
     with pytest.raises(ValueError):
         vrs._validate_criterion({"metric": "trends.roe_ttm", "op": ">", "threshold": 0,
                                  "allow_earnings_quality_observe_only": True}, preset_id="X", idx=0)
+
+
+@pytest.mark.parametrize("pin", [None, {}, {"rows_sha256": ""}, {"rows_sha256": "x" * 64}, {"rows_sha256": []}])
+def test_equal_missing_or_invalid_pins_never_authorize_overlay(pin):
+    index, trends = _index_and_trends()
+    index["source"] = trends["source"] = {"vietstock_owner_snapshot": pin}
+    out = lvi.apply_earnings_quality(index, trends)
+    assert out["earnings_quality_overlay"]["status"] == "UNAVAILABLE"
+    assert out["rows"][0]["metrics"]["pe_ttm"]["screen_eligible"] is True
+
+
+@pytest.mark.parametrize("trends", [None, [], ["corrupt"], True, "corrupt"])
+def test_malformed_trends_degrade_with_valid_index_identity(trends):
+    index, _ = _index_and_trends()
+    out = lvi.apply_earnings_quality(index, trends)
+    assert out["earnings_quality_overlay"]["reason"] == "VOWNER_TRENDS_UNAVAILABLE"
+    assert out["artifact_identity"] == lvi._identity(copy.deepcopy(out))["artifact_identity"]
+
+
+@pytest.mark.parametrize("window", [None, "", "2026", "unknown"])
+def test_equal_missing_or_nonquarter_windows_do_not_gate_or_increment_flags(window):
+    index, trends = _index_and_trends()
+    for cell in index["rows"][0]["metrics"].values():
+        cell["reporting_period"] = window
+    trends["rows"][0]["latest_period"] = window
+    out = lvi.apply_earnings_quality(index, trends)
+    assert out["rows"][0]["metrics"]["pe_ttm"]["screen_eligible"] is True
+    assert out["earnings_quality_overlay"]["spike_flagged"] == out["earnings_quality_overlay"]["cash_flagged"] == 0
+    assert "earnings_quality" not in out["rows"][0]
+
+
+@pytest.mark.parametrize("changed", [{"provider": "VCI"}, {"provider": None}, {"earnings_attribution": "TOTAL_INCLUDING_NCI"},
+                                     {"calculation_basis": "market_cap / total_pat"}, {"statement_scope": "standalone"},
+                                     {"statement_scope": None}])
+def test_normalized_pe_requires_same_provider_parent_basis_and_statement_scope(changed):
+    index, trends = _index_and_trends()
+    index["rows"][0]["metrics"]["pe_ttm"].update(changed)
+    out = lvi.apply_earnings_quality(index, trends)
+    pe = out["rows"][0]["metrics"]["pe_ttm"]
+    assert pe["screen_eligible"] is False  # both existing quality gates remain active
+    assert "normalized_value" not in pe
+
+
+def test_overlay_repetition_is_idempotent_and_preserves_normalized_basis_metadata():
+    index, trends = _index_and_trends()
+    first = lvi.apply_earnings_quality(index, trends)
+    assert lvi.apply_earnings_quality(first, trends) == first
+    method = l1_base._method(4, earnings_attribution="PARENT_ATTRIBUTABLE", statement_scope="consolidated")
+    cell = lvi._cell("P/E_TTM", method)
+    assert cell["earnings_attribution"] == "PARENT_ATTRIBUTABLE" and cell["statement_scope"] == "consolidated"
+
+
+def test_missing_prior_year_seasonality_is_insufficient_not_spike():
+    out = vft._profit_spike_metric(_series([300, 100, 110, 120], [1000, 900, 950, 980]), LATEST, vft._DEFAULT_THRESHOLDS)
+    assert out["status"] == "INSUFFICIENT_HISTORY" and out["spike_detected"] is False
+    assert out["reason"] == "SAME_QUARTER_PRIOR_YEAR_PAT_UNAVAILABLE"
+
+
+@pytest.mark.parametrize("rows", [None, 7, "corrupt", {}])
+def test_malformed_trend_rows_fail_soft(rows):
+    index, trends = _index_and_trends()
+    trends["rows"] = rows
+    out = lvi.apply_earnings_quality(index, trends)
+    assert out["earnings_quality_overlay"]["reason"] == "VOWNER_TRENDS_ROWS_INVALID"
+    assert out["rows"][0]["metrics"]["pe_ttm"]["screen_eligible"] is True
+
+
+def test_private_surface_overlay_exception_recomputes_written_identity(tmp_path, monkeypatch):
+    import test_private_owner_surface as base
+    runtime, web, output, op_dir = base._make_runtime_fixture(tmp_path)
+    def fail(*args, **kwargs):
+        raise RuntimeError("synthetic overlay failure")
+    monkeypatch.setattr(lvi, "apply_earnings_quality", fail)
+    base._materialize(session=base.SESSION, runtime_root=runtime, web_dir=web, output_dir=output,
+                      operation_dir=op_dir, ensure_runtime=False, run_dashboard_tools=False)
+    written = json.loads((output / "data/local_valuation_index.json").read_text(encoding="utf-8"))
+    assert written["earnings_quality_overlay"]["status"] == "UNAVAILABLE"
+    assert written["artifact_identity"] == lvi._identity(copy.deepcopy(written))["artifact_identity"]
