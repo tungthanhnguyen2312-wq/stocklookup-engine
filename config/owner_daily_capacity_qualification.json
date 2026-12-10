@@ -1349,14 +1349,16 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "303dd3bc464941c56f3823bb2f815618a681e7aa514a0627591f031aa14a6a88",
+    "stocklookup_core/decision/private_owner_surface.py": "a54ec73669eca24b08f9b2c6dba4a35c6fbc472db6bdb920aa09009d8b7c19f4",
     "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
     "stocklookup_core/decision/private_local_valuation_index.py": "fd5842ce7e54c90110e76bc695dba450a2fa96cc799ba495c0b1f8def1f693ed",
     "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
-    "tools/refresh_vietstock_owner_snapshot.py": "f79f84089bce1f5cbaf6fe16497fdcc068382cc10d16924ee91f28fa3909c324"
+    "tools/refresh_vietstock_owner_snapshot.py": "f79f84089bce1f5cbaf6fe16497fdcc068382cc10d16924ee91f28fa3909c324",
+    "config/vowner_fundamental_trends_config.json": "2c18ddba780612c856c375926b76c3e6e3be0c6a175aa368810ee988b5123ca4",
+    "stocklookup_core/decision/vowner_fundamental_trends.py": "292b4653f0695d442f1aa9cec5af5c085014cf147f205d6086745fff56f8fc3d"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -4002,5 +4004,33 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Decouples mutable V-OWNER financial data snapshot selection from Git-tracked source pins: executable code and calculation/rights contracts remain source-pinned, while active data snapshot selection resolves an atomic ACTIVE_SNAPSHOT.json pointer (with previous_snapshot preservation for rollback) under retained-evidence/operations-review/vietstock-owner-research-v1/ and falls back to the tracked seed pin only when ACTIVE_SNAPSHOT.json is absent. Enforces proportional V-OWNER input/snapshot resource limits (250 files, 10 MiB/file, 64 MiB uncompressed/file, 128 MiB total XLSX, 600 MiB observations / 600k rows, 8 MiB facts / 10k facts, 5k usable facts, 200 tickers) at refresh and runtime load. No PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "l4_vowner_fundamental_trends_corrective": {
+    "base_commit": "4b39768b5b0024799087c9bae02e616f20d3c744",
+    "predecessor_corrective": "l3_vowner_data_refresh_corrective",
+    "predecessor_receipt_sha256_lf": "81a00d6d8ba1e8fe7188b4091670942fa83b1bf1df68864398e86430c9bb2345",
+    "scope": "VOWNER_MULTI_PERIOD_FUNDAMENTAL_TRENDS_AND_VALUE_TRAP_WARNINGS_LOCAL_ONLY",
+    "changed_source_paths": [
+      "stocklookup_core/decision/private_owner_surface.py"
+    ],
+    "added_source_paths": [
+      "config/vowner_fundamental_trends_config.json",
+      "stocklookup_core/decision/vowner_fundamental_trends.py"
+    ],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/decision/private_owner_surface.py": "303dd3bc464941c56f3823bb2f815618a681e7aa514a0627591f031aa14a6a88"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/decision/private_owner_surface.py": "a54ec73669eca24b08f9b2c6dba4a35c6fbc472db6bdb920aa09009d8b7c19f4"
+    },
+    "added_source_sha256_lf": {
+      "config/vowner_fundamental_trends_config.json": "2c18ddba780612c856c375926b76c3e6e3be0c6a175aa368810ee988b5123ca4",
+      "stocklookup_core/decision/vowner_fundamental_trends.py": "292b4653f0695d442f1aa9cec5af5c085014cf147f205d6086745fff56f8fc3d"
+    },
+    "source_archive": "tests/fixtures/l4_vowner_fundamental_trends_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Adds LOCAL-only V-OWNER multi-period fundamental trends and deterministic value-trap warnings inside the existing private Owner surface build (data/vowner_fundamental_trends.json/.js and private Explore view table next to L1). Strictly honors the session-frozen V-OWNER snapshot pin when present, enforces LOCAL rights fail-closed with PUBLIC_DASHBOARD DENY, reuses existing entity-class and R3b/YTD bridge rules, and streams observations.jsonl in one bounded pass. No new Daily stage, no new pipeline, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
   }
 }
