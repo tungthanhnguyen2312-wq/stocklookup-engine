@@ -761,9 +761,33 @@ SCREEN_SNAPSHOT_RUNTIME_STALE_FALLBACK = "RUNTIME_SCREEN_SNAPSHOT_STALE_FALLBACK
 
 
 def _snapshot_rows_session(rows: list[dict[str, Any]]) -> str | None:
-    dates = [str(row.get("date") or row.get("latest_price_date") or "") for row in rows]
-    dates = [value for value in dates if value]
-    return max(dates) if dates else None
+    dates = {_snapshot_row_date(row) for row in rows if _snapshot_row_priced(row)}
+    return next(iter(dates)) if len(dates) == 1 and "" not in dates else None
+
+
+def _snapshot_row_date(row: Mapping[str, Any]) -> str:
+    from datetime import date
+    value = str(row.get("date") or "").strip() or str(row.get("latest_price_date") or "").strip()
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError:
+        return ""
+
+
+def _snapshot_row_priced(row: Mapping[str, Any]) -> bool:
+    import math
+    try:
+        return math.isfinite(float(row.get("close")))
+    except (ValueError, TypeError, OverflowError):
+        return False
+
+
+def _snapshot_rows_identity(session: str, rows: list[dict[str, Any]]) -> str:
+    # Identical CSV rows carry identical provenance across pre/post-runtime joins.
+    normalized = sorted(({str(k): str(v) for k, v in row.items()} for row in rows),
+                        key=lambda row: row.get("ticker", ""))
+    payload = json.dumps({"session": session, "rows": normalized}, sort_keys=True, separators=(",", ":"))
+    return "canonical_screen_snapshot:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def resolve_current_screen_snapshot_rows(
@@ -785,38 +809,52 @@ def resolve_current_screen_snapshot_rows(
     """
     runtime_rows: list[dict[str, Any]] = []
     if Path(snapshot_path).is_file():
-        runtime_rows = screener_master_projection.load_screen_snapshot_rows(Path(snapshot_path))
+        try:
+            runtime_rows = screener_master_projection.load_screen_snapshot_rows(Path(snapshot_path))
+        except (OSError, ValueError):
+            runtime_rows = []
     runtime_session = _snapshot_rows_session(runtime_rows) if runtime_rows else None
-    runtime_identity = f"canonical_screen_snapshot:{Path(snapshot_path).name}"
-    if runtime_rows and runtime_session == session:
+    runtime_identity = _snapshot_rows_identity(session, runtime_rows)
+    if runtime_rows and runtime_session == session and not any(_snapshot_row_date(row) > session for row in runtime_rows):
         return runtime_rows, runtime_identity, {"status": SCREEN_SNAPSHOT_RUNTIME_CURRENT, "snapshot_session": runtime_session}
     try:
         import canonical_dashboard_runtime_release as runtime_release
         from stocklookup_core.evidence.session_registry import load_registry
 
-        entry = ((load_registry(root).get("sessions") or {}).get(session) or {}).get("descriptive") or {}
+        entries = ((load_registry(root).get("sessions") or {}).get(session) or {})
+        entry = entries.get("descriptive") or {}
         descriptive, tactical, official = (registry_inputs.get(name) for name in ("descriptive", "tactical", "official_universe"))
         if not isinstance(entry.get("path"), str) or not all(isinstance(value, Mapping) for value in (descriptive, tactical, official)):
             raise ValueError("EXACT_SESSION_SNAPSHOT_INPUTS_UNAVAILABLE")
-        if descriptive.get("artifact_identity") != entry.get("artifact_identity") or descriptive.get("session") != session:
-            raise ValueError("EXACT_SESSION_SNAPSHOT_DESCRIPTIVE_BINDING_MISMATCH")
+        for name, source in (("descriptive", descriptive), ("tactical", tactical), ("official_universe", official)):
+            expected = (entries.get(name) or {}).get("artifact_identity")
+            if not expected or source.get("artifact_identity") != expected or (
+                    name != "official_universe" and source.get("session") != session):
+                raise ValueError(f"EXACT_SESSION_SNAPSHOT_{name.upper()}_BINDING_MISMATCH")
         exact = runtime_release.resolve_exact_session_observations(root, session, Path(root) / entry["path"])
+        if not exact.get("snapshot_identity"):
+            raise ValueError("EXACT_SESSION_SNAPSHOT_IDENTITY_MISSING")
         rows, live_rows = runtime_release.exact_session_snapshot_rows(
             session, descriptive=descriptive, tactical=tactical, official_universe=official, exact_snapshot=exact,
         )
         if not live_rows:
             raise ValueError("NO_EXACT_SESSION_RUNTIME_ROWS")
-        return (runtime_release.exact_session_snapshot_csv_rows(rows),
-                f"canonical_exact_session_snapshot:{exact.get('snapshot_identity')}",
+        csv_rows = runtime_release.exact_session_snapshot_csv_rows(rows)
+        return (csv_rows, _snapshot_rows_identity(session, csv_rows),
                 {"status": SCREEN_SNAPSHOT_EXACT_SESSION_RETAINED, "snapshot_session": session,
                  "previous_runtime_snapshot_session": runtime_session})
     except Exception as exc:  # noqa: BLE001 - fail-soft: stale rows stay explicitly labelled
+        # A later runtime snapshot is never an historical replay fallback. Undated
+        # priced rows also lack the temporal proof required for this use.
+        runtime_rows = [row for row in runtime_rows if (
+            _snapshot_row_date(row) and _snapshot_row_date(row) <= session
+        ) or (not _snapshot_row_priced(row) and not _snapshot_row_date(row))]
         if not runtime_rows:
-            raise
+            raise ValueError("NO_TEMPORALLY_ELIGIBLE_SCREEN_SNAPSHOT") from exc
         print(f"[current-product-projections] WARNING screener price snapshot lags session {session}: "
               f"runtime screen_snapshot.csv prices {runtime_session}; exact-session rebuild unavailable "
               f"({type(exc).__name__}: {exc})", flush=True)
-        return runtime_rows, runtime_identity, {
+        return runtime_rows, _snapshot_rows_identity(session, runtime_rows), {
             "status": SCREEN_SNAPSHOT_RUNTIME_STALE_FALLBACK, "snapshot_session": runtime_session,
             "reason": f"{type(exc).__name__}:{exc}",
         }
@@ -923,16 +961,23 @@ def materialize_and_write_current_product_projections(
             workspace = current_product_projection(workspace, current_corporate_knowledge_overlay)
         snapshot_root = Path(runtime_root_override) if runtime_root_override is not None else runtime_root(root)
         snapshot_path = snapshot_root / "screen_snapshot.csv"
-        snapshot_rows, snapshot_identity, snapshot_resolution = resolve_current_screen_snapshot_rows(
-            root=root, session=session, snapshot_path=snapshot_path, registry_inputs=registry_inputs,
-        )
-        screener_master = materialize_current_screener_master_projection(
-            session=session, root=root, snapshot_path=snapshot_path, workspace=workspace,
-            registry_inputs=registry_inputs, supplementary=supplementary, requested_at=requested_at,
-            current_research_scope=current_research_scope,
-            snapshot_rows=snapshot_rows, snapshot_identity=snapshot_identity,
-        )
-        del snapshot_rows
+        snapshot_rows = None
+        try:
+            snapshot_rows, snapshot_identity, snapshot_resolution = resolve_current_screen_snapshot_rows(
+                root=root, session=session, snapshot_path=snapshot_path, registry_inputs=registry_inputs,
+            )
+            screener_master = materialize_current_screener_master_projection(
+                session=session, root=root, snapshot_path=snapshot_path, workspace=workspace,
+                registry_inputs=registry_inputs, supplementary=supplementary, requested_at=requested_at,
+                current_research_scope=current_research_scope,
+                snapshot_rows=snapshot_rows, snapshot_identity=snapshot_identity,
+            )
+            del snapshot_rows
+        except Exception as exc:  # noqa: BLE001 - preserve the independently built Workspace
+            screener_master = None
+            snapshot_resolution = {"status": "SKIPPED", "reason_code": type(exc).__name__, "detail": str(exc)}
+        finally:
+            snapshot_rows = None
     except Exception as exc:  # noqa: BLE001 - this step must never block core Daily
         return {
             "status": "SKIPPED",
@@ -959,8 +1004,9 @@ def materialize_and_write_current_product_projections(
     screener_json_path = operation_dir / SCREENER_MASTER_JSON_FILENAME
     screener_js_path = operation_dir / SCREENER_MASTER_JS_FILENAME
     _write_workspace_json(workspace_path, workspace)
-    atomic_write_json(screener_json_path, screener_master)
-    atomic_write_file(screener_js_path, screener_master_projection.js_fallback(screener_master), encoding="utf-8", newline="\n")
+    if screener_master is not None:
+        atomic_write_json(screener_json_path, screener_master)
+        atomic_write_file(screener_js_path, screener_master_projection.js_fallback(screener_master), encoding="utf-8", newline="\n")
 
     # Presentation-only Home summary, derived purely from the Screener Master Projection
     # just written above -- a small aggregate re-derivation, no new analytical authority
@@ -971,6 +1017,8 @@ def materialize_and_write_current_product_projections(
     # of the whole current-product-projections step.
     home_summary_status: dict[str, Any]
     try:
+        if screener_master is None:
+            raise ValueError("CURRENT_SCREENER_UNAVAILABLE")
         home_summary = dashboard_home_summary.build_home_summary(screener_master, requested_at=requested_at)
         try:
             from stocklookup_core.decision.workspace_public_read_model import build_public_read_model
@@ -1023,7 +1071,7 @@ def materialize_and_write_current_product_projections(
         "denominator": screener_master.get("denominator"),
         "price_freshness": screener_master.get("price_freshness"),
         "screen_snapshot_resolution": snapshot_resolution,
-    }
+    } if screener_master is not None else snapshot_resolution
     del workspace, screener_master
     gc.collect()
 
@@ -1104,6 +1152,8 @@ def materialize_and_write_current_product_projections(
         unavailable_optional_axes.append("thesis_cases")
     if home_summary_status.get("status") != "MATERIALIZED":
         unavailable_optional_axes.append("dashboard_home_summary")
+    if screener_summary_meta.get("status") == "SKIPPED":
+        unavailable_optional_axes.append("screener_master_projection")
 
     return {
         "status": "MATERIALIZED",
