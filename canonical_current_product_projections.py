@@ -755,6 +755,73 @@ def materialize_current_investment_decision_workspace(
     }
 
 
+SCREEN_SNAPSHOT_RUNTIME_CURRENT = "RUNTIME_SCREEN_SNAPSHOT_PRICES_SESSION"
+SCREEN_SNAPSHOT_EXACT_SESSION_RETAINED = "EXACT_SESSION_RETAINED_INPUTS"
+SCREEN_SNAPSHOT_RUNTIME_STALE_FALLBACK = "RUNTIME_SCREEN_SNAPSHOT_STALE_FALLBACK"
+
+
+def _snapshot_rows_session(rows: list[dict[str, Any]]) -> str | None:
+    dates = [str(row.get("date") or row.get("latest_price_date") or "") for row in rows]
+    dates = [value for value in dates if value]
+    return max(dates) if dates else None
+
+
+def resolve_current_screen_snapshot_rows(
+    *, root: Path, session: str, snapshot_path: Path, registry_inputs: Mapping[str, Any],
+) -> tuple[list[dict[str, Any]], str, dict[str, Any]]:
+    """Screen-snapshot rows that price ``session`` (L9 one-session-lag corrective).
+
+    Daily Producer runs before the runtime release writes this session's
+    ``screen_snapshot.csv``, so the runtime file still holds the previous session and the
+    sealed Screener used to show the D-1 close for every ticker.  Order:
+
+    1. the runtime file, when it already prices ``session`` (post-handoff re-join, replays);
+    2. the same derivation the runtime release uses
+       (``canonical_dashboard_runtime_release.exact_session_snapshot_rows``) over this
+       session's registry inputs and a bounded read of the exact-session snapshot --
+       byte-identical to the CSV the release writes moments later;
+    3. the stale runtime file (fail-soft): rows keep their own dates, so cards are marked
+       ``STALE_BUT_RESEARCH_USABLE`` and ``price_freshness`` reports the lag.
+    """
+    runtime_rows: list[dict[str, Any]] = []
+    if Path(snapshot_path).is_file():
+        runtime_rows = screener_master_projection.load_screen_snapshot_rows(Path(snapshot_path))
+    runtime_session = _snapshot_rows_session(runtime_rows) if runtime_rows else None
+    runtime_identity = f"canonical_screen_snapshot:{Path(snapshot_path).name}"
+    if runtime_rows and runtime_session == session:
+        return runtime_rows, runtime_identity, {"status": SCREEN_SNAPSHOT_RUNTIME_CURRENT, "snapshot_session": runtime_session}
+    try:
+        import canonical_dashboard_runtime_release as runtime_release
+        from stocklookup_core.evidence.session_registry import load_registry
+
+        entry = ((load_registry(root).get("sessions") or {}).get(session) or {}).get("descriptive") or {}
+        descriptive, tactical, official = (registry_inputs.get(name) for name in ("descriptive", "tactical", "official_universe"))
+        if not isinstance(entry.get("path"), str) or not all(isinstance(value, Mapping) for value in (descriptive, tactical, official)):
+            raise ValueError("EXACT_SESSION_SNAPSHOT_INPUTS_UNAVAILABLE")
+        if descriptive.get("artifact_identity") != entry.get("artifact_identity") or descriptive.get("session") != session:
+            raise ValueError("EXACT_SESSION_SNAPSHOT_DESCRIPTIVE_BINDING_MISMATCH")
+        exact = runtime_release.resolve_exact_session_observations(root, session, Path(root) / entry["path"])
+        rows, live_rows = runtime_release.exact_session_snapshot_rows(
+            session, descriptive=descriptive, tactical=tactical, official_universe=official, exact_snapshot=exact,
+        )
+        if not live_rows:
+            raise ValueError("NO_EXACT_SESSION_RUNTIME_ROWS")
+        return (runtime_release.exact_session_snapshot_csv_rows(rows),
+                f"canonical_exact_session_snapshot:{exact.get('snapshot_identity')}",
+                {"status": SCREEN_SNAPSHOT_EXACT_SESSION_RETAINED, "snapshot_session": session,
+                 "previous_runtime_snapshot_session": runtime_session})
+    except Exception as exc:  # noqa: BLE001 - fail-soft: stale rows stay explicitly labelled
+        if not runtime_rows:
+            raise
+        print(f"[current-product-projections] WARNING screener price snapshot lags session {session}: "
+              f"runtime screen_snapshot.csv prices {runtime_session}; exact-session rebuild unavailable "
+              f"({type(exc).__name__}: {exc})", flush=True)
+        return runtime_rows, runtime_identity, {
+            "status": SCREEN_SNAPSHOT_RUNTIME_STALE_FALLBACK, "snapshot_session": runtime_session,
+            "reason": f"{type(exc).__name__}:{exc}",
+        }
+
+
 def materialize_current_screener_master_projection(
     *,
     session: str,
@@ -765,13 +832,18 @@ def materialize_current_screener_master_projection(
     supplementary: Mapping[str, Any],
     requested_at: str,
     current_research_scope: Mapping[str, Any] | None = None,
+    snapshot_rows: list[dict[str, Any]] | None = None,
+    snapshot_identity: str | None = None,
 ) -> dict[str, Any]:
     """Build the current-session Screener Master Projection from the canonical exact-session
     screen snapshot plus the current Workspace just materialized. ``as_of_session`` is always
-    passed explicitly (never derived from the snapshot's own rows), so a snapshot-derivation
-    disagreement fails closed inside ``screener_master_projection.build_projection`` rather
-    than silently adopting whichever session the snapshot happens to claim."""
-    snapshot_rows = screener_master_projection.load_screen_snapshot_rows(snapshot_path)
+    passed explicitly (never derived from the snapshot's own rows); a snapshot that does not
+    price that session is kept, but every such row is marked ``STALE_BUT_RESEARCH_USABLE`` and
+    the artifact's top-level ``price_freshness`` reports the lag (L9 freshness assertion).
+    ``snapshot_rows`` (from :func:`resolve_current_screen_snapshot_rows`) overrides the file."""
+    if snapshot_rows is None:
+        snapshot_rows = screener_master_projection.load_screen_snapshot_rows(snapshot_path)
+        snapshot_identity = None
     industry_path = root / VCI_INDUSTRY_SNAPSHOT_RELATIVE
     industry_by_ticker = (
         screener_master_projection.load_vci_industry_labels(industry_path) if industry_path.is_file() else {}
@@ -780,7 +852,7 @@ def materialize_current_screener_master_projection(
         snapshot_rows=snapshot_rows,
         requested_at=requested_at,
         as_of_session=session,
-        snapshot_identity=f"canonical_screen_snapshot:{snapshot_path.name}",
+        snapshot_identity=snapshot_identity or f"canonical_screen_snapshot:{snapshot_path.name}",
         workspace=workspace,
         financial_v2=_financial_analysis_product_context(supplementary),
         industry_by_ticker=industry_by_ticker,
@@ -851,11 +923,16 @@ def materialize_and_write_current_product_projections(
             workspace = current_product_projection(workspace, current_corporate_knowledge_overlay)
         snapshot_root = Path(runtime_root_override) if runtime_root_override is not None else runtime_root(root)
         snapshot_path = snapshot_root / "screen_snapshot.csv"
+        snapshot_rows, snapshot_identity, snapshot_resolution = resolve_current_screen_snapshot_rows(
+            root=root, session=session, snapshot_path=snapshot_path, registry_inputs=registry_inputs,
+        )
         screener_master = materialize_current_screener_master_projection(
             session=session, root=root, snapshot_path=snapshot_path, workspace=workspace,
             registry_inputs=registry_inputs, supplementary=supplementary, requested_at=requested_at,
             current_research_scope=current_research_scope,
+            snapshot_rows=snapshot_rows, snapshot_identity=snapshot_identity,
         )
+        del snapshot_rows
     except Exception as exc:  # noqa: BLE001 - this step must never block core Daily
         return {
             "status": "SKIPPED",
@@ -944,6 +1021,8 @@ def materialize_and_write_current_product_projections(
         "as_of_session": screener_master.get("as_of_session"),
         "artifact_identity": screener_master.get("artifact_identity"),
         "denominator": screener_master.get("denominator"),
+        "price_freshness": screener_master.get("price_freshness"),
+        "screen_snapshot_resolution": snapshot_resolution,
     }
     del workspace, screener_master
     gc.collect()

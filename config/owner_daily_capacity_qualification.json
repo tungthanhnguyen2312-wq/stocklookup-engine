@@ -31,10 +31,10 @@
     "bounded_orchestration_pilot.py": "c2fddbc5ba290d154a9b5d0905b611fcf068911a4be7da1cc2f1dda26a90b0c9",
     "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
     "candle_scan.py": "98a5dff289e1a199fb7e3279d13d2e5684089da372ae5bea7103cd3ed8eb1844",
-    "canonical_current_product_projections.py": "8b3a002412898da37a513cb0abb282330862bac6d01b2587ef8878b2b0377572",
+    "canonical_current_product_projections.py": "e0d04c724707d7404bb95766ee8cf300a9ec4146685860732f61394ab1e25334",
     "canonical_daily_financial_v2_materialization.py": "915ad103f8529a3a7f731ef18c62094d8fdf017ed36fa6cc14043bda744fc120",
     "canonical_daily_operation.py": "c27cdf0cd3e35f7eaaa878154b814db397bac9f147b5ee04f3f0b522b10b7f59",
-    "canonical_dashboard_runtime_release.py": "f33b06a6b7365028ce7574d5f8db974c09955b8924994e3c42a67e58069b864d",
+    "canonical_dashboard_runtime_release.py": "358e3250138a196d5fad3e0b8961817a91a125a4da0911cc84e362b3c098f781",
     "canonical_fact_store.py": "786abad14d8cce997367322507549cae8c2a843ec86ed8c92e9d3fa2d5c17cf4",
     "canonical_financial_bundle_section.py": "5efebfd2f0a9a9c8c72cde263a1fc88b8aed703079584c03291bc504a91af93d",
     "canonical_financial_qualification_policy.py": "89a2ca58547aa7c3283a564199184eaeabbfa046b667d1e7e193c7a2324d0dd3",
@@ -729,7 +729,7 @@
     "stocklookup_core/decision/opportunity_ranking_pilot.py": "5d7f55acbc26a5fafe649729db81aaebe6c002a5c42a840eb7031e1f68fc716d",
     "stocklookup_core/decision/opportunity_snapshot.py": "f0240f72c723dd4228acc35705f51541f95d6d397a870f99219aff4513b9e5b8",
     "stocklookup_core/decision/post_handoff_presentation_attestation.py": "870fd3e2a88aa4ea79ecd6568d4884352686d3654c182006ccd419ac4175d2a9",
-    "stocklookup_core/decision/screener_master_projection.py": "6ddc74247a22e9760cf45a8d7c675dd4451b49f7f773f91595e5655a618d8577",
+    "stocklookup_core/decision/screener_master_projection.py": "80461c76f396e251c558179558190db0c0f4b5a9bd84dc92f65a6df764a52199",
     "stocklookup_core/decision/security_decision_context.py": "cb200d5e47e8e22d3ed183013d3250fd9f185aa992534912427ca662beb32981",
     "stocklookup_core/decision/shadow_security_recommendation.py": "0027b5fff177bf8918725b0845132f983df6d4cca3a1cad362d649203fdf6062",
     "stocklookup_core/decision/velocity_flow_price_presentation_projection.py": "77c7f29faac88c8cc55cb162638ee1cfa5d759fca4f72e250cec4fa5500a39de",
@@ -4062,5 +4062,33 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Adds LOCAL-only V-OWNER research screener (L5) inside the existing private Owner surface build (data/vowner_research_screen.json/.js and private Explore view mount next to L4). Joins the already-built in-memory L1 local_valuation_index and L4 vowner_fundamental_trends payloads without recomputing valuation or trends and without re-reading snapshots; requires both AVAILABLE with identical session and V-OWNER snapshot identity; evaluates Owner-editable deterministic filter presets (no score, no composite rank, no buy/sell); degrades fail-soft to UNAVAILABLE while keeping the private surface READY; enforces LOCAL rights fail-closed with PUBLIC_DASHBOARD DENY. No new Daily stage, no new pipeline, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "l9_price_freshness_corrective": {
+    "base_commit": "bb11d479",
+    "predecessor_corrective": "l5_vowner_research_screen_corrective",
+    "predecessor_receipt_sha256_lf": "99becd3eccbd1034f1c78325c83082a1d64fb94fc89019ecd29bbff1f6bab85d",
+    "scope": "SCREENER_EXACT_SESSION_PRICE_AND_VISIBLE_PRICE_FRESHNESS_ASSERTION",
+    "changed_source_paths": [
+      "canonical_current_product_projections.py",
+      "canonical_dashboard_runtime_release.py",
+      "stocklookup_core/decision/screener_master_projection.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "canonical_current_product_projections.py": "8b3a002412898da37a513cb0abb282330862bac6d01b2587ef8878b2b0377572",
+      "canonical_dashboard_runtime_release.py": "f33b06a6b7365028ce7574d5f8db974c09955b8924994e3c42a67e58069b864d",
+      "stocklookup_core/decision/screener_master_projection.py": "6ddc74247a22e9760cf45a8d7c675dd4451b49f7f773f91595e5655a618d8577"
+    },
+    "active_source_sha256_lf": {
+      "canonical_current_product_projections.py": "e0d04c724707d7404bb95766ee8cf300a9ec4146685860732f61394ab1e25334",
+      "canonical_dashboard_runtime_release.py": "358e3250138a196d5fad3e0b8961817a91a125a4da0911cc84e362b3c098f781",
+      "stocklookup_core/decision/screener_master_projection.py": "80461c76f396e251c558179558190db0c0f4b5a9bd84dc92f65a6df764a52199"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/l9_price_freshness_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Daily Producer's sealed Screener now prices the session being produced: when the runtime screen_snapshot.csv still holds the previous release, the rows are rebuilt with the runtime release's own (now shared) exact_session_snapshot_rows derivation from this session's already-loaded registry inputs plus a bounded record-by-record read of the retained P3F9B exact-session snapshot (~3 s, a few MB; never a whole-file load), byte-identical to the CSV the release writes later. Fail-soft: any failure keeps the stale rows, prints a WARNING and the new top-level price_freshness block reports SNAPSHOT_SESSION_LAG. Runtime release output unchanged (pure refactor). No new Daily stage, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
   }
 }

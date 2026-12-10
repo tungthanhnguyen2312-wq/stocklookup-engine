@@ -599,6 +599,43 @@ def _count_naked_required_null(cards: Mapping[str, Mapping[str, Any]]) -> int:
     return count
 
 
+PRICE_FRESHNESS_CURRENT = "CURRENT"
+PRICE_FRESHNESS_SNAPSHOT_SESSION_LAG = "SNAPSHOT_SESSION_LAG"
+PRICE_FRESHNESS_NO_PRICED_ROWS = "NO_PRICED_ROWS"
+
+
+def price_freshness_assertion(
+    cards: Mapping[str, Mapping[str, Any]], *, session: str, snapshot_rows: Sequence[Mapping[str, Any]],
+) -> dict[str, Any]:
+    """Visible, fail-soft freshness assertion over the priced cards (L9).
+
+    A screen snapshot that does not price ``session`` used to flow into Screener with only a
+    per-card ``STALE_BUT_RESEARCH_USABLE`` token while the artifact claimed ``as_of_session``.
+    This block states, at the top level, which session the prices belong to and how many
+    priced cards are not of the session; it never blocks or rewrites a price.
+    """
+    priced = [card["price"] for card in cards.values() if card["price"]["status"] == PRICE_AVAILABLE]
+    current = sum(price.get("freshness") == CURRENT for price in priced)
+    dates = [_text(row.get("date") or row.get("latest_price_date")) for row in snapshot_rows]
+    snapshot_session = max((item for item in dates if item), default=None)
+    if not priced:
+        status = PRICE_FRESHNESS_NO_PRICED_ROWS
+    elif current == len(priced):
+        status = PRICE_FRESHNESS_CURRENT
+    else:
+        status = PRICE_FRESHNESS_SNAPSHOT_SESSION_LAG
+    return {
+        "status": status,
+        "as_of_session": session,
+        "snapshot_price_session": snapshot_session,
+        "priced_count": len(priced),
+        "priced_current_session_count": current,
+        "priced_not_current_session_count": len(priced) - current,
+        "reason": None if status == PRICE_FRESHNESS_CURRENT else (
+            f"SCREEN_SNAPSHOT_PRICES_{snapshot_session}_NOT_{session}" if priced else "NO_PRICE_IN_SCREEN_SNAPSHOT"),
+    }
+
+
 def build_ticker_card(
     *,
     ticker: str,
@@ -786,6 +823,7 @@ def build_projection(
 
     priced = sum(card["price"]["status"] == PRICE_AVAILABLE for card in cards.values())
     unpriced = len(cards) - priced
+    price_freshness = price_freshness_assertion(cards, session=session, snapshot_rows=snapshot_rows)
     sector_available = sum(card["sector"]["status"] == SECTOR_AVAILABLE for card in cards.values())
     sector_unknown = len(cards) - sector_available
     hnx_listed = sum(card["listing_exchange"] == "HNX_LISTED" for card in cards.values())
@@ -876,6 +914,7 @@ def build_projection(
             "tactical_entry_state_distribution": dict(sorted(Counter(card["tactical"]["entry_state"] or "NONE" for card in cards.values()).items())),
         },
         "official_scope_coverage": official_scope_coverage,
+        "price_freshness": price_freshness,
         "decision_authority": {
             "primary_action_decision_field": "decision.research_action_posture",
             "primary_action_decision_source": (workspace.get("source_artifacts") or {}).get("integrated_investment_decision_product") if isinstance(workspace, Mapping) else None,
