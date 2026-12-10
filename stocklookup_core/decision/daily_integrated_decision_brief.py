@@ -34,6 +34,7 @@ from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
 import stocklookup_core.decision.integrated_investment_decision_product as integrated_decision_module
 import integrated_decision_prospective_feedback as feedback_bridge
 import owner_research_focus
+import stocklookup_core.tactical.structure_base_setup_watch as structure_setup_module
 
 CONTRACT_VERSION = "daily_integrated_decision_brief/v1"
 SCHEMA_VERSION = "1.0.0"
@@ -629,8 +630,12 @@ def build_artifact(
     opportunity_prioritization_current: Mapping[str, Any] | None = None,
     feedback_status: Mapping[str, Any] | None = None,
     financial_analysis_product_current: Mapping[str, Any] | None = None,
+    structure_base_setups: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Build one daily_integrated_decision_brief/v1 artifact. Pure join; recomputes nothing."""
+    """Build one daily_integrated_decision_brief/v1 artifact. Pure join; recomputes nothing.
+
+    ``structure_base_setups`` (L8) is an optional, additive, capped review list from
+    ``structure_base_setup_watch``; omitted when not supplied so existing callers keep their bytes."""
     if integrated_decision_current.get("session") != session:
         raise ValueError(f"INTEGRATED_DECISION_SESSION_MISMATCH:expected={session}:observed={integrated_decision_current.get('session')}")
     if next_session_brief.get("current_session") != session:
@@ -647,6 +652,8 @@ def build_artifact(
         sector_transition=next_session_brief.get("sector_transition"), watchlist_tickers=watchlist_tickers,
     )
     opportunity_sets = build_opportunity_sets(current_records, opportunity_prioritization_current)
+    if structure_base_setups is not None:
+        opportunity_sets["structure_base_setups"] = dict(structure_base_setups)
     watchlist = build_watchlist(
         current_records=current_records, tactical_raw_records=tactical_current, sector_leadership=sector_leadership_current,
         posture_transition=next_session_brief.get("posture_transition"),
@@ -711,12 +718,12 @@ def build_artifact(
 _IID_CONTRACT = "integrated_investment_decision_product/v1"
 
 
-def _load_json(path: Path, *, record_tickers=None) -> Mapping[str, Any] | None:
+def _load_json(path: Path, *, record_tickers=None, record_sink=None) -> Mapping[str, Any] | None:
     if not path.is_file():
         return None
-    if record_tickers is not None or path.stat().st_size > 8 * 1024 * 1024:
+    if record_tickers is not None or record_sink is not None or path.stat().st_size > 8 * 1024 * 1024:
         from stocklookup_core.evidence.record_artifact_loading import load_record_artifact
-        return load_record_artifact(path, record_tickers=record_tickers)
+        return load_record_artifact(path, record_tickers=record_tickers, record_sink=record_sink)
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -771,7 +778,17 @@ def build_from_session(*, root: Path, session: str, next_session_brief: Mapping[
     # for syntax refusal, retaining only consumed rows beside the resident IID.
     financial_analysis_product_current = _load_json(
         paths["financial_analysis_product"], record_tickers=watchlist_tickers)
-    p3f9b_snapshot = _load_json(paths["exact_session_snapshot"], record_tickers=watchlist_tickers)
+    # The same single decode also keeps a compact OHLCV tail per ticker for the L8 structure
+    # base setup watch (review visibility only; fail-soft so the brief never depends on it).
+    bars_by_ticker, bar_sink = structure_setup_module.collector()
+    p3f9b_snapshot = _load_json(paths["exact_session_snapshot"], record_tickers=watchlist_tickers, record_sink=bar_sink)
+    try:
+        structure_base_setups = structure_setup_module.build(
+            session=session, bars_by_ticker=bars_by_ticker, current_records=integrated_current.get("records") or {})
+    except (ArithmeticError, KeyError, TypeError, ValueError) as exc:
+        structure_base_setups = {"contract_version": structure_setup_module.CONTRACT_VERSION, "session": session,
+                                 "status": "UNAVAILABLE", "reason": type(exc).__name__, "setups": []}
+    del bars_by_ticker
     governed_chain = feedback_bridge.governed_session_chain(root, cohort_session=session)
     feedback_status = feedback_bridge.build_prospective_feedback_status(
         current_records=integrated_current.get("records") or {}, p3f9b_snapshot=p3f9b_snapshot,
@@ -783,4 +800,5 @@ def build_from_session(*, root: Path, session: str, next_session_brief: Mapping[
         descriptive_current=descriptive_current, sector_leadership_current=sector_leadership_current,
         tactical_current=tactical_current, opportunity_prioritization_current=opportunity_prioritization_current,
         feedback_status=feedback_status, financial_analysis_product_current=financial_analysis_product_current,
+        structure_base_setups=structure_base_setups,
     )
