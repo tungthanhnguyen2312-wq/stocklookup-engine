@@ -710,7 +710,7 @@
     "stocklookup_core/decision/current_research_decision_packet_product.py": "44cd022e0a87fd7d1bff806773d404f68e19220859ea957cc6c08a9db29d7d8b",
     "stocklookup_core/decision/current_research_risk_register.py": "1ddc7bb52b75eaf731fa944c3661c60a7ad23bb8c2effada48465808ae1476ed",
     "stocklookup_core/decision/current_thesis_case_context.py": "3e0f72f2d1b3da333e01061ac758eb59c4565f6ec8c5c09c27c1f86f3c1bfecf",
-    "stocklookup_core/decision/daily_integrated_decision_brief.py": "053f136502945c1033ffea7eb66144e0b69694ce0dc7c77880507a437f99251e",
+    "stocklookup_core/decision/daily_integrated_decision_brief.py": "8a19d81ef03781a3f3930ff4a6b51016fb239b6990283d2ab5d2b9a22ea8a6a1",
     "stocklookup_core/decision/daily_opportunity_decision_queue.py": "3fb18fe0dd537fc71635f10fd84059261312b745b96aaf2a4249b58d4f48a498",
     "stocklookup_core/decision/daily_session_shadow_recommendation.py": "5a06655726407d6e91aa59a659174016006c8848e2e552299f64d7c2d203e8bc",
     "stocklookup_core/decision/dashboard_home_summary.py": "78d207bedd576cd0b8a0426bada4aa73d230306c05f18248fc92dd498e747543",
@@ -860,7 +860,7 @@
     "stocklookup_core/evidence/qualified_price_storage_benchmark.py": "30d249d4e917f803110a31289623e77db781c0bf295ec28c400dbece78384c6a",
     "stocklookup_core/evidence/raw_pit_authority_matrix.py": "9378964fda5404e0fcc1f971bd64d35d1b55cef9d0a5ff9254cd25f4a06a7a1c",
     "stocklookup_core/evidence/real_official_corporate_action_factor_evidence.py": "2a26f148fbe995a4914f9ee2e333481a7ad333f0aef5cb5fa18105150799871d",
-    "stocklookup_core/evidence/record_artifact_loading.py": "6af1dd03e27c8197d44cf49afdd1ff19df2a366ef2da688c709759b8721f5574",
+    "stocklookup_core/evidence/record_artifact_loading.py": "2eeb9b88c69f6352ceb4526bb0d6fa50a39d23b87ff765d89af25f2c535719d2",
     "stocklookup_core/evidence/record_subtree_codec.py": "bbe237874a17cd642fb6aaffb8a9116895f4d88ec41ce2a598f520613df099ab",
     "stocklookup_core/evidence/research_output_fields.py": "24989b4036d13d543a0c6a00893d2639027e28895e44dd5033103352c0a7d315",
     "stocklookup_core/evidence/retained_evidence_quarantine.py": "ecf43bc232b4c496089555e4a0798d13604af5ae2570380bed58b6be00eb4bcf",
@@ -1360,7 +1360,8 @@
     "config/vowner_fundamental_trends_config.json": "2c18ddba780612c856c375926b76c3e6e3be0c6a175aa368810ee988b5123ca4",
     "stocklookup_core/decision/vowner_fundamental_trends.py": "292b4653f0695d442f1aa9cec5af5c085014cf147f205d6086745fff56f8fc3d",
     "config/vowner_research_screen_presets.json": "6d037438c325a5feb1e940b72e966972c296832555d591dee9f4f7c839a2f73d",
-    "stocklookup_core/decision/vowner_research_screen.py": "00388b72a17c2e2c60adc3a29f96ed2e8d49548bc25b06820391e1d15c0f3e7c"
+    "stocklookup_core/decision/vowner_research_screen.py": "00388b72a17c2e2c60adc3a29f96ed2e8d49548bc25b06820391e1d15c0f3e7c",
+    "stocklookup_core/tactical/structure_base_setup_watch.py": "6fd6b5e66714ce7fc0bf9e2f0bfae42e1a386135e3da319338aadfd237ed520c"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -4062,5 +4063,34 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Adds LOCAL-only V-OWNER research screener (L5) inside the existing private Owner surface build (data/vowner_research_screen.json/.js and private Explore view mount next to L4). Joins the already-built in-memory L1 local_valuation_index and L4 vowner_fundamental_trends payloads without recomputing valuation or trends and without re-reading snapshots; requires both AVAILABLE with identical session and V-OWNER snapshot identity; evaluates Owner-editable deterministic filter presets (no score, no composite rank, no buy/sell); degrades fail-soft to UNAVAILABLE while keeping the private surface READY; enforces LOCAL rights fail-closed with PUBLIC_DASHBOARD DENY. No new Daily stage, no new pipeline, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "l8_structure_base_setup_watch_corrective": {
+    "base_commit": "bb11d479920fb6fcd86089c58c321b05946c5b0e",
+    "predecessor_corrective": "l5_vowner_research_screen_corrective",
+    "predecessor_receipt_sha256_lf": "99becd3eccbd1034f1c78325c83082a1d64fb94fc89019ecd29bbff1f6bab85d",
+    "scope": "STRUCTURE_BASE_SETUP_WATCH_ADDITIVE_BRIEF_REVIEW_LIST",
+    "changed_source_paths": [
+      "stocklookup_core/decision/daily_integrated_decision_brief.py",
+      "stocklookup_core/evidence/record_artifact_loading.py"
+    ],
+    "added_source_paths": [
+      "stocklookup_core/tactical/structure_base_setup_watch.py"
+    ],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/decision/daily_integrated_decision_brief.py": "053f136502945c1033ffea7eb66144e0b69694ce0dc7c77880507a437f99251e",
+      "stocklookup_core/evidence/record_artifact_loading.py": "6af1dd03e27c8197d44cf49afdd1ff19df2a366ef2da688c709759b8721f5574"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/decision/daily_integrated_decision_brief.py": "8a19d81ef03781a3f3930ff4a6b51016fb239b6990283d2ab5d2b9a22ea8a6a1",
+      "stocklookup_core/evidence/record_artifact_loading.py": "2eeb9b88c69f6352ceb4526bb0d6fa50a39d23b87ff765d89af25f2c535719d2"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/tactical/structure_base_setup_watch.py": "6fd6b5e66714ce7fc0bf9e2f0bfae42e1a386135e3da319338aadfd237ed520c"
+    },
+    "source_archive": "tests/fixtures/l8_structure_base_setup_watch_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Adds an additive, capped (10) opportunity_sets.structure_base_setups review list to the Daily Integrated Decision Brief, computed by the new pure module structure_base_setup_watch from the compact OHLCV tail of the exact-session p3f9b snapshot that build_from_session already decodes (one optional record_sink on load_record_artifact; no second decode). Changes no posture, tier, strategy, ordering, partition, IID record, PIT/T0, E4 bound or threshold elsewhere; build_artifact callers that do not pass the list keep identical bytes; computation is fail-soft. Extra working memory is the compact tail (about 121 bars x 1.7k tickers)."
   }
 }
