@@ -710,7 +710,7 @@
     "stocklookup_core/decision/current_research_decision_packet_product.py": "44cd022e0a87fd7d1bff806773d404f68e19220859ea957cc6c08a9db29d7d8b",
     "stocklookup_core/decision/current_research_risk_register.py": "1ddc7bb52b75eaf731fa944c3661c60a7ad23bb8c2effada48465808ae1476ed",
     "stocklookup_core/decision/current_thesis_case_context.py": "3e0f72f2d1b3da333e01061ac758eb59c4565f6ec8c5c09c27c1f86f3c1bfecf",
-    "stocklookup_core/decision/daily_integrated_decision_brief.py": "8a19d81ef03781a3f3930ff4a6b51016fb239b6990283d2ab5d2b9a22ea8a6a1",
+    "stocklookup_core/decision/daily_integrated_decision_brief.py": "1bb1b357b0863744b70f7ab2b2382004c2feed85f3f35c828db9959e41a11f0e",
     "stocklookup_core/decision/daily_opportunity_decision_queue.py": "3fb18fe0dd537fc71635f10fd84059261312b745b96aaf2a4249b58d4f48a498",
     "stocklookup_core/decision/daily_session_shadow_recommendation.py": "5a06655726407d6e91aa59a659174016006c8848e2e552299f64d7c2d203e8bc",
     "stocklookup_core/decision/dashboard_home_summary.py": "78d207bedd576cd0b8a0426bada4aa73d230306c05f18248fc92dd498e747543",
@@ -860,7 +860,7 @@
     "stocklookup_core/evidence/qualified_price_storage_benchmark.py": "30d249d4e917f803110a31289623e77db781c0bf295ec28c400dbece78384c6a",
     "stocklookup_core/evidence/raw_pit_authority_matrix.py": "9378964fda5404e0fcc1f971bd64d35d1b55cef9d0a5ff9254cd25f4a06a7a1c",
     "stocklookup_core/evidence/real_official_corporate_action_factor_evidence.py": "2a26f148fbe995a4914f9ee2e333481a7ad333f0aef5cb5fa18105150799871d",
-    "stocklookup_core/evidence/record_artifact_loading.py": "2eeb9b88c69f6352ceb4526bb0d6fa50a39d23b87ff765d89af25f2c535719d2",
+    "stocklookup_core/evidence/record_artifact_loading.py": "70b32f45d587592707b5d728d2edd4645b12f3a2b615ba4222e5d57e9d328614",
     "stocklookup_core/evidence/record_subtree_codec.py": "bbe237874a17cd642fb6aaffb8a9116895f4d88ec41ce2a598f520613df099ab",
     "stocklookup_core/evidence/research_output_fields.py": "24989b4036d13d543a0c6a00893d2639027e28895e44dd5033103352c0a7d315",
     "stocklookup_core/evidence/retained_evidence_quarantine.py": "ecf43bc232b4c496089555e4a0798d13604af5ae2570380bed58b6be00eb4bcf",
@@ -1361,7 +1361,7 @@
     "stocklookup_core/decision/vowner_fundamental_trends.py": "33d0620237f2d19c0f6f32172680f81f2b28dc858012723b3f77b9307286be2b",
     "config/vowner_research_screen_presets.json": "85fab5be9d6d3a05f3c7fdd1f7ec71c37c9e85cd0151ff10d5d50e3a46b6d6a3",
     "stocklookup_core/decision/vowner_research_screen.py": "dbcc4ba366f7bdb23a7b4d32a4c1e47e93df382a36c629135e436f7e92dfb8e2",
-    "stocklookup_core/tactical/structure_base_setup_watch.py": "6fd6b5e66714ce7fc0bf9e2f0bfae42e1a386135e3da319338aadfd237ed520c"
+    "stocklookup_core/tactical/structure_base_setup_watch.py": "10ab2c85f6bf97667bef8bda325c0d4f43d26a5b4abb9019347a709aef5addb5"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -4211,11 +4211,11 @@
       "stocklookup_core/evidence/record_artifact_loading.py": "6af1dd03e27c8197d44cf49afdd1ff19df2a366ef2da688c709759b8721f5574"
     },
     "active_source_sha256_lf": {
-      "stocklookup_core/decision/daily_integrated_decision_brief.py": "8a19d81ef03781a3f3930ff4a6b51016fb239b6990283d2ab5d2b9a22ea8a6a1",
-      "stocklookup_core/evidence/record_artifact_loading.py": "2eeb9b88c69f6352ceb4526bb0d6fa50a39d23b87ff765d89af25f2c535719d2"
+      "stocklookup_core/decision/daily_integrated_decision_brief.py": "1bb1b357b0863744b70f7ab2b2382004c2feed85f3f35c828db9959e41a11f0e",
+      "stocklookup_core/evidence/record_artifact_loading.py": "70b32f45d587592707b5d728d2edd4645b12f3a2b615ba4222e5d57e9d328614"
     },
     "added_source_sha256_lf": {
-      "stocklookup_core/tactical/structure_base_setup_watch.py": "6fd6b5e66714ce7fc0bf9e2f0bfae42e1a386135e3da319338aadfd237ed520c"
+      "stocklookup_core/tactical/structure_base_setup_watch.py": "10ab2c85f6bf97667bef8bda325c0d4f43d26a5b4abb9019347a709aef5addb5"
     },
     "source_archive": "tests/fixtures/l8_structure_base_setup_watch_v1_sources/",
     "new_capacity_measurement": false,

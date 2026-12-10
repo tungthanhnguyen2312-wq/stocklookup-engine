@@ -640,6 +640,8 @@ def build_artifact(
         raise ValueError(f"INTEGRATED_DECISION_SESSION_MISMATCH:expected={session}:observed={integrated_decision_current.get('session')}")
     if next_session_brief.get("current_session") != session:
         raise ValueError(f"NEXT_SESSION_BRIEF_SESSION_MISMATCH:expected={session}:observed={next_session_brief.get('current_session')}")
+    if structure_base_setups is not None and structure_base_setups.get("session") != session:
+        raise ValueError("STRUCTURE_BASE_SETUPS_SESSION_MISMATCH")
     current_records = integrated_decision_current.get("records") or {}
     watchlist_tickers = list(owner_research_focus.broader_watchlist())
 
@@ -781,14 +783,19 @@ def build_from_session(*, root: Path, session: str, next_session_brief: Mapping[
     # The same single decode also keeps a compact OHLCV tail per ticker for the L8 structure
     # base setup watch (review visibility only; fail-soft so the brief never depends on it).
     bars_by_ticker, bar_sink = structure_setup_module.collector()
-    p3f9b_snapshot = _load_json(paths["exact_session_snapshot"], record_tickers=watchlist_tickers, record_sink=bar_sink)
+    p3f9b_snapshot = None
     try:
-        structure_base_setups = structure_setup_module.build(
-            session=session, bars_by_ticker=bars_by_ticker, current_records=integrated_current.get("records") or {})
-    except (ArithmeticError, KeyError, TypeError, ValueError) as exc:
-        structure_base_setups = {"contract_version": structure_setup_module.CONTRACT_VERSION, "session": session,
-                                 "status": "UNAVAILABLE", "reason": type(exc).__name__, "setups": []}
-    del bars_by_ticker
+        p3f9b_snapshot = _load_json(paths["exact_session_snapshot"], record_tickers=watchlist_tickers, record_sink=bar_sink)
+        if p3f9b_snapshot is None:
+            structure_base_setups = structure_setup_module.unavailable(session, "EXACT_SESSION_SNAPSHOT_MISSING")
+        else:
+            structure_base_setups = structure_setup_module.build(
+                session=session, bars_by_ticker=bars_by_ticker, current_records=integrated_current.get("records") or {})
+    except (ArithmeticError, AttributeError, IndexError, KeyError, OSError, TypeError, ValueError) as exc:
+        structure_base_setups = structure_setup_module.unavailable(session, type(exc).__name__)
+    finally:
+        # The sink closure also owns the compact corpus. Drop both before feedback work.
+        del bar_sink, bars_by_ticker
     governed_chain = feedback_bridge.governed_session_chain(root, cohort_session=session)
     feedback_status = feedback_bridge.build_prospective_feedback_status(
         current_records=integrated_current.get("records") or {}, p3f9b_snapshot=p3f9b_snapshot,

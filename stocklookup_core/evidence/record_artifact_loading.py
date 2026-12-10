@@ -106,10 +106,16 @@ def load_record_artifact(path, *, record_tickers=None, record_sink=None):
                 result[key] = parser.value()
         return result
 
-    with path.open(encoding="utf-8") as source:
-        parser = ObjectStream(source, sorted_required=False)
-        parser.decoder = shared_string_decoder()
-        result = object_value(parser)
-        if parser.peek():
-            raise ValueError("ACCEPTANCE_TRAILING_JSON")
-    return result
+    try:
+        with path.open(encoding="utf-8") as source:
+            parser = ObjectStream(source, sorted_required=False)
+            parser.decoder = shared_string_decoder()
+            result = object_value(parser)
+            if parser.peek():
+                raise ValueError("ACCEPTANCE_TRAILING_JSON")
+        return result
+    finally:
+        # Recursive object_value owns a closure cycle. Release its optional sink
+        # immediately, including on parser errors, instead of waiting for cyclic GC.
+        record_sink = None
+        object_value = None

@@ -1,5 +1,7 @@
 """L8 structure base setup watch: deterministic rule, no look-ahead, cap, explicit boundaries."""
 import datetime as dt
+import copy
+import pytest
 
 import stocklookup_core.tactical.structure_base_setup_watch as m
 from stocklookup_core.evidence.record_artifact_loading import load_record_artifact
@@ -86,3 +88,27 @@ def test_collector_sink_sees_every_record_in_the_single_decode(tmp_path):
     loaded = load_record_artifact(path, record_tickers=["BBB"], record_sink=sink)
     assert list(loaded["records"]) == ["BBB"] and loaded["z"] == 1
     assert set(store) == {"AAA", "BBB"} and len(store["AAA"]) == m.RETAINED_BARS and store["AAA"][-1][0] == session
+
+
+@pytest.mark.parametrize("observations", [None, 7, "bad", [None], [{"session": "x", "high": float("nan"), "low": 1, "close": 1, "volume": 0}]])
+def test_corrupt_observations_are_ticker_local(observations):
+    assert m.compact_bars({"observations": observations}) == []
+
+
+@pytest.mark.parametrize("field,value", [("high", 0), ("low", -1), ("close", float("inf")), ("volume", -1), ("volume", True), ("volume", 10 ** 1000)])
+def test_invalid_ohlcv_and_duplicate_sessions_are_not_stretched_into_history(field, value):
+    obs = {"session": "2026-12-10", "high": 10, "low": 9, "close": 9.5, "volume": 100}
+    assert m.compact_bars({"observations": [obs, copy.deepcopy(obs)]}) == []
+    assert m.compact_bars({"observations": [{**obs, field: value}]}) == []
+
+
+def test_bad_ticker_cannot_remove_good_ticker_and_original_window_is_preserved():
+    session, bars = _bars()
+    bad = [(s, 0, lo, c, v) for s, hi, lo, c, v in bars]
+    result = m.build(session=session, bars_by_ticker={"BAD": bad, "GOOD": bars, "MALFORMED": [None] * 121},
+                     current_records={t: {"research_action_posture": "WAIT_FOR_CONFIRMATION"}
+                                      for t in ("BAD", "GOOD", "MALFORMED")})
+    assert [r["ticker"] for r in result["setups"]] == ["GOOD"]
+    # Preserve the original evaluated rule; T-10 is deliberately not added in this hardening.
+    i = len(bars) - 1
+    assert m.features(bars, session)["higher_low"] == (min(b[2] for b in bars[i-9:i+1]) > min(b[2] for b in bars[i-20:i-10]))
