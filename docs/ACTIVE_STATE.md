@@ -9,6 +9,15 @@ Existing optional operation artifacts are preserved on failure with explicit man
 status/refusal; no sealed outputs are deleted. Combined replay, exact-head CI and native
 release gates remain pending. Production/Daily remain untouched.
 
+L7 valuation-basis branch follow-up (2026-12-11, LOCAL PREPARATION ONLY): earnings
+quality overlay requires a nonempty valid equal V-OWNER snapshot digest and matching
+quarter window; missing prior-year seasonal evidence remains insufficient. Compatible
+V-OWNER parent-PAT basis and statement scope are required for normalized P/E display.
+Both spike/cash observe-only gates and the 14/12 parent-equity alternative session gate
+are preserved. Fallback output identity is recomputed. Retained-universe coverage replay,
+combined integration and exact-head release gates remain pending; no Production change
+or new capacity measurement is claimed.
+
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,

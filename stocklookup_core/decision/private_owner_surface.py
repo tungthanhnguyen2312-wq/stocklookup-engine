@@ -1526,8 +1526,6 @@ def materialize_private_owner_surface(
     from stocklookup_core.decision import private_local_valuation_index as lvi
 
     local_valuation = lvi.build_local_valuation_index(retained_evidence_root, session, rights=rights)
-    _write_if_changed(destination / "data/local_valuation_index.json", json.dumps(local_valuation, ensure_ascii=False) + "\n")
-    _write_if_changed(destination / "data/local_valuation_index.js", lvi.js_fallback(local_valuation))
 
     # 3c. LOCAL V-OWNER multi-period fundamental trends and value-trap warnings (L4),
     #     strictly pinned to the session-frozen V-OWNER snapshot when present.
@@ -1555,6 +1553,17 @@ def materialize_private_owner_surface(
         destination / "data/vowner_fundamental_trends.js",
         vft.js_fallback(vowner_trends),
     )
+
+    # 3c'. L7: gate L1 TTM-earnings columns on the L4 earnings-quality checks (same session and
+    #      V-OWNER snapshot only), then write L1. Fail-soft: the ungated index is kept on error.
+    try:
+        local_valuation = lvi.apply_earnings_quality(local_valuation, vowner_trends)
+    except Exception as exc:  # noqa: BLE001 -- display-only overlay must never fail the private surface build
+        local_valuation = {**local_valuation, "earnings_quality_overlay": {
+            "status": "UNAVAILABLE", "reason": f"EARNINGS_QUALITY_OVERLAY_ERROR:{type(exc).__name__}:{str(exc)[:120]}"}}
+        local_valuation = lvi._identity(local_valuation)
+    _write_if_changed(destination / "data/local_valuation_index.json", json.dumps(local_valuation, ensure_ascii=False) + "\n")
+    _write_if_changed(destination / "data/local_valuation_index.js", lvi.js_fallback(local_valuation))
 
     # 3d. LOCAL V-OWNER research screener (L5): joins the already-built in-memory L1 valuation
     #     index and L4 fundamental trends payloads (no recomputation, no snapshot re-read).

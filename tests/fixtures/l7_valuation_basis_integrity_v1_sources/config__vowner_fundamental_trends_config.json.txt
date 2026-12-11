@@ -1,0 +1,35 @@
+{
+  "schema": "vowner_fundamental_trends_config/v1",
+  "authority": "DISPLAY_ONLY_NO_SCORE_NO_RANK_NO_TRADE_INSTRUCTION",
+  "tier": "PROVIDER_RESEARCH",
+  "source_class": "V-OWNER",
+  "attribution": "Vietstock Finance (Owner personal account)",
+  "knowledge_clock": "VENDOR_DATES_ONLY_NOT_PIT",
+  "non_recurring_leads_path": "config/non_recurring_research_leads.json",
+  "entity_classes_not_applicable_corporate_working_capital": [
+    "bank",
+    "securities",
+    "insurance",
+    "finance_company"
+  ],
+  "thresholds": {
+    "profit_decline_ttm_min_growth": 0.0,
+    "ocf_to_parent_pat_min_ratio": 0.5,
+    "receivables_vs_revenue_max_spread": 0.15,
+    "inventory_vs_revenue_max_spread": 0.15,
+    "debt_up_min_growth": 0.10,
+    "ocf_down_max_growth": -0.10,
+    "dilution_max_share_growth_yoy": 0.05,
+    "dividend_to_ocf_max_ratio": 1.0
+  },
+  "warning_definitions": {
+    "PROFIT_DECLINE_TTM": "TTM parent profit after tax declined YoY (growth < profit_decline_ttm_min_growth) or swung from positive to non-positive.",
+    "EARNINGS_NOT_BACKED_BY_CASH": "Corporate TTM parent profit after tax is positive, while TTM operating cash flow is non-positive or OCF / parent PAT < ocf_to_parent_pat_min_ratio.",
+    "RECEIVABLES_OUTGROW_REVENUE": "Corporate short-term trade receivables YoY growth is positive and exceeds TTM net revenue YoY growth by more than receivables_vs_revenue_max_spread.",
+    "INVENTORY_OUTGROW_REVENUE": "Corporate net inventory YoY growth is positive and exceeds TTM net revenue YoY growth by more than inventory_vs_revenue_max_spread.",
+    "DEBT_UP_WHILE_OCF_DOWN": "Corporate borrowings and finance leases grew YoY by more than debt_up_min_growth while TTM operating cash flow fell by more than |ocf_down_max_growth| (or swung from positive to non-positive).",
+    "DILUTION": "Qualified share count increased YoY by more than dilution_max_share_growth_yoy (never inferred from charter capital / par value).",
+    "DIVIDEND_NOT_COVERED_BY_OCF": "Corporate TTM cash dividends paid outflow is positive while TTM operating cash flow is non-positive or cash dividends paid / OCF > dividend_to_ocf_max_ratio.",
+    "NON_RECURRING_RESEARCH_LEAD": "Ticker has an existing entry in config/non_recurring_research_leads.json."
+  }
+}
