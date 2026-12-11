@@ -83,7 +83,16 @@ def test_two_file_transition_checks_archive_and_active_bytes():
         if relative in retry_integrity:
             assert retry_integrity[relative]["prior_sha256_lf"] == expected_live
             expected_live = retry_integrity[relative]["active_sha256_lf"]
-        assert hashlib.sha256(active).hexdigest() == expected_live
+        # Compare at this historical boundary after verifying/peeling the later
+        # V-OWNER/Phase0 successors; do not require current source to equal old bytes.
+        from tools.verify_retention_reader_transition import (
+            _source_bytes_before_earnings_quality, _valuation_b_pdf_runtime_prior_bytes,
+            _vowner_d3_wiring_prior_bytes,
+        )
+        boundary_active = _vowner_d3_wiring_prior_bytes(
+            ROOT, relative, _valuation_b_pdf_runtime_prior_bytes(
+                ROOT, relative, _source_bytes_before_earnings_quality(ROOT, relative)))
+        assert hashlib.sha256(boundary_active).hexdigest() == expected_live
         assert hashlib.sha256(active).hexdigest() != hashlib.sha256(historical).hexdigest()
     identity = active_valuation_orchestration_identity(ROOT)
     historical_v1 = legacy_source_identity(ROOT, version="v1")["code_digest"]
