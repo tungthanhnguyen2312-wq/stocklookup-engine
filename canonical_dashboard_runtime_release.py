@@ -150,71 +150,60 @@ def _p3_snapshot_paths(root: Path, session: str, descriptive_path: Path) -> list
     return sorted(search_root.glob("**/p3f9b_mva_exact_session_snapshot.json"))
 
 
-_RECORDS_OPEN = re.compile(rb'\n  "records": \{\r?\n')
-_RECORDS_CLOSE = re.compile(rb'\n  \},?\r?\n')
-_RECORD_KEY = re.compile(rb'\n    ("(?:[^"\\\r\n]|\\.)*"): ')
+def _exact_session_observations_bounded(path: Path, session: str) -> dict[str, Any]:
+    """Read one record at a time through the existing bounded JSON reader.
 
-
-def _exact_session_observations_bounded(path: Path, session: str) -> dict[str, Any] | None:
-    """Session-``session`` observations of one retained P3F9B snapshot, record by record.
-
-    The full snapshot is ~300 MB of JSON (20 sessions per ticker); a whole-file load costs
-    well over 1 GB.  The file is the canonical indent-2 layout, so each ``records`` member is
-    decoded on its own and only the exact-session observation is kept.  Returns ``None``
-    (caller falls back) on any layout surprise -- never a partial corpus.
+    Only exact-session observations survive the projection. JSON whitespace/order and
+    UTF-8 BOM do not affect selection. The parser validates every record, duplicate
+    keys and trailing input; ``candidate_count`` is the universe denominator, not a
+    promise that all candidates have retained observations.
     """
-    import mmap
-    decoder = json.JSONDecoder()
-    with Path(path).open("rb") as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
-        opened = _RECORDS_OPEN.search(data)
-        if opened is None:
-            return None
-        closed = _RECORDS_CLOSE.search(data, opened.end() - 1)
-        if closed is None:
-            return None
-        head = data[:opened.start()].decode("utf-8").rstrip().rstrip(",") + "\n}"
-        tail = "{" + data[closed.end():].decode("utf-8")
-        try:
-            header = {**json.loads(head), **json.loads(tail)}
-        except ValueError:
-            return None
-        if (header.get("resolved_completed_session") != session
-                or header.get("retained_snapshot_session") != session):
-            return {"header": header, "records": None}
-        records: dict[str, Any] = {}
-        body_start, body_end = opened.end() - 2, closed.start() + 1
-        keys = list(_RECORD_KEY.finditer(data, body_start, body_end))
-        for index, key in enumerate(keys):
-            stop = keys[index + 1].start() if index + 1 < len(keys) else body_end
-            chunk = data[key.end():stop].decode("utf-8")
-            try:
-                ticker = json.loads(key.group(1))
-                record, _end = decoder.raw_decode(chunk)
-            except ValueError:
-                return None
-            if not isinstance(record, dict) or ticker in records or chunk[_end:].strip() not in ("", ","):
-                return None
-            records[ticker] = {"observations": [
-                observation for observation in (record.get("observations") or [])
-                if isinstance(observation, Mapping) and observation.get("session") == session
-            ]}
-    if header.get("candidate_count") is not None and header["candidate_count"] != len(records):
-        return None
+    from stocklookup_core.evidence.artifact_stream import ObjectStream
+
+    header: dict[str, Any] = {}
+    records: dict[str, Any] = {}
+    has_records = False
+    try:
+        with Path(path).open(encoding="utf-8-sig") as handle:
+            parser = ObjectStream(handle, sorted_required=False)
+            for key in parser.members():
+                if key == "records":
+                    has_records = True
+                    for ticker in parser.members():
+                        record = parser.value()
+                        if not isinstance(record, dict):
+                            raise ValueError("SNAPSHOT_RECORD_NOT_OBJECT")
+                        observations = record.get("observations") or []
+                        if not isinstance(observations, list):
+                            raise ValueError("SNAPSHOT_OBSERVATIONS_NOT_LIST")
+                        records[ticker] = {"observations": [
+                            observation for observation in observations
+                            if isinstance(observation, Mapping) and observation.get("session") == session
+                        ]}
+                        del record, observations
+                else:
+                    header[key] = parser.value()
+            if parser.peek():
+                raise ValueError("SNAPSHOT_TRAILING_JSON")
+    except (OSError, ValueError) as exc:
+        raise CanonicalRuntimeReleaseError(f"RETAINED_SOURCE_UNREADABLE:{path}") from exc
+    if not has_records:
+        raise CanonicalRuntimeReleaseError(f"EXACT_SESSION_SNAPSHOT_RECORDS_MISSING:{path}")
+    if (header.get("resolved_completed_session") != session
+            or header.get("retained_snapshot_session") != session):
+        return {"header": header, "records": None}
     return {"header": header, "records": records}
 
 
 def resolve_exact_session_observations(root: Path, session: str, descriptive_path: Path) -> dict[str, Any]:
-    """Same snapshot :func:`_p3_snapshot` selects, reduced to ``{"records": {t: {"observations": [...]}}}``.
+    """Select exactly one session-bound snapshot and retain only session observations.
 
-    Bounded-memory equivalent for callers that only need the exact-session observation
-    (``exact_session_snapshot_rows``).  Raises ``CanonicalRuntimeReleaseError`` when the
-    snapshot is missing, ambiguous or not in the canonical layout.
+    All JSON layouts use the bounded parser; no full snapshot is loaded as a
+    fallback. Missing/ambiguous snapshots and malformed JSON remain fail-closed.
     """
     matches = []
     for path in _p3_snapshot_paths(root, session, descriptive_path):
         reduced = _exact_session_observations_bounded(path, session)
-        if reduced is None:
-            raise CanonicalRuntimeReleaseError(f"EXACT_SESSION_SNAPSHOT_LAYOUT_UNSUPPORTED:{path}")
         if reduced["records"] is not None:
             matches.append(reduced)
     if len(matches) != 1:
@@ -238,6 +227,11 @@ def _p3_snapshot(root: Path, session: str, sources: Mapping[str, tuple[Path, dic
     if len(candidates) != 1:
         raise CanonicalRuntimeReleaseError(f"EXACT_SESSION_SNAPSHOT_AMBIGUOUS_OR_MISSING:{session}:count={len(candidates)}")
     return candidates[0]
+
+
+def _exact_session_snapshot(root: Path, session: str, sources: Mapping[str, tuple[Path, dict[str, Any]]]) -> dict[str, Any]:
+    """Release snapshot projection, preserving one-file and session selection checks."""
+    return resolve_exact_session_observations(root, session, sources["descriptive"][0])
 
 
 def _verify_retained_tier_lineage(root: Path, session: str, run_manifest: Mapping[str, Any]) -> dict[str, Any] | None:
@@ -581,7 +575,7 @@ def _build_release(root: Path, session: str, staging: Path, *, producer_run_iden
     home_summary_lineage = _stage_dashboard_home_summary(root, session, staging, run_manifest)
     cockpit_lineage = _stage_current_decision_cockpit(root, session, staging, run_path, run_manifest)
     tier_lineage = _verify_retained_tier_lineage(root, session, run_manifest)
-    snapshot = _p3_snapshot(root, session, sources)
+    snapshot = _exact_session_snapshot(root, session, sources)
     descriptive = sources["descriptive"][1]
     rows, live_rows = exact_session_snapshot_rows(
         session, descriptive=descriptive, tactical=sources["tactical"][1],

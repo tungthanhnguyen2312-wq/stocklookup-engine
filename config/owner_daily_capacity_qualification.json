@@ -34,7 +34,7 @@
     "canonical_current_product_projections.py": "1a3c9f5ac16befbb2d131a140cdd048e2e68d73f0e4a48825fecdc0dcce40b9e",
     "canonical_daily_financial_v2_materialization.py": "915ad103f8529a3a7f731ef18c62094d8fdf017ed36fa6cc14043bda744fc120",
     "canonical_daily_operation.py": "c27cdf0cd3e35f7eaaa878154b814db397bac9f147b5ee04f3f0b522b10b7f59",
-    "canonical_dashboard_runtime_release.py": "358e3250138a196d5fad3e0b8961817a91a125a4da0911cc84e362b3c098f781",
+    "canonical_dashboard_runtime_release.py": "9e1ffabb180110c9451baf85f94a752b1776b04121db955af56c05a8638edf52",
     "canonical_fact_store.py": "786abad14d8cce997367322507549cae8c2a843ec86ed8c92e9d3fa2d5c17cf4",
     "canonical_financial_bundle_section.py": "5efebfd2f0a9a9c8c72cde263a1fc88b8aed703079584c03291bc504a91af93d",
     "canonical_financial_qualification_policy.py": "89a2ca58547aa7c3283a564199184eaeabbfa046b667d1e7e193c7a2324d0dd3",
@@ -4225,5 +4225,27 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Adds an additive, capped (10) opportunity_sets.structure_base_setups review list to the Daily Integrated Decision Brief, computed by the new pure module structure_base_setup_watch from the compact OHLCV tail of the exact-session p3f9b snapshot that build_from_session already decodes (one optional record_sink on load_record_artifact; no second decode). Changes no posture, tier, strategy, ordering, partition, IID record, PIT/T0, E4 bound or threshold elsewhere; build_artifact callers that do not pass the list keep identical bytes; computation is fail-soft. Extra working memory is the compact tail (about 121 bars x 1.7k tickers). Local follow-up hardens ticker-local OHLCV validation and optional-snapshot failure handling, checks setup session, and drops the collector closure before feedback. Original evaluated windows, thresholds, cap and rank remain unchanged; malformed histories are refused. No new capacity or performance measurement."
+  },
+  "w2_bounded_release_snapshot_corrective": {
+    "base_commit": "719e3123e48c16d3ea2ff2549f8796cfacdd4f59",
+    "predecessor_corrective": "l8_structure_base_setup_watch_corrective",
+    "predecessor_receipt_sha256_lf": "68a51d325412b31c6657b0a22e6ef99583a20d17f361210f486a01bf7e9dece9",
+    "scope": "BOUNDED_EXACT_SESSION_RUNTIME_SNAPSHOT_PROJECTION_ONLY",
+    "changed_source_paths": [
+      "canonical_dashboard_runtime_release.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "canonical_dashboard_runtime_release.py": "358e3250138a196d5fad3e0b8961817a91a125a4da0911cc84e362b3c098f781"
+    },
+    "active_source_sha256_lf": {
+      "canonical_dashboard_runtime_release.py": "9e1ffabb180110c9451baf85f94a752b1776b04121db955af56c05a8638edf52"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/w2_bounded_release_snapshot_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Existing bounded ObjectStream reads one retained snapshot record at a time, keeps exact-session observations, validates full JSON and preserves unique exact-session selection. Compact/BOM/empty/partial records supported. No ohlcv date-reference, E4 source, threshold, IID bound, process/tree ceiling, publication or Daily launch change. Retained offline replay is not whole-Daily capacity qualification."
   }
 }

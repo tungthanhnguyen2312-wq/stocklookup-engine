@@ -77,10 +77,10 @@ def test_bounded_reader_matches_full_load(tmp_path, newline):
     assert reduced["header"]["snapshot_identity"] == "p3f9_exact_session_snapshot:abc"
 
 
-def test_bounded_reader_refuses_non_canonical_layout_and_other_session(tmp_path):
+def test_bounded_reader_supports_compact_layout_and_excludes_other_session(tmp_path):
     compact = tmp_path / "compact.json"
     compact.write_text(json.dumps(_snapshot_document()), encoding="utf-8")
-    assert runtime_release._exact_session_observations_bounded(compact, SESSION) is None
+    assert runtime_release._exact_session_observations_bounded(compact, SESSION)["records"]["PAN"]["observations"][0]["close"] == 16.45
     other = tmp_path / "other.json"
     other.write_text(json.dumps(_snapshot_document(PREVIOUS), indent=2, sort_keys=True), encoding="utf-8")
     assert runtime_release._exact_session_observations_bounded(other, SESSION)["records"] is None
