@@ -457,3 +457,53 @@ def test_registration_not_admitted_without_exact_session_known_match(tmp_path, w
 def test_corroboration_never_overrides_a_usable_provider_count(tmp_path):
     row = _vds_with_witness(tmp_path, None)
     assert row['value'] == 1000 and 'exchange_registration_corroboration' not in row
+
+
+@pytest.mark.parametrize("field", ["exchange_outstanding_volume", "hnx_kllh_shares"])
+def test_registration_never_restores_count_below_later_circulating_witness(tmp_path, field):
+    from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import _share_from_resolver
+    _registration(tmp_path)
+    cutoff = datetime.fromisoformat("2026-11-24T10:00:00+00:00")
+    events = _load(tmp_path, cutoff=cutoff)["events"]
+    root = _runtime(tmp_path / "runtime", [("VDS", 1000.0, "2026-08-14")])
+    witness = {"value": 330000000, "field": field,
+               "known_at": "2026-11-24T08:00:00+07:00", "source": "retained_official"}
+    result = shares.resolve_market_wide_shares(root, "2026-11-24", official_events=events,
+                    exchange_observations={"VDS": witness}, known_by=cutoff)
+    row = result["tickers"]["VDS"]
+    assert row["authority"] == "official_registered_shares" and row["value"] is None
+    assert row["status"] == "share_count_conflict"
+    assert row["registered_observed_value"] == row["official_registration_evidence"]["shares_after"] == 299200000
+    assert row["provider_observed_value"] == 1000 and row["provider_observation_date"] == "2026-08-14"
+    assert row["exchange_share_observation"]["used_as_share_count"] is False
+    basis = _share_from_resolver(row, None)
+    assert basis["value"] is None and basis["research_proxy_eligible"] is False
+    assert basis["authoritative_current_market_cap_eligible"] is False
+    assert basis["share_concept"] == "ISSUED_SHARES"
+    assert row["reason"] in basis["blocked_reasons"]
+    from test_market_wide_current_valuation_input_scaleout import _inputs
+    from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import build_current_valuation_artifact
+    price, fundamental, promotion, panel = _inputs()
+    valuation = build_current_valuation_artifact(price_snapshot=price, fundamental_artifact=fundamental,
+        share_promotion_artifact=promotion, p3e_artifact=panel, share_resolution={"tickers": {"HPG": row}})
+    market_cap = valuation["records"]["HPG"]["metrics"]["market_cap"]
+    assert market_cap["value"] is None and market_cap["status"] != "RESEARCH_USABLE"
+    assert result["usable_share_value_count"] == 0 and result["counts_reconcile"] is True
+
+
+@pytest.mark.parametrize("change", ["smaller", "equal", "small_gap", "earlier", "after_cutoff", "future_session", "unknown_field", "missing_time"])
+def test_registration_conflict_requires_larger_later_session_known_circulating_witness(change):
+    record = {"shares_after": 1000000, "published_at": "2026-11-23T13:35:59+07:00"}
+    witness = {"value": 1100000, "field": "exchange_outstanding_volume", "known_at": "2026-11-24T08:00:00+07:00"}
+    cutoff = datetime.fromisoformat("2026-11-24T12:00:00+07:00")
+    if change == "smaller": witness["value"] = 900000
+    elif change == "equal": witness["value"] = 1000000
+    elif change == "small_gap": witness["value"] = 1000001
+    elif change == "earlier": witness["known_at"] = "2026-11-23T12:00:00+07:00"
+    elif change == "after_cutoff": witness["known_at"] = "2026-11-24T15:00:00+07:00"
+    elif change == "future_session":
+        witness["known_at"] = "2026-11-24T17:30:00Z"  # already 25/11 in Vietnam
+        cutoff = datetime.fromisoformat("2026-11-25T12:00:00+07:00")
+    elif change == "unknown_field": witness["field"] = "issued_proxy"
+    elif change == "missing_time": witness.pop("known_at")
+    assert shares._registration_conflict(record, witness, session="2026-11-24", known_by=cutoff) is None

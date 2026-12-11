@@ -205,7 +205,7 @@
     "market_wide_current_descriptive_research.py": "5b5608e42956ae23e2241a38a51edc6335a2c26bf235d38d56312ef07263e209",
     "market_wide_current_fundamental_research.py": "bce0d93a49825137503e6bfb93181468650c1cbd3f96f262c051f6bdc48704d7",
     "market_wide_current_liquidity_research.py": "cc178a0a99d32145da5094aea81bc58bb854299eb7c888ae9022f2155af5dece",
-    "market_wide_current_shares_resolver.py": "49b8035a6b81f7b7c30542fd23eec747d6c7283379f812063800a4613f00c472",
+    "market_wide_current_shares_resolver.py": "b8afd316c063741df13886f469fdda9e60f98604d9313e3a2f27684ca088ebfd",
     "market_wide_current_technical_coverage_scaleout.py": "d1ff39f394a46b9b2749dc9a206424cc121fd8f8c1a52cd6e16d20061dbd5a3c",
     "market_wide_historical_fundamentals_scaleout.py": "233f4d104124d61e06b4ce8147d8c4bc69cef42cd953a871524917511e72b53b",
     "market_wide_historical_research_context.py": "0cfef7d5f8b66cb01a721a3ae78d600133f4e8014b1f55c0a93f8c5af72ee502",
@@ -1055,7 +1055,7 @@
     "stocklookup_core/valuation/historical_matched_trading_value_authority.py": "45bd6c4584ddb17481af0987017f00c2977a6d2cef71073752216f1440b84373",
     "stocklookup_core/valuation/historical_valuation_snapshot.py": "a4936a8593fad92c015f7353e6f5c35ad730c7300c7219da6ec8f52407814bbf",
     "stocklookup_core/valuation/intrinsic_valuation.py": "0f436d884f92b86a0a0193d48142129ba2e89b147a50ba3d0ba007fe1c7a5f1b",
-    "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "3f3a0b4764f2eeb55c664c2738bf36b668cdc36265da0e598f4bdb32ec2b6bae",
+    "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "c902df72139f7415c5177cc9ec74767fb3fd84fed66c08698508a009a5477ab0",
     "stocklookup_core/valuation/market_wide_implied_growth_reverse_valuation_research.py": "e14837fc247bb1bffbb3accff2332d4a778d03046634b17628d61cf0e44d2007",
     "stocklookup_core/valuation/mva_provider_share_proxy.py": "44c204545280f3e7d38c58c8e1d49d4137809277baefe79463d30918a2a79505",
     "stocklookup_core/valuation/p3f_current_market_valuation.py": "06533bfb35f018be5ae039d173b87eaa2f36fa02dea5c5b53ed43d02ef1a26ab",
@@ -4247,5 +4247,30 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Existing bounded ObjectStream reads one retained snapshot record at a time, keeps exact-session observations, validates full JSON and preserves unique exact-session selection. Compact/BOM/empty/partial records supported. No ohlcv date-reference, E4 source, threshold, IID bound, process/tree ceiling, publication or Daily launch change. Retained offline replay is not whole-Daily capacity qualification."
+  },
+  "w2_registered_share_conflict_corrective": {
+    "base_commit": "2eb291516f94067b69d3f002a9b3b5a48c649408",
+    "predecessor_corrective": "w2_bounded_release_snapshot_corrective",
+    "predecessor_receipt_sha256_lf": "ebd5c864b1a8ac34eeefdba6c599cb0754b43285de20dbd6749be3443fa20eda",
+    "scope": "DATED_REGISTERED_SHARE_PROXY_LATER_CIRCULATING_WITNESS_CONFLICT_WITHHOLDING_ONLY",
+    "changed_source_paths": [
+      "market_wide_current_shares_resolver.py",
+      "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "market_wide_current_shares_resolver.py": "49b8035a6b81f7b7c30542fd23eec747d6c7283379f812063800a4613f00c472",
+      "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "3f3a0b4764f2eeb55c664c2738bf36b668cdc36265da0e598f4bdb32ec2b6bae"
+    },
+    "active_source_sha256_lf": {
+      "market_wide_current_shares_resolver.py": "b8afd316c063741df13886f469fdda9e60f98604d9313e3a2f27684ca088ebfd",
+      "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "c902df72139f7415c5177cc9ec74767fb3fd84fed66c08698508a009a5477ab0"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/w2_registered_share_conflict_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Withhold dated VSDC registered-share proxy where a session-known later exchange circulating-share witness is larger by existing 1% disagreement tolerance. Registration, provider and witness observations retained. Witness never supplies replacement denominator; registered/issued/circulating/common outstanding semantics remain separate. No provider rights, feature flag, PIT source, E4 digest, process/tree ceiling, threshold or Daily launch change."
   }
 }

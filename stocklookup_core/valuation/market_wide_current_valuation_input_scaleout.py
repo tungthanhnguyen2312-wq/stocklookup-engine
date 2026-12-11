@@ -211,7 +211,8 @@ def _share_from_resolver(resolved: Mapping[str, Any], authoritative: Mapping[str
             "authoritative_current_market_cap_eligible": False,
             "research_proxy_eligible": resolved.get("value") is not None,
             "limitations": [VSDC_REGISTERED_LIMITATIONS],
-            "blocked_reasons": ["CURRENT_COMMON_OUTSTANDING_COVERAGE_NOT_PROVEN_THROUGH_PRICE_SESSION"],
+            "blocked_reasons": ["CURRENT_COMMON_OUTSTANDING_COVERAGE_NOT_PROVEN_THROUGH_PRICE_SESSION"]
+            + ([str(resolved["reason"])] if resolved.get("reason") else []),
             "retained_evidence": dict(resolved),
         }
     status = SHARE_STATUS_BY_AUTHORITY.get(authority, "UNAVAILABLE")
