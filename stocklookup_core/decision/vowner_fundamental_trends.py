@@ -219,6 +219,35 @@ def _classify_observation_metric(row: Mapping[str, Any]) -> str | None:
         and row.get("share_basis_qualified") is True
     ):
         return "qualified_share_count"
+    # B1 data-quality diagnostics (raw-preserving; never modifies or blocks metrics).
+    if statement == "IS" and ("lai co ban tren co phieu" in lbl or "thu nhap tren moi co phieu" in lbl):
+        return "basic_eps_as_reported"
+    if statement == "CF" and ("khau hao tscd" in lbl or "khau hao tai san co dinh" in lbl):
+        return "depreciation_and_amortization_cf"
+    if statement == "BS":
+        p_fold = _fold(row.get("parent_label") or "")
+        is_tangible_or_top_fa = (not p_fold) or ("tai san co dinh huu hinh" in p_fold) or p_fold.endswith("tai san co dinh")
+        if lbl in {"- gia tri hao mon luy ke", "gia tri hao mon luy ke", "- gia tri khau hao luy ke (*)", "gia tri khau hao luy ke (*)", "b. hao mon tscd", "hao mon tscd"}:
+            if ms == "223" or (ms is None and is_tangible_or_top_fa):
+                return "accumulated_depreciation_bs"
+    # B2 bank-only statement line mapping (strictly gated on family == "bank").
+    if family == "bank":
+        if statement == "BS":
+            if folded.startswith("1. cho vay va cho thue tai chinh khach hang"):
+                return "bank_gross_customer_loans"
+            if folded.startswith("2. du phong rui ro cho vay va cho thue tai chinh khach hang"):
+                return "bank_loan_loss_allowance"
+            if folded.startswith("iii. tien gui cua khach hang"):
+                return "bank_customer_deposits"
+            if folded == "tong cong tai san":
+                return "bank_total_assets"
+        elif statement == "IS":
+            if folded.startswith("viii. chi phi hoat dong"):
+                return "bank_operating_expenses"
+            if folded.startswith("ix. loi nhuan thuan tu hoat dong kinh doanh truoc chi phi du phong"):
+                return "bank_ppop"
+            if folded.startswith("x. chi phi du phong rui ro tin dung"):
+                return "bank_credit_provision_expense"
     return None
 
 
@@ -395,6 +424,7 @@ def _stream_verified_observations(
                 row.get("statement_family"),
                 row.get("statement"),
                 row.get("printed_ms_code"),
+                row.get("parent_label"),
                 row.get("item"),
                 row.get("unit"),
                 row.get("canonical_metric"),
@@ -424,6 +454,7 @@ def _stream_verified_observations(
                 "period_kind": row.get("period_kind"),
                 "period_basis": row.get("period_basis"),
                 "value": row.get("value"),
+                "is_blank": bool(row.get("is_blank")),
                 "audit_status": row.get("audit_status"),
                 "vendor_disclosure_date": row.get("vendor_disclosure_date"),
                 "observation_id": row.get("observation_id"),
@@ -596,6 +627,357 @@ def _profit_spike_metric(
         "parent_pat_ttm": ttm,
         "parent_pat_ttm_normalized": normalized if detected else ttm,
         "normalization": "SPIKE_QUARTER_REPLACED_BY_MEDIAN_OF_OTHER_TTM_QUARTERS" if detected else "NONE",
+    }
+
+
+def _evaluate_data_quality_diagnostics(
+    *,
+    metric_rows: Mapping[tuple[str, int, str], list[dict[str, Any]]],
+    raw_rows: Sequence[Mapping[str, Any]],
+    fy_years: set[int],
+    ordered_q_indices: Sequence[int],
+    latest_qidx: int | None,
+    get_raw: Any,
+    resolve_discrete_quarter: Any,
+    resolve_stock: Any,
+    share_obs_rows: Mapping[tuple[int, str], list[dict[str, Any]]],
+    resolve_share_count: Any,
+) -> dict[str, Any]:
+    """B1 DLCK-VN data-quality diagnostics (N24 Q4-copies-FY EPS, G21 zero-D&A vs rising accum depr).
+
+    Diagnostic-only: preserves all raw values and provenance, never subtracts Q1..Q3 to invent Q4,
+    never equates missing/blank to 0, and never blocks valuation solely on a heuristic flag.
+    """
+    # --- 1. N24: EPS Q4 near EPS FY while parent PAT Q4 diverges significantly from FY ---
+    eps_by_yr_kind: dict[tuple[int, str], list[Mapping[str, Any]]] = defaultdict(list)
+    for r in raw_rows:
+        if r.get("metric") == "basic_eps_as_reported" and not r.get("is_blank") and r.get("value") is not None:
+            yr, kind = r.get("period_year"), r.get("period_kind")
+            if isinstance(yr, int) and kind in {"Q4", "FY"} and not r.get("reason_codes"):
+                eps_by_yr_kind[(yr, kind)].append(r)
+
+    comparable_years = 0
+    flagged_years: list[dict[str, Any]] = []
+    share_explained_years: list[dict[str, Any]] = []
+    for yr in sorted(fy_years):
+        q4_eps_list = eps_by_yr_kind.get((yr, "Q4"), [])
+        fy_eps_list = eps_by_yr_kind.get((yr, "FY"), [])
+        if not q4_eps_list or not fy_eps_list:
+            continue
+        q4_vals = {float(r["value"]) for r in q4_eps_list}
+        fy_vals = {float(r["value"]) for r in fy_eps_list}
+        q4_units = {str(r.get("unit") or "") for r in q4_eps_list}
+        fy_units = {str(r.get("unit") or "") for r in fy_eps_list}
+        if len(q4_vals) != 1 or len(fy_vals) != 1 or q4_units != fy_units:
+            continue
+        eps_q4 = next(iter(q4_vals))
+        eps_fy = next(iter(fy_vals))
+        if eps_fy == 0:
+            continue
+        pat_q4 = get_raw("parent_profit_after_tax", yr, "Q4")
+        pat_fy = get_raw("parent_profit_after_tax", yr, "FY")
+        if pat_q4["value"] is None or pat_fy["value"] is None or pat_fy["value"] == 0:
+            continue
+        comparable_years += 1
+        eps_rel_diff = abs(eps_q4 - eps_fy) / abs(eps_fy)
+        pat_rel_diff = abs(pat_q4["value"] - pat_fy["value"]) / abs(pat_fy["value"])
+        if eps_rel_diff <= 0.005 and pat_rel_diff > 0.10:
+            obs_ids = sorted(
+                {str(r["observation_id"]) for r in (*q4_eps_list, *fy_eps_list) if r.get("observation_id")}
+                | set(pat_q4["operands"])
+                | set(pat_fy["operands"])
+            )
+            # False-positive control: check if qualified share count jumped > 10% between prior FY and Q4/FY.
+            sh_q4_cell = resolve_share_count(yr * 4 + 3)
+            sh_prev_cell = resolve_share_count((yr - 1) * 4 + 3)
+            sh_q4_obs = [r for r in share_obs_rows.get((yr, "Q4"), []) if isinstance(r.get("value"), (int, float)) and r["value"] > 0]
+            sh_fy_obs = [r for r in share_obs_rows.get((yr, "FY"), []) if isinstance(r.get("value"), (int, float)) and r["value"] > 0]
+            share_change_ratio = None
+            if sh_q4_obs and sh_fy_obs:
+                v_q4, v_fy = float(sh_q4_obs[0]["value"]), float(sh_fy_obs[0]["value"])
+                if v_fy > 0:
+                    share_change_ratio = abs(v_q4 - v_fy) / v_fy
+            elif sh_q4_cell.get("value") and sh_prev_cell.get("value") and sh_prev_cell["value"] > 0:
+                share_change_ratio = abs(sh_q4_cell["value"] - sh_prev_cell["value"]) / float(sh_prev_cell["value"])
+            entry = {
+                "year": yr,
+                "eps_q4": eps_q4,
+                "eps_fy": eps_fy,
+                "eps_rel_diff": round(eps_rel_diff, 6),
+                "pat_q4": pat_q4["value"],
+                "pat_fy": pat_fy["value"],
+                "pat_rel_diff": round(pat_rel_diff, 6),
+                "observation_ids": obs_ids,
+            }
+            if share_change_ratio is not None and share_change_ratio > 0.10:
+                entry["qualified_share_change_ratio"] = round(share_change_ratio, 6)
+                share_explained_years.append(entry)
+            else:
+                flagged_years.append(entry)
+
+    if comparable_years == 0:
+        n24 = {
+            "status": "INSUFFICIENT_DATA",
+            "reason": "NO_COMPARABLE_Q4_AND_FY_EPS_AND_PARENT_PAT",
+            "comparable_years_checked": 0,
+            "flagged_years": [],
+            "share_explained_years": [],
+        }
+    elif flagged_years:
+        n24 = {
+            "status": "FLAGGED",
+            "reason": "EPS_Q4_WITHIN_0_5PCT_OF_FY_WHILE_PARENT_PAT_DIFFERS_GT_10PCT",
+            "comparable_years_checked": comparable_years,
+            "flagged_years": flagged_years,
+            "share_explained_years": share_explained_years,
+            "caveat": "DIAGNOSTIC_ONLY_RAW_VALUES_PRESERVED_VERIFY_WEIGHTED_SHARES_NO_AUTO_CORRECTION",
+        }
+    elif share_explained_years:
+        n24 = {
+            "status": "CLEAR",
+            "reason": "WEIGHTED_SHARE_CHANGE_EXPLAINS_DIVERGENCE",
+            "comparable_years_checked": comparable_years,
+            "flagged_years": [],
+            "share_explained_years": share_explained_years,
+        }
+    else:
+        n24 = {
+            "status": "CLEAR",
+            "reason": "NO_Q4_COPIES_FY_EPS_DIVERGENCE_DETECTED",
+            "comparable_years_checked": comparable_years,
+            "flagged_years": [],
+            "share_explained_years": [],
+        }
+
+    # --- 2. G21: 4 quarters real-zero CF D&A while BS accumulated depreciation magnitude rises ---
+    if latest_qidx is None or len(ordered_q_indices) < 4:
+        g21 = {
+            "status": "INSUFFICIENT_DATA",
+            "reason": "LESS_THAN_FOUR_QUARTERS_AVAILABLE",
+        }
+    else:
+        window_q = [latest_qidx - 3, latest_qidx - 2, latest_qidx - 1, latest_qidx]
+        q_cells: list[tuple[str, dict[str, Any]]] = []
+        missing_or_blank = False
+        for qidx in window_q:
+            yr, rem = divmod(qidx, 4)
+            kind = f"Q{rem + 1}"
+            direct_rows = [
+                r for r in metric_rows.get(("depreciation_and_amortization_cf", yr, kind), [])
+                if not r.get("is_blank") and r.get("value") is not None and not r.get("reason_codes")
+            ]
+            if direct_rows:
+                cell = resolve_discrete_quarter("depreciation_and_amortization_cf", qidx)
+            else:
+                # Only allow YTD difference when both YTD operands are explicit non-blank observations.
+                cell = resolve_discrete_quarter("depreciation_and_amortization_cf", qidx)
+                if cell.get("value") is not None and str(cell.get("method") or "").startswith("YTD_DIFF_"):
+                    # Verify non-blank operands explicitly
+                    cur_kind, prev_kind = cell["method"].replace("YTD_DIFF_", "").split("_MINUS_")
+                    cur_ok = any(not r.get("is_blank") and r.get("value") is not None for r in metric_rows.get(("depreciation_and_amortization_cf", yr, cur_kind), []))
+                    prev_ok = any(not r.get("is_blank") and r.get("value") is not None for r in metric_rows.get(("depreciation_and_amortization_cf", yr, prev_kind), []))
+                    if not (cur_ok and prev_ok):
+                        cell = _make_cell(None, reason="MISSING_OR_BLANK_QUARTERLY_DA_NOT_EQUATED_TO_ZERO")
+                else:
+                    cell = _make_cell(None, reason="MISSING_OR_BLANK_QUARTERLY_DA_NOT_EQUATED_TO_ZERO")
+            if cell.get("value") is None:
+                missing_or_blank = True
+            q_cells.append((_quarter_label(qidx), cell))
+
+        if missing_or_blank:
+            g21 = {
+                "status": "INSUFFICIENT_DATA",
+                "reason": "MISSING_OR_BLANK_QUARTERLY_DA_NOT_EQUATED_TO_ZERO",
+                "window": f"{_quarter_label(window_q[0])}..{_quarter_label(window_q[-1])}",
+            }
+        elif any(c["value"] != 0 for _, c in q_cells):
+            g21 = {
+                "status": "CLEAR",
+                "reason": "NONZERO_QUARTERLY_DA_PRESENT",
+                "window": f"{_quarter_label(window_q[0])}..{_quarter_label(window_q[-1])}",
+            }
+        else:
+            start_qidx = latest_qidx - 4
+            start_acc = resolve_stock("accumulated_depreciation_bs", start_qidx)
+            if start_acc["value"] is None:
+                start_qidx = window_q[0]
+                start_acc = resolve_stock("accumulated_depreciation_bs", start_qidx)
+            end_acc = resolve_stock("accumulated_depreciation_bs", latest_qidx)
+            if start_acc["value"] is None or end_acc["value"] is None:
+                g21 = {
+                    "status": "INSUFFICIENT_DATA",
+                    "reason": "MISSING_COMPARABLE_ACCUMULATED_DEPRECIATION_WINDOW",
+                    "window": f"{_quarter_label(window_q[0])}..{_quarter_label(window_q[-1])}",
+                }
+            elif abs(end_acc["value"]) > abs(start_acc["value"]):
+                g21 = {
+                    "status": "FLAGGED",
+                    "reason": "FOUR_QUARTERS_REAL_ZERO_DA_WITH_RISING_ACCUMULATED_DEPRECIATION",
+                    "window": f"{_quarter_label(window_q[0])}..{_quarter_label(window_q[-1])}",
+                    "accumulated_depreciation_start": {"period": _quarter_label(start_qidx), "value": start_acc["value"]},
+                    "accumulated_depreciation_end": {"period": _quarter_label(latest_qidx), "value": end_acc["value"]},
+                    "observation_ids": sorted(
+                        {oid for _, c in q_cells for oid in c["observation_ids"]}
+                        | set(start_acc["observation_ids"])
+                        | set(end_acc["observation_ids"])
+                    ),
+                    "caveat": "DIAGNOSTIC_ONLY_VERIFY_ANNUAL_DA_ACCUMULATED_DEPR_MAY_CHANGE_FROM_DISPOSALS_FX_OR_RECLASSIFICATION",
+                }
+            else:
+                g21 = {
+                    "status": "CLEAR",
+                    "reason": "ACCUMULATED_DEPRECIATION_NOT_RISING_CONSISTENT_WITH_ZERO_DA",
+                    "window": f"{_quarter_label(window_q[0])}..{_quarter_label(window_q[-1])}",
+                }
+
+    return {
+        "eps_q4_copies_fy": n24,
+        "da_zero_vs_accumulated_depreciation": g21,
+    }
+
+
+def _evaluate_bank_sector_diagnostics(
+    *,
+    entity_class: str,
+    statement_family: str,
+    latest_qidx: int | None,
+    latest_period_label: str | None,
+    resolve_stock: Any,
+    resolve_ttm: Any,
+) -> dict[str, Any]:
+    """B2 bank-only diagnostics (LDR, allowance/loans, credit cost, CIR, leverage) + explicit NOTE blockers.
+
+    Strictly scoped to ``entity_class == "bank" and statement_family == "bank"`` so finance companies
+    (EVF), securities firms (SSI), insurance, and corporates always receive NOT_APPLICABLE_ENTITY_CLASS.
+    Never converts missing loan groups to 0 and never computes CAR without RWA.
+    """
+    if entity_class != "bank" or statement_family != "bank":
+        return {
+            "status": NOT_APPLICABLE_ENTITY_CLASS,
+            "entity_class": entity_class,
+            "statement_family": statement_family,
+            "reason": "BANK_DIAGNOSTICS_SCOPED_TO_BANK_ONLY",
+        }
+    if latest_qidx is None:
+        return {
+            "status": INSUFFICIENT_HISTORY,
+            "entity_class": entity_class,
+            "statement_family": statement_family,
+            "reason": INSUFFICIENT_HISTORY,
+        }
+
+    loans = resolve_stock("bank_gross_customer_loans", latest_qidx)
+    allowance = resolve_stock("bank_loan_loss_allowance", latest_qidx)
+    deposits = resolve_stock("bank_customer_deposits", latest_qidx)
+    assets = resolve_stock("bank_total_assets", latest_qidx)
+    total_eq = resolve_stock("total_equity", latest_qidx)
+    opex_ttm = resolve_ttm("bank_operating_expenses", latest_qidx)
+    ppop_ttm = resolve_ttm("bank_ppop", latest_qidx)
+    prov_ttm = resolve_ttm("bank_credit_provision_expense", latest_qidx)
+
+    ldr = _ratio_or_growth(
+        loans["value"],
+        deposits["value"],
+        is_growth=False,
+        period_label=latest_period_label,
+        observation_ids=loans["observation_ids"] + deposits["observation_ids"],
+        missing_reason=loans["reason"] or deposits["reason"] or INSUFFICIENT_HISTORY,
+        nonpositive_reason="NONPOSITIVE_CUSTOMER_DEPOSITS",
+    )
+    if loans["value"] is not None and loans["value"] < 0:
+        ldr = {"value": None, "status": "NOT_MEANINGFUL", "reason": "NEGATIVE_GROSS_LOANS", "period_label": latest_period_label, "observation_ids": loans["observation_ids"]}
+
+    if allowance["value"] is not None and loans["value"] is not None:
+        # Bank BS allowance is stored negative (e.g. -2,701B); expose magnitude / gross loans.
+        prov_to_loans = _ratio_or_growth(
+            abs(allowance["value"]),
+            loans["value"],
+            is_growth=False,
+            period_label=latest_period_label,
+            observation_ids=allowance["observation_ids"] + loans["observation_ids"],
+            nonpositive_reason="NONPOSITIVE_GROSS_LOANS",
+        )
+        prov_to_loans["basis"] = "ABS_LOAN_LOSS_ALLOWANCE_OVER_GROSS_CUSTOMER_LOANS"
+    else:
+        prov_to_loans = _ratio_or_growth(
+            None,
+            None,
+            is_growth=False,
+            period_label=latest_period_label,
+            missing_reason=allowance["reason"] or loans["reason"] or INSUFFICIENT_HISTORY,
+        )
+
+    credit_cost = _ratio_or_growth(
+        prov_ttm["value"],
+        loans["value"],
+        is_growth=False,
+        period_label=f"TTM {latest_period_label}" if latest_period_label else None,
+        observation_ids=prov_ttm["observation_ids"] + loans["observation_ids"],
+        missing_reason=prov_ttm["reason"] or loans["reason"] or INSUFFICIENT_HISTORY,
+        nonpositive_reason="NONPOSITIVE_GROSS_LOANS",
+    )
+    credit_cost["basis"] = "SIGNED_TTM_PROVISION_OVER_ENDING_GROSS_LOANS"
+
+    if opex_ttm["value"] is not None and ppop_ttm["value"] is not None:
+        if opex_ttm["value"] < 0:
+            cir = {
+                "value": None,
+                "status": "NOT_MEANINGFUL",
+                "reason": "NEGATIVE_OPERATING_EXPENSES_SIGN_AMBIGUOUS",
+                "period_label": f"TTM {latest_period_label}",
+                "observation_ids": opex_ttm["observation_ids"] + ppop_ttm["observation_ids"],
+            }
+        else:
+            toi_ttm = ppop_ttm["value"] + opex_ttm["value"]
+            cir = _ratio_or_growth(
+                opex_ttm["value"],
+                toi_ttm,
+                is_growth=False,
+                period_label=f"TTM {latest_period_label}",
+                observation_ids=opex_ttm["observation_ids"] + ppop_ttm["observation_ids"],
+                nonpositive_reason="NONPOSITIVE_TOTAL_OPERATING_INCOME",
+            )
+            cir["basis"] = "OPEX_TTM_OVER_TOI_TTM_WHERE_TOI_EQUALS_PPOP_PLUS_OPEX"
+    else:
+        cir = _ratio_or_growth(
+            None,
+            None,
+            is_growth=False,
+            period_label=f"TTM {latest_period_label}" if latest_period_label else None,
+            missing_reason=opex_ttm["reason"] or ppop_ttm["reason"] or INSUFFICIENT_HISTORY,
+        )
+
+    leverage = _ratio_or_growth(
+        assets["value"],
+        total_eq["value"],
+        is_growth=False,
+        period_label=latest_period_label,
+        observation_ids=assets["observation_ids"] + total_eq["observation_ids"],
+        missing_reason=assets["reason"] or total_eq["reason"] or INSUFFICIENT_HISTORY,
+        nonpositive_reason="NONPOSITIVE_TOTAL_EQUITY",
+    )
+    leverage["basis"] = "BANK_TOTAL_ASSETS_OVER_TOTAL_EQUITY"
+
+    note_dependent_metrics = {
+        "casa_ratio": {"value": None, "status": "UNAVAILABLE", "reason": "MISSING_NOTE_DEMAND_DEPOSITS_BREAKDOWN_IN_VOWNER"},
+        "npl_ratio": {"value": None, "status": "UNAVAILABLE", "reason": "MISSING_NOTE_LOAN_GROUPS_3_4_5_IN_VOWNER"},
+        "llcr_ratio": {"value": None, "status": "UNAVAILABLE", "reason": "MISSING_NOTE_LOAN_GROUPS_3_4_5_IN_VOWNER"},
+        "car_reported": {"value": None, "status": "UNAVAILABLE", "reason": "MISSING_NOTE_REPORTED_CAR_IN_VOWNER"},
+        "car_computed": {"value": None, "status": "UNAVAILABLE", "reason": "MISSING_RISK_WEIGHTED_ASSETS_AND_REGULATORY_CAPITAL_COMPONENTS"},
+    }
+    return {
+        "status": "AVAILABLE",
+        "entity_class": entity_class,
+        "statement_family": statement_family,
+        "period": latest_period_label,
+        "metrics": {
+            "loan_to_deposit_ratio": ldr,
+            "provision_to_loans_ratio": prov_to_loans,
+            "credit_cost_ttm_ratio": credit_cost,
+            "cost_to_income_ttm_ratio": cir,
+            "financial_leverage_assets_to_equity": leverage,
+        },
+        "note_dependent_metrics": note_dependent_metrics,
     }
 
 
@@ -1674,6 +2056,26 @@ def _evaluate_ticker(
         }
 
     triggered_warnings = [code for code in WARNING_CODES if warning_checks[code]["status"] == "TRIGGERED"]
+    data_quality_diagnostics = _evaluate_data_quality_diagnostics(
+        metric_rows=metric_rows,
+        raw_rows=raw_rows,
+        fy_years=fy_years,
+        ordered_q_indices=ordered_q_indices,
+        latest_qidx=latest_qidx,
+        get_raw=get_raw,
+        resolve_discrete_quarter=resolve_discrete_quarter,
+        resolve_stock=resolve_stock,
+        share_obs_rows=share_obs_rows,
+        resolve_share_count=resolve_share_count,
+    )
+    bank_sector_diagnostics = _evaluate_bank_sector_diagnostics(
+        entity_class=entity_class,
+        statement_family=statement_family,
+        latest_qidx=latest_qidx,
+        latest_period_label=latest_period_label,
+        resolve_stock=resolve_stock,
+        resolve_ttm=resolve_ttm,
+    )
 
     return {
         "ticker": ticker,
@@ -1698,6 +2100,8 @@ def _evaluate_ticker(
         "warning_count": len(triggered_warnings),
         "non_recurring_leads": [dict(entry) for entry in non_recurring_leads],
         "warning_checks": warning_checks,
+        "data_quality_diagnostics": data_quality_diagnostics,
+        "bank_sector_diagnostics": bank_sector_diagnostics,
         "metrics": metrics,
         "series": series,
     }
@@ -1865,6 +2269,21 @@ def build_vowner_fundamental_trends(
         entity_class_counts[ec] = entity_class_counts.get(ec, 0) + 1
         scope_counts[sc] = scope_counts.get(sc, 0) + 1
 
+    data_quality_diagnostic_summary = {
+        "eps_q4_copies_fy_flagged": sum(
+            1 for row in rows
+            if ((row.get("data_quality_diagnostics") or {}).get("eps_q4_copies_fy") or {}).get("status") == "FLAGGED"
+        ),
+        "da_zero_vs_accumulated_depreciation_flagged": sum(
+            1 for row in rows
+            if ((row.get("data_quality_diagnostics") or {}).get("da_zero_vs_accumulated_depreciation") or {}).get("status") == "FLAGGED"
+        ),
+    }
+    bank_sector_diagnostics_count = sum(
+        1 for row in rows
+        if (row.get("bank_sector_diagnostics") or {}).get("status") == "AVAILABLE"
+    )
+
     payload: dict[str, Any] = {
         "contract_version": CONTRACT_VERSION,
         "publication_surface": surface,
@@ -1894,6 +2313,8 @@ def build_vowner_fundamental_trends(
         "statement_scope_counts": dict(sorted(scope_counts.items())),
         "warning_summary": warning_summary,
         "tickers_with_warnings": sum(1 for row in rows if row["warning_count"] > 0),
+        "data_quality_diagnostic_summary": data_quality_diagnostic_summary,
+        "bank_sector_diagnostics_count": bank_sector_diagnostics_count,
         "rows": rows,
     }
     digest = hashlib.sha256(

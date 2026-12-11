@@ -219,9 +219,21 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         var b = ff.pe_ttm_basis_methods[k] || {};
         return esc(k) + ": " + (typeof b.pe_ttm === "number" ? fmtNum(b.pe_ttm, 2) + "x" : "—") + (b.earnings_window_end ? " [" + esc(b.earnings_window_end) + "]" : "");
       });
+      var fi = rec.fundamental_intelligence || null;
+      var fiHtml = "";
+      if (fi && typeof fi === "object") {
+        var fiParts = [];
+        if (typeof fi.revenue_ttm_yoy === "number") fiParts.push("DT YoY: " + fmtPctFraction(fi.revenue_ttm_yoy));
+        if (typeof fi.parent_pat_ttm_yoy === "number") fiParts.push("LNST mẹ YoY: " + fmtPctFraction(fi.parent_pat_ttm_yoy));
+        if (typeof fi.ocf_to_parent_pat_ttm === "number") fiParts.push("OCF/PAT: " + fmtNum(fi.ocf_to_parent_pat_ttm, 2) + "x");
+        if (typeof fi.cash_dividends_paid_to_ocf_ttm === "number") fiParts.push("Cổ tức/OCF: " + fmtNum(fi.cash_dividends_paid_to_ocf_ttm, 2) + "x");
+        if (Array.isArray(fi.warnings) && fi.warnings.length) fiParts.push("<span class='text-warning'>Cảnh báo: " + esc(fi.warnings.join(", ")) + "</span>");
+        if (fiParts.length) fiHtml = '<div class="cockpit-note mt-1"><b>Dài hạn:</b> ' + fiParts.join(" · ") + "</div>";
+      }
       var filingsHtml = "Trạng thái: <code>" + esc(ff.fundamental_state || "UNAVAILABLE") + "</code>"
         + (ff.authority_tier ? " · Nguồn: <code>" + esc(ff.authority_tier) + "</code>" : "")
-        + (peMethods.length ? '<div class="cockpit-note mt-1">' + peMethods.join("<br>") + "</div>" : "");
+        + (peMethods.length ? '<div class="cockpit-note mt-1">' + peMethods.join("<br>") + "</div>" : "")
+        + fiHtml;
       var eventsHtml = "<code>" + esc(ce.status || "UNAVAILABLE") + "</code>"
         + " · Xác nhận: " + esc(ce.confirmed_count == null ? "—" : ce.confirmed_count)
         + " · Chờ: " + esc(ce.planned_or_pending_count == null ? "—" : ce.planned_or_pending_count)
@@ -279,7 +291,17 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       ? '<div class="vs-alert vs-alert-warning mb-3"><b>Cảnh báo phiên dữ liệu không khớp!</b> Bản tóm tắt riêng mang phiên <code>' + esc(briefSession || "MISSING") + '</code> nhưng bản dựng Dashboard mang phiên <code>' + esc(releaseSession || "MISSING") + "</code>. Không coi đây là dữ liệu cùng phiên.</div>"
       : "";
 
-    var marketStrip = '<div class="cockpit-grid mb-3">'
+    var pf = (brief && brief.price_freshness) || q1.price_freshness || null;
+    var pfHtml = "";
+    if (pf && typeof pf === "object") {
+      var pfStatus = pf.status || "UNKNOWN";
+      var pfClass = pfStatus === "CURRENT" ? "bs-green" : "bs-amber";
+      pfHtml = '<div class="mb-2"><span class="badge-soft ' + pfClass + '">Giá Screener: ' + esc(pfStatus)
+        + (pf.snapshot_session ? " (" + esc(pf.snapshot_session) + ")" : "") + "</span>"
+        + (pfStatus !== "CURRENT" && pf.reason ? ' <span class="cockpit-note">' + esc(pf.reason) + "</span>" : "") + "</div>";
+    }
+
+    var marketStrip = pfHtml + '<div class="cockpit-grid mb-3">'
       + '<div class="cockpit-card"><div class="cockpit-note">1. Chế độ &amp; VN-Index</div><div><b>' + esc(regime.market_state || "Chưa xác định") + "</b></div>"
       + '<div class="cockpit-note">VN-Index: ' + fmtNum(bm.close, 2) + " (" + (typeof bm.change_percent === "number" ? (bm.change_percent > 0 ? "+" : "") + fmtNum(bm.change_percent, 2) + "%" : "—") + ")</div></div>"
       + '<div class="cockpit-card"><div class="cockpit-note">Độ rộng &amp; So với ' + esc(q1.previous_qualified_session || "phiên trước") + "</div>"
@@ -291,12 +313,32 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       + '<div class="cockpit-card"><div class="cockpit-note">Nhóm ngành dẫn dắt</div><div>' + leadingNames + "</div></div>"
       + "</div>";
 
+    var holdingsAlertsHtml = "";
+    if (Array.isArray(q2.holdings_alerts) && q2.holdings_alerts.length) {
+      holdingsAlertsHtml = '<div class="vs-alert vs-alert-warning mb-2"><b>Cảnh báo danh mục (' + esc(q2.holdings_alerts.length) + "):</b><ul class='mb-0 mt-1'>"
+        + q2.holdings_alerts.map(function (a) {
+          return "<li><b>" + esc(a.ticker) + "</b> [" + esc(a.kind) + "]: " + esc(a.summary) + "</li>";
+        }).join("")
+        + "</ul></div>";
+    }
+
     var holdingsBlock = "";
     if (q2.portfolio_status === "READY" || q2.portfolio_status === "EXPLICIT_TICKER_OVERRIDE") {
       holdingsBlock += '<h3 class="h6 mb-2">Vị thế nắm giữ xác nhận (' + esc(q2.confirmed_count) + ' mã · ' + esc(q2.portfolio_status) + ")</h3>"
+        + holdingsAlertsHtml
         + renderTickerRows(q2.confirmed_holdings);
     } else {
       holdingsBlock += '<div class="vs-alert vs-alert-warning mb-3"><b>Chưa nạp sổ danh mục riêng (<code>' + esc(q2.portfolio_status || "PRIVATE_PORTFOLIO_NOT_SUPPLIED") + '</code>)</b> — Không suy diễn danh sách theo dõi thành vị thế nắm giữ.</div>';
+    }
+
+    var setupWatch = (brief && brief.structure_base_setup_watch) || null;
+    if (setupWatch && Array.isArray(setupWatch.rows) && setupWatch.rows.length) {
+      var setupRowsHtml = setupWatch.rows.slice(0, 10).map(function (sr) {
+        return "<tr><td class='font-monospace fw-bold'>" + esc(sr.ticker) + "</td><td>" + esc(sr.setup_state || sr.state || "WATCH") + "</td><td>" + fmtNum(sr.close, 2) + "</td><td>" + esc(sr.trigger_level == null ? "—" : sr.trigger_level) + "</td><td>" + esc(sr.invalidation_level == null ? "—" : sr.invalidation_level) + "</td></tr>";
+      }).join("");
+      holdingsBlock += '<details class="mt-3"><summary class="fw-semibold" style="cursor:pointer">Theo dõi nền tích lũy L8 (' + esc(setupWatch.rows.length) + ' mã · chỉ quan sát 60 phiên, chưa hiệu chỉnh xác suất)</summary>'
+        + '<div class="table-responsive mt-2"><table class="cockpit-table table-sm mb-0"><thead><tr><th>Mã</th><th>Trạng thái</th><th>Giá</th><th>Mốc kích hoạt</th><th>Vô hiệu</th></tr></thead><tbody>'
+        + setupRowsHtml + "</tbody></table></div></details>";
     }
 
     if (Array.isArray(q2.unresolved_holdings) && q2.unresolved_holdings.length) {
@@ -949,6 +991,7 @@ def _build_ticker_delta_record(
         "evidence_currency": iid.get("evidence_currency") or sc_decision.get("evidence_currency"),
         "trigger": iid.get("trigger") or ctx.get("trigger"),
         "invalidation": iid.get("invalidation") or ctx.get("invalidation"),
+        "retest_reference": iid.get("retest_reference") or bw.get("retest_reference"),
     }
 
     # 2. Filings & fundamentals
@@ -1095,6 +1138,125 @@ def _extract_leading_and_lagging_sectors(
     }
 
 
+def _enrich_confirmed_holding(
+    rec: dict[str, Any],
+    trend_row: Mapping[str, Any] | None,
+    local_val_row: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    """Attach D1 fundamental intelligence, local valuation snapshot, and horizon separation."""
+    out = dict(rec)
+    fundamental_intelligence: dict[str, Any] | None = None
+    if isinstance(trend_row, Mapping):
+        tm = trend_row.get("metrics") if isinstance(trend_row.get("metrics"), Mapping) else {}
+        fundamental_intelligence = {
+            "entity_class": trend_row.get("entity_class"),
+            "latest_period": trend_row.get("latest_period"),
+            "revenue_ttm_yoy": (tm.get("revenue_ttm_yoy") or {}).get("value") if isinstance(tm.get("revenue_ttm_yoy"), Mapping) else None,
+            "parent_pat_ttm_yoy": (tm.get("parent_pat_ttm_yoy") or {}).get("value") if isinstance(tm.get("parent_pat_ttm_yoy"), Mapping) else None,
+            "ocf_to_parent_pat_ttm": (tm.get("ocf_to_parent_pat_ttm") or {}).get("value") if isinstance(tm.get("ocf_to_parent_pat_ttm"), Mapping) else None,
+            "cash_dividends_paid_to_ocf_ttm": (tm.get("cash_dividends_paid_to_ocf_ttm") or {}).get("value") if isinstance(tm.get("cash_dividends_paid_to_ocf_ttm"), Mapping) else None,
+            "roe_ttm": (tm.get("roe_ttm") or {}).get("value") if isinstance(tm.get("roe_ttm"), Mapping) else None,
+            "warnings": list(trend_row.get("warnings") or []),
+            "data_quality_diagnostics": trend_row.get("data_quality_diagnostics"),
+            "bank_sector_diagnostics": trend_row.get("bank_sector_diagnostics"),
+        }
+
+    valuation_snapshot_local: dict[str, Any] | None = None
+    if isinstance(local_val_row, Mapping):
+        lm = local_val_row.get("metrics") if isinstance(local_val_row.get("metrics"), Mapping) else {}
+        pb_cell = lm.get("pb") if isinstance(lm.get("pb"), Mapping) else {}
+        valuation_snapshot_local = {
+            "pe_ttm": (lm.get("pe_ttm") or {}).get("value") if isinstance(lm.get("pe_ttm"), Mapping) else None,
+            "pb": pb_cell.get("value"),
+            "pb_basis": pb_cell.get("pb_basis") or pb_cell.get("equity_basis"),
+            "eps_ttm": (lm.get("eps_ttm") or {}).get("value") if isinstance(lm.get("eps_ttm"), Mapping) else None,
+            "bvps": (lm.get("bvps") or {}).get("value") if isinstance(lm.get("bvps"), Mapping) else None,
+            "roe_ttm": (lm.get("roe_ttm") or {}).get("value") if isinstance(lm.get("roe_ttm"), Mapping) else None,
+            "earnings_quality": local_val_row.get("earnings_quality"),
+        }
+
+    pt = out.get("price_and_technical") if isinstance(out.get("price_and_technical"), Mapping) else {}
+    ff = out.get("filings_and_fundamentals") if isinstance(out.get("filings_and_fundamentals"), Mapping) else {}
+    horizon_separation = {
+        "separation_rule": "SHORT_TERM_TACTICAL_SIGNAL_IS_NOT_A_CORE_POSITION_SELL_TRIGGER",
+        "tactical_view": {
+            "posture": pt.get("research_action_posture"),
+            "tactical_phase": pt.get("tactical_phase"),
+            "posture_transition": pt.get("posture_transition"),
+            "trigger": pt.get("trigger"),
+            "invalidation": pt.get("invalidation"),
+            "retest_reference": pt.get("retest_reference"),
+        },
+        "long_term_fundamental_view": {
+            "fundamental_state": ff.get("fundamental_state"),
+            "revenue_ttm_yoy": fundamental_intelligence.get("revenue_ttm_yoy") if fundamental_intelligence else None,
+            "parent_pat_ttm_yoy": fundamental_intelligence.get("parent_pat_ttm_yoy") if fundamental_intelligence else None,
+            "ocf_to_parent_pat_ttm": fundamental_intelligence.get("ocf_to_parent_pat_ttm") if fundamental_intelligence else None,
+            "cash_dividends_paid_to_ocf_ttm": fundamental_intelligence.get("cash_dividends_paid_to_ocf_ttm") if fundamental_intelligence else None,
+            "active_warnings": list(fundamental_intelligence.get("warnings") or []) if fundamental_intelligence else [],
+            "valuation_basis": {
+                "pb_basis": valuation_snapshot_local.get("pb_basis") if valuation_snapshot_local else None,
+                "earnings_quality": valuation_snapshot_local.get("earnings_quality") if valuation_snapshot_local else None,
+            },
+        },
+    }
+    out["fundamental_intelligence"] = fundamental_intelligence
+    out["valuation_snapshot_local"] = valuation_snapshot_local
+    out["horizon_separation"] = horizon_separation
+    return out
+
+
+def _build_holdings_alerts(confirmed_records: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    alerts: list[dict[str, Any]] = []
+    for rec in confirmed_records:
+        ticker = str(rec.get("ticker") or "")
+        pt = rec.get("price_and_technical") if isinstance(rec.get("price_and_technical"), Mapping) else {}
+        prev_posture = pt.get("previous_posture")
+        cur_posture = pt.get("research_action_posture")
+        if prev_posture and cur_posture and prev_posture != cur_posture:
+            alerts.append({
+                "ticker": ticker,
+                "kind": "POSTURE_TRANSITION",
+                "severity": "INFO",
+                "summary": f"{prev_posture} -> {cur_posture} ({pt.get('posture_transition') or 'CHANGED'})",
+            })
+        elif pt.get("tactical_phase") in {"BREAKOUT_SETUP", "EXTENDED"}:
+            alerts.append({
+                "ticker": ticker,
+                "kind": f"TACTICAL_{pt.get('tactical_phase')}",
+                "severity": "INFO",
+                "summary": f"Tactical {pt.get('tactical_phase')} ({cur_posture}); short-term signal only.",
+            })
+        fi = rec.get("fundamental_intelligence") if isinstance(rec.get("fundamental_intelligence"), Mapping) else {}
+        warnings = list(fi.get("warnings") or [])
+        if warnings:
+            alerts.append({
+                "ticker": ticker,
+                "kind": "FUNDAMENTAL_WARNINGS",
+                "severity": "WARN",
+                "summary": ", ".join(warnings),
+            })
+        dq = fi.get("data_quality_diagnostics") if isinstance(fi.get("data_quality_diagnostics"), Mapping) else {}
+        for diag_key in ("eps_q4_copies_fy", "da_zero_vs_accumulated_depreciation"):
+            d_obj = dq.get(diag_key)
+            if isinstance(d_obj, Mapping) and d_obj.get("status") == "FLAGGED":
+                alerts.append({
+                    "ticker": ticker,
+                    "kind": f"DATA_QUALITY_{diag_key.upper()}",
+                    "severity": "WARN",
+                    "summary": str(d_obj.get("reason") or diag_key),
+                })
+        vs = rec.get("valuation_snapshot_local") if isinstance(rec.get("valuation_snapshot_local"), Mapping) else {}
+        if isinstance(vs.get("earnings_quality"), Mapping) and vs["earnings_quality"]:
+            alerts.append({
+                "ticker": ticker,
+                "kind": "EARNINGS_QUALITY_OVERLAY",
+                "severity": "WARN",
+                "summary": "TTM earnings quality flagged observe-only (verify filings before relying on P/E).",
+            })
+    return alerts
+
+
 def build_private_owner_brief(
     *,
     session: str,
@@ -1107,6 +1269,8 @@ def build_private_owner_brief(
     owner_focus_tickers: Sequence[str],
     rights: Mapping[str, Any] | None = None,
     generated_at: str | None = None,
+    local_valuation: Mapping[str, Any] | None = None,
+    vowner_trends: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure projection building data/private_owner_brief.json (Question 1 + Question 2)."""
     rights = load_rights() if rights is None else rights
@@ -1125,9 +1289,28 @@ def build_private_owner_brief(
     macro_regime = cockpit.get("macro_market_regime_context") if isinstance(cockpit.get("macro_market_regime_context"), Mapping) else {}
     what_changed = (brief_inner or {}).get("what_changed_today") if isinstance(brief_inner, Mapping) else {}
 
+    price_freshness = dict(screener["price_freshness"]) if isinstance(screener.get("price_freshness"), Mapping) else None
+    raw_setup_watch = (
+        ((brief_inner or {}).get("opportunity_sets") or {}).get("structure_base_setups")
+        or (brief_inner or {}).get("structure_base_setup_watch")
+    )
+    if isinstance(raw_setup_watch, Mapping):
+        structure_base_setup_watch = {
+            **dict(raw_setup_watch),
+            "authority_note": "RESEARCH_WATCH_ONLY_60_SESSION_INITIAL_EVIDENCE_NOT_CALIBRATED_STRATEGY",
+        }
+    else:
+        structure_base_setup_watch = {
+            "status": "UNAVAILABLE",
+            "reason": "STRUCTURE_BASE_SETUPS_NOT_PRESENT",
+            "rows": [],
+            "authority_note": "RESEARCH_WATCH_ONLY_60_SESSION_INITIAL_EVIDENCE_NOT_CALIBRATED_STRATEGY",
+        }
+
     question_1_market_state = {
         "session": session,
         "previous_qualified_session": (brief_inner or {}).get("previous_qualified_session"),
+        "price_freshness": price_freshness,
         "regime": {
             "market_state": scenario_ctx.get("market_state"),
             "breadth_state": market_overview.get("breadth_state"),
@@ -1199,12 +1382,36 @@ def build_private_owner_brief(
             rights=rights,
         )
 
+    trends_by_ticker = (
+        {
+            str(r.get("ticker")).strip().upper(): r
+            for r in (vowner_trends.get("rows") or [])
+            if isinstance(r, Mapping) and r.get("ticker")
+        }
+        if isinstance(vowner_trends, Mapping) and vowner_trends.get("status") == "AVAILABLE"
+        else {}
+    )
+    local_val_by_ticker = (
+        {
+            str(r.get("ticker")).strip().upper(): r
+            for r in (local_valuation.get("rows") or [])
+            if isinstance(r, Mapping) and r.get("ticker")
+        }
+        if isinstance(local_valuation, Mapping) and local_valuation.get("status") == "AVAILABLE"
+        else {}
+    )
+
     confirmed_records = [
-        _project_ticker(row["ticker"], row)
+        _enrich_confirmed_holding(
+            _project_ticker(row["ticker"], row),
+            trends_by_ticker.get(str(row["ticker"]).strip().upper()),
+            local_val_by_ticker.get(str(row["ticker"]).strip().upper()),
+        )
         for row in (holdings_info.get("confirmed") or [])
     ]
     focus_list = [str(t).strip().upper() for t in owner_focus_tickers if str(t).strip()]
     focus_records = [_project_ticker(t, None) for t in focus_list]
+    holdings_alerts = _build_holdings_alerts(confirmed_records)
 
     question_2_holdings = {
         "portfolio_status": holdings_info.get("status"),
@@ -1212,6 +1419,7 @@ def build_private_owner_brief(
         "portfolio_snapshot_identity": holdings_info.get("portfolio_snapshot_identity"),
         "confirmed_count": len(confirmed_records),
         "confirmed_holdings": confirmed_records,
+        "holdings_alerts": holdings_alerts,
         "unresolved_count": len(holdings_info.get("unresolved") or []),
         "unresolved_holdings": list(holdings_info.get("unresolved") or []),
         "owner_focus_scope": {
@@ -1259,6 +1467,8 @@ def build_private_owner_brief(
             "operation_identity": (cockpit.get("source") or {}).get("operation_identity")
             or (bundle_sections or {}).get("operation_identity"),
         },
+        "price_freshness": price_freshness,
+        "structure_base_setup_watch": structure_base_setup_watch,
         "question_1_market_state": question_1_market_state,
         "question_2_holdings": question_2_holdings,
     }
@@ -1645,6 +1855,8 @@ def materialize_private_owner_surface(
         owner_focus_tickers=owner_focus_tickers,
         rights=rights,
         generated_at=generated_at,
+        local_valuation=local_valuation,
+        vowner_trends=vowner_trends,
     )
     brief_json_str = json.dumps(private_brief, ensure_ascii=False, indent=2) + "\n"
     _write_if_changed(destination / "data/private_owner_brief.json", brief_json_str)
