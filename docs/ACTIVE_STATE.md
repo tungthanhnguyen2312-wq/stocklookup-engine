@@ -1,50 +1,13 @@
 # Stock Lookup — Active State
 
-L9 independent-review follow-up (2026-12-11, LOCAL PREPARATION ONLY): the resolver
-refuses a whole future/invalid-dated runtime snapshot as fallback, preserving a valid
-snapshot's denominator instead of selecting a historical-looking subset. Resolver and
-price presentation share strict calendar-date validation; missing/invalid price dates
-are explicitly unavailable. Registry/snapshot identities require nonblank strings.
-Existing optional operation artifacts are preserved on failure with explicit manifest
-status/refusal; no sealed outputs are deleted. Combined replay, exact-head CI and native
-release gates remain pending. Production/Daily remain untouched.
-
-L7 valuation-basis branch follow-up (2026-12-11, LOCAL PREPARATION ONLY): earnings
-quality overlay requires a nonempty valid equal V-OWNER snapshot digest and matching
-quarter window; missing prior-year seasonal evidence remains insufficient. Compatible
-V-OWNER parent-PAT basis and statement scope are required for normalized P/E display.
-Both spike/cash observe-only gates and the 14/12 parent-equity alternative session gate
-are preserved. Fallback output identity is recomputed. Retained-universe coverage replay,
-combined integration and exact-head release gates remain pending; no Production change
-or new capacity measurement is claimed.
-
-L8 setup-discovery branch follow-up (2026-12-11, LOCAL PREPARATION ONLY): malformed
-OHLCV/duplicate sessions refuse the affected ticker, optional snapshot failures retain
-the brief with explicit UNAVAILABLE setup status, and collector memory is released
-before feedback. Setup lists must match the requested session. Original evaluated
-higher-low windows (T-9..T versus T-20..T-11, excluding T-10), thresholds and ordering
-are preserved; changing those windows requires new universe evaluation. Integration,
-source-transition/E4 validation and release acceptance remain the Head Leader's gates;
-no Production change or new capacity measurement is claimed.
+Wave 1+2 (2026-12-11): Phase 1-A.2a calendar reuse, L9 price freshness, L6 communication truthfulness, L7 parent-equity P/B + earnings-quality gate, L8 base setup watch + E4 V2 transition, W2-RAM bounded reader, W2-SHARES VSDC conflict guard (`LIVE_ACCEPTED` pending next Owner Daily).
 
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
-and binds the successor to the same authority and safety contracts. Claude has held the role since `revision 431` (2026-12-05).
+and binds the successor to the same authority and safety contracts. Antigravity has held the role since `revision 484` (2026-12-11, native succession from Claude).
 
-4 December P0 resolves both P0-A (Handoff false-ready refusal, private schema-aware method
-validation, isolated retained-session Consumer acceptance) and P0-B on the P0 release
-candidate: (1) `resolve_m1_handoff_authority` streams `integrated_investment_decision_product`
-and retains compact `_ProjectionDigest` hashes (`3.534 GiB -> 0.706 GiB` commit peak, `-80.0%`,
-under `1.5 GiB` guard with exact parity); (2) bounded retained `2026-12-04` (`2,475,560,867 B`)
-presentation + restage passed both standalone (`5,036,204,032 B`) and with `2 GiB` held caller
-data (`7,189,733,376 B` / `6.696 GiB <= 7 GiB` enforced process/aggregate Job limit) with byte-identical
-outputs alongside the retained `2026-12-04` Production guarded Daily; and (3) exact source-transition
-compatibility (`p0_handoff_capacity_source_transition_v1.json`) restores `source_matches=True` under
-`BOUNDED_RESTAGE_AND_STREAMING_HANDOFF_UNDER_SEVEN_GIB_TREE_20261204` (`8.25 GiB` physical / `10.25 GiB`
-commit / `7 GiB` enforced tree ceiling; `+1 B` fails closed to `LEGACY_IID_MODEL`).
-Owner authorized governed P0 release, controlled Production fast-forward preserving the `2026-10-26` `PENDING_INPUT_FREEZE`, and recovery of the `2026-12-04` AI Handoff via a corrected immutable successor build (`RELEASED` upon merge, deploy, and Consumer-verified handoff recovery; `LIVE_ACCEPTED` remains pending the next real Owner-launched trading-day Daily run; no weekend Production Daily launch and no `2026-12-02`/`2026-12-03` backfill).
-See [P0 checkpoint](internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md).
+4 December P0 resolves P0-A (Handoff false-ready refusal, private validation, isolated replay) and P0-B (`resolve_m1_handoff_authority` streaming, `3.534 -> 0.706 GiB`; `7 GiB` enforced Job ceiling; `p0_handoff_capacity_source_transition_v1.json`); `LIVE_ACCEPTED` pending next Owner trading-day Daily. See [P0 checkpoint](internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md).
 
 8-9 Dec: scope A; L1/L2 RELEASED (#332/#333, live pending);
 [L2](internal/L2_CURRENT_SHARE_BASIS_20261208.md); [L3](internal/L3_VOWNER_DATA_REFRESH_20261209.md).
@@ -130,7 +93,7 @@ The Owner's 2026-11-29 standing delegation in [AGENTS](../AGENTS.md) and
 [AI_RULES](AI_RULES.md) lets the Owner-appointed Head Leader decide roadmap, sequencing,
 architecture, implementation, agents, milestones, code, config, contracts, docs and
 dependencies; execute commit/push/PR/merge/release/guarded Production ff-only; and activate
-accepted research within granted rights. Claude acts as Head Leader / Integration Owner (native succession, `revision 431`); implementation remains scoped by native admission.
+accepted research within granted rights. Antigravity acts as Head Leader / Integration Owner (native succession, `revision 484`); implementation remains scoped by native admission.
 Native admission is required; this DEV checkout is not itself an admitted lane.
 The designated coordinator check reports revision 474, `ON_TRACK`, Git `VERIFIED`;
 host lane observations are `SKIPPED_NON_COORDINATOR_CLONE`, not live admission proof.
