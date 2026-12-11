@@ -73,6 +73,20 @@ def test_trigger_equal_to_invalidation_is_flagged_not_presented_as_entry_invalid
     assert product.decision_card_boundaries(record)["boundary_integrity"] == "DEGENERATE_TRIGGER_EQUALS_INVALIDATION"
 
 
+def test_near_trigger_markdown_does_not_print_shared_trigger_as_separate_invalidation():
+    record = _approaching()
+    record["invalidation"]["invalidation_level"] = record["trigger"]["trigger_level"]
+    record["participation"] = {"status": "AVAILABLE"}
+    record["participation_support"] = ["VOLUME_ACCELERATION_HIGH_1.5X"]
+    before = copy.deepcopy(record)
+    text = product.markdown(_markdown_artifact(_tactical_card()), integrated_records={"SYN": record})
+    line = next(row for row in text.splitlines() if row.startswith("  - SYN:"))
+    assert "close > 15.45" in line
+    assert "no separate invalidation (DEGENERATE_TRIGGER_EQUALS_INVALIDATION)" in line
+    assert "invalidation 15.45" not in line
+    assert record == before  # no trigger, decision, threshold or policy mutation
+
+
 def _tactical_card():
     return product._card("SYN", {"entry_state": "SELLING_PRESSURE_EASING", "entry_action": "WAIT",
                                  "confirmation_trigger": "price reclaiming the 20-day moving average",

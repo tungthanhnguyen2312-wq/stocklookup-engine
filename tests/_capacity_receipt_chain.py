@@ -33,6 +33,7 @@ STANDARD_SUCCESSORS = (
     "l8_structure_base_setup_watch_corrective",
     "w2_bounded_release_snapshot_corrective",
     "w2_registered_share_conflict_corrective",
+    "w2_l6_degenerate_invalidation_corrective",
 )
 
 
