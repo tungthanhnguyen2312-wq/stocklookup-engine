@@ -1,5 +1,14 @@
 # Stock Lookup — Active State
 
+L9 independent-review follow-up (2026-12-11, LOCAL PREPARATION ONLY): the resolver
+refuses a whole future/invalid-dated runtime snapshot as fallback, preserving a valid
+snapshot's denominator instead of selecting a historical-looking subset. Resolver and
+price presentation share strict calendar-date validation; missing/invalid price dates
+are explicitly unavailable. Registry/snapshot identities require nonblank strings.
+Existing optional operation artifacts are preserved on failure with explicit manifest
+status/refusal; no sealed outputs are deleted. Combined replay, exact-head CI and native
+release gates remain pending. Production/Daily remain untouched.
+
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,

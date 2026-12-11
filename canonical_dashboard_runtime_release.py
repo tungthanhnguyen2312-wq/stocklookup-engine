@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -135,14 +136,8 @@ def _producer_run(
     return manifest_path, manifest, bundle_path, bundle
 
 
-def _p3_snapshot(root: Path, session: str, sources: Mapping[str, tuple[Path, dict[str, Any]]]) -> dict[str, Any]:
-    """Resolve P3F9B under the frozen descriptive input's own live-acquisition attempt root when
-    one exists; otherwise fall back to the exact session-derived retained scaleout directory that
-    a reused-retained-evidence session (never a live attempt) still deterministically produces.
-    Both roots are narrowed to one session-identity-verified file -- never a latest-mtime or
-    cross-session glob.
-    """
-    descriptive_path = sources["descriptive"][0]
+def _p3_snapshot_paths(root: Path, session: str, descriptive_path: Path) -> list[Path]:
+    descriptive_path = Path(descriptive_path)
     attempt_root = next((parent for parent in descriptive_path.parents if parent.name.startswith("post-close-attempt-")), None)
     scaleout = f"p3f9b-market-wide-exact-session-scaleout-{session.replace('-', '')}"
     search_root = attempt_root or next(
@@ -152,8 +147,91 @@ def _p3_snapshot(root: Path, session: str, sources: Mapping[str, tuple[Path, dic
     )
     if not search_root.is_dir():
         raise CanonicalRuntimeReleaseError("FROZEN_DESCRIPTIVE_ATTEMPT_ROOT_MISSING")
+    return sorted(search_root.glob("**/p3f9b_mva_exact_session_snapshot.json"))
+
+
+_RECORDS_OPEN = re.compile(rb'\n  "records": \{\r?\n')
+_RECORDS_CLOSE = re.compile(rb'\n  \},?\r?\n')
+_RECORD_KEY = re.compile(rb'\n    ("(?:[^"\\\r\n]|\\.)*"): ')
+
+
+def _exact_session_observations_bounded(path: Path, session: str) -> dict[str, Any] | None:
+    """Session-``session`` observations of one retained P3F9B snapshot, record by record.
+
+    The full snapshot is ~300 MB of JSON (20 sessions per ticker); a whole-file load costs
+    well over 1 GB.  The file is the canonical indent-2 layout, so each ``records`` member is
+    decoded on its own and only the exact-session observation is kept.  Returns ``None``
+    (caller falls back) on any layout surprise -- never a partial corpus.
+    """
+    import mmap
+    decoder = json.JSONDecoder()
+    with Path(path).open("rb") as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as data:
+        opened = _RECORDS_OPEN.search(data)
+        if opened is None:
+            return None
+        closed = _RECORDS_CLOSE.search(data, opened.end() - 1)
+        if closed is None:
+            return None
+        head = data[:opened.start()].decode("utf-8").rstrip().rstrip(",") + "\n}"
+        tail = "{" + data[closed.end():].decode("utf-8")
+        try:
+            header = {**json.loads(head), **json.loads(tail)}
+        except ValueError:
+            return None
+        if (header.get("resolved_completed_session") != session
+                or header.get("retained_snapshot_session") != session):
+            return {"header": header, "records": None}
+        records: dict[str, Any] = {}
+        body_start, body_end = opened.end() - 2, closed.start() + 1
+        keys = list(_RECORD_KEY.finditer(data, body_start, body_end))
+        for index, key in enumerate(keys):
+            stop = keys[index + 1].start() if index + 1 < len(keys) else body_end
+            chunk = data[key.end():stop].decode("utf-8")
+            try:
+                ticker = json.loads(key.group(1))
+                record, _end = decoder.raw_decode(chunk)
+            except ValueError:
+                return None
+            if not isinstance(record, dict) or ticker in records or chunk[_end:].strip() not in ("", ","):
+                return None
+            records[ticker] = {"observations": [
+                observation for observation in (record.get("observations") or [])
+                if isinstance(observation, Mapping) and observation.get("session") == session
+            ]}
+    if header.get("candidate_count") is not None and header["candidate_count"] != len(records):
+        return None
+    return {"header": header, "records": records}
+
+
+def resolve_exact_session_observations(root: Path, session: str, descriptive_path: Path) -> dict[str, Any]:
+    """Same snapshot :func:`_p3_snapshot` selects, reduced to ``{"records": {t: {"observations": [...]}}}``.
+
+    Bounded-memory equivalent for callers that only need the exact-session observation
+    (``exact_session_snapshot_rows``).  Raises ``CanonicalRuntimeReleaseError`` when the
+    snapshot is missing, ambiguous or not in the canonical layout.
+    """
+    matches = []
+    for path in _p3_snapshot_paths(root, session, descriptive_path):
+        reduced = _exact_session_observations_bounded(path, session)
+        if reduced is None:
+            raise CanonicalRuntimeReleaseError(f"EXACT_SESSION_SNAPSHOT_LAYOUT_UNSUPPORTED:{path}")
+        if reduced["records"] is not None:
+            matches.append(reduced)
+    if len(matches) != 1:
+        raise CanonicalRuntimeReleaseError(f"EXACT_SESSION_SNAPSHOT_AMBIGUOUS_OR_MISSING:{session}:count={len(matches)}")
+    return {"records": matches[0]["records"],
+            "snapshot_identity": matches[0]["header"].get("snapshot_identity")}
+
+
+def _p3_snapshot(root: Path, session: str, sources: Mapping[str, tuple[Path, dict[str, Any]]]) -> dict[str, Any]:
+    """Resolve P3F9B under the frozen descriptive input's own live-acquisition attempt root when
+    one exists; otherwise fall back to the exact session-derived retained scaleout directory that
+    a reused-retained-evidence session (never a live attempt) still deterministically produces.
+    Both roots are narrowed to one session-identity-verified file -- never a latest-mtime or
+    cross-session glob.
+    """
     candidates = []
-    for path in search_root.glob("**/p3f9b_mva_exact_session_snapshot.json"):
+    for path in _p3_snapshot_paths(root, session, sources["descriptive"][0]):
         source = _load(path)
         if source.get("resolved_completed_session") == session and source.get("retained_snapshot_session") == session:
             candidates.append(source)
@@ -433,19 +511,19 @@ def _stage_current_decision_cockpit(
             "operation_identity": operation_identity, "producer_run_identity": run_manifest.get("run_identity")}
 
 
-def _build_release(root: Path, session: str, staging: Path, *, producer_run_identity: str | None = None) -> dict[str, Any]:
-    sources, _registry = _source_paths(root, session)
-    run_path, run_manifest, bundle_path, producer_bundle = _producer_run(root, session, sources, run_identity=producer_run_identity)
-    workspace_lineage = _stage_workspace(root, session, staging, run_manifest)
-    screener_lineage = _stage_screener_master_projection(root, session, staging, run_manifest)
-    home_summary_lineage = _stage_dashboard_home_summary(root, session, staging, run_manifest)
-    cockpit_lineage = _stage_current_decision_cockpit(root, session, staging, run_path, run_manifest)
-    tier_lineage = _verify_retained_tier_lineage(root, session, run_manifest)
-    snapshot = _p3_snapshot(root, session, sources)
-    descriptive = sources["descriptive"][1]
-    tactical_records = sources["tactical"][1].get("records") or {}
-    official_records = sources["official_universe"][1].get("records") or {}
-    exact_records = snapshot.get("records") or {}
+def exact_session_snapshot_rows(
+    session: str, *, descriptive: Mapping[str, Any], tactical: Mapping[str, Any],
+    official_universe: Mapping[str, Any], exact_snapshot: Mapping[str, Any],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """The session's ``screen_snapshot.csv`` rows (all, live) from retained canonical inputs only.
+
+    Pure: no file, network or runtime read.  This is the single derivation of the runtime
+    screen snapshot; Daily Producer reuses it (L9) so its sealed Screener prices the session
+    being produced instead of the previous release's ``screen_snapshot.csv``.
+    """
+    tactical_records = tactical.get("records") or {}
+    official_records = official_universe.get("records") or {}
+    exact_records = exact_snapshot.get("records") or {}
     if not isinstance(descriptive.get("records"), Mapping) or not isinstance(exact_records, Mapping):
         raise CanonicalRuntimeReleaseError("CANONICAL_RECORDS_MISSING")
 
@@ -458,7 +536,7 @@ def _build_release(root: Path, session: str, staging: Path, *, producer_run_iden
             raise CanonicalRuntimeReleaseError(f"MULTIPLE_EXACT_OBSERVATIONS:{ticker}")
         observation = observations[0] if observations else None
         official = official_records.get(ticker) or {}
-        tactical = tactical_records.get(ticker) or {}
+        tactical_record = tactical_records.get(ticker) or {}
         row: dict[str, Any] = {field: "" for field in SNAPSHOT_FIELDS}
         row.update({
             "ticker": ticker, "exchange": _exchange(official.get("exchange_or_market")),
@@ -470,17 +548,45 @@ def _build_release(root: Path, session: str, staging: Path, *, producer_run_iden
             "is_live": "true" if observation else "false",
             "canonical_observation_status": "EXACT_SESSION_RETAINED" if observation else "UNAVAILABLE_NO_EXACT_SESSION_OBSERVATION",
             "canonical_field_availability": "DIRECT_CANONICAL_MAPPING" if observation else "UNAVAILABLE",
-            "structure": tactical.get("ticker_structure_state") or "",
+            "structure": tactical_record.get("ticker_structure_state") or "",
         })
         if observation:
             row.update({
                 "date": session, "latest_price_date": session, "reference_market_date": session,
                 "close": observation.get("close", ""), "canonical_price_basis": observation.get("price_basis") or "",
                 "source_generated_at": observation.get("retrieved_at") or "", "days_stale": 0,
-                "chg_today_pct": (tactical.get("signals") or {}).get("return_1d", ""),
+                "chg_today_pct": (tactical_record.get("signals") or {}).get("return_1d", ""),
             })
             live_rows.append(row.copy())
         rows.append(row)
+    return rows, live_rows
+
+
+def exact_session_snapshot_csv_rows(rows: list[dict[str, Any]]) -> list[dict[str, str]]:
+    """``rows`` exactly as ``screen_snapshot.csv`` stores and ``csv.DictReader`` returns them."""
+    import io
+    buffer = io.StringIO(newline="")
+    writer = csv.DictWriter(buffer, fieldnames=SNAPSHOT_FIELDS, lineterminator="\n", extrasaction="ignore")
+    writer.writeheader()
+    writer.writerows(rows)
+    buffer.seek(0)
+    return list(csv.DictReader(buffer))
+
+
+def _build_release(root: Path, session: str, staging: Path, *, producer_run_identity: str | None = None) -> dict[str, Any]:
+    sources, _registry = _source_paths(root, session)
+    run_path, run_manifest, bundle_path, producer_bundle = _producer_run(root, session, sources, run_identity=producer_run_identity)
+    workspace_lineage = _stage_workspace(root, session, staging, run_manifest)
+    screener_lineage = _stage_screener_master_projection(root, session, staging, run_manifest)
+    home_summary_lineage = _stage_dashboard_home_summary(root, session, staging, run_manifest)
+    cockpit_lineage = _stage_current_decision_cockpit(root, session, staging, run_path, run_manifest)
+    tier_lineage = _verify_retained_tier_lineage(root, session, run_manifest)
+    snapshot = _p3_snapshot(root, session, sources)
+    descriptive = sources["descriptive"][1]
+    rows, live_rows = exact_session_snapshot_rows(
+        session, descriptive=descriptive, tactical=sources["tactical"][1],
+        official_universe=sources["official_universe"][1], exact_snapshot=snapshot,
+    )
     if not live_rows:
         raise CanonicalRuntimeReleaseError("NO_EXACT_SESSION_RUNTIME_ROWS")
     _write_csv(staging / "screen_snapshot.csv", SNAPSHOT_FIELDS, rows)

@@ -65,8 +65,8 @@ def _registry_inputs(tickers=("AAA", "BBB"), *, session=SESSION):
 
 
 def _snapshot_csv(path: Path, tickers=("AAA", "BBB")) -> None:
-    rows = "\n".join(f"{t},HSX,{SESSION}" for t in tickers)
-    path.write_text(f"ticker,exchange,date\n{rows}\n", encoding="utf-8")
+    rows = "\n".join(f"{t},HSX,{SESSION},10.0" for t in tickers)
+    path.write_text(f"ticker,exchange,date,close\n{rows}\n", encoding="utf-8")
 
 
 def test_current_corporate_projection_keeps_frozen_decision_and_posture(tmp_path):
@@ -651,6 +651,68 @@ def test_top_level_writes_matching_json_js_pair_and_workspace_file_on_success(tm
     assert js_payload["as_of_session"] == screener_json_on_disk["as_of_session"]
     assert js_payload["artifact_identity"] == screener_json_on_disk["artifact_identity"]
     assert js_payload["contract_version"] == screener_json_on_disk["contract_version"]
+
+
+def test_missing_screener_prices_preserves_independent_workspace(tmp_path, monkeypatch):
+    runtime_dir = tmp_path / "runtime"
+    runtime_dir.mkdir()
+    monkeypatch.setenv("STOCK_LOOKUP_RUNTIME_ROOT", str(runtime_dir))
+    operation_dir = tmp_path / "operation"
+    result = _materialize_and_write(
+        root=tmp_path, session=SESSION, operation_dir=operation_dir,
+        registry_inputs=_registry_inputs(), requested_at=f"{SESSION}T18:00:00+07:00")
+    assert result["status"] == "MATERIALIZED"
+    assert (operation_dir / ccpp.WORKSPACE_ARTIFACT_FILENAME).is_file()
+    assert result["screener_master_projection"]["status"] == "SKIPPED"
+    assert not (operation_dir / ccpp.SCREENER_MASTER_JSON_FILENAME).exists()
+
+
+def test_unavailable_screener_rerun_refuses_before_rewriting_existing_operation_outputs(tmp_path, monkeypatch):
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    monkeypatch.setenv("STOCK_LOOKUP_RUNTIME_ROOT", str(runtime))
+    operation = tmp_path / "operation"
+    operation.mkdir()
+    names = (ccpp.WORKSPACE_ARTIFACT_FILENAME, ccpp.SCREENER_MASTER_JSON_FILENAME,
+             ccpp.SCREENER_MASTER_JS_FILENAME, ccpp.HOME_SUMMARY_JSON_FILENAME,
+             ccpp.HOME_SUMMARY_JS_FILENAME, "run_manifest.json")
+    for name in names:
+        (operation / name).write_text("sealed previous bytes", encoding="utf-8")
+    before = {name: (operation / name).read_bytes() for name in names}
+    result = _materialize_and_write(root=tmp_path, session=SESSION, operation_dir=operation,
+                                   registry_inputs=_registry_inputs(), requested_at=f"{SESSION}T18:00:00+07:00")
+    assert result["status"] == "SKIPPED"
+    assert result["reason_code"] == "CURRENT_PRODUCT_EXISTING_OPTIONAL_OUTPUT_CONFLICT"
+    assert result["workspace"]["status"] == "NOT_WRITTEN"
+    assert result["screener_master_projection"]["status"] == "SKIPPED"
+    assert len(result["preserved_existing_paths"]) == 4
+    assert {name: (operation / name).read_bytes() for name in names} == before
+
+
+def test_home_failure_preserves_old_bytes_but_manifest_blocks_release(tmp_path, monkeypatch):
+    import canonical_dashboard_runtime_release as runtime_release
+    runtime = tmp_path / "runtime"
+    runtime.mkdir()
+    _snapshot_csv(runtime / "screen_snapshot.csv")
+    monkeypatch.setenv("STOCK_LOOKUP_RUNTIME_ROOT", str(runtime))
+    operation = tmp_path / "operation"
+    operation.mkdir()
+    for name in (ccpp.HOME_SUMMARY_JSON_FILENAME, ccpp.HOME_SUMMARY_JS_FILENAME):
+        (operation / name).write_text("old sealed home", encoding="utf-8")
+    def fail(*args, **kwargs):
+        raise ValueError("synthetic home failure")
+    monkeypatch.setattr(ccpp.dashboard_home_summary, "build_home_summary", fail)
+    result = _materialize_and_write(root=tmp_path, session=SESSION, operation_dir=operation,
+                                   registry_inputs=_registry_inputs(), requested_at=f"{SESSION}T18:00:00+07:00")
+    assert result["workspace"]["as_of_session"] == SESSION
+    assert result["dashboard_home_summary"]["status"] == "SKIPPED"
+    assert len(result["dashboard_home_summary"]["preserved_existing_paths"]) == 2
+    assert (operation / ccpp.HOME_SUMMARY_JSON_FILENAME).read_text(encoding="utf-8") == "old sealed home"
+    (operation / "run_manifest.json").write_text(json.dumps({"operation_identity": "operation:1", "market_session": SESSION}), encoding="utf-8")
+    manifest = {"daily_session_operation": {"directory": "operation", "identity": "operation:1"},
+                "current_product_projections": result}
+    with pytest.raises(runtime_release.CanonicalRuntimeReleaseError, match="HOME_SUMMARY_NOT_MATERIALIZED"):
+        runtime_release._stage_dashboard_home_summary(tmp_path, SESSION, tmp_path / "stage", manifest)
 
 
 def test_no_hardcoded_decision_session_default_in_this_module():
