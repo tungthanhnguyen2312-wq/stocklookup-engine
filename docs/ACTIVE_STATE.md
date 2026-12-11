@@ -1,5 +1,10 @@
 # Stock Lookup — Active State
 
+Local DEV preparation (2026-12-11): the Owner-approved bounded native succession
+corrective adds exact already-released-lane reconciliation to the existing transfer
+command. It has not executed a coordinator transfer or granted release/runtime
+rights. See the [succession contract](parallel_domain_development_control_plane_v1_contract.md#reconcile-one-already-released-stale-admission-during-succession).
+
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
