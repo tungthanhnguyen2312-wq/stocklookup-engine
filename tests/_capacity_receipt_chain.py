@@ -138,6 +138,9 @@ def standard_successor_files(root) -> set:
     root = Path(root)
     receipt = _receipt(root / "config/owner_daily_capacity_qualification.json") or {}
     files = {"config/owner_daily_capacity_qualification.json"}
+    l8_transition = "tests/fixtures/l8_structure_setup_e4_source_transition_v1.json"
+    if (root / l8_transition).is_file():
+        files.add(l8_transition)
     for name in STANDARD_SUCCESSORS:
         archive = (receipt.get(name) or {}).get("source_archive")
         if archive and (root / archive).is_dir():
