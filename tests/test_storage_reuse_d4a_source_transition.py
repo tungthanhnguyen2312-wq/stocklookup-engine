@@ -74,7 +74,9 @@ def test_d4a_does_not_change_the_e4_v2_digest():
     assert sparse["previous_e4_v2_digest"] == expected
     publication = json.loads((ROOT / "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json").read_bytes())
     assert publication["previous_e4_v2_digest"] == sparse["active_e4_v2_digest"]
-    assert e4.source_identity(ROOT, version="v2")["code_digest"] == publication["active_e4_v2_digest"]
+    structure_setup = json.loads((ROOT / "tests/fixtures/l8_structure_setup_e4_source_transition_v1.json").read_bytes())
+    assert structure_setup["previous_e4_v2_digest"] == publication["active_e4_v2_digest"]
+    assert e4.source_identity(ROOT, version="v2")["code_digest"] == structure_setup["active_e4_v2_digest"]
 
 
 def test_other_sources_pass_through():

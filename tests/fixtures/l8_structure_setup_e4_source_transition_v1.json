@@ -1,0 +1,21 @@
+{
+  "contract_version": "l8_structure_setup_e4_source_transition/v1",
+  "base_commit": "bb11d479920fb6fcd86089c58c321b05946c5b0e",
+  "scope": "EXACT_ADDITIVE_STRUCTURE_SETUP_BRIEF_AND_OFFLINE_VERIFIER_ONLY",
+  "release_authority": "NOT_GRANTED",
+  "sources": {
+    "stocklookup_core/decision/daily_integrated_decision_brief.py": {
+      "archive": "tests/fixtures/l8_structure_base_setup_watch_v1_sources/stocklookup_core__decision__daily_integrated_decision_brief.py.txt",
+      "prior_sha256_lf": "053f136502945c1033ffea7eb66144e0b69694ce0dc7c77880507a437f99251e",
+      "active_sha256_lf": "1bb1b357b0863744b70f7ab2b2382004c2feed85f3f35c828db9959e41a11f0e"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/l8_structure_base_setup_watch_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "22b8b995df963b63e286af2ba9c4fe56a72324f5a992726a549fed3d875a7eeb",
+      "active_sha256_lf": "2b12a101612beb16b7c98306b443bf896d037a952bc143d000ae99fa22f457b4"
+    }
+  },
+  "previous_e4_v2_digest": "2b6ab82dc7ed67a82046e1128593807c26f821a6769c3768e1ac1fd63c5963d9",
+  "active_e4_v2_digest": "9ec3eb6edba71595047f786c9f363058aaca1763bf62f38c75ab14f8b110cd6c",
+  "unchanged_e4_v1_digest": "292137b7606de962273aaf1d266eee03bb68647fe9e70ffc21ee55a4217002c2"
+}
