@@ -248,7 +248,9 @@ def test_active_coupled_digest_refuses_both_prior_declared_and_main_receipts():
     assert sparse["previous_e4_v2_digest"] == phase0["active_e4_v2_digest"]
     publication = json.loads((ROOT / "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json").read_bytes())
     assert publication["previous_e4_v2_digest"] == sparse["active_e4_v2_digest"]
-    assert live["code_digest"] == publication["active_e4_v2_digest"]
+    structure_setup = json.loads((ROOT / "tests/fixtures/l8_structure_setup_e4_source_transition_v1.json").read_bytes())
+    assert structure_setup["previous_e4_v2_digest"] == publication["active_e4_v2_digest"]
+    assert live["code_digest"] == structure_setup["active_e4_v2_digest"]
     for old in (row["prior_declared_e4_v2_digest"], row["base_live_e4_v2_digest"], row["active_e4_v2_digest"],
                 feedback_io["active_e4_v2_digest"], retry["active_e4_v2_digest"]):
         assert old != live["code_digest"]

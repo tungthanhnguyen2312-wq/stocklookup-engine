@@ -19,7 +19,9 @@ def sha(data):
 
 def test_transition_exact_and_all_prior_chains_peel_first(tmp_path):
     spec = transition._phase0c_feedback_publication_spec(ROOT)
-    assert spec['active_e4_v2_digest'] == e4.source_identity(ROOT, version='v2')['code_digest']
+    structure_setup = transition._l8_structure_setup_spec(ROOT)
+    assert structure_setup['previous_e4_v2_digest'] == spec['active_e4_v2_digest']
+    assert structure_setup['active_e4_v2_digest'] == e4.source_identity(ROOT, version='v2')['code_digest']
     digest = hashlib.sha256(b'e4_infrastructure_source/v2\0')
     for label, row in e4.source_identity(ROOT, version='v2')['sources'].items():
         active = (ROOT / row['path']).read_bytes().replace(b'\r\n', b'\n')
@@ -44,7 +46,7 @@ def test_transition_exact_and_all_prior_chains_peel_first(tmp_path):
     tree = ast.parse((ROOT / 'tools/verify_retention_reader_transition.py').read_text(encoding='utf-8'))
     for node in tree.body:
         if (isinstance(node, ast.FunctionDef) and node.name.endswith('_prior_bytes')
-                and node.name != '_phase0c_feedback_publication_prior_bytes'
+                and node.name not in {'_phase0c_feedback_publication_prior_bytes', '_l8_structure_setup_prior_bytes'}
                 and [a.arg for a in node.args.args] == ['root', 'relative', 'active']):
             assert '_phase0c_feedback_publication_prior_bytes' in ast.unparse(node.body[0])
 

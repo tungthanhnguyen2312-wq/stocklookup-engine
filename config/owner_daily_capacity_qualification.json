@@ -1328,7 +1328,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "b573546c4e54af40a79152f05cf53d4ad8236cf2903f32f87d01435196ecc65c",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "22b8b995df963b63e286af2ba9c4fe56a72324f5a992726a549fed3d875a7eeb",
+    "tools/verify_retention_reader_transition.py": "2b12a101612beb16b7c98306b443bf896d037a952bc143d000ae99fa22f457b4",
     "trusted_subset_contract.py": "6b6aa822af33dd84ac98b737778ebb4b458e23c520bfa4afd19d5cf1018ab3ba",
     "vci_financial_statement_retention.py": "7400b4fda1082ed943c839d3afe1fb166bd7ea1987d1e6ce797f41b348db632d",
     "vn_indicators.py": "0534c23ef3fea6437b60132023feed7f52a7b8dcbf7f3a7fe25abd8fdc1575d5",
@@ -4071,18 +4071,21 @@
     "scope": "STRUCTURE_BASE_SETUP_WATCH_ADDITIVE_BRIEF_REVIEW_LIST",
     "changed_source_paths": [
       "stocklookup_core/decision/daily_integrated_decision_brief.py",
-      "stocklookup_core/evidence/record_artifact_loading.py"
+      "stocklookup_core/evidence/record_artifact_loading.py",
+      "tools/verify_retention_reader_transition.py"
     ],
     "added_source_paths": [
       "stocklookup_core/tactical/structure_base_setup_watch.py"
     ],
     "prior_source_sha256_lf": {
       "stocklookup_core/decision/daily_integrated_decision_brief.py": "053f136502945c1033ffea7eb66144e0b69694ce0dc7c77880507a437f99251e",
-      "stocklookup_core/evidence/record_artifact_loading.py": "6af1dd03e27c8197d44cf49afdd1ff19df2a366ef2da688c709759b8721f5574"
+      "stocklookup_core/evidence/record_artifact_loading.py": "6af1dd03e27c8197d44cf49afdd1ff19df2a366ef2da688c709759b8721f5574",
+      "tools/verify_retention_reader_transition.py": "22b8b995df963b63e286af2ba9c4fe56a72324f5a992726a549fed3d875a7eeb"
     },
     "active_source_sha256_lf": {
       "stocklookup_core/decision/daily_integrated_decision_brief.py": "1bb1b357b0863744b70f7ab2b2382004c2feed85f3f35c828db9959e41a11f0e",
-      "stocklookup_core/evidence/record_artifact_loading.py": "70b32f45d587592707b5d728d2edd4645b12f3a2b615ba4222e5d57e9d328614"
+      "stocklookup_core/evidence/record_artifact_loading.py": "70b32f45d587592707b5d728d2edd4645b12f3a2b615ba4222e5d57e9d328614",
+      "tools/verify_retention_reader_transition.py": "2b12a101612beb16b7c98306b443bf896d037a952bc143d000ae99fa22f457b4"
     },
     "added_source_sha256_lf": {
       "stocklookup_core/tactical/structure_base_setup_watch.py": "10ab2c85f6bf97667bef8bda325c0d4f43d26a5b4abb9019347a709aef5addb5"
