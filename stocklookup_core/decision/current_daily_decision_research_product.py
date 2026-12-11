@@ -527,9 +527,12 @@ def _setup_visibility_lines(integrated_records: Mapping[str, Any] | None) -> lis
     lines = ["## Setups near trigger / triggered today (decision cards)",
              f"- Near trigger: {near['count']} names ({near['omitted_count']} not listed). Rule: {near['rule']}."]
     for row in near["rows"]:
+        invalidation_text = ("no separate invalidation (DEGENERATE_TRIGGER_EQUALS_INVALIDATION)"
+                             if row["boundary_integrity"] == "DEGENERATE_TRIGGER_EQUALS_INVALIDATION"
+                             else f"invalidation {_level(row['invalidation_level'])} ({row['boundary_integrity']})")
         lines.append(f"  - {row['ticker']}: {row['research_action_posture']}; close {row['trigger_operator'] or '>'} "
-                     f"{_level(row['trigger_level'])} is {_pct(row['distance_to_trigger_pct'])} away; invalidation "
-                     f"{_level(row['invalidation_level'])} ({row['boundary_integrity']}); structure {row['market_structure_state']}.")
+                     f"{_level(row['trigger_level'])} is {_pct(row['distance_to_trigger_pct'])} away; "
+                     f"{invalidation_text}; structure {row['market_structure_state']}.")
     lines.append(f"- Triggered and extended in the same session: {extended['count']} names. Rule: {extended['rule']}.")
     for row in extended["rows"]:
         lines.append(f"  - {row['ticker']}: {row['research_action_posture']} ({row['posture_condition_class']}); close "

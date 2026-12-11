@@ -1,5 +1,11 @@
 # Stock Lookup — Active State
 
+L6 communication branch follow-up (2026-12-11, LOCAL PREPARATION ONLY): near-trigger
+Markdown explicitly says no separate invalidation when trigger and invalidation share
+a level; the trigger and decision policy remain unchanged. Delivery test doubles accept
+the existing optional integrated_records keyword consistently. Final integration,
+exact-head CI and release gates remain pending; no Production/Daily change is claimed.
+
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
