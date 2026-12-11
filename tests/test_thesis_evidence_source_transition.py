@@ -53,6 +53,7 @@ def _copy_domain(tmp_path: Path) -> None:
         "tests/fixtures/retention_reader_transition_v2.json",
         "tests/fixtures/retention_reader_v1.py.txt",
         "tests/fixtures/storage_portability_source_transition_v1.json",
+        "tests/fixtures/vsdc_valuation_parent_pe_successor_transition_v1.json",
     ])
     relatives.extend(row["archive"] for row in storage["sources"].values())
     relatives.extend(
@@ -107,6 +108,7 @@ def _copy_domain(tmp_path: Path) -> None:
     relatives.extend(row["archive"] for row in json.loads((ROOT / direction).read_bytes())["sources"].values())
     parent_pe = "tests/fixtures/parent_attributable_pe_source_transition_v1.json"
     relatives.append(parent_pe)
+    relatives.extend(json.loads((ROOT / parent_pe).read_bytes())["sources"])
     relatives.extend(row["archive"] for row in json.loads((ROOT / parent_pe).read_bytes())["sources"].values())
     d3_manifest = "tests/fixtures/d3_provider_rights_source_transition_v1.json"
     d3_spec = json.loads((ROOT / d3_manifest).read_bytes())
