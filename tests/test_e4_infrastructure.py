@@ -271,8 +271,28 @@ def test_daily_brief_actual_baseline_and_candidate_join(tmp_path, monkeypatch):
     args = {"root": tmp_path, "session": session, "next_session_brief": {"current_session": session, "artifact_identity": "next_session_decision_brief/v2:fixture", "previous_qualified_session": None}}
     before = baseline.build_from_session(**args)
     after = candidate.build_from_session(**args)
-    assert after == before and after is not None
-    assert bounded_json.canonical_bytes(after) == bounded_json.canonical_bytes(before)
+    assert after is not None and before is not None
+    # L8 intentionally adds exactly one review-only field to session construction.
+    # Removing that field and recomputing the native identity must restore every
+    # legacy byte; unrelated field/order/posture changes still fail this check.
+    legacy_projection = copy.deepcopy(after)
+    setups = legacy_projection["opportunity_sets"].pop("structure_base_setups")
+    assert setups["session"] == session and setups["status"] == "AVAILABLE"
+    assert setups["setups"] == [] and setups["overflow_tickers"] == []
+    assert (setups["evaluated_count"], setups["qualifying_count"], setups["listed_count"], setups["cap"]) == (0, 0, 0, 10)
+    assert setups["authority_boundary"]["review_visibility_only"] is True
+    assert setups["authority_boundary"]["does_not_change_posture_tier_strategy_or_ordering"] is True
+    assert setups["authority_boundary"]["is_actionable"] is False
+    legacy_projection.update(candidate.content_identity(legacy_projection))
+    assert legacy_projection == before
+    assert bounded_json.canonical_bytes(legacy_projection) == bounded_json.canonical_bytes(before)
+    pure_args = dict(session=session, requested_at=f"{session}T15:05:00+07:00",
+                     integrated_decision_current=values["integrated_investment_decision_product"],
+                     next_session_brief=args["next_session_brief"],
+                     descriptive_current=values["descriptive_research"],
+                     sector_leadership_current=values["sector_leadership"],
+                     feedback_status={"status": "UNAVAILABLE", "reason_codes": ["SYNTHETIC_NO_CHAIN"]})
+    assert bounded_json.canonical_bytes(candidate.build_artifact(**pure_args)) == bounded_json.canonical_bytes(baseline.build_artifact(**pure_args))
     paths["integrated_investment_decision_product"].unlink()
     assert baseline.build_from_session(**args) is candidate.build_from_session(**args) is None
 

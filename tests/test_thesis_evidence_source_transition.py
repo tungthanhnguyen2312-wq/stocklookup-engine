@@ -53,6 +53,7 @@ def _copy_domain(tmp_path: Path) -> None:
         "tests/fixtures/retention_reader_transition_v2.json",
         "tests/fixtures/retention_reader_v1.py.txt",
         "tests/fixtures/storage_portability_source_transition_v1.json",
+        "tests/fixtures/vsdc_valuation_parent_pe_successor_transition_v1.json",
     ])
     relatives.extend(row["archive"] for row in storage["sources"].values())
     relatives.extend(
@@ -100,12 +101,14 @@ def _copy_domain(tmp_path: Path) -> None:
     relatives.extend(row["archive"] for row in json.loads((ROOT / retry).read_bytes())["sources"].values())
     truthfulness = "tests/fixtures/valuation_output_truthfulness_source_transition_v1.json"
     relatives.append(truthfulness)
+    relatives.extend(json.loads((ROOT / truthfulness).read_bytes())["sources"])
     relatives.extend(row["archive"] for row in json.loads((ROOT / truthfulness).read_bytes())["sources"].values())
     direction = "tests/fixtures/tplus_taxonomy_direction_source_transition_v1.json"
     relatives.append(direction)
     relatives.extend(row["archive"] for row in json.loads((ROOT / direction).read_bytes())["sources"].values())
     parent_pe = "tests/fixtures/parent_attributable_pe_source_transition_v1.json"
     relatives.append(parent_pe)
+    relatives.extend(json.loads((ROOT / parent_pe).read_bytes())["sources"])
     relatives.extend(row["archive"] for row in json.loads((ROOT / parent_pe).read_bytes())["sources"].values())
     d3_manifest = "tests/fixtures/d3_provider_rights_source_transition_v1.json"
     d3_spec = json.loads((ROOT / d3_manifest).read_bytes())
@@ -133,6 +136,8 @@ def _copy_domain(tmp_path: Path) -> None:
         modern = json.loads((ROOT / manifest).read_bytes())
         relatives.extend(modern["sources"])
         relatives.extend(row["archive"] for row in modern["sources"].values())
+    from _capacity_receipt_chain import standard_successor_files
+    relatives.extend(standard_successor_files(ROOT))
     for relative in relatives:
         _copy_file(tmp_path, relative)
 
@@ -194,7 +199,9 @@ def test_exact_thesis_transition_keeps_historical_v2_and_hashes_active_bytes():
     assert sparse["previous_e4_v2_digest"] == predecessor["active_e4_v2_digest"]
     publication = json.loads((ROOT / "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json").read_bytes())
     assert publication["previous_e4_v2_digest"] == sparse["active_e4_v2_digest"]
-    assert identity["active_e4_v2_digest"] == publication["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
+    structure_setup = json.loads((ROOT / "tests/fixtures/l8_structure_setup_e4_source_transition_v1.json").read_bytes())
+    assert structure_setup["previous_e4_v2_digest"] == publication["active_e4_v2_digest"]
+    assert identity["active_e4_v2_digest"] == structure_setup["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
     assert identity["active_e4_v2_digest"] not in {HISTORICAL_V2, MIXED_V2}
     assert identity["historical_receipt_adoption"] is False
     assert identity["release_authority"] == "NOT_GRANTED"

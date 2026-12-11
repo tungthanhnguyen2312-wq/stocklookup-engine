@@ -30,6 +30,7 @@ STANDARD_SUCCESSORS = (
     "l9_price_freshness_corrective",
     "l6_decision_communication_corrective",
     "l7_valuation_basis_integrity_corrective",
+    "l8_structure_base_setup_watch_corrective",
 )
 
 

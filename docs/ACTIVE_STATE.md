@@ -18,6 +18,15 @@ are preserved. Fallback output identity is recomputed. Retained-universe coverag
 combined integration and exact-head release gates remain pending; no Production change
 or new capacity measurement is claimed.
 
+L8 setup-discovery branch follow-up (2026-12-11, LOCAL PREPARATION ONLY): malformed
+OHLCV/duplicate sessions refuse the affected ticker, optional snapshot failures retain
+the brief with explicit UNAVAILABLE setup status, and collector memory is released
+before feedback. Setup lists must match the requested session. Original evaluated
+higher-low windows (T-9..T versus T-20..T-11, excluding T-10), thresholds and ordering
+are preserved; changing those windows requires new universe evaluation. Integration,
+source-transition/E4 validation and release acceptance remain the Head Leader's gates;
+no Production change or new capacity measurement is claimed.
+
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
