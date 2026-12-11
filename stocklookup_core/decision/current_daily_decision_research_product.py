@@ -19,7 +19,142 @@ SECTOR_LAYER_VALUATION_GAP = "VALUATION_PEER_CONTEXT_UNAVAILABLE"
 SECTOR_LAYER_VALUATION_SCOPE = "SECTOR_AWARE_RELATIVE_RESEARCH_LAYER_DOES_NOT_EVALUATE_VALUATION"
 INTEGRATED_PEER_VERDICTS = frozenset({"CHEAP_VS_PEERS", "MID_RANGE_VS_PEERS", "EXPENSIVE_VS_PEERS"})
 INTEGRATED_PEER_STATUS = "PEER_RELATIVE_RESEARCH_IN_INTEGRATED_DECISION"
-LANGUAGE = {"EARLY_REVERSAL_CANDIDATE": "early reversal / possible bottoming process", "BASE_BUILDING": "stabilizing / building a base", "BREAKOUT_READY": "breakout setup with current confirmation evidence", "UPTREND_CONFIRMED": "established uptrend; new-entry location must be assessed separately", "SIDEWAYS_NEUTRAL": "sideways / no current tactical edge", "DISTRIBUTION_RISK": "momentum deterioration / distribution risk", "DOWNTREND": "weak structure / avoid-new-entry context", "BREAKDOWN_RISK": "weak structure / avoid-new-entry context"}
+# Complete human wording for every entry_state the 20-day tactical classifier can emit
+# (watchlist_tactical_entry_classifier.ENTRY_STATES). ``None`` is the classifier's own
+# "technical features unavailable" record; any other unmapped state fails loudly in
+# ``human_use_language`` instead of silently reading as "technical evidence unavailable".
+LANGUAGE = {"EARLY_REVERSAL_CANDIDATE": "early reversal / possible bottoming process", "BASE_BUILDING": "stabilizing / building a base", "BREAKOUT_READY": "breakout setup with current confirmation evidence", "UPTREND_CONFIRMED": "established uptrend; new-entry location must be assessed separately", "SIDEWAYS_NEUTRAL": "sideways / no current tactical edge", "DISTRIBUTION_RISK": "momentum deterioration / distribution risk", "DOWNTREND": "weak structure / avoid-new-entry context", "BREAKDOWN_RISK": "weak structure / avoid-new-entry context", "SELLING_PRESSURE_EASING": "below the 20-day average but selling pressure easing; not yet a confirmed reversal"}
+NO_TACTICAL_CLASSIFICATION_LANGUAGE = "technical evidence unavailable / no current tactical classification"
+TACTICAL_LENS_ROLE = "TACTICAL_20D_LENS_NOT_DECISION_CARD_BOUNDARY"
+DECISION_CARD_SOURCE = "integrated_decision_v1 (decision_card_v1): trigger / invalidation / posture"
+
+
+class UnmappedTacticalEntryStateError(ValueError):
+    """A tactical entry_state has no human wording; never degrade it to 'unavailable'."""
+
+
+def human_use_language(state: str | None) -> str:
+    if state is None:
+        return NO_TACTICAL_CLASSIFICATION_LANGUAGE
+    try:
+        return LANGUAGE[state]
+    except KeyError:
+        raise UnmappedTacticalEntryStateError(f"UNMAPPED_TACTICAL_ENTRY_STATE:{state}") from None
+
+
+def _level(value: Any) -> str:
+    return f"{value:g}" if isinstance(value, (int, float)) and not isinstance(value, bool) else "n/a"
+
+
+def _pct(value: Any) -> str:
+    return f"{value * 100:+.2f}%" if isinstance(value, (int, float)) and not isinstance(value, bool) else "n/a"
+
+
+def decision_card_boundaries(record: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """The decision card's own posture / trigger / invalidation, restated for communication.
+
+    Pure presentation of an Integrated Decision record (the single source of truth for the
+    actionable boundary). Nothing is recomputed: levels, distances, operators and the shared-level
+    status are read verbatim. Two communication rules only:
+    * a trigger level equal to the invalidation level (``SHARED_BOUNDARY``) is flagged
+      ``DEGENERATE_TRIGGER_EQUALS_INVALIDATION`` and never presented as a separate entry
+      invalidation;
+    * an extended-after-trigger record (``EXTENDED_NO_CHASE`` with a fired trigger) keeps the setup
+      visible with its retest reference: the fired trigger level (the pivot / top of base), which is
+      the level the existing ACCUMULATE_ON_RETEST rule evaluates on a later pullback.
+    """
+    if not isinstance(record, Mapping) or not record.get("research_action_posture"):
+        return None
+    trigger = record.get("trigger") if isinstance(record.get("trigger"), Mapping) else {}
+    invalidation = record.get("invalidation") if isinstance(record.get("invalidation"), Mapping) else {}
+    t_level, i_level = trigger.get("trigger_level"), invalidation.get("invalidation_level")
+    numeric = all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (t_level, i_level))
+    if invalidation.get("shared_level_status") == "SHARED_BOUNDARY" or (numeric and t_level == i_level):
+        integrity = "DEGENERATE_TRIGGER_EQUALS_INVALIDATION"
+    elif numeric:
+        integrity = "DISTINCT_BOUNDARIES"
+    else:
+        integrity = "UNAVAILABLE_BOUNDARIES"
+    t_op = (trigger.get("condition") or {}).get("operator") if isinstance(trigger.get("condition"), Mapping) else None
+    i_op = (invalidation.get("condition") or {}).get("operator") if isinstance(invalidation.get("condition"), Mapping) else None
+    retest = None
+    if (record.get("posture_condition_class") == "EXTENDED_NO_CHASE" and trigger.get("trigger_state") == "TRIGGERED"
+            and isinstance(t_level, (int, float)) and not isinstance(t_level, bool)):
+        ctx = (((((((record.get("contextual_technical_context") or {}).get("projection") or {}).get("timeframes") or {})
+                  .get("1D") or {}).get("features") or {}).get("structure") or {}).get("values") or {}).get("breakout") or {}
+        prior_above = ctx.get("prior_close_above_pivot") if isinstance(ctx, Mapping) else None
+        retest = {
+            "reference_level": t_level,
+            "reference": "FIRED_TRIGGER_LEVEL_PIVOT_TOP_OF_BASE",
+            "invalidation_level": i_level if integrity == "DISTINCT_BOUNDARIES" and i_level < t_level else None,
+            "triggered_same_session": ((prior_above is False) if isinstance(prior_above, bool) else None)
+            if record.get("evidence_currency") == "CURRENT_SESSION" else False,
+            "evaluation": "EXISTING_ACCUMULATE_ON_RETEST_RULE_ON_A_LATER_PIVOT_TEST_FROM_ABOVE",
+            "is_actionable": False,
+        }
+    return {
+        "source": DECISION_CARD_SOURCE,
+        "decision_identity": record.get("decision_identity"),
+        "posture": record.get("research_action_posture"),
+        "posture_condition_class": record.get("posture_condition_class"),
+        "tactical_phase": record.get("tactical_phase"),
+        "why_now": record.get("why_now"),
+        "trigger": {"trigger_type": trigger.get("trigger_type"), "trigger_level": t_level, "operator": t_op,
+                    "trigger_state": trigger.get("trigger_state"), "distance_to_trigger_pct": trigger.get("distance_to_trigger_pct")},
+        "invalidation": {"invalidation_level": i_level, "operator": i_op, "thesis_scope": invalidation.get("thesis_scope"),
+                         "distance_to_invalidation_pct": invalidation.get("distance_to_invalidation_pct")},
+        "boundary_integrity": integrity,
+        "retest_boundary": retest,
+        "is_actionable": False,
+    }
+
+
+def decision_card_trigger_text(boundaries: Mapping[str, Any]) -> str:
+    trigger = boundaries.get("trigger") or {}
+    if not isinstance(trigger.get("trigger_level"), (int, float)):
+        return f"no defined structural trigger ({trigger.get('trigger_type') or 'NO_TRIGGER'}) [decision card]"
+    text = (f"close {trigger.get('operator') or '>'} {_level(trigger['trigger_level'])} ({trigger.get('trigger_type')}; "
+            f"{trigger.get('trigger_state')}; close vs trigger {_pct(trigger.get('distance_to_trigger_pct'))}) [decision card]")
+    retest = boundaries.get("retest_boundary")
+    if isinstance(retest, Mapping):
+        when = "fired this session" if retest.get("triggered_same_session") is True else "fired"
+        text += (f"; trigger {when} and price is extended -- do not chase; retest reference {_level(retest['reference_level'])} "
+                 "(pivot / top of base)")
+    return text
+
+
+def decision_card_invalidation_text(boundaries: Mapping[str, Any]) -> str:
+    invalidation = boundaries.get("invalidation") or {}
+    if boundaries.get("boundary_integrity") == "DEGENERATE_TRIGGER_EQUALS_INVALIDATION":
+        return (f"no separate entry invalidation: structural level {_level(invalidation.get('invalidation_level'))} equals the trigger "
+                f"({invalidation.get('thesis_scope') or 'UNKNOWN'} scope; DEGENERATE_TRIGGER_EQUALS_INVALIDATION) [decision card]")
+    if not isinstance(invalidation.get("invalidation_level"), (int, float)):
+        return "no defensible structural invalidation level [decision card]"
+    return (f"close {invalidation.get('operator') or '<'} {_level(invalidation['invalidation_level'])} (structural level, not a stop-loss; "
+            f"close vs level {_pct(invalidation.get('distance_to_invalidation_pct'))}) [decision card]")
+
+
+def reconcile_card_decision_boundaries(card: Any, integrated_record: Mapping[str, Any] | None) -> Any:
+    """Return a copy of ``card`` whose trigger / invalidation / posture come from the decision card.
+
+    Product V2 cards are built from the 20-day tactical classifier before the Integrated Decision
+    exists; their ``trigger``/``invalidation`` texts are that lens's MA20 conditions. When the same
+    session's Integrated Decision record exists, the card's ``trigger``/``invalidation`` restate the
+    decision card's boundaries (single source of truth) and the tactical texts move, verbatim, under
+    ``tactical_lens`` with an explicit non-boundary role. Without a record the card is unchanged.
+    """
+    if not isinstance(card, Mapping):
+        return copy.deepcopy(card)
+    boundaries = decision_card_boundaries(integrated_record)
+    if boundaries is None or "decision_card_boundaries" in card:
+        return copy.deepcopy(card)
+    result = copy.deepcopy(dict(card))
+    result["tactical_lens"] = {"role": TACTICAL_LENS_ROLE, "confirmation_trigger": result.get("trigger"),
+                               "invalidation": result.get("invalidation")}
+    result["decision_card_boundaries"] = boundaries
+    result["trigger"] = decision_card_trigger_text(boundaries)
+    result["invalidation"] = decision_card_invalidation_text(boundaries)
+    return result
 
 
 def content_identity(artifact: Mapping[str, Any]) -> dict[str, str]:
@@ -231,7 +366,7 @@ def attach_decision_context(cards: dict[str, dict[str, Any]], *, session: str, s
 
 def _card(ticker: str, tactical: Mapping[str, Any], peer: Mapping[str, Any] | None, fundamental: Mapping[str, Any] | None, valuation: Mapping[str, Any] | None, scenario: Mapping[str, Any] | None, corporate: Mapping[str, Any] | None = None, strategy: Mapping[str, Any] | None = None, flow: Mapping[str, Any] | None = None, opportunity_record: Mapping[str, Any] | None = None) -> dict[str, Any]:
     state = tactical.get("entry_state"); peer = peer or {}; fundamental = fundamental or {}; scenario = scenario or {}
-    return {"ticker": ticker, "status": "AVAILABLE", "current_decision_state": {"ticker_structure_state": tactical.get("ticker_structure_state"), "entry_state": state, "entry_action": tactical.get("entry_action"), "entry_action_is_research_label_not_execution_instruction": True, "horizon": tactical.get("horizon"), "human_use_language": LANGUAGE.get(state, "technical evidence unavailable / no current tactical classification"), "is_actionable": False, "requires_human_review": True, "position_sizing_status": tactical.get("position_sizing_status", "NOT_EVALUATED")}, "why_it_is_on_radar": {"deterministic_reasons": tactical.get("evidence_for") or [], "evidence_for": tactical.get("evidence_for") or []}, "what_argues_against": {"evidence_against": tactical.get("evidence_against") or [], "conflicts": scenario.get("key_driver_conflicts") or [], "limitations": (tactical.get("data_quality") or {}).get("warnings") or []}, "peer_context": _peer_summary(peer, state), "fundamental_context": _fundamental_summary(fundamental), "valuation_context": _valuation_summary(valuation, peer), "market_flow_positioning": _flow_summary(flow), "corporate_intelligence_context": _corporate_summary(corporate), "strategy_fit": _strategy_summary(strategy), "research_priority": _research_priority_summary(opportunity_record), "scenario": {"bear_case": scenario.get("bear_case"), "base_case": scenario.get("base_case"), "bull_case": scenario.get("bull_case"), "probability_status": scenario.get("probability_status", "UNKNOWN_UNCALIBRATED")}, "trigger": tactical.get("confirmation_trigger"), "invalidation": tactical.get("invalidation"), "data_quality": tactical.get("data_quality") or {}, "thesis_counter_thesis": _claims(ticker, tactical, peer, fundamental), "authority_limitations": ["Strategy eligibility is distinct from entry action, scenario, and portfolio action.", "Research priority tier is distinct from entry action, is_full_position_ready, and position_sizing_status.", "Entry action is a tactical research-state label only, not a recommendation, suggested trade, or execution authority.", "No target, probability, ranking, recommendation, sizing, portfolio, or execution instruction."], "is_actionable": False, "entry_action_is_research_label_not_execution_instruction": True}
+    return {"ticker": ticker, "status": "AVAILABLE", "current_decision_state": {"ticker_structure_state": tactical.get("ticker_structure_state"), "entry_state": state, "entry_action": tactical.get("entry_action"), "entry_action_is_research_label_not_execution_instruction": True, "horizon": tactical.get("horizon"), "human_use_language": human_use_language(state), "is_actionable": False, "requires_human_review": True, "position_sizing_status": tactical.get("position_sizing_status", "NOT_EVALUATED")}, "why_it_is_on_radar": {"deterministic_reasons": tactical.get("evidence_for") or [], "evidence_for": tactical.get("evidence_for") or []}, "what_argues_against": {"evidence_against": tactical.get("evidence_against") or [], "conflicts": scenario.get("key_driver_conflicts") or [], "limitations": (tactical.get("data_quality") or {}).get("warnings") or []}, "peer_context": _peer_summary(peer, state), "fundamental_context": _fundamental_summary(fundamental), "valuation_context": _valuation_summary(valuation, peer), "market_flow_positioning": _flow_summary(flow), "corporate_intelligence_context": _corporate_summary(corporate), "strategy_fit": _strategy_summary(strategy), "research_priority": _research_priority_summary(opportunity_record), "scenario": {"bear_case": scenario.get("bear_case"), "base_case": scenario.get("base_case"), "bull_case": scenario.get("bull_case"), "probability_status": scenario.get("probability_status", "UNKNOWN_UNCALIBRATED")}, "trigger": tactical.get("confirmation_trigger"), "invalidation": tactical.get("invalidation"), "data_quality": tactical.get("data_quality") or {}, "thesis_counter_thesis": _claims(ticker, tactical, peer, fundamental), "authority_limitations": ["Strategy eligibility is distinct from entry action, scenario, and portfolio action.", "Research priority tier is distinct from entry action, is_full_position_ready, and position_sizing_status.", "Entry action is a tactical research-state label only, not a recommendation, suggested trade, or execution authority.", "No target, probability, ranking, recommendation, sizing, portfolio, or execution instruction."], "is_actionable": False, "entry_action_is_research_label_not_execution_instruction": True}
 
 
 def is_present_research_card(card: Mapping[str, Any] | None) -> bool:
@@ -325,11 +460,98 @@ def build(*, descriptive: Mapping[str, Any], tactical: Mapping[str, Any], peer_r
     artifact.update(content_identity(artifact)); return artifact
 
 
-def markdown(artifact: Mapping[str, Any]) -> str:
+NEAR_TRIGGER_POSTURES = frozenset({"WAIT_FOR_CONFIRMATION", "EARLY_WATCH"})
+NEAR_TRIGGER_MAX_ROWS = 10
+NEAR_TRIGGER_RULE = ("trigger_state == APPROACHING AND research_action_posture in {WAIT_FOR_CONFIRMATION, EARLY_WATCH} "
+                     "AND participation_confirmation_state == CONFIRMED AND evidence_currency == CURRENT_SESSION; "
+                     "ordered by market_structure_state (UPTREND, EARLY_BULLISH_REVERSAL, RANGE, other) then "
+                     f"|distance_to_trigger_pct| then ticker; at most {NEAR_TRIGGER_MAX_ROWS} rows (full count reported)")
+TRIGGERED_EXTENDED_RULE = ("posture_condition_class == EXTENDED_NO_CHASE AND trigger_state == TRIGGERED AND the previous close "
+                           "was not above the pivot (trigger fired and extended in this session); retest reference = fired "
+                           "trigger level (pivot / top of base)")
+_NEAR_STRUCTURE_RANK = {"UPTREND": 0, "EARLY_BULLISH_REVERSAL": 1, "RANGE": 2}
+
+
+def _visibility_row(record: Mapping[str, Any], boundaries: Mapping[str, Any], participation: str) -> dict[str, Any]:
+    trigger, invalidation = boundaries["trigger"], boundaries["invalidation"]
+    return {"ticker": record.get("ticker"), "research_action_posture": boundaries["posture"],
+            "posture_condition_class": boundaries["posture_condition_class"], "tactical_phase": boundaries["tactical_phase"],
+            "market_structure_state": record.get("market_structure_state"), "trigger_type": trigger["trigger_type"],
+            "trigger_level": trigger["trigger_level"], "trigger_operator": trigger["operator"],
+            "trigger_state": trigger["trigger_state"], "distance_to_trigger_pct": trigger["distance_to_trigger_pct"],
+            "invalidation_level": invalidation["invalidation_level"], "boundary_integrity": boundaries["boundary_integrity"],
+            "participation_confirmation_state": participation, "decision_identity": boundaries["decision_identity"]}
+
+
+def build_setup_visibility(integrated_records: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """Decision-card setups that must stay visible at the top of the brief / handoff. Pure join over the
+    same-session Integrated Decision records: no new threshold (APPROACHING is the structure engine's own
+    NEAR band; participation uses the Brief's existing presentation label)."""
+    if not isinstance(integrated_records, Mapping) or not integrated_records:
+        return None
+    from stocklookup_core.decision.daily_integrated_decision_brief import _participation_confirmation_state
+    near, extended = [], []
+    for ticker in sorted(integrated_records):
+        record = integrated_records[ticker]
+        boundaries = decision_card_boundaries(record)
+        if boundaries is None:
+            continue
+        participation = _participation_confirmation_state(record)
+        if (boundaries["trigger"]["trigger_state"] == "APPROACHING" and boundaries["posture"] in NEAR_TRIGGER_POSTURES
+                and record.get("evidence_currency") == "CURRENT_SESSION" and participation == "CONFIRMED"):
+            near.append(_visibility_row(record, boundaries, participation))
+        retest = boundaries.get("retest_boundary")
+        if isinstance(retest, Mapping) and retest.get("triggered_same_session") is True:
+            row = _visibility_row(record, boundaries, participation)
+            row.update({"retest_reference_level": retest["reference_level"], "invalidation_level": retest["invalidation_level"]})
+            extended.append(row)
+
+    def distance(row):
+        value = row.get("distance_to_trigger_pct")
+        return abs(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else 999.0
+
+    near.sort(key=lambda row: (_NEAR_STRUCTURE_RANK.get(row.get("market_structure_state"), 3), distance(row), row["ticker"]))
+    extended.sort(key=lambda row: (distance(row), row["ticker"]))
+    return {"contract_version": "decision_setup_visibility/v1", "source": DECISION_CARD_SOURCE,
+            "near_trigger_setups": {"rule": NEAR_TRIGGER_RULE, "count": len(near), "rows": near[:NEAR_TRIGGER_MAX_ROWS],
+                                    "omitted_count": max(0, len(near) - NEAR_TRIGGER_MAX_ROWS)},
+            "triggered_extended_today": {"rule": TRIGGERED_EXTENDED_RULE, "count": len(extended), "rows": extended},
+            "is_actionable": False}
+
+
+def _setup_visibility_lines(integrated_records: Mapping[str, Any] | None) -> list[str]:
+    visibility = build_setup_visibility(integrated_records)
+    if visibility is None:
+        return []
+    near, extended = visibility["near_trigger_setups"], visibility["triggered_extended_today"]
+    lines = ["## Setups near trigger / triggered today (decision cards)",
+             f"- Near trigger: {near['count']} names ({near['omitted_count']} not listed). Rule: {near['rule']}."]
+    for row in near["rows"]:
+        invalidation_text = ("no separate invalidation (DEGENERATE_TRIGGER_EQUALS_INVALIDATION)"
+                             if row["boundary_integrity"] == "DEGENERATE_TRIGGER_EQUALS_INVALIDATION"
+                             else f"invalidation {_level(row['invalidation_level'])} ({row['boundary_integrity']})")
+        lines.append(f"  - {row['ticker']}: {row['research_action_posture']}; close {row['trigger_operator'] or '>'} "
+                     f"{_level(row['trigger_level'])} is {_pct(row['distance_to_trigger_pct'])} away; "
+                     f"{invalidation_text}; structure {row['market_structure_state']}.")
+    lines.append(f"- Triggered and extended in the same session: {extended['count']} names. Rule: {extended['rule']}.")
+    for row in extended["rows"]:
+        lines.append(f"  - {row['ticker']}: {row['research_action_posture']} ({row['posture_condition_class']}); close "
+                     f"{_pct(row['distance_to_trigger_pct'])} past trigger {_level(row['trigger_level'])}; do not chase -- "
+                     f"retest reference {_level(row['retest_reference_level'])}, invalidation {_level(row['invalidation_level'])}.")
+    lines.append("- Research visibility only: no recommendation, sizing or execution instruction.")
+    return lines + [""]
+
+
+def markdown(artifact: Mapping[str, Any], *, integrated_records: Mapping[str, Any] | None = None) -> str:
+    """Human brief. ``integrated_records`` (same-session Integrated Decision records) make each card's
+    Trigger / Invalidation / posture the decision card's and add the near-trigger / triggered-today
+    section. Optional, so a product-only render keeps working."""
+    integrated_records = integrated_records if isinstance(integrated_records, Mapping) else {}
     market = artifact["market_brief"]; lines = ["# Current Daily Decision Research", "", f"Session: {artifact['session']}", "", "## Market brief", f"- Breadth: {market['breadth_state']}; momentum: {market['momentum_state']}.", f"- Coverage: {market['coverage']['same_session_technical_feature_available_count']} same-session technical records / {market['coverage']['current_active_equity_denominator']} current equity denominator; not an authoritative active universe.", f"- Data limits: {', '.join(market['data_quality_limitations'])}.", ""]
     if isinstance(artifact.get("market_close_intelligence"), Mapping):
         from stocklookup_core.decision.market_close_intelligence import markdown_lines as _mci_lines
         lines += _mci_lines(artifact["market_close_intelligence"]) + [""]
+    lines += _setup_visibility_lines(integrated_records)
     lines += ["## Today's research cohorts"]
     for name, cohort in artifact["research_cohorts"].items(): lines.append(f"- {name}: {cohort['count']} deterministic tactical records (ticker order only; not a ranking).")
     review = artifact["high_priority_full_universe_review_set"]
@@ -345,11 +567,16 @@ def markdown(artifact: Mapping[str, Any]) -> str:
     for ticker in card_tickers:
         card = artifact["detailed_research_cards"].get(ticker)
         if not card: continue
+        card = reconcile_card_decision_boundaries(card, integrated_records.get(ticker))
         state = card["current_decision_state"]; peer = card["peer_context"]; scenario = card["scenario"]
         corporate = card["corporate_intelligence_context"]
         strategies = card["strategy_fit"]
         fit = ", ".join(f"{item['strategy_id']}={item['status']}" for item in strategies["strategies"]) or "unavailable"
-        lines += [f"### {ticker}", f"- State: {state['human_use_language']} ({state['entry_state']}); action: {state['entry_action']}; horizon: {state['horizon']}.", f"- Why: {'; '.join(card['why_it_is_on_radar']['deterministic_reasons'][:2]) or 'No positive retained tactical reason.'}", f"- Against: {'; '.join(card['what_argues_against']['evidence_against'][:2]) or 'No separate retained counter-evidence item.'}", f"- Strategy fit: {fit}. This is separate from entry action and scenario probability.", f"- Peer: {peer['peer_group'] or 'unavailable'}; unusual: {', '.join(peer['what_is_unusual'])}; peer framing: {peer['stock_specific_vs_sector_wide']}.", f"- Fundamental authority: {card['fundamental_context']['authority_tier'] or 'unavailable'}; valuation: strict={card['valuation_context']['strict_valuation_status']}, shadow proxy={card['valuation_context']['shadow_proxy_available']}.", f"- Corporate intelligence: {corporate['status']}; confirmed events: {len(corporate['confirmed'])}; pending verification: {len(corporate['planned_or_pending'])}.", f"- Scenario: Bull needs the existing trigger; Base is current continuation; Bear activates on existing invalidation. Probability: {scenario['probability_status']}.", f"- Trigger: {card['trigger'] or 'unavailable'}", f"- Invalidation: {card['invalidation'] or 'unavailable'}", "- Human review required; no sizing or execution instruction."]
+        boundaries = card.get("decision_card_boundaries")
+        decision_lines = [f"- Decision card: {boundaries['posture']} ({boundaries['posture_condition_class']}); phase: {boundaries['tactical_phase']}; why now: {boundaries['why_now']}"] if isinstance(boundaries, Mapping) else []
+        lens = card.get("tactical_lens") if isinstance(card.get("tactical_lens"), Mapping) else None
+        lens_lines = [f"- Tactical 20-day lens (not the decision boundary): trigger -- {lens['confirmation_trigger'] or 'unavailable'} Invalidation -- {lens['invalidation'] or 'unavailable'}"] if lens else []
+        lines += [f"### {ticker}"] + decision_lines + [f"- {'Tactical 20-day lens state' if lens else 'State'}: {human_use_language(state['entry_state'])} ({state['entry_state']}); action: {state['entry_action']}; horizon: {state['horizon']}.", f"- Why: {'; '.join(card['why_it_is_on_radar']['deterministic_reasons'][:2]) or 'No positive retained tactical reason.'}", f"- Against: {'; '.join(card['what_argues_against']['evidence_against'][:2]) or 'No separate retained counter-evidence item.'}", f"- Strategy fit: {fit}. This is separate from entry action and scenario probability.", f"- Peer: {peer['peer_group'] or 'unavailable'}; unusual: {', '.join(peer['what_is_unusual'])}; peer framing: {peer['stock_specific_vs_sector_wide']}.", f"- Fundamental authority: {card['fundamental_context']['authority_tier'] or 'unavailable'}; valuation: strict={card['valuation_context']['strict_valuation_status']}, shadow proxy={card['valuation_context']['shadow_proxy_available']}.", f"- Corporate intelligence: {corporate['status']}; confirmed events: {len(corporate['confirmed'])}; pending verification: {len(corporate['planned_or_pending'])}.", f"- Scenario: Bull needs the existing trigger; Base is current continuation; Bear activates on existing invalidation. Probability: {scenario['probability_status']}.", f"- Trigger: {card['trigger'] or 'unavailable'}", f"- Invalidation: {card['invalidation'] or 'unavailable'}"] + lens_lines + ["- Human review required; no sizing or execution instruction."]
     portfolio = artifact.get("portfolio_risk")
     if isinstance(portfolio, Mapping):
         breached = [item["limit_id"] for item in portfolio.get("user_limit_results", []) if item.get("status") == "LIMIT_BREACH"]

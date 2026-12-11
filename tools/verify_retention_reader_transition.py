@@ -337,17 +337,62 @@ def _phase0c_feedback_publication_spec(root: Path) -> dict | None:
     return spec
 
 
+L8_STRUCTURE_SETUP_MANIFEST = "tests/fixtures/l8_structure_setup_e4_source_transition_v1.json"
+L8_STRUCTURE_SETUP_SOURCES = (
+    "stocklookup_core/decision/daily_integrated_decision_brief.py",
+    "tools/verify_retention_reader_transition.py",
+)
+
+
+def _l8_structure_setup_spec(root: Path) -> dict | None:
+    manifest = root / L8_STRUCTURE_SETUP_MANIFEST
+    if not manifest.is_file():
+        return None
+    spec = json.loads(manifest.read_bytes())
+    if (set(spec) != {"contract_version", "base_commit", "scope", "release_authority", "sources",
+                      "previous_e4_v2_digest", "active_e4_v2_digest", "unchanged_e4_v1_digest"}
+            or spec.get("contract_version") != "l8_structure_setup_e4_source_transition/v1"
+            or spec.get("base_commit") != "bb11d479920fb6fcd86089c58c321b05946c5b0e"
+            or spec.get("scope") != "EXACT_ADDITIVE_STRUCTURE_SETUP_BRIEF_AND_OFFLINE_VERIFIER_ONLY"
+            or spec.get("release_authority") != "NOT_GRANTED"
+            or spec.get("previous_e4_v2_digest") != "2b6ab82dc7ed67a82046e1128593807c26f821a6769c3768e1ac1fd63c5963d9"
+            or spec.get("unchanged_e4_v1_digest") != "292137b7606de962273aaf1d266eee03bb68647fe9e70ffc21ee55a4217002c2"
+            or not isinstance(spec.get("sources"), dict) or tuple(spec["sources"]) != L8_STRUCTURE_SETUP_SOURCES):
+        raise ValueError("L8_STRUCTURE_SETUP_SOURCE_TRANSITION_SCOPE_INVALID")
+    return spec
+
+
+def _l8_structure_setup_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    if relative not in L8_STRUCTURE_SETUP_SOURCES:
+        return active
+    spec = _l8_structure_setup_spec(root)
+    if spec is None:
+        return active
+    row = spec["sources"][relative]
+    archive = "tests/fixtures/l8_structure_base_setup_watch_v1_sources/" + relative.replace("/", "__") + ".txt"
+    if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row.get("archive") != archive:
+        raise ValueError("L8_STRUCTURE_SETUP_SOURCE_TRANSITION_SCOPE_INVALID")
+    if hashlib.sha256(active).hexdigest() != row["active_sha256_lf"]:
+        return active  # A downstream exact binding rejects unknown/mixed live bytes.
+    prior = (root / archive).read_bytes().replace(b"\r\n", b"\n")
+    if (hashlib.sha256(prior).hexdigest() != row["prior_sha256_lf"]
+            or row["prior_sha256_lf"] == row["active_sha256_lf"]):
+        raise ValueError("L8_STRUCTURE_SETUP_SOURCE_TRANSITION_BINDING_INVALID")
+    return prior
+
+
 def _standard_successor_live_bytes(root: Path, relative: str, live: bytes) -> bytes:
-    """Live bytes as of the newest historical corrective (identity here).
+    """Live bytes before the exact L8 offline transition.
 
     The test suite replaces this with the digest-verified standard-successor peel
     (``tests/_capacity_receipt_chain.peel_standard_source``) so later standard capacity
     successors need no bespoke block in this module.
     """
-    return live
+    return _l8_structure_setup_prior_bytes(root, relative, live)
 
 
 def _phase0c_feedback_publication_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _l8_structure_setup_prior_bytes(root, relative, active)
     if relative not in PHASE0C_FEEDBACK_PUBLICATION_SOURCES:
         return active
     spec = _phase0c_feedback_publication_spec(root)
@@ -3087,6 +3132,33 @@ def active_thesis_evidence_identity(root: Path) -> dict:
         if feedback_publication["previous_e4_v2_digest"] != expected_execution:
             raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
         expected_execution = feedback_publication["active_e4_v2_digest"]
+    structure_setup = _l8_structure_setup_spec(root)
+    if structure_setup is not None:
+        prior_sources = {}
+        for relative in L8_STRUCTURE_SETUP_SOURCES:
+            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            row = structure_setup["sources"][relative]
+            prior = _l8_structure_setup_prior_bytes(root, relative, live)
+            if (hashlib.sha256(live).hexdigest() != row["active_sha256_lf"]
+                    or hashlib.sha256(prior).hexdigest() != row["prior_sha256_lf"]):
+                raise ValueError("L8_STRUCTURE_SETUP_SOURCE_TRANSITION_BINDING_INVALID")
+            prior_sources[relative] = prior
+        predecessor = hashlib.sha256(b"e4_infrastructure_source/v2\0")
+        for label, relative in list(e4.V1_SOURCES) + [(p, p) for p in e4.V2_SOURCES]:
+            payload = prior_sources.get(relative)
+            if payload is None:
+                payload = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            predecessor.update(label.encode() + b"\0" + hashlib.sha256(payload).digest())
+        if (structure_setup["previous_e4_v2_digest"] != expected_execution
+                or predecessor.hexdigest() != expected_execution
+                or e4.source_identity(root, version="v1")["code_digest"] != structure_setup["unchanged_e4_v1_digest"]):
+            raise ValueError("L8_STRUCTURE_SETUP_SOURCE_PREDECESSOR_DIGEST_MISMATCH")
+        previous = {**execution, "code_digest": expected_execution, "input_digest": "same-input"}
+        current = {**execution, "input_digest": "same-input"}
+        if (e4.candidate_reuse_eligible(previous, current, input_digest="same-input")
+                or e4.candidate_reuse_eligible(current, previous, input_digest="same-input")):
+            raise ValueError("L8_STRUCTURE_SETUP_CROSS_VERSION_RECEIPT_ADOPTED")
+        expected_execution = structure_setup["active_e4_v2_digest"]
     if execution["code_digest"] != expected_execution or execution["code_digest"] == historical["code_digest"]:
         raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
     if spec["rejected_mixed_digest"] in {execution["code_digest"], historical["code_digest"]}:

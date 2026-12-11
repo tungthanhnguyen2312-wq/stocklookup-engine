@@ -17,10 +17,10 @@
     "config/vietstock_collection.json": "3d2eccc54d5f74bfe84ec5290ec1b38483ec4b78eafac47a796a519afc5546a6",
     "stocklookup_core/acquisition/vietstock_policy.py": "06d92e3c1f030f8e1cb3f954185b690148e17a6d2257320b77fda89df15a044c",
     "config/provider_research_valuation_rights.json": "242259d3a85c34c2deec27ff28b73d8ce7858fb2a54df7ab708ab9d6942f4013",
-    "stocklookup_core/valuation/provider_research_valuation.py": "d1d72bb89d19f4b3acc2645ed5ec5863855243f27429669706ae0ea9498faeae",
+    "stocklookup_core/valuation/provider_research_valuation.py": "605df9b0811fdc0134169234df9602da0bb77529dc9d43a367b86237c3ad27a9",
     "tools/replay_provider_research_valuation.py": "23355d652818d94657026f7eed5e4721dcb12dd6861c7f8e5702b51778c8fe34",
     "ai_analyzer.py": "2045b0525e24ef29e0524f259c5694428b113471cf7338828fe010d2e14203aa",
-    "ai_research_session_delivery.py": "aa9911e16c75a16305b2f579b44139d204931e818352c75a3f8d7b9cbc69c303",
+    "ai_research_session_delivery.py": "ac6b40066fc85b094effcd78005b21245f2340955a1b03fcfc785d81b45bd11f",
     "annual_financial_ocr_materialization.py": "8966fb81dbef6e43da2ccafed0471b669b66a8a65ae11d214a4a9d79571b9eba",
     "annual_provider_financial_recovery.py": "26458d4b77fe876c1dfa3231123030f4c2e1bd079fe287f596f4a7d6c1a594f5",
     "atomic_io.py": "87cdc583c1d3be4c2185cc8640beac6a9f8f5d9bb35733354605bcc6417f0a89",
@@ -31,14 +31,14 @@
     "bounded_orchestration_pilot.py": "c2fddbc5ba290d154a9b5d0905b611fcf068911a4be7da1cc2f1dda26a90b0c9",
     "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
     "candle_scan.py": "98a5dff289e1a199fb7e3279d13d2e5684089da372ae5bea7103cd3ed8eb1844",
-    "canonical_current_product_projections.py": "8b3a002412898da37a513cb0abb282330862bac6d01b2587ef8878b2b0377572",
+    "canonical_current_product_projections.py": "1a3c9f5ac16befbb2d131a140cdd048e2e68d73f0e4a48825fecdc0dcce40b9e",
     "canonical_daily_financial_v2_materialization.py": "915ad103f8529a3a7f731ef18c62094d8fdf017ed36fa6cc14043bda744fc120",
     "canonical_daily_operation.py": "c27cdf0cd3e35f7eaaa878154b814db397bac9f147b5ee04f3f0b522b10b7f59",
-    "canonical_dashboard_runtime_release.py": "f33b06a6b7365028ce7574d5f8db974c09955b8924994e3c42a67e58069b864d",
+    "canonical_dashboard_runtime_release.py": "9e1ffabb180110c9451baf85f94a752b1776b04121db955af56c05a8638edf52",
     "canonical_fact_store.py": "786abad14d8cce997367322507549cae8c2a843ec86ed8c92e9d3fa2d5c17cf4",
     "canonical_financial_bundle_section.py": "5efebfd2f0a9a9c8c72cde263a1fc88b8aed703079584c03291bc504a91af93d",
     "canonical_financial_qualification_policy.py": "89a2ca58547aa7c3283a564199184eaeabbfa046b667d1e7e193c7a2324d0dd3",
-    "canonical_market_bars.py": "41fb1d38e571e08e3849bd5300c6308c5f0e61a42e8a3f9143fd8380e5e02754",
+    "canonical_market_bars.py": "a4fff2d54e70c445c20ffc43302dcfc5d3b66ac00731d863f64ed4cd18102dd2",
     "canonical_post_close_pipeline.py": "265a63ee6154989cad7f8306c6bbf990e38ca3eec4a2ca4f41cb7010671a332c",
     "canonical_trusted_subset_release.py": "cee8f5e46103912297ee73cdeab97884f2433068f5fb86321f9c0250f5a9f817",
     "company_profile_sync.py": "e2f20f65e4c43ef1870815b0b36a011a4f8897be1e7305ac67f6629480c62a9a",
@@ -105,7 +105,7 @@
     "daily_official_liquidity_rollforward.py": "3899c0fdeb14e00c3b318d89167b05936a73f7cf60f4a98f6235ed3d933a9640",
     "daily_producer_pipeline.py": "69ed9f686a3e39da6c4d1f796adb69e3a54ed210aacb62ab80f3b4dba73aff9a",
     "daily_recovery_eligibility_projection.py": "c7ddd40cd868b0137437405d95ea3a247bef524e242bee99b322b4146d7c75e4",
-    "daily_research_session_operations.py": "53b401c83ef6fd2aa684bccf3f4c7dd8dc7a21edd2b0c29610814cbd0377cfce",
+    "daily_research_session_operations.py": "cbbb9d054884a1c9597003242211ee552e810784305e505586a8554b70aaeb22",
     "daily_session_level2_package.py": "7bfb48d66554918c2bddda4e446e03690adabe9a962e5caa26ac9a09cd1f1a05",
     "dashboard_release_publisher.py": "cefb94c0bdc4f31ab5c6938f2ef431219dc900e6d81e1c87e597aa60d5d39585",
     "dashboard_session_companions.py": "ab2f33fe0aaf9f9e47d2770c3089c9695a9dbbfc3733855117d11371b9f57976",
@@ -150,7 +150,7 @@
     "dnse_access.py": "49bb2c9e1b1c8465d39fefb625974c0d085df87d26a8e669892f2a5c2cf395c4",
     "dnse_current_state_market_risk.py": "6b6fcefd13564afe59b9f473b9a98b26a4d9e47d36bbf12135db777e49bcf013",
     "dnse_current_state_price_analytics.py": "ea538fab066b98bb82574b0b97adba0b08df4302c98eef909ea6dfdf3531106e",
-    "dnse_foreign_flow_store.py": "e2bee2685fc1f0e049f2dfbf169c6947fbc76599a5d451901b6460cd189a9696",
+    "dnse_foreign_flow_store.py": "625cd7a64f8bdce2cf39f28ceed86640f7159546b71f4251e58314cb3e33b5a7",
     "dnse_foreign_trading_raw.py": "911ded64bf79a3c54192545bbcc168ffd9059358662eab4b38315cb1a2635373",
     "dnse_index_return_series_capability.py": "34f970c2df4c4dbde4b58d4c4416157e74486840abefdd44722c88eebbe00946",
     "dnse_secrets_env.py": "ce685ee2bdafb3299f4ded75fae07642c0e1fc0180d3f948c956aa6c706e1297",
@@ -205,7 +205,7 @@
     "market_wide_current_descriptive_research.py": "5b5608e42956ae23e2241a38a51edc6335a2c26bf235d38d56312ef07263e209",
     "market_wide_current_fundamental_research.py": "bce0d93a49825137503e6bfb93181468650c1cbd3f96f262c051f6bdc48704d7",
     "market_wide_current_liquidity_research.py": "cc178a0a99d32145da5094aea81bc58bb854299eb7c888ae9022f2155af5dece",
-    "market_wide_current_shares_resolver.py": "49b8035a6b81f7b7c30542fd23eec747d6c7283379f812063800a4613f00c472",
+    "market_wide_current_shares_resolver.py": "b8afd316c063741df13886f469fdda9e60f98604d9313e3a2f27684ca088ebfd",
     "market_wide_current_technical_coverage_scaleout.py": "d1ff39f394a46b9b2749dc9a206424cc121fd8f8c1a52cd6e16d20061dbd5a3c",
     "market_wide_historical_fundamentals_scaleout.py": "233f4d104124d61e06b4ce8147d8c4bc69cef42cd953a871524917511e72b53b",
     "market_wide_historical_research_context.py": "0cfef7d5f8b66cb01a721a3ae78d600133f4e8014b1f55c0a93f8c5af72ee502",
@@ -632,7 +632,7 @@
     "prospective_decision_retention.py": "dabd8e247eed85a912cfa5306d82f768c7f8627dcc9f6579d37d3e7d87409241",
     "prospective_feedback_streaming.py": "8568ea2a144a95e7d6065f7373f70b6c9119358c750cae2ec83097ab9382b69a",
     "prospective_market_evidence_retention.py": "9bf33abdd28233d8c71eb45d3dc46cb49170206107413275be614934f0a2c5c1",
-    "prospective_market_snapshot_contract.py": "2c2f675c498edd8a1b5ce1006c83191c24005e0542094218a9ce1f803a0b7bbf",
+    "prospective_market_snapshot_contract.py": "c248591592aa7de283fc7aa5983d2169572d8e14909b8699bf695e7d4ce0d470",
     "prospective_pit_capture.py": "7aadc9731c7950451868c08b672e5de561fc52f716fda71b2b2f5fb4e395b2d4",
     "prospective_pit_capture_retention.py": "f69a7622452ec2c0973b29c4b187e37ea7d1a05d3c9b333288196aa2e87d2ebf",
     "prospective_t0_seal_index.py": "63726e915af1f577d44ad06adca0b952176ed439e4cd539eb833fd262dc2c181",
@@ -701,7 +701,7 @@
     "stocklookup_core/acquisition/subprocess_capture.py": "d8bfd2deba97e81496d2cd6a233d777a9647785d78b84ea973251713de542fdc",
     "stocklookup_core/decision/__init__.py": "168e3050ab6d4e0ae513325716510c6084e17a71cf10ccea5ce9569efd3204cd",
     "stocklookup_core/decision/bounded_research_preview.py": "f64c9b427a19f7e381757531cd547dbc9116f94670bae5cb6b24d18aaa5dc1df",
-    "stocklookup_core/decision/current_daily_decision_research_product.py": "59d47876b7aa103a9b1d0d56b992a3430cca1afaf00e2dfbd7bf8571432aea4b",
+    "stocklookup_core/decision/current_daily_decision_research_product.py": "5401fb8d7d74caaa139714ab567b08d97f8c37a0a49c8b35abbd41a90fbbec35",
     "stocklookup_core/decision/current_market_screening_opportunity_comparison_foundation.py": "3778efbed269be46c3089f9b7b5000715e9e24b03eb37eb60e110fd4d513e008",
     "stocklookup_core/decision/current_opportunity_prioritization.py": "d762a329978afe1ce3f5e25064f8a281fb753d1f8a8a8e1bf8cf7cf9b1bbf1ff",
     "stocklookup_core/decision/current_research_ai_handoff_packet.py": "82c4d19edf33fc7cd0be2489d22d727a0c4d553357efe355ea930faa16a431ad",
@@ -710,7 +710,7 @@
     "stocklookup_core/decision/current_research_decision_packet_product.py": "44cd022e0a87fd7d1bff806773d404f68e19220859ea957cc6c08a9db29d7d8b",
     "stocklookup_core/decision/current_research_risk_register.py": "1ddc7bb52b75eaf731fa944c3661c60a7ad23bb8c2effada48465808ae1476ed",
     "stocklookup_core/decision/current_thesis_case_context.py": "3e0f72f2d1b3da333e01061ac758eb59c4565f6ec8c5c09c27c1f86f3c1bfecf",
-    "stocklookup_core/decision/daily_integrated_decision_brief.py": "053f136502945c1033ffea7eb66144e0b69694ce0dc7c77880507a437f99251e",
+    "stocklookup_core/decision/daily_integrated_decision_brief.py": "1bb1b357b0863744b70f7ab2b2382004c2feed85f3f35c828db9959e41a11f0e",
     "stocklookup_core/decision/daily_opportunity_decision_queue.py": "3fb18fe0dd537fc71635f10fd84059261312b745b96aaf2a4249b58d4f48a498",
     "stocklookup_core/decision/daily_session_shadow_recommendation.py": "5a06655726407d6e91aa59a659174016006c8848e2e552299f64d7c2d203e8bc",
     "stocklookup_core/decision/dashboard_home_summary.py": "78d207bedd576cd0b8a0426bada4aa73d230306c05f18248fc92dd498e747543",
@@ -729,7 +729,7 @@
     "stocklookup_core/decision/opportunity_ranking_pilot.py": "5d7f55acbc26a5fafe649729db81aaebe6c002a5c42a840eb7031e1f68fc716d",
     "stocklookup_core/decision/opportunity_snapshot.py": "f0240f72c723dd4228acc35705f51541f95d6d397a870f99219aff4513b9e5b8",
     "stocklookup_core/decision/post_handoff_presentation_attestation.py": "870fd3e2a88aa4ea79ecd6568d4884352686d3654c182006ccd419ac4175d2a9",
-    "stocklookup_core/decision/screener_master_projection.py": "6ddc74247a22e9760cf45a8d7c675dd4451b49f7f773f91595e5655a618d8577",
+    "stocklookup_core/decision/screener_master_projection.py": "a6cca53b16a50fdc13b93796fe45102e83679d8f1eabdbcf8f1220f544c30dfa",
     "stocklookup_core/decision/security_decision_context.py": "cb200d5e47e8e22d3ed183013d3250fd9f185aa992534912427ca662beb32981",
     "stocklookup_core/decision/shadow_security_recommendation.py": "0027b5fff177bf8918725b0845132f983df6d4cca3a1cad362d649203fdf6062",
     "stocklookup_core/decision/velocity_flow_price_presentation_projection.py": "77c7f29faac88c8cc55cb162638ee1cfa5d759fca4f72e250cec4fa5500a39de",
@@ -847,7 +847,7 @@
     "stocklookup_core/evidence/price_basis_events.py": "656f7d02c9ab38e926d13fc133ff4a6c4d2f60adf9654a37146cdb164af167b2",
     "stocklookup_core/evidence/price_basis_feature_fitness.py": "6a416b0c23e0903cc5dd46328bc7621871f4003777afa0417405ef39a8cd1403",
     "stocklookup_core/evidence/price_representation_contract.py": "225c7e94fbaf247707771e5c8b2df6ebc6dc69ea1660ed86ed8fbda056ea623e",
-    "stocklookup_core/evidence/prospective_market_snapshot_contract.py": "e9ac78829f9070059aa900ca37ca1cccc729b127f6d05206f8580132c001f095",
+    "stocklookup_core/evidence/prospective_market_snapshot_contract.py": "eefdbbf925bce53ea81c581afa6eaeb651ff2631953f15ff17bb9dfa49973723",
     "stocklookup_core/evidence/prospective_pit_capture.py": "30b5e93907a3d522589b5f807fa1b83749b5f26255f6dcd66b000b982e1224f0",
     "stocklookup_core/evidence/prospective_pit_evidence_analysis.py": "1f44b0fc59fb55632496a24471cc10dd4ad3c9312b64d0a45b278f61bba4e654",
     "stocklookup_core/evidence/prospective_route_ownership_review.py": "4c6a24e83719afb3c400a752d4333a85155f9e845a305141634c23bdc2d75b5a",
@@ -860,7 +860,7 @@
     "stocklookup_core/evidence/qualified_price_storage_benchmark.py": "30d249d4e917f803110a31289623e77db781c0bf295ec28c400dbece78384c6a",
     "stocklookup_core/evidence/raw_pit_authority_matrix.py": "9378964fda5404e0fcc1f971bd64d35d1b55cef9d0a5ff9254cd25f4a06a7a1c",
     "stocklookup_core/evidence/real_official_corporate_action_factor_evidence.py": "2a26f148fbe995a4914f9ee2e333481a7ad333f0aef5cb5fa18105150799871d",
-    "stocklookup_core/evidence/record_artifact_loading.py": "6af1dd03e27c8197d44cf49afdd1ff19df2a366ef2da688c709759b8721f5574",
+    "stocklookup_core/evidence/record_artifact_loading.py": "70b32f45d587592707b5d728d2edd4645b12f3a2b615ba4222e5d57e9d328614",
     "stocklookup_core/evidence/record_subtree_codec.py": "bbe237874a17cd642fb6aaffb8a9116895f4d88ec41ce2a598f520613df099ab",
     "stocklookup_core/evidence/research_output_fields.py": "24989b4036d13d543a0c6a00893d2639027e28895e44dd5033103352c0a7d315",
     "stocklookup_core/evidence/retained_evidence_quarantine.py": "ecf43bc232b4c496089555e4a0798d13604af5ae2570380bed58b6be00eb4bcf",
@@ -1044,7 +1044,7 @@
     "stocklookup_core/tactical/tactical_momentum_context.py": "a4b82bf09ecb2ffcddcfc4790e61ef3e8d6f6f9c8679d6de164a986dfeba473e",
     "stocklookup_core/tactical/tactical_reference_window.py": "02260767847606751d5bc4308e1bd7176b60699bd2f215b40e89a9c2a9111744",
     "stocklookup_core/tactical/tactical_setup_tags.py": "c4f7880d892ff576b40804125af1c2e5c04bf1222c77e77ca111ad5d76b3ea13",
-    "stocklookup_core/tactical/watchlist_tactical_entry_classifier.py": "59c8f164c20d794c47e4e0fc6defb2a7d001cc08b66dcdd6d7d68caee0b0961d",
+    "stocklookup_core/tactical/watchlist_tactical_entry_classifier.py": "51aeb70822959deeb7fc79bac04b3faf71ad129fbd0cc702a4b5ec35f215e7f5",
     "stocklookup_core/valuation/__init__.py": "3f7804e493e96d11921308b131c71f589616705f6789b8fcb97dbdb634ea5ebb",
     "stocklookup_core/valuation/common_shareholder_book_comparison.py": "2952268bb34ec4eb54347167c6de9ad2969a9b0ce091a8308245aac33dd0d08a",
     "stocklookup_core/valuation/current_research_valuation_context.py": "dffb5f0c66c0e895c9a66a0dd5b0891824668d1196687ef488b3d10d270f639a",
@@ -1055,7 +1055,7 @@
     "stocklookup_core/valuation/historical_matched_trading_value_authority.py": "45bd6c4584ddb17481af0987017f00c2977a6d2cef71073752216f1440b84373",
     "stocklookup_core/valuation/historical_valuation_snapshot.py": "a4936a8593fad92c015f7353e6f5c35ad730c7300c7219da6ec8f52407814bbf",
     "stocklookup_core/valuation/intrinsic_valuation.py": "0f436d884f92b86a0a0193d48142129ba2e89b147a50ba3d0ba007fe1c7a5f1b",
-    "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "3f3a0b4764f2eeb55c664c2738bf36b668cdc36265da0e598f4bdb32ec2b6bae",
+    "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "c902df72139f7415c5177cc9ec74767fb3fd84fed66c08698508a009a5477ab0",
     "stocklookup_core/valuation/market_wide_implied_growth_reverse_valuation_research.py": "e14837fc247bb1bffbb3accff2332d4a778d03046634b17628d61cf0e44d2007",
     "stocklookup_core/valuation/mva_provider_share_proxy.py": "44c204545280f3e7d38c58c8e1d49d4137809277baefe79463d30918a2a79505",
     "stocklookup_core/valuation/p3f_current_market_valuation.py": "06533bfb35f018be5ae039d173b87eaa2f36fa02dea5c5b53ed43d02ef1a26ab",
@@ -1328,7 +1328,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "b573546c4e54af40a79152f05cf53d4ad8236cf2903f32f87d01435196ecc65c",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "22b8b995df963b63e286af2ba9c4fe56a72324f5a992726a549fed3d875a7eeb",
+    "tools/verify_retention_reader_transition.py": "2b12a101612beb16b7c98306b443bf896d037a952bc143d000ae99fa22f457b4",
     "trusted_subset_contract.py": "6b6aa822af33dd84ac98b737778ebb4b458e23c520bfa4afd19d5cf1018ab3ba",
     "vci_financial_statement_retention.py": "7400b4fda1082ed943c839d3afe1fb166bd7ea1987d1e6ce797f41b348db632d",
     "vn_indicators.py": "0534c23ef3fea6437b60132023feed7f52a7b8dcbf7f3a7fe25abd8fdc1575d5",
@@ -1349,18 +1349,19 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "ae757fb61bdd1198bdefa1e1443190a979464f1be172bea4481cfd555c094180",
+    "stocklookup_core/decision/private_owner_surface.py": "0c59dad52105762c88ff8202b64caf50f9c51c1420be58209e7a3bd7a0def6e9",
     "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "fd5842ce7e54c90110e76bc695dba450a2fa96cc799ba495c0b1f8def1f693ed",
+    "stocklookup_core/decision/private_local_valuation_index.py": "89a344fdfddae771acb893c1dd2bf96b57a7516669d621373d75c9194ae1386f",
     "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
     "tools/refresh_vietstock_owner_snapshot.py": "f79f84089bce1f5cbaf6fe16497fdcc068382cc10d16924ee91f28fa3909c324",
-    "config/vowner_fundamental_trends_config.json": "2c18ddba780612c856c375926b76c3e6e3be0c6a175aa368810ee988b5123ca4",
-    "stocklookup_core/decision/vowner_fundamental_trends.py": "292b4653f0695d442f1aa9cec5af5c085014cf147f205d6086745fff56f8fc3d",
-    "config/vowner_research_screen_presets.json": "6d037438c325a5feb1e940b72e966972c296832555d591dee9f4f7c839a2f73d",
-    "stocklookup_core/decision/vowner_research_screen.py": "00388b72a17c2e2c60adc3a29f96ed2e8d49548bc25b06820391e1d15c0f3e7c"
+    "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
+    "stocklookup_core/decision/vowner_fundamental_trends.py": "b658e050f52442e7708402b0530e30194b8faa5bc96e42f06624f840fe90cdf0",
+    "config/vowner_research_screen_presets.json": "85fab5be9d6d3a05f3c7fdd1f7ec71c37c9e85cd0151ff10d5d50e3a46b6d6a3",
+    "stocklookup_core/decision/vowner_research_screen.py": "dbcc4ba366f7bdb23a7b4d32a4c1e47e93df382a36c629135e436f7e92dfb8e2",
+    "stocklookup_core/tactical/structure_base_setup_watch.py": "10ab2c85f6bf97667bef8bda325c0d4f43d26a5b4abb9019347a709aef5addb5"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -4062,5 +4063,236 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Adds LOCAL-only V-OWNER research screener (L5) inside the existing private Owner surface build (data/vowner_research_screen.json/.js and private Explore view mount next to L4). Joins the already-built in-memory L1 local_valuation_index and L4 vowner_fundamental_trends payloads without recomputing valuation or trends and without re-reading snapshots; requires both AVAILABLE with identical session and V-OWNER snapshot identity; evaluates Owner-editable deterministic filter presets (no score, no composite rank, no buy/sell); degrades fail-soft to UNAVAILABLE while keeping the private surface READY; enforces LOCAL rights fail-closed with PUBLIC_DASHBOARD DENY. No new Daily stage, no new pipeline, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "phase1a2_calendar_identity_corrective": {
+    "base_commit": "bb11d479920fb6fcd86089c58c321b05946c5b0e",
+    "predecessor_corrective": "l5_vowner_research_screen_corrective",
+    "predecessor_receipt_sha256_lf": "99becd3eccbd1034f1c78325c83082a1d64fb94fc89019ecd29bbff1f6bab85d",
+    "scope": "VOLUME_FLOW_REPEATED_CALENDAR_IDENTITY_MEMO_ONLY",
+    "changed_source_paths": [
+      "canonical_market_bars.py",
+      "dnse_foreign_flow_store.py",
+      "prospective_market_snapshot_contract.py",
+      "stocklookup_core/evidence/prospective_market_snapshot_contract.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "canonical_market_bars.py": "41fb1d38e571e08e3849bd5300c6308c5f0e61a42e8a3f9143fd8380e5e02754",
+      "dnse_foreign_flow_store.py": "e2bee2685fc1f0e049f2dfbf169c6947fbc76599a5d451901b6460cd189a9696",
+      "prospective_market_snapshot_contract.py": "2c2f675c498edd8a1b5ce1006c83191c24005e0542094218a9ce1f803a0b7bbf",
+      "stocklookup_core/evidence/prospective_market_snapshot_contract.py": "e9ac78829f9070059aa900ca37ca1cccc729b127f6d05206f8580132c001f095"
+    },
+    "active_source_sha256_lf": {
+      "canonical_market_bars.py": "a4fff2d54e70c445c20ffc43302dcfc5d3b66ac00731d863f64ed4cd18102dd2",
+      "dnse_foreign_flow_store.py": "625cd7a64f8bdce2cf39f28ceed86640f7159546b71f4251e58314cb3e33b5a7",
+      "prospective_market_snapshot_contract.py": "c248591592aa7de283fc7aa5983d2169572d8e14909b8699bf695e7d4ce0d470",
+      "stocklookup_core/evidence/prospective_market_snapshot_contract.py": "eefdbbf925bce53ea81c581afa6eaeb651ff2631953f15ff17bb9dfa49973723"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/phase1a2_calendar_identity_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Volume & Flow reuses one verified governed-calendar content identity per read-only projection (repeated_content_identity: memo only for number-free str/bool/None/list/dict trees, guarded by deep-copy equality, bounded LRU of 8, any change recomputes; the root interface re-exports the new names) and reuses each governed consecutive-session pair proof across tickers in dnse_foreign_flow_store (key = recomputed calendar content digest + pair + cutoff, failures never memoized, bounded). governed_session_chain.py and every other E4 V1/V2 source are unchanged, so the feedback code digest and incremental reuse are unaffected. 10/12 oracle replay: artifact byte-identical to the retained Production artifact (sha256 41b94b4f..., 899,657,888 B); Volume & Flow collect 1,366 s -> 207 s on a shared host; peak working set 4.92 -> 5.01 GB, peak commit 6.241 -> 6.242 GB. No E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
+  },
+  "l9_price_freshness_corrective": {
+    "base_commit": "12d85d1f848a70db7ab8f694dcb06753f7331705",
+    "predecessor_corrective": "phase1a2_calendar_identity_corrective",
+    "predecessor_receipt_sha256_lf": "edc7ca41af846fb34433b4cbcadd57b4265a623b63dc61060407beb71fa82ac8",
+    "scope": "SCREENER_EXACT_SESSION_PRICE_AND_VISIBLE_PRICE_FRESHNESS_ASSERTION",
+    "changed_source_paths": [
+      "canonical_current_product_projections.py",
+      "canonical_dashboard_runtime_release.py",
+      "stocklookup_core/decision/screener_master_projection.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "canonical_current_product_projections.py": "8b3a002412898da37a513cb0abb282330862bac6d01b2587ef8878b2b0377572",
+      "canonical_dashboard_runtime_release.py": "f33b06a6b7365028ce7574d5f8db974c09955b8924994e3c42a67e58069b864d",
+      "stocklookup_core/decision/screener_master_projection.py": "6ddc74247a22e9760cf45a8d7c675dd4451b49f7f773f91595e5655a618d8577"
+    },
+    "active_source_sha256_lf": {
+      "canonical_current_product_projections.py": "1a3c9f5ac16befbb2d131a140cdd048e2e68d73f0e4a48825fecdc0dcce40b9e",
+      "canonical_dashboard_runtime_release.py": "358e3250138a196d5fad3e0b8961817a91a125a4da0911cc84e362b3c098f781",
+      "stocklookup_core/decision/screener_master_projection.py": "a6cca53b16a50fdc13b93796fe45102e83679d8f1eabdbcf8f1220f544c30dfa"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/l9_price_freshness_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Daily Producer's sealed Screener now prices the session being produced: when the runtime screen_snapshot.csv still holds the previous release, the rows are rebuilt with the runtime release's own (now shared) exact_session_snapshot_rows derivation from this session's already-loaded registry inputs plus a bounded record-by-record read of the retained P3F9B exact-session snapshot (~3 s, a few MB; never a whole-file load), byte-identical to the CSV the release writes later. Fail-soft: any failure keeps the stale rows, prints a WARNING and the new top-level price_freshness block reports SNAPSHOT_SESSION_LAG. Runtime release output unchanged (pure refactor). No new Daily stage, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes. Independent-review follow-up refuses whole future/invalid-dated fallback snapshots, shares strict YYYY-MM-DD validation, preserves eligible denominator, refuses duplicate tickers consistently, validates nonblank string identities, and retries exact inputs after CSV parser errors. Existing unavailable optional outputs are preserved with explicit refusal before rewrite; no deletion, new resource measurement or authority."
+  },
+  "l6_decision_communication_corrective": {
+    "base_commit": "a226c8fcaca935a6ba25604d146501273f14efda",
+    "predecessor_corrective": "l9_price_freshness_corrective",
+    "predecessor_receipt_sha256_lf": "e5cf9d7135bd1b246a62c9986a149163fab0d62c5ddb2ca2bfc08d78c46e0afe",
+    "scope": "DECISION_COMMUNICATION_TRUTHFULNESS_WORDING_BOUNDARIES_ORDERING_ONLY",
+    "changed_source_paths": [
+      "ai_research_session_delivery.py",
+      "daily_research_session_operations.py",
+      "stocklookup_core/decision/current_daily_decision_research_product.py",
+      "stocklookup_core/tactical/watchlist_tactical_entry_classifier.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "ai_research_session_delivery.py": "aa9911e16c75a16305b2f579b44139d204931e818352c75a3f8d7b9cbc69c303",
+      "daily_research_session_operations.py": "53b401c83ef6fd2aa684bccf3f4c7dd8dc7a21edd2b0c29610814cbd0377cfce",
+      "stocklookup_core/decision/current_daily_decision_research_product.py": "59d47876b7aa103a9b1d0d56b992a3430cca1afaf00e2dfbd7bf8571432aea4b",
+      "stocklookup_core/tactical/watchlist_tactical_entry_classifier.py": "59c8f164c20d794c47e4e0fc6defb2a7d001cc08b66dcdd6d7d68caee0b0961d"
+    },
+    "active_source_sha256_lf": {
+      "ai_research_session_delivery.py": "ac6b40066fc85b094effcd78005b21245f2340955a1b03fcfc785d81b45bd11f",
+      "daily_research_session_operations.py": "cbbb9d054884a1c9597003242211ee552e810784305e505586a8554b70aaeb22",
+      "stocklookup_core/decision/current_daily_decision_research_product.py": "b257c1c82663d679c72997be186fff7b7b408effff9d1f2965535b40899e8b15",
+      "stocklookup_core/tactical/watchlist_tactical_entry_classifier.py": "51aeb70822959deeb7fc79bac04b3faf71ad129fbd0cc702a4b5ec35f215e7f5"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/l6_decision_communication_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Communication-layer truthfulness (L6): complete tactical wording table (unknown entry states fail loudly); the 20-day classifier labels DISTRIBUTION_RISK only on same-session price-volume distribution evidence (non-positive close on above-median relative volume), otherwise SIDEWAYS_NEUTRAL (rule R4B); product/AI-bundle cards and the Markdown brief restate the decision card's trigger/invalidation/posture with the MA20 texts kept as a labelled tactical lens; trigger == invalidation flagged DEGENERATE_TRIGGER_EQUALS_INVALIDATION; extended fired triggers carry a retest reference in why_now and the decision card; opportunity-set ordering ranks trigger state before priority tier; what_changed_today adds capped near_trigger_setups and triggered_extended_today. No new Daily stage, artifact file, dependency, PIT/T0, E4 bound, IID ceiling, threshold or tree-ceiling change; posture and posture_condition_class policy unchanged."
+  },
+  "l7_valuation_basis_integrity_corrective": {
+    "base_commit": "8d8083c36a5202b0e203ecd22a77491adc45466c",
+    "predecessor_corrective": "l6_decision_communication_corrective",
+    "predecessor_receipt_sha256_lf": "44813ec852bc5990a7cfbef03083d1a6b5a7fc492cf24880a3b14c3573bf481e",
+    "scope": "VALUATION_BASIS_INTEGRITY_PARENT_EQUITY_PB_AND_EARNINGS_QUALITY_GATE_LOCAL",
+    "changed_source_paths": [
+      "stocklookup_core/valuation/provider_research_valuation.py",
+      "stocklookup_core/decision/private_local_valuation_index.py",
+      "stocklookup_core/decision/vowner_fundamental_trends.py",
+      "config/vowner_fundamental_trends_config.json",
+      "stocklookup_core/decision/vowner_research_screen.py",
+      "config/vowner_research_screen_presets.json",
+      "stocklookup_core/decision/private_owner_surface.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "d1d72bb89d19f4b3acc2645ed5ec5863855243f27429669706ae0ea9498faeae",
+      "stocklookup_core/decision/private_local_valuation_index.py": "fd5842ce7e54c90110e76bc695dba450a2fa96cc799ba495c0b1f8def1f693ed",
+      "stocklookup_core/decision/vowner_fundamental_trends.py": "292b4653f0695d442f1aa9cec5af5c085014cf147f205d6086745fff56f8fc3d",
+      "config/vowner_fundamental_trends_config.json": "2c18ddba780612c856c375926b76c3e6e3be0c6a175aa368810ee988b5123ca4",
+      "stocklookup_core/decision/vowner_research_screen.py": "00388b72a17c2e2c60adc3a29f96ed2e8d49548bc25b06820391e1d15c0f3e7c",
+      "config/vowner_research_screen_presets.json": "6d037438c325a5feb1e940b72e966972c296832555d591dee9f4f7c839a2f73d",
+      "stocklookup_core/decision/private_owner_surface.py": "ae757fb61bdd1198bdefa1e1443190a979464f1be172bea4481cfd555c094180"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "605df9b0811fdc0134169234df9602da0bb77529dc9d43a367b86237c3ad27a9",
+      "stocklookup_core/decision/private_local_valuation_index.py": "89a344fdfddae771acb893c1dd2bf96b57a7516669d621373d75c9194ae1386f",
+      "stocklookup_core/decision/vowner_fundamental_trends.py": "b658e050f52442e7708402b0530e30194b8faa5bc96e42f06624f840fe90cdf0",
+      "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
+      "stocklookup_core/decision/vowner_research_screen.py": "dbcc4ba366f7bdb23a7b4d32a4c1e47e93df382a36c629135e436f7e92dfb8e2",
+      "config/vowner_research_screen_presets.json": "85fab5be9d6d3a05f3c7fdd1f7ec71c37c9e85cd0151ff10d5d50e3a46b6d6a3",
+      "stocklookup_core/decision/private_owner_surface.py": "0c59dad52105762c88ff8202b64caf50f9c51c1420be58209e7a3bd7a0def6e9"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/l7_valuation_basis_integrity_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Engine: provider_research_valuation.apply attaches the V-OWNER parent-equity P/B as a basis_alternatives entry on a kept total/unlabeled-equity headline P/B from session 2026-12-14 (headline value and tier precedence unchanged; public projection strips it). LOCAL only: L1 pb column prefers parent-equity P/B and labels equity_basis; L4 adds a generic single-quarter parent-PAT spike metric (feeding NON_RECURRING_RESEARCH_LEAD) and makes EARNINGS_NOT_BACKED_BY_CASH robust to one-quarter OCF; L1 TTM-earnings columns become observe-only on those flags with a normalized P/E alongside; L5 trap-review preset still reads EARNINGS_QUALITY-gated values. No new Daily stage, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling or release changes. Local follow-up requires valid same snapshot and quarter windows, retains missing seasonal comparators as insufficient evidence, limits normalized PE to matching V-OWNER parent-PAT basis and scope, and recomputes failure output identity. Both quality gates and the 2026-12-14 alternative session gate are preserved. No new coverage or resource measurement."
+  },
+  "l8_structure_base_setup_watch_corrective": {
+    "base_commit": "8b4141be9c090723ba0af20b0a679a512412da16",
+    "predecessor_corrective": "l7_valuation_basis_integrity_corrective",
+    "predecessor_receipt_sha256_lf": "c366309b8db97565bcb6485df6c438078c8ef3332fb74ff263abc24d58480b9b",
+    "scope": "STRUCTURE_BASE_SETUP_WATCH_ADDITIVE_BRIEF_REVIEW_LIST",
+    "changed_source_paths": [
+      "stocklookup_core/decision/daily_integrated_decision_brief.py",
+      "stocklookup_core/evidence/record_artifact_loading.py",
+      "tools/verify_retention_reader_transition.py"
+    ],
+    "added_source_paths": [
+      "stocklookup_core/tactical/structure_base_setup_watch.py"
+    ],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/decision/daily_integrated_decision_brief.py": "053f136502945c1033ffea7eb66144e0b69694ce0dc7c77880507a437f99251e",
+      "stocklookup_core/evidence/record_artifact_loading.py": "6af1dd03e27c8197d44cf49afdd1ff19df2a366ef2da688c709759b8721f5574",
+      "tools/verify_retention_reader_transition.py": "22b8b995df963b63e286af2ba9c4fe56a72324f5a992726a549fed3d875a7eeb"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/decision/daily_integrated_decision_brief.py": "1bb1b357b0863744b70f7ab2b2382004c2feed85f3f35c828db9959e41a11f0e",
+      "stocklookup_core/evidence/record_artifact_loading.py": "70b32f45d587592707b5d728d2edd4645b12f3a2b615ba4222e5d57e9d328614",
+      "tools/verify_retention_reader_transition.py": "2b12a101612beb16b7c98306b443bf896d037a952bc143d000ae99fa22f457b4"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/tactical/structure_base_setup_watch.py": "10ab2c85f6bf97667bef8bda325c0d4f43d26a5b4abb9019347a709aef5addb5"
+    },
+    "source_archive": "tests/fixtures/l8_structure_base_setup_watch_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Adds an additive, capped (10) opportunity_sets.structure_base_setups review list to the Daily Integrated Decision Brief, computed by the new pure module structure_base_setup_watch from the compact OHLCV tail of the exact-session p3f9b snapshot that build_from_session already decodes (one optional record_sink on load_record_artifact; no second decode). Changes no posture, tier, strategy, ordering, partition, IID record, PIT/T0, E4 bound or threshold elsewhere; build_artifact callers that do not pass the list keep identical bytes; computation is fail-soft. Extra working memory is the compact tail (about 121 bars x 1.7k tickers). Local follow-up hardens ticker-local OHLCV validation and optional-snapshot failure handling, checks setup session, and drops the collector closure before feedback. Original evaluated windows, thresholds, cap and rank remain unchanged; malformed histories are refused. No new capacity or performance measurement."
+  },
+  "w2_bounded_release_snapshot_corrective": {
+    "base_commit": "719e3123e48c16d3ea2ff2549f8796cfacdd4f59",
+    "predecessor_corrective": "l8_structure_base_setup_watch_corrective",
+    "predecessor_receipt_sha256_lf": "68a51d325412b31c6657b0a22e6ef99583a20d17f361210f486a01bf7e9dece9",
+    "scope": "BOUNDED_EXACT_SESSION_RUNTIME_SNAPSHOT_PROJECTION_ONLY",
+    "changed_source_paths": [
+      "canonical_dashboard_runtime_release.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "canonical_dashboard_runtime_release.py": "358e3250138a196d5fad3e0b8961817a91a125a4da0911cc84e362b3c098f781"
+    },
+    "active_source_sha256_lf": {
+      "canonical_dashboard_runtime_release.py": "9e1ffabb180110c9451baf85f94a752b1776b04121db955af56c05a8638edf52"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/w2_bounded_release_snapshot_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Existing bounded ObjectStream reads one retained snapshot record at a time, keeps exact-session observations, validates full JSON and preserves unique exact-session selection. Compact/BOM/empty/partial records supported. No ohlcv date-reference, E4 source, threshold, IID bound, process/tree ceiling, publication or Daily launch change. Retained offline replay is not whole-Daily capacity qualification."
+  },
+  "w2_registered_share_conflict_corrective": {
+    "base_commit": "2eb291516f94067b69d3f002a9b3b5a48c649408",
+    "predecessor_corrective": "w2_bounded_release_snapshot_corrective",
+    "predecessor_receipt_sha256_lf": "ebd5c864b1a8ac34eeefdba6c599cb0754b43285de20dbd6749be3443fa20eda",
+    "scope": "DATED_REGISTERED_SHARE_PROXY_LATER_CIRCULATING_WITNESS_CONFLICT_WITHHOLDING_ONLY",
+    "changed_source_paths": [
+      "market_wide_current_shares_resolver.py",
+      "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "market_wide_current_shares_resolver.py": "49b8035a6b81f7b7c30542fd23eec747d6c7283379f812063800a4613f00c472",
+      "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "3f3a0b4764f2eeb55c664c2738bf36b668cdc36265da0e598f4bdb32ec2b6bae"
+    },
+    "active_source_sha256_lf": {
+      "market_wide_current_shares_resolver.py": "b8afd316c063741df13886f469fdda9e60f98604d9313e3a2f27684ca088ebfd",
+      "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py": "c902df72139f7415c5177cc9ec74767fb3fd84fed66c08698508a009a5477ab0"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/w2_registered_share_conflict_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Withhold dated VSDC registered-share proxy where a session-known later exchange circulating-share witness is larger by existing 1% disagreement tolerance. Registration, provider and witness observations retained. Witness never supplies replacement denominator; registered/issued/circulating/common outstanding semantics remain separate. No provider rights, feature flag, PIT source, E4 digest, process/tree ceiling, threshold or Daily launch change."
+  },
+  "w2_l6_degenerate_invalidation_corrective": {
+    "base_commit": "7744a3c6f53075c772c697fb233adca5dfff263d",
+    "predecessor_corrective": "w2_registered_share_conflict_corrective",
+    "predecessor_receipt_sha256_lf": "526c73831cad7ac0c5756addd20fdee6f60f4c622f4d814d2f30a0864221f075",
+    "scope": "L6_DEGENERATE_INVALIDATION_WORDING_SUPPRESSION_ONLY",
+    "changed_source_paths": [
+      "stocklookup_core/decision/current_daily_decision_research_product.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/decision/current_daily_decision_research_product.py": "b257c1c82663d679c72997be186fff7b7b408effff9d1f2965535b40899e8b15"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/decision/current_daily_decision_research_product.py": "5401fb8d7d74caaa139714ab567b08d97f8c37a0a49c8b35abbd41a90fbbec35"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/w2_l6_degenerate_invalidation_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "PR #340 follow-up (210b6cc3): suppress printing shared trigger level as separate invalidation in near-trigger Markdown when boundary_integrity is DEGENERATE_TRIGGER_EQUALS_INVALIDATION, and update delivery test doubles for integrated_records. No new Daily stage, threshold, PIT/T0, E4 bound, IID ceiling, or tree-ceiling change."
   }
 }

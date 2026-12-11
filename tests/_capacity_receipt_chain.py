@@ -26,6 +26,14 @@ STANDARD_SUCCESSORS = (
     "l3_vowner_data_refresh_corrective",
     "l4_vowner_fundamental_trends_corrective",
     "l5_vowner_research_screen_corrective",
+    "phase1a2_calendar_identity_corrective",
+    "l9_price_freshness_corrective",
+    "l6_decision_communication_corrective",
+    "l7_valuation_basis_integrity_corrective",
+    "l8_structure_base_setup_watch_corrective",
+    "w2_bounded_release_snapshot_corrective",
+    "w2_registered_share_conflict_corrective",
+    "w2_l6_degenerate_invalidation_corrective",
 )
 
 
@@ -133,6 +141,9 @@ def standard_successor_files(root) -> set:
     root = Path(root)
     receipt = _receipt(root / "config/owner_daily_capacity_qualification.json") or {}
     files = {"config/owner_daily_capacity_qualification.json"}
+    l8_transition = "tests/fixtures/l8_structure_setup_e4_source_transition_v1.json"
+    if (root / l8_transition).is_file():
+        files.add(l8_transition)
     for name in STANDARD_SUCCESSORS:
         archive = (receipt.get(name) or {}).get("source_archive")
         if archive and (root / archive).is_dir():

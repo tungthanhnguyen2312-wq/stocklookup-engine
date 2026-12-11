@@ -46,6 +46,7 @@ from prospective_pit_capture import CAPTURE_START_NOT_BEFORE
 
 from stocklookup_core.acquisition.artifact_io import atomic_write_file, validate_json_file
 from stocklookup_core.evidence.daily_session_completion_reference import load_qualified_completed_sessions
+import stocklookup_core.evidence.prospective_market_snapshot_contract as snapshot_contract
 from stocklookup_core.evidence.dnse_foreign_flow_capability import PROVIDER, SOURCE_CONTRACT_VERSION
 
 # DNSE foreign-trading `time` is retained verbatim. It is an exchange wall clock
@@ -246,6 +247,45 @@ def _exhaustive_reference_covers_interval(exhaustive_dates: set[str], candidate_
     return min(exhaustive_dates) <= candidate_dates[0] and max(exhaustive_dates) >= candidate_dates[-1]
 
 
+_PAIR_PROOF_MEMO: dict = {}
+_PAIR_PROOF_MEMO_MAX_ENTRIES = 65536
+
+
+def _governed_pair_proof(previous, current, cutoff, calendar_evidence):
+    """``are_consecutive_governed_sessions`` for one pair, reused across tickers in one run.
+
+    A proof is a pure function of (previous, current, cutoff, calendar content). The memo key binds
+    the calendar's recomputed canonical content digest (``repeated_content_identity`` equals
+    ``content_identity``), so any calendar change misses. Failures are never memoized, so an invalid
+    or tampered calendar still raises on every call. Each caller gets its own dict and ``sessions`` list;
+    ``source_identities`` stays its own calendar segment's list, as in a direct call. The memo
+    retains no caller-owned lists. Bounded.
+    """
+    from governed_session_chain import are_consecutive_governed_sessions
+    if (not isinstance(calendar_evidence, Mapping) or
+        calendar_evidence.get("contract_version") != "governed_calendar_evidence_at_cutoff/v1" or
+        not all(isinstance(v, str) for v in (previous, current, cutoff))):
+        return are_consecutive_governed_sessions(previous, current, cutoff, calendar_evidence)
+    content = snapshot_contract.repeated_content_identity(calendar_evidence, kind="governed_calendar_evidence_at_cutoff")
+    if any(calendar_evidence.get(k) != v for k, v in content.items()):
+        return are_consecutive_governed_sessions(previous, current, cutoff, calendar_evidence)
+    key = (content["artifact_sha256"], previous, current, cutoff)
+    proof = _PAIR_PROOF_MEMO.get(key)
+    if proof is None:
+        proof = are_consecutive_governed_sessions(previous, current, cutoff, calendar_evidence)
+        if len(_PAIR_PROOF_MEMO) >= _PAIR_PROOF_MEMO_MAX_ENTRIES:
+            _PAIR_PROOF_MEMO.clear()
+        _PAIR_PROOF_MEMO[key] = {k: tuple(v) if isinstance(v, list) else v for k, v in proof.items()}
+    proof = {**proof}
+    if "sessions" in proof:
+        proof["sessions"] = list(proof["sessions"])
+        part = next(p for p in calendar_evidence["segments"] if p["start"] <= previous <= current <= p["end"])
+        proof["source_identities"] = part["source_identities"]
+    else:
+        proof["source_identities"] = []
+    return proof
+
+
 def _prove_continuity(
     candidate_dates: Sequence[str], *, exhaustive_dates: set[str], registry_dates: frozenset[str], calendar_evidence=None,
 ) -> dict[str, Any]:
@@ -269,9 +309,8 @@ def _prove_continuity(
     """
     calendar_evidence = calendar_evidence or _GOVERNED_CALENDAR.get()
     if candidate_dates and candidate_dates[-1] >= CAPTURE_START_NOT_BEFORE:
-        from governed_session_chain import are_consecutive_governed_sessions
-        proofs = [are_consecutive_governed_sessions(a, b,
-            (calendar_evidence or {}).get("knowledge_cutoff", candidate_dates[-1]+"T23:59:59+07:00"), calendar_evidence)
+        cutoff = (calendar_evidence or {}).get("knowledge_cutoff", candidate_dates[-1]+"T23:59:59+07:00")
+        proofs = [_governed_pair_proof(a, b, cutoff, calendar_evidence)
             for a, b in zip(candidate_dates, candidate_dates[1:])]
         state = (PROOF_GAP if any(p["state"] == "FALSE" for p in proofs) else
                  PROOF_CONTINUOUS if proofs and all(p["state"] == "TRUE" for p in proofs) else PROOF_UNVERIFIABLE)

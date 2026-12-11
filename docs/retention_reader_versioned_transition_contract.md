@@ -69,6 +69,24 @@ existing arithmetic; this transition changes neither price evidence nor maturity
 
 ## Retained acceptance and limits
 
+### L8 additive brief source transition (local preparation, 2026-12-11)
+
+The structure-setup review list intentionally changes the E4 V2-bound Daily Brief.
+`l8_structure_setup_e4_source_transition_v1.json` binds the exact `bb11d479` prior
+Brief and offline-verifier bytes, their verified archives, and the active bytes.
+The verifier recomputes the predecessor V2 digest (`2b6ab82d…`) using the prior
+Brief and every other live input, then verifies the separately pinned active V2
+digest. Original manifests and historical closed-domain digests remain unchanged.
+Neither historical bytes nor the predecessor digest substitute for live execution.
+
+V2 receipts from opposite sides of this boundary reject each other for the same
+input. Runtime feedback uses E4 V1; its evaluator, verifier and input-projection
+digests must remain equal to the exact prior source set for the no-reseed claim.
+If any of those runtime digests changes during integration, that claim no longer
+applies and the existing offline qualification/reseed gate must be reviewed before
+release. This transition starts no Production seed, cache migration or Daily and
+grants no release or V2 activation authority.
+
 October 5 is inspected in place with bounded streaming, original source hashes
 before/after, exact original/new operation manifests, original seal/index and
 capture binding. The archived reader's rejection and corrected reader's result

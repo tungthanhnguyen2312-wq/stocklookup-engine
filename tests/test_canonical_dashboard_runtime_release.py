@@ -313,7 +313,7 @@ def _workspace_release_fixture(tmp_path, monkeypatch):
         sources[name] = (write(root / f"{name}.json", payload), payload)
     monkeypatch.setattr(runtime_release, "_source_paths", lambda *a: (sources, {}))
     monkeypatch.setattr(runtime_release, "_producer_run", lambda *a, **k: (run_path, manifest, bundle_path, {}))
-    monkeypatch.setattr(runtime_release, "_p3_snapshot", lambda *a: {"records": {"AAA": {"observations": [{"session": session, "close": 100}]}}})
+    monkeypatch.setattr(runtime_release, "_exact_session_snapshot", lambda *a: {"records": {"AAA": {"observations": [{"session": session, "close": 100}]}}})
     return root, source, workspace, manifest
 
 
@@ -1288,3 +1288,86 @@ def test_coherence_verifier_refuses_a_served_cockpit_from_another_session(tmp_pa
     _stale_runtime_cockpit(runtime)
     with pytest.raises(runtime_release.CanonicalRuntimeReleaseError, match="RUNTIME_MANIFEST_CURRENT_DECISION_COCKPIT_INCOHERENT"):
         runtime_release._verify_runtime_manifest_coherence(runtime)
+
+
+@pytest.mark.parametrize("compact,bom", [(False, False), (False, True), (True, True)])
+def test_bounded_exact_snapshot_accepts_layout_without_changing_observation_projection(tmp_path, monkeypatch, compact, bom):
+    session = "2026-12-10"
+    payload = {"resolved_completed_session": session, "retained_snapshot_session": session,
+               "candidate_count": 1683, "snapshot_identity": "snapshot:exact", "records": {
+                   "AAA": {"observations": [{"session": "2026-12-09", "close": 1},
+                                            {"session": session, "close": 2}]}}}
+    path = tmp_path / "snapshot.json"
+    text = json.dumps(payload, indent=None if compact else 2)
+    path.write_bytes((b"\xef\xbb\xbf" if bom else b"") + text.encode())
+    monkeypatch.setattr(runtime_release, "_p3_snapshot_paths", lambda *a: [path])
+    def forbid_whole(*a):
+        pytest.fail("bounded snapshot selection must not load the whole snapshot")
+    monkeypatch.setattr(runtime_release, "_p3_snapshot", forbid_whole)
+    reduced = runtime_release._exact_session_snapshot(tmp_path, session, {"descriptive": (tmp_path / "desc", {})})
+    assert reduced == {"snapshot_identity": "snapshot:exact", "records": {
+        "AAA": {"observations": [{"session": session, "close": 2}]}}}
+
+
+def test_bounded_exact_snapshot_empty_records_is_not_missing_file(tmp_path, monkeypatch):
+    session = "2026-12-10"
+    payload = {"resolved_completed_session": session, "retained_snapshot_session": session,
+               "records": {}, "candidate_count": 1683, "snapshot_identity": "snapshot:empty"}
+    path = tmp_path / "snapshot.json"
+    path.write_text(json.dumps(payload, indent=2))
+    monkeypatch.setattr(runtime_release, "_p3_snapshot_paths", lambda *a: [path])
+    assert runtime_release.resolve_exact_session_observations(tmp_path, session, tmp_path / "desc") == {
+        "records": {}, "snapshot_identity": "snapshot:empty"}
+
+
+@pytest.mark.parametrize("text", ["", "{} trailing", '{"records": {"AAA": {}, "AAA": {}}}',
+                                  '{"records": {}, "records": {}}', '{"records": {"AAA": 0}}',
+                                  '{"records": {"AAA": {"observations": "bad"}}}'])
+def test_bounded_exact_snapshot_corrupt_sources_fail_closed(tmp_path, monkeypatch, text):
+    path = tmp_path / "snapshot.json"
+    path.write_text(text)
+    monkeypatch.setattr(runtime_release, "_p3_snapshot_paths", lambda *a: [path])
+    with pytest.raises(runtime_release.CanonicalRuntimeReleaseError, match="RETAINED_SOURCE_UNREADABLE"):
+        runtime_release.resolve_exact_session_observations(tmp_path, "2026-12-10", tmp_path / "desc")
+
+
+def test_bounded_exact_snapshot_scans_compact_other_session_and_preserves_ambiguity(tmp_path, monkeypatch):
+    session = "2026-12-10"
+    paths = []
+    for name, date in (("other", "2026-12-09"), ("exact", session)):
+        path = tmp_path / (name + ".json")
+        path.write_text(json.dumps({"resolved_completed_session": date, "retained_snapshot_session": date,
+                                    "records": {"AAA": {"observations": [{"session": date}]}}}))
+        paths.append(path)
+    monkeypatch.setattr(runtime_release, "_p3_snapshot_paths", lambda *a: paths)
+    assert runtime_release.resolve_exact_session_observations(tmp_path, session, tmp_path / "desc")["records"] == {
+        "AAA": {"observations": [{"session": session}]}}
+    paths.append(paths[-1])
+    with pytest.raises(runtime_release.CanonicalRuntimeReleaseError, match="count=2"):
+        runtime_release.resolve_exact_session_observations(tmp_path, session, tmp_path / "desc")
+    paths[:] = paths[:1]
+    with pytest.raises(runtime_release.CanonicalRuntimeReleaseError, match="count=0"):
+        runtime_release.resolve_exact_session_observations(tmp_path, session, tmp_path / "desc")
+
+
+def test_build_release_uses_real_bounded_snapshot_and_ignores_other_sessions(tmp_path, monkeypatch):
+    real_reader = runtime_release._exact_session_snapshot
+    root, _, _, _ = _workspace_release_fixture(tmp_path, monkeypatch)
+    monkeypatch.setattr(runtime_release, "_exact_session_snapshot", real_reader)
+    paths = []
+    for name, date in (("other", "2026-09-16"), ("exact", "2026-09-17")):
+        path = tmp_path / (name + ".json")
+        path.write_text(json.dumps({"resolved_completed_session": date, "retained_snapshot_session": date,
+            "records": {"AAA": {"observations": [{"session": date, "close": 100}]}}, "candidate_count": 1683}))
+        paths.append(path)
+    monkeypatch.setattr(runtime_release, "_p3_snapshot_paths", lambda *a: paths)
+    def forbid_whole(*a):
+        pytest.fail("release unexpectedly loaded the whole snapshot")
+    monkeypatch.setattr(runtime_release, "_p3_snapshot", forbid_whole)
+    staging = tmp_path / "stage"
+    staging.mkdir()
+    result = runtime_release._build_release(root, "2026-09-17", staging)
+    assert result["live_count"] == result["snapshot_count"] == 1
+    row, = _rows(staging / "screen_snapshot.csv")
+    assert row["ticker"] == "AAA" and row["date"] == "2026-09-17" and float(row["close"]) == 100
+    assert (staging / "bundle_manifest.json").is_file()

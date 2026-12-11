@@ -22,7 +22,10 @@ from stocklookup_core.acquisition.vietstock_policy import (
 )
 
 TIER = "PROVIDER_RESEARCH"
-CONTRACT = "provider_research_valuation/v1"
+# L7 2026-12-10: first session exposing the V-OWNER parent-equity P/B as a basis alternative
+# on a kept (total-equity or unlabeled) headline P/B. Earlier retained sessions replay unchanged.
+PB_PARENT_EQUITY_ALTERNATIVE_FROM_SESSION = "2026-12-14"
+CONTRACT ="provider_research_valuation/v1"
 RIGHTS_SCHEMA = "provider_research_valuation_rights/v1"
 RIGHTS_BLOCKED = "PROVIDER_DERIVED_RESEARCH_DISTRIBUTION_RIGHTS_NOT_ESTABLISHED"
 LABELS = ["CURRENT_RESEARCH_ONLY", "NOT_OFFICIAL", "HISTORICAL_PIT_UNKNOWN",
@@ -934,6 +937,19 @@ def apply(methods: dict, **kwargs) -> None:
                     "method_id", "value", "tier", "provider", "period_start", "period_end",
                     "period_basis", "share_basis", "share_basis_date", "rights_grant_ids") }]
                 existing["precedence_note"] = "TIER_PRECEDENCE_PRESERVED_COMPARE_WINDOWS_NO_NEW_WINNER"
+            if (name == "P/B" and candidate.get("status") == "RESEARCH_USABLE"
+                    and candidate.get("provider") == "VietstockOwner"
+                    and candidate.get("equity_definition") == "PARENT_EQUITY_EXCLUDES_NCI"
+                    and existing.get("equity_definition") != "PARENT_EQUITY_EXCLUDES_NCI"
+                    and (kwargs.get("session") or "") >= PB_PARENT_EQUITY_ALTERNATIVE_FROM_SESSION):
+                # L7: the kept headline P/B divides by total (NCI-inclusive) or unlabeled equity,
+                # while BVPS/ROE use parent equity. Expose the parent-equity P/B as a basis
+                # alternative; tier precedence and the headline value are unchanged.
+                existing["basis_alternatives"] = [{k: candidate.get(k) for k in (
+                    "method_id", "value", "tier", "provider", "reporting_period", "period_end",
+                    "period_basis", "equity_definition", "calculation_basis", "share_basis",
+                    "share_basis_date", "rights_grant_ids")}]
+                existing["precedence_note"] = "TIER_PRECEDENCE_PRESERVED_PARENT_EQUITY_BASIS_ALTERNATIVE"
             continue
         if (kwargs.get("entity") in {"corporate", *FINANCIAL}
                 and "ENTITY_CLASS_UNRESOLVED" in (existing.get("blocker_reason_codes") or [])):
