@@ -5030,6 +5030,88 @@
         "official_universe": "current_official_market_universe:d77e16f82893df419689b24356d066d6a6431bd3c27e09190e3c319e004abb55",
         "event_context": "current_official_event_context:5e9831a37e459ef0eb79ab177503fa4a06047ce51bac7e9456b8465668ee6e18"
       }
+    },
+    "2026-12-11": {
+      "status": "COMPLETED_RETAINED_EVIDENCE",
+      "trading_day_valid": true,
+      "completion_evidence": {
+        "basis": "EXACT_SESSION_UPSTREAM_ARTIFACT_REGISTRY",
+        "required_current_session_inputs": [
+          "catalyst",
+          "corporate_intelligence",
+          "descriptive",
+          "fundamental",
+          "screening",
+          "tactical",
+          "triage",
+          "valuation"
+        ],
+        "policy": "The registry is a governed completed-session ledger. It does not infer completion from civil time, weekday, or a latest file.",
+        "canonical_post_close_pipeline_evidence": {
+          "contract_version": "canonical_post_close_pipeline/v1",
+          "session_coherence": {
+            "session": "2026-12-11",
+            "technical_coverage_semantics": {
+              "same_session_technical_feature_available_count": 905,
+              "current_active_equity_denominator": 1492,
+              "observed_session_cohort": 915,
+              "semantic_note": "The numeric same-session technical coverage field above is authoritative for this completed session; superseded pre-recovery coverage is not used."
+            },
+            "corporate_intelligence_coverage": {
+              "any_intelligence_coverage": 116,
+              "authority_tier_counts": {
+                "OFFICIAL_QUALIFIED": 122
+              },
+              "corporate_action_coverage": 116,
+              "current_event_coverage": 113,
+              "disposition_counts": {
+                "CURRENT_INTELLIGENCE_AVAILABLE": 113,
+                "HISTORICAL_INTELLIGENCE_ONLY": 3,
+                "NO_RETAINED_INTELLIGENCE": 1567
+              },
+              "event_status_counts": {
+                "APPROVED": 1,
+                "EXECUTED": 2,
+                "OFFICIAL_EVENT_CONTEXT": 119
+              },
+              "event_type_counts": {
+                "AGM": 37,
+                "BONUS": 3,
+                "BONUS_OR_STOCK_DIVIDEND": 1,
+                "CASH_DIVIDEND": 42,
+                "CORPORATE_ACTION": 1,
+                "DIVIDEND": 1,
+                "OTHER": 30,
+                "RIGHTS": 2,
+                "STOCK_DIVIDEND": 5
+              },
+              "freshness_counts": {
+                "DATE_UNKNOWN": 119,
+                "HISTORICAL_OVER_90_DAYS": 3
+              },
+              "governance_coverage": 0,
+              "ownership_coverage": 0,
+              "universe_count": 1683
+            },
+            "accepted_degraded_inputs": {
+              "catalyst": "EARLIER_RETAINED_CATALYST_CONTEXT"
+            },
+            "incompatible_inputs": []
+          }
+        }
+      },
+      "frozen_input_identities": {
+        "descriptive": "market_wide_current_descriptive_research:7cafb67d3c6b94091854fdd1fe4f7acd2c56807319af2457ce7f705c7e633aa3",
+        "screening": "current_market_screening_opportunity_comparison_foundation:ad9d567625a6d543d80d7d9725eccf27d4a8b1332937110ff745c70a8a564672",
+        "tactical": "watchlist_tactical_entry_classifier:133bf846b53197e0278b902502b7f4d53be27c57015d2e14de407a46bc2302d7",
+        "triage": "full_universe_entry_candidate_triage:fe4220adaa4f41253d4de1e1939c1665bd436a54901ff9daa0df86fddaade561",
+        "fundamental": "market_wide_current_fundamental_research:8aa8ba4d71076792bab2920dee915775b7b8a27eb95f69ac00f03ef7c2efc26f",
+        "valuation": "market_wide_current_valuation:ff9ef15b7a9300cad703a319a8ffc460d0e60b7298bfb54bf7c52957acd1e2ad",
+        "catalyst": "catalyst_event_research_context:fcbada853866b0136a6c106da17b687dced1a8fe1a5c4021923b7582ed0c50fb",
+        "corporate_intelligence": "market_wide_current_corporate_intelligence:aa78112874d26e8404a39f923e8bd1f5db6ad63768235179231cb6dee811d94e",
+        "official_universe": "current_official_market_universe:d77e16f82893df419689b24356d066d6a6431bd3c27e09190e3c319e004abb55",
+        "event_context": "current_official_event_context:cd5ee31deda8427614e2310e4c4907a46c2d8fad0dcb0595023a2a5dd2e2ab24"
+      }
     }
   },
   "sessions": {
@@ -7756,6 +7838,48 @@
       "event_context": {
         "path": "operations-review/corporate-daily-frozen-inputs-v1/2026-12-10/5e9831a37e459ef0eb79ab177503fa4a06047ce51bac7e9456b8465668ee6e18.json",
         "artifact_identity": "current_official_event_context:5e9831a37e459ef0eb79ab177503fa4a06047ce51bac7e9456b8465668ee6e18"
+      }
+    },
+    "2026-12-11": {
+      "descriptive": {
+        "path": "T:/StockLookup/production-v1/retained-evidence/operations-review/market-wide-current-descriptive-research-v1-20261211/market_wide_current_descriptive_research_artifact.json",
+        "artifact_identity": "market_wide_current_descriptive_research:7cafb67d3c6b94091854fdd1fe4f7acd2c56807319af2457ce7f705c7e633aa3"
+      },
+      "screening": {
+        "path": "T:/StockLookup/production-v1/retained-evidence/operations-review/current-market-screening-opportunity-comparison-foundation-v1-20261211/current_market_screening_opportunity_comparison_foundation_artifact.json",
+        "artifact_identity": "current_market_screening_opportunity_comparison_foundation:ad9d567625a6d543d80d7d9725eccf27d4a8b1332937110ff745c70a8a564672"
+      },
+      "tactical": {
+        "path": "T:/StockLookup/production-v1/retained-evidence/operations-review/watchlist-tactical-entry-decision-v1-20261211/watchlist_tactical_entry_classifier_artifact.json",
+        "artifact_identity": "watchlist_tactical_entry_classifier:133bf846b53197e0278b902502b7f4d53be27c57015d2e14de407a46bc2302d7"
+      },
+      "triage": {
+        "path": "T:/StockLookup/production-v1/retained-evidence/operations-review/full-universe-entry-candidate-triage-v1-20261211/full_universe_entry_candidate_triage_20261211.json",
+        "artifact_identity": "full_universe_entry_candidate_triage:fe4220adaa4f41253d4de1e1939c1665bd436a54901ff9daa0df86fddaade561"
+      },
+      "fundamental": {
+        "path": "T:/StockLookup/production-v1/retained-evidence/operations-review/market-wide-current-fundamental-research-v1-20261211/market_wide_current_fundamental_research_artifact.json",
+        "artifact_identity": "market_wide_current_fundamental_research:8aa8ba4d71076792bab2920dee915775b7b8a27eb95f69ac00f03ef7c2efc26f"
+      },
+      "valuation": {
+        "path": "T:/StockLookup/production-v1/retained-evidence/operations-review/market-wide-current-valuation-v1-20261211-session20261211/market_wide_current_valuation_artifact.json",
+        "artifact_identity": "market_wide_current_valuation:ff9ef15b7a9300cad703a319a8ffc460d0e60b7298bfb54bf7c52957acd1e2ad"
+      },
+      "catalyst": {
+        "path": "T:/StockLookup/production-v1/retained-evidence/operations-review/catalyst-event-research-context-v1-20260820/catalyst_event_research_context_artifact.json",
+        "artifact_identity": "catalyst_event_research_context:fcbada853866b0136a6c106da17b687dced1a8fe1a5c4021923b7582ed0c50fb"
+      },
+      "corporate_intelligence": {
+        "path": "T:/StockLookup/production-v1/retained-evidence/operations-review/market-wide-current-corporate-intelligence-v1-20261211/market_wide_current_corporate_intelligence_artifact.json",
+        "artifact_identity": "market_wide_current_corporate_intelligence:aa78112874d26e8404a39f923e8bd1f5db6ad63768235179231cb6dee811d94e"
+      },
+      "official_universe": {
+        "path": "operations-review/corporate-daily-frozen-inputs-v1/2026-12-11/d77e16f82893df419689b24356d066d6a6431bd3c27e09190e3c319e004abb55.json",
+        "artifact_identity": "current_official_market_universe:d77e16f82893df419689b24356d066d6a6431bd3c27e09190e3c319e004abb55"
+      },
+      "event_context": {
+        "path": "operations-review/corporate-daily-frozen-inputs-v1/2026-12-11/cd5ee31deda8427614e2310e4c4907a46c2d8fad0dcb0595023a2a5dd2e2ab24.json",
+        "artifact_identity": "current_official_event_context:cd5ee31deda8427614e2310e4c4907a46c2d8fad0dcb0595023a2a5dd2e2ab24"
       }
     }
   }
