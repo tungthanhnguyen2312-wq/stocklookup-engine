@@ -34,6 +34,7 @@ STANDARD_SUCCESSORS = (
     "w2_bounded_release_snapshot_corrective",
     "w2_registered_share_conflict_corrective",
     "w2_l6_degenerate_invalidation_corrective",
+    "phase2_b1b2_d1_workbench_corrective",
 )
 
 

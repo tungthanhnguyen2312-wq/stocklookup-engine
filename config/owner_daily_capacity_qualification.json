@@ -1349,7 +1349,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "0c59dad52105762c88ff8202b64caf50f9c51c1420be58209e7a3bd7a0def6e9",
+    "stocklookup_core/decision/private_owner_surface.py": "70513e54b3d1ff38a27432a3afb073dfd51c5d9504238af9b9f7daf6ba6d4dbd",
     "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1358,7 +1358,7 @@
     "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
     "tools/refresh_vietstock_owner_snapshot.py": "f79f84089bce1f5cbaf6fe16497fdcc068382cc10d16924ee91f28fa3909c324",
     "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
-    "stocklookup_core/decision/vowner_fundamental_trends.py": "b658e050f52442e7708402b0530e30194b8faa5bc96e42f06624f840fe90cdf0",
+    "stocklookup_core/decision/vowner_fundamental_trends.py": "a6226e7b4704368fefe3d9afd7d6f6818c6cb232756d0c218d9f49e2f1493ab1",
     "config/vowner_research_screen_presets.json": "85fab5be9d6d3a05f3c7fdd1f7ec71c37c9e85cd0151ff10d5d50e3a46b6d6a3",
     "stocklookup_core/decision/vowner_research_screen.py": "dbcc4ba366f7bdb23a7b4d32a4c1e47e93df382a36c629135e436f7e92dfb8e2",
     "stocklookup_core/tactical/structure_base_setup_watch.py": "10ab2c85f6bf97667bef8bda325c0d4f43d26a5b4abb9019347a709aef5addb5"
@@ -4294,5 +4294,30 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "PR #340 follow-up (210b6cc3): suppress printing shared trigger level as separate invalidation in near-trigger Markdown when boundary_integrity is DEGENERATE_TRIGGER_EQUALS_INVALIDATION, and update delivery test doubles for integrated_records. No new Daily stage, threshold, PIT/T0, E4 bound, IID ceiling, or tree-ceiling change."
+  },
+  "phase2_b1b2_d1_workbench_corrective": {
+    "base_commit": "84976b90b52cca2aed8391bcf08f8d971cddbec1",
+    "predecessor_corrective": "w2_l6_degenerate_invalidation_corrective",
+    "predecessor_receipt_sha256_lf": "d9eb96da45d583d413a803796927067ac501f06df99a5ee8f35315d878262a94",
+    "scope": "PHASE2A_DLCK_B1_B2_DIAGNOSTICS_AND_D1_PRIVATE_WORKBENCH",
+    "changed_source_paths": [
+      "stocklookup_core/decision/vowner_fundamental_trends.py",
+      "stocklookup_core/decision/private_owner_surface.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/decision/vowner_fundamental_trends.py": "b658e050f52442e7708402b0530e30194b8faa5bc96e42f06624f840fe90cdf0",
+      "stocklookup_core/decision/private_owner_surface.py": "0c59dad52105762c88ff8202b64caf50f9c51c1420be58209e7a3bd7a0def6e9"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/decision/vowner_fundamental_trends.py": "a6226e7b4704368fefe3d9afd7d6f6818c6cb232756d0c218d9f49e2f1493ab1",
+      "stocklookup_core/decision/private_owner_surface.py": "70513e54b3d1ff38a27432a3afb073dfd51c5d9504238af9b9f7daf6ba6d4dbd"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/phase2_b1b2_d1_workbench_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Add diagnostic-only B1 (N24 Q4-copies-FY EPS, G21 zero-D&A vs rising accumulated depreciation) and strictly bank-scoped B2 ratios (with explicit UNAVAILABLE NOTE disclosures) to vowner_fundamental_trends.py, and surface L9 price_freshness, L8 structure_base_setup_watch, holdings alerts, and tactical-vs-fundamental horizon separation on private_owner_surface.py. No raw mutation, no E4 change, no new Daily stage."
   }
 }
