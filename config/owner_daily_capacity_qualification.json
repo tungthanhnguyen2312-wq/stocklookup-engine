@@ -31,7 +31,7 @@
     "bounded_orchestration_pilot.py": "c2fddbc5ba290d154a9b5d0905b611fcf068911a4be7da1cc2f1dda26a90b0c9",
     "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
     "candle_scan.py": "98a5dff289e1a199fb7e3279d13d2e5684089da372ae5bea7103cd3ed8eb1844",
-    "canonical_current_product_projections.py": "8fe4e43be0113822f6877820e1934b7a1f0fd033319e88f743b596a1091607d4",
+    "canonical_current_product_projections.py": "1a3c9f5ac16befbb2d131a140cdd048e2e68d73f0e4a48825fecdc0dcce40b9e",
     "canonical_daily_financial_v2_materialization.py": "915ad103f8529a3a7f731ef18c62094d8fdf017ed36fa6cc14043bda744fc120",
     "canonical_daily_operation.py": "c27cdf0cd3e35f7eaaa878154b814db397bac9f147b5ee04f3f0b522b10b7f59",
     "canonical_dashboard_runtime_release.py": "358e3250138a196d5fad3e0b8961817a91a125a4da0911cc84e362b3c098f781",
@@ -729,7 +729,7 @@
     "stocklookup_core/decision/opportunity_ranking_pilot.py": "5d7f55acbc26a5fafe649729db81aaebe6c002a5c42a840eb7031e1f68fc716d",
     "stocklookup_core/decision/opportunity_snapshot.py": "f0240f72c723dd4228acc35705f51541f95d6d397a870f99219aff4513b9e5b8",
     "stocklookup_core/decision/post_handoff_presentation_attestation.py": "870fd3e2a88aa4ea79ecd6568d4884352686d3654c182006ccd419ac4175d2a9",
-    "stocklookup_core/decision/screener_master_projection.py": "ebc9c5d7e856571b09fb577d24cb379c8bd0ca26d292bb41f7c1a747a5258e71",
+    "stocklookup_core/decision/screener_master_projection.py": "a6cca53b16a50fdc13b93796fe45102e83679d8f1eabdbcf8f1220f544c30dfa",
     "stocklookup_core/decision/security_decision_context.py": "cb200d5e47e8e22d3ed183013d3250fd9f185aa992534912427ca662beb32981",
     "stocklookup_core/decision/shadow_security_recommendation.py": "0027b5fff177bf8918725b0845132f983df6d4cca3a1cad362d649203fdf6062",
     "stocklookup_core/decision/velocity_flow_price_presentation_projection.py": "77c7f29faac88c8cc55cb162638ee1cfa5d759fca4f72e250cec4fa5500a39de",
@@ -4080,15 +4080,15 @@
       "stocklookup_core/decision/screener_master_projection.py": "6ddc74247a22e9760cf45a8d7c675dd4451b49f7f773f91595e5655a618d8577"
     },
     "active_source_sha256_lf": {
-      "canonical_current_product_projections.py": "8fe4e43be0113822f6877820e1934b7a1f0fd033319e88f743b596a1091607d4",
+      "canonical_current_product_projections.py": "1a3c9f5ac16befbb2d131a140cdd048e2e68d73f0e4a48825fecdc0dcce40b9e",
       "canonical_dashboard_runtime_release.py": "358e3250138a196d5fad3e0b8961817a91a125a4da0911cc84e362b3c098f781",
-      "stocklookup_core/decision/screener_master_projection.py": "ebc9c5d7e856571b09fb577d24cb379c8bd0ca26d292bb41f7c1a747a5258e71"
+      "stocklookup_core/decision/screener_master_projection.py": "a6cca53b16a50fdc13b93796fe45102e83679d8f1eabdbcf8f1220f544c30dfa"
     },
     "added_source_sha256_lf": {},
     "source_archive": "tests/fixtures/l9_price_freshness_v1_sources/",
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
-    "compatibility": "Daily Producer's sealed Screener now prices the session being produced: when the runtime screen_snapshot.csv still holds the previous release, the rows are rebuilt with the runtime release's own (now shared) exact_session_snapshot_rows derivation from this session's already-loaded registry inputs plus a bounded record-by-record read of the retained P3F9B exact-session snapshot (~3 s, a few MB; never a whole-file load), byte-identical to the CSV the release writes later. Fail-soft: any failure keeps the stale rows, prints a WARNING and the new top-level price_freshness block reports SNAPSHOT_SESSION_LAG. Runtime release output unchanged (pure refactor). No new Daily stage, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes."
+    "compatibility": "Daily Producer's sealed Screener now prices the session being produced: when the runtime screen_snapshot.csv still holds the previous release, the rows are rebuilt with the runtime release's own (now shared) exact_session_snapshot_rows derivation from this session's already-loaded registry inputs plus a bounded record-by-record read of the retained P3F9B exact-session snapshot (~3 s, a few MB; never a whole-file load), byte-identical to the CSV the release writes later. Fail-soft: any failure keeps the stale rows, prints a WARNING and the new top-level price_freshness block reports SNAPSHOT_SESSION_LAG. Runtime release output unchanged (pure refactor). No new Daily stage, no PIT/T0, E4 bounds, IID ceilings, thresholds, tree ceiling, analytical authority or release changes. Independent-review follow-up refuses whole future/invalid-dated fallback snapshots, shares strict YYYY-MM-DD validation, preserves eligible denominator, refuses duplicate tickers consistently, validates nonblank string identities, and retries exact inputs after CSV parser errors. Existing unavailable optional outputs are preserved with explicit refusal before rewrite; no deletion, new resource measurement or authority."
   }
 }

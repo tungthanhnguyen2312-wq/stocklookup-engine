@@ -241,3 +241,144 @@ def test_exact_and_runtime_branches_have_same_content_identity(tmp_path, monkeyp
         root=tmp_path, session=SESSION, snapshot_path=path, registry_inputs=inputs)
     assert same == rows
     assert first == second
+
+
+def _write_rows(path, rows):
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=runtime_release.SNAPSHOT_FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+@pytest.mark.parametrize("extra", [_row("OLD", PREVIOUS), _row("UNDATED", "", None)])
+def test_future_runtime_file_is_refused_wholesale_even_with_past_or_undated_rows(tmp_path, extra):
+    path = tmp_path / "screen_snapshot.csv"
+    _write_rows(path, [_row("FUTURE", "2026-12-11"), extra])
+    with pytest.raises(ValueError, match="NO_TEMPORALLY_ELIGIBLE"):
+        projections.resolve_current_screen_snapshot_rows(root=tmp_path, session=SESSION, snapshot_path=path, registry_inputs={})
+
+
+@pytest.mark.parametrize("field", ["latest_price_date", "reference_market_date"])
+def test_unpriced_future_reference_date_also_refuses_whole_runtime_file(tmp_path, field):
+    path = tmp_path / "screen_snapshot.csv"
+    _write_rows(path, [_row("CURRENT", SESSION), {**_row("NEWCO", "", None), field: "2026-12-11"}])
+    with pytest.raises(ValueError, match="NO_TEMPORALLY_ELIGIBLE"):
+        projections.resolve_current_screen_snapshot_rows(root=tmp_path, session=SESSION, snapshot_path=path, registry_inputs={})
+
+
+@pytest.mark.parametrize("bad_date", ["20261210", "2026-W50-4", "12/11/2026", "2026-12-11T15:00:00", "2026-02-30"])
+def test_strict_date_handling_is_shared_by_resolver_and_price_view(tmp_path, bad_date):
+    from stocklookup_core.decision import screener_master_projection as screen
+    row = _row("BAD", bad_date)
+    assert projections._snapshot_row_date(row) == "" and screen.price_session(bad_date) is None
+    card = build_projection(snapshot_rows=[row], requested_at="t", as_of_session=SESSION)["cards"]["BAD"]
+    assert card["price"]["value"] is None and card["price"]["reason"] == "INVALID_PRICE_SESSION"
+    path = tmp_path / "screen_snapshot.csv"
+    _write_rows(path, [_row("VALID", SESSION), {**_row("BAD", "", None), "date": bad_date}])
+    with pytest.raises(ValueError, match="NO_TEMPORALLY_ELIGIBLE"):
+        projections.resolve_current_screen_snapshot_rows(root=tmp_path, session=SESSION, snapshot_path=path, registry_inputs={})
+
+
+def test_undated_price_is_explicitly_unavailable_without_dropping_ticker():
+    out = build_projection(snapshot_rows=[_row("CURRENT", SESSION), _row("UNDATED", "")], requested_at="t", as_of_session=SESSION)
+    assert out["cards"]["UNDATED"]["price"]["reason"] == "PRICE_SESSION_ABSENT"
+    assert out["cards"]["UNDATED"]["price"]["value"] is None
+    assert out["coverage"]["ticker_denominator"] == 2 and out["price_freshness"]["priced_count"] == 1
+    assert out["price_freshness"]["reason"] is None
+
+
+def test_stale_multidate_snapshot_keeps_denominator_and_reports_latest_priced_date(tmp_path):
+    path = tmp_path / "screen_snapshot.csv"
+    _write_rows(path, [_row("OLD", "2026-12-08"), _row("RECENT", PREVIOUS), _row("UNDATED", "")])
+    rows, _, resolution = projections.resolve_current_screen_snapshot_rows(root=tmp_path, session=SESSION, snapshot_path=path, registry_inputs={})
+    assert len(rows) == 3 and resolution["snapshot_session"] == PREVIOUS
+    assert build_projection(snapshot_rows=rows, requested_at="t", as_of_session=SESSION)["cards"]["UNDATED"]["price"]["value"] is None
+
+
+def test_undated_unpriced_only_runtime_file_cannot_authorize_fallback(tmp_path):
+    path = tmp_path / "screen_snapshot.csv"
+    _write_rows(path, [_row("UNDATED", "", None)])
+    with pytest.raises(ValueError, match="NO_TEMPORALLY_ELIGIBLE"):
+        projections.resolve_current_screen_snapshot_rows(root=tmp_path, session=SESSION, snapshot_path=path, registry_inputs={})
+
+
+@pytest.mark.parametrize("ticker", ["PAN", " pan ", ""])
+def test_identity_and_projection_refuse_duplicate_or_absent_tickers_consistently(ticker):
+    rows = [_row("PAN", SESSION), _row(ticker, SESSION)]
+    for build in (lambda: projections._snapshot_rows_identity(SESSION, rows),
+                  lambda: build_projection(snapshot_rows=rows, requested_at="t", as_of_session=SESSION)):
+        with pytest.raises(ValueError, match="SCREEN_SNAPSHOT_(DUPLICATE_TICKERS|TICKER_ABSENT)"):
+            build()
+
+
+def test_actual_csv_roundtrip_normalizes_none_before_identity():
+    source = [{"ticker": "PAN", "date": SESSION, "close": 10, "chg_today_pct": None}]
+    csv_rows = runtime_release.exact_session_snapshot_csv_rows(source)
+    assert csv_rows[0]["chg_today_pct"] == ""  # actual resolver already normalizes this field
+    assert projections._snapshot_rows_identity(SESSION, source) == projections._snapshot_rows_identity(
+        SESSION, [{**source[0], "chg_today_pct": ""}])
+
+
+@pytest.mark.parametrize("invalid", ["   ", True, {"id": 1}])
+@pytest.mark.parametrize("name", ["descriptive", "tactical", "official_universe"])
+def test_exact_source_identity_must_be_nonblank_string_even_when_equal(tmp_path, monkeypatch, name, invalid):
+    import stocklookup_core.evidence.session_registry as registry
+    _registry_stub(monkeypatch)
+    document = registry.load_registry(tmp_path)
+    document["sessions"][SESSION][name]["artifact_identity"] = invalid
+    monkeypatch.setattr(registry, "load_registry", lambda root: document)
+    inputs = dict(zip(("descriptive", "tactical", "official_universe"), _inputs()))
+    inputs[name]["artifact_identity"] = invalid
+    path = tmp_path / "screen_snapshot.csv"
+    _write_runtime_csv(path, PREVIOUS)
+    _, _, resolution = projections.resolve_current_screen_snapshot_rows(root=tmp_path, session=SESSION, snapshot_path=path, registry_inputs=inputs)
+    assert f"{name.upper()}_BINDING_MISMATCH" in resolution["reason"]
+
+
+@pytest.mark.parametrize("invalid", ["   ", True, {"id": 1}])
+def test_exact_snapshot_identity_must_be_nonblank_string(tmp_path, monkeypatch, invalid):
+    _registry_stub(monkeypatch)
+    monkeypatch.setattr(runtime_release, "resolve_exact_session_observations", lambda *args: {"snapshot_identity": invalid})
+    inputs = dict(zip(("descriptive", "tactical", "official_universe"), _inputs()))
+    path = tmp_path / "screen_snapshot.csv"
+    _write_runtime_csv(path, PREVIOUS)
+    _, _, resolution = projections.resolve_current_screen_snapshot_rows(root=tmp_path, session=SESSION, snapshot_path=path, registry_inputs=inputs)
+    assert "EXACT_SESSION_SNAPSHOT_IDENTITY_MISSING" in resolution["reason"]
+
+
+def test_csv_parser_error_can_rebuild_from_exact_inputs(tmp_path, monkeypatch):
+    path = tmp_path / "screen_snapshot.csv"
+    path.write_text("present", encoding="utf-8")
+    _registry_stub(monkeypatch)
+    def corrupt(*args):
+        raise csv.Error("field larger than field limit")
+    monkeypatch.setattr(projections.screener_master_projection, "load_screen_snapshot_rows", corrupt)
+    monkeypatch.setattr(runtime_release, "resolve_exact_session_observations", lambda *args: {
+        "records": {"PAN": {"observations": [{"session": SESSION, "close": 16.45}]}}, "snapshot_identity": "snapshot:1"})
+    inputs = dict(zip(("descriptive", "tactical", "official_universe"), _inputs()))
+    rows, _, resolution = projections.resolve_current_screen_snapshot_rows(root=tmp_path, session=SESSION, snapshot_path=path, registry_inputs=inputs)
+    assert resolution["status"] == projections.SCREEN_SNAPSHOT_EXACT_SESSION_RETAINED
+    assert any(row["ticker"] == "PAN" and row["close"] == "16.45" for row in rows)
+
+
+@pytest.mark.parametrize("invalid", ["   ", True, {"path": "x"}])
+def test_exact_source_path_must_be_nonblank_string(tmp_path, monkeypatch, invalid):
+    import stocklookup_core.evidence.session_registry as registry
+    _registry_stub(monkeypatch)
+    document = registry.load_registry(tmp_path)
+    document["sessions"][SESSION]["descriptive"]["path"] = invalid
+    monkeypatch.setattr(registry, "load_registry", lambda root: document)
+    inputs = dict(zip(("descriptive", "tactical", "official_universe"), _inputs()))
+    path = tmp_path / "screen_snapshot.csv"
+    _write_runtime_csv(path, PREVIOUS)
+    _, _, resolution = projections.resolve_current_screen_snapshot_rows(root=tmp_path, session=SESSION, snapshot_path=path, registry_inputs=inputs)
+    assert "EXACT_SESSION_SNAPSHOT_INPUTS_UNAVAILABLE" in resolution["reason"]
+
+
+def test_freshness_assertion_cannot_claim_session_lag_for_undated_price():
+    from stocklookup_core.decision import screener_master_projection as screen
+    block = screen.price_freshness_assertion({"BAD": {"price": {
+        "status": screen.PRICE_AVAILABLE, "as_of": None, "freshness": screen.UNAVAILABLE}}},
+        session=SESSION, snapshot_rows=[])
+    assert block["status"] == "SNAPSHOT_PRICE_SESSION_UNAVAILABLE"
+    assert block["reason"] == "SCREEN_SNAPSHOT_PRICE_SESSION_UNAVAILABLE"

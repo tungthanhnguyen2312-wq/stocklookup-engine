@@ -68,6 +68,7 @@ status dict instead.
 from __future__ import annotations
 
 import gzip
+import csv
 import hashlib
 import json
 import gc
@@ -766,16 +767,21 @@ def _snapshot_rows_session(rows: list[dict[str, Any]]) -> str | None:
 
 
 def _snapshot_row_date(row: Mapping[str, Any]) -> str:
-    from datetime import date
-    value = str(row.get("date") or "").strip() or str(row.get("latest_price_date") or "").strip()
-    try:
-        return date.fromisoformat(value).isoformat()
-    except ValueError:
-        return ""
+    return screener_master_projection.price_session(_snapshot_row_raw_date(row)) or ""
+
+
+def _snapshot_row_raw_date(row: Mapping[str, Any]) -> str:
+    return str(row.get("date") or "").strip() or str(row.get("latest_price_date") or "").strip()
+
+
+def _nonblank_string(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
 
 
 def _snapshot_row_priced(row: Mapping[str, Any]) -> bool:
     import math
+    if isinstance(row.get("close"), bool):
+        return False
     try:
         return math.isfinite(float(row.get("close")))
     except (ValueError, TypeError, OverflowError):
@@ -784,8 +790,11 @@ def _snapshot_row_priced(row: Mapping[str, Any]) -> bool:
 
 def _snapshot_rows_identity(session: str, rows: list[dict[str, Any]]) -> str:
     # Identical CSV rows carry identical provenance across pre/post-runtime joins.
-    normalized = sorted(({str(k): str(v) for k, v in row.items()} for row in rows),
-                        key=lambda row: row.get("ticker", ""))
+    by_ticker = screener_master_projection.snapshot_rows_by_ticker(rows)
+    if any(None in row for row in rows):
+        raise ValueError("SCREEN_SNAPSHOT_CSV_EXTRA_FIELDS")
+    normalized = [{str(k): "" if v is None else str(v) for k, v in by_ticker[ticker].items()}
+                  for ticker in sorted(by_ticker)]
     payload = json.dumps({"session": session, "rows": normalized}, sort_keys=True, separators=(",", ":"))
     return "canonical_screen_snapshot:" + hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
@@ -808,14 +817,21 @@ def resolve_current_screen_snapshot_rows(
        ``STALE_BUT_RESEARCH_USABLE`` and ``price_freshness`` reports the lag.
     """
     runtime_rows: list[dict[str, Any]] = []
+    runtime_identity = None
     if Path(snapshot_path).is_file():
         try:
             runtime_rows = screener_master_projection.load_screen_snapshot_rows(Path(snapshot_path))
-        except (OSError, ValueError):
+            runtime_identity = _snapshot_rows_identity(session, runtime_rows)
+        except (OSError, ValueError, csv.Error):
             runtime_rows = []
     runtime_session = _snapshot_rows_session(runtime_rows) if runtime_rows else None
-    runtime_identity = _snapshot_rows_identity(session, runtime_rows)
-    if runtime_rows and runtime_session == session and not any(_snapshot_row_date(row) > session for row in runtime_rows):
+    runtime_date_fields = [str(row.get(key) or "").strip() for row in runtime_rows
+                           for key in ("date", "latest_price_date", "reference_market_date")
+                           if str(row.get(key) or "").strip()]
+    invalid_or_future = any(not screener_master_projection.price_session(value)
+                            or screener_master_projection.price_session(value) > session
+                            for value in runtime_date_fields)
+    if runtime_rows and runtime_session == session and not invalid_or_future:
         return runtime_rows, runtime_identity, {"status": SCREEN_SNAPSHOT_RUNTIME_CURRENT, "snapshot_session": runtime_session}
     try:
         import canonical_dashboard_runtime_release as runtime_release
@@ -824,15 +840,15 @@ def resolve_current_screen_snapshot_rows(
         entries = ((load_registry(root).get("sessions") or {}).get(session) or {})
         entry = entries.get("descriptive") or {}
         descriptive, tactical, official = (registry_inputs.get(name) for name in ("descriptive", "tactical", "official_universe"))
-        if not isinstance(entry.get("path"), str) or not all(isinstance(value, Mapping) for value in (descriptive, tactical, official)):
+        if not _nonblank_string(entry.get("path")) or not all(isinstance(value, Mapping) for value in (descriptive, tactical, official)):
             raise ValueError("EXACT_SESSION_SNAPSHOT_INPUTS_UNAVAILABLE")
         for name, source in (("descriptive", descriptive), ("tactical", tactical), ("official_universe", official)):
             expected = (entries.get(name) or {}).get("artifact_identity")
-            if not expected or source.get("artifact_identity") != expected or (
+            if not _nonblank_string(expected) or not _nonblank_string(source.get("artifact_identity")) or source.get("artifact_identity") != expected or (
                     name != "official_universe" and source.get("session") != session):
                 raise ValueError(f"EXACT_SESSION_SNAPSHOT_{name.upper()}_BINDING_MISMATCH")
         exact = runtime_release.resolve_exact_session_observations(root, session, Path(root) / entry["path"])
-        if not exact.get("snapshot_identity"):
+        if not _nonblank_string(exact.get("snapshot_identity")):
             raise ValueError("EXACT_SESSION_SNAPSHOT_IDENTITY_MISSING")
         rows, live_rows = runtime_release.exact_session_snapshot_rows(
             session, descriptive=descriptive, tactical=tactical, official_universe=official, exact_snapshot=exact,
@@ -844,13 +860,14 @@ def resolve_current_screen_snapshot_rows(
                 {"status": SCREEN_SNAPSHOT_EXACT_SESSION_RETAINED, "snapshot_session": session,
                  "previous_runtime_snapshot_session": runtime_session})
     except Exception as exc:  # noqa: BLE001 - fail-soft: stale rows stay explicitly labelled
-        # A later runtime snapshot is never an historical replay fallback. Undated
-        # priced rows also lack the temporal proof required for this use.
-        runtime_rows = [row for row in runtime_rows if (
-            _snapshot_row_date(row) and _snapshot_row_date(row) <= session
-        ) or (not _snapshot_row_priced(row) and not _snapshot_row_date(row))]
-        if not runtime_rows:
+        # A future/invalid-dated file cannot provide an earlier universe subset.
+        # Preserve the whole eligible snapshot denominator; undated prices become
+        # explicitly unavailable in _price_view instead of silently dropping rows.
+        priced_dates = [_snapshot_row_date(row) for row in runtime_rows
+                        if _snapshot_row_priced(row) and _snapshot_row_date(row)]
+        if invalid_or_future or not priced_dates:
             raise ValueError("NO_TEMPORALLY_ELIGIBLE_SCREEN_SNAPSHOT") from exc
+        runtime_session = max(priced_dates)
         print(f"[current-product-projections] WARNING screener price snapshot lags session {session}: "
               f"runtime screen_snapshot.csv prices {runtime_session}; exact-session rebuild unavailable "
               f"({type(exc).__name__}: {exc})", flush=True)
@@ -992,6 +1009,24 @@ def materialize_and_write_current_product_projections(
     supplementary_available = {name: value is not None for name, value in supplementary.items()}
     thesis_case_result = workspace_bundle.get("thesis_case_context") or {}
     del supplementary, workspace_bundle
+    if screener_master is None:
+        existing_optional = [str(operation_dir / name) for name in (
+            SCREENER_MASTER_JSON_FILENAME, SCREENER_MASTER_JS_FILENAME,
+            HOME_SUMMARY_JSON_FILENAME, HOME_SUMMARY_JS_FILENAME,
+        ) if (operation_dir / name).exists() or (operation_dir / name).is_symlink()]
+        if existing_optional:
+            # Operation artifacts may already be bound by a sealed Producer run.
+            # Never delete or mix them with a newly written independent Workspace.
+            # The caller records this refusal in its Producer projection manifest;
+            # release requires MATERIALIZED and cannot adopt these preserved files.
+            return {
+                "status": "SKIPPED", "contract_version": CONTRACT_VERSION, "session": session,
+                "reason_code": "CURRENT_PRODUCT_EXISTING_OPTIONAL_OUTPUT_CONFLICT",
+                "preserved_existing_paths": existing_optional,
+                "workspace": {"status": "NOT_WRITTEN", "reason_code": "EXISTING_OPERATION_OUTPUTS_PRESERVED"},
+                "screener_master_projection": snapshot_resolution,
+                "dashboard_home_summary": {"status": "SKIPPED", "reason_code": "CURRENT_SCREENER_UNAVAILABLE"},
+            }
     operation_dir.mkdir(parents=True, exist_ok=True)
     evaluated_valuation_copy = None
     if evaluated_valuation is not None:
@@ -1054,6 +1089,9 @@ def materialize_and_write_current_product_projections(
             "status": "SKIPPED",
             "reason_code": type(exc).__name__,
             "detail": str(exc),
+            "preserved_existing_paths": [str(operation_dir / name) for name in (
+                HOME_SUMMARY_JSON_FILENAME, HOME_SUMMARY_JS_FILENAME,
+            ) if (operation_dir / name).exists()],
         }
 
     workspace_summary_meta = {

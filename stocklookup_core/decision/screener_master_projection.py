@@ -12,7 +12,9 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import re
 from collections import Counter
+from datetime import date
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -191,8 +193,37 @@ def load_vci_industry_labels(path: Path) -> dict[str, dict[str, Any]]:
     return resolved
 
 
+def price_session(value: Any) -> str | None:
+    """One strict calendar date shared by snapshot resolution and price presentation."""
+    if not isinstance(value, str):
+        return None
+    value = value.strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) is None:
+        return None
+    try:
+        return date.fromisoformat(value).isoformat()
+    except ValueError:
+        return None
+
+
+def snapshot_rows_by_ticker(rows: Sequence[Mapping[str, Any]]) -> dict[str, Mapping[str, Any]]:
+    """Refuse absent/duplicate tickers consistently before identity or projection."""
+    result = {}
+    duplicates = set()
+    for row in rows:
+        ticker = _upper(row.get("ticker"))
+        if not ticker:
+            raise ScreenerMasterProjectionError("SCREEN_SNAPSHOT_TICKER_ABSENT")
+        if ticker in result:
+            duplicates.add(ticker)
+        result[ticker] = row
+    if duplicates:
+        raise ScreenerMasterProjectionError(f"SCREEN_SNAPSHOT_DUPLICATE_TICKERS:{','.join(sorted(duplicates))}")
+    return result
+
+
 def _session_from_snapshot(rows: Sequence[Mapping[str, Any]]) -> str:
-    dates = [_text(row.get("date") or row.get("latest_price_date") or row.get("reference_market_date"))
+    dates = [price_session(_text(row.get("date")) or _text(row.get("latest_price_date")) or _text(row.get("reference_market_date")))
              for row in rows]
     dates = [item for item in dates if item]
     if not dates:
@@ -205,8 +236,14 @@ def _price_view(row: Mapping[str, Any], *, session: str, source_identity: str | 
     change = _number(row.get("chg_today_pct"))
     observation = _text(row.get("canonical_observation_status")) or None
     basis = _text(row.get("canonical_price_basis")) or None
-    as_of = _text(row.get("date")) or _text(row.get("latest_price_date")) or None
-    if as_of and as_of > session:
+    raw_date = _text(row.get("date")) or _text(row.get("latest_price_date"))
+    as_of = price_session(raw_date)
+    if value is not None and as_of is None:
+        value = change = None
+        status = PRICE_UNAVAILABLE
+        reason = "INVALID_PRICE_SESSION" if raw_date else "PRICE_SESSION_ABSENT"
+        freshness = UNAVAILABLE
+    elif as_of and as_of > session:
         value = change = None
         status = PRICE_UNAVAILABLE
         reason = "FUTURE_PRICE_SESSION_REFUSED"
@@ -620,11 +657,13 @@ def price_freshness_assertion(
     priced cards are not of the session; it never blocks or rewrites a price.
     """
     priced = [card["price"] for card in cards.values() if card["price"]["status"] == PRICE_AVAILABLE]
-    current = sum(price.get("freshness") == CURRENT for price in priced)
-    dates = [price.get("as_of") for price in priced]
+    dates = [price_session(price.get("as_of")) for price in priced]
+    current = sum(price.get("freshness") == CURRENT and day == session for price, day in zip(priced, dates))
     snapshot_session = max((item for item in dates if item), default=None)
     if not priced:
         status = PRICE_FRESHNESS_NO_PRICED_ROWS
+    elif any(day is None for day in dates):
+        status = "SNAPSHOT_PRICE_SESSION_UNAVAILABLE"
     elif current == len(priced):
         status = PRICE_FRESHNESS_CURRENT
     elif len({item for item in dates if item}) > 1:
@@ -639,8 +678,9 @@ def price_freshness_assertion(
         "priced_current_session_count": current,
         "priced_not_current_session_count": len(priced) - current,
         "reason": None if status == PRICE_FRESHNESS_CURRENT else (
+            "SCREEN_SNAPSHOT_PRICE_SESSION_UNAVAILABLE" if status == "SNAPSHOT_PRICE_SESSION_UNAVAILABLE" else (
             "SCREEN_SNAPSHOT_MIXED_PRICE_SESSIONS" if status == "SNAPSHOT_MIXED_PRICE_SESSIONS" else (
-                f"SCREEN_SNAPSHOT_PRICES_{snapshot_session}_NOT_{session}" if priced else "NO_PRICE_IN_SCREEN_SNAPSHOT")),
+                f"SCREEN_SNAPSHOT_PRICES_{snapshot_session}_NOT_{session}" if priced else "NO_PRICE_IN_SCREEN_SNAPSHOT"))),
     }
 
 
@@ -763,19 +803,7 @@ def build_projection(
     mutated either way."""
     if not snapshot_rows:
         raise ScreenerMasterProjectionError("EMPTY_SCREEN_SNAPSHOT_DENOMINATOR")
-    seen: list[str] = []
-    duplicates: set[str] = set()
-    rows_by_ticker: dict[str, Mapping[str, Any]] = {}
-    for row in snapshot_rows:
-        ticker = _upper(row.get("ticker"))
-        if not ticker:
-            raise ScreenerMasterProjectionError("SCREEN_SNAPSHOT_TICKER_ABSENT")
-        if ticker in rows_by_ticker:
-            duplicates.add(ticker)
-        seen.append(ticker)
-        rows_by_ticker[ticker] = row
-    if duplicates:
-        raise ScreenerMasterProjectionError(f"SCREEN_SNAPSHOT_DUPLICATE_TICKERS:{','.join(sorted(duplicates))}")
+    rows_by_ticker = snapshot_rows_by_ticker(snapshot_rows)
     tickers = list(rows_by_ticker)
     pre_scope_ticker_count = len(tickers)
     current_research_scope_supplied = current_research_scope is not None
