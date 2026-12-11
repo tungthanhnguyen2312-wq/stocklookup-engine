@@ -495,7 +495,10 @@ def materialize(output_dir: Path, operation: Mapping[str, Any], *, protect_deliv
     write_immutable(output_dir / "strategy_classification_artifact.json", operation["strategy"])
     if operation.get("portfolio_risk"): write_immutable(output_dir / "portfolio_risk_envelope.json", operation["portfolio_risk"])
     write_immutable(output_dir / "current_daily_decision_research_product_artifact.json", operation["product"])
-    text = markdown(operation["product"])
+    binding = operation.get("integrated_delivery") if isinstance(operation.get("integrated_delivery"), Mapping) else {}
+    integrated_product = binding.get("integrated_investment_decision_product") if isinstance(binding, Mapping) else None
+    text = markdown(operation["product"],
+                    integrated_records=(integrated_product or {}).get("records") if isinstance(integrated_product, Mapping) else None)
     markdown_path = output_dir / "current_daily_decision_research_brief.md"
     if markdown_path.exists() and markdown_path.read_text(encoding="utf-8") != text: raise ValueError("IMMUTABLE_SESSION_OPERATION_MARKDOWN_CONFLICT")
     markdown_path.write_text(text, encoding="utf-8")
