@@ -160,13 +160,16 @@ def test_stale_extended_setup_is_never_communicated_as_triggered_today(currency)
 
 
 def test_e4_bound_brief_and_decision_modules_are_untouched():
-    import subprocess
     from pathlib import Path
+    from tools import qualify_e4_infrastructure as e4
     root = Path(__file__).resolve().parents[1]
-    for rel in ("stocklookup_core/decision/daily_integrated_decision_brief.py",
-                "stocklookup_core/decision/integrated_investment_decision_product.py"):
-        assert not hasattr(brief, "build_setup_visibility")
-        assert subprocess.run(["git", "diff", "--quiet", "bb11d479920fb6fcd86089c58c321b05946c5b0e", "--", rel], cwd=root).returncode == 0
+    assert not hasattr(brief, "build_setup_visibility")
+    # L6 must leave E4 V1 feedback sources unchanged; L8 updates brief under its own E4 V2 transition.
+    assert e4.source_identity(root, version="v1")["code_digest"] == "292137b7606de962273aaf1d266eee03bb68647fe9e70ffc21ee55a4217002c2"
+    v2_sources = e4.source_identity(root, version="v2")["sources"]
+    assert v2_sources["stocklookup_core/decision/integrated_investment_decision_product.py"]["source_sha256_lf"] == (
+        "640595f4a233dcf90040448f497e4f6371c57e186aaf3b360fcc9638058c14af"
+    )
 
 
 def test_setup_visibility_lists_near_trigger_and_triggered_extended_same_session():
