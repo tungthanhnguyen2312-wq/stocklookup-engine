@@ -520,7 +520,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     { key: "pb", label: "P/B", digits: 2 },
     { key: "eps_ttm", label: "EPS TTM (đ)", digits: 0 },
     { key: "bvps", label: "BVPS (đ)", digits: 0 },
-    { key: "roe_ttm", label: "ROE TTM %", digits: 1, pct: true },
+    { key: "roe_ttm", label: "ROE TTM % (vốn CSH cuối kỳ)", digits: 1, pct: true },
     { key: "roa_ttm", label: "ROA TTM %", digits: 1, pct: true },
     { key: "ev_sales", label: "EV/Sales", digits: 2 }
   ];

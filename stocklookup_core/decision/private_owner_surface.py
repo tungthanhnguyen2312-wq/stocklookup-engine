@@ -1591,6 +1591,126 @@ def verify_private_surface_session(surface_dir: Path, expected_session: str) -> 
     }
 
 
+# PRIVATE_DASHBOARD_INDEPENDENCE_20261212: a refresh is built in a sibling staging directory and
+# swapped in only after its own exact-session verification. An interrupted or failed refresh
+# therefore never leaves a mixed-session directory and never removes the previous valid surface.
+STAGING_SUFFIX = ".staging"
+PREVIOUS_SUFFIX = ".previous"
+_STAGING_HARDLINK_SUBTREES = ("data/workspace_detail",)
+
+
+def _surface_siblings(destination: Path) -> tuple[Path, Path]:
+    return (destination.with_name(destination.name + STAGING_SUFFIX),
+            destination.with_name(destination.name + PREVIOUS_SUFFIX))
+
+
+def recover_interrupted_surface_swap(destination: Path) -> str:
+    """Repair the only two-rename window: restore ``.previous`` when the live directory is missing."""
+    destination = Path(destination)
+    staging, previous = _surface_siblings(destination)
+    action = "NONE"
+    if previous.is_dir() and not destination.exists():
+        os.replace(previous, destination)
+        action = "RESTORED_PREVIOUS"
+    elif previous.is_dir():
+        shutil.rmtree(previous)
+        action = "REMOVED_SUPERSEDED_PREVIOUS"
+    if staging.exists():
+        shutil.rmtree(staging)
+        action = action + "+REMOVED_STALE_STAGING" if action != "NONE" else "REMOVED_STALE_STAGING"
+    return action
+
+
+def _clone_surface_for_staging(source: Path, staging: Path) -> dict[str, int]:
+    """Copy the live surface into staging. Shard JSON files directly in ``data/workspace_detail``
+    are only ever replaced atomically by this module, so they may be hard links (no data
+    duplication); every other file -- appended logs, files external Dashboard tools rewrite -- is
+    a real copy, so no staging write can reach a byte of the live surface."""
+    stats = {"linked": 0, "copied": 0}
+    if not source.is_dir():
+        return stats
+    for path in sorted(source.rglob("*")):
+        rel = path.relative_to(source)
+        target = staging / rel
+        if path.is_dir():
+            target.mkdir(parents=True, exist_ok=True)
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if rel.parent.as_posix() in _STAGING_HARDLINK_SUBTREES and rel.suffix == ".json":
+            try:
+                os.link(path, target)
+                stats["linked"] += 1
+                continue
+            except OSError:
+                pass
+        shutil.copy2(path, target)
+        stats["copied"] += 1
+    return stats
+
+
+def _swap_in_staged_surface(staging: Path, destination: Path) -> None:
+    _, previous = _surface_siblings(destination)
+    if previous.exists():
+        shutil.rmtree(previous)
+    if destination.exists():
+        os.replace(destination, previous)
+    try:
+        os.replace(staging, destination)
+    except OSError:
+        if previous.is_dir() and not destination.exists():
+            os.replace(previous, destination)
+        raise
+    shutil.rmtree(previous, ignore_errors=True)
+
+
+def materialize_private_owner_surface(
+    *,
+    session: str,
+    runtime_root: Path,
+    web_dir: Path,
+    output_dir: Path | None = None,
+    workspace_profile: Mapping[str, Any] | None = None,
+    **kwargs: Any,
+) -> dict[str, Any]:
+    """Materialize a complete, session-exact LOCAL private Dashboard surface on local disk.
+
+    The surface is built in ``<dir>.staging`` and replaces the live directory only after it
+    verifies READY for ``session``; any failure leaves the previous surface byte-for-byte intact.
+    See ``_materialize_private_owner_surface_into`` for the composition-root dependencies.
+    """
+    if not isinstance(session, str) or not SESSION_RE.fullmatch(session):
+        raise PrivateOwnerSurfaceError(f"INVALID_SESSION:{session!r}")
+    web_dir_resolved = Path(web_dir).resolve()
+    destination = (Path(output_dir).resolve() if output_dir is not None
+                   else default_private_surface_root(runtime_root=Path(runtime_root).resolve(), profile=workspace_profile))
+    if destination == web_dir_resolved or (destination / ".git").exists():
+        raise PrivateOwnerSurfaceError(f"PRIVATE_SURFACE_TARGET_MUST_NOT_BE_GIT_CHECKOUT:{destination}")
+    recovery = recover_interrupted_surface_swap(destination)
+    staging, _ = _surface_siblings(destination)
+    staging_stats = _clone_surface_for_staging(destination, staging)
+    try:
+        result = _materialize_private_owner_surface_into(
+            session=session, runtime_root=runtime_root, web_dir=web_dir, output_dir=staging,
+            workspace_profile=workspace_profile, **kwargs,
+        )
+        if result.get("status") != "READY":
+            raise PrivateOwnerSurfaceError(f"PRIVATE_SURFACE_STAGING_NOT_READY:{result.get('status')}")
+        _swap_in_staged_surface(staging, destination)
+    except BaseException:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+    verification = verify_private_surface_session(destination, session)
+    if verification.get("status") != "READY":
+        raise PrivateOwnerSurfaceError(f"PRIVATE_SURFACE_VERIFICATION_FAILED:{verification.get('reason')}")
+    result.update(
+        output_dir=str(destination),
+        entry_page=str(destination / "dashboard.html"),
+        brief_path=str(destination / "data/private_owner_brief.json"),
+        staged_refresh={"recovery": recovery, **staging_stats},
+    )
+    return result
+
+
 def _peak_rss_bytes() -> int | None:
     """Measure current process peak working set (RSS) in bytes on Windows/POSIX."""
     try:
@@ -1624,7 +1744,7 @@ def _peak_rss_bytes() -> int | None:
         return None
 
 
-def materialize_private_owner_surface(
+def _materialize_private_owner_surface_into(
     *,
     session: str,
     runtime_root: Path,

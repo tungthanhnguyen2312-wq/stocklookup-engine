@@ -97,6 +97,11 @@ def inspect_private_surface(surface_dir: Path, *, expected_session: str | None =
     }
 
 
+# 127.0.0.1:8765 is held by the Owner's PhoneBox agent; a fixed port that is not shared keeps
+# one stable Dashboard address instead of an ephemeral fallback on every launch.
+DEFAULT_PORT = 8770
+
+
 def start_loopback_server(surface_dir: Path, *, port: int = 0) -> tuple[http.server.ThreadingHTTPServer, str]:
     """Bind strictly to 127.0.0.1 and return (server, dashboard_url)."""
     handler = functools.partial(_QuietLoopbackHandler, directory=str(surface_dir))
@@ -117,7 +122,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--held-tickers", default=None, help="Optional comma-separated held tickers override (dry-run/testing).")
     parser.add_argument("--no-ensure-runtime", action="store_true", help="Do not invoke canonical_dashboard_runtime_release if runtime is stale.")
     parser.add_argument("--no-dashboard-tools", action="store_true", help="Skip optional market-dashboard companion builder scripts.")
-    parser.add_argument("--port", type=int, default=8765, help="Loopback 127.0.0.1 port (default: 8765; 0 for ephemeral).")
+    parser.add_argument("--port", type=int, default=DEFAULT_PORT,
+                        help=f"Loopback 127.0.0.1 port (default: {DEFAULT_PORT}; 0 for ephemeral).")
     parser.add_argument("--check-only", action="store_true", help="Print JSON status and exit without starting a server.")
     parser.add_argument("--no-open", action="store_true", help="Start loopback server without auto-opening browser.")
     args = parser.parse_args(argv)
