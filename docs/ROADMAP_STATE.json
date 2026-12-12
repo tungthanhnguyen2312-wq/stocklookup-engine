@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 520,
+    "revision": 521,
     "history": [
       {
         "operation": "INIT",
@@ -14218,6 +14218,42 @@
         "agent": "Claude",
         "observed_head": "8539a40ce6b44a3c3aa620ed8dfd7572192ffd37",
         "revision": 520
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "expected_revision": 520,
+        "coordinator_head": "babab6b2f479fd9aaba8a006d060eb89f56d3d21",
+        "lane_head": "7073eb2ee4cb2c33cf98c52c3541db848a34d48d",
+        "before": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "stocklookup_core/decision/vowner_fy_cash_quality.py",
+            "tests/test_vowner_fy_cash_quality.py",
+            "tests/fixtures/vowner_fy_cash_quality/",
+            "tools/run_vowner_fy_cash_quality.py",
+            "docs/vowner_fy_cash_quality_contract.md",
+            "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md"
+          ],
+          "shared_paths": []
+        },
+        "after": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "stocklookup_core/decision/vowner_fy_cash_quality.py",
+            "tests/test_vowner_fy_cash_quality.py",
+            "tests/fixtures/vowner_fy_cash_quality/",
+            "tools/run_vowner_fy_cash_quality.py",
+            "docs/vowner_fy_cash_quality_contract.md",
+            "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md",
+            "tests/test_vowner_fundamental_trends.py"
+          ],
+          "shared_paths": []
+        },
+        "owner_note": "Allow private P2 module in L4 publication-path guard allowlist",
+        "agent": "Claude",
+        "observed_head": "babab6b2f479fd9aaba8a006d060eb89f56d3d21",
+        "revision": 521
       }
     ],
     "lanes": [
@@ -26831,7 +26867,8 @@
           "tests/fixtures/vowner_fy_cash_quality/",
           "tools/run_vowner_fy_cash_quality.py",
           "docs/vowner_fy_cash_quality_contract.md",
-          "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md"
+          "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md",
+          "tests/test_vowner_fundamental_trends.py"
         ],
         "shared_paths": [],
         "lease_note": "Owner directive 2026-12-12 P2: productize Astra Historical Financial Recovery PoC recommendation (audited-FY cash-flow quality and self-funding on existing V-OWNER corporate set). Standalone private module + on-demand CLI; not on the Daily path, no capacity receipt change. Wiring into private_owner_surface follows after #345 integrates. Implementation by Codex executor under Claude Integration Owner. No merge/Production/Daily authority.",
@@ -26876,6 +26913,37 @@
             "to": "ACTIVE",
             "checkpoint": "7073eb2ee4cb2c33cf98c52c3541db848a34d48d",
             "owner_note": "Owner 12-12 continue: P2 anomalies (PAN/NVL/Q4) + integration payload"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "stocklookup_core/decision/vowner_fy_cash_quality.py",
+                "tests/test_vowner_fy_cash_quality.py",
+                "tests/fixtures/vowner_fy_cash_quality/",
+                "tools/run_vowner_fy_cash_quality.py",
+                "docs/vowner_fy_cash_quality_contract.md",
+                "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md"
+              ],
+              "shared_paths": []
+            },
+            "after": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "stocklookup_core/decision/vowner_fy_cash_quality.py",
+                "tests/test_vowner_fy_cash_quality.py",
+                "tests/fixtures/vowner_fy_cash_quality/",
+                "tools/run_vowner_fy_cash_quality.py",
+                "docs/vowner_fy_cash_quality_contract.md",
+                "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md",
+                "tests/test_vowner_fundamental_trends.py"
+              ],
+              "shared_paths": []
+            },
+            "coordinator_head": "babab6b2f479fd9aaba8a006d060eb89f56d3d21",
+            "lane_head": "7073eb2ee4cb2c33cf98c52c3541db848a34d48d",
+            "owner_note": "Allow private P2 module in L4 publication-path guard allowlist"
           }
         ]
       },
