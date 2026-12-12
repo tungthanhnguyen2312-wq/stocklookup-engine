@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 527,
+    "revision": 528,
     "history": [
       {
         "operation": "INIT",
@@ -14742,6 +14742,17 @@
         "agent": "Claude",
         "observed_head": "5b3a67b249744c08613249401e5945a17ccedd81",
         "revision": 527
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "dbebff08c3b73a2e6acb0648d1648d4e5c984220",
+        "owner_note": "P5-A FY opportunity discovery; 49 tests; anchors reproduced",
+        "agent": "Claude",
+        "observed_head": "8b28eb35c51882ee98c825dc42f62efd03b4e6a8",
+        "revision": 528
       }
     ],
     "lanes": [
@@ -27373,8 +27384,8 @@
           "targeted-regressions",
           "corpus-replay-102"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "e67f3bec73f55b8245a9c28d521ae18290c6e75a",
+        "state": "REVIEW_READY",
+        "checkpoint": "dbebff08c3b73a2e6acb0648d1648d4e5c984220",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -27488,6 +27499,14 @@
             "coordinator_head": "d8a0cf4205674f66928b495adabf7258f27b9483",
             "lane_head": "e67f3bec73f55b8245a9c28d521ae18290c6e75a",
             "owner_note": "P5-A new files"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "dbebff08c3b73a2e6acb0648d1648d4e5c984220",
+            "owner_note": "P5-A FY opportunity discovery; 49 tests; anchors reproduced"
           }
         ]
       },
