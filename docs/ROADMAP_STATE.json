@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 487,
+    "revision": 489,
     "history": [
       {
         "operation": "INIT",
@@ -13369,6 +13369,25 @@
         "agent": "Antigravity",
         "observed_head": "72fb6d5e28348f7dd8aae2bea435493bdb928106",
         "revision": 487
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+        "owner_note": "Owner explicitly delegates native admission and validation fixes to Codex for Phase2B, including existing a9efa497 candidate. Antigravity retains Integration Owner. Local validation, feature push and PR only.",
+        "agent": "Antigravity",
+        "observed_head": "522fe2616954c1cdaaf664d684bfdd00c4a8ce7a",
+        "revision": 488
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner-authorized sole delegated Codex validation of existing candidate; no Integration Owner transfer.",
+        "agent": "Antigravity",
+        "observed_head": "522fe2616954c1cdaaf664d684bfdd00c4a8ce7a",
+        "revision": 489
       }
     ],
     "lanes": [
@@ -25327,6 +25346,55 @@
             "coordinator_head": "72fb6d5e28348f7dd8aae2bea435493bdb928106",
             "lane_head": "b67682a9250553daee89d6269c00533e4bf748aa",
             "owner_note": "Owner delegates recoverable Phase2B admission fixes to Codex on behalf of Integration Owner Antigravity. Add exact compatibility chain, capacity archive and regression paths; no ceilings or authority changes."
+          }
+        ]
+      },
+      {
+        "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+        "responsible_agent": "Antigravity",
+        "branch": "codex/native-succession-corrective-20261211",
+        "worktree": "C:/Users/tungt/.codex/worktrees/native-succession-corrective-20261211/stocklookup-engine",
+        "base_sha": "a9efa4973eeab7fd7ae09b7f5c4cd36dfc16808e",
+        "domain": "native-succession-corrective",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "roadmap_execution_state.py",
+          "tools/stocklookup_roadmap.py",
+          "tests/test_native_succession_released_reconciliation.py",
+          "tests/test_native_legacy_lease_lifecycle.py",
+          "docs/parallel_domain_development_control_plane_v1_contract.md"
+        ],
+        "shared_paths": [
+          "roadmap_execution_state.py",
+          "tools/stocklookup_roadmap.py",
+          "docs/parallel_domain_development_control_plane_v1_contract.md"
+        ],
+        "dependencies": [],
+        "provides": {
+          "native_succession": "bounded-reconciliation/v2"
+        },
+        "consumes": {},
+        "required_checks": [
+          "succession-adversarial-tests",
+          "legacy-lease-lifecycle"
+        ],
+        "lease_note": "Owner authorizes Codex sole delegated executor for existing a9efa497 candidate and actual legacy lease corrective; Antigravity remains bound Integration Owner. No succession or release.",
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner explicitly delegates native admission and validation fixes to Codex for Phase2B, including existing a9efa497 candidate. Antigravity retains Integration Owner. Local validation, feature push and PR only.",
+          "integration_agent": "Antigravity"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner-authorized sole delegated Codex validation of existing candidate; no Integration Owner transfer."
           }
         ]
       }
