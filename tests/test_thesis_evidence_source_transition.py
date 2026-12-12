@@ -154,7 +154,9 @@ def test_exact_thesis_transition_keeps_historical_v2_and_hashes_active_bytes():
     active = _lf(ROOT / THESIS_SOURCE)
     assert historical_bytes(ROOT, THESIS_SOURCE) == archive
     assert hashlib.sha256(archive).hexdigest() == PRIOR
-    assert hashlib.sha256(active).hexdigest() == ROOT_FIX
+    from tools import verify_retention_reader_transition as transition
+    assert hashlib.sha256(transition._lean_daily_prior_bytes(ROOT, THESIS_SOURCE, active)).hexdigest() == ROOT_FIX
+    assert hashlib.sha256(active).hexdigest() == transition._lean_daily_spec(ROOT)["sources"][THESIS_SOURCE]["active_sha256_lf"]
     root_fix = json.loads((ROOT / THESIS_ROOT).read_bytes())
     assert root_fix["sources"][THESIS_SOURCE]["prior_sha256_lf"] == ACTIVE
     assert hashlib.sha256(_lf(ROOT / root_fix["sources"][THESIS_SOURCE]["archive"])).hexdigest() == ACTIVE
@@ -200,8 +202,10 @@ def test_exact_thesis_transition_keeps_historical_v2_and_hashes_active_bytes():
     publication = json.loads((ROOT / "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json").read_bytes())
     assert publication["previous_e4_v2_digest"] == sparse["active_e4_v2_digest"]
     structure_setup = json.loads((ROOT / "tests/fixtures/l8_structure_setup_e4_source_transition_v1.json").read_bytes())
+    lean_daily = json.loads((ROOT / "tests/fixtures/lean_daily_phase2b_source_transition_v1.json").read_bytes())
+    assert lean_daily["previous_e4_v2_digest"] == structure_setup["active_e4_v2_digest"]
     assert structure_setup["previous_e4_v2_digest"] == publication["active_e4_v2_digest"]
-    assert identity["active_e4_v2_digest"] == structure_setup["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
+    assert identity["active_e4_v2_digest"] == lean_daily["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
     assert identity["active_e4_v2_digest"] not in {HISTORICAL_V2, MIXED_V2}
     assert identity["historical_receipt_adoption"] is False
     assert identity["release_authority"] == "NOT_GRANTED"
