@@ -64,6 +64,85 @@ WARNING_CODES = (
     "NON_RECURRING_RESEARCH_LEAD",
 )
 
+# PRIVATE_DASHBOARD_INDEPENDENCE_20261212 (B1): coverage of the existing checks, so that zero
+# warnings is never read as "safe". Display-only: no check semantics change, no new warning.
+EVALUATED_STATUSES = frozenset({"CLEAR", "TRIGGERED"})
+NOT_APPLICABLE_STATUSES = frozenset({NOT_APPLICABLE_ENTITY_CLASS, "NOT_APPLICABLE"})
+ZERO_WARNINGS_NOTE = "ZERO_TRIGGERED_WARNINGS_IS_NOT_A_SAFETY_CLAIM"
+ROE_TTM_METHOD = "TTM_PARENT_PAT / AVERAGE(parent_equity latest quarter, same quarter prior year)"
+# Used when the export has no separate parent-equity line in either quarter (total owners' equity as reported).
+ROE_TTM_METHOD_TOTAL_EQUITY = (
+    "TTM_PARENT_PAT / AVERAGE(total_owners_equity_as_reported incl. NCI where present, latest quarter, same quarter prior year)"
+)
+DIVIDEND_COVERAGE_LIMITATIONS = (
+    "TTM_OCF_COVERAGE_ONLY_NOT_MULTI_YEAR_DIVIDEND_DURABILITY",
+    "VOWNER_HISTORY_STARTS_2024_SEASONALITY_NOT_ESTABLISHED",
+)
+
+
+def row_warning_coverage(warning_checks: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+    """Classify one ticker's existing checks into evaluated / inconclusive / not applicable."""
+    evaluated, triggered, inconclusive, not_applicable = [], [], [], []
+    for code in WARNING_CODES:
+        status = str((warning_checks.get(code) or {}).get("status") or INSUFFICIENT_HISTORY)
+        if status in EVALUATED_STATUSES:
+            evaluated.append(code)
+            if status == "TRIGGERED":
+                triggered.append(code)
+        elif status in NOT_APPLICABLE_STATUSES:
+            not_applicable.append(code)
+        else:
+            inconclusive.append(code)
+    if triggered:
+        state = "TRIGGERED"
+    elif not evaluated:
+        state = "NOT_EVALUABLE"
+    elif inconclusive:
+        state = "NO_TRIGGER_PARTIAL_COVERAGE"
+    else:
+        state = "NO_TRIGGER_FULL_COVERAGE"
+    return {
+        "state": state,
+        "applicable_count": len(evaluated) + len(inconclusive),
+        "evaluated_count": len(evaluated),
+        "triggered": triggered,
+        "inconclusive": inconclusive,
+        "not_applicable": not_applicable,
+    }
+
+
+def summarize_warning_coverage(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Per-check status counts with explicit denominators, plus per-ticker coverage states."""
+    per_check: dict[str, Any] = {}
+    for code in WARNING_CODES:
+        counts: dict[str, int] = {}
+        for row in rows:
+            status = str(((row.get("warning_checks") or {}).get(code) or {}).get("status") or INSUFFICIENT_HISTORY)
+            counts[status] = counts.get(status, 0) + 1
+        not_applicable = sum(v for k, v in counts.items() if k in NOT_APPLICABLE_STATUSES)
+        evaluated = counts.get("CLEAR", 0) + counts.get("TRIGGERED", 0)
+        per_check[code] = {
+            "status_counts": dict(sorted(counts.items())),
+            "ticker_count": len(rows),
+            "applicable": len(rows) - not_applicable,
+            "evaluated": evaluated,
+            "clear": counts.get("CLEAR", 0),
+            "triggered": counts.get("TRIGGERED", 0),
+            "inconclusive": len(rows) - not_applicable - evaluated,
+            "not_applicable": not_applicable,
+        }
+    states: dict[str, int] = {}
+    for row in rows:
+        state = (row.get("warning_coverage") or row_warning_coverage(row.get("warning_checks") or {}))["state"]
+        states[state] = states.get(state, 0) + 1
+    return {
+        "note": ZERO_WARNINGS_NOTE,
+        "ticker_count": len(rows),
+        "per_check": per_check,
+        "ticker_states": {key: states.get(key, 0) for key in (
+            "TRIGGERED", "NO_TRIGGER_FULL_COVERAGE", "NO_TRIGGER_PARTIAL_COVERAGE", "NOT_EVALUABLE")},
+    }
+
 _PIN_REQUIRED_FIELDS = (
     "rows_sha256",
     "facts_sha256",
@@ -331,6 +410,7 @@ def _unavailable_payload(
         "thresholds": dict((config or {}).get("thresholds") or _DEFAULT_THRESHOLDS),
         "ticker_count": 0,
         "warning_summary": {code: 0 for code in WARNING_CODES},
+        "warning_coverage": summarize_warning_coverage([]),
         "rows": [],
     }
     digest = hashlib.sha256(
@@ -1723,6 +1803,7 @@ def _evaluate_ticker(
         )
         roe_ttm["equity_definition"] = eq_def
         roe_ttm["average_parent_equity"] = avg_equity
+        roe_ttm["method"] = ROE_TTM_METHOD if eq_def == "PARENT_EQUITY_EXCLUDES_NCI" else ROE_TTM_METHOD_TOTAL_EQUITY
     else:
         roe_ttm = _ratio_or_growth(
             None,
@@ -1732,6 +1813,7 @@ def _evaluate_ticker(
             missing_reason=eq_cur.get("reason") or eq_prev.get("reason") or INSUFFICIENT_HISTORY,
         )
         roe_ttm["equity_definition"] = None
+        roe_ttm["method"] = ROE_TTM_METHOD
 
     metrics = {
         "revenue_ttm_yoy": revenue_ttm_yoy,
@@ -2055,6 +2137,13 @@ def _evaluate_ticker(
             "detected_profit_spike": None,
         }
 
+    dividend_check = warning_checks["DIVIDEND_NOT_COVERED_BY_OCF"]
+    if dividend_check["status"] in EVALUATED_STATUSES:
+        limitations = list(DIVIDEND_COVERAGE_LIMITATIONS)
+        if warning_checks["EARNINGS_NOT_BACKED_BY_CASH"].get("reason") == "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER":
+            limitations.append("OCF_TTM_DEPENDS_ON_SINGLE_QUARTER")
+        dividend_check["limitations"] = limitations
+
     triggered_warnings = [code for code in WARNING_CODES if warning_checks[code]["status"] == "TRIGGERED"]
     data_quality_diagnostics = _evaluate_data_quality_diagnostics(
         metric_rows=metric_rows,
@@ -2100,6 +2189,7 @@ def _evaluate_ticker(
         "warning_count": len(triggered_warnings),
         "non_recurring_leads": [dict(entry) for entry in non_recurring_leads],
         "warning_checks": warning_checks,
+        "warning_coverage": row_warning_coverage(warning_checks),
         "data_quality_diagnostics": data_quality_diagnostics,
         "bank_sector_diagnostics": bank_sector_diagnostics,
         "metrics": metrics,
@@ -2313,6 +2403,7 @@ def build_vowner_fundamental_trends(
         "statement_scope_counts": dict(sorted(scope_counts.items())),
         "warning_summary": warning_summary,
         "tickers_with_warnings": sum(1 for row in rows if row["warning_count"] > 0),
+        "warning_coverage": summarize_warning_coverage(rows),
         "data_quality_diagnostic_summary": data_quality_diagnostic_summary,
         "bank_sector_diagnostics_count": bank_sector_diagnostics_count,
         "rows": rows,
@@ -2352,6 +2443,8 @@ SECTION_HTML = (
     '        <p class="cockpit-note mt-2">Nguồn: Vietstock Finance (Owner personal account) · PROVIDER_RESEARCH · V-OWNER · '
     'VENDOR_DATES_ONLY_NOT_PIT · Chỉ hiển thị (không chấm điểm, không xếp hạng, không khuyến nghị mua/bán). '
     '“—” = thiếu dữ liệu (không phải 0); “N/A” = không áp dụng cho nhóm ngành tài chính (ngân hàng/chứng khoán/bảo hiểm/công ty tài chính). '
+    'ROE ở bảng này = LNST mẹ TTM / bình quân vốn CSH mẹ (cuối kỳ và cùng kỳ năm trước); ROE ở bảng định giá L1 dùng vốn CSH cuối kỳ, nên hai số có thể khác nhau một cách hợp lệ. '
+    '“Không phát hiện” chỉ áp dụng cho các kiểm tra đủ dữ liệu; không phải kết luận an toàn. '
     'Rê chuột lên ô hoặc cảnh báo để xem kỳ so sánh, ngưỡng và chi tiết kiểm tra.</p>\n'
     '      </div></section>\n'
 )
@@ -2377,8 +2470,23 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
     { key: "receivables_vs_revenue_spread", label: "Phải thu−DT (đpt)", digits: 1, pct: true },
     { key: "inventory_vs_revenue_spread", label: "Tồn kho−DT (đpt)", digits: 1, pct: true },
     { key: "cash_dividends_paid_to_ocf_ttm", label: "Cổ tức/OCF", digits: 2, pct: false },
-    { key: "roe_ttm", label: "ROE TTM %", digits: 1, pct: true }
+    { key: "roe_ttm", label: "ROE TTM % (vốn CSH BQ)", digits: 1, pct: true }
   ];
+  var CHECK_LABELS = {
+    PROFIT_DECLINE_TTM: "LNST giảm (TTM)",
+    EARNINGS_NOT_BACKED_BY_CASH: "Lợi nhuận chưa có tiền",
+    RECEIVABLES_OUTGROW_REVENUE: "Phải thu tăng nhanh hơn DT",
+    INVENTORY_OUTGROW_REVENUE: "Tồn kho tăng nhanh hơn DT",
+    DEBT_UP_WHILE_OCF_DOWN: "Nợ tăng khi OCF giảm",
+    DILUTION: "Pha loãng cổ phần",
+    DIVIDEND_NOT_COVERED_BY_OCF: "Cổ tức vượt OCF",
+    NON_RECURRING_RESEARCH_LEAD: "Lợi nhuận bất thường (tham khảo)"
+  };
+  var LIMITATION_TEXT = {
+    TTM_OCF_COVERAGE_ONLY_NOT_MULTI_YEAR_DIVIDEND_DURABILITY: "Chỉ là độ phủ OCF 4 quý, không chứng minh khả năng duy trì cổ tức nhiều năm",
+    VOWNER_HISTORY_STARTS_2024_SEASONALITY_NOT_ESTABLISHED: "Dữ liệu V-OWNER từ 2024: chưa đủ để xác định tính mùa vụ",
+    OCF_TTM_DEPENDS_ON_SINGLE_QUARTER: "OCF TTM phụ thuộc một quý"
+  };
 
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
@@ -2402,6 +2510,7 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
     if (cell.period_label) parts.push("Kỳ: " + cell.period_label);
     if (cell.reason) parts.push("Lý do: " + cell.reason);
     if (cell.equity_definition) parts.push("Vốn CSH: " + cell.equity_definition);
+    if (cell.method) parts.push("Phương pháp: " + cell.method + " (L1 dùng vốn CSH cuối kỳ nên có thể khác)");
     if (cell.observation_ids && cell.observation_ids.length) parts.push("Nguồn obs: " + cell.observation_ids.length + " ô");
     return parts.join("\n");
   }
@@ -2416,8 +2525,22 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
   }
   function warnBadges(row) {
     var warns = row.warnings || [];
-    if (!warns.length) return '<span class="badge-soft bs-green">Không có</span>';
-    return warns.map(function (code) {
+    var cov = row.warning_coverage || {};
+    var covTip = "Đủ dữ liệu: " + (cov.evaluated_count || 0) + "/" + (cov.applicable_count || 0) + " kiểm tra áp dụng"
+      + ((cov.inconclusive || []).length ? "\nChưa kết luận: " + cov.inconclusive.map(function (c) { return CHECK_LABELS[c] || c; }).join(", ") : "")
+      + ((cov.not_applicable || []).length ? "\nKhông áp dụng: " + cov.not_applicable.map(function (c) { return CHECK_LABELS[c] || c; }).join(", ") : "")
+      + "\nKhông có cảnh báo không có nghĩa là an toàn.";
+    if (!warns.length) {
+      if (cov.state === "NO_TRIGGER_FULL_COVERAGE") {
+        return '<span class="badge-soft bs-green" title="' + esc(covTip) + '">Không phát hiện · ' + esc(cov.evaluated_count) + "/" + esc(cov.applicable_count) + "</span>";
+      }
+      if (cov.state === "NOT_EVALUABLE") {
+        return '<span class="badge-soft bs-amber" title="' + esc(covTip) + '">Chưa kiểm tra được</span>';
+      }
+      return '<span class="badge-soft bs-blue" title="' + esc(covTip) + '">Không phát hiện · chỉ ' + esc(cov.evaluated_count || 0) + "/" + esc(cov.applicable_count || 0) + " đủ dữ liệu</span>";
+    }
+    var head = '<span class="text-muted me-1" style="font-size:0.7rem" title="' + esc(covTip) + '">' + esc(cov.evaluated_count || 0) + "/" + esc(cov.applicable_count || 0) + "</span>";
+    return head + warns.map(function (code) {
       var chk = (row.warning_checks && row.warning_checks[code]) || {};
       var tip = code + (chk.reason ? ": " + chk.reason : "");
       if (code === "NON_RECURRING_RESEARCH_LEAD" && chk.leads && chk.leads.length) {
@@ -2429,7 +2552,10 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
           + "% LNST cổ đông mẹ TTM; TTM chuẩn hóa ≈ " + Math.round((sp.parent_pat_ttm_normalized || 0) / 1e9).toLocaleString("vi-VN") + " tỷ (cần kiểm chứng trên BCTC)";
       }
       if (code === "EARNINGS_NOT_BACKED_BY_CASH" && chk.reason === "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER") {
-        tip += "\nOCF TTM chỉ dương nhờ một quý; ba quý còn lại cộng ≤ 0";
+        tip += "\nOCF TTM chỉ dương nhờ một quý; ba quý còn lại cộng ≤ 0 (cần đọc thêm, không phải điều kiện loại)";
+      }
+      if (chk.limitations && chk.limitations.length) {
+        tip += "\n" + chk.limitations.map(function (l) { return LIMITATION_TEXT[l] || l; }).join("\n");
       }
       var cls = code === "NON_RECURRING_RESEARCH_LEAD" ? "bs-blue" : "bs-amber";
       return '<span class="badge-soft ' + cls + ' me-1 mb-1" title="' + esc(tip) + '">' + esc(code) + "</span>";
@@ -2460,6 +2586,23 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
       + " · <code>" + esc(payload.tier) + "</code> / <code>" + esc(payload.source_class) + "</code>"
       + " · <code>" + esc(payload.knowledge_clock) + "</code>" + snapTag
       + " · Có cảnh báo: <b>" + esc(payload.tickers_with_warnings || 0) + "/" + esc(payload.ticker_count || 0) + "</b> mã.";
+    var wc = payload.warning_coverage || {};
+    var ts = wc.ticker_states || {};
+    if (wc.per_check) {
+      meta.innerHTML += "<br>Không phát hiện, đủ dữ liệu mọi kiểm tra áp dụng: <b>" + esc(ts.NO_TRIGGER_FULL_COVERAGE || 0)
+        + "</b> · Không phát hiện nhưng có kiểm tra chưa kết luận: <b>" + esc(ts.NO_TRIGGER_PARTIAL_COVERAGE || 0)
+        + "</b> · Chưa kiểm tra được: <b>" + esc(ts.NOT_EVALUABLE || 0) + "</b>. <i>Không có cảnh báo ≠ an toàn.</i>"
+        + ' <details class="mt-1"><summary>Độ phủ từng kiểm tra (mẫu số)</summary><table class="cockpit-table ws-compact-table" id="tblVownerCoverage"><thead><tr>'
+        + "<th>Kiểm tra</th><th class=\"text-end\">Áp dụng</th><th class=\"text-end\">Đủ dữ liệu</th><th class=\"text-end\">Không phát hiện</th>"
+        + "<th class=\"text-end\">Có cảnh báo</th><th class=\"text-end\">Chưa kết luận</th><th class=\"text-end\">Không áp dụng</th></tr></thead><tbody>"
+        + Object.keys(wc.per_check).map(function (code) {
+          var c = wc.per_check[code];
+          return "<tr><td title=\"" + esc(code) + "\">" + esc(CHECK_LABELS[code] || code) + "</td><td class=\"text-end\">" + esc(c.applicable) + "/" + esc(c.ticker_count)
+            + "</td><td class=\"text-end\">" + esc(c.evaluated) + "</td><td class=\"text-end\">" + esc(c.clear)
+            + "</td><td class=\"text-end\">" + esc(c.triggered) + "</td><td class=\"text-end\">" + esc(c.inconclusive)
+            + "</td><td class=\"text-end\">" + esc(c.not_applicable) + "</td></tr>";
+        }).join("") + "</tbody></table></details>";
+    }
 
     var toolbar = document.getElementById("vowner-trends-toolbar");
     var warnOpts = Object.keys(payload.warning_summary || {}).map(function (code) {
@@ -2471,7 +2614,7 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
         return '<option value="' + esc(ec) + '">' + esc(ec) + " (" + esc(payload.entity_class_counts[ec]) + ")</option>";
       }).join("") + "</select></label>"
       + '<label class="cockpit-note">Cảnh báo <select id="vt-warn"><option value="">Tất cả</option>'
-      + '<option value="__ANY__">Có bất kỳ cảnh báo</option><option value="__NONE__">Không có cảnh báo</option>'
+      + '<option value="__ANY__">Có bất kỳ cảnh báo</option><option value="__NONE__">Không phát hiện cảnh báo (≠ an toàn)</option>'
       + warnOpts + "</select></label>"
       + '<span class="badge-soft bs-blue" id="vt-count"></span>';
 
