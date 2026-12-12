@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 import raw_pit_authority_matrix as authority
 import stocklookup_core.decision.integrated_investment_decision_product as integrated
 import stocklookup_core.portfolio.execution_capacity_research as capacity
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from stocklookup_core.portfolio.portfolio_aware_decision import governed_research_sizing
 from stocklookup_core.portfolio.current_portfolio_risk_envelope import governed_portfolio_research
 from stocklookup_core.portfolio.current_portfolio_risk_research import qualified_window_readiness

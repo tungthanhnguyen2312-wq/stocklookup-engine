@@ -1,6 +1,6 @@
 import pytest
 
-from multi_source_market_evidence_contract import (
+from stocklookup_core.evidence.multi_source_market_evidence_contract import (
     DNSE_HEALTH_BROAD_STALE_OR_INCOMPLETE_EOD,
     DNSE_HEALTH_EXACT_AND_CORROBORATED,
     DNSE_HEALTH_EXACT_BUT_UNCORROBORATED,

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from annual_financial_ocr_materialization import parse_accounting_integer  # noqa: E402
+from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer  # noqa: E402
 from financial_evidence_currency_contract import DEFAULT_LANDING_ROOT, PUBLIC_ARTIFACT_DIR  # noqa: E402
 from stocklookup_core.evidence.financial_row_identity import _identity_fold  # noqa: E402
 from stocklookup_core.financial.official_income_prior_period_pairing import (  # noqa: E402

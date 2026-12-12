@@ -1,7 +1,7 @@
 from __future__ import annotations
 import inspect
 
-from official_financial_value_evidence import EXACT_MATCH, EXACT_UNIT_MATCH, SIGN_MATCH, qualify_value_evidence
+from stocklookup_core.evidence.official_financial_value_evidence import EXACT_MATCH, EXACT_UNIT_MATCH, SIGN_MATCH, qualify_value_evidence
 
 SHA = "b" * 64
 

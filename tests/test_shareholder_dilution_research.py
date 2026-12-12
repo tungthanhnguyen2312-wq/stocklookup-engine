@@ -224,7 +224,7 @@ def test_offline_inspection_reads_originals_without_admitting_fields_or_mutating
 
 
 def test_candidate_context_cannot_feed_existing_live_forward_driver():
-    import current_corporate_intelligence_axis as axis
+    import stocklookup_core.research.current_corporate_intelligence_axis as axis
     row = {"ticker":"HPG","research_session":"2026-10-24","events":[],"shareholder_economics_context":discovery("HPG")}
     with pytest.raises(ValueError,match="IDENTITY_MISMATCH"):
         axis.build_forward_driver_context(row,as_of_session="2026-10-24")

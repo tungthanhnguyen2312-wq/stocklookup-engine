@@ -690,7 +690,7 @@ def test_unavailable_screener_rerun_refuses_before_rewriting_existing_operation_
 
 
 def test_home_failure_preserves_old_bytes_but_manifest_blocks_release(tmp_path, monkeypatch):
-    import canonical_dashboard_runtime_release as runtime_release
+    import stocklookup_core.decision.canonical_dashboard_runtime_release as runtime_release
     runtime = tmp_path / "runtime"
     runtime.mkdir()
     _snapshot_csv(runtime / "screen_snapshot.csv")

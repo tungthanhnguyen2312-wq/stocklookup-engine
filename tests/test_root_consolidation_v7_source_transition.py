@@ -1,4 +1,4 @@
-"""Staged V7 sources bind both sides of the pending capacity transition."""
+"""Staged V7 and V8 sources bind both sides of the pending capacity transition."""
 import ast
 import hashlib
 import json
@@ -9,6 +9,9 @@ ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "tests/fixtures/root_consolidation_v7"
 BLOCK = json.loads((ARCHIVE / "PENDING_CAPACITY_CORRECTIVE.json").read_bytes())
 WAVE = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_v7"]
+
+
+V8 = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_v8"]
 
 
 def _prior(path):
@@ -28,8 +31,12 @@ def test_pending_capacity_corrective_pins_archive_and_live_sources():
     changed = set(BLOCK["changed_source_paths"])
     removed = set(BLOCK["removed_source_paths"])
     added = set(BLOCK["added_source_paths"])
-    assert removed == set(WAVE["relocations"])
-    assert added == set(WAVE["relocations"].values()) | set(WAVE["consolidations"].values())
+    assert BLOCK["proposed_name"] == "root_consolidation_v7_v8_corrective"
+    assert removed == set(WAVE["relocations"]) | set(V8["relocations"])
+    assert added == {path for wave in (WAVE, V8) for group in ("relocations", "consolidations")
+                     for path in wave[group].values()}
+    assert set(V8["retained_historical_interfaces"]) <= changed
+    assert len(added) == 28 and len(removed) == 13
     assert not changed & (added | removed)
     assert set(WAVE["retained_historical_interfaces"]) | {"config/repository_layout.json"} <= changed
     prior = BLOCK["prior_source_sha256_lf"]
@@ -37,7 +44,7 @@ def test_pending_capacity_corrective_pins_archive_and_live_sources():
     assert set(prior) == changed | removed
     assert set(active) == changed | added
     assert BLOCK["added_source_sha256_lf"] == {p: active[p] for p in added}
-    assert WAVE["source_sha256_lf"] == {p: prior[p] for p in removed | set(WAVE["retained_historical_interfaces"])}
+    assert WAVE["source_sha256_lf"] == {p: prior[p] for p in set(WAVE["relocations"]) | set(WAVE["retained_historical_interfaces"])}
     assert set(ARCHIVE.glob("*.txt")) == {_prior(p) for p in prior}
     assert prior == {p: _sha(_prior(p)) for p in prior}
     assert active == {p: _sha(ROOT / p) for p in active}
@@ -56,6 +63,9 @@ def test_v7_implementation_parity():
         expected = _prior(old).read_text(encoding="utf-8")
         if old in {"recovery_replay.py", "owner_focus_core_financial_panel_coverage.py"}:
             expected = expected.replace("Path(__file__).resolve().parent", "Path(__file__).resolve().parents[3]")
+        if old == "recovery_replay.py":
+            expected = expected.replace("from mva_exact_session_snapshot import",
+                                        "from stocklookup_core.evidence.mva_exact_session_snapshot import")
         if old == "dashboard_session_companions.py":
             expected = expected.replace("from atomic_io import", "from stocklookup_core.acquisition.artifact_io import")
             expected += '\nDashboardSessionCompanionError.__module__ = "dashboard_session_companions"'

@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import unittest
 import pandas as pd
 
-from field_temporal_contract import (
+from stocklookup_core.evidence.field_temporal_contract import (
     CONTRACT_VERSION,
     FreshnessState,
     PitStatus,
@@ -16,14 +16,14 @@ from field_temporal_contract import (
     stable_id,
     wrap_temporal_fields,
 )
-from market_data_contracts import (
+from stocklookup_core.evidence.market_data_contracts import (
     CanonicalRecord,
     FeatureStatus,
     PriceBasis,
     RawObservation,
     canonicalize_market_record,
 )
-from market_feature_store import (
+from stocklookup_core.tactical.market_feature_store import (
     build_historical_features,
     build_temporal_feature_records,
 )

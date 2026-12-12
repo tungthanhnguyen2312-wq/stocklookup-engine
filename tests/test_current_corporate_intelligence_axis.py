@@ -10,9 +10,9 @@ import pytest
 from datetime import date
 from pathlib import Path
 
-import current_corporate_event_context as events
-import current_corporate_intelligence_axis as axis
-import current_official_event_context as official_events
+import stocklookup_core.research.current_corporate_event_context as events
+import stocklookup_core.research.current_corporate_intelligence_axis as axis
+import stocklookup_core.evidence.current_official_event_context as official_events
 from stocklookup_core.evidence import current_official_market_universe as official
 import export_ai_bundle as bundle
 

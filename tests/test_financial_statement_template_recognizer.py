@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 import unittest
 
-from annual_financial_ocr_materialization import (
+from stocklookup_core.evidence.annual_financial_ocr_materialization import (
     parse_accounting_integer,
     verified_debt_extraction,
     verified_extraction,

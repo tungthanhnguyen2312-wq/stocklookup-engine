@@ -147,7 +147,7 @@ def build_rows(*, spec: Mapping[str, Any], document_evidence: Mapping[str, Any],
     in the numbering column, is kept out of the row label exactly as the verifier
     splits it. Values are parsed by the existing accounting-integer owner.
     """
-    from official_financial_value_evidence import parse_accounting_integer
+    from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
     from official_financial_period_identity import period_bounds
     # Decision 2 condition 3: use the two readers' identical statement-page unit
     # when both tables are supplied. Metadata and the full retained proof remain

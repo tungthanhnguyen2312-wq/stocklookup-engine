@@ -33,7 +33,7 @@ from typing import Mapping
 from atomic_io import atomic_copy_file, atomic_write_file, validate_json_file
 from stocklookup_core.decision import dashboard_session_companions
 import release_session_contract
-import trusted_subset_contract
+import stocklookup_core.evidence.trusted_subset_contract as trusted_subset_contract
 from stocklookup_core.decision import workspace_public_read_model
 from stocklookup_core.valuation.provider_research_valuation import project_surface
 from release_checkout_identity import (

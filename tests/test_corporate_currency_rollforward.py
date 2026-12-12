@@ -57,8 +57,8 @@ def seams(tmp_path, monkeypatch, *, retained=True, failure=None, prior=None, mat
         path.write_text(json.dumps(dict(artifact_identity="context:"+acquisition_session,
                                        all_current_universe_event_records=[])), encoding="utf-8")
         return dict(output_path=path.name, artifact_identity="context:"+acquisition_session, materialization_reused=materialized)
-    import current_official_event_context
-    monkeypatch.setattr(current_official_event_context, "replay", lambda value: None)
+    # Patch the historical name resolved by the root caller.
+    monkeypatch.setattr("current_official_event_context.replay", lambda value: None)
     return dict(acquire_fn=acquire, materialize_fn=materialize, verify_fn=verify), calls
 
 

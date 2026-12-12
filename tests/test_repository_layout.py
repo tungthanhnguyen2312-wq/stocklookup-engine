@@ -163,6 +163,7 @@ def test_root_names_imported_by_executed_historical_sources_are_not_relocated():
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v4"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_dependency_breakout_v5"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v7"]["relocations"]}
+    moved |= {old[:-3] for old in LAYOUT["root_consolidation_v8"]["relocations"]}
     for name in BULK["retained_root_for_historical_execution"]:
         assert (ROOT / name).is_file() and name not in LAYOUT["relocations"], name
     for ref, relative in BULK["historically_executed_sources"]:
@@ -652,3 +653,61 @@ def test_v7_cold_imports_and_historical_identity_from_foreign_cwd(tmp_path):
     import sys
 
     subprocess.run([sys.executable, "-B", "-c", _V7_PROBE, str(ROOT)], cwd=tmp_path, check=True)
+
+
+V8 = json.loads((ROOT / "tests/fixtures/root_consolidation_v8/relocations.json").read_bytes())
+
+
+def test_v8_owners_and_required_historical_interfaces():
+    wave = LAYOUT["root_consolidation_v8"]
+    assert len(V8["relocations"]) == 10 and len(V8["interfaces"]) == 13
+    assert wave["relocations"] == V8["relocations"]
+    assert wave["retained_historical_interfaces"] == list(V8["interfaces"])
+    assert wave["consolidations"] == {old[:-3]: row["owner"] for old, row in V8["interfaces"].items()}
+    for old, owner in V8["relocations"].items():
+        assert LAYOUT["relocations"][old] == owner
+        assert old not in LAYOUT["grandfathered_root_python"]
+        assert old not in LAYOUT["compatibility_entrypoints"]
+        assert not (ROOT / old).exists() and importlib.util.find_spec(old[:-3]) is None
+    for old, row in V8["interfaces"].items():
+        assert old in LAYOUT["grandfathered_root_python"] and old not in LAYOUT["relocations"]
+        statement, = ast.parse((ROOT / old).read_bytes()).body
+        assert isinstance(statement, ast.ImportFrom) and not statement.level
+        assert statement.module == row["owner"][:-3].replace("/", ".")
+        exports = {a.name for a in statement.names if not a.asname}
+        assert "*" not in exports and row["required_by"]
+        for path in row["required_by"]:
+            nodes = list(ast.walk(ast.parse((ROOT / path).read_bytes())))
+            names = {a.name for n in nodes if isinstance(n, ast.ImportFrom) and n.module == old[:-3]
+                     for a in n.names}
+            assert names or any(a.name == old[:-3] for n in nodes if isinstance(n, ast.Import)
+                                for a in n.names), path
+            assert names <= exports, (path, names - exports)
+
+
+def test_v8_foreign_cwd_interface_identity(tmp_path):
+    import subprocess
+    import sys
+
+    script = r"""
+import importlib, json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+rows = json.loads(Path(sys.argv[2]).read_bytes())["interfaces"]
+for old, row in rows.items():
+    legacy = importlib.import_module(old[:-3])
+    owner = importlib.import_module(row["owner"][:-3].replace("/", "."))
+    for name, value in vars(legacy).items():
+        if not name.startswith("__"):
+            assert getattr(owner, name) is value, (old, name)
+"""
+    fixture = ROOT / "tests/fixtures/root_consolidation_v8/relocations.json"
+    subprocess.run([sys.executable, "-B", "-c", script, str(ROOT), str(fixture)], cwd=tmp_path, check=True)
+
+
+def test_legacy_publisher_owner_has_no_remote_control_plane():
+    row = V8["interfaces"]["dashboard_release_publisher.py"]
+    source = (ROOT / row["owner"]).read_text(encoding="utf-8")
+    implementation = source[source.index("def publish_dashboard_release("):]
+    assert "LEGACY_DASHBOARD_PUBLISHER_REMOTE_DISABLED" in implementation
+    assert '"git", "push"' not in implementation

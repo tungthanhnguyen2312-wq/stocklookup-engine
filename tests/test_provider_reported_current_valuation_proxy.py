@@ -3,7 +3,7 @@ import sys,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from stocklookup_core.valuation import provider_reported_current_valuation_proxy as p
 import tools.derive_provider_reported_current_valuation_proxy as runner
 class Tests(unittest.TestCase):

@@ -16,7 +16,7 @@ from typing import Any, Mapping, Sequence
 
 import fitz
 
-from annual_financial_ocr_materialization import DEFAULT_ENGINE, sha256_file
+from stocklookup_core.evidence.annual_financial_ocr_materialization import DEFAULT_ENGINE, sha256_file
 from official_financial_ocr_table_evidence import (
     materialize_tsv_pages, panel_facts_from_qualified_ocr, qualify_table_facts,
     resolve_ambiguous_debt_line_code_cells, resolve_scoped_unit_evidence,

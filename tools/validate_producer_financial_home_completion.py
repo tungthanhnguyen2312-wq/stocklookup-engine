@@ -193,7 +193,7 @@ def card_parity(summary, index):
 def home_probe(presentation):
     import stocklookup_core.decision.dashboard_home_summary as home
     from stocklookup_core.decision.workspace_public_read_model import build_public_read_model
-    from canonical_dashboard_runtime_release import _derive_restaged_home_summary
+    from stocklookup_core.decision.canonical_dashboard_runtime_release import _derive_restaged_home_summary
     presentation = Path(presentation)
     screener = read_json(presentation / "screener_master_projection.json")
     workspace = read_json(presentation / "investment_decision_workspace_projection.json")

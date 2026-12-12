@@ -325,6 +325,6 @@ def test_stale_boards_of_a_prior_exchange_never_enter_the_current_measures():
 
 
 def test_dnse_board_vocabulary_includes_g3_as_round_lot_post_close():
-    from market_phase2_foundation import DNSE_BOARD_SEMANTICS
+    from stocklookup_core.evidence.market_phase2_foundation import DNSE_BOARD_SEMANTICS
     assert DNSE_BOARD_SEMANTICS["G3"] == "ROUND_LOT"
     assert c.DNSE_BOARD_UNIT_HYPOTHESIS["G3"]["phase"] == "POST_CLOSE_ORDER_MATCHING"

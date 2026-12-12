@@ -39,7 +39,7 @@ def baseline_projection(base_ref, module, driver, inputs):
 
 
 def replay(*, fundamental, valuation, universe, events, operation, output, base_ref):
-    from current_corporate_intelligence_axis import build_artifact
+    from stocklookup_core.research.current_corporate_intelligence_axis import build_artifact
     from ai_research_session_delivery import financial_research_card
     from stocklookup_core.research.shareholder_economics import VERSION
     scratch = (ROOT / ".stocklookup/scratch").resolve()

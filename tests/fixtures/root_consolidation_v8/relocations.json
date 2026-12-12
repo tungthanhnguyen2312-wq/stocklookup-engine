@@ -1,0 +1,146 @@
+{
+  "relocations": {
+    "trusted_subset_contract.py": "stocklookup_core/evidence/trusted_subset_contract.py",
+    "market_data_contracts.py": "stocklookup_core/evidence/market_data_contracts.py",
+    "market_phase2_foundation.py": "stocklookup_core/evidence/market_phase2_foundation.py",
+    "market_feature_store.py": "stocklookup_core/tactical/market_feature_store.py",
+    "market_analysis_artifact.py": "stocklookup_core/research/market_analysis_artifact.py",
+    "generic_financial_canonicalizer.py": "stocklookup_core/financial/generic_financial_canonicalizer.py",
+    "source_faithful_numeric_glyph_normalization.py": "stocklookup_core/financial/source_faithful_numeric_glyph_normalization.py",
+    "financial_disclosure_recognizer.py": "stocklookup_core/financial/financial_disclosure_recognizer.py",
+    "market_wide_current_corporate_intelligence.py": "stocklookup_core/research/market_wide_current_corporate_intelligence.py",
+    "first_real_session_acceptance.py": "tools/replay/market_data_recovery/first_real_session_acceptance.py"
+  },
+  "interfaces": {
+    "owner_daily_progress.py": {
+      "owner": "stocklookup_core/acquisition/owner_daily_progress.py",
+      "required_by": [
+        "canonical_daily_operation.py",
+        "canonical_post_close_pipeline.py",
+        "daily_analysis_pipeline.py",
+        "daily_producer_pipeline.py",
+        "daily_session_level2_package.py",
+        "multi_session_signal_velocity.py",
+        "prospective_decision_retention.py",
+        "tests/test_owner_daily_code_advance_relaunch.py",
+        "tests/test_owner_daily_progress.py",
+        "tests/test_owner_daily_workflow.py",
+        "tools/run_owner_daily.py"
+      ]
+    },
+    "release_session_contract.py": {
+      "owner": "stocklookup_core/evidence/release_session_contract.py",
+      "required_by": [
+        "canonical_post_close_pipeline.py",
+        "publish_dashboard.py",
+        "tests/test_private_owner_surface.py",
+        "tools/open_private_dashboard.py",
+        "tools/run_owner_daily.py"
+      ]
+    },
+    "multi_source_market_evidence_contract.py": {
+      "owner": "stocklookup_core/evidence/multi_source_market_evidence_contract.py",
+      "required_by": [
+        "canonical_daily_operation.py",
+        "canonical_post_close_pipeline.py",
+        "daily_session_level2_package.py",
+        "feature_input_fitness_contract.py",
+        "multi_source_exact_session_resolver.py"
+      ]
+    },
+    "current_official_event_context.py": {
+      "owner": "stocklookup_core/evidence/current_official_event_context.py",
+      "required_by": [
+        "canonical_post_close_pipeline.py",
+        "corporate_currency_rollforward.py",
+        "daily_session_level2_package.py",
+        "official_corporate_event_incremental_acquisition.py",
+        "prospective_market_evidence_retention.py",
+        "tests/test_owner_daily_final_recovery_20261005.py",
+        "volume_and_flow_retained.py",
+        "volume_and_flow_retained_v2.py"
+      ]
+    },
+    "field_temporal_contract.py": {
+      "owner": "stocklookup_core/evidence/field_temporal_contract.py",
+      "required_by": [
+        "bounded_artifact_stream.py",
+        "canonical_daily_operation.py",
+        "daily_producer_pipeline.py",
+        "daily_research_session_operations.py",
+        "daily_session_level2_package.py",
+        "roadmap_execution_state.py",
+        "technical_structure_context.py"
+      ]
+    },
+    "mva_exact_session_snapshot.py": {
+      "owner": "stocklookup_core/evidence/mva_exact_session_snapshot.py",
+      "required_by": [
+        "daily_session_level2_package.py",
+        "market_wide_current_technical_coverage_scaleout.py",
+        "tests/test_owner_daily_progress.py"
+      ]
+    },
+    "annual_financial_ocr_materialization.py": {
+      "owner": "stocklookup_core/evidence/annual_financial_ocr_materialization.py",
+      "required_by": [
+        "financial_statement_template_recognizer.py",
+        "official_financial_ocr_table_evidence.py",
+        "official_financial_pdf_page_evidence.py",
+        "official_financial_structural_table.py"
+      ]
+    },
+    "official_financial_value_evidence.py": {
+      "owner": "stocklookup_core/evidence/official_financial_value_evidence.py",
+      "required_by": [
+        "financial_evidence_currency_refresh.py",
+        "official_financial_filing_evidence.py",
+        "p3f13_official_financial_evidence_scaleout.py"
+      ]
+    },
+    "current_corporate_event_context.py": {
+      "owner": "stocklookup_core/research/current_corporate_event_context.py",
+      "required_by": [
+        "canonical_post_close_pipeline.py",
+        "current_research_scenario_context.py",
+        "export_ai_bundle.py"
+      ]
+    },
+    "current_corporate_intelligence_axis.py": {
+      "owner": "stocklookup_core/research/current_corporate_intelligence_axis.py",
+      "required_by": [
+        "canonical_post_close_pipeline.py",
+        "export_ai_bundle.py",
+        "stocklookup_core/decision/integrated_investment_decision_product.py"
+      ]
+    },
+    "polymorphic_current_strategy_classification.py": {
+      "owner": "stocklookup_core/evidence/polymorphic_current_strategy_classification.py",
+      "required_by": [
+        "daily_research_session_operations.py",
+        "daily_session_level2_package.py",
+        "market_wide_historical_research_context.py",
+        "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py"
+      ]
+    },
+    "canonical_dashboard_runtime_release.py": {
+      "owner": "stocklookup_core/decision/canonical_dashboard_runtime_release.py",
+      "required_by": [
+        "canonical_current_product_projections.py",
+        "canonical_daily_operation.py",
+        "canonical_post_close_pipeline.py",
+        "canonical_trusted_subset_release.py",
+        "tests/test_l9_screener_price_freshness.py",
+        "tests/test_private_owner_surface.py",
+        "tools/open_private_dashboard.py",
+        "tools/run_owner_daily.py"
+      ]
+    },
+    "dashboard_release_publisher.py": {
+      "owner": "stocklookup_core/decision/dashboard_release_publisher.py",
+      "required_by": [
+        "stocklookup.py"
+      ]
+    }
+  }
+}

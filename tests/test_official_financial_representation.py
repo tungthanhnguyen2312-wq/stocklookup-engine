@@ -6,7 +6,7 @@ from stocklookup_core.evidence.official_financial_representation import (
     assess_target, compare_exposed_values, empirical_assessments, extraction_preference,
     filing_identity_decision, milestone_report, packet_provenance,
 )
-from source_faithful_numeric_glyph_normalization import normalization_decision
+from stocklookup_core.financial.source_faithful_numeric_glyph_normalization import normalization_decision
 
 ROOT = Path(__file__).resolve().parents[1]
 

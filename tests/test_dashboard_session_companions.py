@@ -17,13 +17,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-import canonical_dashboard_runtime_release as runtime_release
+import stocklookup_core.decision.canonical_dashboard_runtime_release as runtime_release
 import canonical_trusted_subset_release as trusted
 from stocklookup_core.decision import dashboard_session_companions as companions
 import publish_dashboard as pd
 import release_orchestrator
 from export_ai_bundle import DEFAULT_TICKERS
-from trusted_subset_contract import verify_trusted_subset
+from stocklookup_core.evidence.trusted_subset_contract import verify_trusted_subset
 
 SESSION = "2026-08-26"
 DASHBOARD = ROOT.parent / "market-dashboard"

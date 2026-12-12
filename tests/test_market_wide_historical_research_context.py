@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from _test_tiers import retained_evidence_root
 
-from field_temporal_contract import stable_id as p3f9b_stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id as p3f9b_stable_id
 from market_wide_current_technical_coverage_scaleout import content_identity as recovery_content_identity
 from market_wide_historical_research_context import (
     BLOCKED_OUTPUTS,
@@ -19,7 +19,7 @@ from market_wide_historical_research_context import (
     content_identity,
     evaluate_historical_context,
 )
-from polymorphic_current_strategy_classification import content_identity as strategy_content_identity
+from stocklookup_core.evidence.polymorphic_current_strategy_classification import content_identity as strategy_content_identity
 
 
 TARGET = "2026-08-24"

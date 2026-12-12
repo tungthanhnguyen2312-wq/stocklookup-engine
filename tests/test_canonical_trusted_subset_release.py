@@ -14,11 +14,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import canonical_dashboard_runtime_release as runtime_release
+import stocklookup_core.decision.canonical_dashboard_runtime_release as runtime_release
 import canonical_trusted_subset_release as trusted
 from export_ai_bundle import DEFAULT_TICKERS, PRODUCER_BUNDLE_CONTRACT_VERSION
 from statement_taxonomy_sidecar import build_sidecar
-from trusted_subset_contract import verify_trusted_subset
+from stocklookup_core.evidence.trusted_subset_contract import verify_trusted_subset
 
 SESSION = "2026-08-26"
 GENERATED_AT = trusted._session_generated_at(SESSION)

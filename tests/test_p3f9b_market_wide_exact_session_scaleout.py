@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 import unittest
 from typing import Any
 
-import mva_exact_session_snapshot as m
+import stocklookup_core.evidence.mva_exact_session_snapshot as m
 
 VN = timezone(timedelta(hours=7))
 

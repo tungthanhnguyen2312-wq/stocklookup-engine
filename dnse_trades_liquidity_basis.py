@@ -61,7 +61,7 @@ from dnse_volume_composition_reconciliation import (
     ScaledG1Candidate,
     classify_c5_residual,
 )
-from market_phase2_foundation import DNSE_BOARD_SEMANTICS
+from stocklookup_core.evidence.market_phase2_foundation import DNSE_BOARD_SEMANTICS
 from market_price_volume_basis_authority import assert_lot_and_route_not_conflated
 
 CONTRACT_VERSION = "dnse_trades_liquidity_basis/v1"

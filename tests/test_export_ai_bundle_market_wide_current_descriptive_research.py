@@ -27,7 +27,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import export_ai_bundle as bundle
-from field_temporal_contract import stable_id as p3f9b_stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id as p3f9b_stable_id
 from market_wide_current_descriptive_research import build_artifact, content_identity
 from market_wide_current_liquidity_research import content_identity as liquidity_content_identity
 

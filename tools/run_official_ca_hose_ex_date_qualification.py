@@ -213,7 +213,7 @@ def _records() -> dict[str, dict[str, Any]]:
 def materialize_ocr() -> dict[str, Any]:
     """Every page of every retained scan, once per fixed language configuration."""
     import fitz
-    from annual_financial_ocr_materialization import render_and_ocr
+    from stocklookup_core.evidence.annual_financial_ocr_materialization import render_and_ocr
 
     sidecar: dict[str, Any] = {"schema_version": "1.0.0", "render_dpi": OCR_DPI, "psm": 6,
                                "languages": list(OCR_LANGUAGES), "documents": {}}

@@ -21,7 +21,7 @@ import stocklookup_core.tactical.tactical_confirmation_invalidation_boundaries a
 import stocklookup_core.tactical.tactical_setup_tags as tags_module
 import technical_structure_context as structure
 import stocklookup_core.tactical.watchlist_tactical_entry_classifier as tactical_module
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 
 SESSION = "2026-08-28"
 _FLAT19 = [95.0, 100.0, 105.0, 98.0, 102.0] * 3 + [100.0, 101.0, 99.0, 100.0]

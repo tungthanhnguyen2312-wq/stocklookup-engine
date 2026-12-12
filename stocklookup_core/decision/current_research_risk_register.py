@@ -13,7 +13,7 @@ from collections import Counter
 from typing import Any, Mapping
 
 from stocklookup_core.evidence import current_official_market_universe as official_universe_module
-from current_corporate_event_context import content_identity as event_content_identity
+from stocklookup_core.research.current_corporate_event_context import content_identity as event_content_identity
 from current_financial_momentum_context import content_identity as financial_content_identity
 from current_market_sector_leadership_context import content_identity as leadership_content_identity
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import content_identity as valuation_content_identity

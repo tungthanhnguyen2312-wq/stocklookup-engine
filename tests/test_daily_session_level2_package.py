@@ -98,7 +98,7 @@ def _patch_resolved_acquisition(session: str, *, resolved_session: str | None = 
     import dnse_access
     import dnse_secrets_env
     import multi_source_exact_session_resolver as resolver
-    import mva_exact_session_snapshot as snapshotter
+    # Patch the historical name resolved by the root caller.
 
     calls: list[dict] = []
     resolved_session = resolved_session or session
@@ -141,14 +141,14 @@ def _patch_resolved_acquisition(session: str, *, resolved_session: str | None = 
 
     @contextmanager
     def _candidates_and_available_runtime():
-        with patch.object(snapshotter, "canonical_candidates", fake_canonical_candidates):
+        with patch("mva_exact_session_snapshot.canonical_candidates", fake_canonical_candidates):
             yield
 
     patches = [
         _candidates_and_available_runtime(),
         patch.object(dnse_secrets_env, "ensure_credentials_loaded", fake_ensure_credentials_loaded),
         patch.object(dnse_access, "credentials_for_request", fake_credentials_for_request),
-        patch.object(snapshotter, "materialize_snapshot", fake_materialize_snapshot),
+        patch("mva_exact_session_snapshot.materialize_snapshot", fake_materialize_snapshot),
         patch.object(resolver, "resolve_exact_session_with_autorecovery", fake_resolve),
     ]
     return patches, calls
@@ -179,7 +179,7 @@ def test_ensure_exact_session_snapshot_stamps_recovery_eligibility_and_stays_sel
     carry the new current-equity coverage/sentinel-decision fields, and its own hash must still
     verify against its full final payload (the fields are added AFTER _project_to_p3f9_shape's
     own hash stamp, so ensure_exact_session_snapshot must re-stamp it)."""
-    from field_temporal_contract import stable_id
+    from stocklookup_core.evidence.field_temporal_contract import stable_id
 
     session = "2026-08-26"
     paths = level2.session_artifact_paths(tmp_path, session)
@@ -427,7 +427,7 @@ def _independent_component_session_paths(tmp_path, session):
 
 
 def _write_valid_p3f9b_snapshot(path: Path, session: str) -> str:
-    from field_temporal_contract import stable_id
+    from stocklookup_core.evidence.field_temporal_contract import stable_id
     payload = {"resolved_completed_session": session, "records": {}}
     payload["snapshot_sha256"] = stable_id(payload)
     payload["snapshot_identity"] = f"p3f9_exact_session_snapshot:{payload['snapshot_sha256']}"

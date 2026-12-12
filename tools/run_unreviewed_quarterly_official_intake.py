@@ -28,7 +28,7 @@ from official_financial_assurance_evidence import resolve_document_assurance_evi
 from official_financial_ocr_table_evidence import (  # noqa: E402
     materialize_tsv_pages, qualify_table_facts, resolve_scoped_statement_scope_evidence, resolve_scoped_unit_evidence,
 )
-from annual_financial_ocr_materialization import parse_accounting_integer  # noqa: E402
+from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer  # noqa: E402
 from tools.run_reviewed_interim_canonical_ingress import _record  # noqa: E402
 
 MILESTONE_ID = "OFFICIAL_UNREVIEWED_QUARTERLY_STATEMENT_INTAKE_V1"

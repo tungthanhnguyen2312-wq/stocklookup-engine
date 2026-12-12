@@ -7,7 +7,7 @@ from stocklookup_core.valuation import provider_research_valuation as d3
 from stocklookup_core.valuation import current_research_valuation_context as owner
 from stocklookup_core.decision.integrated_investment_decision_product import _select_headline_method, evaluate_valuation_context
 from stocklookup_core.decision.investment_decision_workspace_projection import _valuation_view
-from polymorphic_current_strategy_classification import _valuation_requirement
+from stocklookup_core.evidence.polymorphic_current_strategy_classification import _valuation_requirement
 
 
 def case():

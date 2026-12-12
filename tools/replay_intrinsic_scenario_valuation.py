@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import canonical_daily_financial_v2_materialization as material
-import current_corporate_intelligence_axis as corporate
+import stocklookup_core.research.current_corporate_intelligence_axis as corporate
 import stocklookup_core.decision.current_research_decision_input as decision_input
 import stocklookup_core.valuation.current_research_valuation_context as valuation
 import entity_classification_contract as entity

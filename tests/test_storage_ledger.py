@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import shutil
 
-import owner_daily_progress as progress
+import stocklookup_core.acquisition.owner_daily_progress as progress
 from tools import storage_ledger as ledger
 
 VN = timezone(timedelta(hours=7))

@@ -22,7 +22,7 @@ from entity_classification_contract import (
     load_promoted_entity_classifications,
     resolve_layered_entity_classification,
 )
-from field_temporal_contract import canonical_json, stable_id
+from stocklookup_core.evidence.field_temporal_contract import canonical_json, stable_id
 from stocklookup_core.financial.multi_period_financial_panel import (
     ApplicabilityState,
     FinancialFactObservation,

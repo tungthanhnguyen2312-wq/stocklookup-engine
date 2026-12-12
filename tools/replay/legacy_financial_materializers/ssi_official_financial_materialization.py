@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 import evidence_promotion as promotion
-from annual_financial_ocr_materialization import render_and_ocr, verified_extraction, write_materialization
+from stocklookup_core.evidence.annual_financial_ocr_materialization import render_and_ocr, verified_extraction, write_materialization
 
 
 DEFAULT_EVIDENCE_ROOT = Path("operations-review") / "governed-official-evidence-v1"

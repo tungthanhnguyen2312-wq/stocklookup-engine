@@ -24,7 +24,7 @@ from dnse_access import credentials_for_request
 from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw
 from stocklookup_core.evidence import dnse_market_risk_evidence_store as evidence_store
 from dnse_secrets_env import ensure_credentials_loaded
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from freshness_history import latest_completed_market_day
 import stocklookup_core.valuation.p3f_current_market_valuation as p3f_val
 from runtime_paths import runtime_root as resolve_runtime_root

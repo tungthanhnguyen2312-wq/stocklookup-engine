@@ -4,7 +4,7 @@ import time
 import pandas as pd
 import pytest
 
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from multi_source_exact_session_resolver import (
     DEGRADED_RECOVERY_COMPLETED,
     DEGRADED_RECOVERY_NOT_TRIGGERED,

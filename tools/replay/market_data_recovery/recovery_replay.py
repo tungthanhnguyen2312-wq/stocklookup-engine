@@ -1491,7 +1491,7 @@ def normalize_foreign_flow(
 
 def _parse_rows(envelope: Mapping[str, Any], body: Any, target_session: str) -> list[dict[str, Any]]:
     """Rows parsed from the verified, retained exact bytes (``body`` = their JSON decoding)."""
-    from mva_exact_session_snapshot import _observation_rows
+    from stocklookup_core.evidence.mva_exact_session_snapshot import _observation_rows
 
     if not isinstance(body, Mapping):
         return []
