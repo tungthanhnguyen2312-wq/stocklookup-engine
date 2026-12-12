@@ -62,12 +62,14 @@ Legend — **Block**: stops run. **Soft**: component-local `UNAVAILABLE`/`WARN`;
 | 2 | Canonical Daily | Spawn the Daily child and wait; the child runs section B | Block | child | see B | interrupted but already-complete Daily resumes publication from the journal; otherwise rerun (retained exact-session snapshot is reused, no duplicate acquisition) |
 | 3 | Daily completion verification | Verify operation record, registry `COMPLETED_RETAINED_EVIDENCE`, runtime/trusted READY | Block | parent | none | fix and rerun; or `--replay-completed-session SESSION` |
 | 4 | Producer state publication | Commit only the governed session registry (`commit_daily_state`), `NO_CHANGE` when identical | Block | parent | git commit of `config/daily_research_session_input_registry.json` | idempotent; resumed step re-verifies |
+| 4a | Local handoff evidence | After presentation binding, validate required files, sealed manifest, Brief and delivery before any handoff probe | Block | parent | none | revalidate on replay |
+| 4b | Private Owner surface ([contract](private_owner_surface_contract.md)) | Refresh the exact session locally once for CORE_AI. Remote delay cannot postpone this refresh. Remote failure still fails Daily and records `local_readiness` | Soft | parent | `private-dashboard/` | `tools/open_private_dashboard.py --refresh` |
 | 5 | Dashboard publication | `release_orchestrator` publishes to `stocklookup-dashboard` (folder `market-dashboard`); public byte identity check | FULL only; Block | parent→tool | `dashboard-runtime`, Dashboard repo | `REUSED_EXISTING_PUBLICATION` on replay |
 | 6 | AI handoff build | Build/publish the compact private AI handoff; refuses without the exact retained Brief and Integrated Decision overlay; verifies the remote | Block | parent | `stocklookup-ai-handoffs` publication | `ALREADY_PUBLISHED_VERIFIED` on replay |
 | 7 | Remote verification | Display of phase 6 remote proof (exact session/SHA) | FULL only | parent | none | rerun |
 | 8 | Personal Action Center | Owner view over retained artifacts | FULL only; Soft | parent | action-center artifact | rerun |
-| 8b | Private Owner surface ([contract](private_owner_surface_contract.md)) | LOCAL exact-session Dashboard after the mandatory local gates; after verified handoff, or also when the remote handoff fails (Daily still FAILED, `local_readiness` recorded) | Soft | parent | `private-dashboard/` | `tools/open_private_dashboard.py --refresh` |
 | 9 | Open owner view | Open local view | FULL only | parent | none | — |
+| 9a | Private Owner surface update | Refresh again after Action Center, including on PARTIAL before returning from phase 8 | FULL only, Soft | parent | `private-dashboard/` | staged swap |
 
 `FINAL STATUS: PASS` means the remote AI handoff is `READY_FOR_AI`. It says nothing about T0 (see
 ACTIVE_STATE §3).

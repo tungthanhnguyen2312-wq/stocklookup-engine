@@ -3,9 +3,9 @@
 Lane `PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212`. Base `b67682a9`. Integration Owner: Antigravity. Release authority: NOT_GRANTED.
 
 ## A. Local readiness independent of the remote AI handoff
-- `tools/run_owner_daily.py`: if Phase 6 fails remotely, the private surface is still refreshed for the exact session after `LOCAL_COMPLETE`, `PRODUCER_STATE_RETAINED` and `PRESENTATION_BOUND`. The original error is re-raised, so the Daily stays `FAILED`; `local_readiness` and `private_owner_surface` go into the journal and the result.
-- A handoff refusal caused by local evidence (brief, delivery, manifest, required file) is tagged `local_evidence_refusal` and does not refresh.
-- `PARTIAL` refreshes and stays `BLOCKED`. `PASS` gains an additive `local_readiness`.
+- P1 moves local validation and refresh to the parent immediately after `LOCAL_COMPLETE`, `PRODUCER_STATE_RETAINED` and `PRESENTATION_BOUND`. The existing manifest, required-file, Brief and delivery checks run before the staged swap, even on replay. A tagged refusal preserves the previous surface. The publisher reuses the sealed operation check.
+- CORE_AI has no Action Center input and refreshes once before the phase 6 remote pointer probe. A hung push can still delay Daily completion. A failed probe, push or attestation attaches the existing summary and re-raises the same exception. Daily remains `FAILED`.
+- Full publication refreshes again after Action Center so its output can be included, including on `PARTIAL` (journal `BLOCKED`). The journal and result carry `local_readiness`. `PASS` still requires verified delivery.
 - `private_owner_surface.materialize_private_owner_surface` builds into `<dir>.staging` and swaps it in with directory renames. An interrupted or failed build keeps the previous surface byte-identical, and leftovers are recovered on the next run.
 - No new stage, process or launcher, and no parallelism.
 
