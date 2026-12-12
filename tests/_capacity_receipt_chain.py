@@ -36,6 +36,7 @@ STANDARD_SUCCESSORS = (
     "w2_l6_degenerate_invalidation_corrective",
     "phase2_b1b2_d1_workbench_corrective",
     "lean_daily_phase2b_corrective",
+    "private_dashboard_independence_corrective",
 )
 
 

@@ -48,7 +48,7 @@
     "config/architecture_dependency_policy.json": "75341e5cae99db89289b7cc0c2d91a57465424a68836f10faea88a41939f1bf8",
     "config/capability_first_eod_operation.json": "a2a6806a3bf31f730acdafdea216cfb3960d71158c63576a99d3169bc02121c9",
     "config/current_research_valuation_assumptions.json": "db25b5fe333bbd08fd6b304b1f97ea42c5c2f6f801cfaaec485d623e84471ad8",
-    "config/daily_path_launchers.json": "ded078695152322cf23aa8c8c215bf0aa14b5ed2b0e301256d92988b90aaf7c4",
+    "config/daily_path_launchers.json": "58ecb6e39b184a9d8ad69f4b3fa72db6a7b40e1c614b118040f558322b6d1809",
     "config/daily_static_inputs.json": "81fab394f88cb6e705a16e8bf2f09da821b9dd837426510786cbc1af5c293895",
     "config/daily_storage_reuse.json": "4e6da55fc9cb55b6c0d5c8ee86dd72e134bc59b06ebb617d309dfef545c8cd68",
     "config/demonstration_portfolio_risk_input.json": "d0e262b237fb0a7f7ca298d72926a9212d6d0498b763f097259cb2339a79dc7f",
@@ -1269,7 +1269,7 @@
     "tools/run_opportunity_decision_prospective_freeze.py": "f0416bac537485f01dc2fa08463ffe29c26cc55a84047f21de9e89ed1eaef21d",
     "tools/run_owner_daily.cmd": "fd62709ebd133ed950ad204ea2aef115104d3b6d65ddafba9df8cc0b3df4602a",
     "tools/run_owner_daily.ps1": "371de90a4e7853a35f8c851c59f627c6b9e6212688331df3df1c1822df02aa6c",
-    "tools/run_owner_daily.py": "c9f729458bccc8bfbc08723b6d7a617f24fe01812429a80bdbf46069edde6de8",
+    "tools/run_owner_daily.py": "f5e4bca859d3a69b89aa92c1835a0b2cacfa67c453c23fdafa25b7d83c863aee",
     "tools/run_p2_closeout_financial_panel.py": "d72a8f828f4a95a111c6bfd49ebd44669b5651256a294c966a9f33c63d191d93",
     "tools/run_p2c2_corporate_evidence_onboarding.py": "1ee8d15eca4ff404ebc5fc4741c56f04a42971e1aa497569a5bba648682c33f8",
     "tools/run_p2c_corporate_evidence_scale_out.py": "82901920dd779d156136afd4acd8353284a9d52f393a1321308356d8cb6404f3",
@@ -1349,18 +1349,18 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "70513e54b3d1ff38a27432a3afb073dfd51c5d9504238af9b9f7daf6ba6d4dbd",
-    "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
+    "stocklookup_core/decision/private_owner_surface.py": "2145f26bdadab6b373a7df84b1e0002d0f73f483a5d95290d7c6e22ab5f864dd",
+    "tools/open_private_dashboard.py": "47f0fc02b6a5c7bb884c312a04f4dd2ce14755f660b2e1dfc98ecf1a7592c608",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "89a344fdfddae771acb893c1dd2bf96b57a7516669d621373d75c9194ae1386f",
+    "stocklookup_core/decision/private_local_valuation_index.py": "ce2b772d00bfec78728fc44f31a3b19abe6bc5d4523d828f1f2cb02b2c17a2f5",
     "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
     "tools/refresh_vietstock_owner_snapshot.py": "f79f84089bce1f5cbaf6fe16497fdcc068382cc10d16924ee91f28fa3909c324",
     "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
-    "stocklookup_core/decision/vowner_fundamental_trends.py": "a6226e7b4704368fefe3d9afd7d6f6818c6cb232756d0c218d9f49e2f1493ab1",
+    "stocklookup_core/decision/vowner_fundamental_trends.py": "305510b44a48281da67099206d31eb8c270cf952eff24e0fd7b9b2492aeebb88",
     "config/vowner_research_screen_presets.json": "85fab5be9d6d3a05f3c7fdd1f7ec71c37c9e85cd0151ff10d5d50e3a46b6d6a3",
-    "stocklookup_core/decision/vowner_research_screen.py": "dbcc4ba366f7bdb23a7b4d32a4c1e47e93df382a36c629135e436f7e92dfb8e2",
+    "stocklookup_core/decision/vowner_research_screen.py": "270309e9ec4c9659bd98821927740e5c13730a573985986dea951ea1f80252e9",
     "stocklookup_core/tactical/structure_base_setup_watch.py": "10ab2c85f6bf97667bef8bda325c0d4f43d26a5b4abb9019347a709aef5addb5"
   },
   "launcher_corrective": {
@@ -4353,5 +4353,45 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "compatibility": "Same retained analytical outputs; foreground liquidity routing reuse and bounded Technical V2 quarantine. E4 V1/V2 active code digests change; previous receipts cannot be adopted. T0 identities unchanged. Existing 35fa8d38 verifier is integrated with cache invalidation through its code digest. Existing capacity and source-rights ceilings preserved; whole Daily qualification still pending Owner run."
+  },
+  "private_dashboard_independence_corrective": {
+    "base_commit": "b33a253b1753c7b82c7265609eb1b518b0518189",
+    "predecessor_corrective": "lean_daily_phase2b_corrective",
+    "predecessor_receipt_sha256_lf": "220ec6cc3f609c42c32bc9d8623f1ec3ca77c2d5898de2c2068e9817a391399d",
+    "scope": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_AND_LOOPBACK_PORT",
+    "changed_source_paths": [
+      "tools/run_owner_daily.py",
+      "stocklookup_core/decision/private_owner_surface.py",
+      "stocklookup_core/decision/vowner_fundamental_trends.py",
+      "stocklookup_core/decision/vowner_research_screen.py",
+      "stocklookup_core/decision/private_local_valuation_index.py",
+      "tools/open_private_dashboard.py",
+      "config/daily_path_launchers.json"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "tools/run_owner_daily.py": "c9f729458bccc8bfbc08723b6d7a617f24fe01812429a80bdbf46069edde6de8",
+      "stocklookup_core/decision/private_owner_surface.py": "70513e54b3d1ff38a27432a3afb073dfd51c5d9504238af9b9f7daf6ba6d4dbd",
+      "stocklookup_core/decision/vowner_fundamental_trends.py": "a6226e7b4704368fefe3d9afd7d6f6818c6cb232756d0c218d9f49e2f1493ab1",
+      "stocklookup_core/decision/vowner_research_screen.py": "dbcc4ba366f7bdb23a7b4d32a4c1e47e93df382a36c629135e436f7e92dfb8e2",
+      "stocklookup_core/decision/private_local_valuation_index.py": "89a344fdfddae771acb893c1dd2bf96b57a7516669d621373d75c9194ae1386f",
+      "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b",
+      "config/daily_path_launchers.json": "ded078695152322cf23aa8c8c215bf0aa14b5ed2b0e301256d92988b90aaf7c4"
+    },
+    "active_source_sha256_lf": {
+      "tools/run_owner_daily.py": "f5e4bca859d3a69b89aa92c1835a0b2cacfa67c453c23fdafa25b7d83c863aee",
+      "stocklookup_core/decision/private_owner_surface.py": "2145f26bdadab6b373a7df84b1e0002d0f73f483a5d95290d7c6e22ab5f864dd",
+      "stocklookup_core/decision/vowner_fundamental_trends.py": "305510b44a48281da67099206d31eb8c270cf952eff24e0fd7b9b2492aeebb88",
+      "stocklookup_core/decision/vowner_research_screen.py": "270309e9ec4c9659bd98821927740e5c13730a573985986dea951ea1f80252e9",
+      "stocklookup_core/decision/private_local_valuation_index.py": "ce2b772d00bfec78728fc44f31a3b19abe6bc5d4523d828f1f2cb02b2c17a2f5",
+      "tools/open_private_dashboard.py": "47f0fc02b6a5c7bb884c312a04f4dd2ce14755f660b2e1dfc98ecf1a7592c608",
+      "config/daily_path_launchers.json": "58ecb6e39b184a9d8ad69f4b3fa72db6a7b40e1c614b118040f558322b6d1809"
+    },
+    "added_source_sha256_lf": {},
+    "source_archive": "tests/fixtures/private_dashboard_independence_v1_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "compatibility": "Local private surface is refreshed after mandatory local gates even when the remote AI handoff fails (Daily status still FAILED, remote error re-raised); staged build plus atomic directory swap keeps the previous valid surface on interruption; additive local_readiness block; display-only warning-coverage, ROE-method and OCF-limitation labels (engine statuses unchanged); default loopback port 8770 (8765 held by PhoneBox). No stage added, no parallelism, no ceiling change."
   }
 }
