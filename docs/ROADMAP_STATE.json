@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 517,
+    "revision": 518,
     "history": [
       {
         "operation": "INIT",
@@ -14185,6 +14185,17 @@
         "agent": "Claude",
         "observed_head": "a97429a4bc04639217fd54ff7caccf709c3ee802",
         "revision": 517
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "ROOT_CONSOLIDATION_V7_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "a7f9e779ecce28f917f1fbe27a2731d2742e2c1f",
+        "owner_note": "V7 committed; guards pass; capacity corrective staged pending #344",
+        "agent": "Claude",
+        "observed_head": "8a390e528cc0b97f4be550a8767030dda146fd81",
+        "revision": 518
       }
     ],
     "lanes": [
@@ -26956,8 +26967,8 @@
           "source-transitions",
           "targeted-regressions"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "a7f9e779ecce28f917f1fbe27a2731d2742e2c1f",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -27068,6 +27079,14 @@
             "coordinator_head": "222df142f9af29540fe01455622b3cefaaeeb84f",
             "lane_head": "b67682a9250553daee89d6269c00533e4bf748aa",
             "owner_note": "Exact leases for the relocated session-registry module and its archive"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "ROOT_CONSOLIDATION_V7_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "a7f9e779ecce28f917f1fbe27a2731d2742e2c1f",
+            "owner_note": "V7 committed; guards pass; capacity corrective staged pending #344"
           }
         ]
       }
