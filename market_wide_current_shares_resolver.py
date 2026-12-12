@@ -56,7 +56,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
@@ -653,6 +653,36 @@ def resolve_effective_shares(ticker: str, runtime_root: Path | str, session_date
                                     else "absent_no_ledger_coverage"), **extra)
 
 
+def _registration_conflict(record: Mapping[str, Any], witness: Mapping[str, Any], *,
+                           session: str, known_by: datetime | None) -> dict[str, Any] | None:
+    """A dated registered total cannot cover a larger later circulating count.
+
+    Registration above circulating shares can reflect treasury/listing differences;
+    that direction never invalidates a registration here. The witness only withholds
+    a contradictory denominator, never supplies the replacement share count.
+    """
+    if witness.get("field") not in {field for field, _semantic in _EXCHANGE_SHARE_FIELDS}:
+        return None
+    registered, circulating = _exchange_count(record.get("shares_after")), _exchange_count(witness.get("value"))
+    if registered is None or circulating is None or circulating <= registered:
+        return None
+    try:
+        published = datetime.fromisoformat(str(record.get("published_at")))
+        witnessed = datetime.fromisoformat(str(witness.get("known_at")).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if (known_by is None or published.tzinfo is None or witnessed.tzinfo is None
+            or witnessed <= published or witnessed > known_by
+            or witnessed.astimezone(timezone(timedelta(hours=7))).date() > _as_date(session)):
+        return None
+    gap = (circulating - registered) / registered
+    if gap < EXCHANGE_SHARE_DISAGREEMENT_TOLERANCE:
+        return None
+    return {**witness, "relative_gap": round(gap, 6), "temporally_relevant": True,
+            "used_as_share_count": False,
+            "reason": "VSDC_REGISTERED_COUNT_BELOW_LATER_EXCHANGE_CIRCULATING_COUNT"}
+
+
 def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                                official_events: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
                                exchange_observations: Mapping[str, Mapping[str, Any]] | None = None,
@@ -775,6 +805,13 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                              isin=record["isin"], official_registration_evidence=record,
                              freshness_proof="DATED_REGISTERED_COUNT_NOT_CURRENT_OUTSTANDING_CONTINUITY",
                              **({"exchange_registration_corroboration": corroboration} if corroboration else {}))
+            conflict = _registration_conflict(record, store.exchange_shares.get(t) or {},
+                                              session=session, known_by=known_by)
+            if conflict is not None:
+                result.update(value=None, status="share_count_conflict",
+                              reason=conflict["reason"], registered_observed_value=record["shares_after"],
+                              provider_observed_value=store.metadata.get(t, (None, None))[0],
+                              exchange_share_observation=conflict)
         tickers[t] = result
         authority = str(result["authority"])
         counts[authority] = counts.get(authority, 0) + 1

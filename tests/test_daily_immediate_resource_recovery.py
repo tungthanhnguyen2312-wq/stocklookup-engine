@@ -103,6 +103,9 @@ def test_exact_current_sources_and_preserved_history_reject_tampering(tmp_path):
     target.parent.mkdir(parents=True);target.write_text(json.dumps(spec))
     for path,row in spec['sources'].items():
         active=(root/path).read_bytes().replace(b'\r\n',b'\n')
+        # Standard successors (L1..L9) archive their prior bytes; peel them first.
+        from _capacity_receipt_chain import peel_standard_source
+        active=peel_standard_source(root,path,active)
         if p0_handoff and path in p0_handoff['prior_source_sha256_lf']:
             active=transition._p0_handoff_capacity_prior_bytes(root,path,active)
         if successor and path in successor['prior_source_sha256_lf']:

@@ -20,7 +20,8 @@ from stocklookup_core.evidence.field_identity import stable_id
 from stocklookup_core.evidence.record_subtree_codec import CODEC_VERSION, encode_record
 from stocklookup_core.evidence import dual_reader_transcription as dual
 from stocklookup_core.decision.current_daily_decision_research_product import (
-    ABSENT_OWNER_FOCUS_STATUS, INTEGRATED_PEER_VERDICTS, is_present_research_card, reconcile_card_peer_valuation,
+    ABSENT_OWNER_FOCUS_STATUS, INTEGRATED_PEER_VERDICTS, is_present_research_card, reconcile_card_decision_boundaries, build_setup_visibility,
+    reconcile_card_peer_valuation,
 )
 from owner_research_focus import load_owner_research_focus, owner_focus_tickers
 from stocklookup_core.financial.financial_analysis_product_projection import context_for_ticker, validate_product_context
@@ -398,6 +399,19 @@ def _daily_brief_transition(daily_brief: Mapping[str, Any] | None, ticker: str) 
     return None
 
 
+def _decision_card_boundary_communication(record: Mapping[str, Any]) -> dict[str, Any] | None:
+    from stocklookup_core.decision.current_daily_decision_research_product import (
+        decision_card_boundaries, decision_card_invalidation_text, decision_card_trigger_text,
+    )
+    from stocklookup_core.evidence.iid_record_references import resolve_iid_record
+    boundaries = decision_card_boundaries(resolve_iid_record(record) if isinstance(record, Mapping) else record)
+    if boundaries is None:
+        return None
+    return {"boundary_integrity": boundaries["boundary_integrity"], "retest_boundary": boundaries["retest_boundary"],
+            "trigger_text": decision_card_trigger_text(boundaries), "invalidation_text": decision_card_invalidation_text(boundaries),
+            "is_actionable": False}
+
+
 def _decision_card(ticker: str, record: Mapping[str, Any], daily_brief: Mapping[str, Any] | None,
                    *, source_session: str | None = None) -> dict[str, Any]:
     """A compact presentation of only existing Integrated Decision/brief facts."""
@@ -427,6 +441,9 @@ def _decision_card(ticker: str, record: Mapping[str, Any], daily_brief: Mapping[
         },
         "entry_trigger": copy.deepcopy(delivered.get("trigger")),
         "invalidation": copy.deepcopy(delivered.get("invalidation")),
+        # Communication restatement of the same boundaries (no recomputation): flags a trigger equal
+        # to the invalidation and keeps a fired-and-extended setup visible with its retest reference.
+        "boundary_communication": _decision_card_boundary_communication(record),
         "evidence_quality": {
             "evidence_axis_coherence": copy.deepcopy(delivered.get("evidence_axis_coherence")),
             "missing_evidence_decision_effect": copy.deepcopy(delivered.get("missing_evidence_decision_effect")),
@@ -720,7 +737,7 @@ def _owner_focus_contexts(product: Mapping[str, Any], integrated_overlay: Mappin
         # including an owner-focus name without a Product V2 card).
         if integrated_overlay is not None:
             record = (integrated_overlay.get("records") or {}).get(ticker)
-            rows[-1] = reconcile_card_peer_valuation(rows[-1], record)
+            rows[-1] = reconcile_card_decision_boundaries(reconcile_card_peer_valuation(rows[-1], record), record)
             rows[-1]["integrated_decision_v1"] = copy.deepcopy(record)
     return rows
 
@@ -824,7 +841,7 @@ def build_dashboard_projection(
         # shown for the same ticker on the same page.
         records = integrated_decision.get("records") or {}
         projection["ticker_cards"] = {
-            ticker: reconcile_card_peer_valuation(card, records.get(ticker))
+            ticker: reconcile_card_decision_boundaries(reconcile_card_peer_valuation(card, records.get(ticker)), records.get(ticker))
             for ticker, card in projection["ticker_cards"].items()
         }
         verdicts = sum(((record or {}).get("valuation_context_summary") or {}).get("peer_relative_state") in INTEGRATED_PEER_VERDICTS
@@ -860,6 +877,9 @@ def build_dashboard_projection(
         market_context = brief_market_context(daily_integrated_brief)
         if market_context is not None:
             projection["brief_market_context_v1"] = market_context
+        setup_visibility = build_setup_visibility(records)
+        if setup_visibility is not None:
+            projection["decision_setup_visibility_v1"] = setup_visibility
     _attach_pe_ttm_context(projection, operation, surface="PUBLIC_DASHBOARD")
     from stocklookup_core.valuation.provider_research_valuation import project_surface
     projection = project_surface(projection)
@@ -1197,7 +1217,8 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
             # surface is deliberately additive and versioned on each available card.
             for ticker in list(primary["ticker_research_contexts"]):
                 record = (integrated_overlay["records"] or {}).get(ticker)
-                context = reconcile_card_peer_valuation(primary["ticker_research_contexts"][ticker], record)
+                context = reconcile_card_decision_boundaries(
+                    reconcile_card_peer_valuation(primary["ticker_research_contexts"][ticker], record), record)
                 context["integrated_decision_v1"] = copy.deepcopy(record)
                 primary["ticker_research_contexts"][ticker] = context
         if opportunity_comparison_request is not None:

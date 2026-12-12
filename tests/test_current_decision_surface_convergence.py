@@ -343,7 +343,7 @@ def converged_surfaces(tmp_path):
     integrated = _integrated(tickers, tactical, financial, currency, priority_queue=_priority_queue(tickers))
     snapshot = tmp_path / "runtime" / "screen_snapshot.csv"
     snapshot.parent.mkdir(parents=True)
-    snapshot.write_text("ticker,exchange,date\n" + "\n".join(f"{t},HSX,{SESSION}" for t in tickers) + "\n", encoding="utf-8")
+    snapshot.write_text("ticker,exchange,date,close\n" + "\n".join(f"{t},HSX,{SESSION},25.0" for t in tickers) + "\n", encoding="utf-8")
     result = ccpp.materialize_and_write_current_product_projections(
         root=tmp_path, session=SESSION, operation_dir=tmp_path / "op", registry_inputs=_workspace_inputs(tickers),
         requested_at="t", runtime_root_override=snapshot.parent, integrated_investment_decision_product=integrated,

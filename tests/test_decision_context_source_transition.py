@@ -40,7 +40,10 @@ def test_archive_is_the_exact_base_source_and_binds_live_bytes():
     assert parent_pe["previous_e4_v2_digest"] == direction["active_e4_v2_digest"]
     d3_rights = json.loads((ROOT / "tests/fixtures/d3_provider_rights_source_transition_v1.json").read_bytes())
     assert d3_rights["previous_e4_v2_digest"] == parent_pe["active_e4_v2_digest"]
-    assert d3_rights["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
+    successor = json.loads((ROOT / "tests/fixtures/pe_unblock_provider_ttm_source_transition_v1.json").read_bytes())
+    assert successor["previous_e4_v2_digest"] == d3_rights["active_e4_v2_digest"]
+    from tools.verify_retention_reader_transition import active_thesis_evidence_identity
+    assert active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
     assert spec["previous_e4_v2_digest"] != spec["active_e4_v2_digest"]
 
 

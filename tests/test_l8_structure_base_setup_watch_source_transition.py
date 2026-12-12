@@ -1,0 +1,128 @@
+"""L8 structure base setup watch capacity successor: exact predecessor conservation and source pins."""
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+
+from _capacity_receipt_chain import STANDARD_SUCCESSORS, peel_one, receipt_bytes
+from tools import check_owner_daily_host_preflight as preflight
+
+ROOT = Path(__file__).resolve().parents[1]
+NAME = "l8_structure_base_setup_watch_corrective"
+ARCHIVE = ROOT / "tests/fixtures/l8_structure_base_setup_watch_v1_sources"
+CHANGED = [
+    "stocklookup_core/decision/daily_integrated_decision_brief.py",
+    "stocklookup_core/evidence/record_artifact_loading.py",
+    "tools/verify_retention_reader_transition.py",
+]
+ADDED = [
+    "stocklookup_core/tactical/structure_base_setup_watch.py",
+]
+
+
+def sha(data: bytes) -> str:
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def test_corrective_conserves_predecessor_and_all_bounds():
+    receipt = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())
+    names = list(receipt)
+    index = names.index(NAME)
+    assert names[index + 1:] == list(STANDARD_SUCCESSORS[STANDARD_SUCCESSORS.index(NAME) + 1:])[:len(names) - index - 1]
+    for later in reversed(names[index + 1:]):
+        receipt = peel_one(receipt, later)
+    correction = receipt[NAME]
+    assert correction["predecessor_corrective"] == "l7_valuation_basis_integrity_corrective"
+    assert correction["changed_source_paths"] == CHANGED
+    assert correction["added_source_paths"] == ADDED
+    prior = peel_one(receipt, NAME)
+    before = (ARCHIVE / "owner_daily_capacity_qualification.json.txt").read_bytes().replace(b"\r\n", b"\n")
+    assert receipt_bytes(prior) == before
+    for name, digest in correction["prior_source_sha256_lf"].items():
+        assert sha((ARCHIVE / (name.replace("/", "__") + ".txt")).read_bytes()) == digest
+        assert prior["source_sha256"][name] == digest
+    for name, digest in {**correction["active_source_sha256_lf"], **correction["added_source_sha256_lf"]}.items():
+        assert receipt["source_sha256"][name] == digest
+    assert correction["new_capacity_measurement"] is correction["whole_daily_requalification"] is False
+    assert correction["release_authority"] == "NOT_GRANTED"
+    for key in ("iid_max_bytes", "qualified_iid", "measurement_basis"):
+        assert prior[key] == receipt[key]
+
+
+def test_live_sources_match_active_and_added_pins_when_last():
+    receipt = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())
+    if list(receipt)[-1] != NAME:
+        return
+    pins = {**receipt[NAME]["active_source_sha256_lf"], **receipt[NAME]["added_source_sha256_lf"]}
+    for name, digest in pins.items():
+        assert sha((ROOT / name).read_bytes()) == digest
+    assert preflight.capacity_qualification(ROOT)["source_matches"] is True
+
+
+
+def test_e4_transition_proves_exact_prior_sources_and_rejects_receipt_reuse():
+    import subprocess
+    from tools import qualify_e4_infrastructure as e4
+    from tools import verify_retention_reader_transition as transition
+    spec = transition._l8_structure_setup_spec(ROOT)
+    for name, row in spec["sources"].items():
+        archived = (ROOT / row["archive"]).read_bytes().replace(b"\r\n", b"\n")
+        base = subprocess.check_output(["git", "show", spec["base_commit"] + ":" + name], cwd=ROOT).replace(b"\r\n", b"\n")
+        assert archived == base
+        assert sha(base) == row["prior_sha256_lf"]
+        assert sha((ROOT / name).read_bytes()) == row["active_sha256_lf"]
+        assert transition._l8_structure_setup_prior_bytes(ROOT, name, (ROOT / name).read_bytes().replace(b"\r\n", b"\n")) == archived
+    current = e4.source_identity(ROOT, version="v2")
+    assert transition.active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == current["code_digest"] == spec["active_e4_v2_digest"]
+    assert current["code_digest"] != spec["previous_e4_v2_digest"]
+    previous = {**current, "code_digest": spec["previous_e4_v2_digest"], "input_digest": "fixed"}
+    current = {**current, "input_digest": "fixed"}
+    assert not e4.candidate_reuse_eligible(previous, current, input_digest="fixed")
+    assert not e4.candidate_reuse_eligible(current, previous, input_digest="fixed")
+    assert e4.candidate_reuse_eligible(current, current, input_digest="fixed")
+
+
+def test_l8_keeps_actual_runtime_feedback_verifier_and_projection_digests():
+    import subprocess
+    import prospective_feedback_streaming as feedback
+    from stocklookup_core.evidence import source_verifier
+    from tools import qualify_e4_infrastructure as e4
+    from tools import verify_retention_reader_transition as transition
+    spec = transition._l8_structure_setup_spec(ROOT)
+    def prior(name):
+        return subprocess.check_output(["git", "show", spec["base_commit"] + ":" + name], cwd=ROOT).replace(b"\r\n", b"\n")
+    assert feedback.code_digest() == e4.source_identity(ROOT, version="v1")["code_digest"] == spec["unchanged_e4_v1_digest"]
+    verifier = hashlib.sha256()
+    for name in source_verifier.verification_units():
+        verifier.update(hashlib.sha256(prior(name.replace(".", "/") + ".py")).digest())
+    assert feedback._verification_code_digest() == verifier.hexdigest()
+    projection = hashlib.sha256()
+    for name in ("prospective_decision_outcome_feedback", "integrated_decision_prospective_feedback", "prospective_feedback_streaming"):
+        projection.update(hashlib.sha256(prior(name + ".py")).digest())
+    assert feedback._projection_code_digest() == projection.hexdigest()
+
+
+@pytest.mark.parametrize("tamper", ["scope", "base", "prior", "active", "archive", "previous_digest", "active_digest", "v1_digest", "live_brief"])
+def test_l8_exact_e4_transition_rejects_tampering(tmp_path, tamper):
+    from test_thesis_evidence_source_transition import _copy_domain
+    from tools import verify_retention_reader_transition as transition
+    _copy_domain(tmp_path)
+    path = tmp_path / transition.L8_STRUCTURE_SETUP_MANIFEST
+    spec = json.loads(path.read_bytes())
+    assert transition.active_thesis_evidence_identity(tmp_path)["active_e4_v2_digest"] == spec["active_e4_v2_digest"]
+    name = transition.L8_STRUCTURE_SETUP_SOURCES[0]
+    row = spec["sources"][name]
+    if tamper == "scope": spec["scope"] = "EXPANDED"
+    elif tamper == "base": spec["base_commit"] = "0" * 40
+    elif tamper == "prior": row["prior_sha256_lf"] = "0" * 64
+    elif tamper == "active": row["active_sha256_lf"] = "0" * 64
+    elif tamper == "archive": (tmp_path / row["archive"]).write_bytes(b"tampered")
+    elif tamper == "previous_digest": spec["previous_e4_v2_digest"] = "0" * 64
+    elif tamper == "active_digest": spec["active_e4_v2_digest"] = "0" * 64
+    elif tamper == "v1_digest": spec["unchanged_e4_v1_digest"] = "0" * 64
+    else: (tmp_path / name).write_bytes((tmp_path / name).read_bytes() + b"# tampered\n")
+    path.write_text(json.dumps(spec), encoding="utf-8")
+    # The existing capacity-source peel may detect a shared archive mutation first.
+    with pytest.raises((ValueError, AssertionError)):
+        transition.active_thesis_evidence_identity(tmp_path)

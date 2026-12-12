@@ -178,7 +178,15 @@ RULE_DEFINITIONS = {
         "not meeting the stricter breakout-confirmation bar of R2)."
     ),
     "R4_DISTRIBUTION_RISK": (
-        "Price still above the 20-day moving average but 20-day momentum has turned negative."
+        "Price still above the 20-day moving average, 20-day momentum negative, AND same-session "
+        "price-volume distribution evidence: today's return not positive together with today's "
+        "provider-relative volume above the cohort median (the PRICE_VOLUME_DISTRIBUTION_RISK "
+        "setup-tag rule). Negative 20-day momentum alone is not distribution evidence."
+    ),
+    "R4B_ABOVE_MA20_MOMENTUM_NEGATIVE_NO_DISTRIBUTION_EVIDENCE": (
+        "Price above the 20-day moving average with 20-day momentum still negative, but without "
+        "same-session price-volume distribution evidence (for example an up-close reclaiming the "
+        "20-day moving average from below) -- reported as neutral, not as distribution risk."
     ),
     "R5_BREAKDOWN_RISK": (
         "Price at or below the 20-day moving average, 20-day momentum in the bottom same-session "
@@ -301,7 +309,13 @@ def _entry_state_rule(
             return "R2_BREAKOUT_READY_CONFIRMED", "BREAKOUT_READY"
         return "R3_UPTREND_CONFIRMED_DEFAULT", "UPTREND_CONFIRMED"
     if above_ma20 and not momentum_positive:
-        return "R4_DISTRIBUTION_RISK", "DISTRIBUTION_RISK"
+        # Distribution needs actual distribution evidence (a non-positive close on above-median
+        # relative volume -- the same predicate as the PRICE_VOLUME_DISTRIBUTION_RISK setup tag),
+        # never negative 20-day momentum alone: the first close back above MA20 after a decline
+        # always carries negative trailing momentum and must not read as distribution.
+        if today_positive is False and elevated_volume is True:
+            return "R4_DISTRIBUTION_RISK", "DISTRIBUTION_RISK"
+        return "R4B_ABOVE_MA20_MOMENTUM_NEGATIVE_NO_DISTRIBUTION_EVIDENCE", "SIDEWAYS_NEUTRAL"
     if (not above_ma20) and momentum_positive:
         # Tightened 2026-08-23 closeout: a bare momentum-sign flip is not enough on its own: at
         # least one independent confirming signal (market-relative momentum, sector-relative

@@ -55,6 +55,7 @@ VALUATION_USABLE = "RESEARCH_USABLE"
 NOT_APPLICABLE_ENTITY_CLASS = "NOT_APPLICABLE_ENTITY_CLASS"
 INSUFFICIENT_HISTORY = "INSUFFICIENT_HISTORY"
 INFORMATIONAL_WARNING_CODES = frozenset({"NON_RECURRING_RESEARCH_LEAD"})
+EARNINGS_QUALITY_PREFIX = "EARNINGS_QUALITY:"
 ALLOWED_OPS = frozenset({">", ">=", "<", "<=", "=="})
 
 VALUATION_COLUMNS: tuple[str, ...] = (
@@ -118,6 +119,9 @@ def _validate_criterion(raw: Any, *, preset_id: str, idx: int) -> dict[str, Any]
     req_pos = raw.get("require_positive", False)
     if not isinstance(req_pos, bool):
         raise ValueError(f"VOWNER_SCREEN_PRESET_POSITIVE_FLAG_INVALID:{preset_id}:{metric}")
+    allow_eq = raw.get("allow_earnings_quality_observe_only", False)
+    if not isinstance(allow_eq, bool) or (allow_eq and not is_valuation):
+        raise ValueError(f"VOWNER_SCREEN_PRESET_EQ_FLAG_INVALID:{preset_id}:{metric}")
     return {
         "metric": metric,
         "op": op,
@@ -125,6 +129,9 @@ def _validate_criterion(raw: Any, *, preset_id: str, idx: int) -> dict[str, Any]
         # Valuation columns ALWAYS require screen_eligible=True (observe-only never passes).
         "require_screen_eligible": True if is_valuation else bool(req_elig or False),
         "require_positive": req_pos,
+        # L7: a value-trap review preset may still read a value that is observe-only ONLY because of
+        # the L1 earnings-quality gate (EARNINGS_QUALITY:*), so flagged names stay on the review list.
+        "allow_earnings_quality_observe_only": allow_eq,
     }
 
 
@@ -522,8 +529,15 @@ def _evaluate_metric_criterion(row: Mapping[str, Any], criterion: Mapping[str, A
                 "outcome": OUTCOME_INSUFFICIENT_DATA,
                 "reason": ",".join(cell.get("screen_ineligible_reasons") or ()) or str(status or "MISSING_VALUE"),
             }
-        # Observe-only (not screen_eligible) values NEVER pass and are never treated as 0.
-        if cell.get("screen_eligible") is not True:
+        # Observe-only (not screen_eligible) values NEVER pass and are never treated as 0, except
+        # values gated only by EARNINGS_QUALITY:* in a preset that explicitly opts in (trap review).
+        eq_only = bool(
+            criterion.get("allow_earnings_quality_observe_only")
+            and cell.get("status") == VALUATION_USABLE
+            and cell.get("screen_ineligible_reasons")
+            and all(str(r).startswith(EARNINGS_QUALITY_PREFIX) for r in cell.get("screen_ineligible_reasons") or ())
+        )
+        if cell.get("screen_eligible") is not True and not eq_only:
             reasons = ",".join(cell.get("screen_ineligible_reasons") or ()) or "NOT_SCREEN_ELIGIBLE"
             return {
                 "metric": metric,

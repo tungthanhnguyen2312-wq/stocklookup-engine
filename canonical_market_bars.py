@@ -7,6 +7,7 @@ import calendar as civil_calendar
 from typing import Mapping, Sequence
 
 import prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_market_snapshot_contract as snapshot_contract
 import stocklookup_core.evidence.market_only_pit_eligibility as pit
 import session_bar_integrity as integrity
 
@@ -140,7 +141,7 @@ def derive(rows: Sequence[Mapping], *, ticker: str, timeframe: str, period_sessi
     cal_known_ok=not cal_known or market._utc(cal_known,"calendar_known") <= cutoff
     covered=bool(sessions and cal_start <= start <= end <= cal_end and cal_known_ok and cal.get("artifact_identity"))
     if cal.get("contract_version") == "governed_calendar_evidence_at_cutoff/v1":
-        identity = market.content_identity(cal, kind="governed_calendar_evidence_at_cutoff")
+        identity = snapshot_contract.repeated_content_identity(calendar_evidence, kind="governed_calendar_evidence_at_cutoff")
         if any(cal.get(k) != v for k, v in identity.items()): raise ValueError("CALENDAR_PROJECTION_IDENTITY_INVALID")
         covered = (market._utc(cal["knowledge_cutoff"], "calendar_cutoff") <= cutoff and
             any(p["start"] <= start <= end <= p["end"] for p in cal["segments"]) and

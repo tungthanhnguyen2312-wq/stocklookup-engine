@@ -1,0 +1,1857 @@
+"""Local/private Owner Dashboard surface materializer (PHASE1B_PRIVATE_DASHBOARD_20261205).
+
+Refreshes a local-only, session-exact private Dashboard directory after every Owner Daily
+(including default CORE_AI) so the Owner can answer without AI:
+1. What state is the market in today (regime, breadth, flows, leading sectors)?
+2. What changed for each ticker held (price/technical, filings/fundamentals, corporate
+   events, local/private relative valuation & own-history status)?
+
+Reuses existing artifacts and engines:
+- ``canonical_dashboard_runtime_release.materialize_release_ready_runtime`` (injected by the caller)
+- ``dashboard-runtime`` artifacts (``screen_snapshot.csv``, ``market_breadth.csv``,
+  ``dashboard_home_summary.json``, ``screener_master_projection.json``,
+  ``current_decision_cockpit.json``, ``investment_decision_workspace.json``,
+  ``macro_snapshot.json``)
+- ``stocklookup_core.decision.workspace_public_read_model`` (thin-card & shard contract,
+  streamed via ``ObjectStream`` so the 300 MB workspace monolith is never held in RAM)
+- ``stocklookup_core.valuation.provider_research_valuation.project_surface(..., "LOCAL")``
+- ``stocklookup_core.portfolio.private_portfolio_context``
+- The existing ``market-dashboard`` static web app (read-only copy; never mutates the
+  Dashboard git checkout, never runs git, never publishes to network).
+
+No new analytics engine, no second Dashboard, never loads the 2.5 GiB IID monolith.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any, Callable, Mapping, Sequence
+
+from stocklookup_core.acquisition.artifact_io import atomic_copy_file, atomic_write_file
+from stocklookup_core.decision import workspace_public_read_model as wprm
+from stocklookup_core.evidence.artifact_stream import ObjectStream
+from stocklookup_core.valuation.provider_research_valuation import (
+    load_rights,
+    project_surface,
+)
+
+CONTRACT_VERSION = "private_owner_surface_brief/v1"
+SCHEMA_VERSION = "1.0.0"
+PUBLICATION_SURFACE = "LOCAL"
+DISTRIBUTION_BOUNDARY = "LOCAL_PRIVATE_ONLY_NO_GIT_NO_PUBLIC_PUBLISH"
+DISABLE_ENV = "STOCKLOOKUP_PRIVATE_OWNER_SURFACE"
+OUTPUT_ROOT_ENV = "STOCK_LOOKUP_PRIVATE_SURFACE_ROOT"
+
+VN_TZ = timezone(timedelta(hours=7))
+SESSION_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+ASSET_VERSION_ATTR_RE = re.compile(
+    r'(?P<prefix>\b(?:src|href)=["\'])(?P<url>[^"\']+)(?P<quote>["\'])', re.I
+)
+
+# Static top-level app files to mirror read-only from market-dashboard (skipping historical
+# per-day report/playbook HTML pages and any git/test/publisher files).
+_SKIP_HTML_PREFIXES = ("report-", "playbook-", "vn_", "vnindex_", "test_")
+_STATIC_ROOT_SUFFIXES = (".html", ".css", ".js")
+_SKIP_STATIC_ROOT_FILES = frozenset({
+    "publish_dashboard.py",
+    "tailwind.config.js",
+    "verify_candlestick_release_binding.cjs",
+})
+
+# Core valuation metrics projected for local/private held-ticker cards (granted via LOCAL rights).
+_VALUATION_METRIC_KEYS = (
+    "P/E_TTM",
+    "P/E_REPORTED_PERIOD",
+    "P/E_TOTAL_INCLUDING_NCI",
+    "P/B",
+    "P/B_OFFICIAL_RESEARCH",
+    "P/B_CURRENT_RESEARCH",
+    "P/S_TTM",
+    "EV/EBITDA",
+    "EV/EBITDA_CALC_READY",
+    "EV/Sales",
+    "EPS_TTM_PROXY_CURRENT_SHARES",
+    "EPS_TTM_WEIGHTED_AVG",
+    "BVPS",
+    "ROE_TTM",
+    "ROA_TTM",
+    "earnings_yield_TTM",
+    "market_cap",
+)
+
+_VALUATION_SUMMARY_FIELDS = (
+    "status",
+    "value",
+    "tier",
+    "provider",
+    "source",
+    "reporting_period",
+    "period_end",
+    "period_semantics",
+    "statement_scope",
+    "share_basis",
+    "share_basis_label",
+    "calculation_basis",
+    "method",
+    "display_label",
+    "attribution",
+    "distribution_surface",
+    "distribution_status",
+    "distribution_reason",
+    "labels",
+    "reason_codes",
+    "blocker_reason_codes",
+    "limitations",
+)
+
+_PRIVATE_PANEL_MARKER = "<!-- PHASE1B_PRIVATE_OWNER_SURFACE_MOUNT -->"
+
+_PRIVATE_PANEL_SECTION_HTML = (
+    f"\n        {_PRIVATE_PANEL_MARKER}\n"
+    '        <section class="card mb-4" id="private-owner-holdings-section" aria-labelledby="private-owner-holdings-heading" hidden>\n'
+    '          <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">\n'
+    '            <h2 class="h5 mb-0" id="private-owner-holdings-heading">Danh mục nắm giữ &amp; Thay đổi phiên hôm nay (LOCAL)</h2>\n'
+    '            <span id="private-owner-session-badge" class="badge-soft bs-blue">Đang kiểm tra phiên…</span>\n'
+    '          </div>\n'
+    '          <div class="card-body" id="private-owner-holdings-body">Đang tải dữ liệu nghiên cứu riêng…</div>\n'
+    '        </section>\n'
+)
+
+_PRIVATE_PANEL_SCRIPTS_HTML = (
+    f"  {_PRIVATE_PANEL_MARKER}\n"
+    '  <script src="data/private_owner_brief.js" defer></script>\n'
+    '  <script src="assets/js/private-owner-holdings.js" defer></script>\n'
+)
+
+_PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_PRIVATE_DASHBOARD_20261205).
+ * Renders ONLY when build_info.publication_surface === "LOCAL". Never runs on PUBLIC Pages.
+ * Displays exact session stamp (and loud stale/mismatch warning on divergence), Question 1
+ * session delta strip, and Question 2 per-ticker daily changes (confirmed holdings vs
+ * unresolved positions vs owner_focus strictly separated). Missing values are never 0.
+ */
+(function () {
+  "use strict";
+
+  function esc(value) {
+    return String(value == null ? "" : value).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function isLocalSurface() {
+    if (window.VSSessionCoherence && typeof window.VSSessionCoherence.isLocalSurface === "function") {
+      return window.VSSessionCoherence.isLocalSurface();
+    }
+    var info = window.BUILD_INFO || window.STOCK_LOOKUP_BUILD_INFO;
+    return Boolean(info && String(info.publication_surface || "").trim().toUpperCase() === "LOCAL");
+  }
+
+  function fmtNum(val, digits) {
+    if (typeof val !== "number" || !Number.isFinite(val)) return "Chưa có dữ liệu";
+    return val.toFixed(digits == null ? 2 : digits);
+  }
+
+  function fmtPctFraction(val) {
+    if (typeof val !== "number" || !Number.isFinite(val)) return "Chưa có dữ liệu";
+    var pct = val * 100;
+    return (pct > 0 ? "+" : "") + pct.toFixed(2) + "%";
+  }
+
+  function fmtMarketCap(val) {
+    if (typeof val !== "number" || !Number.isFinite(val)) return "—";
+    if (Math.abs(val) >= 1e12) return (val / 1e12).toFixed(2) + " nghìn tỷ";
+    if (Math.abs(val) >= 1e9) return (val / 1e9).toFixed(1) + " tỷ";
+    return val.toLocaleString("vi-VN");
+  }
+
+  function renderValuationSummary(vh) {
+    if (!vh || typeof vh !== "object") return "Chưa có dữ liệu";
+    var m = vh.methods || {};
+    var parts = [];
+    if (m["P/E_TTM"] && typeof m["P/E_TTM"].value === "number") {
+      parts.push("P/E TTM: <b>" + fmtNum(m["P/E_TTM"].value, 2) + "x</b>" + (m["P/E_TTM"].reporting_period ? " (" + esc(m["P/E_TTM"].reporting_period) + ")" : ""));
+    }
+    var pb = (m["P/B_OFFICIAL_RESEARCH"] && typeof m["P/B_OFFICIAL_RESEARCH"].value === "number") ? m["P/B_OFFICIAL_RESEARCH"]
+      : (m["P/B_CURRENT_RESEARCH"] && typeof m["P/B_CURRENT_RESEARCH"].value === "number") ? m["P/B_CURRENT_RESEARCH"]
+      : (m["P/B"] && typeof m["P/B"].value === "number") ? m["P/B"] : null;
+    if (pb) parts.push("P/B: <b>" + fmtNum(pb.value, 2) + "x</b>");
+    if (m["ROE_TTM"] && typeof m["ROE_TTM"].value === "number") parts.push("ROE: <b>" + fmtPctFraction(m["ROE_TTM"].value) + "</b>");
+    if (m["EPS_TTM_PROXY_CURRENT_SHARES"] && typeof m["EPS_TTM_PROXY_CURRENT_SHARES"].value === "number") {
+      parts.push("EPS TTM: " + Math.round(m["EPS_TTM_PROXY_CURRENT_SHARES"].value).toLocaleString("vi-VN"));
+    }
+    if (m["BVPS"] && typeof m["BVPS"].value === "number") {
+      parts.push("BVPS: " + Math.round(m["BVPS"].value).toLocaleString("vi-VN"));
+    }
+    if (m["market_cap"] && typeof m["market_cap"].value === "number") {
+      parts.push("Vốn hóa: " + fmtMarketCap(m["market_cap"].value));
+    }
+    var ownState = vh.own_history_state || "UNAVAILABLE";
+    var ownReasons = Array.isArray(vh.own_history_reason_codes) && vh.own_history_reason_codes.length
+      ? " (" + esc(vh.own_history_reason_codes.slice(0, 2).join(", ")) + ")" : "";
+    var head = parts.length ? parts.join(" · ") : '<span class="cockpit-note">Chưa có bội số định giá khả dụng</span>';
+    return head + '<div class="cockpit-note mt-1">So với lịch sử riêng: <code>' + esc(ownState) + "</code>" + ownReasons + "</div>";
+  }
+
+  function renderTickerRows(records) {
+    if (!Array.isArray(records) || !records.length) {
+      return '<p class="cockpit-note mb-0">Không có mã nào trong nhóm này.</p>';
+    }
+    var rows = records.map(function (rec) {
+      var pt = rec.price_and_technical || {};
+      var ff = rec.filings_and_fundamentals || {};
+      var ce = rec.corporate_events || {};
+      var vh = rec.valuation_and_own_history || {};
+      var pos = rec.position_context;
+      var transitionText = pt.posture_transition
+        ? esc(pt.previous_posture || "—") + " &rarr; <b>" + esc(pt.research_action_posture || "—") + "</b> (" + esc(pt.posture_transition) + ")"
+        : "<b>" + esc(pt.research_action_posture || "Chưa có dữ liệu") + "</b>";
+      var peMethods = Object.keys(ff.pe_ttm_basis_methods || {}).map(function (k) {
+        var b = ff.pe_ttm_basis_methods[k] || {};
+        return esc(k) + ": " + (typeof b.pe_ttm === "number" ? fmtNum(b.pe_ttm, 2) + "x" : "—") + (b.earnings_window_end ? " [" + esc(b.earnings_window_end) + "]" : "");
+      });
+      var filingsHtml = "Trạng thái: <code>" + esc(ff.fundamental_state || "UNAVAILABLE") + "</code>"
+        + (ff.authority_tier ? " · Nguồn: <code>" + esc(ff.authority_tier) + "</code>" : "")
+        + (peMethods.length ? '<div class="cockpit-note mt-1">' + peMethods.join("<br>") + "</div>" : "");
+      var eventsHtml = "<code>" + esc(ce.status || "UNAVAILABLE") + "</code>"
+        + " · Xác nhận: " + esc(ce.confirmed_count == null ? "—" : ce.confirmed_count)
+        + " · Chờ: " + esc(ce.planned_or_pending_count == null ? "—" : ce.planned_or_pending_count)
+        + (Array.isArray(ce.event_identities) && ce.event_identities.length ? " · Sự kiện HOSE: " + ce.event_identities.length : "")
+        + (Array.isArray(ce.what_changed) && ce.what_changed.length ? '<div class="cockpit-note mt-1">' + esc(ce.what_changed.join("; ")) + "</div>" : "");
+      var posNote = pos && pos.quantity != null ? '<div class="cockpit-note">SL: ' + esc(pos.quantity) + "</div>" : "";
+      return "<tr>"
+        + '<td><a class="fw-bold font-monospace" href="investment-workspace.html?ticker=' + encodeURIComponent(rec.ticker) + '&view=dossier">' + esc(rec.ticker) + "</a>"
+        + '<div class="cockpit-note">' + esc(rec.sector || rec.exchange || "") + "</div>" + posNote + "</td>"
+        + "<td><b>" + fmtNum(pt.close, 2) + "</b> (" + fmtPctFraction(pt.change_pct) + ")"
+        + '<div class="cockpit-note">' + esc(pt.tactical_entry_state || "—") + " · " + esc(pt.breakout_state || "—") + "</div>"
+        + '<div class="cockpit-note">' + transitionText + "</div></td>"
+        + "<td>" + filingsHtml + "</td>"
+        + "<td>" + eventsHtml + "</td>"
+        + "<td>" + renderValuationSummary(vh) + "</td>"
+        + "</tr>";
+    }).join("");
+    return '<div class="table-responsive"><table class="cockpit-table table-sm mb-0">'
+      + "<thead><tr><th>Mã</th><th>Giá &amp; Kỹ thuật / Chuyển trạng thái</th><th>BCTC &amp; Cơ bản</th><th>Sự kiện doanh nghiệp</th><th>Định giá (LOCAL) &amp; Lịch sử</th></tr></thead>"
+      + "<tbody>" + rows + "</tbody></table></div>";
+  }
+
+  function renderBrief(brief) {
+    var section = document.getElementById("private-owner-holdings-section");
+    var body = document.getElementById("private-owner-holdings-body");
+    var badge = document.getElementById("private-owner-session-badge");
+    if (!section || !body) return;
+    section.hidden = false;
+
+    var buildInfo = window.BUILD_INFO || window.STOCK_LOOKUP_BUILD_INFO || {};
+    var releaseSession = buildInfo.market_session || null;
+    var briefSession = brief && brief.session ? brief.session : null;
+    var mismatch = Boolean(!briefSession || !releaseSession || briefSession !== releaseSession);
+
+    if (badge) {
+      badge.textContent = mismatch
+        ? "CẢNH BÁO LỆCH PHIÊN: brief=" + (briefSession || "?") + " ≠ build=" + (releaseSession || "?")
+        : "Phiên " + briefSession + " · LOCAL (Nghiên cứu riêng)";
+      badge.className = mismatch ? "badge-soft bs-red" : "badge-soft bs-green";
+    }
+
+    var q1 = (brief && brief.question_1_market_state) || {};
+    var q2 = (brief && brief.question_2_holdings) || {};
+    var rights = (brief && brief.data_rights) || {};
+    var regime = q1.regime || {};
+    var bm = q1.benchmark_index || {};
+    var breadth = (q1.breadth && q1.breadth.session_breadth) || {};
+    var delta = (q1.breadth && q1.breadth.delta_vs_previous_session) || {};
+    var flows = q1.flows_and_liquidity || {};
+    var tp = flows.universe_turnover_proxy || {};
+    var sectors = q1.sectors || {};
+    var leadingNames = (sectors.leading || []).map(function (s) { return esc(s.label); }).join(", ") || "Chưa có nhóm dẫn dắt rõ";
+
+    var alertHtml = mismatch
+      ? '<div class="vs-alert vs-alert-warning mb-3"><b>Cảnh báo phiên dữ liệu không khớp!</b> Bản tóm tắt riêng mang phiên <code>' + esc(briefSession || "MISSING") + '</code> nhưng bản dựng Dashboard mang phiên <code>' + esc(releaseSession || "MISSING") + "</code>. Không coi đây là dữ liệu cùng phiên.</div>"
+      : "";
+
+    var marketStrip = '<div class="cockpit-grid mb-3">'
+      + '<div class="cockpit-card"><div class="cockpit-note">1. Chế độ &amp; VN-Index</div><div><b>' + esc(regime.market_state || "Chưa xác định") + "</b></div>"
+      + '<div class="cockpit-note">VN-Index: ' + fmtNum(bm.close, 2) + " (" + (typeof bm.change_percent === "number" ? (bm.change_percent > 0 ? "+" : "") + fmtNum(bm.change_percent, 2) + "%" : "—") + ")</div></div>"
+      + '<div class="cockpit-card"><div class="cockpit-note">Độ rộng &amp; So với ' + esc(q1.previous_qualified_session || "phiên trước") + "</div>"
+      + "<div>Tăng <b>" + esc(breadth.up == null ? "—" : breadth.up) + "</b> · Đứng " + esc(breadth.flat == null ? "—" : breadth.flat) + " · Giảm <b>" + esc(breadth.down == null ? "—" : breadth.down) + "</b></div>"
+      + '<div class="cockpit-note">Delta tỷ lệ tăng: ' + (typeof delta.advance_ratio_delta_percentage_points === "number" ? (delta.advance_ratio_delta_percentage_points > 0 ? "+" : "") + delta.advance_ratio_delta_percentage_points.toFixed(2) + " đpt (" + esc(delta.advance_ratio_direction || "") + ")" : "Chưa có") + "</div></div>"
+      + '<div class="cockpit-card"><div class="cockpit-note">Dòng tiền &amp; Thanh khoản tham khảo</div>'
+      + "<div>Khối ngoại: <code>" + esc(flows.foreign_flow_status || "UNAVAILABLE") + "</code></div>"
+      + '<div class="cockpit-note">Proxy GTGD (không chính thức): ' + esc(tp.covered_ticker_count == null ? "—" : tp.covered_ticker_count) + " mã</div></div>"
+      + '<div class="cockpit-card"><div class="cockpit-note">Nhóm ngành dẫn dắt</div><div>' + leadingNames + "</div></div>"
+      + "</div>";
+
+    var holdingsBlock = "";
+    if (q2.portfolio_status === "READY" || q2.portfolio_status === "EXPLICIT_TICKER_OVERRIDE") {
+      holdingsBlock += '<h3 class="h6 mb-2">Vị thế nắm giữ xác nhận (' + esc(q2.confirmed_count) + ' mã · ' + esc(q2.portfolio_status) + ")</h3>"
+        + renderTickerRows(q2.confirmed_holdings);
+    } else {
+      holdingsBlock += '<div class="vs-alert vs-alert-warning mb-3"><b>Chưa nạp sổ danh mục riêng (<code>' + esc(q2.portfolio_status || "PRIVATE_PORTFOLIO_NOT_SUPPLIED") + '</code>)</b> — Không suy diễn danh sách theo dõi thành vị thế nắm giữ.</div>';
+    }
+
+    if (Array.isArray(q2.unresolved_holdings) && q2.unresolved_holdings.length) {
+      holdingsBlock += '<div class="mt-3"><h3 class="h6 mb-1">Vị thế chưa đối soát (chỉ xem xét, không suy diễn hành động)</h3><ul class="cockpit-list">'
+        + q2.unresolved_holdings.map(function (u) { return "<li><b>" + esc(u.ticker) + "</b> — " + esc(u.note) + "</li>"; }).join("")
+        + "</ul></div>";
+    }
+
+    var focus = q2.owner_focus_scope || {};
+    if (Array.isArray(focus.records) && focus.records.length) {
+      holdingsBlock += '<details class="mt-3"' + (q2.confirmed_count ? "" : " open") + '>'
+        + '<summary class="fw-semibold" style="cursor:pointer">Phạm vi theo dõi Owner Focus (' + esc(focus.count) + ' mã — KHÔNG phải vị thế nắm giữ)</summary>'
+        + '<div class="mt-2">' + renderTickerRows(focus.records) + "</div></details>";
+    }
+
+    var attrNote = Array.isArray(rights.attributions_present) && rights.attributions_present.length
+      ? " · Nguồn định giá nghiên cứu: " + esc(rights.attributions_present.join("; ")) : "";
+    var footerNote = '<div class="cockpit-note mt-3"><span class="badge-soft bs-amber">Nghiên cứu — không phải số liệu chính thức</span> '
+      + "Bề mặt LOCAL chỉ lưu trên máy cá nhân, không đẩy lên Git/GitHub Pages; không phải lệnh giao dịch." + attrNote + "</div>";
+
+    body.innerHTML = alertHtml + marketStrip + holdingsBlock + footerNote;
+  }
+
+  function boot() {
+    if (!isLocalSurface()) return;
+    fetch("data/private_owner_brief.json", { cache: "no-store" })
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP_" + res.status);
+        return res.json();
+      })
+      .then(renderBrief)
+      .catch(function () {
+        if (window.PRIVATE_OWNER_BRIEF) {
+          renderBrief(window.PRIVATE_OWNER_BRIEF);
+        }
+      });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+"""
+
+
+def _mount_private_holdings_panel_in_local_dashboard(output_dir: Path) -> bool:
+    """Progressively mount the LOCAL-only Question 2 panel into output_dir/dashboard.html.
+
+    Never touches the read-only market-dashboard git checkout (web_dir). Idempotent.
+    """
+    js_target = output_dir / "assets" / "js" / "private-owner-holdings.js"
+    _write_if_changed(js_target, _PRIVATE_OWNER_HOLDINGS_JS)
+
+    dashboard_html = output_dir / "dashboard.html"
+    if not dashboard_html.is_file():
+        return False
+    original = dashboard_html.read_text(encoding="utf-8")
+    if _PRIVATE_PANEL_MARKER in original:
+        return False
+    updated = original
+    # Insert right after the opening hero/pulse section (or right after <main ...>) so Question 1 + 2 are immediately visible.
+    anchor = '<section class="card mb-4" aria-labelledby="home-market-close-heading">'
+    if anchor in updated:
+        updated = updated.replace(anchor, _PRIVATE_PANEL_SECTION_HTML + "        " + anchor, 1)
+    elif "</main>" in updated:
+        updated = updated.replace("</main>", _PRIVATE_PANEL_SECTION_HTML + "      </main>", 1)
+    else:
+        return False
+    if "</body>" in updated:
+        updated = updated.replace("</body>", _PRIVATE_PANEL_SCRIPTS_HTML + "</body>", 1)
+    else:
+        updated += _PRIVATE_PANEL_SCRIPTS_HTML
+    dashboard_html.write_text(updated, encoding="utf-8", newline="\n")
+    return True
+
+
+class PrivateOwnerSurfaceError(RuntimeError):
+    """Fail-closed error inside private surface materialization (caught fail-soft by Daily)."""
+
+
+def _canonical_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+
+
+def _sha256_bytes(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _write_if_changed(path: Path, content: str | bytes) -> bool:
+    raw = content.encode("utf-8") if isinstance(content, str) else content
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if path.is_file() and path.read_bytes() == raw:
+        return False
+    atomic_write_file(path, raw)
+    return True
+
+
+def _load_json(path: Path) -> dict[str, Any] | None:
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def default_private_surface_root(
+    *, runtime_root: Path | None = None, profile: Mapping[str, Any] | None = None,
+) -> Path:
+    """Resolve the local-only output root outside Git (never inside market-dashboard).
+
+    ``profile`` is the qualified workspace profile resolved by the composition root
+    (``runtime_paths.workspace_profile()``); this core module never imports runtime paths.
+    """
+    configured = os.environ.get(OUTPUT_ROOT_ENV, "").strip()
+    if configured:
+        return Path(configured).expanduser().resolve()
+    if profile:
+        destination = profile["paths"]["logs"].parent / "private-dashboard"
+        if destination.is_symlink() or destination.is_junction():
+            raise PrivateOwnerSurfaceError("PRIVATE_OWNER_SURFACE_ROOT_REDIRECTED")
+        return destination
+    if runtime_root is not None:
+        return Path(runtime_root).resolve().parent / "private-dashboard"
+    user_profile = os.environ.get("USERPROFILE")
+    base = Path(user_profile) if user_profile else Path.home()
+    return base / ".stocklookup" / "private-dashboard"
+
+
+def _read_workspace_header(path: Path) -> dict[str, Any]:
+    header: dict[str, Any] = {}
+    with path.open(encoding="utf-8-sig") as handle:
+        parser = ObjectStream(handle, sorted_required=False)
+        for key in parser.members():
+            if key in {"cards", "records"} and parser.peek() == "{":
+                for _ticker in parser.members():
+                    parser.value()
+            else:
+                header[key] = parser.value()
+        if parser.peek():
+            raise PrivateOwnerSurfaceError("WORKSPACE_TRAILING_JSON")
+    return header
+
+
+def _check_runtime_exact_session(
+    runtime_root: Path, session: str, resolve_release_session: Callable[..., Any],
+) -> tuple[bool, list[str]]:
+    """Verify whether dashboard-runtime already serves exact-session coherent artifacts."""
+    reasons: list[str] = []
+    required_session_files = [
+        name for name in ("screen_snapshot.csv", "market_breadth.csv", "analysis_latest.json")
+        if (runtime_root / name).is_file()
+    ]
+    if len(required_session_files) < 3:
+        missing = sorted({"screen_snapshot.csv", "market_breadth.csv", "analysis_latest.json"} - set(required_session_files))
+        reasons.append("RUNTIME_SESSION_FILES_MISSING:" + ",".join(missing))
+    else:
+        report = resolve_release_session(runtime_root, required_session_files)
+        if not report.ready or report.session != session:
+            detail = "|".join([*report.problems, *report.mismatch_lines()])
+            reasons.append(
+                f"RUNTIME_RELEASE_SESSION_MISMATCH:expected={session}:observed={report.session}"
+                + (f":{detail}" if detail else "")
+            )
+
+    for rel, key in (
+        ("data/current_decision_cockpit.json", "session"),
+        ("data/dashboard_home_summary.json", "as_of_session"),
+        ("data/screener_master_projection.json", "as_of_session"),
+    ):
+        payload = _load_json(runtime_root / rel)
+        if payload is None:
+            reasons.append(f"RUNTIME_ARTIFACT_MISSING_OR_UNREADABLE:{rel}")
+        elif payload.get(key) != session:
+            reasons.append(f"RUNTIME_ARTIFACT_SESSION_MISMATCH:{rel}:{payload.get(key)}!={session}")
+
+    ws_path = runtime_root / "data/investment_decision_workspace.json"
+    if not ws_path.is_file():
+        reasons.append("RUNTIME_WORKSPACE_MISSING")
+    else:
+        try:
+            header = _read_workspace_header(ws_path)
+            if header.get("as_of_session") != session:
+                reasons.append(f"RUNTIME_WORKSPACE_SESSION_MISMATCH:{header.get('as_of_session')}!={session}")
+        except Exception as exc:
+            reasons.append(f"RUNTIME_WORKSPACE_UNREADABLE:{type(exc).__name__}")
+    return not reasons, reasons
+
+
+def _ensure_exact_session_runtime(
+    repo_root: Path | None,
+    runtime_root: Path,
+    session: str,
+    *,
+    producer_run_identity: str | None = None,
+    ensure_runtime: bool = True,
+    resolve_release_session: Callable[..., Any],
+    materialize_runtime: Callable[..., Any] | None = None,
+) -> str:
+    ok, reasons = _check_runtime_exact_session(runtime_root, session, resolve_release_session)
+    if ok:
+        return "REUSED_EXACT_SESSION_RUNTIME"
+    if not ensure_runtime or repo_root is None or materialize_runtime is None:
+        raise PrivateOwnerSurfaceError("RUNTIME_NOT_SESSION_EXACT:" + ";".join(reasons))
+    try:
+        materialize_runtime(repo_root, runtime_root, session, producer_run_identity=producer_run_identity)
+    except Exception as exc:  # noqa: BLE001 -- the injected governed boundary owns its error types
+        raise PrivateOwnerSurfaceError(f"CANONICAL_RUNTIME_MATERIALIZATION_FAILED:{exc}") from exc
+    ok_after, reasons_after = _check_runtime_exact_session(runtime_root, session, resolve_release_session)
+    if not ok_after:
+        raise PrivateOwnerSurfaceError("RUNTIME_STILL_NOT_SESSION_EXACT:" + ";".join(reasons_after))
+    return "MATERIALIZED_RELEASE_READY_RUNTIME"
+
+
+def _copy_dashboard_app_shell(web_dir: Path, output_dir: Path) -> dict[str, int]:
+    """Copy read-only static Dashboard UI assets into output_dir. Never mutates web_dir."""
+    if not web_dir.is_dir() or not (web_dir / "dashboard.html").is_file():
+        raise PrivateOwnerSurfaceError(f"DASHBOARD_APP_SHELL_MISSING:{web_dir}")
+    copied = 0
+    unchanged = 0
+    for item in sorted(web_dir.iterdir()):
+        if not item.is_file():
+            continue
+        if item.name in _SKIP_STATIC_ROOT_FILES:
+            continue
+        if item.suffix.lower() not in _STATIC_ROOT_SUFFIXES:
+            continue
+        if item.suffix.lower() == ".html" and item.name.startswith(_SKIP_HTML_PREFIXES):
+            continue
+        target = output_dir / item.name
+        if _write_if_changed(target, item.read_bytes()):
+            copied += 1
+        else:
+            unchanged += 1
+
+    assets_src = web_dir / "assets"
+    if assets_src.is_dir():
+        for src in sorted(assets_src.rglob("*")):
+            if not src.is_file():
+                continue
+            rel = src.relative_to(web_dir)
+            target = output_dir / rel
+            if _write_if_changed(target, src.read_bytes()):
+                copied += 1
+            else:
+                unchanged += 1
+    return {"copied": copied, "unchanged": unchanged}
+
+
+def _stream_workspace_local_read_model(
+    workspace_path: Path,
+    output_dir: Path,
+    *,
+    session: str,
+    rights: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Stream investment_decision_workspace.json into LOCAL workspace_index + detail shards.
+
+    Uses ``ObjectStream`` plus temporary per-shard JSONL spill files so peak RAM stays
+    bounded to one detail shard (~10-20 MB) instead of holding the full ~300 MB monolith.
+    Applies ``project_surface(card, surface="LOCAL")`` per card so LOCAL data-rights grants
+    are enforced fail-closed without stripping granted local research values.
+    """
+    rights = load_rights() if rights is None else rights
+    header: dict[str, Any] = {}
+    index_cards: dict[str, Any] = {}
+    shard_counts: dict[str, int] = {}
+
+    with tempfile.TemporaryDirectory(dir=output_dir, prefix=".ws-shards-") as tmp_dir:
+        spill_dir = Path(tmp_dir)
+        spill_handles: dict[str, Any] = {}
+        try:
+            with workspace_path.open(encoding="utf-8-sig") as handle:
+                parser = ObjectStream(handle, sorted_required=False)
+                for key in parser.members():
+                    if key == "cards" and parser.peek() == "{":
+                        for ticker in parser.members():
+                            raw_card = parser.value()
+                            if not isinstance(raw_card, Mapping):
+                                continue
+                            local_card = project_surface(raw_card, surface=PUBLICATION_SURFACE, rights=rights)
+                            shard_key = wprm.shard_key_for_ticker(ticker)
+                            index_cards[ticker] = wprm._thin_card(ticker, local_card, shard_key)
+                            shard_counts[shard_key] = shard_counts.get(shard_key, 0) + 1
+                            fh = spill_handles.get(shard_key)
+                            if fh is None:
+                                fh = (spill_dir / f"{shard_key}.jsonl").open("w", encoding="utf-8", newline="\n")
+                                spill_handles[shard_key] = fh
+                            fh.write(json.dumps([ticker, local_card], ensure_ascii=False, separators=(",", ":")) + "\n")
+                    else:
+                        header[key] = parser.value()
+                if parser.peek():
+                    raise PrivateOwnerSurfaceError("WORKSPACE_TRAILING_JSON")
+        finally:
+            for fh in spill_handles.values():
+                fh.close()
+
+        if header.get("as_of_session") != session:
+            raise PrivateOwnerSurfaceError(
+                f"WORKSPACE_SESSION_MISMATCH:workspace={header.get('as_of_session')}:expected={session}"
+            )
+        if header.get("contract_version") != "investment_decision_workspace_projection/v1":
+            raise PrivateOwnerSurfaceError("WORKSPACE_CONTRACT_VERSION_MISMATCH")
+        if not index_cards:
+            raise PrivateOwnerSurfaceError("WORKSPACE_EMPTY_CORPUS")
+        coverage = header.get("coverage")
+        if (
+            not isinstance(coverage, Mapping)
+            or coverage.get("ticker_denominator") != len(index_cards)
+            or coverage.get("zero_silent_ticker_drops") is not True
+        ):
+            raise PrivateOwnerSurfaceError("WORKSPACE_DENOMINATOR_OR_SILENT_DROP_VIOLATION")
+        artifact_identity = header.get("artifact_identity")
+        if not isinstance(artifact_identity, str) or not artifact_identity:
+            raise PrivateOwnerSurfaceError("WORKSPACE_ARTIFACT_IDENTITY_MISSING")
+
+        detail_dir = output_dir / "data" / "workspace_detail"
+        detail_dir.mkdir(parents=True, exist_ok=True)
+        existing_shards = {p.name for p in detail_dir.glob("*.json")}
+        written_shards: set[str] = set()
+        shard_manifest: dict[str, Any] = {}
+
+        for shard_key in sorted(shard_counts):
+            tickers_map: dict[str, Any] = {}
+            with (spill_dir / f"{shard_key}.jsonl").open(encoding="utf-8") as fh:
+                for line in fh:
+                    t, card = json.loads(line)
+                    tickers_map[t] = card
+            sorted_tickers = {t: tickers_map[t] for t in sorted(tickers_map)}
+            shard_doc = {
+                "schema_version": "1.0.0",
+                "contract_version": wprm.SHARD_CONTRACT_VERSION,
+                "publication_surface": PUBLICATION_SURFACE,
+                "as_of_session": session,
+                "source_artifact_identity": artifact_identity,
+                "shard_key": shard_key,
+                "ticker_count": len(sorted_tickers),
+                "tickers": sorted_tickers,
+            }
+            content = json.dumps(shard_doc, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+            filename = f"{shard_key}.json"
+            written_shards.add(filename)
+            _write_if_changed(detail_dir / filename, content)
+            shard_manifest[shard_key] = {
+                "path": f"data/workspace_detail/{filename}",
+                "ticker_count": len(sorted_tickers),
+                "sha256": _sha256_bytes(content.encode("utf-8")),
+            }
+
+        for stale in existing_shards - written_shards:
+            (detail_dir / stale).unlink()
+
+    sorted_index_cards = {t: index_cards[t] for t in sorted(index_cards)}
+    index_doc: dict[str, Any] = {
+        "schema_version": "1.0.0",
+        "contract_version": wprm.INDEX_CONTRACT_VERSION,
+        "publication_surface": PUBLICATION_SURFACE,
+        "as_of_session": session,
+        "source_artifact_identity": artifact_identity,
+        "source_contract_version": header.get("contract_version"),
+        "milestone": header.get("milestone"),
+        "coverage": header.get("coverage") or {},
+        "official_scope_coverage": header.get("official_scope_coverage"),
+        "blocked_outputs": header.get("blocked_outputs") or {},
+        "decision_authority": header.get("decision_authority"),
+        "authority_effect": header.get("authority_effect"),
+        "source_artifacts": header.get("source_artifacts") or {},
+        "display_metric_catalog": header.get("display_metric_catalog") or {},
+        "shard_manifest": shard_manifest,
+        "cards": sorted_index_cards,
+    }
+    index_content = json.dumps(index_doc, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    _write_if_changed(output_dir / "data" / "workspace_index.json", index_content)
+    return {
+        "as_of_session": session,
+        "artifact_identity": artifact_identity,
+        "ticker_count": len(sorted_index_cards),
+        "shard_count": len(shard_manifest),
+    }
+
+
+def _typed_csv_rows(rows: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    converted: list[dict[str, Any]] = []
+    for row in rows:
+        out: dict[str, Any] = {}
+        for key, value in row.items():
+            text = "" if value is None else str(value).strip()
+            if text == "":
+                out[key] = None
+            elif text.lower() in {"true", "false"}:
+                out[key] = text.lower() == "true"
+            else:
+                try:
+                    out[key] = float(text) if any(ch in text for ch in ".eE") else int(text)
+                except ValueError:
+                    out[key] = text
+        converted.append(out)
+    return converted
+
+
+def _read_csv(path: Path) -> list[dict[str, str]]:
+    with path.open("r", encoding="utf-8-sig", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def _resolve_operation_dir(
+    retained_root: Path | None,
+    repo_root: Path | None,
+    session: str,
+    *,
+    operation_dir: Path | None = None,
+    expected_operation_identity: str | None = None,
+) -> Path | None:
+    if operation_dir is not None and operation_dir.is_dir():
+        return operation_dir
+    roots: list[Path] = []
+    for candidate in (retained_root, repo_root):
+        if candidate is not None and candidate not in roots:
+            roots.append(candidate)
+    if repo_root is not None:
+        try:
+            from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
+            for base in governed_evidence_roots(repo_root):
+                if base not in roots:
+                    roots.append(base)
+        except Exception:
+            pass
+    matches: list[Path] = []
+    seen: set[Path] = set()
+    for base in roots:
+        parent = base / "operations-review" / "daily-research-session-operations-v1" / session
+        if not parent.is_dir():
+            continue
+        for manifest_path in sorted(parent.glob("*/run_manifest.json")):
+            resolved = manifest_path.parent.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            manifest = _load_json(manifest_path)
+            if not manifest or manifest.get("market_session") != session:
+                continue
+            if expected_operation_identity and manifest.get("operation_identity") != expected_operation_identity:
+                continue
+            matches.append(manifest_path.parent)
+    return matches[0] if len(matches) == 1 else (matches[-1] if matches else None)
+
+
+def _extract_bundle_sections(bundle_path: Path, target_tickers: set[str]) -> dict[str, Any]:
+    """Stream compact private sections from ai_research_session_bundle.json."""
+    wanted_top = {
+        "session",
+        "operation_identity",
+        "product_identity",
+        "market",
+        "market_close_intelligence",
+        "pe_ttm_basis_and_earnings_quality",
+        "owner_focus_research_contexts",
+    }
+    extracted: dict[str, Any] = {"ticker_contexts": {}}
+    with bundle_path.open(encoding="utf-8-sig") as handle:
+        parser = ObjectStream(handle, sorted_required=False)
+        for key in parser.members():
+            if key in wanted_top:
+                extracted[key] = parser.value()
+            elif key == "ticker_research_contexts" and target_tickers:
+                # Could be a dict or a list depending on schema vintage.
+                ch = parser.peek()
+                if ch == "{":
+                    for ticker in parser.members():
+                        val = parser.value()
+                        if ticker in target_tickers and isinstance(val, dict):
+                            extracted["ticker_contexts"][ticker] = val
+                elif ch == "[":
+                    for item in parser.items():
+                        if isinstance(item, dict) and item.get("ticker") in target_tickers:
+                            extracted["ticker_contexts"][str(item["ticker"])] = item
+                else:
+                    parser.value()
+            else:
+                parser.value()
+    for item in extracted.get("owner_focus_research_contexts") or []:
+        if isinstance(item, dict) and item.get("ticker"):
+            extracted["ticker_contexts"].setdefault(str(item["ticker"]), item)
+    return extracted
+
+
+def _resolve_owner_focus(repo_root: Path | None) -> tuple[list[str], list[str]]:
+    candidates = []
+    if repo_root is not None:
+        candidates.append(repo_root / "config" / "owner_research_focus.json")
+    candidates.append(Path(__file__).resolve().parents[2] / "config" / "owner_research_focus.json")
+    for path in candidates:
+        data = _load_json(path)
+        if data:
+            focus = [str(t).strip().upper() for t in (data.get("owner_focus_tickers") or []) if str(t).strip()]
+            watch = [str(t).strip().upper() for t in (data.get("broader_watchlist") or []) if str(t).strip()]
+            return focus, watch
+    return [], []
+
+
+def _resolve_holdings(
+    *,
+    portfolio_root: Path | None = None,
+    explicit_held_tickers: Sequence[str] | None = None,
+) -> dict[str, Any]:
+    """Resolve Owner's confirmed & unresolved holdings without fabricating holdings."""
+    if explicit_held_tickers is not None:
+        cleaned = []
+        for t in explicit_held_tickers:
+            sym = str(t or "").strip().upper()
+            if sym and sym not in cleaned:
+                cleaned.append(sym)
+        return {
+            "status": "EXPLICIT_TICKER_OVERRIDE",
+            "is_portfolio_holdings": True,
+            "portfolio_snapshot_identity": None,
+            "confirmed": [{"ticker": sym, "position_state": "EXPLICIT_OVERRIDE", "quantity": None} for sym in cleaned],
+            "unresolved": [],
+            "reason": "EXPLICIT_HELD_TICKERS_SUPPLIED",
+        }
+    try:
+        from stocklookup_core.portfolio import private_portfolio_context as ppc
+        status = ppc.portfolio_status(portfolio_root=portfolio_root)
+    except Exception as exc:
+        return {
+            "status": "PRIVATE_PORTFOLIO_NOT_SUPPLIED",
+            "is_portfolio_holdings": False,
+            "portfolio_snapshot_identity": None,
+            "confirmed": [],
+            "unresolved": [],
+            "reason": f"PORTFOLIO_STATUS_UNAVAILABLE:{type(exc).__name__}",
+        }
+    if not isinstance(status, Mapping) or status.get("status") != "READY":
+        return {
+            "status": "PRIVATE_PORTFOLIO_NOT_SUPPLIED",
+            "is_portfolio_holdings": False,
+            "portfolio_snapshot_identity": None,
+            "confirmed": [],
+            "unresolved": [],
+            "reason": str((status or {}).get("reason") or (status or {}).get("status") or "PRIVATE_PORTFOLIO_NOT_SUPPLIED"),
+        }
+    snapshot = status.get("snapshot") if isinstance(status.get("snapshot"), Mapping) else {}
+    positions = snapshot.get("positions") or []
+    confirmed: list[dict[str, Any]] = []
+    unresolved: list[dict[str, Any]] = []
+    for row in positions:
+        if not isinstance(row, Mapping):
+            continue
+        ticker = str(row.get("ticker") or "").strip().upper()
+        if not ticker:
+            continue
+        state = str(row.get("current_position_status") or "")
+        if state == "CURRENT_CONFIRMED":
+            confirmed.append({
+                "ticker": ticker,
+                "position_state": state,
+                "quantity": row.get("current_quantity"),
+                "average_cost_basis": row.get("current_average_cost_basis") or row.get("weighted_average_cost"),
+                "as_of_date": snapshot.get("as_of_date"),
+            })
+        elif state == "CURRENT_POSITION_UNRESOLVED":
+            unresolved.append({
+                "ticker": ticker,
+                "position_state": state,
+                "note": row.get("reconciliation_note") or "CURRENT_POSITION_UNRESOLVED_REVIEW_WORKBOOK",
+            })
+    return {
+        "status": "READY",
+        "is_portfolio_holdings": True,
+        "portfolio_snapshot_identity": snapshot.get("artifact_identity"),
+        "confirmed": sorted(confirmed, key=lambda r: r["ticker"]),
+        "unresolved": sorted(unresolved, key=lambda r: r["ticker"]),
+        "reason": None,
+    }
+
+
+def _compact_valuation_method(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
+    # "value" is always present: an explicit None records a rights redaction or absence.
+    out = {"method_id": method_id, "value": item.get("value")}
+    for key in _VALUATION_SUMMARY_FIELDS:
+        if key in item and item[key] is not None:
+            out[key] = item[key]
+    return out
+
+
+def _collect_attributions(obj: Any, found: set[str]) -> None:
+    if isinstance(obj, Mapping):
+        attr = obj.get("attribution")
+        if isinstance(attr, str) and attr.strip():
+            found.add(attr.strip())
+        for val in obj.values():
+            _collect_attributions(val, found)
+    elif isinstance(obj, list):
+        for val in obj:
+            _collect_attributions(val, found)
+
+
+def _build_ticker_delta_record(
+    ticker: str,
+    *,
+    session: str,
+    screener_card: Mapping[str, Any] | None,
+    brief_watchlist_row: Mapping[str, Any] | None,
+    transition_row: Mapping[str, Any] | None,
+    bundle_ctx: Mapping[str, Any] | None,
+    pe_eq_record: Mapping[str, Any] | None,
+    position_info: Mapping[str, Any] | None,
+    rights: Mapping[str, Any],
+) -> dict[str, Any]:
+    sc = screener_card or {}
+    bw = brief_watchlist_row or {}
+    tr = transition_row or {}
+    ctx = bundle_ctx or {}
+    iid = ctx.get("integrated_decision_v1") if isinstance(ctx.get("integrated_decision_v1"), Mapping) else {}
+    sc_price = sc.get("price") if isinstance(sc.get("price"), Mapping) else {}
+    sc_tactical = sc.get("tactical") if isinstance(sc.get("tactical"), Mapping) else {}
+    sc_sector = sc.get("sector") if isinstance(sc.get("sector"), Mapping) else {}
+    sc_decision = sc.get("decision") if isinstance(sc.get("decision"), Mapping) else {}
+
+    # 1. Price & technical (with posture transition vs prior session)
+    posture = iid.get("research_action_posture") or bw.get("research_action_posture") or sc_decision.get("research_action_posture")
+    price_and_technical = {
+        "price_status": sc_price.get("status") or "UNAVAILABLE",
+        "close": sc_price.get("value"),
+        "change_pct": sc_price.get("change_pct"),
+        "change_pct_unit": sc_price.get("change_pct_unit") or "FRACTION",
+        "price_as_of": sc_price.get("as_of"),
+        "price_basis": sc_price.get("basis"),
+        "tactical_entry_state": sc_tactical.get("entry_state"),
+        "tactical_phase": iid.get("tactical_phase") or tr.get("current_tactical_phase"),
+        "previous_tactical_phase": tr.get("previous_tactical_phase"),
+        "breakout_state": bw.get("breakout_state") or iid.get("breakout_state_v3"),
+        "bos_state": bw.get("bos_state"),
+        "choch_state": bw.get("choch_state"),
+        "research_action_posture": posture,
+        "previous_posture": tr.get("previous_posture"),
+        "posture_transition": tr.get("transition"),
+        "posture_condition_class": iid.get("posture_condition_class") or tr.get("current_posture_condition_class"),
+        "evidence_currency": iid.get("evidence_currency") or sc_decision.get("evidence_currency"),
+        "trigger": iid.get("trigger") or ctx.get("trigger"),
+        "invalidation": iid.get("invalidation") or ctx.get("invalidation"),
+    }
+
+    # 2. Filings & fundamentals
+    fc = ctx.get("fundamental_context") if isinstance(ctx.get("fundamental_context"), Mapping) else {}
+    local_pe_eq = (
+        project_surface(pe_eq_record, surface=PUBLICATION_SURFACE, rights=rights)
+        if isinstance(pe_eq_record, Mapping)
+        else None
+    )
+    pe_eq_methods_summary: dict[str, Any] = {}
+    if isinstance(local_pe_eq, Mapping) and isinstance(local_pe_eq.get("methods"), Mapping):
+        for method_name, method_body in local_pe_eq["methods"].items():
+            if not isinstance(method_body, Mapping):
+                continue
+            ew = method_body.get("earnings_window") if isinstance(method_body.get("earnings_window"), Mapping) else {}
+            pe_eq_methods_summary[method_name] = {
+                "pe_ttm": method_body.get("pe_ttm") if "pe_ttm" in method_body else method_body.get("value"),
+                "earnings_line": method_body.get("earnings_line"),
+                "earnings_window_end": ew.get("end"),
+                "earnings_window_method": ew.get("method"),
+                "share_basis": method_body.get("share_basis"),
+                "distribution_surface": method_body.get("distribution_surface") or PUBLICATION_SURFACE,
+                "attribution": method_body.get("attribution"),
+            }
+    filings_and_fundamentals = {
+        "fundamental_state": iid.get("fundamental_state") or bw.get("fundamental_state"),
+        "authority_tier": fc.get("authority_tier"),
+        "earnings_direction": fc.get("earnings_direction"),
+        "pe_ttm_basis_methods": pe_eq_methods_summary,
+        "pe_ttm_comparisons": list((local_pe_eq or {}).get("comparisons") or []) if isinstance(local_pe_eq, Mapping) else [],
+        "assessment_limits": (local_pe_eq or {}).get("assessment_limits") if isinstance(local_pe_eq, Mapping) else None,
+    }
+
+    # 3. Corporate events & disclosures
+    ci_ctx = ctx.get("corporate_intelligence_context") if isinstance(ctx.get("corporate_intelligence_context"), Mapping) else {}
+    ci_iid = iid.get("corporate_intelligence_context") if isinstance(iid.get("corporate_intelligence_context"), Mapping) else {}
+    if not ci_iid and isinstance(bw.get("corporate_intelligence_context"), Mapping):
+        ci_iid = bw["corporate_intelligence_context"]
+    corporate_events = {
+        "status": ci_ctx.get("status") or ci_iid.get("fitness") or "UNAVAILABLE",
+        "fitness": ci_iid.get("fitness"),
+        "evidence_session": ci_iid.get("evidence_session"),
+        "evidence_session_stale": ci_iid.get("evidence_session_stale"),
+        "confirmed_count": len(ci_ctx.get("confirmed") or []),
+        "planned_or_pending_count": len(ci_ctx.get("planned_or_pending") or []),
+        "active_catalyst_count": ci_iid.get("active_catalyst_count"),
+        "active_risk_count": ci_iid.get("active_risk_count"),
+        "event_identities": list(ci_iid.get("event_identities") or [])[:10],
+        "what_changed": list(ci_ctx.get("what_changed") or [])[:10],
+        "blocker_reason_codes": list(ci_iid.get("blocker_reason_codes") or [])[:5],
+    }
+
+    # 4. Local/private valuation & own-history status (LOCAL rights enforced via project_surface)
+    raw_vm = iid.get("valuation_methods") if isinstance(iid.get("valuation_methods"), Mapping) else {}
+    local_vm = project_surface(raw_vm, surface=PUBLICATION_SURFACE, rights=rights) if raw_vm else {}
+    raw_vs = iid.get("valuation_context_summary") if isinstance(iid.get("valuation_context_summary"), Mapping) else {}
+    local_vs = project_surface(raw_vs, surface=PUBLICATION_SURFACE, rights=rights) if raw_vs else {}
+
+    selected_methods: dict[str, Any] = {}
+    available_metric_count = 0
+    for key in _VALUATION_METRIC_KEYS:
+        item = local_vm.get(key) if isinstance(local_vm, Mapping) else None
+        if isinstance(item, Mapping):
+            compact = _compact_valuation_method(key, item)
+            if compact.get("value") is not None:
+                available_metric_count += 1
+            selected_methods[key] = compact
+
+    valuation_and_own_history = {
+        "status": local_vs.get("status") or ("AVAILABLE" if available_metric_count > 0 else "UNAVAILABLE"),
+        "available_metric_count": available_metric_count,
+        "methods": selected_methods,
+        "own_history_state": local_vs.get("own_history_state") or "UNAVAILABLE",
+        "own_history_reason_codes": list(local_vs.get("own_history_reason_codes") or []),
+        "peer_relative_state": local_vs.get("peer_relative_state") or "UNAVAILABLE",
+        "unavailable_reason_codes": list(local_vs.get("unavailable_reason_codes") or [])[:8],
+        "limitations": list(local_vs.get("limitations") or [])[:5],
+    }
+
+    return {
+        "ticker": ticker,
+        "session": session,
+        "exchange": sc.get("display_exchange") or sc.get("listing_exchange"),
+        "sector": sc_sector.get("label") if sc_sector.get("status") == "AVAILABLE" else None,
+        "entity_type": (sc.get("entity_type") or {}).get("value") if isinstance(sc.get("entity_type"), Mapping) else None,
+        "position_context": dict(position_info) if isinstance(position_info, Mapping) else None,
+        "why_now": iid.get("why_now") or bw.get("why_now"),
+        "counter_thesis": list(iid.get("counter_thesis") or [])[:3],
+        "price_and_technical": price_and_technical,
+        "filings_and_fundamentals": filings_and_fundamentals,
+        "corporate_events": corporate_events,
+        "valuation_and_own_history": valuation_and_own_history,
+    }
+
+
+def _extract_leading_and_lagging_sectors(
+    brief_inner: Mapping[str, Any] | None,
+    cockpit: Mapping[str, Any] | None,
+) -> dict[str, Any]:
+    sectors_raw = ((brief_inner or {}).get("sector_summary") or {}).get("sectors") or []
+    rows: list[dict[str, Any]] = []
+    for item in sectors_raw:
+        if not isinstance(item, Mapping):
+            continue
+        group_key = str(item.get("group_key") or "")
+        label = item.get("group_label") or item.get("label") or (group_key.split("|")[-1] if "|" in group_key else group_key)
+        trans = item.get("breadth_transition_vs_previous_session") if isinstance(item.get("breadth_transition_vs_previous_session"), Mapping) else {}
+        curr = trans.get("current") if isinstance(trans.get("current"), Mapping) else {}
+        prev = trans.get("previous") if isinstance(trans.get("previous"), Mapping) else {}
+        rows.append({
+            "label": label,
+            "leadership_state": item.get("leadership_state"),
+            "transition": trans.get("transition"),
+            "advance_ratio": curr.get("advance_ratio") if curr.get("advance_ratio") is not None else item.get("advance_ratio"),
+            "previous_advance_ratio": prev.get("advance_ratio"),
+            "advancing": curr.get("advancing"),
+            "declining": curr.get("declining"),
+            "observed_count": item.get("exact_session_observed_count"),
+            "breakout_count": item.get("breakout_count"),
+            "breakdown_count": item.get("breakdown_count"),
+        })
+    mci_sectors = (((cockpit or {}).get("market_close_intelligence") or {}).get("components") or {}).get("sectors") or {}
+    groups_by_state = mci_sectors.get("groups_by_leadership_state") if isinstance(mci_sectors, Mapping) else {}
+    rows_sorted = sorted(
+        rows,
+        key=lambda r: (
+            -(r["advance_ratio"] if isinstance(r["advance_ratio"], (int, float)) else -1.0),
+            -(r["observed_count"] if isinstance(r["observed_count"], int) else 0),
+            str(r["label"]),
+        ),
+    )
+    leading = [r for r in rows_sorted if r.get("leadership_state") in {"LEADING", "BROAD_STRENGTH", "IMPROVING"}][:6]
+    if not leading:
+        leading = [r for r in rows_sorted if isinstance(r.get("advance_ratio"), (int, float)) and r["advance_ratio"] >= 0.5][:5]
+    lagging = [r for r in reversed(rows_sorted) if r.get("leadership_state") in {"LAGGING", "WEAK", "WEAKENING"}][:5]
+    if not lagging:
+        lagging = [r for r in reversed(rows_sorted) if isinstance(r.get("advance_ratio"), (int, float)) and r["advance_ratio"] < 0.35][:5]
+    return {
+        "sector_count": len(rows) or mci_sectors.get("group_count"),
+        "groups_by_leadership_state": groups_by_state if isinstance(groups_by_state, Mapping) else {},
+        "leading": leading,
+        "lagging": lagging,
+        "all_sectors": rows_sorted[:15],
+    }
+
+
+def build_private_owner_brief(
+    *,
+    session: str,
+    home_summary: Mapping[str, Any],
+    cockpit: Mapping[str, Any],
+    screener: Mapping[str, Any],
+    brief_artifact: Mapping[str, Any] | None,
+    bundle_sections: Mapping[str, Any] | None,
+    holdings_info: Mapping[str, Any],
+    owner_focus_tickers: Sequence[str],
+    rights: Mapping[str, Any] | None = None,
+    generated_at: str | None = None,
+) -> dict[str, Any]:
+    """Pure projection building data/private_owner_brief.json (Question 1 + Question 2)."""
+    rights = load_rights() if rights is None else rights
+    brief_inner = None
+    if isinstance(brief_artifact, Mapping):
+        candidate = brief_artifact.get("daily_integrated_decision_brief")
+        brief_inner = candidate if isinstance(candidate, Mapping) else brief_artifact
+
+    market_overview = cockpit.get("market_overview") if isinstance(cockpit.get("market_overview"), Mapping) else {}
+    scenario_ctx = market_overview.get("market_scenario_context") if isinstance(market_overview.get("market_scenario_context"), Mapping) else {}
+    mci = cockpit.get("market_close_intelligence") if isinstance(cockpit.get("market_close_intelligence"), Mapping) else {}
+    mci_components = mci.get("components") if isinstance(mci.get("components"), Mapping) else {}
+    benchmark = mci_components.get("benchmark_index") if isinstance(mci_components.get("benchmark_index"), Mapping) else {}
+    foreign_flow = mci_components.get("foreign_flow") if isinstance(mci_components.get("foreign_flow"), Mapping) else {}
+    turnover_proxy = mci_components.get("universe_turnover_proxy") if isinstance(mci_components.get("universe_turnover_proxy"), Mapping) else {}
+    macro_regime = cockpit.get("macro_market_regime_context") if isinstance(cockpit.get("macro_market_regime_context"), Mapping) else {}
+    what_changed = (brief_inner or {}).get("what_changed_today") if isinstance(brief_inner, Mapping) else {}
+
+    question_1_market_state = {
+        "session": session,
+        "previous_qualified_session": (brief_inner or {}).get("previous_qualified_session"),
+        "regime": {
+            "market_state": scenario_ctx.get("market_state"),
+            "breadth_state": market_overview.get("breadth_state"),
+            "momentum_state": market_overview.get("momentum_state"),
+            "volatility_median": scenario_ctx.get("volatility_median"),
+            "trend_state": market_overview.get("trend_state"),
+            "macro_regime": macro_regime.get("macro_regime"),
+            "macro_disposition": macro_regime.get("disposition"),
+        },
+        "benchmark_index": {
+            "index": benchmark.get("index"),
+            "close": benchmark.get("close"),
+            "previous_close": benchmark.get("previous_close"),
+            "change_points": benchmark.get("change_points"),
+            "change_percent": benchmark.get("change_percent"),
+            "previous_session": benchmark.get("previous_session"),
+            "status": (mci.get("component_status") or {}).get("benchmark_index"),
+        },
+        "breadth": {
+            "session_breadth": home_summary.get("session_breadth"),
+            "advance_ratio": scenario_ctx.get("advance_ratio"),
+            "coverage": market_overview.get("coverage"),
+            "delta_vs_previous_session": (what_changed or {}).get("market_breadth_change"),
+            "participation_change": (what_changed or {}).get("market_participation_change"),
+        },
+        "flows_and_liquidity": {
+            "foreign_flow_status": (mci.get("component_status") or {}).get("foreign_flow") or foreign_flow.get("status") or "UNAVAILABLE",
+            "foreign_flow_reason_codes": list(foreign_flow.get("reason_codes") or []),
+            "official_liquidity_status": (mci.get("component_status") or {}).get("liquidity") or "UNAVAILABLE",
+            "universe_turnover_proxy": {
+                "status": (mci.get("component_status") or {}).get("universe_turnover_proxy") or "UNAVAILABLE",
+                "authority": turnover_proxy.get("authority") or "NON_AUTHORITATIVE_RESEARCH_PROXY",
+                "is_official_liquidity": False,
+                "covered_ticker_count": turnover_proxy.get("covered_ticker_count"),
+                "eligible_universe_count": turnover_proxy.get("eligible_universe_count"),
+                "coverage_ratio": turnover_proxy.get("coverage_ratio"),
+                "baseline_reference_ratio": turnover_proxy.get("baseline_reference_ratio"),
+                "method": turnover_proxy.get("method"),
+            },
+        },
+        "sectors": _extract_leading_and_lagging_sectors(brief_inner, cockpit),
+        "posture_distribution": home_summary.get("research_action_posture"),
+        "evidence_currency": home_summary.get("evidence_currency"),
+        "risk_data_gaps": cockpit.get("risk_data_gaps"),
+    }
+
+    screener_cards = screener.get("cards") if isinstance(screener.get("cards"), Mapping) else {}
+    watchlist_by_ticker = {
+        str(row.get("ticker")): row
+        for row in (((brief_inner or {}).get("watchlist") or {}).get("records") or [])
+        if isinstance(row, Mapping) and row.get("ticker")
+    }
+    transitions_by_ticker = (
+        ((brief_inner or {}).get("decision_transitions") or {}).get("watchlist_transitions") or {}
+    )
+    bundle_ctxs = (bundle_sections or {}).get("ticker_contexts") or {}
+    pe_eq_records = (((bundle_sections or {}).get("pe_ttm_basis_and_earnings_quality") or {}).get("records") or {})
+
+    def _project_ticker(ticker: str, position_info: Mapping[str, Any] | None) -> dict[str, Any]:
+        return _build_ticker_delta_record(
+            ticker,
+            session=session,
+            screener_card=screener_cards.get(ticker),
+            brief_watchlist_row=watchlist_by_ticker.get(ticker),
+            transition_row=transitions_by_ticker.get(ticker) if isinstance(transitions_by_ticker, Mapping) else None,
+            bundle_ctx=bundle_ctxs.get(ticker),
+            pe_eq_record=pe_eq_records.get(ticker),
+            position_info=position_info,
+            rights=rights,
+        )
+
+    confirmed_records = [
+        _project_ticker(row["ticker"], row)
+        for row in (holdings_info.get("confirmed") or [])
+    ]
+    focus_list = [str(t).strip().upper() for t in owner_focus_tickers if str(t).strip()]
+    focus_records = [_project_ticker(t, None) for t in focus_list]
+
+    question_2_holdings = {
+        "portfolio_status": holdings_info.get("status"),
+        "portfolio_reason": holdings_info.get("reason"),
+        "portfolio_snapshot_identity": holdings_info.get("portfolio_snapshot_identity"),
+        "confirmed_count": len(confirmed_records),
+        "confirmed_holdings": confirmed_records,
+        "unresolved_count": len(holdings_info.get("unresolved") or []),
+        "unresolved_holdings": list(holdings_info.get("unresolved") or []),
+        "owner_focus_scope": {
+            "is_portfolio_holdings": False,
+            "role": "OWNER_FOCUS_REVIEW_SCOPE",
+            "count": len(focus_records),
+            "tickers": focus_list,
+            "records": focus_records,
+        },
+        "financial_evidence_as_of_period": ((brief_inner or {}).get("financial_evidence_context") or {}).get("financial_evidence_as_of_period"),
+    }
+
+    attributions: set[str] = set()
+    _collect_attributions(question_2_holdings, attributions)
+
+    body: dict[str, Any] = {
+        "schema_version": SCHEMA_VERSION,
+        "contract_version": CONTRACT_VERSION,
+        "publication_surface": PUBLICATION_SURFACE,
+        "distribution_boundary": DISTRIBUTION_BOUNDARY,
+        "local_only": True,
+        "session": session,
+        "as_of_session": session,
+        "generated_at": generated_at or datetime.now(VN_TZ).isoformat(timespec="seconds"),
+        "authority_boundary": {
+            "is_actionable": False,
+            "no_new_analytics_engine": True,
+            "no_universal_score_or_rank": True,
+            "no_target_price_or_probability": True,
+            "no_position_sizing_or_execution": True,
+            "missing_values_never_zero": True,
+        },
+        "data_rights": {
+            "publication_surface": PUBLICATION_SURFACE,
+            "distribution_boundary": DISTRIBUTION_BOUNDARY,
+            "public_dashboard_untouched": True,
+            "raw_or_bulk_export_included": False,
+            "attributions_present": sorted(attributions),
+        },
+        "source_identities": {
+            "dashboard_home_summary": home_summary.get("artifact_identity"),
+            "screener_master_projection": screener.get("artifact_identity"),
+            "current_decision_cockpit": cockpit.get("projection_identity"),
+            "daily_integrated_decision_brief": (brief_inner or {}).get("artifact_identity"),
+            "operation_identity": (cockpit.get("source") or {}).get("operation_identity")
+            or (bundle_sections or {}).get("operation_identity"),
+        },
+        "question_1_market_state": question_1_market_state,
+        "question_2_holdings": question_2_holdings,
+    }
+    digest = _sha256_bytes(_canonical_json(body).encode("utf-8"))
+    body["artifact_sha256"] = digest
+    body["artifact_identity"] = f"{CONTRACT_VERSION}:{digest}"
+    return body
+
+
+def _run_optional_dashboard_tool(
+    script: Path,
+    argv: list[str],
+    *,
+    env: dict[str, str],
+    timeout_seconds: int = 60,
+) -> dict[str, Any]:
+    if not script.is_file():
+        return {"status": "SKIPPED", "reason": "TOOL_NOT_PRESENT"}
+    try:
+        proc = subprocess.run(
+            [sys.executable, str(script), *argv],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=env,
+            timeout=timeout_seconds,
+            check=False,
+        )
+    except Exception as exc:
+        return {"status": "FAILED", "reason": f"{type(exc).__name__}:{exc}"}
+    if proc.returncode != 0:
+        tail = (proc.stderr or proc.stdout or "").strip()[-400:]
+        return {"status": "FAILED", "reason": f"EXIT_{proc.returncode}:{tail}"}
+    return {"status": "READY"}
+
+
+def _version_html_assets(output_dir: Path, build_id: str) -> int:
+    def _replace(match: re.Match[str]) -> str:
+        url = match.group("url")
+        if url.startswith(("http://", "https://", "//", "data:", "#", "/")):
+            return match.group(0)
+        bare = url.split("?", 1)[0].split("#", 1)[0]
+        if not bare.lower().endswith((".js", ".css")):
+            return match.group(0)
+        return f"{match.group('prefix')}{bare}?v={build_id}{match.group('quote')}"
+
+    updated_count = 0
+    for page in sorted(output_dir.glob("*.html")):
+        original = page.read_text(encoding="utf-8")
+        updated = ASSET_VERSION_ATTR_RE.sub(_replace, original)
+        if updated != original:
+            page.write_text(updated, encoding="utf-8", newline="\n")
+            updated_count += 1
+    return updated_count
+
+
+def _verify_build_info_session(web_dir: Path, session: str) -> dict[str, Any]:
+    """Same exact-session rule as ``tools.run_owner_daily.verify_dashboard_session``.
+
+    Kept local: a core module must not import a tool module (the tool binds the active
+    production workspace at import time and would refuse every non-production checkout).
+    """
+    build_info_path = Path(web_dir) / "data" / "build_info.json"
+    try:
+        build_info = json.loads(build_info_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return {"status": "FAILED", "expected_session": session, "observed_session": None,
+                "reason": f"DASHBOARD_BUILD_INFO_UNREADABLE:{type(exc).__name__}:{exc}"}
+    market_session = build_info.get("market_session")
+    workspace_session = (build_info.get("investment_workspace") or {}).get("source_session")
+    cockpit_session = (build_info.get("current_decision_cockpit") or {}).get("source_session")
+    if market_session != session or workspace_session != session or cockpit_session != session:
+        return {
+            "status": "FAILED", "expected_session": session, "observed_session": market_session,
+            "reason": ("DASHBOARD_SESSION_MISMATCH:"
+                       f"build_info.market_session={market_session!r}:"
+                       f"build_info.investment_workspace.source_session={workspace_session!r}:"
+                       f"build_info.current_decision_cockpit.source_session={cockpit_session!r}"),
+        }
+    return {"status": "READY", "expected_session": session, "observed_session": market_session,
+            "build_id": build_info.get("build_id")}
+
+
+def verify_private_surface_session(surface_dir: Path, expected_session: str) -> dict[str, Any]:
+    """Verify exact-session stamp & LOCAL surface on the materialized private Dashboard."""
+    base = _verify_build_info_session(surface_dir, expected_session)
+    if base.get("status") != "READY":
+        return {**base, "stale": True, "surface": None}
+    build_info = _load_json(surface_dir / "data" / "build_info.json") or {}
+    surface = build_info.get("publication_surface")
+    if surface != PUBLICATION_SURFACE:
+        return {
+            "status": "FAILED",
+            "expected_session": expected_session,
+            "observed_session": build_info.get("market_session"),
+            "surface": surface,
+            "stale": False,
+            "reason": f"PRIVATE_SURFACE_NOT_LOCAL:observed={surface!r}",
+        }
+    brief = _load_json(surface_dir / "data" / "private_owner_brief.json")
+    if not brief or brief.get("session") != expected_session or brief.get("publication_surface") != PUBLICATION_SURFACE:
+        observed_brief = brief.get("session") if isinstance(brief, dict) else None
+        return {
+            "status": "FAILED",
+            "expected_session": expected_session,
+            "observed_session": observed_brief,
+            "surface": surface,
+            "stale": observed_brief != expected_session,
+            "reason": f"PRIVATE_BRIEF_SESSION_MISMATCH:expected={expected_session}:observed={observed_brief!r}",
+        }
+    return {
+        "status": "READY",
+        "expected_session": expected_session,
+        "observed_session": expected_session,
+        "surface": PUBLICATION_SURFACE,
+        "stale": False,
+        "build_id": build_info.get("build_id"),
+        "brief_identity": brief.get("artifact_identity"),
+    }
+
+
+def _peak_rss_bytes() -> int | None:
+    """Measure current process peak working set (RSS) in bytes on Windows/POSIX."""
+    try:
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+
+            class _PMC(ctypes.Structure):
+                _fields_ = [
+                    ("cb", wintypes.DWORD),
+                    ("PageFaultCount", wintypes.DWORD),
+                    ("PeakWorkingSetSize", ctypes.c_size_t),
+                    ("WorkingSetSize", ctypes.c_size_t),
+                    ("QuotaPeakPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaPeakNonPagedPoolUsage", ctypes.c_size_t),
+                    ("QuotaNonPagedPoolUsage", ctypes.c_size_t),
+                    ("PagefileUsage", ctypes.c_size_t),
+                    ("PeakPagefileUsage", ctypes.c_size_t),
+                ]
+
+            pmc = _PMC()
+            pmc.cb = ctypes.sizeof(pmc)
+            handle = ctypes.windll.kernel32.GetCurrentProcess()
+            if ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), pmc.cb):
+                return int(pmc.PeakWorkingSetSize)
+            return None
+        import resource
+        return int(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss) * 1024
+    except Exception:
+        return None
+
+
+def materialize_private_owner_surface(
+    *,
+    session: str,
+    runtime_root: Path,
+    web_dir: Path,
+    output_dir: Path | None = None,
+    repo_root: Path | None = None,
+    retained_evidence_root: Path | None = None,
+    operation_dir: Path | None = None,
+    producer_run_identity: str | None = None,
+    expected_operation_identity: str | None = None,
+    portfolio_root: Path | None = None,
+    explicit_held_tickers: Sequence[str] | None = None,
+    ensure_runtime: bool = True,
+    run_dashboard_tools: bool = True,
+    resolve_release_session: Callable[..., Any],
+    materialize_runtime: Callable[..., Any] | None = None,
+    workspace_profile: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Materialize a complete, session-exact LOCAL private Dashboard surface on local disk.
+
+    Composition-root dependencies are injected so this core module imports no root module:
+    ``resolve_release_session`` is ``release_session_contract.resolve_release_session``;
+    ``materialize_runtime`` is the governed ``materialize_release_ready_runtime`` boundary
+    (only used when the runtime is stale and ``ensure_runtime``); ``workspace_profile`` is
+    ``runtime_paths.workspace_profile()`` for the default output root.
+    """
+    started = time.monotonic()
+    if not isinstance(session, str) or not SESSION_RE.fullmatch(session):
+        raise PrivateOwnerSurfaceError(f"INVALID_SESSION:{session!r}")
+
+    runtime_root = Path(runtime_root).resolve()
+    web_dir = Path(web_dir).resolve()
+    destination = Path(output_dir).resolve() if output_dir is not None else default_private_surface_root(runtime_root=runtime_root, profile=workspace_profile)
+
+    # Guard: never overwrite the public Dashboard git checkout, and require app shell before work.
+    if destination == web_dir or (destination / ".git").exists():
+        raise PrivateOwnerSurfaceError(f"PRIVATE_SURFACE_TARGET_MUST_NOT_BE_GIT_CHECKOUT:{destination}")
+    if not web_dir.is_dir() or not (web_dir / "dashboard.html").is_file():
+        raise PrivateOwnerSurfaceError(f"DASHBOARD_APP_SHELL_MISSING:{web_dir}")
+
+    runtime_action = _ensure_exact_session_runtime(
+        repo_root,
+        runtime_root,
+        session,
+        producer_run_identity=producer_run_identity,
+        ensure_runtime=ensure_runtime,
+        resolve_release_session=resolve_release_session,
+        materialize_runtime=materialize_runtime,
+    )
+
+    destination.mkdir(parents=True, exist_ok=True)
+    (destination / "data").mkdir(parents=True, exist_ok=True)
+    shell_stats = _copy_dashboard_app_shell(web_dir, destination)
+
+    rights = load_rights()
+
+    # 1. Copy exact-session CSV/JSON/JS runtime artifacts (LOCAL surface, unstripped of granted local values).
+    for rel in ("screen_snapshot.csv", "market_breadth.csv", "analysis_latest.json"):
+        src = runtime_root / rel
+        if src.is_file():
+            _write_if_changed(destination / rel, src.read_bytes())
+
+    for rel in ("data/macro_snapshot.json", "data/macro_snapshot.js"):
+        src = runtime_root / rel
+        if src.is_file():
+            _write_if_changed(destination / rel, src.read_bytes())
+
+    # Optional signal sidecars: copy ONLY when session-exact so stale sidecars never pose as current.
+    for rel_json, rel_js in (
+        ("data/candlestick_patterns.json", "data/candlestick_patterns.js"),
+        ("data/candle_signals.json", "data/candle_signals.js"),
+        ("data/sector_heatmap.json", "data/sector_heatmap.js"),
+    ):
+        sidecar = _load_json(runtime_root / rel_json)
+        if sidecar and (sidecar.get("as_of_session") == session or sidecar.get("scan_date") == session):
+            _write_if_changed(destination / rel_json, (runtime_root / rel_json).read_bytes())
+            if (runtime_root / rel_js).is_file():
+                _write_if_changed(destination / rel_js, (runtime_root / rel_js).read_bytes())
+
+    # 2. Load compact runtime JSONs and emit LOCAL JSON + JS fallbacks.
+    home_summary = _load_json(runtime_root / "data/dashboard_home_summary.json")
+    screener = _load_json(runtime_root / "data/screener_master_projection.json")
+    cockpit = _load_json(runtime_root / "data/current_decision_cockpit.json")
+    if not home_summary or not screener or not cockpit:
+        raise PrivateOwnerSurfaceError("REQUIRED_RUNTIME_PROJECTIONS_UNREADABLE")
+
+    local_home = project_surface(home_summary, surface=PUBLICATION_SURFACE, rights=rights)
+    local_screener = project_surface(screener, surface=PUBLICATION_SURFACE, rights=rights)
+    local_cockpit = project_surface(cockpit, surface=PUBLICATION_SURFACE, rights=rights)
+
+    from stocklookup_core.decision.dashboard_home_summary import js_fallback as home_js_fallback
+    from stocklookup_core.decision.screener_master_projection import js_fallback as screener_js_fallback
+
+    _write_if_changed(destination / "data/dashboard_home_summary.json", json.dumps(local_home, ensure_ascii=False) + "\n")
+    _write_if_changed(destination / "data/dashboard_home_summary.js", home_js_fallback(local_home))
+    _write_if_changed(destination / "data/screener_master_projection.json", json.dumps(local_screener, ensure_ascii=False) + "\n")
+    _write_if_changed(destination / "data/screener_master_projection.js", screener_js_fallback(local_screener))
+
+    # 3. Stream workspace monolith into LOCAL two-layer read model (bounded RSS).
+    ws_stats = _stream_workspace_local_read_model(
+        runtime_root / "data/investment_decision_workspace.json",
+        destination,
+        session=session,
+        rights=rights,
+    )
+
+    # 3b. LOCAL per-metric valuation index from the retained PRE-redaction evaluated valuation
+    #     context (the runtime workspace is already PUBLIC_DASHBOARD-projected at build time).
+    from stocklookup_core.decision import private_local_valuation_index as lvi
+
+    local_valuation = lvi.build_local_valuation_index(retained_evidence_root, session, rights=rights)
+
+    # 3c. LOCAL V-OWNER multi-period fundamental trends and value-trap warnings (L4),
+    #     strictly pinned to the session-frozen V-OWNER snapshot when present.
+    from stocklookup_core.decision import vowner_fundamental_trends as vft
+
+    frozen_vowner_pin = (local_valuation.get("source") or {}).get("vietstock_owner_snapshot")
+    try:
+        vowner_trends = vft.build_vowner_fundamental_trends(
+            retained_evidence_root,
+            session,
+            repo_root=repo_root,
+            rights=rights,
+            session_pin=frozen_vowner_pin if isinstance(frozen_vowner_pin, Mapping) else None,
+        )
+    except Exception as exc:  # noqa: BLE001 -- display-only panel must never fail the private surface build
+        vowner_trends = vft._unavailable_payload(
+            session=session,
+            reason=f"VOWNER_TRENDS_COMPUTATION_ERROR:{type(exc).__name__}:{str(exc)[:120]}",
+        )
+    _write_if_changed(
+        destination / "data/vowner_fundamental_trends.json",
+        json.dumps(vowner_trends, ensure_ascii=False) + "\n",
+    )
+    _write_if_changed(
+        destination / "data/vowner_fundamental_trends.js",
+        vft.js_fallback(vowner_trends),
+    )
+
+    # 3c'. L7: gate L1 TTM-earnings columns on the L4 earnings-quality checks (same session and
+    #      V-OWNER snapshot only), then write L1. Fail-soft: the ungated index is kept on error.
+    try:
+        local_valuation = lvi.apply_earnings_quality(local_valuation, vowner_trends)
+    except Exception as exc:  # noqa: BLE001 -- display-only overlay must never fail the private surface build
+        local_valuation = {**local_valuation, "earnings_quality_overlay": {
+            "status": "UNAVAILABLE", "reason": f"EARNINGS_QUALITY_OVERLAY_ERROR:{type(exc).__name__}:{str(exc)[:120]}"}}
+        local_valuation = lvi._identity(local_valuation)
+    _write_if_changed(destination / "data/local_valuation_index.json", json.dumps(local_valuation, ensure_ascii=False) + "\n")
+    _write_if_changed(destination / "data/local_valuation_index.js", lvi.js_fallback(local_valuation))
+
+    # 3d. LOCAL V-OWNER research screener (L5): joins the already-built in-memory L1 valuation
+    #     index and L4 fundamental trends payloads (no recomputation, no snapshot re-read).
+    from stocklookup_core.decision import vowner_research_screen as vrs
+
+    try:
+        vowner_screen = vrs.build_vowner_research_screen(
+            local_valuation,
+            vowner_trends,
+            session=session,
+            repo_root=repo_root,
+            rights=rights,
+        )
+    except Exception as exc:  # noqa: BLE001 -- display-only panel must never fail the private surface build
+        vowner_screen = vrs._unavailable_payload(
+            session=session,
+            reason=f"VOWNER_SCREEN_COMPUTATION_ERROR:{type(exc).__name__}:{str(exc)[:120]}",
+        )
+    _write_if_changed(
+        destination / "data/vowner_research_screen.json",
+        json.dumps(vowner_screen, ensure_ascii=False) + "\n",
+    )
+    _write_if_changed(
+        destination / "data/vowner_research_screen.js",
+        vrs.js_fallback(vowner_screen),
+    )
+
+    # 4. Resolve retained operation brief & bundle sections (compact streaming) for Question 1 & 2.
+    resolved_op = _resolve_operation_dir(
+        retained_evidence_root,
+        repo_root,
+        session,
+        operation_dir=operation_dir,
+        expected_operation_identity=expected_operation_identity or (cockpit.get("source") or {}).get("operation_identity"),
+    )
+    brief_artifact = (
+        _load_json(resolved_op / "daily_integrated_decision_brief_artifact.json")
+        if resolved_op is not None
+        else None
+    )
+    holdings_info = _resolve_holdings(
+        portfolio_root=portfolio_root,
+        explicit_held_tickers=explicit_held_tickers,
+    )
+    owner_focus_tickers, broader_watchlist = _resolve_owner_focus(repo_root)
+    target_tickers = (
+        {row["ticker"] for row in holdings_info.get("confirmed") or []}
+        | set(owner_focus_tickers)
+        | set(broader_watchlist)
+    )
+    bundle_sections: dict[str, Any] | None = None
+    if resolved_op is not None and (resolved_op / "ai_research_session_bundle.json").is_file():
+        bundle_sections = _extract_bundle_sections(resolved_op / "ai_research_session_bundle.json", target_tickers)
+
+    # Upgrade local cockpit's pe_ttm_basis_and_earnings_quality with LOCAL-projected bundle records when coherent.
+    if (
+        isinstance(bundle_sections, Mapping)
+        and bundle_sections.get("session") == session
+        and isinstance(bundle_sections.get("pe_ttm_basis_and_earnings_quality"), Mapping)
+    ):
+        local_cockpit["pe_ttm_basis_and_earnings_quality"] = project_surface(
+            bundle_sections["pe_ttm_basis_and_earnings_quality"],
+            surface=PUBLICATION_SURFACE,
+            rights=rights,
+        )
+    local_cockpit["publication_surface"] = PUBLICATION_SURFACE
+    _write_if_changed(destination / "data/current_decision_cockpit.json", json.dumps(local_cockpit, ensure_ascii=False) + "\n")
+
+    # 5. Materialize Question 1 + Question 2 private_owner_brief.json & .js.
+    generated_at = datetime.now(VN_TZ).isoformat(timespec="seconds")
+    private_brief = build_private_owner_brief(
+        session=session,
+        home_summary=local_home,
+        cockpit=local_cockpit,
+        screener=local_screener,
+        brief_artifact=brief_artifact,
+        bundle_sections=bundle_sections,
+        holdings_info=holdings_info,
+        owner_focus_tickers=owner_focus_tickers,
+        rights=rights,
+        generated_at=generated_at,
+    )
+    brief_json_str = json.dumps(private_brief, ensure_ascii=False, indent=2) + "\n"
+    _write_if_changed(destination / "data/private_owner_brief.json", brief_json_str)
+    _write_if_changed(
+        destination / "data/private_owner_brief.js",
+        "window.PRIVATE_OWNER_BRIEF = "
+        + json.dumps(private_brief, ensure_ascii=False, separators=(",", ":"))
+        + ";\n",
+    )
+
+    # 6. Emit screener_data.js fallback (LOCAL values).
+    snap_rows = _read_csv(destination / "screen_snapshot.csv")
+    breadth_rows = _read_csv(destination / "market_breadth.csv")
+    screener_js = (
+        "window.SCREENER_DATA_META = "
+        + json.dumps(
+            {
+                "schema_version": 1,
+                "generated_at": generated_at,
+                "market_session": session,
+                "publication_surface": PUBLICATION_SURFACE,
+            },
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+        + ";\n"
+        + "window.SCREEN_ROWS = "
+        + json.dumps(_typed_csv_rows(snap_rows), ensure_ascii=False, separators=(",", ":"))
+        + ";\n"
+        + "window.BREADTH_ROWS = "
+        + json.dumps(_typed_csv_rows(breadth_rows), ensure_ascii=False, separators=(",", ":"))
+        + ";\n"
+    )
+    _write_if_changed(destination / "data/screener_data.js", screener_js)
+
+    # 7. Run existing Dashboard companion builders (capability_sync + valuation_coverage LOCAL) when available.
+    tool_results: dict[str, Any] = {}
+    if run_dashboard_tools:
+        tool_env = dict(os.environ)
+        tool_env["STOCK_LOOKUP_RUNTIME_ROOT"] = str(runtime_root)
+        tool_env["STOCK_LOOKUP_PUBLICATION_SURFACE"] = PUBLICATION_SURFACE
+        if retained_evidence_root is not None:
+            tool_env["STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT"] = str(retained_evidence_root)
+
+        val_script = web_dir / "tools" / "build_valuation_coverage.py"
+        val_argv = [
+            "--workspace-dir", str(destination / "data"),
+            "--session", session,
+            "--surface", PUBLICATION_SURFACE,
+            "--output", str(destination / "data" / "valuation_coverage_summary.json"),
+            "--emit-ticker-projection", str(destination / "data" / "valuation_methods_index.json"),
+        ]
+        tool_results["valuation_coverage"] = _run_optional_dashboard_tool(val_script, val_argv, env=tool_env)
+
+        cap_script = web_dir / "tools" / "build_capability_sync_artifacts.py"
+        if retained_evidence_root is not None:
+            cap_argv = [
+                "--session", session,
+                "--retained-evidence-root", str(retained_evidence_root),
+                "--runtime-root", str(runtime_root),
+                "--output-dir", str(destination / "data"),
+            ]
+            tool_results["capability_sync"] = _run_optional_dashboard_tool(cap_script, cap_argv, env=tool_env)
+        else:
+            tool_results["capability_sync"] = {"status": "SKIPPED", "reason": "NO_RETAINED_EVIDENCE_ROOT"}
+
+    # 8. Write build_info.json + build_info.js (LOCAL surface + exact session bindings) & bust HTML asset versions.
+    sig = hashlib.sha256(
+        f"{session}|LOCAL|{ws_stats['artifact_identity']}|{private_brief['artifact_sha256']}".encode("utf-8")
+    ).hexdigest()[:10]
+    build_id = f"{session}-local-{sig}"
+    build_info: dict[str, Any] = {
+        "schema_version": 1,
+        "build_id": build_id,
+        "generated_at": generated_at,
+        "published_at": None,
+        "market_session": session,
+        "publication_surface": PUBLICATION_SURFACE,
+        "distribution_boundary": DISTRIBUTION_BOUNDARY,
+        "local_only": True,
+        "row_counts": {"screen_snapshot": len(snap_rows), "market_breadth": len(breadth_rows)},
+        "investment_workspace": {
+            "status": "CURRENT",
+            "source_session": ws_stats["as_of_session"],
+            "artifact_identity": ws_stats["artifact_identity"],
+        },
+        "current_decision_cockpit": {
+            "status": "CURRENT",
+            "source_session": local_cockpit.get("session"),
+            "projection_identity": local_cockpit.get("projection_identity"),
+            "operation_identity": (local_cockpit.get("source") or {}).get("operation_identity"),
+        },
+        "private_owner_brief": {
+            "status": "CURRENT",
+            "source_session": private_brief["session"],
+            "artifact_identity": private_brief["artifact_identity"],
+            "portfolio_status": private_brief["question_2_holdings"]["portfolio_status"],
+            "confirmed_holdings_count": private_brief["question_2_holdings"]["confirmed_count"],
+            "owner_focus_count": private_brief["question_2_holdings"]["owner_focus_scope"]["count"],
+        },
+        "local_valuation_index": {
+            "status": local_valuation["status"],
+            "reason": local_valuation.get("reason"),
+            "source_session": local_valuation["session"],
+            "artifact_identity": local_valuation.get("artifact_identity"),
+            "source_artifact_identity": (local_valuation.get("source") or {}).get("artifact_identity"),
+            **({"vietstock_owner_snapshot": (local_valuation.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (local_valuation.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+            "ticker_count": local_valuation["ticker_count"],
+            "coverage": local_valuation["coverage"],
+        },
+        "vowner_fundamental_trends": {
+            "status": vowner_trends["status"],
+            "reason": vowner_trends.get("reason"),
+            "source_session": vowner_trends["session"],
+            "artifact_identity": vowner_trends.get("artifact_identity"),
+            **({"vietstock_owner_snapshot": (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+            "ticker_count": vowner_trends["ticker_count"],
+            "tickers_with_warnings": vowner_trends.get("tickers_with_warnings", 0),
+            "warning_summary": vowner_trends.get("warning_summary") or {},
+        },
+        "vowner_research_screen": {
+            "status": vowner_screen["status"],
+            "reason": vowner_screen.get("reason"),
+            "source_session": vowner_screen["session"],
+            "artifact_identity": vowner_screen.get("artifact_identity"),
+            **({"vietstock_owner_snapshot": (vowner_screen.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (vowner_screen.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+            "ticker_count": vowner_screen["ticker_count"],
+            "valuation_matched_count": vowner_screen.get("valuation_matched_count", 0),
+            "preset_summary": vowner_screen.get("preset_summary") or {},
+        },
+    }
+    _write_if_changed(destination / "data/build_info.json", json.dumps(build_info, ensure_ascii=False, indent=2) + "\n")
+    _write_if_changed(
+        destination / "data/build_info.js",
+        "window.STOCK_LOOKUP_BUILD_INFO = "
+        + json.dumps(build_info, ensure_ascii=False, separators=(",", ":"))
+        + ";\nwindow.BUILD_INFO = window.STOCK_LOOKUP_BUILD_INFO;\n",
+    )
+    panel_mounted = _mount_private_holdings_panel_in_local_dashboard(destination)
+    valuation_mounted = lvi.mount_local_valuation_view(destination)
+    try:
+        trends_mounted = vft.mount_vowner_fundamental_trends_view(destination)
+    except Exception:  # noqa: BLE001 -- display-only panel must never fail the private surface build
+        trends_mounted = False
+    try:
+        screen_mounted = vrs.mount_vowner_research_screen_view(destination)
+    except Exception:  # noqa: BLE001 -- display-only panel must never fail the private surface build
+        screen_mounted = False
+    html_versioned = _version_html_assets(destination, build_id)
+
+    # 9. Verify output directory session exactness using verify_dashboard_session semantics.
+    verification = verify_private_surface_session(destination, session)
+    if verification.get("status") != "READY":
+        raise PrivateOwnerSurfaceError(f"PRIVATE_SURFACE_VERIFICATION_FAILED:{verification.get('reason')}")
+
+    wall_seconds = round(time.monotonic() - started, 3)
+    return {
+        "status": "READY",
+        "session": session,
+        "publication_surface": PUBLICATION_SURFACE,
+        "output_dir": str(destination),
+        "entry_page": str(destination / "dashboard.html"),
+        "brief_path": str(destination / "data/private_owner_brief.json"),
+        "build_id": build_id,
+        "brief_identity": private_brief["artifact_identity"],
+        "runtime_action": runtime_action,
+        "shell": shell_stats,
+        "html_versioned": html_versioned,
+        "workspace_tickers": ws_stats["ticker_count"],
+        "workspace_shards": ws_stats["shard_count"],
+        "portfolio_status": private_brief["question_2_holdings"]["portfolio_status"],
+        "confirmed_holdings_count": private_brief["question_2_holdings"]["confirmed_count"],
+        "owner_focus_count": private_brief["question_2_holdings"]["owner_focus_scope"]["count"],
+        "tools": tool_results,
+        "local_valuation_index": {
+            "status": local_valuation["status"],
+            "reason": local_valuation.get("reason"),
+            "ticker_count": local_valuation["ticker_count"],
+            "coverage": local_valuation["coverage"],
+            "view_mounted": valuation_mounted,
+            **({"vietstock_owner_snapshot": (local_valuation.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (local_valuation.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+        },
+        "vowner_fundamental_trends": {
+            "status": vowner_trends["status"],
+            "reason": vowner_trends.get("reason"),
+            "ticker_count": vowner_trends["ticker_count"],
+            "tickers_with_warnings": vowner_trends.get("tickers_with_warnings", 0),
+            "warning_summary": vowner_trends.get("warning_summary") or {},
+            "view_mounted": trends_mounted,
+            **({"vietstock_owner_snapshot": (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+        },
+        "vowner_research_screen": {
+            "status": vowner_screen["status"],
+            "reason": vowner_screen.get("reason"),
+            "ticker_count": vowner_screen["ticker_count"],
+            "valuation_matched_count": vowner_screen.get("valuation_matched_count", 0),
+            "preset_summary": vowner_screen.get("preset_summary") or {},
+            "view_mounted": screen_mounted,
+            **({"vietstock_owner_snapshot": (vowner_screen.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (vowner_screen.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+        },
+        "verification": verification,
+        "wall_seconds": wall_seconds,
+        "peak_rss_bytes": _peak_rss_bytes(),
+    }

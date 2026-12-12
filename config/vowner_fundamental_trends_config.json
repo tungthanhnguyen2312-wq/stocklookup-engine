@@ -20,16 +20,19 @@
     "debt_up_min_growth": 0.10,
     "ocf_down_max_growth": -0.10,
     "dilution_max_share_growth_yoy": 0.05,
-    "dividend_to_ocf_max_ratio": 1.0
+    "dividend_to_ocf_max_ratio": 1.0,
+    "profit_spike_quarter_to_median_min_ratio": 2.0,
+    "profit_spike_quarter_yoy_min_ratio": 2.0,
+    "profit_spike_revenue_max_ratio": 1.5
   },
   "warning_definitions": {
     "PROFIT_DECLINE_TTM": "TTM parent profit after tax declined YoY (growth < profit_decline_ttm_min_growth) or swung from positive to non-positive.",
-    "EARNINGS_NOT_BACKED_BY_CASH": "Corporate TTM parent profit after tax is positive, while TTM operating cash flow is non-positive or OCF / parent PAT < ocf_to_parent_pat_min_ratio.",
+    "EARNINGS_NOT_BACKED_BY_CASH": "Corporate TTM parent profit after tax is positive, while TTM operating cash flow is non-positive or OCF / parent PAT < ocf_to_parent_pat_min_ratio, or the TTM ratio passes only because of one quarter (the other three TTM quarters' OCF sum to <= 0).",
     "RECEIVABLES_OUTGROW_REVENUE": "Corporate short-term trade receivables YoY growth is positive and exceeds TTM net revenue YoY growth by more than receivables_vs_revenue_max_spread.",
     "INVENTORY_OUTGROW_REVENUE": "Corporate net inventory YoY growth is positive and exceeds TTM net revenue YoY growth by more than inventory_vs_revenue_max_spread.",
     "DEBT_UP_WHILE_OCF_DOWN": "Corporate borrowings and finance leases grew YoY by more than debt_up_min_growth while TTM operating cash flow fell by more than |ocf_down_max_growth| (or swung from positive to non-positive).",
     "DILUTION": "Qualified share count increased YoY by more than dilution_max_share_growth_yoy (never inferred from charter capital / par value).",
     "DIVIDEND_NOT_COVERED_BY_OCF": "Corporate TTM cash dividends paid outflow is positive while TTM operating cash flow is non-positive or cash dividends paid / OCF > dividend_to_ocf_max_ratio.",
-    "NON_RECURRING_RESEARCH_LEAD": "Ticker has an existing entry in config/non_recurring_research_leads.json."
+    "NON_RECURRING_RESEARCH_LEAD": "Ticker has an existing entry in config/non_recurring_research_leads.json, or one TTM quarter's parent PAT is a detected spike: >= profit_spike_quarter_to_median_min_ratio x the median of the other three TTM quarters (or that median <= 0), >= profit_spike_quarter_yoy_min_ratio x the same quarter a year earlier (or that was <= 0), with that quarter's revenue <= profit_spike_revenue_max_ratio x the median of the other three. A research lead to verify in filings, never proof and never a multiple adjustment."
   }
 }

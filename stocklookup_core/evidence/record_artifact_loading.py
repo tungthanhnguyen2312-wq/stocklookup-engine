@@ -68,12 +68,14 @@ def shared_string_decoder():
     return json.JSONDecoder(object_pairs_hook=shared_keys)
 
 
-def load_record_artifact(path, *, record_tickers=None):
+def load_record_artifact(path, *, record_tickers=None, record_sink=None):
     """Decode without whole-file text, optionally retaining selected keyed records.
 
     Selection is a read projection, never identity verification. Every record is
     still decoded and checked by the same parser, including discarded records.
     Metadata and list-valued collections retain their original JSON types.
+    ``record_sink(ticker, row)``, when given, sees every keyed ``records`` row in the
+    same single pass before selection discards it (a compact read projection only).
     """
     selected = None if record_tickers is None else frozenset(record_tickers)
     def object_value(parser):
@@ -83,6 +85,8 @@ def load_record_artifact(path, *, record_tickers=None):
                 records = {}
                 for ticker in parser.members():
                     row = parser.value()
+                    if record_sink is not None and key == "records":
+                        record_sink(ticker, row)
                     if selected is None or key != "records" or ticker in selected:
                         records[ticker] = row
                     del row
@@ -102,10 +106,16 @@ def load_record_artifact(path, *, record_tickers=None):
                 result[key] = parser.value()
         return result
 
-    with path.open(encoding="utf-8") as source:
-        parser = ObjectStream(source, sorted_required=False)
-        parser.decoder = shared_string_decoder()
-        result = object_value(parser)
-        if parser.peek():
-            raise ValueError("ACCEPTANCE_TRAILING_JSON")
-    return result
+    try:
+        with path.open(encoding="utf-8") as source:
+            parser = ObjectStream(source, sorted_required=False)
+            parser.decoder = shared_string_decoder()
+            result = object_value(parser)
+            if parser.peek():
+                raise ValueError("ACCEPTANCE_TRAILING_JSON")
+        return result
+    finally:
+        # Recursive object_value owns a closure cycle. Release its optional sink
+        # immediately, including on parser errors, instead of waiting for cyclic GC.
+        record_sink = None
+        object_value = None

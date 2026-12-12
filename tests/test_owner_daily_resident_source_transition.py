@@ -138,7 +138,8 @@ def test_exact_merged_archives_and_feedback_dependencies():
         assert _tplus_real_corpus_prior_bytes(ROOT, relative, current) == deployed
     for relative in ("retained_evidence_catalog.py", "stocklookup_core/evidence/storage_portability.py"):
         deployed = subprocess.check_output(["git", "show", BASE + ":" + relative], cwd=ROOT).replace(b"\r\n", b"\n")
-        assert (ROOT / relative).read_bytes().replace(b"\r\n", b"\n") == deployed
+        from _capacity_receipt_chain import peel_standard_source
+        assert peel_standard_source(ROOT, relative, (ROOT / relative).read_bytes().replace(b"\r\n", b"\n")) == deployed
     assert legacy_source_identity(ROOT, version="v1")["code_digest"] == "fa79baadcca197493b9ca70067fbd153f5e8bb7f50dfb6dbc6da53f253483d46"
     successor = json.loads((ROOT / "tests/fixtures/owner_daily_brief_inputs_source_transition_v1.json").read_bytes())
     assert successor["previous_e4_v2_digest"] == spec["active_e4_v2_digest"]
@@ -166,7 +167,10 @@ def test_exact_merged_archives_and_feedback_dependencies():
     assert parent_pe["previous_e4_v2_digest"] == direction["active_e4_v2_digest"]
     d3_rights = json.loads((ROOT / "tests/fixtures/d3_provider_rights_source_transition_v1.json").read_bytes())
     assert d3_rights["previous_e4_v2_digest"] == parent_pe["active_e4_v2_digest"]
-    assert active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == d3_rights["active_e4_v2_digest"]
+    successor = json.loads((ROOT / "tests/fixtures/pe_unblock_provider_ttm_source_transition_v1.json").read_bytes())
+    assert successor["previous_e4_v2_digest"] == d3_rights["active_e4_v2_digest"]
+    from tools.qualify_e4_infrastructure import source_identity
+    assert active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == source_identity(ROOT, version="v2")["code_digest"]
 
 
 @pytest.mark.parametrize("tamper", ["live", "archive", "scope", "forged_prior"])

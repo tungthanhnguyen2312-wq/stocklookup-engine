@@ -145,7 +145,7 @@ def _install_engines(monkeypatch):
         value.update(operations.product_identity(value))
         return value
     monkeypatch.setattr(operations, "build_product", build_product)
-    monkeypatch.setattr(operations, "markdown", lambda *a: "offline brief")
+    monkeypatch.setattr(operations, "markdown", lambda *a, integrated_records=None: "offline brief")
     monkeypatch.setattr(producer, "completed_session_gate", lambda *a, **k: {"status": "READY"})
     shadow = {"artifact_identity": "shadow:fixture", "metadata": {"as_of_session": SESSION}}
     monkeypatch.setattr(producer, "resolve_or_build_daily_session_shadow_recommendation", lambda *a, **k: {"path": "fixture/shadow", "chain": {"artifact_identity": "chain:fixture", "shadow_security_recommendation": shadow, "fundamental_cohort_selection": {}, "fundamental_thesis_invalidation_precision": {"artifact_identity": "invalidation:fixture"}, "source_artifact_identities": {}}})

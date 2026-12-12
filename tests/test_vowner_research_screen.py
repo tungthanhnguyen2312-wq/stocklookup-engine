@@ -594,7 +594,13 @@ def test_private_owner_surface_joins_in_memory_and_mounts_l5_view(tmp_path):
     assert saved["status"] == "AVAILABLE"
     assert saved["rows"][0]["ticker"] == "HPG"
     assert saved["rows"][0]["valuation"]["pe_ttm"]["value"] == 9.5
-    assert saved["rows"][0]["valuation"]["pe_ttm"]["screen_eligible"] is True
+    # L7: the fixture's TTM earnings are not backed by cash (L4 EARNINGS_NOT_BACKED_BY_CASH), so the
+    # L1 earnings-quality gate keeps the P/E visible but observe-only in the joined screen.
+    assert saved["rows"][0]["valuation"]["pe_ttm"]["screen_eligible"] is False
+    assert "EARNINGS_QUALITY:EARNINGS_NOT_BACKED_BY_CASH" in saved["rows"][0]["valuation"]["pe_ttm"]["screen_ineligible_reasons"]
+    assert saved["rows"][0]["valuation"]["pb"]["screen_eligible"] is True
+    l1 = json.loads((output / "data/local_valuation_index.json").read_text(encoding="utf-8"))
+    assert l1["earnings_quality_overlay"]["status"] == "APPLIED"
     assert (output / "data/vowner_research_screen.js").read_text(encoding="utf-8").startswith("window.VOWNER_RESEARCH_SCREEN = ")
     assert (output / "assets/js/private-vowner-research-screen.js").is_file()
 

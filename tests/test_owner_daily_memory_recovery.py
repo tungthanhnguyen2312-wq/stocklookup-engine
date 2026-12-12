@@ -86,7 +86,7 @@ def test_materialization_and_owner_retention_never_buffer_the_complete_companion
     inputs = {'descriptive': {'records': {'ZZZ': {}, 'AAA': {}, 'BBB': {}}}}
     expected = delivery.build_delivery(operation, inputs)
     operation.update(inputs=inputs, snapshot={}, corporate_snapshot={}, strategy_snapshot={})
-    monkeypatch.setattr(operations, 'markdown', lambda product: '# Synthetic operation\n')
+    monkeypatch.setattr(operations, 'markdown', lambda product, *, integrated_records=None: '# Synthetic operation\n')
     monkeypatch.setattr(delivery.io, 'BytesIO', lambda *a, **k: pytest.fail('companion universe buffer'))
     original_read = Path.read_bytes
     def read(self, *args, **kwargs):
@@ -114,7 +114,7 @@ def test_failed_delivery_projection_does_not_publish_the_spooled_companion(tmp_p
     operation = _operation()
     operation.update(inputs={'descriptive': {'records': {'AAA': {}}}}, snapshot={},
                      corporate_snapshot={}, strategy_snapshot={})
-    monkeypatch.setattr(operations, 'markdown', lambda product: '# Synthetic operation\n')
+    monkeypatch.setattr(operations, 'markdown', lambda product, *, integrated_records=None: '# Synthetic operation\n')
     def refuse(*args, **kwargs):
         raise ValueError('projection refused')
     monkeypatch.setattr(delivery, 'build_dashboard_projection', refuse)

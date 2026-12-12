@@ -40,7 +40,7 @@ def operation_fixture():
 
 
 def test_actual_dro_producer_allocation_and_replay(tmp_path, monkeypatch):
-    monkeypatch.setattr(dro, "markdown", lambda product: "synthetic presentation\n")
+    monkeypatch.setattr(dro, "markdown", lambda product, *, integrated_records=None: "synthetic presentation\n")
     op = operation_fixture()
     plain, linked = tmp_path / "plain", tmp_path / "linked"
     dro.materialize(plain / "operation", op)
@@ -101,7 +101,7 @@ sys.exit(1)
 def test_producer_entry_integrates_opt_in_and_preserves_run_identity(tmp_path, monkeypatch):
     op = operation_fixture()
     op["manifest"]["authority_boundary"] = op["product"]["authority_boundary"]
-    monkeypatch.setattr(dro, "markdown", lambda product: "synthetic presentation\n")
+    monkeypatch.setattr(dro, "markdown", lambda product, *, integrated_records=None: "synthetic presentation\n")
     monkeypatch.setattr(producer, "load_registry", lambda *a: {})
     monkeypatch.setattr(producer, "completed_session_gate", lambda *a, **k: {"status": "PASS"})
     monkeypatch.setattr(producer, "resolve_inputs", lambda *a: (op["inputs"], {}))
