@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 525,
+    "revision": 526,
     "history": [
       {
         "operation": "INIT",
@@ -14690,6 +14690,47 @@
         "agent": "Claude",
         "observed_head": "ab5f8fb3edabc1c6f23a18cbac191f968c4f987f",
         "revision": 525
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "expected_revision": 525,
+        "coordinator_head": "d8a0cf4205674f66928b495adabf7258f27b9483",
+        "lane_head": "e67f3bec73f55b8245a9c28d521ae18290c6e75a",
+        "before": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "stocklookup_core/decision/vowner_fy_cash_quality.py",
+            "tests/test_vowner_fy_cash_quality.py",
+            "tests/fixtures/vowner_fy_cash_quality/",
+            "tools/run_vowner_fy_cash_quality.py",
+            "docs/vowner_fy_cash_quality_contract.md",
+            "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md",
+            "tests/test_vowner_fundamental_trends.py"
+          ],
+          "shared_paths": []
+        },
+        "after": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "stocklookup_core/decision/vowner_fy_cash_quality.py",
+            "tests/test_vowner_fy_cash_quality.py",
+            "tests/fixtures/vowner_fy_cash_quality/",
+            "tools/run_vowner_fy_cash_quality.py",
+            "docs/vowner_fy_cash_quality_contract.md",
+            "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md",
+            "tests/test_vowner_fundamental_trends.py",
+            "stocklookup_core/decision/fy_opportunity_discovery.py",
+            "tools/run_fy_opportunity_discovery.py",
+            "tests/test_fy_opportunity_discovery.py",
+            "docs/fy_opportunity_discovery_contract.md"
+          ],
+          "shared_paths": []
+        },
+        "owner_note": "P5-A new files",
+        "agent": "Claude",
+        "observed_head": "d8a0cf4205674f66928b495adabf7258f27b9483",
+        "revision": 526
       }
     ],
     "lanes": [
@@ -27304,7 +27345,11 @@
           "tools/run_vowner_fy_cash_quality.py",
           "docs/vowner_fy_cash_quality_contract.md",
           "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md",
-          "tests/test_vowner_fundamental_trends.py"
+          "tests/test_vowner_fundamental_trends.py",
+          "stocklookup_core/decision/fy_opportunity_discovery.py",
+          "tools/run_fy_opportunity_discovery.py",
+          "tests/test_fy_opportunity_discovery.py",
+          "docs/fy_opportunity_discovery_contract.md"
         ],
         "shared_paths": [],
         "lease_note": "Owner directive 2026-12-12 P2: productize Astra Historical Financial Recovery PoC recommendation (audited-FY cash-flow quality and self-funding on existing V-OWNER corporate set). Standalone private module + on-demand CLI; not on the Daily path, no capacity receipt change. Wiring into private_owner_surface follows after #345 integrates. Implementation by Codex executor under Claude Integration Owner. No merge/Production/Daily authority.",
@@ -27396,6 +27441,42 @@
             "to": "ACTIVE",
             "checkpoint": "e67f3bec73f55b8245a9c28d521ae18290c6e75a",
             "owner_note": "P5-A FY opportunity discovery on P2"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "stocklookup_core/decision/vowner_fy_cash_quality.py",
+                "tests/test_vowner_fy_cash_quality.py",
+                "tests/fixtures/vowner_fy_cash_quality/",
+                "tools/run_vowner_fy_cash_quality.py",
+                "docs/vowner_fy_cash_quality_contract.md",
+                "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md",
+                "tests/test_vowner_fundamental_trends.py"
+              ],
+              "shared_paths": []
+            },
+            "after": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "stocklookup_core/decision/vowner_fy_cash_quality.py",
+                "tests/test_vowner_fy_cash_quality.py",
+                "tests/fixtures/vowner_fy_cash_quality/",
+                "tools/run_vowner_fy_cash_quality.py",
+                "docs/vowner_fy_cash_quality_contract.md",
+                "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md",
+                "tests/test_vowner_fundamental_trends.py",
+                "stocklookup_core/decision/fy_opportunity_discovery.py",
+                "tools/run_fy_opportunity_discovery.py",
+                "tests/test_fy_opportunity_discovery.py",
+                "docs/fy_opportunity_discovery_contract.md"
+              ],
+              "shared_paths": []
+            },
+            "coordinator_head": "d8a0cf4205674f66928b495adabf7258f27b9483",
+            "lane_head": "e67f3bec73f55b8245a9c28d521ae18290c6e75a",
+            "owner_note": "P5-A new files"
           }
         ]
       },
