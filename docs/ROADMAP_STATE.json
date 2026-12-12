@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 522,
+    "revision": 523,
     "history": [
       {
         "operation": "INIT",
@@ -14265,6 +14265,17 @@
         "agent": "Claude",
         "observed_head": "9b187a145fea01cf0727a25e6522f58aa4515e4d",
         "revision": 522
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "ROOT_CONSOLIDATION_V7_20261212",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "a7f9e779ecce28f917f1fbe27a2731d2742e2c1f",
+        "owner_note": "Owner 12-12 continue: grow #348 with V8 wave (32 implementations)",
+        "agent": "Claude",
+        "observed_head": "3d38e5fa56f7f4ef37f5cf4ae01623654102bf4b",
+        "revision": 523
       }
     ],
     "lanes": [
@@ -27092,7 +27103,7 @@
           "source-transitions",
           "targeted-regressions"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "a7f9e779ecce28f917f1fbe27a2731d2742e2c1f",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -27212,6 +27223,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "a7f9e779ecce28f917f1fbe27a2731d2742e2c1f",
             "owner_note": "V7 committed; guards pass; capacity corrective staged pending #344"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "ROOT_CONSOLIDATION_V7_20261212",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "a7f9e779ecce28f917f1fbe27a2731d2742e2c1f",
+            "owner_note": "Owner 12-12 continue: grow #348 with V8 wave (32 implementations)"
           }
         ]
       }
