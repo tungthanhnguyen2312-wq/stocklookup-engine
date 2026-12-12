@@ -1,0 +1,7 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Stock Lookup · indexed research notes</title>
+  <path fill="#db5936" d="M5 18h24V6h62v72H67v12H5z"/>
+  <path fill="#292943" d="M5 18h62v72H5z"/>
+  <path fill="none" stroke="#fff6df" stroke-width="7" d="M52 35H24v18h24v19H20"/>
+  <path fill="none" stroke="#fff6df" stroke-width="5" d="M77 18v44h9"/>
+</svg>
