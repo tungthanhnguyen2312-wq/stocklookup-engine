@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 503,
+    "revision": 504,
     "history": [
       {
         "operation": "INIT",
@@ -13811,6 +13811,14 @@
         "agent": "Claude",
         "observed_head": "73eac5177257cd0da1272ea226e9274ff65c3738",
         "revision": 503
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+        "owner_note": "OWNER DIRECTIVE 2026-12-12 P3: mapping generalization held-out benchmark; new modules only.",
+        "agent": "Claude",
+        "observed_head": "461ca1025c358a0c757835c31068143d53c3b26c",
+        "revision": 504
       }
     ],
     "lanes": [
@@ -26265,6 +26273,43 @@
             "owner_note": "Activate P2 lane; Codex executor implements."
           }
         ]
+      },
+      {
+        "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+        "responsible_agent": "Claude",
+        "branch": "feat/mapping-generalization-holdout-20261212",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\mapping-generalization-20261212",
+        "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+        "domain": "financial-mapping-generalization",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/financial/statement_line_generalization.py",
+          "tools/financial_mapping_holdout_benchmark.py",
+          "tests/test_financial_mapping_holdout.py",
+          "tests/test_statement_line_generalization.py",
+          "tests/fixtures/financial_mapping_holdout/",
+          "docs/internal/FINANCIAL_MAPPING_GENERALIZATION_20261212.md"
+        ],
+        "shared_paths": [],
+        "lease_note": "Owner directive 2026-12-12 P3: measurable generalization of statement table/line mapping by form family and layout class, Golden Benchmark as dev set, retained non-Golden issuers as held-out set. New modules only; capacity-pinned engine files (statement_line_observations, golden runner, OCR table evidence) are imported, not modified; promotion into the engine is a later lane after proof. Codex executor under Claude Integration Owner. No merge/Production/Daily authority.",
+        "dependencies": [],
+        "provides": {
+          "financial_mapping_holdout_benchmark": "experimental/v1"
+        },
+        "consumes": {},
+        "required_checks": [
+          "golden-pass-preserved",
+          "holdout-before-after"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "OWNER DIRECTIVE 2026-12-12 P3: mapping generalization held-out benchmark; new modules only.",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
