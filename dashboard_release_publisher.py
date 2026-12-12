@@ -26,7 +26,7 @@ from canonical_dashboard_runtime_release import (
     CanonicalRuntimeReleaseError,
     materialize_canonical_runtime_release,
 )
-from dashboard_session_companions import companion_relpaths
+from stocklookup_core.decision.dashboard_session_companions import companion_relpaths
 import release_session_contract
 
 
@@ -480,7 +480,7 @@ def publish_dashboard_release(
     # Try generating HTML report companion if retained canonical handoff is available
     companion_paths = companion_relpaths(session)
     if not replay_local:
-        from dashboard_session_companions import (
+        from stocklookup_core.decision.dashboard_session_companions import (
             compute_session_companions,
             producer_git_head,
             producer_git_subject,

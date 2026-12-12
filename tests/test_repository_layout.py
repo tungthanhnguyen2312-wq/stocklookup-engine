@@ -162,6 +162,7 @@ def test_root_names_imported_by_executed_historical_sources_are_not_relocated():
     moved = {old[:-3] for old in BULK_RELOCATIONS}
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v4"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_dependency_breakout_v5"]["relocations"]}
+    moved |= {old[:-3] for old in LAYOUT["root_consolidation_v7"]["relocations"]}
     for name in BULK["retained_root_for_historical_execution"]:
         assert (ROOT / name).is_file() and name not in LAYOUT["relocations"], name
     for ref, relative in BULK["historically_executed_sources"]:
@@ -589,3 +590,65 @@ def test_layout_migration_20261025_root_interfaces_reexport_one_owner():
                  "assert set(shared) <= set(vars(root)), 'missing export'\n"
                  f"assert all(getattr(owner, k).__module__ == '{old[:-3]}' for k in {defined!r}), 'historical module name'\n")
         subprocess.run([sys.executable, "-c", probe], cwd=ROOT, check=True, capture_output=True)
+
+
+V7 = json.loads((ROOT / "tests/fixtures/root_consolidation_v7/relocations.json").read_bytes())
+
+
+def test_v7_owners_and_frozen_importers():
+    wave = LAYOUT["root_consolidation_v7"]
+    assert wave["relocations"] == V7["relocations"]
+    assert wave["retained_historical_interfaces"] == list(V7["interfaces"])
+    assert wave["consolidations"] == {old[:-3]: row["owner"] for old, row in V7["interfaces"].items()}
+    for old, owner in V7["relocations"].items():
+        assert LAYOUT["relocations"][old] == owner
+        assert old not in LAYOUT["grandfathered_root_python"]
+        assert old not in LAYOUT["compatibility_entrypoints"]
+        assert not (ROOT / old).exists() and importlib.util.find_spec(old[:-3]) is None
+    for old, row in V7["interfaces"].items():
+        assert old in LAYOUT["grandfathered_root_python"]
+        assert old not in LAYOUT["relocations"] and old not in LAYOUT["compatibility_entrypoints"]
+        statement, = ast.parse((ROOT / old).read_bytes()).body
+        assert isinstance(statement, ast.ImportFrom) and not statement.level
+        assert statement.module == row["owner"][:-3].replace("/", ".")
+        exports = {alias.name for alias in statement.names}
+        for path in row["required_by"]:
+            required = {alias.name for node in ast.walk(ast.parse((ROOT / path).read_bytes()))
+                        if isinstance(node, ast.ImportFrom) and node.module == old[:-3]
+                        for alias in node.names}
+            assert required and required <= exports, path
+
+
+_V7_PROBE = r"""
+import importlib
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root))
+from tools.replay.market_data_recovery import recovery_replay, session_registry_gap_reconciliation
+from tools.replay.official_financial_evidence import owner_focus_core_financial_panel_coverage
+assert recovery_replay.ROOT == owner_focus_core_financial_panel_coverage.ROOT == root
+assert recovery_replay.RecoveryWriter.__module__ == recovery_replay.__name__
+import dashboard_session_companions as dashboard
+from stocklookup_core.decision import dashboard_session_companions as companions
+from stocklookup_core.acquisition import feedback_publication_lock as locks
+import feedback_publication_lock as historical
+for interface, owner in ((dashboard, companions), (historical, locks)):
+    for name, obj in vars(interface).items():
+        if not name.startswith("__"):
+            assert obj is getattr(owner, name), name
+for cls in (companions.SessionCompanionPlan, companions.DashboardSessionCompanionError):
+    assert cls.__module__ == dashboard.__name__
+    assert getattr(importlib.import_module(cls.__module__), cls.__name__) is cls
+assert historical._held is locks._held
+assert historical.publication_lock is locks.publication_lock
+assert historical.publication_locks is locks.publication_locks
+"""
+
+
+def test_v7_cold_imports_and_historical_identity_from_foreign_cwd(tmp_path):
+    import subprocess
+    import sys
+
+    subprocess.run([sys.executable, "-B", "-c", _V7_PROBE, str(ROOT)], cwd=tmp_path, check=True)

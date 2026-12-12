@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Mapping
 
 from atomic_io import atomic_copy_file, atomic_write_file, validate_json_file
-import dashboard_session_companions
+from stocklookup_core.decision import dashboard_session_companions
 import release_session_contract
 import trusted_subset_contract
 from stocklookup_core.decision import workspace_public_read_model

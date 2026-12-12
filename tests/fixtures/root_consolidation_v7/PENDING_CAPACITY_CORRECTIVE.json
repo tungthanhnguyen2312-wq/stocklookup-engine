@@ -1,0 +1,79 @@
+{
+  "status": "PENDING_INTEGRATION_NOT_APPLIED",
+  "reason": "The Lean Daily lane owns the receipt chain. Recheck pins and bind the actual predecessor at integration.",
+  "proposed_name": "root_consolidation_v7_corrective",
+  "base_commit": "b67682a9250553daee89d6269c00533e4bf748aa",
+  "predecessor_corrective_at_base": "phase2_b1b2_d1_workbench_corrective",
+  "scope": "ROOT_CONSOLIDATION_V7_20261212",
+  "changed_source_paths": [
+    "dashboard_session_companions.py",
+    "feedback_publication_lock.py",
+    "tools/run_recovery_replay.py",
+    "dashboard_release_publisher.py",
+    "publish_dashboard.py",
+    "tools/capture_writer_lease.py",
+    "tools/refresh_vietstock_owner_snapshot.py",
+    "tools/run_prospective_decision_outcome_feedback.py",
+    "tools/run_scheduled_capture.py",
+    "config/repository_layout.json",
+    "tools/replay/official_financial_evidence/owner_focus_image_only_corporate_ocr_batch.py"
+  ],
+  "added_source_paths": [
+    "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py",
+    "tools/replay/official_financial_evidence/owner_focus_core_financial_panel_coverage.py",
+    "tools/replay/market_data_recovery/recovery_replay.py",
+    "stocklookup_core/decision/dashboard_session_companions.py",
+    "stocklookup_core/acquisition/feedback_publication_lock.py"
+  ],
+  "removed_source_paths": [
+    "session_registry_gap_reconciliation.py",
+    "owner_focus_core_financial_panel_coverage.py",
+    "recovery_replay.py"
+  ],
+  "prior_source_sha256_lf": {
+    "session_registry_gap_reconciliation.py": "306c6bb6dc00626c7bd612a0d8366878b4e4d721581c778a0d51c9a6dccd68f5",
+    "owner_focus_core_financial_panel_coverage.py": "ad926ec1f594e4ed28ad999781a8f1cdfb20963c7cb122b0483d0f152d164df9",
+    "recovery_replay.py": "d6974b76aeee553bde22ca4a6aa527eeb6290b73ae220da79bf5a2315dfb8370",
+    "dashboard_session_companions.py": "ab2f33fe0aaf9f9e47d2770c3089c9695a9dbbfc3733855117d11371b9f57976",
+    "feedback_publication_lock.py": "6d07c708eb95f6f87555cb14ee1dac33f6b787f407a2d7be88b5d1edb50ce427",
+    "tools/run_recovery_replay.py": "981bd2fc8a330d984c9cd7f532d258f5ee47b01950de1959dd2ffa2823793b37",
+    "dashboard_release_publisher.py": "cefb94c0bdc4f31ab5c6938f2ef431219dc900e6d81e1c87e597aa60d5d39585",
+    "publish_dashboard.py": "ef5e2f0369e8097890442277a146ffc1f3a1be0e9bb502f8c2122fec23364378",
+    "tools/capture_writer_lease.py": "3a90a4bd7046a97d479cc64c2c90d7ace1e086fd684a12362f3d100fcf352ea0",
+    "tools/refresh_vietstock_owner_snapshot.py": "f79f84089bce1f5cbaf6fe16497fdcc068382cc10d16924ee91f28fa3909c324",
+    "tools/run_prospective_decision_outcome_feedback.py": "d7ad81b682d6044b4b502f6c35da7414ba0a033c7d4c8a37c6b2e3a6fac2cad1",
+    "tools/run_scheduled_capture.py": "c9b85fa06fe38e6589efbb35c3945f7fae9c6ddb4c45b17892b06ca8da50c48f",
+    "config/repository_layout.json": "1e6911fcf179669e402ed8edb347b2f081dd79d991afba8f5f94842ca10f5852",
+    "tools/replay/official_financial_evidence/owner_focus_image_only_corporate_ocr_batch.py": "3658f20d04a0f91f9914a18d853f2bc234580a21cf0157b0b215b0a2a1422f68"
+  },
+  "active_source_sha256_lf": {
+    "dashboard_session_companions.py": "537a6a35eb49d98aad2018e57c3d761cbb31c54ab958694df36ae90a026de674",
+    "feedback_publication_lock.py": "bedb6b646f8e72dec2e4928bfff1978d67088bfd9f2367453ab19a71fb546fff",
+    "tools/run_recovery_replay.py": "7a9fa673c6d5aee05446aa584afa4fc86879a0558da10bf41eb01e83a989d8f1",
+    "dashboard_release_publisher.py": "67fb9a9b1443d1c4393761eeb6585eafc8824451294f087b2dd0fdc0de67ed6a",
+    "publish_dashboard.py": "9d54ed859dd58c06f9ba19055293d502c7ff1f96403e57f502de5b928f0ede52",
+    "tools/capture_writer_lease.py": "f3a232e0e5f805196747c7bb73ef4d00d2ebe525cf66946fef88144ffddd740b",
+    "tools/refresh_vietstock_owner_snapshot.py": "b2f95baa47b2e6eac54abebb877ba8d3f5d04e28dcae2fb9e62da09cac331c2d",
+    "tools/run_prospective_decision_outcome_feedback.py": "915fe868fbe3f1836c7af2e992f3399f53180b336ffb885ab30e8e1646023562",
+    "tools/run_scheduled_capture.py": "f4a4c15d3dd7b6003780e3486e9c2e60ca410472fbdf18c1ebc7a914bd3dd528",
+    "config/repository_layout.json": "780e2f736d4eeb69190281af95f73388d0a204007fa4ea3611f957c4d746a1e7",
+    "tools/replay/official_financial_evidence/owner_focus_image_only_corporate_ocr_batch.py": "ebfad037aa37bab713147fe11dcd82f4405a42f14a369a53a3aae7829b6df9d4",
+    "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py": "306c6bb6dc00626c7bd612a0d8366878b4e4d721581c778a0d51c9a6dccd68f5",
+    "tools/replay/official_financial_evidence/owner_focus_core_financial_panel_coverage.py": "9ccdecd3c5f74ed89bb337ec3f62d6a0052ab49ed334746be7edda40d102b035",
+    "tools/replay/market_data_recovery/recovery_replay.py": "adbce28a8bc195c83d6112b0928a5585922f3d6bed3773128c5f15b3e7335696",
+    "stocklookup_core/decision/dashboard_session_companions.py": "8bd0e8a8e6e3edd1e6394cfeb486eaf4d2575daf8d9dd6d5399a1e0de6ebdc0f",
+    "stocklookup_core/acquisition/feedback_publication_lock.py": "6d07c708eb95f6f87555cb14ee1dac33f6b787f407a2d7be88b5d1edb50ce427"
+  },
+  "added_source_sha256_lf": {
+    "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py": "306c6bb6dc00626c7bd612a0d8366878b4e4d721581c778a0d51c9a6dccd68f5",
+    "tools/replay/official_financial_evidence/owner_focus_core_financial_panel_coverage.py": "9ccdecd3c5f74ed89bb337ec3f62d6a0052ab49ed334746be7edda40d102b035",
+    "tools/replay/market_data_recovery/recovery_replay.py": "adbce28a8bc195c83d6112b0928a5585922f3d6bed3773128c5f15b3e7335696",
+    "stocklookup_core/decision/dashboard_session_companions.py": "8bd0e8a8e6e3edd1e6394cfeb486eaf4d2575daf8d9dd6d5399a1e0de6ebdc0f",
+    "stocklookup_core/acquisition/feedback_publication_lock.py": "6d07c708eb95f6f87555cb14ee1dac33f6b787f407a2d7be88b5d1edb50ce427"
+  },
+  "source_archive": "tests/fixtures/root_consolidation_v7/",
+  "new_capacity_measurement": false,
+  "whole_daily_requalification": false,
+  "release_authority": "NOT_GRANTED",
+  "compatibility": "Five implementation moves, three retired roots and two frozen import interfaces. No stage, parallelism or ceiling changes."
+}

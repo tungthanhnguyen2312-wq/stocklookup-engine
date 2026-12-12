@@ -12,7 +12,7 @@ import pytest
 
 import canonical_dashboard_runtime_release as release
 import dashboard_release_publisher as publisher
-import dashboard_session_companions as companions
+from stocklookup_core.decision import dashboard_session_companions as companions
 from stocklookup_core.evidence import evidence_roots
 
 SESSION = "2026-10-19"

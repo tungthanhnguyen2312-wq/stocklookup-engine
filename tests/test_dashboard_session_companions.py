@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import canonical_dashboard_runtime_release as runtime_release
 import canonical_trusted_subset_release as trusted
-import dashboard_session_companions as companions
+from stocklookup_core.decision import dashboard_session_companions as companions
 import publish_dashboard as pd
 import release_orchestrator
 from export_ai_bundle import DEFAULT_TICKERS
@@ -131,7 +131,7 @@ def test_omitted_when_handoff_absent(tmp_path):
 
 
 def test_no_network_or_dnse_acquisition():
-    source = (ROOT / "dashboard_session_companions.py").read_text(encoding="utf-8")
+    source = (ROOT / "stocklookup_core/decision/dashboard_session_companions.py").read_text(encoding="utf-8")
     for banned in BANNED_IMPORTS:
         assert banned not in source
 

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-import dashboard_session_companions as companions
+from stocklookup_core.decision import dashboard_session_companions as companions
 
 SESSION = "2026-10-05"
 COMPLETED = "daily_producer_run:" + "a" * 64
