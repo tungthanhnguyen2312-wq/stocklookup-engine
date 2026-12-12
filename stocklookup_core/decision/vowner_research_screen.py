@@ -450,6 +450,8 @@ def _normalize_trend_cell(raw_cell: Any) -> dict[str, Any]:
     }
     if "equity_definition" in raw_cell:
         cell["equity_definition"] = raw_cell.get("equity_definition")
+    if "method" in raw_cell:
+        cell["method"] = raw_cell.get("method")
     if "cash_dividends_paid_outflow_ttm" in raw_cell:
         cell["cash_dividends_paid_outflow_ttm"] = raw_cell.get("cash_dividends_paid_outflow_ttm")
     return cell
@@ -496,6 +498,8 @@ def _join_row(
         "informational_warnings": informational_warnings,
         "non_recurring_leads": copy.deepcopy(list(trend_row.get("non_recurring_leads") or ())),
         "warning_checks": warning_checks,
+        **({"warning_coverage": copy.deepcopy(dict(trend_row["warning_coverage"]))}
+           if isinstance(trend_row.get("warning_coverage"), Mapping) else {}),
         "presets": {},
     }
 
@@ -972,7 +976,7 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
     { key: "trends.revenue_ttm_yoy", group: "trends", field: "revenue_ttm_yoy", label: "DT TTM YoY %", digits: 1, pct: true },
     { key: "trends.ocf_to_parent_pat_ttm", group: "trends", field: "ocf_to_parent_pat_ttm", label: "OCF/LNST TTM", digits: 2, pct: false },
     { key: "trends.cash_dividends_paid_to_ocf_ttm", group: "trends", field: "cash_dividends_paid_to_ocf_ttm", label: "Cổ tức/OCF", digits: 2, pct: false },
-    { key: "trends.roe_ttm", group: "trends", field: "roe_ttm", label: "ROE TTM %", digits: 1, pct: true },
+    { key: "trends.roe_ttm", group: "trends", field: "roe_ttm", label: "ROE TTM % (vốn CSH BQ)", digits: 1, pct: true },
     { key: "trends.debt_yoy", group: "trends", field: "debt_yoy", label: "Nợ vay YoY %", digits: 1, pct: true }
   ];
 
@@ -1052,6 +1056,7 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
       if (cell.period_label) parts.push("Kỳ: " + cell.period_label);
       if (cell.reason) parts.push("Lý do: " + cell.reason);
       if (cell.equity_definition) parts.push("Vốn CSH: " + cell.equity_definition);
+      if (cell.method) parts.push("Phương pháp: " + cell.method + " (khác ROE vốn CSH cuối kỳ ở bảng định giá L1)");
       if (cell.observation_ids && cell.observation_ids.length) parts.push("Nguồn obs: " + cell.observation_ids.length + " ô");
     }
     return parts.join("\n");
@@ -1077,10 +1082,20 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
     var vt = row.value_trap_warnings || [];
     var info = row.informational_warnings || [];
     var html = [];
-    if (!vt.length && !info.length) return '<span class="badge-soft bs-green">Không có</span>';
+    var cov = row.warning_coverage || null;
+    if (!vt.length && !info.length) {
+      if (!cov) return '<span class="badge-soft bs-blue" title="Không rõ độ phủ kiểm tra; không có cảnh báo không có nghĩa là an toàn">Không phát hiện</span>';
+      var tip = "Đủ dữ liệu: " + (cov.evaluated_count || 0) + "/" + (cov.applicable_count || 0) + " kiểm tra áp dụng"
+        + ((cov.inconclusive || []).length ? "\nChưa kết luận: " + cov.inconclusive.join(", ") : "")
+        + "\nKhông có cảnh báo không có nghĩa là an toàn.";
+      var full = cov.state === "NO_TRIGGER_FULL_COVERAGE";
+      return '<span class="badge-soft ' + (full ? "bs-green" : "bs-blue") + '" title="' + esc(tip) + '">Không phát hiện · '
+        + (full ? "" : "chỉ ") + esc(cov.evaluated_count || 0) + "/" + esc(cov.applicable_count || 0) + "</span>";
+    }
     vt.forEach(function (code) {
       var chk = (row.warning_checks && row.warning_checks[code]) || {};
       var tip = code + (chk.reason ? ": " + chk.reason : "");
+      if (chk.reason === "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER") tip += "\nOCF TTM chỉ dương nhờ một quý (cần đọc thêm; không phải điều kiện loại)";
       html.push('<span class="badge-soft bs-amber me-1 mb-1" title="' + esc(tip) + '">' + esc(code) + "</span>");
     });
     info.forEach(function (code) {
@@ -1132,7 +1147,7 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
         var s = summary[p.id] || {};
         var isSel = activePreset === p.id;
         btns.push('<button type="button" class="btn btn-sm ' + (isSel ? "btn-primary" : "btn-outline-secondary")
-          + '" data-vs-preset="' + esc(p.id) + '" title="' + esc(p.description || p.label) + '">'
+          + '" data-vs-preset="' + esc(p.id) + '" title="' + esc((p.description || p.label) + (p.id === "DIVIDEND_COVERED" ? "\nNghĩa là: cổ tức tiền được OCF 4 quý gần nhất bao phủ. Không chứng minh khả năng duy trì cổ tức nhiều năm; xem cảnh báo phụ thuộc một quý." : "")) + '">'
           + esc(p.label || p.id) + ' <span class="badge-soft bs-green ms-1">' + esc(s.PASS || 0) + "</span></button>");
       });
       if (activePreset !== "__ALL__") {

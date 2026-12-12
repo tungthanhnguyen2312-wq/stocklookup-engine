@@ -215,10 +215,12 @@ def test_level2_batch_callbacks_are_structured_and_do_not_parse_console(tmp_path
     level2._materialize_liquidity_batches(tmp_path, snapshot, tmp_path / "liquidity", "2026-09-30", 12, events.append)
 
     batch_events = [event for event in events if event["subtask"] == "batch_materialization"]
-    assert [event["completed"] for event in batch_events] == [0, 1, 2, 3]
+    assert [event["completed"] for event in batch_events] == [0, 3]
     assert all(event["total"] == 3 for event in batch_events)
     assert all(event.get("qualified_count") is None for event in events)
-    assert len(calls) == 4 and calls[-1][-1] == "--consolidate"
+    assert len(calls) == 1 and "--all-batches" in calls[0]
+    assert calls[0][-2:] == ["--workers", "12"]
+    assert [event["status"] for event in batch_events] == ["BEGIN", "COMPLETED"]
 
 
 def test_owner_result_receives_only_additive_operational_telemetry(tmp_path, monkeypatch):
@@ -248,6 +250,7 @@ def test_replay_emits_begin_and_end_for_all_existing_owner_phases(tmp_path, monk
     monkeypatch.setattr(owner_daily, "_verify_dashboard_published", lambda *a, **k: None)
     monkeypatch.setattr(owner_daily, "publish_dashboard_release", _ready_dashboard)
     monkeypatch.setattr(owner_daily, "_verify_ai_handoff_published", lambda *a, **k: None)
+    monkeypatch.setattr(owner_daily, "_validate_handoff_evidence", lambda *a, **k: {"status": "DECLARED_BRIEF_VERIFIED", "m1": False, "brief_path": None, "brief_identity": None})
     monkeypatch.setattr(owner_daily, "publish_ai_handoff", lambda *a, **k: {"remote": {"remote_sha": "ai"}})
     monkeypatch.setattr(owner_daily, "_verify_action_center_ready", lambda *a, **k: None)
     monkeypatch.setattr(owner_daily, "materialize_action_center", lambda *a, **k: {

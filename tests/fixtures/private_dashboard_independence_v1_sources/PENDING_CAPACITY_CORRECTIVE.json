@@ -1,0 +1,39 @@
+{
+  "status": "PENDING_INTEGRATION_NOT_APPLIED",
+  "reason": "config/owner_daily_capacity_qualification.json is inside the allowed_paths of non-terminal lane STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212 (PR #344); native admission refused this lane a lease (LANE_OWNERSHIP_OVERLAP). Apply after #344 is integrated, re-checking prior pins.",
+  "proposed_name": "private_dashboard_independence_corrective",
+  "base_commit": "b67682a9250553daee89d6269c00533e4bf748aa",
+  "predecessor_corrective_at_base": "phase2_b1b2_d1_workbench_corrective",
+  "scope": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_AND_LOOPBACK_PORT",
+  "changed_source_paths": [
+    "tools/run_owner_daily.py",
+    "stocklookup_core/decision/private_owner_surface.py",
+    "stocklookup_core/decision/vowner_fundamental_trends.py",
+    "stocklookup_core/decision/vowner_research_screen.py",
+    "stocklookup_core/decision/private_local_valuation_index.py",
+    "tools/open_private_dashboard.py"
+  ],
+  "added_source_paths": [],
+  "prior_source_sha256_lf": {
+    "tools/run_owner_daily.py": "c9f729458bccc8bfbc08723b6d7a617f24fe01812429a80bdbf46069edde6de8",
+    "stocklookup_core/decision/private_owner_surface.py": "70513e54b3d1ff38a27432a3afb073dfd51c5d9504238af9b9f7daf6ba6d4dbd",
+    "stocklookup_core/decision/vowner_fundamental_trends.py": "a6226e7b4704368fefe3d9afd7d6f6818c6cb232756d0c218d9f49e2f1493ab1",
+    "stocklookup_core/decision/vowner_research_screen.py": "dbcc4ba366f7bdb23a7b4d32a4c1e47e93df382a36c629135e436f7e92dfb8e2",
+    "stocklookup_core/decision/private_local_valuation_index.py": "89a344fdfddae771acb893c1dd2bf96b57a7516669d621373d75c9194ae1386f",
+    "tools/open_private_dashboard.py": "a5d510a314ebb19246fcc00fa670e03be17dc37ed17be065d5cff0f8b118c11b"
+  },
+  "active_source_sha256_lf": {
+    "tools/run_owner_daily.py": "f39e2ea70ac8d25f79e07dac31c4207d7ac5d7d50d86fc11efc0126131f31605",
+    "stocklookup_core/decision/private_owner_surface.py": "2145f26bdadab6b373a7df84b1e0002d0f73f483a5d95290d7c6e22ab5f864dd",
+    "stocklookup_core/decision/vowner_fundamental_trends.py": "305510b44a48281da67099206d31eb8c270cf952eff24e0fd7b9b2492aeebb88",
+    "stocklookup_core/decision/vowner_research_screen.py": "270309e9ec4c9659bd98821927740e5c13730a573985986dea951ea1f80252e9",
+    "stocklookup_core/decision/private_local_valuation_index.py": "ce2b772d00bfec78728fc44f31a3b19abe6bc5d4523d828f1f2cb02b2c17a2f5",
+    "tools/open_private_dashboard.py": "47f0fc02b6a5c7bb884c312a04f4dd2ce14755f660b2e1dfc98ecf1a7592c608"
+  },
+  "added_source_sha256_lf": {},
+  "source_archive": "tests/fixtures/private_dashboard_independence_v1_sources/",
+  "new_capacity_measurement": false,
+  "whole_daily_requalification": false,
+  "release_authority": "NOT_GRANTED",
+  "compatibility": "Local private surface is refreshed after mandatory local gates even when the remote AI handoff fails (Daily status still FAILED, remote error re-raised); staged build plus atomic directory swap keeps the previous valid surface on interruption; additive local_readiness block; display-only warning-coverage, ROE-method and OCF-limitation labels (engine statuses unchanged); default loopback port 8770 (8765 held by PhoneBox). No stage added, no parallelism, no ceiling change."
+}

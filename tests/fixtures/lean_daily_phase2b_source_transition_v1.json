@@ -1,0 +1,37 @@
+{
+  "contract_version": "lean_daily_phase2b_source_transition/v1",
+  "base_commit": "b67682a9250553daee89d6269c00533e4bf748aa",
+  "scope": "BOUNDED_TECHNICAL_QUARANTINE_LIQUIDITY_REUSE_AND_T0_REVERIFY",
+  "release_authority": "NOT_GRANTED",
+  "sources": {
+    "daily_session_level2_package.py": {
+      "archive": "tests/fixtures/lean_daily_phase2b_v1_sources/daily_session_level2_package.py.txt",
+      "prior_sha256_lf": "7bfb48d66554918c2bddda4e446e03690adabe9a962e5caa26ac9a09cd1f1a05",
+      "active_sha256_lf": "53e6d70c2d49ce61e97dec07ae73ca3fad0d6b09cc4a7c27b2e65ef4405658bb"
+    },
+    "stocklookup_core/research/thesis_evidence_production.py": {
+      "archive": "tests/fixtures/lean_daily_phase2b_v1_sources/stocklookup_core__research__thesis_evidence_production.py.txt",
+      "prior_sha256_lf": "115c68452e84cc466eceaa355f982b427d0a2be5a8f0c2dbadce92a1ed4028ec",
+      "active_sha256_lf": "76c802dc557b6a195437bb883cce303c8cb033f56e0a2914ddff4b38c4a0de27"
+    },
+    "tools/run_market_wide_current_liquidity_research.py": {
+      "archive": "tests/fixtures/lean_daily_phase2b_v1_sources/tools__run_market_wide_current_liquidity_research.py.txt",
+      "prior_sha256_lf": "78341cd0b25a64aaa26bb36c5e63277af722b629d01cb2d578d7ab6027c14286",
+      "active_sha256_lf": "63cad697d4d863833707017bd397a4499e87deaea38fac8eac54d7230ef304f8"
+    },
+    "stocklookup_core/evidence/source_verifier_receipts.py": {
+      "archive": "tests/fixtures/lean_daily_phase2b_v1_sources/stocklookup_core__evidence__source_verifier_receipts.py.txt",
+      "prior_sha256_lf": "44887004d824824654d2e588d3f0c70aa972e40336d10fe4a3245b4f75abbd5b",
+      "active_sha256_lf": "7709823620030e8ecc25f644193755f908c39fab4d185fb89d324e756b7e6637"
+    },
+    "tools/verify_retention_reader_transition.py": {
+      "archive": "tests/fixtures/lean_daily_phase2b_v1_sources/tools__verify_retention_reader_transition.py.txt",
+      "prior_sha256_lf": "2b12a101612beb16b7c98306b443bf896d037a952bc143d000ae99fa22f457b4",
+      "active_sha256_lf": "97d0a1acd73ed00b3c9bc91f6a4020d168a2be82aadecff7240f9a07af140da4"
+    }
+  },
+  "previous_e4_v1_digest": "292137b7606de962273aaf1d266eee03bb68647fe9e70ffc21ee55a4217002c2",
+  "active_e4_v1_digest": "f35515d3e0c0b33636ed8dd31d875c09bc17acd731b5d8987cd845ee1ca3b1d2",
+  "previous_e4_v2_digest": "9ec3eb6edba71595047f786c9f363058aaca1763bf62f38c75ab14f8b110cd6c",
+  "active_e4_v2_digest": "6416f518992115be2c19c9ce1f10e0d8bbc9557eeba3f1fad40d86f6da665720"
+}

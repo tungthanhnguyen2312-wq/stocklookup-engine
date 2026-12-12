@@ -2,7 +2,7 @@
 
 ## 1. Purpose and scope
 
-After every Owner Daily run (including default `CORE_AI`), Stock Lookup refreshes a **local-only, private** Dashboard read surface for the exact completed market session so the Owner can answer without AI:
+After local validation in Owner Daily (including default `CORE_AI`), Stock Lookup refreshes a **local-only, private** Dashboard read surface for the exact completed market session so the Owner can answer without AI:
 
 1. **Market state today:** regime, breadth (and delta vs previous session), flows (`foreign_flow` status + labelled `universe_turnover_proxy`), and leading/lagging sectors.
 2. **Held-ticker daily changes:** price/technical state and posture transition vs previous session, filings/fundamental context and earnings-quality basis, corporate events, and local/private relative valuation plus own-history availability status.
@@ -27,7 +27,11 @@ This surface reuses the existing `market-dashboard` application, `dashboard-runt
 
 ## 4. Daily execution, fail-soft, and resource bounds
 
-- **Execution point:** Runs in the Owner parent process (`tools/run_owner_daily.py`) **after** Phase 6 (`publish_ai_handoff` + remote verification) and after the Daily child process has exited. Never runs inside the Daily child tree.
+- **Execution order** — The parent waits for the Daily child to exit and records `LOCAL_COMPLETE`, `PRODUCER_STATE_RETAINED` and `PRESENTATION_BOUND`. It then checks the sealed operation, required files, retained Brief and delivery using the publisher's local validation, including on replay. A tagged `local_evidence_refusal` leaves the previous surface untouched and reports `NOT_ATTEMPTED`, `LOCAL_EVIDENCE_REFUSED_BY_HANDOFF_GATE` and `REFUSED_LOCAL_EVIDENCE`.
+- **Local readiness** — The parent finishes the staged refresh before probing or publishing the remote handoff. CORE_AI reuses that single result. A stalled handoff can delay the terminal result. The Owner can already read a READY session. A remote failure re-raises the original exception and keeps Daily `FAILED`. The result and journal include `private_owner_surface` and `local_readiness` with `remote_ai_handoff`, `owner_can_read_session_locally` and `ai_required_for_local_surface: false`.
+- **Full publication** — Refresh again after Action Center because its output can change local inputs. Report the later result, including on `PARTIAL` (journal `BLOCKED`). `PASS` and journal `COMPLETE` still require remote verification. Only the Owner starts Daily.
+- **Staged refresh:** the surface is built in `<dir>.staging` and swapped in by directory rename (`<dir>` → `<dir>.previous` → removed). An interrupted or failed refresh leaves the previous valid surface byte-identical, so no mixed-session surface is served. The next refresh recovers leftovers (`RESTORED_PREVIOUS`, `REMOVED_SUPERSEDED_PREVIOUS`, `REMOVED_STALE_STAGING`), and the result's `staged_refresh` records the recovery and the link/copy counts. Only `data/workspace_detail/*.json` (replaced, never appended) are hard-linked into staging.
+- **Loopback port:** `tools/open_private_dashboard.py` binds 127.0.0.1 only, default port 8770, because 127.0.0.1:8765 is held by the Owner's PhoneBox agent.
 - **Fail-soft guarantee:** Any error during private surface refresh is caught and recorded in `result["private_owner_surface"]` and `journal.COMPLETE` detail (`status="FAILED"` / `"UNAVAILABLE"`, `reason_code`), never failing or blocking Daily, AI Handoff, T0, or capture, and never mutating AI Handoff bytes or `operations-review/`.
 - **Memory discipline:** `investment_decision_workspace.json` is streamed per-ticker when emitting `workspace_index.json` and `workspace_detail/<A-Z|_>.json`; `integrated_investment_decision_product_artifact.json` (~2.5 GiB) is never loaded.
 - **Opt-out switch:** Setting `STOCKLOOKUP_PRIVATE_OWNER_SURFACE=0` skips the refresh and records `status="NOT_REQUESTED"`.
