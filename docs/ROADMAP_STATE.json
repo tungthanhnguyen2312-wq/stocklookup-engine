@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 510,
+    "revision": 511,
     "history": [
       {
         "operation": "INIT",
@@ -13973,6 +13973,65 @@
         "agent": "Claude",
         "observed_head": "22a900d2b90c6430afa76471a47e4cc1ae906206",
         "revision": 510
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
+        "expected_revision": 510,
+        "coordinator_head": "d2485a1316427719253233871602dbdcf3f1e7b4",
+        "lane_head": "5536ef66a24a9833126970624688de1f44fd1d0f",
+        "before": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "tools/run_owner_daily.py",
+            "stocklookup_core/decision/private_owner_surface.py",
+            "stocklookup_core/decision/vowner_fundamental_trends.py",
+            "tests/test_private_dashboard_independence.py",
+            "tests/test_private_dashboard_independence_source_transition.py",
+            "tests/fixtures/private_dashboard_independence_v1_sources/",
+            "docs/private_owner_surface_contract.md",
+            "docs/internal/PRIVATE_DASHBOARD_INDEPENDENCE_20261212.md",
+            "docs/DAILY_PIPELINE.md",
+            "stocklookup_core/decision/vowner_research_screen.py",
+            "stocklookup_core/decision/private_local_valuation_index.py",
+            "tools/open_private_dashboard.py",
+            "tests/test_owner_daily_workflow.py",
+            "tests/test_private_owner_surface.py"
+          ],
+          "shared_paths": [
+            "docs/DAILY_PIPELINE.md",
+            "tools/run_owner_daily.py"
+          ]
+        },
+        "after": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "tools/run_owner_daily.py",
+            "stocklookup_core/decision/private_owner_surface.py",
+            "stocklookup_core/decision/vowner_fundamental_trends.py",
+            "tests/test_private_dashboard_independence.py",
+            "tests/test_private_dashboard_independence_source_transition.py",
+            "tests/fixtures/private_dashboard_independence_v1_sources/",
+            "docs/private_owner_surface_contract.md",
+            "docs/internal/PRIVATE_DASHBOARD_INDEPENDENCE_20261212.md",
+            "docs/DAILY_PIPELINE.md",
+            "stocklookup_core/decision/vowner_research_screen.py",
+            "stocklookup_core/decision/private_local_valuation_index.py",
+            "tools/open_private_dashboard.py",
+            "tests/test_owner_daily_workflow.py",
+            "tests/test_private_owner_surface.py",
+            "tests/test_owner_daily_code_advance_relaunch.py",
+            "tests/test_owner_daily_final_recovery_20261005.py"
+          ],
+          "shared_paths": [
+            "docs/DAILY_PIPELINE.md",
+            "tools/run_owner_daily.py"
+          ]
+        },
+        "owner_note": "Add two Daily workflow tests that mock publish_ai_handoff / assert journal stage; test_owner_daily_progress.py stays with Lean Daily lane (integration fix on rehearsal branch)",
+        "agent": "Claude",
+        "observed_head": "d2485a1316427719253233871602dbdcf3f1e7b4",
+        "revision": 511
       }
     ],
     "lanes": [
@@ -26242,7 +26301,9 @@
           "stocklookup_core/decision/private_local_valuation_index.py",
           "tools/open_private_dashboard.py",
           "tests/test_owner_daily_workflow.py",
-          "tests/test_private_owner_surface.py"
+          "tests/test_private_owner_surface.py",
+          "tests/test_owner_daily_code_advance_relaunch.py",
+          "tests/test_owner_daily_final_recovery_20261005.py"
         ],
         "shared_paths": [
           "docs/DAILY_PIPELINE.md",
@@ -26505,6 +26566,60 @@
             "to": "ACTIVE",
             "checkpoint": "5536ef66a24a9833126970624688de1f44fd1d0f",
             "owner_note": "Reactivate to fix #347 integration CI: tests mocking publish_ai_handoff need validation stub; telemetry subtask; doc budget"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "tools/run_owner_daily.py",
+                "stocklookup_core/decision/private_owner_surface.py",
+                "stocklookup_core/decision/vowner_fundamental_trends.py",
+                "tests/test_private_dashboard_independence.py",
+                "tests/test_private_dashboard_independence_source_transition.py",
+                "tests/fixtures/private_dashboard_independence_v1_sources/",
+                "docs/private_owner_surface_contract.md",
+                "docs/internal/PRIVATE_DASHBOARD_INDEPENDENCE_20261212.md",
+                "docs/DAILY_PIPELINE.md",
+                "stocklookup_core/decision/vowner_research_screen.py",
+                "stocklookup_core/decision/private_local_valuation_index.py",
+                "tools/open_private_dashboard.py",
+                "tests/test_owner_daily_workflow.py",
+                "tests/test_private_owner_surface.py"
+              ],
+              "shared_paths": [
+                "docs/DAILY_PIPELINE.md",
+                "tools/run_owner_daily.py"
+              ]
+            },
+            "after": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "tools/run_owner_daily.py",
+                "stocklookup_core/decision/private_owner_surface.py",
+                "stocklookup_core/decision/vowner_fundamental_trends.py",
+                "tests/test_private_dashboard_independence.py",
+                "tests/test_private_dashboard_independence_source_transition.py",
+                "tests/fixtures/private_dashboard_independence_v1_sources/",
+                "docs/private_owner_surface_contract.md",
+                "docs/internal/PRIVATE_DASHBOARD_INDEPENDENCE_20261212.md",
+                "docs/DAILY_PIPELINE.md",
+                "stocklookup_core/decision/vowner_research_screen.py",
+                "stocklookup_core/decision/private_local_valuation_index.py",
+                "tools/open_private_dashboard.py",
+                "tests/test_owner_daily_workflow.py",
+                "tests/test_private_owner_surface.py",
+                "tests/test_owner_daily_code_advance_relaunch.py",
+                "tests/test_owner_daily_final_recovery_20261005.py"
+              ],
+              "shared_paths": [
+                "docs/DAILY_PIPELINE.md",
+                "tools/run_owner_daily.py"
+              ]
+            },
+            "coordinator_head": "d2485a1316427719253233871602dbdcf3f1e7b4",
+            "lane_head": "5536ef66a24a9833126970624688de1f44fd1d0f",
+            "owner_note": "Add two Daily workflow tests that mock publish_ai_handoff / assert journal stage; test_owner_daily_progress.py stays with Lean Daily lane (integration fix on rehearsal branch)"
           }
         ]
       },
