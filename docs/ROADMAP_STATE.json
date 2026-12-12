@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 515,
+    "revision": 516,
     "history": [
       {
         "operation": "INIT",
@@ -14073,6 +14073,107 @@
         "agent": "Claude",
         "observed_head": "bd3daff73cfbfa10b8e5ba918e3251e8345e7ff1",
         "revision": 515
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "ROOT_CONSOLIDATION_V7_20261212",
+        "expected_revision": 515,
+        "coordinator_head": "222df142f9af29540fe01455622b3cefaaeeb84f",
+        "lane_head": "b67682a9250553daee89d6269c00533e4bf748aa",
+        "before": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "session_registry_gap_reconciliation.py",
+            "owner_focus_core_financial_panel_coverage.py",
+            "recovery_replay.py",
+            "dashboard_session_companions.py",
+            "feedback_publication_lock.py",
+            "tools/replay/market_data_recovery/",
+            "tools/replay/official_financial_evidence/",
+            "stocklookup_core/decision/dashboard_session_companions.py",
+            "stocklookup_core/acquisition/feedback_publication_lock.py",
+            "tests/test_session_registry_gap_reconciliation.py",
+            "tests/test_owner_focus_core_financial_panel_coverage.py",
+            "tests/test_recovery_replay.py",
+            "tools/run_recovery_replay.py",
+            "dashboard_release_publisher.py",
+            "publish_dashboard.py",
+            "tests/test_dashboard_companion_declared_producer_run.py",
+            "tests/test_dashboard_session_companions.py",
+            "tests/test_release_orchestrator.py",
+            "tests/test_split_root_evidence_readers.py",
+            "tests/test_thesis_evidence_stage2.py",
+            "tests/test_feedback_concurrent_publication.py",
+            "tests/test_scheduled_capture.py",
+            "tests/test_vowner_data_refresh_decoupling.py",
+            "tools/capture_writer_lease.py",
+            "tools/refresh_vietstock_owner_snapshot.py",
+            "tools/run_prospective_decision_outcome_feedback.py",
+            "tools/run_scheduled_capture.py",
+            "config/repository_layout.json",
+            "tests/test_repository_layout.py",
+            "tests/fixtures/root_consolidation_v7/",
+            "tests/test_root_consolidation_v7_source_transition.py",
+            "docs/REPOSITORY_LAYOUT_MIGRATION.md",
+            "docs/root_consolidation_v7_contract.md"
+          ],
+          "shared_paths": [
+            "config/repository_layout.json",
+            "session_registry_gap_reconciliation.py",
+            "tests/test_session_registry_gap_reconciliation.py"
+          ]
+        },
+        "after": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "session_registry_gap_reconciliation.py",
+            "owner_focus_core_financial_panel_coverage.py",
+            "recovery_replay.py",
+            "dashboard_session_companions.py",
+            "feedback_publication_lock.py",
+            "tools/replay/market_data_recovery/",
+            "tools/replay/official_financial_evidence/",
+            "stocklookup_core/decision/dashboard_session_companions.py",
+            "stocklookup_core/acquisition/feedback_publication_lock.py",
+            "tests/test_session_registry_gap_reconciliation.py",
+            "tests/test_owner_focus_core_financial_panel_coverage.py",
+            "tests/test_recovery_replay.py",
+            "tools/run_recovery_replay.py",
+            "dashboard_release_publisher.py",
+            "publish_dashboard.py",
+            "tests/test_dashboard_companion_declared_producer_run.py",
+            "tests/test_dashboard_session_companions.py",
+            "tests/test_release_orchestrator.py",
+            "tests/test_split_root_evidence_readers.py",
+            "tests/test_thesis_evidence_stage2.py",
+            "tests/test_feedback_concurrent_publication.py",
+            "tests/test_scheduled_capture.py",
+            "tests/test_vowner_data_refresh_decoupling.py",
+            "tools/capture_writer_lease.py",
+            "tools/refresh_vietstock_owner_snapshot.py",
+            "tools/run_prospective_decision_outcome_feedback.py",
+            "tools/run_scheduled_capture.py",
+            "config/repository_layout.json",
+            "tests/test_repository_layout.py",
+            "tests/fixtures/root_consolidation_v7/",
+            "tests/test_root_consolidation_v7_source_transition.py",
+            "docs/REPOSITORY_LAYOUT_MIGRATION.md",
+            "docs/root_consolidation_v7_contract.md",
+            "tests/fixtures/root_consolidation_v7/session_registry_gap_reconciliation.py.txt",
+            "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py"
+          ],
+          "shared_paths": [
+            "config/repository_layout.json",
+            "session_registry_gap_reconciliation.py",
+            "tests/test_session_registry_gap_reconciliation.py",
+            "tests/fixtures/root_consolidation_v7/session_registry_gap_reconciliation.py.txt",
+            "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py"
+          ]
+        },
+        "owner_note": "Exact leases for the relocated session-registry module and its archive",
+        "agent": "Claude",
+        "observed_head": "222df142f9af29540fe01455622b3cefaaeeb84f",
+        "revision": 516
       }
     ],
     "lanes": [
@@ -26813,12 +26914,16 @@
           "tests/fixtures/root_consolidation_v7/",
           "tests/test_root_consolidation_v7_source_transition.py",
           "docs/REPOSITORY_LAYOUT_MIGRATION.md",
-          "docs/root_consolidation_v7_contract.md"
+          "docs/root_consolidation_v7_contract.md",
+          "tests/fixtures/root_consolidation_v7/session_registry_gap_reconciliation.py.txt",
+          "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py"
         ],
         "shared_paths": [
           "config/repository_layout.json",
           "session_registry_gap_reconciliation.py",
-          "tests/test_session_registry_gap_reconciliation.py"
+          "tests/test_session_registry_gap_reconciliation.py",
+          "tests/fixtures/root_consolidation_v7/session_registry_gap_reconciliation.py.txt",
+          "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py"
         ],
         "lease_note": "Owner addendum 2026-12-12 (Repository & Workspace Consolidation): continue Repository Structure Simplification. V7 relocates five root implementations (3 removals, 2 retained historical interfaces) per CONSOLIDATION-V7-PLAN. Capacity corrective is STAGED (PENDING, not applied) because the receipt chain helper is owned by the Lean Daily lane; applied at integration after #344. No algorithm change, no merge/Production/Daily authority.",
         "dependencies": [],
@@ -26848,6 +26953,102 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "start V7 implementation"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "session_registry_gap_reconciliation.py",
+                "owner_focus_core_financial_panel_coverage.py",
+                "recovery_replay.py",
+                "dashboard_session_companions.py",
+                "feedback_publication_lock.py",
+                "tools/replay/market_data_recovery/",
+                "tools/replay/official_financial_evidence/",
+                "stocklookup_core/decision/dashboard_session_companions.py",
+                "stocklookup_core/acquisition/feedback_publication_lock.py",
+                "tests/test_session_registry_gap_reconciliation.py",
+                "tests/test_owner_focus_core_financial_panel_coverage.py",
+                "tests/test_recovery_replay.py",
+                "tools/run_recovery_replay.py",
+                "dashboard_release_publisher.py",
+                "publish_dashboard.py",
+                "tests/test_dashboard_companion_declared_producer_run.py",
+                "tests/test_dashboard_session_companions.py",
+                "tests/test_release_orchestrator.py",
+                "tests/test_split_root_evidence_readers.py",
+                "tests/test_thesis_evidence_stage2.py",
+                "tests/test_feedback_concurrent_publication.py",
+                "tests/test_scheduled_capture.py",
+                "tests/test_vowner_data_refresh_decoupling.py",
+                "tools/capture_writer_lease.py",
+                "tools/refresh_vietstock_owner_snapshot.py",
+                "tools/run_prospective_decision_outcome_feedback.py",
+                "tools/run_scheduled_capture.py",
+                "config/repository_layout.json",
+                "tests/test_repository_layout.py",
+                "tests/fixtures/root_consolidation_v7/",
+                "tests/test_root_consolidation_v7_source_transition.py",
+                "docs/REPOSITORY_LAYOUT_MIGRATION.md",
+                "docs/root_consolidation_v7_contract.md"
+              ],
+              "shared_paths": [
+                "config/repository_layout.json",
+                "session_registry_gap_reconciliation.py",
+                "tests/test_session_registry_gap_reconciliation.py"
+              ]
+            },
+            "after": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "session_registry_gap_reconciliation.py",
+                "owner_focus_core_financial_panel_coverage.py",
+                "recovery_replay.py",
+                "dashboard_session_companions.py",
+                "feedback_publication_lock.py",
+                "tools/replay/market_data_recovery/",
+                "tools/replay/official_financial_evidence/",
+                "stocklookup_core/decision/dashboard_session_companions.py",
+                "stocklookup_core/acquisition/feedback_publication_lock.py",
+                "tests/test_session_registry_gap_reconciliation.py",
+                "tests/test_owner_focus_core_financial_panel_coverage.py",
+                "tests/test_recovery_replay.py",
+                "tools/run_recovery_replay.py",
+                "dashboard_release_publisher.py",
+                "publish_dashboard.py",
+                "tests/test_dashboard_companion_declared_producer_run.py",
+                "tests/test_dashboard_session_companions.py",
+                "tests/test_release_orchestrator.py",
+                "tests/test_split_root_evidence_readers.py",
+                "tests/test_thesis_evidence_stage2.py",
+                "tests/test_feedback_concurrent_publication.py",
+                "tests/test_scheduled_capture.py",
+                "tests/test_vowner_data_refresh_decoupling.py",
+                "tools/capture_writer_lease.py",
+                "tools/refresh_vietstock_owner_snapshot.py",
+                "tools/run_prospective_decision_outcome_feedback.py",
+                "tools/run_scheduled_capture.py",
+                "config/repository_layout.json",
+                "tests/test_repository_layout.py",
+                "tests/fixtures/root_consolidation_v7/",
+                "tests/test_root_consolidation_v7_source_transition.py",
+                "docs/REPOSITORY_LAYOUT_MIGRATION.md",
+                "docs/root_consolidation_v7_contract.md",
+                "tests/fixtures/root_consolidation_v7/session_registry_gap_reconciliation.py.txt",
+                "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py"
+              ],
+              "shared_paths": [
+                "config/repository_layout.json",
+                "session_registry_gap_reconciliation.py",
+                "tests/test_session_registry_gap_reconciliation.py",
+                "tests/fixtures/root_consolidation_v7/session_registry_gap_reconciliation.py.txt",
+                "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py"
+              ]
+            },
+            "coordinator_head": "222df142f9af29540fe01455622b3cefaaeeb84f",
+            "lane_head": "b67682a9250553daee89d6269c00533e4bf748aa",
+            "owner_note": "Exact leases for the relocated session-registry module and its archive"
           }
         ]
       }
