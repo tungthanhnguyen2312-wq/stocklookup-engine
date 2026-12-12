@@ -20,7 +20,7 @@ def _dnse_snapshot(records: dict) -> dict:
         "resolved_completed_session": "2026-09-04",
         "snapshot_identity": "TEST_SNAPSHOT",
     }
-    from field_temporal_contract import stable_id
+    from stocklookup_core.evidence.field_temporal_contract import stable_id
     payload = {k: v for k, v in snapshot.items() if k not in {"snapshot_sha256", "snapshot_identity"}}
     snapshot["snapshot_sha256"] = stable_id(payload)
     snapshot["snapshot_identity"] = f"p3f9_exact_session_snapshot:{snapshot['snapshot_sha256']}"
@@ -41,7 +41,7 @@ def _qualification_artifact(tickers: list[str], instrument_class_by_ticker: dict
 
 
 def _vci_snapshot(tickers: list[str], exchange_by_ticker: dict) -> dict:
-    from field_temporal_contract import stable_id
+    from stocklookup_core.evidence.field_temporal_contract import stable_id
     snapshot = {"records": {t: {"exchange": exchange_by_ticker.get(t)} for t in tickers}}
     payload = dict(snapshot)
     snapshot["snapshot_sha256"] = stable_id(payload)

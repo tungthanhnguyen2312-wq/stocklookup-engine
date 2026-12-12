@@ -107,7 +107,7 @@ def load_pages(sidecar, record, news_id):
     return rows
 
 def materialize_ocr(prior_retention_root=None):
-    from annual_financial_ocr_materialization import render_and_ocr
+    from stocklookup_core.evidence.annual_financial_ocr_materialization import render_and_ocr
     sidecar=json.loads(SIDECAR.read_bytes()) if SIDECAR.exists() else {
         "schema_version":"1.0.0", "render_dpi":300, "psm":6,
         "languages":list(predecessor.OCR_LANGUAGES), "documents":{}}

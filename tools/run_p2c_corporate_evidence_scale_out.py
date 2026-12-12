@@ -26,8 +26,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from field_temporal_contract import stable_id
-from generic_financial_canonicalizer import (
+from stocklookup_core.evidence.field_temporal_contract import stable_id
+from stocklookup_core.financial.generic_financial_canonicalizer import (
     CONTRACT_VERSION as GENERIC_CONTRACT_VERSION,
     SCHEMA_VERSION as GENERIC_SCHEMA_VERSION,
     canonicalize_citation,

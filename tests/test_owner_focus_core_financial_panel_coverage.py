@@ -1,7 +1,7 @@
 """Focused regression coverage for owner-focus evidence priority V1."""
 from __future__ import annotations
 
-from owner_focus_core_financial_panel_coverage import (
+from tools.replay.official_financial_evidence.owner_focus_core_financial_panel_coverage import (
     CONTRACT_VERSION,
     _compatible_consecutive_annual,
     _opportunity,

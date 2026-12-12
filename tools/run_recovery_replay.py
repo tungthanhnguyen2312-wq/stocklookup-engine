@@ -3,7 +3,7 @@
 This is NOT a Daily. It never runs ``stocklookup.ps1 daily`` / canonical Daily, never publishes,
 never writes the producer checkout, a production runtime root, the Dashboard, the AI handoff or any
 current/latest pointer, and its outputs can never satisfy an ordinary-Daily reuse gate or M1 live
-acceptance. See ``recovery_replay.py`` for the contract.
+acceptance. See ``tools/replay/market_data_recovery/recovery_replay.py`` for the contract.
 
 Fail-closed defaults:
   * ``--target-session``, ``--output-root``, ``--runtime-root`` and ``--state-root`` are required and
@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import recovery_replay as rr  # noqa: E402
+from tools.replay.market_data_recovery import recovery_replay as rr  # noqa: E402
 
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:

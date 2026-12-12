@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import trusted_subset_contract as tsc  # noqa: E402
+import stocklookup_core.evidence.trusted_subset_contract as tsc  # noqa: E402
 
 
 def _sha256_text(text: str) -> str:

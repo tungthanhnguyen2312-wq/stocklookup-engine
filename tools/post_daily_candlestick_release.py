@@ -510,7 +510,7 @@ def restore_runtime(runtime_root: Path, txn: Path) -> dict[str, Any]:
 
 def release_sessions(runtime_root: Path, web_dir: Path) -> dict[str, Any]:
     """Runtime session via the publisher's own release-session contract; web via build_info."""
-    import release_session_contract
+    import stocklookup_core.evidence.release_session_contract as release_session_contract
     required = ["screen_snapshot.csv", "market_breadth.csv", "analysis_latest.json"]
     required += [n for n in ("screen_snapshot_live.csv",) if (runtime_root / n).is_file()]
     try:

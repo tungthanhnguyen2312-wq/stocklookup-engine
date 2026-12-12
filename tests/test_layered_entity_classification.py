@@ -353,7 +353,7 @@ def test_temporal_safety_and_historical_pit():
 
 def test_p2e3_promotion_artifact_integrity():
     """Verify P2-E3 promotion artifact exists and matches deterministic hash."""
-    from field_temporal_contract import stable_id
+    from stocklookup_core.evidence.field_temporal_contract import stable_id
 
     artifact_path = ROOT / "operations-review" / "p2e3-bounded-entity-classification-promotion-20260819" / "p2e3_entity_classification_promotion_artifact.json"
     assert artifact_path.is_file()

@@ -1,0 +1,22 @@
+{
+  "relocations": {
+    "session_registry_gap_reconciliation.py": "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py",
+    "owner_focus_core_financial_panel_coverage.py": "tools/replay/official_financial_evidence/owner_focus_core_financial_panel_coverage.py",
+    "recovery_replay.py": "tools/replay/market_data_recovery/recovery_replay.py"
+  },
+  "interfaces": {
+    "dashboard_session_companions.py": {
+      "owner": "stocklookup_core/decision/dashboard_session_companions.py",
+      "required_by": [
+        "tools/release_orchestrator.py"
+      ]
+    },
+    "feedback_publication_lock.py": {
+      "owner": "stocklookup_core/acquisition/feedback_publication_lock.py",
+      "required_by": [
+        "canonical_post_close_pipeline.py",
+        "prospective_feedback_streaming.py"
+      ]
+    }
+  }
+}

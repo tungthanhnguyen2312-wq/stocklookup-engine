@@ -10,7 +10,7 @@ from pathlib import Path
 
 import stocklookup_core.decision.current_research_decision_packet as packet
 import export_ai_bundle as bundle
-from current_corporate_event_context import content_identity as event_identity
+from stocklookup_core.research.current_corporate_event_context import content_identity as event_identity
 from current_evidence_bound_scenario import content_identity as scenario_identity
 from current_financial_momentum_context import content_identity as financial_identity
 from current_market_sector_leadership_context import content_identity as leadership_identity

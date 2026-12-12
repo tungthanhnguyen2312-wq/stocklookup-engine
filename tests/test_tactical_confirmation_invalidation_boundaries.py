@@ -16,7 +16,7 @@ import market_wide_current_descriptive_research as descriptive_module
 import stocklookup_core.tactical.tactical_confirmation_invalidation_boundaries as boundaries_module
 import technical_structure_context as structure
 import stocklookup_core.tactical.watchlist_tactical_entry_classifier as tactical_module
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 
 SESSION = "2026-08-28"
 _STATES = ("BREAKOUT_READY", "UPTREND_CONFIRMED", "EARLY_REVERSAL_CANDIDATE", "BASE_BUILDING",

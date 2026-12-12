@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from market_wide_current_corporate_intelligence import build, content_identity, prospective_context
+from stocklookup_core.research.market_wide_current_corporate_intelligence import build, content_identity, prospective_context
 
 ROOT = Path(__file__).resolve().parents[1]
 OPERATIONS = ROOT / "operations-review"

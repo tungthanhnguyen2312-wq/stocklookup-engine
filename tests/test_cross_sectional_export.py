@@ -19,8 +19,8 @@ from tools.replay.market_data_recovery.cross_sectional_export import (
     build_multi_session_cross_sectional_export,
     compute_vectorized_market_features,
 )
-from field_temporal_contract import FreshnessState, PitStatus
-from market_data_contracts import PriceBasis
+from stocklookup_core.evidence.field_temporal_contract import FreshnessState, PitStatus
+from stocklookup_core.evidence.market_data_contracts import PriceBasis
 
 
 class TestCrossSectionalExport(unittest.TestCase):

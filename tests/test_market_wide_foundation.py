@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from market_data_contracts import (
+from stocklookup_core.evidence.market_data_contracts import (
     ExceptionDisposition,
     FeatureStatus,
     PitFinancialFact,
@@ -14,7 +14,7 @@ from market_data_contracts import (
     canonicalize_market_record,
     financial_facts_available_as_of,
 )
-from market_feature_store import (
+from stocklookup_core.tactical.market_feature_store import (
     StrategyDeclaration,
     build_cross_sectional_snapshot,
     build_historical_features,
@@ -111,6 +111,6 @@ def test_strategy_dependency_fails_closed_and_deterministic_core_has_no_network_
     eligible, reason = strategy_is_eligible(declaration, {"instrument_class": "EQUITY", "price_basis": "UNKNOWN",
                                                            "market.return_1d": .1, "feature_statuses": {"market.return_1d": "DERIVED"}})
     assert not eligible and reason == "price_basis_not_accepted"
-    source = Path("market_feature_store.py").read_text(encoding="utf-8")
+    source = Path("stocklookup_core/tactical/market_feature_store.py").read_text(encoding="utf-8")
     imports = {node.names[0].name.split(".")[0] for node in ast.walk(ast.parse(source)) if isinstance(node, (ast.Import, ast.ImportFrom)) and node.names}
     assert not ({"requests", "anthropic", "openai", "socket"} & imports)

@@ -11,7 +11,7 @@ from export_ai_bundle import (
     load_daily_opportunity_decision_queue_artifact,
     resolve_daily_opportunity_decision_queue_artifact,
 )
-from polymorphic_current_strategy_classification import STRATEGY_REGISTRY
+from stocklookup_core.evidence.polymorphic_current_strategy_classification import STRATEGY_REGISTRY
 
 
 LANES = {

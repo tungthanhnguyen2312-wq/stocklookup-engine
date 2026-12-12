@@ -310,7 +310,7 @@ def test_wrapper_failure_is_reported_with_its_own_exit_code(monkeypatch, tmp_pat
 
 def test_second_scheduler_instance_is_refused_by_the_kernel_lock(monkeypatch, tmp_path, capsys):
     import threading
-    from feedback_publication_lock import publication_lock
+    from stocklookup_core.acquisition.feedback_publication_lock import publication_lock
     paths = _paths(tmp_path)
     receipts = paths["logs"].parent / "capture-receipts"
     receipts.mkdir(parents=True)

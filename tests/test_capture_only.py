@@ -179,7 +179,7 @@ def test_native_route_has_no_heavy_stage_calls():
 
 def test_snapshot_bytes_and_immutable_atomic_publication(tmp_path,monkeypatch):
     import os
-    import mva_exact_session_snapshot as snapshotter
+    import stocklookup_core.evidence.mva_exact_session_snapshot as snapshotter
     import stocklookup_core.acquisition.artifact_io as io
     path=tmp_path/'snapshot.json'
     value={'session':DAY,'records':{'AAA':{'close':42}}}
@@ -242,7 +242,7 @@ def test_overnight_listing_requires_original_session_receipts(tmp_path,monkeypat
 
 def test_candidate_database_reads_leave_original_bytes_unchanged(tmp_path):
     import sqlite3
-    from mva_exact_session_snapshot import canonical_candidates
+    from stocklookup_core.evidence.mva_exact_session_snapshot import canonical_candidates
     from multi_source_exact_session_resolver import read_candidate_metadata
     database=tmp_path/'vn_stock.db'
     with sqlite3.connect(database) as connection:

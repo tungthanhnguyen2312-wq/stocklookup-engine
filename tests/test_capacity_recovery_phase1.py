@@ -211,11 +211,11 @@ def install(root, entries):
 
 @pytest.mark.parametrize("role", ["exact_session_snapshot", "dnse_only_exact_session_snapshot"])
 def test_cold_blocks_before_any_provider_or_credential_work(tmp_path, monkeypatch, role):
-    import mva_exact_session_snapshot as snapshotter
+    # Patch the historical name resolved by the root caller.
     import dnse_secrets_env
     install(tmp_path, [entry(tmp_path, role=role)])
-    monkeypatch.setattr(snapshotter, "canonical_candidates", lambda *a: pytest.fail("provider preparation"))
-    monkeypatch.setattr(snapshotter, "materialize_snapshot", lambda **k: pytest.fail("network"))
+    monkeypatch.setattr("mva_exact_session_snapshot.canonical_candidates", lambda *a: pytest.fail("provider preparation"))
+    monkeypatch.setattr("mva_exact_session_snapshot.materialize_snapshot", lambda **k: pytest.fail("network"))
     monkeypatch.setattr(dnse_secrets_env, "ensure_credentials_loaded", lambda: pytest.fail("credentials"))
     with pytest.raises(catalog.ArchiveRestoreRequired, match="RESTORE_REQUIRED") as caught:
         level2.ensure_exact_session_snapshot(tmp_path, SESSION, tmp_path / "runtime")
@@ -272,11 +272,11 @@ def test_explicit_missing_local_differs_from_never_retained_and_completion_claim
 
 
 def test_never_retained_keeps_governed_acquisition_boundary(tmp_path, monkeypatch):
-    import mva_exact_session_snapshot as snapshotter
+    # Patch the historical name resolved by the root caller.
     install(tmp_path, [])
     class ReachedEligibleAcquisition(Exception): pass
     def reached(*args): raise ReachedEligibleAcquisition()
-    monkeypatch.setattr(snapshotter, "canonical_candidates", reached)
+    monkeypatch.setattr("mva_exact_session_snapshot.canonical_candidates", reached)
     with pytest.raises(ReachedEligibleAcquisition):
         level2.ensure_exact_session_snapshot(tmp_path, SESSION, tmp_path / "runtime")
 

@@ -25,7 +25,7 @@ import daily_session_level2_package as level2
 import stocklookup_core.decision.integrated_investment_decision_product as product
 import market_wide_historical_research_context as history
 import prospective_decision_retention as retention
-from field_temporal_contract import _sanitize_for_json
+from stocklookup_core.evidence.field_temporal_contract import _sanitize_for_json
 from test_production_call_shape_smoke import _offline_smoke_guard
 
 
@@ -108,7 +108,7 @@ def main(argv=None):
             raise ValueError("ACCEPTANCE_RECOVERY_SOURCE_MISMATCH")
         calendar = bars.governed_calendar_projection(json.loads(paths["calendar"].read_text(encoding="utf-8")))
         event_artifact = json.loads(paths["events"].read_text(encoding="utf-8"))
-        import current_official_event_context as event_module
+        import stocklookup_core.evidence.current_official_event_context as event_module
         assert all(event_artifact.get(k) == v for k, v in event_module._identity(event_artifact).items())
         assert event_artifact["artifact_identity"] == event_binding["artifact_identity"]
         events = defaultdict(list)

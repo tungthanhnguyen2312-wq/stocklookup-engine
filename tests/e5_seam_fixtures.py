@@ -5,8 +5,8 @@ import json
 
 
 def consumer_outputs():
-    import field_temporal_contract as field
-    import current_official_event_context as event
+    import stocklookup_core.evidence.field_temporal_contract as field
+    import stocklookup_core.evidence.current_official_event_context as event
     import official_financial_assurance_evidence as assurance
     from stocklookup_core.decision import human_ai_decision_evidence_packet as packet
     from stocklookup_core.decision import current_daily_decision_research_product as daily

@@ -180,3 +180,19 @@ used only `stable_id`/`canonical_json` at their package owner
 frees 11 more (336 → 325); `atomic_io`, `vn_time` and `semantic_evidence_bridge` stay.
 Successors need explicit native scope admission under that standing authorization;
 the HL decides guarded merge/release and accepted research activation under [AI_RULES rule 4](AI_RULES.md). Daily, trading and Owner-reserved decisions remain separate; capacity and frozen-identity gates stay intact.
+
+## Root consolidation V7
+
+[V7](root_consolidation_v7_contract.md) moves three replay engines into existing
+replay packages and leaves two single-import interfaces for frozen consumers.
+The checkout goes from 219 to 216 root Python files. The capacity transition
+is staged for integration and grants no release authority.
+
+## Root consolidation V8
+
+The [combined contract](root_consolidation_v7_contract.md) and
+[V8 map](../tests/fixtures/root_consolidation_v8/relocations.json) cover 23
+additional implementation moves. Ten root names retire and thirteen retain a
+single explicit import for existing callers. The root count falls from 216 to
+206 Python files. Use the mapped package owners in new code. The pending
+corrective covers V7 and V8 together.

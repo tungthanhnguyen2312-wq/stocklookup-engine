@@ -6,7 +6,7 @@ import pytest
 
 from official_financial_period_identity import recognize_statement_period
 from stocklookup_core.financial.structured_financial_period_semantics import recognize_reported_column_period
-from official_financial_value_evidence import parse_accounting_integer
+from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
 from stocklookup_core.evidence.approved_issuer_ir_financial_evidence import (
     APPROVED_ROUTES, cross_period_document_binding, document_links, prepare_financial_intake_candidate, same_approved_host)
 from stocklookup_core.evidence.financial_row_identity import resolve_reported_row_identity

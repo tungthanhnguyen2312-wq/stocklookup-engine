@@ -179,7 +179,7 @@ def test_product_attaches_context_without_changing_posture_or_decision_identity(
 
 def test_existing_historical_builder_supplies_the_single_product_projection():
     from test_market_wide_historical_research_context import universe_resolution, p3f9b_snapshot, _ur
-    from field_temporal_contract import stable_id
+    from stocklookup_core.evidence.field_temporal_contract import stable_id
     snapshot=p3f9b_snapshot({"VNM":{"observations":inputs()}})
     snapshot["requested_at"]="2026-08-25T10:00:00Z"
     snapshot["snapshot_sha256"]=stable_id({k:v for k,v in snapshot.items() if k not in ("snapshot_identity","snapshot_sha256")})

@@ -9,7 +9,7 @@ from __future__ import annotations
 import unittest
 
 import dnse_trades_liquidity_basis as basis
-import market_phase2_foundation
+import stocklookup_core.evidence.market_phase2_foundation as market_phase2_foundation
 from dnse_volume_composition_reconciliation import C5_CANDIDATE, ScaleStatus
 
 

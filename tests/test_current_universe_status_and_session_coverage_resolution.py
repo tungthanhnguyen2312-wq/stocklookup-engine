@@ -13,7 +13,7 @@ from stocklookup_core.evidence.current_universe_status_and_session_coverage_reso
     CurrentUniverseStatusResolutionError,
     build_artifact,
 )
-from field_temporal_contract import stable_id as p3f9b_stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id as p3f9b_stable_id
 
 
 def _canonical_json(value):

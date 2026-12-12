@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-import first_real_session_acceptance as acceptance
+import tools.replay.market_data_recovery.first_real_session_acceptance as acceptance
 
 
 def dry_run(*, session, cutoff):

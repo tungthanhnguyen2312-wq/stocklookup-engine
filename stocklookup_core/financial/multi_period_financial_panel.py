@@ -38,7 +38,7 @@ import math
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from field_temporal_contract import (
+from stocklookup_core.evidence.field_temporal_contract import (
     FreshnessState,
     PitStatus,
     TemporalField,
@@ -71,7 +71,7 @@ from stocklookup_core.financial.sector_financial_taxonomy import (
     load_promoted_sector_extractions,
     reconcile_and_resolve_authoritative_sector_facts,
 )
-from financial_disclosure_recognizer import extract_sector_facts_from_sidecar
+from stocklookup_core.financial.financial_disclosure_recognizer import extract_sector_facts_from_sidecar
 from financial_statement_template_recognizer import extract_generic_financial_statement_facts
 from stocklookup_core.evidence.official_source_registry import ADMITTED, admit, load_registry
 

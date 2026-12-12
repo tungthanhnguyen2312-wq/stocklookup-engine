@@ -3,7 +3,7 @@ import copy
 
 import pytest
 
-import current_corporate_intelligence_axis as axis
+import stocklookup_core.research.current_corporate_intelligence_axis as axis
 import stocklookup_core.decision.integrated_investment_decision_product as product
 
 

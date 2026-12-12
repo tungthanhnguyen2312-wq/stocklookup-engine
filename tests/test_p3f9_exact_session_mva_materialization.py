@@ -2,7 +2,7 @@ from __future__ import annotations
 from datetime import datetime, timedelta, timezone
 import unittest
 
-import mva_exact_session_snapshot as m
+import stocklookup_core.evidence.mva_exact_session_snapshot as m
 
 
 VN = timezone(timedelta(hours=7))

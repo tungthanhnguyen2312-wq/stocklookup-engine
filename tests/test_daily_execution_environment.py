@@ -9,7 +9,7 @@ import pytest
 import canonical_post_close_pipeline as cpp
 import daily_execution_environment as env
 from daily_session_level2_package import session_artifact_paths
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 
 
 SESSION = "2026-09-10"

@@ -43,7 +43,7 @@ from current_common_shares_authority import (
     build_current_common_shares_authority,
 )
 from stocklookup_core.evidence.current_official_market_universe import _identity as official_identity
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from market_wide_current_shares_resolver import resolve_market_wide_shares
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import (
     build_current_valuation_artifact,

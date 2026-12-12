@@ -30,7 +30,7 @@ def _tier(lanes: Mapping[str,str], tactical: Mapping[str,Any], scenario: str) ->
     return "MONITOR",reasons,["NO_EXISTING_STRATEGY_ELIGIBILITY"]
 
 def build(*, official_universe: Mapping[str,Any], screening: Mapping[str,Any], tactical: Mapping[str,Any], strategy: Mapping[str,Any], scenario: Mapping[str,Any], fundamental: Mapping[str,Any], peer: Mapping[str,Any], event_context: Mapping[str,Any], descriptive: Mapping[str,Any]) -> dict[str,Any]:
-    from current_official_event_context import _verify
+    from stocklookup_core.evidence.current_official_event_context import _verify
     _verify(event_context, "CURRENT_OFFICIAL_EVENT_CONTEXT")
     if event_context.get("research_session") != descriptive.get("session"):
         raise ValueError("OPPORTUNITY_EXACT_SESSION_EVENT_BINDING_MISMATCH")

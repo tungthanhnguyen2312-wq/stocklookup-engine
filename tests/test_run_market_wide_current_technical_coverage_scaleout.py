@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 
 import pytest
 
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from market_wide_current_descriptive_research import (
     MarketWideCurrentDescriptiveResearchError,
     build_artifact,

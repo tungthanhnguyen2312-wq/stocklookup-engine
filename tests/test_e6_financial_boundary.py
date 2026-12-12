@@ -202,8 +202,14 @@ def test_financial_cycle_cuts_and_restoration_are_real_daily_component_unchanged
         ('historical_net_income_semantic_correction','official_financial_ocr_table_evidence'),
         ('official_legacy_precedence','canonical_financial_qualification_policy'),
         ('official_legacy_precedence','official_financial_filing_evidence')]
-    assert not any(tuple(e[:2]) in cuts for e in graph['edges'])
-    restored=list(graph['edges'])+[e for e in old['edges'] if tuple(e[:2]) in cuts]
+    # Count each implementation once in the historical counterfactual.
+    # The live graph above still includes every real interface edge.
+    wave = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_v8"]
+    historical = {path[:-3].replace("/", "."): name for name, path in wave["consolidations"].items()}
+    edges = [(historical.get(left, left), historical.get(right, right), *rest)
+             for left, right, *rest in graph["edges"] if historical.get(right) != left]
+    assert not any(tuple(e[:2]) in cuts for e in edges)
+    restored=edges+[e for e in old['edges'] if tuple(e[:2]) in cuts]
     restored_groups=guard.cyclic_components(restored,eager=False)[1]
     assert financial in restored_groups and sum(map(len,restored_groups))==47
 

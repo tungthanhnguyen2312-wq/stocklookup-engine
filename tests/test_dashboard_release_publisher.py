@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 import pytest
 
-from dashboard_release_publisher import (
+from stocklookup_core.decision.dashboard_release_publisher import (
     DashboardReleaseError,
     publish_dashboard_release,
 )

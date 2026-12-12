@@ -18,7 +18,7 @@ import pytest
 import canonical_daily_operation as cdo
 import canonical_post_close_pipeline as cpc
 import daily_session_level2_package as level2
-import multi_source_market_evidence_contract as contract
+import stocklookup_core.evidence.multi_source_market_evidence_contract as contract
 import provider_runtime_state as rt
 from _retained_source_fixtures import healthy_sentinel_evidence
 from vn_time import VN_TZ
@@ -132,12 +132,12 @@ def _dnse_snapshot(records: dict) -> dict:
 def _patch_pass1(monkeypatch, snapshot: dict, *, handle=None) -> list:
     import dnse_access
     import dnse_secrets_env
-    import mva_exact_session_snapshot as snapshotter
+    # Patch the historical name resolved by the root caller.
 
-    monkeypatch.setattr(snapshotter, "canonical_candidates", lambda _root: list(snapshot["records"]))
+    monkeypatch.setattr("mva_exact_session_snapshot.canonical_candidates", lambda _root: list(snapshot["records"]))
     monkeypatch.setattr(dnse_secrets_env, "ensure_credentials_loaded", lambda *a, **k: {"configured": True})
     monkeypatch.setattr(dnse_access, "credentials_for_request", lambda *a, **k: ("synthetic", "synthetic"))
-    monkeypatch.setattr(snapshotter, "materialize_snapshot", lambda **_kw: json.loads(json.dumps(snapshot)))
+    monkeypatch.setattr("mva_exact_session_snapshot.materialize_snapshot", lambda **_kw: json.loads(json.dumps(snapshot)))
     opened: list = []
     return opened
 

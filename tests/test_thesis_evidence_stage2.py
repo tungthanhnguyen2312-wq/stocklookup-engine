@@ -187,7 +187,7 @@ def test_unknown_never_action_and_independent_lenses(tmp_path):
 
 
 def test_compact_handoff_dashboard_ai_share_exact_cards(tmp_path):
-    import dashboard_session_companions as dashboard
+    from stocklookup_core.decision import dashboard_session_companions as dashboard
     import stocklookup_core.research.ai_handoff_publication as ai
     args,*_=fixture(tmp_path)
     result=engine.build(**args,stage="current");result["status"]="COLLECTED"
@@ -206,7 +206,7 @@ def test_compact_handoff_dashboard_ai_share_exact_cards(tmp_path):
 
 
 def test_monday_thesis_rows_are_independent_of_capture_success(tmp_path):
-    import first_real_session_acceptance as harness
+    import tools.replay.market_data_recovery.first_real_session_acceptance as harness
     from test_monday_live_readiness import governed
     args,_,_,bound,_,_=fixture(tmp_path)
     t0=engine.build(**args,stage="t0");current=engine.build(**args,stage="current")

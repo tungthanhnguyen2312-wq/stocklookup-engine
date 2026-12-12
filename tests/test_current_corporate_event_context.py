@@ -8,11 +8,11 @@ import unittest
 from datetime import date, datetime
 from pathlib import Path
 
-import current_corporate_event_context as events
-import current_official_event_context as official_events
+import stocklookup_core.research.current_corporate_event_context as events
+import stocklookup_core.evidence.current_official_event_context as official_events
 from stocklookup_core.evidence import current_official_market_universe as official
 import export_ai_bundle as bundle
-import polymorphic_current_strategy_classification as strategy
+import stocklookup_core.evidence.polymorphic_current_strategy_classification as strategy
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -415,7 +415,7 @@ class LedgerBoundaryTests(unittest.TestCase):
     corporate_intelligence inputs remain the one canonical projection for Current Research."""
 
     def test_canonical_event_boundary_does_not_import_either_pit_ledger(self) -> None:
-        source = (ROOT / "current_corporate_event_context.py").read_text(encoding="utf-8")
+        source = (ROOT / "stocklookup_core/research/current_corporate_event_context.py").read_text(encoding="utf-8")
         self.assertNotIn("corporate_action_ledger", source)
         self.assertNotIn("official_corporate_action_ledger", source)
 

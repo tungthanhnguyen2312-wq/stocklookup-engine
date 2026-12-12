@@ -9,7 +9,7 @@ import sys
 import pytest
 
 import stocklookup_core.acquisition.feedback_resource_guard as guard
-from feedback_publication_lock import publication_locks
+from stocklookup_core.acquisition.feedback_publication_lock import publication_locks
 import prospective_feedback_streaming as streaming
 from tests.test_prospective_feedback_streaming import _corpus, _add_modern
 
@@ -19,7 +19,7 @@ import json, os, sys, threading
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 import prospective_feedback_streaming as s
-from feedback_publication_lock import publication_locks
+from stocklookup_core.acquisition.feedback_publication_lock import publication_locks
 from tools.run_prospective_decision_outcome_feedback import run_streaming
 root, out, state, result, status, mode = sys.argv[2:]
 if mode == 'start':

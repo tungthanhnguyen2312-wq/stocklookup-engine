@@ -549,12 +549,12 @@ def test_corporate_intelligence_axis_failure_does_not_break_the_integrated_decis
     """The single most important isolation guarantee for this milestone: a broken corporate-
     evidence build must degrade corporate_intelligence_context to NOT_PROVIDED, never fail the
     whole session's Integrated Decision (which succeeds every day today)."""
-    import current_corporate_intelligence_axis
+    # Patch the historical name resolved by the root caller.
 
     def boom(**kwargs):
         raise RuntimeError("SIMULATED_CORPORATE_INTELLIGENCE_FAILURE")
 
-    monkeypatch.setattr(current_corporate_intelligence_axis, "build_artifact", boom)
+    monkeypatch.setattr("current_corporate_intelligence_axis.build_artifact", boom)
     roots = enrichment_roots("2026-08-25", tmp_path)
     results = cpc.build_enrichment_components(roots["retained_evidence_root"], "2026-08-25", **roots)
     idp = results["integrated_investment_decision_product"]
@@ -596,12 +596,12 @@ def test_live_replay_reports_corporate_intelligence_coverage_and_staleness(tmp_p
     "operations-review/current-official-market-universe-integration-v1-20260824/current_official_market_universe_artifact.json",
 )
 def test_component_local_failure_does_not_block_unrelated_components(tmp_path, monkeypatch):
-    import current_corporate_event_context
+    # Patch the historical name resolved by the root caller.
 
     def boom(**kwargs):
         raise RuntimeError("SIMULATED_COMPONENT_FAILURE")
 
-    monkeypatch.setattr(current_corporate_event_context, "build_artifact", boom)
+    monkeypatch.setattr("current_corporate_event_context.build_artifact", boom)
     roots = enrichment_roots("2026-08-25", tmp_path)
     results = cpc.build_enrichment_components(roots["retained_evidence_root"], "2026-08-25", **roots)
     assert "SIMULATED_COMPONENT_FAILURE" in (results["corporate_event_context"].get("reason") or "")
@@ -863,7 +863,7 @@ def test_terminal_handoff_includes_exact_identities_and_paths(capsys, tmp_path):
 # --- 15. no future session is manufactured ---
 
 def test_resolved_completed_session_never_returns_a_future_date():
-    from mva_exact_session_snapshot import resolved_completed_session
+    from stocklookup_core.evidence.mva_exact_session_snapshot import resolved_completed_session
     now = datetime(2026, 8, 26, 16, 0, tzinfo=VN_TZ)
     resolved = resolved_completed_session(now)
     assert resolved <= "2026-08-26"
