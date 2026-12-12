@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 484,
+    "revision": 486,
     "history": [
       {
         "operation": "INIT",
@@ -13276,6 +13276,25 @@
         "agent": "Antigravity",
         "observed_head": "454ff5d474914e2c09e93d22d384d0b59c3cc4d0",
         "revision": 484
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+        "owner_note": "Owner 2026-12-12 explicitly authorizes Codex to record bounded Phase2B admission and shared-file leases as delegated sole executor for Antigravity. Antigravity remains Integration Owner. No succession, merge, Production release or Daily.",
+        "agent": "Antigravity",
+        "observed_head": "2b3f525e31bff73fd51acc068b02f4204edb9102",
+        "revision": 485
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner explicitly delegates Phase2B native lifecycle recording to Codex for sole execution; Antigravity retains Integration Owner identity; bounded offline implementation only.",
+        "agent": "Antigravity",
+        "observed_head": "2b3f525e31bff73fd51acc068b02f4204edb9102",
+        "revision": 486
       }
     ],
     "lanes": [
@@ -25096,6 +25115,68 @@
           }
         ],
         "release_sha": "e6de86c897802f47200f0aaff7fffd7b82bb0344"
+      },
+      {
+        "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+        "responsible_agent": "Antigravity",
+        "branch": "feat/lean-daily-phase2b-20261212",
+        "worktree": "C:\\Users\\tungt\\.codex\\worktrees\\lean-daily-phase2b-20261212\\stocklookup-engine",
+        "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+        "domain": "lean-daily-performance-phase2b",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "canonical_daily_operation.py",
+          "canonical_post_close_pipeline.py",
+          "daily_session_level2_package.py",
+          "stocklookup_core/research/thesis_evidence_production.py",
+          "stocklookup_core/research/thesis_production_runtime.py",
+          "tools/run_thesis_evidence_stage2.py",
+          "tools/run_market_wide_current_liquidity_research.py",
+          "stocklookup_core/evidence/source_verifier_receipts.py",
+          "tests/test_source_verifier_stream_equality.py",
+          "tests/test_run_market_wide_current_liquidity_research.py",
+          "tests/test_lean_daily_phase2b.py",
+          "config/owner_daily_capacity_qualification.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/internal/LEAN_DAILY_PHASE2B_20261212.md"
+        ],
+        "shared_paths": [
+          "canonical_daily_operation.py",
+          "canonical_post_close_pipeline.py",
+          "daily_session_level2_package.py",
+          "stocklookup_core/research/thesis_production_runtime.py",
+          "config/owner_daily_capacity_qualification.json",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "dependencies": [],
+        "provides": {
+          "lean_daily": "output-compatible/v1"
+        },
+        "consumes": {},
+        "required_checks": [
+          "retained-baseline-candidate-parity",
+          "targeted-regressions",
+          "capacity-source-transition"
+        ],
+        "lease_note": "Owner 2026-12-12 expressly delegates bounded native admission and exact shared-file leases to Codex as sole implementation writer on behalf of bound Integration Owner Antigravity; no succession, merge, Production or Daily authority.",
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner 2026-12-12 explicitly authorizes Codex to record bounded Phase2B admission and shared-file leases as delegated sole executor for Antigravity. Antigravity remains Integration Owner. No succession, merge, Production release or Daily.",
+          "integration_agent": "Antigravity"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner explicitly delegates Phase2B native lifecycle recording to Codex for sole execution; Antigravity retains Integration Owner identity; bounded offline implementation only."
+          }
+        ]
       }
     ],
     "integration_agent": "Antigravity",
