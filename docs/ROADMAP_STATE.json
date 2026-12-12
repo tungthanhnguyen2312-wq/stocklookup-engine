@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 492,
+    "revision": 495,
     "history": [
       {
         "operation": "INIT",
@@ -13524,6 +13524,118 @@
         "agent": "Antigravity",
         "observed_head": "5453395683fac0a36acd756e06fb622b4678ab8e",
         "revision": 492
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+        "expected_revision": 492,
+        "coordinator_head": "0cb8a6cd369b0367b0f91f8d334c3186dccf52a6",
+        "lane_head": "b67682a9250553daee89d6269c00533e4bf748aa",
+        "before": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "canonical_daily_operation.py",
+            "canonical_post_close_pipeline.py",
+            "daily_session_level2_package.py",
+            "stocklookup_core/research/thesis_evidence_production.py",
+            "stocklookup_core/research/thesis_production_runtime.py",
+            "tools/run_thesis_evidence_stage2.py",
+            "tools/run_market_wide_current_liquidity_research.py",
+            "stocklookup_core/evidence/source_verifier_receipts.py",
+            "tests/test_source_verifier_stream_equality.py",
+            "tests/test_run_market_wide_current_liquidity_research.py",
+            "tests/test_lean_daily_phase2b.py",
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ACTIVE_STATE.md",
+            "docs/internal/LEAN_DAILY_PHASE2B_20261212.md",
+            "tools/verify_retention_reader_transition.py",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_thesis_current_technical_retained_root.py",
+            "tests/test_lean_daily_phase2b_source_transition.py",
+            "tests/fixtures/lean_daily_phase2b_v1_sources/",
+            "tests/fixtures/lean_daily_phase2b_source_transition_v1.json",
+            "docs/lean_daily_phase2b_contract.md",
+            "config/daily_path_launchers.json",
+            "tests/test_owner_daily_progress.py"
+          ],
+          "shared_paths": [
+            "canonical_daily_operation.py",
+            "canonical_post_close_pipeline.py",
+            "daily_session_level2_package.py",
+            "stocklookup_core/research/thesis_production_runtime.py",
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ACTIVE_STATE.md",
+            "config/daily_path_launchers.json"
+          ]
+        },
+        "after": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "canonical_daily_operation.py",
+            "canonical_post_close_pipeline.py",
+            "daily_session_level2_package.py",
+            "stocklookup_core/research/thesis_evidence_production.py",
+            "stocklookup_core/research/thesis_production_runtime.py",
+            "tools/run_thesis_evidence_stage2.py",
+            "tools/run_market_wide_current_liquidity_research.py",
+            "stocklookup_core/evidence/source_verifier_receipts.py",
+            "tests/test_source_verifier_stream_equality.py",
+            "tests/test_run_market_wide_current_liquidity_research.py",
+            "tests/test_lean_daily_phase2b.py",
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ACTIVE_STATE.md",
+            "docs/internal/LEAN_DAILY_PHASE2B_20261212.md",
+            "tools/verify_retention_reader_transition.py",
+            "tests/_capacity_receipt_chain.py",
+            "tests/test_thesis_current_technical_retained_root.py",
+            "tests/test_lean_daily_phase2b_source_transition.py",
+            "tests/fixtures/lean_daily_phase2b_v1_sources/",
+            "tests/fixtures/lean_daily_phase2b_source_transition_v1.json",
+            "docs/lean_daily_phase2b_contract.md",
+            "config/daily_path_launchers.json",
+            "tests/test_owner_daily_progress.py",
+            "tests/test_retention_reader_transition.py",
+            "tests/test_l8_structure_base_setup_watch_source_transition.py",
+            "tests/test_official_prior_period_pairing_daily.py",
+            "tests/test_storage_reuse_d4a_source_transition.py",
+            "tests/test_thesis_evidence_source_transition.py"
+          ],
+          "shared_paths": [
+            "canonical_daily_operation.py",
+            "canonical_post_close_pipeline.py",
+            "daily_session_level2_package.py",
+            "stocklookup_core/research/thesis_production_runtime.py",
+            "config/owner_daily_capacity_qualification.json",
+            "docs/ACTIVE_STATE.md",
+            "config/daily_path_launchers.json"
+          ]
+        },
+        "owner_note": "Owner delegates recoverable Phase2B validation scope. Add exact five historical-source regression tests that must assert the new E4 successor rather than old L8 current identity; preserve historical pins and rejection checks.",
+        "agent": "Antigravity",
+        "observed_head": "0cb8a6cd369b0367b0f91f8d334c3186dccf52a6",
+        "revision": 493
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "b33a253b1753c7b82c7265609eb1b518b0518189",
+        "owner_note": "Owner-delegated Codex Phase2B implementation checkpoint. Retained parity, final 35 checkpoint tests, historical 53+12 repair cases, 51 layout/active checks, 5 feedback receipt/tamper cases and existing candidate validations PASS. Capacity source_matches true, bounds preserved. No merge, Production release or Daily.",
+        "agent": "Antigravity",
+        "observed_head": "0cb8a6cd369b0367b0f91f8d334c3186dccf52a6",
+        "revision": 494
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "b33a253b1753c7b82c7265609eb1b518b0518189",
+        "owner_note": "Owner-delegated complete local Phase2B checkpoint only. Exact HEAD b33a253b; feature push and PR authorized, required CI pending. Integration Owner remains Antigravity; no merge, release, source promotion, Production or Daily authorization.",
+        "agent": "Antigravity",
+        "observed_head": "0cb8a6cd369b0367b0f91f8d334c3186dccf52a6",
+        "revision": 495
       }
     ],
     "lanes": [
@@ -25376,7 +25488,12 @@
           "tests/fixtures/lean_daily_phase2b_source_transition_v1.json",
           "docs/lean_daily_phase2b_contract.md",
           "config/daily_path_launchers.json",
-          "tests/test_owner_daily_progress.py"
+          "tests/test_owner_daily_progress.py",
+          "tests/test_retention_reader_transition.py",
+          "tests/test_l8_structure_base_setup_watch_source_transition.py",
+          "tests/test_official_prior_period_pairing_daily.py",
+          "tests/test_storage_reuse_d4a_source_transition.py",
+          "tests/test_thesis_evidence_source_transition.py"
         ],
         "shared_paths": [
           "canonical_daily_operation.py",
@@ -25398,8 +25515,8 @@
           "capacity-source-transition"
         ],
         "lease_note": "Owner 2026-12-12 expressly delegates bounded native admission and exact shared-file leases to Codex as sole implementation writer on behalf of bound Integration Owner Antigravity; no succession, merge, Production or Daily authority.",
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "b33a253b1753c7b82c7265609eb1b518b0518189",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -25562,6 +25679,107 @@
             "coordinator_head": "99b63b26887c0631fe08b5db1fe136846ff9f519",
             "lane_head": "b67682a9250553daee89d6269c00533e4bf748aa",
             "owner_note": "Owner delegates bounded Phase2B admission recovery. Add only affected parent progress regression path; Antigravity remains Integration Owner."
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "canonical_daily_operation.py",
+                "canonical_post_close_pipeline.py",
+                "daily_session_level2_package.py",
+                "stocklookup_core/research/thesis_evidence_production.py",
+                "stocklookup_core/research/thesis_production_runtime.py",
+                "tools/run_thesis_evidence_stage2.py",
+                "tools/run_market_wide_current_liquidity_research.py",
+                "stocklookup_core/evidence/source_verifier_receipts.py",
+                "tests/test_source_verifier_stream_equality.py",
+                "tests/test_run_market_wide_current_liquidity_research.py",
+                "tests/test_lean_daily_phase2b.py",
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ACTIVE_STATE.md",
+                "docs/internal/LEAN_DAILY_PHASE2B_20261212.md",
+                "tools/verify_retention_reader_transition.py",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_thesis_current_technical_retained_root.py",
+                "tests/test_lean_daily_phase2b_source_transition.py",
+                "tests/fixtures/lean_daily_phase2b_v1_sources/",
+                "tests/fixtures/lean_daily_phase2b_source_transition_v1.json",
+                "docs/lean_daily_phase2b_contract.md",
+                "config/daily_path_launchers.json",
+                "tests/test_owner_daily_progress.py"
+              ],
+              "shared_paths": [
+                "canonical_daily_operation.py",
+                "canonical_post_close_pipeline.py",
+                "daily_session_level2_package.py",
+                "stocklookup_core/research/thesis_production_runtime.py",
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ACTIVE_STATE.md",
+                "config/daily_path_launchers.json"
+              ]
+            },
+            "after": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "canonical_daily_operation.py",
+                "canonical_post_close_pipeline.py",
+                "daily_session_level2_package.py",
+                "stocklookup_core/research/thesis_evidence_production.py",
+                "stocklookup_core/research/thesis_production_runtime.py",
+                "tools/run_thesis_evidence_stage2.py",
+                "tools/run_market_wide_current_liquidity_research.py",
+                "stocklookup_core/evidence/source_verifier_receipts.py",
+                "tests/test_source_verifier_stream_equality.py",
+                "tests/test_run_market_wide_current_liquidity_research.py",
+                "tests/test_lean_daily_phase2b.py",
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ACTIVE_STATE.md",
+                "docs/internal/LEAN_DAILY_PHASE2B_20261212.md",
+                "tools/verify_retention_reader_transition.py",
+                "tests/_capacity_receipt_chain.py",
+                "tests/test_thesis_current_technical_retained_root.py",
+                "tests/test_lean_daily_phase2b_source_transition.py",
+                "tests/fixtures/lean_daily_phase2b_v1_sources/",
+                "tests/fixtures/lean_daily_phase2b_source_transition_v1.json",
+                "docs/lean_daily_phase2b_contract.md",
+                "config/daily_path_launchers.json",
+                "tests/test_owner_daily_progress.py",
+                "tests/test_retention_reader_transition.py",
+                "tests/test_l8_structure_base_setup_watch_source_transition.py",
+                "tests/test_official_prior_period_pairing_daily.py",
+                "tests/test_storage_reuse_d4a_source_transition.py",
+                "tests/test_thesis_evidence_source_transition.py"
+              ],
+              "shared_paths": [
+                "canonical_daily_operation.py",
+                "canonical_post_close_pipeline.py",
+                "daily_session_level2_package.py",
+                "stocklookup_core/research/thesis_production_runtime.py",
+                "config/owner_daily_capacity_qualification.json",
+                "docs/ACTIVE_STATE.md",
+                "config/daily_path_launchers.json"
+              ]
+            },
+            "coordinator_head": "0cb8a6cd369b0367b0f91f8d334c3186dccf52a6",
+            "lane_head": "b67682a9250553daee89d6269c00533e4bf748aa",
+            "owner_note": "Owner delegates recoverable Phase2B validation scope. Add exact five historical-source regression tests that must assert the new E4 successor rather than old L8 current identity; preserve historical pins and rejection checks."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "b33a253b1753c7b82c7265609eb1b518b0518189",
+            "owner_note": "Owner-delegated Codex Phase2B implementation checkpoint. Retained parity, final 35 checkpoint tests, historical 53+12 repair cases, 51 layout/active checks, 5 feedback receipt/tamper cases and existing candidate validations PASS. Capacity source_matches true, bounds preserved. No merge, Production release or Daily."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "b33a253b1753c7b82c7265609eb1b518b0518189",
+            "owner_note": "Owner-delegated complete local Phase2B checkpoint only. Exact HEAD b33a253b; feature push and PR authorized, required CI pending. Integration Owner remains Antigravity; no merge, release, source promotion, Production or Daily authorization."
           }
         ]
       },
