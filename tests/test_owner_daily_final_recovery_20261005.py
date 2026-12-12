@@ -194,7 +194,9 @@ def test_declared_queue_missing_fails_phase_6_naming_the_file_then_resume_is_det
     with pytest.raises(workflow.OwnerDailyError, match="AI_HANDOFF_REQUIRED_FILE_MISSING:" + QUEUE):
         _resume(harness, runtime)
     failed = journal.read_journal(harness["root"])
-    assert failed["stage"] == journal.DASHBOARD_PUBLISHED and failed["failure"]["stage"] == journal.FAILED
+    # Sealed evidence is now checked before the LOCAL surface refresh and the Dashboard step, so a
+    # missing declared file stops at PRESENTATION_BOUND and never yields a READY local surface.
+    assert failed["stage"] == journal.PRESENTATION_BOUND and failed["failure"]["stage"] == journal.FAILED
     assert harness["calls"] == []
     assert journal.resumable_state(harness["root"], intended_session=SESSION)["action"] == "RESUME"
     # The producer's own artifact appears (never a copy from another operation). The ordinary owner

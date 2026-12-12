@@ -1490,11 +1490,12 @@ def _auto_resumable_session(root: Path, runtime_root: Path, *, intended_session:
 POST_HANDOFF_FINALIZATION_COMPONENT = "Post-handoff finalization"
 
 
-def _finalization_event(telemetry: Any, status: str, label: str, *, phase_index: int = 6, **extra: Any) -> None:
+def _finalization_event(telemetry: Any, status: str, label: str, *, phase_index: int = 6,
+                        subtask: str = "finalization", **extra: Any) -> None:
     """Show local finalization before publication and remaining work before the terminal banner."""
     if telemetry is None:
         return
-    telemetry.emit(phase_index=phase_index, component=POST_HANDOFF_FINALIZATION_COMPONENT, subtask="finalization",
+    telemetry.emit(phase_index=phase_index, component=POST_HANDOFF_FINALIZATION_COMPONENT, subtask=subtask,
                    progress_kind="OTHER", status=status, extra={"task_label": label, **extra})
 
 
@@ -2020,13 +2021,15 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
             raise
 
         def refresh_surface(phase: int) -> dict[str, Any]:
+            # Before the remote handoff this is local work inside phase 4, not post-handoff finalization.
+            subtask = "private_surface" if phase < 6 else "finalization"
             _finalization_event(telemetry, "BEGIN", "Làm mới màn hình riêng tư — vui lòng chưa đóng cửa sổ",
-                                phase_index=phase)
+                                phase_index=phase, subtask=subtask)
             surface = _refresh_private_owner_surface(
                 root, runtime_root, session, web_dir=dashboard_web_dir, completion=completion,
             )
             _finalization_event(telemetry, "END", "Làm mới màn hình riêng tư: " + str(surface.get("status")),
-                                phase_index=phase)
+                                phase_index=phase, subtask=subtask)
             return _private_owner_surface_summary(surface)
 
         private_owner_surface = refresh_surface(4)
