@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 532,
+    "revision": 533,
     "history": [
       {
         "operation": "INIT",
@@ -14835,6 +14835,14 @@
         "agent": "Claude",
         "observed_head": "9349083839cbe20a6510577e51a05fc35e00d02c",
         "revision": 532
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "REPOSITORY_PRESENTATION_README_346_20261213",
+        "owner_note": "Owner addendum 12-13: README #346 refinement + North Star Owner-first clarification",
+        "agent": "Claude",
+        "observed_head": "3146f3a0cd3ec9cbb78e3f457bd9cf294481461e",
+        "revision": 533
       }
     ],
     "lanes": [
@@ -28624,6 +28632,55 @@
             "owner_note": "V7+V8 consolidation; root 206; no new test failures vs V7"
           }
         ]
+      },
+      {
+        "milestone_id": "REPOSITORY_PRESENTATION_README_346_20261213",
+        "responsible_agent": "Claude",
+        "branch": "docs/repository-presentation-20261212",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\repository-presentation-20261212",
+        "base_sha": "9ef2564b95459c253416408841854f111de6ea19",
+        "domain": "repository-presentation-docs",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "README.md",
+          "docs/README.md",
+          "docs/assets/",
+          "stocklookup_core/README.md",
+          "stocklookup_core/acquisition/README.md",
+          "stocklookup_core/decision/README.md",
+          "stocklookup_core/evidence/README.md",
+          "stocklookup_core/financial/README.md",
+          "stocklookup_core/portfolio/README.md",
+          "stocklookup_core/research/README.md",
+          "stocklookup_core/tactical/README.md",
+          "stocklookup_core/valuation/README.md",
+          "docs/PRODUCT_NORTH_STAR.md",
+          "docs/NORTH_STAR.md",
+          ".github/FUNDING.yml"
+        ],
+        "shared_paths": [
+          ".github/FUNDING.yml",
+          "docs/NORTH_STAR.md"
+        ],
+        "lease_note": "Owner addendum 2026-12-13: one bounded refinement of ChatGPT PR #346 (distinctive README, honest capabilities/limitations, Engine vs private workspace vs public Dashboard) plus permanent Owner-first mission clarification in the North Star. Docs only; no runtime change; no merge before live acceptance of #342/#343.",
+        "dependencies": [],
+        "provides": {
+          "repository_presentation": "readme/v2"
+        },
+        "consumes": {},
+        "required_checks": [
+          "docs-links",
+          "targeted-regressions"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner addendum 12-13: README #346 refinement + North Star Owner-first clarification",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
