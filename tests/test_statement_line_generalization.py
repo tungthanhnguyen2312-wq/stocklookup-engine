@@ -83,6 +83,56 @@ class GeneralizationTests(unittest.TestCase):
         self.assertEqual(observe(text, relative).value, "200000")
         self.assertIsNone(observe(text))
 
+    def test_printed_units_only(self):
+        def read(unit):
+            return observe(IS.replace("Don vi: VND", unit), page("200.000"))
+
+        for declaration in ("Đom vị tính: VND", "Đon v ị tính: VND", "Đ ơ n v ị t í n h: V N Đ"):
+            self.assertEqual(read(declaration), read("Đơn vị tính: VND"))
+        self.assertEqual(read("Đom vị tính: t r i ệ u V N D").scale, 1_000_000)
+        for bad in ("Đom vị tính:", "Đom vị tính: triệu", "Đom vị tính: USD",
+                    "Đom vị tính: ? VND", "Đom vị tính: VND\nĐơn vị tính: nghìn VND"):
+            self.assertIsNone(read(bad))
+        self.assertEqual(read("| minh ~~ _VND — VND —").scale, 1)
+        self.assertIsNone(read("_VND —"))
+
+    def test_full_currency_name_with_margin_noise(self):
+        for suffix in ("", " *", " ‘IN", " k"):
+            text = IS.replace("Don vi: VND", "Đơn vị tính: Đồng Việt Nam" + suffix)
+            self.assertEqual(observe(text, page("200.000")), observe(IS, page("200.000")))
+            self.assertIsNone(observe(text + "\nĐơn vị tính: nghìn VND", page("200.000")))
+
+    def test_short_table_rule_does_not_split_overlapping_amounts(self):
+        data = page("200.000")
+        tokens = data["ocr_derived_text_evidence"]["tokens"]
+        for t in tokens:
+            if t["text"] == "100.000":
+                t.update(top=30, bottom=69)
+        tokens.append(dict(text="|", top=33, bottom=39, x0=1, x1=3))
+        self.assertEqual(observe(IS, data).value, "200000")
+
+    def test_displaced_native_columns(self):
+        def words(line):
+            result = []
+            for token in line.split():
+                x = {"30/6/2025": 400, "30/6/2024": 600, "200.000": 400, "(100.000)": 600}.get(token, 80)
+                y = 10 if "/" in token else 90 if x > 80 else 55
+                result.append((x-40, y, x, y+10, token))
+            return result
+
+        def read(line, field="net_revenue"):
+            spec = gen.base.LINE_SPECS["DN"][field]
+            return gen._native_half_year(words("30/6/2025 30/6/2024 " + line), spec, 2025)
+
+        line = "Doanh thu thuan (10 = 01 - 02) 10 IX.3 200.000 (100.000)"
+        self.assertEqual(read(line)[0], 200000)
+        self.assertEqual(read("Loi nhuan sau thue (60 = 50 - 51 - 52) 60 200.000 (100.000)", "npat")[0], 200000)
+        self.assertEqual(read("Tien thuan tu hoat dong kinh doanh II. Hoat dong dau tu "
+                              "17 30.000 40.000 20 200.000 (100.000) 21", "cfo")[0], 200000)
+        for bad in (line + " " + line, line.replace("thuan", "khac"), line.replace("01", "03"),
+                    line.replace(")", "", 2), line.replace("200.000", "(100.000)")):
+            self.assertIsNone(read(bad))
+
     def test_required_evidence(self):
         for text in (IS.replace(TITLE, "Notes"), IS.replace("VND", "USD"),
                      IS.replace("2025", "2023"), IS.replace("DN", "CTCK"),

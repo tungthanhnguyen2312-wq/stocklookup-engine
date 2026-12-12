@@ -124,3 +124,14 @@ The generalized observer now recognizes DN statements whose code is not printed 
 | Golden | generalized | 276 | 35 | 0 | 0 | 3 (per-document counts identical) |
 
 Gain: DIG and BMP now recognized as DN without any ticker rule. Remaining held-out misses: PVS (watermarked e-office text layer hides the statement; needs OCR materialization of those pages), PC1/KBC (statement pages not located), and fields whose layout the band reader does not yet resolve. Share of held-out documents still needing AI or human review: 0.375. This is an offline benchmark, not production promotion; the generalized engine is not wired into any Daily or Owner path.
+
+## Residual fixes (12-12 evening)
+
+Generic fixes, no ticker-specific rules: damaged unit declarations ("Đom vị tính", trailing OCR noise after "Đồng Việt Nam") normalized only when currency and scale are printed; stray table-rule tokens no longer split rows; attached underscores no longer hide CFO currency headers; native text with no financial anchors (watermark only) is reported as `NATIVE_TEXT_UNUSABLE_OCR_REQUIRED`.
+
+| Set | Before | After | Wrong / fabricated |
+|---|---:|---:|---:|
+| Held-out v1 (31 cells, 10 issuers) | 21 | **25** | 0 / 0 |
+| Golden (311 cells) | 276 | **276**, per-document identical | 0 / 0 |
+
+Caveat: held-out v1 has now been used for development; it is no longer an unseen test. Held-out v2 (truly unseen documents) is not frozen: the retained corpus lacks unused FY2021–2023 DN text filings and non-DN controls (see the v2 planning note). Remaining v1 misses: PVS (4, scanned with watermark-only text layer; needs qualified OCR) and BMP (2).

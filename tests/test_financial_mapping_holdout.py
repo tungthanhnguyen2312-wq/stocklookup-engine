@@ -9,6 +9,14 @@ from tools import financial_mapping_holdout_benchmark as bench
 
 
 class HoldoutTests(unittest.TestCase):
+    def test_native_statement_routing(self):
+        stamp = "Van ban duoc tai len he thong eoffice. So dinh danh 12/2026"
+        native = {1: stamp, 2: stamp + "\nBao cao luu chuyen tien te", 3: stamp,
+                  4: "10 Doanh thu thuan 100.000 200.000", 5: stamp}
+        cached = {n: dict(route="NATIVE_TEXT_AVAILABLE_USE_NATIVE_PATH") for n in range(1, 5)}
+        cached[3] = dict(route="IMAGE_ONLY_TSV_OCR", ocr_derived_text_evidence={"tokens": [{}]})
+        self.assertEqual(bench.native_gaps(native, cached), {1: "NATIVE_TEXT_UNUSABLE_OCR_REQUIRED"})
+
     def test_freeze(self):
         docs = bench.gb.load(bench.FIXTURES / "heldout_manifest.json")["documents"]
         labels = bench.gb.load(bench.FIXTURES / "labels_TEMPLATE.json")

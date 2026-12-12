@@ -54,6 +54,22 @@ def checked_cache(path, sha):
     return pages
 
 
+def native_gaps(native, cached):
+    """Only assess pages selected for statement OCR and routed back to native."""
+    gaps = {}
+    for n, page in cached.items():
+        if page["route"] != "NATIVE_TEXT_AVAILABLE_USE_NATIVE_PATH" or page.get("ocr_derived_text_evidence"):
+            continue
+        text = native[n]
+        body = generalized.base.fold(text)
+        if (body and not generalized._forms(body) and not generalized._titles(body)
+                and not any(anchor in body for spec in generalized.base.LINE_SPECS["DN"].values()
+                            for anchor in spec.anchors)
+                and not any(generalized._structured(text, kind) for kind in generalized.FORM)):
+            gaps[n] = "NATIVE_TEXT_UNUSABLE_OCR_REQUIRED"
+    return gaps
+
+
 def prepare_ocr(plan, sources, cache):
     from official_financial_ocr_table_evidence import materialize_tsv_pages
     manifest = gb.load(FIXTURES / "heldout_manifest.json")
@@ -74,17 +90,22 @@ def prepare_ocr(plan, sources, cache):
         filename = Path(name).name
         dest = cache / (filename + ".json")
         record = dict(relative_path=name, sha256=allowed[name], document_id=filename)
-        if dest.exists():
-            if set(checked_cache(dest, allowed[name])) != set(numbers):
-                raise ValueError("DIFFERENT_EXISTING_PLAN")
-            continue
-        pages = {}
-        for n in numbers:
-            pages[str(n)] = materialize_tsv_pages(record, evidence_root=sources, pages=[n],
-                                                  detect_orientation=True)
-        with dest.open("x", encoding="utf8") as handle:
-            json.dump(dict(contract=CACHE, file=filename, pages=pages), handle, ensure_ascii=False)
-        checked_cache(dest, allowed[name])
+        if not dest.exists():
+            pages = {}
+            for n in numbers:
+                pages[str(n)] = materialize_tsv_pages(record, evidence_root=sources, pages=[n],
+                                                      detect_orientation=True)
+            with dest.open("x", encoding="utf8") as handle:
+                json.dump(dict(contract=CACHE, file=filename, pages=pages), handle, ensure_ascii=False)
+        cached = checked_cache(dest, allowed[name])
+        if set(cached) != set(numbers):
+            raise ValueError("DIFFERENT_EXISTING_PLAN")
+        if any(p["route"] == "NATIVE_TEXT_AVAILABLE_USE_NATIVE_PATH" for p in cached.values()):
+            source = sources / name
+            if gb.file_sha256(source) != allowed[name]:
+                raise ValueError("SOURCE_HASH_MISMATCH")
+            for n, reason in native_gaps(runner.document_pages(source, None), cached).items():
+                print(f"{filename}\t{n}\t{reason}", file=sys.stderr)
 
 
 def validate(benchmark):
@@ -125,13 +146,14 @@ class Observer:
     def __init__(self, positioned, period):
         self.positioned = positioned
         self.period = period
+        self.native_words = {}
 
     def __getattr__(self, name):
         return getattr(generalized.base, name)
 
     def observe_statement_field(self, pages, **kwargs):
         return generalized.observe_statement_field(pages, positioned=self.positioned,
-                                                   period=self.period, **kwargs)
+                                                   period=self.period, native_words=self.native_words, **kwargs)
 
 
 def score(benchmark_path, sources, cache, engine):
@@ -157,6 +179,7 @@ def score(benchmark_path, sources, cache, engine):
         cache_sha = hashlib.sha256(cached.read_bytes()).hexdigest() if positioned else None
         stages = {"cache_check": perf_counter() - start}
         native = {}
+        page_status = {}
 
         def read(path, _cache):
             before = perf_counter()
@@ -167,6 +190,18 @@ def score(benchmark_path, sources, cache, engine):
                     raise ValueError("CACHE_PAGE_OUT_OF_RANGE")
                 if page.get("ocr_derived_text_evidence"):
                     pages[n] = "\n".join(generalized.base.ocr_page_lines(page))
+            page_status.update(native_gaps(native, positioned))
+            if engine == "generalized":
+                for n in page_status:
+                    pages[n] = ""
+                if any(r["period"].startswith("H1/") for r in records):
+                    candidates = generalized.base.classify_statement_pages(native)
+                    numbers = set(candidates["IS"] + candidates["CF"]) - positioned.keys()
+                    if numbers:
+                        import fitz
+                        with fitz.open(path) as document:
+                            for n in numbers:
+                                observer.native_words[n] = document[n-1].get_text("words", sort=False)
             stages["read_and_overlay"] = perf_counter() - before
             return pages
 
@@ -202,7 +237,8 @@ def score(benchmark_path, sources, cache, engine):
         docs.append(dict(file=name, sha256=digest, family=family, layout_class=layout, seconds=seconds,
                          stages_seconds=stages, cache_pages=sorted(positioned), cache_sha256=cache_sha,
                          observed=len(result["observations"]), counts={k: counts[k] for k in totals},
-                         verdicts=cmp["verdicts"], needs_review=not cmp["all_pass"]))
+                         page_status=page_status, verdicts=cmp["verdicts"],
+                         needs_review=bool(page_status) or not cmp["all_pass"]))
     times = sorted(d["seconds"] for d in docs)
     complete = sum(not d["needs_review"] for d in docs)
     return dict(engine=engine, benchmark_sha256=sha, baseline_identity=runner.engine_source_identity(),
