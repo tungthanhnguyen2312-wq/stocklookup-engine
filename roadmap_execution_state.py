@@ -728,6 +728,17 @@ def validate_development_control(state: Mapping[str, Any]) -> list[str]:
             or len(control["history"]) != control["revision"]
             or not all(control.get(k) for k in ("integration_agent", "integration_branch", "integration_worktree"))):
         return ["LANE_COORDINATOR_INVALID"]
+    succession = control.get("integration_owner_succession", [])
+    if (not isinstance(succession, list)
+            or not all(isinstance(s, dict) and isinstance(s.get("from_agent"), str) and s["from_agent"]
+                       and isinstance(s.get("to_agent"), str) and s["to_agent"] and s["from_agent"] != s["to_agent"]
+                       and isinstance(s.get("revision"), int) and not isinstance(s["revision"], bool)
+                       and isinstance(s.get("owner_note"), str) and s["owner_note"].strip() for s in succession)
+            or any(a["to_agent"] != b["from_agent"] or a["revision"] >= b["revision"] for a, b in zip(succession, succession[1:]))
+            or (succession and (succession[-1]["to_agent"] != control["integration_agent"]
+                                or succession[-1]["revision"] > control["revision"]))):
+        return ["LANE_INTEGRATION_OWNER_SUCCESSION_INVALID"]
+    predecessors = {s["from_agent"] for s in succession} - {control["integration_agent"]}
     lanes = control.get("lanes")
     if not isinstance(lanes, list) or not all(isinstance(l, dict) for l in lanes):
         return errors + ["LANE_RECORDS_INVALID"]
@@ -771,8 +782,12 @@ def validate_development_control(state: Mapping[str, Any]) -> list[str]:
             if (lane["mode"] in {"IMPLEMENTATION", "SHADOW"}
                     and (any(scope_overlap(path, p) for p in SHARED_PATHS) or shared_path(path)) and path not in leases):
                 errors.append(f"LANE_SHARED_SCOPE_REQUIRES_EXACT_LEASE:{mid}:{path}")
-        if leases and (lane.get("responsible_agent") != control["integration_agent"]
-                       or not lane.get("lease_note") or not all(p in scopes for p in leases)):
+        # A predecessor owner's lease stays valid only on its durable local or terminal
+        # record; every lane still being written must belong to the current owner.
+        lease_owner = (lane.get("responsible_agent") == control["integration_agent"]
+                       or (lane.get("responsible_agent") in predecessors
+                           and lane.get("state") in LANE_TERMINAL | {"COMPLETE_LOCAL"}))
+        if leases and (not lease_owner or not lane.get("lease_note") or not all(p in scopes for p in leases)):
             errors.append(f"LANE_SHARED_LEASE_NOT_INTEGRATION_OWNER:{mid}")
         deps = lane.get("dependencies")
         if not isinstance(deps, list) or any(d not in ids + list(legacy_ids) or d == mid for d in deps):
