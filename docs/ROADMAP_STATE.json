@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 533,
+    "revision": 534,
     "history": [
       {
         "operation": "INIT",
@@ -14843,6 +14843,17 @@
         "agent": "Claude",
         "observed_head": "3146f3a0cd3ec9cbb78e3f457bd9cf294481461e",
         "revision": 533
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "REPOSITORY_PRESENTATION_README_346_20261213",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "start",
+        "agent": "Claude",
+        "observed_head": "863fb148e2c31e3ed8e34b058a2d07a7d4f2c659",
+        "revision": 534
       }
     ],
     "lanes": [
@@ -28672,7 +28683,7 @@
           "docs-links",
           "targeted-regressions"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -28680,7 +28691,16 @@
           "note": "Owner addendum 12-13: README #346 refinement + North Star Owner-first clarification",
           "integration_agent": "Claude"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "REPOSITORY_PRESENTATION_README_346_20261213",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "start"
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
