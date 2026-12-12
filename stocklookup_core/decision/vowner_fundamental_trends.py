@@ -70,6 +70,10 @@ EVALUATED_STATUSES = frozenset({"CLEAR", "TRIGGERED"})
 NOT_APPLICABLE_STATUSES = frozenset({NOT_APPLICABLE_ENTITY_CLASS, "NOT_APPLICABLE"})
 ZERO_WARNINGS_NOTE = "ZERO_TRIGGERED_WARNINGS_IS_NOT_A_SAFETY_CLAIM"
 ROE_TTM_METHOD = "TTM_PARENT_PAT / AVERAGE(parent_equity latest quarter, same quarter prior year)"
+# Used when the export has no separate parent-equity line in either quarter (total owners' equity as reported).
+ROE_TTM_METHOD_TOTAL_EQUITY = (
+    "TTM_PARENT_PAT / AVERAGE(total_owners_equity_as_reported incl. NCI where present, latest quarter, same quarter prior year)"
+)
 DIVIDEND_COVERAGE_LIMITATIONS = (
     "TTM_OCF_COVERAGE_ONLY_NOT_MULTI_YEAR_DIVIDEND_DURABILITY",
     "VOWNER_HISTORY_STARTS_2024_SEASONALITY_NOT_ESTABLISHED",
@@ -1799,7 +1803,7 @@ def _evaluate_ticker(
         )
         roe_ttm["equity_definition"] = eq_def
         roe_ttm["average_parent_equity"] = avg_equity
-        roe_ttm["method"] = ROE_TTM_METHOD
+        roe_ttm["method"] = ROE_TTM_METHOD if eq_def == "PARENT_EQUITY_EXCLUDES_NCI" else ROE_TTM_METHOD_TOTAL_EQUITY
     else:
         roe_ttm = _ratio_or_growth(
             None,
@@ -2466,7 +2470,7 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
     { key: "receivables_vs_revenue_spread", label: "Phải thu−DT (đpt)", digits: 1, pct: true },
     { key: "inventory_vs_revenue_spread", label: "Tồn kho−DT (đpt)", digits: 1, pct: true },
     { key: "cash_dividends_paid_to_ocf_ttm", label: "Cổ tức/OCF", digits: 2, pct: false },
-    { key: "roe_ttm", label: "ROE TTM % (vốn mẹ BQ)", digits: 1, pct: true }
+    { key: "roe_ttm", label: "ROE TTM % (vốn CSH BQ)", digits: 1, pct: true }
   ];
   var CHECK_LABELS = {
     PROFIT_DECLINE_TTM: "LNST giảm (TTM)",

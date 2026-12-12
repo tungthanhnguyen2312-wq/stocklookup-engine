@@ -25,8 +25,8 @@
   "active_source_sha256_lf": {
     "tools/run_owner_daily.py": "f5e4bca859d3a69b89aa92c1835a0b2cacfa67c453c23fdafa25b7d83c863aee",
     "stocklookup_core/decision/private_owner_surface.py": "2145f26bdadab6b373a7df84b1e0002d0f73f483a5d95290d7c6e22ab5f864dd",
-    "stocklookup_core/decision/vowner_fundamental_trends.py": "66ea6306a1c902e0850f3a5793356a1fa35673f3bf6743ffe582612b3cc038b1",
-    "stocklookup_core/decision/vowner_research_screen.py": "b17aad6bfcd751f6292f94562b21e26e740451014c181684dbf0b761b5ad490b",
+    "stocklookup_core/decision/vowner_fundamental_trends.py": "305510b44a48281da67099206d31eb8c270cf952eff24e0fd7b9b2492aeebb88",
+    "stocklookup_core/decision/vowner_research_screen.py": "270309e9ec4c9659bd98821927740e5c13730a573985986dea951ea1f80252e9",
     "stocklookup_core/decision/private_local_valuation_index.py": "ce2b772d00bfec78728fc44f31a3b19abe6bc5d4523d828f1f2cb02b2c17a2f5",
     "tools/open_private_dashboard.py": "47f0fc02b6a5c7bb884c312a04f4dd2ce14755f660b2e1dfc98ecf1a7592c608"
   },

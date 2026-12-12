@@ -976,7 +976,7 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
     { key: "trends.revenue_ttm_yoy", group: "trends", field: "revenue_ttm_yoy", label: "DT TTM YoY %", digits: 1, pct: true },
     { key: "trends.ocf_to_parent_pat_ttm", group: "trends", field: "ocf_to_parent_pat_ttm", label: "OCF/LNST TTM", digits: 2, pct: false },
     { key: "trends.cash_dividends_paid_to_ocf_ttm", group: "trends", field: "cash_dividends_paid_to_ocf_ttm", label: "Cổ tức/OCF", digits: 2, pct: false },
-    { key: "trends.roe_ttm", group: "trends", field: "roe_ttm", label: "ROE TTM % (vốn mẹ BQ)", digits: 1, pct: true },
+    { key: "trends.roe_ttm", group: "trends", field: "roe_ttm", label: "ROE TTM % (vốn CSH BQ)", digits: 1, pct: true },
     { key: "trends.debt_yoy", group: "trends", field: "debt_yoy", label: "Nợ vay YoY %", digits: 1, pct: true }
   ];
 

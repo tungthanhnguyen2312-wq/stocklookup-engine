@@ -368,7 +368,10 @@ def test_builder_labels_roe_method_and_dividend_limits_without_changing_statuses
     payload = vft.build_vowner_fundamental_trends(
         tmp_path, "2026-12-09", repo_root=_REPO, session_pin=pin, entity_profiles={"HPG": "corporate"})
     row = payload["rows"][0]
-    assert row["metrics"]["roe_ttm"]["method"] == vft.ROE_TTM_METHOD
+    assert row["metrics"]["roe_ttm"]["equity_definition"] == "PARENT_EQUITY_EXCLUDES_NCI"
+    assert row["metrics"]["roe_ttm"]["method"] == vft.ROE_TTM_METHOD  # method follows the equity definition
+    assert "total_owners_equity" in vft.ROE_TTM_METHOD_TOTAL_EQUITY and "NCI" in vft.ROE_TTM_METHOD_TOTAL_EQUITY
+    assert 'label: "ROE TTM % (vốn CSH BQ)"' in vft.VOWNER_TRENDS_JS
     assert row["metrics"]["roe_ttm"]["value"] == pytest.approx(100 / 530, abs=1e-5)  # unchanged numerics
     assert row["warning_checks"]["DILUTION"]["status"] == "INSUFFICIENT_HISTORY"
     assert row["warning_coverage"]["state"] == "TRIGGERED"
