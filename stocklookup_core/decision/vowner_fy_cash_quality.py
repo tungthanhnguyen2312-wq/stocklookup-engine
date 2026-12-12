@@ -90,7 +90,10 @@ def _derive(rule, function, **inputs):
     ids = [oid for v in inputs.values() for oid in v["observation_ids"]]
     missing = None in values.values()
     value = None if missing else function(**values)
-    return dict(_cell(value, ids, "MISSING_INPUT" if missing else "INELIGIBLE_BASE"),
+    # A rejected outflow sign stays visible downstream instead of collapsing into MISSING_INPUT.
+    sign = any(v["value"] is None and v.get("reason") == "UNEXPECTED_OUTFLOW_SIGN" for v in inputs.values())
+    reason = ("UNEXPECTED_OUTFLOW_SIGN" if sign else "MISSING_INPUT") if missing else "INELIGIBLE_BASE"
+    return dict(_cell(value, ids, reason),
                 rule=rule, inputs=values)
 
 
