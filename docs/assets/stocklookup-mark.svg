@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Stock Lookup">
-  <rect x="2" y="2" width="92" height="92" rx="23" fill="#112E43"/>
-  <path d="M20 24v47h56" fill="none" stroke="#65859A" stroke-width="2" stroke-linecap="round"/>
-  <g fill="#65D3AE"><rect x="28" y="52" width="9" height="12" rx="2"/><rect x="42" y="42" width="9" height="22" rx="2"/><rect x="56" y="46" width="9" height="18" rx="2"/><rect x="70" y="28" width="9" height="36" rx="2"/></g>
-  <path d="m26 43 19-13 15 5 18-17M67 18h11v11" stroke="#FFFFFF" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Stock Lookup · indexed research notes</title>
+  <path fill="#db5936" d="M5 18h24V6h62v72H67v12H5z"/>
+  <path fill="#292943" d="M5 18h62v72H5z"/>
+  <path fill="none" stroke="#fff6df" stroke-width="7" d="M52 35H24v18h24v19H20"/>
+  <path fill="none" stroke="#fff6df" stroke-width="5" d="M77 18v44h9"/>
 </svg>

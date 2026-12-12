@@ -1,149 +1,53 @@
-<div align="center">
+# Stock Lookup — Evidence-driven Vietnamese Equity Research System
 
-<img src="docs/assets/stocklookup-mark.svg" width="76" height="76" alt="Stock Lookup" />
+<img align="right" src="docs/assets/stocklookup-mark.svg" width="86" alt="Stock Lookup" />
 
-# Stock Lookup
+Stock Lookup là hệ thống nghiên cứu cổ phiếu Việt Nam độc lập do một nhà đầu tư xây dựng cho chính mình. [Mục tiêu của chủ dự án](docs/PRODUCT_NORTH_STAR.md) là hiểu doanh nghiệp để tích lũy trong 10–20 năm, theo dõi rủi ro danh mục và nhận diện cơ hội chiến thuật. Đây là dự án cá nhân, không phải dịch vụ thương mại hay bộ công cụ cài xong là có sẵn dữ liệu.
 
-**Nền tảng nghiên cứu chứng khoán Việt Nam và hỗ trợ quyết định đầu tư**
+[![Producer CI](https://github.com/tungthanhnguyen2312-wq/stocklookup-engine/actions/workflows/producer-ci.yml/badge.svg?branch=main)](https://github.com/tungthanhnguyen2312-wq/stocklookup-engine/actions/workflows/producer-ci.yml)
+[![Python 3.13 in CI](https://img.shields.io/badge/CI-Python%203.13-33345C)](docs/CI_AND_DEPENDENCY_TIERS.md)
+[![MIT License](https://img.shields.io/badge/License-MIT-33345C)](LICENSE)
 
-*Dữ liệu có nguồn gốc · Phân tích có thể kiểm chứng · Quyết định thuộc về nhà đầu tư*
+## Lợi nhuận tăng, tiền có về?
 
-[![CI](https://github.com/tungthanhnguyen2312-wq/stocklookup-engine/actions/workflows/producer-ci.yml/badge.svg?branch=main)](https://github.com/tungthanhnguyen2312-wq/stocklookup-engine/actions/workflows/producer-ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-16835D?style=flat-square)](LICENSE)
-[![Python 3.13](https://img.shields.io/badge/CI-Python%203.13-3776AB?style=flat-square&logo=python&logoColor=white)](docs/CI_AND_DEPENDENCY_TIERS.md)
-[![Data first](https://img.shields.io/badge/Data-Evidence%20first-245C73?style=flat-square)](docs/DATA_FIRST_DOCTRINE.md)
-[![Local first](https://img.shields.io/badge/Research-Local%20first-7053A0?style=flat-square)](docs/private_owner_surface_contract.md)
+Một doanh nghiệp báo lãi 100 tỷ đồng trong năm, tăng 25%. Cùng kỳ, dòng tiền từ hoạt động kinh doanh chỉ đạt 60 tỷ đồng. Trước khi dùng mức tăng trưởng ấy để định giá, nhà đầu tư cần kiểm tra điều gì?
 
-[**Tính năng**](#tính-năng) · [**Kiến trúc**](#kiến-trúc) · [**Bắt đầu**](#bắt-đầu) · [**Cấu trúc**](#cấu-trúc) · [**Tài liệu**](#tài-liệu) · [**Lộ trình**](#lộ-trình)
+![Minh họa Dashboard bằng dữ liệu giả lập. Lợi nhuận tăng từ 80 lên 100 tỷ đồng, dòng tiền kinh doanh giảm từ 72 xuống 60 tỷ đồng.](docs/assets/research-note.svg)
 
-</div>
+*Bố cục minh họa với số liệu giả lập. Không có dữ liệu cá nhân hay dữ liệu từ nhà cung cấp.*
 
----
+**Kiểm tra nguồn và thời điểm.** [Engine lưu bản gốc](stocklookup_core/acquisition/README.md) và [truy nguồn từng quan sát](stocklookup_core/evidence/README.md) theo kỳ báo cáo và mục đích sử dụng. Báo cáo kết thúc ngày 31/12 có thể đến tháng 3 mới được công bố. Khi dựng lại góc nhìn tháng 1 (point-in-time, PIT), hệ thống cần bằng chứng thông tin đã có vào lúc đó. Ngày kết thúc kỳ không đủ để xác nhận.
 
-## Tính năng
+**Đọc đúng loại báo cáo.** [Phân tích tài chính](stocklookup_core/financial/README.md) phân biệt doanh nghiệp thông thường với ngân hàng, công ty chứng khoán và bảo hiểm. Chẳng hạn, EBITDA của ngân hàng được đánh dấu *không áp dụng*, khác với *thiếu dữ liệu*. Với doanh nghiệp trong ví dụ, dòng tiền kinh doanh trên lợi nhuận sau thuế cùng năm tài chính (FY) giảm từ 0,90 xuống 0,60. Một bước tiếp theo là xem biến động khoản phải thu và hàng tồn kho.
 
-Stock Lookup nghiên cứu cổ phiếu trên HOSE, HNX và UPCoM. Thay vì chỉ đưa ra một tín hiệu mua/bán, hệ thống cung cấp bối cảnh thị trường, bằng chứng, rủi ro và những điều cần theo dõi.
+**Đặt giá vào bối cảnh.** [Định giá](stocklookup_core/valuation/README.md) kiểm tra mẫu số của P/E, P/B và khả năng so sánh với doanh nghiệp cùng nhóm. Các phép tính dùng quy tắc xác định, có thể tính lại từ cùng đầu vào và cấu hình. [Các bộ lọc cơ hội](config/vowner_research_screen_presets.json) tách riêng tăng trưởng có dòng tiền hỗ trợ, cổ tức có nguồn chi trả và cổ phiếu giá thấp kèm cảnh báo. Bộ lọc tăng trưởng dùng 12 tháng gần nhất (TTM). Chỉ riêng ví dụ FY chưa đủ để kết luận cổ phiếu qua bộ lọc.
 
-| Nhóm | Năng lực nghiên cứu | Khám phá |
-| :--- | :--- | :--- |
-| 🌐 Thị trường | Xu hướng, độ rộng, sức mạnh ngành và dòng tiền | [Tactical](stocklookup_core/tactical/README.md) |
-| 🏢 Doanh nghiệp | Báo cáo tài chính, lợi nhuận, dòng tiền và chất lượng tăng trưởng | [Financial](stocklookup_core/financial/README.md) |
-| 🧮 Định giá | Bội số nghiên cứu, so sánh tương đối, phương pháp và giới hạn | [Valuation](stocklookup_core/valuation/README.md) |
-| 📈 Cơ hội đầu tư | Tìm ứng viên dài hạn và ngắn hạn, điều kiện xác nhận và vô hiệu hóa | [Decision](stocklookup_core/decision/README.md) |
-| 🛡️ Danh mục và rủi ro | Bối cảnh danh mục, tập trung, thanh khoản và rủi ro | [Portfolio](stocklookup_core/portfolio/README.md) |
-| 🔎 Bằng chứng | Nguồn gốc, kỳ báo cáo, chất lượng và điều kiện sử dụng theo thời điểm (PIT) | [Evidence](stocklookup_core/evidence/README.md) |
-| 🧠 Nghiên cứu | Hồ sơ nghiên cứu, luận điểm đối lập và lớp hỗ trợ AI | [Research](stocklookup_core/research/README.md) |
-| 🖥️ Dashboard | Tổng quan, sàng lọc và khám phá kết quả nghiên cứu | [Giao diện và phạm vi dữ liệu](docs/private_owner_surface_contract.md) |
+## Từ quan sát đến kiểm chứng
 
-> [!NOTE]
-> Danh mục trên mô tả các miền năng lực, không khẳng định mọi tính năng đã đủ dữ liệu hoặc đã được nghiệm thu production. Xem [trạng thái hiện hành](docs/ACTIVE_STATE.md), [danh mục capability](docs/CAPABILITIES.md) và [lộ trình](docs/ROADMAP_CURRENT.md). Mục tiêu dài hạn là vận hành chức năng cốt lõi không cần AI; lớp AI bổ sung không phải nguồn thẩm quyền số liệu.
+- [Theo dõi chiến thuật](stocklookup_core/tactical/README.md) đặt cấu trúc nền giá trong bối cảnh xu hướng và độ rộng thị trường, ghi rõ điều kiện xác nhận hoặc vô hiệu hóa một thiết lập.
+- [Xem lại danh mục](stocklookup_core/portfolio/README.md) giúp nhận ra rủi ro tập trung và tương quan. [Hồ sơ nghiên cứu](stocklookup_core/research/README.md) lưu luận điểm và phản biện. AI có thể hỗ trợ đọc bằng chứng, còn engine chịu trách nhiệm tính số liệu.
+- [Học từ kết quả](docs/empirical_setup_outcome_calibration_contract.md) bắt đầu bằng việc lưu nhận định tại thời điểm T0. Khi có dữ liệu mới, người nghiên cứu có thể xem lại bối cảnh ban đầu và đối chiếu với diễn biến sau đó. Mẫu quan sát còn hạn chế. Việc xem lại này không mô phỏng khớp lệnh hay chứng minh hiệu quả chiến lược.
 
-## Kiến trúc
+## Engine và hai chế độ Dashboard
 
-```mermaid
-flowchart TB
-    subgraph SRC["Nguồn dữ liệu được phép"]
-        M["Dữ liệu thị trường / DNSE"]
-        F["BCTC và công bố chính thức"]
-        L["Nguồn nghiên cứu có cấp phép"]
-    end
-    A["Acquisition · Thu thập và lưu nguồn"]
-    E["Evidence · Nguồn gốc · Kỳ · PIT · Điều kiện sử dụng"]
-    subgraph CORE["Deterministic analytics"]
-        T["Tactical / thị trường"]
-        Q["Financial / doanh nghiệp"]
-        V["Valuation / định giá"]
-        P["Portfolio / rủi ro"]
-    end
-    D["Decision · Cơ hội · Luận điểm · Điều kiện"]
-    B["Dashboard · Local / private"]
-    R["Research · AI hỗ trợ khi phù hợp"]
-    H["Nhà đầu tư · quyết định cuối cùng"]
-    M --> A
-    F --> A
-    L --> A
-    A --> E
-    E --> T
-    E --> Q
-    E --> V
-    E --> P
-    T --> D
-    Q --> D
-    V --> D
-    P --> D
-    D --> B
-    D --> R
-    B --> H
-    R --> H
-```
+| Thành phần | Phạm vi |
+| --- | --- |
+| [Engine · Producer](stocklookup_core/README.md) | Kho mã này thu thập, chuẩn hóa, tính toán và tạo kết quả nghiên cứu cho các giao diện đọc. |
+| [Dashboard · LOCAL](docs/private_owner_surface_contract.md) | Không gian nghiên cứu chính của chủ dự án trên máy cá nhân, cổng `8770`. Dữ liệu riêng, danh mục và các chỉ số chỉ được phép dùng nội bộ luôn ở máy cá nhân, không bao giờ công bố. |
+| [Dashboard · GitHub](https://github.com/tungthanhnguyen2312-wq/stocklookup-dashboard) | Giao diện công khai phụ với dữ liệu giới hạn. Với các chỉ số V-OWNER, bản công khai chỉ thể hiện trạng thái. Cần kiểm tra ngày dữ liệu trước khi sử dụng. |
 
-Sơ đồ mô tả trách nhiệm logic, không phải thứ tự stage hoặc biểu đồ tiến trình production. Tham khảo [System Map](docs/SYSTEM_MAP.md), [kiến trúc pipeline](docs/PIPELINE_ARCHITECTURE.md), [Daily pipeline](docs/DAILY_PIPELINE.md) và [nguyên tắc thẩm quyền](docs/AUTHORITY.md) để biết luồng vận hành và giới hạn chính xác.
+## Giới hạn dữ liệu
 
-| Thành phần | Công nghệ / phương thức | Tài liệu |
-| :--- | :--- | :--- |
-| Lõi phân tích | Python; pandas, NumPy | [requirements.txt](requirements.txt) |
-| Dữ liệu và artifacts | SQLite, Parquet, JSON; PyArrow | [System Map](docs/SYSTEM_MAP.md) |
-| Báo cáo tài chính | Trích xuất tài liệu, pypdf và pipeline ngữ nghĩa | [Financial](stocklookup_core/financial/README.md) |
-| Giao diện | Ứng dụng web, vật hóa bề mặt local/private | [Dashboard source](https://github.com/tungthanhnguyen2312-wq/stocklookup-dashboard) |
-| Kiểm thử | pytest, GitHub Actions, Python 3.13 trong CI | [CI và dependency tiers](docs/CI_AND_DEPENDENCY_TIERS.md) |
+Dữ liệu trên HOSE, HNX và UPCoM có độ phủ khác nhau theo mã, kỳ và chỉ tiêu. Các giá trị tính từ nguồn cung cấp mang nhãn `PROVIDER_RESEARCH` chỉ phục vụ nghiên cứu hiện tại. Muốn xác nhận số liệu chính thức cần đối chiếu báo cáo gốc. Khả năng nhận dạng chữ (OCR) trên báo cáo dạng ảnh còn hạn chế.
 
-## Bắt đầu
+Lịch sử [Vietstock trong bộ V-OWNER](docs/vietstock_automated_collection_stop_contract.md) hiện bắt đầu từ FY2024. Một số mã thiếu kỳ để so sánh. Ngày do nhà cung cấp ghi nhận chưa đủ để dùng cho kiểm định lịch sử PIT. [Bộ lọc](stocklookup_core/decision/README.md) không thay giá trị thiếu bằng số 0.
 
-### Dành cho nhà đầu tư
+**Kết quả chỉ phục vụ nghiên cứu, không phải lời khuyên đầu tư. Stock Lookup không đặt lệnh.**
 
-Đọc [hướng dẫn bề mặt local/private](docs/private_owner_surface_contract.md) và [quy trình Daily](docs/DAILY_PIPELINE.md). Dashboard local cần runtime và dữ liệu phiên đã được chuẩn bị hợp lệ. GitHub Pages cũ không phải nguồn dữ liệu private; không mặc định dữ liệu trên đó còn mới.
+## Đọc tiếp
 
-### Dành cho người phát triển
+[Bản đồ tài liệu](docs/README.md) · [Năng lực hiện có](docs/CAPABILITIES.md) · [Trạng thái](docs/ACTIVE_STATE.md) · [Lộ trình](docs/ROADMAP_CURRENT.md)
 
-Sau khi clone mã nguồn, có thể cài lõi kiểm thử offline trong môi trường Python 3.13 riêng (PowerShell):
+Để tìm hiểu mã nguồn, bắt đầu từ [System Map](docs/SYSTEM_MAP.md) và [hướng dẫn đóng góp](CONTRIBUTING.md). [Quy trình Daily](docs/DAILY_PIPELINE.md) dành riêng cho chủ dự án và cần môi trường dữ liệu đã chuẩn bị.
 
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-test.txt -c constraints.txt
-.\.venv\Scripts\python.exe -m pytest -q tests/test_repository_layout.py
-```
-
-Lệnh trên là điểm bắt đầu cho kiểm tra cấu trúc, không phải lệnh chạy Daily hoặc cài production. Các bài kiểm thử khác có thể cần retained evidence hoặc repository phụ. Xem [CONTRIBUTING](CONTRIBUTING.md) và [CI tiers](docs/CI_AND_DEPENDENCY_TIERS.md). Không đưa secret, database hoặc dữ liệu private vào Git.
-
-## Cấu trúc
-
-| Đường dẫn | Vai trò |
-| :--- | :--- |
-| [stocklookup_core/](stocklookup_core/README.md) | Tám package nghiệp vụ chính |
-| [tools/](tools/) | CLI, công cụ vận hành và kiểm thử |
-| [config/](config/) | Cấu hình, quyền nguồn và quy tắc hệ thống |
-| [contracts/](contracts/) | Hợp đồng máy đọc được |
-| [docs/](docs/README.md) | Kiến trúc, hướng dẫn, đặc tả và lịch sử |
-| [tests/](tests/) | Kiểm thử hồi quy và fixtures |
-| [.github/](.github/) | CI và quy trình GitHub |
-| [stocklookup.py](stocklookup.py) / [stocklookup.ps1](stocklookup.ps1) | Entrypoint hiện hữu |
-
-Một số module nghiệp vụ và launcher vẫn ở thư mục gốc để bảo toàn các đường dẫn và hợp đồng hiện hành. Xem [quy tắc tổ chức repository](docs/repository_root_structure_simplification_v1_contract.md) và [layout registry](config/repository_layout.json).
-
-## Tài liệu
-
-| Tôi muốn biết… | Bắt đầu ở đây |
-| :--- | :--- |
-| Hệ thống đang làm được gì? | [Capability registry](docs/CAPABILITIES.md) |
-| Trạng thái và việc tiếp theo? | [Active State](docs/ACTIVE_STATE.md) · [Roadmap](docs/ROADMAP_CURRENT.md) |
-| Luồng xử lý và mã nguồn ở đâu? | [System Map](docs/SYSTEM_MAP.md) · [Package index](stocklookup_core/README.md) |
-| Dữ liệu nào đủ điều kiện sử dụng? | [Data-first doctrine](docs/DATA_FIRST_DOCTRINE.md) · [Authority](docs/AUTHORITY.md) |
-| Chạy và kiểm thử thế nào? | [Daily pipeline](docs/DAILY_PIPELINE.md) · [CI tiers](docs/CI_AND_DEPENDENCY_TIERS.md) |
-| Các quyết định và mốc trước đây? | [Historical index](docs/HISTORICAL_INDEX.md) |
-
-**[Mở toàn bộ bản đồ tài liệu →](docs/README.md)**
-
-## Lộ trình
-
-Định hướng sản phẩm: mở rộng nghiên cứu doanh nghiệp, chất lượng và chiều sâu dữ liệu, hỗ trợ cơ hội dài hạn và chiến thuật; cải thiện một Dashboard local dễ sử dụng và giảm phụ thuộc AI trong vận hành. Các mục tiêu không đồng nghĩa đã hoàn thành. Xem [lộ trình hiện hành](docs/ROADMAP_CURRENT.md) và [trạng thái thực tế](docs/ACTIVE_STATE.md).
-
-Stock Lookup gồm engine này, [Dashboard source](https://github.com/tungthanhnguyen2312-wq/stocklookup-dashboard) và lớp nghiên cứu AI riêng (không công khai).
-
-## Đóng góp, bảo mật và giấy phép
-
-[Đóng góp](CONTRIBUTING.md) · [Quy tắc coding agent](AGENTS.md) · [Bảo mật](SECURITY.md) · [Giấy phép MIT](LICENSE)
-
-Mã nguồn MIT không đồng nghĩa quyền phân phối dữ liệu, tài liệu hoặc dịch vụ của bên thứ ba. Tuân thủ quyền nguồn và phạm vi public/private. Không lưu secret hay raw data riêng tư trong repo.
-
-> [!IMPORTANT]
-> Stock Lookup phục vụ nghiên cứu và hỗ trợ quyết định, không bảo đảm dự báo, không tự đặt lệnh và không cung cấp khuyến nghị đầu tư cá nhân hóa. Dữ liệu thiếu hoặc chưa đủ điều kiện phải được hiển thị rõ, không thay bằng giá trị suy đoán.
+[Giấy phép MIT](LICENSE) áp dụng cho mã nguồn. Quyền sử dụng và phân phối dữ liệu phụ thuộc từng nguồn. Xem [quy tắc sử dụng bằng chứng](docs/AUTHORITY.md) và [hướng dẫn bảo mật](SECURITY.md).

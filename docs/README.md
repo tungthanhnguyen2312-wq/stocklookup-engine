@@ -8,11 +8,11 @@ Bản đồ điều hướng các tài liệu hiện có; không thay thế nati
 
 | Nhu cầu | Tài liệu |
 | :--- | :--- |
-| Hiểu sản phẩm và tính năng | [Analytics & Decision Feature Spec](ANALYTICS_AND_DECISION_FEATURE_SPEC.md) · [Capabilities](CAPABILITIES.md) |
+| Hiểu sản phẩm và tính năng | [Product North Star](PRODUCT_NORTH_STAR.md) · [Analytics & Decision Feature Spec](ANALYTICS_AND_DECISION_FEATURE_SPEC.md) · [Capabilities](CAPABILITIES.md) |
 | Biết hiện trạng | [Active State](ACTIVE_STATE.md) · [Roadmap Current](ROADMAP_CURRENT.md) |
 | Hiểu kiến trúc | [System Map](SYSTEM_MAP.md) · [Pipeline Architecture](PIPELINE_ARCHITECTURE.md) |
 | Hiểu chất lượng dữ liệu | [Data First](DATA_FIRST_DOCTRINE.md) · [Authority](AUTHORITY.md) |
-| Vận hành Daily | [Daily Pipeline](DAILY_PIPELINE.md) · [Local Dashboard](private_owner_surface_contract.md) |
+| Daily và không gian riêng của chủ dự án | [Daily Pipeline](DAILY_PIPELINE.md) · [Local Dashboard](private_owner_surface_contract.md) |
 | Phát triển và kiểm thử | [AGENTS](../AGENTS.md) · [Contributing](../CONTRIBUTING.md) · [CI tiers](CI_AND_DEPENDENCY_TIERS.md) |
 | Tra cứu lịch sử | [Historical Index](HISTORICAL_INDEX.md) |
 
@@ -28,6 +28,11 @@ Bản đồ điều hướng các tài liệu hiện có; không thay thế nati
 | Hỗ trợ quyết định và Dashboard | [decision](../stocklookup_core/decision/README.md) · [Tài liệu liên quan](decision_research_package_v1_contract.md) |
 | Danh mục và rủi ro | [portfolio](../stocklookup_core/portfolio/README.md) · [Tài liệu liên quan](ANALYTICS_AND_DECISION_FEATURE_SPEC.md) |
 | Nghiên cứu và phản biện | [research](../stocklookup_core/research/README.md) · [Tài liệu liên quan](research_workflow_package_v1_contract.md) |
+
+## Kiểm chứng một kết quả
+
+- [Quyền sử dụng dữ liệu V-OWNER](vietstock_automated_collection_stop_contract.md) · [Phạm vi hiển thị LOCAL và công khai](private_owner_surface_contract.md)
+- [Tiêu chí lọc cơ hội](../config/vowner_research_screen_presets.json) · [Điều kiện đối chiếu kết quả sau T0](empirical_setup_outcome_calibration_contract.md)
 
 ## Tài liệu lịch sử
 
