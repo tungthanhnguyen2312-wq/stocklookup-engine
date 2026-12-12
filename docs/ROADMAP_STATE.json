@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 507,
+    "revision": 508,
     "history": [
       {
         "operation": "INIT",
@@ -13895,6 +13895,62 @@
         "agent": "Claude",
         "observed_head": "0a7ea4c08468da28b869b25f21f4792bf5ad0b36",
         "revision": 507
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
+        "expected_revision": 507,
+        "coordinator_head": "f9ff68b9a012ed8842994b540aa151c88a8ce816",
+        "lane_head": "53fb8d1bed6044294c34c85dca293e9e9a2d36fe",
+        "before": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "tools/run_owner_daily.py",
+            "stocklookup_core/decision/private_owner_surface.py",
+            "stocklookup_core/decision/vowner_fundamental_trends.py",
+            "tests/test_private_dashboard_independence.py",
+            "tests/test_private_dashboard_independence_source_transition.py",
+            "tests/fixtures/private_dashboard_independence_v1_sources/",
+            "docs/private_owner_surface_contract.md",
+            "docs/internal/PRIVATE_DASHBOARD_INDEPENDENCE_20261212.md",
+            "docs/DAILY_PIPELINE.md",
+            "stocklookup_core/decision/vowner_research_screen.py",
+            "stocklookup_core/decision/private_local_valuation_index.py",
+            "tools/open_private_dashboard.py",
+            "tests/test_owner_daily_workflow.py"
+          ],
+          "shared_paths": [
+            "docs/DAILY_PIPELINE.md",
+            "tools/run_owner_daily.py"
+          ]
+        },
+        "after": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "tools/run_owner_daily.py",
+            "stocklookup_core/decision/private_owner_surface.py",
+            "stocklookup_core/decision/vowner_fundamental_trends.py",
+            "tests/test_private_dashboard_independence.py",
+            "tests/test_private_dashboard_independence_source_transition.py",
+            "tests/fixtures/private_dashboard_independence_v1_sources/",
+            "docs/private_owner_surface_contract.md",
+            "docs/internal/PRIVATE_DASHBOARD_INDEPENDENCE_20261212.md",
+            "docs/DAILY_PIPELINE.md",
+            "stocklookup_core/decision/vowner_research_screen.py",
+            "stocklookup_core/decision/private_local_valuation_index.py",
+            "tools/open_private_dashboard.py",
+            "tests/test_owner_daily_workflow.py",
+            "tests/test_private_owner_surface.py"
+          ],
+          "shared_paths": [
+            "docs/DAILY_PIPELINE.md",
+            "tools/run_owner_daily.py"
+          ]
+        },
+        "owner_note": "P1: private surface workflow test asserts post-handoff ordering; update to pre-handoff ordering.",
+        "agent": "Claude",
+        "observed_head": "f9ff68b9a012ed8842994b540aa151c88a8ce816",
+        "revision": 508
       }
     ],
     "lanes": [
@@ -26163,7 +26219,8 @@
           "stocklookup_core/decision/vowner_research_screen.py",
           "stocklookup_core/decision/private_local_valuation_index.py",
           "tools/open_private_dashboard.py",
-          "tests/test_owner_daily_workflow.py"
+          "tests/test_owner_daily_workflow.py",
+          "tests/test_private_owner_surface.py"
         ],
         "shared_paths": [
           "docs/DAILY_PIPELINE.md",
@@ -26359,6 +26416,57 @@
             "coordinator_head": "0a7ea4c08468da28b869b25f21f4792bf5ad0b36",
             "lane_head": "53fb8d1bed6044294c34c85dca293e9e9a2d36fe",
             "owner_note": "P1 pre-handoff refresh: workflow test fixture must stub the earlier local handoff-evidence gate (same pattern as other gates)."
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "tools/run_owner_daily.py",
+                "stocklookup_core/decision/private_owner_surface.py",
+                "stocklookup_core/decision/vowner_fundamental_trends.py",
+                "tests/test_private_dashboard_independence.py",
+                "tests/test_private_dashboard_independence_source_transition.py",
+                "tests/fixtures/private_dashboard_independence_v1_sources/",
+                "docs/private_owner_surface_contract.md",
+                "docs/internal/PRIVATE_DASHBOARD_INDEPENDENCE_20261212.md",
+                "docs/DAILY_PIPELINE.md",
+                "stocklookup_core/decision/vowner_research_screen.py",
+                "stocklookup_core/decision/private_local_valuation_index.py",
+                "tools/open_private_dashboard.py",
+                "tests/test_owner_daily_workflow.py"
+              ],
+              "shared_paths": [
+                "docs/DAILY_PIPELINE.md",
+                "tools/run_owner_daily.py"
+              ]
+            },
+            "after": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "tools/run_owner_daily.py",
+                "stocklookup_core/decision/private_owner_surface.py",
+                "stocklookup_core/decision/vowner_fundamental_trends.py",
+                "tests/test_private_dashboard_independence.py",
+                "tests/test_private_dashboard_independence_source_transition.py",
+                "tests/fixtures/private_dashboard_independence_v1_sources/",
+                "docs/private_owner_surface_contract.md",
+                "docs/internal/PRIVATE_DASHBOARD_INDEPENDENCE_20261212.md",
+                "docs/DAILY_PIPELINE.md",
+                "stocklookup_core/decision/vowner_research_screen.py",
+                "stocklookup_core/decision/private_local_valuation_index.py",
+                "tools/open_private_dashboard.py",
+                "tests/test_owner_daily_workflow.py",
+                "tests/test_private_owner_surface.py"
+              ],
+              "shared_paths": [
+                "docs/DAILY_PIPELINE.md",
+                "tools/run_owner_daily.py"
+              ]
+            },
+            "coordinator_head": "f9ff68b9a012ed8842994b540aa151c88a8ce816",
+            "lane_head": "53fb8d1bed6044294c34c85dca293e9e9a2d36fe",
+            "owner_note": "P1: private surface workflow test asserts post-handoff ordering; update to pre-handoff ordering."
           }
         ]
       },
