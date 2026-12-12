@@ -8,6 +8,83 @@ from . import statement_line_observations as base
 TARGETS = {"total_equity", "net_revenue", "npat", "cfo"}
 FORM = {"BS": "1", "IS": "2", "CF": "3"}
 YEAR = re.compile(r"(?:\d{1,2}[./-]\d{1,2}[./-])?(20\d{2})$")
+_FORM_CODE = re.compile(
+    r"\bb\s*[0o]\s*([1-5])\s*[a-z]?\s*[-/‐‑‒–—−]+\s*"
+    r"(d\s*n|c\s*t\s*c\s*k|t\s*c\s*t\s*d)\b"
+)
+_TOTALS = {
+    "BS": ("100", "200", "270", "300", "400", "440"),
+    "IS": ("10", "20", "30", "50", "60"),
+    "CF": ("20", "30", "40", "50"),
+}
+
+
+def _forms(text):
+    return {(number, family.replace(" ", "").upper())
+            for number, family in _FORM_CODE.findall(text)}
+
+
+def _titles(head):
+    # Scope and interim qualifiers can occur before or after the statement name.
+    return {kind for kind in FORM if any(title in head for title in base.STATEMENT_TITLES[kind])}
+
+
+def _structured(text, statement):
+    """Require ordered totals on distinct lines, ignoring amounts and formulas."""
+    codes = _TOTALS[statement]
+    seen = []
+    for line in text.splitlines():
+        row = re.sub(r"\([^()]*=[^()]*\)", "", base.fold(line))
+        tokens = {word.strip("|,;:") for word in row.split()}
+        matches = tokens.intersection(codes)
+        if len(matches) == 1:
+            code = matches.pop()
+            if not seen or codes.index(code) > codes.index(seen[-1]):
+                seen.append(code)
+    if statement == "IS" and not {"10", "60"}.intersection(seen):
+        return False
+    if statement == "CF" and "40" not in seen:
+        return False
+    return len(seen) >= 3
+
+
+def recognize_form_family(page_texts):
+    """Resolve one family per document. Never break contradictory votes by count."""
+    pages = list(page_texts)
+    folded = [base.fold(text) for text in pages]
+    document = " ".join(folded)
+    families = {family for text in folded for _, family in _forms(text)}
+    families.update(family for family, labels in base._FAMILY_LABELS.items()
+                    if all(label in document for label in labels))
+    structured = set()
+    sector_heading = False
+    for text, body in zip(pages, folded):
+        head = base.fold(" ".join(text.splitlines()[:20]))
+        titles = _titles(head)
+        printed = {number for number, family in _forms(head) if family == base.FORM_CORPORATE}
+        # A contents page lists several statements, each title with its own printed code: skip it.
+        if len(titles) > 1 and printed == {FORM[kind] for kind in titles}:
+            continue
+        if printed and (len(printed) > 1 or len(titles) > 1):
+            return None
+        if len(titles) != 1:
+            continue
+        # A bank named in a note or deposit row is not the reporting entity.
+        if re.match(r"(?:ngan hang (?:tmcp|thuong mai)|cong ty (?:co phan )?chung khoan)\b", head):
+            sector_heading = True
+        statement = titles.pop()
+        if printed and printed != {FORM[statement]}:
+            return None
+        if _structured(text, statement):
+            structured.add(statement)
+            if statement == "IS" and re.search(r"\bdoanh thu thuan (?:ve )?ban hang\b", body):
+                families.add(base.FORM_CORPORATE)
+    # Equity and cash-flow totals separately overlap other reporting regimes.
+    if {"BS", "CF"} <= structured and not families:
+        families.add(base.FORM_CORPORATE)
+    if sector_heading and base.FORM_CORPORATE in families:
+        return None
+    return families.pop() if len(families) == 1 else None
 
 
 def cash_flow_method(text):
@@ -22,8 +99,7 @@ def cash_flow_method(text):
 
 def _eligible(text, statement, kind, period):
     head = base.fold(" ".join(text.splitlines()[:20]))
-    forms = re.findall(r"b\s*0([1-5])[a-z]?\s*[-/–—−]\s*(dn|ctck|tctd)", head)
-    if any(pair != (FORM[statement], "dn") for pair in forms):
+    if _forms(head) - {(FORM[statement], base.FORM_CORPORATE)}:
         return False
     if not any(base.anchor_in(head, title) for title in base.STATEMENT_TITLES[statement]):
         return False

@@ -111,3 +111,16 @@ Pre-registered held-out query set: 10 non-Golden issuers × 4 fields = 40 cells.
 **Conclusion / next step:** the highest-leverage generalization target is the form-family/statement
 recognizer (printed form code "B 01-DN/HN", title variants, interim forms), not line mapping. Promotion into the
 capacity-pinned engine requires a capacity corrective and must keep Golden 276/311, 0 wrong.
+
+## Results — form-family recognition (2026-12-12, second iteration)
+
+The generalized observer now recognizes DN statements whose code is not printed by noisy spacing/Unicode dashes, interim/consolidated suffixes, statement headings and ordered line-code corroboration. A contents page that lists each statement with its own printed code is skipped instead of being read as a conflict (this had turned NVL Q3/2026 to UNKNOWN in the first run of the iteration).
+
+| Set | Engine | Correct | Missing | Wrong | Fabricated | Docs all pass |
+|---|---|---:|---:|---:|---:|---:|
+| Held-out (31 dual-read cells, 10 issuers) | baseline | 18 | 13 | 0 | 0 | 4 |
+| Held-out | generalized | **21** | 10 | 0 | 0 | 5 |
+| Golden (311 cells) | baseline | 276 | 35 | 0 | 0 | 3 |
+| Golden | generalized | 276 | 35 | 0 | 0 | 3 (per-document counts identical) |
+
+Gain: DIG and BMP now recognized as DN without any ticker rule. Remaining held-out misses: PVS (watermarked e-office text layer hides the statement; needs OCR materialization of those pages), PC1/KBC (statement pages not located), and fields whose layout the band reader does not yet resolve. Share of held-out documents still needing AI or human review: 0.375. This is an offline benchmark, not production promotion; the generalized engine is not wired into any Daily or Owner path.

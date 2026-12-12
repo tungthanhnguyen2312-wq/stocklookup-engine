@@ -84,12 +84,14 @@ class HoldoutTests(unittest.TestCase):
             path = root/"labels.json"
             path.write_text(json.dumps(labels))
             sample = "B02-DN Bao cao ket qua hoat dong kinh doanh\nDon vi: VND\nNam 2025 Nam 2024\n10 Doanh thu thuan 200.000 100.000"
-            for engine in ("baseline", "generalized"):
-                with patch.object(bench.runner, "document_pages", side_effect=[{1: sample}, {1: ""}]):
+            noisy = sample.replace("B02-DN", "B O 2 ‐ D N")
+            for engine, text, correct in (("baseline", sample, 1), ("generalized", sample, 1),
+                                          ("baseline", noisy, 0), ("generalized", noisy, 1)):
+                with patch.object(bench.runner, "document_pages", side_effect=[{1: text}, {1: ""}]):
                     report = bench.score(path, root, None, engine)
                 self.assertEqual(report["docs_processed"], 2)
-                self.assertEqual(report["fields"], dict(correct=1, missing=1, wrong=0, fabricated=0))
+                self.assertEqual(report["fields"], dict(correct=correct, missing=2 - correct, wrong=0, fabricated=0))
                 self.assertEqual(report["by_family_and_layout"]["UNKNOWN/scan"]["correct"], 0)
-                self.assertEqual(report["share_needing_ai_or_human"], .5)
+                self.assertEqual(report["share_needing_ai_or_human"], 1 - correct / 2)
                 self.assertGreaterEqual(report["p95_seconds_per_pdf"], report["median_seconds_per_pdf"])
                 self.assertIs(bench.runner.lines, bench.generalized.base)

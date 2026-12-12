@@ -120,6 +120,8 @@ def validate(benchmark):
 
 class Observer:
     """Adapter scoped to one sequential runner invocation."""
+    recognize_form_family = staticmethod(generalized.recognize_form_family)
+
     def __init__(self, positioned, period):
         self.positioned = positioned
         self.period = period
