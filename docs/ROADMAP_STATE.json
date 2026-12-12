@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 504,
+    "revision": 505,
     "history": [
       {
         "operation": "INIT",
@@ -13819,6 +13819,17 @@
         "agent": "Claude",
         "observed_head": "461ca1025c358a0c757835c31068143d53c3b26c",
         "revision": 504
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Activate P3 lane.",
+        "agent": "Claude",
+        "observed_head": "40707776f41c9bfeb63453fe54036b08a15f345f",
+        "revision": 505
       }
     ],
     "lanes": [
@@ -26301,7 +26312,7 @@
           "golden-pass-preserved",
           "holdout-before-after"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -26309,7 +26320,16 @@
           "note": "OWNER DIRECTIVE 2026-12-12 P3: mapping generalization held-out benchmark; new modules only.",
           "integration_agent": "Claude"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Activate P3 lane."
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
