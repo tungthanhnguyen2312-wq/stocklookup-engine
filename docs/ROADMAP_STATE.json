@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 501,
+    "revision": 502,
     "history": [
       {
         "operation": "INIT",
@@ -13792,6 +13792,14 @@
         "agent": "Claude",
         "observed_head": "a6c909ac61876fd0a051860c3656042bd2d5b0c2",
         "revision": 501
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "owner_note": "OWNER DIRECTIVE 2026-12-12 P2: audited-FY cash quality and self-funding from V-OWNER, standalone private module; no Daily path or capacity change.",
+        "agent": "Claude",
+        "observed_head": "377f6b860e0a6c72371494b9fedd35216b748647",
+        "revision": 502
       }
     ],
     "lanes": [
@@ -26200,6 +26208,43 @@
             "owner_note": "OWNER DIRECTIVE 2026-12-12 AUTONOMOUS HEAD LEADER & PRODUCT DEVELOPMENT: Owner appoints Claude Code Head Leader and Integration Owner, replacing Antigravity, through 2026-12-14 15:35 ICT PIT window. Preserve lanes, leases, checkpoints, PRs and history; Lean Daily COMPLETE_LOCAL keeps its own lease. Production baseline #342/#343 held until live acceptance; no merge/release of #344/#345 before gate; no Daily/PIT launch."
           }
         ]
+      },
+      {
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "responsible_agent": "Claude",
+        "branch": "feat/fy-cash-quality-self-funding-20261212",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\fy-cash-quality-20261212",
+        "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+        "domain": "fy-cash-quality-self-funding",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/decision/vowner_fy_cash_quality.py",
+          "tests/test_vowner_fy_cash_quality.py",
+          "tests/fixtures/vowner_fy_cash_quality/",
+          "tools/run_vowner_fy_cash_quality.py",
+          "docs/vowner_fy_cash_quality_contract.md",
+          "docs/internal/FY_CASH_QUALITY_SELF_FUNDING_20261212.md"
+        ],
+        "shared_paths": [],
+        "lease_note": "Owner directive 2026-12-12 P2: productize Astra Historical Financial Recovery PoC recommendation (audited-FY cash-flow quality and self-funding on existing V-OWNER corporate set). Standalone private module + on-demand CLI; not on the Daily path, no capacity receipt change. Wiring into private_owner_surface follows after #345 integrates. Implementation by Codex executor under Claude Integration Owner. No merge/Production/Daily authority.",
+        "dependencies": [],
+        "provides": {
+          "vowner_fy_cash_quality": "private-on-demand/v1"
+        },
+        "consumes": {},
+        "required_checks": [
+          "targeted-regressions",
+          "corpus-replay-102"
+        ],
+        "state": "ADMITTED",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "OWNER DIRECTIVE 2026-12-12 P2: audited-FY cash quality and self-funding from V-OWNER, standalone private module; no Daily path or capacity change.",
+          "integration_agent": "Claude"
+        },
+        "history": []
       }
     ],
     "integration_agent": "Claude",
