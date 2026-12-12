@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 529,
+    "revision": 530,
     "history": [
       {
         "operation": "INIT",
@@ -14764,6 +14764,17 @@
         "agent": "Claude",
         "observed_head": "c88664445dd9644859b6340869f1a9cc69f9d9c9",
         "revision": 529
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "dbebff08c3b73a2e6acb0648d1648d4e5c984220",
+        "owner_note": "P5-B thesis change ledger",
+        "agent": "Claude",
+        "observed_head": "8d67f33ef9cf3340fc311acb1f1f6fad0e3374cf",
+        "revision": 530
       }
     ],
     "lanes": [
@@ -27395,7 +27406,7 @@
           "targeted-regressions",
           "corpus-replay-102"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "dbebff08c3b73a2e6acb0648d1648d4e5c984220",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -27518,6 +27529,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "dbebff08c3b73a2e6acb0648d1648d4e5c984220",
             "owner_note": "P5-A FY opportunity discovery; 49 tests; anchors reproduced"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "dbebff08c3b73a2e6acb0648d1648d4e5c984220",
+            "owner_note": "P5-B thesis change ledger"
           }
         ]
       },
