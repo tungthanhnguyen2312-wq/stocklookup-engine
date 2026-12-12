@@ -1,0 +1,111 @@
+"""Synthetic private FY tests, also runnable with the standard library."""
+import hashlib
+import json
+import unittest
+from io import BytesIO
+from unittest.mock import Mock, patch
+
+from stocklookup_core.decision import vowner_fy_cash_quality as fy
+from tools.run_vowner_fy_cash_quality import summary
+
+
+def annual(year, unit="1 VND", **changes):
+    values = dict(parent_pat=10, total_pat=12, cfo=15, reported_capex=-9, ms36=-8,
+                  short=3, long=7, total_equity=110, nci=10)
+    values.update(changes)
+    return [dict(metric=fy.LINES[k][0], printed_ms_code=fy.LINES[k][1], period_year=year,
+                 unit=unit, period_kind="FY", period_basis="cumulative_ytd", audit_status="Kiểm toán", value=v,
+                 is_blank=v is None, observation_id=f"{year}-{k}") for k, v in values.items()]
+
+
+def evaluate(rows, entity="corporate"):
+    config = fy.l4.load_trends_config()
+    return fy._ticker("ABC", entity, config["entity_classes_not_applicable_corporate_working_capital"], rows)
+
+
+class CashQualityTests(unittest.TestCase):
+    def test_flags_and_lineage(self):
+        result = evaluate(annual(2024) + annual(2025, parent_pat=12, cfo=7, short=5, total_equity=150))
+        y = result["years"][-1]
+        self.assertEqual(y["metrics"]["average_parent_roe"]["value"], .1)
+        self.assertEqual(y["metrics"][fy.AFTER]["value"], -2)
+        self.assertEqual(y["metrics"][fy.PAID]["value"], 8)
+        self.assertEqual(y["flags"]["CFO_TO_TOTAL_PAT"]["value"], 7 / 12)
+        for k, flag in y["flags"].items():
+            if k != "CFO_TO_TOTAL_PAT":
+                self.assertIs(flag["value"], True)
+            self.assertTrue(flag["inputs"] and flag["rule"] and flag["observation_ids"])
+        self.assertEqual(y["flags"]["DISTRIBUTION_EXCEEDS_CFO_AFTER_CAPEX"]["observation_ids"],
+                         ["2025-cfo", "2025-ms36", "2025-reported_capex"])
+        self.assertEqual(y["evidence_window_years"], 2)
+        self.assertEqual(y["cycle_sufficiency"], "INSUFFICIENT_FOR_THROUGH_CYCLE")
+        self.assertEqual(result["flag_years_count"]["DEBT_UP_CFO_WEAK"], 1)
+
+    def test_missing_is_not_zero(self):
+        for pat in (0, -1):
+            rows = annual(2024) + annual(2025, nci=None, long=None, total_pat=pat)
+            y = evaluate([r for r in rows if r["observation_id"] != "2025-ms36"])["years"][-1]
+            for key in ("parent_equity", "average_parent_roe", "total_debt", fy.PAID):
+                self.assertEqual(y["metrics"][key]["status"], "UNAVAILABLE")
+            for key in ("CFO_TO_TOTAL_PAT", "DISTRIBUTION_EXCEEDS_CFO",
+                        "DISTRIBUTION_EXCEEDS_CFO_AFTER_CAPEX", "DEBT_UP_CFO_WEAK"):
+                self.assertIsNone(y["flags"][key]["value"])
+            self.assertIs(y["flags"]["SELF_FUNDING_GAP"]["value"], False)
+
+    def test_currency_and_gap(self):
+        rows = annual(2022, "1 USD") + annual(2024) + annual(2025, "1 USD")
+        y = evaluate(rows)["years"][-1]
+        self.assertEqual(y["currency"], "USD")
+        self.assertEqual(y["evidence_window_years"], 1)
+        self.assertIsNone(y["metrics"]["average_parent_roe"]["value"])
+        self.assertIsNone(y["flags"]["PAT_UP_CFO_DOWN"]["value"])
+        self.assertEqual(y["metrics"][fy.AFTER]["value"], 6)
+
+    def test_gating(self):
+        for entity in ("bank", "insurance", "finance_company", "securities"):
+            self.assertEqual(evaluate(annual(2025), entity)["status"], fy.l4.NOT_APPLICABLE_ENTITY_CLASS)
+
+    def test_positive_growth_comparison_and_missing_base(self):
+        self.assertIs(fy._weak(12, 10, 11, 10), True)
+        self.assertIs(fy._weak(12, 10, 12, 10), False)
+        self.assertIs(fy._weak(12, 10, -3, -1), True)
+        self.assertIsNone(fy._weak(12, 10, 3, -1))
+
+    def test_unknown_scale(self):
+        result = evaluate(annual(2025, "USD/VND"))
+        self.assertEqual(result["status"], "UNAVAILABLE")
+        self.assertEqual(result["years"][0]["status"], "UNKNOWN_UNIT")
+
+    def test_fy_only(self):
+        q4 = [dict(r, period_kind="Q4", observation_id="q-" + r["observation_id"])
+              for r in annual(2025, total_equity=130, cfo=100)]
+        unaudited = [dict(r, audit_status="Chưa kiểm toán") for r in annual(2026)]
+        result = evaluate(annual(2025) + q4 + unaudited)
+        self.assertEqual(result["years_count"], 1)
+        y = result["years"][0]
+        self.assertEqual(y["q4_conflicts"], ["total_equity"])
+        self.assertEqual(y["metrics"]["parent_equity"]["value"], 100)
+        self.assertEqual(y["metrics"]["cfo"]["value"], 15)
+        self.assertIn("ABC|2025", summary(dict(rows=[result], attribution="test", basis="FY",
+                                               q4_conflict_count=1)))
+
+    def test_disagreeing_fy(self):
+        y = evaluate(annual(2025) + annual(2025, cfo=20))["years"][0]
+        self.assertEqual(y["metrics"]["cfo"]["reason"], "CONFLICT")
+        self.assertIsNone(y["flags"]["SELF_FUNDING_GAP"]["value"])
+
+    def test_printed_pass_scope_and_digest(self):
+        row = dict(annual(2025)[3], statement_family="corporate", statement="CF",
+                   consolidation="Hợp nhất", ticker="ABC")
+        data = b"".join(json.dumps(r).encode() + b"\n" for r in
+                        (row, dict(row, consolidation="Riêng"), dict(row, statement="IS")))
+        path = Mock()
+        path.open.side_effect = lambda mode: BytesIO(data)
+        self.assertEqual(len(list(fy._printed_rows(path, hashlib.sha256(data).hexdigest(), {}))), 1)
+        with self.assertRaises(ValueError):
+            list(fy._printed_rows(path, "wrong", {}))
+
+    def test_denied_before_read(self):
+        with patch.object(fy.l4, "_check_surface_rights", return_value=(False, "DENIED")):
+            with self.assertRaises(PermissionError):
+                fy.build_vowner_fy_cash_quality(None)
