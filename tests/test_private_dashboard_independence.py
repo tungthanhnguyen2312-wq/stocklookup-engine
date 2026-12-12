@@ -23,6 +23,9 @@ from tests.test_owner_daily_workflow import (  # noqa: F401 -- autouse fixture i
 )
 from tests.test_private_owner_surface import _make_runtime_fixture, _materialize
 
+# Captured before any fixture patches it: this matrix exercises the real local-evidence gate.
+_REAL_VALIDATE_HANDOFF_EVIDENCE = workflow._validate_handoff_evidence
+
 PREV_SESSION = "2026-12-03"
 NEW_SESSION = "2026-12-04"
 
@@ -45,6 +48,10 @@ def _base(monkeypatch, tmp_path, order: list[str]) -> Path:
     monkeypatch.setattr(workflow, "commit_daily_state", lambda *a, **k: order.append("state") or {"sha": "p", "status": "NO_CHANGE"})
     monkeypatch.setattr(workflow, "_compact_sealed_retained_sessions", lambda *a, **k: {"status": "SKIPPED"})
     monkeypatch.setattr(pos, "materialize_private_owner_surface", _ready_surface(order))
+    monkeypatch.setattr(workflow, "_validate_handoff_evidence", _REAL_VALIDATE_HANDOFF_EVIDENCE)
+    monkeypatch.setattr(workflow, "verify_retained_daily_brief_for_handoff",
+                        lambda *a, **k: order.append("validated") or {"brief_path": None})
+    monkeypatch.setattr(workflow, "_verify_ai_handoff_published", lambda *a: order.append("probe"))
     return runtime
 
 
@@ -61,7 +68,7 @@ def test_producer_ok_and_remote_ok_pass_reports_local_readiness(monkeypatch, tmp
         "remote": {"remote_sha": "ai", "latest_session": SESSION, "handoff_build_id": "hb"}})
     result = _run(tmp_path, runtime)
     assert result["status"] == "PASS"
-    assert order == ["state", "handoff", "private_surface"]
+    assert order == ["state", "validated", "private_surface", "probe", "handoff"]
     readiness = result["local_readiness"]
     assert readiness["owner_can_read_session_locally"] is True
     assert readiness["remote_ai_handoff"] == "PUBLISHED_REMOTE_VERIFIED"
@@ -70,12 +77,56 @@ def test_producer_ok_and_remote_ok_pass_reports_local_readiness(monkeypatch, tmp
     assert journal.read_journal(tmp_path)["stage"] == journal.COMPLETE
 
 
+def test_ready_before_stalled_publisher_and_no_retry_on_timeout(monkeypatch, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    order = []
+    runtime = _base(monkeypatch, tmp_path, order)
+    entered, release = Event(), Event()
+    failure = TimeoutError("remote stalled")
+
+    def stalled(*args, **kwargs):
+        entered.set()
+        assert release.wait(15)
+        raise failure
+
+    monkeypatch.setattr(workflow, "publish_ai_handoff", stalled)
+    monkeypatch.setattr(workflow, "_finalization_event",
+                        lambda _, status, label, **kw: order.append(f"{kw['phase_index']}:{status}"))
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending = pool.submit(_run, tmp_path, runtime)
+        try:
+            assert entered.wait(10)
+            assert not pending.done()
+            assert order == ["state", "validated", "4:BEGIN", "private_surface", "4:END", "probe"]
+        finally:
+            release.set()
+        with pytest.raises(TimeoutError) as caught:
+            pending.result(timeout=10)
+    assert caught.value is failure
+    assert failure.private_owner_surface["build_id"] == SESSION + "-local-x"
+    assert order.count("private_surface") == 1
+
+
+def test_invalid_manifest_prevents_refresh_and_remote_probe(monkeypatch, tmp_path):
+    order = []
+    runtime = _base(monkeypatch, tmp_path, order)
+    source = workflow.verify_daily_completion(tmp_path, runtime, session=SESSION)["source"]
+    (source / "run_manifest.json").write_text("{", encoding="utf-8")
+    with pytest.raises(workflow.OwnerDailyError) as caught:
+        _run(tmp_path, runtime)
+    assert order == ["state"]
+    assert caught.value.local_readiness["remote_ai_handoff"] == "REFUSED_LOCAL_EVIDENCE"
+    assert caught.value.private_owner_surface["status"] == "NOT_ATTEMPTED"
+
+
 @pytest.mark.parametrize("failure", [
     workflow.OwnerDailyError("AI handoff build", "AI_HANDOFF_REMOTE_ATTESTATION_INVALID"),
     workflow.OwnerDailyError("Repository preflight", "FETCH_FAILED"),
     RuntimeError("git push: Could not resolve host: github.com"),
 ])
-def test_remote_failure_still_refreshes_local_surface_and_stays_failed(monkeypatch, tmp_path, failure):
+def test_remote_failure_reuses_ready_surface_and_stays_failed(monkeypatch, tmp_path, failure):
     order: list[str] = []
     runtime = _base(monkeypatch, tmp_path, order)
 
@@ -87,7 +138,7 @@ def test_remote_failure_still_refreshes_local_surface_and_stays_failed(monkeypat
     with pytest.raises(type(failure)) as caught:
         _run(tmp_path, runtime)
     assert caught.value is failure  # never re-labelled or swallowed
-    assert order == ["state", "handoff", "private_surface"]
+    assert order == ["state", "validated", "private_surface", "probe", "handoff"]
     readiness = caught.value.local_readiness
     assert readiness["session"] == SESSION
     assert readiness["owner_can_read_session_locally"] is True
@@ -126,10 +177,11 @@ def test_local_evidence_refusal_never_becomes_ready_local_surface(monkeypatch, t
     order: list[str] = []
     runtime = _base(monkeypatch, tmp_path, order)
     refusal = make_refusal()
-    monkeypatch.setattr(workflow, "publish_ai_handoff", lambda *a, **k: (_ for _ in ()).throw(refusal))
+    monkeypatch.setattr(workflow, "verify_retained_daily_brief_for_handoff",
+                        lambda *a, **k: (_ for _ in ()).throw(refusal))
     with pytest.raises(workflow.OwnerDailyError):
         _run(tmp_path, runtime)
-    assert "private_surface" not in order
+    assert order == ["state"]
     assert refusal.local_readiness["owner_can_read_session_locally"] is False
     assert refusal.local_readiness["remote_ai_handoff"] == "REFUSED_LOCAL_EVIDENCE"
     assert refusal.private_owner_surface["reason_code"] == "LOCAL_EVIDENCE_REFUSED_BY_HANDOFF_GATE"
@@ -139,6 +191,7 @@ def test_real_publish_required_file_missing_is_a_local_evidence_refusal(monkeypa
     source = _write_completion(tmp_path)
     (source / "ai_research_session_bundle.json").unlink()
     monkeypatch.setattr(workflow, "preflight_repository", lambda *a, **k: {"head": "h", "status": "UP_TO_DATE"})
+    monkeypatch.setattr(workflow, "_validate_handoff_evidence", _REAL_VALIDATE_HANDOFF_EVIDENCE)
     with pytest.raises(workflow.OwnerDailyError, match="AI_HANDOFF") as caught:
         workflow.publish_ai_handoff(tmp_path, tmp_path / "handoff", {"source": str(source), "session": SESSION})
     assert getattr(caught.value, "local_evidence_refusal", False) is True
@@ -184,7 +237,7 @@ def test_partial_publication_still_refreshes_local_surface(monkeypatch, tmp_path
                                    dashboard_web_dir=tmp_path / "web", replay_completed_session=SESSION,
                                    workflow_mode=workflow.WORKFLOW_FULL_PUBLISH)
     assert result["status"] == "PARTIAL"
-    assert order[-1] == "private_surface"
+    assert order == ["state", "validated", "private_surface", "probe", "handoff", "private_surface"]
     assert result["local_readiness"]["owner_can_read_session_locally"] is True
     assert result["dashboard"]["status"] == "FAILED"
 

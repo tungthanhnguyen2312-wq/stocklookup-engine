@@ -551,6 +551,9 @@ def test_core_ai_daily_refreshes_private_surface_after_handoff_and_fails_soft(mo
     monkeypatch.setattr(workflow, "commit_daily_state", lambda *a, **k: order.append("state") or {"sha": "p", "status": "NO_CHANGE"})
     monkeypatch.setattr(workflow, "_presentation_bound_state", lambda *a, **k: "LEGITIMATE_UNAVAILABLE")
     monkeypatch.setattr(workflow, "_verify_ai_handoff_published", lambda *a, **k: None)
+    # 2026-12-12: local handoff-evidence validation runs before the LOCAL refresh (covered by
+    # test_private_dashboard_independence); stub it here.
+    monkeypatch.setattr(workflow, "_validate_handoff_evidence", lambda *a, **k: {"brief_path": None})
     monkeypatch.setattr(
         workflow,
         "publish_ai_handoff",
@@ -560,7 +563,7 @@ def test_core_ai_daily_refreshes_private_surface_after_handoff_and_fails_soft(mo
         },
     )
 
-    # 1. Happy path: private surface runs strictly AFTER handoff and records READY.
+    # 1. Happy path: private surface runs BEFORE the remote handoff (2026-12-12) and records READY.
     monkeypatch.setattr(
         pos,
         "materialize_private_owner_surface",
@@ -582,7 +585,7 @@ def test_core_ai_daily_refreshes_private_surface_after_handoff_and_fails_soft(mo
         workflow_mode=workflow.WORKFLOW_CORE_AI,
     )
     assert result["status"] == "PASS"
-    assert order == ["daily", "state", "handoff", "private_surface"]
+    assert order == ["daily", "state", "private_surface", "handoff"]
     assert result["dashboard"]["status"] == "NOT_REQUESTED"
     assert result["private_owner_surface"]["status"] == "READY"
     assert result["private_owner_surface"]["publication_surface"] == "LOCAL"
