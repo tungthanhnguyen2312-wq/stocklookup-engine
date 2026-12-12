@@ -23,6 +23,81 @@ def observe(text, positioned=None, field="net_revenue", period="FY2025", kind="A
 
 
 class GeneralizationTests(unittest.TestCase):
+    def test_equity_totals_and_ocr(self):
+        def read(row, family="DN", unit="Don vi: VND"):
+            text = f"Bang can doi ke toan 2025\n{unit}\n{row} 200.000 100.000"
+            return gen.observe_statement_field({1: text}, field_name="total_equity", family=family,
+                                               period_kind="INSTANT", period="FY2025",
+                                               statement_pages={"BS": [1]})
+
+        for family in ("DN", "CTCK", "TCTD"):
+            for bad in ("TONG CONG NO PHAI TRA VA\nTONG VON CHU SO HUU",
+                        "440 Tong cong nguon von Tong von chu so huu",
+                        "Tong no phai tra va tong von chu so huu"):
+                self.assertIsNone(read(bad, family))
+        for family in ("DN", "CTCK"):
+            for good in ("400 | D. VONCHU SO HOU", "400 V ON CH O S O HUU",
+                         "NGUON VON Ma so Minh\nD. Von chu so huu 400"):
+                self.assertEqual(read(good, family).value, "200000")
+            for bad in ("| 410 Von chu so huu", "440 Von chu so huu", "400 No phai tra",
+                        "400 Tong cong no phai tra va von chu so huu", "VONCHU SO HOU"):
+                self.assertIsNone(read(bad, family))
+        self.assertIsNone(read("400 Von chu so huu", unit=""))
+
+    def test_equity_anchor_with_ocr_margins_and_note_references(self):
+        header = "Bang can doi ke toan 2025\nDon vi: VND\n"
+        for row in ("ị | D. VON CHU SO HUU 400 200.000 | 100.000",
+                    "LI 400 D. VON CHU SO HUU 200.000 100.000 VA",
+                    "r1 ?R ~ D. VON CHU SO HOU 400 200.000 100.000 AS",
+                    "VON CHU SO HUU (400 = 410) 400 VI.17 200.000 100.000"):
+            with self.subTest(row=row):
+                result = observe(header + row, field="total_equity", kind="INSTANT")
+                self.assertEqual(result.value, "200000")
+
+    def test_positioned_equity_rejects_combined_total(self):
+        spec = gen.base.LINE_SPECS["DN"]["total_equity"]
+        tokens = gen.base.ocr_page_tokens(page("200.000"))
+        for token in tokens:
+            token["text"] = {"10": "400", "Doanh": "Vonchu", "thu": "so",
+                             "thuan": "hou"}.get(token["text"], token["text"])
+        self.assertEqual(gen._positioned(tokens, spec, 2025)[1][0], 200000)
+        next(t for t in tokens if t["text"] == "Vonchu")["text"] = "No phai tra va von chu"
+        self.assertIsNone(gen._positioned(tokens, spec, 2025)[1])
+
+    def test_wrapped_income_totals(self):
+        header = TITLE + "\nDon vi: VND\nThuyet minh Nam 2025 Nam 2024\n"
+        for label, field in (("| 10 Doanh thu thuan ve ban hang va\ncung cap dich vu 23", "net_revenue"),
+                             ("— 3. Doanh thu thuan ve ban hang va\ncung cp dich vu 10 28", "net_revenue"),
+                             ("— 18. Loi nhuan sau thue thu nhap 60\n—} doanh nghiep (60=50-51-52)", "npat")):
+            self.assertEqual(observe(header + label + " 200.000 100.000", field=field).value, "200000")
+        self.assertIsNone(observe(header + "— 3. Doanh thu thuan\nGia von 11 200.000 100.000"))
+
+    def test_bank_cash_flow_printed_sign(self):
+        def read(label, amount, units):
+            text = f"Bao cao luu chuyen tien te\n2025 2024\n{units}\n{label} {amount} 100.000"
+            return gen.observe_statement_field({1: text}, field_name="cfo", family="TCTD",
+                                               period_kind="ANNUAL", statement_pages={"CF": [1]})
+        label = "Luu chuyen tien thuan su dung vao hoat dong kinh doanh"
+        noisy = "Luu chuyen tien thuan str dung vao hoat deng\nkinh doanh"
+        units = "minh triệu déng triéu déng"
+        self.assertEqual(read(noisy, "200.000", units).value, "200000000000")
+        self.assertEqual(read(label, "(200.000)", "Don vi: VND").value, "-200000")
+        self.assertIsNone(read(label, "200.000", "trieu deng"))
+        self.assertIsNone(read(label, "200.000", units + "\nDon vi: VND"))
+        self.assertIsNone(read(label + " truoc thay doi", "200.000", units))
+
+    def test_unusable_text_and_insurance_abstain(self):
+        damaged = "BANG CAN 801 K~ TOAN HO'P NHAT\nCong ty C6 ph~n Di~n L~nh Thuy~t minh"
+        self.assertEqual(gen.native_text_status(damaged), gen.OCR_REQUIRED)
+        self.assertIsNone(gen.native_text_status("Bang can doi ke toan\nChi phi ~ 20"))
+        insurance = "Doanh thu phi bao hiem\nPhi nhuong tai bao hiem\nChi boi thuong bao hiem goc"
+        self.assertEqual(gen.recognize_form_family([TITLE, "Chi phi bao hiem"]), "DN")
+        for text, status in ((damaged, gen.OCR_REQUIRED), (insurance, gen.UNSUPPORTED_INSURANCE)):
+            family = gen.recognize_form_family([TITLE, text])
+            self.assertEqual(family, status)
+            self.assertIsNone(gen.observe_statement_field({1: IS}, family=family,
+                              field_name="net_revenue", period_kind="ANNUAL"))
+
     def test_printed_codes(self):
         for code in ("B 01-DN", "B01-DN/HN", "B 01a-DN", "B 01b-DN",
                      "B O 1 b ‑ D N / HN", "B\n02 a − DN", "B03–DN"):

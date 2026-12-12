@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 
 from . import statement_line_observations as base
 
@@ -48,10 +49,29 @@ def _structured(text, statement):
     return len(seen) >= 3
 
 
+UNSUPPORTED_INSURANCE = "UNSUPPORTED_INSURANCE"
+OCR_REQUIRED = "NATIVE_TEXT_UNUSABLE_OCR_REQUIRED"
+
+
+def native_text_status(text):
+    # Repeated broken diacritics inside words on a statement, not a lone
+    # approximation sign, table rule or unaccented Vietnamese.
+    head = base.fold(" ".join(text.splitlines()[:20]))
+    if (re.search(r"\b(?:bang can|bao cao (?:k\S*|luu) |[8b]\s*0[123]\s*[-/])", head)
+            and len(re.findall(r"[^\W\d_]~|~[^\W\d_]", text)) >= 5):
+        return OCR_REQUIRED
+
+
 def recognize_form_family(page_texts):
     """Resolve one family per document. Never break contradictory votes by count."""
     pages = list(page_texts)
+    # The observer interface exposes only one document diagnostic.
+    if any(native_text_status(text) for text in pages):
+        return OCR_REQUIRED
     folded = [base.fold(text) for text in pages]
+    if any(all(label in body for label in ("doanh thu phi bao hiem", "phi nhuong tai bao hiem",
+                                          "chi boi thuong bao hiem goc")) for body in folded):
+        return UNSUPPORTED_INSURANCE
     document = " ".join(folded)
     families = {family for text in folded for _, family in _forms(text)}
     families.update(family for family, labels in base._FAMILY_LABELS.items()
@@ -179,12 +199,35 @@ def _normalize_units(text):
     return "\n".join(lines)
 
 
+def _combined_total(label):
+    packed = re.sub("[^a-z]", "", base.fold(label))
+    return bool(re.search(r"nophaitra|tongcongno|tong(?:cong)?nguonvon|novavon|phaitravavon", packed))
+
+
+def _coded_equity(label, spec):
+    if not spec.codes or _combined_total(label):
+        return False
+    folded = base.fold(label)
+    words = folded.split()
+    codes = {w.strip("|.:") for w in words if re.fullmatch(r"4\d\d", w.strip("|.:"))}
+    if codes != set(spec.codes):
+        return False
+    # Notes and edge noise can surround a standard anchor. Only the extra
+    # OCR spelling fallback needs to match the entire sequence of letters.
+    if base.anchor_in(folded, spec.anchors[0]):
+        return True
+    letters = re.sub("[^a-z]", "", "".join(words))
+    return bool(re.fullmatch(r"(?:[a-d]|tong)?v[ou]nch[ou]s[ou]h[ou][ou]", letters))
+
+
 def _positioned(tokens, spec, year):
     """Return (has explicit paired columns, unambiguous cell or None)."""
     headers = []
     hits = []
+    previous = ""
     for row in _bands(tokens):
         words = [t["text"] for t in row]
+        prior, previous = previous, " ".join(words)
         years = [(t, int(m[1])) for t in row if (m := YEAR.fullmatch(t["text"]))]
         folded = [base.fold(w) for w in words]
         if not years and "truoc" in folded and "nay" in folded and folded.index("truoc") < folded.index("nay"):
@@ -195,7 +238,10 @@ def _positioned(tokens, spec, year):
         label = base.fold(" ".join(words))
         if not headers or not any(code in words for code in spec.codes):
             continue
-        if spec.anchors[0] not in label or any(x in label for x in spec.excludes):
+        if spec.statement == "BS" and (not _coded_equity(label, spec) or
+                (not base._carries_values(prior) and _combined_total(prior))):
+            continue
+        if (spec.statement != "BS" and spec.anchors[0] not in label) or any(x in label for x in spec.excludes):
             continue
         pair = headers[-1]
         if (spec.statement == "BS" and len(pair) == 2 and all(y == year for _, y in pair)
@@ -280,9 +326,73 @@ def _native_half_year(words, spec, year):
         return value, evidence + " " + " ".join(tokens[i:j+2])
 
 
+def _wrapped_income(text, spec):
+    """Join only a known continuation, with a printed code and no first-line amount."""
+    lines = text.splitlines()
+    for i in range(1, len(lines)):
+        first, second = lines[i-1:i+1]
+        if (spec.anchors[0] not in base.fold(first) or re.search(_GROUPED, base.fold(first))
+                or spec.codes[0] not in (first + " " + second).split()):
+            continue
+        continuation = "cung ca?p dich vu" if spec.codes == ("10",) else "doanh nghiep"
+        if re.match(r"^[^a-z0-9]*" + continuation + r"\b", base.fold(second)):
+            lines[i-1], lines[i] = "", first + " " + second
+    return "\n".join(lines)
+
+
+def _equity(pages, spec, period_kind, statement_pages):
+    # Keep the printed evidence intact. Only admit a nonstandard spelling
+    # on the row carrying the expected code, never by fuzzy label alone.
+    def allowed(_, row):
+        if _combined_total(row.label) or re.search(r"(?<![\d.,])440(?![\d.,])", row.label):
+            return False
+        if not spec.codes:
+            return base.anchor_in(base.fold(row.label), spec.anchors[0])
+        if re.search(r"\b4\d\d\b(?![.,]\d)", base.fold(row.line)):
+            return _coded_equity(row.line, spec)
+        return spec.anchors[0] in base.fold(row.line)
+
+    variants = tuple(base.fold(" ".join(w for w in line.split()
+                                       if base.parse_amount(w) is None and not base.is_dash(w)))
+                     for n in statement_pages["BS"]
+                     for line in pages[n].splitlines() if _coded_equity(line, spec))
+    search = replace(spec, anchors=spec.anchors + variants) if spec.codes else spec
+    return base._observe_spec(pages, search, field_name="total_equity", period_kind=period_kind,
+                              statement_pages=statement_pages, row_filter=allowed)
+
+
+def _bank_cfo(pages, spec, period_kind, statement_pages):
+    normalized = dict(pages)
+    for n in statement_pages["CF"]:
+        text = pages[n]
+        lines = text.splitlines()
+        for i, line in enumerate(lines[:15]):
+            if re.fullmatch(r"(?:minh )?trieu deng trieu deng", base.fold(line)):
+                # Do not let the base parser prefer a contradictory declaration.
+                if (base.page_unit_scale(text) not in (None, 1_000_000)
+                        or any(base.unit_scale_of_line(s) not in (None, 1_000_000) for s in lines)):
+                    lines = []
+                    break
+                lines[i] = "trieu dong trieu dong"
+        normalized[n] = "\n".join(lines)
+    search = replace(spec, anchors=spec.anchors + ("tien thuan su dung vao hoat dong kinh doanh",))
+    return base._observe_spec(normalized, search, field_name="cfo", period_kind=period_kind,
+                              statement_pages=statement_pages)
+
+
 def observe_statement_field(pages, *, field_name, period_kind, family, statement_pages=None,
                             positioned=None, period="", native_words=None):
     query = dict(field_name=field_name, period_kind=period_kind, family=family)
+    if family in (UNSUPPORTED_INSURANCE, OCR_REQUIRED):
+        return None
+    if family in base.LINE_SPECS and (field_name == "total_equity" or
+                                     (field_name == "cfo" and family == base.FORM_CREDIT_INSTITUTION)):
+        statement_pages = statement_pages or base.classify_statement_pages(pages)
+        spec = base.LINE_SPECS[family][field_name]
+        if field_name == "cfo":
+            return _bank_cfo(pages, spec, period_kind, statement_pages)
+        if family != base.FORM_CORPORATE:
+            return _equity(pages, spec, period_kind, statement_pages)
     if family != base.FORM_CORPORATE or field_name not in TARGETS:
         return base.observe_statement_field(pages, **query, statement_pages=statement_pages)
     spec = base.LINE_SPECS[family][field_name]
@@ -324,7 +434,12 @@ def observe_statement_field(pages, *, field_name, period_kind, family, statement
             if "quy" in base.fold(" ".join(text.splitlines()[:20])):
                 continue
             query["period_kind"] = base.PERIOD_ANNUAL
-        observed = base.observe_statement_field({n: text}, **query, statement_pages={spec.statement: [n]})
+        if spec.statement == "IS":
+            text = _wrapped_income(text, spec)
+        if field_name == "total_equity":
+            observed = _equity({n: text}, spec, period_kind, {"BS": [n]})
+        else:
+            observed = base.observe_statement_field({n: text}, **query, statement_pages={spec.statement: [n]})
         if observed:
             observations.append(observed)
         elif (native_words and n in native_words and period.startswith("H1/")

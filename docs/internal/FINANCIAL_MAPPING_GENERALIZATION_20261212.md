@@ -135,3 +135,30 @@ Generic fixes, no ticker-specific rules: damaged unit declarations ("Đom vị t
 | Golden (311 cells) | 276 | **276**, per-document identical | 0 / 0 |
 
 Caveat: held-out v1 has now been used for development; it is no longer an unseen test. Held-out v2 (truly unseen documents) is not frozen: the retained corpus lacks unused FY2021–2023 DN text filings and non-DN controls (see the v2 planning note). Remaining v1 misses: PVS (4, scanned with watermark-only text layer; needs qualified OCR) and BMP (2).
+
+## Held-out v2 (13/12/2026)
+
+Cohort (frozen before scoring, hashes in data-landing/owner-downloads-20261213/p3-holdout-v2/COHORT_FREEZE_20261213.json +
+SLOT_COMPLETION_20261213.json): DGC FY2022, DPM FY2022, GMD FY2023 (scan, corporate), REE FY2021 (scanner-OCR text layer,
+garbled), MBB FY2023 (bank, scan), VND FY2023 (securities, scan, **separate FS: the issuer prepared no consolidated FY2023
+statements after divesting its only subsidiary on 28/11/2023**), BVH FY2022 (insurance, issuer integrated-report
+reproduction). 25 pre-registered queries; reference labels by two blind readers from different vendors (Codex GPT,
+Antigravity Gemini 4 Neon High) agree 25/25; HL image spot-check of MBB and GMD CFO. Frozen labels sha d4d5223e…
+(v2/REFERENCE_LABELS_V2_FROZEN.json).
+
+| Run | correct | missing | wrong | fabricated |
+|---|---|---|---|---|
+| Untouched checkpoint 57d542ed (generalized = baseline) | 12 | 12 | 1 | 0 |
+| After generic fixes (this commit) | 17 | 8 | 0 | 0 |
+
+**v2 is no longer an untouched holdout**: the post-fix row used v2 diagnostics. The untouched score above is the
+independent generalization measurement. Post-fix: Golden 276/311 and held-out v1 25/31, both per-cell identical to before.
+
+By entity (post-fix): corporate 11/16 (REE 4 abstain: unusable native text, OCR required; GMD equity abstain: no unit on
+page), bank 3/3, securities 3/3, insurance 0/3 (explicit UNSUPPORTED_INSURANCE abstention). By layout: scan 17/18,
+text 0/3 (BVH insurance), embedded garbled OCR text 0/4.
+
+Generic fixes: combined liabilities+equity total never accepted as equity; OCR-tolerant code-confirmed equity row as an
+additional path; wrapped income captions joined only with printed code; bank CFO "sử dụng vào" caption with printed sign;
+garbled native text routed to OCR-required; insurance family recognized and abstained. One narrow OCR normalization
+("trieu deng" column header) is proven on one document only.
