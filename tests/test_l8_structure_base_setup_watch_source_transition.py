@@ -71,10 +71,13 @@ def test_e4_transition_proves_exact_prior_sources_and_rejects_receipt_reuse():
         base = subprocess.check_output(["git", "show", spec["base_commit"] + ":" + name], cwd=ROOT).replace(b"\r\n", b"\n")
         assert archived == base
         assert sha(base) == row["prior_sha256_lf"]
-        assert sha((ROOT / name).read_bytes()) == row["active_sha256_lf"]
-        assert transition._l8_structure_setup_prior_bytes(ROOT, name, (ROOT / name).read_bytes().replace(b"\r\n", b"\n")) == archived
+        live = transition._lean_daily_prior_bytes(ROOT, name, (ROOT / name).read_bytes().replace(b"\r\n", b"\n"))
+        assert sha(live) == row["active_sha256_lf"]
+        assert transition._l8_structure_setup_prior_bytes(ROOT, name, live) == archived
     current = e4.source_identity(ROOT, version="v2")
-    assert transition.active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == current["code_digest"] == spec["active_e4_v2_digest"]
+    lean = transition._lean_daily_spec(ROOT)
+    assert lean["previous_e4_v2_digest"] == spec["active_e4_v2_digest"]
+    assert transition.active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == current["code_digest"] == lean["active_e4_v2_digest"]
     assert current["code_digest"] != spec["previous_e4_v2_digest"]
     previous = {**current, "code_digest": spec["previous_e4_v2_digest"], "input_digest": "fixed"}
     current = {**current, "input_digest": "fixed"}
@@ -92,11 +95,18 @@ def test_l8_keeps_actual_runtime_feedback_verifier_and_projection_digests():
     spec = transition._l8_structure_setup_spec(ROOT)
     def prior(name):
         return subprocess.check_output(["git", "show", spec["base_commit"] + ":" + name], cwd=ROOT).replace(b"\r\n", b"\n")
-    assert feedback.code_digest() == e4.source_identity(ROOT, version="v1")["code_digest"] == spec["unchanged_e4_v1_digest"]
+    lean = transition._lean_daily_spec(ROOT)
+    assert transition._lean_daily_predecessor_digest(ROOT, "v1") == spec["unchanged_e4_v1_digest"] == lean["previous_e4_v1_digest"]
+    assert feedback.code_digest() == e4.source_identity(ROOT, version="v1")["code_digest"] == lean["active_e4_v1_digest"]
     verifier = hashlib.sha256()
     for name in source_verifier.verification_units():
         verifier.update(hashlib.sha256(prior(name.replace(".", "/") + ".py")).digest())
-    assert feedback._verification_code_digest() == verifier.hexdigest()
+    prior_verifier = verifier.hexdigest()
+    current_verifier = hashlib.sha256()
+    for name in source_verifier.verification_units():
+        current_verifier.update(hashlib.sha256((ROOT / (name.replace(".", "/") + ".py")).read_bytes().replace(b"\r\n", b"\n")).digest())
+    assert feedback._verification_code_digest() == current_verifier.hexdigest()
+    assert current_verifier.hexdigest() != prior_verifier
     projection = hashlib.sha256()
     for name in ("prospective_decision_outcome_feedback", "integrated_decision_prospective_feedback", "prospective_feedback_streaming"):
         projection.update(hashlib.sha256(prior(name + ".py")).digest())
@@ -110,7 +120,8 @@ def test_l8_exact_e4_transition_rejects_tampering(tmp_path, tamper):
     _copy_domain(tmp_path)
     path = tmp_path / transition.L8_STRUCTURE_SETUP_MANIFEST
     spec = json.loads(path.read_bytes())
-    assert transition.active_thesis_evidence_identity(tmp_path)["active_e4_v2_digest"] == spec["active_e4_v2_digest"]
+    lean = transition._lean_daily_spec(tmp_path)
+    assert transition.active_thesis_evidence_identity(tmp_path)["active_e4_v2_digest"] == lean["active_e4_v2_digest"]
     name = transition.L8_STRUCTURE_SETUP_SOURCES[0]
     row = spec["sources"][name]
     if tamper == "scope": spec["scope"] = "EXPANDED"

@@ -47,6 +47,11 @@ def _successor_copy(tmp_path):
         target = tmp_path / rel
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(repo / rel, target)
+    from _capacity_receipt_chain import standard_successor_files
+    for rel in standard_successor_files(repo):
+        target = tmp_path / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(repo / rel, target)
     return v
 
 
@@ -61,9 +66,11 @@ def test_successor_refuses_tampered_live_source_or_scope(tmp_path):
     import json
     v = _successor_copy(tmp_path)
     live = tmp_path / v.THESIS_SOURCE
-    live.write_bytes(live.read_bytes() + b"\n# drift\n")
-    with pytest.raises(ValueError, match="THESIS_ROOT_SOURCE_TRANSITION_BINDING_INVALID"):
+    original = live.read_bytes()
+    live.write_bytes(original + b"\n# drift\n")
+    with pytest.raises(ValueError, match="(?:THESIS_ROOT|LEAN_DAILY)_SOURCE_TRANSITION_BINDING_INVALID"):
         v.historical_bytes(tmp_path, v.THESIS_SOURCE)
+    live.write_bytes(original)
     manifest = tmp_path / v.THESIS_ROOT_MANIFEST
     spec = json.loads(manifest.read_bytes())
     spec["release_authority"] = "GRANTED"

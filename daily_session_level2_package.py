@@ -1772,28 +1772,19 @@ def _materialize_liquidity_batches(
         "progress_kind": "BATCHES", "completed": 0, "total": num_batches,
         "candidate_denominator": num_candidates, "status": "BEGIN",
     })
-    for i in range(num_batches):
-        run_cmd(execution_root, [
-            "tools/run_market_wide_current_liquidity_research.py",
-            "--universe-snapshot", str(p3f9b_snapshot), "--out-dir", str(liq_dir),
-            "--session", session, "--batch-index", str(i), "--batch-size", "100", "--workers", str(workers),
-        ])
-        _emit_progress(progress_callback, {
-            "component": "Current liquidity", "subtask": "batch_materialization",
-            "progress_kind": "BATCHES", "completed": i + 1, "total": num_batches,
-            "current_item": f"batch {i}", "candidate_denominator": num_candidates,
-            "status": "COMPLETED" if i + 1 == num_batches else "IN_PROGRESS",
-        })
-    _emit_progress(progress_callback, {
-        "component": "Current liquidity", "subtask": "consolidate",
-        "progress_kind": "BATCHES", "completed": num_batches, "total": num_batches,
-        "candidate_denominator": num_candidates, "status": "BEGIN",
-    })
+    # Only the denominator is needed by the parent during the child. Keep the
+    # decoded routing snapshot out of the subprocess overlap window.
+    del snapshot_data
     run_cmd(execution_root, [
         "tools/run_market_wide_current_liquidity_research.py",
         "--universe-snapshot", str(p3f9b_snapshot), "--out-dir", str(liq_dir),
-        "--session", session, "--consolidate",
+        "--session", session, "--all-batches", "--batch-size", "100", "--workers", str(workers),
     ])
+    _emit_progress(progress_callback, {
+        "component": "Current liquidity", "subtask": "batch_materialization",
+        "progress_kind": "BATCHES", "completed": num_batches, "total": num_batches,
+        "candidate_denominator": num_candidates, "status": "COMPLETED",
+    })
     _emit_progress(progress_callback, {
         "component": "Current liquidity", "subtask": "consolidate",
         "progress_kind": "BATCHES", "completed": num_batches, "total": num_batches,

@@ -35,6 +35,7 @@ STANDARD_SUCCESSORS = (
     "w2_registered_share_conflict_corrective",
     "w2_l6_degenerate_invalidation_corrective",
     "phase2_b1b2_d1_workbench_corrective",
+    "lean_daily_phase2b_corrective",
 )
 
 
@@ -149,4 +150,7 @@ def standard_successor_files(root) -> set:
         archive = (receipt.get(name) or {}).get("source_archive")
         if archive and (root / archive).is_dir():
             files.update(p.relative_to(root).as_posix() for p in (root / archive).iterdir())
+    if (root / "tests/fixtures/lean_daily_phase2b_source_transition_v1.json").is_file():
+        files.add("tests/fixtures/lean_daily_phase2b_source_transition_v1.json")
+        files.update((receipt.get("lean_daily_phase2b_corrective") or {}).get("changed_source_paths", []))
     return files
