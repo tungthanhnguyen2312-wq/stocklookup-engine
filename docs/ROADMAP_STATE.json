@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 508,
+    "revision": 509,
     "history": [
       {
         "operation": "INIT",
@@ -13951,6 +13951,17 @@
         "agent": "Claude",
         "observed_head": "f9ff68b9a012ed8842994b540aa151c88a8ce816",
         "revision": 508
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "5536ef66a24a9833126970624688de1f44fd1d0f",
+        "owner_note": "P1 pre-handoff local refresh complete; 348 targeted tests pass; capacity corrective rides integration branch.",
+        "agent": "Claude",
+        "observed_head": "88bf21f25a7ff775505fdea5d7e4da86a1b7c0d3",
+        "revision": 509
       }
     ],
     "lanes": [
@@ -26237,8 +26248,8 @@
           "targeted-regressions",
           "capacity-source-transition"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "53fb8d1bed6044294c34c85dca293e9e9a2d36fe",
+        "state": "REVIEW_READY",
+        "checkpoint": "5536ef66a24a9833126970624688de1f44fd1d0f",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -26467,6 +26478,14 @@
             "coordinator_head": "f9ff68b9a012ed8842994b540aa151c88a8ce816",
             "lane_head": "53fb8d1bed6044294c34c85dca293e9e9a2d36fe",
             "owner_note": "P1: private surface workflow test asserts post-handoff ordering; update to pre-handoff ordering."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "5536ef66a24a9833126970624688de1f44fd1d0f",
+            "owner_note": "P1 pre-handoff local refresh complete; 348 targeted tests pass; capacity corrective rides integration branch."
           }
         ]
       },
