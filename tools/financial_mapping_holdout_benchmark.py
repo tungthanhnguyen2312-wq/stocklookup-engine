@@ -19,6 +19,8 @@ from stocklookup_core.financial import statement_line_generalization as generali
 import _golden_benchmark as gb
 
 FIXTURES = ROOT / "tests/fixtures/financial_mapping_holdout"
+DEFAULT_MANIFEST = FIXTURES / "heldout_manifest.json"
+DEFAULT_TEMPLATE = FIXTURES / "labels_TEMPLATE.json"
 CACHE = "phase2b_engine_ocr_cache/v1"
 VERDICTS = {"PASS": "correct", "FAIL_MISSING": "missing", "FAIL_VALUE": "wrong",
             "FAIL_FABRICATED": "fabricated", "FAIL_SOURCE_DOCUMENT": "wrong"}
@@ -70,9 +72,8 @@ def native_gaps(native, cached):
     return gaps
 
 
-def prepare_ocr(plan, sources, cache):
-    from official_financial_ocr_table_evidence import materialize_tsv_pages
-    manifest = gb.load(FIXTURES / "heldout_manifest.json")
+def ocr_jobs(plan, manifest_path=DEFAULT_MANIFEST):
+    manifest = gb.load(manifest_path)
     allowed = {d["path"]: d["sha256"] for d in manifest["documents"] if d["layout_class"] == "scan"}
     jobs = defaultdict(list)
     for line in plan.read_text("utf8").splitlines():
@@ -85,11 +86,17 @@ def prepare_ocr(plan, sources, cache):
         jobs[name].append(n)
     if not 0 < sum(map(len, jobs.values())) <= 24:
         raise ValueError("NEED_1_TO_24_EVIDENCED_PAGES")
+    return {name: (allowed[name], numbers) for name, numbers in jobs.items()}
+
+
+def prepare_ocr(plan, sources, cache, manifest_path=DEFAULT_MANIFEST):
+    from official_financial_ocr_table_evidence import materialize_tsv_pages
+    jobs = ocr_jobs(plan, manifest_path)
     cache.mkdir(parents=True, exist_ok=True)
-    for name, numbers in jobs.items():
+    for name, (digest, numbers) in jobs.items():
         filename = Path(name).name
         dest = cache / (filename + ".json")
-        record = dict(relative_path=name, sha256=allowed[name], document_id=filename)
+        record = dict(relative_path=name, sha256=digest, document_id=filename)
         if not dest.exists():
             pages = {}
             for n in numbers:
@@ -97,18 +104,19 @@ def prepare_ocr(plan, sources, cache):
                                                       detect_orientation=True)
             with dest.open("x", encoding="utf8") as handle:
                 json.dump(dict(contract=CACHE, file=filename, pages=pages), handle, ensure_ascii=False)
-        cached = checked_cache(dest, allowed[name])
+        cached = checked_cache(dest, digest)
         if set(cached) != set(numbers):
             raise ValueError("DIFFERENT_EXISTING_PLAN")
         if any(p["route"] == "NATIVE_TEXT_AVAILABLE_USE_NATIVE_PATH" for p in cached.values()):
             source = sources / name
-            if gb.file_sha256(source) != allowed[name]:
+            # PDF identity is binary. The benchmark JSON helper normalizes CRLF.
+            if hashlib.sha256(source.read_bytes()).hexdigest() != digest:
                 raise ValueError("SOURCE_HASH_MISMATCH")
             for n, reason in native_gaps(runner.document_pages(source, None), cached).items():
                 print(f"{filename}\t{n}\t{reason}", file=sys.stderr)
 
 
-def validate(benchmark):
+def validate(benchmark, template_path=DEFAULT_TEMPLATE, manifest_path=DEFAULT_MANIFEST):
     problems = gb.validate(benchmark)
     if problems or not benchmark["records"]:
         raise ValueError(f"INVALID_OR_PENDING_LABELS:{problems[:3]}")
@@ -121,7 +129,14 @@ def validate(benchmark):
             raise ValueError("NON_RELATIVE_SOURCE")
     if len({Path(r["file"]).name for r in files}) != len(files):
         raise ValueError("AMBIGUOUS_CACHE_NAME")
-    template = gb.load(FIXTURES / "labels_TEMPLATE.json")
+    template = gb.load(template_path)
+    manifest = {d["sha256"]: d for d in gb.load(manifest_path)["documents"]}
+    if manifest_path != DEFAULT_MANIFEST or template_path != DEFAULT_TEMPLATE:
+        def identities(rows):
+            return sorted((r["file"], r["sha256"]) for r in rows)
+        expected_files = sorted((d["path"], sha) for sha, d in manifest.items())
+        if identities(template["source_files"]) != expected_files or identities(files) != expected_files:
+            raise ValueError("HELDOUT_SOURCE_SET_CHANGED")
     heldout = {r["sha256"] for r in template["source_files"]}
     if any(r["sha256"] in heldout for r in files):
         def queries(rows):
@@ -137,6 +152,14 @@ def validate(benchmark):
                 or not excluded_ids <= {r["record_id"] for r in template["records"]}
                 or excluded_ids & {r["record_id"] for r in benchmark["records"]}):
             raise ValueError("HELDOUT_QUERY_SET_CHANGED")
+    return manifest
+
+
+def entity_counts(docs, manifest):
+    classes = defaultdict(lambda: Counter(dict.fromkeys(VERDICTS.values(), 0)))
+    for doc in docs:
+        classes[manifest[doc["sha256"]]["form_family"]].update(doc["counts"])
+    return classes
 
 
 class Observer:
@@ -156,14 +179,14 @@ class Observer:
                                                    period=self.period, native_words=self.native_words, **kwargs)
 
 
-def score(benchmark_path, sources, cache, engine):
+def score(benchmark_path, sources, cache, engine, manifest_path=DEFAULT_MANIFEST,
+          template_path=DEFAULT_TEMPLATE):
     benchmark = gb.load(benchmark_path)
-    validate(benchmark)
+    manifest = validate(benchmark, template_path, manifest_path)
     sha = gb.file_sha256(benchmark_path)
     groups = defaultdict(list)
     for r in benchmark["records"]:
         groups[r["source"]["file"]].append(r)
-    manifest = {d["sha256"]: d for d in gb.load(FIXTURES / "heldout_manifest.json")["documents"]}
     empty = Counter(dict.fromkeys(VERDICTS.values(), 0))
     totals = empty.copy()
     breakdown = defaultdict(empty.copy)
@@ -246,6 +269,7 @@ def score(benchmark_path, sources, cache, engine):
                 generalized_sha256=gb.file_sha256(Path(generalized.__file__)) if engine == "generalized" else None,
                 docs_processed=len(docs), docs_with_observations=sum(d["observed"] > 0 for d in docs),
                 docs_all_pass=complete, fields=totals, by_family_and_layout=breakdown,
+                **({"by_entity_class": entity_counts(docs, manifest)} if manifest_path != DEFAULT_MANIFEST else {}),
                 median_seconds_per_pdf=statistics.median(times), p95_seconds_per_pdf=times[math.ceil(.95*len(times))-1],
                 pdf_per_hour=3600*len(times)/sum(times), share_needing_ai_or_human=(len(docs)-complete)/len(docs),
                 ai_share=None, human_share=None, documents=docs)
@@ -254,6 +278,8 @@ def score(benchmark_path, sources, cache, engine):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--benchmark", type=Path, default=gb.BENCHMARK_PATH)
+    parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument("--template", type=Path, default=DEFAULT_TEMPLATE)
     parser.add_argument("--sources", type=Path, required=True)
     parser.add_argument("--ocr-cache", type=Path)
     parser.add_argument("--engine", choices=("baseline", "generalized"), default="baseline")
@@ -263,9 +289,10 @@ def main():
     if args.prepare_ocr:
         if not args.ocr_cache:
             parser.error("--prepare-ocr requires --ocr-cache")
-        prepare_ocr(args.prepare_ocr, args.sources, args.ocr_cache)
+        prepare_ocr(args.prepare_ocr, args.sources, args.ocr_cache, args.manifest.resolve())
         return
-    report = score(args.benchmark, args.sources, args.ocr_cache, args.engine)
+    report = score(args.benchmark, args.sources, args.ocr_cache, args.engine,
+                   args.manifest.resolve(), args.template.resolve())
     output = json.dumps(report, indent=2)
     if args.report:
         args.report.write_text(output + "\n", encoding="utf8")

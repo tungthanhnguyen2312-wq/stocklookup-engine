@@ -1,0 +1,118 @@
+{
+  "sources_root": "data-landing/owner-downloads-20261213/p3-holdout-v2",
+  "ocr_page_limit": 24,
+  "documents": [
+    {
+      "issuer": "DGC",
+      "period": "FY2022",
+      "path": "DGC/20230228-DGC-CBTT-BCTC-Hop-nhat-Kiem-toan-2022.pdf",
+      "sha256": "ce06fb92779ff0ab96e812f76f4134da99a0d2ce5021f8acc85afe2b27688872",
+      "form_family": "DN",
+      "form_status": "CANDIDATE",
+      "layout_class": "scan",
+      "candidate_pages": {
+        "B01": 8,
+        "B02": 9,
+        "B03": 10
+      },
+      "page_basis": "P3 v2 pre-registered PDF pages"
+    },
+    {
+      "issuer": "DPM",
+      "period": "FY2022",
+      "path": "DPM/BCTC Hop nhat sau KT nam 2022.pdf",
+      "sha256": "e0e45b30d7669216ad5951bd533f664a23bbb6de03a1d75a8f1adff41236791e",
+      "form_family": "DN",
+      "form_status": "CANDIDATE",
+      "layout_class": "scan",
+      "candidate_pages": {
+        "B01": 10,
+        "B02": 11,
+        "B03": 12
+      },
+      "page_basis": "P3 v2 pre-registered PDF pages"
+    },
+    {
+      "issuer": "GMD",
+      "period": "FY2023",
+      "path": "GMD/Bao-cao-tai-chinh-hop-nhat.pdf",
+      "sha256": "c38f90abc08757bb8143bb361e2a5358d333abfeeb54f22d62a8a555b6fdb5b7",
+      "form_family": "DN",
+      "form_status": "CANDIDATE",
+      "layout_class": "scan",
+      "candidate_pages": {
+        "B01": 9,
+        "B02": 10,
+        "B03": 11
+      },
+      "page_basis": "P3 v2 pre-registered PDF pages"
+    },
+    {
+      "issuer": "REE",
+      "period": "FY2021",
+      "path": "REE/20220308-ree-bctc-hn-kiem-toan-2021_vi_1646716153.pdf",
+      "sha256": "fc5340d7ceef68fa90bcd407572442db2bf70a7cf06e03883466bca170e26faa",
+      "form_family": "DN",
+      "form_status": "CANDIDATE",
+      "layout_class": "embedded_ocr_text",
+      "candidate_pages": {
+        "B01": 9,
+        "B02": [
+          10,
+          11
+        ],
+        "B03": 12
+      },
+      "page_basis": "P3 v2 pre-registered PDF pages",
+      "note": "Scanner OCR text layer with heavily garbled diacritics."
+    },
+    {
+      "issuer": "MBB",
+      "period": "FY2023",
+      "path": "MBB/09-_BCTCHopNhat_DaKT_2023.pdf",
+      "sha256": "6370061e3b7f94ea0b218223983b993f1c665dda2a555849d1ae618a92cb75ed",
+      "form_family": "TCTD",
+      "form_status": "CANDIDATE",
+      "layout_class": "scan",
+      "candidate_pages": {
+        "B01": 11,
+        "B02": 13,
+        "B03": 14
+      },
+      "page_basis": "P3 v2 pre-registered PDF pages"
+    },
+    {
+      "issuer": "VND",
+      "period": "FY2023",
+      "path": "VND/20240329-VND-CBTT-Bao-cao-tai-chinh-va-Bao-cao-ty-le-ATTC-nam-2023-da-kiem-toan.pdf",
+      "sha256": "858a6bcf91736d1c9cbf7834a3da56beea25a2d7ba4cf19b697dabdcd13c164e",
+      "form_family": "CTCK",
+      "form_status": "CANDIDATE",
+      "layout_class": "scan",
+      "candidate_pages": {
+        "B01": 11,
+        "B02": 15,
+        "B03": 16
+      },
+      "page_basis": "P3 v2 pre-registered PDF pages",
+      "scope": "SEPARATE",
+      "note": "No consolidated FY2023 statements after divestment of the only subsidiary on 2023-11-28."
+    },
+    {
+      "issuer": "BVH",
+      "period": "FY2022",
+      "path": "BVH/BVH_IR2022_VN.pdf",
+      "sha256": "9d814e9536cffd2269444454e6ef6141f3684d466260f2812e96bef6b8b5a872",
+      "form_family": "BH",
+      "form_status": "CANDIDATE",
+      "layout_class": "text",
+      "candidate_pages": {
+        "B01": 303,
+        "B02": 304,
+        "B03": 305
+      },
+      "page_basis": "P3 v2 pre-registered PDF pages",
+      "note": "Issuer integrated-report reproduction. Auditor report on PDF page 301. Insurance family BH has no LINE_SPECS at this checkpoint."
+    }
+  ]
+}

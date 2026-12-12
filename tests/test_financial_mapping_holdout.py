@@ -8,6 +8,82 @@ from unittest.mock import patch
 from tools import financial_mapping_holdout_benchmark as bench
 
 
+class FixtureSelectionTests(unittest.TestCase):
+    folder = bench.FIXTURES / "v2"
+    manifest = folder / "heldout_v2_manifest.json"
+    template = folder / "labels_v2_TEMPLATE.json"
+    plan = folder / "PAGES_TO_OCR_v2.txt"
+
+    def test_v1_defaults(self):
+        manifest = bench.FIXTURES / "heldout_manifest.json"
+        template = bench.FIXTURES / "labels_TEMPLATE.json"
+        labels = bench.gb.load(bench.FIXTURES / "labels_v1.json")
+        self.assertEqual(bench.validate(labels), bench.validate(labels, template, manifest))
+        plan = bench.FIXTURES / "PAGES_TO_OCR_v1.txt"
+        self.assertEqual(bench.ocr_jobs(plan), bench.ocr_jobs(plan, manifest))
+        with patch("sys.argv", ["bench", "--sources", ".", "--prepare-ocr", str(plan),
+                                "--ocr-cache", "cache"]), patch.object(bench, "prepare_ocr") as prepare:
+            bench.main()
+            prepare.assert_called_once_with(plan, Path("."), Path("cache"), manifest)
+
+    def test_v2_queries_and_plan(self):
+        docs = bench.gb.load(self.manifest)["documents"]
+        labels = bench.gb.load(self.template)
+        jobs = bench.ocr_jobs(self.plan, self.manifest)
+        expected = {"DGC": [8, 9, 10], "DPM": [10, 11, 12], "GMD": [9, 10, 11],
+                    "MBB": [11, 13, 14], "VND": [11, 15, 16]}
+        self.assertEqual(len(docs), 7)
+        self.assertEqual(len(jobs), 5)
+        self.assertEqual(len(labels["records"]), 25)
+        self.assertEqual(labels["source_files"], [dict(file=d["path"], sha256=d["sha256"]) for d in docs])
+        for d in docs:
+            issuer = d["issuer"]
+            if issuer in expected:
+                self.assertEqual(jobs[d["path"]], (d["sha256"], expected[issuer]))
+                self.assertEqual(list(d["candidate_pages"].values()), expected[issuer])
+            fields = {"total_equity", "npat", "cfo"}
+            if issuer in {"DGC", "DPM", "GMD", "REE"}:
+                fields.add("net_revenue")
+            rows = [r for r in labels["records"] if r["issuer"] == issuer]
+            self.assertEqual({r["field"] for r in rows}, fields)
+            for r in rows:
+                self.assertEqual(r["record_id"], "|".join([issuer, d["period"], r["field"]]))
+                self.assertEqual(r["source"]["file_sha256"], d["sha256"])
+                self.assertEqual(r["source"]["file"], d["path"])
+                self.assertEqual(r["verification"]["status"], "PENDING_INDEPENDENT_LABEL")
+                self.assertIsNone(r["value_base_unit"])
+        with self.assertRaisesRegex(ValueError, "PENDING"):
+            bench.validate(labels, self.template, self.manifest)
+        # Isolate query registration from the independent value verification gate.
+        with patch.object(bench.gb, "validate", return_value=[]):
+            manifest = bench.validate(labels, self.template, self.manifest)
+            counts = bench.entity_counts([dict(sha256=d["sha256"], family="UNKNOWN",
+                                                counts={"missing": 1}) for d in docs], manifest)
+            self.assertEqual({k: v["missing"] for k, v in counts.items()},
+                             {"DN": 4, "CTCK": 1, "TCTD": 1, "BH": 1})
+            labels["records"].pop()
+            with self.assertRaisesRegex(ValueError, "HELDOUT_QUERY_SET_CHANGED"):
+                bench.validate(labels, self.template, self.manifest)
+            with self.assertRaisesRegex(ValueError, "HELDOUT_SOURCE_SET_CHANGED"):
+                bench.validate(labels, bench.DEFAULT_TEMPLATE, self.manifest)
+
+    def test_plan_limits_and_layout(self):
+        docs = {d["issuer"]: d for d in bench.gb.load(self.manifest)["documents"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = Path(tmp) / "plan.txt"
+            for issuer, page in (("REE", 9), ("BVH", 303), ("DGC", 11)):
+                extra = f"{docs[issuer]['path']}\t{page}\n"
+                plan.write_text(self.plan.read_text("utf8") + extra, encoding="utf8")
+                with self.assertRaisesRegex(ValueError, "INVALID_OCR_PLAN"):
+                    bench.ocr_jobs(plan, self.manifest)
+            synthetic = [dict(path=f"{i}.pdf", layout_class="scan", sha256=str(i)) for i in range(9)]
+            lines = [f"{d['path']}\t{n}\n" for d in synthetic for n in (1, 2, 3)]
+            with patch.object(bench.gb, "load", return_value={"documents": synthetic}):
+                plan.write_text("".join(lines[:25]), encoding="utf8")
+                with self.assertRaisesRegex(ValueError, "NEED_1_TO_24"):
+                    bench.ocr_jobs(plan)
+
+
 class HoldoutTests(unittest.TestCase):
     def test_native_statement_routing(self):
         stamp = "Van ban duoc tai len he thong eoffice. So dinh danh 12/2026"
