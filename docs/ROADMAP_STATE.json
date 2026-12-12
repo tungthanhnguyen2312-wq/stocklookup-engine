@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 489,
+    "revision": 490,
     "history": [
       {
         "operation": "INIT",
@@ -13388,6 +13388,47 @@
         "agent": "Antigravity",
         "observed_head": "522fe2616954c1cdaaf664d684bfdd00c4a8ce7a",
         "revision": 489
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+        "expected_revision": 489,
+        "coordinator_head": "7ae4308d16138c30f5f66286196fab3cbc6cd796",
+        "lane_head": "45f067f94b08d82a467491a93c9702aaa4617493",
+        "before": {
+          "base_sha": "a9efa4973eeab7fd7ae09b7f5c4cd36dfc16808e",
+          "allowed_paths": [
+            "roadmap_execution_state.py",
+            "tools/stocklookup_roadmap.py",
+            "tests/test_native_succession_released_reconciliation.py",
+            "tests/test_native_legacy_lease_lifecycle.py",
+            "docs/parallel_domain_development_control_plane_v1_contract.md"
+          ],
+          "shared_paths": [
+            "roadmap_execution_state.py",
+            "tools/stocklookup_roadmap.py",
+            "docs/parallel_domain_development_control_plane_v1_contract.md"
+          ]
+        },
+        "after": {
+          "base_sha": "45f067f94b08d82a467491a93c9702aaa4617493",
+          "allowed_paths": [
+            "roadmap_execution_state.py",
+            "tools/stocklookup_roadmap.py",
+            "tests/test_native_succession_released_reconciliation.py",
+            "tests/test_native_legacy_lease_lifecycle.py",
+            "docs/parallel_domain_development_control_plane_v1_contract.md"
+          ],
+          "shared_paths": [
+            "roadmap_execution_state.py",
+            "tools/stocklookup_roadmap.py",
+            "docs/parallel_domain_development_control_plane_v1_contract.md"
+          ]
+        },
+        "owner_note": "Owner delegates bounded recovery. Preserve a9efa497 and forward merge checkpoint 45f067f94b08d82a467491a93c9702aaa4617493 as validation boundary; full delta to b67682a9 reviewed separately. No integration/release eligibility claimed; candidate needs its own capacity successor after Lean Daily integration.",
+        "agent": "Antigravity",
+        "observed_head": "7ae4308d16138c30f5f66286196fab3cbc6cd796",
+        "revision": 490
       }
     ],
     "lanes": [
@@ -25354,7 +25395,7 @@
         "responsible_agent": "Antigravity",
         "branch": "codex/native-succession-corrective-20261211",
         "worktree": "C:/Users/tungt/.codex/worktrees/native-succession-corrective-20261211/stocklookup-engine",
-        "base_sha": "a9efa4973eeab7fd7ae09b7f5c4cd36dfc16808e",
+        "base_sha": "45f067f94b08d82a467491a93c9702aaa4617493",
         "domain": "native-succession-corrective",
         "mode": "IMPLEMENTATION",
         "allowed_paths": [
@@ -25395,6 +25436,42 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner-authorized sole delegated Codex validation of existing candidate; no Integration Owner transfer."
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "a9efa4973eeab7fd7ae09b7f5c4cd36dfc16808e",
+              "allowed_paths": [
+                "roadmap_execution_state.py",
+                "tools/stocklookup_roadmap.py",
+                "tests/test_native_succession_released_reconciliation.py",
+                "tests/test_native_legacy_lease_lifecycle.py",
+                "docs/parallel_domain_development_control_plane_v1_contract.md"
+              ],
+              "shared_paths": [
+                "roadmap_execution_state.py",
+                "tools/stocklookup_roadmap.py",
+                "docs/parallel_domain_development_control_plane_v1_contract.md"
+              ]
+            },
+            "after": {
+              "base_sha": "45f067f94b08d82a467491a93c9702aaa4617493",
+              "allowed_paths": [
+                "roadmap_execution_state.py",
+                "tools/stocklookup_roadmap.py",
+                "tests/test_native_succession_released_reconciliation.py",
+                "tests/test_native_legacy_lease_lifecycle.py",
+                "docs/parallel_domain_development_control_plane_v1_contract.md"
+              ],
+              "shared_paths": [
+                "roadmap_execution_state.py",
+                "tools/stocklookup_roadmap.py",
+                "docs/parallel_domain_development_control_plane_v1_contract.md"
+              ]
+            },
+            "coordinator_head": "7ae4308d16138c30f5f66286196fab3cbc6cd796",
+            "lane_head": "45f067f94b08d82a467491a93c9702aaa4617493",
+            "owner_note": "Owner delegates bounded recovery. Preserve a9efa497 and forward merge checkpoint 45f067f94b08d82a467491a93c9702aaa4617493 as validation boundary; full delta to b67682a9 reviewed separately. No integration/release eligibility claimed; candidate needs its own capacity successor after Lean Daily integration."
           }
         ]
       }
