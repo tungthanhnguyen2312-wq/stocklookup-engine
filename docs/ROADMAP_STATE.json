@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 528,
+    "revision": 529,
     "history": [
       {
         "operation": "INIT",
@@ -14753,6 +14753,17 @@
         "agent": "Claude",
         "observed_head": "8b28eb35c51882ee98c825dc42f62efd03b4e6a8",
         "revision": 528
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "ROOT_CONSOLIDATION_V7_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "736a9f41f59a387faeec6731051e3c0dba3ca968",
+        "owner_note": "V7+V8 consolidation; root 206; no new test failures vs V7",
+        "agent": "Claude",
+        "observed_head": "c88664445dd9644859b6340869f1a9cc69f9d9c9",
+        "revision": 529
       }
     ],
     "lanes": [
@@ -27942,8 +27953,8 @@
           "source-transitions",
           "targeted-regressions"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "a7f9e779ecce28f917f1fbe27a2731d2742e2c1f",
+        "state": "REVIEW_READY",
+        "checkpoint": "736a9f41f59a387faeec6731051e3c0dba3ca968",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -28468,6 +28479,14 @@
             "coordinator_head": "a4eb89598bad5d5f4e9e3d350355d6fb067f3b42",
             "lane_head": "a7f9e779ecce28f917f1fbe27a2731d2742e2c1f",
             "owner_note": "V8 wave scope: 32 implementations, importers, exact destinations; frozen/other-lane files excluded"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "ROOT_CONSOLIDATION_V7_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "736a9f41f59a387faeec6731051e3c0dba3ca968",
+            "owner_note": "V7+V8 consolidation; root 206; no new test failures vs V7"
           }
         ]
       }
