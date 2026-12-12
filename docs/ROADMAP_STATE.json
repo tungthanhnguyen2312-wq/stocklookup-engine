@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 521,
+    "revision": 522,
     "history": [
       {
         "operation": "INIT",
@@ -14254,6 +14254,17 @@
         "agent": "Claude",
         "observed_head": "babab6b2f479fd9aaba8a006d060eb89f56d3d21",
         "revision": 521
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "e67f3bec73f55b8245a9c28d521ae18290c6e75a",
+        "owner_note": "P2 anomalies + section API; 32 tests pass",
+        "agent": "Claude",
+        "observed_head": "9b187a145fea01cf0727a25e6522f58aa4515e4d",
+        "revision": 522
       }
     ],
     "lanes": [
@@ -26881,8 +26892,8 @@
           "targeted-regressions",
           "corpus-replay-102"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "7073eb2ee4cb2c33cf98c52c3541db848a34d48d",
+        "state": "REVIEW_READY",
+        "checkpoint": "e67f3bec73f55b8245a9c28d521ae18290c6e75a",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -26944,6 +26955,14 @@
             "coordinator_head": "babab6b2f479fd9aaba8a006d060eb89f56d3d21",
             "lane_head": "7073eb2ee4cb2c33cf98c52c3541db848a34d48d",
             "owner_note": "Allow private P2 module in L4 publication-path guard allowlist"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "e67f3bec73f55b8245a9c28d521ae18290c6e75a",
+            "owner_note": "P2 anomalies + section API; 32 tests pass"
           }
         ]
       },
