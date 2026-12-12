@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 499,
+    "revision": 500,
     "history": [
       {
         "operation": "INIT",
@@ -13756,6 +13756,17 @@
         "agent": "Antigravity",
         "observed_head": "579867e09e6b16cf38a57ac343233e4233276245",
         "revision": 499
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "53fb8d1bed6044294c34c85dca293e9e9a2d36fe",
+        "owner_note": "Owner 2026-12-12 directive + Single Dashboard amendment: Work A-E implemented and offline-validated at 53fb8d1bed6044294c34c85dca293e9e9a2d36fe; draft PR #345; capacity corrective staged PENDING_INTEGRATION (receipt leased by Lean Daily lane #344); no merge/release; Antigravity remains Integration Owner.",
+        "agent": "Antigravity",
+        "observed_head": "de780cea601fc1aeca7405eb15e42feb88d1876d",
+        "revision": 500
       }
     ],
     "lanes": [
@@ -26033,8 +26044,8 @@
           "targeted-regressions",
           "capacity-source-transition"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "53fb8d1bed6044294c34c85dca293e9e9a2d36fe",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -26140,6 +26151,14 @@
             "coordinator_head": "579867e09e6b16cf38a57ac343233e4233276245",
             "lane_head": "b67682a9250553daee89d6269c00533e4bf748aa",
             "owner_note": "Owner 2026-12-12 Single Dashboard amendment Work E: add tools/open_private_dashboard.py to move default loopback port off PhoneBox-held 127.0.0.1:8765; Antigravity remains Integration Owner."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "53fb8d1bed6044294c34c85dca293e9e9a2d36fe",
+            "owner_note": "Owner 2026-12-12 directive + Single Dashboard amendment: Work A-E implemented and offline-validated at 53fb8d1bed6044294c34c85dca293e9e9a2d36fe; draft PR #345; capacity corrective staged PENDING_INTEGRATION (receipt leased by Lean Daily lane #344); no merge/release; Antigravity remains Integration Owner."
           }
         ]
       }
