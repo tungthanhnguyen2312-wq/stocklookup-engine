@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 534,
+    "revision": 535,
     "history": [
       {
         "operation": "INIT",
@@ -14854,6 +14854,17 @@
         "agent": "Claude",
         "observed_head": "863fb148e2c31e3ed8e34b058a2d07a7d4f2c659",
         "revision": 534
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "REPOSITORY_PRESENTATION_README_346_20261213",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "c3173046ab29c266fc3aa78f4a5ba63203a52fdc",
+        "owner_note": "README refined; North Star Owner-first; links valid",
+        "agent": "Claude",
+        "observed_head": "9adef8c79dc37244562da758302b60b24abfe419",
+        "revision": 535
       }
     ],
     "lanes": [
@@ -28683,8 +28694,8 @@
           "docs-links",
           "targeted-regressions"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "c3173046ab29c266fc3aa78f4a5ba63203a52fdc",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -28699,6 +28710,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "start"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "REPOSITORY_PRESENTATION_README_346_20261213",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "c3173046ab29c266fc3aa78f4a5ba63203a52fdc",
+            "owner_note": "README refined; North Star Owner-first; links valid"
           }
         ]
       }
