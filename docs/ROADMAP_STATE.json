@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 518,
+    "revision": 519,
     "history": [
       {
         "operation": "INIT",
@@ -14196,6 +14196,17 @@
         "agent": "Claude",
         "observed_head": "8a390e528cc0b97f4be550a8767030dda146fd81",
         "revision": 518
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "7073eb2ee4cb2c33cf98c52c3541db848a34d48d",
+        "owner_note": "Owner 12-12 continue: P2 anomalies (PAN/NVL/Q4) + integration payload",
+        "agent": "Claude",
+        "observed_head": "0410d42d8c463c57695525629102ab8304c6f796",
+        "revision": 519
       }
     ],
     "lanes": [
@@ -26822,7 +26833,7 @@
           "targeted-regressions",
           "corpus-replay-102"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "7073eb2ee4cb2c33cf98c52c3541db848a34d48d",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -26846,6 +26857,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "7073eb2ee4cb2c33cf98c52c3541db848a34d48d",
             "owner_note": "P2 FY cash-quality capability; 10 tests; PoC parity"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "7073eb2ee4cb2c33cf98c52c3541db848a34d48d",
+            "owner_note": "Owner 12-12 continue: P2 anomalies (PAN/NVL/Q4) + integration payload"
           }
         ]
       },
