@@ -84,3 +84,30 @@ A development replay of the retained Golden cache with empty native pages substi
 preserved the 276 protected PASS IDs, with 35 missing and zero wrong or fabricated.
 This is a cache-only diagnostic. Full PDF timings, independent accuracy, automatic
 page discovery, sector transfer and improvement on the held-out set remain unverified.
+
+## Results 2026-12-12 (Claude HL, measured)
+
+Pre-registered held-out query set: 10 non-Golden issuers × 4 fields = 40 cells.
+
+- **Page location (stage 2 prerequisite):** title OCR of the first 40 pages (110 dpi, top 35%, Tesseract vie,
+  ~35–75 s/PDF) located statement pages for 7/9 scans; PC1 and KBC not located → 8 cells excluded as
+  `STATEMENT_PAGES_NOT_LOCATED_BY_TITLE_OCR_FIRST_40_PAGES`. GMD equity not on located pages (1 cell).
+- **Labels:** 31 cells, two independent image reads by different models (no engine access) agree 31/31;
+  HL spot-check (GEX CFO) agrees. Status `DUAL_READ_AGREE`. OCR: 20 pages, 2m52s, one sequential process.
+
+| Set | Engine | Correct | Missing | Wrong | Fabricated |
+|---|---|---:|---:|---:|---:|
+| Golden v1 (dev) | baseline | 276/311 | 35 | 0 | 0 |
+| Golden v1 (dev) | generalized | 276/311 | 35 | 0 | 0 |
+| Held-out (unseen issuers) | baseline | 18/31 | 13 | 0 | 0 |
+| Held-out (unseen issuers) | generalized | 17/31 | 14 | 0 | 0 |
+
+- When the form family is recognized (DN: BWE, DGW, GEX, GMD, PDR), the existing engine reads **18/19 cells
+  correctly with 0 wrong** on issuers it never saw. All other misses come from **form-family recognition
+  returning UNKNOWN** (DIG, PVS scans; BMP text interim): 12 cells.
+- The generalized variant does **not** improve held-out accuracy (−1 cell on BWE) → not promoted.
+- Median engine time on cached pages 0.23 s/PDF; the cost is OCR (~8.6 s/page) and page location.
+
+**Conclusion / next step:** the highest-leverage generalization target is the form-family/statement
+recognizer (printed form code "B 01-DN/HN", title variants, interim forms), not line mapping. Promotion into the
+capacity-pinned engine requires a capacity corrective and must keep Golden 276/311, 0 wrong.

@@ -105,7 +105,16 @@ def validate(benchmark):
     if any(r["sha256"] in heldout for r in files):
         def queries(rows):
             return sorted((r["record_id"], r["field"], r["source"]["file_sha256"]) for r in rows)
-        if queries(benchmark["records"]) != queries(template["records"]):
+        # Every pre-registered query is either labelled or explicitly excluded with a reason;
+        # exclusions are reported as UNLABELED (never scored, never silently dropped).
+        excluded = benchmark.get("excluded_queries", [])
+        if any(not isinstance(e, dict) or not str(e.get("reason", "")).strip() for e in excluded):
+            raise ValueError("HELDOUT_EXCLUSION_REASON_REQUIRED")
+        excluded_ids = {e.get("record_id") for e in excluded}
+        expected = [q for q in queries(template["records"]) if q[0] not in excluded_ids]
+        if (queries(benchmark["records"]) != expected
+                or not excluded_ids <= {r["record_id"] for r in template["records"]}
+                or excluded_ids & {r["record_id"] for r in benchmark["records"]}):
             raise ValueError("HELDOUT_QUERY_SET_CHANGED")
 
 
