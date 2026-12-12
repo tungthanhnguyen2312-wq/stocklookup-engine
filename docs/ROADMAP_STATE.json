@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 509,
+    "revision": 510,
     "history": [
       {
         "operation": "INIT",
@@ -13962,6 +13962,17 @@
         "agent": "Claude",
         "observed_head": "88bf21f25a7ff775505fdea5d7e4da86a1b7c0d3",
         "revision": 509
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "5536ef66a24a9833126970624688de1f44fd1d0f",
+        "owner_note": "Reactivate to fix #347 integration CI: tests mocking publish_ai_handoff need validation stub; telemetry subtask; doc budget",
+        "agent": "Claude",
+        "observed_head": "22a900d2b90c6430afa76471a47e4cc1ae906206",
+        "revision": 510
       }
     ],
     "lanes": [
@@ -26248,7 +26259,7 @@
           "targeted-regressions",
           "capacity-source-transition"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "5536ef66a24a9833126970624688de1f44fd1d0f",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -26486,6 +26497,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "5536ef66a24a9833126970624688de1f44fd1d0f",
             "owner_note": "P1 pre-handoff local refresh complete; 348 targeted tests pass; capacity corrective rides integration branch."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "5536ef66a24a9833126970624688de1f44fd1d0f",
+            "owner_note": "Reactivate to fix #347 integration CI: tests mocking publish_ai_handoff need validation stub; telemetry subtask; doc budget"
           }
         ]
       },
