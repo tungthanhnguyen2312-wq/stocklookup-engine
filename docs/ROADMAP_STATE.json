@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 536,
+    "revision": 537,
     "history": [
       {
         "operation": "INIT",
@@ -14876,6 +14876,17 @@
         "agent": "Claude",
         "observed_head": "0da56089c25d8413e168f21ef8089afcbf4b4e51",
         "revision": 536
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "5d27c2a6203566da7eb39b843b494ec9b046b8e4",
+        "owner_note": "P3 held-out v2 complete: untouched 12/25 (0 fabricated), post-fix 17/25 0 wrong; Golden/v1 unchanged",
+        "agent": "Claude",
+        "observed_head": "086cbe0a12624b05948de13d55745f5bd989cc95",
+        "revision": 537
       }
     ],
     "lanes": [
@@ -27724,8 +27735,8 @@
           "golden-pass-preserved",
           "holdout-before-after"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "57d542ed6808ef49f4ca176d4b96ae7368a538f7",
+        "state": "REVIEW_READY",
+        "checkpoint": "5d27c2a6203566da7eb39b843b494ec9b046b8e4",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -27772,6 +27783,14 @@
             "to": "ACTIVE",
             "checkpoint": "57d542ed6808ef49f4ca176d4b96ae7368a538f7",
             "owner_note": "Owner 13/12 directive: continue P3 held-out v2 validation inside existing P3 job"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "5d27c2a6203566da7eb39b843b494ec9b046b8e4",
+            "owner_note": "P3 held-out v2 complete: untouched 12/25 (0 fabricated), post-fix 17/25 0 wrong; Golden/v1 unchanged"
           }
         ]
       },
