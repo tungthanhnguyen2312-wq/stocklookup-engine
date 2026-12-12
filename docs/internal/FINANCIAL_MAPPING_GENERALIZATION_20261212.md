@@ -1,0 +1,86 @@
+# P3 financial mapping generalization • 2026-12-12
+
+## Design and boundary
+
+Golden v1 is the development set. The [manifest](../../tests/fixtures/financial_mapping_holdout/heldout_manifest.json)
+freezes ten other issuers and ten other PDF SHA-256 digests. Raw bytes matched all ten hashes.
+This establishes disjointness from Golden only. DN is a cohort hypothesis. The observer uses
+the recognized family, never that hypothesis. Neither TT200 applicability nor industry-wide
+generalization follows from membership.
+
+The offline wrapper calls the pinned runner once per PDF with only record IDs, fields,
+periods and source bindings. It temporarily substitutes the page reader, period adapter and
+line observer within a single sequential process. Do not run concurrent calls in one interpreter.
+Both engines use the same native reader and OCR overlay. H1 flows use year-to-date queries.
+Document and source-image hashes and page numbers must agree. Image-only caches also require
+the official materialization hash. Five legacy native-fallback Golden caches omit that hash.
+Compare the reported cache byte digests across runs. A matching source binding alone cannot
+authenticate a legacy transcription.
+
+The DN variant reuses the corporate LineSpecs for B01 equity 400, B02 net revenue 10 and
+profit after tax 60, and B03 operating cash flow 20. It checks title, form conflicts,
+period cues and page unit. Explicit method words or characteristic operating rows identify
+direct and indirect cash flow. Both use the same CFO total. Two-column OCR recovery groups
+words by vertical center, then aligns right edges to period headers. A reversed pair without
+usable geometry stays unknown. Ordinary rows and four-column interim layouts retain the
+existing positional parser. These heuristics cannot qualify arbitrary periods or layouts.
+Missing observations represent UNKNOWN. No new canonical, PIT or trading authority follows.
+
+## Page selection and labeling
+
+One-based native text from pdftotext -enc UTF-8 -layout shows BMP equity on 9, both
+income targets on 11 and CFO on 12. These are candidate pages only. PVS has a recurring
+e-office watermark over the scan. Other scan files have blank statement text even where
+cover signatures are readable. No matching statement pages were located in the baseline
+annual OCR materializations or layout proofs. The nine scan entries are unresolved.
+The [OCR list](../../tests/fixtures/financial_mapping_holdout/PAGES_TO_OCR.txt) therefore
+has zero executable rows. Never substitute presumed page offsets. Use an independently
+evidenced copy with one manifest-relative PDF path, a tab and one page number per line.
+Freeze a single plan before scoring, maximum three per PDF and 24 total. The existing
+OCR tool may route watermarked pages to native text. Record this as a gap.
+
+Keep engine output away from labelers. Independently read page images, confirm period,
+scope, form, line, unit, scale and signs, and reconcile the two readings. Complete a copy
+of labels_TEMPLATE.json with Golden verification statuses, source citations, printed
+and normalized values, base units and summary counts. Follow Golden absence rules for
+dashes and confirmed absences. An unlocated page is pending, never proof of absence.
+The template deliberately fails validation. The scorer rejects pending labels and changed
+holdout queries. Keep labels and generated reports outside the checkout.
+
+## Reproduction
+
+Run from the repository root in PowerShell. Set GOLDEN_EVIDENCE to the evidence directory
+containing sources and engine_ocr_v1, FILINGS to the manifest source root and P3_OUTPUT
+to an existing offline evaluation directory. Place the verified page list and completed
+labels there. OCR needs the existing configured Tesseract installation and PDF dependencies.
+
+```powershell
+$g = $env:GOLDEN_EVIDENCE
+$s = $env:FILINGS
+$o = $env:P3_OUTPUT
+$t = 'tools/financial_mapping_holdout_benchmark.py'
+python -m pytest -q tests/test_financial_mapping_holdout.py tests/test_statement_line_generalization.py tests/test_golden_benchmark.py tests/test_golden_benchmark_engine_observations.py tests/test_statement_line_observations.py
+python -B $t --prepare-ocr "$o/PAGES_TO_OCR.txt" --sources $s --ocr-cache "$o/cache"
+foreach ($engine in 'baseline','generalized') {
+    python -B $t --engine $engine --sources "$g/sources" --ocr-cache "$g/engine_ocr_v1" --report "$o/golden-$engine.json"
+    python -B $t --engine $engine --benchmark "$o/labels.json" --sources $s --ocr-cache "$o/cache" --report "$o/heldout-$engine.json"
+}
+```
+
+## Interpretation
+
+Report per-record transitions including every lost Golden PASS. Require more correct
+held-out fields with no increase in wrong or fabricated values and preservation of
+Golden passes. Golden PASS includes accepted absences. All-pass document counts include
+those absences too. Wrong includes source-binding failures. Review share is the fraction
+of PDFs with any non-PASS, a retrospective triage proxy. Actual AI and human shares are
+unmeasured. Layout refers to original statement text availability, including unusable native
+layers in Golden's text group. For unlisted files the cache route or presence of native
+text is a proxy. Timings include cache verification, native read and overlay, runner checks
+and observation, and comparison. Nearest-rank p95 and throughput exclude offline OCR,
+page selection, labeling and report serialization.
+
+A development replay of the retained Golden cache with empty native pages substituted
+preserved the 276 protected PASS IDs, with 35 missing and zero wrong or fabricated.
+This is a cache-only diagnostic. Full PDF timings, independent accuracy, automatic
+page discovery, sector transfer and improvement on the held-out set remain unverified.
