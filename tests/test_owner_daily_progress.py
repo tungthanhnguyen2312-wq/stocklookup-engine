@@ -250,6 +250,7 @@ def test_replay_emits_begin_and_end_for_all_existing_owner_phases(tmp_path, monk
     monkeypatch.setattr(owner_daily, "_verify_dashboard_published", lambda *a, **k: None)
     monkeypatch.setattr(owner_daily, "publish_dashboard_release", _ready_dashboard)
     monkeypatch.setattr(owner_daily, "_verify_ai_handoff_published", lambda *a, **k: None)
+    monkeypatch.setattr(owner_daily, "_validate_handoff_evidence", lambda *a, **k: {"status": "DECLARED_BRIEF_VERIFIED", "m1": False, "brief_path": None, "brief_identity": None})
     monkeypatch.setattr(owner_daily, "publish_ai_handoff", lambda *a, **k: {"remote": {"remote_sha": "ai"}})
     monkeypatch.setattr(owner_daily, "_verify_action_center_ready", lambda *a, **k: None)
     monkeypatch.setattr(owner_daily, "materialize_action_center", lambda *a, **k: {

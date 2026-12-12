@@ -48,7 +48,7 @@
     "config/architecture_dependency_policy.json": "75341e5cae99db89289b7cc0c2d91a57465424a68836f10faea88a41939f1bf8",
     "config/capability_first_eod_operation.json": "a2a6806a3bf31f730acdafdea216cfb3960d71158c63576a99d3169bc02121c9",
     "config/current_research_valuation_assumptions.json": "db25b5fe333bbd08fd6b304b1f97ea42c5c2f6f801cfaaec485d623e84471ad8",
-    "config/daily_path_launchers.json": "3d0968c60c715a50392698fd3612e7f1187642957212649b1a1dc227555f85b5",
+    "config/daily_path_launchers.json": "2a6d4d86ddbe62ca9e771b26d7b6096302d851e878f093ff232ee859cd847aea",
     "config/daily_static_inputs.json": "81fab394f88cb6e705a16e8bf2f09da821b9dd837426510786cbc1af5c293895",
     "config/daily_storage_reuse.json": "4e6da55fc9cb55b6c0d5c8ee86dd72e134bc59b06ebb617d309dfef545c8cd68",
     "config/demonstration_portfolio_risk_input.json": "d0e262b237fb0a7f7ca298d72926a9212d6d0498b763f097259cb2339a79dc7f",
@@ -1269,7 +1269,7 @@
     "tools/run_opportunity_decision_prospective_freeze.py": "f0416bac537485f01dc2fa08463ffe29c26cc55a84047f21de9e89ed1eaef21d",
     "tools/run_owner_daily.cmd": "fd62709ebd133ed950ad204ea2aef115104d3b6d65ddafba9df8cc0b3df4602a",
     "tools/run_owner_daily.ps1": "371de90a4e7853a35f8c851c59f627c6b9e6212688331df3df1c1822df02aa6c",
-    "tools/run_owner_daily.py": "619c260330161703bd0e152936384c79ce82c3c7043dac64139d9fff99f9ca7b",
+    "tools/run_owner_daily.py": "f39e2ea70ac8d25f79e07dac31c4207d7ac5d7d50d86fc11efc0126131f31605",
     "tools/run_p2_closeout_financial_panel.py": "d72a8f828f4a95a111c6bfd49ebd44669b5651256a294c966a9f33c63d191d93",
     "tools/run_p2c2_corporate_evidence_onboarding.py": "1ee8d15eca4ff404ebc5fc4741c56f04a42971e1aa497569a5bba648682c33f8",
     "tools/run_p2c_corporate_evidence_scale_out.py": "82901920dd779d156136afd4acd8353284a9d52f393a1321308356d8cb6404f3",
@@ -4379,13 +4379,13 @@
       "config/daily_path_launchers.json": "ded078695152322cf23aa8c8c215bf0aa14b5ed2b0e301256d92988b90aaf7c4"
     },
     "active_source_sha256_lf": {
-      "tools/run_owner_daily.py": "619c260330161703bd0e152936384c79ce82c3c7043dac64139d9fff99f9ca7b",
+      "tools/run_owner_daily.py": "f39e2ea70ac8d25f79e07dac31c4207d7ac5d7d50d86fc11efc0126131f31605",
       "stocklookup_core/decision/private_owner_surface.py": "2145f26bdadab6b373a7df84b1e0002d0f73f483a5d95290d7c6e22ab5f864dd",
       "stocklookup_core/decision/vowner_fundamental_trends.py": "305510b44a48281da67099206d31eb8c270cf952eff24e0fd7b9b2492aeebb88",
       "stocklookup_core/decision/vowner_research_screen.py": "270309e9ec4c9659bd98821927740e5c13730a573985986dea951ea1f80252e9",
       "stocklookup_core/decision/private_local_valuation_index.py": "ce2b772d00bfec78728fc44f31a3b19abe6bc5d4523d828f1f2cb02b2c17a2f5",
       "tools/open_private_dashboard.py": "47f0fc02b6a5c7bb884c312a04f4dd2ce14755f660b2e1dfc98ecf1a7592c608",
-      "config/daily_path_launchers.json": "3d0968c60c715a50392698fd3612e7f1187642957212649b1a1dc227555f85b5"
+      "config/daily_path_launchers.json": "2a6d4d86ddbe62ca9e771b26d7b6096302d851e878f093ff232ee859cd847aea"
     },
     "added_source_sha256_lf": {},
     "source_archive": "tests/fixtures/private_dashboard_independence_v1_sources/",
