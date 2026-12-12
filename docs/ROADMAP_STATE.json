@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 535,
+    "revision": 536,
     "history": [
       {
         "operation": "INIT",
@@ -14865,6 +14865,17 @@
         "agent": "Claude",
         "observed_head": "9adef8c79dc37244562da758302b60b24abfe419",
         "revision": 535
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "57d542ed6808ef49f4ca176d4b96ae7368a538f7",
+        "owner_note": "Owner 13/12 directive: continue P3 held-out v2 validation inside existing P3 job",
+        "agent": "Claude",
+        "observed_head": "0da56089c25d8413e168f21ef8089afcbf4b4e51",
+        "revision": 536
       }
     ],
     "lanes": [
@@ -27713,7 +27724,7 @@
           "golden-pass-preserved",
           "holdout-before-after"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "57d542ed6808ef49f4ca176d4b96ae7368a538f7",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -27753,6 +27764,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "57d542ed6808ef49f4ca176d4b96ae7368a538f7",
             "owner_note": "P3 residual fixes: held-out 25/31, Golden 276 identical"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "57d542ed6808ef49f4ca176d4b96ae7368a538f7",
+            "owner_note": "Owner 13/12 directive: continue P3 held-out v2 validation inside existing P3 job"
           }
         ]
       },
