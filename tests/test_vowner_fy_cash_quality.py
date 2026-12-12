@@ -94,6 +94,56 @@ class CashQualityTests(unittest.TestCase):
         self.assertEqual(y["metrics"]["cfo"]["reason"], "CONFLICT")
         self.assertIsNone(y["flags"]["SELF_FUNDING_GAP"]["value"])
 
+    def test_review_notes_preserve_values_and_scope(self):
+        rows = annual(2025, cfo=60, trading_securities_change=61)
+        q4 = [dict(r, period_kind="Q4", observation_id="q-" + r["observation_id"])
+              for r in annual(2025, short=33)]
+        y = evaluate(rows + q4)["years"][0]
+        self.assertEqual(y["diagnostics"], ["EXTREME_CFO_TO_TOTAL_PAT",
+                                            "SMALL_GROUP_DISTRIBUTION_VND",
+                                            "TRADING_SECURITIES_RELEASE_EXCEEDS_CFO"])
+        self.assertEqual(y["metrics"]["short"]["warning"], "Q4_BALANCE_DIFFERS")
+        self.assertNotIn("warning", y["metrics"]["cfo"])
+        self.assertEqual(y["metrics"]["total_debt"]["value"], 10)
+        self.assertEqual(y["flags"]["CFO_TO_TOTAL_PAT"]["value"], 5)
+        self.assertEqual(evaluate(annual(2025, "1 USD"))["years"][0]["diagnostics"], [])
+
+    def test_ambiguous_sign_only_blocks_dependents(self):
+        y = evaluate(annual(2025, ms36=8, reported_capex=9))["years"][0]
+        for k in ("ms36", "reported_capex"):
+            self.assertEqual(y["metrics"][k]["reason"], "UNEXPECTED_OUTFLOW_SIGN")
+        self.assertIsNone(y["metrics"][fy.PAID]["value"])
+        self.assertIsNone(y["metrics"][fy.AFTER]["value"])
+        self.assertEqual(y["flags"]["CFO_TO_TOTAL_PAT"]["value"], 1.25)
+
+    def test_local_section(self):
+        report = dict(rows=[evaluate(annual(2025))], snapshot_identity="test",
+                      does_not_prove=fy.LIMITS, schema="vowner_fy_cash_quality/1", surface="LOCAL")
+        pin = {"snapshot_identity": "test"}
+        with patch.object(fy, "build_vowner_fy_cash_quality", return_value=report) as build:
+            result = fy.build_local_fy_cash_quality_section(
+                None, session="2026-01-01", rights={}, session_pin=pin)
+            self.assertEqual(build.call_args.kwargs["session_pin"], pin)
+            self.assertEqual(str(build.call_args.kwargs["session_date"]), "2026-01-01")
+        self.assertEqual(result["schema"], "local_fy_cash_quality/1")
+        self.assertEqual(result["status"], "AVAILABLE")
+        self.assertEqual(result["snapshot_identity"], "test")
+        self.assertEqual(result["does_not_prove"], fy.LIMITS)
+        y = result["rows"][0]["years"][0]
+        self.assertEqual(y["metrics"]["average_parent_roe"]["reason"], "MISSING_INPUT")
+        self.assertEqual(y["metrics"]["cfo"]["observation_ids"], ["2025-cfo"])
+        json.dumps(result, allow_nan=False)
+
+    def test_local_section_fails_closed(self):
+        with patch.object(fy, "build_vowner_fy_cash_quality", side_effect=ValueError("private")) as build:
+            for pin in (None, {"enabled": False}, {"snapshot_identity": "test"}):
+                result = fy.build_local_fy_cash_quality_section(
+                    None, session="2026-01-01", rights={}, session_pin=pin)
+                self.assertEqual(result["status"], "UNAVAILABLE")
+                self.assertEqual(result["rows"], [])
+                self.assertNotIn("private", json.dumps(result))
+            build.assert_called_once()
+
     def test_printed_pass_scope_and_digest(self):
         row = dict(annual(2025)[3], statement_family="corporate", statement="CF",
                    consolidation="Hợp nhất", ticker="ABC")

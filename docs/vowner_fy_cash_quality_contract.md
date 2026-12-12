@@ -22,6 +22,19 @@ Q4 is diagnostic only. Count unequal available Q4 and FY balances by field
 for equity, NCI and both borrowing lines. Never compare discrete Q4 flows to FY flows.
 Ignore empty template duplicates. Conflicting numeric observations within a cell
 make the cell unavailable. Missing inputs propagate only to dependent measures.
+Available cells cite numeric observations only. Positive CF21 or CF36 has
+ambiguous direction and returns `UNEXPECTED_OUTFLOW_SIGN`. Each unequal balance
+gets its own `Q4_BALANCE_DIFFERS` warning and contributes to
+`q4_conflicts_by_field`. The audited-label FY value remains the FY basis.
+
+Annual `diagnostics` are review prompts, independent of analytical flags.
+Highlight absolute eligible CFO/total PAT above four and strictly positive group
+payments below 100 million in explicit single VND units regardless of PAT sign.
+Highlight positive CFO smaller than the signed release on consolidated FY CF13
+(printed code and trading-securities label required). This indicates sensitivity
+to the release. Missing CF13 supplies no evidence of zero movement. Never rescale,
+replace CFO or infer recurring cash from these screens. Cash after reported
+purchases is not FCFE. Consolidated distributions cannot establish DPS.
 
 ## Measures and interpretation
 
@@ -43,3 +56,28 @@ years per check, including false results. `evidence_window_years` counts contigu
 same-unit audited FYs ending at each row. Fewer than five are insufficient for
 through-cycle inference. Longer windows still require assessment. A cash shortfall
 does not establish default, distribution policy or the source of funding.
+
+## Local Dashboard handoff to #345 (prepared only)
+
+Inside `private_owner_surface.materialize_private_owner_surface`, after the
+section 3c L4 build and before the research screen, use the same LOCAL inputs.
+
+```python
+from stocklookup_core.decision.vowner_fy_cash_quality import build_local_fy_cash_quality_section
+
+fy_section = build_local_fy_cash_quality_section(
+    retained_evidence_root, session=session, session_pin=frozen_vowner_pin,
+    rights=rights, repo_root=repo_root,
+)
+```
+
+`local_fy_cash_quality/1` returns session, LOCAL surface, status and reason.
+On success it includes report metadata, snapshot identity, limits and ticker
+rows with annual metrics, flags, rule inputs, observation IDs, reasons, diagnostics
+and cycle sufficiency. Use the matching ticker and FY/unit, preserving unavailable
+cells. Require the frozen pin and matching identity. Apply L4's disclosure cutoff
+to both passes including supplemental CF lines. No active fallback or PIT claim.
+Keep import, call, private serialization and rendering inside a section-only
+exception boundary. On failure show UNAVAILABLE and omit stale data. The helper
+returns empty rows for invalid inputs, denied access, failed verification/build
+or no eligible FY. Never require this section for surface success or export it.

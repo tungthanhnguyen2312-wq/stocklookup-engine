@@ -17,6 +17,7 @@ LINES = {
     "parent_pat": ("parent_profit_after_tax", None),
     "total_pat": ("group_profit_after_tax", "60"),
     "cfo": ("operating_cash_flow", "20"),
+    "trading_securities_change": ("trading_securities_change", "13"),
     "reported_capex": ("reported_capex", "21"),
     "ms36": ("cash_dividends_paid", "36"),
     "short": ("borrowings_and_finance_leases_short", "321"),
@@ -34,8 +35,8 @@ LIMITS = {
 }
 
 
-def _printed_rows(path, digest, tracked):
-    """Restore codes discarded by L4 and add CF21 under the identical byte pin."""
+def _printed_rows(path, digest, tracked, session_date=None):
+    """Restore printed codes and supplemental CF lines under the identical byte pin."""
     sha = hashlib.sha256()
     with path.open("rb") as stream:
         for line in stream:
@@ -48,8 +49,15 @@ def _printed_rows(path, digest, tracked):
                     or row["period_kind"] not in ("FY", "Q4")):
                 continue
             ticker = row["ticker"].strip().upper()
+            if session_date is not None:
+                disclosed = l4._parse_vendor_date(row.get("vendor_disclosure_date"))
+                if disclosed and disclosed > session_date:
+                    continue
             if row["statement"] == "CF" and row["printed_ms_code"] == "21":
                 metric = "reported_capex"
+            elif (row["statement"] == "CF" and row["printed_ms_code"] == "13"
+                  and "chung khoan kinh doanh" in l4._fold(row["item"])):
+                metric = "trading_securities_change"
             else:
                 metric = tracked.get((ticker, row["observation_id"]))
             if metric:
@@ -64,13 +72,17 @@ def _cell(value=None, ids=(), reason="MISSING"):
             "reason": None if value is not None else reason}
 
 
-def _resolve(rows):
-    values = {r["value"] for r in rows if not r["is_blank"]
-              and type(r["value"]) in (int, float) and math.isfinite(r["value"])}
-    ids = [r["observation_id"] for r in rows]
+def _resolve(rows, *, outflow=False):
+    observed = [r for r in rows if not r["is_blank"]
+                and type(r["value"]) in (int, float) and math.isfinite(r["value"])]
+    values = {r["value"] for r in observed}
+    ids = [r["observation_id"] for r in observed or rows]
     if len(values) != 1:
         return _cell(None, ids, "CONFLICT" if values else "MISSING")
-    return _cell(values.pop(), ids)
+    value = values.pop()
+    if outflow and value > 0:
+        return _cell(None, ids, "UNEXPECTED_OUTFLOW_SIGN")
+    return _cell(value, ids)
 
 
 def _derive(rule, function, **inputs):
@@ -133,6 +145,21 @@ def _measure(m, prev):
     }
 
 
+def _diagnostics(metrics, flags, unit):
+    notes = []
+    ratio = flags["CFO_TO_TOTAL_PAT"]["value"]
+    if ratio is not None and abs(ratio) > 4:
+        notes.append("EXTREME_CFO_TO_TOTAL_PAT")
+    paid = metrics[PAID]["value"]
+    if unit.strip().upper() in ("1 VND", "VND") and paid is not None and 0 < paid < 100_000_000:
+        notes.append("SMALL_GROUP_DISTRIBUTION_VND")
+    cfo = metrics["cfo"]["value"]
+    change = metrics["trading_securities_change"]["value"]
+    if None not in (cfo, change) and change > cfo > 0:
+        notes.append("TRADING_SECURITIES_RELEASE_EXCEEDS_CFO")
+    return notes
+
+
 def _ticker(ticker, entity, excluded, rows):
     out = dict(ticker=ticker, entity_class=entity, years=[])
     if entity in excluded:
@@ -166,11 +193,14 @@ def _ticker(ticker, entity, excluded, rows):
         if not info:
             out["years"].append(dict(year=year, unit=unit, status="UNKNOWN_UNIT"))
             continue
-        m = {k: _resolve(groups[year, unit, "FY", k]) for k in LINES}
+        m = {k: _resolve(groups[year, unit, "FY", k], outflow=k in ("reported_capex", "ms36"))
+             for k in LINES}
         q4 = {k: _resolve(groups[year, unit, "Q4", k]) for k in BALANCES}
         conflicts = [k for k in BALANCES if None not in (q4[k]["value"], m[k]["value"])
                      and q4[k]["value"] != m[k]["value"]]
         flags = _measure(m, history.get((year - 1, unit), {}))
+        for key in conflicts:
+            m[key]["warning"] = "Q4_BALANCE_DIFFERS"
         history[year, unit] = m
         window = 1
         while (year - window, unit) in history:
@@ -178,6 +208,7 @@ def _ticker(ticker, entity, excluded, rows):
         out["years"].append(dict(
             year=year, unit=unit, currency=info[2], status="AVAILABLE",
             metrics=m, flags=flags, q4_balances=q4, q4_conflicts=conflicts,
+            diagnostics=_diagnostics(m, flags, unit),
             q4_conflict_count=len(conflicts), evidence_window_years=window,
             cycle_sufficiency="INSUFFICIENT_FOR_THROUGH_CYCLE" if window < 5 else "NOT_ASSESSED"))
     return dict(out, status="AVAILABLE" if history else "UNAVAILABLE",
@@ -188,38 +219,64 @@ def _ticker(ticker, entity, excluded, rows):
                     for key in LIMITS})
 
 
-def build_vowner_fy_cash_quality(retained_root: Path) -> dict:
-    root = l4._repo_root()
+def build_vowner_fy_cash_quality(retained_root: Path, *, repo_root=None, rights=None,
+                                session_pin=None, session_date=None) -> dict:
+    root = repo_root or l4._repo_root()
     config = l4.load_trends_config(root)
-    allowed, reason = l4._check_surface_rights(l4.load_rights(), surface="LOCAL", repo_root=root)
+    allowed, reason = l4._check_surface_rights(
+        l4.load_rights() if rights is None else rights, surface="LOCAL", repo_root=root)
     if not allowed:
         raise PermissionError(reason)
     store = l4.owner_store
-    pin = store.resolve_active_snapshot(retained_root=retained_root, repo_root=root)
+    explicit = l4._build_session_pin(session_pin) if session_pin is not None else None
+    pin = store.resolve_active_snapshot(retained_root=retained_root, repo_root=root, pin=explicit)
     if not pin:
         raise ValueError("V_OWNER_SNAPSHOT_DISABLED")
     folder = Path(pin["folder"])
     _, meta = l4.load_owner_snapshot(retained_root=retained_root, repo_root=root,
                                      snapshot_dir=folder, pin=pin)
-    if not meta:
+    if not meta or (session_pin is not None and
+                    meta["snapshot_identity"] != session_pin.get("snapshot_identity")):
         raise ValueError("V_OWNER_SNAPSHOT_VERIFICATION_FAILED")
     path = folder / "observations.jsonl"
     stream, stats = l4._stream_verified_observations(
         path, expected_rows_sha256=pin["rows_sha256"], limits=store.resolve_limits(pin),
-        session_date=None)
+        session_date=session_date)
     tracked = {(t, r["observation_id"]): r["metric"] for t, scopes in stream.items()
                for r in scopes.get("consolidated", [])}
     rows = defaultdict(list)
-    for ticker, row in _printed_rows(path, pin["rows_sha256"], tracked):
+    for ticker, row in _printed_rows(path, pin["rows_sha256"], tracked, session_date):
         rows[ticker].append(row)
     profiles = l4.load_layered_entity_profiles()
     excluded = config["entity_classes_not_applicable_corporate_working_capital"]
     results = [_ticker(t, profiles.get(t, "unknown"), excluded, rows[t])
                for t in sorted(set(stream) | set(rows))]
+    counts = {k: sum(k in y.get("q4_conflicts", ()) for r in results for y in r["years"])
+              for k in BALANCES}
     return dict(schema="vowner_fy_cash_quality/1", surface="LOCAL", authority=l4.AUTHORITY,
                 tier=l4.TIER, source_class=l4.SOURCE_CLASS,
                 attribution=l4.ATTRIBUTION, distribution_boundary=l4.DISTRIBUTION_BOUNDARY,
                 knowledge_clock=l4.KNOWLEDGE_CLOCK, snapshot_identity=meta["snapshot_identity"],
                 source_counts=stats, basis="Consolidated FY, vendor-labelled audited. Q4 diagnostic only.",
                 does_not_prove=LIMITS, rows=results,
-                q4_conflict_count=sum(y.get("q4_conflict_count", 0) for r in results for y in r["years"]))
+                q4_conflicts_by_field=counts, q4_conflict_count=sum(counts.values()))
+
+
+def build_local_fy_cash_quality_section(retained_root: Path, *, session: str, session_pin,
+                                        rights, repo_root: Path | None = None) -> dict:
+    """Session-frozen LOCAL Dashboard section. Never fall back to a live snapshot."""
+    base = dict(schema="local_fy_cash_quality/1", surface="LOCAL", session=session)
+    try:
+        date = l4._parse_iso_date(session)
+        if not date or not session_pin or session_pin.get("enabled") is False or rights is None:
+            return dict(base, status="UNAVAILABLE", reason="INVALID_SESSION_INPUT", rows=[])
+        report = build_vowner_fy_cash_quality(
+            retained_root, repo_root=repo_root, rights=rights,
+            session_pin=session_pin, session_date=date)
+        if not any(row["status"] == "AVAILABLE" for row in report["rows"]):
+            return dict(base, status="UNAVAILABLE", reason="NO_ELIGIBLE_FY", rows=[])
+        return dict(report, **base, status="AVAILABLE", reason=None)
+    except Exception as exc:
+        # Display-only boundary. Do not leak paths or source data in errors.
+        reason = "LOCAL_RIGHTS_DENIED" if isinstance(exc, PermissionError) else "FY_BUILD_FAILED"
+        return dict(base, status="UNAVAILABLE", reason=reason, rows=[])

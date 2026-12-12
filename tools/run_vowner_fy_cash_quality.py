@@ -18,9 +18,13 @@ def summary(payload):
         payload["attribution"] + " · " + payload["basis"],
         f"Q4 balance conflicts: {payload['q4_conflict_count']}. Amounts in stated units.",
         "Latest FY per unit. ? means unavailable. Two years cannot establish through-cycle sustainability.",
-        "After = CFO + signed MS21. Paid = absolute MS36 including possible NCI.",
+        "After = CFO + signed MS21, not FCFE. Paid = absolute consolidated MS36 including possible NCI, not DPS.",
+        "PAT_UP_CFO_DOWN uses parent PAT. Ratios use total PAT. Fewer than five FYs are insufficient for through-cycle inference.",
+        "Q4 differences by balance field (diagnostic only) " + ", ".join(
+            f"{k} {v}" for k, v in payload.get("q4_conflicts_by_field", {}).items()),
+        "Review notes highlight absolute ratios above 4, payments below 100 million VND and CF13 releases exceeding positive CFO.",
         "",
-        "|Ticker|FY|Years|Unit|CFO|After|Paid|CFO / total PAT|True flags or unavailable checks|",
+        "|Ticker|FY|Years|Unit|CFO|After|Paid|CFO / total PAT|True flags, unavailable checks and review notes|",
         "|---|---:|---:|---|---:|---:|---:|---:|---|",
     ]
     for row in payload["rows"]:
@@ -40,6 +44,8 @@ def summary(payload):
             fields.append("?" if ratio is None else f"{ratio:.2f}")
             flags = [("?" if f["value"] is None else "") + k for k, f in y["flags"].items()
                      if k != "CFO_TO_TOTAL_PAT" and f["value"] is not False]
+            flags.extend(y["diagnostics"])
+            flags.extend("Q4 differs " + k for k in y["q4_conflicts"])
             fields.append(", ".join(flags) or "None")
             lines.append("|" + "|".join(fields) + "|")
     return "\n".join(lines) + "\n"
