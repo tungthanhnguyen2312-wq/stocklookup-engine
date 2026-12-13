@@ -4,10 +4,10 @@ import re
 import unicodedata
 from pathlib import Path
 
-from annual_financial_ocr_materialization import parse_accounting_integer
+from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer
 from official_financial_ocr_table_evidence import row_label_supports_metric
 from official_financial_structural_table import _semantic_header_spans
-from source_faithful_numeric_glyph_normalization import (
+from stocklookup_core.financial.source_faithful_numeric_glyph_normalization import (
     DISPOSITION, cohort_decisions, normalization_decision, unicode_compatibility_folds_superscript_digits,
 )
 

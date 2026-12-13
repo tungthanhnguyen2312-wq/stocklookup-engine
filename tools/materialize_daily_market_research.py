@@ -41,8 +41,8 @@ if str(ROOT) not in sys.path:
 
 from atomic_io import atomic_write_json, validate_json_file
 from stocklookup_core.evidence import canonical_market_evidence_integration as canonical_integration_module
-from field_temporal_contract import canonical_json, stable_id
-import market_analysis_artifact as research_consumer
+from stocklookup_core.evidence.field_temporal_contract import canonical_json, stable_id
+import stocklookup_core.research.market_analysis_artifact as research_consumer
 from stocklookup_core.evidence import market_capability_taxonomy as taxonomy
 from tools import collect_market_evidence as collector_module
 

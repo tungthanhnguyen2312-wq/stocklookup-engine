@@ -52,7 +52,7 @@ from dnse_volume_composition_reconciliation import (
     CANONICAL_TRADES_LINEAGE_STATUS,
     CANONICAL_TRADES_SOURCE_COMMIT,
 )
-from market_phase2_foundation import DNSE_BOARD_SEMANTICS
+from stocklookup_core.evidence.market_phase2_foundation import DNSE_BOARD_SEMANTICS
 
 CONTRACT_VERSION = "market_price_volume_basis_authority/v1"
 SCHEMA_VERSION = "1.0.0"

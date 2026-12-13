@@ -305,7 +305,7 @@ def main(argv=None) -> int:
         if any(receipts.resolve().is_relative_to(Path(paths[role]).resolve()) for role in ("producer", "runtime", "retained", "dashboard")):
             raise ValueError("CAPTURE_RECEIPT_MUST_BE_EXTERNAL")
         receipts.mkdir(parents=True, exist_ok=True)
-        from feedback_publication_lock import publication_lock
+        from stocklookup_core.acquisition.feedback_publication_lock import publication_lock
         try:
             with publication_lock(receipts / ".scheduled-capture", blocking=False):
                 status = run(session, retained=Path(paths["retained"]), logs=logs, receipts=receipts,

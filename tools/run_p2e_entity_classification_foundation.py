@@ -42,7 +42,7 @@ from stocklookup_core.financial.evidence_backed_entity_classifier import (
     TICKER_SPECIFIC_EXTRACTION_BRANCH_COUNT,
     classify_entity,
 )
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from stocklookup_core.financial.financial_entity_applicability import evaluate_ticker, metric_applicability
 from stocklookup_core.financial.multi_period_financial_panel import compute_bounded_derived_metrics
 

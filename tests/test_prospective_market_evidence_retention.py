@@ -158,7 +158,7 @@ def test_daily_automatically_retains_exact_selected_listing_receipts(tmp_path,mo
 
 
 def test_missing_terms_and_later_calendar_correction_never_qualify_factor(tmp_path):
-    import current_official_event_context as context
+    import stocklookup_core.evidence.current_official_event_context as context
     event = {"ticker": "AAA", "event_id": "event:v1", "source_record_identity": "source:row", "ex_date": SESSION,
              "record_date": "2026-10-02", "execution_date": "2026-10-12", "event_state": "EX_DATE_TODAY",
              "official_observed_at": SESSION+"T09:00:00Z", "published_at": None}

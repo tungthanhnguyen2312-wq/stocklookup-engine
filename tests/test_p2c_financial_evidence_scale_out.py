@@ -7,7 +7,7 @@ import json
 import unittest
 from pathlib import Path
 
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from official_source_registry import ADMITTED, REFUSED, admit, load_registry
 from tools.run_p2c_corporate_evidence_scale_out import (
     ALREADY_COVERED_TICKERS,

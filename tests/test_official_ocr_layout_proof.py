@@ -2,7 +2,7 @@
 import copy
 
 from financial_statement_unit_resolution import parse_explicit_unit_declaration as PU
-from official_financial_value_evidence import parse_accounting_integer as PA
+from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer as PA
 
 from stocklookup_core.evidence import official_ocr_layout_proof as lp
 

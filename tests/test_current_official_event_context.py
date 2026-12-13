@@ -4,8 +4,8 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
-from current_official_event_context import build_artifact, replay
-from market_wide_current_corporate_intelligence import build as build_ci
+from stocklookup_core.evidence.current_official_event_context import build_artifact, replay
+from stocklookup_core.research.market_wide_current_corporate_intelligence import build as build_ci
 
 ROOT = Path(__file__).resolve().parents[1]; OPS = ROOT / "operations-review"
 PATHS = {"official_universe": OPS / "current-official-market-universe-integration-v1-20260824/current_official_market_universe_artifact.json", "hnx": OPS / "hnx-enumerable-universe-kllh-event-and-disclosure-scaleout-v1-20260824/hnx_enumerable_universe_artifact.json", "hose": OPS / "hose-public-xhr-and-periodic-series-recon-v1-20260824-reconciled/hose_public_xhr_artifact.json", "descriptive": OPS / "market-wide-current-technical-coverage-scaleout-v1-20260823/market_wide_current_descriptive_research_artifact.json", "fundamental": OPS / "market-wide-current-fundamental-research-v1-20260823/market_wide_current_fundamental_research_artifact.json"}

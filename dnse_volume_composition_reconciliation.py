@@ -33,7 +33,7 @@ from typing import Any
 
 import pandas as pd
 
-from market_phase2_foundation import DNSE_BOARD_SEMANTICS
+from stocklookup_core.evidence.market_phase2_foundation import DNSE_BOARD_SEMANTICS
 
 import vn_time
 

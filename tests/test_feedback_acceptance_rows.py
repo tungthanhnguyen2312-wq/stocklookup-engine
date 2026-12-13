@@ -5,7 +5,7 @@ import json
 import tempfile
 from pathlib import Path
 
-import first_real_session_acceptance as harness
+import tools.replay.market_data_recovery.first_real_session_acceptance as harness
 from tests.test_monday_live_readiness import DAY
 from tests.test_prospective_pit_capture import capture_session
 

@@ -14,7 +14,7 @@ from collections import Counter
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import current_corporate_intelligence_axis as axis
+import stocklookup_core.research.current_corporate_intelligence_axis as axis
 import stocklookup_core.decision.current_research_decision_input as decision_input
 import stocklookup_core.decision.integrated_investment_decision_product as product
 

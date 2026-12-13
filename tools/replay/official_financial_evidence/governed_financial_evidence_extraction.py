@@ -16,7 +16,7 @@ import re
 from typing import Any, Mapping, Sequence
 import unicodedata
 
-from annual_financial_ocr_materialization import (
+from stocklookup_core.evidence.annual_financial_ocr_materialization import (
     parse_accounting_integer,
     verified_debt_extraction,
     verified_extraction,

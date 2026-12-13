@@ -16,7 +16,7 @@ import pytest
 
 import canonical_daily_operation as cdo
 import daily_session_level2_package as level2
-import recovery_replay as rr
+from tools.replay.market_data_recovery import recovery_replay as rr
 from vn_time import VN_TZ
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -1092,13 +1092,13 @@ def test_recovery_modules_never_import_a_vnstock_provider_package():
     import subprocess
 
     code = (
-        "import sys; sys.path.insert(0, 'tools'); import recovery_replay, run_recovery_replay; "
+        "import sys; sys.path.insert(0, 'tools'); from tools.replay.market_data_recovery import recovery_replay; import run_recovery_replay; "
         "bad = sorted(m for m in sys.modules if m.split('.')[0] in ('vnstock', 'vnai', 'vn_stock_pipeline', "
         "'vnstock_worker_client', 'vnstock_worker_process')); print(','.join(bad)); sys.exit(1 if bad else 0)"
     )
     result = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
-    source = (ROOT / "recovery_replay.py").read_text(encoding="utf-8") + (ROOT / "tools" / "run_recovery_replay.py").read_text(encoding="utf-8")
+    source = (ROOT / "tools/replay/market_data_recovery/recovery_replay.py").read_text(encoding="utf-8") + (ROOT / "tools" / "run_recovery_replay.py").read_text(encoding="utf-8")
     import re
 
     imported = set(re.findall(r"^\s*(?:from|import)\s+([A-Za-z_][\w.]*)", source, flags=re.M))

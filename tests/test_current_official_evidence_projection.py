@@ -7,10 +7,10 @@ import pytest
 from tests.financial_source_fixture import bind_fixture_source, synthetic_retained_source_io
 
 import market_wide_current_fundamental_research as fundamental
-import market_wide_current_corporate_intelligence as ci
+import stocklookup_core.research.market_wide_current_corporate_intelligence as ci
 import stocklookup_core.decision.current_research_decision_packet as packet
-import current_corporate_event_context as corporate
-import current_official_event_context as official
+import stocklookup_core.research.current_corporate_event_context as corporate
+import stocklookup_core.evidence.current_official_event_context as official
 from stocklookup_core.decision.current_opportunity_prioritization import content_identity as opportunity_identity
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import _financial_input
 

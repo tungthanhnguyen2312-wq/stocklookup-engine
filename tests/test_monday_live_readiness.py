@@ -12,7 +12,7 @@ import canonical_market_bars as bars
 import dnse_foreign_flow_store as foreign
 import volume_and_flow_context_v2 as flow
 import technical_relationship_view as bridge
-import first_real_session_acceptance as harness
+import tools.replay.market_data_recovery.first_real_session_acceptance as harness
 from test_prospective_pit_capture import capture_session, calendar as receipt, DAY, TIME
 from test_canonical_market_bars import daily
 from test_technical_volume_flow_v2 import context

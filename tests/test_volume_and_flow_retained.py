@@ -28,13 +28,13 @@ def fixture(tmp_path,monkeypatch):
     rows=[daily(day,open=10,high=15,low=9,close=12,volume=100+i,retrieved_at=day+"T09:00:00Z") for i,day in enumerate(days)]
     paths={k:root/(k+".json") for k in ("exact_session_snapshot","universe_resolution","technical_recovery")}
     snapshot={"resolved_completed_session":ASOF,"requested_at":CUTOFF,"records":{"VNM":{"observations":rows}}}
-    from field_temporal_contract import stable_id
+    from stocklookup_core.evidence.field_temporal_contract import stable_id
     digest=stable_id(snapshot);snapshot.update(snapshot_identity="p3f9_exact_session_snapshot:"+digest,snapshot_sha256=digest)
     write(paths["exact_session_snapshot"],snapshot)
     universe=context.seal({"records":{"VNM":{"activity_and_session_state":"ACTIVE_LISTED_OBSERVED"}}},"test:universe")
     recovery=context.seal({"source_lineage":{"p3f9b_snapshot_identity":snapshot["snapshot_identity"]}},"test:recovery")
     write(paths["universe_resolution"],universe);write(paths["technical_recovery"],recovery)
-    import current_official_event_context as events
+    import stocklookup_core.evidence.current_official_event_context as events
     event={"records":{}};event.update(events._identity(event));write(root/"events.json",event)
     descriptive=context.seal({"records":{"VNM":{"sector_classification":{"entity_class":"FOOD","classification_authority":"test"}}}},"test:descriptive")
     write(root/"descriptive.json",descriptive)
