@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 540,
+    "revision": 541,
     "history": [
       {
         "operation": "INIT",
@@ -14920,6 +14920,42 @@
         "agent": "Claude",
         "observed_head": "5fef715bd0c9cd58be49f07c08ff184e793e7411",
         "revision": 540
+      },
+      {
+        "operation": "LANE_SCOPE_AMENDMENT",
+        "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+        "expected_revision": 540,
+        "coordinator_head": "801335cd2ad6243cad55949029067c3c0eb890fe",
+        "lane_head": "881fd8903536c75d0f736b41fa4fd612e063be7b",
+        "before": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "stocklookup_core/financial/statement_line_generalization.py",
+            "tools/financial_mapping_holdout_benchmark.py",
+            "tests/test_financial_mapping_holdout.py",
+            "tests/test_statement_line_generalization.py",
+            "tests/fixtures/financial_mapping_holdout/",
+            "docs/internal/FINANCIAL_MAPPING_GENERALIZATION_20261212.md"
+          ],
+          "shared_paths": []
+        },
+        "after": {
+          "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+          "allowed_paths": [
+            "stocklookup_core/financial/statement_line_generalization.py",
+            "tools/financial_mapping_holdout_benchmark.py",
+            "tests/test_financial_mapping_holdout.py",
+            "tests/test_statement_line_generalization.py",
+            "tests/fixtures/financial_mapping_holdout/",
+            "docs/internal/FINANCIAL_MAPPING_GENERALIZATION_20261212.md",
+            "docs/internal/TT99_FIELD_IDENTITY_20261213.md"
+          ],
+          "shared_paths": []
+        },
+        "owner_note": "add TT99 field-identity doc to P3 lane scope",
+        "agent": "Claude",
+        "observed_head": "801335cd2ad6243cad55949029067c3c0eb890fe",
+        "revision": 541
       }
     ],
     "lanes": [
@@ -27771,7 +27807,8 @@
           "tests/test_financial_mapping_holdout.py",
           "tests/test_statement_line_generalization.py",
           "tests/fixtures/financial_mapping_holdout/",
-          "docs/internal/FINANCIAL_MAPPING_GENERALIZATION_20261212.md"
+          "docs/internal/FINANCIAL_MAPPING_GENERALIZATION_20261212.md",
+          "docs/internal/TT99_FIELD_IDENTITY_20261213.md"
         ],
         "shared_paths": [],
         "lease_note": "Owner directive 2026-12-12 P3: measurable generalization of statement table/line mapping by form family and layout class, Golden Benchmark as dev set, retained non-Golden issuers as held-out set. New modules only; capacity-pinned engine files (statement_line_observations, golden runner, OCR table evidence) are imported, not modified; promotion into the engine is a later lane after proof. Codex executor under Claude Integration Owner. No merge/Production/Daily authority.",
@@ -27848,6 +27885,37 @@
             "to": "ACTIVE",
             "checkpoint": "5d27c2a6203566da7eb39b843b494ec9b046b8e4",
             "owner_note": "Owner 13/12 Sunday directive: TT99 mapping readiness inside existing P3 mapping lane"
+          },
+          {
+            "operation": "LANE_SCOPE_AMENDMENT",
+            "before": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "stocklookup_core/financial/statement_line_generalization.py",
+                "tools/financial_mapping_holdout_benchmark.py",
+                "tests/test_financial_mapping_holdout.py",
+                "tests/test_statement_line_generalization.py",
+                "tests/fixtures/financial_mapping_holdout/",
+                "docs/internal/FINANCIAL_MAPPING_GENERALIZATION_20261212.md"
+              ],
+              "shared_paths": []
+            },
+            "after": {
+              "base_sha": "b67682a9250553daee89d6269c00533e4bf748aa",
+              "allowed_paths": [
+                "stocklookup_core/financial/statement_line_generalization.py",
+                "tools/financial_mapping_holdout_benchmark.py",
+                "tests/test_financial_mapping_holdout.py",
+                "tests/test_statement_line_generalization.py",
+                "tests/fixtures/financial_mapping_holdout/",
+                "docs/internal/FINANCIAL_MAPPING_GENERALIZATION_20261212.md",
+                "docs/internal/TT99_FIELD_IDENTITY_20261213.md"
+              ],
+              "shared_paths": []
+            },
+            "coordinator_head": "801335cd2ad6243cad55949029067c3c0eb890fe",
+            "lane_head": "881fd8903536c75d0f736b41fa4fd612e063be7b",
+            "owner_note": "add TT99 field-identity doc to P3 lane scope"
           }
         ]
       },
