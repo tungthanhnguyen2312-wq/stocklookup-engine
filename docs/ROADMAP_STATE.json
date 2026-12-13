@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 546,
+    "revision": 548,
     "history": [
       {
         "operation": "INIT",
@@ -15011,6 +15011,25 @@
         "agent": "Claude",
         "observed_head": "0b0c2c19925169561fb124f776ab9c6075a8d748",
         "revision": 546
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+        "owner_note": "Owner 24h autonomous development authorization 2026-12-13 ('authority to ... admit appropriate branches ... Use native admission mechanisms'): productize private retrospective company research cards as engine LOCAL capability (new files only, base e6dbbc84, release after #349)",
+        "agent": "Claude",
+        "observed_head": "16ff10366c26984066e62ea97ea6160143eb1bbd",
+        "revision": 547
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: start company research cards lane",
+        "agent": "Claude",
+        "observed_head": "16ff10366c26984066e62ea97ea6160143eb1bbd",
+        "revision": 548
       }
     ],
     "lanes": [
@@ -28976,6 +28995,51 @@
             "to": "REVIEW_READY",
             "checkpoint": "c3173046ab29c266fc3aa78f4a5ba63203a52fdc",
             "owner_note": "README refined; North Star Owner-first; links valid"
+          }
+        ]
+      },
+      {
+        "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+        "responsible_agent": "Claude",
+        "branch": "feat/company-research-cards-20261213",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\company-research-cards-20261213",
+        "base_sha": "e6dbbc84931050ae603ee825c18dda576dc7008d",
+        "domain": "private-research-company-cards",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/decision/company_research_cards.py",
+          "stocklookup_core/decision/company_research_sector_metrics.py",
+          "tools/run_company_research_cards.py",
+          "tests/test_company_research_cards.py",
+          "tests/test_company_research_sector_metrics.py",
+          "docs/company_research_cards_contract.md"
+        ],
+        "shared_paths": [],
+        "lease_note": "Owner 24h autonomous authorization 2026-12-13: productize accepted private retrospective company cards (workstation tools/retro_cards, RETRO-CARDS 1-4) as an engine LOCAL/private research capability reusing P2/P5 (base #349 e6dbbc84). New files only; no Daily wiring, no publisher, no Production writes; Algolab account data = PRIVATE_RETROSPECTIVE_RESEARCH tier, never authority/PIT. Integrate after Monday release of #349.",
+        "dependencies": [],
+        "provides": {
+          "company_research_cards": "private-local/v1"
+        },
+        "consumes": {},
+        "required_checks": [
+          "targeted-regressions"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner 24h autonomous development authorization 2026-12-13 ('authority to ... admit appropriate branches ... Use native admission mechanisms'): productize private retrospective company research cards as engine LOCAL capability (new files only, base e6dbbc84, release after #349)",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: start company research cards lane"
           }
         ]
       }
