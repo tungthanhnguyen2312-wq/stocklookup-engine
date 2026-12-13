@@ -37,6 +37,7 @@ STANDARD_SUCCESSORS = (
     "phase2_b1b2_d1_workbench_corrective",
     "lean_daily_phase2b_corrective",
     "private_dashboard_independence_corrective",
+    "root_consolidation_v7_v8_corrective",
 )
 
 
@@ -56,6 +57,11 @@ def peel_one(receipt, name):
     prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
     for path in corrective["added_source_paths"]:
         del prior["source_sha256"][path]
+    if positions := corrective.get("removed_source_positions"):
+        items = list(prior["source_sha256"].items())
+        for path, index in sorted(positions.items(), key=lambda item: item[1]):
+            items.insert(index, (path, corrective["removed_source_sha256_lf"][path]))
+        prior["source_sha256"] = dict(items)
     if hashlib.sha256(receipt_bytes(prior)).hexdigest() != corrective["predecessor_receipt_sha256_lf"]:
         raise AssertionError(f"CAPACITY_SUCCESSOR_PEEL_MISMATCH:{name}")
     return prior

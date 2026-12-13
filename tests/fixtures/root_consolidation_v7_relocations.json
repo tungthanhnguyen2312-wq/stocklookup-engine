@@ -1,0 +1,8 @@
+{
+  "base": "b67682a9250553daee89d6269c00533e4bf748aa",
+  "relocations": {
+    "session_registry_gap_reconciliation.py": "tools/replay/market_data_recovery/session_registry_gap_reconciliation.py",
+    "owner_focus_core_financial_panel_coverage.py": "tools/replay/official_financial_evidence/owner_focus_core_financial_panel_coverage.py",
+    "recovery_replay.py": "tools/replay/market_data_recovery/recovery_replay.py"
+  }
+}
