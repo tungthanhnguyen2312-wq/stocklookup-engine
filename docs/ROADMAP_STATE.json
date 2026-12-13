@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 557,
+    "revision": 558,
     "history": [
       {
         "operation": "INIT",
@@ -15126,6 +15126,17 @@
         "agent": "Claude",
         "observed_head": "b9fafc4709067ac0e521fe1f2d896d4fd53f5d82",
         "revision": 557
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_CONDITIONS_20261213",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "563fe83b01a0630688ac9826bed7abbbd9237b13",
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: reopen for audit triggers (read from card JSON produced by cards lane ab061edb) + candidate conditions",
+        "agent": "Claude",
+        "observed_head": "b0f42d630cdaf34c8906b2931c1122e98c80a595",
+        "revision": 558
       }
     ],
     "lanes": [
@@ -29208,7 +29219,7 @@
         "required_checks": [
           "targeted-regressions"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "ACTIVE",
         "checkpoint": "563fe83b01a0630688ac9826bed7abbbd9237b13",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -29240,6 +29251,14 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "563fe83b01a0630688ac9826bed7abbbd9237b13",
             "owner_note": "Owner 24h autonomous authorization 2026-12-13: research conditions v1 locally complete at 563fe83b01a0630688ac9826bed7abbbd9237b13 (95 targeted tests)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_CONDITIONS_20261213",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "563fe83b01a0630688ac9826bed7abbbd9237b13",
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: reopen for audit triggers (read from card JSON produced by cards lane ab061edb) + candidate conditions"
           }
         ]
       }
