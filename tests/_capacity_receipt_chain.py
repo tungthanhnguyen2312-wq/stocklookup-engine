@@ -143,6 +143,25 @@ def install_standard_source_peel():
     transition._phase0c_feedback_publication_prior_bytes = peeled
     transition._standard_successor_live_bytes = peel_standard_source
 
+    # The earliest reader opens the old path before the standard peel can run.
+    # Start removed sources at their last pinned bytes and retain every older peel.
+    before_earnings = transition._source_bytes_before_earnings_quality
+
+    def before_earnings_with_relocations(root, relative):
+        receipt = _receipt(root / "config/owner_daily_capacity_qualification.json") or {}
+        corrective = receipt.get("root_consolidation_v7_v8_corrective", {})
+        expected = corrective.get("removed_source_sha256_lf", {}).get(relative)
+        if expected is None:
+            return before_earnings(root, relative)
+        archive = root / corrective["source_archive"] / (relative.replace("/", "__") + ".txt")
+        prior = archive.read_bytes().replace(b"\r\n", b"\n")
+        if _sha_lf(prior) != expected:
+            raise AssertionError(f"CAPACITY_RELOCATION_ARCHIVE_INVALID:{relative}")
+        live = transition._p0_handoff_capacity_prior_bytes(root, relative, prior)
+        return transition._earnings_quality_prior_bytes(root, relative, live)
+
+    transition._source_bytes_before_earnings_quality = before_earnings_with_relocations
+
 
 def standard_successor_files(root) -> set:
     """Receipt and archived prior sources a copied boundary needs for the standard peel."""
