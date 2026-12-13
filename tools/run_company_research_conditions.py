@@ -13,7 +13,7 @@ if __name__ == "__main__":
 from stocklookup_core.decision import company_research_conditions as engine
 
 ROLES = {"STRENGTHEN": "Củng cố", "WEAKEN": "Suy yếu", "RENEW_RESEARCH": "Nghiên cứu lại",
-         "INVALIDATION_CANDIDATE": "Cần kiểm tra lại giả thuyết"}
+         "POTENTIAL_INVALIDATION": "Cần kiểm tra lại giả thuyết"}
 RESULTS = {"MET": "Đạt", "NOT_MET": "Không đạt", "DATA_UNAVAILABLE": "Thiếu dữ liệu",
            "NON_COMPARABLE": "Không thể so sánh"}
 CHANGES = {"NEWLY_MET": "Mới đạt", "NO_LONGER_MET": "Không còn đạt",
@@ -33,21 +33,20 @@ def _read(path, hashes, key):
     return json.loads(raw, object_pairs_hook=_unique)
 
 
-def _load(directory, tickers, hashes):
+def _load(directory, hashes):
     if (directory / "cards").is_dir():
         directory = directory / "cards"
     if not directory.is_dir() or not any(directory.glob("*.json")):
         raise ValueError("Expected a card directory")
     cards = {}
-    for ticker in sorted(tickers):
-        path = directory / (ticker + ".json")
-        if path.is_file():
-            cards[ticker] = _read(path, hashes, ticker)
+    for path in sorted(directory.glob("*.json")):
+        if path.is_file() and path.stem.isascii() and path.stem.isalnum():
+            cards[path.stem] = _read(path, hashes, path.stem)
     return cards
 
 
 def _values(item):
-    return ", ".join(f"FY {op['fy']} = {op['value']} ({op['status']}"
+    return ", ".join(f"FY {op['fy']} {op.get('field', '')}= {op['value']} ({op['status']}"
                      + (f", {op['reason']}" if op["reason"] else "") + ")"
                      for op in item["operands"]) or "Chưa có dữ liệu"
 
@@ -55,6 +54,21 @@ def _values(item):
 def markdown(report):
     lines = ["# Theo dõi điều kiện nghiên cứu đề xuất", "", report["label"], "",
              f"Nội bộ · {report['source_tier']} · {report['vintage']}", ""]
+    audit = report["audit_triggers"]
+    lines.extend([f"## Kiểm toán và soát xét · {audit['source_tier']}", "",
+                  "Đề xuất nghiên cứu lại khi có dấu hiệu sau", ""])
+    for flag, reason in engine.AUDIT_RULES.items():
+        lines.append(f"- {flag} · {reason}")
+    lines.extend(["", "| Mã | " + " | ".join(engine.AUDIT_RULES) + " |", "|---|---|---|---|"])
+    for ticker, rows in audit["tickers"].items():
+        cells = []
+        for row in rows:
+            cell = RESULTS[row["result"]]
+            if "previous" in row:
+                cell = f"{RESULTS[row['previous']['result']]} → {cell} ({CHANGES[row['transition']]})"
+            cells.append(cell)
+        lines.append(f"| {ticker} | " + " | ".join(cells) + " |")
+    lines.extend(["", "## Điều kiện đề xuất theo mã", ""])
     for ticker, group in report["tickers"].items():
         lines.extend([f"## {ticker}", "", "| Vai trò | " + " | ".join(RESULTS.values()) + " |",
                       "|---|---:|---:|---:|---:|"])
@@ -80,11 +94,11 @@ def run(cards, conditions, out, previous=None):
     hashes = {"current": {}}
     config = _read(conditions, hashes, "conditions")
     engine.validate(config)
-    current = _load(cards, config["conditions"], hashes["current"])
+    current = _load(cards, hashes["current"])
     prior = None
     if previous is not None:
         hashes["previous"] = {}
-        prior = _load(previous, config["conditions"], hashes["previous"])
+        prior = _load(previous, hashes["previous"])
     report = engine.evaluate(config, current, prior)
     report["sha256"] = hashes
     data = json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False) + "\n"

@@ -16,10 +16,28 @@ python -I -B tools/run_company_research_conditions.py --cards <current> --condit
 Each input directory can be the card runner's output or its `cards/` child.
 Use matching card definitions and units. The caller supplies snapshot order.
 No filesystem timestamps, live data, discovery of earlier snapshots or state writes
-are used. Only configured ticker files are loaded. The runner rejects duplicate JSON
+are used. The runner loads all alphanumeric ticker JSON files and rejects duplicate JSON
 keys and requires a new output directory. It writes UTF-8 `conditions.json` with
 SHA-256 digests of the configuration and consumed files by snapshot, and Vietnamese
 `conditions.md`. Identical inputs produce identical bytes.
+
+## Audit triggers
+
+`audit_triggers.source_tier` is `VOWNER_PRIVATE_VENDOR_METADATA`. The separate
+`audit_triggers.tickers` section covers the union of current, previous and
+configured tickers. Three built-in PROPOSED RENEW_RESEARCH observations check
+exact membership in the card's `audit_flags` list using internal FLAG_IN_LIST.
+They share the snapshot transition rules below and never enter proposal counts.
+
+- LATEST_ANNUAL_QUALIFIED and LATEST_REVIEW_QUALIFIED each prompt reading the
+  basis for the qualification before relying on the reported figures.
+- EMPHASIS_OF_MATTER_RECENT prompts reading the emphasis paragraph.
+- NO_VOWNER_COVERAGE overrides every flag and yields DATA_UNAVAILABLE for all
+  three checks. Missing or malformed lists and conflicting evidence tiers also
+  yield DATA_UNAVAILABLE. An empty list yields three NOT_MET observations.
+
+The list describes a snapshot, so its operand has no assigned FY. Vendor metadata
+cannot establish the basis for an opinion or any legal conclusion.
 
 ## Editing the [example](company_research_conditions.example.json)
 
@@ -28,13 +46,13 @@ and `conditions` mapping uppercase alphanumeric tickers to nonempty lists.
 Each entry requires a ticker-local unique string `id`, matching `ticker`,
 `role`, `metric_path`, `test`, nonempty text `rationale_vi` and `evidence_needed`,
 and `status` equal to `PROPOSED`. Roles are STRENGTHEN, WEAKEN, RENEW_RESEARCH
-or INVALIDATION_CANDIDATE. Extra fields, numeric thresholds, expressions,
-cross-metric comparisons and nested persistence are rejected.
+or POTENTIAL_INVALIDATION. Extra fields, numeric thresholds, arbitrary expressions,
+user-defined cross-metric comparisons and nested persistence are rejected.
 
 Use `years.<FY>.core.cfo` for the latest fiscal year in each snapshot. Replace
 `<FY>` with a four-digit year for an explicit anchor. The three supported annual
-blocks are `core`, `metrics` and `sector`. Paths identify a metric cell including
-its status, never a raw input or a value alone. A `summary` cell such as
+blocks for general tests are `core`, `metrics` and `sector`. These paths identify
+a metric cell including its status. A `summary` cell such as
 `summary.cfo_to_pat` supports a single sign or flag test. Summary operands retain
 matched years, CAGR endpoints or years contributing to median parent ROE.
 A null path always means DATA_UNAVAILABLE. Its test is inert until the proposal
@@ -47,6 +65,21 @@ has a supported metric. NPL, CAR and notes-only questions stay explicit.
 | INCREASES_YOY / DECREASES_YOY | Strict rise / fall from the immediately preceding FY |
 | `{"kind":"INCREASES_YOY","expected":false}` | Direction test with boolean expectation. Either direction accepts this form. Flat debt satisfies HPG's non-increase condition. |
 | `{"kind":"CONSECUTIVE_FY","n":2,"inner":"FLAG_TRUE"}` | Every annual test through the anchor must hold. Integer n ranges from 1 to 3. A direction test uses n+1 observations. |
+
+Four fixed tests accept only their example paths and cannot be nested.
+
+- NEGATIVE_CFO_POSITIVE_PAT checks negative core CFO and positive core total PAT
+  in the same latest FY. Both signs must hold.
+- INVENTORY_OUTGROWS_SALES compares percentage growth of `inputs.inventory`
+  and `core.sales` over adjacent years by cross multiplication. Nonpositive
+  bases give NON_COMPARABLE. CIP_INCREASES_YOY checks a strict increase in
+  `inputs.cip`. These two raw balances lack cell statuses and are retained as
+  RAW_CARD_INPUT proxies for these checks only. A suspect year blocks comparison.
+- TWO_QUALIFIED_ANNUALS checks unique annual `Năm/YYYY` entries in
+  `audit_evidence.entries` for the latest card FY and its predecessor.
+  Both must be QUALIFIED_EXCEPT_FOR. UNMODIFIED breaks persistence. Missing,
+  ambiguous or unknown annual evidence yields DATA_UNAVAILABLE. A conflicting
+  latest annual flag yields NON_COMPARABLE. Interim reviews never count.
 
 HPG's two strengthening conditions are independent. SSI's loan ratio includes
 other loans and remains a PROXY. EVF uses a decline in allowance to gross loans
