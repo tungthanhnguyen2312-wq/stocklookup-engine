@@ -170,12 +170,14 @@ class Observer:
         self.positioned = positioned
         self.period = period
         self.native_words = {}
+        self.diagnostics = {}
 
     def __getattr__(self, name):
         return getattr(generalized.base, name)
 
     def observe_statement_field(self, pages, **kwargs):
         return generalized.observe_statement_field(pages, positioned=self.positioned,
+                                                    diagnostics=self.diagnostics.setdefault(self.period, {}),
                                                    period=self.period, native_words=self.native_words, **kwargs)
 
 
@@ -262,6 +264,8 @@ def score(benchmark_path, sources, cache, engine, manifest_path=DEFAULT_MANIFEST
                          observed=len(result["observations"]), counts={k: counts[k] for k in totals},
                          page_status=page_status, verdicts=cmp["verdicts"],
                          needs_review=bool(page_status) or not cmp["all_pass"]))
+        if engine == "generalized":
+            docs[-1]["diagnostics_by_period"] = observer.diagnostics
     times = sorted(d["seconds"] for d in docs)
     complete = sum(not d["needs_review"] for d in docs)
     return dict(engine=engine, benchmark_sha256=sha, baseline_identity=runner.engine_source_identity(),

@@ -162,3 +162,17 @@ Generic fixes: combined liabilities+equity total never accepted as equity; OCR-t
 additional path; wrapped income captions joined only with printed code; bank CFO "sử dụng vào" caption with printed sign;
 garbled native text routed to OCR-required; insurance family recognized and abstained. One narrow OCR normalization
 ("trieu deng" column header) is proven on one document only.
+
+## TT99 readiness (13/12/2026)
+
+Accounting-basis recognition: corporate (DN) statements are classified TT200 or TT99 from printed title ("Báo cáo tình hình
+tài chính"), circular references (99/2025, 43/2026) and fiscal start; TCTD/CTCK are NOT_APPLICABLE (not the enterprise
+regime); unknown or conflicting evidence stays UNKNOWN and changes no extraction. Golden: all five Q3/2026 corporates TT99,
+all FY2025 corporates TT200 (POW supplementary file UNKNOWN). Line codes are unchanged: the available MOF training extract
+(data-landing/official-reference-tt99-20261213, mirror of MOF material) does not prove any code change for the extracted
+fields, so all nine mappings stay UNVERIFIED (docs/internal/TT99_FIELD_IDENTITY_20261213.md). All 12 non-form misses on
+Golden Q3/2026 trace to OCR/layout or note-only parent equity, not to TT99. Regression: Golden 276/311, v1 25/31, v2 17/25,
+per-cell identical.
+
+Remaining gap: the official Appendix IV templates (B01/B02/B03-DN under TT99) are needed to verify parent-equity and NCI
+codes before FY2026 annual statements (Q1/2027). No mapping was manufactured.

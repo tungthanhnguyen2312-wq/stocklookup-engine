@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
+from datetime import date
 
 from . import statement_line_observations as base
 
@@ -105,6 +106,56 @@ def recognize_form_family(page_texts):
     if sector_heading and base.FORM_CORPORATE in families:
         return None
     return families.pop() if len(families) == 1 else None
+
+
+_CIRCULAR = re.compile(r"(?<![\w/])(?:tt\s*)?(99\s*/\s*2025|43\s*/\s*2026|20[02]\s*/\s*2014)\b")
+_FISCAL_START = re.compile(
+    r"\b(?:nam tai chinh|nien do ke toan) (?:bat dau (?:tu )?|tu )(?:ngay )?"
+    r"(\d{1,2})(?:[./-]| thang )(\d{1,2})(?:[./-]| nam )(\d{4})\b"
+)
+
+
+def accounting_basis(page_texts, *, family, period="", fiscal_start: date | str | None = None):
+    """Resolve a DN reporting regime independently of family and line identity."""
+    if family != base.FORM_CORPORATE:
+        return "NOT_APPLICABLE" if family in (base.FORM_SECURITIES, base.FORM_CREDIT_INSTITUTION,
+                                               UNSUPPORTED_INSURANCE) else "UNKNOWN"
+    if isinstance(fiscal_start, str):
+        try:
+            fiscal_start = date.fromisoformat(fiscal_start)
+        except ValueError:
+            return "UNKNOWN"
+    votes = set()
+    starts = set() if fiscal_start is None else {fiscal_start}
+    for text in page_texts:
+        head = base.fold(" ".join(text.splitlines()[:20]))
+        # Notes can describe both regimes during transition. Only use form headers.
+        if re.search(r"\b(?:b\s*[0o]\s*9[a-z]?\b|thuyet minh bao cao tai chinh|muc luc)\b", head):
+            continue
+        if "bao cao tinh hinh tai chinh" in head:
+            votes.add("TT99")
+        if "bang can doi ke toan" in head:
+            votes.add("TT200")
+        if (_forms(head) or _titles(head) or _CIRCULAR.match(head)
+                or re.match(r"\W*(?:(?:ban hanh|kem) theo )?thong tu\b", head)):
+            for ref in _CIRCULAR.findall(head):
+                votes.add("TT200" if ref.endswith("2014") else "TT99")
+        for day, month, year in _FISCAL_START.findall(head):
+            try:
+                starts.add(date(int(year), int(month), int(day)))
+            except ValueError:
+                return "UNKNOWN"
+    if len(starts) > 1:
+        return "CONFLICT"
+    if starts:
+        votes.add("TT99" if starts.pop() >= date(2026, 1, 1) else "TT200")
+    # An end before transition bounds the start. A 2026 end alone cannot.
+    match = re.fullmatch(r"(?:FY|(?:Q[1-4]|H1|9M)/)(20\d{2})", period)
+    if match and 2015 <= int(match[1]) < 2026:
+        votes.add("TT200")
+    if len(votes) > 1:
+        return "CONFLICT"
+    return votes.pop() if votes else "UNKNOWN"
 
 
 def cash_flow_method(text):
@@ -381,7 +432,14 @@ def _bank_cfo(pages, spec, period_kind, statement_pages):
 
 
 def observe_statement_field(pages, *, field_name, period_kind, family, statement_pages=None,
-                            positioned=None, period="", native_words=None):
+                            positioned=None, period="", native_words=None, fiscal_start=None,
+                            diagnostics=None):
+    basis = accounting_basis(pages.values(), family=family, period=period, fiscal_start=fiscal_start)
+    if diagnostics is not None:
+        diagnostics["accounting_basis"] = basis
+    # No verified era-specific replacements. Keep the existing literal DN specs.
+    if family == base.FORM_CORPORATE and basis not in ("TT200", "TT99"):
+        return None
     query = dict(field_name=field_name, period_kind=period_kind, family=family)
     if family in (UNSUPPORTED_INSURANCE, OCR_REQUIRED):
         return None

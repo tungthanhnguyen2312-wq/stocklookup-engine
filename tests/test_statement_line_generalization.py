@@ -1,6 +1,7 @@
 import json
 import re
 import unittest
+from datetime import date
 from pathlib import Path
 
 from stocklookup_core.financial import statement_line_generalization as gen
@@ -23,6 +24,48 @@ def observe(text, positioned=None, field="net_revenue", period="FY2025", kind="A
 
 
 class GeneralizationTests(unittest.TestCase):
+    def test_dn_basis_and_literal_rows(self):
+        for year, title, basis in ((2025, "Bảng cân đối kế toán", "TT200"),
+                                   (2026, "Báo cáo tình hình tài chính", "TT99")):
+            bs = f"B01-DN {title}\n{year}\nDon vi: VND\n400 Von chu so huu 200.000 100.000"
+            self.assertEqual(gen.accounting_basis([bs], family="DN"), basis)
+            self.assertEqual(observe(bs, field="total_equity", kind="INSTANT",
+                                     period=f"FY{year}").value, "200000")
+            self.assertIsNone(observe(bs.replace("400", "440"), field="total_equity",
+                                      kind="INSTANT", period=f"FY{year}"))
+        for circular, year, basis in (("200/2014", 2025, "TT200"), ("202/2014", 2025, "TT200"),
+                                      ("99/2025", 2026, "TT99"), ("43/2026", 2026, "TT99")):
+            text = (f"{TITLE}\nThông tư số {circular}/TT—BTC\nDon vi: VND\nNam {year}\n"
+                    "10 Doanh thu thuan 300.000 200.000")
+            diag = {}
+            result = gen.observe_statement_field({1: text}, family="DN", period=f"FY{year}",
+                                                 field_name="net_revenue", period_kind="ANNUAL",
+                                                 diagnostics=diag)
+            self.assertEqual(result.value, "300000")
+            self.assertEqual(diag["accounting_basis"], basis)
+
+    def test_dn_basis_requires_consistent_evidence(self):
+        text = TITLE + "\nDon vi: VND\nNam 2026\n61 Loi nhuan cua cong ty me 200.000 100.000"
+        for marker, basis in (("", "UNKNOWN"), ("99/2025 202/2014", "CONFLICT"),
+                              ("Bảng cân đối kế toán\n43/2026", "CONFLICT")):
+            diag = {}
+            self.assertIsNone(gen.observe_statement_field(
+                {1: text + "\n" + marker}, family="DN", field_name="npat_parent",
+                period_kind="ANNUAL", period="FY2026", diagnostics=diag))
+            self.assertEqual(diag["accounting_basis"], basis)
+        self.assertEqual(gen.accounting_basis([text], family="DN", fiscal_start=date(2025, 7, 1),
+                                              period="FY2026"), "TT200")
+        self.assertEqual(gen.accounting_basis([text], family="DN", fiscal_start="2026-01-01"), "TT99")
+        self.assertEqual(gen.accounting_basis([text], family="DN", fiscal_start="2026-02-30"), "UNKNOWN")
+        self.assertEqual(gen.accounting_basis([text + "\nNăm tài chính bắt đầu từ ngày 01/01/2026"],
+                                              family="DN"), "TT99")
+        self.assertEqual(gen.accounting_basis(["B01-DN 99/2025"], family="DN",
+                                              fiscal_start=date(2025, 12, 31)), "CONFLICT")
+        pages = ["B01-DN Báo cáo tình hình tài chính", "Mẫu số B 09a — DN/HN\n200/2014/TT-BTC"]
+        self.assertEqual(gen.accounting_basis(pages, family="DN"), "TT99")
+        for family in ("TCTD", "CTCK", gen.UNSUPPORTED_INSURANCE):
+            self.assertEqual(gen.accounting_basis(pages, family=family), "NOT_APPLICABLE")
+
     def test_equity_totals_and_ocr(self):
         def read(row, family="DN", unit="Don vi: VND"):
             text = f"Bang can doi ke toan 2025\n{unit}\n{row} 200.000 100.000"
