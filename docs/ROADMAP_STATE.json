@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 561,
+    "revision": 563,
     "history": [
       {
         "operation": "INIT",
@@ -15170,6 +15170,28 @@
         "agent": "Claude",
         "observed_head": "eb36aea00263f2f6e5ee57f981f83b939bbfcdf2",
         "revision": 561
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "16a95d60c824d46c229cc862c3e1d8a02a08e20a",
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: reconciliation overlay locally complete at 16a95d60c824d46c229cc862c3e1d8a02a08e20a",
+        "agent": "Claude",
+        "observed_head": "0722fffc0ce332572bf26d2ba7940ac81a0bd584",
+        "revision": 562
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "16a95d60c824d46c229cc862c3e1d8a02a08e20a",
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: reconciliation overlay locally complete at 16a95d60c824d46c229cc862c3e1d8a02a08e20a",
+        "agent": "Claude",
+        "observed_head": "0722fffc0ce332572bf26d2ba7940ac81a0bd584",
+        "revision": 563
       }
     ],
     "lanes": [
@@ -29164,8 +29186,8 @@
         "required_checks": [
           "targeted-regressions"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "16a95d60c824d46c229cc862c3e1d8a02a08e20a",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -29228,6 +29250,22 @@
             "to": "ACTIVE",
             "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
             "owner_note": "Owner 24h autonomous authorization 2026-12-13: reopen for adjudicated-reconciliation overlay (DCM FY2025 unaudited Algolab values etc.)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "16a95d60c824d46c229cc862c3e1d8a02a08e20a",
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: reconciliation overlay locally complete at 16a95d60c824d46c229cc862c3e1d8a02a08e20a"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "16a95d60c824d46c229cc862c3e1d8a02a08e20a",
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: reconciliation overlay locally complete at 16a95d60c824d46c229cc862c3e1d8a02a08e20a"
           }
         ]
       },
