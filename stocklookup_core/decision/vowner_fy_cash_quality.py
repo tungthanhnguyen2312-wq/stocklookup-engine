@@ -33,6 +33,12 @@ LIMITS = {
     "DISTRIBUTION_EXCEEDS_CFO_AFTER_CAPEX": "Opening cash and other funding are excluded. Two years cannot establish dividend sustainability.",
     "SELF_FUNDING_GAP": "MS21 alone does not measure all investment or cash available to equity.",
 }
+# Metric limits are displayed with the flag limits but are not flags.
+METRIC_LIMITS = {
+    "AVERAGE_PARENT_ROE": ("One annual value per adjacent FY pair. V-OWNER history starts at FY2024, so most issuers have one value, "
+                           "so it cannot establish an ROE trend, a multi-year average, reinvestment returns or CAGR. "
+                           "Parent equity is MS400 minus NCI as printed."),
+}
 
 
 def _printed_rows(path, digest, tracked, session_date=None):
@@ -261,7 +267,7 @@ def build_vowner_fy_cash_quality(retained_root: Path, *, repo_root=None, rights=
                 attribution=l4.ATTRIBUTION, distribution_boundary=l4.DISTRIBUTION_BOUNDARY,
                 knowledge_clock=l4.KNOWLEDGE_CLOCK, snapshot_identity=meta["snapshot_identity"],
                 source_counts=stats, basis="Consolidated FY, vendor-labelled audited. Q4 diagnostic only.",
-                does_not_prove=LIMITS, rows=results,
+                does_not_prove=dict(LIMITS, **METRIC_LIMITS), rows=results,
                 q4_conflicts_by_field=counts, q4_conflict_count=sum(counts.values()))
 
 

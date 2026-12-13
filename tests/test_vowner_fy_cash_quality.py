@@ -41,6 +41,15 @@ class CashQualityTests(unittest.TestCase):
         self.assertEqual(y["cycle_sufficiency"], "INSUFFICIENT_FOR_THROUGH_CYCLE")
         self.assertEqual(result["flag_years_count"]["DEBT_UP_CFO_WEAK"], 1)
 
+    def test_parent_roe_matches_independent_average_equity_definition(self):
+        # FinanceToolkit get_return_on_equity (MIT, 33ec2d0b): net income / ((beginning + ending parent equity) / 2).
+        # Arithmetic parity only; Stock Lookup uses parent-attributable PAT and MS400 minus NCI.
+        result = evaluate(annual(2024) + annual(2025, parent_pat=12, total_equity=150))
+        roe = result["years"][-1]["metrics"]["average_parent_roe"]
+        pat, equity, prior = (roe["inputs"][k] for k in ("pat", "equity", "prior_equity"))
+        self.assertAlmostEqual(roe["value"], pat / ((prior + equity) / 2))
+        self.assertIn("cannot establish an ROE trend", fy.METRIC_LIMITS["AVERAGE_PARENT_ROE"])
+
     def test_missing_is_not_zero(self):
         for pat in (0, -1):
             rows = annual(2024) + annual(2025, nci=None, long=None, total_pat=pat)
@@ -118,7 +127,7 @@ class CashQualityTests(unittest.TestCase):
 
     def test_local_section(self):
         report = dict(rows=[evaluate(annual(2025))], snapshot_identity="test",
-                      does_not_prove=fy.LIMITS, schema="vowner_fy_cash_quality/1", surface="LOCAL")
+                      does_not_prove=dict(fy.LIMITS, **fy.METRIC_LIMITS), schema="vowner_fy_cash_quality/1", surface="LOCAL")
         pin = {"snapshot_identity": "test"}
         with patch.object(fy, "build_vowner_fy_cash_quality", return_value=report) as build:
             result = fy.build_local_fy_cash_quality_section(
@@ -128,7 +137,7 @@ class CashQualityTests(unittest.TestCase):
         self.assertEqual(result["schema"], "local_fy_cash_quality/1")
         self.assertEqual(result["status"], "AVAILABLE")
         self.assertEqual(result["snapshot_identity"], "test")
-        self.assertEqual(result["does_not_prove"], fy.LIMITS)
+        self.assertEqual(result["does_not_prove"], dict(fy.LIMITS, **fy.METRIC_LIMITS))
         y = result["rows"][0]["years"][0]
         self.assertEqual(y["metrics"]["average_parent_roe"]["reason"], "MISSING_INPUT")
         self.assertEqual(y["metrics"]["cfo"]["observation_ids"], ["2025-cfo"])
