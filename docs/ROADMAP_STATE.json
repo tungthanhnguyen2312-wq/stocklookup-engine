@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 560,
+    "revision": 561,
     "history": [
       {
         "operation": "INIT",
@@ -15159,6 +15159,17 @@
         "agent": "Claude",
         "observed_head": "fbe8533b3709067511af6137428d8bf28265f116",
         "revision": 560
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: reopen for adjudicated-reconciliation overlay (DCM FY2025 unaudited Algolab values etc.)",
+        "agent": "Claude",
+        "observed_head": "eb36aea00263f2f6e5ee57f981f83b939bbfcdf2",
+        "revision": 561
       }
     ],
     "lanes": [
@@ -29153,7 +29164,7 @@
         "required_checks": [
           "targeted-regressions"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "ACTIVE",
         "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -29209,6 +29220,14 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
             "owner_note": "Owner 24h autonomous authorization 2026-12-13: cards + valuation lens + audit-opinion block locally complete at ab061edbc017841a31ef047b2dcdfe33f05ae27a"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: reopen for adjudicated-reconciliation overlay (DCM FY2025 unaudited Algolab values etc.)"
           }
         ]
       },
