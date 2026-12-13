@@ -24,6 +24,59 @@ def card(rows):
     return c.build_card("ABC", "NON_FINANCE", rows)
 
 
+class AuditEvidence(unittest.TestCase):
+    clean = "Chấp nhận toàn phần"
+    emphasis = "Chấp nhận toàn phần - Có đoạn ghi thêm ý kiến"
+    qualified = "Chấp nhận từng phần - Ngoại trừ"
+
+    def observation(self, label, opinion):
+        return dict(ticker="ABC", period_label=label, audit_opinion=opinion,
+                    audit_status="Kiểm toán" if label.startswith("Năm/") else "Soát xét",
+                    auditor="A", vendor_audit_sign_date="01-01-2026", source_sha256="a"*64)
+
+    def test_classification(self):
+        for opinion, expected in [
+            (self.clean, "UNMODIFIED"), (self.emphasis, "UNMODIFIED_WITH_EMPHASIS"),
+            (self.qualified, "QUALIFIED_EXCEPT_FOR"),
+            ("Có kiểm toán nhưng thiếu ý kiến kiểm toán", "AUDITED_OPINION_MISSING"),
+            (None, "AUDITED_OPINION_MISSING"), ("other", "UNKNOWN"),
+        ]:
+            self.assertEqual(c.opinion_class("Kiểm toán", opinion), expected)
+        self.assertEqual(c.opinion_class("Chưa kiểm toán", None), "NOT_AUDITED")
+
+    def test_conflict_and_order(self):
+        first = self.observation("Năm/2025", self.clean)
+        second = dict(first, audit_opinion=self.qualified, auditor="B", source_sha256="b"*64)
+        result = c.audit_block("ABC", [second, first, second])
+        self.assertEqual(result, c.audit_block("ABC", [first, second]))
+        entry, = result["audit_evidence"]["entries"]
+        self.assertEqual(entry["opinion_class"], "CONFLICT")
+        self.assertEqual({(v["audit_opinion"], v["auditor"]) for v in entry["observations"]},
+                         {(self.clean, "A"), (self.qualified, "B")})
+        self.assertEqual(result["audit_flags"], [])
+
+    def test_missing(self):
+        self.assertEqual(card({2025: row()})["audit_flags"], ["NO_VOWNER_COVERAGE"])
+        other = dict(self.observation("Năm/2025", self.clean), ticker="XYZ")
+        result = c.audit_block("ABC", [other, self.observation("Quý 1/2026", self.qualified)])
+        self.assertEqual(result["audit_flags"], ["NO_VOWNER_COVERAGE"])
+        self.assertIsNone(result["audit_evidence"]["latest_annual_opinion_class"])
+
+    def test_independent_windows(self):
+        rows = [self.observation("6 tháng/2026", self.qualified),
+                self.observation("Năm/2024", self.emphasis),
+                self.observation("Năm/2025", self.qualified)]
+        result = c.build_card("ABC", "NON_FINANCE", {2025: row()}, audit_rows=rows)
+        self.assertEqual(result["audit_flags"], ["LATEST_ANNUAL_QUALIFIED", "LATEST_REVIEW_QUALIFIED",
+                                                 "EMPHASIS_OF_MATTER_RECENT"])
+        self.assertIn("Ý kiến kiểm toán (V-OWNER)", runner.markdown(result))
+        rows.extend([self.observation("Năm/2026", self.clean),
+                     self.observation("6 tháng/2027", self.emphasis)])
+        self.assertEqual(c.audit_block("ABC", rows)["audit_flags"], ["EMPHASIS_OF_MATTER_RECENT"])
+        rows.append(self.observation("6 tháng/2028", self.clean))
+        self.assertEqual(c.audit_block("ABC", rows)["audit_flags"], [])
+
+
 class Cards(unittest.TestCase):
     def setUp(self):
         self.card = card({1: row(), 2: row(), 3: row(sales=125, gross_profit=60)})

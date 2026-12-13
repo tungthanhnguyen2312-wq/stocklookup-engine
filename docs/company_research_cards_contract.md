@@ -14,7 +14,7 @@ Use a fresh directory below the worktree's ignored `.stocklookup/scratch`.
 Default is `company-research-cards` there. The runner takes only authenticated
 account statement JSON named TICKER_{income,balance,cash}_{annual,quarter}.
 It verifies envelope, symbol, statement and frequency and records SHA-256 by
-filename. No document, network, runtime or database reads. The accepted extract
+filename. No network or database reads. The accepted extract
 uses billion VND and VND per share. Do not apply to another scale or vintage
 without requalifying the mappings, period evidence and exceptions.
 
@@ -31,6 +31,40 @@ on qualified inputs. PROXY states the approximation. UNAVAILABLE means missing
 or withheld, NOT_APPLICABLE marks template exclusions, NON_COMPARABLE covers
 invalid bases or inconsistent structure. UNQUALIFIED is the reason for rejected
 incremental capital. P5 keeps its own PASS/FAIL/INSUFFICIENT_DATA semantics.
+
+### Ý kiến kiểm toán (V-OWNER)
+
+Optionally pass `--vowner-snapshot-root` pointing at the retained
+`operations-review/vietstock-owner-research-v1` directory. The runner verifies
+LOCAL rights, resolves the active pointer through the shared snapshot store,
+verifies metadata and hashes the streamed observations. Invalid supplied
+snapshots fail the run. Omission or no matching annual or half-year rows gives
+`NO_VOWNER_COVERAGE`. This says nothing about whether an audit took place.
+
+`audit_evidence` records the snapshot identity and source tier
+`VOWNER_PRIVATE_VENDOR_METADATA`. The vendor supplies these labels. They do
+not establish the contents of an auditor's report, the grounds for an opinion
+or when investors knew it. Entries group exact `Năm/YYYY` and `6 tháng/YYYY`
+labels newest first. Each distinct observation keeps status, opinion, auditor,
+vendor sign date and source hashes. Different opinions in one period yield
+`CONFLICT` and retain all variants. Auditor differences alone do not conflict.
+
+| Vendor opinion | Class |
+|---|---|
+| Chấp nhận toàn phần | UNMODIFIED |
+| Chấp nhận toàn phần - Có đoạn ghi thêm ý kiến | UNMODIFIED_WITH_EMPHASIS |
+| Chấp nhận từng phần - Ngoại trừ | QUALIFIED_EXCEPT_FOR |
+| Có kiểm toán nhưng thiếu ý kiến kiểm toán or null under Kiểm toán or Soát xét | AUDITED_OPINION_MISSING |
+| Null under Chưa kiểm toán | NOT_AUDITED |
+| Unrecognised | UNKNOWN |
+
+`audit_flags` uses period classes, including conflicts in the window without
+selecting a preferred observation. The newest observed year in each series
+independently determines `LATEST_ANNUAL_QUALIFIED` and `LATEST_REVIEW_QUALIFIED`.
+`EMPHASIS_OF_MATTER_RECENT` covers the latest two annual periods and latest
+half-year. No sign-date ordering or fallback to an older clean opinion.
+`profile.csv` includes pipe-separated flags and `latest_annual_opinion_class`
+(blank without an annual entry). Flags have no effect on valuation or peers.
 
 ## Periods and quality
 

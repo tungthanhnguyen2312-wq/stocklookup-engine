@@ -3,6 +3,7 @@ from collections import defaultdict
 from decimal import Decimal as D
 from itertools import product
 from statistics import median
+import re
 
 from stocklookup_core.valuation import common_shareholder_book_comparison as book
 
@@ -415,8 +416,63 @@ def aggregate(rows):
     return result
 
 
+AUDIT_CLASSES = {
+    "Chấp nhận toàn phần": "UNMODIFIED",
+    "Chấp nhận toàn phần - Có đoạn ghi thêm ý kiến": "UNMODIFIED_WITH_EMPHASIS",
+    "Chấp nhận từng phần - Ngoại trừ": "QUALIFIED_EXCEPT_FOR",
+    "Có kiểm toán nhưng thiếu ý kiến kiểm toán": "AUDITED_OPINION_MISSING",
+}
+
+
+def opinion_class(status, opinion):
+    if opinion is None:
+        if status == "Chưa kiểm toán":
+            return "NOT_AUDITED"
+        if status in ("Kiểm toán", "Soát xét"):
+            return "AUDITED_OPINION_MISSING"
+    return AUDIT_CLASSES.get(opinion, "UNKNOWN")
+
+
+def audit_block(ticker, observations=()):
+    """Keep distinct vendor tuples together so conflicting disclosures remain attributable."""
+    groups = defaultdict(lambda: defaultdict(set))
+    for row in observations:
+        label = row["period_label"]
+        if row["ticker"] != ticker or not re.fullmatch(r"(Năm|6 tháng)/[0-9]{4}", label):
+            continue
+        key = (row["audit_status"], row["audit_opinion"], row["auditor"], row["vendor_audit_sign_date"])
+        groups[label][key].add(row["source_sha256"])
+
+    entries = []
+    for label in sorted(groups, key=lambda s: (s[-4:], s), reverse=True):
+        variants = []
+        for key, hashes in sorted(groups[label].items(), key=lambda item: repr(item[0])):
+            status, opinion, auditor, signed = key
+            variants.append(dict(audit_status=status, audit_opinion=opinion, auditor=auditor,
+                                 vendor_audit_sign_date=signed, source_sha256=sorted(hashes),
+                                 opinion_class=opinion_class(status, opinion)))
+        opinions = {(v["audit_opinion"], v["opinion_class"]) for v in variants}
+        classification = variants[0]["opinion_class"] if len(opinions) == 1 else "CONFLICT"
+        entries.append(dict(period_label=label, opinion_class=classification, observations=variants))
+
+    annual = [e["opinion_class"] for e in entries if e["period_label"].startswith("Năm/")]
+    review = [e["opinion_class"] for e in entries if e["period_label"].startswith("6 tháng/")]
+    flags = []
+    if annual and annual[0] == "QUALIFIED_EXCEPT_FOR":
+        flags.append("LATEST_ANNUAL_QUALIFIED")
+    if review and review[0] == "QUALIFIED_EXCEPT_FOR":
+        flags.append("LATEST_REVIEW_QUALIFIED")
+    if "UNMODIFIED_WITH_EMPHASIS" in annual[:2] + review[:1]:
+        flags.append("EMPHASIS_OF_MATTER_RECENT")
+    if not entries:
+        flags.append("NO_VOWNER_COVERAGE")
+    return dict(audit_evidence=dict(source_tier="VOWNER_PRIVATE_VENDOR_METADATA", entries=entries,
+                                    latest_annual_opinion_class=annual[0] if annual else None),
+                audit_flags=flags)
+
+
 def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None,
-               index_row=None, assumptions=None, session=None):
+               index_row=None, assumptions=None, session=None, audit_rows=()):
     """Accept normalized, complete FY rows keyed by integer year. Never mutate caller data."""
     if form not in FINANCIAL | {"NON_FINANCE"}:
         raise ValueError(form)
@@ -487,15 +543,16 @@ def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None,
                 sector_assignment="SCREENER_MASTER_PROJECTION_SNAPSHOT" if re else form,
                 cash_context="RE_CYCLE_CONTEXT" if re else "NOT_APPLICABLE" if finance else "INDUSTRIAL",
                 labels=labels or {}, years=years, summary=summary, start_years=sensitivity(rows))
+    card.update(audit_block(ticker, audit_rows))
     card["valuation"] = valuation_lens(card, index_row, assumptions, session)
     return card
 
 
-def from_statements(ticker, files, *, index_row=None, assumptions=None, session=None):
+def from_statements(ticker, files, *, index_row=None, assumptions=None, session=None, audit_rows=()):
     form, = {d["form"] for _, d in files}
     rows, notes, labels, q = history(ticker, form, files)
     return build_card(ticker, form, rows, quarters=q, notes=notes, labels=labels,
-                      index_row=index_row, assumptions=assumptions, session=session)
+                      index_row=index_row, assumptions=assumptions, session=session, audit_rows=audit_rows)
 
 
 # Frozen sectors in the accepted retrospective profile. Template governs financials.
