@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 555,
+    "revision": 557,
     "history": [
       {
         "operation": "INIT",
@@ -15104,6 +15104,28 @@
         "agent": "Claude",
         "observed_head": "844dcb7550670e12943d0b416b257690a97e8348",
         "revision": 555
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: cards + valuation lens + audit-opinion block locally complete at ab061edbc017841a31ef047b2dcdfe33f05ae27a",
+        "agent": "Claude",
+        "observed_head": "b9fafc4709067ac0e521fe1f2d896d4fd53f5d82",
+        "revision": 556
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: cards + valuation lens + audit-opinion block locally complete at ab061edbc017841a31ef047b2dcdfe33f05ae27a",
+        "agent": "Claude",
+        "observed_head": "b9fafc4709067ac0e521fe1f2d896d4fd53f5d82",
+        "revision": 557
       }
     ],
     "lanes": [
@@ -29098,8 +29120,8 @@
         "required_checks": [
           "targeted-regressions"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "8c72e810af4604f50966877bae2db34e4a434e4b",
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -29138,6 +29160,22 @@
             "to": "ACTIVE",
             "checkpoint": "8c72e810af4604f50966877bae2db34e4a434e4b",
             "owner_note": "Owner 24h autonomous authorization 2026-12-13: reopen cards lane for V-OWNER audit-opinion evidence block (DGC qualified FY2025 found by research)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: cards + valuation lens + audit-opinion block locally complete at ab061edbc017841a31ef047b2dcdfe33f05ae27a"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "ab061edbc017841a31ef047b2dcdfe33f05ae27a",
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: cards + valuation lens + audit-opinion block locally complete at ab061edbc017841a31ef047b2dcdfe33f05ae27a"
           }
         ]
       },
