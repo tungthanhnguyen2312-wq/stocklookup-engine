@@ -23,6 +23,36 @@ Source is a mirror of MOF training material, with PDF page numbers from
 The local `mof-tt99-training.pdf` matches the supplied SHA-256
 `f47a118807c3f90ca1ee7c7c7600a5355e7ac1207acfdf0cffa4f04413f89180`.
 
+## Official Gazette evidence (added 13 December 2026)
+
+TT99/2025/TT-BTC (27-10-2025) is published in Công báo issues 1563+1564 to
+1581+1582, all dated 16-11-2025 (https://congbao.chinhphu.vn/cong-bao/cong-bao-so-1563-1564-ngay-16-11-2025-46526.htm
+… https://congbao.chinhphu.vn/cong-bao/cong-bao-so-1581-1582-ngay-16-11-2025-46538.htm).
+Two issues were retrieved from the Government CDN, privately, under
+`data-landing/official-reference-tt99-20261213/gazette-157x/158x`:
+1579+1580 SHA-256 `ccb14f542340a62083e6600aa249ef26e0c765f426eefac3a0285a5b7d24eac2`,
+1581+1582 SHA-256 `166ec2ba585071449e77c32232feeb4aa22681bef8881bd57a7bcd528a70dd4a`.
+These are the TT99 preparation guidance for the **separate** DN forms. Pages are PDF pages.
+
+| Form | Field | TT99 code as printed | Evidence |
+|---|---|---|---|
+| B01-DN | Total equity | 400 = 411 + … + 420 | 1579+1580 p. 83 |
+| B01-DN | Undistributed PAT | **420** (TT200 used 421) | 1579+1580 p. 85 |
+| B01-DN | Total resources | 440 = 300 + 400 | 1579+1580 p. 87 |
+| B02-DN | Profit after tax | 60 = 50 − (51 + 52) | 1579+1580 p. 95 |
+| B02-DN | Basic / diluted EPS | 70 / 71 | 1581+1582 pp. 3–4 |
+| B03-DN | Net cash from operations | 20 (indirect and direct) | 1581+1582 pp. 15, 25 |
+| B03-DN | Purchases of fixed and long-term assets | 21 | 1581+1582 p. 25 |
+| B03-DN | Dividends and profit paid to owners | 36 | 1581+1582 p. 33 |
+
+So total equity 400, PAT 60, EPS 70/71 and cash-flow 20/21/36 keep their TT200
+codes. The equity sub-lines are renumbered (411–420). The separate forms have **no NCI
+line and no parent/NCI PAT split**: codes 61/62 and the NCI row (429 under TT200/202)
+belong to consolidated statements, which this guidance does not define. Parent equity,
+NCI and parent PAT therefore stay UNVERIFIED for TT99-era consolidated filings
+until the consolidated template guidance is located. Net revenue (10) was not
+checked here. The extracted text loses some diacritics. Codes and formulas are legible.
+
 ## Mapping boundary
 
 The generalized observer reports the DN era separately from the printed family.
