@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 538,
+    "revision": 539,
     "history": [
       {
         "operation": "INIT",
@@ -14898,6 +14898,17 @@
         "agent": "Claude",
         "observed_head": "a4d8b96beed1089152f303115be277b04deaedb8",
         "revision": 538
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "0b373d7338a4b4f3e0871e30c836e3805d34d43d",
+        "owner_note": "Owner 13/12: parent ROE limitation + FinanceToolkit arithmetic parity in existing P2 module",
+        "agent": "Claude",
+        "observed_head": "593a0473f6bbd9fd43b8d8e2ed6cb5f56f19c696",
+        "revision": 539
       }
     ],
     "lanes": [
@@ -27533,7 +27544,7 @@
           "targeted-regressions",
           "corpus-replay-102"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "0b373d7338a4b4f3e0871e30c836e3805d34d43d",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -27716,6 +27727,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "0b373d7338a4b4f3e0871e30c836e3805d34d43d",
             "owner_note": "P5-B ledger; 47 tests"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "0b373d7338a4b4f3e0871e30c836e3805d34d43d",
+            "owner_note": "Owner 13/12: parent ROE limitation + FinanceToolkit arithmetic parity in existing P2 module"
           }
         ]
       },
