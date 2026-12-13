@@ -25,8 +25,10 @@ LINES = {
     "total_equity": ("total_equity", "400"),
     "nci": ("noncontrolling_equity", None),
 }
+PARENT_PAT_LIMIT = ("Equality with total PAT under material NCI indicates a probable vendor cell defect; "
+                    "the year is withheld, not corrected.")
 LIMITS = {
-    "PAT_UP_CFO_DOWN": "Divergence does not establish earnings manipulation.",
+    "PAT_UP_CFO_DOWN": "Divergence does not establish earnings manipulation. " + PARENT_PAT_LIMIT,
     "CFO_TO_TOTAL_PAT": "A ratio below one does not establish default.",
     "DEBT_UP_CFO_WEAK": "Relative growth does not establish distress or use of proceeds.",
     "DISTRIBUTION_EXCEEDS_CFO": "Group cash paid may include NCI and cannot establish DPS.",
@@ -37,7 +39,7 @@ LIMITS = {
 METRIC_LIMITS = {
     "AVERAGE_PARENT_ROE": ("One annual value per adjacent FY pair. V-OWNER history starts at FY2024, so most issuers have one value, "
                            "so it cannot establish an ROE trend, a multi-year average, reinvestment returns or CAGR. "
-                           "Parent equity is MS400 minus NCI as printed."),
+                           "Parent equity is MS400 minus NCI as printed. " + PARENT_PAT_LIMIT),
 }
 
 
@@ -94,6 +96,8 @@ def _resolve(rows, *, outflow=False):
 def _derive(rule, function, **inputs):
     values = {k: v["value"] for k, v in inputs.items()}
     ids = [oid for v in inputs.values() for oid in v["observation_ids"]]
+    if any(v.get("reason") == "SUSPECT_PARENT_PAT" for v in inputs.values()):
+        return dict(_cell(None, ids, "SUSPECT_PARENT_PAT"), rule=rule, inputs=values)
     missing = None in values.values()
     value = None if missing else function(**values)
     # A rejected outflow sign stays visible downstream instead of collapsing into MISSING_INPUT.
@@ -156,6 +160,8 @@ def _measure(m, prev):
 
 def _diagnostics(metrics, flags, unit):
     notes = []
+    if metrics["parent_pat"]["reason"] == "SUSPECT_PARENT_PAT":
+        notes.append("PARENT_PAT_IDENTICAL_TO_TOTAL_WITH_MATERIAL_NCI")
     ratio = flags["CFO_TO_TOTAL_PAT"]["value"]
     if ratio is not None and abs(ratio) > 4:
         notes.append("EXTREME_CFO_TO_TOTAL_PAT")
@@ -207,6 +213,11 @@ def _ticker(ticker, entity, excluded, rows):
         q4 = {k: _resolve(groups[year, unit, "Q4", k]) for k in BALANCES}
         conflicts = [k for k in BALANCES if None not in (q4[k]["value"], m[k]["value"])
                      and q4[k]["value"] != m[k]["value"]]
+        parent, total, nci, equity = (m[k]["value"] for k in ("parent_pat", "total_pat", "nci", "total_equity"))
+        if (parent is not None and parent == total and nci is not None
+                and equity is not None and equity > 0 and 20 * abs(nci) >= equity):
+            # Preserve the printed amount for lineage, but withhold its use in both FY pairs.
+            m["parent_pat"].update(status="UNAVAILABLE", reason="SUSPECT_PARENT_PAT")
         flags = _measure(m, history.get((year - 1, unit), {}))
         for key in conflicts:
             m[key]["warning"] = "Q4_BALANCE_DIFFERS"

@@ -36,6 +36,13 @@ to the release. Missing CF13 supplies no evidence of zero movement. Never rescal
 replace CFO or infer recurring cash from these screens. Cash after reported
 purchases is not FCFE. Consolidated distributions cannot establish DPS.
 
+When reported parent PAT exactly equals total PAT and absolute FY balance-sheet
+NCI is at least 5% of positive total equity, record
+`PARENT_PAT_IDENTICAL_TO_TOTAL_WITH_MATERIAL_NCI`. Keep the printed operands and
+observation IDs. Withhold the suspect parent PAT from use, marking that year's
+ROE and both adjacent `PAT_UP_CFO_DOWN` comparisons unavailable with
+`SUSPECT_PARENT_PAT`. Never estimate a replacement.
+
 ## Measures and interpretation
 
 | Measure | Definition |

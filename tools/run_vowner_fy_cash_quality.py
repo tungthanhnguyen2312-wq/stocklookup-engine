@@ -23,6 +23,8 @@ def summary(payload):
         "Q4 differences by balance field (diagnostic only) " + ", ".join(
             f"{k} {v}" for k, v in payload.get("q4_conflicts_by_field", {}).items()),
         "Review notes highlight absolute ratios above 4, payments below 100 million VND and CF13 releases exceeding positive CFO.",
+        "Nếu LNST của cổ đông công ty mẹ bằng tổng LNST và giá trị tuyệt đối của lợi ích cổ đông không kiểm soát "
+        "đạt ít nhất 5% vốn chủ sở hữu dương, dữ liệu có thể bị lỗi. Giữ nguyên số gốc và không dùng LNST công ty mẹ năm đó để tính ROE hoặc PAT_UP_CFO_DOWN.",
         "",
         "|Ticker|FY|Years|Unit|CFO|After|Paid|CFO / total PAT|True flags, unavailable checks and review notes|",
         "|---|---:|---:|---|---:|---:|---:|---:|---|",

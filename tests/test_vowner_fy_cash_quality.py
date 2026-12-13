@@ -25,7 +25,7 @@ def evaluate(rows, entity="corporate"):
 
 class CashQualityTests(unittest.TestCase):
     def test_flags_and_lineage(self):
-        result = evaluate(annual(2024) + annual(2025, parent_pat=12, cfo=7, short=5, total_equity=150))
+        result = evaluate(annual(2024) + annual(2025, parent_pat=12, cfo=7, short=5, total_equity=145, nci=5))
         y = result["years"][-1]
         self.assertEqual(y["metrics"]["average_parent_roe"]["value"], .1)
         self.assertEqual(y["metrics"][fy.AFTER]["value"], -2)
@@ -44,11 +44,40 @@ class CashQualityTests(unittest.TestCase):
     def test_parent_roe_matches_independent_average_equity_definition(self):
         # FinanceToolkit get_return_on_equity (MIT, 33ec2d0b): net income / ((beginning + ending parent equity) / 2).
         # Arithmetic parity only; Stock Lookup uses parent-attributable PAT and MS400 minus NCI.
-        result = evaluate(annual(2024) + annual(2025, parent_pat=12, total_equity=150))
+        result = evaluate(annual(2024) + annual(2025, parent_pat=12, total_pat=13, total_equity=150))
         roe = result["years"][-1]["metrics"]["average_parent_roe"]
         pat, equity, prior = (roe["inputs"][k] for k in ("pat", "equity", "prior_equity"))
         self.assertAlmostEqual(roe["value"], pat / ((prior + equity) / 2))
         self.assertIn("cannot establish an ROE trend", fy.METRIC_LIMITS["AVERAGE_PARENT_ROE"])
+
+    def test_suspect_parent_pat_withholds_both_comparisons(self):
+        for nci in (5, -6):
+            with self.subTest(nci=nci):
+                rows = annual(2024) + annual(2025, parent_pat=12, total_equity=100, nci=nci, cfo=7)
+                _, y, following = evaluate(rows + annual(2026))["years"]
+                note = "PARENT_PAT_IDENTICAL_TO_TOTAL_WITH_MATERIAL_NCI"
+                self.assertIn(note, y["diagnostics"])
+                self.assertNotIn(note, following["diagnostics"])
+                self.assertEqual(y["metrics"]["parent_pat"]["value"], 12)
+                self.assertEqual(y["flags"]["CFO_TO_TOTAL_PAT"]["value"], 7 / 12)
+                self.assertEqual(following["metrics"]["average_parent_roe"]["status"], "AVAILABLE")
+                for cell, key in ((y["metrics"]["average_parent_roe"], "pat"),
+                                  (y["flags"]["PAT_UP_CFO_DOWN"], "pat"),
+                                  (following["flags"]["PAT_UP_CFO_DOWN"], "prior_pat")):
+                    self.assertEqual(cell["status"], "UNAVAILABLE")
+                    self.assertEqual(cell["reason"], "SUSPECT_PARENT_PAT")
+                    self.assertIsNone(cell["value"])
+                    self.assertEqual(cell["inputs"][key], 12)
+                    self.assertIn("2025-parent_pat", cell["observation_ids"])
+
+    def test_parent_pat_requires_equality_and_material_nci(self):
+        for total, nci in ((12, 4.99), (13, 10)):
+            with self.subTest(total=total, nci=nci):
+                y = evaluate(annual(2024) + annual(2025, parent_pat=12, total_pat=total,
+                                                   total_equity=100, nci=nci, cfo=7))["years"][-1]
+                self.assertNotIn("PARENT_PAT_IDENTICAL_TO_TOTAL_WITH_MATERIAL_NCI", y["diagnostics"])
+                self.assertAlmostEqual(y["metrics"]["average_parent_roe"]["value"], 24 / (200 - nci))
+                self.assertIs(y["flags"]["PAT_UP_CFO_DOWN"]["value"], True)
 
     def test_missing_is_not_zero(self):
         for pat in (0, -1):
