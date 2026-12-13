@@ -43,6 +43,14 @@ observation IDs. Withhold the suspect parent PAT from use, marking that year's
 ROE and both adjacent `PAT_UP_CFO_DOWN` comparisons unavailable with
 `SUSPECT_PARENT_PAT`. Never estimate a replacement.
 
+`OFFICIAL_CONTRADICTIONS` is a closed, evidence-cited list for DXG and NVL FY2025.
+Additions require reading the audited consolidated statement. Only an exact match
+on ticker, fiscal year, field and resolved vendor value triggers the same withholding
+and `PARENT_PAT_CONTRADICTED_BY_AUDITED_STATEMENT` after any identity diagnostic.
+The cell retains the vendor value and IDs. Its `official_evidence` records the PDF
+SHA-256, page, line code and official value for display only. Never substitute that
+value. A changed vendor value bypasses this list.
+
 ## Measures and interpretation
 
 | Measure | Definition |

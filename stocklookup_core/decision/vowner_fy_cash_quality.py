@@ -12,6 +12,16 @@ from stocklookup_core.decision import vowner_fundamental_trends as l4
 PAID = "consolidated_cash_distributions_incl_possible_nci"
 AFTER = "cfo_after_reported_capex"
 BALANCES = ("total_equity", "nci", "short", "long")
+OFFICIAL_CONTRADICTIONS = (
+    dict(ticker="DXG", fiscal_year=2025, field="parent_pat",
+         vendor_value=363_941_990_827, official_value=230_881_012_655,
+         document_sha256="b4383cff611c43a7d26f6d9b6a3a72c3d0273975b8781b41f1fd43daf58d8e30",
+         pdf_page=10, line_code="61"),
+    dict(ticker="NVL", fiscal_year=2025, field="parent_pat",
+         vendor_value=1_861_407_508_211, official_value=1_743_741_158_759,
+         document_sha256="8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353",
+         pdf_page=12, line_code="61"),
+)
 # L4 metric, printed MS when present on this template.
 LINES = {
     "parent_pat": ("parent_profit_after_tax", None),
@@ -160,8 +170,6 @@ def _measure(m, prev):
 
 def _diagnostics(metrics, flags, unit):
     notes = []
-    if metrics["parent_pat"]["reason"] == "SUSPECT_PARENT_PAT":
-        notes.append("PARENT_PAT_IDENTICAL_TO_TOTAL_WITH_MATERIAL_NCI")
     ratio = flags["CFO_TO_TOTAL_PAT"]["value"]
     if ratio is not None and abs(ratio) > 4:
         notes.append("EXTREME_CFO_TO_TOTAL_PAT")
@@ -214,8 +222,19 @@ def _ticker(ticker, entity, excluded, rows):
         conflicts = [k for k in BALANCES if None not in (q4[k]["value"], m[k]["value"])
                      and q4[k]["value"] != m[k]["value"]]
         parent, total, nci, equity = (m[k]["value"] for k in ("parent_pat", "total_pat", "nci", "total_equity"))
+        pat_notes = []
         if (parent is not None and parent == total and nci is not None
                 and equity is not None and equity > 0 and 20 * abs(nci) >= equity):
+            pat_notes.append("PARENT_PAT_IDENTICAL_TO_TOTAL_WITH_MATERIAL_NCI")
+        for entry in OFFICIAL_CONTRADICTIONS:
+            if (entry["ticker"] == ticker and entry["fiscal_year"] == year
+                    and entry["field"] == "parent_pat" and entry["vendor_value"] == parent):
+                m["parent_pat"]["official_evidence"] = {
+                    k: entry[k] for k in ("document_sha256", "pdf_page", "line_code", "official_value")
+                }
+                pat_notes.append("PARENT_PAT_CONTRADICTED_BY_AUDITED_STATEMENT")
+                break
+        if pat_notes:
             # Preserve the printed amount for lineage, but withhold its use in both FY pairs.
             m["parent_pat"].update(status="UNAVAILABLE", reason="SUSPECT_PARENT_PAT")
         flags = _measure(m, history.get((year - 1, unit), {}))
@@ -228,7 +247,7 @@ def _ticker(ticker, entity, excluded, rows):
         out["years"].append(dict(
             year=year, unit=unit, currency=info[2], status="AVAILABLE",
             metrics=m, flags=flags, q4_balances=q4, q4_conflicts=conflicts,
-            diagnostics=_diagnostics(m, flags, unit),
+            diagnostics=pat_notes + _diagnostics(m, flags, unit),
             q4_conflict_count=len(conflicts), evidence_window_years=window,
             cycle_sufficiency="INSUFFICIENT_FOR_THROUGH_CYCLE" if window < 5 else "NOT_ASSESSED"))
     return dict(out, status="AVAILABLE" if history else "UNAVAILABLE",
