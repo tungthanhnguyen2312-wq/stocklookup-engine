@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 542,
+    "revision": 546,
     "history": [
       {
         "operation": "INIT",
@@ -14967,6 +14967,50 @@
         "agent": "Claude",
         "observed_head": "7e02366c2996a901a59cdf2363f68d3313e4b509",
         "revision": 542
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "7972d6ffb525c857ac70e5f0d5724afbb57b50eb",
+        "owner_note": "Owner 2026-12-13: address parent-PAT limitations via existing evidence (DXG/NVL audited contradictions)",
+        "agent": "Claude",
+        "observed_head": "0b0c2c19925169561fb124f776ab9c6075a8d748",
+        "revision": 543
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "513063015240b22550ebfcaf758172c1bc6abc21",
+        "owner_note": "Owner 2026-12-13: address parent-PAT limitations via existing evidence (DXG/NVL audited contradictions)",
+        "agent": "Claude",
+        "observed_head": "0b0c2c19925169561fb124f776ab9c6075a8d748",
+        "revision": 544
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "881fd8903536c75d0f736b41fa4fd612e063be7b",
+        "owner_note": "Owner 2026-12-13: retain TT99 Gazette evidence in P3 documentation",
+        "agent": "Claude",
+        "observed_head": "0b0c2c19925169561fb124f776ab9c6075a8d748",
+        "revision": 545
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "c06ef0a43518385cec2d50fa634f0c7ab6a8e649",
+        "owner_note": "Owner 2026-12-13: retain TT99 Gazette evidence in P3 documentation",
+        "agent": "Claude",
+        "observed_head": "0b0c2c19925169561fb124f776ab9c6075a8d748",
+        "revision": 546
       }
     ],
     "lanes": [
@@ -27603,7 +27647,7 @@
           "corpus-replay-102"
         ],
         "state": "REVIEW_READY",
-        "checkpoint": "7972d6ffb525c857ac70e5f0d5724afbb57b50eb",
+        "checkpoint": "513063015240b22550ebfcaf758172c1bc6abc21",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -27801,6 +27845,22 @@
             "to": "REVIEW_READY",
             "checkpoint": "7972d6ffb525c857ac70e5f0d5724afbb57b50eb",
             "owner_note": "parent ROE limitation + parity test"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "7972d6ffb525c857ac70e5f0d5724afbb57b50eb",
+            "owner_note": "Owner 2026-12-13: address parent-PAT limitations via existing evidence (DXG/NVL audited contradictions)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "513063015240b22550ebfcaf758172c1bc6abc21",
+            "owner_note": "Owner 2026-12-13: address parent-PAT limitations via existing evidence (DXG/NVL audited contradictions)"
           }
         ]
       },
@@ -27833,7 +27893,7 @@
           "holdout-before-after"
         ],
         "state": "REVIEW_READY",
-        "checkpoint": "881fd8903536c75d0f736b41fa4fd612e063be7b",
+        "checkpoint": "c06ef0a43518385cec2d50fa634f0c7ab6a8e649",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -27935,6 +27995,22 @@
             "to": "REVIEW_READY",
             "checkpoint": "881fd8903536c75d0f736b41fa4fd612e063be7b",
             "owner_note": "TT99 basis recognition; regressions zero"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "881fd8903536c75d0f736b41fa4fd612e063be7b",
+            "owner_note": "Owner 2026-12-13: retain TT99 Gazette evidence in P3 documentation"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "c06ef0a43518385cec2d50fa634f0c7ab6a8e649",
+            "owner_note": "Owner 2026-12-13: retain TT99 Gazette evidence in P3 documentation"
           }
         ]
       },

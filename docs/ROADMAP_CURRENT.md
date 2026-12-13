@@ -84,6 +84,13 @@ These advance by accumulating real sessions, not by implementation:
    [feedback containment](owner_daily_feedback_resource_containment_contract.md)
    contracts. Further runtime work needs measured justification; historical
    instruction attribution is unavailable.
+4. **Capacity-chain / historical source-binding simplification** (candidate, post-Monday release; Owner note 2026-12-13).
+   Evidence: the #349 rehearsal failed 25 hermetic tests only because #348 relocated pinned roots — 17 capacity
+   `source_matches`, 1 relocation-union contract, then 3 historical "before" byte readers that read relocated paths
+   from ROOT. Fixed by one more corrective (`root_consolidation_v7_v8_corrective`, 97 archived predecessor files) and a
+   SHA-verified archive fallback (cc3d0fd9). Each file move now costs a corrective + archive + chain test. Scope for a
+   bounded proposal: path-independent pins (content identity, not location), one shared historical-bytes resolver, and
+   compaction of the exact-chain tests — without weakening receipt immutability or capacity ceilings. Not started.
 
 ## LATER — blocked on evidence or an owner decision
 
