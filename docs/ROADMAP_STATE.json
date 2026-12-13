@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 563,
+    "revision": 565,
     "history": [
       {
         "operation": "INIT",
@@ -15192,6 +15192,25 @@
         "agent": "Claude",
         "observed_head": "0722fffc0ce332572bf26d2ba7940ac81a0bd584",
         "revision": 563
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "COMPANY_RESEARCH_DESK_20261213",
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: deterministic private research desk renderer",
+        "agent": "Claude",
+        "observed_head": "5a63e0377d258fce7bab02c4bdd377edc64398cf",
+        "revision": 564
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_DESK_20261213",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: start desk renderer",
+        "agent": "Claude",
+        "observed_head": "5a63e0377d258fce7bab02c4bdd377edc64398cf",
+        "revision": 565
       }
     ],
     "lanes": [
@@ -29354,6 +29373,54 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "54e421822bfe1c9d343b5af4ea6f4067b416d1fc",
             "owner_note": "Owner 24h autonomous authorization 2026-12-13: audit triggers + candidate conditions locally complete at 54e421822bfe1c9d343b5af4ea6f4067b416d1fc"
+          }
+        ]
+      },
+      {
+        "milestone_id": "COMPANY_RESEARCH_DESK_20261213",
+        "responsible_agent": "Claude",
+        "branch": "feat/company-research-desk-20261213",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\company-research-desk-20261213",
+        "base_sha": "54e421822bfe1c9d343b5af4ea6f4067b416d1fc",
+        "domain": "private-research-desk-render",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/decision/company_research_desk.py",
+          "tests/test_company_research_desk.py",
+          "tools/run_company_research_desk.py",
+          "docs/company_research_desk_contract.md"
+        ],
+        "shared_paths": [],
+        "lease_note": "Owner 24h autonomous authorization 2026-12-13: deterministic private research desk (Vietnamese markdown + JSON read model) rendered from company research card and condition snapshots; no new metrics, no ranking/score, no trading language. Stacked on COMPANY_RESEARCH_CONDITIONS_20261213 @ 54e42182.",
+        "dependencies": [
+          "COMPANY_RESEARCH_CONDITIONS_20261213"
+        ],
+        "provides": {
+          "company_research_desk": "private-local/v1"
+        },
+        "consumes": {
+          "company_research_cards": "private-local/v1",
+          "company_research_conditions": "private-local/v1"
+        },
+        "required_checks": [
+          "targeted-regressions"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner 24h autonomous authorization 2026-12-13: deterministic private research desk renderer",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_DESK_20261213",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: start desk renderer"
           }
         ]
       }
