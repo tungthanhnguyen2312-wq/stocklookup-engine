@@ -1,0 +1,240 @@
+{
+  "schema": "company_research_conditions/v1",
+  "conditions": {
+    "HPG": [
+      {
+        "id": "after_capex",
+        "ticker": "HPG",
+        "role": "STRENGTHEN",
+        "metric_path": "years.<FY>.core.cfo_after_reported_capex",
+        "test": "SIGN_POSITIVE",
+        "rationale_vi": "Dòng tiền kinh doanh còn dư sau chi đầu tư.",
+        "evidence_needed": "Báo cáo lưu chuyển tiền tệ và chi đầu tư trong năm.",
+        "status": "PROPOSED"
+      },
+      {
+        "id": "debt_not_up",
+        "ticker": "HPG",
+        "role": "STRENGTHEN",
+        "metric_path": "years.<FY>.core.total_debt",
+        "test": {
+          "kind": "INCREASES_YOY",
+          "expected": false
+        },
+        "rationale_vi": "Nợ vay không tăng so với cuối năm trước.",
+        "evidence_needed": "Nợ vay ngắn và dài hạn của hai năm.",
+        "status": "PROPOSED"
+      },
+      {
+        "id": "funding_gap",
+        "ticker": "HPG",
+        "role": "WEAKEN",
+        "metric_path": "years.<FY>.core.SELF_FUNDING_GAP",
+        "test": {
+          "kind": "CONSECUTIVE_FY",
+          "n": 2,
+          "inner": "FLAG_TRUE"
+        },
+        "rationale_vi": "Thiếu hụt nguồn tự tài trợ kéo dài hai năm.",
+        "evidence_needed": "Đối chiếu dòng tiền kinh doanh và chi đầu tư từng năm.",
+        "status": "PROPOSED"
+      }
+    ],
+    "POW": [
+      {
+        "id": "debt_cash",
+        "ticker": "POW",
+        "role": "WEAKEN",
+        "metric_path": "years.<FY>.core.DEBT_UP_CFO_WEAK",
+        "test": "FLAG_TRUE",
+        "rationale_vi": "Nợ tăng trong khi dòng tiền kinh doanh giảm hoặc tăng chậm hơn.",
+        "evidence_needed": "Nợ vay và dòng tiền kinh doanh của hai năm.",
+        "status": "PROPOSED"
+      },
+      {
+        "id": "cfo_up",
+        "ticker": "POW",
+        "role": "STRENGTHEN",
+        "metric_path": "years.<FY>.core.cfo",
+        "test": "INCREASES_YOY",
+        "rationale_vi": "Dòng tiền kinh doanh tăng so với năm trước.",
+        "evidence_needed": "Lưu chuyển tiền thuần từ hoạt động kinh doanh hai năm.",
+        "status": "PROPOSED"
+      }
+    ],
+    "SSI": [
+      {
+        "id": "loans",
+        "ticker": "SSI",
+        "role": "WEAKEN",
+        "metric_path": "years.<FY>.sector.LOANS_INCL_MARGIN_TO_EQUITY",
+        "test": "INCREASES_YOY",
+        "rationale_vi": "Tỷ lệ cho vay trên vốn chủ tăng. Khoản cho vay gồm cả các khoản ngoài ký quỹ.",
+        "evidence_needed": "Thuyết minh cơ cấu cho vay và vốn chủ hai năm.",
+        "status": "PROPOSED"
+      },
+      {
+        "id": "borrowings",
+        "ticker": "SSI",
+        "role": "RENEW_RESEARCH",
+        "metric_path": "years.<FY>.sector.debt_to_equity",
+        "test": "INCREASES_YOY",
+        "rationale_vi": "Tỷ lệ nợ vay trên vốn chủ tăng, cần rà soát nguồn vốn.",
+        "evidence_needed": "Nợ vay ngắn hạn, dài hạn và vốn chủ hai năm.",
+        "status": "PROPOSED"
+      }
+    ],
+    "EVF": [
+      {
+        "id": "allowance",
+        "ticker": "EVF",
+        "role": "RENEW_RESEARCH",
+        "metric_path": "years.<FY>.sector.ALLOWANCE_TO_GROSS_LOANS",
+        "test": "DECREASES_YOY",
+        "rationale_vi": "Tỷ lệ dự phòng trên dư nợ gộp giảm, cần xem lại cơ cấu tín dụng.",
+        "evidence_needed": "Dự phòng và dư nợ gộp hai năm.",
+        "status": "PROPOSED"
+      },
+      {
+        "id": "npl",
+        "ticker": "EVF",
+        "role": "RENEW_RESEARCH",
+        "metric_path": null,
+        "test": "FLAG_TRUE",
+        "rationale_vi": "Cần xác minh diễn biến nợ xấu.",
+        "evidence_needed": "Thuyết minh phân loại nợ và tỷ lệ nợ xấu.",
+        "status": "PROPOSED"
+      },
+      {
+        "id": "car",
+        "ticker": "EVF",
+        "role": "RENEW_RESEARCH",
+        "metric_path": null,
+        "test": "FLAG_TRUE",
+        "rationale_vi": "Cần xác minh mức an toàn vốn.",
+        "evidence_needed": "Công bố tỷ lệ an toàn vốn theo kỳ.",
+        "status": "PROPOSED"
+      }
+    ],
+    "FPT": [
+      {
+        "id": "incremental_roic",
+        "ticker": "FPT",
+        "role": "WEAKEN",
+        "metric_path": "years.<FY>.metrics.incremental_roic_3y",
+        "test": "SIGN_NEGATIVE",
+        "rationale_vi": "ROIC tăng thêm ước tính trong ba năm âm.",
+        "evidence_needed": "Kiểm tra lợi nhuận sau thuế hoạt động và vốn đầu tư dùng trong phép tính.",
+        "status": "PROPOSED"
+      },
+      {
+        "id": "associate_dividends",
+        "ticker": "FPT",
+        "role": "RENEW_RESEARCH",
+        "metric_path": null,
+        "test": "FLAG_TRUE",
+        "rationale_vi": "Cần tách cổ tức thực nhận khỏi phần lãi liên kết.",
+        "evidence_needed": "Thuyết minh cổ tức bằng tiền từ công ty liên kết.",
+        "status": "PROPOSED"
+      }
+    ],
+    "BMP": [
+      {
+        "id": "margin",
+        "ticker": "BMP",
+        "role": "WEAKEN",
+        "metric_path": "years.<FY>.metrics.delta_gross_margin",
+        "test": {
+          "kind": "CONSECUTIVE_FY",
+          "n": 2,
+          "inner": "SIGN_NEGATIVE"
+        },
+        "rationale_vi": "Biên lợi nhuận gộp giảm hai năm liên tiếp.",
+        "evidence_needed": "Doanh thu và lợi nhuận gộp ba năm.",
+        "status": "PROPOSED"
+      }
+    ],
+    "MWG": [
+      {
+        "id": "working_capital",
+        "ticker": "MWG",
+        "role": "RENEW_RESEARCH",
+        "metric_path": "years.<FY>.metrics.pure_wc_cash_impact",
+        "test": {
+          "kind": "CONSECUTIVE_FY",
+          "n": 2,
+          "inner": "SIGN_NEGATIVE"
+        },
+        "rationale_vi": "Vốn lưu động hút tiền hai năm liên tiếp.",
+        "evidence_needed": "Các dòng 09 đến 12 trên báo cáo lưu chuyển tiền tệ hai năm.",
+        "status": "PROPOSED"
+      },
+      {
+        "id": "supplier_credit",
+        "ticker": "MWG",
+        "role": "RENEW_RESEARCH",
+        "metric_path": null,
+        "test": "FLAG_TRUE",
+        "rationale_vi": "Cần xác minh mức phụ thuộc vào tín dụng nhà cung cấp.",
+        "evidence_needed": "Thuyết minh phải trả người bán và điều khoản thanh toán.",
+        "status": "PROPOSED"
+      }
+    ],
+    "IDC": [
+      {
+        "id": "unearned",
+        "ticker": "IDC",
+        "role": "RENEW_RESEARCH",
+        "metric_path": "years.<FY>.sector.unearned_revenue",
+        "test": "DECREASES_YOY",
+        "rationale_vi": "Doanh thu chưa thực hiện giảm, cần rà soát tiến độ ghi nhận.",
+        "evidence_needed": "Số dư đầu kỳ, cuối kỳ và lịch bàn giao.",
+        "status": "PROPOSED"
+      }
+    ],
+    "GAS": [
+      {
+        "id": "margin",
+        "ticker": "GAS",
+        "role": "RENEW_RESEARCH",
+        "metric_path": "years.<FY>.metrics.delta_gross_margin",
+        "test": "SIGN_NEGATIVE",
+        "rationale_vi": "Biên lợi nhuận gộp giảm, cần xem xét cơ cấu sản phẩm.",
+        "evidence_needed": "Doanh thu và giá vốn theo sản phẩm.",
+        "status": "PROPOSED"
+      },
+      {
+        "id": "lng_volume",
+        "ticker": "GAS",
+        "role": "RENEW_RESEARCH",
+        "metric_path": null,
+        "test": "FLAG_TRUE",
+        "rationale_vi": "Cần tách thay đổi sản lượng LNG khỏi ảnh hưởng giá.",
+        "evidence_needed": "Báo cáo sản lượng LNG theo năm.",
+        "status": "PROPOSED"
+      }
+    ],
+    "CTR": [
+      {
+        "id": "cfo",
+        "ticker": "CTR",
+        "role": "RENEW_RESEARCH",
+        "metric_path": "years.<FY>.core.cfo",
+        "test": "DECREASES_YOY",
+        "rationale_vi": "Dòng tiền kinh doanh giảm, cần rà soát thu hồi công nợ.",
+        "evidence_needed": "Báo cáo lưu chuyển tiền tệ và tuổi nợ phải thu.",
+        "status": "PROPOSED"
+      },
+      {
+        "id": "related_revenue",
+        "ticker": "CTR",
+        "role": "RENEW_RESEARCH",
+        "metric_path": null,
+        "test": "FLAG_TRUE",
+        "rationale_vi": "Cần xác minh mức tập trung doanh thu từ bên liên quan.",
+        "evidence_needed": "Thuyết minh doanh thu theo bên liên quan.",
+        "status": "PROPOSED"
+      }
+    ]
+  }
+}
