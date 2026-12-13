@@ -154,3 +154,101 @@ class PrivateParity(unittest.TestCase):
             def contents(root):
                 return {p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()}
             self.assertEqual(contents(a), contents(b))
+
+
+class Valuation(unittest.TestCase):
+    def setUp(self):
+        self.rows = {y: row(eps=100, pbt=20, tax=10, shares=10000000) for y in range(2020, 2026)}
+        self.pb = dict(status="RESEARCH_USABLE", value=2, reporting_period="2026-Q1",
+                       calculation_basis="current_market_cap / reported_equity",
+                       reported_equity_vnd=100*c.BILLION, provider="A", share_basis_date="2026-03-31")
+        self.index = dict(current_share_count=10000000, metrics=dict(pb=self.pb))
+
+    def test_proxy_and_normalisation(self):
+        lens = c.valuation_lens(c.build_card("HPG", "NON_FINANCE", self.rows), self.index)
+        self.assertEqual(lens["hierarchy"], "MARGIN_PRIMARY")
+        books = lens["books"]
+        self.assertEqual(books["consolidated_pb"]["class"], "OBSERVED")
+        self.assertEqual(books["parent_pb"]["value"], D(200)/75)
+        self.assertIn("PERIODS_DIFFER", books["parent_pb"]["reason"])
+        self.assertEqual(books["nci_equity_share"]["value"], D(5)/80)
+        m = lens["windows"]["5y"]["measures"]
+        self.assertEqual(m["pe_eps"]["value"], 200)
+        self.assertEqual(m["pe_roe"]["value"], D(200)/9)
+        self.assertEqual(m["normalised_ebit"]["value"], 25)
+        self.assertEqual(m["ni_margin"]["value"], 9)
+        self.assertEqual(m["pe_margin"]["value"], D(200)/9)
+        self.assertEqual(lens["reverse_dcf"]["status"], "NOT_CONFIGURED")
+
+    def test_missing_and_nonpositive(self):
+        self.assertEqual(c.valuation_lens(card(self.rows))["books"]["parent_pb"]["reason"], "MISSING_INDEX_ROW")
+        self.rows[2025].update(total_equity=4)
+        lens = c.valuation_lens(card(self.rows), self.index)
+        self.assertEqual(lens["books"]["parent_pb"]["status"], "UNQUALIFIED")
+        self.assertIsNone(lens["windows"]["full"]["measures"]["ni_roe"]["value"])
+        self.pb["reported_equity_vnd"] = -1
+        self.assertIsNone(c.valuation_lens(card(self.rows), self.index)["books"]["implied_market_cap"]["value"])
+
+    def test_bvps_requires_matched_shares_and_period(self):
+        del self.pb["reported_equity_vnd"]
+        bv = dict(self.pb, value=10000, reporting_period="2026-Q3",
+                  calculation_basis="reported_equity / current_share_count_NOT_COMMON_EQUITY_ADJUSTED")
+        self.index["metrics"]["bvps"] = bv
+        def books():
+            return c.valuation_lens(card(self.rows), self.index)["books"]
+        def cap():
+            return books()["implied_market_cap"]["value"]
+        # Unmatched BVPS period: fall back to the labelled FY equity-mix proxy, never BVPS.
+        self.assertEqual(cap(), 160)
+        self.assertIn("PERIOD_MISMATCH", books()["implied_market_cap"]["reason"])
+        bv["reporting_period"] = "2026-Q1"
+        self.assertEqual(cap(), 200)
+        del self.index["current_share_count"]
+        self.assertEqual(cap(), 160)
+
+    def test_parent_pb_fy_mix_fallback(self):
+        del self.pb["reported_equity_vnd"]
+        b = c.valuation_lens(card(self.rows), self.index)["books"]
+        frac = b["nci_equity_share"]["value"]
+        self.assertAlmostEqual(float(b["parent_pb"]["value"]), float(self.pb["value"]) / (1 - float(frac)), places=9)
+        self.assertEqual(b["parent_pb"]["status"], "PROXY")
+
+    def test_financial_short(self):
+        lens = c.valuation_lens(c.build_card("ABC", "BANK", {2025: row()}))
+        self.assertEqual(lens["positions"]["parent_pat"]["status"], "INSUFFICIENT_HISTORY")
+        self.assertEqual(lens["reverse_dcf"]["class"], "NOT_APPLICABLE")
+        self.assertEqual(lens["windows"]["full"]["measures"]["ni_margin"]["status"], "NOT_APPLICABLE")
+        self.assertEqual(lens["hierarchy"], "ROE_PRIMARY")
+
+    def test_eps_override_losses_and_rank(self):
+        self.rows[2024].update(eps=80)
+        self.rows[2025].update(eps=-200, parent_pat=-9, total_pat=-10, minority=-1, shares=12000000)
+        def measures(ticker):
+            return c.valuation_lens(c.build_card(ticker, "NON_FINANCE", self.rows))["windows"]["5y"]["measures"]
+        self.assertIsNone(measures("KDH")["mean_parent_eps"]["value"])
+        self.assertEqual(measures("FPT")["mean_parent_eps"]["value"], 36)
+        self.assertEqual(measures("FPT")["share_count_change"]["reason"], "SHARE_COUNT_INCREASE")
+        self.assertEqual(c._position([1, 2, 4, 5, 4], 4)["reason"], "REPORTED_EARNINGS_HIGH_IN_OWN_HISTORY")
+        self.assertEqual(c._position([1, 2, 4, 5, 3], 3)["value"], 3)
+
+    def test_reverse_dcf(self):
+        grid = {"r": [0.1], "N": [5], "g_T": [0]}
+        self.assertEqual(c.solve_growth(10, -1, .1, 5, 0)["status"], "NO_ROOT")
+        self.assertEqual(c.solve_growth(10, 100, .1, 5, .1)["status"], "NO_ROOT")
+        self.assertAlmostEqual(float(c.solve_growth(10, 100, .1, 5, 0)["value"]), 0)
+        for n in (9, 10):
+            scenario = c.reverse_grid(grid, False, ev=100, latest=n,
+                                      fcff={y: 10 for y in range(1, n+1)})["scenarios"][0]
+            self.assertEqual(scenario["windows"], n-5)
+            self.assertEqual(scenario["headroom"]["status"], "INSUFFICIENT_SAMPLE" if n == 9 else "VALID")
+        self.assertEqual(c.reverse_grid(grid, False)["scenarios"][0]["growth"]["class"], "UNQUALIFIED")
+        with self.assertRaises(ValueError):
+            c.reverse_grid({}, False)
+
+    def test_peer_order(self):
+        cards = [c.build_card(t, "NON_FINANCE", self.rows) for t in ("NKG", "HPG")]
+        for item in cards:
+            item["valuation"] = c.valuation_lens(item)
+        peers = c.peer_tables(cards)["Basic resources"]
+        self.assertEqual([r["ticker"] for r in peers], ["HPG", "NKG"])
+        self.assertEqual(set(peers[0]), {"ticker", "parent_pb", "mean_parent_roe", "pe_eps", "pe_roe", "pe_margin"})

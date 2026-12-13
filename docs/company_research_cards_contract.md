@@ -159,3 +159,97 @@ land purchases, advances and delayed handovers.
 * Sum 32000 / sum 23003 over complete trailing three and five FYs. Show
   unearned 318+336 (13199+13197) and annual change for lease context.
   Capitalised interest requires notes and remains UNAVAILABLE.
+
+
+## Private valuation lens
+
+The optional runner arguments are `--valuation-index <path>` and
+`--assumptions <json>`. The index must be an AVAILABLE
+`private_local_valuation_index/v1` with a session and unique tickers. Each
+card records its session and file SHA-256. The index remains private and
+read-only. All valuation measures carry value, status, reason and class.
+OBSERVED identifies a displayed index measure. HISTORICAL_DERIVED covers
+statement calculations and cross-period research proxies. CONDITIONAL_MODEL
+requires explicit scenario inputs. UNQUALIFIED and NOT_APPLICABLE have null
+values. Ratios are fractions, multiples are times, amounts are billion VND
+and nominal EPS is VND per share.
+
+### Book comparison
+
+Use the common-shareholder comparison engine for displayed consolidated scope,
+research label and cheapness restriction. Require a research-usable consolidated
+basis, positive P/B, a dated reporting period and no row hold. Implied cap is
+P/B times its own positive reported equity. The adapter accepts an explicit
+`pb.reported_equity_vnd` or, for reported equity only, BVPS times an explicit
+row `current_share_count` with matching provider, reporting period and dated
+share basis. A calculation description supplies no amount. Never combine
+different quarters, substitute annual total equity or infer shares from EPS.
+Existing v1 rows without either input leave cap and dependent multiples
+UNQUALIFIED. The displayed multiple remains independently visible.
+
+The separate PROXY divides implied cap by positive latest FY parent equity
+and shows both periods and FY NCI / positive total equity. Missing NCI blocks
+the comparison. The annual residual lacks proof of other common-equity
+adjustments and knowledge time. It cannot populate the engine's exact common
+shareholder input. No cheapness claim follows.
+
+### Earnings and history
+
+Use arithmetic means over five consecutive FYs through latest and separately
+all available full FYs. Keep losses and signed ratios. Missing terms or zero
+ratio denominators invalidate the dependent method. Full-history ROE starts
+at the second observation if the opening observation lacks ROE. Five-year
+ROE always requires five observations. Financial templates use ROE first.
+Industrial goods, construction, oil and gas, chemicals, automobiles and basic
+resources use the margin method first as a sector convention. Nominal EPS
+is a cross-check where scale is stable. Sector membership alone cannot
+establish stability.
+
+* Average qualified annual EPS retains the KDH holds. Multiply by explicit
+  current shares for proxy parent NI. Show closing / starting shares minus
+  one when supplied, otherwise dilution is unassessed. No split or inflation
+  adjustment is inferred.
+* Multiply mean annual parent ROE by latest positive parent equity.
+* Multiply average operating EBIT margin by latest positive sales. Subtract
+  latest sales times average interest / sales. Multiply by one minus average
+  tax (22070) / pretax income (23800), then one minus average minority PAT /
+  consolidated PAT. This operating bridge excludes non-operating gains and
+  other financial flows. Signed loss-year rates can be unstable. Financial
+  templates have no industrial bridge or qualified card EPS.
+* Each P/E divides implied cap by its own positive normalised parent NI.
+  Nonpositive earnings remain visible. The sector tables in `peers.md` and
+  `peers.json` use five-year measures and ticker order within the accepted
+  retrospective profile sectors or financial templates. No fitted relationship,
+  peer ranking or score is produced.
+* For parent PAT (before reserve appropriation for securities), operating
+  margin and parent ROE, rank equals one plus the count strictly above latest.
+  Ties share rank. With at least five qualified observations and a latest
+  value, rank one or two triggers REPORTED_EARNINGS_HIGH_IN_OWN_HISTORY for
+  that measure. Otherwise report OUTSIDE_TOP_TWO or INSUFFICIENT_HISTORY.
+
+### Reverse DCF
+
+Financials are NOT_APPLICABLE. Other cards are NOT_CONFIGURED absent an
+Owner file. Supply nonempty lists `r`, `N`, `g_T` of fractional discount rates,
+positive integer years and fractional terminal growth rates. Evaluate their
+Cartesian product. No default scenarios are distributed. The pure solver
+requires positive FCFF and EV and −1 < g_T < r. For q = (1+x)/(1+r),
+bisect until FCFF times [sum of q^t from t=1 through N plus
+q^N × (1+g_T)/(r−g_T)] matches EV. Invalid domains or failed convergence
+yield NO_ROOT. The perpetuity solver varies a different parameter.
+
+The grid accepts only a qualified EV bridge (cap plus debt and NCI less
+excess cash and non-operating assets) and consistent annual FCFF history.
+The current adapter has no such binding. A supplied grid alone leaves growth
+UNQUALIFIED. Headroom is median matched N-year FCFF CAGR less implied x.
+Use overlapping consecutive positive same-basis windows through latest.
+Fewer than five windows gives INSUFFICIENT_SAMPLE. No probability is inferred.
+
+### HL amendment 2026-12-13 — parent P/B fallback
+The current private valuation index exposes the consolidated P/B multiple but no
+equity amount or share count for most rows. When the index equity basis cannot be
+reconstructed, implied market cap = index P/B × latest FY total equity and parent
+P/B = index P/B ÷ (1 − FY NCI share of equity). Reason carries
+`INDEX_PB_TIMES_FY<fy>_TOTAL_EQUITY_PERIOD_MISMATCH`; status PROXY. This assumes the
+FY-end equity level and NCI mix hold at the index period. Cross-check: PAN gives
+0.72 against V-OWNER price/BVPS ≈ 0.73.

@@ -14,10 +14,10 @@ SCRATCH = ROOT / ".stocklookup" / "scratch"
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
-from stocklookup_core.decision.company_research_cards import from_statements
+from stocklookup_core.decision.company_research_cards import from_statements, peer_tables
 
 
-def load(account):
+def load(account, rows=None, assumptions=None, session=None):
     account = account.resolve(strict=True)
     if account.name != "account" or "unauthenticated" in (part.lower() for part in account.parts):
         raise ValueError("Private account directory required")
@@ -41,7 +41,8 @@ def load(account):
     if not files:
         raise ValueError("No statements")
     for ticker in sorted(files):
-        yield dict(from_statements(ticker, files[ticker]), sha256=hashes[ticker])
+        yield dict(from_statements(ticker, files[ticker], index_row=(rows or {}).get(ticker),
+                                   assumptions=assumptions, session=session), sha256=hashes[ticker])
 
 
 def display(v):
@@ -64,6 +65,29 @@ def markdown(card):
             lines.append(f"| {key} | {display(c['value'])} | {c['status']} | {c['reason'] or ''} |")
 
     table("Matched history", card["summary"])
+    if "valuation" in card:
+        lens = card["valuation"]
+        books = lens["books"]
+        lines.extend(["", "## Valuation lens", "",
+                      f"{lens['sector']} · {lens['hierarchy']} · session {lens['session']}",
+                      f"Index {books['consolidated_pb']['period']} vs provisional FY{lens['fiscal_year']} parent",
+                      "", "| Consolidated P/B | Parent P/B | NCI / equity |", "|---|---|---|",
+                      "| " + " | ".join(display(books[k]["value"]) for k in (
+                          "consolidated_pb", "parent_pb", "nci_equity_share")) + " |"])
+
+        def valuation_table(title, measures):
+            table(title, {k: dict(v, status=v["class"]+" / "+v["status"]) for k, v in measures.items()})
+
+        valuation_table("Book bases", books)
+        valuation_table("Own history · rank 1 is highest", {
+            f"{k} (n={v.get('n', 0)})": v for k, v in lens["positions"].items()})
+        for name, window in lens["windows"].items():
+            valuation_table(name+" · "+", ".join(map(str, window["years"])), window["measures"])
+        grid = lens["reverse_dcf"]
+        valuation_table("Reverse DCF", {"grid": grid})
+        for s in grid.get("scenarios", []):
+            valuation_table(f"r={s['r']} N={s['N']} g_T={s['g_T']} · {s['windows']} windows",
+                            {k: s[k] for k in ("growth", "headroom")})
     for y, data in card["years"].items():
         lines.extend(["", f"## FY{y}", "", *("- "+s for s in data["notes"])])
         for block in ("core", "metrics", "sector"):
@@ -75,12 +99,39 @@ def markdown(card):
     return "\n".join(lines)+"\n"
 
 
-def run(account, out):
+def run(account, out, valuation_index=None, assumptions=None):
     out = out.resolve()
     if SCRATCH not in out.parents or out == SCRATCH or (out.exists() and any(out.iterdir())):
         raise ValueError("Use a fresh directory under worktree .stocklookup/scratch")
-    cards = list(load(account))
+    index, rows, digest = {}, {}, None
+    if valuation_index is not None:
+        raw = valuation_index.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        index = json.loads(raw, parse_float=Decimal)
+        if (index.get("contract_version") != "private_local_valuation_index/v1"
+                or index.get("status") != "AVAILABLE" or not index.get("session")):
+            raise ValueError("Expected available private local valuation index v1")
+        rows = {r["ticker"]: r for r in index["rows"]}
+        if len(rows) != len(index["rows"]):
+            raise ValueError("Duplicate index ticker")
+    grid = json.loads(assumptions.read_bytes(), parse_float=Decimal) if assumptions else None
+    if assumptions and grid is None:
+        raise ValueError("Expected Owner grid")
+    cards = list(load(account, rows, grid, index.get("session")))
+    for card in cards:
+        card["valuation"]["index_sha256"] = digest
     out.mkdir(parents=True, exist_ok=True)
+    peers = peer_tables(cards)
+    (out / "peers.json").write_bytes((json.dumps(peers, default=float, allow_nan=False, indent=2)+"\n").encode())
+    lines = ["# Private sector peers · five fiscal years · descriptive only"]
+    for sector, records in peers.items():
+        lines.extend(["", "## "+sector, "", "| Ticker | Parent P/B | Mean ROE | EPS P/E | ROE P/E | Margin P/E |",
+                      "|---|---|---|---|---|---|"])
+        for record in records:
+            cells = [display(v["value"])+" "+v["class"]+" / "+v["status"]
+                     for key, v in record.items() if key != "ticker"]
+            lines.append("| "+record["ticker"]+" | "+" | ".join(cells)+" |")
+    (out / "peers.md").write_bytes(("\n".join(lines)+"\n").encode())
     (out / "cards").mkdir()
     coverage, profiles = [], []
     for c in cards:
@@ -112,6 +163,8 @@ def run(account, out):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
+    parser.add_argument("--valuation-index", type=Path)
+    parser.add_argument("--assumptions", type=Path)
     parser.add_argument("--out", type=Path, default=SCRATCH / "company-research-cards")
     args = parser.parse_args()
-    print(run(args.input, args.out), "cards")
+    print(run(args.input, args.out, args.valuation_index, args.assumptions), "cards")

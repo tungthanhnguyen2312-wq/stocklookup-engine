@@ -1,7 +1,10 @@
 """Pure private retrospective cards. No snapshot readers or runtime access."""
 from collections import defaultdict
 from decimal import Decimal as D
+from itertools import product
 from statistics import median
+
+from stocklookup_core.valuation import common_shareholder_book_comparison as book
 
 from .company_research_sector_metrics import (
     FINANCIAL, REAL_ESTATE, SECTOR, cell, combine, financial, ratio, real_estate,
@@ -53,7 +56,8 @@ INDIRECT = ("receivables_change", "inventory_change", "payables_change", "prepay
 def schema(form):
     flows, balances = INCOME.copy(), BAL.copy()
     if form == "NON_FINANCE":
-        flows.update(CASH, gross_profit=23100, cogs=22100, selling=22110, admin=22200, interest=22510)
+        flows.update(CASH, gross_profit=23100, cogs=22100, selling=22110, admin=22200,
+                     interest=22510, pbt=23800, tax=22070)
         balances.update(short=13110, long=13340, assets=12700, cash=11100, investments=11200,
                         associates=12520, convertible=13343, cip=12460, fixed=12200, inventory=11400,
                         wip=12450, htm=412320, advances_st=13130, advances_lt=13311,
@@ -411,7 +415,8 @@ def aggregate(rows):
     return result
 
 
-def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None):
+def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None,
+               index_row=None, assumptions=None, session=None):
     """Accept normalized, complete FY rows keyed by integer year. Never mutate caller data."""
     if form not in FINANCIAL | {"NON_FINANCE"}:
         raise ValueError(form)
@@ -477,14 +482,273 @@ def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None):
         years[y] = dict(core=core, metrics=metrics[y], sector=sector, discovery=discovery,
                         inputs={k: v for k, v in r.items() if k not in item["flags"]},
                         notes=sorted(notes[y]), suspect=sorted(suspects.get(y, ())))
-    return dict(schema="company_research_cards/v1", ticker=ticker, template=form, source_tier=TIER,
+    card = dict(schema="company_research_cards/v1", ticker=ticker, template=form, source_tier=TIER,
                 vintage="LATEST_RESTATED_NOT_PIT", parent_basis="PROVISIONAL", unit="VND billion, EPS VND",
                 sector_assignment="SCREENER_MASTER_PROJECTION_SNAPSHOT" if re else form,
                 cash_context="RE_CYCLE_CONTEXT" if re else "NOT_APPLICABLE" if finance else "INDUSTRIAL",
                 labels=labels or {}, years=years, summary=summary, start_years=sensitivity(rows))
+    card["valuation"] = valuation_lens(card, index_row, assumptions, session)
+    return card
 
 
-def from_statements(ticker, files):
+def from_statements(ticker, files, *, index_row=None, assumptions=None, session=None):
     form, = {d["form"] for _, d in files}
     rows, notes, labels, q = history(ticker, form, files)
-    return build_card(ticker, form, rows, quarters=q, notes=notes, labels=labels)
+    return build_card(ticker, form, rows, quarters=q, notes=notes, labels=labels,
+                      index_row=index_row, assumptions=assumptions, session=session)
+
+
+# Frozen sectors in the accepted retrospective profile. Template governs financials.
+PEER_SECTORS = {
+    "Industrial goods and services": "ACV GEX GMD HAH",
+    "Food and beverage": "ANV FMC KDC MSN PAN",
+    "Real estate": " ".join(sorted(REAL_ESTATE)),
+    "Construction and materials": "BMP CTD CTR FCN HHV HT1",
+    "Oil and gas": "BSR", "Utilities": "CHP GAS POW",
+    "Chemicals": "CSV DCM DGC DPM DPR GVR", "Healthcare": "DBD DHG IMP",
+    "Retail": "DGW FRT MWG", "Automobiles and parts": "DRC",
+    "Technology": "FPT", "Basic resources": "HPG HSG NKG",
+    "Personal and household goods": "MSH",
+}
+CYCLICAL = {"Industrial goods and services", "Construction and materials", "Oil and gas",
+            "Chemicals", "Automobiles and parts", "Basic resources"}
+BILLION = D(10)**9
+
+
+def result(value=None, reason=None, *, kind="HISTORICAL_DERIVED", status="VALID", **context):
+    if value is None:
+        kind = "NOT_APPLICABLE" if status == "NOT_APPLICABLE" else "UNQUALIFIED"
+        if status in ("VALID", "PROXY"):
+            status = kind
+    return {**cell(value, reason, status), "class": kind, **context}
+
+
+def number(x):
+    if isinstance(x, (D, float, int)) and not isinstance(x, bool):
+        value = D(str(x))
+        if value.is_finite():
+            return value
+
+
+def positive(x):
+    value = number(x)
+    return value if value is not None and value > 0 else None
+
+
+def _books(row, latest, fy):
+    metrics = row.get("metrics", {})
+    pb = metrics.get("pb", {})
+    period = pb.get("reporting_period")
+    basis = pb.get("calculation_basis")
+    multiple = positive(pb.get("value")) if (
+        pb.get("status") == "RESEARCH_USABLE" and period and not row.get("review_hold")
+        and basis in {"current_market_cap / reported_equity",
+                      "research_usable_market_cap / VCI_total_owners_equity"}) else None
+    comparison = book.compare(proxy_pb=float(multiple) if multiple else None,
+                              proxy_equity_definition=basis, proxy_book_period=period)
+    shares = positive(row.get("current_share_count"))
+    bv = metrics.get("bvps", {})
+    equity = positive(pb.get("reported_equity_vnd"))
+    if (pb.get("reported_equity_vnd") is None and shares and positive(bv.get("value"))
+            and bv.get("status") == "RESEARCH_USABLE" and bv.get("reporting_period") == period
+            and bv.get("share_basis_date") and bv["share_basis_date"] == pb.get("share_basis_date")
+            and pb.get("provider") and bv.get("provider") == pb.get("provider")
+            and bv.get("calculation_basis") == "reported_equity / current_share_count_NOT_COMMON_EQUITY_ADJUSTED"
+            and basis == "current_market_cap / reported_equity"):
+        equity = shares * positive(bv["value"])
+    cap = multiple * equity / BILLION if multiple and equity else None
+    parent = positive(latest["parent_equity"])
+    total = positive(latest["total_equity"])
+    fraction = latest["nci"] / total if total and latest["nci"] is not None else None
+    method = "INDEX_PB_TIMES_REPORTED_EQUITY"
+    if not cap and multiple and total and parent and fraction is not None and fraction < 1:
+        # HL 2026-12-13: index exposes the consolidated multiple but no equity amount.
+        # Scale by the FY equity mix: parent P/B = P/B / (1 - NCI share); cap ~ P/B x FY total equity.
+        # Both assume the FY-end NCI share and equity level hold at the index period (labelled).
+        cap = multiple * total
+        method = f"INDEX_PB_TIMES_FY{fy}_TOTAL_EQUITY_PERIOD_MISMATCH"
+    failure = ("MISSING_INDEX_ROW" if not row else "INDEX_PB_UNQUALIFIED" if not multiple
+               else "INDEX_EQUITY_MISSING_OR_NONPOSITIVE" if not cap else None)
+    reason = failure or ("FY_EQUITY_OR_NCI_UNQUALIFIED" if not parent or fraction is None
+                         else "PROVISIONAL_PARENT_EQUITY")
+    if cap and parent and fraction is not None and period != f"FY{fy}":
+        reason += " PROXY_AND_PARENT_PERIODS_DIFFER"
+    return dict(
+        consolidated_pb=result(multiple, failure if not multiple else comparison["proxy_pb"]["scope"],
+                               kind="OBSERVED", period=period, basis=basis, tier=pb.get("tier"),
+                               provider=pb.get("provider"), source_status=pb.get("status"),
+                               share_basis_date=pb.get("share_basis_date"), warnings=pb.get("warnings", [])),
+        parent_pb=result(cap / parent if cap and parent and fraction is not None else None,
+                         reason, status="PROXY", index_period=period, parent_fy=fy,
+                         label=comparison["label"], cheapness_claim=comparison["cheapness_claim"]),
+        nci_equity_share=result(fraction, fy=fy),
+        implied_market_cap=result(cap, failure or method, status="PROXY"),
+    )
+
+
+def _position(values, latest):
+    sample = [v for v in values if v is not None]
+    n = len(sample)
+    if n < 5 or latest is None:
+        return result(None, "NEED_LATEST_AND_FIVE_OBSERVATIONS", status="INSUFFICIENT_HISTORY", n=n)
+    rank = 1 + sum(v > latest for v in sample)
+    return result(rank, "REPORTED_EARNINGS_HIGH_IN_OWN_HISTORY" if rank <= 2 else "OUTSIDE_TOP_TWO",
+                  n=n, latest=latest)
+
+
+def _mean(values):
+    return sum(values) / len(values) if values and None not in values else None
+
+
+def _annual_inputs(year):
+    core, inputs = year["core"], year["inputs"]
+    values = {key: number(core[key]["value"]) for key in (
+        "average_parent_roe", "parent_pat", "parent_equity", "nci", "total_equity", "sales", "eps")}
+    if OWNER in core:
+        values["parent_pat"] = number(core[OWNER]["value"])
+    ebit = number(year["metrics"]["operating_ebit"]["value"])
+    sales = positive(values["sales"])
+    values["operating_margin"] = ebit / sales if sales and ebit is not None else None
+    for key, numerator, denominator in (("interest_sales", "interest", "sales"),
+                                        ("tax_pbt", "tax", "pbt"), ("nci_pat", "minority", "total_pat")):
+        base, amount = number(inputs.get(denominator)), number(inputs.get(numerator))
+        values[key] = amount / base if base and amount is not None else None
+    return values
+
+
+def _normalise(records, cap, shares, financial, full):
+    latest = records[-1]
+    na = result(None, "FINANCIAL_TEMPLATE", status="NOT_APPLICABLE")
+    def avg(key):
+        return _mean([r[key] for r in records])
+
+    roes = [r["average_parent_roe"] for r in records]
+    offset = int(full and roes[0] is None)
+    roe = _mean(roes[offset:])
+    eps = avg("eps")
+    missing = "INCOMPLETE_OR_UNQUALIFIED_WINDOW"
+    out = dict(mean_parent_roe=result(roe, missing if roe is None else None, n=len(roes)-offset),
+               mean_parent_eps=na if financial else result(eps, missing if eps is None else "NOMINAL_EPS"))
+    out["ni_eps"] = na if financial else result(
+        eps * shares / BILLION if shares and eps is not None else None,
+        missing if eps is None else "CURRENT_SHARES_UNAVAILABLE" if not shares else "CURRENT_SHARES_PROXY",
+        status="PROXY")
+    out["ni_roe"] = result(combine(lambda a, b: a*b, roe, positive(latest["parent_equity"])),
+                           missing if roe is None else "MEAN_ROE_TIMES_POSITIVE_PARENT_EQUITY", status="PROXY")
+    for key in ("operating_margin", "interest_sales", "tax_pbt", "nci_pat"):
+        value = avg(key)
+        out[key] = na if financial else result(value, missing if value is None else None)
+    sales = positive(latest["sales"])
+    ebit = combine(lambda m, s: m*s, avg("operating_margin"), sales)
+    out["normalised_ebit"] = na if financial else result(ebit, "MEAN_MARGIN_TIMES_LATEST_SALES", status="PROXY")
+    ni = combine(lambda e, i, t, n: (e-i*sales)*(1-t)*(1-n), ebit, avg("interest_sales"),
+                 avg("tax_pbt"), avg("nci_pat"))
+    out["ni_margin"] = na if financial else result(
+        ni, missing if ni is None else "EBIT_LESS_INTEREST_THEN_TAX_AND_NCI", status="PROXY")
+    for method in ("eps", "roe", "margin"):
+        income = out["ni_"+method]
+        base = positive(income["value"])
+        out["pe_"+method] = na if income == na else result(
+            cap/base if cap and base else None, income["reason"] if income["value"] is None
+            else "NONPOSITIVE_PARENT_NI" if not base else "MARKET_CAP_UNQUALIFIED" if not cap
+            else "IMPLIED_CAP_OVER_NORMALISED_PARENT_NI", status="PROXY")
+    return out
+
+
+def solve_growth(fcff, ev, r, n, terminal):
+    """Solve in discounted growth factor space, with a data-derived upper bound."""
+    cash, target, rate, g = positive(fcff), positive(ev), number(r), number(terminal)
+    if not cash or not target or type(n) is not int or n < 1 or None in (rate, g) or not -1 < g < rate:
+        return result(None, "INVALID_CASH_EV_OR_GRID", status="NO_ROOT")
+    scale = (1+g)/(rate-g)
+    def pv(q):
+        # q = (1+x)/(1+r). Horner form of sum(q^t) + terminal value.
+        value = 1 + scale
+        for _ in range(n-1):
+            value = 1 + q*value
+        return cash*q*value
+
+    low, high = D(0), D(1)
+    while pv(high) < target:
+        high *= 2
+    for _ in range(160):
+        q = (low+high)/2
+        value = pv(q)
+        if abs(value-target) <= target*D("1e-16"):
+            return result(q*(1+rate)-1, "TWO_STAGE_FCFF", kind="CONDITIONAL_MODEL")
+        if value < target:
+            low = q
+        else:
+            high = q
+    return result(None, "NO_CONVERGENCE", status="NO_ROOT")
+
+
+def reverse_grid(assumptions, financial, *, ev=None, fcff=None, latest=None):
+    """Only a qualified EV and same-basis annual FCFF series may be bound."""
+    if financial:
+        return result(None, "FINANCIAL_TEMPLATE", status="NOT_APPLICABLE")
+    if assumptions is None:
+        return result(None, "OWNER_ASSUMPTIONS_REQUIRED", status="NOT_CONFIGURED")
+    if not isinstance(assumptions, dict) or any(
+            not isinstance(assumptions.get(k), list) or not assumptions[k] for k in ("r", "N", "g_T")):
+        raise ValueError("Expected nonempty Owner lists r, N and g_T")
+    fcff = fcff or {}
+    scenarios = []
+    for rate, n, g in product(assumptions["r"], assumptions["N"], assumptions["g_T"]):
+        if type(n) is not int or n < 1 or number(rate) is None or number(g) is None:
+            raise ValueError("Expected numeric rates and positive integer horizons")
+        growth = (solve_growth(fcff[latest], ev, rate, n, g)
+                  if positive(ev) and positive(fcff.get(latest)) else result(None, "EV_OR_FCFF_UNQUALIFIED"))
+        history = [(positive(v)/positive(fcff[y-n]))**(D(1)/n)-1 for y, v in fcff.items()
+                   if y <= latest and positive(v) and positive(fcff.get(y-n))
+                   and all(positive(fcff.get(i)) for i in range(y-n, y+1))]
+        headroom = (result(None, "FEWER_THAN_FIVE_MATCHED_WINDOWS", status="INSUFFICIENT_SAMPLE")
+                    if len(history) < 5 else result(
+                        combine(lambda x: median(history)-x, growth["value"]),
+                        "MEDIAN_MATCHED_FCFF_CAGR_LESS_IMPLIED", kind="CONDITIONAL_MODEL"))
+        scenarios.append(dict(r=rate, N=n, g_T=g, growth=growth, windows=len(history), headroom=headroom))
+    solved = sum(s["growth"]["value"] is not None for s in scenarios)
+    if not solved:
+        return result(None, "NO_SOLVED_SCENARIOS", scenarios=scenarios)
+    return result(solved, "SOLVED_SCENARIOS", kind="CONDITIONAL_MODEL", scenarios=scenarios)
+
+
+def valuation_lens(card, row=None, assumptions=None, session=None):
+    row = row or {}
+    if row.get("ticker", card["ticker"]) != card["ticker"]:
+        raise ValueError("Mismatched index ticker")
+    financial = card["template"] in FINANCIAL
+    sector = next((s for s, tickers in PEER_SECTORS.items() if card["ticker"] in tickers.split()),
+                  card["template"]) if not financial else card["template"]
+    years = {y: _annual_inputs(data) for y, data in card["years"].items()}
+    fy = max(years)
+    books = _books(row, years[fy], fy)
+    positions = {k: _position([v[k] for v in years.values()], years[fy][k])
+                 for k in ("parent_pat", "operating_margin", "average_parent_roe")}
+    if financial:
+        positions["operating_margin"] = result(None, "FINANCIAL_TEMPLATE", status="NOT_APPLICABLE")
+    windows = {}
+    for name, dates in (("5y", range(fy-4, fy+1)), ("full", sorted(years))):
+        records = [years.get(y, dict.fromkeys(years[fy])) for y in dates]
+        measures = _normalise(records, books["implied_market_cap"]["value"],
+                              positive(row.get("current_share_count")), financial, name == "full")
+        counts = [positive(card["years"].get(y, {}).get("inputs", {}).get("shares")) for y in dates]
+        change = counts[-1]/counts[0]-1 if counts[0] and counts[-1] else None
+        measures["share_count_change"] = result(change, "DILUTION_UNASSESSED" if change is None
+                                               else "SHARE_COUNT_INCREASE" if change > 0 else "NO_NET_INCREASE")
+        windows[name] = dict(years=list(dates), measures=measures)
+    return dict(session=session, sector=sector, fiscal_year=fy, books=books, positions=positions,
+                hierarchy="ROE_PRIMARY" if financial else "MARGIN_PRIMARY" if sector in CYCLICAL
+                else "EPS_CROSS_CHECK_IF_STABLE", windows=windows,
+                reverse_dcf=reverse_grid(assumptions, financial))
+
+
+def peer_tables(cards):
+    tables = defaultdict(list)
+    for card in sorted(cards, key=lambda c: c["ticker"]):
+        lens = card["valuation"]
+        measures = lens["windows"]["5y"]["measures"]
+        tables[lens["sector"]].append(dict(ticker=card["ticker"], parent_pb=lens["books"]["parent_pb"],
+                                           **{k: measures[k] for k in (
+                                               "mean_parent_roe", "pe_eps", "pe_roe", "pe_margin")}))
+    return dict(sorted(tables.items()))
