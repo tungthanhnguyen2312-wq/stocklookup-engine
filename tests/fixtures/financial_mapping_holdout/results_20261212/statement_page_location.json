@@ -1,0 +1,147 @@
+{
+ "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f": {
+  "issuer": "PVS",
+  "pages_scanned": 40,
+  "page_count": 146,
+  "seconds": 39.7,
+  "B01": [
+   9,
+   10,
+   11,
+   12
+  ],
+  "B02": [],
+  "B03": [
+   14,
+   15
+  ]
+ },
+ "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f": {
+  "issuer": "GEX",
+  "pages_scanned": 40,
+  "page_count": 90,
+  "seconds": 34.4,
+  "B01": [
+   12,
+   13,
+   14,
+   15
+  ],
+  "B02": [],
+  "B03": [
+   17,
+   18
+  ]
+ },
+ "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73": {
+  "issuer": "PDR",
+  "pages_scanned": 40,
+  "page_count": 67,
+  "seconds": 40.2,
+  "B01": [
+   2,
+   8,
+   9
+  ],
+  "B02": [
+   2,
+   10
+  ],
+  "B03": [
+   4,
+   6,
+   11,
+   12,
+   28
+  ]
+ },
+ "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041": {
+  "issuer": "DIG",
+  "pages_scanned": 40,
+  "page_count": 116,
+  "seconds": 74.9,
+  "B01": [
+   8,
+   9,
+   10
+  ],
+  "B02": [
+   11
+  ],
+  "B03": [
+   12,
+   13
+  ]
+ },
+ "4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd": {
+  "issuer": "PC1",
+  "pages_scanned": 40,
+  "page_count": 63,
+  "seconds": 39.5,
+  "B01": [],
+  "B02": [],
+  "B03": []
+ },
+ "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4": {
+  "issuer": "GMD",
+  "pages_scanned": 40,
+  "page_count": 59,
+  "seconds": 37.4,
+  "B01": [
+   6
+  ],
+  "B02": [
+   10
+  ],
+  "B03": [
+   11,
+   20
+  ]
+ },
+ "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9": {
+  "issuer": "BWE",
+  "pages_scanned": 40,
+  "page_count": 73,
+  "seconds": 43.1,
+  "B01": [
+   10,
+   11
+  ],
+  "B02": [
+   12
+  ],
+  "B03": [
+   7,
+   13,
+   14
+  ]
+ },
+ "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258": {
+  "issuer": "DGW",
+  "pages_scanned": 40,
+  "page_count": 50,
+  "seconds": 37.8,
+  "B01": [
+   7,
+   8,
+   9
+  ],
+  "B02": [
+   10,
+   11
+  ],
+  "B03": [
+   12,
+   13
+  ]
+ },
+ "a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d": {
+  "issuer": "KBC",
+  "pages_scanned": 40,
+  "page_count": 59,
+  "seconds": 35.5,
+  "B01": [],
+  "B02": [],
+  "B03": []
+ }
+}
