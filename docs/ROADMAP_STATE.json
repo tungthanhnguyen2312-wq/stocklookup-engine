@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 554,
+    "revision": 555,
     "history": [
       {
         "operation": "INIT",
@@ -15093,6 +15093,17 @@
         "agent": "Claude",
         "observed_head": "c9b564ebdef119638b1a767e0f5bc272a20b85f9",
         "revision": 554
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "8c72e810af4604f50966877bae2db34e4a434e4b",
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: reopen cards lane for V-OWNER audit-opinion evidence block (DGC qualified FY2025 found by research)",
+        "agent": "Claude",
+        "observed_head": "844dcb7550670e12943d0b416b257690a97e8348",
+        "revision": 555
       }
     ],
     "lanes": [
@@ -29087,7 +29098,7 @@
         "required_checks": [
           "targeted-regressions"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "ACTIVE",
         "checkpoint": "8c72e810af4604f50966877bae2db34e4a434e4b",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -29119,6 +29130,14 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "8c72e810af4604f50966877bae2db34e4a434e4b",
             "owner_note": "Owner 24h autonomous authorization 2026-12-13: company research cards v1 + valuation lens locally complete at 8c72e810af4604f50966877bae2db34e4a434e4b (tests 24/24 lane, P2 20/20)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "8c72e810af4604f50966877bae2db34e4a434e4b",
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: reopen cards lane for V-OWNER audit-opinion evidence block (DGC qualified FY2025 found by research)"
           }
         ]
       },
