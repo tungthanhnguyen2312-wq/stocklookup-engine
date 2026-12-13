@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 565,
+    "revision": 567,
     "history": [
       {
         "operation": "INIT",
@@ -15211,6 +15211,28 @@
         "agent": "Claude",
         "observed_head": "5a63e0377d258fce7bab02c4bdd377edc64398cf",
         "revision": 565
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_DESK_20261213",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "586da64213f327b019a84fd670a08471bdba9f0f",
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: desk renderer locally complete at 586da64213f327b019a84fd670a08471bdba9f0f",
+        "agent": "Claude",
+        "observed_head": "a40bd43e7dbce6f2fe6c7c63dbf4218f5dd76d63",
+        "revision": 566
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_DESK_20261213",
+        "from": "REVIEW_READY",
+        "to": "COMPLETE_LOCAL",
+        "checkpoint": "586da64213f327b019a84fd670a08471bdba9f0f",
+        "owner_note": "Owner 24h autonomous authorization 2026-12-13: desk renderer locally complete at 586da64213f327b019a84fd670a08471bdba9f0f",
+        "agent": "Claude",
+        "observed_head": "a40bd43e7dbce6f2fe6c7c63dbf4218f5dd76d63",
+        "revision": 567
       }
     ],
     "lanes": [
@@ -29405,8 +29427,8 @@
         "required_checks": [
           "targeted-regressions"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "COMPLETE_LOCAL",
+        "checkpoint": "586da64213f327b019a84fd670a08471bdba9f0f",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -29421,6 +29443,22 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Owner 24h autonomous authorization 2026-12-13: start desk renderer"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_DESK_20261213",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "586da64213f327b019a84fd670a08471bdba9f0f",
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: desk renderer locally complete at 586da64213f327b019a84fd670a08471bdba9f0f"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_DESK_20261213",
+            "from": "REVIEW_READY",
+            "to": "COMPLETE_LOCAL",
+            "checkpoint": "586da64213f327b019a84fd670a08471bdba9f0f",
+            "owner_note": "Owner 24h autonomous authorization 2026-12-13: desk renderer locally complete at 586da64213f327b019a84fd670a08471bdba9f0f"
           }
         ]
       }
