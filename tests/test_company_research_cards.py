@@ -1,5 +1,6 @@
 """Synthetic contracts plus opt-in-by-presence private workstation parity."""
 import csv
+import json
 from decimal import Decimal as D
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -22,6 +23,102 @@ def row(**changes):
 
 def card(rows):
     return c.build_card("ABC", "NON_FINANCE", rows)
+
+
+class Reconciliation(unittest.TestCase):
+    def decision(self, **changes):
+        base = dict(ticker="ABC", year="2025", field="cfo", source="V_OWNER_AUDITED_FY",
+                    ref="12345678901", algolab="8000000000", category="AUDIT_ADJUSTMENT",
+                    verification_status="VERIFIED", source_at_fault="ALGOLAB_UNAUDITED")
+        return dict(base, **changes)
+
+    def setUp(self):
+        self.rows = {2024: row(), 2025: row(eps=123)}
+
+    def build(self, *decisions):
+        return c.build_card("ABC", "NON_FINANCE", self.rows, reconciliation=decisions)
+
+    def test_units_recompute_provenance_and_order(self):
+        decisions = [self.decision(), self.decision(field="eps", algolab="123", ref="456")]
+        out = self.build(*decisions)
+        self.assertEqual(out, self.build(*reversed(decisions)))
+        core = out["years"][2025]["core"]
+        self.assertEqual(core[c.p2.AFTER]["value"], D("4.345678901"))
+        self.assertEqual(core["eps"]["value"], 456)
+        self.assertEqual(core["cfo"]["provenance"]["original"], 8)
+        self.assertEqual(core["cfo"]["provenance"]["source"], "RECONCILED_VOWNER_AUDITED")
+        self.assertEqual(out["summary"]["cfo_to_pat"]["value"], D("20.345678901")/20)
+        self.assertEqual(out["reconciliation"]["counts"]["replaced"], 2)
+        self.assertIn("Đối chiếu số liệu", runner.markdown(out))
+        self.assertEqual(self.rows[2025]["cfo"], 8)
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            self.build(self.decision(algolab="8"))
+
+    def test_calendar_is_data_driven(self):
+        out = self.build(self.decision(source_at_fault="ALGOLAB_CALENDAR_ANNUAL"))
+        self.assertEqual(out["reconciliation"]["fiscal_year_flag"], "FISCAL_YEAR_NOT_CALENDAR")
+        year = out["years"][2025]
+        self.assertEqual(year["core"]["cfo"]["value"], 8)
+        for value in (out["summary"]["cfo_to_pat"], out["start_years"][2024]["sales"],
+                      year["metrics"]["delta_gross_margin"], year["core"]["average_parent_roe"],
+                      out["valuation"]["windows"]["5y"]["measures"]["pe_eps"]):
+            self.assertEqual(value["status"], "NON_COMPARABLE")
+            self.assertIsNone(value["value"])
+            self.assertIn("calendar", value["reason"])
+        self.assertTrue(all(d["status"] == "NON_COMPARABLE" for d in year["discovery"].values()))
+
+    def test_note_only_and_default(self):
+        baseline = card(self.rows)
+        self.assertNotIn("reconciliation", baseline)
+        self.assertNotIn("Đối chiếu số liệu", runner.markdown(baseline))
+        for change in (dict(source_at_fault="V_OWNER"), dict(verification_status="UNVERIFIED"),
+                       dict(category="VERIFIED_RESTATEMENT"), dict(category="UNRESOLVED"),
+                       dict(source_at_fault="VINTAGE_DIFF_TT99"), dict(category="RECLASSIFICATION")):
+            d = self.decision(**change)
+            out = self.build(d)
+            self.assertEqual(out["summary"], baseline["summary"])
+            self.assertEqual(out["reconciliation"]["counts"]["noted"], 1)
+            value = out["years"][2025]["core"]["cfo"]
+            self.assertEqual(value["value"], 8)
+            self.assertEqual(value["provenance"]["category"], d["category"])
+
+    def test_verified_parent_survives_legacy_mapping_hold(self):
+        decision = self.decision(ticker="ACV", field="pat", source_at_fault="ALGOLAB",
+                                 category="MAPPING_ERROR", algolab="9000000000", ref="9500000000")
+        out = c.build_card("ACV", "NON_FINANCE", self.rows, reconciliation=[decision])
+        self.assertEqual(out["years"][2025]["core"]["parent_pat"]["value"], D("9.5"))
+        self.assertIsNone(out["years"][2024]["core"]["parent_pat"]["value"])
+
+    def test_runner_overlay_and_csv_linkage(self):
+        runner.SCRATCH.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=runner.SCRATCH) as tmp:
+            root = Path(tmp)
+            account = root / "account"
+            account.mkdir()
+            for kind, lines in (("income", [(21001, 100), (23003, 10)]), ("cash", [(32000, 8)])):
+                data = dict(symbol="ABC", statement=kind, period="annual", form="NON_FINANCE",
+                            lines=dict(columns=[None]*4+["2025"],
+                                       rows=[[code, "", None, None, value] for code, value in lines]))
+                (account / f"ABC_{kind}_annual.json").write_text(json.dumps(dict(status="ok", data=data)))
+            for name, record in (("diff_classification.csv", self.decision()),
+                                 ("algolab_vs_verified_all.csv", self.decision(cls="DIFF"))):
+                with (root / name).open("w", newline="") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=list(record))
+                    writer.writeheader()
+                    writer.writerow(record)
+            for name in ("first", "second"):
+                runner.run(account, root / name, reconciliation_dir=root)
+            for path in (root / "first").rglob("*"):
+                if path.is_file():
+                    self.assertEqual(path.read_bytes(), (root / "second" / path.relative_to(root / "first")).read_bytes())
+            with (root / "first/profile.csv").open() as stream:
+                self.assertEqual(next(csv.DictReader(stream))["reconciled_cells"], "1")
+            runner.run(account, root / "plain")
+            self.assertNotIn("reconciled_cells", (root / "plain/profile.csv").read_text())
+            comparison = root / "algolab_vs_verified_all.csv"
+            comparison.write_text(comparison.read_text().replace("8000000000", "9000000000"))
+            with self.assertRaisesRegex(ValueError, "Unmatched"):
+                runner.read_reconciliation(root)
 
 
 class AuditEvidence(unittest.TestCase):

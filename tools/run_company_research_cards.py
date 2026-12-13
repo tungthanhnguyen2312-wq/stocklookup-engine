@@ -58,7 +58,32 @@ def read_audits(root):
     return {ticker: rows.values() for ticker, rows in distinct.items()}, pin["snapshot_identity"]
 
 
-def load(account, rows=None, assumptions=None, session=None, audits=None):
+def read_reconciliation(folder):
+    def records(name):
+        with (folder / name).open(encoding="utf-8-sig", newline="") as stream:
+            yield from csv.DictReader(stream)
+
+    def key(row):
+        return row["ticker"], int(row["year"]), row["field"]
+
+    comparisons = {}
+    for row in records("algolab_vs_verified_all.csv"):
+        if row["cls"] == "DIFF":
+            if key(row) in comparisons:
+                raise ValueError(f"Duplicate comparison {key(row)}")
+            comparisons[key(row)] = row
+    decisions = defaultdict(list)
+    for row in records("diff_classification.csv"):
+        match = comparisons.pop(key(row), None)
+        if not match or any(match[k] != row[k] for k in ("source", "ref", "algolab")):
+            raise ValueError(f"Unmatched reconciliation {key(row)}")
+        decisions[row["ticker"]].append(row)
+    if comparisons:
+        raise ValueError("Unclassified differences")
+    return decisions
+
+
+def load(account, rows=None, assumptions=None, session=None, audits=None, reconciliation=None):
     account = account.resolve(strict=True)
     if account.name != "account" or "unauthenticated" in (part.lower() for part in account.parts):
         raise ValueError("Private account directory required")
@@ -84,7 +109,9 @@ def load(account, rows=None, assumptions=None, session=None, audits=None):
     for ticker in sorted(files):
         yield dict(from_statements(ticker, files[ticker], index_row=(rows or {}).get(ticker),
                                    assumptions=assumptions, session=session,
-                                   audit_rows=(audits or {}).get(ticker, ())), sha256=hashes[ticker])
+                                   audit_rows=(audits or {}).get(ticker, ()),
+                                   reconciliation=None if reconciliation is None else reconciliation.get(ticker, ())),
+                   sha256=hashes[ticker])
 
 
 def display(v):
@@ -106,6 +133,17 @@ def markdown(card):
         for key, c in values.items():
             lines.append(f"| {key} | {display(c['value'])} | {c['status']} | {c['reason'] or ''} |")
 
+    if "reconciliation" in card:
+        rec = card["reconciliation"]
+        counts = rec["counts"]
+        lines.extend(["", "## Đối chiếu số liệu", "",
+                      f"Thay {counts['replaced']} ô theo V-OWNER đã kiểm toán, ghi chú {counts['noted']} ô."])
+        if rec["fiscal_year_flag"]:
+            lines.append(f"{rec['fiscal_year_flag']} · {counts['calendar']} ô lệch niên độ. "
+                         "Algolab tổng hợp theo năm dương lịch, không so sánh chuỗi nhiều năm.")
+        for entry in rec["replaced_cells"]:
+            lines.append(f"- FY{entry['fy']} {entry['field']} · {display(entry['old'])} → "
+                         f"{display(entry['new'])} ({entry['category']})")
     evidence = card["audit_evidence"]
     lines.extend(["", "## Ý kiến kiểm toán (V-OWNER)", "",
                   evidence["source_tier"] + " · Dữ liệu nhà cung cấp, không phải báo cáo kiểm toán.",
@@ -154,7 +192,8 @@ def markdown(card):
     return "\n".join(lines)+"\n"
 
 
-def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_root=None):
+def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_root=None,
+        reconciliation_dir=None):
     out = out.resolve()
     if SCRATCH not in out.parents or out == SCRATCH or (out.exists() and any(out.iterdir())):
         raise ValueError("Use a fresh directory under worktree .stocklookup/scratch")
@@ -173,7 +212,8 @@ def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_ro
     if assumptions and grid is None:
         raise ValueError("Expected Owner grid")
     audits, identity = read_audits(vowner_snapshot_root) if vowner_snapshot_root else ({}, None)
-    cards = list(load(account, rows, grid, index.get("session"), audits))
+    decisions = read_reconciliation(reconciliation_dir) if reconciliation_dir is not None else None
+    cards = list(load(account, rows, grid, index.get("session"), audits, decisions))
     for card in cards:
         card["audit_evidence"]["snapshot_identity"] = identity
         card["valuation"]["index_sha256"] = digest
@@ -210,6 +250,9 @@ def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_ro
             profile[key+"_status"] = v["status"]
         profile["latest_annual_opinion_class"] = c["audit_evidence"]["latest_annual_opinion_class"]
         profile["audit_flags"] = "|".join(c["audit_flags"])
+        if "reconciliation" in c:
+            rec = c["reconciliation"]
+            profile.update(reconciled_cells=rec["counts"]["replaced"], fiscal_year_flag=rec["fiscal_year_flag"])
         profiles.append(profile)
     for name, records in (("coverage", coverage), ("profile", profiles)):
         with (out / (name+".csv")).open("x", encoding="utf-8", newline="") as stream:
@@ -224,7 +267,9 @@ if __name__ == "__main__":
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--valuation-index", type=Path)
     parser.add_argument("--vowner-snapshot-root", type=Path)
+    parser.add_argument("--reconciliation-dir", type=Path)
     parser.add_argument("--assumptions", type=Path)
     parser.add_argument("--out", type=Path, default=SCRATCH / "company-research-cards")
     args = parser.parse_args()
-    print(run(args.input, args.out, args.valuation_index, args.assumptions, args.vowner_snapshot_root), "cards")
+    print(run(args.input, args.out, args.valuation_index, args.assumptions, args.vowner_snapshot_root,
+              args.reconciliation_dir), "cards")

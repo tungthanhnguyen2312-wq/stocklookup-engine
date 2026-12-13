@@ -1,5 +1,39 @@
 # Company research cards v1
 
+## Optional annual reconciliation
+
+Pass `--reconciliation-dir <dir>` to join `diff_classification.csv` one-to-one
+to the DIFF subset of `algolab_vs_verified_all.csv` by ticker, year and field.
+The source, reference and original must agree across both files. Omission
+preserves the original output schema, mapping holds and calculations.
+
+The field pairs are short/short, long/long, equity/total_equity, nci/nci,
+sales/sales, income/total_pat, pat/parent_pat, eps/eps, cfo/cfo,
+capex/reported_capex and paid/ms36. Divide money by 1 billion, preserve
+outflow signs and keep EPS in VND/share. Check the original against the
+annual input before qualification. Never substitute for a quarter rollup.
+
+Only VERIFIED ALGOLAB or ALGOLAB_UNAUDITED faults with V_OWNER_AUDITED_FY
+references replace inputs before measurement. These lift the ACV and DHG
+mapping holds only for corrected cells. A conflicting Algolab minority
+line gets a warning and remains unchanged. Core cell provenance records
+RECONCILED_VOWNER_AUDITED, original, category and evidence. V_OWNER faults,
+vintage differences, restatements, reclassifications, unresolved and
+unverified differences receive notes only. Existing qualification still
+applies, including the KDH EPS hold and unavailable rollup EPS.
+
+VERIFIED ALGOLAB_CALENDAR_ANNUAL flags the whole ticker
+FISCAL_YEAR_NOT_CALENDAR. Retain individual observations and provisional
+rollups. Withhold multi-year comparisons as NON_COMPARABLE, including
+adjacent-year ratios, changes, cycle, discovery, summaries, start years,
+valuation windows, historical positions and their peer inputs.
+
+The JSON reconciliation block counts replaced, noted and calendar rows,
+lists replaced_cells in card units and carries fiscal_year_flag. Markdown
+summarizes the actions under “Đối chiếu số liệu”. The optional profile.csv
+columns are reconciled_cells (replacement count) and fiscal_year_flag.
+The overlay confers no audit or PIT authority on the card.
+
 ## Boundary and input
 
 `company_research_cards/v1` is private LOCAL research on a selected, surviving
