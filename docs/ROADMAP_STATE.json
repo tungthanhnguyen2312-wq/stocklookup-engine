@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 541,
+    "revision": 542,
     "history": [
       {
         "operation": "INIT",
@@ -14956,6 +14956,17 @@
         "agent": "Claude",
         "observed_head": "801335cd2ad6243cad55949029067c3c0eb890fe",
         "revision": 541
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "881fd8903536c75d0f736b41fa4fd612e063be7b",
+        "owner_note": "TT99 basis recognition; regressions zero",
+        "agent": "Claude",
+        "observed_head": "7e02366c2996a901a59cdf2363f68d3313e4b509",
+        "revision": 542
       }
     ],
     "lanes": [
@@ -27821,8 +27832,8 @@
           "golden-pass-preserved",
           "holdout-before-after"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "5d27c2a6203566da7eb39b843b494ec9b046b8e4",
+        "state": "REVIEW_READY",
+        "checkpoint": "881fd8903536c75d0f736b41fa4fd612e063be7b",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -27916,6 +27927,14 @@
             "coordinator_head": "801335cd2ad6243cad55949029067c3c0eb890fe",
             "lane_head": "881fd8903536c75d0f736b41fa4fd612e063be7b",
             "owner_note": "add TT99 field-identity doc to P3 lane scope"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "881fd8903536c75d0f736b41fa4fd612e063be7b",
+            "owner_note": "TT99 basis recognition; regressions zero"
           }
         ]
       },
