@@ -70,6 +70,42 @@ class CashQualityTests(unittest.TestCase):
                     self.assertEqual(cell["inputs"][key], 12)
                     self.assertIn("2025-parent_pat", cell["observation_ids"])
 
+    def test_dxg_audited_contradiction_preserves_vendor_lineage(self):
+        rows = annual(2024) + annual(2025, parent_pat=363_941_990_827,
+                                     total_pat=594_823_003_482, ms36=0) + annual(2026)
+        _, y, following = fy._ticker("DXG", "corporate", (), rows)["years"]
+        self.assertEqual(y["diagnostics"], ["PARENT_PAT_CONTRADICTED_BY_AUDITED_STATEMENT"])
+        pat = y["metrics"]["parent_pat"]
+        self.assertEqual(pat["value"], 363_941_990_827)
+        self.assertEqual(pat["observation_ids"], ["2025-parent_pat"])
+        self.assertEqual(pat["official_evidence"], dict(
+            document_sha256="b4383cff611c43a7d26f6d9b6a3a72c3d0273975b8781b41f1fd43daf58d8e30",
+            pdf_page=10, line_code="61", official_value=230_881_012_655))
+        for cell in (pat, y["metrics"]["average_parent_roe"], y["flags"]["PAT_UP_CFO_DOWN"],
+                     following["flags"]["PAT_UP_CFO_DOWN"]):
+            self.assertEqual(cell["status"], "UNAVAILABLE")
+            self.assertEqual(cell["reason"], "SUSPECT_PARENT_PAT")
+
+    def test_audited_contradiction_requires_exact_match(self):
+        for ticker, year, value in (("DXG", 2025, 363_941_990_828),
+                                    ("ABC", 2025, 363_941_990_827),
+                                    ("DXG", 2024, 363_941_990_827)):
+            with self.subTest(ticker=ticker, year=year, value=value):
+                rows = annual(year, parent_pat=value, ms36=0)
+                y = fy._ticker(ticker, "corporate", (), rows)["years"][0]
+                self.assertEqual(y["diagnostics"], [])
+                self.assertEqual(y["metrics"]["parent_pat"], fy._cell(value, [f"{year}-parent_pat"]))
+
+    def test_nvl_identity_precedes_audited_contradiction(self):
+        value = 1_861_407_508_211
+        rows = annual(2025, parent_pat=value, total_pat=value, ms36=0)
+        y = fy._ticker("NVL", "corporate", (), rows)["years"][0]
+        self.assertEqual(y["diagnostics"], ["PARENT_PAT_IDENTICAL_TO_TOTAL_WITH_MATERIAL_NCI",
+                                            "PARENT_PAT_CONTRADICTED_BY_AUDITED_STATEMENT"])
+        self.assertEqual(y["metrics"]["parent_pat"]["official_evidence"], dict(
+            document_sha256="8a1cb94cbe9ef5d98550ef6ab734f54f99ecb9376f43c8aa4a3662cd6d5d0353",
+            pdf_page=12, line_code="61", official_value=1_743_741_158_759))
+
     def test_parent_pat_requires_equality_and_material_nci(self):
         for total, nci in ((12, 4.99), (13, 10)):
             with self.subTest(total=total, nci=nci):
