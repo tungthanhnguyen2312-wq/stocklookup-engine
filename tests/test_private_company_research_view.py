@@ -178,3 +178,66 @@ def test_browser(inputs, dashboard):
       ticker="ZZZ"; update();
       assert(root.innerHTML.includes("Chưa có dữ liệu"));
     """], cwd=dashboard, check=True)
+
+
+def _diag_file(tmp_path, tickers=("HPG",), schema="value_trap_research_diagnostics/v1"):
+    path = tmp_path / "value_trap_research_diagnostics.json"
+    dump(path, dict(
+        schema=schema, selection_bias_and_limitations=["Survivorship bias"],
+        tickers={t: dict(ticker=t, diagnostic_bucket="INVESTMENT_EXPANSION_WATCH",
+                         evidence_requirement="Returns on incremental capital not yet evidenced",
+                         incremental_return_evidence={}, observed_signals=["SELF_FUNDING_GAP_TRUE"],
+                         counter_evidence=["INVESTMENT_CYCLE:INVESTING"],
+                         unresolved_gaps=["SHORT_CARD_HISTORY:1_FY"]) for t in tickers}))
+    return path
+
+
+def test_diagnostics_absent_unchanged(inputs):
+    payload = view.build_company_research_view(*inputs)
+    assert "diagnostics" not in payload["sha256"]
+    assert "value_trap_diagnostic" not in payload["tickers"]["HPG"]
+    assert payload == view.build_company_research_view(*inputs, None)
+
+
+def test_diagnostics_bound_by_hash(inputs, tmp_path):
+    path = _diag_file(tmp_path)
+    payload = view.build_company_research_view(*inputs, path)
+    assert payload["sha256"]["diagnostics"] == hashlib.sha256(path.read_bytes()).hexdigest()
+    diag = payload["tickers"]["HPG"]["value_trap_diagnostic"]
+    assert diag["diagnostic_bucket"] == "INVESTMENT_EXPANSION_WATCH"
+    assert diag["unresolved_gaps"] == ["SHORT_CARD_HISTORY:1_FY"]
+    assert diag["limitations"] == ["Survivorship bias"]
+
+
+@pytest.mark.parametrize("kwargs", [dict(tickers=("HPG", "ZZZ")), dict(tickers=("VNM",)),
+                                    dict(schema="other/v1")])
+def test_diagnostics_mismatch_rejected(inputs, tmp_path, kwargs):
+    with pytest.raises(ValueError, match="Value Trap"):
+        view.build_company_research_view(*inputs, _diag_file(tmp_path, **kwargs))
+
+
+def test_diagnostics_cli_and_batch(inputs, dashboard, tmp_path, capsys):
+    path = _diag_file(tmp_path)
+    main(["--cards", str(inputs[0]), "--conditions", str(inputs[1]), "--desk", str(inputs[2]),
+          "--private-dashboard", str(dashboard), "--diagnostics", str(path)])
+    assert json.loads(capsys.readouterr().out)["sha256"]["diagnostics"]
+    batch = tmp_path / "retained/20261214"
+    shutil.copytree(inputs[0], batch / "cards-run/cards")
+    (batch / "conditions").mkdir()
+    (batch / "desk").mkdir()
+    (batch / "research-utilization").mkdir()
+    shutil.copyfile(inputs[1], batch / "conditions/conditions.json")
+    shutil.copyfile(inputs[2], batch / "desk/research_desk.json")
+    shutil.copyfile(path, batch / "research-utilization/value_trap_research_diagnostics.json")
+    result = view.refresh_latest_company_research(tmp_path / "retained", dashboard,
+                                                  dashboard_session="2026-12-15")
+    assert "diagnostics" in result["sha256"]
+
+
+def test_js_asset_has_value_trap_and_valuation_blocks():
+    js = view.COMPANY_RESEARCH_JS
+    for token in ("Chẩn đoán Value Trap (mô tả, không dự báo)", "data-valuation-facts",
+                  "tách biệt với các tín hiệu chiến thuật ngắn hạn", "không có",
+                  "INVESTMENT_EXPANSION_WATCH", "Đầu vào còn thiếu", "Trạng thái PROXY"):
+        assert token in js, token
+    assert "PRODUCTIVE_INVESTMENT" not in js

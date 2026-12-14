@@ -147,6 +147,8 @@ def run_build(
     _write_json(out_dir / "audit_adjustment_evidence_index.json", audit_idx)
     _write_json(out_dir / "delisting_taxonomy_190.json", delist_tax)
     _write_json(out_dir / "value_trap_research_diagnostics_49.json", vt_diag)
+    # Canonical name the private research view binds (identical bytes).
+    _write_json(out_dir / "value_trap_research_diagnostics.json", vt_diag)
 
     overlay_rows = []
     for t, entry in audit_idx["tickers"].items():
@@ -228,6 +230,7 @@ def run_build(
             "observed_signals": "|".join(d["observed_signals"]),
             "counter_evidence": "|".join(d["counter_evidence"]),
             "unresolved_gaps": "|".join(d["unresolved_gaps"]),
+            "evidence_requirement": d.get("evidence_requirement") or "",
         }
         for d in vt_diag["tickers"].values()
     ]
@@ -237,7 +240,7 @@ def run_build(
             "ticker", "is_core_holding", "template", "cash_context", "history_years_count",
             "diagnostic_bucket", "investment_cycle", "cfo_to_pat", "median_parent_roe",
             "consolidated_pb", "parent_pb", "nci_equity_share",
-            "observed_signals", "counter_evidence", "unresolved_gaps",
+            "observed_signals", "counter_evidence", "unresolved_gaps", "evidence_requirement",
         ],
         vt_rows,
     )

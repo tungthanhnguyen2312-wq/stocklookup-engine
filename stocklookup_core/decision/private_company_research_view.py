@@ -26,7 +26,29 @@ def _history(year):
     return result
 
 
-def build_company_research_view(cards, conditions, desk):
+VALUE_TRAP_SCHEMA = "value_trap_research_diagnostics/v1"
+DIAGNOSTICS_RELATIVE = "research-utilization/value_trap_research_diagnostics.json"
+DIAGNOSTIC_FIELDS = ("diagnostic_bucket", "evidence_requirement", "incremental_return_evidence",
+                     "observed_signals", "counter_evidence", "unresolved_gaps")
+
+
+def _diagnostics(path, cards, hashes):
+    """Load, hash-bind and validate the optional Value Trap diagnostics against the cards."""
+    from tools.run_company_research_conditions import _read
+
+    data = _read(Path(path), hashes, "diagnostics")
+    records = data.get("tickers") if isinstance(data, dict) else None
+    if (not isinstance(records, dict) or data.get("schema") != VALUE_TRAP_SCHEMA
+            or set(records) != set(cards)
+            or any(not isinstance(r, dict) or r.get("ticker") != t
+                   or not isinstance(r.get("diagnostic_bucket"), str) for t, r in records.items())):
+        raise ValueError("Invalid Value Trap diagnostics schema or tickers do not match cards")
+    limitations = list(data.get("selection_bias_and_limitations") or [])
+    return {t: dict({k: r.get(k) for k in DIAGNOSTIC_FIELDS}, limitations=limitations)
+            for t, r in records.items()}
+
+
+def build_company_research_view(cards, conditions, desk, diagnostics=None):
     """Take paths so every identity covers the exact bytes used for projection."""
     from tools.run_company_research_conditions import _load, _read
 
@@ -48,6 +70,7 @@ def build_company_research_view(cards, conditions, desk):
     # The desk runner checks hashes inline. Replay its builder to bind rows and notes.
     if build_research_desk(cards, conditions, {**groups, NOTES: desk[NOTES]}) != desk:
         raise ValueError("Desk does not match supplied research")
+    diagnostic = _diagnostics(diagnostics, cards, hashes) if diagnostics else None
     tickers = {}
     for t, card in cards.items():
         tickers[t] = {
@@ -60,6 +83,8 @@ def build_company_research_view(cards, conditions, desk):
             "groups": [k for k in GROUPS if t in groups[k]],
             NOTES: desk[NOTES].get(t, []),
         }
+        if diagnostic:
+            tickers[t]["value_trap_diagnostic"] = diagnostic[t]
     return dict(schema="private_company_research_view/v1", publication_surface="LOCAL",
                 labels=["PRIVATE_RETROSPECTIVE_RESEARCH", "LATEST_RESTATED_NOT_PIT",
                         "NOT_INVESTMENT_ADVICE"], sha256=hashes, groups=groups, tickers=tickers,
@@ -84,7 +109,9 @@ def refresh_latest_company_research(batch_root, output_dir, *, dashboard_session
         desk = batch / "desk/research_desk.json"
         if not cards.is_dir() or not conditions.is_file() or not desk.is_file():
             continue
-        payload = build_company_research_view(cards, conditions, desk)
+        diagnostics = batch / DIAGNOSTICS_RELATIVE
+        payload = build_company_research_view(cards, conditions, desk,
+                                              diagnostics if diagnostics.is_file() else None)
         for record in payload["tickers"].values():
             valuation_session = (record["valuation"] or {}).get("session")
             if valuation_session and date.fromisoformat(valuation_session) > cutoff:
@@ -282,19 +309,66 @@ COMPANY_RESEARCH_JS = r"""
     return fold(name(item.role) + " · " + chip(item.result) + " " + esc(item.rationale_vi || item.id) +
       (item.transition ? " · " + esc(item.transition) : ""), show({...details,proposal:status}));
   }
+  const none = "<em>không có</em>";
+  const first = (o, keys) => { for (const k of keys) if (o && o[k] != null && o[k] !== "") return o[k]; };
+  const cellOf = x => x && typeof x === "object" && Object.hasOwn(x, "value") ? x : null;
+  function valuationFacts(v) {
+    const books = Object.values(v.books || {}).filter(x => x && typeof x === "object");
+    const pick = keys => first(v, keys) ?? books.map(b => first(b, keys)).find(x => x != null);
+    const list = x => x == null ? null : Array.isArray(x) ? (x.length ? x.map(y => typeof y === "object" ? JSON.stringify(y) : y).join(", ") : null) : x;
+    const missing = list(first(v, ["missing_inputs", "missing"]));
+    const proxies = Object.entries(v.books || {}).filter(([, b]) => cellOf(b)?.status === "PROXY").map(([k]) => name(k));
+    const proxy = first(v, ["proxy_status", "proxy"]);
+    const rows = [
+      ["Phiên giá định giá", first(v, ["session", "valuation_session"])],
+      ["Kỳ dữ liệu tài chính", list(pick(["fiscal_period", "period", "fiscal_year"]))],
+      ["Phạm vi báo cáo (hợp nhất/riêng lẻ, công ty mẹ/tổng)", list(pick(["scope", "reporting_scope", "basis"]))],
+      ["Nguồn và mã SHA-256", list(pick(["provenance", "source_sha256", "sha256", "tier", "provider"]))],
+      ["Đầu vào còn thiếu", missing],
+      ["Trạng thái PROXY", proxy != null ? list(proxy) : (proxies.length ? "PROXY: " + proxies.join(", ") : null)],
+      ["Giới hạn", list(first(v, ["limitations", "limits"]))]
+    ];
+    return '<div data-valuation-facts>' + rows.map(([k, x]) =>
+      "<div><strong>" + esc(k) + "</strong> " + (x == null ? none : esc(typeof x === "object" ? JSON.stringify(x) : x)) + "</div>").join("") + "</div>";
+  }
+  const bucketVi = {
+    STRUCTURAL_OR_DISTRESS_RISK:"Rủi ro cấu trúc hoặc khó khăn tài chính",
+    ACCOUNTING_OR_BASIS_APPARENT_CHEAPNESS:"Rẻ bề ngoài do kế toán hoặc cơ sở tính",
+    INVESTMENT_EXPANSION_WATCH:"Theo dõi mở rộng đầu tư",
+    CYCLICAL_OR_WORKING_CAPITAL_WATCH:"Theo dõi chu kỳ hoặc vốn lưu động",
+    UNRESOLVED_EVIDENCE_OR_NON_COMPARABLE:"Bằng chứng chưa đủ hoặc không thể so sánh",
+    OPERATING_CASH_SUPPORTED_BASELINE:"Nền tảng có dòng tiền kinh doanh hỗ trợ"
+  };
+  function trap(d) {
+    const head = "<h3>Chẩn đoán Value Trap (mô tả, không dự báo)</h3>";
+    if (!d) return head + "<p>Chưa có chẩn đoán Value Trap cho mã này.</p>";
+    const items = (title, list) => "<div><strong>" + title + "</strong> " +
+      (list && list.length ? list.map(esc).join(" · ") : none) + "</div>";
+    return head + "<div data-value-trap><div><strong>Nhóm mô tả</strong> " + esc(bucketVi[d.diagnostic_bucket] || d.diagnostic_bucket) +
+      " <small>(" + esc(d.diagnostic_bucket) + ")</small></div>" +
+      (d.evidence_requirement ? "<div><strong>Bằng chứng còn cần</strong> " + esc(d.evidence_requirement) + "</div>" : "") +
+      (d.incremental_return_evidence && Object.keys(d.incremental_return_evidence).length
+        ? "<div><strong>Quan sát lợi suất vốn tăng thêm trên thẻ</strong> " + show(d.incremental_return_evidence) + "</div>" : "") +
+      items("Tín hiệu quan sát", d.observed_signals) + items("Bằng chứng ngược chiều", d.counter_evidence) +
+      items("Khoảng trống chưa giải quyết", d.unresolved_gaps) +
+      fold("Giới hạn", (d.limitations || []).map(x => "<p>" + esc(x) + "</p>").join("") || none) +
+      "<p><small>Mô tả nghiên cứu; không phải dự báo, điểm số hay khuyến nghị.</small></p></div>";
+  }
   function dossier(r) {
     const v = r.valuation || {};
     const date = String(v.session || "—").replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1");
     const {parent_pat_cagr_longest,sales_cagr_longest,cfo_to_pat} = r.summary || {};
     const {parent_pb,consolidated_pb} = v.books || {};
     const {pe_roe,pe_margin,pe_eps} = v.windows?.full?.measures || {};
-    return show(r.header) + "<p>Số tiền: tỷ VND (EPS: VND). Tỷ lệ hiển thị dạng %, bội số dạng lần. Dấu — biểu thị dữ liệu thiếu.</p>" +
+    return show(r.header) + "<p><small>Mục này là nghiên cứu doanh nghiệp dài hạn, tách biệt với các tín hiệu chiến thuật ngắn hạn.</small></p>" +
+      "<p>Số tiền: tỷ VND (EPS: VND). Tỷ lệ hiển thị dạng %, bội số dạng lần. Dấu — biểu thị dữ liệu thiếu.</p>" +
       "<h3>Xu hướng theo năm tài chính</h3>" + history(r.years) +
       "<h3>Tăng trưởng và chất lượng dòng tiền</h3>" +
       show({parent_pat_cagr_longest,sales_cagr_longest,cfo_to_pat}) +
       fold("Các kỳ và năm bắt đầu",show(r.summary) + show(r.start_years)) +
-      "<h3>Định giá · Phiên giá " + esc(date) + "</h3>" +
+      "<h3>Định giá · Phiên giá " + esc(date) + "</h3>" + valuationFacts(v) +
       show({parent_pb,consolidated_pb,pe_roe,pe_margin,pe_eps}) + fold("Cơ sở và cửa sổ định giá",show(r.valuation)) +
+      trap(r.value_trap_diagnostic) +
       "<h3>Điều kiện theo dõi đề xuất</h3>" + (r.conditions.map(condition).join("") || "Chưa có điều kiện.") +
       "<h3>Kiểm toán và giới hạn</h3><p>Nhãn của nhà cung cấp cần đối chiếu với báo cáo gốc.</p>" +
       show({audit_flags:r.audit_flags}) + r.audit_triggers.map(condition).join("") +

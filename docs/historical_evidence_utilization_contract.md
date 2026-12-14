@@ -37,7 +37,21 @@ strategy verdict, Daily integration, or public publication follows.
      evidence without creating a composite score.
    - Distinguishes `STRUCTURAL_OR_DISTRESS_RISK`,
      `ACCOUNTING_OR_BASIS_APPARENT_CHEAPNESS`,
-     `PRODUCTIVE_INVESTMENT_TEMPORARY_DEFICIT`,
+     `INVESTMENT_EXPANSION_WATCH`,
      `CYCLICAL_OR_WORKING_CAPITAL_WATCH`,
      `UNRESOLVED_EVIDENCE_OR_NON_COMPARABLE`, and
      `OPERATING_CASH_SUPPORTED_BASELINE`.
+
+   `INVESTMENT_EXPANSION_WATCH` (renamed from the former
+   `PRODUCTIVE_INVESTMENT_TEMPORARY_DEFICIT`) records positive CFO with capex
+   above CFO and non-declining earnings. That pattern does NOT establish
+   productive investment. Each such record carries `evidence_requirement`
+   ("returns on incremental capital not yet evidenced" unless the card itself
+   carries `incremental_roic_3y/5y`, then listed under
+   `incremental_return_evidence`, descriptive only). These diagnostics are the
+   single authoritative descriptive Value Trap classification: research
+   descriptions, not predictions, scores or advice.
+
+   The private company research view binds the optional file
+   `research-utilization/value_trap_research_diagnostics.json` inside a batch
+   (or `--diagnostics`) by SHA-256 and attaches each ticker's diagnostic.

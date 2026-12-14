@@ -248,8 +248,12 @@ class TestHistoricalEvidenceUtilization(unittest.TestCase):
         }
         delist_tax = {"records": []}
         vt = heu.build_value_trap_diagnostics(cards, audit_idx, delist_tax)
-        self.assertEqual(vt["tickers"]["HPG"]["diagnostic_bucket"], "PRODUCTIVE_INVESTMENT_TEMPORARY_DEFICIT")
-        self.assertEqual(vt["tickers"]["POW"]["diagnostic_bucket"], "PRODUCTIVE_INVESTMENT_TEMPORARY_DEFICIT")
+        self.assertEqual(vt["tickers"]["HPG"]["diagnostic_bucket"], "INVESTMENT_EXPANSION_WATCH")
+        self.assertEqual(vt["tickers"]["POW"]["diagnostic_bucket"], "INVESTMENT_EXPANSION_WATCH")
+        self.assertIn("not yet evidenced", vt["tickers"]["HPG"]["evidence_requirement"])
+        self.assertEqual(vt["tickers"]["HPG"]["incremental_return_evidence"], {})
+        self.assertIsNone(vt["tickers"]["PAN"]["evidence_requirement"])
+        self.assertNotIn("PRODUCTIVE_INVESTMENT_TEMPORARY_DEFICIT", json.dumps(vt))
         self.assertEqual(vt["tickers"]["PAN"]["diagnostic_bucket"], "ACCOUNTING_OR_BASIS_APPARENT_CHEAPNESS")
         self.assertEqual(vt["tickers"]["DGC"]["diagnostic_bucket"], "STRUCTURAL_OR_DISTRESS_RISK")
         self.assertEqual(vt["tickers"]["NVL"]["diagnostic_bucket"], "STRUCTURAL_OR_DISTRESS_RISK")

@@ -664,7 +664,7 @@ def build_value_trap_diagnostics(
             self_funding_gap is True
             or (cfo_after_capex is not None and cfo_after_capex < 0)
         ):
-            bucket = "PRODUCTIVE_INVESTMENT_TEMPORARY_DEFICIT"
+            bucket = "INVESTMENT_EXPANSION_WATCH"
         elif cash_context == "RE_CYCLE_CONTEXT" or (
             cfo_to_pat is not None and cfo_to_pat < 0.30
         ) or (median_roe is not None and median_roe < 0.05):
@@ -673,6 +673,24 @@ def build_value_trap_diagnostics(
             bucket = "OPERATING_CASH_SUPPORTED_BASELINE"
         else:
             bucket = "UNRESOLVED_EVIDENCE_OR_NON_COMPARABLE"
+
+        # Positive CFO plus capex above CFO plus non-declining earnings does not establish
+        # productive investment; only incremental-return evidence carried by the card is shown.
+        evidence_requirement = None
+        incremental_return_evidence: dict = {}
+        if bucket == "INVESTMENT_EXPANSION_WATCH":
+            for key in ("incremental_roic_3y", "incremental_roic_5y"):
+                if _card_val(metrics, key) is not None:
+                    incremental_return_evidence[key] = {
+                        "value": _card_val(metrics, key),
+                        "status": _card_status(metrics, key),
+                    }
+            evidence_requirement = (
+                "Returns on incremental capital not yet evidenced"
+                if not incremental_return_evidence
+                else "Card carries incremental-return observations (descriptive only); "
+                "persistence of returns on incremental capital still to be verified"
+            )
 
         diagnostics.append(
             {
@@ -683,6 +701,8 @@ def build_value_trap_diagnostics(
                 "history_years_count": len(years),
                 "latest_fy": int(latest_fy) if latest_fy is not None else None,
                 "diagnostic_bucket": bucket,
+                "evidence_requirement": evidence_requirement,
+                "incremental_return_evidence": incremental_return_evidence,
                 "investment_cycle": cycle,
                 "cfo_to_pat": cfo_to_pat,
                 "median_parent_roe": median_roe,
@@ -713,6 +733,7 @@ def build_value_trap_diagnostics(
             "Audit-adjustment dataset (63 VERIFIED, 21 PARTIAL) prioritizes TT96 explanation filers and research tickers; not market-wide incidence.",
             "DUET-002 FY2024 audit-opinion control group spans ~18 months and is heavily UPCoM-weighted (215/241).",
             "No point-in-time (PIT) knowledge timestamps; no predictive probability or composite score is claimed.",
+            "INVESTMENT_EXPANSION_WATCH is not a finding of productive investment; returns on incremental capital must be evidenced separately.",
         ],
         "tickers": {d["ticker"]: d for d in diagnostics},
     }
