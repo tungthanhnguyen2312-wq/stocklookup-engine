@@ -321,3 +321,14 @@ P/B = index P/B ÷ (1 − FY NCI share of equity). Reason carries
 `INDEX_PB_TIMES_FY<fy>_TOTAL_EQUITY_PERIOD_MISMATCH`; status PROXY. This assumes the
 FY-end equity level and NCI mix hold at the index period. Cross-check: PAN gives
 0.72 against V-OWNER price/BVPS ≈ 0.73.
+
+## Optional official audit-adjustment overlay
+
+Pass `--audit-adjustments-dir <dir>` to attach `audit_adjustment_evidence` from
+`audit_adjustments_verified.csv` and `audit_adjustments_partial.csv` (see
+`historical_evidence_utilization_contract.md`). Omission leaves the card schema,
+Markdown, and `profile.csv` unchanged. The overlay preserves parent PAT vs total
+PAT/NCI, original vs audited VND figures, statement scope, audit opinion,
+going-concern emphasis, regulatory enforcement, publication dates, SHA-256
+references, and `VERIFIED` vs `PARTIAL` status without modifying card numeric
+inputs or conferring PIT authority.
