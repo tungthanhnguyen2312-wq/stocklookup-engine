@@ -74,3 +74,33 @@ order and verify the receipt digest. Historical readers must obtain retired
 bytes from the verified archive before reading live files or indexing active
 hashes. Continue peeling older transitions from those bytes. Keep retired paths
 out of active pins and verify the complete live set.
+
+## V9
+
+The [V9 fixture](../tests/fixtures/root_consolidation_v9/relocations.json) records
+17 moves at base `373ce17c`. No moved module has a frozen, launcher, code-digest or
+historically executed caller, so all 17 root paths retire and no interface remains.
+The root falls from 206 to 189 Python files. None of the moved modules is reachable from
+the Daily launchers.
+
+| Family | Destination | Moved |
+| --- | --- | ---: |
+| Retired Vnstock/KBS/VCI provider sync | `tools/replay/legacy_provider_sync/` | 15 |
+| PIT price-reconstruction eligibility | `stocklookup_core/evidence/` | 1 |
+| Evidence-registry pilot library | `tools/replay/pilots/` | 1 |
+
+The provider-sync modules keep their retained-table schemas, normalizers and readers.
+`provider_execution_guard` still names every one of their provider operations, and each
+of those operations stays `RETIRED_PROVIDER`. Their operation ids, logger names and
+log file names remain unchanged. `bctc_sync` and `shareholders_sync` resolve the checkout
+with `parents[3]`. All other bodies are byte-identical except for import lines that name
+a moved module. Callers and tests change only those import lines. Retired CLIs run from
+the repository root, for example `python -m tools.replay.legacy_provider_sync.bctc_sync`.
+The PIT classifier runs as `python -m stocklookup_core.evidence.pit_price_reconstruction_contract`.
+
+The same fixture directory archives each predecessor and each capacity-pinned source
+changed in place. The registry predecessor is archived too. Because V9 changes
+`config/repository_layout.json` and retires `pit_price_reconstruction_contract.py`,
+the staged V7 check reads those two predecessors from the V9 archive.
+No capacity corrective is staged. Integration adds one successor for the changed,
+added and removed paths listed in the fixture.

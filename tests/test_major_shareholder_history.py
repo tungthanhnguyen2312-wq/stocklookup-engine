@@ -20,7 +20,7 @@ from stocklookup_core.evidence.shareholder_pipeline import (  # noqa: E402
     validate_major_shareholder_snapshot,
 )
 if importlib.util.find_spec("pandas"):
-    import shareholders_sync as sync  # noqa: E402
+    from tools.replay.legacy_provider_sync import shareholders_sync as sync  # noqa: E402
 else:
     sync = None
 

@@ -196,3 +196,11 @@ additional implementation moves. Ten root names retire and thirteen retain a
 single explicit import for existing callers. The root count falls from 216 to
 206 Python files. Use the mapped package owners in new code. The pending
 corrective covers V7 and V8 together.
+
+## Root consolidation V9
+
+[V9](root_consolidation_v7_contract.md#v9) retires 17 root paths with no interface.
+Fifteen retired Vnstock/KBS/VCI provider-sync modules move to
+`tools/replay/legacy_provider_sync/`. The PIT price-reconstruction classifier moves to
+`stocklookup_core/evidence/`, and the evidence-registry pilot library moves to
+`tools/replay/pilots/`. The root falls from 206 to 189 Python files.

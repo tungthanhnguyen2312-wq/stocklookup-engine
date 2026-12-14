@@ -86,6 +86,17 @@ The P0-B full-corpus runner retains path dispatch and explicit inputs. Existing 
 21 runnable outputs identical, 13 identical non-run statuses; historical stored-output drift is separate.
 [Source-layout boundaries](repository_root_structure_simplification_v1_contract.md) still apply.
 
+### Root consolidation V9 — 2026-12-15
+
+The retired Vnstock/KBS/VCI provider-sync family is now in `tools/replay/legacy_provider_sync/`
+(15 modules). That includes the instrument, index, profile, subsidiary, ownership, shareholder,
+event, BCTC, blacklist, KBS/VCI statement and missing-payload modules. They keep their
+retained-table schemas and readers, and their provider operations stay `RETIRED_PROVIDER`.
+`stocklookup_core/evidence/pit_price_reconstruction_contract.py` owns the PIT
+price-reconstruction classifier. The evidence-registry MVP is in `tools/replay/pilots/`
+next to its pilots. Root Python goes from 206 to 189.
+[V9 contract](root_consolidation_v7_contract.md#v9).
+
 The runtime topology below is authoritative as a navigation aid, but the filesystem is still historically flat. The public root currently contains hundreds of implementation modules; this is recognized layout debt, not evidence that those modules are unused.
 
 Repository cleanup follows the governed strangler plan in [REPOSITORY_LAYOUT_MIGRATION.md](REPOSITORY_LAYOUT_MIGRATION.md):

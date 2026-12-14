@@ -1,7 +1,7 @@
 from pathlib import Path
 import pandas as pd
 
-import annual_provider_financial_recovery as annual
+from tools.replay.legacy_provider_sync import annual_provider_financial_recovery as annual
 
 
 def _frame(source="KBS", annual_value=100):

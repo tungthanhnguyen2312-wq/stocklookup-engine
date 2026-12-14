@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import kbs_quarterly_financial_retention as kbs
+from tools.replay.legacy_provider_sync import kbs_quarterly_financial_retention as kbs
 import stocklookup_core.financial.financial_flow_semantics_ttm_bridge as bridge
 
 

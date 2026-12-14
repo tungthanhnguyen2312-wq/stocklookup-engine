@@ -172,7 +172,7 @@ class ShareholderPipelineTests(unittest.TestCase):
 
     @unittest.skipUnless(importlib.util.find_spec("pandas"), "pandas is only required by the live sync wrapper")
     def test_persisted_empty_result_keeps_legacy_api_snapshot(self):
-        import shareholders_sync as sync
+        from tools.replay.legacy_provider_sync import shareholders_sync as sync
 
         connection = sqlite3.connect(":memory:")
         sync.init_db(connection)

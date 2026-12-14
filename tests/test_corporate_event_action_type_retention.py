@@ -1,7 +1,7 @@
 import sqlite3
 import unittest
 
-import corporate_events_sync as sync
+from tools.replay.legacy_provider_sync import corporate_events_sync as sync
 
 
 class CorporateEventActionTypeRetentionTests(unittest.TestCase):

@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT))
 import stocklookup_core.evidence.corporate_action_events as events  # noqa: E402
 from stocklookup_core.evidence import official_corporate_action_ledger as ledger  # noqa: E402
 import stocklookup_core.evidence.official_document_store as document_store  # noqa: E402
-import pit_price_reconstruction_contract as contract  # noqa: E402
+from stocklookup_core.evidence import pit_price_reconstruction_contract as contract  # noqa: E402
 
 
 def _synthetic_authority(ticker: str, *, effective_from: str, effective_to: str,

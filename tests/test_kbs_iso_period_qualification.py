@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import pytest
 
-import kbs_quarterly_financial_retention as kbs
-import provider_financial_source_metadata as source
+from tools.replay.legacy_provider_sync import kbs_quarterly_financial_retention as kbs
+from tools.replay.legacy_provider_sync import provider_financial_source_metadata as source
 import stocklookup_core.financial.financial_flow_semantics_ttm_bridge as bridge
 
 ENDS = {1: "03-31", 2: "06-30", 3: "09-30", 4: "12-31"}

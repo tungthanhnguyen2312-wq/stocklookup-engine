@@ -11,11 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import company_profile_sync as profile_sync  # noqa: E402
-import company_subsidiaries_sync as subsidiaries_sync  # noqa: E402
-import corporate_events_sync as events_sync  # noqa: E402
+from tools.replay.legacy_provider_sync import company_profile_sync as profile_sync  # noqa: E402
+from tools.replay.legacy_provider_sync import company_subsidiaries_sync as subsidiaries_sync  # noqa: E402
+from tools.replay.legacy_provider_sync import corporate_events_sync as events_sync  # noqa: E402
 import export_ai_bundle as bundle  # noqa: E402
-import ownership_structure_sync as ownership_sync  # noqa: E402
+from tools.replay.legacy_provider_sync import ownership_structure_sync as ownership_sync  # noqa: E402
 
 
 FETCHED_AT = "2026-07-22T00:00:00+00:00"
