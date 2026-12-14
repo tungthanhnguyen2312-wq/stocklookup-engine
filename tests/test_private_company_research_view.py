@@ -27,7 +27,10 @@ def inputs(tmp_path):
     }
     card = dict(schema="company_research_cards/v1", ticker="HPG", unit="VND billion, EPS VND",
                 years={"2024": dict(core=cells, inputs={"secret": 5})},
-                valuation={"session": "2026-12-11"}, audit_flags=["FLAG"],
+                valuation={"session": "2026-12-11", "windows": {"full": {"measures": {
+                    "pe_margin": {"value": 12.5, "status": "PROXY"},
+                    "pe_roe": {"value": 8, "status": "VALID"},
+                }}}}, summary={"cfo_to_pat": {"value": -0.25, "status": "VALID"}}, audit_flags=["FLAG"],
                 reconciliation={"counts": {"noted": 3}})
     path = cards / "HPG.json"
     dump(path, card)
@@ -124,6 +127,29 @@ def test_refresh(inputs, dashboard, capsys):
     assert (dashboard / view.ASSET).read_bytes() == view.COMPANY_RESEARCH_JS.encode()
 
 
+def test_latest_retained_batch(inputs, dashboard, tmp_path):
+    archive = tmp_path / "retained"
+    for day in ("20261211", "20261214", "20261216"):
+        batch = archive / day
+        shutil.copytree(inputs[0], batch / "cards-run/cards")
+        (batch / "conditions").mkdir()
+        (batch / "desk").mkdir()
+        shutil.copyfile(inputs[1], batch / "conditions/conditions.json")
+        shutil.copyfile(inputs[2], batch / "desk/research_desk.json")
+    (archive / "20261214/desk/research_desk.json").unlink()
+    (archive / "20261216/desk/research_desk.json").write_text("{}")
+    result = view.refresh_latest_company_research(archive, dashboard, dashboard_session="2026-12-15")
+    assert result["tickers"] == 1
+    data = dashboard / "data/company_research.js"
+    modified = data.stat().st_mtime_ns
+    before = data.read_bytes()
+    view.refresh_latest_company_research(archive, dashboard, dashboard_session="2026-12-15")
+    assert data.stat().st_mtime_ns == modified
+    with pytest.raises(ValueError, match="schema"):
+        view.refresh_latest_company_research(archive, dashboard, dashboard_session="2026-12-16")
+    assert data.read_bytes() == before
+
+
 @pytest.mark.skipif(not shutil.which("node"), reason="Node unavailable")
 def test_browser(inputs, dashboard):
     view.write_company_research_view(view.build_company_research_view(*inputs), dashboard)
@@ -146,7 +172,8 @@ def test_browser(inputs, dashboard):
       };
       eval(js);
       for (const token of ["Phiên giá 11/12/2026","2024","Ước tính-proxy","MISSING_INPUT",
-                           "Làm yếu luận điểm","&lt;script&gt;","HPG&amp;view=dossier"])
+                           "Làm yếu luận điểm","&lt;script&gt;","HPG&amp;view=dossier",
+                           "12,5×", "8×", "-25%"])
         assert(root.innerHTML.includes(token), token);
       ticker="ZZZ"; update();
       assert(root.innerHTML.includes("Chưa có dữ liệu"));

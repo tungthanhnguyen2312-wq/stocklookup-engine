@@ -1,7 +1,10 @@
 """Offline projection and LOCAL dossier mount for retrospective company research."""
 import hashlib
 import json
+from datetime import date
 from pathlib import Path
+
+from atomic_io import atomic_write_file
 
 from .company_research_desk import GROUPS, NOTES, build_research_desk
 
@@ -63,6 +66,33 @@ def build_company_research_view(cards, conditions, desk):
                 condition_sources=desk["condition_sources"], audit_source=desk["audit_source"])
 
 
+def refresh_latest_company_research(batch_root, output_dir, *, dashboard_session):
+    """Mount the newest complete local batch through the Dashboard session."""
+    session = date.fromisoformat(dashboard_session)
+    root = Path(batch_root)
+    if not root.is_dir():
+        return None
+    for batch in sorted(root.iterdir(), reverse=True):
+        try:
+            cutoff = date.fromisoformat(batch.name)
+        except ValueError:
+            continue
+        if batch.name != cutoff.strftime("%Y%m%d") or cutoff > session or not batch.is_dir():
+            continue
+        cards = batch / "cards-run/cards"
+        conditions = batch / "conditions/conditions.json"
+        desk = batch / "desk/research_desk.json"
+        if not cards.is_dir() or not conditions.is_file() or not desk.is_file():
+            continue
+        payload = build_company_research_view(cards, conditions, desk)
+        for record in payload["tickers"].values():
+            valuation_session = (record["valuation"] or {}).get("session")
+            if valuation_session and date.fromisoformat(valuation_session) > cutoff:
+                raise ValueError("Research valuation is later than its retained batch")
+        return write_company_research_view(payload, output_dir)
+    return None
+
+
 def _json(payload):
     return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
 
@@ -122,7 +152,7 @@ def mount_company_research_view(output_dir):
     html = _mounted_html(root)
     if html is None:
         return False
-    (root / MOUNT_PAGE).write_bytes(html.encode())
+    atomic_write_file(root / MOUNT_PAGE, html.encode())
     return True
 
 
@@ -135,9 +165,13 @@ def write_company_research_view(payload, output_dir, *, dry_run=False):
         mounted = _mounted_html(root) is not None
     else:
         (root / ASSET).parent.mkdir(parents=True, exist_ok=True)
-        (root / ASSET).write_bytes(COMPANY_RESEARCH_JS.encode())
-        (root / "data/company_research.json").write_bytes(data)
-        (root / "data/company_research.js").write_bytes(js_fallback(payload).encode())
+        for path, content in (
+            (root / ASSET, COMPANY_RESEARCH_JS.encode()),
+            (root / "data/company_research.json", data),
+            (root / "data/company_research.js", b"window.STOCK_LOOKUP_COMPANY_RESEARCH = " + data + b";\n"),
+        ):
+            if not path.is_file() or path.read_bytes() != content:
+                atomic_write_file(path, content)
         mounted = mount_company_research_view(root)
     hashes = payload["sha256"].copy()
     hashes["cards"] = hashlib.sha256(_json(hashes["cards"]).encode()).hexdigest()
@@ -154,11 +188,28 @@ COMPANY_RESEARCH_JS = r"""
   if (!root) return;
   const esc = s => String(s ?? "—").replace(/[&<>"']/g, c =>
     ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
-  // Display only: the cards contract states ratios are fractions; this explicit list is shown as %.
-  const PCT = /(^|_)(roe|roic|margin|cagr|accruals|profitability|dependence|share|yield|growth|ratio)(_|$)|_to_(pat|total_pat)$/i;
+  const percent = new Set([
+    "average_parent_roe", "parent_roe", "median_parent_roe", "mean_parent_roe", "roic",
+    "incremental_roic_3y", "incremental_roic_5y", "cash_flow_accruals", "gross_profitability",
+    "gross_margin", "delta_gross_margin", "cfo_to_total_pat", "cfo_to_pat", "cfo_to_pat_3y",
+    "cfo_to_pat_5y", "after_capex_to_pat", "before_wc_to_pat", "issuance_dependence",
+    "loans_incl_margin_to_equity", "debt_to_equity", "gross_composition_621110",
+    "gross_composition_700039", "gross_composition_700044", "net_fvtpl_to_pbt",
+    "available_capital_ratio", "gross_loan_growth", "funding_customers", "funding_institutions",
+    "funding_other", "funding_papers", "nii_to_avg_assets", "allowance_to_gross_loans", "npl",
+    "car", "presales_coverage", "net_debt_to_equity", "interest_sales", "nci_equity_share",
+    "operating_margin", "tax_pbt"
+  ]);
+  const multiple = new Set([
+    "parent_pb", "consolidated_pb", "pe_roe", "pe_margin", "pe_eps", "asset_turnover",
+    "delta_asset_turnover", "capex_to_da", "ebit_to_interest", "liquidity_12m"
+  ]);
+  const cagr = /^(parent_pat|total_pat|sales)_cagr_(3y|5y|longest|peak|trough)$/;
   const fmt = (v, k) => {
     if (typeof v === "number") {
-      if (k && PCT.test(k) && Math.abs(v) < 50) return (v * 100).toLocaleString("vi-VN", {maximumFractionDigits: 1}) + "%";
+      const metric = k?.toLowerCase();
+      if (percent.has(metric) || cagr.test(metric)) return (v * 100).toLocaleString("vi-VN", {maximumFractionDigits: 1}) + "%";
+      if (multiple.has(metric)) return v.toLocaleString("vi-VN", {maximumFractionDigits: 2}) + "×";
       return v.toLocaleString("vi-VN", {maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2});
     }
     return typeof v === "boolean" ? (v ? "Có" : "Không") : esc(typeof v === "object" && v ? JSON.stringify(v) : v);

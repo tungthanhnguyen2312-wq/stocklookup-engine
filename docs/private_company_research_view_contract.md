@@ -8,11 +8,22 @@ hindsight. Vendor audit metadata requires checking original reports. Notes remai
 qualitative and attributed. No PIT, investment advice, execution, publication,
 new valuation model, threshold or Daily authority follows.
 
-## Offline refresh
+## Private Dashboard refresh
 
-After each Owner Daily, rerun the following command. The staged Daily refresh
-rebuilds the private surface. This manual step remains necessary until a reviewed
-integration adds it to the private build.
+Opening the default private Dashboard mounts the newest complete retained company
+research batch dated on or before the Dashboard session. In the production layout,
+the opener reads the workspace's sibling private-research/company-research directory.
+The dated folder contains cards-run/cards, conditions/conditions.json and
+desk/research_desk.json. A custom Dashboard directory can opt in with
+--company-research-root. Check-only mode remains read-only.
+
+The opener verifies the retained reports before writing and leaves the Dashboard
+available if research refresh is rejected. The Daily build has no research
+regeneration or provider dependency. A reused batch still shows its original
+valuation session.
+
+After regenerating cards, conditions and desk, the offline tool can also refresh
+an isolated LOCAL surface directly.
 
 ```text
 python -B tools/refresh_private_company_research.py --cards RUN --conditions conditions.json --desk research_desk.json --private-dashboard PRIVATE_DIR
@@ -38,7 +49,8 @@ Check for an existing marker or a missing dossier anchor.
 serialize in cell_fields order [value, status, reason]. Annotated cells retain
 their objects. Raw inputs and repeated discovery diagnostics are omitted.
 Keep original units, signs, gaps, flags, and reasons. The valuation price
-session is independent of fiscal years.
+session is independent of fiscal years. The view formats growth and return
+fractions as percentages, and renders P/E, P/B and other named multiples with ×.
 
 `assets/js/private-company-research.js` checks LOCAL before loading the JS
 copy for offline use. Open `investment-workspace.html?ticker=HPG&view=dossier`.
