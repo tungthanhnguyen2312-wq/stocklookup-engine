@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse,hashlib,json,sqlite3,uuid
 from pathlib import Path
 from typing import Any,Iterable
-from evidence_registry import EvidenceRegistry,EVIDENCE,FILES,SUPPORTED_SHARE
+from tools.replay.pilots.evidence_registry import EvidenceRegistry,EVIDENCE,FILES,SUPPORTED_SHARE
 
 def sha(p:Path)->str:
  h=hashlib.sha256();h.update(p.read_bytes());return h.hexdigest()

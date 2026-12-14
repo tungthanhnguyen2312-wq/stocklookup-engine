@@ -22,7 +22,8 @@ def test_research_suite_capacity_successor_preserves_exact_predecessor():
     for path, digest in correction["prior_source_sha256_lf"].items():
         blob = (archive / (path.replace("/", "__") + ".txt")).read_bytes().replace(b"\r\n", b"\n")
         assert hashlib.sha256(blob).hexdigest() == digest
+    # Pins at this successor (later standard successors may change or relocate these sources).
     for path, digest in {**correction["active_source_sha256_lf"], **correction["added_source_sha256_lf"]}.items():
-        assert hashlib.sha256((root / path).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == digest
+        assert receipt["source_sha256"][path] == digest
     assert correction["new_capacity_measurement"] is correction["whole_daily_requalification"] is False
     assert correction["release_authority"] == "NOT_GRANTED"

@@ -214,6 +214,27 @@ def markdown(card):
         for s in grid.get("scenarios", []):
             valuation_table(f"r={s['r']} N={s['N']} g_T={s['g_T']} · {s['windows']} windows",
                             {k: s[k] for k in ("growth", "headroom")})
+        if grid.get("required_inputs"):
+            lines.append("\nReverse DCF inputs: " + ", ".join(grid["required_inputs"]) + " · missing: "
+                         + (", ".join(grid["missing_inputs"]) or "—"))
+        if "per_share" in lens:
+            ps = lens["per_share"]
+            lines.extend(["", "## Per-share economics and dilution", "",
+                          f"Issued common shares = common-share capital / par {display(ps['par_value_vnd'])} VND; "
+                          "cross-check parent PAT / basic EPS (annual only).", "",
+                          "| FY | Issued shares | Status | EPS-implied shares | Gap | Flags |", "|---|---:|---|---:|---:|---|"])
+            for y in ps["years"]:
+                i, e = y["issued_common_shares"], y["eps_implied_shares"]
+                lines.append(f"| {y['fy']} | {display(i['value'])} | {i['status']} {i['reason'] or ''} | "
+                             f"{display(e['value'])} | {display(y['basis_gap']['value'])} | {', '.join(y['flags'])} |")
+            growth = {"dilution_cagr": ps["dilution_cagr"]}
+            growth.update({f"{k} drag ({v.get('start')}-{v.get('end')})": v for k, v in ps["growth"].items()})
+            table("Dilution and per-share growth gap", growth)
+        if "enterprise_value" in lens:
+            ev = lens["enterprise_value"]
+            table(f"EV/EBITDA · FY{ev['fiscal_year']} · VND billion",
+                  {"EBITDA": ev["ebitda"][ev["fiscal_year"]], "EV": ev["enterprise_value"],
+                   "EV/EBITDA": ev["ev_ebitda"]})
     for y, data in card["years"].items():
         lines.extend(["", f"## FY{y}", "", *("- "+s for s in data["notes"])])
         for block in ("core", "metrics", "sector"):

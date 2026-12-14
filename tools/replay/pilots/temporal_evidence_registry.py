@@ -3,7 +3,7 @@ from __future__ import annotations
 import hashlib,json,tempfile
 from pathlib import Path
 from typing import Any,Mapping
-from evidence_registry import EvidenceRegistry
+from tools.replay.pilots.evidence_registry import EvidenceRegistry
 VERSION="1.0.0"; TICKERS={"HPG":"corporate","VNM":"corporate","VCB":"bank"}
 class TemporalRegistryError(ValueError):pass
 def canonical(value:Any)->bytes:return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False).encode("utf-8")

@@ -181,7 +181,7 @@ def _control_text(original: str, control: dict) -> str:
     return original[:end].rstrip() + ',\n  "development_control": ' + body + "\n}\n"
 
 
-def _write_control(path: Path, original: str, control: dict) -> None:
+def _write_control(path: Path, original: str, control: dict, *, validate_before_write=None) -> None:
     """Process-released lock plus compare-and-swap and fsynced atomic replacement.
 
     No retry/poll loop. A crash leaves either the old or new complete JSON; OS releases
@@ -205,6 +205,8 @@ def _write_control(path: Path, original: str, control: dict) -> None:
             import fcntl
             fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         try:
+            if validate_before_write is not None:
+                validate_before_write()
             if path.read_bytes() != original.encode("utf-8"):
                 raise res.RoadmapStateError("LANE_STATE_CHANGED_RELOAD_REQUIRED")
             content = _control_text(original, control).encode("utf-8")
@@ -247,10 +249,21 @@ def lane_command(args, state: dict, repo: Path | None) -> dict:
                   if args.amend_lane_scope and args.scope_spec else None)
     release_spec = (json.loads(args.release_spec.read_text(encoding="utf-8"))
                     if args.release_dormant_lane and args.release_spec else None)
+    transfer = (json.loads(args.transfer_spec.read_text(encoding="utf-8"))
+                if args.transfer_integration_owner and args.transfer_spec else None)
+    reconcile_transfer = isinstance(transfer, dict) and transfer.get("schema") == "stocklookup_integration_owner_transfer/2"
     if not res.git_head(repo):
         raise res.RoadmapStateError("LANE_NATIVE_ROADMAP_NOT_ON_TRACK")
     report = res.evaluate(state, repo=repo)
-    if args.amend_lane_scope or args.release_dormant_lane:
+    if reconcile_transfer:
+        proofs = transfer.get("released_lanes")
+        targets = {p.get("milestone_id") for p in proofs if isinstance(p, dict) and isinstance(p.get("milestone_id"), str)} if isinstance(proofs, list) else set()
+        blocking = [f for f in report.findings if f.severity == res.FAIL
+                    and not (f.code == "ROADMAP_LANE_INVALID" and f.milestone_id in targets
+                             and f.message.startswith("LANE_PROHIBITED_CHANGE:"))]
+        if blocking or report.git_verification != res.GIT_VERIFICATION_VERIFIED:
+            raise res.RoadmapStateError("LANE_NATIVE_ROADMAP_NOT_ON_TRACK")
+    elif args.amend_lane_scope or args.release_dormant_lane:
         target_spec = scope_spec if args.amend_lane_scope else release_spec
         target_mid = target_spec.get("milestone_id") if isinstance(target_spec, dict) else None
         blocking = [f for f in report.findings if f.severity == res.FAIL
@@ -270,7 +283,6 @@ def lane_command(args, state: dict, repo: Path | None) -> dict:
     else:
         if not control:
             raise res.RoadmapStateError("LANE_COORDINATOR_NOT_INITIALIZED")
-        transfer = json.loads(args.transfer_spec.read_text(encoding="utf-8")) if args.transfer_integration_owner and args.transfer_spec else None
         if args.transfer_integration_owner and (not isinstance(transfer, dict) or args.agent != transfer.get("to_agent")):
             raise res.RoadmapStateError("LANE_TRANSFER_ACTING_AGENT_MUST_BE_NAMED_SUCCESSOR")
         # A successor acts only through the exact predecessor named in the Owner's spec.
@@ -282,6 +294,10 @@ def lane_command(args, state: dict, repo: Path | None) -> dict:
             state, change = res.prepare_integration_owner_transfer(state, transfer, repo=repo)
             control = state["development_control"]
             by_id = {l["milestone_id"]: l for l in control["lanes"]}
+            for item in change.get("reconciled_lanes", []):
+                by_id[item["milestone_id"]]["history"].append(
+                    {"operation": "RECONCILE_ALREADY_RELEASED", "to_state": "MERGED_RELEASED",
+                     "attested_by": args.agent, "owner_note": args.scope_note, **item})
             for item in change["successor_lanes"]:
                 by_id[item["milestone_id"]]["history"].append(
                     {"operation": "INTEGRATION_OWNER_TRANSFER", "from_agent": change["from_agent"],
@@ -423,9 +439,16 @@ def lane_command(args, state: dict, repo: Path | None) -> dict:
     errors = res.validate_development_control(state)
     if errors:
         raise res.RoadmapStateError(";".join(errors))
-    if (args.amend_lane_scope or args.release_dormant_lane) and res.evaluate(state, repo=repo).overall != "ON_TRACK":
+    if (args.amend_lane_scope or args.release_dormant_lane or reconcile_transfer) and res.evaluate(state, repo=repo).overall != "ON_TRACK":
         raise res.RoadmapStateError("LANE_NATIVE_ROADMAP_NOT_ON_TRACK")
-    _write_control(args.state_file, original, control)
+    if reconcile_transfer:
+        # Recheck exact Git/remote observations under the existing native-state lock;
+        # the following byte CAS also rejects any state change during validation.
+        _write_control(args.state_file, original, control,
+                       validate_before_write=lambda: res.prepare_integration_owner_transfer(
+                           json.loads(original), transfer, repo=repo))
+    else:
+        _write_control(args.state_file, original, control)
     return {"operation": event, "revision": control["revision"], "authority_effect": "NONE",
             "merge_authorized": False, "runtime_authorized": False}
 

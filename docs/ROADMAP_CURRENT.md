@@ -9,26 +9,17 @@ capability table under NOW stays the per-capability detail. Lane execution state
 adds no authority. A phase is COMPLETE only when it is *usable* by the Owner, measured on real
 Owner Dailies, never by PR count. Nothing below grants auto-start authority.
 
-| Phase | Owner-visible outcome | Exit measurement | State (2026-12-05) |
+| Phase | Owner-visible outcome | Exit measurement | State (2026-12-15) |
 |---|---|---|---|
-| **0 Operational survival** | Daily keeps running without filling `T:` | 2 real Dailies at ≤ 6 GiB net growth each; `T:` ≥ 150 GiB free; preflight READY at ≥ 1,000 traded tickers or with ≥ 15 % IID margin | 0-A/B/C RELEASED (#322-#324), LIVE_ACCEPTED pending next Owner Daily; 0-D dedup in release. |
-| **1 Lean Daily & AI-independent surface** | Daily lighter; Owner reads the session without opening an AI | Daily ≤ 45 min; Job peak commit ≤ 5 GiB; ≤ 1 GiB net growth/session; private surface current after 10 consecutive Dailies; questions 1–2 answered on it | ACTIVE: 1-A lean Daily; 1-B private surface after every Daily. |
-| **2 Financial data automation** | Correct financial data for the investable universe | Golden benchmark (8 issuers) passes in CI; ≥ 80 % Tier 1 with research P/E TTM, parent P/B, ROE, cash-dividend history; EPS WASO > 0 for the golden set | Prep: golden-benchmark evidence. |
+| **0 Operational survival** | Daily keeps running without filling `T:` | 2 real Dailies at ≤ 6 GiB net growth each; `T:` ≥ 150 GiB free; preflight READY at ≥ 1,000 traded tickers or with ≥ 15 % IID margin | 0-A..D RELEASED; `LIVE_ACCEPTANCE_PENDING` until the Owner's next Daily. |
+| **1 Lean Daily & AI-independent surface** | Daily lighter; Owner reads the session without opening an AI | Daily ≤ 45 min; Job peak commit ≤ 5 GiB; ≤ 1 GiB net growth/session; private surface current after 10 consecutive Dailies; questions 1–2 answered on it | 1-A Lean Daily 2B and 1-B private Dashboard released (Wave 1, `93ce5a92`); #353 Research Suite (`be249612`) adds private cards/conditions/desk; acceptance pending the next Daily. |
+| **2 Financial data automation** | Correct financial data for the investable universe | Golden benchmark (8 issuers) passes in CI; ≥ 80 % Tier 1 with research P/E TTM, parent P/B, ROE, cash-dividend history; EPS WASO > 0 for the golden set | Golden-benchmark evidence; FY cash-quality and mapping benchmark in Wave 1. |
 | **3 Investment decision workbench** | Questions 3–5 answered without AI for Tier 1 | Reverse DCF, own-history P/E–P/B bands, earnings quality, dividend durability, real-position risk on the surface | After Phase 2. |
 | **4 Learning & calibration** | Honest track record | Starts only with ≥ 120 sessions of T+ depth incl. T+60 across regimes; until then compact append-only accumulation | Accumulating. |
 
 Excluded for six months: see the program note.
 
-**8-9 Dec:** scope A; L1/L2 RELEASED (#332/#333);
-[L2](internal/L2_CURRENT_SHARE_BASIS_20261208.md); [L3](internal/L3_VOWNER_DATA_REFRESH_20261209.md).
-
-## 2 December retained update
-
-Dated history: 2 December CORE_AI Daily PASS at `4e20c640`; research P/E TTM 25/1,683; Dashboard
-NOT_REQUESTED (last public session 27/11); 31 capture sessions DEPTH_PENDING
-([closeout](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md)).
-
-As of **2026-11-29**. Native milestone state is queried through
+Product table measured as of 2026-11-27/29 (dated; remeasure after the 2026-12-15 Daily). Native milestone state is queried through
 `tools/stocklookup_roadmap.py --check --json`. Nothing below grants auto-start authority;
 the HL decides sequencing and records native admission under [AI_RULES](AI_RULES.md).
 Historical completions remain in [HISTORICAL_INDEX](HISTORICAL_INDEX.md).
@@ -37,7 +28,7 @@ Measurement basis: the 2026-11-27 Daily and the 2026-11-29 rights review (host-l
 
 ## NOW — finish the analytical product
 
-Production is `c8890158` (Phase 0-C). Valuation B is ON for POW/NVL/HAH research P/E TTM (D4).
+Main is `373ce17c` (Wave 1 `93ce5a92` -> #353 `be249612` -> #351 `373ce17c`; live acceptance pending). Valuation B is ON for POW/NVL/HAH research P/E TTM (D4).
 Rights are per surface: VCI/KBS derived metrics and V-OWNER imports serve local/private research,
 private Consumer and private AI Handoff; the **public Dashboard is status-only**. Vietstock V-AUTO
 stays OFF; Vnstock runtime retired; DNSE primary.
@@ -71,7 +62,7 @@ state registry. Current Research progresses while missing audit authority blocks
   Tests use the HL-approved empty HOME/USERPROFILE isolation. Rights are per
   surface; keep unrelated permitted work moving.
 - Remeasure valuation after B/D3; never relabel 27/11's 0/1,683 as a post-activation count.
-- Grow genuine PIT depth toward 20 sessions around **2026-12-04**, if none missed; qualify
+- Grow genuine PIT depth toward the 20-session gate (originally projected ~2026-12-04; check native state); qualify
   calibration on compatible samples and retained T0 conditions, not the calendar.
 - Next suitable ordinary Owner Daily after fresh READY preflight supplies coverage/acceptance.
   No agent launch, rerun, synthetic T0 or historical-session rewrite.

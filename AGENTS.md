@@ -1,11 +1,8 @@
 # Repository guardrails
 
-Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
-Integration Owner is bound by native state at a time; succession uses the existing
-`--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
-and binds the successor to the same authority and safety contracts. The Owner reappointed
-Claude as Head Leader and Integration Owner on 2026-12-14 (native revision 585, succeeding
-Codex); Daily/PIT launch remains Owner-only.
+Head Leader and Integration Owner are transferable Owner-appointed roles (exactly one Integration Owner is
+bound by native state; succession uses `--transfer-integration-owner` and preserves lanes, leases and history).
+Current: Claude holds both (native revision 585+, Owner reappointed 2026-12-14). Daily/PIT launch is Owner-only.
 
 ## Reading contract — start here
 
@@ -40,9 +37,7 @@ rather than reading it whole.
   default current-state source. A compact view never overrides a recorded invariant: surface the conflict
   and obtain an explicit owner decision.
 
-For routine engineering, the recorded 2026-11-29 standing delegation is that explicit
-Owner decision: the HL resolves the conflict and updates contracts/code/tests and views
-together. Ask the Owner again only for the reserved decisions listed below.
+Routine conflicts: the recorded 2026-11-29 standing delegation (below) makes the HL the deciding Owner voice; ask the Owner only for reserved decisions.
 
 | Question | Read |
 |---|---|
@@ -52,10 +47,7 @@ together. Ask the Owner again only for the reserved decisions listed below.
 | What happens next? | `ROADMAP_CURRENT.md` |
 | What happened historically? | `HISTORICAL_INDEX.md` → legacy STATE / ROADMAP / DECISIONS / `docs/internal/` |
 
-Chat memory, prior conversation and an agent's own recollection are **never** project authority; if a
-prompt conflicts with the sources above, surface it and apply recorded standing authority for routine
-engineering; ask the Owner only for reserved decisions. When you change current state, update `ACTIVE_STATE.md` (and the capability/pipeline files
-if they change) in the same change.
+Chat memory and an agent's own recollection are **never** project authority. When you change current state, update `ACTIVE_STATE.md` (and the capability/pipeline files if they change) in the same change.
 
 ## Current direction
 
@@ -88,9 +80,9 @@ Stock Lookup. It defines the non-negotiable direction:
 `ACQUIRE BROADLY → PRESERVE RAW → EXTRACT → UNDERSTAND → CANONICALIZE → LABEL FITNESS FOR USE → DETERMINISTIC ANALYSIS → AI RESEARCH → HUMAN DECISION`.
 
 `docs/STATE.md`, `docs/ROADMAP.md` and `docs/DECISIONS.md` are the preserved narrative (recorded
-invariants, sequencing history and implementation rationale); current operational state is read through the
-Reading contract and its **Authority by domain** rule above. None of them, and no compact current-state doc,
-may silently redefine the doctrine. If current operational state appears to conflict with the doctrine, surface the conflict
+invariants, sequencing history and implementation rationale); current state is read through the Reading
+contract and its **Authority by domain** rule. None of them, and no compact current-state doc, may silently
+redefine the doctrine. If current operational state appears to conflict with the doctrine, surface the conflict
 instead of following the most recent technical thread by inertia.
 
 The doctrine also establishes capability-first source routing: DNSE/Livespeed is the primary
@@ -118,8 +110,7 @@ capability; resolving a conflict with/staleness in the active set; finding contr
 docs; or when the owner explicitly requests a rebaseline/governance audit. A new session, a new
 agent, or a normal bounded milestone is not by itself a trigger.
 
-Operations reviews, handoffs, historical roadmaps and Consumer/Dashboard notes are evidence/reference,
-not competing current authority.
+Operations reviews, handoffs and historical roadmaps are evidence/reference, not competing current authority.
 
 ## Standing execution authority — 2026-11-29
 
@@ -150,11 +141,7 @@ continue independent work; report the exact blocker. No fabricated rights or evi
 - Only the Owner starts Daily, by clicking the Desktop `Stock Lookup Daily.cmd` after freeing resources
   (closing apps or rebooting). Agents never launch Daily, simulate an Owner launch, or trigger it via a
   wrapper, scheduler, test harness or recovery command.
-- Chrome and AI agents run during development, so RAM/commit headroom below Daily host-preflight
-  thresholds is normal: not a Producer defect, not a blocker to offline work, no reason to ask the
-  Owner to close apps or reboot.
-- Never lower memory thresholds, change pagefile policy or add an alternative launcher. Daily readiness
-  is evaluated only when the Owner starts it.
+- Host-preflight conditions and the RAM-headroom rule live in [`docs/ACTIVE_STATE.md`](docs/ACTIVE_STATE.md) section 2. Never lower memory thresholds, change pagefile policy or add an alternative launcher.
 
 ## AI context hygiene
 

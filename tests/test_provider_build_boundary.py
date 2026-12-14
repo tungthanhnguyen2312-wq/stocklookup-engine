@@ -325,7 +325,7 @@ def test_resolver_no_longer_silently_imports_provider():
 
 def test_harmless_retained_data_readers_remain_importable():
     import financial_observations
-    import index_constituents_sync
+    from tools.replay.legacy_provider_sync import index_constituents_sync
     import meta_sync
     assert callable(getattr(financial_observations, "ingest_pilot", None) or True)
     assert meta_sync is not None and index_constituents_sync is not None

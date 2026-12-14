@@ -292,6 +292,19 @@ def resolve_checkpoint(repo: Path | None, checkpoint: str | None) -> tuple[bool,
 # Validation
 # --------------------------------------------------------------------------
 
+def _transitive_lane_dependencies(lanes, milestone_id):
+    """Transitive dependency closure of a lane over `lanes` (cycle-safe)."""
+    by_id = {l["milestone_id"]: l for l in lanes}
+    seen, stack = set(), list((by_id.get(milestone_id) or {}).get("dependencies", []))
+    while stack:
+        dep = stack.pop()
+        if dep in seen:
+            continue
+        seen.add(dep)
+        stack.extend((by_id.get(dep) or {}).get("dependencies", []))
+    return seen
+
+
 def _dependency_ok_for_active(milestones: Mapping[str, Mapping[str, Any]], dep_id: str) -> bool:
     dep = milestones.get(dep_id)
     return bool(dep) and dep.get("state") in SATISFIES_DEPENDENCY
@@ -910,7 +923,8 @@ def prepare_declaration_amendment(state: Mapping[str, Any], spec: Any, *, repo: 
                     if key in consumer["consumes"]:
                         if version != consumer["consumes"][key]:
                             errors.append(f"LANE_INTERFACE_VERSION_CONFLICT:{key}")
-                        if producer["milestone_id"] not in consumer["dependencies"]:
+                        if producer["milestone_id"] not in _transitive_lane_dependencies(
+                                updated["development_control"]["lanes"], consumer["milestone_id"]):
                             errors.append(f"LANE_INTERFACE_DEPENDENCY_UNDECLARED:{key}")
     old_lanes = {l["milestone_id"]: l for l in control["lanes"]}
     previously_provided = {k for l in old_lanes.values() if l["mode"] == "IMPLEMENTATION"
@@ -940,8 +954,13 @@ def prepare_integration_owner_transfer(state: Mapping[str, Any], spec: Any, *, r
     """
     import copy
     keys = {"schema", "expected_revision", "from_agent", "to_agent", "coordinator_head", "successor_lanes"}
+    version = spec.get("schema") if isinstance(spec, dict) else None
+    reconcile = version == "stocklookup_integration_owner_transfer/2"
+    if reconcile:
+        keys.add("released_lanes")
     if (not isinstance(spec, dict) or set(spec) != keys
-            or spec.get("schema") != "stocklookup_integration_owner_transfer/1"
+            or not isinstance(version, str)
+            or version not in {"stocklookup_integration_owner_transfer/1", "stocklookup_integration_owner_transfer/2"}
             or not isinstance(spec.get("expected_revision"), int) or isinstance(spec["expected_revision"], bool)
             or not all(isinstance(spec.get(k), str) and spec[k].strip() for k in ("from_agent", "to_agent", "coordinator_head"))
             or not isinstance(spec.get("successor_lanes"), list)):
@@ -972,8 +991,15 @@ def prepare_integration_owner_transfer(state: Mapping[str, Any], spec: Any, *, r
                  if l["responsible_agent"] == spec["from_agent"] and l["state"] in TRANSFERABLE_LANE_STATES}
     if set(named) != in_flight:
         raise RoadmapStateError("LANE_TRANSFER_IN_FLIGHT_LANES_MUST_BE_EXACT:" + ",".join(sorted(set(named) ^ in_flight)))
+    reconciled = []
+    if reconcile:
+        updated, reconciled = _reconcile_released_transfer_lane(updated, spec, repo=repo, named=named)
+        by_id = {l["milestone_id"]: l for l in updated["development_control"]["lanes"]}
+    released_ids = {item["milestone_id"] for item in reconciled}
     lanes = []
     for mid in sorted(named):
+        if mid in released_ids:
+            continue
         item, lane = named[mid], by_id[mid]
         if item["state"] != lane["state"] or item["checkpoint"] != lane.get("checkpoint"):
             raise RoadmapStateError("LANE_TRANSFER_LANE_STATE_CHANGED_RELOAD_REQUIRED:" + mid)
@@ -984,7 +1010,82 @@ def prepare_integration_owner_transfer(state: Mapping[str, Any], spec: Any, *, r
         lanes.append({"milestone_id": mid, "state": lane["state"], "checkpoint": lane.get("checkpoint"), "head": item["head"]})
     return updated, {"from_agent": spec["from_agent"], "to_agent": spec["to_agent"],
                      "expected_revision": spec["expected_revision"], "coordinator_head": spec["coordinator_head"],
-                     "successor_lanes": lanes}
+                     "successor_lanes": lanes,
+                     **({"reconciled_lanes": reconciled} if reconcile else {})}
+
+
+def _reconcile_released_transfer_lane(state: dict, spec: dict, *, repo: Path,
+                                      named: Mapping[str, dict]) -> tuple[dict, list[dict]]:
+    """Validate one already-merged ADMITTED lane during an explicitly authorized succession.
+
+    This never widens its historic scope or leases. Git ancestry proves the actual
+    merge; exact CI metadata is reviewer attestation, not a cryptographic signature.
+    The caller alone appends events and commits the existing atomic native CAS.
+    """
+    proofs = spec.get("released_lanes")
+    keys = {"milestone_id", "repository", "pull_request", "release_base_sha", "candidate_sha",
+            "merge_sha", "main_sha", "post_merge_ci", "review_note"}
+    if (not isinstance(proofs, list) or len(proofs) != 1 or not isinstance(proofs[0], dict)
+            or set(proofs[0]) != keys):
+        raise RoadmapStateError("LANE_TRANSFER_EXACT_RELEASE_PROOF_REQUIRED")
+    proof = proofs[0]
+    mid = proof["milestone_id"]
+    if not isinstance(mid, str) or mid not in named:
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_NOT_IN_EXACT_INVENTORY")
+    lane = lane_by_id(state, mid)
+    if named[mid]["state"] != lane["state"] or named[mid]["checkpoint"] != lane.get("checkpoint"):
+        raise RoadmapStateError("LANE_TRANSFER_LANE_STATE_CHANGED_RELOAD_REQUIRED:" + mid)
+    if (lane["state"] != "ADMITTED" or lane.get("checkpoint") is not None
+            or lane["mode"] != "IMPLEMENTATION" or lane["responsible_agent"] != spec["from_agent"]):
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_REQUIRES_PREDECESSOR_ADMITTED_LANE")
+    code, status, _ = git_run(repo, "status", "--porcelain", "--untracked-files=all")
+    if code or status.strip():
+        raise RoadmapStateError("LANE_TRANSFER_EXACT_CLEAN_COORDINATOR_HEAD_REQUIRED")
+    checked = check_lane(state, mid, repo=repo)
+    # Historic scope drift is reconciled only after proving these exact clean source
+    # bytes already merged. All structural, repository, branch and lease errors stay fatal.
+    if (not checked["clean"] or checked["head"] != named[mid]["head"]
+            or any(not error.startswith("LANE_PROHIBITED_CHANGE:") for error in checked["errors"])):
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_EXACT_CLEAN_CANDIDATE_REQUIRED")
+    if not all(_full_sha(repo, proof[k]) for k in ("release_base_sha", "candidate_sha", "merge_sha", "main_sha")):
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_FULL_COMMIT_SHAS_REQUIRED")
+    if proof["candidate_sha"] != checked["head"]:
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_CANDIDATE_CHANGED")
+    if not isinstance(proof["review_note"], str) or not proof["review_note"].strip():
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_REVIEW_REQUIRED")
+    import re
+    repository = proof["repository"]
+    number = proof["pull_request"]
+    if (not isinstance(repository, str) or re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository) is None
+            or type(number) is not int or number <= 0):
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_REPOSITORY_AND_PR_REQUIRED")
+    code, origin, _ = git_run(repo, "remote", "get-url", "origin")
+    origins = {f"https://github.com/{repository}.git", f"https://github.com/{repository}",
+               f"git@github.com:{repository}.git", f"git@github.com:{repository}"}
+    if code or origin.strip() not in origins:
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_ORIGIN_REPOSITORY_MISMATCH")
+    code, parents, _ = git_run(repo, "show", "-s", "--format=%P", proof["merge_sha"])
+    code2, message, _ = git_run(repo, "show", "-s", "--format=%B", proof["merge_sha"])
+    if (code or code2 or parents.split() != [proof["release_base_sha"], proof["candidate_sha"]]
+            or re.search(r"^Merge pull request #" + str(number) + r"\b", message, flags=re.MULTILINE) is None):
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_MERGE_CANDIDATE_PROOF_INVALID")
+    if (not git_is_ancestor(repo, lane["base_sha"], proof["release_base_sha"])
+            or not git_is_ancestor(repo, proof["merge_sha"], proof["main_sha"])):
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_ANCESTRY_INVALID")
+    code, remote, _ = git_run(repo, "ls-remote", "origin", "refs/heads/main")
+    code2, tracking, _ = git_run(repo, "rev-parse", "refs/remotes/origin/main")
+    if (code or code2 or remote.split() != [proof["main_sha"], "refs/heads/main"]
+            or tracking.strip() != proof["main_sha"]):
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_REMOTE_MAIN_STALE_OR_UNVERIFIED")
+    ci = proof["post_merge_ci"]
+    ci_keys = {"run_id", "head_sha", "event", "status", "conclusion", "evidence_url"}
+    if (not isinstance(ci, dict) or set(ci) != ci_keys or type(ci.get("run_id")) is not int or ci["run_id"] <= 0
+            or ci.get("head_sha") != proof["merge_sha"] or ci.get("event") != "push"
+            or ci.get("status") != "completed" or ci.get("conclusion") != "success"
+            or ci.get("evidence_url") != f"https://github.com/{repository}/actions/runs/{ci['run_id']}"):
+        raise RoadmapStateError("LANE_TRANSFER_RELEASE_EXACT_SUCCESSFUL_POST_MERGE_CI_REQUIRED")
+    lane.update(state="MERGED_RELEASED", checkpoint=proof["candidate_sha"], release_sha=proof["merge_sha"])
+    return state, [{"from_state": "ADMITTED", "prior_checkpoint": None, **proof}]
 
 
 SCOPE_AMENDABLE_LANE_STATES = {"ADMITTED", "ACTIVE", "PAUSED"}
@@ -1428,7 +1529,7 @@ def integration_plan(state: Mapping[str, Any], *, repo: Path, main_sha: str,
                         semantic_risks.append({"interface": key, "producer": producer["milestone_id"], "consumer": consumer["milestone_id"]})
                         if version != consumer["consumes"][key]:
                             errors.append(f"LANE_INTERFACE_VERSION_CONFLICT:{key}")
-                        if consumer["milestone_id"] in selected and producer["milestone_id"] not in consumer["dependencies"]:
+                        if consumer["milestone_id"] in selected and producer["milestone_id"] not in _transitive_lane_dependencies(control["lanes"], consumer["milestone_id"]):
                             errors.append(f"LANE_INTERFACE_DEPENDENCY_UNDECLARED:{key}")
     order, todo = [], {l["milestone_id"]: l for l in lanes}
     while todo:

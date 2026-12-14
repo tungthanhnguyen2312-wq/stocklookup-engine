@@ -12,7 +12,7 @@ import macro_sync
 import news_sync
 import ai_analyzer
 import watchlist_eval
-import shareholders_sync
+from tools.replay.legacy_provider_sync import shareholders_sync
 from runtime_paths import RUNTIME_ROOT_ENV
 
 class RuntimeOutputPathTests(unittest.TestCase):

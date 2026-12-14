@@ -264,7 +264,8 @@ COMPANY_RESEARCH_JS = r"""
     return typeof v === "boolean" ? (v ? "Có" : "Không") : esc(typeof v === "object" && v ? JSON.stringify(v) : v);
   };
   const labels = {
-    VALID:"Đủ chuẩn", PROXY:"Ước tính-proxy", UNAVAILABLE:"Không có",
+    VALID:"Đủ chuẩn", AVAILABLE:"Có dữ liệu", PROXY:"Ước tính-proxy", UNAVAILABLE:"Không có",
+    NOT_CONFIGURED:"Chưa cấu hình",
     NOT_APPLICABLE:"Không áp dụng", NON_COMPARABLE:"Không thể so sánh",
     UNQUALIFIED:"Chưa đủ chuẩn", MET:"Đạt", NOT_MET:"Chưa đạt", DATA_UNAVAILABLE:"Thiếu dữ liệu",
     STRENGTHEN:"Củng cố luận điểm", WEAKEN:"Làm yếu luận điểm",
@@ -285,7 +286,7 @@ COMPANY_RESEARCH_JS = r"""
   };
   const name = k => Object.hasOwn(labels,k) ? labels[k] : esc(k);
   function chip(s) {
-    const color = s === "VALID" ? "#14532d" : s === "PROXY" ? "#854d0e" : "#475569";
+    const color = s === "VALID" || s === "AVAILABLE" ? "#14532d" : s === "PROXY" ? "#854d0e" : "#475569";
     return '<span style="display:inline-block;border-radius:1em;padding:1px 7px;color:white;background:' +
       color + '">' + name(s) + '</span>';
   }
@@ -355,6 +356,61 @@ COMPANY_RESEARCH_JS = r"""
     return '<div data-valuation-facts>' + rows.map(([k, x]) =>
       "<div><strong>" + esc(k) + "</strong> " + (x == null ? none : esc(typeof x === "object" ? JSON.stringify(x) : x)) + "</div>").join("") + "</div>";
   }
+  const pct = x => typeof x === "number" ? (x * 100).toLocaleString("vi-VN", {maximumFractionDigits: 1}) + "%" : "—";
+  const num = (x, d) => typeof x === "number" ? x.toLocaleString("vi-VN", {maximumFractionDigits: d || 0}) : "—";
+  const stat = c => c ? chip(c.status) + (c.reason ? " <small>" + esc(c.reason) + "</small>" : "") : none;
+  const flagsVi = {
+    SHARE_BASES_DISAGREE_GT_2PCT:"Hai cách tính số cổ phiếu lệch trên 2%",
+    TREASURY_SHARES_HELD_AT_COST_COUNT_UNKNOWN:"Có cổ phiếu quỹ (ghi theo giá vốn, không rõ số lượng)",
+    QUARTER_ROLLUP_PROVISIONAL:"Cộng 4 quý, tạm tính",
+    SHARE_INCREASE_EXCEEDS_CASH_PROCEEDS_AT_PAR:"Tăng vốn vượt tiền thu phát hành (thưởng/cổ tức bằng cổ phiếu/chuyển đổi)",
+    SHARE_INCREASE_CASH_PROCEEDS_AT_LEAST_PAR:"Tăng vốn có tiền thu phát hành tương ứng",
+    SHARE_INCREASE_CASH_PROCEEDS_UNKNOWN:"Tăng vốn, không rõ tiền thu phát hành",
+    PRICE_INDEX_PERIOD_DIFFERS_FROM_BALANCE_FY:"Kỳ giá khác kỳ bảng cân đối",
+    PRICE_INDEX_PERIOD_BEFORE_BALANCE_FY:"Kỳ giá trước kỳ bảng cân đối",
+    FISCAL_YEAR_NOT_CALENDAR:"Niên độ không theo năm dương lịch"
+  };
+  const flagList = f => f && f.length ? f.map(x => esc(flagsVi[x] || x)).join(" · ") : "—";
+  const growthVi = {parent_pat:"LNST công ty mẹ", parent_equity:"Giá trị sổ sách mẹ", cfo:"Dòng tiền kinh doanh"};
+  function researchGaps(v) {
+    const p = v.per_share, e = v.enterprise_value, d = v.reverse_dcf;
+    if (!p && !e && !d) return "";
+    let html = "<h3>Pha loãng cổ phần, EV/EBITDA và DCF ngược</h3><div data-research-gaps>";
+    if (p) {
+      html += "<p><small>Số cổ phiếu phát hành = vốn cổ phiếu phổ thông / mệnh giá " + num(p.par_value_vnd) +
+        " đồng (cuối năm tài chính). Đối chiếu: LNST mẹ / EPS cơ bản (chỉ số liệu năm, không cộng EPS quý).</small></p>" +
+        '<div style="overflow:auto"><table class="table"><thead><tr><th>Năm tài chính</th><th>Số CP phát hành</th>' +
+        "<th>Số CP suy từ LNST mẹ / EPS</th><th>Chênh lệch</th><th>Tăng vốn không bằng tiền (tỷ, theo mệnh giá)</th><th>Cờ</th></tr></thead><tbody>" +
+        (p.years || []).map(y => "<tr><th scope=\"row\">" + esc(y.fy) + "</th><td>" + num(y.issued_common_shares?.value) + " " +
+          stat(y.issued_common_shares) + "</td><td>" + num(y.eps_implied_shares?.value) + " " + stat(y.eps_implied_shares) +
+          "</td><td>" + pct(y.basis_gap?.value) + "</td><td>" + num(y.non_cash_par_increase?.value, 1) +
+          "</td><td>" + flagList(y.flags) + "</td></tr>").join("") + "</tbody></table></div>";
+      const dc = p.dilution_cagr || {};
+      html += "<div><strong>Tốc độ tăng số cổ phiếu (CAGR)</strong> " + pct(dc.value) +
+        (dc.start ? " · " + esc(dc.start) + "–" + esc(dc.end) : "") + " " + stat(dc) + "</div>" +
+        '<div style="overflow:auto"><table class="table"><thead><tr><th>Chỉ tiêu</th><th>Kỳ</th><th>CAGR tổng</th>' +
+        "<th>CAGR trên mỗi cổ phiếu</th><th>Chênh lệch (pha loãng)</th><th>Trạng thái</th></tr></thead><tbody>" +
+        Object.entries(p.growth || {}).map(([k, g]) => "<tr><th scope=\"row\">" + esc(growthVi[k] || k) + "</th><td>" +
+          (g.start ? esc(g.start) + "–" + esc(g.end) : "—") + "</td><td>" + pct(g.aggregate_cagr?.value) + "</td><td>" +
+          pct(g.per_share_cagr?.value) + "</td><td>" + pct(g.value) + "</td><td>" + stat(g) + "</td></tr>").join("") +
+        "</tbody></table></div>" + fold("Giới hạn số cổ phiếu", (p.limitations || []).map(x => "<p>" + esc(x) + "</p>").join(""));
+    }
+    if (e) {
+      const fy = e.fiscal_year, eb = (e.ebitda || {})[fy], ev = e.enterprise_value || {}, m = e.ev_ebitda || {};
+      html += "<div><strong>EBITDA năm " + esc(fy) + "</strong> " + num(eb?.value, 1) + " tỷ " + stat(eb) + "</div>" +
+        "<div><strong>EV</strong> " + num(ev.value, 1) + " tỷ " + stat(ev) +
+        (ev.market_cap_period ? " · giá kỳ " + esc(ev.market_cap_period) + ", bảng cân đối " + esc(ev.balance_period) : "") +
+        (ev.flags?.length ? " · " + flagList(ev.flags) : "") + "</div>" +
+        "<div><strong>EV/EBITDA</strong> " + (typeof m.value === "number" ? m.value.toLocaleString("vi-VN", {maximumFractionDigits: 2}) + "×" : "—") +
+        " " + stat(m) + "</div>" + (ev.ev_bridge ? fold("Cầu nối EV", show(ev.ev_bridge)) : "");
+    }
+    if (d) {
+      html += "<div><strong>DCF ngược</strong> " + stat(d) +
+        (d.required_inputs ? " · đầu vào giả định cần có từ tệp --assumptions: " + d.required_inputs.map(esc).join(", ") : "") +
+        (d.missing_inputs?.length ? "<br><small>Còn thiếu: " + d.missing_inputs.map(esc).join(", ") + "</small>" : "") + "</div>";
+    }
+    return html + "<p><small>Mô tả từ số liệu báo cáo; không phải giá mục tiêu hay khuyến nghị.</small></p></div>";
+  }
   const bucketVi = {
     STRUCTURAL_OR_DISTRESS_RISK:"Rủi ro cấu trúc hoặc khó khăn tài chính",
     ACCOUNTING_OR_BASIS_APPARENT_CHEAPNESS:"Rẻ bề ngoài do kế toán hoặc cơ sở tính",
@@ -391,7 +447,8 @@ COMPANY_RESEARCH_JS = r"""
       show({parent_pat_cagr_longest,sales_cagr_longest,cfo_to_pat}) +
       fold("Các kỳ và năm bắt đầu",show(r.summary) + show(r.start_years)) +
       "<h3>Định giá · Phiên giá " + esc(date) + "</h3>" + valuationFacts(v) +
-      show({parent_pb,consolidated_pb,pe_roe,pe_margin,pe_eps}) + fold("Cơ sở và cửa sổ định giá",show(r.valuation)) +
+      show({parent_pb,consolidated_pb,pe_roe,pe_margin,pe_eps}) + researchGaps(v) +
+      fold("Cơ sở và cửa sổ định giá",show(r.valuation)) +
       trap(r.value_trap_diagnostic) +
       "<h3>Điều kiện theo dõi đề xuất</h3>" + (r.conditions.map(condition).join("") || "Chưa có điều kiện.") +
       "<h3>Kiểm toán và giới hạn</h3><p>Nhãn của nhà cung cấp cần đối chiếu với báo cáo gốc.</p>" +

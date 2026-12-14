@@ -1,6 +1,6 @@
 import hashlib,json,tempfile,unittest
 from pathlib import Path
-from evidence_registry import EvidenceRegistry, main
+from tools.replay.pilots.evidence_registry import EvidenceRegistry, main
 
 def h(b): return hashlib.sha256(b).hexdigest()
 def write(root):

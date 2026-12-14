@@ -4,10 +4,12 @@ from decimal import Decimal as D
 from itertools import product
 from statistics import median
 import re
+import unicodedata
 
 from stocklookup_core.valuation import common_shareholder_book_comparison as book
 from stocklookup_core.valuation import financial_institution_valuation as fiv
 from stocklookup_core.valuation import long_term_earnings_productivity as ltp
+from stocklookup_core.valuation.provider_research_valuation import build_ev_bridge
 
 from .company_research_sector_metrics import (
     FINANCIAL, REAL_ESTATE, SECTOR, cell, combine, financial, ratio, real_estate,
@@ -44,9 +46,19 @@ CASH_LABELS = {31130: "các khoản phải thu", 31140: "hàng tồn kho",
 CASH = dict(cfo=32000, cfo_before_wc=31120, reported_capex=32100, ms36=33600,
             trading_securities_change=431400, receivables_change=31130, inventory_change=31140,
             payables_change=31150, prepayments_change=31160, interest_paid=31170, cit_paid=31180,
-            depreciation=22230, issuance=33100)
+            depreciation=22230, issuance=33100, goodwill_amortisation=31111)
 INCOME = dict(sales=21001, total_pat=23003, parent_pat=23000, minority=23500)
-BAL = dict(total_equity=14000, nci=14240)
+# Share-capital lines (VND billion at par) feed the per-share block only.
+BAL = dict(total_equity=14000, nci=14240, common_capital=14148, contributed_capital=14110,
+           preferred_capital=14145, treasury_capital=14140)
+# Lines added for the per-share and EBITDA blocks are bound only when the printed name matches.
+NAME_GUARD = {14148: "cổ phiếu phổ thông", 14110: "vốn góp", 14145: "cổ phiếu ưu đãi",
+              14140: "cổ phiếu quỹ", 31111: "phân bổ lợi thế thương mại"}
+# Zero is an ordinary value for these lines, never a suspect gap.
+ZERO_ORDINARY = frozenset(("preferred_capital", "treasury_capital", "goodwill_amortisation",
+                           "share_issuance_proceeds"))
+# Financial templates retain only share-issue proceeds from the cash-flow statement.
+FINANCIAL_CASH = dict(share_issuance_proceeds=33100)
 INDIRECT = ("receivables_change", "inventory_change", "payables_change", "prepayments_change")
 
 
@@ -63,7 +75,7 @@ def schema(form):
         if form in ("BANK", "FINANCE_CO"):
             flows["sales"] = 421701
         extra, closing = SECTOR[form]
-        flows.update({str(i): i for i in sorted(extra)})
+        flows.update({str(i): i for i in sorted(extra)}, **FINANCIAL_CASH)
         balances.update({str(i): i for i in sorted(closing)})
     return flows, balances
 
@@ -94,7 +106,7 @@ def zero_check(rows, replacements=()):
     suspects = defaultdict(set)
     for y, row in rows.items():
         for k, v in row.items():
-            if (v == 0 and k != 'eps' and (y, k) not in replacements
+            if (v == 0 and k != 'eps' and k not in ZERO_ORDINARY and (y, k) not in replacements
                     and all(rows.get(i, {}).get(k) for i in (y-1, y+1))):
                 suspects[y].add(k)
     for y, fields in suspects.items():
@@ -125,6 +137,10 @@ def cash_basis(d, target):
                 row['cfo_before_wc'] = None
 
 
+def _name(text):
+    return unicodedata.normalize("NFC", " ".join(str(text or "").lower().split()))
+
+
 def extract(files, form):
     flows, balances = schema(form)
     annual, quarters, labels = defaultdict(dict), defaultdict(dict), {}
@@ -134,12 +150,14 @@ def extract(files, form):
         if st == 'income' and target is annual and form == 'NON_FINANCE':
             codes = dict(codes, eps=23001)
         if st == 'cash':
-            codes = CASH if form == 'NON_FINANCE' else {}
+            codes = CASH if form == 'NON_FINANCE' else FINANCIAL_CASH
         elif st == 'income':
-            codes = {k: v for k, v in codes.items() if k not in CASH}
+            codes = {k: v for k, v in codes.items() if k not in CASH and k not in FINANCIAL_CASH}
         by_code = {v:k for k,v in codes.items()}
         for code, name, _, _, *values in d['lines']['rows']:
             if code not in by_code:
+                continue
+            if code in NAME_GUARD and _name(NAME_GUARD[code]) not in _name(name):
                 continue
             k = by_code[code]
             if form in SECTOR and st!='cash':
@@ -536,6 +554,7 @@ def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None,
     replacements = {(v["fy"], RECON_FIELDS[v["field"]]) for v in overlay["replaced_cells"]}
     suspects = qualify(ticker, form, rows, notes, quarters or {}, replacements)
     engine = measure(ticker, rows, notes)
+    share_counts(rows)
     finance = form in FINANCIAL
     re = not finance and ticker in REAL_ESTATE
     na = cell(None, "FINANCIAL_TEMPLATE", "NOT_APPLICABLE")
@@ -831,6 +850,290 @@ def reverse_grid(assumptions, financial, *, ev=None, fcff=None, latest=None):
     return result(solved, "SOLVED_SCENARIOS", kind="CONDITIONAL_MODEL", scenarios=scenarios)
 
 
+# Per-share economics, EBITDA/EV and reverse-DCF operands. Statement evidence only; no assumptions.
+PAR_VALUE_VND = D(10000)  # statutory par value of Vietnamese listed shares
+SHARE_BASIS_TOLERANCE = D("0.02")
+STATUTORY_CIT = D("0.2")  # same labelled convention as the NOPAT proxy above
+SHARE_BASES = {"COMMON_SHARE_CAPITAL_AT_PAR": "AVAILABLE", "CALLER_SUPPLIED": "AVAILABLE",
+               "CONTRIBUTED_LESS_PREFERRED_CAPITAL_AT_PAR": "PROXY"}
+REVERSE_DCF_INPUTS = ("r", "N", "g_T")
+ROLLUP = "QUARTER_ROLLUP_PROVISIONAL"
+
+
+def share_counts(rows):
+    """Issued common shares at each FY close: printed share capital / 10,000 VND par.
+
+    A caller-supplied ``shares`` value is kept. Common-share capital (14148) is preferred; without it,
+    contributed capital (14110) less preferred capital (14145) is a labelled proxy. Never from EPS.
+    """
+    for r in rows.values():
+        if r.get("shares") is not None:
+            r["_shares_basis"] = "CALLER_SUPPLIED"
+            continue
+        common, total, preferred = (r.get(k) for k in ("common_capital", "contributed_capital", "preferred_capital"))
+        if common is not None and common > 0:
+            r["shares"], r["_shares_basis"] = common * BILLION / PAR_VALUE_VND, "COMMON_SHARE_CAPITAL_AT_PAR"
+        elif total is not None and preferred is not None and total - preferred > 0:
+            r["shares"] = (total - preferred) * BILLION / PAR_VALUE_VND
+            r["_shares_basis"] = "CONTRIBUTED_LESS_PREFERRED_CAPITAL_AT_PAR"
+
+
+def status_cell(value=None, status=None, reason=None, **context):
+    """AVAILABLE / PROXY / UNAVAILABLE / NON_COMPARABLE / NOT_APPLICABLE / NOT_CONFIGURED."""
+    if value is None and status in (None, "AVAILABLE", "PROXY"):
+        status = "UNAVAILABLE"
+    return dict(value=value, status=status or "AVAILABLE", reason=reason, **context)
+
+
+def _worst(*statuses):
+    return "PROXY" if "PROXY" in statuses else "AVAILABLE"
+
+
+def _growth(series, closes, a, b, status):
+    frame = {y: {"v": series[y], "_close": closes[y]} for y in (a, b)}
+    c = cagr(frame, "v", a, b)
+    return status_cell(c["value"], status if c["value"] is not None else c["status"], c["reason"])
+
+
+def per_share_block(card, financial):
+    """Share-count evidence per FY, dilution CAGR and per-share vs aggregate growth."""
+    years = sorted(card["years"])
+    closes, table, shares, rows = {}, [], {}, {}
+    for y in years:
+        data = card["years"][y]
+        inputs, core = data["inputs"], data["core"]
+        closes[y] = inputs.get("_close", 4)
+        count = positive(inputs.get("shares"))
+        basis = inputs.get("_shares_basis") if count else None
+        issued = status_cell(count, SHARE_BASES.get(basis, "PROXY"),
+                             basis or "SHARE_CAPITAL_LINE_ABSENT_OR_NONPOSITIVE", unit="shares")
+        pat = number(core["parent_pat"]["value"])
+        eps_node = core.get("eps") or {}
+        eps = None if financial else number(eps_node.get("value"))
+        if financial or eps_node.get("status") == "NOT_APPLICABLE":
+            implied = status_cell(None, "NOT_APPLICABLE", "BASIC_EPS_NOT_RETAINED_FOR_TEMPLATE")
+        elif eps is None:
+            implied = status_cell(None, reason=(
+                "QUARTER_ROLLUP_EPS_NOT_SUMMED" if ROLLUP in data["notes"]
+                else eps_node.get("reason") if eps_node.get("reason") not in (None, "MISSING_INPUT")
+                else "BASIC_EPS_MISSING_OR_ZERO"))
+        elif pat is None:
+            implied = status_cell(None, reason="PARENT_PAT_UNQUALIFIED")
+        elif pat * eps <= 0:
+            implied = status_cell(None, "NON_COMPARABLE", "PARENT_PAT_AND_BASIC_EPS_SIGNS_DIFFER")
+        else:
+            implied = status_cell(pat * BILLION / eps, "PROXY", "PARENT_PAT_OVER_BASIC_EPS_WEIGHTED_AVERAGE",
+                                  unit="shares")
+        flags = []
+        gap = None
+        if count and implied["value"] is not None:
+            gap = implied["value"] / count - 1
+            if abs(gap) > SHARE_BASIS_TOLERANCE:
+                flags.append("SHARE_BASES_DISAGREE_GT_2PCT")
+        if number(inputs.get("treasury_capital")):
+            flags.append("TREASURY_SHARES_HELD_AT_COST_COUNT_UNKNOWN")
+        if ROLLUP in data["notes"]:
+            flags.append(ROLLUP)
+        # Separate cash-raising issues from bonus/stock-dividend/conversion increases where evidence allows.
+        prior = shares.get(y - 1, (None,))[0]
+        change = count - prior if count and prior else None
+        proceeds = number(inputs.get("share_issuance_proceeds" if financial else "issuance"))
+        par_increase = change * PAR_VALUE_VND / BILLION if change is not None and change > 0 else None
+        if par_increase is not None:
+            flags.append("SHARE_INCREASE_CASH_PROCEEDS_UNKNOWN" if proceeds is None
+                         else "SHARE_INCREASE_EXCEEDS_CASH_PROCEEDS_AT_PAR" if proceeds < par_increase
+                         else "SHARE_INCREASE_CASH_PROCEEDS_AT_LEAST_PAR")
+        table.append(dict(fy=y, close_quarter=closes[y], issued_common_shares=issued,
+                          eps_implied_shares=implied,
+                          basis_gap=status_cell(gap, "PROXY", None if gap is not None else "ONE_BASIS_ONLY"),
+                          share_change=status_cell(change, issued["status"], None if change is not None
+                                                   else "NO_CONSECUTIVE_PRIOR_SHARE_COUNT", unit="shares"),
+                          share_issuance_proceeds=status_cell(
+                              proceeds, "AVAILABLE", None if proceeds is not None else
+                              "LINE_33100_ABSENT_OR_INCOMPLETE",
+                              unit="BILLION_VND", note="33100_INCLUDES_SUBSIDIARY_NCI_CONTRIBUTIONS"),
+                          non_cash_par_increase=status_cell(
+                              combine(lambda a, b: max(a - b, D(0)), par_increase, proceeds), "PROXY",
+                              None if par_increase is not None and proceeds is not None else "NOT_DETERMINABLE",
+                              unit="BILLION_VND"),
+                          flags=flags))
+        if count:
+            shares[y] = (count, issued["status"])
+        rows[y] = dict(parent_pat=pat, parent_equity=number(core["parent_equity"]["value"]),
+                       cfo=None if financial else number(core["cfo"]["value"]))
+    out = dict(par_value_vnd=PAR_VALUE_VND, share_basis="ISSUED_COMMON_SHARES_AT_PAR_FY_CLOSE",
+               cross_check_basis="PARENT_PAT_OVER_REPORTED_BASIC_EPS_ANNUAL_ONLY_NEVER_SUMMED",
+               tolerance=SHARE_BASIS_TOLERANCE, years=table,
+               limitations=["ISSUED_SHARES_INCLUDE_TREASURY_SHARES", "BASIC_EPS_USES_WEIGHTED_AVERAGE_SHARES",
+                            "SHARE_COUNTS_NOT_ADJUSTED_FOR_BONUS_ISSUES_OR_STOCK_DIVIDENDS",
+                            "REPORTED_EPS_MAY_BE_RESTATED_FOR_LATER_BONUS_ISSUES",
+                            "VAS_BASIC_EPS_MAY_DEDUCT_BONUS_AND_WELFARE_FUND", "LATEST_RESTATED_NOT_PIT"])
+    known = sorted(shares)
+    if len(known) < 2:
+        out["dilution_cagr"] = status_cell(None, reason="FEWER_THAN_TWO_SHARE_COUNT_OBSERVATIONS")
+    else:
+        a, b = known[0], known[-1]
+        out["dilution_cagr"] = dict(_growth({y: v for y, (v, _) in shares.items()}, closes, a, b,
+                                            _worst(shares[a][1], shares[b][1])), start=a, end=b)
+    out["per_share"] = {}
+    out["growth"] = {}
+    for key, unit in (("parent_pat", "parent_pat_per_share"), ("parent_equity", "parent_book_value_per_share"),
+                      ("cfo", "cfo_per_share")):
+        if key == "cfo" and financial:
+            na = status_cell(None, "NOT_APPLICABLE", "FINANCIAL_TEMPLATE")
+            out["per_share"][unit] = {y: na for y in years}
+            out["growth"][key] = dict(na, start=None, end=None)
+            continue
+        values = {}
+        for y in years:
+            amount, (count, status) = rows[y][key], shares.get(y, (None, None))
+            values[y] = status_cell(amount * BILLION / count if amount is not None and count else None,
+                                    status, None if amount is not None and count else
+                                    "SHARE_COUNT_UNAVAILABLE" if amount is not None else "AMOUNT_UNAVAILABLE",
+                                    unit="VND_PER_SHARE")
+        out["per_share"][unit] = values
+        window = [y for y in years if values[y]["value"] is not None]
+        if len(window) < 2:
+            out["growth"][key] = status_cell(None, reason="FEWER_THAN_TWO_MATCHED_YEARS", start=None, end=None)
+            continue
+        a, b = window[0], window[-1]
+        status = _worst(shares[a][1], shares[b][1])
+        aggregate = _growth({y: rows[y][key] for y in (a, b)}, closes, a, b, status)
+        per = _growth({y: values[y]["value"] for y in (a, b)}, closes, a, b, status)
+        drag = combine(lambda x, z: x - z, aggregate["value"], per["value"])
+        failed = aggregate if aggregate["value"] is None else per
+        out["growth"][key] = status_cell(
+            drag, status if drag is not None else failed["status"],
+            "AGGREGATE_CAGR_LESS_PER_SHARE_CAGR" if drag is not None else failed["reason"],
+            start=a, end=b, aggregate_cagr=aggregate, per_share_cagr=per)
+    return out
+
+
+def ebitda_cell(data, financial):
+    if financial:
+        return status_cell(None, "NOT_APPLICABLE", "FINANCIAL_TEMPLATE")
+    inputs = data["inputs"]
+    ebit = number(data["metrics"]["operating_ebit"]["value"])
+    da, goodwill = number(inputs.get("depreciation")), number(inputs.get("goodwill_amortisation"))
+    reason = ("D_AND_A_REQUIRES_INDIRECT_METHOD_ADD_BACK" if inputs.get("_direct")
+              else "D_AND_A_LINE_ABSENT_OR_SUSPECT" if da is None
+              else "D_AND_A_ZERO_TREATED_MISSING" if da == 0
+              else "D_AND_A_ADD_BACK_SIGN_UNRESOLVED" if da < 0 or (goodwill or 0) < 0
+              else "OPERATING_EBIT_UNAVAILABLE" if ebit is None else None)
+    if reason:
+        return status_cell(None, reason=reason)
+    return status_cell(ebit + da + (goodwill or 0), "AVAILABLE", "OPERATING_EBIT_PLUS_CASH_FLOW_D_AND_A_ADD_BACK",
+                       operating_ebit=ebit, depreciation=da, goodwill_amortisation=goodwill,
+                       formula="(23100 - 22110 - 22200) + 22230 + 31111", unit="BILLION_VND",
+                       flags=[ROLLUP] if ROLLUP in data["notes"] else [])
+
+
+def fcff_cell(data, financial):
+    if financial:
+        return status_cell(None, "NOT_APPLICABLE", "FINANCIAL_TEMPLATE")
+    after = number((data["core"].get(p2.AFTER) or {}).get("value"))
+    paid = number(data["inputs"].get("interest_paid"))
+    trading = number(data["inputs"].get("trading_securities_change"))
+    reason = ("CFO_OR_REPORTED_CAPEX_UNAVAILABLE" if after is None else "INTEREST_PAID_UNAVAILABLE" if paid is None
+              else "INTEREST_PAID_SIGN_UNRESOLVED" if paid > 0
+              else "TRADING_SECURITIES_CHANGE_UNAVAILABLE" if trading is None else None)
+    if reason:
+        return status_cell(None, reason=reason)
+    # Trading-securities flows sit in VAS CFO but are investment flows; EV does not net them either.
+    return status_cell(after - trading - paid * (1 - STATUTORY_CIT), "PROXY",
+                       "CFO_EX_TRADING_SECURITIES_LESS_REPORTED_CAPEX_PLUS_AFTER_TAX_INTEREST_PAID_STATUTORY_CIT_20_PERCENT",
+                       unit="BILLION_VND")
+
+
+def _quarter(period):
+    match = re.fullmatch(r"(\d{4})-Q([1-4])", str(period or ""))
+    return (int(match[1]), int(match[2])) if match else None
+
+
+def enterprise_block(card, books, financial):
+    """EBITDA history, latest-FY EV bridge and EV/EBITDA, all in VND billion."""
+    years = sorted(card["years"])
+    fy = years[-1]
+    ebitda = {y: ebitda_cell(card["years"][y], financial) for y in years}
+    out = dict(unit="BILLION_VND", fiscal_year=fy, ebitda=ebitda)
+    if financial:
+        na = status_cell(None, "NOT_APPLICABLE", "FINANCIAL_TEMPLATE")
+        return dict(out, enterprise_value=na, ev_ebitda=na)
+    data = card["years"][fy]
+    inputs = data["inputs"]
+    cap_cell = books["implied_market_cap"]
+    cap = positive(cap_cell["value"])
+    cap_period = books["consolidated_pb"].get("period")
+    balance = f"FY{fy}"
+    parts = {k: number(inputs.get(k)) for k in ("short", "long", "convertible", "cash", "nci",
+                                                  "associates", "investments")}
+    def piece(value, code):
+        return ({"value": value, "period_end": balance}, []) if value is not None else (None, [code])
+    debt = combine(lambda a, b: a + b, parts["short"], parts["long"])
+    if debt is not None and parts["convertible"] is not None:
+        debt += parts["convertible"]
+    blockers = [code for value, code in ((cap, "MARKET_CAP_" + str(cap_cell["reason"])),
+                                         (debt, "BORROWINGS_13110_13340_UNAVAILABLE"),
+                                         (parts["cash"], "CASH_11100_UNAVAILABLE"),
+                                         (parts["nci"], "EV_NCI_UNRESOLVED"),
+                                         (parts["associates"], "INVESTMENTS_IN_ASSOCIATES_NOT_RETAINED"))
+                if value is None]
+    value = None if blockers else cap + debt + parts["nci"] - parts["cash"] - parts["associates"]
+    bridge = build_ev_bridge({"value": value}, {"value": cap}, cap is not None,
+                             piece(debt, "BORROWINGS_13110_13340_UNAVAILABLE"), piece(parts["cash"], "CASH_11100_UNAVAILABLE"),
+                             piece(parts["nci"], "EV_NCI_UNRESOLVED"), "PRINTED_NCI_BOOK_VALUE_14240",
+                             piece(parts["associates"], "INVESTMENTS_IN_ASSOCIATES_NOT_RETAINED"), "EXCLUDED", True)
+    bridge["components"][0].update(status="PROXY_INDEX_PB_IMPLIED_MARKET_CAP" if cap else "UNAVAILABLE",
+                                   blocker_reason_codes=[] if cap else [str(cap_cell["reason"])], period_end=cap_period)
+    bridge.update(debt_basis="STATEMENT_BORROWINGS_13110_PLUS_13340_PLUS_CONVERTIBLE_13343",
+                  associate_income_treatment="EXCLUDED_FROM_OPERATING_EBIT_DENOMINATOR",
+                  non_operating_investments=dict(status="NOT_DEDUCTED", value=parts["investments"],
+                                                 sensitivity_if_deducted=combine(lambda v, i: v - i, value, parts["investments"])),
+                  consolidation_scope="PROVIDER_PRIMARY_STATEMENT")
+    flags = []
+    if parts["convertible"] is None:
+        flags.append("CONVERTIBLE_LINE_ABSENT")
+    price, close = _quarter(cap_period), (fy, inputs.get("_close", 4))
+    if price != close:
+        flags.append("PRICE_INDEX_PERIOD_DIFFERS_FROM_BALANCE_FY" if price is None or price > close
+                      else "PRICE_INDEX_PERIOD_BEFORE_BALANCE_FY")
+    ev = status_cell(value, "PROXY", ";".join(blockers) if blockers else
+                     "IMPLIED_MARKET_CAP_PLUS_DEBT_AND_NCI_LESS_CASH_AND_ASSOCIATES",
+                     market_cap_period=cap_period, market_cap_method=cap_cell["reason"], balance_period=balance,
+                     flags=flags, ev_bridge=bridge)
+    e = ebitda[fy]
+    if value is None:
+        multiple = status_cell(None, reason="EV_UNAVAILABLE:" + ev["reason"])
+    elif e["value"] is None:
+        multiple = status_cell(None, reason="EBITDA_UNAVAILABLE:" + e["reason"])
+    elif e["value"] <= 0:
+        multiple = status_cell(None, "NON_COMPARABLE", "NONPOSITIVE_DENOMINATOR_NOT_MEANINGFUL")
+    else:
+        multiple = status_cell(value / e["value"], "PROXY", "PROXY_EV_OVER_FY_EBITDA")
+    multiple.update(ev_period=cap_period, balance_period=balance, ebitda_period=balance, flags=list(flags))
+    return dict(out, enterprise_value=ev, ev_ebitda=multiple)
+
+
+def bind_reverse_dcf(card, assumptions, financial, ev):
+    """Reverse DCF over the card's EV and FCFF proxy. Rates come only from the caller grid."""
+    years = sorted(card["years"])
+    fy = years[-1]
+    fcff = {y: fcff_cell(card["years"][y], financial) for y in years}
+    series = {y: c["value"] for y, c in fcff.items() if c["value"] is not None}
+    grid = reverse_grid(assumptions, financial, ev=ev["value"], fcff=series, latest=fy)
+    if financial:
+        return grid
+    operands = dict(ev=status_cell(ev["value"], ev["status"], ev["reason"], period=ev.get("market_cap_period")),
+                    fcff_latest=dict(fcff[fy], fy=fy), fcff_years=sorted(series), fcff=fcff)
+    missing = [f"reverse_dcf.{k}" for k in REVERSE_DCF_INPUTS] if assumptions is None else []
+    missing += [f"reverse_dcf.{k}:" + (operands[k]["reason"] if operands[k]["value"] is None else "NONPOSITIVE")
+                for k in ("ev", "fcff_latest") if positive(operands[k]["value"]) is None]
+    return dict(grid, required_inputs=list(REVERSE_DCF_INPUTS),
+                assumption_source="CALLER_ASSUMPTIONS_FILE_ONLY_NO_DEFAULTS",
+                operands=operands, missing_inputs=missing)
+
+
+
 def valuation_lens(card, row=None, assumptions=None, session=None):
     row = row or {}
     if row.get("ticker", card["ticker"]) != card["ticker"]:
@@ -859,10 +1162,12 @@ def valuation_lens(card, row=None, assumptions=None, session=None):
     if isinstance(assumptions, dict) and "financial_institution" in assumptions:
         fi_assumptions = assumptions["financial_institution"]
         assumptions = {k: v for k, v in assumptions.items() if k != "financial_institution"} or None
+    enterprise = enterprise_block(card, books, financial)
     lens = dict(session=session, sector=sector, fiscal_year=fy, books=books, positions=positions,
                 hierarchy="ROE_PRIMARY" if financial else "MARGIN_PRIMARY" if sector in CYCLICAL
                 else "EPS_CROSS_CHECK_IF_STABLE", windows=windows,
-                reverse_dcf=reverse_grid(assumptions, financial))
+                reverse_dcf=bind_reverse_dcf(card, assumptions, financial, enterprise["enterprise_value"]),
+                per_share=per_share_block(card, financial), enterprise_value=enterprise)
     lens.update(_research_extensions(card, books, fi_assumptions, session, financial))
     return lens
 
@@ -967,6 +1272,14 @@ def withhold_history(card):
     block(lens["positions"])
     for window in lens["windows"].values():
         block(window["measures"])
+    per_share = lens["per_share"]
+    for values, key in [(per_share["growth"], k) for k in per_share["growth"]] + [(per_share, "dilution_cagr")]:
+        if values[key]["status"] != "NOT_APPLICABLE":
+            values[key] = dict(values[key], value=None, status="NON_COMPARABLE", reason=FISCAL_REASON)
+    for k in ("enterprise_value", "ev_ebitda"):
+        flags = lens["enterprise_value"][k].get("flags")
+        if flags is not None and FISCAL_FLAG not in flags:
+            flags.append(FISCAL_FLAG)
 
 
 def peer_tables(cards):
