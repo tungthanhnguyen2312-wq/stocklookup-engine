@@ -1,0 +1,22 @@
+{
+  "base": "373ce17c9678d33653a8678897302992eff3fae0",
+  "relocations": {
+    "annual_provider_financial_recovery.py": "tools/replay/legacy_provider_sync/annual_provider_financial_recovery.py",
+    "bctc_sync.py": "tools/replay/legacy_provider_sync/bctc_sync.py",
+    "blacklist_sync.py": "tools/replay/legacy_provider_sync/blacklist_sync.py",
+    "company_profile_sync.py": "tools/replay/legacy_provider_sync/company_profile_sync.py",
+    "company_subsidiaries_sync.py": "tools/replay/legacy_provider_sync/company_subsidiaries_sync.py",
+    "corporate_events_sync.py": "tools/replay/legacy_provider_sync/corporate_events_sync.py",
+    "index_constituents_sync.py": "tools/replay/legacy_provider_sync/index_constituents_sync.py",
+    "index_membership_history.py": "tools/replay/legacy_provider_sync/index_membership_history.py",
+    "instrument_master_sync.py": "tools/replay/legacy_provider_sync/instrument_master_sync.py",
+    "kbs_quarterly_financial_retention.py": "tools/replay/legacy_provider_sync/kbs_quarterly_financial_retention.py",
+    "missing_payload_reconciliation.py": "tools/replay/legacy_provider_sync/missing_payload_reconciliation.py",
+    "ownership_structure_sync.py": "tools/replay/legacy_provider_sync/ownership_structure_sync.py",
+    "provider_financial_source_metadata.py": "tools/replay/legacy_provider_sync/provider_financial_source_metadata.py",
+    "shareholders_sync.py": "tools/replay/legacy_provider_sync/shareholders_sync.py",
+    "vci_financial_statement_retention.py": "tools/replay/legacy_provider_sync/vci_financial_statement_retention.py",
+    "pit_price_reconstruction_contract.py": "stocklookup_core/evidence/pit_price_reconstruction_contract.py",
+    "evidence_registry.py": "tools/replay/pilots/evidence_registry.py"
+  }
+}
