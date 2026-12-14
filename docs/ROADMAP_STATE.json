@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 599,
+    "revision": 601,
     "history": [
       {
         "operation": "INIT",
@@ -15632,6 +15632,25 @@
         "agent": "Codex",
         "observed_head": "efd4e274feccd3492c2e88889db5e5aed8faa9ac",
         "revision": 599
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "MAJOR_CONSOLIDATION_20261215",
+        "owner_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION beyond V9 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: temporary Codex Integration Owner, one lane, guarded release, restore Claude at closeout. No PIT/Daily launch.",
+        "agent": "Codex",
+        "observed_head": "dba4507ce8d85ace316993dee604889e3db8dcb3",
+        "revision": 600
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_20261215",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION beyond V9 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: temporary Codex Integration Owner, one lane, guarded release, restore Claude at closeout. No PIT/Daily launch.",
+        "agent": "Codex",
+        "observed_head": "dba4507ce8d85ace316993dee604889e3db8dcb3",
+        "revision": 601
       }
     ],
     "lanes": [
@@ -30261,6 +30280,110 @@
           }
         ],
         "release_sha": "373ce17c9678d33653a8678897302992eff3fae0"
+      },
+      {
+        "milestone_id": "MAJOR_CONSOLIDATION_20261215",
+        "responsible_agent": "Codex",
+        "branch": "codex/major-consolidation-20261215",
+        "worktree": "C:\\Users\\tungt\\.codex\\worktrees\\major-20261215\\stocklookup-engine",
+        "base_sha": "0ea3988faf0cc6333685ab9d8ba42ec4d64c7402",
+        "domain": "producer-architecture-and-offline-replay",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "AGENTS.md",
+          "docs/ACTIVE_STATE.md",
+          ".github/workflows/producer-ci.yml",
+          "config/repository_layout.json",
+          "config/owner_daily_capacity_qualification.json",
+          "tools/run_tactical_reversal_prospective_shadow_collection.py",
+          "docs/REPOSITORY_LAYOUT_MIGRATION.md",
+          "docs/CI_AND_DEPENDENCY_TIERS.md",
+          "docs/root_consolidation_v7_contract.md",
+          "stocklookup_core/tactical/",
+          "stocklookup_core/acquisition/",
+          "stocklookup_core/evidence/current_official_market_universe.py",
+          "stocklookup_core/decision/vowner_research_screen.py",
+          "stocklookup_core/decision/vowner_fundamental_trends.py",
+          "tools/replay/market_data_recovery/cross_sectional_export.py",
+          "tools/run_tactical_reversal_historical_shadow_mapping.py",
+          "tools/run_tactical_reversal_shadow_probe_policy.py",
+          "tools/retain_current_official_universe_evidence.py",
+          "tactical_reversal_probe_policy_counterfactual_evaluation.py",
+          "tactical_reversal_prospective_shadow_collection.py",
+          "tactical_prospective_outcome_store.py",
+          "tactical_reversal_shadow_probe_policy.py",
+          "canonical_current_product_projections.py",
+          "current_foreign_flow_retention.py",
+          "current_foreign_flow_enrichment_operation.py",
+          "dnse_foreign_flow_store.py",
+          "tests/test_repository_layout.py",
+          "tests/test_architecture_ratchet.py",
+          "tests/test_ci_dependency_tiers.py",
+          "tests/test_major_consolidation.py",
+          "tests/test_wave_20261215_capacity.py",
+          "tests/_capacity_receipt_chain.py",
+          "tests/test_root_consolidation_v9_source_transition.py",
+          "tests/test_root_consolidation_v8_source_transition.py",
+          "tests/test_root_consolidation_v7_v8_source_transition.py",
+          "tests/test_tactical_outcome_store_v2.py",
+          "tests/test_tactical_reversal_prospective_shadow_collection.py",
+          "tests/test_tactical_reversal_shadow_collection_operationalization.py",
+          "tests/test_tactical_reversal_shadow_probe_policy.py",
+          "tests/test_tactical_reversal_probe_policy_counterfactual_evaluation.py",
+          "tests/test_current_foreign_flow_enrichment_operation.py",
+          "tests/test_current_foreign_flow_daily_activation.py",
+          "tests/test_current_foreign_flow_retention.py",
+          "tests/test_cross_sectional_export.py",
+          "tests/test_fundamental_research_cohort_selection.py",
+          "tests/extended_hermetic_selection.txt",
+          "tests/fixtures/major_consolidation_20261215_corrective_sources/",
+          "stocklookup_core/financial/fundamental_cross_sectional_scoring.py",
+          "stocklookup_core/financial/fundamental_research_cohort_scaleout.py",
+          "stocklookup_core/financial/fundamental_research_cohort_selection.py",
+          "stocklookup_core/financial/fundamental_percentiles.py",
+          "tests/test_daily_lazy_import_closure.py",
+          "tests/test_research_suite_integration_capacity.py",
+          "tests/test_private_dashboard_independence_source_transition.py",
+          "tests/test_repository_layout_source_transition.py",
+          "tests/test_thesis_evidence_source_transition.py",
+          "tests/test_thesis_current_technical_retained_root.py",
+          "tests/test_lean_daily_phase2b_source_transition.py"
+        ],
+        "shared_paths": [
+          "AGENTS.md",
+          "docs/ACTIVE_STATE.md",
+          ".github/workflows/producer-ci.yml",
+          "config/repository_layout.json",
+          "config/owner_daily_capacity_qualification.json",
+          "tools/run_tactical_reversal_prospective_shadow_collection.py"
+        ],
+        "lease_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION beyond V9 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: temporary Codex Integration Owner, one lane, guarded release, restore Claude at closeout. No PIT/Daily launch.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "architecture-and-regressions",
+          "capacity-source-transition",
+          "producer-ci"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION beyond V9 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: temporary Codex Integration Owner, one lane, guarded release, restore Claude at closeout. No PIT/Daily launch.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_20261215",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION beyond V9 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: temporary Codex Integration Owner, one lane, guarded release, restore Claude at closeout. No PIT/Daily launch."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",
