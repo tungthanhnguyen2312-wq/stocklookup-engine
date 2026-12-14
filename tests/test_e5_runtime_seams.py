@@ -13,7 +13,7 @@ import types
 import pytest
 
 import corporate_currency_rollforward as rollforward
-import field_temporal_contract as legacy_field
+import stocklookup_core.evidence.field_temporal_contract as legacy_field
 import official_financial_ocr_table_evidence as ocr
 from stocklookup_core.evidence import corporate_event_temporality as event_time
 from stocklookup_core.evidence import field_identity, financial_document_text, research_output_fields
@@ -150,7 +150,7 @@ def test_financial_packet_nested_forbidden_fields_still_fail_closed(field):
 
 
 def test_lazy_consumer_monkeypatches_and_existing_mutable_contract_are_live(monkeypatch):
-    import current_official_event_context as event
+    import stocklookup_core.evidence.current_official_event_context as event
     import official_financial_assurance_evidence as assurance
     import official_financial_period_identity as period
     value = copy.deepcopy(FIXTURE['outputs']['event_projection'])
@@ -167,7 +167,9 @@ def test_lazy_consumer_monkeypatches_and_existing_mutable_contract_are_live(monk
     assert ocr.ROW_LABEL_CONTRACT is policy
     monkeypatch.setattr(ocr,'_normalize',lambda text:'synthetic')
     assert ocr.row_label_supports_metric('synthetic_metric','anything') is True
-    monkeypatch.setattr(legacy_field,'stable_id',lambda value:'patched-existing-field-slot')
+    historical = importlib.import_module("field_temporal_contract")
+    assert historical.RULES is legacy_field.RULES
+    monkeypatch.setattr(historical,'stable_id',lambda value:'patched-existing-field-slot')
     field = legacy_field.TemporalField('close',25.5,None,None,'missing',False,'TIMESTAMP_MISSING_OR_INVALID')
     assert field.field_id == 'patched-existing-field-slot'
     # The shared implementation follows its new owner's helper globals.
@@ -223,8 +225,14 @@ def test_cycle_cuts_remain_real_and_restoring_them_restores_coupling():
             ('official_financial_assurance_evidence','official_financial_ocr_table_evidence'),
             ('official_financial_period_identity','official_financial_ocr_table_evidence'),
             ('stocklookup_core.financial.financial_reporting_currency','stocklookup_core.decision.human_ai_decision_evidence_packet')]
-    assert not any(tuple(edge[:2]) in cuts for edge in graph['edges'])
-    restored = list(graph['edges'])+[(left,right,'lazy','static','from') for left,right in cuts]
+    # Count each implementation once in the historical counterfactual.
+    # The live graph above still includes every real interface edge.
+    wave = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_v8"]
+    historical = {path[:-3].replace("/", "."): name for name, path in wave["consolidations"].items()}
+    edges = [(historical.get(left, left), historical.get(right, right), *rest)
+             for left, right, *rest in graph["edges"] if historical.get(right) != left]
+    assert not any(tuple(edge[:2]) in cuts for edge in edges)
+    restored = edges+[(left,right,'lazy','static','from') for left,right in cuts]
     assert max(map(len,guard.cyclic_components(restored,eager=False)[1]))==26
     assert sum(map(len,guard.cyclic_components(restored,eager=False)[1])) > sum(map(len,groups))
     # E6 legitimately reduces the separate financial component. Preserve the

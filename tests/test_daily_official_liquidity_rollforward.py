@@ -11,7 +11,7 @@ import daily_official_liquidity_rollforward as rollforward
 import stocklookup_core.portfolio.execution_capacity_research as capacity
 from stocklookup_core.evidence import official_exchange_trading_statistics as official
 import official_liquidity_market_wide as wide
-import owner_daily_progress as progress
+import stocklookup_core.acquisition.owner_daily_progress as progress
 from tests.test_daily_liquidity_authority_wiring import _descriptive
 from tests.test_execution_capacity_research import SESSION, _official, _policy
 from tests.test_official_liquidity_market_wide import TARGET, _frame_row, _record, _slot

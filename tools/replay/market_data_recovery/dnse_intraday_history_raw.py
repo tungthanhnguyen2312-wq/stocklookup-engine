@@ -13,7 +13,7 @@ import hashlib
 import json
 from typing import Any, Mapping, Sequence
 
-from market_data_contracts import RawObservation
+from stocklookup_core.evidence.market_data_contracts import RawObservation
 import vn_time
 
 PROVIDER = "DNSE"

@@ -162,6 +162,8 @@ def test_root_names_imported_by_executed_historical_sources_are_not_relocated():
     moved = {old[:-3] for old in BULK_RELOCATIONS}
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v4"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_dependency_breakout_v5"]["relocations"]}
+    moved |= {old[:-3] for old in LAYOUT["root_consolidation_v7"]["relocations"]}
+    moved |= {old[:-3] for old in LAYOUT["root_consolidation_v8"]["relocations"]}
     for name in BULK["retained_root_for_historical_execution"]:
         assert (ROOT / name).is_file() and name not in LAYOUT["relocations"], name
     for ref, relative in BULK["historically_executed_sources"]:
@@ -589,3 +591,123 @@ def test_layout_migration_20261025_root_interfaces_reexport_one_owner():
                  "assert set(shared) <= set(vars(root)), 'missing export'\n"
                  f"assert all(getattr(owner, k).__module__ == '{old[:-3]}' for k in {defined!r}), 'historical module name'\n")
         subprocess.run([sys.executable, "-c", probe], cwd=ROOT, check=True, capture_output=True)
+
+
+V7 = json.loads((ROOT / "tests/fixtures/root_consolidation_v7/relocations.json").read_bytes())
+
+
+def test_v7_owners_and_frozen_importers():
+    wave = LAYOUT["root_consolidation_v7"]
+    assert wave["relocations"] == V7["relocations"]
+    assert wave["retained_historical_interfaces"] == list(V7["interfaces"])
+    assert wave["consolidations"] == {old[:-3]: row["owner"] for old, row in V7["interfaces"].items()}
+    for old, owner in V7["relocations"].items():
+        assert LAYOUT["relocations"][old] == owner
+        assert old not in LAYOUT["grandfathered_root_python"]
+        assert old not in LAYOUT["compatibility_entrypoints"]
+        assert not (ROOT / old).exists() and importlib.util.find_spec(old[:-3]) is None
+    for old, row in V7["interfaces"].items():
+        assert old in LAYOUT["grandfathered_root_python"]
+        assert old not in LAYOUT["relocations"] and old not in LAYOUT["compatibility_entrypoints"]
+        statement, = ast.parse((ROOT / old).read_bytes()).body
+        assert isinstance(statement, ast.ImportFrom) and not statement.level
+        assert statement.module == row["owner"][:-3].replace("/", ".")
+        exports = {alias.name for alias in statement.names}
+        for path in row["required_by"]:
+            required = {alias.name for node in ast.walk(ast.parse((ROOT / path).read_bytes()))
+                        if isinstance(node, ast.ImportFrom) and node.module == old[:-3]
+                        for alias in node.names}
+            assert required and required <= exports, path
+
+
+_V7_PROBE = r"""
+import importlib
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root))
+from tools.replay.market_data_recovery import recovery_replay, session_registry_gap_reconciliation
+from tools.replay.official_financial_evidence import owner_focus_core_financial_panel_coverage
+assert recovery_replay.ROOT == owner_focus_core_financial_panel_coverage.ROOT == root
+assert recovery_replay.RecoveryWriter.__module__ == recovery_replay.__name__
+import dashboard_session_companions as dashboard
+from stocklookup_core.decision import dashboard_session_companions as companions
+from stocklookup_core.acquisition import feedback_publication_lock as locks
+import feedback_publication_lock as historical
+for interface, owner in ((dashboard, companions), (historical, locks)):
+    for name, obj in vars(interface).items():
+        if not name.startswith("__"):
+            assert obj is getattr(owner, name), name
+for cls in (companions.SessionCompanionPlan, companions.DashboardSessionCompanionError):
+    assert cls.__module__ == dashboard.__name__
+    assert getattr(importlib.import_module(cls.__module__), cls.__name__) is cls
+assert historical._held is locks._held
+assert historical.publication_lock is locks.publication_lock
+assert historical.publication_locks is locks.publication_locks
+"""
+
+
+def test_v7_cold_imports_and_historical_identity_from_foreign_cwd(tmp_path):
+    import subprocess
+    import sys
+
+    subprocess.run([sys.executable, "-B", "-c", _V7_PROBE, str(ROOT)], cwd=tmp_path, check=True)
+
+
+V8 = json.loads((ROOT / "tests/fixtures/root_consolidation_v8/relocations.json").read_bytes())
+
+
+def test_v8_owners_and_required_historical_interfaces():
+    wave = LAYOUT["root_consolidation_v8"]
+    assert len(V8["relocations"]) == 10 and len(V8["interfaces"]) == 13
+    assert wave["relocations"] == V8["relocations"]
+    assert wave["retained_historical_interfaces"] == list(V8["interfaces"])
+    assert wave["consolidations"] == {old[:-3]: row["owner"] for old, row in V8["interfaces"].items()}
+    for old, owner in V8["relocations"].items():
+        assert LAYOUT["relocations"][old] == owner
+        assert old not in LAYOUT["grandfathered_root_python"]
+        assert old not in LAYOUT["compatibility_entrypoints"]
+        assert not (ROOT / old).exists() and importlib.util.find_spec(old[:-3]) is None
+    for old, row in V8["interfaces"].items():
+        assert old in LAYOUT["grandfathered_root_python"] and old not in LAYOUT["relocations"]
+        statement, = ast.parse((ROOT / old).read_bytes()).body
+        assert isinstance(statement, ast.ImportFrom) and not statement.level
+        assert statement.module == row["owner"][:-3].replace("/", ".")
+        exports = {a.name for a in statement.names if not a.asname}
+        assert "*" not in exports and row["required_by"]
+        for path in row["required_by"]:
+            nodes = list(ast.walk(ast.parse((ROOT / path).read_bytes())))
+            names = {a.name for n in nodes if isinstance(n, ast.ImportFrom) and n.module == old[:-3]
+                     for a in n.names}
+            assert names or any(a.name == old[:-3] for n in nodes if isinstance(n, ast.Import)
+                                for a in n.names), path
+            assert names <= exports, (path, names - exports)
+
+
+def test_v8_foreign_cwd_interface_identity(tmp_path):
+    import subprocess
+    import sys
+
+    script = r"""
+import importlib, json, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+rows = json.loads(Path(sys.argv[2]).read_bytes())["interfaces"]
+for old, row in rows.items():
+    legacy = importlib.import_module(old[:-3])
+    owner = importlib.import_module(row["owner"][:-3].replace("/", "."))
+    for name, value in vars(legacy).items():
+        if not name.startswith("__"):
+            assert getattr(owner, name) is value, (old, name)
+"""
+    fixture = ROOT / "tests/fixtures/root_consolidation_v8/relocations.json"
+    subprocess.run([sys.executable, "-B", "-c", script, str(ROOT), str(fixture)], cwd=tmp_path, check=True)
+
+
+def test_legacy_publisher_owner_has_no_remote_control_plane():
+    row = V8["interfaces"]["dashboard_release_publisher.py"]
+    source = (ROOT / row["owner"]).read_text(encoding="utf-8")
+    implementation = source[source.index("def publish_dashboard_release("):]
+    assert "LEGACY_DASHBOARD_PUBLISHER_REMOTE_DISABLED" in implementation
+    assert '"git", "push"' not in implementation

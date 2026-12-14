@@ -45,7 +45,7 @@ from completed_market_session_gate import (
     parse_requested_at,
     parse_session_date,
 )
-from field_temporal_contract import canonical_json, stable_id
+from stocklookup_core.evidence.field_temporal_contract import canonical_json, stable_id
 from tools import collect_market_evidence as collector_module
 from tools.materialize_daily_market_research import (
     find_retained_session_packet,

@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def writer_lease(root):
-    from feedback_publication_lock import publication_lock
+    from stocklookup_core.acquisition.feedback_publication_lock import publication_lock
     return publication_lock(Path(root) / ".stocklookup-production-writer", blocking=False)
 
 

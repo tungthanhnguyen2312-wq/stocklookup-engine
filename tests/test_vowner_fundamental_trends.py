@@ -588,6 +588,8 @@ def test_trends_module_stays_out_of_public_publication_paths():
     allowed = {
         "stocklookup_core/decision/private_owner_surface.py",
         "stocklookup_core/decision/vowner_fundamental_trends.py",
+        # Private on-demand FY report (P2) reuses the L4 private observation stream; never published.
+        "stocklookup_core/decision/vowner_fy_cash_quality.py",
     }
     for path in ROOT.rglob("*.py"):
         rel = path.relative_to(ROOT).as_posix()

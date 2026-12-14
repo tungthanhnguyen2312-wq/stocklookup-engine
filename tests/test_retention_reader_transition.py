@@ -38,11 +38,13 @@ def test_b_transition_peels_before_parent_and_truthfulness_and_preserves_e4():
     publication = json.loads((ROOT / "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json").read_bytes())
     assert publication["previous_e4_v2_digest"] == sparse["active_e4_v2_digest"]
     structure_setup = json.loads((ROOT / "tests/fixtures/l8_structure_setup_e4_source_transition_v1.json").read_bytes())
+    lean_daily = json.loads((ROOT / "tests/fixtures/lean_daily_phase2b_source_transition_v1.json").read_bytes())
+    assert lean_daily["previous_e4_v2_digest"] == structure_setup["active_e4_v2_digest"]
     assert structure_setup["previous_e4_v2_digest"] == publication["active_e4_v2_digest"]
-    assert e4.source_identity(ROOT, version="v2")["code_digest"] == structure_setup["active_e4_v2_digest"]
+    assert e4.source_identity(ROOT, version="v2")["code_digest"] == lean_daily["active_e4_v2_digest"]
     publication = json.loads((ROOT / "tests/fixtures/phase0c_feedback_publication_source_transition_v1.json").read_bytes())
     assert publication["previous_e4_v2_digest"] == sparse["active_e4_v2_digest"]
-    assert verifier.active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == structure_setup["active_e4_v2_digest"]
+    assert verifier.active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == lean_daily["active_e4_v2_digest"]
 
 
 @pytest.mark.parametrize("tamper", ["archive", "scope", "prior", "active"])

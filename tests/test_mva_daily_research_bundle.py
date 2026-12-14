@@ -4,7 +4,7 @@ import inspect, json, sys, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
-from field_temporal_contract import stable_id  # noqa: E402
+from stocklookup_core.evidence.field_temporal_contract import stable_id  # noqa: E402
 import mva_daily_research_bundle as m  # noqa: E402
 import tools.run_p3f7_mva_daily_research_bundle as runner  # noqa: E402
 

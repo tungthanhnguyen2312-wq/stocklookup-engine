@@ -278,7 +278,7 @@ def test_11_real_20260914_replay_materializes_and_binds_price_tactical_crosstabs
     workspace = json.loads((operation_dir / "investment_decision_workspace_projection.json").read_text(encoding="utf-8"))
     assert screener["source_artifacts"]["investment_decision_workspace"] == workspace["artifact_identity"]
 
-    import dashboard_release_publisher as drp
+    import stocklookup_core.decision.dashboard_release_publisher as drp
 
     web_root = Path("C:/Projects/StockLookup/market-dashboard")
     if not web_root.is_dir():

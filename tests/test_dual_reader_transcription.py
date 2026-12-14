@@ -1366,7 +1366,7 @@ def _form_fixture(tmp_path, code="200", form="B02-CTCK/HN", period="2025"):
 
 def _verify_form(row, context, directory):
     from official_financial_period_identity import recognize_statement_period, recognize_scope
-    from official_financial_value_evidence import parse_accounting_integer
+    from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
     from financial_statement_unit_resolution import parse_explicit_unit_declaration
     return dual.verify_dual_reader_transcription(row, dual.load_retained_dual_reader_proof(row, directory),
         source_record=context["source_record"], retained_bytes=context["retained_bytes"],
@@ -1607,7 +1607,7 @@ def _ssi_common_fixture(tmp_path, period="2025", code="200", *, numeric_funds=Fa
     # Owned fixtures deliberately use the D2 schema. Original cold bytes stay immutable.
     column.update(role="current", reporting_period=None)
     raw = dual.signed_cell_literal(cell["raw_value_literal"], cell["sign_literal"])
-    from official_financial_value_evidence import parse_accounting_integer
+    from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
     row, context, directory, proof = _fixture(tmp_path, period=period, ticker="SSI")
     label = dual.split_outline_enumerator(selected_row["row_label_literal"])[1]
     metric = next(m for c, _, m in FORM_ROWS[table["form_reference_literal"]] if c == code)
@@ -1734,7 +1734,7 @@ def _evf_derived_fixture(tmp_path, period="2025", code="XI"):
     """
     from pathlib import Path
     from stocklookup_core.evidence.dual_reader_form_contract import EVF_CANDIDATE_ROWS
-    from official_financial_value_evidence import parse_accounting_integer
+    from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
     extracts = json.loads((Path(__file__).parent / "fixtures/dual_reader_form_sealed_literals.json").read_bytes())
     key = {"2025": "EVF_2025_", "2025-H1": "EVF_2025H1_", "2026-H1": "EVF_2026H1_"}[period]
     table = deepcopy(next(r["table"] for r in extracts["records"] if key in r["source_relative_path"]))

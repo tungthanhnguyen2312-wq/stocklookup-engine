@@ -42,6 +42,8 @@ def _hermetic(monkeypatch):
     monkeypatch.setattr(workflow, "_verify_action_center_ready", lambda *a, **k: None)
     monkeypatch.setattr(workflow, "_require_host_ready", lambda *a, **k: {"classification": "READY"})
     monkeypatch.setattr(workflow, "_presentation_bound_state", lambda *a, **k: "BOUND")
+    # Sealed-evidence validation (now run before the LOCAL surface refresh) is exercised by its own tests.
+    monkeypatch.setattr(workflow, "_validate_handoff_evidence", lambda *a, **k: {"status": "DECLARED_BRIEF_VERIFIED", "m1": False, "brief_path": None, "brief_identity": None})
 
 
 def _later_phases_forbidden(monkeypatch, calls: list[str]) -> None:
@@ -49,7 +51,7 @@ def _later_phases_forbidden(monkeypatch, calls: list[str]) -> None:
         return lambda *a, **k: calls.append(name) or pytest.fail(f"{name} ran on pre-pull code")
     for name in ("preflight_consumer_repository", "preflight_dashboard_repository", "_run_daily",
                  "verify_daily_completion", "commit_daily_state", "publish_dashboard_release",
-                 "publish_ai_handoff", "materialize_action_center"):
+                 "_validate_handoff_evidence", "publish_ai_handoff", "materialize_action_center"):
         monkeypatch.setattr(workflow, name, forbid(name))
 
 
@@ -378,7 +380,7 @@ def test_interrupted_after_dashboard_resumes_and_publishes_the_handoff_exactly_o
     monkeypatch.setattr(workflow, "_verify_ai_handoff_published",
                         lambda repo, session: dict(published) if published.get("latest_session") == session else None)
 
-    def publish(root, repo, completion):
+    def publish(root, repo, completion, **_kwargs):
         handoffs.append(completion["session"])
         published.update(remote_sha="ai" * 20, latest_session=completion["session"], handoff_build_id="handoff_build_x")
         return {"publication": {"status": "PUBLISHED"}, "remote": {"remote_sha": "ai" * 20, "handoff_build_id": "handoff_build_x"}}

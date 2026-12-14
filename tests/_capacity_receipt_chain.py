@@ -35,6 +35,9 @@ STANDARD_SUCCESSORS = (
     "w2_registered_share_conflict_corrective",
     "w2_l6_degenerate_invalidation_corrective",
     "phase2_b1b2_d1_workbench_corrective",
+    "lean_daily_phase2b_corrective",
+    "private_dashboard_independence_corrective",
+    "root_consolidation_v7_v8_corrective",
 )
 
 
@@ -54,6 +57,11 @@ def peel_one(receipt, name):
     prior["source_sha256"].update(corrective["prior_source_sha256_lf"])
     for path in corrective["added_source_paths"]:
         del prior["source_sha256"][path]
+    if positions := corrective.get("removed_source_positions"):
+        items = list(prior["source_sha256"].items())
+        for path, index in sorted(positions.items(), key=lambda item: item[1]):
+            items.insert(index, (path, corrective["removed_source_sha256_lf"][path]))
+        prior["source_sha256"] = dict(items)
     if hashlib.sha256(receipt_bytes(prior)).hexdigest() != corrective["predecessor_receipt_sha256_lf"]:
         raise AssertionError(f"CAPACITY_SUCCESSOR_PEEL_MISMATCH:{name}")
     return prior
@@ -135,6 +143,25 @@ def install_standard_source_peel():
     transition._phase0c_feedback_publication_prior_bytes = peeled
     transition._standard_successor_live_bytes = peel_standard_source
 
+    # The earliest reader opens the old path before the standard peel can run.
+    # Start removed sources at their last pinned bytes and retain every older peel.
+    before_earnings = transition._source_bytes_before_earnings_quality
+
+    def before_earnings_with_relocations(root, relative):
+        receipt = _receipt(root / "config/owner_daily_capacity_qualification.json") or {}
+        corrective = receipt.get("root_consolidation_v7_v8_corrective", {})
+        expected = corrective.get("removed_source_sha256_lf", {}).get(relative)
+        if expected is None:
+            return before_earnings(root, relative)
+        archive = root / corrective["source_archive"] / (relative.replace("/", "__") + ".txt")
+        prior = archive.read_bytes().replace(b"\r\n", b"\n")
+        if _sha_lf(prior) != expected:
+            raise AssertionError(f"CAPACITY_RELOCATION_ARCHIVE_INVALID:{relative}")
+        live = transition._p0_handoff_capacity_prior_bytes(root, relative, prior)
+        return transition._earnings_quality_prior_bytes(root, relative, live)
+
+    transition._source_bytes_before_earnings_quality = before_earnings_with_relocations
+
 
 def standard_successor_files(root) -> set:
     """Receipt and archived prior sources a copied boundary needs for the standard peel."""
@@ -149,4 +176,7 @@ def standard_successor_files(root) -> set:
         archive = (receipt.get(name) or {}).get("source_archive")
         if archive and (root / archive).is_dir():
             files.update(p.relative_to(root).as_posix() for p in (root / archive).iterdir())
+    if (root / "tests/fixtures/lean_daily_phase2b_source_transition_v1.json").is_file():
+        files.add("tests/fixtures/lean_daily_phase2b_source_transition_v1.json")
+        files.update((receipt.get("lean_daily_phase2b_corrective") or {}).get("changed_source_paths", []))
     return files

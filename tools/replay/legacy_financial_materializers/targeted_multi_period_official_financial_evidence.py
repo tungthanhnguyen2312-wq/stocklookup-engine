@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import evidence_promotion as promotion
-from annual_financial_ocr_materialization import verified_debt_extraction, verified_extraction
+from stocklookup_core.evidence.annual_financial_ocr_materialization import verified_debt_extraction, verified_extraction
 
 
 VERSION = "1.0.0"

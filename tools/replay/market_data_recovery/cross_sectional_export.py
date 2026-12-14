@@ -39,7 +39,7 @@ from stocklookup_core.evidence.canonical_universe_tiers import (
     NOT_APPLICABLE,
     UNKNOWN,
 )
-from field_temporal_contract import (
+from stocklookup_core.evidence.field_temporal_contract import (
     FreshnessState,
     PitStatus,
     TemporalField,
@@ -47,13 +47,13 @@ from field_temporal_contract import (
     stable_id,
     wrap_temporal_fields,
 )
-from market_analysis_artifact import (
+from stocklookup_core.research.market_analysis_artifact import (
     CandidateIdentity,
     evaluate_universe_membership,
     normalize_candidate_identity,
 )
-from market_data_contracts import FeatureStatus, PriceBasis
-from market_feature_store import (
+from stocklookup_core.evidence.market_data_contracts import FeatureStatus, PriceBasis
+from stocklookup_core.tactical.market_feature_store import (
     REQUIRED_MARKET_COLUMNS,
     build_historical_features,
     validate_market_frame,

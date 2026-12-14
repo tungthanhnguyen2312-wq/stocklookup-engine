@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from field_temporal_contract import stable_id  # noqa: E402
+from stocklookup_core.evidence.field_temporal_contract import stable_id  # noqa: E402
 from stocklookup_core.valuation import mva_provider_share_proxy as m  # noqa: E402
 import stocklookup_core.valuation.p3f_current_market_valuation as p3f  # noqa: E402
 import tools.run_p3f6_mva_provider_share_proxy as runner  # noqa: E402

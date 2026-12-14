@@ -29,7 +29,7 @@ from historical_series_failover import (
     provider_fitness_matrix, select_feature_safe_series,
 )
 from market_wide_current_technical_coverage_scaleout import content_identity as recovery_identity
-from mva_exact_session_snapshot import EXACT_SESSION_OHLC_LOOKBACK_CALENDAR_DAYS, _observation_rows
+from stocklookup_core.evidence.mva_exact_session_snapshot import EXACT_SESSION_OHLC_LOOKBACK_CALENDAR_DAYS, _observation_rows
 # Historical KBS/VCI records remain readable, but the current runner never calls them.
 
 

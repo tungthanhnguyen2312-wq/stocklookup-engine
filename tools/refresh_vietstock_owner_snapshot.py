@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from feedback_publication_lock import publication_lock
+from stocklookup_core.acquisition.feedback_publication_lock import publication_lock
 from stocklookup_core.financial import vietstock_owner_snapshot_store as owner_store
 from tools.capture_writer_lease import writer_lease
 

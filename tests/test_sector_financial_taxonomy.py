@@ -27,7 +27,7 @@ from stocklookup_core.financial.sector_financial_taxonomy import (
     StatementFormFamily,
     evaluate_metric_sector_applicability,
 )
-from financial_disclosure_recognizer import (
+from stocklookup_core.financial.financial_disclosure_recognizer import (
     DisclosureSectionType,
     ExtractedSectorFact,
     compute_sector_citation_id,
@@ -320,7 +320,7 @@ class TestSectorFinancialTaxonomy(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         prod_files = [
             root / "stocklookup_core/financial/sector_financial_taxonomy.py",
-            root / "financial_disclosure_recognizer.py",
+            root / "stocklookup_core/financial/financial_disclosure_recognizer.py",
         ]
         forbidden_symbols = ["VCB", "SSI", "ABI", "EVF", "BVH"]
         for p_file in prod_files:

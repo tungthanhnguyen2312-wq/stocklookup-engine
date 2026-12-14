@@ -155,7 +155,7 @@ from datetime import date, datetime, time, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-import market_data_contracts
+import stocklookup_core.evidence.market_data_contracts as market_data_contracts
 from stocklookup_core.evidence import official_corporate_action_ledger as ledger
 from stocklookup_core.evidence import provider_price_basis_registry as price_basis_registry
 

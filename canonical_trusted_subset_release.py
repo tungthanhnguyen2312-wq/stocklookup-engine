@@ -46,7 +46,7 @@ from statement_taxonomy_sidecar import (
     sidecar_provenance,
     resolve_taxonomy,
 )
-from trusted_subset_contract import TRUSTED_SUBSET_ARTIFACTS, sha256_file, verify_trusted_subset
+from stocklookup_core.evidence.trusted_subset_contract import TRUSTED_SUBSET_ARTIFACTS, sha256_file, verify_trusted_subset
 
 CONTRACT_VERSION = "canonical_trusted_subset_release/v1"
 TRUSTED_FILES = tuple(TRUSTED_SUBSET_ARTIFACTS)

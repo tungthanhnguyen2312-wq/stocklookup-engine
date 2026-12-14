@@ -1,49 +1,53 @@
-# Stock Lookup
+# Stock Lookup — Evidence-driven Vietnamese Equity Research System
 
-**Hiểu thị trường và cổ phiếu Việt Nam rõ hơn — bằng dữ liệu có nguồn gốc, phân tích có thể kiểm tra và những giới hạn được nói rõ.**
+<img align="right" src="docs/assets/stocklookup-mark.svg" width="86" alt="Stock Lookup" />
 
-Stock Lookup là dự án nghiên cứu và hỗ trợ quyết định đầu tư cho cổ phiếu trên HOSE, HNX và UPCoM. Thay vì chỉ đưa ra một tín hiệu mua/bán, hệ thống giúp người đọc hiểu **điều gì đang diễn ra, bằng chứng nào ủng hộ nhận định, rủi ro nằm ở đâu và cần theo dõi điều gì tiếp theo**.
+Stock Lookup là hệ thống nghiên cứu cổ phiếu Việt Nam độc lập do một nhà đầu tư xây dựng cho chính mình. [Mục tiêu của chủ dự án](docs/PRODUCT_NORTH_STAR.md) là hiểu doanh nghiệp để tích lũy trong 10–20 năm, theo dõi rủi ro danh mục và nhận diện cơ hội chiến thuật. Đây là dự án cá nhân, không phải dịch vụ thương mại hay bộ công cụ cài xong là có sẵn dữ liệu.
 
-**[Khám phá Dashboard Stock Lookup](https://tungthanhnguyen2312-wq.github.io/stocklookup-dashboard/)**
+[![Producer CI](https://github.com/tungthanhnguyen2312-wq/stocklookup-engine/actions/workflows/producer-ci.yml/badge.svg?branch=main)](https://github.com/tungthanhnguyen2312-wq/stocklookup-engine/actions/workflows/producer-ci.yml)
+[![Python 3.13 in CI](https://img.shields.io/badge/CI-Python%203.13-33345C)](docs/CI_AND_DEPENDENCY_TIERS.md)
+[![MIT License](https://img.shields.io/badge/License-MIT-33345C)](LICENSE)
 
-## Bạn có thể khám phá những gì?
+## Lợi nhuận tăng, tiền có về?
 
-- **Tổng quan thị trường:** diễn biến phiên giao dịch, bức tranh thị trường, nhóm ngành và các điểm đáng chú ý.
-- **Cơ hội nghiên cứu:** tìm hiểu từng cổ phiếu qua giá, xu hướng, tình hình doanh nghiệp, định giá tham khảo, yếu tố tích cực và rủi ro. “Đáng nghiên cứu” không đồng nghĩa “nên mua”.
-- **Danh mục:** xem các vị thế do bạn tự nhập trong bối cảnh nghiên cứu và rủi ro; thông tin cá nhân của phần này được lưu trong trình duyệt.
-- **Vĩ mô:** theo dõi các chỉ số kinh tế và thời điểm cập nhật, với giải thích về ý nghĩa của chúng.
-- **Lịch sử:** đọc lại các báo cáo theo phiên để phân biệt thông tin ở thời điểm trước với nhận định hiện tại.
+Một doanh nghiệp báo lãi 100 tỷ đồng trong năm, tăng 25%. Cùng kỳ, dòng tiền từ hoạt động kinh doanh chỉ đạt 60 tỷ đồng. Trước khi dùng mức tăng trưởng ấy để định giá, nhà đầu tư cần kiểm tra điều gì?
 
-Dashboard được thiết kế để đọc **tóm tắt dễ hiểu trước, chứng cứ chi tiết sau**. Một người mới tìm hiểu chứng khoán có thể bắt đầu từ bức tranh chung mà không cần hiểu các thuật ngữ kỹ thuật bên trong hệ thống.
+![Minh họa Dashboard bằng dữ liệu giả lập. Lợi nhuận tăng từ 80 lên 100 tỷ đồng, dòng tiền kinh doanh giảm từ 72 xuống 60 tỷ đồng.](docs/assets/research-note.svg)
 
-## Stock Lookup hình thành nhận định như thế nào?
+*Bố cục minh họa với số liệu giả lập. Không có dữ liệu cá nhân hay dữ liệu từ nhà cung cấp.*
 
-1. **Thu thập và lưu giữ nguồn:** dữ liệu thị trường, báo cáo tài chính, công bố doanh nghiệp và những bằng chứng có liên quan.
-2. **Kiểm tra dữ liệu:** xác định số liệu thuộc nguồn nào, kỳ nào, có còn phù hợp và đủ điều kiện sử dụng cho mục đích đang xét hay không.
-3. **Phân tích bằng các phép tính có thể tái hiện:** kết hợp bối cảnh thị trường, kỹ thuật, tài chính, định giá và rủi ro, trong phạm vi bằng chứng cho phép.
-4. **Trình bày kết quả và phản biện:** nêu điểm tích cực, điểm bất lợi, điều kiện có thể thay đổi nhận định và những gì hiện chưa biết. Lớp nghiên cứu AI hỗ trợ giải thích, không tự tạo ra số liệu hay quyền kết luận.
-5. **Để con người quyết định:** kết quả nghiên cứu không phải lệnh giao dịch tự động.
+**Kiểm tra nguồn và thời điểm.** [Engine lưu bản gốc](stocklookup_core/acquisition/README.md) và [truy nguồn từng quan sát](stocklookup_core/evidence/README.md) theo kỳ báo cáo và mục đích sử dụng. Báo cáo kết thúc ngày 31/12 có thể đến tháng 3 mới được công bố. Khi dựng lại góc nhìn tháng 1 (point-in-time, PIT), hệ thống cần bằng chứng thông tin đã có vào lúc đó. Ngày kết thúc kỳ không đủ để xác nhận.
 
-**Không đủ dữ liệu cũng là một kết quả quan trọng.** Một chỉ tiêu có thể chưa tính được, chỉ phù hợp để tham khảo, hoặc không áp dụng cho loại hình doanh nghiệp đang xét. Stock Lookup cố gắng thể hiện những khác biệt đó thay vì lấp chỗ trống bằng con số phỏng đoán.
+**Đọc đúng loại báo cáo.** [Phân tích tài chính](stocklookup_core/financial/README.md) phân biệt doanh nghiệp thông thường với ngân hàng, công ty chứng khoán và bảo hiểm. Chẳng hạn, EBITDA của ngân hàng được đánh dấu *không áp dụng*, khác với *thiếu dữ liệu*. Với doanh nghiệp trong ví dụ, dòng tiền kinh doanh trên lợi nhuận sau thuế cùng năm tài chính (FY) giảm từ 0,90 xuống 0,60. Một bước tiếp theo là xem biến động khoản phải thu và hàng tồn kho.
 
-## Giới hạn cần biết
+**Đặt giá vào bối cảnh.** [Định giá](stocklookup_core/valuation/README.md) kiểm tra mẫu số của P/E, P/B và khả năng so sánh với doanh nghiệp cùng nhóm. Các phép tính dùng quy tắc xác định, có thể tính lại từ cùng đầu vào và cấu hình. [Các bộ lọc cơ hội](config/vowner_research_screen_presets.json) tách riêng tăng trưởng có dòng tiền hỗ trợ, cổ tức có nguồn chi trả và cổ phiếu giá thấp kèm cảnh báo. Bộ lọc tăng trưởng dùng 12 tháng gần nhất (TTM). Chỉ riêng ví dụ FY chưa đủ để kết luận cổ phiếu qua bộ lọc.
 
-Một số dữ liệu và phương pháp hiện chỉ phù hợp cho nghiên cứu, chưa đủ căn cứ để xác định giá trị hợp lý, xác suất kịch bản hoặc quy mô giao dịch. Dữ liệu công bố ở thời điểm sau không tự động được xem là thông tin đã biết trong quá khứ.
+## Từ quan sát đến kiểm chứng
 
-Stock Lookup là **công cụ hỗ trợ nghiên cứu**, không cung cấp tư vấn đầu tư cá nhân hóa, không bảo đảm dự báo và không tự động đặt lệnh.
+- [Theo dõi chiến thuật](stocklookup_core/tactical/README.md) đặt cấu trúc nền giá trong bối cảnh xu hướng và độ rộng thị trường, ghi rõ điều kiện xác nhận hoặc vô hiệu hóa một thiết lập.
+- [Xem lại danh mục](stocklookup_core/portfolio/README.md) giúp nhận ra rủi ro tập trung và tương quan. [Hồ sơ nghiên cứu](stocklookup_core/research/README.md) lưu luận điểm và phản biện. AI có thể hỗ trợ đọc bằng chứng, còn engine chịu trách nhiệm tính số liệu.
+- [Học từ kết quả](docs/empirical_setup_outcome_calibration_contract.md) bắt đầu bằng việc lưu nhận định tại thời điểm T0. Khi có dữ liệu mới, người nghiên cứu có thể xem lại bối cảnh ban đầu và đối chiếu với diễn biến sau đó. Mẫu quan sát còn hạn chế. Việc xem lại này không mô phỏng khớp lệnh hay chứng minh hiệu quả chiến lược.
 
-## Mã nguồn và phát triển
+## Engine và hai chế độ Dashboard
 
-Stock Lookup gồm ba repository có nhiệm vụ riêng:
+| Thành phần | Phạm vi |
+| --- | --- |
+| [Engine · Producer](stocklookup_core/README.md) | Kho mã này thu thập, chuẩn hóa, tính toán và tạo kết quả nghiên cứu cho các giao diện đọc. |
+| [Dashboard · LOCAL](docs/private_owner_surface_contract.md) | Không gian nghiên cứu chính của chủ dự án trên máy cá nhân, cổng `8770`. Dữ liệu riêng, danh mục và các chỉ số chỉ được phép dùng nội bộ luôn ở máy cá nhân, không bao giờ công bố. |
+| [Dashboard · GitHub](https://github.com/tungthanhnguyen2312-wq/stocklookup-dashboard) | Giao diện công khai phụ với dữ liệu giới hạn. Với các chỉ số V-OWNER, bản công khai chỉ thể hiện trạng thái. Cần kiểm tra ngày dữ liệu trước khi sử dụng. |
 
-- **[stocklookup-engine](https://github.com/tungthanhnguyen2312-wq/stocklookup-engine)** (repository này): thu thập, kiểm tra và phân tích dữ liệu; tạo các kết quả nghiên cứu.
-- **Lớp nghiên cứu AI** (repository riêng, không công khai): tổ chức hồ sơ nghiên cứu, giải thích và phản biện trên những bằng chứng được cung cấp.
-- **[stocklookup-dashboard](https://github.com/tungthanhnguyen2312-wq/stocklookup-dashboard)**: giao diện web để người dùng khám phá kết quả.
+## Giới hạn dữ liệu
 
-**Dành cho người phát triển:** [Hướng dẫn đóng góp](CONTRIBUTING.md) · [Sơ đồ hệ thống](docs/SYSTEM_MAP.md) · [Nguyên tắc dữ liệu](docs/DATA_FIRST_DOCTRINE.md) · [Quy tắc dành cho coding agent](AGENTS.md) · [Chính sách bảo mật](SECURITY.md).
+Dữ liệu trên HOSE, HNX và UPCoM có độ phủ khác nhau theo mã, kỳ và chỉ tiêu. Các giá trị tính từ nguồn cung cấp mang nhãn `PROVIDER_RESEARCH` chỉ phục vụ nghiên cứu hiện tại. Muốn xác nhận số liệu chính thức cần đối chiếu báo cáo gốc. Khả năng nhận dạng chữ (OCR) trên báo cáo dạng ảnh còn hạn chế.
 
-Các hướng dẫn vận hành, lộ trình máy đọc được, quyết định kiến trúc và hồ sơ lịch sử được lưu trong thư mục [docs/](docs/) để người bảo trì tra cứu; chúng không phải hướng dẫn bắt đầu dành cho người sử dụng Dashboard. Việc chạy pipeline đầy đủ cần môi trường, dữ liệu và quyền truy cập nguồn phù hợp, không phải thao tác một bước trên bản clone mới.
+Lịch sử [Vietstock trong bộ V-OWNER](docs/vietstock_automated_collection_stop_contract.md) hiện bắt đầu từ FY2024. Một số mã thiếu kỳ để so sánh. Ngày do nhà cung cấp ghi nhận chưa đủ để dùng cho kiểm định lịch sử PIT. [Bộ lọc](stocklookup_core/decision/README.md) không thay giá trị thiếu bằng số 0.
 
-## Giấy phép
+**Kết quả chỉ phục vụ nghiên cứu, không phải lời khuyên đầu tư. Stock Lookup không đặt lệnh.**
 
-Mã nguồn trong repository này được phát hành theo giấy phép [MIT](LICENSE). Quyền sử dụng dữ liệu, tài liệu và dịch vụ của bên thứ ba tuân theo điều khoản của từng nguồn.
+## Đọc tiếp
+
+[Bản đồ tài liệu](docs/README.md) · [Năng lực hiện có](docs/CAPABILITIES.md) · [Trạng thái](docs/ACTIVE_STATE.md) · [Lộ trình](docs/ROADMAP_CURRENT.md)
+
+Để tìm hiểu mã nguồn, bắt đầu từ [System Map](docs/SYSTEM_MAP.md) và [hướng dẫn đóng góp](CONTRIBUTING.md). [Quy trình Daily](docs/DAILY_PIPELINE.md) dành riêng cho chủ dự án và cần môi trường dữ liệu đã chuẩn bị.
+
+[Giấy phép MIT](LICENSE) áp dụng cho mã nguồn. Quyền sử dụng và phân phối dữ liệu phụ thuộc từng nguồn. Xem [quy tắc sử dụng bằng chứng](docs/AUTHORITY.md) và [hướng dẫn bảo mật](SECURITY.md).

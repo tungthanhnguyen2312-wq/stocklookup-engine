@@ -1,5 +1,26 @@
 # Stock Lookup — Product North Star
 
+## Owner-first mission — permanent clarification (Owner, 2026-12-13)
+
+Stock Lookup is primarily the Owner's **personal** Vietnamese equity research and
+decision-support system. Its purpose is to help the Owner invest better.
+
+- **Primary:** accurate financial and market data; deterministic analysis with provenance
+  and temporal correctness; deep company research and valuation; long-term (10–20 year)
+  investing and accumulation; tactical opportunity discovery where appropriate; portfolio
+  risk, thesis monitoring and learning from outcomes; the private LOCAL Dashboard as a
+  first-class research workspace; usable without continuous reliance on AI.
+- **Secondary:** public GitHub Dashboard, README and repository presentation, open-source
+  visibility and community contributions, voluntary sponsorship.
+- **Not current objectives:** commercialization, SaaS, subscriptions, customer acquisition,
+  multi-user infrastructure. Interest in external repositories, GitHub presentation or
+  sponsorship is not an instruction to commercialize. Private portfolio and personal
+  financial information is never published.
+- **External code:** reuse established open-source methods where they fit an existing
+  capability gap; MIT/BSD/Apache code may be reused with compliant notices, GPL/AGPL is
+  reference-only by default. Reuse extends existing capabilities, not a parallel roadmap.
+
+
 
 ## Current execution pointer — 2026-10-01
 

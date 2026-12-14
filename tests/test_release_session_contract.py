@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import release_session_contract as rsc  # noqa: E402
+import stocklookup_core.evidence.release_session_contract as rsc  # noqa: E402
 
 REQUIRED = ("screen_snapshot.csv", "market_breadth.csv", "screen_snapshot_live.csv", "analysis_bundle.json")
 

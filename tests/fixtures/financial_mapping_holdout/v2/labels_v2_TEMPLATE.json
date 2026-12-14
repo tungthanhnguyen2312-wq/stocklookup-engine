@@ -1,0 +1,929 @@
+{
+  "schema_version": "golden_benchmark_v1",
+  "issuers": [
+    "DGC",
+    "DPM",
+    "GMD",
+    "REE",
+    "MBB",
+    "VND",
+    "BVH"
+  ],
+  "source_files": [
+    {
+      "file": "DGC/20230228-DGC-CBTT-BCTC-Hop-nhat-Kiem-toan-2022.pdf",
+      "sha256": "ce06fb92779ff0ab96e812f76f4134da99a0d2ce5021f8acc85afe2b27688872"
+    },
+    {
+      "file": "DPM/BCTC Hop nhat sau KT nam 2022.pdf",
+      "sha256": "e0e45b30d7669216ad5951bd533f664a23bbb6de03a1d75a8f1adff41236791e"
+    },
+    {
+      "file": "GMD/Bao-cao-tai-chinh-hop-nhat.pdf",
+      "sha256": "c38f90abc08757bb8143bb361e2a5358d333abfeeb54f22d62a8a555b6fdb5b7"
+    },
+    {
+      "file": "REE/20220308-ree-bctc-hn-kiem-toan-2021_vi_1646716153.pdf",
+      "sha256": "fc5340d7ceef68fa90bcd407572442db2bf70a7cf06e03883466bca170e26faa"
+    },
+    {
+      "file": "MBB/09-_BCTCHopNhat_DaKT_2023.pdf",
+      "sha256": "6370061e3b7f94ea0b218223983b993f1c665dda2a555849d1ae618a92cb75ed"
+    },
+    {
+      "file": "VND/20240329-VND-CBTT-Bao-cao-tai-chinh-va-Bao-cao-ty-le-ATTC-nam-2023-da-kiem-toan.pdf",
+      "sha256": "858a6bcf91736d1c9cbf7834a3da56beea25a2d7ba4cf19b697dabdcd13c164e"
+    },
+    {
+      "file": "BVH/BVH_IR2022_VN.pdf",
+      "sha256": "9d814e9536cffd2269444454e6ef6141f3684d466260f2812e96bef6b8b5a872"
+    }
+  ],
+  "records": [
+    {
+      "record_id": "DGC|FY2022|total_equity",
+      "issuer": "DGC",
+      "period": "FY2022",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "DGC/20230228-DGC-CBTT-BCTC-Hop-nhat-Kiem-toan-2022.pdf",
+        "file_sha256": "ce06fb92779ff0ab96e812f76f4134da99a0d2ce5021f8acc85afe2b27688872",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DGC|FY2022|net_revenue",
+      "issuer": "DGC",
+      "period": "FY2022",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "DGC/20230228-DGC-CBTT-BCTC-Hop-nhat-Kiem-toan-2022.pdf",
+        "file_sha256": "ce06fb92779ff0ab96e812f76f4134da99a0d2ce5021f8acc85afe2b27688872",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DGC|FY2022|npat",
+      "issuer": "DGC",
+      "period": "FY2022",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "DGC/20230228-DGC-CBTT-BCTC-Hop-nhat-Kiem-toan-2022.pdf",
+        "file_sha256": "ce06fb92779ff0ab96e812f76f4134da99a0d2ce5021f8acc85afe2b27688872",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DGC|FY2022|cfo",
+      "issuer": "DGC",
+      "period": "FY2022",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "DGC/20230228-DGC-CBTT-BCTC-Hop-nhat-Kiem-toan-2022.pdf",
+        "file_sha256": "ce06fb92779ff0ab96e812f76f4134da99a0d2ce5021f8acc85afe2b27688872",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DPM|FY2022|total_equity",
+      "issuer": "DPM",
+      "period": "FY2022",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "DPM/BCTC Hop nhat sau KT nam 2022.pdf",
+        "file_sha256": "e0e45b30d7669216ad5951bd533f664a23bbb6de03a1d75a8f1adff41236791e",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DPM|FY2022|net_revenue",
+      "issuer": "DPM",
+      "period": "FY2022",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "DPM/BCTC Hop nhat sau KT nam 2022.pdf",
+        "file_sha256": "e0e45b30d7669216ad5951bd533f664a23bbb6de03a1d75a8f1adff41236791e",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DPM|FY2022|npat",
+      "issuer": "DPM",
+      "period": "FY2022",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "DPM/BCTC Hop nhat sau KT nam 2022.pdf",
+        "file_sha256": "e0e45b30d7669216ad5951bd533f664a23bbb6de03a1d75a8f1adff41236791e",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DPM|FY2022|cfo",
+      "issuer": "DPM",
+      "period": "FY2022",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "DPM/BCTC Hop nhat sau KT nam 2022.pdf",
+        "file_sha256": "e0e45b30d7669216ad5951bd533f664a23bbb6de03a1d75a8f1adff41236791e",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GMD|FY2023|total_equity",
+      "issuer": "GMD",
+      "period": "FY2023",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "GMD/Bao-cao-tai-chinh-hop-nhat.pdf",
+        "file_sha256": "c38f90abc08757bb8143bb361e2a5358d333abfeeb54f22d62a8a555b6fdb5b7",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GMD|FY2023|net_revenue",
+      "issuer": "GMD",
+      "period": "FY2023",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "GMD/Bao-cao-tai-chinh-hop-nhat.pdf",
+        "file_sha256": "c38f90abc08757bb8143bb361e2a5358d333abfeeb54f22d62a8a555b6fdb5b7",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GMD|FY2023|npat",
+      "issuer": "GMD",
+      "period": "FY2023",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "GMD/Bao-cao-tai-chinh-hop-nhat.pdf",
+        "file_sha256": "c38f90abc08757bb8143bb361e2a5358d333abfeeb54f22d62a8a555b6fdb5b7",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GMD|FY2023|cfo",
+      "issuer": "GMD",
+      "period": "FY2023",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "GMD/Bao-cao-tai-chinh-hop-nhat.pdf",
+        "file_sha256": "c38f90abc08757bb8143bb361e2a5358d333abfeeb54f22d62a8a555b6fdb5b7",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "REE|FY2021|total_equity",
+      "issuer": "REE",
+      "period": "FY2021",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "REE/20220308-ree-bctc-hn-kiem-toan-2021_vi_1646716153.pdf",
+        "file_sha256": "fc5340d7ceef68fa90bcd407572442db2bf70a7cf06e03883466bca170e26faa",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "REE|FY2021|net_revenue",
+      "issuer": "REE",
+      "period": "FY2021",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "REE/20220308-ree-bctc-hn-kiem-toan-2021_vi_1646716153.pdf",
+        "file_sha256": "fc5340d7ceef68fa90bcd407572442db2bf70a7cf06e03883466bca170e26faa",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "REE|FY2021|npat",
+      "issuer": "REE",
+      "period": "FY2021",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "REE/20220308-ree-bctc-hn-kiem-toan-2021_vi_1646716153.pdf",
+        "file_sha256": "fc5340d7ceef68fa90bcd407572442db2bf70a7cf06e03883466bca170e26faa",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "REE|FY2021|cfo",
+      "issuer": "REE",
+      "period": "FY2021",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "REE/20220308-ree-bctc-hn-kiem-toan-2021_vi_1646716153.pdf",
+        "file_sha256": "fc5340d7ceef68fa90bcd407572442db2bf70a7cf06e03883466bca170e26faa",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "MBB|FY2023|total_equity",
+      "issuer": "MBB",
+      "period": "FY2023",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "BANK",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "MBB/09-_BCTCHopNhat_DaKT_2023.pdf",
+        "file_sha256": "6370061e3b7f94ea0b218223983b993f1c665dda2a555849d1ae618a92cb75ed",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "MBB|FY2023|npat",
+      "issuer": "MBB",
+      "period": "FY2023",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "BANK",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "MBB/09-_BCTCHopNhat_DaKT_2023.pdf",
+        "file_sha256": "6370061e3b7f94ea0b218223983b993f1c665dda2a555849d1ae618a92cb75ed",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "MBB|FY2023|cfo",
+      "issuer": "MBB",
+      "period": "FY2023",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "BANK",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "MBB/09-_BCTCHopNhat_DaKT_2023.pdf",
+        "file_sha256": "6370061e3b7f94ea0b218223983b993f1c665dda2a555849d1ae618a92cb75ed",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "VND|FY2023|total_equity",
+      "issuer": "VND",
+      "period": "FY2023",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "SECURITIES",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "VND/20240329-VND-CBTT-Bao-cao-tai-chinh-va-Bao-cao-ty-le-ATTC-nam-2023-da-kiem-toan.pdf",
+        "file_sha256": "858a6bcf91736d1c9cbf7834a3da56beea25a2d7ba4cf19b697dabdcd13c164e",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "VND|FY2023|npat",
+      "issuer": "VND",
+      "period": "FY2023",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "SECURITIES",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "VND/20240329-VND-CBTT-Bao-cao-tai-chinh-va-Bao-cao-ty-le-ATTC-nam-2023-da-kiem-toan.pdf",
+        "file_sha256": "858a6bcf91736d1c9cbf7834a3da56beea25a2d7ba4cf19b697dabdcd13c164e",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "VND|FY2023|cfo",
+      "issuer": "VND",
+      "period": "FY2023",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "SECURITIES",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "VND/20240329-VND-CBTT-Bao-cao-tai-chinh-va-Bao-cao-ty-le-ATTC-nam-2023-da-kiem-toan.pdf",
+        "file_sha256": "858a6bcf91736d1c9cbf7834a3da56beea25a2d7ba4cf19b697dabdcd13c164e",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BVH|FY2022|total_equity",
+      "issuer": "BVH",
+      "period": "FY2022",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "INSURANCE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "BVH/BVH_IR2022_VN.pdf",
+        "file_sha256": "9d814e9536cffd2269444454e6ef6141f3684d466260f2812e96bef6b8b5a872",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BVH|FY2022|npat",
+      "issuer": "BVH",
+      "period": "FY2022",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "INSURANCE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "BVH/BVH_IR2022_VN.pdf",
+        "file_sha256": "9d814e9536cffd2269444454e6ef6141f3684d466260f2812e96bef6b8b5a872",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BVH|FY2022|cfo",
+      "issuer": "BVH",
+      "period": "FY2022",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "INSURANCE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "BVH/BVH_IR2022_VN.pdf",
+        "file_sha256": "9d814e9536cffd2269444454e6ef6141f3684d466260f2812e96bef6b8b5a872",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    }
+  ],
+  "summary": {
+    "total_records": 25,
+    "by_value_kind": {
+      "NUMERIC": 25
+    },
+    "by_value_state": {},
+    "by_verification_status": {
+      "PENDING_INDEPENDENT_LABEL": 25
+    }
+  }
+}

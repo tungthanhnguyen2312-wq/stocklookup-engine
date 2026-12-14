@@ -6,9 +6,12 @@ digest. The streaming evaluator is not.
 """
 from __future__ import annotations
 
+import codecs
+import gc
 import hashlib
 import io
 import json
+import json.encoder as _json_encoder
 import os
 import tempfile
 import time
@@ -338,33 +341,281 @@ def scan_legacy_artifact(path: Path, metrics: dict[str, Any] | None = None, stat
     return handle
 
 
-def _verify_snapshot_stream(path: Path) -> dict[str, Any]:
+_SNAPSHOT_MEMBER_LIMIT = 16 * 1024 * 1024
+_SNAPSHOT_READ_CHUNK = 4 * 1024 * 1024
+_SNAPSHOT_LOW_WATER = 1024 * 1024
+
+
+def _make_canonical_bytes_encoder():
+    """Reusable strict canonical UTF-8 JSON encoder byte-identical to ``bas.canonical_bytes``.
+
+    Decoded JSON graphs are strictly acyclic trees, so ``markers=None`` (``check_circular=False``)
+    preserves exact output while avoiding per-container marker-dict overhead.
+    """
+    encode_str = _json_encoder.encode_basestring
+    if _json_encoder.c_make_encoder is not None:
+        c_iter = _json_encoder.c_make_encoder(None, None, encode_str, None, ":", ",", True, False, False)
+
+        def encode_bytes(value: Any) -> bytes:
+            if type(value) is str:
+                return encode_str(value).encode("utf-8")
+            return "".join(c_iter(value, 0)).encode("utf-8")
+
+        return encode_bytes
+
+    fallback = json.JSONEncoder(
+        ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False, check_circular=False
+    ).encode
+
+    def encode_bytes_fallback(value: Any) -> bytes:
+        return fallback(value).encode("utf-8")
+
+    return encode_bytes_fallback
+
+
+class _SnapshotObjectStream:
+    """Bounded strict sorted-unique JSON object reader backed by direct binary UTF-8 chunks.
+
+    Preserves ``bas.ObjectStream`` semantics (member limit, strict sorted unique keys, numeric
+    chunk-boundary re-reads, strict JSON syntax and trailing-data rejection) while avoiding
+    universal-newline translation, repeated tiny refills and redundant buffer slicing.
+    """
+
+    def __init__(
+        self,
+        raw_source,
+        *,
+        limit: int = _SNAPSHOT_MEMBER_LIMIT,
+        read_chunk: int = _SNAPSHOT_READ_CHUNK,
+        low_water: int = _SNAPSHOT_LOW_WATER,
+    ):
+        self._raw = raw_source
+        self._utf8 = codecs.getincrementaldecoder("utf-8")()
+        self.limit = limit
+        self._read_chunk = max(1, min(read_chunk, limit))
+        self._low_water = min(low_water, max(1, limit // 4))
+        self.buffer = ""
+        self.position = 0
+        self.eof = False
+        self._raw_decode = json.JSONDecoder().raw_decode
+        self._scanstring = json.decoder.scanstring
+
+    def _fill(self, min_add: int, *, required: bool) -> None:
+        if self.position:
+            self.buffer = self.buffer[self.position:]
+            self.position = 0
+        rem = len(self.buffer)
+        room = self.limit - rem
+        if room <= 0:
+            if required:
+                raise ValueError("ACCEPTANCE_JSON_MEMBER_LIMIT")
+            return
+        want = min(max(min_add, self._read_chunk), room)
+        if want <= 0:
+            return
+        while True:
+            raw = self._raw.read(want)
+            if not raw:
+                self.eof = True
+                chunk = self._utf8.decode(b"", final=True)
+            else:
+                chunk = self._utf8.decode(raw)
+            if chunk:
+                self.buffer = chunk if not self.buffer else self.buffer + chunk
+                return
+            if self.eof:
+                return
+
+    def peek(self) -> str:
+        while True:
+            buf = self.buffer
+            pos = self.position
+            n = len(buf)
+            while pos < n and (buf[pos] in " \t\r\n" or buf[pos].isspace()):
+                pos += 1
+            self.position = pos
+            if pos < n:
+                return buf[pos]
+            if self.eof:
+                return ""
+            self._fill(self._read_chunk, required=True)
+
+    def take(self, expected: str) -> None:
+        if self.peek() != expected:
+            raise ValueError("ACCEPTANCE_JSON_SYNTAX")
+        self.position += 1
+
+    def _read_key(self) -> Any:
+        ch = self.peek()
+        if ch != '"':
+            return self.value()
+        while True:
+            try:
+                key, end = self._scanstring(self.buffer, self.position + 1, True)
+                self.position = end
+                return key
+            except json.JSONDecodeError:
+                if self.eof:
+                    raise
+                self._fill(self._read_chunk, required=True)
+
+    def value(self) -> Any:
+        self.peek()
+        if len(self.buffer) - self.position < self._low_water and not self.eof:
+            self._fill(self._read_chunk, required=False)
+        grow = self._read_chunk
+        while True:
+            try:
+                val, end = self._raw_decode(self.buffer, self.position)
+                numeric_prefix = (
+                    isinstance(val, (int, float))
+                    and end < len(self.buffer)
+                    and self.buffer[end] not in " \t\r\n,]}"
+                )
+                if (end == len(self.buffer) or numeric_prefix) and not self.eof:
+                    self._fill(grow, required=True)
+                    grow = min(grow * 2, self.limit)
+                    continue
+                self.position = end
+                return val
+            except json.JSONDecodeError:
+                if self.eof:
+                    raise
+                self._fill(grow, required=True)
+                grow = min(grow * 2, self.limit)
+
+    def members(self):
+        self.take("{")
+        if self.peek() == "}":
+            self.take("}")
+            return
+        previous = None
+        while True:
+            key = self._read_key()
+            if not isinstance(key, str) or previous is not None and key <= previous:
+                raise ValueError("ACCEPTANCE_OBJECT_NOT_SORTED_UNIQUE")
+            previous = key
+            self.take(":")
+            yield key
+            next_character = self.peek()
+            if next_character == "}":
+                self.take("}")
+                return
+            self.take(",")
+
+
+def _verify_snapshot_stream(
+    path: Path,
+    *,
+    _limit: int = _SNAPSHOT_MEMBER_LIMIT,
+    _read_chunk: int = _SNAPSHOT_READ_CHUNK,
+    _low_water: int = _SNAPSHOT_LOW_WATER,
+) -> dict[str, Any]:
     """Cryptographically equivalent to ``_retention.validate_snapshot`` without materialising the snapshot."""
-    state = {"valid": True, "reason": None}
+    encode_bytes = _make_canonical_bytes_encoder()
+    record_prefix = _retention.RECORD_PREFIX
+    snap_digest = hashlib.sha256()
+    snap_update = snap_digest.update
+    snap_update(b"{")
+    metadata: dict[str, Any] = {}
     t0_candidates: dict[str, Any] = {}
+    first = True
+    count = 0
+    valid = True
+    reason: str | None = None
 
-    def on_record(ticker, row):
-        if not state["valid"]:
-            return
-        if not isinstance(row, Mapping) or row.get("ticker") != ticker:
-            state.update(valid=False, reason="RECORD_TICKER_MISMATCH")
-            return
-        body = {k: v for k, v in row.items() if k != "prospective_snapshot_record_identity"}
-        if row.get("prospective_snapshot_record_identity") != _retention.RECORD_PREFIX + _sha256_bytes(_canon_bytes(body)):
-            state.update(valid=False, reason="RECORD_IDENTITY_MISMATCH")
-            return
-        observation = row.get("t0_close_observation")
-        if isinstance(observation, Mapping):
-            t0_candidates[ticker] = dict(observation)
+    # Decoded JSON records are strictly acyclic trees reclaimed immediately by refcounting;
+    # suspending cyclic GC avoids repeated full-heap scans while preserving prior GC state.
+    gc_was_enabled = gc.isenabled()
+    if gc_was_enabled:
+        gc.disable()
+    try:
+        with Path(path).open("rb", buffering=0) as raw_source:
+            parser = _SnapshotObjectStream(raw_source, limit=_limit, read_chunk=_read_chunk, low_water=_low_water)
+            for key in parser.members():
+                included = key != "snapshot_identity"
+                if included:
+                    if not first:
+                        snap_update(b",")
+                    first = False
+                    snap_update(encode_bytes(key))
+                    snap_update(b":")
+                if key == "records":
+                    snap_update(b"{")
+                    record_first = True
+                    for ticker in parser.members():
+                        row = parser.value()
+                        if not record_first:
+                            snap_update(b",")
+                        record_first = False
+                        snap_update(encode_bytes(ticker))
+                        snap_update(b":")
+                        if valid and type(row) is dict:
+                            if row.get("ticker") != ticker:
+                                snap_update(encode_bytes(row))
+                                valid = False
+                                reason = "RECORD_TICKER_MISMATCH"
+                            else:
+                                rec_digest = hashlib.sha256()
+                                rec_update = rec_digest.update
+                                snap_update(b"{")
+                                rec_update(b"{")
+                                snap_field_first = True
+                                rec_field_first = True
+                                for rk in sorted(row):
+                                    kb = encode_bytes(rk)
+                                    vb = encode_bytes(row[rk])
+                                    if not snap_field_first:
+                                        snap_update(b",")
+                                    snap_field_first = False
+                                    snap_update(kb)
+                                    snap_update(b":")
+                                    snap_update(vb)
+                                    if rk != "prospective_snapshot_record_identity":
+                                        if not rec_field_first:
+                                            rec_update(b",")
+                                        rec_field_first = False
+                                        rec_update(kb)
+                                        rec_update(b":")
+                                        rec_update(vb)
+                                snap_update(b"}")
+                                rec_update(b"}")
+                                if row.get("prospective_snapshot_record_identity") != record_prefix + rec_digest.hexdigest():
+                                    valid = False
+                                    reason = "RECORD_IDENTITY_MISMATCH"
+                                else:
+                                    observation = row.get("t0_close_observation")
+                                    if type(observation) is dict:
+                                        t0_candidates[ticker] = dict(observation)
+                        else:
+                            snap_update(encode_bytes(row))
+                            if valid:
+                                valid = False
+                                reason = "RECORD_TICKER_MISMATCH"
+                        count += 1
+                    snap_update(b"}")
+                else:
+                    value = parser.value()
+                    metadata[key] = value
+                    if included:
+                        snap_update(encode_bytes(value))
+            if parser.peek():
+                raise ValueError("ACCEPTANCE_TRAILING_JSON")
+    finally:
+        if gc_was_enabled:
+            gc.enable()
 
-    metadata, digest, count = bas.stream_artifact(path, excluded={"snapshot_identity"}, on_record=on_record)
+    snap_update(b"}")
+    digest = snap_digest.hexdigest()
     if metadata.get("snapshot_identity") != _retention.SNAPSHOT_PREFIX + digest:
-        state.update(valid=False, reason="SNAPSHOT_IDENTITY_MISMATCH")
+        valid = False
+        reason = "SNAPSHOT_IDENTITY_MISMATCH"
     if metadata.get("contract_version") != _retention.CONTRACT_VERSION:
-        state.update(valid=False, reason="SNAPSHOT_CONTRACT_MISMATCH")
+        valid = False
+        reason = "SNAPSHOT_CONTRACT_MISMATCH"
     session = metadata.get("session")
     t0_prices = {t: row for t, row in t0_candidates.items() if isinstance(session, str) and row.get("session") == session}
-    return {"header": metadata, "record_count": count, "valid": state["valid"], "reason": state["reason"], "t0_prices": t0_prices}
+    return {"header": metadata, "record_count": count, "valid": valid, "reason": reason, "t0_prices": t0_prices}
 
 
 def _handle_from_t0_receipt(path: Path, receipt: Mapping[str, Any]) -> SourceHandle:

@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from stocklookup_core.research.prospective_research_learning import (
     ENTRY_RELEVANT_COHORT_STATES,
     OBSERVED_CHANGE_SEMANTICS,

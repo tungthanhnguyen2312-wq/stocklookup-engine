@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import unittest
 
-from generic_financial_canonicalizer import (
+from stocklookup_core.financial.generic_financial_canonicalizer import (
     CONTRACT_VERSION,
     SCHEMA_VERSION,
     ARTIFACT_TYPE,

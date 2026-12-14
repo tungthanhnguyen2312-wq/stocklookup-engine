@@ -13,7 +13,7 @@ import sys
 import pytest
 
 import ai_research_session_delivery as delivery
-import owner_daily_progress as progress
+import stocklookup_core.acquisition.owner_daily_progress as progress
 from stocklookup_core.acquisition import immutable_delivery
 from stocklookup_core.acquisition.artifact_io import AtomicWriteError
 

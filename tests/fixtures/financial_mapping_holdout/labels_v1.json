@@ -1,0 +1,1339 @@
+{
+ "schema_version": "golden_benchmark_v1",
+ "issuers": [
+  "PVS",
+  "BMP",
+  "GEX",
+  "PDR",
+  "DIG",
+  "GMD",
+  "BWE",
+  "DGW"
+ ],
+ "source_files": [
+  {
+   "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+   "sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f"
+  },
+  {
+   "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+   "sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59"
+  },
+  {
+   "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+   "sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f"
+  },
+  {
+   "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+   "sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73"
+  },
+  {
+   "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+   "sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041"
+  },
+  {
+   "file": "acquisition-batch3-20261126/documents/GMD/2025/audited_annual_financial_statements/fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4.pdf",
+   "sha256": "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4"
+  },
+  {
+   "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+   "sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9"
+  },
+  {
+   "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+   "sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258"
+  }
+ ],
+ "records": [
+  {
+   "record_id": "PVS|FY2025|total_equity",
+   "issuer": "PVS",
+   "period": "FY2025",
+   "field": "total_equity",
+   "v0_field": "total_equity",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+    "file_sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f",
+    "document_role": "primary",
+    "page_number": 12,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "400",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "16.235.522.274.806",
+    "independent_reading": "16235522274806",
+    "independent_page_number": 12,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "16.235.522.274.806",
+   "value_normalized": "16235522274806",
+   "value_base_unit": "16235522274806",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "PVS|FY2025|net_revenue",
+   "issuer": "PVS",
+   "period": "FY2025",
+   "field": "net_revenue",
+   "v0_field": "net_revenue",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+    "file_sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f",
+    "document_role": "primary",
+    "page_number": 13,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "10",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "32.718.260.534.319",
+    "independent_reading": "32718260534319",
+    "independent_page_number": 13,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "32.718.260.534.319",
+   "value_normalized": "32718260534319",
+   "value_base_unit": "32718260534319",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "PVS|FY2025|npat",
+   "issuer": "PVS",
+   "period": "FY2025",
+   "field": "npat",
+   "v0_field": "npat",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+    "file_sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f",
+    "document_role": "primary",
+    "page_number": 13,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "60",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "1.920.885.434.361",
+    "independent_reading": "1920885434361",
+    "independent_page_number": 13,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "1.920.885.434.361",
+   "value_normalized": "1920885434361",
+   "value_base_unit": "1920885434361",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "PVS|FY2025|cfo",
+   "issuer": "PVS",
+   "period": "FY2025",
+   "field": "cfo",
+   "v0_field": "cfo",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+    "file_sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f",
+    "document_role": "primary",
+    "page_number": 14,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "20",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "1.935.064.983.563",
+    "independent_reading": "1935064983563",
+    "independent_page_number": 14,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "1.935.064.983.563",
+   "value_normalized": "1935064983563",
+   "value_base_unit": "1935064983563",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "BMP|H1/2025|total_equity",
+   "issuer": "BMP",
+   "period": "H1/2025",
+   "field": "total_equity",
+   "v0_field": "total_equity",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+    "file_sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59",
+    "document_role": "primary",
+    "page_number": 9,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "400",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "2.797.629.690.509",
+    "independent_reading": "2797629690509",
+    "independent_page_number": 9,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "2.797.629.690.509",
+   "value_normalized": "2797629690509",
+   "value_base_unit": "2797629690509",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "BMP|H1/2025|net_revenue",
+   "issuer": "BMP",
+   "period": "H1/2025",
+   "field": "net_revenue",
+   "v0_field": "net_revenue",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+    "file_sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59",
+    "document_role": "primary",
+    "page_number": 11,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "10",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "2.691.229.737.700",
+    "independent_reading": "2691229737700",
+    "independent_page_number": 11,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "2.691.229.737.700",
+   "value_normalized": "2691229737700",
+   "value_base_unit": "2691229737700",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "BMP|H1/2025|npat",
+   "issuer": "BMP",
+   "period": "H1/2025",
+   "field": "npat",
+   "v0_field": "npat",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+    "file_sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59",
+    "document_role": "primary",
+    "page_number": 11,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "60",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "616.810.944.892",
+    "independent_reading": "616810944892",
+    "independent_page_number": 11,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "616.810.944.892",
+   "value_normalized": "616810944892",
+   "value_base_unit": "616810944892",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "BMP|H1/2025|cfo",
+   "issuer": "BMP",
+   "period": "H1/2025",
+   "field": "cfo",
+   "v0_field": "cfo",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+    "file_sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59",
+    "document_role": "primary",
+    "page_number": 12,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "20",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "901.940.488.360",
+    "independent_reading": "901940488360",
+    "independent_page_number": 12,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "901.940.488.360",
+   "value_normalized": "901940488360",
+   "value_base_unit": "901940488360",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "GEX|FY2025|total_equity",
+   "issuer": "GEX",
+   "period": "FY2025",
+   "field": "total_equity",
+   "v0_field": "total_equity",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+    "file_sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f",
+    "document_role": "primary",
+    "page_number": 15,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "400",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "30.173.605.173.562",
+    "independent_reading": "30173605173562",
+    "independent_page_number": 15,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "30.173.605.173.562",
+   "value_normalized": "30173605173562",
+   "value_base_unit": "30173605173562",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "GEX|FY2025|net_revenue",
+   "issuer": "GEX",
+   "period": "FY2025",
+   "field": "net_revenue",
+   "v0_field": "net_revenue",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+    "file_sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f",
+    "document_role": "primary",
+    "page_number": 16,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "10",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "39.512.528.150.953",
+    "independent_reading": "39512528150953",
+    "independent_page_number": 16,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "39.512.528.150.953",
+   "value_normalized": "39512528150953",
+   "value_base_unit": "39512528150953",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "GEX|FY2025|npat",
+   "issuer": "GEX",
+   "period": "FY2025",
+   "field": "npat",
+   "v0_field": "npat",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+    "file_sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f",
+    "document_role": "primary",
+    "page_number": 16,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "60",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "2.956.122.328.335",
+    "independent_reading": "2956122328335",
+    "independent_page_number": 16,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "2.956.122.328.335",
+   "value_normalized": "2956122328335",
+   "value_base_unit": "2956122328335",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "GEX|FY2025|cfo",
+   "issuer": "GEX",
+   "period": "FY2025",
+   "field": "cfo",
+   "v0_field": "cfo",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+    "file_sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f",
+    "document_role": "primary",
+    "page_number": 17,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "20",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "546.219.639.046",
+    "independent_reading": "546219639046",
+    "independent_page_number": 17,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "546.219.639.046",
+   "value_normalized": "546219639046",
+   "value_base_unit": "546219639046",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "PDR|FY2025|total_equity",
+   "issuer": "PDR",
+   "period": "FY2025",
+   "field": "total_equity",
+   "v0_field": "total_equity",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+    "file_sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73",
+    "document_role": "primary",
+    "page_number": 9,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "400",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "12.423.938.520.507",
+    "independent_reading": "12423938520507",
+    "independent_page_number": 9,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "12.423.938.520.507",
+   "value_normalized": "12423938520507",
+   "value_base_unit": "12423938520507",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "PDR|FY2025|net_revenue",
+   "issuer": "PDR",
+   "period": "FY2025",
+   "field": "net_revenue",
+   "v0_field": "net_revenue",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+    "file_sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73",
+    "document_role": "primary",
+    "page_number": 10,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "10",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "1.324.974.747.132",
+    "independent_reading": "1324974747132",
+    "independent_page_number": 10,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "1.324.974.747.132",
+   "value_normalized": "1324974747132",
+   "value_base_unit": "1324974747132",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "PDR|FY2025|npat",
+   "issuer": "PDR",
+   "period": "FY2025",
+   "field": "npat",
+   "v0_field": "npat",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+    "file_sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73",
+    "document_role": "primary",
+    "page_number": 10,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "60",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "514.688.349.163",
+    "independent_reading": "514688349163",
+    "independent_page_number": 10,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "514.688.349.163",
+   "value_normalized": "514688349163",
+   "value_base_unit": "514688349163",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "PDR|FY2025|cfo",
+   "issuer": "PDR",
+   "period": "FY2025",
+   "field": "cfo",
+   "v0_field": "cfo",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+    "file_sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73",
+    "document_role": "primary",
+    "page_number": 11,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "20",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "(2.975.418.118.104)",
+    "independent_reading": "-2975418118104",
+    "independent_page_number": 11,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "(2.975.418.118.104)",
+   "value_normalized": "-2975418118104",
+   "value_base_unit": "-2975418118104",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "DIG|FY2025|total_equity",
+   "issuer": "DIG",
+   "period": "FY2025",
+   "field": "total_equity",
+   "v0_field": "total_equity",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+    "file_sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041",
+    "document_role": "primary",
+    "page_number": 10,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "400",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "10.025.617.012.267",
+    "independent_reading": "10025617012267",
+    "independent_page_number": 10,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "10.025.617.012.267",
+   "value_normalized": "10025617012267",
+   "value_base_unit": "10025617012267",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "DIG|FY2025|net_revenue",
+   "issuer": "DIG",
+   "period": "FY2025",
+   "field": "net_revenue",
+   "v0_field": "net_revenue",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+    "file_sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041",
+    "document_role": "primary",
+    "page_number": 11,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "10",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "4.717.667.238.827",
+    "independent_reading": "4717667238827",
+    "independent_page_number": 11,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "4.717.667.238.827",
+   "value_normalized": "4717667238827",
+   "value_base_unit": "4717667238827",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "DIG|FY2025|npat",
+   "issuer": "DIG",
+   "period": "FY2025",
+   "field": "npat",
+   "v0_field": "npat",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+    "file_sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041",
+    "document_role": "primary",
+    "page_number": 11,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "60",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "606.406.807.588",
+    "independent_reading": "606406807588",
+    "independent_page_number": 11,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "606.406.807.588",
+   "value_normalized": "606406807588",
+   "value_base_unit": "606406807588",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "DIG|FY2025|cfo",
+   "issuer": "DIG",
+   "period": "FY2025",
+   "field": "cfo",
+   "v0_field": "cfo",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+    "file_sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041",
+    "document_role": "primary",
+    "page_number": 12,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "20",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "2.167.807.434.949",
+    "independent_reading": "2167807434949",
+    "independent_page_number": 12,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "2.167.807.434.949",
+   "value_normalized": "2167807434949",
+   "value_base_unit": "2167807434949",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "GMD|FY2025|net_revenue",
+   "issuer": "GMD",
+   "period": "FY2025",
+   "field": "net_revenue",
+   "v0_field": "net_revenue",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/GMD/2025/audited_annual_financial_statements/fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4.pdf",
+    "file_sha256": "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4",
+    "document_role": "primary",
+    "page_number": 10,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "10",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "5.956.025.297.015",
+    "independent_reading": "5956025297015",
+    "independent_page_number": 10,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "5.956.025.297.015",
+   "value_normalized": "5956025297015",
+   "value_base_unit": "5956025297015",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "GMD|FY2025|npat",
+   "issuer": "GMD",
+   "period": "FY2025",
+   "field": "npat",
+   "v0_field": "npat",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/GMD/2025/audited_annual_financial_statements/fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4.pdf",
+    "file_sha256": "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4",
+    "document_role": "primary",
+    "page_number": 10,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "60",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "2.302.523.181.352",
+    "independent_reading": "2302523181352",
+    "independent_page_number": 10,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "2.302.523.181.352",
+   "value_normalized": "2302523181352",
+   "value_base_unit": "2302523181352",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "GMD|FY2025|cfo",
+   "issuer": "GMD",
+   "period": "FY2025",
+   "field": "cfo",
+   "v0_field": "cfo",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/GMD/2025/audited_annual_financial_statements/fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4.pdf",
+    "file_sha256": "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4",
+    "document_role": "primary",
+    "page_number": 11,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "20",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "2.142.022.560.788",
+    "independent_reading": "2142022560788",
+    "independent_page_number": 11,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "2.142.022.560.788",
+   "value_normalized": "2142022560788",
+   "value_base_unit": "2142022560788",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "BWE|FY2025|total_equity",
+   "issuer": "BWE",
+   "period": "FY2025",
+   "field": "total_equity",
+   "v0_field": "total_equity",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+    "file_sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9",
+    "document_role": "primary",
+    "page_number": 11,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "400",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "6.289.278.350.192",
+    "independent_reading": "6289278350192",
+    "independent_page_number": 11,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "6.289.278.350.192",
+   "value_normalized": "6289278350192",
+   "value_base_unit": "6289278350192",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "BWE|FY2025|net_revenue",
+   "issuer": "BWE",
+   "period": "FY2025",
+   "field": "net_revenue",
+   "v0_field": "net_revenue",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+    "file_sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9",
+    "document_role": "primary",
+    "page_number": 12,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "10",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "4.542.868.049.098",
+    "independent_reading": "4542868049098",
+    "independent_page_number": 12,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "4.542.868.049.098",
+   "value_normalized": "4542868049098",
+   "value_base_unit": "4542868049098",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "BWE|FY2025|npat",
+   "issuer": "BWE",
+   "period": "FY2025",
+   "field": "npat",
+   "v0_field": "npat",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+    "file_sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9",
+    "document_role": "primary",
+    "page_number": 12,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "60",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "1.026.421.339.731",
+    "independent_reading": "1026421339731",
+    "independent_page_number": 12,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "1.026.421.339.731",
+   "value_normalized": "1026421339731",
+   "value_base_unit": "1026421339731",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "BWE|FY2025|cfo",
+   "issuer": "BWE",
+   "period": "FY2025",
+   "field": "cfo",
+   "v0_field": "cfo",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+    "file_sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9",
+    "document_role": "primary",
+    "page_number": 13,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "20",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "1.088.372.266.133",
+    "independent_reading": "1088372266133",
+    "independent_page_number": 13,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "1.088.372.266.133",
+   "value_normalized": "1088372266133",
+   "value_base_unit": "1088372266133",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "DGW|FY2025|total_equity",
+   "issuer": "DGW",
+   "period": "FY2025",
+   "field": "total_equity",
+   "v0_field": "total_equity",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+    "file_sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258",
+    "document_role": "primary",
+    "page_number": 9,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "400",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "3.472.366.359.545",
+    "independent_reading": "3472366359545",
+    "independent_page_number": 9,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "3.472.366.359.545",
+   "value_normalized": "3472366359545",
+   "value_base_unit": "3472366359545",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "DGW|FY2025|net_revenue",
+   "issuer": "DGW",
+   "period": "FY2025",
+   "field": "net_revenue",
+   "v0_field": "net_revenue",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+    "file_sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258",
+    "document_role": "primary",
+    "page_number": 10,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "10",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "26.631.545.770.247",
+    "independent_reading": "26631545770247",
+    "independent_page_number": 10,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "26.631.545.770.247",
+   "value_normalized": "26631545770247",
+   "value_base_unit": "26631545770247",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "DGW|FY2025|npat",
+   "issuer": "DGW",
+   "period": "FY2025",
+   "field": "npat",
+   "v0_field": "npat",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+    "file_sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258",
+    "document_role": "primary",
+    "page_number": 10,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "60",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "554.897.159.618",
+    "independent_reading": "554897159618",
+    "independent_page_number": 10,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "554.897.159.618",
+   "value_normalized": "554897159618",
+   "value_base_unit": "554897159618",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  },
+  {
+   "record_id": "DGW|FY2025|cfo",
+   "issuer": "DGW",
+   "period": "FY2025",
+   "field": "cfo",
+   "v0_field": "cfo",
+   "derived_form_category": "CORPORATE",
+   "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+   "source": {
+    "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+    "file_sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258",
+    "document_role": "primary",
+    "page_number": 12,
+    "printed_page_number": null,
+    "line_label_as_printed": null,
+    "line_code": "20",
+    "column_header": "current period"
+   },
+   "verification": {
+    "v0_reading": "(42.388.528.779)",
+    "independent_reading": "-42388528779",
+    "independent_page_number": 12,
+    "reconciliation_class": "AGREE",
+    "reconciliation_reason": "Two independent image reads (gpt-6.3-astra, gpt-6.2-sol; no engine access) agree; Claude spot-check GEX cfo agrees.",
+    "status": "DUAL_READ_AGREE"
+   },
+   "value_kind": "NUMERIC",
+   "value_state": "PRINTED",
+   "value_as_printed": "(42.388.528.779)",
+   "value_normalized": "-42388528779",
+   "value_base_unit": "-42388528779",
+   "unit": "VND",
+   "unit_as_printed": "VND",
+   "scale_factor": 1,
+   "absence_reason": null,
+   "tolerance": {
+    "kind": "RELATIVE",
+    "max_relative_error": 0.001
+   }
+  }
+ ],
+ "summary": {
+  "total_records": 31,
+  "by_value_kind": {
+   "NUMERIC": 31
+  },
+  "by_value_state": {
+   "PRINTED": 31
+  },
+  "by_verification_status": {
+   "DUAL_READ_AGREE": 31
+  }
+ },
+ "excluded_queries": [
+  {
+   "record_id": "PC1|FY2025|total_equity",
+   "reason": "STATEMENT_PAGES_NOT_LOCATED_BY_TITLE_OCR_FIRST_40_PAGES"
+  },
+  {
+   "record_id": "PC1|FY2025|net_revenue",
+   "reason": "STATEMENT_PAGES_NOT_LOCATED_BY_TITLE_OCR_FIRST_40_PAGES"
+  },
+  {
+   "record_id": "PC1|FY2025|npat",
+   "reason": "STATEMENT_PAGES_NOT_LOCATED_BY_TITLE_OCR_FIRST_40_PAGES"
+  },
+  {
+   "record_id": "PC1|FY2025|cfo",
+   "reason": "STATEMENT_PAGES_NOT_LOCATED_BY_TITLE_OCR_FIRST_40_PAGES"
+  },
+  {
+   "record_id": "GMD|FY2025|total_equity",
+   "reason": "NOT_ON_LOCATED_PAGES_BOTH_READERS"
+  },
+  {
+   "record_id": "KBC|FY2025|total_equity",
+   "reason": "STATEMENT_PAGES_NOT_LOCATED_BY_TITLE_OCR_FIRST_40_PAGES"
+  },
+  {
+   "record_id": "KBC|FY2025|net_revenue",
+   "reason": "STATEMENT_PAGES_NOT_LOCATED_BY_TITLE_OCR_FIRST_40_PAGES"
+  },
+  {
+   "record_id": "KBC|FY2025|npat",
+   "reason": "STATEMENT_PAGES_NOT_LOCATED_BY_TITLE_OCR_FIRST_40_PAGES"
+  },
+  {
+   "record_id": "KBC|FY2025|cfo",
+   "reason": "STATEMENT_PAGES_NOT_LOCATED_BY_TITLE_OCR_FIRST_40_PAGES"
+  }
+ ]
+}

@@ -32,7 +32,7 @@ from multi_source_exact_session_resolver import (  # noqa: E402
     resolve_multi_source_exact_session_snapshot,
     select_sentinel_cohort,
 )
-import mva_exact_session_snapshot as snapshotter  # noqa: E402
+import stocklookup_core.evidence.mva_exact_session_snapshot as snapshotter  # noqa: E402
 import provider_runtime_state as runtime_contract  # noqa: E402
 from runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402
 

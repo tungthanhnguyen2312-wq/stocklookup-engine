@@ -1,0 +1,326 @@
+{
+  "engine": "baseline",
+  "benchmark_sha256": "2c867cb8919f449cc9f63bd94a951deb1df22c51d5f113d1b3f87fb8ee327005",
+  "baseline_identity": "10bfdfb0637f1cd46c2c1636b2397113c3c22177d819fa305d4525a1d65e4b18",
+  "wrapper_sha256": "7f3f54b04f4bb0970fe3a7d9d09c695c54bb9b4c4abb240eaa637333273099ae",
+  "generalized_sha256": null,
+  "docs_processed": 8,
+  "docs_with_observations": 5,
+  "docs_all_pass": 4,
+  "fields": {
+    "correct": 18,
+    "missing": 13,
+    "wrong": 0,
+    "fabricated": 0
+  },
+  "by_family_and_layout": {
+    "DN": {
+      "correct": 18,
+      "missing": 1,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "scan": {
+      "correct": 18,
+      "missing": 9,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "DN/scan": {
+      "correct": 18,
+      "missing": 1,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "UNKNOWN": {
+      "correct": 0,
+      "missing": 12,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "UNKNOWN/scan": {
+      "correct": 0,
+      "missing": 8,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "text": {
+      "correct": 0,
+      "missing": 4,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "UNKNOWN/text": {
+      "correct": 0,
+      "missing": 4,
+      "wrong": 0,
+      "fabricated": 0
+    }
+  },
+  "median_seconds_per_pdf": 0.22876370000267343,
+  "p95_seconds_per_pdf": 0.9234997999992629,
+  "pdf_per_hour": 11117.436297564387,
+  "share_needing_ai_or_human": 0.5,
+  "ai_share": null,
+  "human_share": null,
+  "documents": [
+    {
+      "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+      "sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9",
+      "family": "DN",
+      "layout_class": "scan",
+      "seconds": 0.33591249999881256,
+      "stages_seconds": {
+        "cache_check": 0.020177000002149725,
+        "read_and_overlay": 0.1691473999999289,
+        "verify_and_observe": 0.14647460000196588,
+        "compare": 9.76999981503468e-05
+      },
+      "cache_pages": [
+        11,
+        12,
+        13
+      ],
+      "cache_sha256": "75d761339c8cecde6ccb4d0036559ae37fdac97b61480ee18763d049560eba36",
+      "observed": 3,
+      "counts": {
+        "correct": 3,
+        "missing": 1,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "verdicts": {
+        "BWE|FY2025|total_equity": "PASS",
+        "BWE|FY2025|net_revenue": "PASS",
+        "BWE|FY2025|npat": "PASS",
+        "BWE|FY2025|cfo": "FAIL_MISSING"
+      },
+      "needs_review": true
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+      "sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258",
+      "family": "DN",
+      "layout_class": "scan",
+      "seconds": 0.15763169999991078,
+      "stages_seconds": {
+        "cache_check": 0.019197000001440756,
+        "read_and_overlay": 0.04210869999951683,
+        "verify_and_observe": 0.09577400000125635,
+        "compare": 5.059999966761097e-05
+      },
+      "cache_pages": [
+        9,
+        10,
+        12
+      ],
+      "cache_sha256": "0af60c398c295e05ad899aa81a6039409fae8e91172ccf4d97c12eef50623210",
+      "observed": 4,
+      "counts": {
+        "correct": 4,
+        "missing": 0,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "verdicts": {
+        "DGW|FY2025|total_equity": "PASS",
+        "DGW|FY2025|net_revenue": "PASS",
+        "DGW|FY2025|npat": "PASS",
+        "DGW|FY2025|cfo": "PASS"
+      },
+      "needs_review": false
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+      "sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041",
+      "family": "UNKNOWN",
+      "layout_class": "scan",
+      "seconds": 0.20406650000222726,
+      "stages_seconds": {
+        "cache_check": 0.025061800002731616,
+        "read_and_overlay": 0.11575140000059037,
+        "verify_and_observe": 0.06284649999724934,
+        "compare": 2.8700000257231295e-05
+      },
+      "cache_pages": [
+        10,
+        11,
+        12
+      ],
+      "cache_sha256": "99a77b4d0a87d1b74a6cc49d0fd50541269bd3db4cc727ef28f12bef31e7b2b8",
+      "observed": 0,
+      "counts": {
+        "correct": 0,
+        "missing": 4,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "verdicts": {
+        "DIG|FY2025|total_equity": "FAIL_MISSING",
+        "DIG|FY2025|net_revenue": "FAIL_MISSING",
+        "DIG|FY2025|npat": "FAIL_MISSING",
+        "DIG|FY2025|cfo": "FAIL_MISSING"
+      },
+      "needs_review": true
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+      "sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f",
+      "family": "DN",
+      "layout_class": "scan",
+      "seconds": 0.2534609000031196,
+      "stages_seconds": {
+        "cache_check": 0.02146520000314922,
+        "read_and_overlay": 0.10250060000180383,
+        "verify_and_observe": 0.12886169999910635,
+        "compare": 9.030000001075678e-05
+      },
+      "cache_pages": [
+        15,
+        16,
+        17
+      ],
+      "cache_sha256": "976e5e12d4af3d737f093b48a02cc80e1ac5059b730f3e6f99568ad8fb8ba496",
+      "observed": 4,
+      "counts": {
+        "correct": 4,
+        "missing": 0,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "verdicts": {
+        "GEX|FY2025|total_equity": "PASS",
+        "GEX|FY2025|net_revenue": "PASS",
+        "GEX|FY2025|npat": "PASS",
+        "GEX|FY2025|cfo": "PASS"
+      },
+      "needs_review": false
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/GMD/2025/audited_annual_financial_statements/fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4.pdf",
+      "sha256": "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4",
+      "family": "DN",
+      "layout_class": "scan",
+      "seconds": 0.20140560000072583,
+      "stages_seconds": {
+        "cache_check": 0.022785999997722683,
+        "read_and_overlay": 0.07189519999883487,
+        "verify_and_observe": 0.10621760000140057,
+        "compare": 4.3799998820759356e-05
+      },
+      "cache_pages": [
+        10,
+        11
+      ],
+      "cache_sha256": "6cc2765701c70fe98c8575b5df3b4d56ceac91c8184df4037d57cc0ecf986123",
+      "observed": 3,
+      "counts": {
+        "correct": 3,
+        "missing": 0,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "verdicts": {
+        "GMD|FY2025|net_revenue": "PASS",
+        "GMD|FY2025|npat": "PASS",
+        "GMD|FY2025|cfo": "PASS"
+      },
+      "needs_review": false
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+      "sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73",
+      "family": "DN",
+      "layout_class": "scan",
+      "seconds": 0.17257389999940642,
+      "stages_seconds": {
+        "cache_check": 0.01929079999899841,
+        "read_and_overlay": 0.0376962000009371,
+        "verify_and_observe": 0.11511209999662242,
+        "compare": 4.939999780617654e-05
+      },
+      "cache_pages": [
+        9,
+        10,
+        11
+      ],
+      "cache_sha256": "69a6cf536ee051de32583de36bf622b33c460b2ac28430812fcdc21779c74bf8",
+      "observed": 4,
+      "counts": {
+        "correct": 4,
+        "missing": 0,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "verdicts": {
+        "PDR|FY2025|total_equity": "PASS",
+        "PDR|FY2025|net_revenue": "PASS",
+        "PDR|FY2025|npat": "PASS",
+        "PDR|FY2025|cfo": "PASS"
+      },
+      "needs_review": false
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+      "sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f",
+      "family": "UNKNOWN",
+      "layout_class": "scan",
+      "seconds": 0.3419743999984348,
+      "stages_seconds": {
+        "cache_check": 0.00046440000005532056,
+        "read_and_overlay": 0.10872780000136117,
+        "verify_and_observe": 0.2321830000000773,
+        "compare": 6.880000000819564e-05
+      },
+      "cache_pages": [
+        12,
+        13,
+        14
+      ],
+      "cache_sha256": "97e00faf719999770274c8918d3d675a630b9972ea5a18d02571985e76a30772",
+      "observed": 0,
+      "counts": {
+        "correct": 0,
+        "missing": 4,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "verdicts": {
+        "PVS|FY2025|total_equity": "FAIL_MISSING",
+        "PVS|FY2025|net_revenue": "FAIL_MISSING",
+        "PVS|FY2025|npat": "FAIL_MISSING",
+        "PVS|FY2025|cfo": "FAIL_MISSING"
+      },
+      "needs_review": true
+    },
+    {
+      "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+      "sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59",
+      "family": "UNKNOWN",
+      "layout_class": "text",
+      "seconds": 0.9234997999992629,
+      "stages_seconds": {
+        "cache_check": 0.0007306000006792601,
+        "read_and_overlay": 0.33367050000015297,
+        "verify_and_observe": 0.589007099999435,
+        "compare": 3.7900001188972965e-05
+      },
+      "cache_pages": [],
+      "cache_sha256": null,
+      "observed": 0,
+      "counts": {
+        "correct": 0,
+        "missing": 4,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "verdicts": {
+        "BMP|H1/2025|total_equity": "FAIL_MISSING",
+        "BMP|H1/2025|net_revenue": "FAIL_MISSING",
+        "BMP|H1/2025|npat": "FAIL_MISSING",
+        "BMP|H1/2025|cfo": "FAIL_MISSING"
+      },
+      "needs_review": true
+    }
+  ]
+}

@@ -21,7 +21,7 @@ def annual_income_page():
 
 def test_annual_locator_excludes_off_row_gutter_without_repairing_amount():
     from official_financial_structural_table import match_geometry_table_row
-    from annual_financial_ocr_materialization import parse_accounting_integer
+    from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer
     page = annual_income_page()
     original = copy.deepcopy(page)
     row = match_geometry_table_row(page, line_code='60', target_period='2025')
@@ -203,7 +203,7 @@ def test_exact_legal_name_requires_registered_hash_bound_ocr_proof():
 
 def test_hol11_retained_pnj_year_headers_are_bound_without_waiving_row_checks():
     from stocklookup_core.evidence import official_ocr_layout_proof as lp
-    from official_financial_value_evidence import parse_accounting_integer
+    from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
     page = annual_income_page()
     from official_financial_structural_table import match_geometry_table_row
     found = match_geometry_table_row(page, line_code='60', target_period='2025')
