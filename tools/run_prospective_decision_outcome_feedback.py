@@ -63,7 +63,7 @@ def run(*, root: str | Path = ROOT, output: str | Path | None = None, evidence_d
 
 def run_streaming(*, root: str | Path, output: str | Path, result: str | Path | None = None,
                   status: str | Path | None = None, **kwargs) -> dict:
-    from feedback_publication_lock import publication_locks, publication_lock
+    from stocklookup_core.acquisition.feedback_publication_lock import publication_locks, publication_lock
     if status is None:
         # Legacy direct callers used --result as the shared status. Coordinate
         # that pointer too; production explicitly supplies separate attempt IPC.

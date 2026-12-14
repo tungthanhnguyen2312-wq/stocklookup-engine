@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 import pandas as pd
 
 import market_raw_lake as lake
-from market_data_contracts import RawObservation
+from stocklookup_core.evidence.market_data_contracts import RawObservation
 
 
 def _make_observation(*, instrument="HPG", retrieved_at="2026-08-11T10:00:00+07:00",

@@ -271,7 +271,7 @@ class ReleaseOrchestratorUnitTests(unittest.TestCase):
         self.assertEqual(tracked.read_text(encoding="utf-8"), "release bytes")
 
     def test_managed_companion_rollback_is_path_exact(self):
-        from dashboard_session_companions import companion_relpaths
+        from stocklookup_core.decision.dashboard_session_companions import companion_relpaths
         session = "2026-08-26"
         manifest_rel, report_rel = companion_relpaths(session)
         prior = self.web_dir / manifest_rel

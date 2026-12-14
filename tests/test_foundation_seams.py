@@ -141,6 +141,10 @@ def test_frozen_source_and_relocation_contracts_remain_exact():
     w3 = json.loads((ROOT / "tests/fixtures/root_tool_engine_w3_relocations.json").read_text(encoding="utf-8"))
     w4 = json.loads((ROOT / "tests/fixtures/repository_layout_migration_20261025_relocations.json").read_text(encoding="utf-8"))
     groups = [manifest["relocations"], bulk["relocations"], bulk_v2["relocations"], hub_v3["relocations"], w1["relocations"], w2["relocations"], w3["relocations"], layout["root_consolidation_v4"]["relocations"], layout["root_dependency_breakout_v5"]["relocations"], w4["relocations"]]
+    for wave in ("root_consolidation_v7", "root_consolidation_v8"):
+        fixture = json.loads((ROOT / f"tests/fixtures/{wave}_relocations.json").read_bytes())
+        assert fixture == {key: layout[wave][key] for key in ("base", "relocations")}
+        groups.append(fixture["relocations"])
     assert sum(map(len, groups)) == len(set().union(*groups))  # pairwise disjoint accepted maps
     assert layout["relocations"] == {k: v for group in groups for k, v in group.items()}
 

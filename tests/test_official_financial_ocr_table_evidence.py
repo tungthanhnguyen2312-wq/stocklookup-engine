@@ -8,7 +8,7 @@ import pytest
 from pathlib import Path
 import pytest
 
-from annual_financial_ocr_materialization import parse_accounting_integer
+from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer
 import official_financial_ocr_table_evidence as cell_module
 from official_financial_ocr_table_evidence import (
     CELL_CODE_READ_CONFIG,

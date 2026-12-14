@@ -1,0 +1,1469 @@
+{
+  "schema_version": "golden_benchmark_v1",
+  "issuers": [
+    "PVS",
+    "BMP",
+    "GEX",
+    "PDR",
+    "DIG",
+    "PC1",
+    "GMD",
+    "BWE",
+    "DGW",
+    "KBC"
+  ],
+  "source_files": [
+    {
+      "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+      "sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f"
+    },
+    {
+      "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+      "sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59"
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+      "sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f"
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+      "sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73"
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+      "sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041"
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/PC1/2025/audited_annual_financial_statements/4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd.pdf",
+      "sha256": "4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd"
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/GMD/2025/audited_annual_financial_statements/fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4.pdf",
+      "sha256": "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4"
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+      "sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9"
+    },
+    {
+      "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+      "sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258"
+    },
+    {
+      "file": "acquisition-batch4-hose-20261126/documents/KBC/2025/audited_annual_financial_statements/a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d.pdf",
+      "sha256": "a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d"
+    }
+  ],
+  "records": [
+    {
+      "record_id": "PVS|FY2025|total_equity",
+      "issuer": "PVS",
+      "period": "FY2025",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+        "file_sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PVS|FY2025|net_revenue",
+      "issuer": "PVS",
+      "period": "FY2025",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+        "file_sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PVS|FY2025|npat",
+      "issuer": "PVS",
+      "period": "FY2025",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+        "file_sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PVS|FY2025|cfo",
+      "issuer": "PVS",
+      "period": "FY2025",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PVS/2025/audited_annual_financial_statements/f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f.pdf",
+        "file_sha256": "f9c385f606f89a8ffa2cd28d3b4a9f4fac881953e27fb9c862e150f35fbe878f",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BMP|H1/2025|total_equity",
+      "issuer": "BMP",
+      "period": "H1/2025",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+        "file_sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BMP|H1/2025|net_revenue",
+      "issuer": "BMP",
+      "period": "H1/2025",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+        "file_sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BMP|H1/2025|npat",
+      "issuer": "BMP",
+      "period": "H1/2025",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+        "file_sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BMP|H1/2025|cfo",
+      "issuer": "BMP",
+      "period": "H1/2025",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch4-hose-20261126/documents/BMP/2025-H1/reviewed_interim_financial_statements/99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59.pdf",
+        "file_sha256": "99a94207707ec348b7f2bce85e16ddb79620a6e95c8fb10aa84345887f143e59",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GEX|FY2025|total_equity",
+      "issuer": "GEX",
+      "period": "FY2025",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+        "file_sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GEX|FY2025|net_revenue",
+      "issuer": "GEX",
+      "period": "FY2025",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+        "file_sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GEX|FY2025|npat",
+      "issuer": "GEX",
+      "period": "FY2025",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+        "file_sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GEX|FY2025|cfo",
+      "issuer": "GEX",
+      "period": "FY2025",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/GEX/2025/audited_annual_financial_statements/d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f.pdf",
+        "file_sha256": "d1d510205cc0316c43f956d1fa0e48688657c99d2b73ec4835c0d17022d15d5f",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PDR|FY2025|total_equity",
+      "issuer": "PDR",
+      "period": "FY2025",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+        "file_sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PDR|FY2025|net_revenue",
+      "issuer": "PDR",
+      "period": "FY2025",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+        "file_sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PDR|FY2025|npat",
+      "issuer": "PDR",
+      "period": "FY2025",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+        "file_sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PDR|FY2025|cfo",
+      "issuer": "PDR",
+      "period": "FY2025",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PDR/2025/audited_annual_financial_statements/2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73.pdf",
+        "file_sha256": "2c59c4db0a77c55c42afc348a7114b163e48c7636ef2b558485a6382c7fa8a73",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DIG|FY2025|total_equity",
+      "issuer": "DIG",
+      "period": "FY2025",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+        "file_sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DIG|FY2025|net_revenue",
+      "issuer": "DIG",
+      "period": "FY2025",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+        "file_sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DIG|FY2025|npat",
+      "issuer": "DIG",
+      "period": "FY2025",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+        "file_sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DIG|FY2025|cfo",
+      "issuer": "DIG",
+      "period": "FY2025",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/DIG/2025/audited_annual_financial_statements/8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041.pdf",
+        "file_sha256": "8fee50e81be21c66e47eff51852bfa5196559b28ebbb426e2faf28ec2116b041",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PC1|FY2025|total_equity",
+      "issuer": "PC1",
+      "period": "FY2025",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PC1/2025/audited_annual_financial_statements/4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd.pdf",
+        "file_sha256": "4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PC1|FY2025|net_revenue",
+      "issuer": "PC1",
+      "period": "FY2025",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PC1/2025/audited_annual_financial_statements/4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd.pdf",
+        "file_sha256": "4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PC1|FY2025|npat",
+      "issuer": "PC1",
+      "period": "FY2025",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PC1/2025/audited_annual_financial_statements/4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd.pdf",
+        "file_sha256": "4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "PC1|FY2025|cfo",
+      "issuer": "PC1",
+      "period": "FY2025",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/PC1/2025/audited_annual_financial_statements/4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd.pdf",
+        "file_sha256": "4d5da4b257e61c869d042ce4d3594c66575e7e4ca22ac1c1198e6839ec68cbbd",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GMD|FY2025|total_equity",
+      "issuer": "GMD",
+      "period": "FY2025",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/GMD/2025/audited_annual_financial_statements/fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4.pdf",
+        "file_sha256": "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GMD|FY2025|net_revenue",
+      "issuer": "GMD",
+      "period": "FY2025",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/GMD/2025/audited_annual_financial_statements/fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4.pdf",
+        "file_sha256": "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GMD|FY2025|npat",
+      "issuer": "GMD",
+      "period": "FY2025",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/GMD/2025/audited_annual_financial_statements/fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4.pdf",
+        "file_sha256": "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "GMD|FY2025|cfo",
+      "issuer": "GMD",
+      "period": "FY2025",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/GMD/2025/audited_annual_financial_statements/fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4.pdf",
+        "file_sha256": "fcb5cb9d53b0852f5641fc731b73017e812304a88208b06ed9afb8ac73b2a6b4",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BWE|FY2025|total_equity",
+      "issuer": "BWE",
+      "period": "FY2025",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+        "file_sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BWE|FY2025|net_revenue",
+      "issuer": "BWE",
+      "period": "FY2025",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+        "file_sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BWE|FY2025|npat",
+      "issuer": "BWE",
+      "period": "FY2025",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+        "file_sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "BWE|FY2025|cfo",
+      "issuer": "BWE",
+      "period": "FY2025",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/BWE/2025/audited_annual_financial_statements/9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9.pdf",
+        "file_sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DGW|FY2025|total_equity",
+      "issuer": "DGW",
+      "period": "FY2025",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+        "file_sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DGW|FY2025|net_revenue",
+      "issuer": "DGW",
+      "period": "FY2025",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+        "file_sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DGW|FY2025|npat",
+      "issuer": "DGW",
+      "period": "FY2025",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+        "file_sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "DGW|FY2025|cfo",
+      "issuer": "DGW",
+      "period": "FY2025",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch3-20261126/documents/DGW/2025/audited_annual_financial_statements/d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258.pdf",
+        "file_sha256": "d1b22fee5a63cec4f075bd2ccea244b5f6d302ec1bf9a6f0051150772f6c1258",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "KBC|FY2025|total_equity",
+      "issuer": "KBC",
+      "period": "FY2025",
+      "field": "total_equity",
+      "v0_field": "total_equity",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch4-hose-20261126/documents/KBC/2025/audited_annual_financial_statements/a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d.pdf",
+        "file_sha256": "a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "KBC|FY2025|net_revenue",
+      "issuer": "KBC",
+      "period": "FY2025",
+      "field": "net_revenue",
+      "v0_field": "net_revenue",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch4-hose-20261126/documents/KBC/2025/audited_annual_financial_statements/a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d.pdf",
+        "file_sha256": "a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "KBC|FY2025|npat",
+      "issuer": "KBC",
+      "period": "FY2025",
+      "field": "npat",
+      "v0_field": "npat",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch4-hose-20261126/documents/KBC/2025/audited_annual_financial_statements/a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d.pdf",
+        "file_sha256": "a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    },
+    {
+      "record_id": "KBC|FY2025|cfo",
+      "issuer": "KBC",
+      "period": "FY2025",
+      "field": "cfo",
+      "v0_field": "cfo",
+      "derived_form_category": "CORPORATE",
+      "derived_form_category_basis": "DERIVED_ISSUER_CLASSIFICATION_NOT_PRINTED",
+      "source": {
+        "file": "acquisition-batch4-hose-20261126/documents/KBC/2025/audited_annual_financial_statements/a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d.pdf",
+        "file_sha256": "a8538f190dc3c843d2a86ad7f4e1aa4ec5c42bf45922b77720abab18e206e84d",
+        "document_role": "primary",
+        "page_number": null,
+        "printed_page_number": null,
+        "line_label_as_printed": null,
+        "line_code": null,
+        "column_header": null
+      },
+      "verification": {
+        "status": "PENDING_INDEPENDENT_LABEL"
+      },
+      "value_kind": "NUMERIC",
+      "value_state": null,
+      "value_as_printed": null,
+      "value_normalized": null,
+      "value_base_unit": null,
+      "unit": "VND",
+      "unit_as_printed": null,
+      "scale_factor": null,
+      "absence_reason": null,
+      "tolerance": {
+        "kind": "RELATIVE",
+        "max_relative_error": 0.001
+      }
+    }
+  ],
+  "summary": {
+    "total_records": 40,
+    "by_value_kind": {
+      "NUMERIC": 40
+    },
+    "by_value_state": {},
+    "by_verification_status": {
+      "PENDING_INDEPENDENT_LABEL": 40
+    }
+  }
+}

@@ -14,7 +14,7 @@ import pytest
 import bounded_artifact_stream as v1_stream
 import daily_session_level2_package as v1_paths
 import prospective_decision_retention as v1_json
-from field_temporal_contract import _sanitize_for_json
+from stocklookup_core.evidence.field_temporal_contract import _sanitize_for_json
 from stocklookup_core.evidence import artifact_stream, bounded_json, session_paths
 from tools import qualify_e4_infrastructure as qualifier
 

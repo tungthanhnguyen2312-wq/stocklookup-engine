@@ -64,7 +64,7 @@ from stocklookup_core.evidence.dnse_fhsc_market_composition_scaleout import (
 from stocklookup_core.evidence.dnse_fhsc_market_composition_scaleout import content_identity as market_composition_content_identity
 from stocklookup_core.evidence.dnse_fhsc_volume_basis import content_identity as volume_basis_content_identity
 from stocklookup_core.evidence.dnse_fhsc_volume_basis import parse_dnse_ohlc_volume, parse_fhsc_trading_history
-from market_phase2_foundation import DNSE_BOARD_SEMANTICS
+from stocklookup_core.evidence.market_phase2_foundation import DNSE_BOARD_SEMANTICS
 
 SCHEMA_VERSION = "1.0.0"
 CONTRACT_VERSION = "qualified_liquidity_inputs_reconciliation/v1"

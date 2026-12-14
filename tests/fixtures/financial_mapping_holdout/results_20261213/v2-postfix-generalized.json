@@ -1,0 +1,357 @@
+{
+  "engine": "generalized",
+  "benchmark_sha256": "04a5e3b3ea5fc3c67b9522aeb9102c1b45f57153cb15065987f272f4aa92290c",
+  "baseline_identity": "10bfdfb0637f1cd46c2c1636b2397113c3c22177d819fa305d4525a1d65e4b18",
+  "wrapper_sha256": "00bc3b8e9d85a4d868aa8fbcd6aef7585cde84beaaa8746ea5be3085be07890d",
+  "generalized_sha256": "f0135ca948ecddc03f934b2afa107490fb1e7e82f0ef1f870ebc38233a8592d5",
+  "docs_processed": 7,
+  "docs_with_observations": 5,
+  "docs_all_pass": 4,
+  "fields": {
+    "correct": 17,
+    "missing": 8,
+    "wrong": 0,
+    "fabricated": 0
+  },
+  "by_family_and_layout": {
+    "UNSUPPORTED_INSURANCE": {
+      "correct": 0,
+      "missing": 3,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "text": {
+      "correct": 0,
+      "missing": 3,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "UNSUPPORTED_INSURANCE/text": {
+      "correct": 0,
+      "missing": 3,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "DN": {
+      "correct": 11,
+      "missing": 1,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "scan": {
+      "correct": 17,
+      "missing": 1,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "DN/scan": {
+      "correct": 11,
+      "missing": 1,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "TCTD": {
+      "correct": 3,
+      "missing": 0,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "TCTD/scan": {
+      "correct": 3,
+      "missing": 0,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "NATIVE_TEXT_UNUSABLE_OCR_REQUIRED": {
+      "correct": 0,
+      "missing": 4,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "embedded_ocr_text": {
+      "correct": 0,
+      "missing": 4,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "NATIVE_TEXT_UNUSABLE_OCR_REQUIRED/embedded_ocr_text": {
+      "correct": 0,
+      "missing": 4,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "CTCK": {
+      "correct": 3,
+      "missing": 0,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "CTCK/scan": {
+      "correct": 3,
+      "missing": 0,
+      "wrong": 0,
+      "fabricated": 0
+    }
+  },
+  "by_entity_class": {
+    "BH": {
+      "correct": 0,
+      "missing": 3,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "DN": {
+      "correct": 11,
+      "missing": 5,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "TCTD": {
+      "correct": 3,
+      "missing": 0,
+      "wrong": 0,
+      "fabricated": 0
+    },
+    "CTCK": {
+      "correct": 3,
+      "missing": 0,
+      "wrong": 0,
+      "fabricated": 0
+    }
+  },
+  "median_seconds_per_pdf": 0.19598029999178834,
+  "p95_seconds_per_pdf": 7.824577899998985,
+  "pdf_per_hour": 2565.4610994921686,
+  "share_needing_ai_or_human": 0.42857142857142855,
+  "ai_share": null,
+  "human_share": null,
+  "documents": [
+    {
+      "file": "BVH/BVH_IR2022_VN.pdf",
+      "sha256": "9d814e9536cffd2269444454e6ef6141f3684d466260f2812e96bef6b8b5a872",
+      "family": "UNSUPPORTED_INSURANCE",
+      "layout_class": "text",
+      "seconds": 7.824577899998985,
+      "stages_seconds": {
+        "cache_check": 0.0001201999984914437,
+        "read_and_overlay": 2.0916873999958625,
+        "verify_and_observe": 5.732540200013318,
+        "compare": 0.00020730000687763095
+      },
+      "cache_pages": [],
+      "cache_sha256": null,
+      "observed": 0,
+      "counts": {
+        "correct": 0,
+        "missing": 3,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "page_status": {},
+      "verdicts": {
+        "BVH|FY2022|total_equity": "FAIL_MISSING",
+        "BVH|FY2022|npat": "FAIL_MISSING",
+        "BVH|FY2022|cfo": "FAIL_MISSING"
+      },
+      "needs_review": true
+    },
+    {
+      "file": "DGC/20230228-DGC-CBTT-BCTC-Hop-nhat-Kiem-toan-2022.pdf",
+      "sha256": "ce06fb92779ff0ab96e812f76f4134da99a0d2ce5021f8acc85afe2b27688872",
+      "family": "DN",
+      "layout_class": "scan",
+      "seconds": 0.20380509999813512,
+      "stages_seconds": {
+        "cache_check": 0.02846760000102222,
+        "read_and_overlay": 0.027439700003014877,
+        "verify_and_observe": 0.14652059999934863,
+        "compare": 6.299999949987978e-05
+      },
+      "cache_pages": [
+        8,
+        9,
+        10
+      ],
+      "cache_sha256": "865a2e9e10af0d74825767c9e491db108610ead25eda3fcef16aff7c2ead43fd",
+      "observed": 4,
+      "counts": {
+        "correct": 4,
+        "missing": 0,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "page_status": {},
+      "verdicts": {
+        "DGC|FY2022|total_equity": "PASS",
+        "DGC|FY2022|net_revenue": "PASS",
+        "DGC|FY2022|npat": "PASS",
+        "DGC|FY2022|cfo": "PASS"
+      },
+      "needs_review": false
+    },
+    {
+      "file": "DPM/BCTC Hop nhat sau KT nam 2022.pdf",
+      "sha256": "e0e45b30d7669216ad5951bd533f664a23bbb6de03a1d75a8f1adff41236791e",
+      "family": "DN",
+      "layout_class": "scan",
+      "seconds": 0.17000299999199342,
+      "stages_seconds": {
+        "cache_check": 0.02254720000200905,
+        "read_and_overlay": 0.015109600004507229,
+        "verify_and_observe": 0.13181989999429788,
+        "compare": 6.410000787582248e-05
+      },
+      "cache_pages": [
+        10,
+        11,
+        12
+      ],
+      "cache_sha256": "fece3bd38427dcd370f38b29ca97f3786b14513ad9657cb795b24b7c32925287",
+      "observed": 4,
+      "counts": {
+        "correct": 4,
+        "missing": 0,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "page_status": {},
+      "verdicts": {
+        "DPM|FY2022|total_equity": "PASS",
+        "DPM|FY2022|net_revenue": "PASS",
+        "DPM|FY2022|npat": "PASS",
+        "DPM|FY2022|cfo": "PASS"
+      },
+      "needs_review": false
+    },
+    {
+      "file": "GMD/Bao-cao-tai-chinh-hop-nhat.pdf",
+      "sha256": "c38f90abc08757bb8143bb361e2a5358d333abfeeb54f22d62a8a555b6fdb5b7",
+      "family": "DN",
+      "layout_class": "scan",
+      "seconds": 0.18181979999644682,
+      "stages_seconds": {
+        "cache_check": 0.021401200006948784,
+        "read_and_overlay": 0.030762099995627068,
+        "verify_and_observe": 0.1291079000075115,
+        "compare": 6.230000872164965e-05
+      },
+      "cache_pages": [
+        9,
+        10,
+        11
+      ],
+      "cache_sha256": "61383a6fde7a536ba8b5a997bd3336c7686feafd3d6ae2480307bae42843e4af",
+      "observed": 3,
+      "counts": {
+        "correct": 3,
+        "missing": 1,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "page_status": {},
+      "verdicts": {
+        "GMD|FY2023|total_equity": "FAIL_MISSING",
+        "GMD|FY2023|net_revenue": "PASS",
+        "GMD|FY2023|npat": "PASS",
+        "GMD|FY2023|cfo": "PASS"
+      },
+      "needs_review": true
+    },
+    {
+      "file": "MBB/09-_BCTCHopNhat_DaKT_2023.pdf",
+      "sha256": "6370061e3b7f94ea0b218223983b993f1c665dda2a555849d1ae618a92cb75ed",
+      "family": "TCTD",
+      "layout_class": "scan",
+      "seconds": 0.1228458999976283,
+      "stages_seconds": {
+        "cache_check": 0.01638970000203699,
+        "read_and_overlay": 0.021541800000704825,
+        "verify_and_observe": 0.08399489999283105,
+        "compare": 8.119999256450683e-05
+      },
+      "cache_pages": [
+        11,
+        13,
+        14
+      ],
+      "cache_sha256": "91189290b62b5e3ac3edc01c42566f031bcf20106a34b61b15a2bfa8fa64f766",
+      "observed": 3,
+      "counts": {
+        "correct": 3,
+        "missing": 0,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "page_status": {},
+      "verdicts": {
+        "MBB|FY2023|total_equity": "PASS",
+        "MBB|FY2023|npat": "PASS",
+        "MBB|FY2023|cfo": "PASS"
+      },
+      "needs_review": false
+    },
+    {
+      "file": "REE/20220308-ree-bctc-hn-kiem-toan-2021_vi_1646716153.pdf",
+      "sha256": "fc5340d7ceef68fa90bcd407572442db2bf70a7cf06e03883466bca170e26faa",
+      "family": "NATIVE_TEXT_UNUSABLE_OCR_REQUIRED",
+      "layout_class": "embedded_ocr_text",
+      "seconds": 1.1237636000005296,
+      "stages_seconds": {
+        "cache_check": 0.0003652000013971701,
+        "read_and_overlay": 0.33394890000636224,
+        "verify_and_observe": 0.7890869999973802,
+        "compare": 3.15000070258975e-05
+      },
+      "cache_pages": [],
+      "cache_sha256": null,
+      "observed": 0,
+      "counts": {
+        "correct": 0,
+        "missing": 4,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "page_status": {},
+      "verdicts": {
+        "REE|FY2021|total_equity": "FAIL_MISSING",
+        "REE|FY2021|net_revenue": "FAIL_MISSING",
+        "REE|FY2021|npat": "FAIL_MISSING",
+        "REE|FY2021|cfo": "FAIL_MISSING"
+      },
+      "needs_review": true
+    },
+    {
+      "file": "VND/20240329-VND-CBTT-Bao-cao-tai-chinh-va-Bao-cao-ty-le-ATTC-nam-2023-da-kiem-toan.pdf",
+      "sha256": "858a6bcf91736d1c9cbf7834a3da56beea25a2d7ba4cf19b697dabdcd13c164e",
+      "family": "CTCK",
+      "layout_class": "scan",
+      "seconds": 0.19598029999178834,
+      "stages_seconds": {
+        "cache_check": 0.01974399999016896,
+        "read_and_overlay": 0.0890229999931762,
+        "verify_and_observe": 0.08647249999921769,
+        "compare": 4.6999994083307683e-05
+      },
+      "cache_pages": [
+        11,
+        15,
+        16
+      ],
+      "cache_sha256": "3fd7b1b09ba555e0561d4a1358ba2c7fc728b01ec63535f11266a44e936a33f2",
+      "observed": 3,
+      "counts": {
+        "correct": 3,
+        "missing": 0,
+        "wrong": 0,
+        "fabricated": 0
+      },
+      "page_status": {},
+      "verdicts": {
+        "VND|FY2023|total_equity": "PASS",
+        "VND|FY2023|npat": "PASS",
+        "VND|FY2023|cfo": "PASS"
+      },
+      "needs_review": false
+    }
+  ]
+}

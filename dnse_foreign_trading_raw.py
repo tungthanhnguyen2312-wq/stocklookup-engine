@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import market_raw_lake as lake
-from market_data_contracts import RawObservation
+from stocklookup_core.evidence.market_data_contracts import RawObservation
 import vn_time
 
 PROVIDER = "DNSE"

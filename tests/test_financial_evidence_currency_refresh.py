@@ -33,7 +33,7 @@ from financial_evidence_currency_refresh import (
 )
 from official_financial_filing_evidence import METADATA_BLOCKED, METADATA_QUALIFIED, qualify_document_metadata
 from official_financial_period_identity import recognize_statement_period, recognize_unit_scale
-from official_financial_value_evidence import qualify_value_evidence
+from stocklookup_core.evidence.official_financial_value_evidence import qualify_value_evidence
 from official_legacy_precedence import (
     BOTH_ABSENT,
     EXACT_MATCH,

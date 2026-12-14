@@ -1,0 +1,15 @@
+{
+  "base": "a7f9e779ecce28f917f1fbe27a2731d2742e2c1f",
+  "relocations": {
+    "trusted_subset_contract.py": "stocklookup_core/evidence/trusted_subset_contract.py",
+    "market_data_contracts.py": "stocklookup_core/evidence/market_data_contracts.py",
+    "market_phase2_foundation.py": "stocklookup_core/evidence/market_phase2_foundation.py",
+    "market_feature_store.py": "stocklookup_core/tactical/market_feature_store.py",
+    "market_analysis_artifact.py": "stocklookup_core/research/market_analysis_artifact.py",
+    "generic_financial_canonicalizer.py": "stocklookup_core/financial/generic_financial_canonicalizer.py",
+    "source_faithful_numeric_glyph_normalization.py": "stocklookup_core/financial/source_faithful_numeric_glyph_normalization.py",
+    "financial_disclosure_recognizer.py": "stocklookup_core/financial/financial_disclosure_recognizer.py",
+    "market_wide_current_corporate_intelligence.py": "stocklookup_core/research/market_wide_current_corporate_intelligence.py",
+    "first_real_session_acceptance.py": "tools/replay/market_data_recovery/first_real_session_acceptance.py"
+  }
+}

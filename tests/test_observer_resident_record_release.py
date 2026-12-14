@@ -327,7 +327,7 @@ def test_post_presentation_releases_integrated_records_before_restage(tmp_path, 
 
 
 def test_workspace_metadata_readers_avoid_full_file_read_text(tmp_path, monkeypatch):
-    from canonical_dashboard_runtime_release import _load_workspace_header
+    from stocklookup_core.decision.canonical_dashboard_runtime_release import _load_workspace_header
     from canonical_post_close_pipeline import _load_workspace_metadata
 
     workspace = {
@@ -354,7 +354,7 @@ def test_workspace_metadata_readers_avoid_full_file_read_text(tmp_path, monkeypa
 
 
 def test_restage_disk_backup_restores_original_bytes_on_failure(tmp_path):
-    from canonical_dashboard_runtime_release import _restore_runtime_bytes
+    from stocklookup_core.decision.canonical_dashboard_runtime_release import _restore_runtime_bytes
 
     target = tmp_path / "investment_decision_workspace.json"
     backup = tmp_path / "backup.json"

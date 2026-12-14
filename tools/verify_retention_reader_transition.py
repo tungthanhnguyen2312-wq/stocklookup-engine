@@ -381,6 +381,70 @@ def _l8_structure_setup_prior_bytes(root: Path, relative: str, active: bytes) ->
     return prior
 
 
+LEAN_DAILY_MANIFEST = "tests/fixtures/lean_daily_phase2b_source_transition_v1.json"
+LEAN_DAILY_SOURCES = (
+    "daily_session_level2_package.py",
+    "stocklookup_core/research/thesis_evidence_production.py",
+    "tools/run_market_wide_current_liquidity_research.py",
+    "stocklookup_core/evidence/source_verifier_receipts.py",
+    "tools/verify_retention_reader_transition.py",
+)
+
+
+def _lean_daily_spec(root: Path) -> dict | None:
+    path = root / LEAN_DAILY_MANIFEST
+    if not path.is_file():
+        return None
+    spec = json.loads(path.read_bytes())
+    if (set(spec) != {"contract_version", "base_commit", "scope", "release_authority", "sources",
+                      "previous_e4_v1_digest", "active_e4_v1_digest", "previous_e4_v2_digest", "active_e4_v2_digest"}
+            or spec.get("contract_version") != "lean_daily_phase2b_source_transition/v1"
+            or spec.get("base_commit") != "b67682a9250553daee89d6269c00533e4bf748aa"
+            or spec.get("scope") != "BOUNDED_TECHNICAL_QUARANTINE_LIQUIDITY_REUSE_AND_T0_REVERIFY"
+            or spec.get("release_authority") != "NOT_GRANTED"
+            or tuple(spec.get("sources", {})) != LEAN_DAILY_SOURCES):
+        raise ValueError("LEAN_DAILY_SOURCE_TRANSITION_SCOPE_INVALID")
+    return spec
+
+
+def _lean_daily_prior_bytes(root: Path, relative: str, live: bytes) -> bytes:
+    spec = _lean_daily_spec(root)
+    if spec is None or relative not in LEAN_DAILY_SOURCES:
+        return live
+    row = spec["sources"][relative]
+    archive = "tests/fixtures/lean_daily_phase2b_v1_sources/" + relative.replace("/", "__") + ".txt"
+    if set(row) != {"archive", "prior_sha256_lf", "active_sha256_lf"} or row["archive"] != archive:
+        raise ValueError("LEAN_DAILY_SOURCE_TRANSITION_SCOPE_INVALID")
+    # Already-peeled predecessor bytes are legal inside the historical chain.
+    digest = hashlib.sha256(live).hexdigest()
+    if digest == row["prior_sha256_lf"]:
+        return live
+    if digest != row["active_sha256_lf"]:
+        return live  # Older chain links remain unchanged; current execution is checked separately.
+    prior = (root / archive).read_bytes().replace(b"\r\n", b"\n")
+    if hashlib.sha256(prior).hexdigest() != row["prior_sha256_lf"] or prior == live:
+        raise ValueError("LEAN_DAILY_SOURCE_TRANSITION_BINDING_INVALID")
+    return prior
+
+
+def _verify_lean_daily_live_sources(root: Path, spec: dict) -> None:
+    for relative in LEAN_DAILY_SOURCES:
+        live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+        if hashlib.sha256(live).hexdigest() != spec["sources"][relative]["active_sha256_lf"]:
+            raise ValueError("LEAN_DAILY_SOURCE_TRANSITION_BINDING_INVALID")
+        _lean_daily_prior_bytes(root, relative, live)
+
+
+def _lean_daily_predecessor_digest(root: Path, version: str) -> str:
+    digest = hashlib.sha256(b"e4_infrastructure_source/v2\0" if version == "v2" else b"")
+    sources = list(e4.V1_SOURCES) + ([(p, p) for p in e4.V2_SOURCES] if version == "v2" else [])
+    for label, relative in sources:
+        live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+        prior = _lean_daily_prior_bytes(root, relative, live)
+        digest.update(label.encode() + b"\0" + hashlib.sha256(prior).digest())
+    return digest.hexdigest()
+
+
 def _standard_successor_live_bytes(root: Path, relative: str, live: bytes) -> bytes:
     """Live bytes before the exact L8 offline transition.
 
@@ -392,6 +456,7 @@ def _standard_successor_live_bytes(root: Path, relative: str, live: bytes) -> by
 
 
 def _phase0c_feedback_publication_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = _lean_daily_prior_bytes(root, relative, active)
     active = _l8_structure_setup_prior_bytes(root, relative, active)
     if relative not in PHASE0C_FEEDBACK_PUBLICATION_SOURCES:
         return active
@@ -2130,6 +2195,7 @@ def _thesis_root_spec(root: Path) -> dict | None:
 
 
 def _thesis_root_prior_bytes(root: Path, active: bytes) -> bytes:
+    active = _lean_daily_prior_bytes(root, THESIS_SOURCE, active)
     spec = _thesis_root_spec(root)
     if spec is None:
         return active
@@ -3136,7 +3202,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if structure_setup is not None:
         prior_sources = {}
         for relative in L8_STRUCTURE_SETUP_SOURCES:
-            live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+            live = _lean_daily_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
             row = structure_setup["sources"][relative]
             prior = _l8_structure_setup_prior_bytes(root, relative, live)
             if (hashlib.sha256(live).hexdigest() != row["active_sha256_lf"]
@@ -3147,11 +3213,11 @@ def active_thesis_evidence_identity(root: Path) -> dict:
         for label, relative in list(e4.V1_SOURCES) + [(p, p) for p in e4.V2_SOURCES]:
             payload = prior_sources.get(relative)
             if payload is None:
-                payload = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+                payload = _lean_daily_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
             predecessor.update(label.encode() + b"\0" + hashlib.sha256(payload).digest())
         if (structure_setup["previous_e4_v2_digest"] != expected_execution
                 or predecessor.hexdigest() != expected_execution
-                or e4.source_identity(root, version="v1")["code_digest"] != structure_setup["unchanged_e4_v1_digest"]):
+                or _lean_daily_predecessor_digest(root, "v1") != structure_setup["unchanged_e4_v1_digest"]):
             raise ValueError("L8_STRUCTURE_SETUP_SOURCE_PREDECESSOR_DIGEST_MISMATCH")
         previous = {**execution, "code_digest": expected_execution, "input_digest": "same-input"}
         current = {**execution, "input_digest": "same-input"}
@@ -3159,6 +3225,15 @@ def active_thesis_evidence_identity(root: Path) -> dict:
                 or e4.candidate_reuse_eligible(current, previous, input_digest="same-input")):
             raise ValueError("L8_STRUCTURE_SETUP_CROSS_VERSION_RECEIPT_ADOPTED")
         expected_execution = structure_setup["active_e4_v2_digest"]
+    lean_daily = _lean_daily_spec(root)
+    if lean_daily is not None:
+        _verify_lean_daily_live_sources(root, lean_daily)
+        if (lean_daily["previous_e4_v2_digest"] != expected_execution
+                or _lean_daily_predecessor_digest(root, "v2") != expected_execution
+                or _lean_daily_predecessor_digest(root, "v1") != lean_daily["previous_e4_v1_digest"]
+                or e4.source_identity(root, version="v1")["code_digest"] != lean_daily["active_e4_v1_digest"]):
+            raise ValueError("LEAN_DAILY_SOURCE_PREDECESSOR_DIGEST_MISMATCH")
+        expected_execution = lean_daily["active_e4_v2_digest"]
     if execution["code_digest"] != expected_execution or execution["code_digest"] == historical["code_digest"]:
         raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
     if spec["rejected_mixed_digest"] in {execution["code_digest"], historical["code_digest"]}:

@@ -330,7 +330,7 @@ def test_replayed_handoff_core_and_previous_bundle_are_status_only(tmp_path):
     (".md", b'Vietstock CK: retained value 987654321'),
 ])
 def test_dashboard_egress_is_status_only_and_preserves_source(tmp_path, suffix, raw):
-    import dashboard_release_publisher as publisher
+    import stocklookup_core.decision.dashboard_release_publisher as publisher
     source, target = tmp_path / ("retained" + suffix), tmp_path / ("presentation" + suffix)
     source.write_bytes(raw)
     publisher._atomic_copy(source, target)

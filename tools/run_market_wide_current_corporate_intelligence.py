@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from market_wide_current_corporate_intelligence import build, content_identity
+from stocklookup_core.research.market_wide_current_corporate_intelligence import build, content_identity
 
 
 def main() -> None:

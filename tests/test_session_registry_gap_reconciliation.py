@@ -8,7 +8,7 @@ import pytest
 
 import canonical_post_close_pipeline as cpc
 from daily_research_session_operations import load_registry
-import session_registry_gap_reconciliation as recon
+from tools.replay.market_data_recovery import session_registry_gap_reconciliation as recon
 
 ROOT = Path(__file__).resolve().parents[1]
 

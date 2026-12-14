@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
-from official_financial_value_evidence import qualify_value_evidence
+from stocklookup_core.evidence.official_financial_value_evidence import qualify_value_evidence
 
 ROOT = Path(__file__).resolve().parents[3]
 VERSION = "1.0.0"

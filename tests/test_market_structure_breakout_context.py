@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import market_wide_current_descriptive_research as descriptive_module
 import technical_structure_context as structure
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 
 SESSION = "2026-08-28"
 

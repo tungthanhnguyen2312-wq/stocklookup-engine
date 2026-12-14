@@ -1,5 +1,11 @@
 # Stock Lookup — Active State
 
+Lean Daily Phase 2B is implemented in DEV: bounded Technical V2 quarantine,
+foreground liquidity batch reuse and existing T0 verifier candidate integration.
+Component parity and kernel Job measurements are [recorded here](internal/LEAN_DAILY_PHASE2B_20261212.md).
+No whole-Daily qualification, merge or Production release is claimed; Antigravity
+remains Integration Owner. [Compatibility contract](lean_daily_phase2b_contract.md).
+
 Wave 1+2 (2026-12-11): Phase 1-A.2a calendar reuse, L9 price freshness, L6 communication truthfulness, L7 parent-equity P/B + earnings-quality gate, L8 base setup watch + E4 V2 transition, W2-RAM bounded reader, W2-SHARES VSDC conflict guard (`LIVE_ACCEPTED` pending next Owner Daily).
 
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one

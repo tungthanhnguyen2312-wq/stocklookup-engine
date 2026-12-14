@@ -794,17 +794,23 @@ _DAILY_BRIEF_FILENAME = "daily_integrated_decision_brief_artifact.json"
 _FULL_UNIVERSE_FILENAME = "ai_research_full_universe.ndjson"
 
 
+def _local_evidence_refusal(error: OwnerDailyError) -> OwnerDailyError:
+    """Mark a handoff refusal caused by the session's own retained evidence (not by transport)."""
+    error.local_evidence_refusal = True
+    return error
+
+
 def _handoff_brief_error(reason: str) -> OwnerDailyError:
-    return OwnerDailyError("AI handoff build", reason,
+    return _local_evidence_refusal(OwnerDailyError("AI handoff build", reason,
                            "The retained Daily Integrated Decision Brief this operation declares is missing or "
-                           "invalid; AI handoff was refused before publication. It is never recreated here.")
+                           "invalid; AI handoff was refused before publication. It is never recreated here."))
 
 
 def _handoff_delivery_error(reason: str) -> OwnerDailyError:
-    return OwnerDailyError("AI handoff build", reason,
+    return _local_evidence_refusal(OwnerDailyError("AI handoff build", reason,
                            "The retained AI delivery does not carry the exact Integrated Decision surface its "
                            "Brief index declares; AI handoff was refused before publication. It is never "
-                           "repaired here.")
+                           "repaired here."))
 
 
 _DAILY_PRODUCT_FILENAME = "current_daily_decision_research_product_artifact.json"
@@ -1278,10 +1284,9 @@ def verify_retained_daily_brief_for_handoff(source: Path, session: str, *, root:
     return {"status": "DECLARED_BRIEF_VERIFIED", "m1": False, "brief_path": path, "brief_identity": declared[0]}
 
 
-def publish_ai_handoff(root: Path, handoff_repo: Path, completion: Mapping[str, Any]) -> dict[str, Any]:
-    from stocklookup_core.research.ai_handoff_publication import HandoffPublicationError, publish, required_files, verify_remote_publication
-    from stocklookup_core.decision.post_handoff_presentation_attestation import read_attestation
-    preflight_repository(handoff_repo, expected_name="stocklookup-ai-handoffs", expected_remote_fragment="stocklookup-ai-handoffs")
+def _validate_handoff_evidence(root: Path, completion: Mapping[str, Any]) -> dict[str, Any]:
+    """Validate retained inputs without touching the handoff checkout."""
+    from stocklookup_core.research.ai_handoff_publication import HandoffPublicationError, required_files
     source = Path(completion["source"])
     # The sealed operation manifest decides whether the conditional opportunity queue is part of
     # this handoff (see ai_handoff_publication.opportunity_queue_requirement); the core files
@@ -1289,19 +1294,29 @@ def publish_ai_handoff(root: Path, handoff_repo: Path, completion: Mapping[str, 
     try:
         needed = required_files(source)
     except HandoffPublicationError as exc:
-        raise OwnerDailyError("AI handoff build", f"AI_HANDOFF_OPERATION_MANIFEST_INVALID:{exc}") from None
+        raise _local_evidence_refusal(OwnerDailyError("AI handoff build", f"AI_HANDOFF_OPERATION_MANIFEST_INVALID:{exc}")) from None
     missing = [name for name in needed if not (source / name).is_file()]
     if missing:
-        raise OwnerDailyError("AI handoff build", "AI_HANDOFF_REQUIRED_FILE_MISSING:" + ",".join(missing))
-    previous = None
+        raise _local_evidence_refusal(OwnerDailyError("AI handoff build", "AI_HANDOFF_REQUIRED_FILE_MISSING:" + ",".join(missing)))
     session = str(completion["session"])
     # A declared (and, for M1, index-bearing) Brief is required and verified before publication;
     # only a genuine pre-M1 operation that never declared one publishes without it.
     # The completed Daily's own operation identity anchors the sealed manifest the guard trusts.
     if not completion.get("operation_id"):
         raise _handoff_brief_error("COMPLETED_DAILY_OPERATION_IDENTITY_MISSING")
-    brief_check = verify_retained_daily_brief_for_handoff(
+    return verify_retained_daily_brief_for_handoff(
         source, session, root=root, expected_operation_identity=completion["operation_id"])
+
+
+def publish_ai_handoff(root: Path, handoff_repo: Path, completion: Mapping[str, Any], *,
+                       brief_check: Mapping[str, Any] | None = None) -> dict[str, Any]:
+    from stocklookup_core.research.ai_handoff_publication import publish, verify_remote_publication
+    from stocklookup_core.decision.post_handoff_presentation_attestation import read_attestation
+    if brief_check is None:
+        brief_check = _validate_handoff_evidence(root, completion)
+    preflight_repository(handoff_repo, expected_name="stocklookup-ai-handoffs", expected_remote_fragment="stocklookup-ai-handoffs")
+    source = Path(completion["source"])
+    session = str(completion["session"])
     daily_brief = brief_check["brief_path"]
     # Additive only -- see CANONICAL_DAILY_OWNER_PUBLICATION_RESUME_AND_PRESENTATION_JOIN_V1
     # section 3. The dedicated attestation artifact (never the sealed Producer operation
@@ -1311,7 +1326,7 @@ def publish_ai_handoff(root: Path, handoff_repo: Path, completion: Mapping[str, 
     published = publish(handoff_repo, source, session,
                         producer_checkpoint=_git(root, "rev-parse", "HEAD"), push=True,
                         daily_integrated_decision_brief=daily_brief,
-                        previous=previous,
+                        previous=None,
                         post_handoff_presentation=presentation_attestation)
     return {"publication": published, "remote": verify_remote_publication(handoff_repo, published),
             "daily_brief_check": {key: (str(value) if isinstance(value, Path) else value)
@@ -1475,14 +1490,12 @@ def _auto_resumable_session(root: Path, runtime_root: Path, *, intended_session:
 POST_HANDOFF_FINALIZATION_COMPONENT = "Post-handoff finalization"
 
 
-def _finalization_event(telemetry: Any, status: str, label: str, *, phase_index: int = 6, **extra: Any) -> None:
-    """DAILY_FINALIZATION_VISIBILITY_20261207: after [5/5] reads XONG the parent still refreshes
-    the private surface and compacts sealed sessions (measured 2026-12-07: ~9.5 min) before the
-    terminal banner. Without an event the console looked finished while the writer was live.
-    Events ride the workflow's last owner phase (6 for CORE + AI, 9 for full publish) as a subtask."""
+def _finalization_event(telemetry: Any, status: str, label: str, *, phase_index: int = 6,
+                        subtask: str = "finalization", **extra: Any) -> None:
+    """Show local finalization before publication and remaining work before the terminal banner."""
     if telemetry is None:
         return
-    telemetry.emit(phase_index=phase_index, component=POST_HANDOFF_FINALIZATION_COMPONENT, subtask="finalization",
+    telemetry.emit(phase_index=phase_index, component=POST_HANDOFF_FINALIZATION_COMPONENT, subtask=subtask,
                    progress_kind="OTHER", status=status, extra={"task_label": label, **extra})
 
 
@@ -1523,10 +1536,7 @@ def _refresh_private_owner_surface(
     web_dir: Path,
     completion: Mapping[str, Any],
 ) -> dict[str, Any]:
-    """PHASE1B_PRIVATE_DASHBOARD_20261205: post-handoff, fail-soft refresh of the local/private
-    Dashboard surface for the exact completed session. Runs in the parent process after the
-    Daily child has exited and the AI handoff is remotely verified; never fails or blocks Daily,
-    never mutates AI Handoff bytes, and never pushes or publishes to GitHub Pages."""
+    """Fail-soft LOCAL refresh after Producer validation, independent of AI publication."""
     if os.environ.get("STOCKLOOKUP_PRIVATE_OWNER_SURFACE", "1") == "0":
         return {"status": _NOT_REQUESTED, "session": session, "publication_surface": "LOCAL", "reason_code": "DISABLED"}
     try:
@@ -1579,6 +1589,38 @@ def _private_owner_surface_summary(result: Mapping[str, Any]) -> dict[str, Any]:
         )
         if key in result
     }
+
+
+
+# PRIVATE_DASHBOARD_INDEPENDENCE_20261212: LOCAL readiness is reported separately from remote
+# delivery. It never changes what PASS/FAILED/PARTIAL mean; it only states, per part, whether the
+# Owner can read the exact session locally and what happened to the remote AI handoff.
+def _local_readiness(session: str, private_owner_surface: Mapping[str, Any] | None, *,
+                     remote_handoff: str, remote_reason: str | None = None) -> dict[str, Any]:
+    surface = private_owner_surface or {}
+    ready = surface.get("status") == "READY" and surface.get("session") == session
+    return {
+        "session": session,
+        "producer_local": "LOCAL_COMPLETE",
+        "presentation_bound": "VERIFIED",
+        "private_owner_surface": str(surface.get("status") or "NOT_ATTEMPTED"),
+        "owner_can_read_session_locally": bool(ready),
+        "remote_ai_handoff": remote_handoff,
+        **({"remote_ai_handoff_reason": remote_reason} if remote_reason else {}),
+        "ai_required_for_local_surface": False,
+    }
+
+
+def _attach_handoff_failure(session: str, failure: Exception, summary: Mapping[str, Any]) -> None:
+    reason = getattr(failure, "reason", None) or f"{type(failure).__name__}:{failure}"
+    if getattr(failure, "local_evidence_refusal", False):
+        failure.private_owner_surface = {"status": "NOT_ATTEMPTED", "session": session, "publication_surface": "LOCAL",
+                                         "reason_code": "LOCAL_EVIDENCE_REFUSED_BY_HANDOFF_GATE"}
+        failure.local_readiness = _local_readiness(session, failure.private_owner_surface,
+                                                   remote_handoff="REFUSED_LOCAL_EVIDENCE", remote_reason=str(reason))
+        return
+    failure.private_owner_surface = summary
+    failure.local_readiness = _local_readiness(session, summary, remote_handoff="FAILED", remote_reason=str(reason))
 
 
 def _t0_snapshot_attestation(root: Path, completion: Mapping[str, Any]) -> dict[str, Any]:
@@ -1970,6 +2012,28 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
                 "financial_registry_inputs": financial_registry_inputs}
         _journal_advance_strict(root, run_id, journal.PRESENTATION_BOUND, detail={"presentation_state": presentation_state})
 
+        # Check sealed inputs once, before even probing the remote pointer.
+        try:
+            brief_check = _validate_handoff_evidence(root, completion)
+        except Exception as failure:
+            _attach_handoff_failure(session, failure, {"status": "NOT_ATTEMPTED", "session": session,
+                                                       "publication_surface": "LOCAL"})
+            raise
+
+        def refresh_surface(phase: int) -> dict[str, Any]:
+            # Before the remote handoff this is local work inside phase 4, not post-handoff finalization.
+            subtask = "private_surface" if phase < 6 else "finalization"
+            _finalization_event(telemetry, "BEGIN", "Làm mới màn hình riêng tư — vui lòng chưa đóng cửa sổ",
+                                phase_index=phase, subtask=subtask)
+            surface = _refresh_private_owner_surface(
+                root, runtime_root, session, web_dir=dashboard_web_dir, completion=completion,
+            )
+            _finalization_event(telemetry, "END", "Làm mới màn hình riêng tư: " + str(surface.get("status")),
+                                phase_index=phase, subtask=subtask)
+            return _private_owner_surface_summary(surface)
+
+        private_owner_surface = refresh_surface(4)
+
         # WORKSPACE_DIAGNOSTIC_TRANSPARENCY_AND_DAILY_DASHBOARD_BINDING_V1: publish the exact
         # resolved Daily session to the Dashboard via the existing governed release path before
         # AI handoff / Action Center -- a successful Daily must never leave the owner-facing
@@ -2020,10 +2084,14 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
         # network round trip entirely once independently proven.
         if telemetry is not None:
             telemetry.emit(phase_index=6, progress_kind="PUBLICATION", status="BEGIN")
-        verified_handoff = _verify_ai_handoff_published(handoff_repo, session)
-        handoff = ({"publication": {"status": "ALREADY_PUBLISHED_VERIFIED"}, "remote": verified_handoff}
-                  if verified_handoff is not None else publish_ai_handoff(root, handoff_repo, completion))
-        _require_remote_handoff_attestation(handoff, session, exact=not full_publish)
+        try:
+            verified_handoff = _verify_ai_handoff_published(handoff_repo, session)
+            handoff = ({"publication": {"status": "ALREADY_PUBLISHED_VERIFIED"}, "remote": verified_handoff}
+                      if verified_handoff is not None else publish_ai_handoff(root, handoff_repo, completion, brief_check=brief_check))
+            _require_remote_handoff_attestation(handoff, session, exact=not full_publish)
+        except Exception as handoff_failure:
+            _attach_handoff_failure(session, handoff_failure, private_owner_surface)
+            raise
         _journal_advance_strict(root, run_id, journal.AI_HANDOFF_PUBLISHED,
                          detail={"remote_sha": (handoff.get("remote") or {}).get("remote_sha")})
         if telemetry is not None and not full_publish:
@@ -2054,7 +2122,11 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
         financial_registry_child_attestations = registry_child_attestations(root, run_id, financial_registry_inputs)
         dashboard_failed = dashboard["status"] not in {"READY", "SKIPPED", _NOT_REQUESTED}
         if action_center["status"] == "PARTIAL" or dashboard_failed:
+            partial_surface = refresh_surface(8) if full_publish else private_owner_surface
+            readiness = _local_readiness(session, partial_surface, remote_handoff="PUBLISHED_REMOTE_VERIFIED")
             _journal_advance(root, run_id, journal.BLOCKED, detail={
+                "private_owner_surface": partial_surface,
+                "local_readiness": readiness,
                 "dashboard_failed": dashboard_failed, "action_center_status": action_center["status"],
                 "financial_registry_child_attestations": financial_registry_child_attestations,
                 "financial_registry_inputs": financial_registry_inputs,
@@ -2062,6 +2134,8 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
             return {"status": "PARTIAL", "session": completion["session"], "daily_status": daily_status,
                     "producer_preflight": producer, "dashboard_preflight": dashboard_preflight, "consumer_preflight": consumer_preflight, "producer_state": producer_state,
                     "dashboard": dashboard, "ai_handoff": handoff, "action_center": action_center,
+                    "private_owner_surface": partial_surface,
+                    "local_readiness": readiness,
                     "workflow_mode": workflow_mode, "journal_run_id": run_id,
                     "financial_registry_child_attestations": financial_registry_child_attestations,
                 "financial_registry_inputs": financial_registry_inputs}
@@ -2071,14 +2145,10 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
             action_center["view_open"] = open_action_center_view(str(action_center["view_path"]))
             if telemetry is not None:
                 telemetry.emit(phase_index=9, progress_kind="PIPELINE", status="END")
+            # Only full publication can add Action Center output after the first refresh.
+            private_owner_surface = refresh_surface(9)
         final_phase = 9 if full_publish else 6
-        _finalization_event(telemetry, "BEGIN", "Làm mới màn hình riêng tư — vui lòng chưa đóng cửa sổ",
-                            phase_index=final_phase)
-        private_owner_surface = _refresh_private_owner_surface(
-            root, runtime_root, session, web_dir=dashboard_web_dir, completion=completion,
-        )
-        _finalization_event(telemetry, "END", "Làm mới màn hình riêng tư: " + str(private_owner_surface.get("status")),
-                            phase_index=final_phase)
+        readiness = _local_readiness(session, private_owner_surface, remote_handoff="PUBLISHED_REMOTE_VERIFIED")
         retained_compaction = _compact_sealed_retained_sessions(session, telemetry, final_phase)
         completion_scope = _workflow_completion(dashboard, action_center)
         # OWNER_COMPLETE_ATTESTATION: the durable, single terminal record of every identity a
@@ -2129,13 +2199,15 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
             "ai_handoff": {"session": session, "remote_sha": (handoff.get("remote") or {}).get("remote_sha"),
                            "handoff_build_id": (handoff.get("remote") or {}).get("handoff_build_id")},
             "action_center": {"session": session, "status": action_center.get("status"), "identity": action_center.get("identity")},
-            "private_owner_surface": _private_owner_surface_summary(private_owner_surface),
+            "private_owner_surface": private_owner_surface,
+            "local_readiness": readiness,
             "retained_session_compaction": _compaction_summary(retained_compaction),
         })
         return {"status": "PASS", "session": completion["session"], "daily_status": daily_status,
                 "producer_preflight": producer, "dashboard_preflight": dashboard_preflight, "consumer_preflight": consumer_preflight, "producer_state": producer_state,
                 "dashboard": dashboard, "ai_handoff": handoff, "action_center": action_center,
-                "private_owner_surface": _private_owner_surface_summary(private_owner_surface),
+                "private_owner_surface": private_owner_surface,
+                "local_readiness": readiness,
                 "retained_session_compaction": _compaction_summary(retained_compaction),
                 "workflow_mode": workflow_mode, "completion": completion_scope,
                 "journal_run_id": run_id, "financial_registry_child_attestations": financial_registry_child_attestations,
@@ -2158,6 +2230,9 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
         detail: dict[str, Any] = {"reason": f"{type(exc).__name__}:{exc}",
                                   "financial_registry_child_attestations": financial_registry_child_attestations,
                 "financial_registry_inputs": financial_registry_inputs}
+        if getattr(exc, "local_readiness", None) is not None:
+            detail["local_readiness"] = exc.local_readiness
+            detail["private_owner_surface"] = getattr(exc, "private_owner_surface", None)
         if isinstance(dashboard, Mapping) and dashboard.get("status") not in (None, "READY", "SKIPPED", _NOT_REQUESTED):
             detail["dashboard_status"] = dashboard.get("status")
             if dashboard.get("reason"):
@@ -2385,6 +2460,9 @@ def main(argv: list[str] | None = None) -> int:
         failure_registry_child_attestations = getattr(exc, "financial_registry_child_attestations", failure_registry_child_attestations)
         code = 1
         result = {"status": "FAILED", "failed_step": exc.step, "reason": exc.reason, "hint": exc.hint}
+        if getattr(exc, "local_readiness", None) is not None:
+            result["local_readiness"] = exc.local_readiness
+            result["private_owner_surface"] = getattr(exc, "private_owner_surface", None)
         if exc.capacity_diagnostics is not None:
             result["capacity_diagnostics"] = exc.capacity_diagnostics
         phase = next((i for i, name in PHASES.items() if name == exc.step), 1)
@@ -2416,6 +2494,9 @@ def main(argv: list[str] | None = None) -> int:
                   "hint": "An unexpected error interrupted Daily outside any known gate. Read the "
                           "log for the traceback; already-completed work upstream of the "
                           "interrupted step is reused, not redone, on rerun."}
+        if getattr(exc, "local_readiness", None) is not None:
+            result["local_readiness"] = exc.local_readiness
+            result["private_owner_surface"] = getattr(exc, "private_owner_surface", None)
         telemetry.emit(phase_index=telemetry.active_phase, status="FAILED", reason=result["reason"])
         result["resume_completed_session"] = bool(_auto_resumable_session(ROOT, args.runtime_root, intended_session=telemetry.session))
     # This owner result is external operational metadata.  It is deliberately never supplied to

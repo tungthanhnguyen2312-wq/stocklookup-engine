@@ -12,7 +12,7 @@ from entity_classification_contract import (
     load_seed_profiles,
     resolve_layered_entity_classification,
 )
-from generic_financial_canonicalizer import (
+from stocklookup_core.financial.generic_financial_canonicalizer import (
     LegacyModuleRole,
     classify_legacy_materializers,
 )
@@ -26,7 +26,7 @@ from stocklookup_core.financial.sector_financial_taxonomy import (
     load_promoted_sector_extractions,
     reconcile_and_resolve_authoritative_sector_facts,
 )
-from financial_disclosure_recognizer import (
+from stocklookup_core.financial.financial_disclosure_recognizer import (
     extract_sector_facts_from_sidecar,
 )
 
@@ -264,7 +264,7 @@ class TestSectorExtractionPromotion(unittest.TestCase):
         """Proof Criterion 6: No ticker/SHA/host-specific production extraction branches exist."""
         prod_files = [
             self.root / "stocklookup_core/financial/sector_financial_taxonomy.py",
-            self.root / "financial_disclosure_recognizer.py",
+            self.root / "stocklookup_core/financial/financial_disclosure_recognizer.py",
         ]
         forbidden_symbols = ["VCB", "SSI", "ABI", "EVF", "BVH"]
         for p_file in prod_files:

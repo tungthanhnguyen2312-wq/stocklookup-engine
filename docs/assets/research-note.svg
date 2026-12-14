@@ -1,0 +1,38 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 348" role="img" aria-labelledby="title detail">
+  <title id="title">Illustrative layout — synthetic data</title>
+  <desc id="detail">Ví dụ giả lập qua hai năm tài chính. Lợi nhuận tăng 25% nhưng tỷ lệ dòng tiền kinh doanh trên lợi nhuận giảm từ 0,90 xuống 0,60.</desc>
+  <rect width="1000" height="348" fill="#faf6eb"/>
+  <path fill="#292943" d="M0 0h1000v65H0z"/>
+  <path fill="#ed7953" d="M30 20h16v-7h14v24H46v8H30z"/>
+  <g font-family="Segoe UI,Arial,sans-serif" fill="#292943" font-size="20">
+    <g fill="#fff9ec">
+      <text x="79" y="41" font-weight="700" letter-spacing="2">STOCK LOOKUP</text>
+      <text x="968" y="41" text-anchor="end">Illustrative layout — synthetic data</text>
+    </g>
+    <path stroke="#c9c3b9" d="M30 137H570M30 192H570M30 247H570M602 93V312"/>
+    <g font-size="17" fill="#605e70" font-weight="600">
+      <text x="30" y="116" letter-spacing="2">TÀI CHÍNH  /  TỶ ĐỒNG</text>
+      <text x="445" y="116" text-anchor="end">FY 01</text>
+      <text x="557" y="116" text-anchor="end">FY 02</text>
+      <text x="640" y="116" letter-spacing="2">DÒNG TIỀN / LỢI NHUẬN</text>
+    </g>
+    <text x="30" y="173">Lợi nhuận sau thuế</text>
+    <text x="30" y="228">Dòng tiền kinh doanh</text>
+    <g text-anchor="end" font-weight="600">
+      <text x="445" y="173">80</text><text x="557" y="173">100</text>
+      <text x="445" y="228">72</text><text x="557" y="228">60</text>
+    </g>
+    <path fill="#db5936" d="M30 273h5v34h-5z"/>
+    <text x="50" y="297" font-weight="600">Cần xem lại khoản phải thu và tồn kho</text>
+    <g font-size="17">
+      <text x="640" y="165">FY 01</text><text x="640" y="233">FY 02</text>
+    </g>
+    <path fill="#e9e3d8" d="M640 177h320v14H640zM640 245h320v14H640z"/>
+    <path fill="#535383" d="M640 177h288v14H640z"/>
+    <path fill="#db5936" d="M640 245h192v14H640z"/>
+    <g text-anchor="end" font-size="24" font-weight="700">
+      <text x="960" y="165">0,90</text><text x="960" y="233">0,60</text>
+    </g>
+    <text x="640" y="297" font-size="17" fill="#605e70">Cùng kỳ · cùng phạm vi báo cáo</text>
+  </g>
+</svg>

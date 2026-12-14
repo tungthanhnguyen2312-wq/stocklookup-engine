@@ -118,7 +118,7 @@ class BoardSemanticRegressionTests(unittest.TestCase):
 
     def test_board_semantics_not_silently_reopened_without_new_evidence(self) -> None:
         # market_phase2_foundation.DNSE_BOARD_SEMANTICS is DOCUMENTED, not re-derived here.
-        import market_phase2_foundation
+        import stocklookup_core.evidence.market_phase2_foundation as market_phase2_foundation
         self.assertEqual(basis_authority.board_semantics_snapshot(), dict(market_phase2_foundation.DNSE_BOARD_SEMANTICS))
 
 

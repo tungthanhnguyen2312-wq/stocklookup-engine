@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-import canonical_dashboard_runtime_release as runtime_release
-import release_session_contract
+import stocklookup_core.decision.canonical_dashboard_runtime_release as runtime_release
+import stocklookup_core.evidence.release_session_contract as release_session_contract
 
 
 ROOT = runtime_release.Path(__file__).resolve().parents[1]

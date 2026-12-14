@@ -57,6 +57,13 @@ def _no_resume_verification_by_default(monkeypatch):
     # re-read of the raw attestation file, which still reflects whatever `_write_presentation_
     # attestation` actually wrote (or its absence) for tests that call it.
     monkeypatch.setattr(workflow, "_presentation_bound_state", lambda *a, **k: "LEGITIMATE_UNAVAILABLE")
+    # PRIVATE_DASHBOARD_INDEPENDENCE_20261212: the handoff's local-evidence validation now runs
+    # before the LOCAL surface refresh and before any remote probe. Its own semantics are covered by
+    # test_pre_daily_consumer_and_m1_brief_guards (real publish_ai_handoff) and the independence
+    # matrix; default it to a verified result here so these tests keep exercising the workflow.
+    monkeypatch.setattr(workflow, "_validate_handoff_evidence",
+                        lambda *a, **k: {"status": "DECLARED_BRIEF_VERIFIED", "m1": False, "brief_path": None,
+                                         "brief_identity": None})
 
 
 def _write_completion(root: Path, *, state="LOCAL_COMPLETE", producer="COMPLETED", runtime="READY", trusted="READY",

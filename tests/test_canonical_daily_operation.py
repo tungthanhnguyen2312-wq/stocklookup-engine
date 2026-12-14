@@ -13,7 +13,7 @@ from _test_tiers import retained_evidence_root
 
 import canonical_daily_operation as cdo
 import completed_market_session_gate as gate
-from canonical_dashboard_runtime_release import CanonicalRuntimeReleaseError
+from stocklookup_core.decision.canonical_dashboard_runtime_release import CanonicalRuntimeReleaseError
 from canonical_trusted_subset_release import CanonicalTrustedSubsetError
 from daily_producer_pipeline import DailyProducerError
 from governed_publication_completion import PublicationCompletionError
@@ -1308,7 +1308,7 @@ def test_retained_pre_workspace_session_fails_closed_before_publication(tmp_path
         FakeGh, FakeGit, PUBLIC_LINE, CI_ID, PAGES_ID, CANONICAL_ORIGIN,
     )
     import governed_publication_completion as gpc
-    import canonical_dashboard_runtime_release as runtime_release
+    import stocklookup_core.decision.canonical_dashboard_runtime_release as runtime_release
     import canonical_trusted_subset_release as trusted
 
     scaleout = retained_evidence_root() / _PRE_WORKSPACE_SCALEOUT_ARTIFACT
@@ -1519,7 +1519,7 @@ def test_synthetic_retained_mva_snapshot_skips_working_dates_probe(tmp_path: Pat
 
 @pytest.mark.parametrize("reused,soft_unavailable", [(False, False), (True, False), (True, True)])
 def test_phase2_checkpoints_follow_real_graph_with_identity_and_call_parity(tmp_path, monkeypatch, reused, soft_unavailable):
-    from owner_daily_progress import CANONICAL_CHECKPOINTS, PIPELINE_CHECKPOINT_PROGRESS
+    from stocklookup_core.acquisition.owner_daily_progress import CANONICAL_CHECKPOINTS, PIPELINE_CHECKPOINT_PROGRESS
     acquired = _acquired(tmp_path, reused=reused)
     events = []
     options = dict(acquire_fn=lambda *a, **k: acquired)

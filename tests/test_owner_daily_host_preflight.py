@@ -318,7 +318,10 @@ def _standard_added_paths(receipt):
 
 def _paths_before_research(root):
     receipt = json.loads((root / 'config/owner_daily_capacity_qualification.json').read_bytes())
-    return (set(preflight.capacity_source_paths(root))
+    from _capacity_receipt_chain import STANDARD_SUCCESSORS
+    restored = {path for name in STANDARD_SUCCESSORS
+                for path in receipt.get(name, {}).get("removed_source_positions", {})}
+    return ((set(preflight.capacity_source_paths(root)) | restored)
             - set(receipt.get('external_research_integration_corrective',{}).get('added_source_paths',[]))
             - set(receipt.get('phase0_storage_survival_corrective',{}).get('added_source_paths',[]))
             - set(receipt.get('phase0b_sparse_iid_corrective',{}).get('added_source_paths',[]))

@@ -330,7 +330,7 @@ def test_downstream_current_corporate_event_context_consumes_the_freshly_materia
     pipeline._corporate_event_context() calls in production (fixed last milestone) -- must accept
     this module's freshly materialized official_event_context artifact directly, with zero shape
     changes required on either side."""
-    import current_corporate_event_context as event_context_module
+    import stocklookup_core.research.current_corporate_event_context as event_context_module
 
     official_universe_path = (
         ROOT / "operations-review" / "current-official-market-universe-integration-v1-20260824"
@@ -382,13 +382,13 @@ def test_verified_reuse_rejects_manifest_source_mismatch(tmp_path, monkeypatch, 
 
 
 def _materialization_fixture(tmp_path, monkeypatch):
-    import current_official_event_context as context_module
+    # Patch the historical name resolved by the root caller.
     _acquire(tmp_path, monkeypatch, session="2026-09-05")
     universe = tmp_path / "universe.json"
     universe.write_text("{}", encoding="utf-8")
     context = {"artifact_identity": "fixture:context", "coverage": {}, "research_session": "2026-09-05"}
-    monkeypatch.setattr(context_module, "build_artifact", lambda **kwargs: context)
-    monkeypatch.setattr(context_module, "replay", lambda artifact: None)
+    monkeypatch.setattr("current_official_event_context.build_artifact", lambda **kwargs: context)
+    monkeypatch.setattr("current_official_event_context.replay", lambda artifact: None)
     def network_forbidden(*args, **kwargs):
         raise AssertionError("materialization must never fetch")
     monkeypatch.setattr(hnx_module, "fetch", network_forbidden)

@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from annual_financial_ocr_materialization import (  # noqa: E402
+from stocklookup_core.evidence.annual_financial_ocr_materialization import (  # noqa: E402
     CONTRACT, materialization_id, parse_accounting_integer, verified_extraction, verified_sum_extraction,
     verified_debt_extraction, verified_maturity_zero_extraction,
 )

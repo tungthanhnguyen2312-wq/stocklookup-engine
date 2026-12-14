@@ -101,7 +101,7 @@ class RecoveryUsesTheSharedPolicyTests(unittest.TestCase):
         self.assertEqual(recovery_module.recovery_candidates(baseline_artifact=baseline, p3f9b_snapshot=exact_snapshot), [])
 
     def test_contradictory_refetch_is_not_labelled_lifetime_insufficiency(self) -> None:
-        import mva_exact_session_snapshot
+        import stocklookup_core.evidence.mva_exact_session_snapshot as mva_exact_session_snapshot
         clean = _series(UP)
         epochs = [mva_exact_session_snapshot.datetime.fromisoformat(f"{o['session']}T00:00:00+07:00").timestamp() for o in clean]
         body = {"t": epochs, "o": [o["open"] for o in clean], "h": [o["high"] for o in clean], "l": [o["low"] for o in clean],
