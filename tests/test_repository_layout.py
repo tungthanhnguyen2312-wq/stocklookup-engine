@@ -16,13 +16,6 @@ def test_root_python_additions_require_a_reviewed_placement_exception():
     assert actual <= allowed, f"Place implementation in stocklookup_core/ or reusable tools in tools/: {actual - allowed}"
 
 
-def test_dependency_direction_and_cycle_ratchet():
-    from tools import check_architecture as guard
-    policy = json.loads((ROOT / guard.POLICY).read_text(encoding="utf-8"))
-    baseline = json.loads((ROOT / guard.BASELINE).read_text(encoding="utf-8"))
-    assert not guard.regressions(guard.snapshot(ROOT, policy), baseline, policy, LAYOUT["relocations"])
-
-
 def test_reviewed_path_launchers_survive_layout_changes():
     from tools.check_daily_launchers import check
     manifest = json.loads((ROOT / "config/daily_path_launchers.json").read_text(encoding="utf-8"))
@@ -165,6 +158,7 @@ def test_root_names_imported_by_executed_historical_sources_are_not_relocated():
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v7"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v8"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v9"]["relocations"]}
+    moved |= {old[:-3] for old in LAYOUT["root_consolidation_v10"]["relocations"]}
     for name in BULK["retained_root_for_historical_execution"]:
         assert (ROOT / name).is_file() and name not in LAYOUT["relocations"], name
     for ref, relative in BULK["historically_executed_sources"]:
@@ -516,6 +510,13 @@ def test_layout_source_transition_binding_runs_in_structural_ci():
     identity = layout_transition_identity(ROOT)
     assert identity["historical_receipt_adoption"] is False
     assert all(len(set(row.values())) == 3 for row in identity["sources"].values())
+    # The dedicated source-transition suite checks each live/prior receipt. Here
+    # also distinguish the older capacity predecessor once, outside the tamper matrix.
+    from tools import verify_retention_reader_transition as transition
+    path = transition.CAPACITY_SOURCE
+    assert transition.layout_source_receipt_admissible(ROOT, path, identity["sources"][path]["active_sha256_lf"])
+    assert not transition.layout_source_receipt_admissible(
+        ROOT, path, "8201ddb26c8f3ace60a23fd86c4ffe8d07490c60b3e6061178f602adda08d84d")
 
 
 @pytest.mark.parametrize("tamper", ["live", "archive", "scope"])
@@ -545,16 +546,11 @@ def test_capacity_successor_conserves_historical_launcher_and_rejects_tampering(
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((ROOT / name).read_bytes())
-    raw_live = (ROOT / transition.CAPACITY_SOURCE).read_bytes().replace(b"\r\n", b"\n")
     # This isolated fixture starts before the later runtime/source successors.
     live = transition._source_bytes_before_valuation_b_pdf_runtime(ROOT, transition.CAPACITY_SOURCE)
     prior = transition._capacity_prior_bytes(tmp_path, transition.CAPACITY_SOURCE, live)
     assert hashlib.sha256(prior).hexdigest() == "8201ddb26c8f3ace60a23fd86c4ffe8d07490c60b3e6061178f602adda08d84d"
     assert prior != live
-    assert transition.layout_source_receipt_admissible(ROOT, transition.CAPACITY_SOURCE,
-        hashlib.sha256(raw_live).hexdigest())
-    assert not transition.layout_source_receipt_admissible(ROOT, transition.CAPACITY_SOURCE,
-        hashlib.sha256(prior).hexdigest())
     if tamper == "live":
         live += b"# unqualified\n"
     elif tamper == "archive":
@@ -572,6 +568,7 @@ def test_layout_migration_20261025_root_interfaces_reexport_one_owner():
     """Root interfaces kept for frozen importers hold no implementation and export the owner's objects."""
     import subprocess
     import sys
+    root_names = {p.stem for p in ROOT.glob("*.py")}
     for old, row in W4.get("root_interfaces", {}).items():
         owner = row["owner"]
         module = owner[:-3].replace("/", ".")
@@ -583,7 +580,7 @@ def test_layout_migration_20261025_root_interfaces_reexport_one_owner():
         for node in ast.walk(owner_tree):
             names = [a.name for a in node.names] if isinstance(node, ast.Import) else \
                 [node.module] if isinstance(node, ast.ImportFrom) and node.module and not node.level else []
-            assert not {p.stem for p in ROOT.glob("*.py")}.intersection(n.split(".")[0] for n in names), (owner, names)
+            assert not root_names.intersection(n.split(".")[0] for n in names), (owner, names)
         defined = sorted(n.name for n in owner_tree.body if isinstance(n, (ast.FunctionDef, ast.ClassDef)))
         assert defined, owner
         probe = (f"import {old[:-3]} as root, {module} as owner\n"

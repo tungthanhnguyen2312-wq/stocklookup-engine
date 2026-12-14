@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import tactical_reversal_shadow_probe_policy as shadow  # noqa: E402
+from stocklookup_core.tactical import tactical_reversal_shadow_probe_policy as shadow  # noqa: E402
 
 
 DEFAULT_RUNTIME_ROOT = Path("C:/Projects/StockLookup/dashboard-runtime")

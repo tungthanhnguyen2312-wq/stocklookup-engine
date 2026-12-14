@@ -2,11 +2,11 @@
 
 Head Leader and Integration Owner are transferable Owner-appointed roles (exactly one Integration Owner is
 bound by native state; succession uses `--transfer-integration-owner` and preserves lanes, leases and history).
-Current: Claude holds both (native revision 585+, Owner reappointed 2026-12-14). Daily/PIT launch is Owner-only.
+Read the live coordinator for the current Integration Owner. Daily/PIT launch is Owner-only.
 
 ## Reading contract — start here
 
-Ordinary work runs `python tools/stocklookup_roadmap.py --check --json`, then opens only the compact file the task table names. The navigation set remains, in this order:
+Ordinary work runs `python tools/stocklookup_roadmap.py --check --json`, then opens the relevant entry below. The navigation set remains, in this order:
 
 1. This file (`AGENTS.md`).
 2. [`docs/ACTIVE_STATE.md`](docs/ACTIVE_STATE.md) — what is true now: gate, launch conditions, blockers, next action.
@@ -38,14 +38,6 @@ rather than reading it whole.
   and obtain an explicit owner decision.
 
 Routine conflicts: the recorded 2026-11-29 standing delegation (below) makes the HL the deciding Owner voice; ask the Owner only for reserved decisions.
-
-| Question | Read |
-|---|---|
-| What is active? | `ACTIVE_STATE.md` + `CAPABILITIES.md` |
-| What is authoritative? | `AUTHORITY.md` + the controlling contract it cites |
-| What runs Daily? | `DAILY_PIPELINE.md` |
-| What happens next? | `ROADMAP_CURRENT.md` |
-| What happened historically? | `HISTORICAL_INDEX.md` → legacy STATE / ROADMAP / DECISIONS / `docs/internal/` |
 
 Chat memory and an agent's own recollection are **never** project authority. When you change current state, update `ACTIVE_STATE.md` (and the capability/pipeline files if they change) in the same change.
 
@@ -96,7 +88,7 @@ source evidence—not AI-generated text—is factual authority.
 For a normal bounded implementation milestone:
 
 1. Run `python tools/stocklookup_roadmap.py --check --json`; when an Owner-designated coordinator exists, pass its exact `--state-file` and your `--repo`. Copied state grants no lane admission. `GIT_NOT_CHECKED` is not a live Git pass.
-2. Read the authority section of this file. Open only the compact file the task table names.
+2. Read the authority section of this file. Use the reading contract above.
    Read [`docs/DATA_FIRST_DOCTRINE.md`](docs/DATA_FIRST_DOCTRINE.md) when the task touches evidence or authority.
 3. Open `STATE.md`, `DECISIONS.md`, or `ROADMAP.md` only for a heading the JSON or the task names.
    `python tools/handoff.py` skips those files; `--historical` reads them.

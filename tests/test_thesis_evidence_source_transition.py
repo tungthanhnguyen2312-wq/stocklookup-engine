@@ -137,8 +137,7 @@ def _copy_domain(tmp_path: Path) -> None:
         relatives.extend(modern["sources"])
         relatives.extend(row["archive"] for row in modern["sources"].values())
     from _capacity_receipt_chain import standard_successor_files
-    relatives.extend(standard_successor_files(ROOT))
-    for relative in relatives:
+    for relative in set(relatives) | standard_successor_files(ROOT):
         _copy_file(tmp_path, relative)
 
 

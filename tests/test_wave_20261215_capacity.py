@@ -1,4 +1,6 @@
-"""Capacity receipt successor for the 2026-12-15 wave (Root V9, roadmap correctives, research fields)."""
+"""Verify the released capacity chain, including real source retirements."""
+import pytest
+
 import hashlib
 import json
 from pathlib import Path
@@ -6,17 +8,18 @@ from pathlib import Path
 from _capacity_receipt_chain import peel_one, peel_standard_successors, receipt_bytes
 from tools import check_owner_daily_host_preflight as preflight
 
-NAME = "wave_20261215_consolidation_research_corrective"
-
-
-def test_wave_20261215_capacity_successor_preserves_exact_predecessor():
+@pytest.mark.parametrize("name,predecessor", [
+    ("research_suite_valuation_integration_corrective", "private_dashboard_research_corrective"),
+    ("wave_20261215_consolidation_research_corrective", "research_suite_valuation_integration_corrective"),
+    ("major_consolidation_20261215_corrective", "wave_20261215_consolidation_research_corrective"),
+])
+def test_exact_capacity_predecessor(name, predecessor):
     root = Path(__file__).resolve().parents[1]
     receipt = json.loads((root / "config/owner_daily_capacity_qualification.json").read_bytes())
-    assert preflight.capacity_qualification(root)["source_matches"] is True
-    receipt = peel_standard_successors(receipt, keep=(NAME,))
-    correction = receipt[NAME]
-    assert correction["predecessor_corrective"] == "research_suite_valuation_integration_corrective"
-    prior = peel_one(receipt, NAME)
+    receipt = peel_standard_successors(receipt, keep=(name,))
+    correction = receipt[name]
+    assert correction["predecessor_corrective"] == predecessor
+    prior = peel_one(receipt, name)
     archive = root / correction["source_archive"]
     assert receipt_bytes(prior) == (archive / "owner_daily_capacity_qualification.json.txt").read_bytes().replace(b"\r\n", b"\n")
     for path, digest in correction["prior_source_sha256_lf"].items():
@@ -30,3 +33,12 @@ def test_wave_20261215_capacity_successor_preserves_exact_predecessor():
         assert receipt["source_sha256"][path] == digest
     assert correction["new_capacity_measurement"] is correction["whole_daily_requalification"] is False
     assert correction["release_authority"] == "NOT_GRANTED"
+    assert correction.get("removed_source_positions", {}) == {
+        path: i for i, path in enumerate(prior["source_sha256"]) if path not in receipt["source_sha256"]
+    }
+    for key in ("iid_max_bytes", "qualified_iid", "measurement_basis"):
+        assert prior[key] == receipt[key]
+
+
+def test_live_capacity_matches_checkout():
+    assert preflight.capacity_qualification(Path(__file__).resolve().parents[1])["source_matches"] is True

@@ -21,9 +21,8 @@ from typing import Any, Mapping, Sequence
 
 from stocklookup_core.acquisition.artifact_io import atomic_write_file
 from stocklookup_core.acquisition.vietstock_policy import OWNER_GRANT, unavailable_source
-from stocklookup_core.financial import vietstock_owner_snapshot_store as owner_store
 from stocklookup_core.valuation.provider_research_valuation import (
-    PRIVATE_SURFACES,
+    check_owner_surface_rights as _check_surface_rights,
     PUBLIC_SURFACE,
     load_rights,
 )
@@ -228,26 +227,6 @@ def load_presets_config(
         "informational_warning_codes": info_codes,
         "presets": presets,
     }
-
-
-def _check_surface_rights(
-    rights: Mapping[str, Any],
-    *,
-    surface: str,
-    repo_root: Path,
-) -> tuple[bool, str | None]:
-    if surface == PUBLIC_SURFACE:
-        return False, "PUBLIC_V_OWNER_VALUES_DENIED"
-    if surface not in PRIVATE_SURFACES:
-        return False, "UNKNOWN_DISTRIBUTION_SURFACE"
-    try:
-        grant = owner_store.verify_owner_rights(repo_root, rights=rights)
-    except (OSError, ValueError):
-        return False, "V_OWNER_RIGHTS_UNAUTHORIZED"
-    surfaces = grant.get("surfaces") or {}
-    if surfaces.get(surface) != "ALLOWED":
-        return False, "V_OWNER_SURFACE_RIGHTS_DENIED"
-    return True, None
 
 
 def _empty_preset_summary(presets: Sequence[Mapping[str, Any]] = ()) -> dict[str, dict[str, int]]:

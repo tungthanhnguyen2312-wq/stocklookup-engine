@@ -7,7 +7,6 @@ constructed fixture injected via ``request_get``, matching the existing
 from __future__ import annotations
 
 import json
-import os
 from pathlib import Path
 
 import pytest
@@ -274,14 +273,15 @@ def test_case_j_credential_unavailable_under_live_flag(tmp_path):
 # CASE K: Flow-Price input unavailable after otherwise successful store update
 # ---------------------------------------------------------------------------
 def test_case_k_flow_price_stays_honest_when_velocity_record_absent(tmp_path):
-    from flow_price_divergence_shadow import collect_from_retained_runtime, VELOCITY_CONTRACT_VERSION
+    from _flow_velocity import velocity
+    from flow_price_divergence_shadow import collect_from_retained_runtime
 
     def get(url, *, params, headers, timeout):
         return _Response({"foreigners": [_record(_symbol_from_url(url))]})
 
     op.acquire_foreign_flow_for_manifest(_manifest(), runtime_root=tmp_path, allow_network=True,
                                          api_key="k", api_secret="s", request_get=get, sleep=lambda _s: None)
-    empty_velocity = {"contract_version": VELOCITY_CONTRACT_VERSION, "records": []}
+    empty_velocity = velocity(SESSION, ticker=None)
     artifact = collect_from_retained_runtime(root=ROOT, runtime_root=tmp_path, reference_session=SESSION,
                                              velocity_artifact=empty_velocity)
     hpg = next(r for r in artifact["records"] if r["ticker"] == "HPG")

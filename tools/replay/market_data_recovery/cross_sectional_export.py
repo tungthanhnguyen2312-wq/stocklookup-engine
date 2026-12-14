@@ -20,44 +20,25 @@ capabilities for Vietnamese equities research:
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
-import hashlib
-import json
-import math
-from pathlib import Path
-from typing import Any, Iterable, Mapping, Sequence
+from typing import Any, Mapping, Sequence
 
 import pandas as pd
 
-from stocklookup_core.evidence.canonical_universe_tiers import (
-    ACTIVE_UNIVERSE,
-    EXCLUDED,
-    INCLUDED,
-    LISTED_EQUITY_CANDIDATE,
-    MASTER_OBSERVED,
-    NOT_APPLICABLE,
-    UNKNOWN,
-)
 from stocklookup_core.evidence.field_temporal_contract import (
     FreshnessState,
     PitStatus,
-    TemporalField,
-    canonical_json,
     stable_id,
     wrap_temporal_fields,
 )
 from stocklookup_core.research.market_analysis_artifact import (
-    CandidateIdentity,
+    _sanitize,
+    compute_vectorized_features as compute_vectorized_market_features,
     evaluate_universe_membership,
     normalize_candidate_identity,
 )
 from stocklookup_core.evidence.market_data_contracts import FeatureStatus, PriceBasis
-from stocklookup_core.tactical.market_feature_store import (
-    REQUIRED_MARKET_COLUMNS,
-    build_historical_features,
-    validate_market_frame,
-)
+from stocklookup_core.tactical.market_feature_store import validate_market_frame
 
 
 SCHEMA_VERSION = "1.0.0"
@@ -69,62 +50,6 @@ CONTRACT_VERSION = "cross_sectional_export/v1"
 
 class CrossSectionalExportError(ValueError):
     """Raised when an invariant or input violates the export contract."""
-
-
-def _sanitize(val: Any) -> Any:
-    if isinstance(val, float) and (math.isnan(val) or math.isinf(val)):
-        return None
-    if isinstance(val, dict):
-        return {k: _sanitize(v) for k, v in val.items()}
-    if isinstance(val, (list, tuple)):
-        return [_sanitize(v) for v in val]
-    return val
-
-
-def compute_vectorized_market_features(
-    market_frame: pd.DataFrame,
-    *,
-    price_basis: PriceBasis = PriceBasis.ADJUSTED_RETROSPECTIVE,
-    window_short: int = 3,
-    window_medium: int = 5,
-    window_long: int = 20,
-) -> pd.DataFrame:
-    """Vectorized calculation of permitted provider-scoped technical features across all instruments."""
-    result = validate_market_frame(market_frame)
-    grouped = result.groupby("ticker", sort=False, group_keys=False)
-
-    result["market.close"] = result["close"]
-    result["market.return_1d"] = grouped["close"].pct_change(fill_method=None)
-    result[f"market.ma_{window_short}"] = grouped["close"].transform(
-        lambda s: s.rolling(window_short, min_periods=window_short).mean()
-    )
-    result[f"market.ma_{window_medium}"] = grouped["close"].transform(
-        lambda s: s.rolling(window_medium, min_periods=window_medium).mean()
-    )
-    result[f"market.ma_{window_long}"] = grouped["close"].transform(
-        lambda s: s.rolling(window_long, min_periods=window_long).mean()
-    )
-    result[f"market.volatility_{window_short}"] = grouped["market.return_1d"].transform(
-        lambda s: s.rolling(window_short, min_periods=window_short).std(ddof=0)
-    )
-    result[f"market.volatility_{window_long}"] = grouped["market.return_1d"].transform(
-        lambda s: s.rolling(window_long, min_periods=window_long).std(ddof=0)
-    )
-
-    # Provider-scoped relative volume (within-series 20-day median ratio)
-    result["market.volume_ratio"] = result["volume"] / grouped["volume"].transform(
-        lambda s: s.rolling(window_long, min_periods=max(2, window_short)).median()
-    )
-    result["legacy.rel_vol"] = result["market.volume_ratio"]
-
-    result["feature_status"] = FeatureStatus.DERIVED.value
-    result["price_basis"] = price_basis.value
-    result["pit_status"] = (
-        FeatureStatus.QUALIFIED.value
-        if price_basis in {PriceBasis.PIT_OBSERVED, PriceBasis.RAW_AS_TRADED}
-        else FeatureStatus.HISTORICAL_ONLY.value
-    )
-    return result
 
 
 def _date_str(val: Any) -> str:

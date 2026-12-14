@@ -14,7 +14,7 @@ import pytest
 
 import canonical_daily_operation as cdo
 import canonical_post_close_pipeline as cpc
-import tactical_reversal_prospective_shadow_collection as collection
+from stocklookup_core.tactical import tactical_reversal_prospective_shadow_collection as collection
 from test_canonical_daily_operation import SESSION, _run  # noqa: E402  (established cross-test-file convention)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]

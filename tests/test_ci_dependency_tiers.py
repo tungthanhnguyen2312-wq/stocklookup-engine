@@ -462,6 +462,14 @@ def test_product_critical_suites_run_in_mandatory_focused_job():
     workflow = WORKFLOW.read_text(encoding="utf-8")
     focused = _focused_selection_entries(workflow)
     assert len(focused) == len(set(focused)), "duplicate focused selector"
+    structural = _workflow_job_block(workflow, "structural").split()
+    smoke = _workflow_job_block(workflow, "production-call-shape-smoke").split()
+    for suite in ("tests/test_architecture_ratchet.py", "tests/test_repository_layout.py"):
+        assert structural.count(suite) == 1 and suite not in focused
+    assert "tests/test_production_call_shape_smoke.py" in smoke
+    assert not any(token.startswith("tests/test_production_call_shape_smoke.py") for token in structural)
+    assert {"tests/test_producer_financial_computation.py", "tests/test_wave_20261215_capacity.py",
+            "tests/test_major_consolidation.py"} <= set(focused)
     assert {"tests/test_business_update_observations.py",
             "tests/test_record_artifact_loading.py",
             "tests/test_official_financial_quarterly_intake.py"} <= set(focused)

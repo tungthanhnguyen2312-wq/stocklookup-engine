@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+from _flow_velocity import velocity as _velocity
 import canonical_current_product_projections as ccpp
 from test_investment_decision_workspace_projection import (
     _artifact, valuation_record, watchlist as _watchlist_record,
@@ -407,24 +408,6 @@ def test_flow_price_degrades_gracefully_when_no_root_supplied():
 # FLOW_UNAVAILABLE although the release runtime held all 11 exact-session observations. The test
 # session's conftest normally exports the variable, which is how this escaped; these tests remove it.
 # ---------------------------------------------------------------------------
-
-def _velocity(session, ticker="HPG", *, version="v1.2"):
-    # Explicit synthetic source binding, sealed with the genuine producer digest.
-    from multi_session_signal_velocity import _identity
-    return _identity({
-        "schema_version": "1.2.0", "contract_version": "multi_session_signal_velocity/" + version,
-        "source_inventory": [{"session": session, "snapshot_identity": "synthetic:presentation:t0", "classification": "QUALIFIED"}],
-        "records": [{"ticker": ticker, "session": session, "overall_transition_state": "MIXED_TRANSITION",
-                     "source_snapshot_identity": "synthetic:presentation:t0",
-                     "evidence_quality": {"state": "COMPLETE_RETAINED_EVIDENCE"},
-                     "axes": {"structural_repair": {"state": "REPAIRING", "source_identity": "synthetic:technical"},
-                              "setup_maturation": {"state": "EARLY"},
-                              "participation_confirmation": {"state": "NEUTRAL"},
-                              "market_support": {"state": "MIXED"}, "sector_support": {"state": "MIXED"},
-                              "fundamental_trajectory": {"trajectory": {"latest_transition": "UNCHANGED", "recent_direction": "UNCHANGED", "policy_epoch_excluded_observation_count": 0}}},
-                     "independent_supporting_axes": [], "contradicting_axes": [], "is_actionable": False}],
-    })
-
 
 def _split_roots(tmp_path, monkeypatch):
     """Producer-local store stale at an earlier session; the release runtime holds this session."""

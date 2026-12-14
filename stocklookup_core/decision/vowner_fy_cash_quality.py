@@ -7,7 +7,6 @@ import math
 from collections import defaultdict
 from pathlib import Path
 
-from stocklookup_core.decision import vowner_fundamental_trends as l4
 
 PAID = "consolidated_cash_distributions_incl_possible_nci"
 AFTER = "cfo_after_reported_capex"
@@ -55,6 +54,8 @@ METRIC_LIMITS = {
 
 def _printed_rows(path, digest, tracked, session_date=None):
     """Restore printed codes and supplemental CF lines under the identical byte pin."""
+    from stocklookup_core.decision import vowner_fundamental_trends as l4
+
     sha = hashlib.sha256()
     with path.open("rb") as stream:
         for line in stream:
@@ -184,6 +185,8 @@ def _diagnostics(metrics, flags, unit):
 
 
 def _ticker(ticker, entity, excluded, rows):
+    from stocklookup_core.decision import vowner_fundamental_trends as l4
+
     out = dict(ticker=ticker, entity_class=entity, years=[])
     if entity in excluded:
         return dict(out, status=l4.NOT_APPLICABLE_ENTITY_CLASS)
@@ -260,6 +263,8 @@ def _ticker(ticker, entity, excluded, rows):
 
 def build_vowner_fy_cash_quality(retained_root: Path, *, repo_root=None, rights=None,
                                 session_pin=None, session_date=None) -> dict:
+    from stocklookup_core.decision import vowner_fundamental_trends as l4
+
     root = repo_root or l4._repo_root()
     config = l4.load_trends_config(root)
     allowed, reason = l4._check_surface_rights(
@@ -304,6 +309,8 @@ def build_vowner_fy_cash_quality(retained_root: Path, *, repo_root=None, rights=
 def build_local_fy_cash_quality_section(retained_root: Path, *, session: str, session_pin,
                                         rights, repo_root: Path | None = None) -> dict:
     """Session-frozen LOCAL Dashboard section. Never fall back to a live snapshot."""
+    from stocklookup_core.decision import vowner_fundamental_trends as l4
+
     base = dict(schema="local_fy_cash_quality/1", surface="LOCAL", session=session)
     try:
         date = l4._parse_iso_date(session)

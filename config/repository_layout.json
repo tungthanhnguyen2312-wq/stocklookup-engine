@@ -88,7 +88,6 @@
     "governed_session_chain.py",
     "historical_net_income_semantic_correction.py",
     "historical_series_failover.py",
-    "historical_tactical_replay_evidence_foundation.py",
     "hose_public_xhr_and_periodic_series_recon.py",
     "integrated_decision_prospective_feedback.py",
     "liquidity_authority_contract.py",
@@ -191,11 +190,6 @@
     "statement_taxonomy_sidecar.py",
     "stock_analyzer.py",
     "stocklookup.py",
-    "tactical_prospective_outcome_store.py",
-    "tactical_reversal_probe_policy_counterfactual_evaluation.py",
-    "tactical_reversal_prospective_shadow_collection.py",
-    "tactical_reversal_retrospective_validation.py",
-    "tactical_reversal_shadow_probe_policy.py",
     "technical_relationship_view.py",
     "technical_structure_context.py",
     "vn_indicators.py",
@@ -614,7 +608,13 @@
     "shareholders_sync.py": "tools/replay/legacy_provider_sync/shareholders_sync.py",
     "vci_financial_statement_retention.py": "tools/replay/legacy_provider_sync/vci_financial_statement_retention.py",
     "pit_price_reconstruction_contract.py": "stocklookup_core/evidence/pit_price_reconstruction_contract.py",
-    "evidence_registry.py": "tools/replay/pilots/evidence_registry.py"
+    "evidence_registry.py": "tools/replay/pilots/evidence_registry.py",
+    "tactical_prospective_outcome_store.py": "stocklookup_core/tactical/tactical_prospective_outcome_store.py",
+    "tactical_reversal_prospective_shadow_collection.py": "stocklookup_core/tactical/tactical_reversal_prospective_shadow_collection.py",
+    "tactical_reversal_shadow_probe_policy.py": "stocklookup_core/tactical/tactical_reversal_shadow_probe_policy.py",
+    "tactical_reversal_probe_policy_counterfactual_evaluation.py": "tools/replay/tactical/tactical_reversal_probe_policy_counterfactual_evaluation.py",
+    "historical_tactical_replay_evidence_foundation.py": "tools/replay/tactical/historical_tactical_replay_evidence_foundation.py",
+    "tactical_reversal_retrospective_validation.py": "tools/replay/tactical/tactical_reversal_retrospective_validation.py"
   },
   "compatibility_entrypoints": {
     "official_document_acquisition.py": "Existing offline import CLI; delegates to the evidence package main()."
@@ -814,5 +814,25 @@
       "evidence_registry.py": "bf67fe1c74ca00d78355dcd099f2573f0327463d7be17bec469a8273dc39ba4c"
     },
     "consolidations": {}
+  },
+  "root_consolidation_v10": {
+    "base_commit": "0ea3988faf0cc6333685ab9d8ba42ec4d64c7402",
+    "relocations": {
+      "tactical_prospective_outcome_store.py": "stocklookup_core/tactical/tactical_prospective_outcome_store.py",
+      "tactical_reversal_prospective_shadow_collection.py": "stocklookup_core/tactical/tactical_reversal_prospective_shadow_collection.py",
+      "tactical_reversal_shadow_probe_policy.py": "stocklookup_core/tactical/tactical_reversal_shadow_probe_policy.py",
+      "tactical_reversal_probe_policy_counterfactual_evaluation.py": "tools/replay/tactical/tactical_reversal_probe_policy_counterfactual_evaluation.py",
+      "historical_tactical_replay_evidence_foundation.py": "tools/replay/tactical/historical_tactical_replay_evidence_foundation.py",
+      "tactical_reversal_retrospective_validation.py": "tools/replay/tactical/tactical_reversal_retrospective_validation.py"
+    },
+    "retained_historical_interfaces": [],
+    "source_sha256_lf": {
+      "tactical_prospective_outcome_store.py": "563913c2a45c0f7c14cd93545bb68dcba0c07e1fcca17f3ee635148c075f2a49",
+      "tactical_reversal_prospective_shadow_collection.py": "ff9f47b3eb503aca137838f09fa307fe69822ab89329bab02cbaf82de8094e5d",
+      "tactical_reversal_shadow_probe_policy.py": "00490ae2d9443cf85f607db8d259d96a53832da7fab67d57930ce5ae0ec56052",
+      "tactical_reversal_probe_policy_counterfactual_evaluation.py": "0681778a5946a2537763ee182ae149a0c66a5cd2fec24b106814cbe5af697304",
+      "historical_tactical_replay_evidence_foundation.py": "3e17bf474dc45d8b1fa5145a2f7ba207c5680360596f2a911702bd08329e4b6c",
+      "tactical_reversal_retrospective_validation.py": "335d80e33ddfec1121c0e591d7378888b738cfeb8a7a9b33ffb42bed431d9712"
+    }
   }
 }

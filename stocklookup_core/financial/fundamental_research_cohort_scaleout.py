@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import financial_fact_coverage_recovery as ffcr
-import stocklookup_core.financial.fundamental_cross_sectional_scoring as fcss
+from stocklookup_core.financial import fundamental_percentiles as fcss
 import market_wide_historical_fundamentals_scaleout as mwhfs
 from stocklookup_core.financial import p3f10_fundamental_evidence_scaleout as p3f10mod
 import p3f13_official_financial_evidence_scaleout as p3f13mod
@@ -57,7 +57,7 @@ ARTIFACT_TYPE = "MARKET_WIDE_FUNDAMENTAL_RESEARCH_COHORT_SCALEOUT"
 MILESTONE = "MARKET_WIDE_FUNDAMENTAL_RESEARCH_COHORT_SCALEOUT_V1"
 NARROW_COHORT_NAME = "2026-08-20 EMPIRICAL_ACTIVE_SHADOW_ONLY (frozen, 523-member)"
 
-#: The four axes fundamental_cross_sectional_scoring.py defines. Reused verbatim -- this
+#: The four axes fundamental_percentiles.py defines. Reused verbatim -- this
 #: module never adds, removes, or reweights an axis.
 AXES = tuple(fcss.AXES)
 ROOT = Path(__file__).resolve().parents[2]

@@ -1,9 +1,8 @@
-from pathlib import Path
 import json
 import pytest
 
-import tactical_reversal_prospective_shadow_collection as collection
-import tactical_prospective_outcome_store as storage
+from stocklookup_core.tactical import tactical_reversal_prospective_shadow_collection as collection
+from stocklookup_core.tactical import tactical_prospective_outcome_store as storage
 from tools import run_tactical_reversal_prospective_shadow_collection as runner
 from test_tactical_reversal_shadow_collection_operationalization import _corpus, _populate, _legacy_mature_all, _tree_bytes, _SESSIONS
 
@@ -191,7 +190,7 @@ def test_history_offsets_bind_exact_outcome_identity(tmp_path):
     row["retained_future_session_count"] += 1
     row.pop("outcome_update_id")
     row["outcome_update_id"] = "tactical_prospective_shadow_outcome:" + collection._hash(row)
-    replacement = (collection._canon(row) + "\n").encode("utf-8")
+    replacement = json.dumps(row, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode() + b"\n"
     assert len(replacement) == length
     path.write_bytes(data[:offset] + replacement + data[offset+length:])
     with pytest.raises(collection.ProspectiveShadowCollectionError, match="OUTCOME_INDEX_SOURCE_CHANGED"):

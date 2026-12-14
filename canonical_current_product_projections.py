@@ -77,15 +77,17 @@ import tempfile
 from pathlib import Path
 from typing import Any, Mapping
 
-from atomic_io import atomic_copy_file, atomic_write_file, atomic_write_json
+from stocklookup_core.acquisition.artifact_io import atomic_write_file, atomic_write_json
 import canonical_daily_financial_v2_materialization
 from stocklookup_core.evidence import current_official_market_universe
+from stocklookup_core.evidence.current_official_market_universe import (
+    CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE, CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_EXPECTED_IDENTITY,
+)
 from stocklookup_core.evidence import current_research_official_universe_scope
 import stocklookup_core.decision.current_thesis_case_context as current_thesis_case_context
 import stocklookup_core.valuation.current_valuation_opportunity_integration as current_valuation_opportunity_integration
 from stocklookup_core.decision import dashboard_home_summary
 import stocklookup_core.financial.financial_v2_current_input_authority as financial_v2_current_input_authority
-import current_foreign_flow_enrichment_operation
 import dnse_foreign_flow_store
 import flow_price_divergence_shadow
 import stocklookup_core.decision.investment_decision_workspace_projection as investment_decision_workspace_projection
@@ -103,40 +105,6 @@ MILESTONE = "CANONICAL_CURRENT_PRODUCT_PROJECTIONS_AND_DASHBOARD_BINDING_V1"
 #: fact). Reuses the exact same retained snapshot ``sector_relative_research_context.py``
 #: already treats as the current authoritative industry-label source -- not a one-off pick.
 VCI_INDUSTRY_SNAPSHOT_RELATIVE = "registry_snapshots/metadata/vnstock_metadata_snapshot_20260728T122548Z_16fe54ee3497.jsonl"
-
-#: Pinned, versioned current official-universe evidence -- the HNX/UPCoM security-status-
-#: enriched artifact from CURRENT_OFFICIAL_RESEARCH_UNIVERSE_PRODUCT_CUTOVER_AND_RELEASE_
-#: INTEGRATION_V1 (superset of the base refresh: same reconciliation, plus per-ticker HNX/UPCoM
-#: trading/control status on the 56-ticker no-bar cohort). Like ``VCI_INDUSTRY_SNAPSHOT_RELATIVE``
-#: above, this is NOT session-templated: the evidence's own ``official_observed_at`` governs
-#: temporal eligibility per requested session (see ``current_research_official_universe_scope``),
-#: never this pin's own acquisition date.
-#:
-#: Unlike ``VCI_INDUSTRY_SNAPSHOT_RELATIVE`` (deliberately gitignored generated data, see
-#: ``docs/metadata_registry_snapshot_contract.md``), this specific file is force-tracked in git
-#: (``git add -f``, the same durable-evidence pattern already used for ~350 other
-#: ``operations-review/`` milestone artifacts -- see e.g. ``operations-review/current-official-
-#: market-universe-integration-v1-20260824/``) as of OFFICIAL_SCOPE_EVIDENCE_OPERATIONALIZATION_
-#: AND_DASHBOARD_CUTOVER_READINESS_V1, precisely because it is already-qualified evidence a
-#: released checkout must be able to resolve without depending on the specific worktree that
-#: originally produced it. See ``resolve_current_research_official_universe_scope`` below for the
-#: identity/contract binding that still fails this axis closed (never a fabricated scope) if a
-#: future checkout's tracked bytes were ever corrupted, downgraded, or re-pinned to a differently
-#: qualified artifact. An older, pre-operationalization checkout without this commit still
-#: degrades gracefully to current official-scope semantics being unavailable that run.
-CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE = (
-    "operations-review/hnx-upcom-official-security-status-enrichment-v1-20260913/"
-    "current_official_market_universe_with_security_status_artifact.json"
-)
-
-#: The exact ``artifact_identity`` this pin was verified against at operationalization time (see
-#: the milestone's evidence-lifecycle trace). Binds the pin to *this specific qualification*, not
-#: merely to "whatever bytes happen to be at this path" -- a future re-pin to a newer refresh must
-#: update this constant deliberately, in the same change that updates the path/pin above, never
-#: silently.
-CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_EXPECTED_IDENTITY = (
-    "current_official_market_universe:92ddcca20563cbc9350f77dd4e227946426cbf7e09f8766ca1c31f0bbc9cace7"
-)
 
 WORKSPACE_ARTIFACT_FILENAME = "investment_decision_workspace_projection.json"
 SCREENER_MASTER_JSON_FILENAME = "screener_master_projection.json"
@@ -370,7 +338,7 @@ def materialize_current_flow_price_divergence_shadow(
     it), so only Flow-Price needs this dynamic path.
 
     Each cohort ticker's current-session VALUE observation is independently re-verified here via
-    ``current_foreign_flow_enrichment_operation.verify_ticker_current`` (the same check the
+    ``dnse_foreign_flow_store.verify_current_series`` (the same check the
     enrichment operation itself performs) -- never trusted from a stale prior manifest. A ticker
     that fails verification (or was never enriched) is simply excluded from ``flow_series``;
     ``flow_price_divergence_shadow.build_artifact`` already reports an excluded/absent ticker as
@@ -395,12 +363,14 @@ def materialize_current_flow_price_divergence_shadow(
     series: dict[str, Any] = {}
     for ticker in sorted(flow_cohort_tickers):
         try:
-            verification = current_foreign_flow_enrichment_operation.verify_ticker_current(runtime, ticker, session)
+            # Publish exactly the series whose identity, arithmetic and freshness we checked.
+            candidate = dnse_foreign_flow_store.build_series(runtime, ticker, reference_session_date=session)
+            verification = dnse_foreign_flow_store.verify_current_series(candidate, ticker, session)
         except Exception:  # noqa: BLE001 - one ticker's verification failure must not block the rest
             continue
         if verification.get("status") != "CURRENT":
             continue
-        series[ticker] = dnse_foreign_flow_store.build_series(runtime, ticker, reference_session_date=session)
+        series[ticker] = candidate
     if not series:
         return None
     try:

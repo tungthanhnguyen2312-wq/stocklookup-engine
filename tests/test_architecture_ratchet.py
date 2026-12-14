@@ -21,7 +21,14 @@ def write(root, relative, source):
 def test_repository_dependency_ratchet():
     baseline = json.loads((ROOT / guard.BASELINE).read_text(encoding="utf-8"))
     layout = json.loads((ROOT / guard.LAYOUT).read_text(encoding="utf-8"))
-    assert not guard.regressions(guard.snapshot(ROOT, POLICY), baseline, POLICY, layout["relocations"])
+    from _repository_graph import repository_graph
+    current = guard.annotate(repository_graph().copy(), POLICY)
+    assert not guard.regressions(current, baseline, POLICY, layout["relocations"])
+    assert not current["eager_sccs"]
+    retired = {"current_foreign_flow_retention", "canonical_current_product_projections",
+               "stocklookup_core.financial.fundamental_cross_sectional_scoring",
+               "stocklookup_core.tactical.tactical_prospective_outcome_store"}
+    assert all(retired.isdisjoint(component) for component in current["runtime_sccs"])
 
 
 def test_m1b_baseline_grandfather_peels_to_the_frozen_pin():

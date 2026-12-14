@@ -32,7 +32,7 @@ from stocklookup_core.financial.vietstock_owner_export_import import (
     _structured_unit,
 )
 from stocklookup_core.valuation.provider_research_valuation import (
-    PRIVATE_SURFACES,
+    check_owner_surface_rights as _check_surface_rights,
     PUBLIC_SURFACE,
     load_owner_snapshot,
     load_rights,
@@ -359,26 +359,6 @@ def _parse_vendor_date(text: str | None) -> date | None:
         return datetime.strptime(text.strip(), "%d-%m-%Y").date()
     except ValueError:
         return _parse_iso_date(text)
-
-
-def _check_surface_rights(
-    rights: Mapping[str, Any],
-    *,
-    surface: str,
-    repo_root: Path,
-) -> tuple[bool, str | None]:
-    if surface == PUBLIC_SURFACE:
-        return False, "PUBLIC_V_OWNER_VALUES_DENIED"
-    if surface not in PRIVATE_SURFACES:
-        return False, "UNKNOWN_DISTRIBUTION_SURFACE"
-    try:
-        grant = owner_store.verify_owner_rights(repo_root, rights=rights)
-    except (OSError, ValueError):
-        return False, "V_OWNER_RIGHTS_UNAUTHORIZED"
-    surfaces = grant.get("surfaces") or {}
-    if surfaces.get(surface) != "ALLOWED":
-        return False, "V_OWNER_SURFACE_RIGHTS_DENIED"
-    return True, None
 
 
 def _unavailable_payload(

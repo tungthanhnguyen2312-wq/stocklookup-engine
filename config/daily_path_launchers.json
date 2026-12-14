@@ -118,8 +118,8 @@
   "non_python_callers": {
     ".github/workflows/producer-ci.yml": {
       "kind": "compile_and_cli",
-      "reason": "Focused selection includes the offline Vault boundary-emitter and relocated-restore requalification and T0 archive-location and current-session candlestick projection/post-Daily release and offline dedup-relink and record-artifact streaming-loader regression suites; launcher commands, CI environments and required checks unchanged.",
-      "sha256": "01825103c61e4f94d0212d6ac84d39240fba23c9aab267bc90c9d1a6054d8a18",
+      "reason": "Structural and smoke gates run once. Focused CI covers source succession, financial parity, foreign flow and tactical consolidation. Launcher commands and targets are unchanged.",
+      "sha256": "53a8b0fbdcc941901f2a0697c3b5ae1e0727e8782e98850f24d0dea359925eef",
       "targets": [
         "canonical_daily_operation.py",
         "daily_analysis_pipeline.py",

@@ -13,6 +13,23 @@ from collections import Counter
 from typing import Any, Mapping
 
 
+# Tracked HNX/UPCoM security-status enrichment (2026-09-13). The evidence observation
+# time governs eligibility for each requested session. Keep path and identity together.
+CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE = (
+    "operations-review/hnx-upcom-official-security-status-enrichment-v1-20260913/"
+    "current_official_market_universe_with_security_status_artifact.json"
+)
+
+#: The exact ``artifact_identity`` this pin was verified against at operationalization time (see
+#: the milestone's evidence-lifecycle trace). Binds the pin to *this specific qualification*, not
+#: merely to "whatever bytes happen to be at this path" -- a future re-pin to a newer refresh must
+#: update this constant deliberately, in the same change that updates the path/pin above, never
+#: silently.
+CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_EXPECTED_IDENTITY = (
+    "current_official_market_universe:92ddcca20563cbc9350f77dd4e227946426cbf7e09f8766ca1c31f0bbc9cace7"
+)
+
+
 CONTRACT_VERSION = "current_official_market_universe/v1"
 OFFICIAL_CURRENT_EXCHANGE_SECURITY = "OFFICIAL_CURRENT_EXCHANGE_SECURITY"
 OFFICIAL_CURRENT_STOCK_LIST_CANDIDATE = "OFFICIAL_CURRENT_STOCK_LIST_CANDIDATE"

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from _flow_velocity import velocity as _velocity
 import canonical_current_product_projections as ccpp
 import canonical_post_close_pipeline as cpc
 import current_foreign_flow_enrichment_operation as op
@@ -51,30 +52,6 @@ def _symbol_from_url(url: str) -> str:
 
 def _manifest(session: str = SESSION):
     return _REAL_BUILD_MANIFEST_FROM_ROOT(ROOT, session)
-
-
-def _velocity(session: str, tickers=COHORT, state: str = "MIXED_TRANSITION") -> dict:
-    records = []
-    for ticker in tickers:
-        records.append({
-            "ticker": ticker, "session": session,
-            "overall_transition_state": state,
-            "evidence_quality": {"state": "COMPLETE_RETAINED_EVIDENCE"},
-            "source_snapshot_identity": f"velocity:{ticker}:{session}",
-            "axes": {
-                "structural_repair": {"state": "NEUTRAL", "source_identity": "tech:1"},
-                "setup_maturation": {"state": "VALID"},
-                "participation_confirmation": {"state": "NEUTRAL"},
-                "market_support": {"state": "NEUTRAL"},
-                "sector_support": {"state": "NEUTRAL"},
-            },
-        })
-    return {
-        "contract_version": flow_price.VELOCITY_CONTRACT_VERSION,
-        "artifact_identity": "multi_session_signal_velocity:test-activation",
-        "records": records,
-        "validation": {"latest_session": session},
-    }
 
 
 @pytest.fixture(autouse=True)
@@ -219,7 +196,7 @@ def test_flow_price_consumes_same_session_value(isolated_runtime, monkeypatch):
     )
     artifact = flow_price.collect_from_retained_runtime(
         root=ROOT, runtime_root=isolated_runtime, reference_session=SESSION,
-        velocity_artifact=_velocity(SESSION, tickers=("HPG",)),
+        velocity_artifact=_velocity(SESSION),
     )
     hpg = next(row for row in artifact["records"] if row["ticker"] == "HPG")
     assert hpg["session_alignment"]["state"] == "EXACT_SESSION_ALIGNED"
@@ -241,7 +218,7 @@ def test_stale_2026_09_18_is_never_labelled_current_for_later_session(isolated_r
     assert op.verify_ticker_current(isolated_runtime, "HPG", SESSION)["status"] == "NOT_CURRENT"
     artifact = flow_price.collect_from_retained_runtime(
         root=ROOT, runtime_root=isolated_runtime, reference_session=SESSION,
-        velocity_artifact=_velocity(SESSION, tickers=("HPG",)),
+        velocity_artifact=_velocity(SESSION),
     )
     hpg = next(row for row in artifact["records"] if row["ticker"] == "HPG")
     assert hpg["flow"]["state"] == "FLOW_STALE"
@@ -262,7 +239,7 @@ def test_presentation_rebuild_excludes_stale_prior_session(isolated_runtime):
     )
     retention.write_exact_value_observation(isolated_runtime, "HPG", observation)
     rebuilt = ccpp.materialize_current_flow_price_divergence_shadow(
-        root=isolated_runtime, session=SESSION, velocity_artifact=_velocity(SESSION, tickers=("HPG",)),
+        root=isolated_runtime, session=SESSION, velocity_artifact=_velocity(SESSION),
         flow_cohort_tickers=frozenset(COHORT),
     )
     assert rebuilt is None

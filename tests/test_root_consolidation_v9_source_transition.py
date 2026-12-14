@@ -96,7 +96,14 @@ def test_v9_layout_predecessor_is_archived():
     archived = (ARCHIVE / "config__repository_layout.json.txt").read_bytes()
     assert _sha(archived) == prior
     before = json.loads(archived)
-    after = json.loads((ROOT / "config/repository_layout.json").read_bytes())
+    # V10's source archive preserves the exact V9 layout before retiring tactical roots.
+    from _capacity_receipt_chain import peel_standard_successors
+    receipt = peel_standard_successors(json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes()),
+                                        keep=("major_consolidation_20261215_corrective",))
+    transition = receipt["major_consolidation_20261215_corrective"]
+    archived_layout = (ROOT / transition["source_archive"] / "config__repository_layout.json.txt").read_bytes()
+    assert _sha(archived_layout) == transition["prior_source_sha256_lf"]["config/repository_layout.json"]
+    after = json.loads(archived_layout)
     assert "root_consolidation_v9" not in before
     assert {k: v for k, v in after.items() if k != "root_consolidation_v9"}.keys() == before.keys()
     assert set(before["grandfathered_root_python"]) - set(after["grandfathered_root_python"]) == set(WAVE["relocations"])
