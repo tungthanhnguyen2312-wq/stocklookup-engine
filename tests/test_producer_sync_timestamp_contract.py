@@ -41,12 +41,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import ai_analyzer  # noqa: E402
-import bctc_sync  # noqa: E402
-import blacklist_sync  # noqa: E402
+from tools.replay.legacy_provider_sync import bctc_sync  # noqa: E402
+from tools.replay.legacy_provider_sync import blacklist_sync  # noqa: E402
 import market_wide_current_shares_resolver as shares_resolver  # noqa: E402
 import meta_sync  # noqa: E402
 import news_sync  # noqa: E402
-import shareholders_sync  # noqa: E402
+from tools.replay.legacy_provider_sync import shareholders_sync  # noqa: E402
 import vn_time  # noqa: E402
 from freshness_history import RULES, freshness_envelope, parse_timestamp  # noqa: E402
 

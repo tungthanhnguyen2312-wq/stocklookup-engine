@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import index_constituents_sync as snapshots  # noqa: E402
-import index_membership_history as history  # noqa: E402
+from tools.replay.legacy_provider_sync import index_constituents_sync as snapshots  # noqa: E402
+from tools.replay.legacy_provider_sync import index_membership_history as history  # noqa: E402
 
 
 T1 = "2026-07-22T00:00:00+00:00"

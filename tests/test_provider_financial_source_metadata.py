@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import pandas as pd
-import provider_financial_source_metadata as m
+from tools.replay.legacy_provider_sync import provider_financial_source_metadata as m
 
 
 def _request(): return m.plan_for_tickers(["AAA"])[0]

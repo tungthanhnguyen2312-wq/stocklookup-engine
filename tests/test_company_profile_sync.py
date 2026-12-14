@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import company_profile_sync as sync  # noqa: E402
+from tools.replay.legacy_provider_sync import company_profile_sync as sync  # noqa: E402
 
 
 FETCHED_AT = "2026-07-22T00:00:00+00:00"

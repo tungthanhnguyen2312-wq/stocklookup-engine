@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import vci_financial_statement_retention as retention
+from tools.replay.legacy_provider_sync import vci_financial_statement_retention as retention
 
 
 def test_period_metadata_preserves_vci_fields_without_inferring_duration():

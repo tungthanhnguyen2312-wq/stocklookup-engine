@@ -1,0 +1,98 @@
+{
+  "base": "373ce17c9678d33653a8678897302992eff3fae0",
+  "relocations": {
+    "annual_provider_financial_recovery.py": "tools/replay/legacy_provider_sync/annual_provider_financial_recovery.py",
+    "bctc_sync.py": "tools/replay/legacy_provider_sync/bctc_sync.py",
+    "blacklist_sync.py": "tools/replay/legacy_provider_sync/blacklist_sync.py",
+    "company_profile_sync.py": "tools/replay/legacy_provider_sync/company_profile_sync.py",
+    "company_subsidiaries_sync.py": "tools/replay/legacy_provider_sync/company_subsidiaries_sync.py",
+    "corporate_events_sync.py": "tools/replay/legacy_provider_sync/corporate_events_sync.py",
+    "index_constituents_sync.py": "tools/replay/legacy_provider_sync/index_constituents_sync.py",
+    "index_membership_history.py": "tools/replay/legacy_provider_sync/index_membership_history.py",
+    "instrument_master_sync.py": "tools/replay/legacy_provider_sync/instrument_master_sync.py",
+    "kbs_quarterly_financial_retention.py": "tools/replay/legacy_provider_sync/kbs_quarterly_financial_retention.py",
+    "missing_payload_reconciliation.py": "tools/replay/legacy_provider_sync/missing_payload_reconciliation.py",
+    "ownership_structure_sync.py": "tools/replay/legacy_provider_sync/ownership_structure_sync.py",
+    "provider_financial_source_metadata.py": "tools/replay/legacy_provider_sync/provider_financial_source_metadata.py",
+    "shareholders_sync.py": "tools/replay/legacy_provider_sync/shareholders_sync.py",
+    "vci_financial_statement_retention.py": "tools/replay/legacy_provider_sync/vci_financial_statement_retention.py",
+    "pit_price_reconstruction_contract.py": "stocklookup_core/evidence/pit_price_reconstruction_contract.py",
+    "evidence_registry.py": "tools/replay/pilots/evidence_registry.py"
+  },
+  "interfaces": {},
+  "families": {
+    "legacy_provider_sync": {
+      "package": "tools/replay/legacy_provider_sync",
+      "purpose": "Retired Vnstock/KBS/VCI provider-sync family: retained-table schemas, normalizers and readers; every provider operation is RETIRED_PROVIDER in provider_execution_guard.",
+      "modules": [
+        "annual_provider_financial_recovery.py",
+        "bctc_sync.py",
+        "blacklist_sync.py",
+        "company_profile_sync.py",
+        "company_subsidiaries_sync.py",
+        "corporate_events_sync.py",
+        "index_constituents_sync.py",
+        "index_membership_history.py",
+        "instrument_master_sync.py",
+        "kbs_quarterly_financial_retention.py",
+        "missing_payload_reconciliation.py",
+        "ownership_structure_sync.py",
+        "provider_financial_source_metadata.py",
+        "shareholders_sync.py",
+        "vci_financial_statement_retention.py"
+      ]
+    },
+    "evidence_contract": {
+      "package": "stocklookup_core/evidence",
+      "purpose": "Pure read-only PIT price-reconstruction eligibility classifier; imports only evidence owners.",
+      "modules": [
+        "pit_price_reconstruction_contract.py"
+      ]
+    },
+    "pilot_library": {
+      "package": "tools/replay/pilots",
+      "purpose": "Evidence-registry MVP used only by the archived evidence/temporal/shadow pilots beside it.",
+      "modules": [
+        "evidence_registry.py"
+      ]
+    }
+  },
+  "changed_in_place": [
+    "config/repository_layout.json",
+    "tests/test_annual_provider_financial_recovery.py",
+    "tests/test_company_profile_sync.py",
+    "tests/test_company_subsidiaries_sync.py",
+    "tests/test_corporate_event_action_type_retention.py",
+    "tests/test_corporate_events_sync.py",
+    "tests/test_corporate_intelligence_export.py",
+    "tests/test_evidence_registry.py",
+    "tests/test_index_constituents_sync.py",
+    "tests/test_index_membership_history.py",
+    "tests/test_instrument_master_sync.py",
+    "tests/test_kbs_iso_period_qualification.py",
+    "tests/test_kbs_quarterly_financial_retention.py",
+    "tests/test_major_shareholder_history.py",
+    "tests/test_official_ca_hose_ex_date_qualification.py",
+    "tests/test_official_corporate_action_pillar.py",
+    "tests/test_ownership_structure_sync.py",
+    "tests/test_pit_price_reconstruction_contract.py",
+    "tests/test_producer_sync_timestamp_contract.py",
+    "tests/test_provider_build_boundary.py",
+    "tests/test_provider_financial_source_metadata.py",
+    "tests/test_runtime_output_paths.py",
+    "tests/test_shareholder_pipeline.py",
+    "tests/test_temporal_retention.py",
+    "tests/test_vci_financial_statement_retention.py",
+    "tools/reconcile_missing_payloads.py",
+    "tools/replay/pilots/evidence_replay.py",
+    "tools/replay/pilots/shadow_analytics_pilot.py",
+    "tools/replay/pilots/temporal_evidence_registry.py"
+  ],
+  "prior_source_sha256_lf": {
+    "config/repository_layout.json": "200690c17b94f2161d76c7033f8b4746f55bee255ef19793e1306f194d847b1f",
+    "tools/reconcile_missing_payloads.py": "9fb72163da0f75e2c07e24d72113a0ea3b1fd77031d1a8aa0db6f3d9f971a7ef",
+    "tools/replay/pilots/evidence_replay.py": "319ecc2ab74be1dafa05af11f6c006eb1d28c90f0fe467e891abdab62f2e5953",
+    "tools/replay/pilots/shadow_analytics_pilot.py": "4f754b68c2d3787b60aa452f116e32402f6fccd7cea079b62ae03caf081f8cfd",
+    "tools/replay/pilots/temporal_evidence_registry.py": "e178cf702940238cc98153072853d7faf50808d74c860ae8fa258ba19bade465"
+  }
+}

@@ -164,6 +164,7 @@ def test_root_names_imported_by_executed_historical_sources_are_not_relocated():
     moved |= {old[:-3] for old in LAYOUT["root_dependency_breakout_v5"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v7"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v8"]["relocations"]}
+    moved |= {old[:-3] for old in LAYOUT["root_consolidation_v9"]["relocations"]}
     for name in BULK["retained_root_for_historical_execution"]:
         assert (ROOT / name).is_file() and name not in LAYOUT["relocations"], name
     for ref, relative in BULK["historically_executed_sources"]:
@@ -711,3 +712,57 @@ def test_legacy_publisher_owner_has_no_remote_control_plane():
     implementation = source[source.index("def publish_dashboard_release("):]
     assert "LEGACY_DASHBOARD_PUBLISHER_REMOTE_DISABLED" in implementation
     assert '"git", "push"' not in implementation
+
+
+V9 = json.loads((ROOT / "tests/fixtures/root_consolidation_v9/relocations.json").read_bytes())
+
+
+def test_v9_relocations_leave_no_root_path_shim_or_pinned_caller():
+    """V9: no frozen, launcher or historically executed caller, so every root path retires."""
+    wave = LAYOUT["root_consolidation_v9"]
+    launch = json.loads((ROOT / "config/daily_path_launchers.json").read_text(encoding="utf-8"))
+    pinned = {item["path"] for item in launch["targets"]} | set(launch["python_callers"])
+    pinned |= set(launch.get("non_python_callers", {}))
+    pinned |= set(json.loads((ROOT / "tests/fixtures/e2e3_frozen_sources.json").read_text(encoding="utf-8"))["source_sha256_lf"])
+    assert wave["relocations"] == V9["relocations"] and len(V9["relocations"]) == 17
+    assert wave["retained_historical_interfaces"] == [] and V9["interfaces"] == {}
+    for old, new in V9["relocations"].items():
+        assert LAYOUT["relocations"][old] == new
+        assert old not in LAYOUT["grandfathered_root_python"] and old not in LAYOUT["compatibility_entrypoints"]
+        assert old not in pinned and new not in pinned, old
+        assert not (ROOT / old).exists() and importlib.util.find_spec(old[:-3]) is None, old
+        assert Path(importlib.util.find_spec(new[:-3].replace("/", ".")).origin) == ROOT / new
+        if new.startswith("tools/replay/"):
+            assert new.count("/") == 3, new
+        else:
+            assert new.startswith("stocklookup_core/") and new.count("/") == 2, new
+    package = ROOT / "tools/replay/legacy_provider_sync/__init__.py"
+    body = ast.parse(package.read_text(encoding="utf-8")).body
+    assert len(body) == 1 and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant)
+
+
+_V9_PROBE = r"""
+import importlib, json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root))
+rows = json.loads(Path(sys.argv[2]).read_bytes())["relocations"]
+for old, new in rows.items():
+    module = importlib.import_module(new[:-3].replace("/", "."))
+    assert Path(module.__file__).resolve() == (root / new).resolve(), new
+from tools.replay.legacy_provider_sync import bctc_sync, shareholders_sync
+assert bctc_sync.ROOT_DIR == root and bctc_sync.OUT_DIR == root / "data_bctc"
+assert shareholders_sync.ROOT == root
+assert shareholders_sync.PIPELINE_CONFIG_PATH == root / "config" / "shareholder_pipeline.json"
+import provider_execution_guard as guard
+for name in ("bctc_sync._finance", "shareholders_sync._provider_payload", "index_constituents_sync.fetch_current_payload"):
+    assert guard.OPERATIONS[name].treatment == guard.TREATMENT_RETIRED_PROVIDER, name
+"""
+
+
+def test_v9_cold_imports_keep_checkout_root_from_foreign_cwd(tmp_path):
+    import subprocess
+    import sys
+
+    fixture = ROOT / "tests/fixtures/root_consolidation_v9/relocations.json"
+    subprocess.run([sys.executable, "-B", "-c", _V9_PROBE, str(ROOT), str(fixture)], cwd=tmp_path, check=True)

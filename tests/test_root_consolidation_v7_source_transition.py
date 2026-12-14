@@ -22,6 +22,19 @@ def _sha(path):
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
 
+V9_ARCHIVE = ROOT / "tests/fixtures/root_consolidation_v9"
+V9 = json.loads((V9_ARCHIVE / "relocations.json").read_bytes())
+
+
+def _live(path):
+    """A later wave's archived predecessor stands in for a source that wave changed or retired."""
+    if path in V9["relocations"]:
+        return V9_ARCHIVE / (path + ".txt")
+    if path in V9["prior_source_sha256_lf"]:
+        return V9_ARCHIVE / (path.replace("/", "__") + ".txt")
+    return ROOT / path
+
+
 def test_pending_capacity_corrective_pins_archive_and_live_sources():
     assert BLOCK["status"] == "PENDING_INTEGRATION_NOT_APPLIED"
     assert BLOCK["release_authority"] == "NOT_GRANTED"
@@ -47,7 +60,7 @@ def test_pending_capacity_corrective_pins_archive_and_live_sources():
     assert WAVE["source_sha256_lf"] == {p: prior[p] for p in set(WAVE["relocations"]) | set(WAVE["retained_historical_interfaces"])}
     assert set(ARCHIVE.glob("*.txt")) == {_prior(p) for p in prior}
     assert prior == {p: _sha(_prior(p)) for p in prior}
-    assert active == {p: _sha(ROOT / p) for p in active}
+    assert active == {p: _sha(_live(p)) for p in active}
     assert all(not (ROOT / p).exists() for p in removed)
 
     receipt = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())
