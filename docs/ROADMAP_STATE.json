@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 594,
+    "revision": 598,
     "history": [
       {
         "operation": "INIT",
@@ -15576,6 +15576,50 @@
         "agent": "Claude",
         "observed_head": "8108967953c65f0d231b5c2d1934912e183f2323",
         "revision": 594
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "COMPANY_RESEARCH_DESK_20261213",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "586da64213f327b019a84fd670a08471bdba9f0f",
+        "owner_note": "Owner full-autonomy directive 2026-12-15: released on main 0ea3988f (PR #354; post-merge CI 49348723571); Production ff 0ea3988f",
+        "agent": "Claude",
+        "observed_head": "f66856188316e978c45efe285000b0d3f510a123",
+        "revision": 595
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214_R2",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "a3e8ae2382ee2796dbff3ad0b7c7f3e6a2f07556",
+        "owner_note": "Owner full-autonomy directive 2026-12-15: released on main 0ea3988f (PR #354; post-merge CI 49348723571); Production ff 0ea3988f",
+        "agent": "Claude",
+        "observed_head": "f66856188316e978c45efe285000b0d3f510a123",
+        "revision": 596
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "45f067f94b08d82a467491a93c9702aaa4617493",
+        "owner_note": "Owner full-autonomy directive 2026-12-15: released on main 0ea3988f (PR #354; post-merge CI 49348723571); Production ff 0ea3988f",
+        "agent": "Claude",
+        "observed_head": "f66856188316e978c45efe285000b0d3f510a123",
+        "revision": 597
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "VRE_H1_DOCUMENT_METADATA_PROOF_AND_ROA_ADMISSION_CLOSEOUT_V1",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "e9d4e2254722d179947b4a333242c6e7d61f1efe",
+        "owner_note": "Owner full-autonomy directive 2026-12-15: released on main 0ea3988f (PR #354; post-merge CI 49348723571); Production ff 0ea3988f",
+        "agent": "Claude",
+        "observed_head": "f66856188316e978c45efe285000b0d3f510a123",
+        "revision": 598
       }
     ],
     "lanes": [
@@ -17947,7 +17991,7 @@
           "protected-session-parity",
           "diff-check"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "e9d4e2254722d179947b4a333242c6e7d61f1efe",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -17979,8 +18023,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "e9d4e2254722d179947b4a333242c6e7d61f1efe",
             "owner_note": "Close only exact clean evidence-review document checkpoint e9d4. Financial result EVIDENCE_BLOCKED; current native text metadata and common source replay refuse original image-only PDF. Full per-field review and three real gate probes recorded;167focused tests,22Consumer+19subtests PASS,51protected exact and17method coverage unchanged. No financial input, ROA implementation/publication, pin change, source release or successor. Preserve all prior released states."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "VRE_H1_DOCUMENT_METADATA_PROOF_AND_ROA_ADMISSION_CLOSEOUT_V1",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "e9d4e2254722d179947b4a333242c6e7d61f1efe",
+            "owner_note": "Owner full-autonomy directive 2026-12-15: released on main 0ea3988f (PR #354; post-merge CI 49348723571); Production ff 0ea3988f"
           }
-        ]
+        ],
+        "release_sha": "0ea3988faf0cc6333685ab9d8ba42ec4d64c7402"
       },
       {
         "milestone_id": "VRE_IMAGE_BOUND_METADATA_INDEPENDENT_REPLAY_V1",
@@ -27778,7 +27831,7 @@
           "legacy-lease-lifecycle"
         ],
         "lease_note": "Owner authorizes Codex sole delegated executor for existing a9efa497 candidate and actual legacy lease corrective; Antigravity remains bound Integration Owner. No succession or release.",
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "45f067f94b08d82a467491a93c9702aaa4617493",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -27875,8 +27928,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "45f067f94b08d82a467491a93c9702aaa4617493",
             "owner_note": "Exact clean checkpoint 45f067f9 pushed to origin; merges cleanly onto main 373ce17c"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "45f067f94b08d82a467491a93c9702aaa4617493",
+            "owner_note": "Owner full-autonomy directive 2026-12-15: released on main 0ea3988f (PR #354; post-merge CI 49348723571); Production ff 0ea3988f"
           }
-        ]
+        ],
+        "release_sha": "0ea3988faf0cc6333685ab9d8ba42ec4d64c7402"
       },
       {
         "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
@@ -29888,7 +29950,7 @@
         "required_checks": [
           "targeted-regressions"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "586da64213f327b019a84fd670a08471bdba9f0f",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -29920,8 +29982,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "586da64213f327b019a84fd670a08471bdba9f0f",
             "owner_note": "Owner 24h autonomous authorization 2026-12-13: desk renderer locally complete at 586da64213f327b019a84fd670a08471bdba9f0f"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "COMPANY_RESEARCH_DESK_20261213",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "586da64213f327b019a84fd670a08471bdba9f0f",
+            "owner_note": "Owner full-autonomy directive 2026-12-15: released on main 0ea3988f (PR #354; post-merge CI 49348723571); Production ff 0ea3988f"
           }
-        ]
+        ],
+        "release_sha": "0ea3988faf0cc6333685ab9d8ba42ec4d64c7402"
       },
       {
         "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214",
@@ -30020,7 +30091,7 @@
           "targeted-regressions",
           "user-visible-render"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "a3e8ae2382ee2796dbff3ad0b7c7f3e6a2f07556",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -30100,8 +30171,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "a3e8ae2382ee2796dbff3ad0b7c7f3e6a2f07556",
             "owner_note": "R2 content (a3e8ae23 + integration correctives) merged in PR #353 be249612, Production ff; terminal MERGED_RELEASED refused LANE_INTERFACE_DEPENDENCY_UNDECLARED:company_research_conditions (admission declared transitive dep only)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214_R2",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "a3e8ae2382ee2796dbff3ad0b7c7f3e6a2f07556",
+            "owner_note": "Owner full-autonomy directive 2026-12-15: released on main 0ea3988f (PR #354; post-merge CI 49348723571); Production ff 0ea3988f"
           }
-        ]
+        ],
+        "release_sha": "0ea3988faf0cc6333685ab9d8ba42ec4d64c7402"
       },
       {
         "provides": {},
