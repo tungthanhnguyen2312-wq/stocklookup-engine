@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 588,
+    "revision": 590,
     "history": [
       {
         "operation": "INIT",
@@ -15510,6 +15510,28 @@
         "agent": "Claude",
         "observed_head": "f7b9e9dfecaa24677dfa8f196b15818ac18c02c2",
         "revision": 588
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "WAVE1_ACTIVE_OWNER_NAVIGATION_20261214",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "6e4471c2a115f431258fc26b426e34ed5148e468",
+        "owner_note": "Navigation reconciliation + Research Suite/IO record; PR #351 exact head 6e4471c2 CI 6/6",
+        "agent": "Claude",
+        "observed_head": "8fd7362f6c05134d119e5a600c19a3c743a4493e",
+        "revision": 589
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "WAVE1_ACTIVE_OWNER_NAVIGATION_20261214",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "6e4471c2a115f431258fc26b426e34ed5148e468",
+        "owner_note": "Owner overnight directive: released via PR #351 merge 373ce17c; post-merge CI 49313622085 success; Production ff 373ce17c",
+        "agent": "Claude",
+        "observed_head": "8fd7362f6c05134d119e5a600c19a3c743a4493e",
+        "revision": 590
       }
     ],
     "lanes": [
@@ -30029,8 +30051,8 @@
         "base_sha": "aff9822dda6a42a9b728b8ae5d7f4520965b1864",
         "worktree": "C:\\Projects\\StockLookup\\worktrees\\release-wave1-20261214",
         "domain": "active-owner-navigation",
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "MERGED_RELEASED",
+        "checkpoint": "6e4471c2a115f431258fc26b426e34ed5148e468",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -30052,8 +30074,25 @@
             "to_agent": "Claude",
             "checkpoint": null,
             "owner_note": "Owner directive 2026-12-14 night (OVERNIGHT PRODUCT COMPLETION 2026-12-14/15) reappoints Claude Code Head Leader and Integration Owner. Codex turn idle since 20:24 ICT with all work committed (R2 a3e8ae23 local, lane rev 584); Claude adopts R2 and #351 lanes without discarding Codex work."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "WAVE1_ACTIVE_OWNER_NAVIGATION_20261214",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "6e4471c2a115f431258fc26b426e34ed5148e468",
+            "owner_note": "Navigation reconciliation + Research Suite/IO record; PR #351 exact head 6e4471c2 CI 6/6"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "WAVE1_ACTIVE_OWNER_NAVIGATION_20261214",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "6e4471c2a115f431258fc26b426e34ed5148e468",
+            "owner_note": "Owner overnight directive: released via PR #351 merge 373ce17c; post-merge CI 49313622085 success; Production ff 373ce17c"
           }
-        ]
+        ],
+        "release_sha": "373ce17c9678d33653a8678897302992eff3fae0"
       }
     ],
     "integration_agent": "Claude",
