@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 575,
+    "revision": 578,
     "history": [
       {
         "operation": "INIT",
@@ -15318,6 +15318,36 @@
         "agent": "Claude",
         "observed_head": "108bd1fb02020eb407de516590c1e3941f698754",
         "revision": 575
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Superseded by _R2 (base lacked cards head 16a95d60); worktree had no work",
+        "agent": "Claude",
+        "observed_head": "3642b95eee9ade4495787f505c89ff57715bb469",
+        "revision": 576
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214_R2",
+        "owner_note": "Owner directive 2026-12-14 Wave 1 Phase C productization (separate review-ready release)",
+        "agent": "Claude",
+        "observed_head": "3642b95eee9ade4495787f505c89ff57715bb469",
+        "revision": 577
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214_R2",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner directive 2026-12-14 Wave 1 Phase C",
+        "agent": "Claude",
+        "observed_head": "3642b95eee9ade4495787f505c89ff57715bb469",
+        "revision": 578
       }
     ],
     "lanes": [
@@ -29632,7 +29662,7 @@
           "targeted-regressions",
           "user-visible-render"
         ],
-        "state": "ACTIVE",
+        "state": "ABANDONED",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -29644,6 +29674,65 @@
           {
             "operation": "TRANSITION",
             "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner directive 2026-12-14 Wave 1 Phase C"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Superseded by _R2 (base lacked cards head 16a95d60); worktree had no work"
+          }
+        ]
+      },
+      {
+        "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214_R2",
+        "responsible_agent": "Codex",
+        "branch": "feat/private-company-research-view-r2-20261214",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\private-company-research-view-r2-20261214",
+        "base_sha": "4e953f09426937ef5f26411e9107385d532034e9",
+        "domain": "private-research-dashboard-view",
+        "mode": "IMPLEMENTATION",
+        "allowed_paths": [
+          "stocklookup_core/decision/private_company_research_view.py",
+          "tools/refresh_private_company_research.py",
+          "tests/test_private_company_research_view.py",
+          "docs/private_company_research_view_contract.md"
+        ],
+        "shared_paths": [],
+        "lease_note": "Owner directive 2026-12-14 Wave 1 Phase C: project existing company cards/conditions/desk outputs into the existing LOCAL private Dashboard (dossier + desk list) via an idempotent refresh tool; new files only; no Daily-path or capacity-pinned module changes; no new metrics/valuation; Engine computes, Consumer only renders.",
+        "dependencies": [
+          "COMPANY_RESEARCH_DESK_20261213",
+          "COMPANY_RESEARCH_CARDS_20261213"
+        ],
+        "provides": {
+          "private_company_research_view": "private-local/v1"
+        },
+        "consumes": {
+          "company_research_cards": "private-local/v1",
+          "company_research_conditions": "private-local/v1",
+          "company_research_desk": "private-local/v1"
+        },
+        "required_checks": [
+          "targeted-regressions",
+          "user-visible-render"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner directive 2026-12-14 Wave 1 Phase C productization (separate review-ready release)",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214_R2",
             "from": "ADMITTED",
             "to": "ACTIVE",
             "checkpoint": null,
