@@ -292,6 +292,19 @@ def resolve_checkpoint(repo: Path | None, checkpoint: str | None) -> tuple[bool,
 # Validation
 # --------------------------------------------------------------------------
 
+def _transitive_lane_dependencies(lanes, milestone_id):
+    """Transitive dependency closure of a lane over `lanes` (cycle-safe)."""
+    by_id = {l["milestone_id"]: l for l in lanes}
+    seen, stack = set(), list((by_id.get(milestone_id) or {}).get("dependencies", []))
+    while stack:
+        dep = stack.pop()
+        if dep in seen:
+            continue
+        seen.add(dep)
+        stack.extend((by_id.get(dep) or {}).get("dependencies", []))
+    return seen
+
+
 def _dependency_ok_for_active(milestones: Mapping[str, Mapping[str, Any]], dep_id: str) -> bool:
     dep = milestones.get(dep_id)
     return bool(dep) and dep.get("state") in SATISFIES_DEPENDENCY
@@ -910,7 +923,8 @@ def prepare_declaration_amendment(state: Mapping[str, Any], spec: Any, *, repo: 
                     if key in consumer["consumes"]:
                         if version != consumer["consumes"][key]:
                             errors.append(f"LANE_INTERFACE_VERSION_CONFLICT:{key}")
-                        if producer["milestone_id"] not in consumer["dependencies"]:
+                        if producer["milestone_id"] not in _transitive_lane_dependencies(
+                                updated["development_control"]["lanes"], consumer["milestone_id"]):
                             errors.append(f"LANE_INTERFACE_DEPENDENCY_UNDECLARED:{key}")
     old_lanes = {l["milestone_id"]: l for l in control["lanes"]}
     previously_provided = {k for l in old_lanes.values() if l["mode"] == "IMPLEMENTATION"
@@ -1428,7 +1442,7 @@ def integration_plan(state: Mapping[str, Any], *, repo: Path, main_sha: str,
                         semantic_risks.append({"interface": key, "producer": producer["milestone_id"], "consumer": consumer["milestone_id"]})
                         if version != consumer["consumes"][key]:
                             errors.append(f"LANE_INTERFACE_VERSION_CONFLICT:{key}")
-                        if consumer["milestone_id"] in selected and producer["milestone_id"] not in consumer["dependencies"]:
+                        if consumer["milestone_id"] in selected and producer["milestone_id"] not in _transitive_lane_dependencies(control["lanes"], consumer["milestone_id"]):
                             errors.append(f"LANE_INTERFACE_DEPENDENCY_UNDECLARED:{key}")
     order, todo = [], {l["milestone_id"]: l for l in lanes}
     while todo:

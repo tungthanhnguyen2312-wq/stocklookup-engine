@@ -189,6 +189,34 @@ def test_disjoint_schema_incompatibility_and_missing_dependency(world):
     assert "LANE_INTERFACE_DEPENDENCY_UNDECLARED:financial_fact" in selected["errors"]
 
 
+def test_interface_dependency_accepts_transitive_producer(world):
+    candidate(world, "a", "a.py", provides={"financial_fact": "v1"})
+    candidate(world, "b", "b.py")
+    candidate(world, "c", "c.py", consumes={"financial_fact": "v1"})
+    state = load(world)
+    res.lane_by_id(state, "b")["dependencies"] = ["a"]
+    res.lane_by_id(state, "c")["dependencies"] = ["b"]
+    plan = res.integration_plan(state, repo=world[0], main_sha=world[1], candidate_id="c")
+    assert not [e for e in plan["errors"] if e.startswith("LANE_INTERFACE_DEPENDENCY_UNDECLARED")]
+
+
+def test_interface_dependency_unrelated_producer_still_refused(world):
+    candidate(world, "a", "a.py", provides={"financial_fact": "v1"})
+    candidate(world, "b", "b.py")
+    candidate(world, "c", "c.py", consumes={"financial_fact": "v1"})
+    state = load(world)
+    res.lane_by_id(state, "c")["dependencies"] = ["b"]
+    plan = res.integration_plan(state, repo=world[0], main_sha=world[1], candidate_id="c")
+    assert "LANE_INTERFACE_DEPENDENCY_UNDECLARED:financial_fact" in plan["errors"]
+
+
+def test_transitive_lane_dependencies_cycle_terminates():
+    lanes = [{"milestone_id": "x", "dependencies": ["y"]}, {"milestone_id": "y", "dependencies": ["x", "z"]},
+             {"milestone_id": "z", "dependencies": ["missing"]}]
+    assert res._transitive_lane_dependencies(lanes, "x") == {"x", "y", "z", "missing"}
+    assert res._transitive_lane_dependencies(lanes, "unknown") == set()
+
+
 def test_dependency_order_and_active_block(world):
     a, head = candidate(world, "a", "a.py")
     b, code = add_lane(world, "b", "b.py", dependencies=["a"])
