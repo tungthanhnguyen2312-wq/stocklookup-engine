@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 580,
+    "revision": 581,
     "history": [
       {
         "operation": "INIT",
@@ -15378,6 +15378,17 @@
         "agent": "Codex",
         "observed_head": "3cd06f5c4cda1f0fbf1269157d760f0eb4cd233f",
         "revision": 580
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214_R2",
+        "from": "PAUSED",
+        "to": "ACTIVE",
+        "checkpoint": "3fa3db744b1ad715524552e7c6d5caeaa93a6337",
+        "owner_note": "Owner Wave 1 Completion directive resumes browser acceptance and display corrections in the existing R2 scope.",
+        "agent": "Codex",
+        "observed_head": "b3d94eb0817c935ca29b63ba9723aa2922a5bbc9",
+        "revision": 581
       }
     ],
     "lanes": [
@@ -29758,7 +29769,7 @@
           "targeted-regressions",
           "user-visible-render"
         ],
-        "state": "PAUSED",
+        "state": "ACTIVE",
         "checkpoint": "3fa3db744b1ad715524552e7c6d5caeaa93a6337",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -29782,6 +29793,14 @@
             "to": "PAUSED",
             "checkpoint": "3fa3db744b1ad715524552e7c6d5caeaa93a6337",
             "owner_note": "Owner 2026-12-14 orchestration change: safe checkpoint. aa616d23 preview-validated (HPG/SSI/EVF/PAN/POW, desk links, LOCAL guard); 3fa3db74 display-only % formatting unit-tested, visual recheck pending (browser pane hung). Not merged/released."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRIVATE_COMPANY_RESEARCH_VIEW_20261214_R2",
+            "from": "PAUSED",
+            "to": "ACTIVE",
+            "checkpoint": "3fa3db744b1ad715524552e7c6d5caeaa93a6337",
+            "owner_note": "Owner Wave 1 Completion directive resumes browser acceptance and display corrections in the existing R2 scope."
           }
         ]
       }
