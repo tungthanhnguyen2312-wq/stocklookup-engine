@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 567,
+    "revision": 573,
     "history": [
       {
         "operation": "INIT",
@@ -15233,6 +15233,72 @@
         "agent": "Claude",
         "observed_head": "a40bd43e7dbce6f2fe6c7c63dbf4218f5dd76d63",
         "revision": 567
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "b33a253b1753c7b82c7265609eb1b518b0518189",
+        "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92",
+        "agent": "Claude",
+        "observed_head": "7739b80cce3b30b20dd0315bf44ed7f86a8e67aa",
+        "revision": 568
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "1374494864b039f0305dcccbf6ac330d1264cd80",
+        "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92",
+        "agent": "Claude",
+        "observed_head": "7739b80cce3b30b20dd0315bf44ed7f86a8e67aa",
+        "revision": 569
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "REPOSITORY_PRESENTATION_README_346_20261213",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "c3173046ab29c266fc3aa78f4a5ba63203a52fdc",
+        "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92",
+        "agent": "Claude",
+        "observed_head": "7739b80cce3b30b20dd0315bf44ed7f86a8e67aa",
+        "revision": 570
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "ROOT_CONSOLIDATION_V7_20261212",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "736a9f41f59a387faeec6731051e3c0dba3ca968",
+        "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92",
+        "agent": "Claude",
+        "observed_head": "7739b80cce3b30b20dd0315bf44ed7f86a8e67aa",
+        "revision": 571
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "513063015240b22550ebfcaf758172c1bc6abc21",
+        "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92",
+        "agent": "Claude",
+        "observed_head": "7739b80cce3b30b20dd0315bf44ed7f86a8e67aa",
+        "revision": 572
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "c06ef0a43518385cec2d50fa634f0c7ab6a8e649",
+        "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92",
+        "agent": "Claude",
+        "observed_head": "7739b80cce3b30b20dd0315bf44ed7f86a8e67aa",
+        "revision": 573
       }
     ],
     "lanes": [
@@ -27112,7 +27178,7 @@
           "capacity-source-transition"
         ],
         "lease_note": "Owner 2026-12-12 expressly delegates bounded native admission and exact shared-file leases to Codex as sole implementation writer on behalf of bound Integration Owner Antigravity; no succession, merge, Production or Daily authority.",
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "b33a253b1753c7b82c7265609eb1b518b0518189",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -27377,8 +27443,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "b33a253b1753c7b82c7265609eb1b518b0518189",
             "owner_note": "Owner-delegated complete local Phase2B checkpoint only. Exact HEAD b33a253b; feature push and PR authorized, required CI pending. Integration Owner remains Antigravity; no merge, release, source promotion, Production or Daily authorization."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "STOCKLOOKUP_LEAN_DAILY_PHASE2B_20261212",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "b33a253b1753c7b82c7265609eb1b518b0518189",
+            "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92"
           }
-        ]
+        ],
+        "release_sha": "93ce5a920a0420d4e4e191b0daff5f5c297ef6cb"
       },
       {
         "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
@@ -27521,7 +27596,7 @@
           "targeted-regressions",
           "capacity-source-transition"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "1374494864b039f0305dcccbf6ac330d1264cd80",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -27829,8 +27904,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "1374494864b039f0305dcccbf6ac330d1264cd80",
             "owner_note": "CI fixes for #347 committed; 268 targeted tests pass"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PRIVATE_DASHBOARD_INDEPENDENCE_FINANCIAL_INTEGRITY_20261212",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "1374494864b039f0305dcccbf6ac330d1264cd80",
+            "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92"
           }
-        ]
+        ],
+        "release_sha": "93ce5a920a0420d4e4e191b0daff5f5c297ef6cb"
       },
       {
         "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
@@ -27868,7 +27952,7 @@
           "targeted-regressions",
           "corpus-replay-102"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "513063015240b22550ebfcaf758172c1bc6abc21",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -28083,8 +28167,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "513063015240b22550ebfcaf758172c1bc6abc21",
             "owner_note": "Owner 2026-12-13: address parent-PAT limitations via existing evidence (DXG/NVL audited contradictions)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FY_CASH_QUALITY_SELF_FUNDING_20261212",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "513063015240b22550ebfcaf758172c1bc6abc21",
+            "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92"
           }
-        ]
+        ],
+        "release_sha": "93ce5a920a0420d4e4e191b0daff5f5c297ef6cb"
       },
       {
         "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
@@ -28114,7 +28207,7 @@
           "golden-pass-preserved",
           "holdout-before-after"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "c06ef0a43518385cec2d50fa634f0c7ab6a8e649",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -28233,8 +28326,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "c06ef0a43518385cec2d50fa634f0c7ab6a8e649",
             "owner_note": "Owner 2026-12-13: retain TT99 Gazette evidence in P3 documentation"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINANCIAL_MAPPING_GENERALIZATION_HOLDOUT_20261212",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "c06ef0a43518385cec2d50fa634f0c7ab6a8e649",
+            "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92"
           }
-        ]
+        ],
+        "release_sha": "93ce5a920a0420d4e4e191b0daff5f5c297ef6cb"
       },
       {
         "milestone_id": "ROOT_CONSOLIDATION_V7_20261212",
@@ -28598,7 +28700,7 @@
           "source-transitions",
           "targeted-regressions"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "736a9f41f59a387faeec6731051e3c0dba3ca968",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -29132,8 +29234,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "736a9f41f59a387faeec6731051e3c0dba3ca968",
             "owner_note": "V7+V8 consolidation; root 206; no new test failures vs V7"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "ROOT_CONSOLIDATION_V7_20261212",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "736a9f41f59a387faeec6731051e3c0dba3ca968",
+            "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92"
           }
-        ]
+        ],
+        "release_sha": "93ce5a920a0420d4e4e191b0daff5f5c297ef6cb"
       },
       {
         "milestone_id": "REPOSITORY_PRESENTATION_README_346_20261213",
@@ -29174,7 +29285,7 @@
           "docs-links",
           "targeted-regressions"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "c3173046ab29c266fc3aa78f4a5ba63203a52fdc",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -29198,8 +29309,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "c3173046ab29c266fc3aa78f4a5ba63203a52fdc",
             "owner_note": "README refined; North Star Owner-first; links valid"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "REPOSITORY_PRESENTATION_README_346_20261213",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "c3173046ab29c266fc3aa78f4a5ba63203a52fdc",
+            "owner_note": "Owner directive 2026-12-14 Wave 1: released via PR #350 merge 93ce5a92; post-merge CI 49269565439 success; Production ff 93ce5a92"
           }
-        ]
+        ],
+        "release_sha": "93ce5a920a0420d4e4e191b0daff5f5c297ef6cb"
       },
       {
         "milestone_id": "COMPANY_RESEARCH_CARDS_20261213",
