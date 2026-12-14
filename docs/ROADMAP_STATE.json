@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 605,
+    "revision": 606,
     "history": [
       {
         "operation": "INIT",
@@ -16416,6 +16416,17 @@
         "agent": "Codex",
         "observed_head": "f4db6c19a97c2ec767cff01ff249feb4f8862abc",
         "revision": 605
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_20261215",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "138bb5960cae1296acdae86529a8be61921a2efa",
+        "owner_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION beyond V9 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: temporary Codex Integration Owner, one lane, guarded release, restore Claude at closeout. No PIT/Daily launch.",
+        "agent": "Codex",
+        "observed_head": "b9b35252c03af9d99740c3e2a36495889197e108",
+        "revision": 606
       }
     ],
     "lanes": [
@@ -31162,8 +31173,8 @@
           "capacity-source-transition",
           "producer-ci"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "138bb5960cae1296acdae86529a8be61921a2efa",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -31922,6 +31933,14 @@
             },
             "coordinator_head": "f4db6c19a97c2ec767cff01ff249feb4f8862abc",
             "lane_head": "0ea3988faf0cc6333685ab9d8ba42ec4d64c7402",
+            "owner_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION beyond V9 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: temporary Codex Integration Owner, one lane, guarded release, restore Claude at closeout. No PIT/Daily launch."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_20261215",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "138bb5960cae1296acdae86529a8be61921a2efa",
             "owner_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION beyond V9 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: temporary Codex Integration Owner, one lane, guarded release, restore Claude at closeout. No PIT/Daily launch."
           }
         ]
