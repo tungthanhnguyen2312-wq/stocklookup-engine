@@ -54,6 +54,14 @@ class _QuietLoopbackHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
+class _PrivateDashboardServer(http.server.ThreadingHTTPServer):
+    request_queue_size = 64
+
+    def handle_error(self, request, client_address):
+        # Browsers routinely cancel asset downloads when navigating to another dossier.
+        if not isinstance(sys.exception(), (ConnectionResetError, ConnectionAbortedError, BrokenPipeError)):
+            super().handle_error(request, client_address)
+
 
 def inspect_private_surface(surface_dir: Path, *, expected_session: str | None = None) -> dict[str, Any]:
     """Read-only inspection of the materialized private Dashboard directory."""
@@ -105,7 +113,7 @@ DEFAULT_PORT = 8770
 def start_loopback_server(surface_dir: Path, *, port: int = 0) -> tuple[http.server.ThreadingHTTPServer, str]:
     """Bind strictly to 127.0.0.1 and return (server, dashboard_url)."""
     handler = functools.partial(_QuietLoopbackHandler, directory=str(surface_dir))
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", port), handler)
+    server = _PrivateDashboardServer(("127.0.0.1", port), handler)
     actual_port = server.server_address[1]
     return server, f"http://127.0.0.1:{actual_port}/dashboard.html"
 
@@ -126,6 +134,8 @@ def main(argv: list[str] | None = None) -> int:
                         help=f"Loopback 127.0.0.1 port (default: {DEFAULT_PORT}; 0 for ephemeral).")
     parser.add_argument("--check-only", action="store_true", help="Print JSON status and exit without starting a server.")
     parser.add_argument("--no-open", action="store_true", help="Start loopback server without auto-opening browser.")
+    parser.add_argument("--company-research-root", type=Path,
+                        help="Local directory of dated company-research batches.")
     args = parser.parse_args(argv)
 
     runtime_root = args.runtime_root or (
@@ -171,11 +181,21 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     server, url = start_loopback_server(surface_dir, port=args.port)
-    print(f"Private Stock Lookup Dashboard (LOCAL, session {status['observed_session']}): {url}")
-    print("Serving strictly on 127.0.0.1. Press Ctrl+C to stop.")
-    if not args.no_open:
-        threading.Timer(0.2, lambda: webbrowser.open(url)).start()
     try:
+        research_root = args.company_research_root
+        if research_root is None and args.dir is None:
+            research_root = PRODUCER_ROOT.parent.parent / "private-research/company-research"
+        if research_root is not None:
+            from stocklookup_core.decision.private_company_research_view import refresh_latest_company_research
+
+            try:
+                refresh_latest_company_research(research_root, surface_dir, dashboard_session=status["observed_session"])
+            except (OSError, ValueError, KeyError, TypeError) as exc:
+                print(f"Private company research refresh rejected ({type(exc).__name__}).", file=sys.stderr)
+        print(f"Private Stock Lookup Dashboard (LOCAL, session {status['observed_session']}): {url}")
+        print("Serving strictly on 127.0.0.1. Press Ctrl+C to stop.")
+        if not args.no_open:
+            threading.Timer(0.2, lambda: webbrowser.open(url)).start()
         server.serve_forever()
     except KeyboardInterrupt:
         pass

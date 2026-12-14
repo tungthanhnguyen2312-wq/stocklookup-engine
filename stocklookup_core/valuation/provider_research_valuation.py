@@ -436,6 +436,7 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
                                   **({"component_fact_refs": lineage["component_fact_refs"]} if lineage.get("component_fact_refs") else {}),
                                   "scope_evidence": row.get("scope_evidence") or "RETAINED_FACT_STATEMENT_SCOPE"}],
             "knowledge_clock": row.get("knowledge_time_basis"),
+            "associate_income_treatment": row.get("associate_income_treatment"),
             "method": row.get("owner_derivation_method"),
             "reporting_vintages": row.get("reporting_vintages") or [{
                 "reporting_period": row.get("native_period_label") or row.get("reporting_period"),
@@ -699,6 +700,77 @@ def weighted_average_ttm(rows, ttm, *, session, rights, surface):
     return result, []
 
 
+def resolve_ev_nci(pick):
+    """Non-controlling interests for the EV bridge, as a (row, codes) part.
+
+    Consolidated EBITDA and revenue include 100% of every subsidiary, so the EV
+    numerator must carry the minority claim too. The claim is taken at book value
+    (a BOOK_VALUE_APPROXIMATION of its market value), either as a printed NCI row or as
+    total equity minus parent equity read from the SAME provider, scope and balance date.
+    Never inferred from a single ambiguous equity row.
+    """
+    printed = pick({"non_controlling_interests"}, {"POINT_IN_TIME_BALANCE_SHEET"})
+    if printed[0] is not None:
+        return printed, "PRINTED_NCI_BOOK_VALUE"
+    total, parent = pick({"total_equity"}, {"POINT_IN_TIME_BALANCE_SHEET"}), pick({"parent_equity"}, {"POINT_IN_TIME_BALANCE_SHEET"})
+    if total[0] is None or parent[0] is None:
+        return (None, ["EV_NCI_UNRESOLVED"]), "UNAVAILABLE"
+    t, p = total[0], parent[0]
+    if (t["provider"], t["statement_scope"], t["period_end"]) != (p["provider"], p["statement_scope"], p["period_end"]):
+        return (None, ["EV_NCI_COMPONENT_PERIOD_SCOPE_MISMATCH"]), "UNAVAILABLE"
+    nci = t["value"] - p["value"]
+    if not numeric(nci) or nci < 0 or nci > t["value"]:
+        return (None, ["EV_NCI_DERIVATION_COLLISION"]), "UNAVAILABLE"
+    row = dict(t)
+    row.update(value=nci,
+               source_fact_refs=list(t["source_fact_refs"]) + list(p["source_fact_refs"]),
+               rights_grant_ids=sorted(set(t["rights_grant_ids"]) | set(p["rights_grant_ids"])),
+               freshness={**t["freshness"],
+                          "period_age_days": max(t["freshness"]["period_age_days"], p["freshness"]["period_age_days"]),
+                          "observation_age_days": max(t["freshness"]["observation_age_days"], p["freshness"]["observation_age_days"]),
+                          "completed_quarter_lag": max(t["freshness"]["completed_quarter_lag"], p["freshness"]["completed_quarter_lag"]),
+                          "knowledge_available_at": latest_knowledge([t["freshness"]["knowledge_available_at"], p["freshness"]["knowledge_available_at"]])})
+    return (row, []), "DERIVED_TOTAL_MINUS_PARENT_EQUITY_BOOK_VALUE"
+
+
+def resolve_associate_treatment(op):
+    """Whether associate income sits inside the operating-profit denominator.
+
+    INCLUDED: associates stay in EV (numerator and denominator agree). EXCLUDED: their book
+    value must be deducted from EV. UNRESOLVED: no deduction is invented; the bridge reports
+    the associates' book value as a sensitivity instead. Only an explicit retained flag decides.
+    """
+    flag = (op[0] or {}).get("associate_income_treatment") if op and op[0] else None
+    return flag if flag in {"INCLUDED", "EXCLUDED"} else "UNRESOLVED"
+
+
+def build_ev_bridge(ev, market_cap, cap_ok, debt, cash, nci, nci_basis, associates, treatment, deducted):
+    """Ledger of every EV component, distinguishing qualified, approximated and unavailable parts."""
+    def part(label, sign, row_codes, basis):
+        row, codes = row_codes
+        return {"component": label, "sign": sign, "value": None if row is None else row["value"],
+                "status": basis if row is not None else "UNAVAILABLE",
+                "blocker_reason_codes": [] if row is not None else sorted(set(codes)),
+                "period_end": None if row is None else row["period_end"]}
+    cap_part = {"component": "market_cap", "sign": "+", "value": market_cap.get("value") if cap_ok else None,
+                "status": "QUALIFIED_INPUT" if cap_ok else "UNAVAILABLE",
+                "blocker_reason_codes": [] if cap_ok else ["MARKET_CAP_MONETARY_BASIS_UNAVAILABLE"], "period_end": None}
+    components = [cap_part,
+                  part("interest_bearing_debt_incl_finance_leases", "+", debt, "QUALIFIED_INPUT"),
+                  part("non_controlling_interests", "+", nci, "BOOK_VALUE_APPROXIMATION"),
+                  part("cash_and_equivalents", "-", cash, "QUALIFIED_INPUT")]
+    assoc = part("investments_in_associates", "-" if deducted else "0", associates, "BOOK_VALUE_APPROXIMATION")
+    if not deducted:
+        assoc["status"] = "NOT_DEDUCTED_" + treatment if associates[0] is not None else "UNAVAILABLE"
+        assoc["sensitivity_if_deducted"] = None if associates[0] is None or ev["value"] is None else ev["value"] - associates[0]["value"]
+        assoc["blocker_reason_codes"] = [] if associates[0] is not None else ["INVESTMENTS_IN_ASSOCIATES_NOT_RETAINED"]
+    components.append(assoc)
+    return {"components": components, "nci_basis": nci_basis, "associate_income_treatment": treatment,
+            "debt_basis": "INTEREST_BEARING_BORROWINGS_INCLUDING_FINANCE_LEASES_NO_OPERATING_LEASE_LIABILITY",
+            "non_operating_investments": "NOT_ADJUSTED_UNAVAILABLE",
+            "consolidation_scope": "CONSOLIDATED_100_PERCENT_OF_SUBSIDIARIES"}
+
+
 def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Mapping[str, Any]],
              share: Mapping[str, Any], market_cap: Mapping[str, Any],
              rights: Mapping[str, Any], surface: str = "LOCAL",
@@ -769,6 +841,9 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
     debt = pick({"total_interest_bearing_debt", "borrowings_and_finance_leases"}, {"POINT_IN_TIME_BALANCE_SHEET"})
     cash = pick({"cash_and_cash_equivalents"}, {"POINT_IN_TIME_BALANCE_SHEET"})
     assets = pick({"total_assets"}, {"POINT_IN_TIME_BALANCE_SHEET"})
+    ev_nci, ev_nci_basis = resolve_ev_nci(pick)
+    associates = pick({"investments_in_associates"}, {"POINT_IN_TIME_BALANCE_SHEET"})
+    associate_treatment = resolve_associate_treatment(op)
     share_ok = (share.get("research_proxy_eligible") or share.get("authoritative_current_market_cap_eligible")) and (
         (share.get("retained_evidence") or {}).get("unit") == "shares" and numeric(share.get("value")) and share["value"] > 0)
     cap_basis = market_cap.get("monetary_basis") or {}
@@ -834,7 +909,6 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
                 if name == "P/E_TTM":
                     item["calculation_basis"] = item["formula"] = "current_market_cap / retained_TTM_parent_profit"
                 if name == "EV":
-                    item["calculation_basis"] = item["formula"] = "current_market_cap + borrowings_and_finance_leases - cash"
                     item["labels"].append("BORROWINGS_INCLUDE_FINANCE_LEASES")
             if name.startswith("P/E"):
                 item.update(earnings_attribution="PARENT_ATTRIBUTABLE", headline_pe_policy="OWNER_DECISION_D3_20261129",
@@ -887,7 +961,21 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
                   share_basis_date=ttm[0]["period_end"], weighted_average_share_evidence=weighted[0]["weighted_average_share_evidence"])
     emit("BVPS", [equity], "reported_equity / current_share_count_NOT_COMMON_EQUITY_ADJUSTED", lambda v: v[0] / share["value"], need_shares=True)
     ebitda = emit("EBITDA", [op, da], "reported_operating_profit + reported_D&A", lambda v: v[0] + v[1])
-    ev = emit("EV", [debt, cash], "current_market_cap + explicit_interest_bearing_debt - cash", lambda v: market_cap["value"] + v[0] - v[1], need_cap=True)
+    deduct_associates = associate_treatment == "EXCLUDED"
+    ev_parts = [debt, cash, ev_nci] + ([associates] if deduct_associates else [])
+    ev_formula = ("current_market_cap + explicit_interest_bearing_debt_incl_finance_leases + non_controlling_interests_book - cash"
+                  + (" - investments_in_associates_book" if deduct_associates else ""))
+    ev = emit("EV", ev_parts, ev_formula,
+              lambda v: market_cap["value"] + v[0] + v[2] - v[1] - (v[3] if deduct_associates else 0), need_cap=True)
+    if ev["status"] != "NOT_APPLICABLE":  # a financial institution has no industrial EV bridge at all
+        ev["ev_bridge"] = build_ev_bridge(ev, market_cap, cap_ok, debt, cash, ev_nci, ev_nci_basis,
+                                          associates, associate_treatment, deduct_associates)
+    if ev["status"] == "RESEARCH_USABLE":
+        ev["labels"].append("EV_BRIDGE_INCLUDES_NON_CONTROLLING_INTERESTS_AT_BOOK_VALUE")
+        ev["limitations"].append("NCI_AT_BOOK_VALUE_NOT_MARKET_VALUE")
+        if associate_treatment == "UNRESOLVED":
+            ev["labels"].append("ASSOCIATES_TREATMENT_UNRESOLVED")
+            ev["limitations"].append("ASSOCIATES_TREATMENT_UNRESOLVED")
     def derived_input(item):
         return (item, []) if item["status"] == "RESEARCH_USABLE" else (None, item["blocker_reason_codes"])
     emit("EV/EBITDA", [derived_input(ev), derived_input(ebitda)], "research_EV / reported_operating_profit_plus_D&A", lambda v: v[0] / v[1], positive_denominator=True)
