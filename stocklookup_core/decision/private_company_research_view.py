@@ -4,7 +4,7 @@ import json
 from datetime import date
 from pathlib import Path
 
-from atomic_io import atomic_write_file
+from stocklookup_core.acquisition.artifact_io import atomic_write_file
 
 from .company_research_desk import GROUPS, NOTES, build_research_desk
 
@@ -14,6 +14,32 @@ MOUNT_MARKER = "<!-- PRIVATE_COMPANY_RESEARCH_MOUNT -->"
 ASSET = "assets/js/private-company-research.js"
 HEADER = ("ticker", "source_tier", "sector_assignment", "template", "unit", "vintage",
           "cash_context", "parent_basis", "labels")
+
+
+def _unique(pairs):
+    data = dict(pairs)
+    if len(data) != len(pairs):
+        raise ValueError("Duplicate JSON key")
+    return data
+
+
+def _read(path, hashes, key):
+    """Same contract as tools/run_company_research_conditions._read (kept in-package: no tools import)."""
+    raw = path.read_bytes()
+    hashes[key] = hashlib.sha256(raw).hexdigest()
+    return json.loads(raw, object_pairs_hook=_unique)
+
+
+def _load(directory, hashes):
+    if (directory / "cards").is_dir():
+        directory = directory / "cards"
+    if not directory.is_dir() or not any(directory.glob("*.json")):
+        raise ValueError("Expected a card directory")
+    cards = {}
+    for path in sorted(directory.glob("*.json")):
+        if path.is_file() and path.stem.isascii() and path.stem.isalnum():
+            cards[path.stem] = _read(path, hashes, path.stem)
+    return cards
 
 
 def _history(year):
@@ -34,8 +60,6 @@ DIAGNOSTIC_FIELDS = ("diagnostic_bucket", "evidence_requirement", "incremental_r
 
 def _diagnostics(path, cards, hashes):
     """Load, hash-bind and validate the optional Value Trap diagnostics against the cards."""
-    from tools.run_company_research_conditions import _read
-
     data = _read(Path(path), hashes, "diagnostics")
     records = data.get("tickers") if isinstance(data, dict) else None
     if (not isinstance(records, dict) or data.get("schema") != VALUE_TRAP_SCHEMA
@@ -50,8 +74,6 @@ def _diagnostics(path, cards, hashes):
 
 def build_company_research_view(cards, conditions, desk, diagnostics=None):
     """Take paths so every identity covers the exact bytes used for projection."""
-    from tools.run_company_research_conditions import _load, _read
-
     hashes = {"cards": {}}
     cards = _load(Path(cards), hashes["cards"])
     conditions = _read(Path(conditions), hashes, "conditions")

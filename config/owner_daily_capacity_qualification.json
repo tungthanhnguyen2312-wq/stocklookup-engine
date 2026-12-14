@@ -1385,11 +1385,11 @@
     "tools/replay/official_financial_evidence/owner_focus_core_financial_panel_coverage.py": "9ccdecd3c5f74ed89bb337ec3f62d6a0052ab49ed334746be7edda40d102b035",
     "tools/run_fy_opportunity_discovery.py": "0f847887588ec97c579c95813c599ab36aa2f857f5da63743aa9e4b8d156b508",
     "tools/run_vowner_fy_cash_quality.py": "4961873ff38cccc1f1a469bf4f0989c60d2b0baa8bc3769201742d4fe9d83efb",
-    "stocklookup_core/decision/company_research_cards.py": "b3efff9dda973f034d9ee9c1604fe71703947e610453cd834362444ef5b55b96",
+    "stocklookup_core/decision/company_research_cards.py": "de331c2959a82d0394d87086aacaec044d28f116e7e7e16f85ee166ac48832cb",
     "stocklookup_core/decision/company_research_conditions.py": "e2825cea6e3650ca097efd91a1ef331d549dc504996ec9b96f82b2d8d0518ce4",
     "stocklookup_core/decision/company_research_desk.py": "909f4a13e4522fe99c089b7094ff167107df7435acfeb3a0f14941df46be8853",
     "stocklookup_core/decision/company_research_sector_metrics.py": "8f3965c06688c172f9a05ec896a7f0e06f5b6fc567bbeecbde93985f020980bb",
-    "stocklookup_core/decision/private_company_research_view.py": "107fe48c681958527dcf5035bb1cb6fcab954c399a6fc52955eed4f113cf16d7",
+    "stocklookup_core/decision/private_company_research_view.py": "ce80332be7718808541ffd571a317257fb87b00572897b429cb837d28de121b0",
     "tools/refresh_private_company_research.py": "5ce5eedaff3458b198de8a6a3db596c590458579730e09e46c40592b1ce20d5c",
     "tools/run_company_research_cards.py": "94255f283f4ebd5480fe630898fa209579632c74d3624d9abc37461c0ef1c049",
     "tools/run_company_research_conditions.py": "ffe1313f9c3456d9ace8486bbbbeb01ee7e295a6f68ea330a26802008cec6ff3",
@@ -4870,8 +4870,8 @@
       "tools/run_company_research_cards.py": "39632ebc5fe529ff60cafd96cdd9093cf4ff3645b66428f7af0fd5b0585f4c4c"
     },
     "active_source_sha256_lf": {
-      "stocklookup_core/decision/company_research_cards.py": "b3efff9dda973f034d9ee9c1604fe71703947e610453cd834362444ef5b55b96",
-      "stocklookup_core/decision/private_company_research_view.py": "107fe48c681958527dcf5035bb1cb6fcab954c399a6fc52955eed4f113cf16d7",
+      "stocklookup_core/decision/company_research_cards.py": "de331c2959a82d0394d87086aacaec044d28f116e7e7e16f85ee166ac48832cb",
+      "stocklookup_core/decision/private_company_research_view.py": "ce80332be7718808541ffd571a317257fb87b00572897b429cb837d28de121b0",
       "stocklookup_core/valuation/provider_research_valuation.py": "9a9adbed1f4b6f28bc2918b4c7e1ec508dacc2aae6db37ba2981fcec7b38af8f",
       "tools/refresh_private_company_research.py": "5ce5eedaff3458b198de8a6a3db596c590458579730e09e46c40592b1ce20d5c",
       "tools/run_company_research_cards.py": "94255f283f4ebd5480fe630898fa209579632c74d3624d9abc37461c0ef1c049"

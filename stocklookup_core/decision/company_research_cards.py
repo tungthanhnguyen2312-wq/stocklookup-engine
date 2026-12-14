@@ -16,7 +16,7 @@ from .company_research_sector_metrics import (
 
 def _engines():
     # P2 imports the Excel reader transitively. Only its pure math and P5 are needed.
-    from importlib.util import find_spec, module_from_spec
+    from importlib.util import find_spec
     from unittest.mock import patch
     from types import ModuleType
     import sys
@@ -25,17 +25,11 @@ def _engines():
         from . import vowner_fy_cash_quality, fy_opportunity_discovery
         return vowner_fy_cash_quality, fy_opportunity_discovery
 
-    def isolated(name):
-        spec = find_spec(__package__ + "." + name)
-        module = module_from_spec(spec)
-        spec.loader.exec_module(module)
-        return module
-
+    # Without openpyxl, stub only the Excel reader module while the pure modules import.
     reader = __package__ + ".vowner_fundamental_trends"
     with patch.dict(sys.modules, {reader: ModuleType(reader)}):
-        quality = isolated("vowner_fy_cash_quality")
-        sys.modules[quality.__name__] = quality
-        return quality, isolated("fy_opportunity_discovery")
+        from . import vowner_fy_cash_quality, fy_opportunity_discovery
+        return vowner_fy_cash_quality, fy_opportunity_discovery
 
 
 p2, p5 = _engines()
