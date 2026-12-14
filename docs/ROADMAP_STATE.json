@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 590,
+    "revision": 594,
     "history": [
       {
         "operation": "INIT",
@@ -15532,6 +15532,50 @@
         "agent": "Claude",
         "observed_head": "8fd7362f6c05134d119e5a600c19a3c743a4493e",
         "revision": 590
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R3_DECISION_SURFACE_CONTINUATION",
+        "from": "COMPLETE_LOCAL",
+        "to": "ACTIVE",
+        "checkpoint": "a41913297bafbf83d9070844b2279bf2680189fa",
+        "owner_note": "Owner full-autonomy directive 2026-12-15: retired — R3 (2026-10-17) conflicts with two months of Daily-path changes to personal_investment_decision_action_center.py; private Dashboard + research desk now carry the decision surface. Commit preserved at refs/heads/archive/action-center-qualified-decision-surface-r3-20261215.",
+        "agent": "Claude",
+        "observed_head": "8108967953c65f0d231b5c2d1934912e183f2323",
+        "revision": 591
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R3_DECISION_SURFACE_CONTINUATION",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": "a41913297bafbf83d9070844b2279bf2680189fa",
+        "owner_note": "Owner full-autonomy directive 2026-12-15: retired — R3 (2026-10-17) conflicts with two months of Daily-path changes to personal_investment_decision_action_center.py; private Dashboard + research desk now carry the decision surface. Commit preserved at refs/heads/archive/action-center-qualified-decision-surface-r3-20261215.",
+        "agent": "Claude",
+        "observed_head": "8108967953c65f0d231b5c2d1934912e183f2323",
+        "revision": 592
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+        "from": "PAUSED",
+        "to": "ACTIVE",
+        "checkpoint": "45f067f94b08d82a467491a93c9702aaa4617493",
+        "owner_note": "Resume under Claude IO for integration into the 2026-12-15 wave",
+        "agent": "Claude",
+        "observed_head": "8108967953c65f0d231b5c2d1934912e183f2323",
+        "revision": 593
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "45f067f94b08d82a467491a93c9702aaa4617493",
+        "owner_note": "Exact clean checkpoint 45f067f9 pushed to origin; merges cleanly onto main 373ce17c",
+        "agent": "Claude",
+        "observed_head": "8108967953c65f0d231b5c2d1934912e183f2323",
+        "revision": 594
       }
     ],
     "lanes": [
@@ -20253,7 +20297,7 @@
           "retained-read-only-acceptance",
           "hosted-producer-ci"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "ABANDONED",
         "checkpoint": "a41913297bafbf83d9070844b2279bf2680189fa",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -20285,6 +20329,22 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "a41913297bafbf83d9070844b2279bf2680189fa",
             "owner_note": "R3 checkpoint a4191329: carry-forward byte-identical (SHA256SUMS); focused hermetic regression 6609 passed / 0 failed on identical tree; Action Center + layout 77 passed; activation waits for first qualified live T: Daily"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R3_DECISION_SURFACE_CONTINUATION",
+            "from": "COMPLETE_LOCAL",
+            "to": "ACTIVE",
+            "checkpoint": "a41913297bafbf83d9070844b2279bf2680189fa",
+            "owner_note": "Owner full-autonomy directive 2026-12-15: retired — R3 (2026-10-17) conflicts with two months of Daily-path changes to personal_investment_decision_action_center.py; private Dashboard + research desk now carry the decision surface. Commit preserved at refs/heads/archive/action-center-qualified-decision-surface-r3-20261215."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "PERSONAL_ACTION_CENTER_QUALIFIED_DECISION_SURFACE_V1_R3_DECISION_SURFACE_CONTINUATION",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": "a41913297bafbf83d9070844b2279bf2680189fa",
+            "owner_note": "Owner full-autonomy directive 2026-12-15: retired — R3 (2026-10-17) conflicts with two months of Daily-path changes to personal_investment_decision_action_center.py; private Dashboard + research desk now carry the decision surface. Commit preserved at refs/heads/archive/action-center-qualified-decision-surface-r3-20261215."
           }
         ]
       },
@@ -27718,7 +27778,7 @@
           "legacy-lease-lifecycle"
         ],
         "lease_note": "Owner authorizes Codex sole delegated executor for existing a9efa497 candidate and actual legacy lease corrective; Antigravity remains bound Integration Owner. No succession or release.",
-        "state": "PAUSED",
+        "state": "REVIEW_READY",
         "checkpoint": "45f067f94b08d82a467491a93c9702aaa4617493",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -27799,6 +27859,22 @@
             "to_agent": "Claude",
             "checkpoint": "45f067f94b08d82a467491a93c9702aaa4617493",
             "owner_note": "Owner directive 2026-12-14 night (OVERNIGHT PRODUCT COMPLETION 2026-12-14/15) reappoints Claude Code Head Leader and Integration Owner. Codex turn idle since 20:24 ICT with all work committed (R2 a3e8ae23 local, lane rev 584); Claude adopts R2 and #351 lanes without discarding Codex work."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+            "from": "PAUSED",
+            "to": "ACTIVE",
+            "checkpoint": "45f067f94b08d82a467491a93c9702aaa4617493",
+            "owner_note": "Resume under Claude IO for integration into the 2026-12-15 wave"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "NATIVE_SUCCESSION_CORRECTIVE_20261212",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "45f067f94b08d82a467491a93c9702aaa4617493",
+            "owner_note": "Exact clean checkpoint 45f067f9 pushed to origin; merges cleanly onto main 373ce17c"
           }
         ]
       },
