@@ -524,7 +524,8 @@ def audit_block(ticker, observations=()):
 
 
 def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None,
-               index_row=None, assumptions=None, session=None, audit_rows=(), reconciliation=None):
+               index_row=None, assumptions=None, session=None, audit_rows=(), reconciliation=None,
+               audit_adjustments=None):
     """Accept normalized, complete FY rows keyed by integer year. Never mutate caller data."""
     if form not in FINANCIAL | {"NON_FINANCE"}:
         raise ValueError(form)
@@ -605,16 +606,18 @@ def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None,
         card["reconciliation"] = overlay
         if overlay["fiscal_year_flag"]:
             withhold_history(card)
+    if audit_adjustments is not None:
+        card["audit_adjustment_evidence"] = audit_adjustments
     return card
 
 
 def from_statements(ticker, files, *, index_row=None, assumptions=None, session=None, audit_rows=(),
-                    reconciliation=None):
+                    reconciliation=None, audit_adjustments=None):
     form, = {d["form"] for _, d in files}
     rows, notes, labels, q = history(ticker, form, files)
     return build_card(ticker, form, rows, quarters=q, notes=notes, labels=labels,
                       index_row=index_row, assumptions=assumptions, session=session, audit_rows=audit_rows,
-                      reconciliation=reconciliation)
+                      reconciliation=reconciliation, audit_adjustments=audit_adjustments)
 
 
 # Frozen sectors in the accepted retrospective profile. Template governs financials.

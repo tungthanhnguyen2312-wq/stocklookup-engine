@@ -15,6 +15,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT))
 
 from stocklookup_core.decision.company_research_cards import from_statements, peer_tables
+from stocklookup_core.decision.historical_evidence_utilization import load_audit_adjustment_evidence
 
 
 def _snapshot_store():
@@ -83,7 +84,8 @@ def read_reconciliation(folder):
     return decisions
 
 
-def load(account, rows=None, assumptions=None, session=None, audits=None, reconciliation=None):
+def load(account, rows=None, assumptions=None, session=None, audits=None, reconciliation=None,
+         audit_adjustments=None):
     account = account.resolve(strict=True)
     if account.name != "account" or "unauthenticated" in (part.lower() for part in account.parts):
         raise ValueError("Private account directory required")
@@ -107,10 +109,22 @@ def load(account, rows=None, assumptions=None, session=None, audits=None, reconc
     if not files:
         raise ValueError("No statements")
     for ticker in sorted(files):
+        adj_entry = None
+        if audit_adjustments is not None:
+            t_adj = audit_adjustments["tickers"].get(ticker)
+            adj_entry = {
+                "source_tier": audit_adjustments["source_tier"],
+                "source_sha256": audit_adjustments["source_sha256"],
+                "verified_count": t_adj["verified_count"] if t_adj else 0,
+                "partial_count": t_adj["partial_count"] if t_adj else 0,
+                "summary_flags": list(t_adj["summary_flags"]) if t_adj else [],
+                "observations": list(t_adj["observations"]) if t_adj else [],
+            }
         yield dict(from_statements(ticker, files[ticker], index_row=(rows or {}).get(ticker),
                                    assumptions=assumptions, session=session,
                                    audit_rows=(audits or {}).get(ticker, ()),
-                                   reconciliation=None if reconciliation is None else reconciliation.get(ticker, ())),
+                                   reconciliation=None if reconciliation is None else reconciliation.get(ticker, ()),
+                                   audit_adjustments=adj_entry),
                    sha256=hashes[ticker])
 
 
@@ -157,6 +171,25 @@ def markdown(card):
                          entry["opinion_class"], obs["auditor"], obs["vendor_audit_sign_date"])
                 lines.append("| " + " | ".join(display(v).replace("|", r"\|").replace("\n", " ")
                                                for v in cells) + " |")
+    if "audit_adjustment_evidence" in card:
+        adj = card["audit_adjustment_evidence"]
+        lines.extend(["", "## Điều chỉnh kiểm toán (BCTC gốc)", "",
+                      f"{adj['source_tier']} · verified={adj['verified_count']}, partial={adj['partial_count']} · "
+                      f"flags: {', '.join(adj['summary_flags']) or '—'}"])
+        if adj["observations"]:
+            lines.extend(["", "| FY | Scope | Status | Total PAT (Pre → Aud) | Diff % | Parent PAT (Pre → Aud) | Opinion | Class |",
+                          "|---:|---|---|---|---|---|---|---|"])
+            for obs in adj["observations"]:
+                tp, pp = obs["total_pat"], obs["parent_pat"]
+                t_pre = display(tp["pre_audit"]) if tp["pre_audit"] is not None else tp["pre_audit_status"]
+                t_aud = display(tp["audited"]) if tp["audited"] is not None else tp["audited_status"]
+                p_pre = display(pp["pre_audit"]) if pp["pre_audit"] is not None else pp["pre_audit_status"]
+                p_aud = display(pp["audited"]) if pp["audited"] is not None else pp["audited_status"]
+                lines.append(
+                    f"| {obs['fiscal_year']} | {obs['statement_scope']} | {obs['verification_status']} | "
+                    f"{t_pre} → {t_aud} | {display(tp['diff_pct'])} | "
+                    f"{p_pre} → {p_aud} | {obs['audit_opinion']} | {obs['discrepancy_class']} |"
+                )
     table("Matched history", card["summary"])
     if "valuation" in card:
         lens = card["valuation"]
@@ -193,7 +226,7 @@ def markdown(card):
 
 
 def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_root=None,
-        reconciliation_dir=None):
+        reconciliation_dir=None, audit_adjustments_dir=None):
     out = out.resolve()
     if SCRATCH not in out.parents or out == SCRATCH or (out.exists() and any(out.iterdir())):
         raise ValueError("Use a fresh directory under worktree .stocklookup/scratch")
@@ -213,7 +246,8 @@ def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_ro
         raise ValueError("Expected Owner grid")
     audits, identity = read_audits(vowner_snapshot_root) if vowner_snapshot_root else ({}, None)
     decisions = read_reconciliation(reconciliation_dir) if reconciliation_dir is not None else None
-    cards = list(load(account, rows, grid, index.get("session"), audits, decisions))
+    audit_adj = load_audit_adjustment_evidence(audit_adjustments_dir) if audit_adjustments_dir is not None else None
+    cards = list(load(account, rows, grid, index.get("session"), audits, decisions, audit_adj))
     for card in cards:
         card["audit_evidence"]["snapshot_identity"] = identity
         card["valuation"]["index_sha256"] = digest
@@ -253,6 +287,13 @@ def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_ro
         if "reconciliation" in c:
             rec = c["reconciliation"]
             profile.update(reconciled_cells=rec["counts"]["replaced"], fiscal_year_flag=rec["fiscal_year_flag"])
+        if "audit_adjustment_evidence" in c:
+            adj = c["audit_adjustment_evidence"]
+            profile.update(
+                audit_adj_verified_n=adj["verified_count"],
+                audit_adj_partial_n=adj["partial_count"],
+                audit_adj_flags="|".join(adj["summary_flags"]),
+            )
         profiles.append(profile)
     for name, records in (("coverage", coverage), ("profile", profiles)):
         with (out / (name+".csv")).open("x", encoding="utf-8", newline="") as stream:
@@ -268,8 +309,9 @@ if __name__ == "__main__":
     parser.add_argument("--valuation-index", type=Path)
     parser.add_argument("--vowner-snapshot-root", type=Path)
     parser.add_argument("--reconciliation-dir", type=Path)
+    parser.add_argument("--audit-adjustments-dir", type=Path)
     parser.add_argument("--assumptions", type=Path)
     parser.add_argument("--out", type=Path, default=SCRATCH / "company-research-cards")
     args = parser.parse_args()
     print(run(args.input, args.out, args.valuation_index, args.assumptions, args.vowner_snapshot_root,
-              args.reconciliation_dir), "cards")
+              args.reconciliation_dir, args.audit_adjustments_dir), "cards")

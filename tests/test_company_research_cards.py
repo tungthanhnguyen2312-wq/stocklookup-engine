@@ -402,3 +402,38 @@ class Valuation(unittest.TestCase):
         peers = c.peer_tables(cards)["Basic resources"]
         self.assertEqual([r["ticker"] for r in peers], ["HPG", "NKG"])
         self.assertEqual(set(peers[0]), {"ticker", "parent_pb", "mean_parent_roe", "pe_eps", "pe_roe", "pe_margin"})
+
+
+class AuditAdjustmentOverlay(unittest.TestCase):
+    def test_omission_preserves_original_card_and_profile(self):
+        no_overlay = c.build_card("HPG", "NON_FINANCE", {2025: row()})
+        self.assertNotIn("audit_adjustment_evidence", no_overlay)
+
+    def test_runner_with_audit_adjustments_dir(self):
+        from tests.test_historical_evidence_utilization import PARTIAL_FIELDS, VERIFIED_FIELDS, _base_audit_row, _write_csv
+        runner.SCRATCH.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory() as tmp, TemporaryDirectory(dir=runner.SCRATCH) as out:
+            root = Path(tmp)
+            acc = root / "account"
+            acc.mkdir()
+            adj = root / "audit_adj"
+            adj.mkdir()
+            for kind, lines in (("income", [(21001, 100), (23003, 10), (23000, 9), (23500, 1)]),
+                                ("balance", [(14000, 80), (14240, 5)]),
+                                ("cash", [(32000, 8), (32100, -4)])):
+                data = dict(symbol="HPG", statement=kind, period="annual", form="NON_FINANCE",
+                            lines=dict(columns=[None]*4+["2025"],
+                                       rows=[[code, "", None, None, value] for code, value in lines]))
+                (acc / f"HPG_{kind}_annual.json").write_text(json.dumps(dict(status="ok", data=data)), encoding="utf-8")
+            _write_csv(adj / "audit_adjustments_verified.csv", VERIFIED_FIELDS, [_base_audit_row()])
+            _write_csv(adj / "audit_adjustments_partial.csv", PARTIAL_FIELDS, [])
+
+            out_dir = Path(out)
+            self.assertEqual(runner.run(acc, out_dir, audit_adjustments_dir=adj), 1)
+            card_json = json.loads((out_dir / "cards" / "HPG.json").read_text(encoding="utf-8"))
+            self.assertEqual(card_json["audit_adjustment_evidence"]["verified_count"], 1)
+            self.assertIn("Điều chỉnh kiểm toán (BCTC gốc)", (out_dir / "cards" / "HPG.md").read_text(encoding="utf-8"))
+            with (out_dir / "profile.csv").open(encoding="utf-8") as fh:
+                prof = list(csv.DictReader(fh))
+            self.assertEqual(prof[0]["audit_adj_verified_n"], "1")
+            self.assertIn("PARENT_NCI_REALLOCATION_OBSERVED", prof[0]["audit_adj_flags"])
