@@ -9,10 +9,11 @@ private view R2, audit overlay, Value Trap diagnostics, valuation integrity; off
 `LIVE_ACCEPTED` pending or accepted per [history](internal/ACTIVE_STATE_HISTORY_20261215.md); exact heads
 live in native state, not here.
 
-In integration, **not released**: branch `integ/wave-20261215` — Root Consolidation V9 (17 root modules moved:
+Wave 2026-12-15 (PR from `integ/wave-20261215`, Production ff with it): Root Consolidation V9 (17 root modules moved:
 15 retired legacy provider-sync modules to `tools/replay/legacy_provider_sync/`, `evidence_registry` to
-`tools/replay/pilots/`, `pit_price_reconstruction_contract` to `stocklookup_core/evidence/`), a roadmap
-transitive-interface-dependency corrective and the native-succession legacy-lease corrective.
+`tools/replay/pilots/`, `pit_price_reconstruction_contract` to `stocklookup_core/evidence/`), roadmap transitive
+interface-dependency and native-succession legacy-lease correctives, research per-share/dilution, EBITDA/EV and
+reverse-DCF wiring (no Daily-path change); `LIVE_ACCEPTED` pending next Owner Daily.
 Deferred: `pypdf` 6.21.4 security upgrade (extraction parity differences; PR #314).
 
 Roles: Claude is Head Leader and Integration Owner (native revision 585+, Owner reappointed 2026-12-14,
@@ -141,7 +142,7 @@ old local/unreleased labels are retained in
 ## 7. DEFERRED and next action
 
 Next action: the Owner's Daily (2026-12-15 16:00) is the live acceptance event for Wave 1, #353 and #351;
-then release the in-integration wave (V9, roadmap corrective, succession corrective) through the guarded path.
+including the 2026-12-15 wave (V9, roadmap correctives, research fields).
 The HL decides bounded product work and native sequencing; no automatic successor is implied.
 Evidence-dependent PIT/backtest and calibration promotion await qualified inputs and samples. Remeasure
 Current Research coverage on the next suitable Owner-launched session; preserve completed session identities.

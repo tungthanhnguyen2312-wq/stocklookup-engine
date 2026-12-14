@@ -40,6 +40,7 @@ STANDARD_SUCCESSORS = (
     "root_consolidation_v7_v8_corrective",
     "private_dashboard_research_corrective",
     "research_suite_valuation_integration_corrective",
+    "wave_20261215_consolidation_research_corrective",
 )
 
 
@@ -151,7 +152,9 @@ def install_standard_source_peel():
 
     def before_earnings_with_relocations(root, relative):
         receipt = _receipt(root / "config/owner_daily_capacity_qualification.json") or {}
-        corrective = receipt.get("root_consolidation_v7_v8_corrective", {})
+        # Newest relocation first: its archive holds the last pinned bytes of the removed path.
+        corrective = next((receipt[name] for name in reversed(STANDARD_SUCCESSORS)
+                           if relative in (receipt.get(name) or {}).get("removed_source_sha256_lf", {})), {})
         expected = corrective.get("removed_source_sha256_lf", {}).get(relative)
         if expected is None:
             return before_earnings(root, relative)
