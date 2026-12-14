@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 582,
+    "revision": 584,
     "history": [
       {
         "operation": "INIT",
@@ -15427,6 +15427,25 @@
         "agent": "Codex",
         "observed_head": "13f25ac1a0f09b32a893991f60f543dc75109947",
         "revision": 582
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "WAVE1_ACTIVE_OWNER_NAVIGATION_20261214",
+        "owner_note": "Owner Wave 1 Completion directive authorizes the scoped #351 navigation correction. Existing PR checkpoint adopted as immutable admission base.",
+        "agent": "Codex",
+        "observed_head": "da2417416ef90b405e5b280fd298ce0fd9120752",
+        "revision": 583
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "WAVE1_ACTIVE_OWNER_NAVIGATION_20261214",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner Wave 1 Completion directive authorizes the scoped #351 navigation correction. Existing PR checkpoint adopted as immutable admission base.",
+        "agent": "Codex",
+        "observed_head": "da2417416ef90b405e5b280fd298ce0fd9120752",
+        "revision": 584
       }
     ],
     "lanes": [
@@ -29879,6 +29898,49 @@
             "coordinator_head": "13f25ac1a0f09b32a893991f60f543dc75109947",
             "lane_head": "3fa3db744b1ad715524552e7c6d5caeaa93a6337",
             "owner_note": "Owner Wave 1 directive adds private Dashboard opener workflow, loopback backlog correction, and exact capacity receipt successor to the R2 capability."
+          }
+        ]
+      },
+      {
+        "provides": {},
+        "allowed_paths": [
+          "AGENTS.md",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "responsible_agent": "Codex",
+        "lease_note": "Owner Wave 1 directive: reconcile #351 with the native succession and 14 December release acceptance.",
+        "consumes": {},
+        "milestone_id": "WAVE1_ACTIVE_OWNER_NAVIGATION_20261214",
+        "dependencies": [],
+        "shared_paths": [
+          "AGENTS.md",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "required_checks": [
+          "owner-navigation",
+          "exact-head-ci"
+        ],
+        "branch": "docs/active-state-wave1-20261214",
+        "mode": "IMPLEMENTATION",
+        "base_sha": "aff9822dda6a42a9b728b8ae5d7f4520965b1864",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\release-wave1-20261214",
+        "domain": "active-owner-navigation",
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner Wave 1 Completion directive authorizes the scoped #351 navigation correction. Existing PR checkpoint adopted as immutable admission base.",
+          "integration_agent": "Codex"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "WAVE1_ACTIVE_OWNER_NAVIGATION_20261214",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner Wave 1 Completion directive authorizes the scoped #351 navigation correction. Existing PR checkpoint adopted as immutable admission base."
           }
         ]
       }
