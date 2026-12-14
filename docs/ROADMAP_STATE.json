@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 598,
+    "revision": 599,
     "history": [
       {
         "operation": "INIT",
@@ -15620,6 +15620,18 @@
         "agent": "Claude",
         "observed_head": "f66856188316e978c45efe285000b0d3f510a123",
         "revision": 598
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Claude",
+        "to_agent": "Codex",
+        "expected_revision": 598,
+        "coordinator_head": "efd4e274feccd3492c2e88889db5e5aed8faa9ac",
+        "successor_lanes": [],
+        "owner_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION beyond V9 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: temporary Codex Integration Owner, one lane, guarded release, restore Claude at closeout. No PIT/Daily launch.",
+        "agent": "Codex",
+        "observed_head": "efd4e274feccd3492c2e88889db5e5aed8faa9ac",
+        "revision": 599
       }
     ],
     "lanes": [
@@ -30251,7 +30263,7 @@
         "release_sha": "373ce17c9678d33653a8678897302992eff3fae0"
       }
     ],
-    "integration_agent": "Claude",
+    "integration_agent": "Codex",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -30398,6 +30410,12 @@
         "to_agent": "Claude",
         "revision": 585,
         "owner_note": "Owner directive 2026-12-14 night (OVERNIGHT PRODUCT COMPLETION 2026-12-14/15) reappoints Claude Code Head Leader and Integration Owner. Codex turn idle since 20:24 ICT with all work committed (R2 a3e8ae23 local, lane rev 584); Claude adopts R2 and #351 lanes without discarding Codex work."
+      },
+      {
+        "from_agent": "Claude",
+        "to_agent": "Codex",
+        "revision": 599,
+        "owner_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION beyond V9 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: temporary Codex Integration Owner, one lane, guarded release, restore Claude at closeout. No PIT/Daily launch."
       }
     ]
   }
