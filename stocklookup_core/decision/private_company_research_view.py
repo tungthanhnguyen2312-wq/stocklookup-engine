@@ -1,0 +1,278 @@
+"""Offline projection and LOCAL dossier mount for retrospective company research."""
+import hashlib
+import json
+from pathlib import Path
+
+from .company_research_desk import GROUPS, NOTES, build_research_desk
+
+MOUNT_PAGE = "investment-workspace.html"
+MOUNT_ANCHOR = '<div id="ws-view-dossier" data-ws-view role="tabpanel" aria-labelledby="ws-tab-dossier" hidden>'
+MOUNT_MARKER = "<!-- PRIVATE_COMPANY_RESEARCH_MOUNT -->"
+ASSET = "assets/js/private-company-research.js"
+HEADER = ("ticker", "source_tier", "sector_assignment", "template", "unit", "vintage",
+          "cash_context", "parent_basis", "labels")
+
+
+def _history(year):
+    result = {k: v for k, v in year.items() if k not in ("inputs", "discovery")}
+    if "discovery" in year:
+        result["discovery"] = {
+            key: {k: v for k, v in signal.items() if k in ("status", "reasons", "reason", "value")}
+            for key, signal in year["discovery"].items()
+        }
+    return result
+
+
+def build_company_research_view(cards, conditions, desk):
+    """Take paths so every identity covers the exact bytes used for projection."""
+    from tools.run_company_research_conditions import _load, _read
+
+    hashes = {"cards": {}}
+    cards = _load(Path(cards), hashes["cards"])
+    conditions = _read(Path(conditions), hashes, "conditions")
+    desk = _read(Path(desk), hashes, "desk")
+    if (conditions.get("schema") != "company_research_condition_results/v1"
+            or desk.get("schema") != "company_research_desk/v1"
+            or not cards or any(c.get("schema") != "company_research_cards/v1"
+                                or c.get("ticker") != t for t, c in cards.items())):
+        raise ValueError("Invalid research schema or ticker")
+    if (hashes["cards"] != conditions.get("sha256", {}).get("current")
+            or conditions["sha256"] != desk.get("condition_sources", {}).get("sha256")):
+        raise ValueError("Card, condition and desk SHA-256 maps disagree")
+
+    groups = {k: [row["ticker"] for row in desk[k]] for k in GROUPS[:2]}
+    groups["red_flag_review"] = list(desk["red_flag_review"])
+    # The desk runner checks hashes inline. Replay its builder to bind rows and notes.
+    if build_research_desk(cards, conditions, {**groups, NOTES: desk[NOTES]}) != desk:
+        raise ValueError("Desk does not match supplied research")
+    tickers = {}
+    for t, card in cards.items():
+        tickers[t] = {
+            "header": {k: card[k] for k in HEADER if k in card},
+            "years": {y: _history(row) for y, row in card["years"].items()},
+            **{k: card.get(k) for k in ("summary", "start_years", "valuation",
+                                         "audit_evidence", "audit_flags", "reconciliation")},
+            "conditions": conditions["tickers"].get(t, {}).get("conditions", []),
+            "audit_triggers": conditions.get("audit_triggers", {}).get("tickers", {}).get(t, []),
+            "groups": [k for k in GROUPS if t in groups[k]],
+            NOTES: desk[NOTES].get(t, []),
+        }
+    return dict(schema="private_company_research_view/v1", publication_surface="LOCAL",
+                labels=["PRIVATE_RETROSPECTIVE_RESEARCH", "LATEST_RESTATED_NOT_PIT",
+                        "NOT_INVESTMENT_ADVICE"], sha256=hashes, groups=groups, tickers=tickers,
+                condition_sources=desk["condition_sources"], audit_source=desk["audit_source"])
+
+
+def _json(payload):
+    return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
+def _wire(payload):
+    # Keep annotated cells intact, including any per-cell reconciliation evidence.
+    fields = ["value", "status", "reason"]
+    def pack(year):
+        row = year.copy()
+        for group in ("core", "metrics", "sector"):
+            if group in row:
+                row[group] = {
+                    k: [v[f] for f in fields] if isinstance(v, dict) and v.keys() == set(fields) else v
+                    for k, v in year[group].items()
+                }
+        return row
+
+    return _json(dict(payload, cell_fields=fields, tickers={
+        t: dict(record, years={y: pack(row) for y, row in record["years"].items()})
+        for t, record in payload["tickers"].items()
+    }))
+
+
+def js_fallback(payload):
+    return "window.STOCK_LOOKUP_COMPANY_RESEARCH = " + _wire(payload) + ";\n"
+
+
+def _target(directory, dry_run=False):
+    root = Path(directory).resolve(strict=True)
+    if not dry_run and any((p / ".git").exists() for p in (root, *root.parents)):
+        raise ValueError("Refusing Git checkout")
+    for name in (MOUNT_PAGE, ASSET, "data/build_info.json", "data/company_research.json",
+                 "data/company_research.js"):
+        path = root / name
+        if path.resolve() != path or (path.exists() and path.stat().st_nlink > 1):
+            raise ValueError(f"Refusing linked path {name}")
+    info = root / "data/build_info.json"
+    if not info.is_file() or json.loads(info.read_bytes()).get("publication_surface") != "LOCAL":
+        raise ValueError("Expected LOCAL build_info")
+    return root
+
+
+def _mounted_html(root):
+    page = root / MOUNT_PAGE
+    if not page.is_file():
+        return None
+    html = page.read_bytes().decode()
+    if MOUNT_ANCHOR not in html or "</body>" not in html or MOUNT_MARKER in html:
+        return None
+    section = '<section class="cockpit-section card mb-4" id="company-research" hidden></section>'
+    html = html.replace(MOUNT_ANCHOR, MOUNT_ANCHOR + "\n" + MOUNT_MARKER + "\n" + section, 1)
+    return html.replace("</body>", f'<script src="{ASSET}" defer></script>\n</body>', 1)
+
+
+def mount_company_research_view(output_dir):
+    root = _target(output_dir)
+    html = _mounted_html(root)
+    if html is None:
+        return False
+    (root / MOUNT_PAGE).write_bytes(html.encode())
+    return True
+
+
+def write_company_research_view(payload, output_dir, *, dry_run=False):
+    root = _target(output_dir, dry_run)
+    if payload.get("publication_surface") != "LOCAL":
+        raise ValueError("Expected LOCAL payload")
+    data = _wire(payload).encode()
+    if dry_run:
+        mounted = _mounted_html(root) is not None
+    else:
+        (root / ASSET).parent.mkdir(parents=True, exist_ok=True)
+        (root / ASSET).write_bytes(COMPANY_RESEARCH_JS.encode())
+        (root / "data/company_research.json").write_bytes(data)
+        (root / "data/company_research.js").write_bytes(js_fallback(payload).encode())
+        mounted = mount_company_research_view(root)
+    hashes = payload["sha256"].copy()
+    hashes["cards"] = hashlib.sha256(_json(hashes["cards"]).encode()).hexdigest()
+    return dict(tickers=len(payload["tickers"]), bytes=len(data), dry_run=dry_run,
+                mounted_pages=[MOUNT_PAGE] if mounted else [], sha256=hashes)
+
+
+COMPANY_RESEARCH_JS = r"""
+(() => {
+  "use strict";
+  const local = () => (window.BUILD_INFO || window.STOCK_LOOKUP_BUILD_INFO || {}).publication_surface === "LOCAL";
+  if (!local()) return;
+  const root = document.getElementById("company-research");
+  if (!root) return;
+  const esc = s => String(s ?? "—").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
+  const fmt = v => typeof v === "number" ? v.toLocaleString("vi-VN", {maximumSignificantDigits: 9})
+    : typeof v === "boolean" ? (v ? "Có" : "Không") : esc(typeof v === "object" && v ? JSON.stringify(v) : v);
+  const labels = {
+    VALID:"Đủ chuẩn", PROXY:"Ước tính-proxy", UNAVAILABLE:"Không có",
+    NOT_APPLICABLE:"Không áp dụng", NON_COMPARABLE:"Không thể so sánh",
+    UNQUALIFIED:"Chưa đủ chuẩn", MET:"Đạt", NOT_MET:"Chưa đạt", DATA_UNAVAILABLE:"Thiếu dữ liệu",
+    STRENGTHEN:"Củng cố luận điểm", WEAKEN:"Làm yếu luận điểm",
+    RENEW_RESEARCH:"Nghiên cứu lại", POTENTIAL_INVALIDATION:"Kiểm tra lại luận điểm",
+    holdings:"Đang nắm giữ", candidates:"Ứng viên", red_flag_review:"Cần rà soát",
+    sales:"Doanh thu", parent_pat:"LNST công ty mẹ", total_pat:"LNST tổng",
+    parent_equity:"Vốn chủ sở hữu mẹ", average_parent_roe:"ROE mẹ bình quân", roic:"ROIC",
+    cfo:"Dòng tiền kinh doanh", reported_capex:"Chi đầu tư", cfo_after_reported_capex:"CFO sau đầu tư",
+    pure_wc_cash_impact:"Tác động vốn lưu động", SELF_FUNDING_GAP:"Khoảng thiếu hụt tự tài trợ",
+    ms36:"Cổ tức và lợi nhuận đã trả (MS36)", total_debt:"Tổng nợ vay",
+    parent_pat_cagr_longest:"CAGR LNST mẹ toàn kỳ", sales_cagr_longest:"CAGR doanh thu toàn kỳ",
+    cfo_to_pat:"CFO / LNST", parent_pb:"P/B mẹ", consolidated_pb:"P/B hợp nhất",
+    pe_roe:"P/E theo ROE", pe_margin:"P/E theo biên", pe_eps:"P/E theo EPS",
+    sector_assignment:"Ngành", template:"Mẫu", unit:"Đơn vị", vintage:"Bản dữ liệu",
+    parent_basis:"Cơ sở vốn mẹ", cash_context:"Dòng tiền", source_tier:"Nguồn",
+    audit_flags:"Cờ kiểm toán", audit_evidence:"Bằng chứng kiểm toán", reconciliation:"Đối soát",
+    notes:"Ghi chú", suspect:"Cần kiểm tra", discovery:"Quan sát", years:"Các năm", source:"Nguồn"
+  };
+  const name = k => Object.hasOwn(labels,k) ? labels[k] : esc(k);
+  function chip(s) {
+    const color = s === "VALID" ? "#14532d" : s === "PROXY" ? "#854d0e" : "#475569";
+    return '<span style="display:inline-block;border-radius:1em;padding:1px 7px;color:white;background:' +
+      color + '">' + name(s) + '</span>';
+  }
+  const fold = (title, body) => "<details><summary>" + title + "</summary>" + body + "</details>";
+  function show(v) {
+    if (v === null || typeof v !== "object") return fmt(v);
+    if (Array.isArray(v)) return v.length ? v.map(show).join(" · ") : "∅";
+    const cell = Object.hasOwn(v,"status");
+    const meta = Object.entries(v).filter(([k]) => !cell || !["value","status","reason"].includes(k))
+      .map(([k,x]) => "<div><strong>" + name(k) + "</strong> " + show(x) + "</div>").join("");
+    if (!cell) return meta || "—";
+    return (Object.hasOwn(v,"value") ? fmt(v.value) + " " : "") + chip(v.status) +
+      (v.reason ? "<br><small>" + esc(v.reason) + "</small>" : "") + (meta ? fold("Chi tiết",meta) : "");
+  }
+  function history(years) {
+    const fy = Object.keys(years).sort();
+    const rows = [];
+    for (const group of ["core","metrics","sector"]) {
+      const keys = new Set(fy.flatMap(y => Object.keys(years[y][group] || {})));
+      for (const k of keys) {
+        const cells = fy.map(y => {
+          const x = years[y][group]?.[k];
+          return "<td>" + show(Array.isArray(x) ? {value:x[0],status:x[1],reason:x[2]} : x) + "</td>";
+        });
+        rows.push({k, html:'<tr><th scope="row">' + name(k) + "</th>" + cells.join("") + "</tr>"});
+      }
+    }
+    const order = Object.keys(labels);
+    rows.sort((a,b) => (order.includes(a.k) ? order.indexOf(a.k) : Infinity) -
+                       (order.includes(b.k) ? order.indexOf(b.k) : Infinity));
+    const table = list => '<div style="overflow:auto"><table class="table" style="min-width:100%"><thead><tr>' +
+      "<th>Năm tài chính</th>" + fy.map(y => "<th>" + esc(y) + "</th>").join("") +
+      "</tr></thead><tbody>" + list.map(r => r.html).join("") + "</tbody></table></div>";
+    return table(rows.filter(r => order.includes(r.k))) +
+      fold("Chỉ tiêu khác và đặc thù ngành", table(rows.filter(r => !order.includes(r.k)))) +
+      fold("Giới hạn và quan sát từng năm", fy.map(y => {
+        const {core,metrics,sector,...rest} = years[y];
+        return fold(esc(y),show(rest));
+      }).join(""));
+  }
+  function condition(item) {
+    const {status,...details} = item;
+    return fold(name(item.role) + " · " + chip(item.result) + " " + esc(item.rationale_vi || item.id) +
+      (item.transition ? " · " + esc(item.transition) : ""), show({...details,proposal:status}));
+  }
+  function dossier(r) {
+    const v = r.valuation || {};
+    const date = String(v.session || "—").replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3/$2/$1");
+    const {parent_pat_cagr_longest,sales_cagr_longest,cfo_to_pat} = r.summary || {};
+    const {parent_pb,consolidated_pb} = v.books || {};
+    const {pe_roe,pe_margin,pe_eps} = v.windows?.full?.measures || {};
+    return show(r.header) + "<p>Tỷ lệ giữ nguyên thang đo nguồn. Dấu — biểu thị dữ liệu thiếu.</p>" +
+      "<h3>Xu hướng theo năm tài chính</h3>" + history(r.years) +
+      "<h3>Tăng trưởng và chất lượng dòng tiền</h3>" +
+      show({parent_pat_cagr_longest,sales_cagr_longest,cfo_to_pat}) +
+      fold("Các kỳ và năm bắt đầu",show(r.summary) + show(r.start_years)) +
+      "<h3>Định giá · Phiên giá " + esc(date) + "</h3>" +
+      show({parent_pb,consolidated_pb,pe_roe,pe_margin,pe_eps}) + fold("Cơ sở và cửa sổ định giá",show(r.valuation)) +
+      "<h3>Điều kiện theo dõi đề xuất</h3>" + (r.conditions.map(condition).join("") || "Chưa có điều kiện.") +
+      "<h3>Kiểm toán và giới hạn</h3><p>Nhãn của nhà cung cấp cần đối chiếu với báo cáo gốc.</p>" +
+      show({audit_flags:r.audit_flags}) + r.audit_triggers.map(condition).join("") +
+      fold("Bằng chứng và đối soát",show({audit_evidence:r.audit_evidence,reconciliation:r.reconciliation})) +
+      (r.research_notes_vi.length ? "<h3>Ghi chú định tính</h3>" + r.research_notes_vi.map(n =>
+        '<p style="white-space:pre-wrap">' + esc(n.text) + "<br>Nguồn · " + esc(n.source) + "</p>").join("") : "");
+  }
+  function start(data) {
+    if (!local() || data?.publication_surface !== "LOCAL") return;
+    const desk = Object.entries(data.groups).map(([group,tickers]) =>
+      "<div><b>" + name(group) + "</b> " + (tickers.map(t =>
+        '<a href="investment-workspace.html?ticker=' + encodeURIComponent(t) + '&amp;view=dossier">' +
+        esc(t) + "</a>").join(" · ") || "—") + "</div>").join("");
+    const wb = document.getElementById("wb-dossier");
+    function render() {
+      if (!local()) { root.hidden = true; return; }
+      const t = wb?.querySelector("[data-dossier-ticker]")?.dataset.dossierTicker ||
+        (new URLSearchParams(location.search).get("ticker") || "").toUpperCase();
+      const r = Object.hasOwn(data.tickers,t) && data.tickers[t];
+      root.style.overflowWrap = "anywhere";
+      root.innerHTML = "<h2>Nghiên cứu doanh nghiệp (riêng tư) · " + esc(t) + "</h2>" +
+        "<p>Nghiên cứu hồi cứu, có thể đã điều chỉnh. Không phải khuyến nghị đầu tư.</p>" +
+        "<small>" + show(data.labels) + "</small><h3>Bàn nghiên cứu</h3>" + desk +
+        (r ? dossier(r) + fold("Nguồn và mã SHA-256",show({card:data.sha256.cards[t],
+          conditions:data.sha256.conditions, desk:data.sha256.desk, audit:data.audit_source,
+          source_tier:data.condition_sources.source_tier, vintage:data.condition_sources.vintage}))
+          : "<p>Chưa có dữ liệu nghiên cứu riêng cho mã này.</p>");
+      root.hidden = false;
+    }
+    render();
+    if (wb) new MutationObserver(render).observe(wb,{childList:true,subtree:true,attributes:true,
+      attributeFilter:["data-dossier-ticker"]});
+  }
+  const script = document.createElement("script");
+  script.src = "data/company_research.js";
+  script.onload = () => start(window.STOCK_LOOKUP_COMPANY_RESEARCH);
+  document.head.appendChild(script);
+})();
+"""

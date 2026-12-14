@@ -1,0 +1,153 @@
+import hashlib
+import json
+import shutil
+import subprocess
+
+import pytest
+
+from stocklookup_core.decision import private_company_research_view as view
+from stocklookup_core.decision.company_research_desk import build_research_desk
+from tools.refresh_private_company_research import main
+
+
+def dump(path, obj):
+    path.write_bytes(json.dumps(obj).encode())
+
+
+@pytest.fixture
+def inputs(tmp_path):
+    cards = tmp_path / "cards"
+    cards.mkdir()
+    cells = {
+        "sales": dict(value=0, status="VALID", reason=None),
+        "parent_pat": dict(value=None, status="UNAVAILABLE", reason="MISSING_INPUT"),
+        "cfo": dict(value=-1.25, status="PROXY", reason="ESTIMATE"),
+        "ms36": dict(value=None, status="NOT_APPLICABLE", reason="TEMPLATE"),
+        "average_parent_roe": dict(value=None, status="NON_COMPARABLE", reason="BASIS"),
+    }
+    card = dict(schema="company_research_cards/v1", ticker="HPG", unit="VND billion, EPS VND",
+                years={"2024": dict(core=cells, inputs={"secret": 5})},
+                valuation={"session": "2026-12-11"}, audit_flags=["FLAG"],
+                reconciliation={"counts": {"noted": 3}})
+    path = cards / "HPG.json"
+    dump(path, card)
+    conditions = dict(schema="company_research_condition_results/v1",
+                      sha256={"current": {"HPG": hashlib.sha256(path.read_bytes()).hexdigest()}},
+                      tickers={"HPG": {"conditions": [
+                          dict(role="WEAKEN", result="NOT_MET", id="debt", status="PROPOSED")]}})
+    groups = dict(holdings=["HPG"], candidates=[], red_flag_review=[],
+                  research_notes_vi={"HPG": [dict(text="<script>bad()</script>", source="Report")]})
+    desk = build_research_desk({"HPG": card}, conditions, groups)
+    dump(tmp_path / "conditions.json", conditions)
+    dump(tmp_path / "desk.json", desk)
+    return cards, tmp_path / "conditions.json", tmp_path / "desk.json"
+
+
+@pytest.fixture
+def dashboard(tmp_path):
+    root = tmp_path / "dashboard"
+    (root / "data").mkdir(parents=True)
+    dump(root / "data/build_info.json", dict(publication_surface="LOCAL"))
+    (root / view.MOUNT_PAGE).write_text("<body>" + view.MOUNT_ANCHOR + "</div></body>")
+    return root
+
+
+def test_projection(inputs):
+    payload = view.build_company_research_view(*inputs)
+    record = payload["tickers"]["HPG"]
+    card = json.loads((inputs[0] / "HPG.json").read_bytes())
+    assert record["years"]["2024"] == {"core": card["years"]["2024"]["core"]}
+    assert record["valuation"] == card["valuation"]
+    assert record["conditions"][0]["result"] == "NOT_MET"
+    assert record["groups"] == ["holdings", "red_flag_review"]
+    assert record["research_notes_vi"][0]["source"] == "Report"
+    assert record["reconciliation"] == card["reconciliation"]
+    assert payload["sha256"]["desk"] == hashlib.sha256(inputs[2].read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize("index", [0, 1, 2])
+def test_hash_mismatch(inputs, index):
+    if index == 0:
+        path = inputs[0] / "HPG.json"
+        path.write_bytes(path.read_bytes() + b" ")
+    else:
+        obj = json.loads(inputs[index].read_bytes())
+        (obj if index == 1 else obj["condition_sources"])["sha256"]["current"].clear()
+        dump(inputs[index], obj)
+    with pytest.raises(ValueError, match="SHA-256"):
+        view.build_company_research_view(*inputs)
+
+
+@pytest.mark.parametrize("surface", [None, "PUBLIC", "local", "git"])
+def test_target_refusal(inputs, dashboard, surface):
+    info = dashboard / "data/build_info.json"
+    if surface == "git":
+        (dashboard.parent / ".git").write_text("gitdir: elsewhere")
+    elif surface is None:
+        info.unlink()
+    else:
+        dump(info, dict(publication_surface=surface))
+    with pytest.raises(ValueError, match="Git|LOCAL"):
+        view.write_company_research_view(view.build_company_research_view(*inputs), dashboard)
+    assert not (dashboard / view.ASSET).exists()
+    assert not (dashboard / "data/company_research.json").exists()
+
+
+def test_mount(dashboard):
+    page = dashboard / view.MOUNT_PAGE
+    assert view.mount_company_research_view(dashboard)
+    assert not view.mount_company_research_view(dashboard)
+    assert page.read_text().count(view.MOUNT_MARKER) == 1
+    assert page.read_text().count(view.ASSET) == 1
+    page.write_text("<body></body>")
+    assert not view.mount_company_research_view(dashboard)
+    assert page.read_text() == "<body></body>"
+
+
+def test_refresh(inputs, dashboard, capsys):
+    args = ["--cards", str(inputs[0]), "--conditions", str(inputs[1]), "--desk", str(inputs[2]),
+            "--private-dashboard", str(dashboard)]
+    main(args + ["--dry-run"])
+    preview = json.loads(capsys.readouterr().out)
+    assert not (dashboard / "data/company_research.json").exists()
+    main(args)
+    result = json.loads(capsys.readouterr().out)
+    assert result == dict(preview, dry_run=False)
+    assert result["mounted_pages"] == [view.MOUNT_PAGE]
+    data = (dashboard / "data/company_research.json").read_bytes()
+    assert result["bytes"] == len(data)
+    assert (dashboard / "data/company_research.js").read_bytes() == (
+        b"window.STOCK_LOOKUP_COMPANY_RESEARCH = " + data + b";\n")
+    assert "secret" not in data.decode()
+    row = json.loads(data)["tickers"]["HPG"]["years"]["2024"]["core"]
+    assert row["parent_pat"] == [None, "UNAVAILABLE", "MISSING_INPUT"]
+    assert (dashboard / view.ASSET).read_bytes() == view.COMPANY_RESEARCH_JS.encode()
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node unavailable")
+def test_browser(inputs, dashboard):
+    view.write_company_research_view(view.build_company_research_view(*inputs), dashboard)
+    for asset in (view.ASSET, "data/company_research.js"):
+        subprocess.run(["node", "--check", str(dashboard / asset)], check=True)
+    subprocess.run(["node", "-e", """
+      const assert = require("node:assert/strict");
+      const js = require("fs").readFileSync("assets/js/private-company-research.js","utf8");
+      global.window = {BUILD_INFO:{publication_surface:"PUBLIC"}};
+      eval(js); // No DOM or network access allowed here.
+      window.BUILD_INFO.publication_surface = "LOCAL";
+      let ticker = "HPG", update;
+      global.MutationObserver = class {constructor(fn){update=fn} observe(){}};
+      const root = {style:{}};
+      global.document = {
+        getElementById: id => id === "company-research" ? root :
+          {querySelector: () => ({dataset:{dossierTicker:ticker}})},
+        createElement: () => ({}),
+        head:{appendChild(s){require("./"+s.src); s.onload()}}
+      };
+      eval(js);
+      for (const token of ["Phiên giá 11/12/2026","2024","Ước tính-proxy","MISSING_INPUT",
+                           "Làm yếu luận điểm","&lt;script&gt;","HPG&amp;view=dossier"])
+        assert(root.innerHTML.includes(token), token);
+      ticker="ZZZ"; update();
+      assert(root.innerHTML.includes("Chưa có dữ liệu"));
+    """], cwd=dashboard, check=True)
