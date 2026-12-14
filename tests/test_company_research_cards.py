@@ -486,7 +486,7 @@ class ResearchExtensions(unittest.TestCase):
         self.assertEqual(lens["long_term"]["entity_class"], "corporate")
         self.assertEqual(lens["long_term"]["investment_deficit_diagnosis"]["investment_pattern"],
                          "INVESTMENT_EXPANSION_WATCH")
-        self.assertEqual(lens["scope"]["statement_scope"], "CONSOLIDATED")
+        self.assertEqual(lens["scope"]["statement_scope"], "PROVIDER_PRIMARY_STATEMENT")
         self.assertEqual(lens["data_period"], dict(first=2020, last=2025))
         self.assertEqual(lens["missing_inputs"], sorted(lens["missing_inputs"]))
         self.assertIn("LATEST_RESTATED_NOT_PIT", lens["limitations"])

@@ -887,7 +887,7 @@ def _research_extensions(card, books, fi_assumptions, session, financial):
     consumed = ("parent_pat", "parent_equity") if financial else ("parent_pat", "parent_equity", "cfo", "reported_capex")
     for y in sorted(card["years"], key=int):
         core = card["years"][y]["core"]
-        rec = dict(fy=int(y), unit="BILLION_VND", fiscal_scope="CONSOLIDATED", equity_basis="PARENT",
+        rec = dict(fy=int(y), unit="BILLION_VND", fiscal_scope="PROVIDER_PRIMARY_STATEMENT", equity_basis="PARENT",
                    evidence_id=f"{card['ticker']}:{card['source_tier']}:{card['vintage']}", use_scope="PRIVATE")
         for key in consumed:
             node = core.get(key) or {}
@@ -910,7 +910,7 @@ def _research_extensions(card, books, fi_assumptions, session, financial):
     out = {"long_term": dict(profile, panel_fiscal_years=[r["fy"] for r in panel], panel_unit="BILLION_VND")}
     if financial:
         cap = number((books.get("implied_market_cap") or {}).get("value"))
-        market = dict(unit="BILLION_VND", fiscal_scope="CONSOLIDATED", equity_basis="PARENT", use_scope="PRIVATE",
+        market = dict(unit="BILLION_VND", fiscal_scope="PROVIDER_PRIMARY_STATEMENT", equity_basis="PARENT", use_scope="PRIVATE",
                       price_date=session, evidence_id=f"{card['ticker']}:valuation_index")
         if cap is not None:
             market["market_cap"] = float(cap)
@@ -938,7 +938,8 @@ def _research_extensions(card, books, fi_assumptions, session, financial):
         limitations.update(evaluation.get("limitations") or ())
         out["financial_institution"] = block
     years = [r["fy"] for r in panel]
-    out.update(scope=dict(statement_scope="CONSOLIDATED", equity_basis="PARENT",
+    out.update(scope=dict(statement_scope="PROVIDER_PRIMARY_STATEMENT", equity_basis="PARENT",
+                          statement_scope_note="CONSOLIDATED_WHERE_ISSUED_SEPARATE_ONLY_ISSUERS_CARRY_SEPARATE_NOT_VERIFIED_PER_ISSUER",
                           total_equity_role="NCI_SHARE_AND_PARENT_PB_PROXY_ONLY"),
                data_period=dict(first=min(years), last=max(years)),
                missing_inputs=sorted(missing), proxy=bool(proxy_sources),
