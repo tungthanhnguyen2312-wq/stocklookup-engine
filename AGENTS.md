@@ -3,9 +3,9 @@
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
-and binds the successor to the same authority and safety contracts. The Owner appointed
-Codex to succeed native predecessor Claude on 2026-12-04; this grants no release or Daily
-launch authority beyond the current bounded task.
+and binds the successor to the same authority and safety contracts. The Owner reappointed
+Claude as Head Leader and Integration Owner on 2026-12-14 (native revision 585, succeeding
+Codex); Daily/PIT launch remains Owner-only.
 
 ## Reading contract — start here
 

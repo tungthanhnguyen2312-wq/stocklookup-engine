@@ -2,7 +2,8 @@
 
 Wave 1 release 2026-12-14 (#350, main `93ce5a92`, Production ff): #344 Lean Daily 2B, #345 private Dashboard,
 #346 README, #348 root V7+V8, P2/P5 FY cash quality, P3 mapping benchmark; `LIVE_ACCEPTED` pending next Owner Daily.
-Company research cards/conditions/desk: private LOCAL lanes, not on main. [Lean Daily](lean_daily_phase2b_contract.md).
+Research Suite (#353, main `be249612`): research cards/conditions/desk, view R2, audit overlay, Value Trap
+diagnostics, valuation integrity; offline private only. [Lean Daily](lean_daily_phase2b_contract.md).
 
 Wave 1+2 (2026-12-11): Phase 1-A.2a calendar reuse, L9 price freshness, L6 communication truthfulness, L7 parent-equity P/B + earnings-quality gate, L8 base setup watch + E4 V2 transition, W2-RAM bounded reader, W2-SHARES VSDC conflict guard (`LIVE_ACCEPTED` pending next Owner Daily).
 
