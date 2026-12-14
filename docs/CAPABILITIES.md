@@ -1,37 +1,12 @@
 # Stock Lookup — Capability Registry
 
-2 December: Earnings Quality/consistency released in #317; HOSE recovery in #318.
-Research P/E TTM 25/1,683; weighted EPS TTM 0; recurring UNKNOWN.
-[Acceptance](internal/DAILY_PIT_RELIABILITY_CLOSEOUT_20261202.md).
-
-External research #319: **EXPERIMENTAL / NON_VOTING**, 620 observations/52 tickers,
-ten scale corrections and ten warning leads; lossless bounded private context.
-PUBLIC DENY, NOT_PIT, PRIVATE_ONLY; no financial authority promotion. Governed
-release receipts record source deployment. [Contract](external_research_observations_contract.md),
-[validation](internal/EXTERNAL_RESEARCH_INTEGRATION_20261202.md).
-
-[Historical pairing](official_prior_period_pairing_daily_frozen_source_transition_v1_contract.md):
-local Daily integration/card validation; non-voting, gate/authority unchanged.
-
-C4/C3 valuation truthfulness (2 December DEV, HL review pending): P/E/EPS
-window and price/cap/share consistency diagnostics, candidate-only one-off
-warnings with normalized P/E unavailable, structural discovery contradiction
-flags and balance-sheet direction/lag labels. Private new-session delivery only;
-no new numerical authority or Daily measurement. [Contract](current_state_relative_valuation_contract.md#cross-metric-truthfulness).
-
 Navigation; no scores. [Facts](ACTIVE_STATE.md), [authority](AUTHORITY.md), [run order](DAILY_PIPELINE.md).
 
-Local PR167 [comparison](integrated_investment_opportunity_comparison_v1_contract.md)/[discovery](thesis_opportunity_discovery_v1_contract.md): ratio, divergence and trajectory research;
-`action-center --compare` / `--thesis-discovery`. Non-voting; no score or posture change.
+Dated release notes (Dec 2 EQ/#317-#319, PR167 comparison/discovery, decision-intelligence closure, Macro V1, replay relocation) are in [history](internal/ACTIVE_STATE_HISTORY_20261215.md); live release chain is in [ACTIVE_STATE](ACTIVE_STATE.md). Research Suite (#353, offline private, `NON_VOTING`): [cards](company_research_cards_contract.md), [conditions](company_research_conditions_contract.md), [desk](company_research_desk_contract.md).
 
 **Runtime:** `ACTIVE` (production, failure blocks stage) · `ACTIVE_FAILSOFT` (production, component-local `UNAVAILABLE`, never revises sealed results) · `FROZEN_HISTORICAL` (preserved, non-production) · `BLOCKED_EVIDENCE` (awaiting named evidence) · `DEFERRED` · `EXPERIMENTAL`.
 **Authority:** `AUTHORITATIVE` · `SCOPED` · `NON_VOTING` · `BLOCKED` · `DEFERRED`. **Production:** `IN_DAILY_BLOCKING` · `IN_DAILY_FAILSOFT` · `OWNER_LAUNCHER` · `OFFLINE_ONLY` · `NOT_RUN`.
 Blocks: **Contract · Runtime · Authority · Production · Input · Predecessor** (frozen) **· Blocker · Next trigger**.
-
-[Development lanes](parallel_domain_development_control_plane_v1_contract.md): PR134; native admission only; no runtime authority.
-[Wave 1 replay](SYSTEM_MAP.md#wave-1-historical-replay-relocation--2026-10-13): PR139; 34 `tools/replay/` modules; `FROZEN_HISTORICAL / NON_VOTING / OFFLINE_ONLY`; identity/evidence unchanged.
-Decision-intelligence closure (2026-10-07, `decision_intelligence_coverage_calibration/v1`): coverage/calibration context only; non-voting, no sizing/recommendation. Read-only inspection PR116 ([scope](research_inspection_integrity_v1_contract.md)); [evidence](internal/DECISION_INTELLIGENCE_COVERAGE_AND_CALIBRATION_CLOSURE_20261007.md).
-Macro V1: Daily/AI/cockpit wired; Oct 8 live acceptance verified (`MACRO_REGIME_20261008_LIVE_ACCEPTED`; identities in ACTIVE_STATE); source authority unchanged.
 
 ### Retained numeric glyph proof and offline H1 TTM (HOL-08)
 - HOL-11 retains exact year-header token identities and parses literal complete dotted
