@@ -17,73 +17,7 @@ if __name__ == "__main__":
 from stocklookup_core.decision.company_research_cards import from_statements, peer_tables
 
 
-def _snapshot_store():
-    # The shared store imports the XLSX exporter. JSON-only reads never call it.
-    from importlib.util import find_spec
-    if find_spec("openpyxl") is None:
-        from types import ModuleType
-        from unittest.mock import patch
-        with patch.dict(sys.modules, openpyxl=ModuleType("openpyxl")):
-            from stocklookup_core.financial import vietstock_owner_snapshot_store
-    else:
-        from stocklookup_core.financial import vietstock_owner_snapshot_store
-    return vietstock_owner_snapshot_store
-
-
-def read_audits(root):
-    store = _snapshot_store()
-    store.verify_owner_rights(ROOT)
-    root = root.resolve(strict=True)
-    retained = root.parent.parent
-    if store.store_root(retained) != root or not store.active_pointer_path(retained).is_file():
-        raise ValueError("Expected active V-OWNER snapshot root")
-    pin = store.resolve_active_snapshot(retained_root=retained, repo_root=ROOT)
-    if not pin or pin["selection_source"] == "TRACKED_POLICY_FALLBACK":
-        raise ValueError("Expected active V-OWNER snapshot")
-    folder = Path(pin["folder"])
-    store.verify_snapshot_metadata(folder, pin)
-    digest = hashlib.sha256()
-    fields = ("ticker", "period_label", "audit_status", "audit_opinion", "auditor",
-              "vendor_audit_sign_date", "source_sha256")
-    distinct = defaultdict(dict)
-    with (folder / "observations.jsonl").open("rb") as stream:
-        for line in stream:
-            digest.update(line)
-            row = json.loads(line)
-            if row["period_label"].startswith(("Năm/", "6 tháng/")):
-                key = tuple(row[k] for k in fields)
-                distinct[row["ticker"]][key] = dict(zip(fields, key))
-    if digest.hexdigest() != pin["rows_sha256"]:
-        raise ValueError("V_OWNER_SNAPSHOT_HASH_MISMATCH")
-    return {ticker: rows.values() for ticker, rows in distinct.items()}, pin["snapshot_identity"]
-
-
-def read_reconciliation(folder):
-    def records(name):
-        with (folder / name).open(encoding="utf-8-sig", newline="") as stream:
-            yield from csv.DictReader(stream)
-
-    def key(row):
-        return row["ticker"], int(row["year"]), row["field"]
-
-    comparisons = {}
-    for row in records("algolab_vs_verified_all.csv"):
-        if row["cls"] == "DIFF":
-            if key(row) in comparisons:
-                raise ValueError(f"Duplicate comparison {key(row)}")
-            comparisons[key(row)] = row
-    decisions = defaultdict(list)
-    for row in records("diff_classification.csv"):
-        match = comparisons.pop(key(row), None)
-        if not match or any(match[k] != row[k] for k in ("source", "ref", "algolab")):
-            raise ValueError(f"Unmatched reconciliation {key(row)}")
-        decisions[row["ticker"]].append(row)
-    if comparisons:
-        raise ValueError("Unclassified differences")
-    return decisions
-
-
-def load(account, rows=None, assumptions=None, session=None, audits=None, reconciliation=None):
+def load(account, rows=None, assumptions=None, session=None):
     account = account.resolve(strict=True)
     if account.name != "account" or "unauthenticated" in (part.lower() for part in account.parts):
         raise ValueError("Private account directory required")
@@ -108,10 +42,7 @@ def load(account, rows=None, assumptions=None, session=None, audits=None, reconc
         raise ValueError("No statements")
     for ticker in sorted(files):
         yield dict(from_statements(ticker, files[ticker], index_row=(rows or {}).get(ticker),
-                                   assumptions=assumptions, session=session,
-                                   audit_rows=(audits or {}).get(ticker, ()),
-                                   reconciliation=None if reconciliation is None else reconciliation.get(ticker, ())),
-                   sha256=hashes[ticker])
+                                   assumptions=assumptions, session=session), sha256=hashes[ticker])
 
 
 def display(v):
@@ -133,30 +64,6 @@ def markdown(card):
         for key, c in values.items():
             lines.append(f"| {key} | {display(c['value'])} | {c['status']} | {c['reason'] or ''} |")
 
-    if "reconciliation" in card:
-        rec = card["reconciliation"]
-        counts = rec["counts"]
-        lines.extend(["", "## Đối chiếu số liệu", "",
-                      f"Thay {counts['replaced']} ô theo V-OWNER đã kiểm toán, ghi chú {counts['noted']} ô."])
-        if rec["fiscal_year_flag"]:
-            lines.append(f"{rec['fiscal_year_flag']} · {counts['calendar']} ô lệch niên độ. "
-                         "Algolab tổng hợp theo năm dương lịch, không so sánh chuỗi nhiều năm.")
-        for entry in rec["replaced_cells"]:
-            lines.append(f"- FY{entry['fy']} {entry['field']} · {display(entry['old'])} → "
-                         f"{display(entry['new'])} ({entry['category']})")
-    evidence = card["audit_evidence"]
-    lines.extend(["", "## Ý kiến kiểm toán (V-OWNER)", "",
-                  evidence["source_tier"] + " · Dữ liệu nhà cung cấp, không phải báo cáo kiểm toán.",
-                  "Cờ: " + (", ".join(card["audit_flags"]) or "—"), ""])
-    if evidence["entries"]:
-        lines.extend(["| Kỳ | Trạng thái | Ý kiến | Phân loại kỳ | Kiểm toán viên | Ngày ký |",
-                      "|---|---|---|---|---|---|"])
-        for entry in evidence["entries"]:
-            for obs in entry["observations"]:
-                cells = (entry["period_label"], obs["audit_status"], obs["audit_opinion"],
-                         entry["opinion_class"], obs["auditor"], obs["vendor_audit_sign_date"])
-                lines.append("| " + " | ".join(display(v).replace("|", r"\|").replace("\n", " ")
-                                               for v in cells) + " |")
     table("Matched history", card["summary"])
     if "valuation" in card:
         lens = card["valuation"]
@@ -192,8 +99,7 @@ def markdown(card):
     return "\n".join(lines)+"\n"
 
 
-def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_root=None,
-        reconciliation_dir=None):
+def run(account, out, valuation_index=None, assumptions=None):
     out = out.resolve()
     if SCRATCH not in out.parents or out == SCRATCH or (out.exists() and any(out.iterdir())):
         raise ValueError("Use a fresh directory under worktree .stocklookup/scratch")
@@ -211,11 +117,8 @@ def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_ro
     grid = json.loads(assumptions.read_bytes(), parse_float=Decimal) if assumptions else None
     if assumptions and grid is None:
         raise ValueError("Expected Owner grid")
-    audits, identity = read_audits(vowner_snapshot_root) if vowner_snapshot_root else ({}, None)
-    decisions = read_reconciliation(reconciliation_dir) if reconciliation_dir is not None else None
-    cards = list(load(account, rows, grid, index.get("session"), audits, decisions))
+    cards = list(load(account, rows, grid, index.get("session")))
     for card in cards:
-        card["audit_evidence"]["snapshot_identity"] = identity
         card["valuation"]["index_sha256"] = digest
     out.mkdir(parents=True, exist_ok=True)
     peers = peer_tables(cards)
@@ -248,11 +151,6 @@ def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_ro
         for key, v in {**c["summary"], **{"latest_"+k: v for k, v in years[max(years)]["metrics"].items()}}.items():
             profile[key] = v["value"] if v["value"] is not None else v["status"]
             profile[key+"_status"] = v["status"]
-        profile["latest_annual_opinion_class"] = c["audit_evidence"]["latest_annual_opinion_class"]
-        profile["audit_flags"] = "|".join(c["audit_flags"])
-        if "reconciliation" in c:
-            rec = c["reconciliation"]
-            profile.update(reconciled_cells=rec["counts"]["replaced"], fiscal_year_flag=rec["fiscal_year_flag"])
         profiles.append(profile)
     for name, records in (("coverage", coverage), ("profile", profiles)):
         with (out / (name+".csv")).open("x", encoding="utf-8", newline="") as stream:
@@ -266,10 +164,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--valuation-index", type=Path)
-    parser.add_argument("--vowner-snapshot-root", type=Path)
-    parser.add_argument("--reconciliation-dir", type=Path)
     parser.add_argument("--assumptions", type=Path)
     parser.add_argument("--out", type=Path, default=SCRATCH / "company-research-cards")
     args = parser.parse_args()
-    print(run(args.input, args.out, args.valuation_index, args.assumptions, args.vowner_snapshot_root,
-              args.reconciliation_dir), "cards")
+    print(run(args.input, args.out, args.valuation_index, args.assumptions), "cards")
