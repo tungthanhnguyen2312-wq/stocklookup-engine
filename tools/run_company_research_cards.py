@@ -251,6 +251,12 @@ def run(account, out, valuation_index=None, assumptions=None, vowner_snapshot_ro
     for card in cards:
         card["audit_evidence"]["snapshot_identity"] = identity
         card["valuation"]["index_sha256"] = digest
+        sources = {"statements": dict(sorted((card.get("sha256") or {}).items()))}
+        if digest:
+            sources["valuation_index"] = digest
+        if audit_adj is not None:
+            sources["audit_adjustment_evidence"] = audit_adj["source_sha256"]
+        card["valuation"]["sources"] = sources
     out.mkdir(parents=True, exist_ok=True)
     peers = peer_tables(cards)
     (out / "peers.json").write_bytes((json.dumps(peers, default=float, allow_nan=False, indent=2)+"\n").encode())

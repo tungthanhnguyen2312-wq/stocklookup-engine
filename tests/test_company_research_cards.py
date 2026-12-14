@@ -437,3 +437,72 @@ class AuditAdjustmentOverlay(unittest.TestCase):
                 prof = list(csv.DictReader(fh))
             self.assertEqual(prof[0]["audit_adj_verified_n"], "1")
             self.assertIn("PARENT_NCI_REALLOCATION_OBSERVED", prof[0]["audit_adj_flags"])
+
+
+class ResearchExtensions(unittest.TestCase):
+    def rows(self, **changes):
+        return {y: row(eps=100, pbt=20, tax=10, shares=10000000, **changes) for y in range(2020, 2026)}
+
+    def index(self):
+        pb = dict(status="RESEARCH_USABLE", value=2, reporting_period="2026-Q1",
+                  calculation_basis="current_market_cap / reported_equity",
+                  reported_equity_vnd=100*c.BILLION, provider="A", share_basis_date="2026-03-31")
+        return dict(current_share_count=10000000, metrics=dict(pb=pb))
+
+    def lens(self, ticker, template, assumptions=None, rows=None):
+        return c.valuation_lens(c.build_card(ticker, template, rows or self.rows()), self.index(),
+                                assumptions, "2026-12-11")
+
+    def test_financial_not_configured_without_assumptions(self):
+        lens = self.lens("SSI", "SECURITIES")
+        fi = lens["financial_institution"]
+        self.assertEqual(fi["status"], "NOT_CONFIGURED")
+        self.assertEqual(fi["required_assumptions"], ["cost_of_equity", "long_term_growth", "payout_ratio", "fade_years"])
+        self.assertIsNotNone(fi["observations"]["market_pb"])
+        self.assertIsNotNone(fi["observations"]["sustainable_roe"])
+        self.assertIsNone(fi["target_price"])
+        self.assertIn("financial_institution.cost_of_equity", lens["missing_inputs"])
+        self.assertEqual(lens["long_term"]["entity_class"], "financial")
+        self.assertEqual(lens["long_term"]["investment_deficit_diagnosis"]["investment_pattern"], "NOT_APPLICABLE")
+        self.assertNotIn("cfo", lens["long_term"]["roe"]["series"][0])
+
+    def test_invalid_growth_surfaced_not_a_number(self):
+        lens = self.lens("SSI", "SECURITIES", {"financial_institution": dict(coe=0.10, g=0.12)})
+        fi = lens["financial_institution"]
+        self.assertTrue(fi["configured"])
+        statuses = {k: m["status"] for k, m in fi["methods"].items()}
+        self.assertIn("ECONOMICALLY_INVALID", json.dumps(fi["methods"]) )
+        for m in fi["methods"].values():
+            self.assertNotEqual(m["status"], "AVAILABLE")
+        self.assertIsNone(fi["methods"]["justified_pb_gordon"]["value"])
+        self.assertTrue(statuses)
+
+    def test_industrial_has_no_financial_block_and_expansion_watch(self):
+        rows = {y: row(eps=100, pbt=20, tax=10, shares=10000000, cfo=8, reported_capex=-20 - y % 2)
+                for y in range(2020, 2026)}
+        lens = self.lens("HPG", "NON_FINANCE", {"financial_institution": dict(coe=0.1, g=0.03),
+                                                 "r": [D("0.1")], "N": [5], "g_T": [D("0.02")]}, rows)
+        self.assertNotIn("financial_institution", lens)
+        self.assertEqual(lens["long_term"]["entity_class"], "corporate")
+        self.assertEqual(lens["long_term"]["investment_deficit_diagnosis"]["investment_pattern"],
+                         "INVESTMENT_EXPANSION_WATCH")
+        self.assertEqual(lens["scope"]["statement_scope"], "CONSOLIDATED")
+        self.assertEqual(lens["data_period"], dict(first=2020, last=2025))
+        self.assertEqual(lens["missing_inputs"], sorted(lens["missing_inputs"]))
+        self.assertIn("LATEST_RESTATED_NOT_PIT", lens["limitations"])
+
+    def test_assumption_file_without_grid_keeps_industrial_not_configured(self):
+        lens = self.lens("HPG", "NON_FINANCE", {"financial_institution": dict(coe=0.1)})
+        self.assertEqual(lens["reverse_dcf"]["status"], "NOT_CONFIGURED")
+
+    def test_proxy_propagation_and_determinism(self):
+        card = c.build_card("HPG", "NON_FINANCE", self.rows())
+        card["years"][2025]["core"]["cfo"]["status"] = "PROXY"
+        lens = c.valuation_lens(card, self.index())
+        self.assertTrue(lens["proxy"])
+        self.assertIn("cfo@FY2025", lens["proxy_sources"])
+        fin = self.lens("SSI", "SECURITIES")
+        self.assertTrue(fin["proxy"])
+        self.assertIn("implied_market_cap", fin["proxy_sources"])
+        self.assertEqual(json.dumps(fin, default=float, sort_keys=True),
+                         json.dumps(self.lens("SSI", "SECURITIES"), default=float, sort_keys=True))

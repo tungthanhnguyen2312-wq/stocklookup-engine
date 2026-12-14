@@ -315,17 +315,19 @@ COMPANY_RESEARCH_JS = r"""
   function valuationFacts(v) {
     const books = Object.values(v.books || {}).filter(x => x && typeof x === "object");
     const pick = keys => first(v, keys) ?? books.map(b => first(b, keys)).find(x => x != null);
-    const list = x => x == null ? null : Array.isArray(x) ? (x.length ? x.map(y => typeof y === "object" ? JSON.stringify(y) : y).join(", ") : null) : x;
+    const flat = x => x && typeof x === "object" && !Array.isArray(x) ?
+      Object.entries(x).map(([k, y]) => k + "=" + (y && typeof y === "object" ? JSON.stringify(y) : y)).join(" · ") : x;
+    const list = x => x == null ? null : x && typeof x === "object" && !Array.isArray(x) ? flat(x) : Array.isArray(x) ? (x.length ? x.map(y => typeof y === "object" ? JSON.stringify(y) : y).join(", ") : null) : x;
     const missing = list(first(v, ["missing_inputs", "missing"]));
     const proxies = Object.entries(v.books || {}).filter(([, b]) => cellOf(b)?.status === "PROXY").map(([k]) => name(k));
     const proxy = first(v, ["proxy_status", "proxy"]);
     const rows = [
       ["Phiên giá định giá", first(v, ["session", "valuation_session"])],
-      ["Kỳ dữ liệu tài chính", list(pick(["fiscal_period", "period", "fiscal_year"]))],
+      ["Kỳ dữ liệu tài chính", list(pick(["data_period", "fiscal_period", "period", "fiscal_year"]))],
       ["Phạm vi báo cáo (hợp nhất/riêng lẻ, công ty mẹ/tổng)", list(pick(["scope", "reporting_scope", "basis"]))],
-      ["Nguồn và mã SHA-256", list(pick(["provenance", "source_sha256", "sha256", "tier", "provider"]))],
+      ["Nguồn và mã SHA-256", list(pick(["sources", "provenance", "source_sha256", "sha256", "tier", "provider"]))],
       ["Đầu vào còn thiếu", missing],
-      ["Trạng thái PROXY", proxy != null ? list(proxy) : (proxies.length ? "PROXY: " + proxies.join(", ") : null)],
+      ["Trạng thái PROXY", proxy != null ? (proxy === false ? "Không" : proxy === true ? "PROXY" + (v.proxy_sources?.length ? ": " + v.proxy_sources.join(", ") : "") : String(proxy)) : (proxies.length ? "PROXY: " + proxies.join(", ") : null)],
       ["Giới hạn", list(first(v, ["limitations", "limits"]))]
     ];
     return '<div data-valuation-facts>' + rows.map(([k, x]) =>

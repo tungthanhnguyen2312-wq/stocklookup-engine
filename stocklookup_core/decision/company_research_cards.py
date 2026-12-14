@@ -6,6 +6,8 @@ from statistics import median
 import re
 
 from stocklookup_core.valuation import common_shareholder_book_comparison as book
+from stocklookup_core.valuation import financial_institution_valuation as fiv
+from stocklookup_core.valuation import long_term_earnings_productivity as ltp
 
 from .company_research_sector_metrics import (
     FINANCIAL, REAL_ESTATE, SECTOR, cell, combine, financial, ratio, real_estate,
@@ -859,10 +861,89 @@ def valuation_lens(card, row=None, assumptions=None, session=None):
         measures["share_count_change"] = result(change, "DILUTION_UNASSESSED" if change is None
                                                else "SHARE_COUNT_INCREASE" if change > 0 else "NO_NET_INCREASE")
         windows[name] = dict(years=list(dates), measures=measures)
-    return dict(session=session, sector=sector, fiscal_year=fy, books=books, positions=positions,
+    fi_assumptions = None
+    if isinstance(assumptions, dict) and "financial_institution" in assumptions:
+        fi_assumptions = assumptions["financial_institution"]
+        assumptions = {k: v for k, v in assumptions.items() if k != "financial_institution"} or None
+    lens = dict(session=session, sector=sector, fiscal_year=fy, books=books, positions=positions,
                 hierarchy="ROE_PRIMARY" if financial else "MARGIN_PRIMARY" if sector in CYCLICAL
                 else "EPS_CROSS_CHECK_IF_STABLE", windows=windows,
                 reverse_dcf=reverse_grid(assumptions, financial))
+    lens.update(_research_extensions(card, books, fi_assumptions, session, financial))
+    return lens
+
+
+FI_ENTITY = {"BANK": "bank", "SECURITIES": "securities", "FINANCE_CO": "finance_company"}
+FI_ALIASES = {"coe": "cost_of_equity", "g": "long_term_growth", "payout": "payout_ratio"}
+FI_REQUIRED = ("cost_of_equity", "long_term_growth", "payout_ratio", "fade_years")
+
+
+def _research_extensions(card, books, fi_assumptions, session, financial):
+    """Long-term profile, financial-institution P/B-ROE and explicit provenance fields.
+
+    Assumptions come only from the caller; nothing is defaulted. Panel units are billion VND.
+    """
+    panel, missing, proxy_sources = [], set(), set()
+    consumed = ("parent_pat", "parent_equity") if financial else ("parent_pat", "parent_equity", "cfo", "reported_capex")
+    for y in sorted(card["years"], key=int):
+        core = card["years"][y]["core"]
+        rec = dict(fy=int(y), unit="BILLION_VND", fiscal_scope="CONSOLIDATED", equity_basis="PARENT",
+                   evidence_id=f"{card['ticker']}:{card['source_tier']}:{card['vintage']}", use_scope="PRIVATE")
+        for key in consumed:
+            node = core.get(key) or {}
+            value = number(node.get("value"))
+            if value is None:
+                missing.add(f"{key}@FY{y}")
+                continue
+            if node.get("status") == "PROXY":
+                proxy_sources.add(f"{key}@FY{y}")
+            rec["capex" if key == "reported_capex" else key] = float(abs(value) if key == "reported_capex" else value)
+        sales = number((core.get("sales") or {}).get("value"))
+        if sales is not None:
+            rec["sales"] = float(sales)
+        panel.append(rec)
+    profile = ltp.long_term_profile(panel, entity_class="financial" if financial else "corporate")
+    limitations = set(profile["limitations"])
+    roe_status = profile["sustainable_roe"]["sustainable_roe"].get("status")
+    if roe_status == "PROXY":
+        proxy_sources.add("sustainable_roe")
+    out = {"long_term": dict(profile, panel_fiscal_years=[r["fy"] for r in panel], panel_unit="BILLION_VND")}
+    if financial:
+        cap = number((books.get("implied_market_cap") or {}).get("value"))
+        market = dict(unit="BILLION_VND", fiscal_scope="CONSOLIDATED", equity_basis="PARENT", use_scope="PRIVATE",
+                      price_date=session, evidence_id=f"{card['ticker']}:valuation_index")
+        if cap is not None:
+            market["market_cap"] = float(cap)
+            if (books["implied_market_cap"] or {}).get("status") == "PROXY":
+                proxy_sources.add("implied_market_cap")
+        else:
+            missing.add("market_cap")
+        given = {}
+        if isinstance(fi_assumptions, dict):
+            given = {FI_ALIASES.get(k, k): v for k, v in fi_assumptions.items()}
+        supplied = {k: v for k, v in given.items() if k in fiv.ASSUMPTION_NAMES and number(v) is not None}
+        evaluation = fiv.evaluate_financial_institution(
+            entity=FI_ENTITY[card["template"]], panel=panel, assumptions=supplied, market=market)
+        block = dict(evaluation, configured=bool(supplied), required_assumptions=list(FI_REQUIRED))
+        if not supplied:
+            block["status"] = "NOT_CONFIGURED"
+            block["reason"] = "CALLER_ASSUMPTIONS_REQUIRED_COE_G_PAYOUT_FADE_YEARS"
+            missing.update(f"financial_institution.{k}" for k in FI_REQUIRED)
+        else:
+            for m in evaluation.get("methods", {}).values():
+                missing.update(f"financial_institution.{k}" for k in m.get("missing") or ())
+                if m.get("status") == "AVAILABLE_PROXY":
+                    proxy_sources.add("financial_institution_method")
+                limitations.update(m.get("limitations") or ())
+        limitations.update(evaluation.get("limitations") or ())
+        out["financial_institution"] = block
+    years = [r["fy"] for r in panel]
+    out.update(scope=dict(statement_scope="CONSOLIDATED", equity_basis="PARENT",
+                          total_equity_role="NCI_SHARE_AND_PARENT_PB_PROXY_ONLY"),
+               data_period=dict(first=min(years), last=max(years)),
+               missing_inputs=sorted(missing), proxy=bool(proxy_sources),
+               proxy_sources=sorted(proxy_sources), limitations=sorted(limitations))
+    return out
 
 
 def withhold_history(card):
