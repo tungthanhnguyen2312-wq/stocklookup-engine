@@ -30,7 +30,32 @@ def inputs(tmp_path):
                 valuation={"session": "2026-12-11", "windows": {"full": {"measures": {
                     "pe_margin": {"value": 12.5, "status": "PROXY"},
                     "pe_roe": {"value": 8, "status": "VALID"},
-                }}}}, summary={"cfo_to_pat": {"value": -0.25, "status": "VALID"}}, audit_flags=["FLAG"],
+                }}},
+                    "per_share": {"par_value_vnd": 10000, "limitations": ["ISSUED_SHARES_INCLUDE_TREASURY_SHARES"],
+                                  "years": [{"fy": 2024, "issued_common_shares": {
+                                      "value": 7675465850, "status": "AVAILABLE", "reason": "COMMON_SHARE_CAPITAL_AT_PAR"},
+                                      "eps_implied_shares": {"value": None, "status": "UNAVAILABLE",
+                                                             "reason": "QUARTER_ROLLUP_EPS_NOT_SUMMED"},
+                                      "basis_gap": {"value": None, "status": "UNAVAILABLE", "reason": "ONE_BASIS_ONLY"},
+                                      "non_cash_par_increase": {"value": 12.5, "status": "PROXY", "reason": None},
+                                      "flags": ["SHARE_INCREASE_EXCEEDS_CASH_PROCEEDS_AT_PAR"]}],
+                                  "dilution_cagr": {"value": 0.097, "status": "AVAILABLE", "reason": None,
+                                                    "start": 2022, "end": 2025},
+                                  "growth": {"parent_pat": {"value": 0.1079, "status": "AVAILABLE",
+                                                            "reason": "AGGREGATE_CAGR_LESS_PER_SHARE_CAGR",
+                                                            "start": 2022, "end": 2025,
+                                                            "aggregate_cagr": {"value": 0.2213, "status": "AVAILABLE"},
+                                                            "per_share_cagr": {"value": 0.1133, "status": "AVAILABLE"}}}},
+                    "enterprise_value": {"fiscal_year": 2024, "ebitda": {"2024": {
+                        "value": 28898.3, "status": "AVAILABLE", "reason": "OPERATING_EBIT_PLUS_CASH_FLOW_D_AND_A_ADD_BACK"}},
+                        "enterprise_value": {"value": 233337.1, "status": "PROXY", "reason": "IMPLIED",
+                                             "market_cap_period": "2026-Q3", "balance_period": "FY2024",
+                                             "flags": ["PRICE_INDEX_PERIOD_DIFFERS_FROM_BALANCE_FY"]},
+                        "ev_ebitda": {"value": 8.07, "status": "PROXY", "reason": "PROXY_EV_OVER_FY_EBITDA"}},
+                    "reverse_dcf": {"value": None, "status": "NOT_CONFIGURED", "reason": "OWNER_ASSUMPTIONS_REQUIRED",
+                                    "required_inputs": ["r", "N", "g_T"],
+                                    "missing_inputs": ["reverse_dcf.r", "reverse_dcf.N", "reverse_dcf.g_T"]}},
+                summary={"cfo_to_pat": {"value": -0.25, "status": "VALID"}}, audit_flags=["FLAG"],
                 reconciliation={"counts": {"noted": 3}})
     path = cards / "HPG.json"
     dump(path, card)
@@ -173,7 +198,10 @@ def test_browser(inputs, dashboard):
       eval(js);
       for (const token of ["Phiên giá 11/12/2026","2024","Ước tính-proxy","MISSING_INPUT",
                            "Làm yếu luận điểm","&lt;script&gt;","HPG&amp;view=dossier",
-                           "12,5×", "8×", "-25%"])
+                           "12,5×", "8×", "-25%", "Pha loãng cổ phần, EV/EBITDA và DCF ngược",
+                           "7.675.465.850", "Có dữ liệu", "9,7%", "10,8%", "22,1%", "EV/EBITDA</strong> 8,07×",
+                           "giá kỳ 2026-Q3", "Chưa cấu hình", "--assumptions: r, N, g_T",
+                           "Tăng vốn vượt tiền thu phát hành", "QUARTER_ROLLUP_EPS_NOT_SUMMED"])
         assert(root.innerHTML.includes(token), token);
       ticker="ZZZ"; update();
       assert(root.innerHTML.includes("Chưa có dữ liệu"));
@@ -238,6 +266,8 @@ def test_js_asset_has_value_trap_and_valuation_blocks():
     js = view.COMPANY_RESEARCH_JS
     for token in ("Chẩn đoán Value Trap (mô tả, không dự báo)", "data-valuation-facts",
                   "tách biệt với các tín hiệu chiến thuật ngắn hạn", "không có",
-                  "INVESTMENT_EXPANSION_WATCH", "Đầu vào còn thiếu", "Trạng thái PROXY"):
+                  "INVESTMENT_EXPANSION_WATCH", "Đầu vào còn thiếu", "Trạng thái PROXY",
+                  "data-research-gaps", "Tốc độ tăng số cổ phiếu (CAGR)", "CAGR trên mỗi cổ phiếu",
+                  "Chênh lệch (pha loãng)", "Cầu nối EV", "DCF ngược"):
         assert token in js, token
     assert "PRODUCTIVE_INVESTMENT" not in js

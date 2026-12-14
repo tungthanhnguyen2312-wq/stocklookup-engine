@@ -506,3 +506,202 @@ class ResearchExtensions(unittest.TestCase):
         self.assertIn("implied_market_cap", fin["proxy_sources"])
         self.assertEqual(json.dumps(fin, default=float, sort_keys=True),
                          json.dumps(self.lens("SSI", "SECURITIES"), default=float, sort_keys=True))
+
+
+def statement(kind, rows, form="NON_FINANCE", columns=("2025", "2024")):
+    """Synthetic Algolab-shaped statement: rows are (code, name, values...)."""
+    return kind, dict(symbol="ABC", statement=kind, period="annual", form=form,
+                      lines=dict(columns=["code", "name", "level", "parent", *columns],
+                                 rows=[[code, name, 1, None, *values] for code, name, *values in rows]))
+
+
+def statements(common="Cổ phiếu phổ thông", eps=(900, 800)):
+    return [
+        statement("income", [(21001, "Doanh thu thuần", 100, 90), (23003, "LNST", 10, 9),
+                             (23000, "LNST mẹ", 9, 8), (23500, "NCI", 1, 1), (23001, "Lãi cơ bản trên cổ phiếu", *eps),
+                             (23100, "Lợi nhuận gộp", 40, 36), (22110, "Bán hàng", 5, 5), (22200, "QLDN", 10, 9)]),
+        statement("balance", [(14000, "Vốn chủ sở hữu", 80, 70), (14240, "NCI", 5, 5),
+                              (14110, "Vốn góp", 100, 100), (14148, common, 100, 94.117647),
+                              (14145, "Cổ phiếu ưu đãi", 0, 0), (14140, "Cổ phiếu quỹ", 0, -1)]),
+        statement("cash", [(31120, c.SUBTOTAL, 20, 18), (32000, "CFO", 8, 7), (32100, "Mua sắm TSCĐ", -8, -6),
+                           (22230, "Chi phí khấu hao tài sản cố định", 4, 3),
+                           (31111, "Phân bổ lợi thế thương mại", 1, 0), (33100, "Tiền thu phát hành", 2, 1)]),
+    ]
+
+
+class PerShareEconomics(unittest.TestCase):
+    def test_statement_share_count_and_eps_cross_check(self):
+        out = c.from_statements("ABC", statements())
+        years = {y["fy"]: y for y in out["valuation"]["per_share"]["years"]}
+        latest = years[2025]
+        self.assertEqual(latest["issued_common_shares"]["value"], 10000000)
+        self.assertEqual(latest["issued_common_shares"]["status"], "AVAILABLE")
+        self.assertEqual(latest["issued_common_shares"]["reason"], "COMMON_SHARE_CAPITAL_AT_PAR")
+        self.assertEqual(latest["eps_implied_shares"]["value"], 10000000)
+        self.assertEqual(latest["eps_implied_shares"]["status"], "PROXY")
+        self.assertEqual(latest["basis_gap"]["value"], 0)
+        self.assertNotIn("SHARE_BASES_DISAGREE_GT_2PCT", latest["flags"])
+        self.assertIn("SHARE_BASES_DISAGREE_GT_2PCT", years[2024]["flags"])
+        self.assertIn("TREASURY_SHARES_HELD_AT_COST_COUNT_UNKNOWN", years[2024]["flags"])
+        # 2025 adds ~5.88 billion VND of par capital against 2 billion of issuance proceeds.
+        self.assertIn("SHARE_INCREASE_EXCEEDS_CASH_PROCEEDS_AT_PAR", latest["flags"])
+        self.assertAlmostEqual(float(latest["non_cash_par_increase"]["value"]), 100 - 94.117647 - 2, places=5)
+        self.assertEqual(out["years"][2025]["inputs"]["shares"], 10000000)
+        self.assertEqual(out["valuation"]["windows"]["full"]["measures"]["share_count_change"]["reason"],
+                         "SHARE_COUNT_INCREASE")
+
+    def test_eps_zero_missing_and_name_guard(self):
+        out = c.from_statements("ABC", statements(common="Vốn khác", eps=(0, 850)))
+        latest = out["valuation"]["per_share"]["years"][-1]
+        self.assertEqual(latest["eps_implied_shares"]["reason"], "BASIC_EPS_MISSING_OR_ZERO")
+        self.assertIsNone(latest["eps_implied_shares"]["value"])
+        # Mislabelled common line is never bound; contributed less preferred becomes a labelled proxy.
+        self.assertNotIn("common_capital", out["years"][2025]["inputs"])
+        self.assertEqual(latest["issued_common_shares"]["status"], "PROXY")
+        self.assertEqual(latest["issued_common_shares"]["reason"], "CONTRIBUTED_LESS_PREFERRED_CAPITAL_AT_PAR")
+
+    def test_dilution_and_per_share_growth(self):
+        rows = {2020: row(common_capital=100, parent_pat=9, total_pat=10),
+                2025: row(common_capital=121, parent_pat=18, total_pat=19)}
+        ps = card(rows)["valuation"]["per_share"]
+        dilution = ps["dilution_cagr"]
+        self.assertAlmostEqual(float(dilution["value"]), 1.21 ** .2 - 1, places=12)
+        self.assertEqual((dilution["start"], dilution["end"], dilution["status"]), (2020, 2025, "AVAILABLE"))
+        pat = ps["growth"]["parent_pat"]
+        self.assertAlmostEqual(float(pat["aggregate_cagr"]["value"]), 2 ** .2 - 1, places=12)
+        self.assertAlmostEqual(float(pat["per_share_cagr"]["value"]), (2 / 1.21) ** .2 - 1, places=12)
+        self.assertEqual(pat["value"], pat["aggregate_cagr"]["value"] - pat["per_share_cagr"]["value"])
+        self.assertEqual(ps["per_share"]["parent_pat_per_share"][2020]["value"], 900)
+        self.assertEqual(ps["per_share"]["parent_book_value_per_share"][2020]["value"], 7500)
+        self.assertEqual(ps["growth"]["cfo"]["status"], "AVAILABLE")
+        rows[2020]["parent_pat"] = -1
+        rows[2020]["total_pat"] = 0
+        self.assertEqual(card(rows)["valuation"]["per_share"]["growth"]["parent_pat"]["status"], "NON_COMPARABLE")
+
+    def test_missing_rollup_and_financial(self):
+        ps = card({2025: row()})["valuation"]["per_share"]
+        self.assertEqual(ps["years"][0]["issued_common_shares"]["reason"], "SHARE_CAPITAL_LINE_ABSENT_OR_NONPOSITIVE")
+        self.assertEqual(ps["dilution_cagr"]["status"], "UNAVAILABLE")
+        self.assertEqual(ps["growth"]["parent_pat"]["reason"], "FEWER_THAN_TWO_MATCHED_YEARS")
+        rolled = c.build_card("ABC", "NON_FINANCE", {2025: row(common_capital=100)},
+                              notes={2025: {"QUARTER_ROLLUP_PROVISIONAL"}})["valuation"]["per_share"]["years"][0]
+        self.assertEqual(rolled["eps_implied_shares"]["reason"], "QUARTER_ROLLUP_EPS_NOT_SUMMED")
+        self.assertIn("QUARTER_ROLLUP_PROVISIONAL", rolled["flags"])
+        bank = c.build_card("ABC", "BANK", {y: row(contributed_capital=100, preferred_capital=0) for y in (2024, 2025)})
+        ps = bank["valuation"]["per_share"]
+        self.assertEqual(ps["years"][0]["issued_common_shares"]["status"], "PROXY")
+        self.assertEqual(ps["years"][0]["eps_implied_shares"]["status"], "NOT_APPLICABLE")
+        self.assertEqual(ps["growth"]["cfo"]["status"], "NOT_APPLICABLE")
+        self.assertEqual(ps["dilution_cagr"]["status"], "PROXY")
+        bank = c.build_card("ABC", "BANK", {2024: row(contributed_capital=100, preferred_capital=0),
+                                            2025: row(contributed_capital=110, preferred_capital=0,
+                                                      share_issuance_proceeds=12)})
+        self.assertIn("SHARE_INCREASE_CASH_PROCEEDS_AT_LEAST_PAR", bank["valuation"]["per_share"]["years"][1]["flags"])
+        files = [statement(k, rows, form="SECURITIES") for k, rows in (
+            ("income", [(21001, "", 100, 90), (23003, "", 10, 9), (23000, "", 9, 8), (23500, "", 1, 1)]),
+            ("balance", [(14000, "", 80, 70), (14240, "", 5, 5), (14148, "Cổ phiếu phổ thông", 100, 90)]),
+            ("cash", [(33100, "Tiền thu từ phát hành cổ phiếu", 3, 0)]))]
+        years = c.from_statements("ABC", files)["valuation"]["per_share"]["years"]
+        self.assertEqual(years[1]["share_issuance_proceeds"]["value"], 3)
+        self.assertIn("SHARE_INCREASE_EXCEEDS_CASH_PROCEEDS_AT_PAR", years[1]["flags"])
+
+    def test_new_lines_leave_existing_outputs_unchanged(self):
+        base = {y: row(eps=100) for y in (2023, 2024, 2025)}
+        extra = {y: dict(r, common_capital=100, contributed_capital=100, preferred_capital=0, treasury_capital=0,
+                         goodwill_amortisation=0) for y, r in base.items()}
+        a, b = card(base), card(extra)
+        for key in ("summary", "start_years", "audit_flags"):
+            self.assertEqual(a[key], b[key])
+        for y in base:
+            for group in ("core", "metrics", "sector", "notes", "suspect", "discovery"):
+                self.assertEqual(a["years"][y][group], b["years"][y][group])
+        for key in ("books", "positions", "long_term", "missing_inputs"):
+            self.assertEqual(a["valuation"][key], b["valuation"][key])
+
+    def test_fiscal_flag_withholds_growth(self):
+        rows = {2024: row(common_capital=100), 2025: row(common_capital=110)}
+        decision = dict(ticker="ABC", year="2025", field="cfo", source="V_OWNER_AUDITED_FY", ref="1", algolab="8000000000",
+                        category="AUDIT_ADJUSTMENT", verification_status="VERIFIED",
+                        source_at_fault="ALGOLAB_CALENDAR_ANNUAL")
+        ps = c.build_card("ABC", "NON_FINANCE", rows, reconciliation=[decision])["valuation"]["per_share"]
+        for value in (ps["dilution_cagr"], ps["growth"]["parent_pat"]):
+            self.assertEqual(value["status"], "NON_COMPARABLE")
+            self.assertIn("calendar", value["reason"])
+
+
+class EnterpriseValue(unittest.TestCase):
+    index = Valuation.setUp
+
+    def setUp(self):
+        Valuation.setUp(self)
+        self.rows = {y: row(eps=100, goodwill_amortisation=1) for y in (2024, 2025)}
+
+    def lens(self, rows=None, index=True, assumptions=None, template="NON_FINANCE"):
+        return c.valuation_lens(c.build_card("FPT", template, rows or self.rows),
+                                self.index if index else None, assumptions)
+
+    def test_ebitda_ev_and_multiple(self):
+        ev = self.lens()["enterprise_value"]
+        ebitda = ev["ebitda"][2025]
+        self.assertEqual((ebitda["value"], ebitda["status"]), (30, "AVAILABLE"))  # (40-5-10) + 4 + 1
+        bridge = ev["enterprise_value"]
+        self.assertEqual(bridge["value"], 200 + 10 + 20 + 2 + 5 - 5 - 3)
+        self.assertEqual(bridge["status"], "PROXY")
+        self.assertEqual(bridge["market_cap_period"], "2026-Q1")
+        self.assertIn("PRICE_INDEX_PERIOD_DIFFERS_FROM_BALANCE_FY", bridge["flags"])
+        parts = {p["component"]: p for p in bridge["ev_bridge"]["components"]}
+        self.assertEqual(parts["market_cap"]["status"], "PROXY_INDEX_PB_IMPLIED_MARKET_CAP")
+        self.assertEqual(parts["investments_in_associates"]["sign"], "-")
+        self.assertEqual(parts["non_controlling_interests"]["status"], "BOOK_VALUE_APPROXIMATION")
+        self.assertEqual(ev["ev_ebitda"]["value"], D(229) / 30)
+        self.assertEqual(ev["ev_ebitda"]["status"], "PROXY")
+
+    def test_guards(self):
+        missing = self.lens(index=False)["enterprise_value"]
+        self.assertEqual(missing["enterprise_value"]["status"], "UNAVAILABLE")
+        self.assertIn("MARKET_CAP_MISSING_INDEX_ROW", missing["enterprise_value"]["reason"])
+        self.assertTrue(missing["ev_ebitda"]["reason"].startswith("EV_UNAVAILABLE:"))
+        for change, reason in ((dict(_direct=True), "D_AND_A_REQUIRES_INDIRECT_METHOD_ADD_BACK"),
+                               (dict(depreciation=None), "D_AND_A_LINE_ABSENT_OR_SUSPECT"),
+                               (dict(depreciation=-4), "D_AND_A_ADD_BACK_SIGN_UNRESOLVED")):
+            rows = {**self.rows, 2025: row(**change)}
+            ev = self.lens(rows)["enterprise_value"]
+            self.assertEqual(ev["ebitda"][2025]["reason"], reason)
+            self.assertEqual(ev["ev_ebitda"]["reason"], "EBITDA_UNAVAILABLE:" + reason)
+        rows = {**self.rows, 2025: row(gross_profit=10)}
+        self.assertEqual(self.lens(rows)["enterprise_value"]["ev_ebitda"]["status"], "NON_COMPARABLE")
+        rows = {**self.rows, 2025: row(nci=None)}
+        self.assertIn("EV_NCI_UNRESOLVED", self.lens(rows)["enterprise_value"]["enterprise_value"]["reason"])
+        fin = self.lens(template="BANK")["enterprise_value"]
+        self.assertEqual({fin[k]["status"] for k in ("enterprise_value", "ev_ebitda")}, {"NOT_APPLICABLE"})
+        self.assertEqual(fin["ebitda"][2025]["status"], "NOT_APPLICABLE")
+
+    def test_reverse_dcf_wired_to_ev_and_fcff(self):
+        grid = self.lens()["reverse_dcf"]
+        self.assertEqual((grid["status"], grid["reason"]), ("NOT_CONFIGURED", "OWNER_ASSUMPTIONS_REQUIRED"))
+        self.assertEqual(grid["required_inputs"], ["r", "N", "g_T"])
+        self.assertEqual(grid["missing_inputs"], ["reverse_dcf.r", "reverse_dcf.N", "reverse_dcf.g_T"])
+        fcff = grid["operands"]["fcff_latest"]
+        self.assertEqual(fcff["value"], D("6.4"))  # 8 - 8 + 4 (trading securities) + 3 * 0.8
+        self.assertEqual(grid["operands"]["ev"]["value"], 229)
+        solved = self.lens(assumptions={"r": [D("0.1")], "N": [5], "g_T": [D("0.02")]})["reverse_dcf"]
+        self.assertEqual(solved["status"], "VALID")
+        self.assertEqual(solved["value"], 1)
+        self.assertEqual(solved["scenarios"][0]["growth"]["reason"], "TWO_STAGE_FCFF")
+        self.assertEqual(solved["missing_inputs"], [])
+        unsolved = self.lens(index=False, assumptions={"r": [D("0.1")], "N": [5], "g_T": [D("0.02")]})["reverse_dcf"]
+        self.assertEqual(unsolved["reason"], "NO_SOLVED_SCENARIOS")
+        self.assertIn("reverse_dcf.ev:", unsolved["missing_inputs"][0])
+        self.assertEqual(self.lens(template="BANK")["reverse_dcf"]["status"], "NOT_APPLICABLE")
+        for change, reason in ((dict(interest_paid=None), "INTEREST_PAID_UNAVAILABLE"),
+                               (dict(trading_securities_change=None), "TRADING_SECURITIES_CHANGE_UNAVAILABLE")):
+            rows = {**self.rows, 2025: row(**change)}
+            self.assertEqual(self.lens(rows)["reverse_dcf"]["operands"]["fcff_latest"]["reason"], reason)
+
+    def test_markdown_and_json(self):
+        out = c.build_card("FPT", "NON_FINANCE", {y: row(common_capital=100) for y in (2024, 2025)},
+                           index_row=self.index)
+        text = runner.markdown(out)
+        for token in ("Per-share economics and dilution", "EV/EBITDA · FY2025", "Reverse DCF inputs: r, N, g_T"):
+            self.assertIn(token, text)
+        json.dumps(out, default=float, allow_nan=False, sort_keys=True)
