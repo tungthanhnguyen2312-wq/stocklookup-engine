@@ -164,6 +164,50 @@ event plus one event per transferred lane, and adds an `integration_owner_succes
 chain entry. Validation then requires every in-flight leased lane to belong to the
 current owner.
 
+
+### Reconcile one already-released stale admission during succession
+
+Owner approval of the bounded native succession corrective (2026-12-11) adds
+`stocklookup_integration_owner_transfer/2` to the same transfer command. Version 1
+is unchanged. Version 2 has all version-1 fields plus `released_lanes`, an exact
+one-element list. `successor_lanes` still names the **entire original in-flight
+predecessor inventory**, including the lane being reconciled; none may be omitted.
+
+The release proof has exactly `milestone_id`, `repository` (`owner/repo`), positive
+integer `pull_request`, full `release_base_sha`, `candidate_sha`, `merge_sha`,
+`main_sha`, `review_note`, and `post_merge_ci`. The CI object has exactly positive
+integer `run_id`, `head_sha`, `event`, `status`, `conclusion`, `evidence_url`.
+The acting successor must independently verify and retain the actual GitHub run
+and required jobs before attesting: event `push`, exact merge head, status
+`completed`, conclusion `success`; the URL must bind the same repository/run.
+These fields are reviewer evidence attestations, not cryptographic proof that an
+arbitrary JSON file originated from GitHub. They cannot replace independent review.
+
+Only an original predecessor-owned `IMPLEMENTATION` lane in `ADMITTED` with null
+checkpoint qualifies. This operation does not widen its original base, scopes or
+leases. It verifies clean registered candidate/coordinator worktrees, exact
+revision/heads, common repository and branch, canonical GitHub origin identity,
+exact merge first/second parents (release base/candidate), matching PR merge message,
+recorded-base ancestry and merge ancestry of independently observed remote main.
+Both `ls-remote` and tracking main must equal the full proof main SHA; no fetch is
+performed. Squash/rebase equivalence is unsupported. It refuses unrelated failures
+and all target structural/repository/lease errors. Target historical scope findings
+are reconciled only after proving that exact clean candidate already merged.
+
+The original lane agent, base, allowed/shared paths and all history prefixes remain.
+An explicit `RECONCILE_ALREADY_RELEASED` event records the actual release base,
+candidate, merge, verified-main and CI proof and the successor's attestation; the
+lane becomes `MERGED_RELEASED` at that candidate/release SHA. It grants no retroactive
+source-writing permission. Remaining in-flight lanes transfer through the existing
+checks. Durable/other terminal lanes and their leases remain byte-for-byte unchanged.
+
+The complete result must validate `ON_TRACK`. Git/remote proof is rechecked under
+the existing state lock immediately before byte CAS/fsynced atomic publication;
+one revision records reconciliation plus succession, or a refusal writes nothing.
+The result still reports `authority_effect: NONE`, `merge_authorized: false`,
+`runtime_authorized: false`. The corrective performs no merge, deployment, runtime
+write, source acquisition, Daily launch or capability-authority promotion.
+
 ## Exact lane scope amendment
 
 `--amend-lane-scope --scope-spec <owner-reviewed-spec>` amends only `base_sha`,
