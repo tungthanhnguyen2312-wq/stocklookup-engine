@@ -1,17 +1,16 @@
 # Stock Lookup — Active State
 
-Lean Daily Phase 2B is implemented in DEV: bounded Technical V2 quarantine,
-foreground liquidity batch reuse and existing T0 verifier candidate integration.
-Component parity and kernel Job measurements are [recorded here](internal/LEAN_DAILY_PHASE2B_20261212.md).
-No whole-Daily qualification, merge or Production release is claimed; Antigravity
-remains Integration Owner. [Compatibility contract](lean_daily_phase2b_contract.md).
+Wave 1 release 2026-12-14 (#350, main `93ce5a92`, Production ff): #344 Lean Daily 2B, #345 private Dashboard,
+#346 README, #348 root V7+V8, P2/P5 FY cash quality, P3 mapping benchmark; `LIVE_ACCEPTED` pending next Owner Daily.
+Research Suite (#353, main `be249612`): research cards/conditions/desk, view R2, audit overlay, Value Trap
+diagnostics, valuation integrity; offline private only. [Lean Daily](lean_daily_phase2b_contract.md).
 
 Wave 1+2 (2026-12-11): Phase 1-A.2a calendar reuse, L9 price freshness, L6 communication truthfulness, L7 parent-equity P/B + earnings-quality gate, L8 base setup watch + E4 V2 transition, W2-RAM bounded reader, W2-SHARES VSDC conflict guard (`LIVE_ACCEPTED` pending next Owner Daily).
 
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
-and binds the successor to the same authority and safety contracts. Antigravity has held the role since `revision 484` (2026-12-11, native succession from Claude).
+and binds the successor to the same authority and safety contracts. Claude holds the role (native state; earlier Antigravity tenure from `revision 484`).
 
 4 December P0 resolves P0-A (Handoff false-ready refusal, private validation, isolated replay) and P0-B (`resolve_m1_handoff_authority` streaming, `3.534 -> 0.706 GiB`; `7 GiB` enforced Job ceiling; `p0_handoff_capacity_source_transition_v1.json`); `LIVE_ACCEPTED` pending next Owner trading-day Daily. See [P0 checkpoint](internal/P0_HANDOFF_AND_CAPACITY_RECOVERY_20261204.md).
 
