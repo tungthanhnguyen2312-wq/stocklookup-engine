@@ -39,6 +39,7 @@ STANDARD_SUCCESSORS = (
     "private_dashboard_independence_corrective",
     "root_consolidation_v7_v8_corrective",
     "private_dashboard_research_corrective",
+    "research_suite_valuation_integration_corrective",
 )
 
 

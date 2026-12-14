@@ -17,7 +17,7 @@
     "config/vietstock_collection.json": "3d2eccc54d5f74bfe84ec5290ec1b38483ec4b78eafac47a796a519afc5546a6",
     "stocklookup_core/acquisition/vietstock_policy.py": "06d92e3c1f030f8e1cb3f954185b690148e17a6d2257320b77fda89df15a044c",
     "config/provider_research_valuation_rights.json": "242259d3a85c34c2deec27ff28b73d8ce7858fb2a54df7ab708ab9d6942f4013",
-    "stocklookup_core/valuation/provider_research_valuation.py": "605df9b0811fdc0134169234df9602da0bb77529dc9d43a367b86237c3ad27a9",
+    "stocklookup_core/valuation/provider_research_valuation.py": "9a9adbed1f4b6f28bc2918b4c7e1ec508dacc2aae6db37ba2981fcec7b38af8f",
     "tools/replay_provider_research_valuation.py": "23355d652818d94657026f7eed5e4721dcb12dd6861c7f8e5702b51778c8fe34",
     "ai_analyzer.py": "2045b0525e24ef29e0524f259c5694428b113471cf7338828fe010d2e14203aa",
     "ai_research_session_delivery.py": "ac6b40066fc85b094effcd78005b21245f2340955a1b03fcfc785d81b45bd11f",
@@ -1385,15 +1385,19 @@
     "tools/replay/official_financial_evidence/owner_focus_core_financial_panel_coverage.py": "9ccdecd3c5f74ed89bb337ec3f62d6a0052ab49ed334746be7edda40d102b035",
     "tools/run_fy_opportunity_discovery.py": "0f847887588ec97c579c95813c599ab36aa2f857f5da63743aa9e4b8d156b508",
     "tools/run_vowner_fy_cash_quality.py": "4961873ff38cccc1f1a469bf4f0989c60d2b0baa8bc3769201742d4fe9d83efb",
-    "stocklookup_core/decision/company_research_cards.py": "7ba1f0671b999188fb849ad8f9c335dd15388a89eab12136ec3f6c057cd352a0",
+    "stocklookup_core/decision/company_research_cards.py": "b3efff9dda973f034d9ee9c1604fe71703947e610453cd834362444ef5b55b96",
     "stocklookup_core/decision/company_research_conditions.py": "e2825cea6e3650ca097efd91a1ef331d549dc504996ec9b96f82b2d8d0518ce4",
     "stocklookup_core/decision/company_research_desk.py": "909f4a13e4522fe99c089b7094ff167107df7435acfeb3a0f14941df46be8853",
     "stocklookup_core/decision/company_research_sector_metrics.py": "8f3965c06688c172f9a05ec896a7f0e06f5b6fc567bbeecbde93985f020980bb",
-    "stocklookup_core/decision/private_company_research_view.py": "e750217434c697720d0615171ed4c060aa0f101fbf4159b6ddb2e5ea2c708260",
-    "tools/refresh_private_company_research.py": "9b59e5b59e3c95ab86250363b8c519d8ad0e6bf90d8b989784c932f839126116",
-    "tools/run_company_research_cards.py": "39632ebc5fe529ff60cafd96cdd9093cf4ff3645b66428f7af0fd5b0585f4c4c",
+    "stocklookup_core/decision/private_company_research_view.py": "107fe48c681958527dcf5035bb1cb6fcab954c399a6fc52955eed4f113cf16d7",
+    "tools/refresh_private_company_research.py": "5ce5eedaff3458b198de8a6a3db596c590458579730e09e46c40592b1ce20d5c",
+    "tools/run_company_research_cards.py": "94255f283f4ebd5480fe630898fa209579632c74d3624d9abc37461c0ef1c049",
     "tools/run_company_research_conditions.py": "ffe1313f9c3456d9ace8486bbbbeb01ee7e295a6f68ea330a26802008cec6ff3",
-    "tools/run_company_research_desk.py": "b9007a9f70db6bf87b995d891298bf199ea1411e38aecb956bcb86271838d32a"
+    "tools/run_company_research_desk.py": "b9007a9f70db6bf87b995d891298bf199ea1411e38aecb956bcb86271838d32a",
+    "stocklookup_core/decision/historical_evidence_utilization.py": "499a0f03f887a4e6f7f5df5bfc7dd245bbe40b3c109d5b688b0b6053f498d33a",
+    "stocklookup_core/valuation/financial_institution_valuation.py": "b6d5432e64bbae6b4783c0deae5b74852ab787c2320c74f7d084728cbe9bd0cc",
+    "stocklookup_core/valuation/long_term_earnings_productivity.py": "7d28c4e4db879a77093b5bc4dda88adaf1e4d4c6bd5c5c9749617e289c5beb44",
+    "tools/build_historical_evidence_utilization.py": "18d895965d143af2f36f4b0606b508791a637002ec910bfe58bc21cbc57fb3bf"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -4839,5 +4843,49 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "rationale": "Company Research runs only as an offline tool or on private Dashboard open. Daily/PIT call paths and capacity limits are unchanged."
+  },
+  "research_suite_valuation_integration_corrective": {
+    "base_commit": "93ce5a920a0420d4e4e191b0daff5f5c297ef6cb",
+    "predecessor_corrective": "private_dashboard_research_corrective",
+    "predecessor_receipt_sha256_lf": "0c604405b726f4bdf276460f38b83d4796d6624ba63e58f3c53d7bb7bcb6f1e7",
+    "scope": "RESEARCH_SUITE_VALUE_TRAP_AND_VALUATION_INTEGRITY",
+    "changed_source_paths": [
+      "stocklookup_core/decision/company_research_cards.py",
+      "stocklookup_core/decision/private_company_research_view.py",
+      "stocklookup_core/valuation/provider_research_valuation.py",
+      "tools/refresh_private_company_research.py",
+      "tools/run_company_research_cards.py"
+    ],
+    "added_source_paths": [
+      "stocklookup_core/decision/historical_evidence_utilization.py",
+      "stocklookup_core/valuation/financial_institution_valuation.py",
+      "stocklookup_core/valuation/long_term_earnings_productivity.py",
+      "tools/build_historical_evidence_utilization.py"
+    ],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/decision/company_research_cards.py": "7ba1f0671b999188fb849ad8f9c335dd15388a89eab12136ec3f6c057cd352a0",
+      "stocklookup_core/decision/private_company_research_view.py": "e750217434c697720d0615171ed4c060aa0f101fbf4159b6ddb2e5ea2c708260",
+      "stocklookup_core/valuation/provider_research_valuation.py": "605df9b0811fdc0134169234df9602da0bb77529dc9d43a367b86237c3ad27a9",
+      "tools/refresh_private_company_research.py": "9b59e5b59e3c95ab86250363b8c519d8ad0e6bf90d8b989784c932f839126116",
+      "tools/run_company_research_cards.py": "39632ebc5fe529ff60cafd96cdd9093cf4ff3645b66428f7af0fd5b0585f4c4c"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/decision/company_research_cards.py": "b3efff9dda973f034d9ee9c1604fe71703947e610453cd834362444ef5b55b96",
+      "stocklookup_core/decision/private_company_research_view.py": "107fe48c681958527dcf5035bb1cb6fcab954c399a6fc52955eed4f113cf16d7",
+      "stocklookup_core/valuation/provider_research_valuation.py": "9a9adbed1f4b6f28bc2918b4c7e1ec508dacc2aae6db37ba2981fcec7b38af8f",
+      "tools/refresh_private_company_research.py": "5ce5eedaff3458b198de8a6a3db596c590458579730e09e46c40592b1ce20d5c",
+      "tools/run_company_research_cards.py": "94255f283f4ebd5480fe630898fa209579632c74d3624d9abc37461c0ef1c049"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/decision/historical_evidence_utilization.py": "499a0f03f887a4e6f7f5df5bfc7dd245bbe40b3c109d5b688b0b6053f498d33a",
+      "stocklookup_core/valuation/financial_institution_valuation.py": "b6d5432e64bbae6b4783c0deae5b74852ab787c2320c74f7d084728cbe9bd0cc",
+      "stocklookup_core/valuation/long_term_earnings_productivity.py": "7d28c4e4db879a77093b5bc4dda88adaf1e4d4c6bd5c5c9749617e289c5beb44",
+      "tools/build_historical_evidence_utilization.py": "18d895965d143af2f36f4b0606b508791a637002ec910bfe58bc21cbc57fb3bf"
+    },
+    "source_archive": "tests/fixtures/research_suite_valuation_integration_corrective_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "rationale": "Company research cards, Value Trap diagnostics and financial-institution/long-term valuation modules run only as offline private tools or on private Dashboard open. provider_research_valuation.py adds a constant-time EV bridge (NCI/associates) over the same retained inputs per ticker; Daily/PIT call paths, inputs and capacity limits are unchanged. Not a new capacity measurement."
   }
 }
