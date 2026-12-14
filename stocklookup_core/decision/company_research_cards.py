@@ -3,6 +3,7 @@ from collections import defaultdict
 from decimal import Decimal as D
 from itertools import product
 from statistics import median
+import re
 
 from stocklookup_core.valuation import common_shareholder_book_comparison as book
 
@@ -93,11 +94,12 @@ def roll(data, keys, flows, balances, cumulative=()):
     return row, notes
 
 
-def zero_check(rows):
+def zero_check(rows, replacements=()):
     suspects = defaultdict(set)
     for y, row in rows.items():
         for k, v in row.items():
-            if v == 0 and k != 'eps' and all(rows.get(i, {}).get(k) for i in (y-1, y+1)):
+            if (v == 0 and k != 'eps' and (y, k) not in replacements
+                    and all(rows.get(i, {}).get(k) for i in (y-1, y+1))):
                 suspects[y].add(k)
     for y, fields in suspects.items():
         for k in fields:
@@ -184,8 +186,56 @@ def history(t, form, files):
     return rows, notes, labels, q
 
 
-def qualify(t, form, rows, notes, q):
-    suspects = zero_check(rows)
+RECON_FIELDS = dict(short="short", long="long", equity="total_equity", nci="nci",
+                    sales="sales", income="total_pat", pat="parent_pat", eps="eps",
+                    cfo="cfo", capex="reported_capex", paid="ms36")
+FISCAL_FLAG = "FISCAL_YEAR_NOT_CALENDAR"
+FISCAL_REASON = FISCAL_FLAG + ": Algolab annual history aggregates calendar years instead of issuer fiscal years"
+
+
+def reconcile(ticker, rows, notes, decisions):
+    counts = dict(replaced=0, noted=0, calendar=0)
+    replacements, provenance = [], defaultdict(dict)
+    calendar = any(d["verification_status"] == "VERIFIED" and
+                   d["source_at_fault"] == "ALGOLAB_CALENDAR_ANNUAL" for d in decisions)
+    for d in sorted(decisions, key=lambda d: (int(d["year"]), d["field"])):
+        y, field = int(d["year"]), d["field"]
+        key = RECON_FIELDS[field]
+        fault, category = d["source_at_fault"], d["category"]
+        verified = d["verification_status"] == "VERIFIED"
+        if verified and fault == "ALGOLAB_CALENDAR_ANNUAL":
+            counts["calendar"] += 1
+            continue
+        replace = (verified and fault in {"ALGOLAB", "ALGOLAB_UNAUDITED"}
+                   and category not in {"VERIFIED_RESTATEMENT", "RECLASSIFICATION", "UNRESOLVED"}
+                   and not category.startswith("VINTAGE_DIFF"))
+        rollup = "QUARTER_ROLLUP_PROVISIONAL" in notes[y]
+        if y not in rows or (replace and (calendar or rollup)):
+            raise ValueError(f"No comparable annual input for {ticker} {y} {field}")
+        unit = 1 if field == "eps" else BILLION
+        old = D(d["algolab"]) / unit
+        if not old.is_finite() or (not rollup and rows[y].get(key) != old):
+            raise ValueError(f"Stale reconciliation for {ticker} {y} {field}")
+        info = dict(category=category, original=old, source_at_fault=fault,
+                    verification_status=d["verification_status"], evidence=d.get("evidence"))
+        provenance[y][key] = info
+        if replace:
+            new = D(d["ref"]) / unit
+            if not new.is_finite() or d["source"] != "V_OWNER_AUDITED_FY":
+                raise ValueError(f"Invalid audited reference for {ticker} {y} {field}")
+            rows[y][key] = new
+            info["source"] = "RECONCILED_VOWNER_AUDITED"
+            replacements.append(dict(field=field, fy=y, old=old, new=new, category=category))
+            counts["replaced"] += 1
+        else:
+            notes[y].add(f"{key} · {category}")
+            counts["noted"] += 1
+    return dict(counts=counts, replaced_cells=replacements,
+                fiscal_year_flag=FISCAL_FLAG if calendar else None), provenance
+
+
+def qualify(t, form, rows, notes, q, replacements):
+    suspects = zero_check(rows, replacements)
     for y, fields in suspects.items():
         notes[y].add("SUSPECT_ZERO · " + ", ".join(sorted(fields)))
     for y, row in rows.items():
@@ -197,16 +247,16 @@ def qualify(t, form, rows, notes, q):
             row["_eps_status"] = "WITHHELD_SOURCE_CONTRADICTED"
             notes[y].add(f"EPS {expected} withheld. Audit reference only {audited} PDF {digest} p.{page}")
         if (t == "ACV" and y in (2024, 2025)) or (t, y) == ("DHG", 2024):
-            row["parent_pat"] = None
-            if t == "DHG":
-                row["total_pat"] = None
-            notes[y].add("MAPPING_ERROR")
+            for key in (("parent_pat", "total_pat") if t == "DHG" else ("parent_pat",)):
+                if (y, key) not in replacements:
+                    row[key] = None
+                    notes[y].add("MAPPING_ERROR")
         if row.get("_direct"):
             for k in (*INDIRECT, "cfo_before_wc", "interest_paid", "cit_paid", "trading_securities_change"):
                 row[k] = None
             notes[y].add(DIRECT)
         scale = 4 if "QUARTER_ROLLUP_PROVISIONAL" in notes[y] else 1
-        if row.get('eps') == 0:
+        if row.get('eps') == 0 and (y, "eps") not in replacements:
             row['eps'] = None
             notes[y].add('EPS 0 · thiếu')
         a,b,c = (row.get(k) for k in ('parent_pat','minority','total_pat'))
@@ -224,8 +274,11 @@ def qualify(t, form, rows, notes, q):
             if reserve is not None:
                 row[OWNER] = combine(lambda x,y:x+y,row['parent_pat'],reserve)
         elif a is not None and (None in (b,c) or abs(a+b-c)>tol):
-            row['parent_pat'] = None
-            notes[y].add('ẩn LNST mẹ · không đối soát được NCI')
+            if (y, "parent_pat") in replacements:
+                notes[y].add("Audited parent PAT retained · Algolab minority does not reconcile")
+            else:
+                row['parent_pat'] = None
+                notes[y].add('ẩn LNST mẹ · không đối soát được NCI')
         for k in ('reported_capex','ms36'):
             if (row.get(k) or 0)>0:
                 row[k] = None
@@ -415,8 +468,63 @@ def aggregate(rows):
     return result
 
 
+AUDIT_CLASSES = {
+    "Chấp nhận toàn phần": "UNMODIFIED",
+    "Chấp nhận toàn phần - Có đoạn ghi thêm ý kiến": "UNMODIFIED_WITH_EMPHASIS",
+    "Chấp nhận từng phần - Ngoại trừ": "QUALIFIED_EXCEPT_FOR",
+    "Có kiểm toán nhưng thiếu ý kiến kiểm toán": "AUDITED_OPINION_MISSING",
+}
+
+
+def opinion_class(status, opinion):
+    if opinion is None:
+        if status == "Chưa kiểm toán":
+            return "NOT_AUDITED"
+        if status in ("Kiểm toán", "Soát xét"):
+            return "AUDITED_OPINION_MISSING"
+    return AUDIT_CLASSES.get(opinion, "UNKNOWN")
+
+
+def audit_block(ticker, observations=()):
+    """Keep distinct vendor tuples together so conflicting disclosures remain attributable."""
+    groups = defaultdict(lambda: defaultdict(set))
+    for row in observations:
+        label = row["period_label"]
+        if row["ticker"] != ticker or not re.fullmatch(r"(Năm|6 tháng)/[0-9]{4}", label):
+            continue
+        key = (row["audit_status"], row["audit_opinion"], row["auditor"], row["vendor_audit_sign_date"])
+        groups[label][key].add(row["source_sha256"])
+
+    entries = []
+    for label in sorted(groups, key=lambda s: (s[-4:], s), reverse=True):
+        variants = []
+        for key, hashes in sorted(groups[label].items(), key=lambda item: repr(item[0])):
+            status, opinion, auditor, signed = key
+            variants.append(dict(audit_status=status, audit_opinion=opinion, auditor=auditor,
+                                 vendor_audit_sign_date=signed, source_sha256=sorted(hashes),
+                                 opinion_class=opinion_class(status, opinion)))
+        opinions = {(v["audit_opinion"], v["opinion_class"]) for v in variants}
+        classification = variants[0]["opinion_class"] if len(opinions) == 1 else "CONFLICT"
+        entries.append(dict(period_label=label, opinion_class=classification, observations=variants))
+
+    annual = [e["opinion_class"] for e in entries if e["period_label"].startswith("Năm/")]
+    review = [e["opinion_class"] for e in entries if e["period_label"].startswith("6 tháng/")]
+    flags = []
+    if annual and annual[0] == "QUALIFIED_EXCEPT_FOR":
+        flags.append("LATEST_ANNUAL_QUALIFIED")
+    if review and review[0] == "QUALIFIED_EXCEPT_FOR":
+        flags.append("LATEST_REVIEW_QUALIFIED")
+    if "UNMODIFIED_WITH_EMPHASIS" in annual[:2] + review[:1]:
+        flags.append("EMPHASIS_OF_MATTER_RECENT")
+    if not entries:
+        flags.append("NO_VOWNER_COVERAGE")
+    return dict(audit_evidence=dict(source_tier="VOWNER_PRIVATE_VENDOR_METADATA", entries=entries,
+                                    latest_annual_opinion_class=annual[0] if annual else None),
+                audit_flags=flags)
+
+
 def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None,
-               index_row=None, assumptions=None, session=None):
+               index_row=None, assumptions=None, session=None, audit_rows=(), reconciliation=None):
     """Accept normalized, complete FY rows keyed by integer year. Never mutate caller data."""
     if form not in FINANCIAL | {"NON_FINANCE"}:
         raise ValueError(form)
@@ -427,7 +535,9 @@ def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None,
     if not rows:
         raise ValueError(f"{ticker}: no full FY")
     notes = defaultdict(set, {y: set(v) for y, v in (notes or {}).items()})
-    suspects = qualify(ticker, form, rows, notes, quarters or {})
+    overlay, provenance = reconcile(ticker, rows, notes, reconciliation or ())
+    replacements = {(v["fy"], RECON_FIELDS[v["field"]]) for v in overlay["replaced_cells"]}
+    suspects = qualify(ticker, form, rows, notes, quarters or {}, replacements)
     engine = measure(ticker, rows, notes)
     finance = form in FINANCIAL
     re = not finance and ticker in REAL_ESTATE
@@ -478,6 +588,8 @@ def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None,
         for key in suspects.get(y, ()):
             if key in core:
                 core[key] = cell(None, "SUSPECT_ZERO")
+        for key, info in provenance.get(y, {}).items():
+            core[key] = dict(core[key], provenance=info)
         discovery = {} if finance else {lens: p5._evaluate(engine, [y-1, y], lens) for lens in p5.RULES}
         years[y] = dict(core=core, metrics=metrics[y], sector=sector, discovery=discovery,
                         inputs={k: v for k, v in r.items() if k not in item["flags"]},
@@ -487,15 +599,22 @@ def build_card(ticker, form, annual, *, quarters=None, notes=None, labels=None,
                 sector_assignment="SCREENER_MASTER_PROJECTION_SNAPSHOT" if re else form,
                 cash_context="RE_CYCLE_CONTEXT" if re else "NOT_APPLICABLE" if finance else "INDUSTRIAL",
                 labels=labels or {}, years=years, summary=summary, start_years=sensitivity(rows))
+    card.update(audit_block(ticker, audit_rows))
     card["valuation"] = valuation_lens(card, index_row, assumptions, session)
+    if reconciliation is not None:
+        card["reconciliation"] = overlay
+        if overlay["fiscal_year_flag"]:
+            withhold_history(card)
     return card
 
 
-def from_statements(ticker, files, *, index_row=None, assumptions=None, session=None):
+def from_statements(ticker, files, *, index_row=None, assumptions=None, session=None, audit_rows=(),
+                    reconciliation=None):
     form, = {d["form"] for _, d in files}
     rows, notes, labels, q = history(ticker, form, files)
     return build_card(ticker, form, rows, quarters=q, notes=notes, labels=labels,
-                      index_row=index_row, assumptions=assumptions, session=session)
+                      index_row=index_row, assumptions=assumptions, session=session, audit_rows=audit_rows,
+                      reconciliation=reconciliation)
 
 
 # Frozen sectors in the accepted retrospective profile. Template governs financials.
@@ -741,6 +860,34 @@ def valuation_lens(card, row=None, assumptions=None, session=None):
                 hierarchy="ROE_PRIMARY" if financial else "MARGIN_PRIMARY" if sector in CYCLICAL
                 else "EPS_CROSS_CHECK_IF_STABLE", windows=windows,
                 reverse_dcf=reverse_grid(assumptions, financial))
+
+
+def withhold_history(card):
+    """Suppress comparisons across FY boundaries, including downstream peer inputs."""
+    def block(values, keys=None):
+        for k in values if keys is None else keys:
+            if k in values and values[k]["status"] != "NOT_APPLICABLE":
+                factory = result if "class" in values[k] else cell
+                values[k] = factory(None, FISCAL_REASON, status="NON_COMPARABLE")
+
+    lens = card["valuation"]
+    block(card["summary"])
+    for values in card["start_years"].values():
+        values["flags"] = [FISCAL_FLAG]
+        block(values, ("sales", "parent_pat", "total_pat"))
+    for year in card["years"].values():
+        block(year["core"], ("average_parent_roe", "PAT_UP_CFO_DOWN", "DEBT_UP_CFO_WEAK"))
+        year["inputs"].pop("average_parent_roe", None)
+        block(year["metrics"], ("cash_flow_accruals", "gross_profitability", "asset_turnover",
+                                "delta_asset_turnover", "delta_gross_margin", "roic",
+                                "incremental_roic_3y", "incremental_roic_5y", "investment_cycle"))
+        block(year["sector"], ("parent_roe", "gross_loan_growth", "NII_TO_AVG_ASSETS", "inventory_years",
+                               "delta_unearned_revenue", "cfo_to_pat_3y", "cfo_to_pat_5y"))
+        year["discovery"] = {k: dict(status="NON_COMPARABLE", reasons=[FISCAL_REASON])
+                             for k in year["discovery"]}
+    block(lens["positions"])
+    for window in lens["windows"].values():
+        block(window["measures"])
 
 
 def peer_tables(cards):

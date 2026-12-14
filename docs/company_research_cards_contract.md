@@ -1,5 +1,39 @@
 # Company research cards v1
 
+## Optional annual reconciliation
+
+Pass `--reconciliation-dir <dir>` to join `diff_classification.csv` one-to-one
+to the DIFF subset of `algolab_vs_verified_all.csv` by ticker, year and field.
+The source, reference and original must agree across both files. Omission
+preserves the original output schema, mapping holds and calculations.
+
+The field pairs are short/short, long/long, equity/total_equity, nci/nci,
+sales/sales, income/total_pat, pat/parent_pat, eps/eps, cfo/cfo,
+capex/reported_capex and paid/ms36. Divide money by 1 billion, preserve
+outflow signs and keep EPS in VND/share. Check the original against the
+annual input before qualification. Never substitute for a quarter rollup.
+
+Only VERIFIED ALGOLAB or ALGOLAB_UNAUDITED faults with V_OWNER_AUDITED_FY
+references replace inputs before measurement. These lift the ACV and DHG
+mapping holds only for corrected cells. A conflicting Algolab minority
+line gets a warning and remains unchanged. Core cell provenance records
+RECONCILED_VOWNER_AUDITED, original, category and evidence. V_OWNER faults,
+vintage differences, restatements, reclassifications, unresolved and
+unverified differences receive notes only. Existing qualification still
+applies, including the KDH EPS hold and unavailable rollup EPS.
+
+VERIFIED ALGOLAB_CALENDAR_ANNUAL flags the whole ticker
+FISCAL_YEAR_NOT_CALENDAR. Retain individual observations and provisional
+rollups. Withhold multi-year comparisons as NON_COMPARABLE, including
+adjacent-year ratios, changes, cycle, discovery, summaries, start years,
+valuation windows, historical positions and their peer inputs.
+
+The JSON reconciliation block counts replaced, noted and calendar rows,
+lists replaced_cells in card units and carries fiscal_year_flag. Markdown
+summarizes the actions under “Đối chiếu số liệu”. The optional profile.csv
+columns are reconciled_cells (replacement count) and fiscal_year_flag.
+The overlay confers no audit or PIT authority on the card.
+
 ## Boundary and input
 
 `company_research_cards/v1` is private LOCAL research on a selected, surviving
@@ -14,7 +48,7 @@ Use a fresh directory below the worktree's ignored `.stocklookup/scratch`.
 Default is `company-research-cards` there. The runner takes only authenticated
 account statement JSON named TICKER_{income,balance,cash}_{annual,quarter}.
 It verifies envelope, symbol, statement and frequency and records SHA-256 by
-filename. No document, network, runtime or database reads. The accepted extract
+filename. No network or database reads. The accepted extract
 uses billion VND and VND per share. Do not apply to another scale or vintage
 without requalifying the mappings, period evidence and exceptions.
 
@@ -31,6 +65,40 @@ on qualified inputs. PROXY states the approximation. UNAVAILABLE means missing
 or withheld, NOT_APPLICABLE marks template exclusions, NON_COMPARABLE covers
 invalid bases or inconsistent structure. UNQUALIFIED is the reason for rejected
 incremental capital. P5 keeps its own PASS/FAIL/INSUFFICIENT_DATA semantics.
+
+### Ý kiến kiểm toán (V-OWNER)
+
+Optionally pass `--vowner-snapshot-root` pointing at the retained
+`operations-review/vietstock-owner-research-v1` directory. The runner verifies
+LOCAL rights, resolves the active pointer through the shared snapshot store,
+verifies metadata and hashes the streamed observations. Invalid supplied
+snapshots fail the run. Omission or no matching annual or half-year rows gives
+`NO_VOWNER_COVERAGE`. This says nothing about whether an audit took place.
+
+`audit_evidence` records the snapshot identity and source tier
+`VOWNER_PRIVATE_VENDOR_METADATA`. The vendor supplies these labels. They do
+not establish the contents of an auditor's report, the grounds for an opinion
+or when investors knew it. Entries group exact `Năm/YYYY` and `6 tháng/YYYY`
+labels newest first. Each distinct observation keeps status, opinion, auditor,
+vendor sign date and source hashes. Different opinions in one period yield
+`CONFLICT` and retain all variants. Auditor differences alone do not conflict.
+
+| Vendor opinion | Class |
+|---|---|
+| Chấp nhận toàn phần | UNMODIFIED |
+| Chấp nhận toàn phần - Có đoạn ghi thêm ý kiến | UNMODIFIED_WITH_EMPHASIS |
+| Chấp nhận từng phần - Ngoại trừ | QUALIFIED_EXCEPT_FOR |
+| Có kiểm toán nhưng thiếu ý kiến kiểm toán or null under Kiểm toán or Soát xét | AUDITED_OPINION_MISSING |
+| Null under Chưa kiểm toán | NOT_AUDITED |
+| Unrecognised | UNKNOWN |
+
+`audit_flags` uses period classes, including conflicts in the window without
+selecting a preferred observation. The newest observed year in each series
+independently determines `LATEST_ANNUAL_QUALIFIED` and `LATEST_REVIEW_QUALIFIED`.
+`EMPHASIS_OF_MATTER_RECENT` covers the latest two annual periods and latest
+half-year. No sign-date ordering or fallback to an older clean opinion.
+`profile.csv` includes pipe-separated flags and `latest_annual_opinion_class`
+(blank without an annual entry). Flags have no effect on valuation or peers.
 
 ## Periods and quality
 
