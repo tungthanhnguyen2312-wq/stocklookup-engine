@@ -10,13 +10,15 @@ from stocklookup_core.decision.investment_decision_workspace_projection import _
 from stocklookup_core.evidence.polymorphic_current_strategy_classification import _valuation_requirement
 
 
-def case():
+def case(extra_amounts=None):
     amounts = {"attributable_net_income": 100, "shareholders_equity": 500,
                "revenue": 2000, "operating_profit": 140, "depreciation_and_amortization": 20,
                "total_interest_bearing_debt": 200, "cash_and_cash_equivalents": 50, "total_assets": 1000}
-    stocks = {"shareholders_equity", "total_interest_bearing_debt", "cash_and_cash_equivalents", "total_assets"}
+    stocks = {"shareholders_equity", "total_interest_bearing_debt", "cash_and_cash_equivalents", "total_assets",
+              "parent_equity", "total_equity", "investments_in_associates", "non_controlling_interests"}
     monetary = {"currency": "VND", "native_scale": "units", "normalized_unit": "VND", "multiplier_to_vnd": 1,
                 "basis_status": "RESEARCH_CONTRACT_QUALIFIED", "basis_source": "SYNTHETIC_TEST_SCHEMA"}
+    amounts.update(extra_amounts or {})
     rows = [{"ticker": "TEST", "canonical_metric": name, "reported_value": value,
              "source_status": "provider_reported", "lineage_complete": True, "source_conflicts": [],
              "source_lineage": {"provider": "VCI", "source_file": "SYNTHETIC_TEST_ONLY", "source_sha256": "a" * 64, "fact_id": name},
@@ -38,10 +40,13 @@ def case():
                 market_cap={"status": "RESEARCH_USABLE", "value": 1000, "monetary_basis": monetary}, rights=rights)
 
 
+NCI = {"parent_equity": 500, "total_equity": 560}  # NCI = 60 at book value
+
+
 def test_formulas_and_tier_never_official_or_pit():
-    result = d3.evaluate(**case())
+    result = d3.evaluate(**case(NCI))
     expected = {"P/E": 10, "P/B": 2, "P/S": .5, "EPS": 10, "BVPS": 50, "EBITDA": 160,
-                "EV": 1150, "EV/EBITDA": 1150 / 160, "EV/Sales": .575,
+                "EV": 1210, "EV/EBITDA": 1210 / 160, "EV/Sales": .605,
                 "earnings_yield": .1, "ROE": .2, "ROA": .1}
     for metric, value in expected.items():
         item = result[metric]
@@ -484,11 +489,12 @@ def test_composed_debt_lineage_repaired_only_from_exact_retained_operands():
     args = composed_debt_case()
     original = deepcopy(args["rows"])
     result = d3.evaluate(**args)
-    assert result["EV"]["value"] == 1150
-    assert result["EV"]["status"] == "RESEARCH_USABLE"
-    assert "TOTAL_DEBT_RETAINED_COMPONENTS_RECONCILED" in result["EV"]["labels"]
-    refs = result["EV"]["source_fact_refs"][0]["component_fact_refs"]
-    assert {r["fact_id"] for r in refs} == d3.DEBT_COMPONENTS
+    # The pinned VCI verdict does not cover parent/total equity, so the NCI leg of the bridge is
+    # honestly unresolved and EV is blocked -- but the repaired debt component itself is intact.
+    assert result["EV"]["value"] is None
+    assert result["EV"]["blocker_reason_codes"] == ["EV_NCI_UNRESOLVED"]
+    debt = next(c for c in result["EV"]["ev_bridge"]["components"] if c["component"].startswith("interest_bearing_debt"))
+    assert debt["value"] == 200 and debt["status"] == "QUALIFIED_INPUT"
     assert args["rows"] == original
     assert d3.project_surface(result)["EV"]["value"] is None
 
