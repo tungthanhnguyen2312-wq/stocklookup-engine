@@ -23,6 +23,7 @@ Active reading set (read these instead): [AGENTS.md](../AGENTS.md) → [ACTIVE_S
 | [internal/](internal/) | Per-milestone acceptance artifacts, closeouts, validation records (~48 files) | — | evidence for one milestone |
 | [archive/](archive/) | Older changelogs, July decision archive, manifests | — | history |
 | [Original agent direction](archive/agent_bootstrap_context_20261014.md) | Exact former AGENTS current-direction section, including completed checkpoints and supersessions | ~4.6 KB | deep reference; removed from ordinary bootstrap in Phase B |
+| [ACTIVE_STATE history](internal/ACTIVE_STATE_HISTORY_20261215.md) | Dated release/phase notes relocated from ACTIVE_STATE, CAPABILITIES and ROADMAP_CURRENT on 2026-12-15 (earlier: [2026-11-25](internal/ACTIVE_STATE_HISTORY_20261125.md)) | small | history |
 | [SYSTEM_MAP.md](SYSTEM_MAP.md) | Navigation map of modules and prior milestones | — | orientation |
 | Contracts `docs/*_contract.md` | The controlling contract for each capability | small each | **authoritative** — read the one the task touches |
 
