@@ -154,8 +154,15 @@ COMPANY_RESEARCH_JS = r"""
   if (!root) return;
   const esc = s => String(s ?? "—").replace(/[&<>"']/g, c =>
     ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"})[c]);
-  const fmt = v => typeof v === "number" ? v.toLocaleString("vi-VN", {maximumSignificantDigits: 9})
-    : typeof v === "boolean" ? (v ? "Có" : "Không") : esc(typeof v === "object" && v ? JSON.stringify(v) : v);
+  // Display only: the cards contract states ratios are fractions; this explicit list is shown as %.
+  const PCT = /(^|_)(roe|roic|margin|cagr|accruals|profitability|dependence|share|yield|growth|ratio)(_|$)|_to_(pat|total_pat)$/i;
+  const fmt = (v, k) => {
+    if (typeof v === "number") {
+      if (k && PCT.test(k) && Math.abs(v) < 50) return (v * 100).toLocaleString("vi-VN", {maximumFractionDigits: 1}) + "%";
+      return v.toLocaleString("vi-VN", {maximumFractionDigits: Math.abs(v) >= 100 ? 0 : 2});
+    }
+    return typeof v === "boolean" ? (v ? "Có" : "Không") : esc(typeof v === "object" && v ? JSON.stringify(v) : v);
+  };
   const labels = {
     VALID:"Đủ chuẩn", PROXY:"Ước tính-proxy", UNAVAILABLE:"Không có",
     NOT_APPLICABLE:"Không áp dụng", NON_COMPARABLE:"Không thể so sánh",
@@ -183,14 +190,14 @@ COMPANY_RESEARCH_JS = r"""
       color + '">' + name(s) + '</span>';
   }
   const fold = (title, body) => "<details><summary>" + title + "</summary>" + body + "</details>";
-  function show(v) {
-    if (v === null || typeof v !== "object") return fmt(v);
-    if (Array.isArray(v)) return v.length ? v.map(show).join(" · ") : "∅";
+  function show(v, key) {
+    if (v === null || typeof v !== "object") return fmt(v, key);
+    if (Array.isArray(v)) return v.length ? v.map(x => show(x)).join(" · ") : "∅";
     const cell = Object.hasOwn(v,"status");
     const meta = Object.entries(v).filter(([k]) => !cell || !["value","status","reason"].includes(k))
-      .map(([k,x]) => "<div><strong>" + name(k) + "</strong> " + show(x) + "</div>").join("");
+      .map(([k,x]) => "<div><strong>" + name(k) + "</strong> " + show(x, k) + "</div>").join("");
     if (!cell) return meta || "—";
-    return (Object.hasOwn(v,"value") ? fmt(v.value) + " " : "") + chip(v.status) +
+    return (Object.hasOwn(v,"value") ? fmt(v.value, key) + " " : "") + chip(v.status) +
       (v.reason ? "<br><small>" + esc(v.reason) + "</small>" : "") + (meta ? fold("Chi tiết",meta) : "");
   }
   function history(years) {
@@ -201,7 +208,7 @@ COMPANY_RESEARCH_JS = r"""
       for (const k of keys) {
         const cells = fy.map(y => {
           const x = years[y][group]?.[k];
-          return "<td>" + show(Array.isArray(x) ? {value:x[0],status:x[1],reason:x[2]} : x) + "</td>";
+          return "<td>" + show(Array.isArray(x) ? {value:x[0],status:x[1],reason:x[2]} : x, k) + "</td>";
         });
         rows.push({k, html:'<tr><th scope="row">' + name(k) + "</th>" + cells.join("") + "</tr>"});
       }
@@ -230,7 +237,7 @@ COMPANY_RESEARCH_JS = r"""
     const {parent_pat_cagr_longest,sales_cagr_longest,cfo_to_pat} = r.summary || {};
     const {parent_pb,consolidated_pb} = v.books || {};
     const {pe_roe,pe_margin,pe_eps} = v.windows?.full?.measures || {};
-    return show(r.header) + "<p>Tỷ lệ giữ nguyên thang đo nguồn. Dấu — biểu thị dữ liệu thiếu.</p>" +
+    return show(r.header) + "<p>Số tiền: tỷ VND (EPS: VND). Tỷ lệ hiển thị dạng %, bội số dạng lần. Dấu — biểu thị dữ liệu thiếu.</p>" +
       "<h3>Xu hướng theo năm tài chính</h3>" + history(r.years) +
       "<h3>Tăng trưởng và chất lượng dòng tiền</h3>" +
       show({parent_pat_cagr_longest,sales_cagr_longest,cfo_to_pat}) +
