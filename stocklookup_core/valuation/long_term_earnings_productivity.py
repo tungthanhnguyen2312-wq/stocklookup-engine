@@ -10,6 +10,16 @@ Record keys (all optional except ``fy``): ``parent_pat``, ``parent_equity`` (per
 ``abnormal_parent_pat`` (caller-estimated after-tax non-recurring parent profit; positive
 = gain), ``sales``, ``cfo``, ``capex`` (outflow as a positive number), ``debt``, ``cash``.
 
+Optional identity keys per record (strings, never numeric): ``unit`` (e.g. VND or BILLION_VND),
+``fiscal_scope`` (CONSOLIDATED or SEPARATE), ``equity_basis`` (PARENT or TOTAL), ``evidence_id``,
+``use_scope``. A panel that mixes values of ``unit``/``fiscal_scope``/``equity_basis`` is refused by
+the measurements that combine years (``PANEL_MIXED_<KEY>`` problem), never silently combined.
+
+Value Trap contract note: this module emits *diagnostics only* (``investment_pattern``,
+``evidence_status``, ``limitations``). The single authoritative descriptive Value Trap
+classification belongs to ``stocklookup_core/decision/historical_evidence_utilization.py``; its
+diagnostics consume these fields as inputs and this module never issues a competing verdict.
+
 Knowledge-time limit: the panel is latest-restated history (``LATEST_RESTATED_NOT_PIT``);
 nothing here is point-in-time or audit authority.
 """
@@ -25,6 +35,10 @@ LIMITATIONS = ("LATEST_RESTATED_NOT_PIT", "RESEARCH_ONLY_NO_TARGET_PRICE", "NOT_
 ABNORMAL_DOMINANCE_SHARE = 0.5
 CV_STABLE, CV_CYCLICAL = 0.25, 0.75
 DEFAULT_WINDOW, MIN_YEARS = 5, 3
+DEFAULT_INCREMENTAL_WINDOW_YEARS = 3  # minimum span of fiscal years for an incremental-return statement
+USE_RESTRICTION = "PRIVATE_RESEARCH_ONLY_NOT_FOR_PUBLIC_SURFACE"
+IDENTITY_KEYS = ("unit", "fiscal_scope", "equity_basis")  # a panel must not mix these
+META_KEYS = IDENTITY_KEYS + ("evidence_id", "use_scope")
 
 
 def _num(value: Any) -> float | None:
@@ -56,8 +70,29 @@ def normalize_panel(panel: Sequence[Mapping[str, Any]]) -> tuple[dict[int, dict[
             problems.append(f"PANEL_DUPLICATE_FY_{fy}")
             by_year[fy] = {"fy": fy, "_conflict": True}
             continue
-        by_year[fy] = {k: (_num(v) if k != "fy" else v) for k, v in record.items()}
-    return {fy: r for fy, r in by_year.items() if not r.get("_conflict")}, sorted(set(problems))
+        by_year[fy] = {k: (v if k == "fy" else _meta(v) if k in META_KEYS else _num(v)) for k, v in record.items()}
+    clean = {fy: r for fy, r in by_year.items() if not r.get("_conflict")}
+    for key in IDENTITY_KEYS:
+        if len({r[key] for r in clean.values() if r.get(key)}) > 1:
+            problems.append(f"PANEL_MIXED_{key.upper()}")
+    return clean, sorted(set(problems))
+
+
+def _meta(value: Any) -> str | None:
+    return value.strip().upper() or None if isinstance(value, str) else None
+
+
+def panel_identity(panel: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
+    """Declared unit / fiscal scope / equity basis / evidence ids of a panel, plus mismatch problems."""
+    by_year, problems = normalize_panel(panel)
+    ident: dict[str, Any] = {}
+    for key in IDENTITY_KEYS:
+        vals = sorted({r[key] for r in by_year.values() if r.get(key)})
+        ident[key] = vals[0] if len(vals) == 1 else None
+    ident["evidence_ids"] = sorted({r["evidence_id"] for r in by_year.values() if r.get("evidence_id")})
+    ident["use_scopes"] = sorted({r["use_scope"] for r in by_year.values() if r.get("use_scope")})
+    ident["mismatch_problems"] = [p for p in problems if p.startswith("PANEL_MIXED_")]
+    return ident
 
 
 def _window(years: Sequence[int], window: int) -> list[int]:
@@ -161,6 +196,8 @@ def incremental_equity_productivity(panel: Sequence[Mapping[str, Any]], *, start
         pat = r.get("parent_pat")
         return None if pat is None else pat - (r.get("abnormal_parent_pat") or 0.0)
 
+    if [x for x in problems if x.startswith("PANEL_MIXED_")]:
+        return {"contract": CONTRACT, "problems": problems, "incremental_roe": _m(reason="INPUT_MISMATCH_" + "_".join(x for x in problems if x.startswith("PANEL_MIXED_")), status="INPUT_MISMATCH")}
     if end_fy <= start_fy:
         return {"contract": CONTRACT, "incremental_roe": _m(reason="END_FY_MUST_EXCEED_START_FY"), "problems": problems}
     p0, p1 = recurring(start_fy), recurring(end_fy)
@@ -178,25 +215,39 @@ def incremental_equity_productivity(panel: Sequence[Mapping[str, Any]], *, start
             "limitations": list(LIMITATIONS) + ["INCLUDES_EQUITY_RAISED_BY_SHARE_ISSUANCE", "TWO_POINT_ESTIMATE_SENSITIVE_TO_ENDPOINT_YEARS"]}
 
 
-def investment_deficit_diagnosis(panel: Sequence[Mapping[str, Any]], *, fy: int | None = None) -> dict[str, Any]:
-    """Separate a productive investment phase from financial deterioration, with the evidence used.
+def investment_deficit_diagnosis(panel: Sequence[Mapping[str, Any]], *, fy: int | None = None,
+                                 incremental_window_years: int = DEFAULT_INCREMENTAL_WINDOW_YEARS,
+                                 incremental_return_hurdle: float | None = None) -> dict[str, Any]:
+    """Diagnostic pattern for a free-cash-flow deficit. NOT a verdict and NOT a Value Trap class.
 
-    Deterministic rule table over the latest (or given) year and its predecessor:
-    * FINANCIAL_DETERIORATION: negative operating cash flow with falling recurring profit, or
-      net debt rising while recurring profit falls.
-    * PRODUCTIVE_INVESTMENT_PHASE: free cash flow negative because capex exceeds operating cash
-      flow while CFO is positive, recurring profit does not fall, and net debt rise (if any) is
-      not accompanied by falling profit.
-    * NO_DEFICIT / INDETERMINATE otherwise. Missing operands yield UNAVAILABLE, never a guess.
+    ``investment_pattern`` values:
+    * ``DETERIORATION_SIGNAL``: negative operating cash flow with falling recurring profit, or net
+      debt rising while recurring profit falls.
+    * ``INVESTMENT_EXPANSION_WATCH``: capex exceeds positive CFO and recurring profit has not
+      fallen. This is a candidate/watch pattern only: spending that outruns cash flow is *not*
+      evidence the new capital earns an adequate return.
+    * ``INVESTMENT_EXPANSION_RETURNS_SUPPORTED``: only when, in addition, the incremental parent
+      equity productivity over a window of at least ``incremental_window_years`` fiscal years with
+      complete history exceeds a caller-supplied ``incremental_return_hurdle`` (never defaulted).
+    * ``NO_FREE_CASH_FLOW_DEFICIT`` / ``INDETERMINATE`` otherwise; missing operands give
+      ``UNAVAILABLE``, never a guess.
+
+    ``evidence_status`` states what is required and what is missing; the Value Trap diagnostics
+    in ``historical_evidence_utilization`` consume these fields as inputs.
     """
     by_year, problems = normalize_panel(panel)
+    mismatch = [x for x in problems if x.startswith("PANEL_MIXED_")]
+    diag = {"contract": CONTRACT, "diagnostic_only": True, "use_restriction": USE_RESTRICTION}
     if not by_year:
-        return {"contract": CONTRACT, "classification": "UNAVAILABLE", "reasons": ["EMPTY_PANEL"], "problems": problems}
+        return {**diag, "investment_pattern": "UNAVAILABLE", "reasons": ["EMPTY_PANEL"], "problems": problems}
+    if mismatch:
+        return {**diag, "investment_pattern": "UNAVAILABLE", "reasons": ["INPUT_MISMATCH"] + mismatch, "problems": problems,
+                "evidence_status": "INPUT_MISMATCH", "limitations": list(LIMITATIONS)}
     fy = fy if fy is not None else max(by_year)
     cur, prev = by_year.get(fy) or {}, by_year.get(fy - 1) or {}
     cfo, capex = cur.get("cfo"), cur.get("capex")
     if cfo is None or capex is None:
-        return {"contract": CONTRACT, "fy": fy, "classification": "UNAVAILABLE", "reasons": ["CFO_OR_CAPEX_ABSENT"], "problems": problems,
+        return {**diag, "fy": fy, "investment_pattern": "UNAVAILABLE", "reasons": ["CFO_OR_CAPEX_ABSENT"], "problems": problems,
                 "limitations": list(LIMITATIONS)}
     fcf = cfo - abs(capex)
     rec = lambda r: None if r.get("parent_pat") is None else r["parent_pat"] - (r.get("abnormal_parent_pat") or 0.0)
@@ -207,19 +258,38 @@ def investment_deficit_diagnosis(panel: Sequence[Mapping[str, Any]], *, fy: int 
     debt_rising = None if nd_now is None or nd_prev is None else nd_now > nd_prev
     evidence = {"fcf": fcf, "cfo": cfo, "capex": abs(capex), "recurring_profit": p_now, "prior_recurring_profit": p_prev,
                 "net_debt": nd_now, "prior_net_debt": nd_prev, "profit_falling": profit_falling, "net_debt_rising": debt_rising}
+    limits = list(LIMITATIONS)
     reasons: list[str] = []
+    evidence_status = "NOT_APPLICABLE_NO_INVESTMENT_PATTERN"
     if fcf >= 0:
-        cls = "NO_FREE_CASH_FLOW_DEFICIT"
+        pattern = "NO_FREE_CASH_FLOW_DEFICIT"
     elif cfo < 0 and profit_falling is True:
-        cls, reasons = "FINANCIAL_DETERIORATION", ["NEGATIVE_CFO_WITH_FALLING_RECURRING_PROFIT"]
+        pattern, reasons = "DETERIORATION_SIGNAL", ["NEGATIVE_CFO_WITH_FALLING_RECURRING_PROFIT"]
     elif debt_rising is True and profit_falling is True:
-        cls, reasons = "FINANCIAL_DETERIORATION", ["NET_DEBT_RISING_WITH_FALLING_RECURRING_PROFIT"]
+        pattern, reasons = "DETERIORATION_SIGNAL", ["NET_DEBT_RISING_WITH_FALLING_RECURRING_PROFIT"]
     elif cfo > 0 and profit_falling is False:
-        cls, reasons = "PRODUCTIVE_INVESTMENT_PHASE", ["CAPEX_EXCEEDS_POSITIVE_CFO", "RECURRING_PROFIT_NOT_FALLING"]
+        pattern, reasons = "INVESTMENT_EXPANSION_WATCH", ["CAPEX_EXCEEDS_POSITIVE_CFO", "RECURRING_PROFIT_NOT_FALLING"]
+        inc = incremental_equity_productivity(panel, start_fy=fy - incremental_window_years, end_fy=fy)
+        inc_roe = inc["incremental_roe"]
+        evidence["incremental_equity_productivity"] = {"window": inc.get("window"), "value": inc_roe["value"], "status": inc_roe["status"],
+                                                       "reason": inc_roe.get("reason")}
+        requirement = (f"REQUIRES_INCREMENTAL_PARENT_ROE_OVER_AT_LEAST_{incremental_window_years}_FISCAL_YEARS_WITH_COMPLETE_HISTORY"
+                       "_ABOVE_A_CALLER_SUPPLIED_HURDLE")
+        if inc_roe["value"] is None:
+            evidence_status = "RETURN_ON_INCREMENTAL_CAPITAL_UNAVAILABLE_" + str(inc_roe.get("reason") or inc_roe["status"])
+        elif incremental_return_hurdle is None or not math.isfinite(float(incremental_return_hurdle)):
+            evidence_status = "RETURN_ON_INCREMENTAL_CAPITAL_NOT_ASSESSED_NO_CALLER_HURDLE"
+        elif inc_roe["value"] > incremental_return_hurdle:
+            pattern, evidence_status = "INVESTMENT_EXPANSION_RETURNS_SUPPORTED", "INCREMENTAL_RETURN_ABOVE_CALLER_HURDLE"
+        else:
+            evidence_status = "INCREMENTAL_RETURN_NOT_ABOVE_CALLER_HURDLE"
+        evidence["evidence_requirement"] = requirement
+        limits.append("CAPEX_ABOVE_CFO_WITH_NON_FALLING_PROFIT_IS_NOT_EVIDENCE_OF_PRODUCTIVE_INVESTMENT")
     else:
-        cls, reasons = "INDETERMINATE", ["PROFIT_TREND_OR_DEBT_TREND_UNAVAILABLE_OR_MIXED"]
-    return {"contract": CONTRACT, "fy": fy, "classification": cls, "reasons": reasons, "evidence": evidence, "problems": problems,
-            "limitations": list(LIMITATIONS) + ["CLASSIFICATION_DOES_NOT_ASSESS_RETURN_ON_THE_NEW_CAPITAL"]}
+        pattern, reasons = "INDETERMINATE", ["PROFIT_TREND_OR_DEBT_TREND_UNAVAILABLE_OR_MIXED"]
+    limits.append("DIAGNOSTIC_ONLY_NOT_A_VALUE_TRAP_OR_INVESTMENT_VERDICT")
+    return {**diag, "fy": fy, "investment_pattern": pattern, "evidence_status": evidence_status, "reasons": reasons,
+            "evidence": evidence, "problems": problems, "limitations": limits}
 
 
 def sustainable_roe(panel: Sequence[Mapping[str, Any]], *, window: int = DEFAULT_WINDOW, min_years: int = MIN_YEARS) -> dict[str, Any]:
@@ -228,6 +298,10 @@ def sustainable_roe(panel: Sequence[Mapping[str, Any]], *, window: int = DEFAULT
     Years with only the reported (unseparated) ROE use it and demote the result to PROXY.
     """
     series = roe_series(panel)["series"]
+    mismatch = [x for x in normalize_panel(panel)[1] if x.startswith("PANEL_MIXED_")]
+    if mismatch:
+        return {"contract": CONTRACT, "sustainable_roe": _m(reason="INPUT_MISMATCH_" + "_".join(mismatch), status="INPUT_MISMATCH"),
+                "candidates": {"years": []}, "limitations": list(LIMITATIONS)}
     usable = []
     for row in series:
         roe = row["roe_recurring"] if row["roe_recurring"] is not None else row["roe_reported"]
@@ -257,12 +331,12 @@ def long_term_profile(panel: Sequence[Mapping[str, Any]], *, entity_class: str =
     out: dict[str, Any] = {"contract": CONTRACT, "entity_class": entity_class, "unit_note": "UNIT_AS_SUPPLIED_BY_CALLER",
                            "roe": roe_series(panel), "normalized_earnings": normalized_earnings(panel),
                            "abnormal_separation": abnormal_earnings_separation(panel), "sustainable_roe": sustainable_roe(panel),
-                           "limitations": list(LIMITATIONS)}
+                           "identity": panel_identity(panel), "use_restriction": USE_RESTRICTION, "limitations": list(LIMITATIONS)}
     out["incremental_equity_productivity"] = (incremental_equity_productivity(panel, start_fy=years[-4] if len(years) >= 4 else years[0], end_fy=years[-1])
                                               if len(years) >= 2 else {"incremental_roe": _m(reason="FEWER_THAN_2_YEARS")})
     if entity_class == "corporate":
         out["investment_deficit_diagnosis"] = investment_deficit_diagnosis(panel)
     else:
-        out["investment_deficit_diagnosis"] = {"contract": CONTRACT, "classification": "NOT_APPLICABLE",
+        out["investment_deficit_diagnosis"] = {"contract": CONTRACT, "investment_pattern": "NOT_APPLICABLE", "diagnostic_only": True,
                                                "reasons": ["CFO_CAPEX_FRAMEWORK_NOT_MEANINGFUL_FOR_FINANCIAL_INSTITUTIONS"]}
     return out

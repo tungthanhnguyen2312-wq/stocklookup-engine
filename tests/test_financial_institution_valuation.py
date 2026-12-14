@@ -27,6 +27,7 @@ def test_full_assumption_set_yields_all_methods_grids_and_never_a_target_price()
     result = fiv.evaluate_financial_institution(entity="bank", panel=panel(), assumptions={**FULL, "sustainable_roe_override": 0.20},
                                                 market={"market_cap": 1950, "price_date": "2026-12-14", "equity_balance_date": "2025-12-31"})
     assert result["status"] == "AVAILABLE" and result["target_price"] is None
+    assert result["use_restriction"] == "PRIVATE_RESEARCH_ONLY_NOT_FOR_PUBLIC_SURFACE"
     assert result["methods"]["justified_pb_gordon"]["value"] == pytest.approx(1.75)
     assert result["observations"]["market_pb"] == pytest.approx(1950 / 1300)
     assert "PRICE_DATE_DIFFERS_FROM_EQUITY_BALANCE_DATE" in result["observations"]["timing_flags"]
@@ -52,7 +53,8 @@ def test_partial_assumptions_make_only_the_supported_method_available():
     result = fiv.evaluate_financial_institution(entity="finance_company", panel=panel(),
                                                 assumptions={"cost_of_equity": 0.15, "long_term_growth": 0.05})
     assert result["status"] == "PARTIAL"
-    assert result["methods"]["justified_pb_gordon"]["status"] == "AVAILABLE"
+    # the unseparated-abnormal panel is a PROXY input: the method cannot report a cleaner status
+    assert result["methods"]["justified_pb_gordon"]["status"] == "AVAILABLE_PROXY"
     assert result["methods"]["residual_income"]["status"] == "ASSUMPTIONS_REQUIRED"
 
 
@@ -83,7 +85,7 @@ def test_nonpositive_or_absent_equity_blocks_all_methods_fail_closed():
 
 def test_negative_sustainable_roe_is_flagged_not_hidden():
     p = panel(pats=(-50, -40, -30, -20, -10, -5))
-    result = fiv.evaluate_financial_institution(entity="securities", panel=p, assumptions=FULL)
+    result = fiv.evaluate_financial_institution(entity="securities", panel=p, assumptions={**FULL, "long_term_growth": -0.05})
     assert "NEGATIVE_SUSTAINABLE_ROE" in result["sector_context"]["flags"]
     assert result["methods"]["justified_pb_gordon"]["value"] < 1
 
@@ -98,7 +100,7 @@ def test_sector_context_flags_and_growth_vs_internal_capital_generation():
             "GROWTH_EXCEEDS_INTERNAL_CAPITAL_GENERATION_REQUIRES_EQUITY_RAISING", "MARGIN_LENDING_TO_EQUITY_NOT_ASSESSED"} <= flags
     bank = fiv.evaluate_financial_institution(entity="bank", panel=panel(), assumptions=FULL)
     assert "CAPITAL_ADEQUACY_RATIO_NOT_ASSESSED" in bank["sector_context"]["flags"]
-    assert bank["methods"]["justified_pb_gordon"]["status"] == "AVAILABLE"  # missing overlay context never blocks
+    assert bank["methods"]["justified_pb_gordon"]["status"] == "AVAILABLE_PROXY"  # missing overlay context never blocks
 
 
 def test_inputs_are_not_mutated_and_output_is_deterministic():
@@ -153,16 +155,140 @@ def corp(cfo, capex, pat, prev_pat, debt, prev_debt, cash=100):
 
 
 @pytest.mark.parametrize("args,expected", [
-    ((300, 800, 120, 100, 900, 500), "PRODUCTIVE_INVESTMENT_PHASE"),   # capex > CFO, profit up, debt up
-    ((-50, 100, 60, 100, 900, 500), "FINANCIAL_DETERIORATION"),         # CFO negative, profit down
-    ((300, 800, 60, 100, 900, 500), "FINANCIAL_DETERIORATION"),         # debt up while profit falls
+    ((300, 800, 120, 100, 900, 500), "INVESTMENT_EXPANSION_WATCH"),   # capex > CFO, profit up: watch, NOT productive
+    ((-50, 100, 60, 100, 900, 500), "DETERIORATION_SIGNAL"),            # CFO negative, profit down
+    ((300, 800, 60, 100, 900, 500), "DETERIORATION_SIGNAL"),            # debt up while profit falls
     ((900, 400, 120, 100, 500, 500), "NO_FREE_CASH_FLOW_DEFICIT"),
 ])
 def test_investment_deficit_vs_deterioration(args, expected):
-    assert lt.investment_deficit_diagnosis(corp(*args))["classification"] == expected
+    assert lt.investment_deficit_diagnosis(corp(*args))["investment_pattern"] == expected
 
 
 def test_diagnosis_unavailable_without_operands_and_not_applicable_for_financials():
-    assert lt.investment_deficit_diagnosis([{"fy": 2024, "parent_pat": 1}])["classification"] == "UNAVAILABLE"
-    assert lt.long_term_profile(panel(), entity_class="bank")["investment_deficit_diagnosis"]["classification"] == "NOT_APPLICABLE"
-    assert lt.long_term_profile(corp(300, 800, 120, 100, 900, 500))["investment_deficit_diagnosis"]["classification"] == "PRODUCTIVE_INVESTMENT_PHASE"
+    assert lt.investment_deficit_diagnosis([{"fy": 2024, "parent_pat": 1}])["investment_pattern"] == "UNAVAILABLE"
+    assert lt.long_term_profile(panel(), entity_class="bank")["investment_deficit_diagnosis"]["investment_pattern"] == "NOT_APPLICABLE"
+    assert lt.long_term_profile(corp(300, 800, 120, 100, 900, 500))["investment_deficit_diagnosis"]["investment_pattern"] == "INVESTMENT_EXPANSION_WATCH"
+
+
+# ---------------- valuation integrity regressions (draft PR #352 review) ----------------
+
+def _bank(**kw):
+    return fiv.evaluate_financial_institution(entity="bank", panel=panel(), **kw)
+
+
+def test_reverse_gordon_ssi_like_growth_above_cost_of_equity_is_not_available():
+    # ROE 10.5%, market P/B 1.41, COE 14% -> algebraic g = 22.5% > COE: economically invalid
+    r = _bank(assumptions={"cost_of_equity": 0.14, "sustainable_roe_override": 0.105}, market={"market_cap": 1.41 * 1300})
+    implied = r["methods"]["market_implied"]
+    assert implied["status"] == "ECONOMICALLY_INVALID" and implied["implied_growth_given_coe"] is None
+    d = implied["details"]["implied_growth_given_coe"]
+    assert d["status"] == "ECONOMICALLY_INVALID" and d["reason"] == "IMPLIED_GROWTH_NOT_BELOW_COST_OF_EQUITY"
+    assert d["algebraic_diagnostic"] == pytest.approx((1.41 * 0.14 - 0.105) / 0.41) and d["algebraic_diagnostic"] > 0.14
+
+
+def test_reverse_implied_coe_not_above_growth_refused_and_valid_case_still_available():
+    bad = _bank(assumptions={"long_term_growth": 0.12, "sustainable_roe_override": 0.10}, market={"market_cap": 1300})
+    d = bad["methods"]["market_implied"]["details"]["implied_cost_of_equity_given_g"]
+    assert d["status"] == "ECONOMICALLY_INVALID" and bad["methods"]["market_implied"]["implied_cost_of_equity_given_g"] is None
+    ok = _bank(assumptions={"cost_of_equity": 0.14, "sustainable_roe_override": 0.20}, market={"market_cap": 1.5 * 1300})
+    assert ok["methods"]["market_implied"]["status"] == "AVAILABLE"
+    assert ok["methods"]["market_implied"]["implied_growth_given_coe"] == pytest.approx((1.5 * 0.14 - 0.20) / 0.5)
+    one = _bank(assumptions={"cost_of_equity": 0.14, "sustainable_roe_override": 0.20}, market={"market_cap": 1300})
+    assert one["methods"]["market_implied"]["status"] == "NOT_DEFINED"  # P/B == 1: no division by zero
+
+
+@pytest.mark.parametrize("coe,g", [(0.0, -0.1), (-0.05, -0.1), (0.1, -1.0)])
+def test_justified_pb_refuses_invalid_coe_or_growth(coe, g):
+    assert fiv.gordon_justified_pb(0.2, coe, g)[0] is None
+
+
+def test_zero_and_negative_justified_pb_never_available_and_never_divide_by_zero():
+    zero = _bank(assumptions={"cost_of_equity": 0.14, "long_term_growth": 0.06, "sustainable_roe_override": 0.06}, market={"market_cap": 1300})
+    m = zero["methods"]["justified_pb_gordon"]
+    assert m["status"] == "NOT_MEANINGFUL_NONPOSITIVE_VALUE" and m["value"] is None and m["algebraic_diagnostic"] == pytest.approx(0)
+    neg = _bank(assumptions={"cost_of_equity": 0.14, "long_term_growth": 0.06, "sustainable_roe_override": 0.02}, market={"market_cap": 1300})
+    assert neg["methods"]["justified_pb_gordon"]["status"] == "NOT_MEANINGFUL_NONPOSITIVE_VALUE"
+    assert neg["methods"]["justified_pb_gordon"]["algebraic_diagnostic"] < 0
+    assert "premium_of_market_pb_to_justified" not in neg["methods"]["justified_pb_gordon"]
+
+
+def test_growth_above_roe_times_retention_is_inconsistent_not_silently_computed():
+    r = _bank(assumptions={"cost_of_equity": 0.20, "long_term_growth": 0.12, "payout_ratio": 0.5, "sustainable_roe_override": 0.18})
+    m = r["methods"]["justified_pb_gordon"]
+    assert m["status"] == "INCONSISTENT_ASSUMPTION" and m["value"] is None
+    assert m["algebraic_diagnostic"] == pytest.approx((0.18 - 0.12) / 0.08) and m["sustainable_growth_ceiling"] == pytest.approx(0.09)
+
+
+def test_invalid_payout_flagged_and_invalid_sensitivity_cells_carry_status_not_numbers():
+    r = _bank(assumptions={**FULL, "payout_ratio": 1.5, "sustainable_roe_override": 0.2})
+    assert "PAYOUT_RATIO_OUTSIDE_0_1_INVALID_ASSUMPTION" in r["sector_context"]["flags"]
+    assert r["methods"]["residual_income"]["status"] == "INVALID_ASSUMPTION_SET"
+    g = _bank(assumptions={"cost_of_equity": 0.06, "long_term_growth": 0.05, "sustainable_roe_override": 0.2})
+    cells = [c for row in g["sensitivity"]["justified_pb_gordon_coe_by_growth"]["cells"] for c in row]
+    bad = [c for c in cells if c["status"] == "INVALID_CELL"]
+    assert bad and all(c["value"] is None and c["reason"] for c in bad)
+    assert all(isinstance(c["value"], float) and math.isfinite(c["value"]) for c in cells if c["value"] is not None)
+    assert any(c["status"] != "INVALID_CELL" for c in cells)
+    # a coe axis that crosses zero must not raise either
+    low = _bank(assumptions={"cost_of_equity": 0.01, "long_term_growth": -0.02, "payout_ratio": 0.3, "fade_years": 2, "sustainable_roe_override": 0.2})
+    assert any(c["status"] == "INVALID_CELL" for row in low["sensitivity"]["residual_income_coe_by_roe"]["cells"] for c in row)
+
+
+def test_residual_income_stops_when_book_becomes_nonpositive():
+    ri = fiv.residual_income_pb(-3.0, 0.1, 0.0, 3)  # ROE -300%: book goes negative in year 1
+    assert ri["status"] == "BOOK_VALUE_NONPOSITIVE_PATH_STOPPED" and ri["value_over_book"] is None and len(ri["schedule"]) == 1
+    r = _bank(assumptions={"cost_of_equity": 0.1, "payout_ratio": 0.0, "fade_years": 3, "sustainable_roe_override": -3.0})
+    assert r["methods"]["residual_income"]["status"] == "BOOK_VALUE_NONPOSITIVE_PATH_STOPPED"
+    assert r["methods"]["residual_income"]["value"] is None
+    assert fiv.residual_income_pb(0.2, 0.1, 0.3, 0)["status"] == "INVALID_ASSUMPTION_SET"
+    assert fiv.residual_income_pb(0.2, 0.1, 0.3, 10**9)["status"] == "INVALID_ASSUMPTION_SET"
+
+
+def test_proxy_status_and_limitations_propagate_to_every_method_and_grid():
+    r = fiv.evaluate_financial_institution(entity="bank", panel=panel(equities=(900, 1000, 1100, 1200, 1300), pats=(180, 200, 220, 240, 260), start=2021)[:5],
+                                           assumptions={**FULL}, market={"market_cap": 1950})
+    assert r["observations"]["sustainable_roe_status"] == "PROXY" and r["data_quality_status"] == "PROXY"
+    assert r["status"] == "AVAILABLE_PROXY"
+    for name, m in r["methods"].items():
+        assert m["status"] == "AVAILABLE_PROXY", name
+        assert m["input_quality"]["sustainable_roe_status"] == "PROXY"
+        assert any(x.startswith("ABNORMAL_ITEMS_NOT_SEPARATED_FOR_ROE_YEARS_") for x in m["limitations"])
+        assert any(x.startswith("CLOSING_EQUITY_USED_INSTEAD_OF_AVERAGE_FOR_ROE_YEARS_") for x in m["limitations"])
+        assert "SECTOR_CAPITAL_CONSTRAINT_NOT_MODELLED" in " ".join(m["limitations"])
+    assert r["sensitivity"]["justified_pb_gordon_coe_by_growth"]["cells"][2][2]["status"] == "AVAILABLE_PROXY"
+    assert "SECTOR_CAPITAL_CONSTRAINT_NOT_MODELLED" in r["sector_context"]["flags"]
+    # separated one-offs (zero) and the closing-basis first year outside the window: not PROXY
+    p = panel(); [row.update(abnormal_parent_pat=0) for row in p]
+    clean = fiv.evaluate_financial_institution(entity="bank", panel=p, assumptions=FULL, market={"market_cap": 1950})
+    assert clean["observations"]["sustainable_roe_status"] == "VALID" and clean["status"] == "AVAILABLE"
+    assert clean["methods"]["justified_pb_gordon"]["status"] == "AVAILABLE"
+    override = _bank(assumptions={**FULL, "sustainable_roe_override": 0.2})
+    assert override["methods"]["justified_pb_gordon"]["input_quality"]["sustainable_roe_status"] == "USER_OVERRIDE"
+
+
+@pytest.mark.parametrize("market,reason", [
+    ({"market_cap": 1e12, "unit": "VND"}, "UNIT_MISMATCH"),
+    ({"market_cap": 1950, "fiscal_scope": "SEPARATE"}, "FISCAL_SCOPE_MISMATCH"),
+    ({"market_cap": 1950, "equity_basis": "TOTAL"}, "EQUITY_BASIS_TOTAL_NOT_PARENT"),
+    ({"market_cap": 1950, "use_scope": "PUBLIC"}, "USE_SCOPE_NOT_PRIVATE_PUBLIC"),
+])
+def test_unit_scope_basis_and_use_mismatch_refused_with_explicit_status(market, reason):
+    p = [{**row, "unit": "BILLION_VND", "fiscal_scope": "CONSOLIDATED", "equity_basis": "PARENT"} for row in panel()]
+    r = fiv.evaluate_financial_institution(entity="bank", panel=p, assumptions=FULL, market=market)
+    assert r["status"] == "INPUT_MISMATCH" and r["methods"] == {} and r["target_price"] is None
+    assert any(x.startswith(reason) for x in r["mismatches"])
+
+
+def test_mixed_panel_units_refused_and_identity_is_propagated():
+    p = panel(); p[0]["unit"], p[1]["unit"] = "VND", "BILLION_VND"
+    r = fiv.evaluate_financial_institution(entity="bank", panel=p, assumptions=FULL)
+    assert r["status"] == "INPUT_MISMATCH" and "PANEL_MIXED_UNIT" in r["mismatches"]
+    good = [{**row, "unit": "BILLION_VND", "fiscal_scope": "CONSOLIDATED", "evidence_id": "EV1"} for row in panel()]
+    ok = fiv.evaluate_financial_institution(entity="bank", panel=good, assumptions=FULL,
+                                            market={"market_cap": 1950, "unit": "billion_vnd", "price_date": "2026-12-14"})
+    ident = ok["input_identity"]
+    assert ok["status"] != "INPUT_MISMATCH" and ident["unit"] == "BILLION_VND" and ident["evidence_ids"] == ["EV1"]
+    assert ident["market_price_date"] == "2026-12-14" and ident["equity_basis"] == "PARENT"
+    assert ok["use_restriction"] == "PRIVATE_RESEARCH_ONLY_NOT_FOR_PUBLIC_SURFACE"
+    undeclared = _bank(assumptions=FULL, market={"market_cap": 1950})
+    assert {"UNIT_NOT_DECLARED", "MARKET_PRICE_DATE_NOT_PROVIDED", "EVIDENCE_IDENTITY_NOT_PROVIDED"} <= set(undeclared["input_identity"]["flags"])
