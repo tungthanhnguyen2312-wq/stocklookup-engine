@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 637,
+    "revision": 638,
     "history": [
       {
         "operation": "INIT",
@@ -16964,6 +16964,17 @@
         "agent": "Antigravity",
         "observed_head": "aa987c11b4544156d30d1aca208cd6633fe9029a",
         "revision": 637
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V13_PIT_CA_R3_20261215",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "3e0b8fb2e8048cd526d41486a2107b41ae74dbba",
+        "owner_note": "V13 PIT/CA/risk R3 released to main a6d4919c (PR #358, post-merge CI 49483916501 6/6 SUCCESS)",
+        "agent": "Antigravity",
+        "observed_head": "3598d65b4d2e425a2a140f0b2df0125c27225e49",
+        "revision": 638
       }
     ],
     "lanes": [
@@ -33405,7 +33416,7 @@
           "docs/ACTIVE_STATE.md",
           "export_ai_bundle.py"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "3e0b8fb2e8048cd526d41486a2107b41ae74dbba",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -33437,8 +33448,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "3e0b8fb2e8048cd526d41486a2107b41ae74dbba",
             "owner_note": "V13 R3 exact clean checkpoint 3e0b8fb2e8048cd526d41486a2107b41ae74dbba after V7 _live ordering fix"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V13_PIT_CA_R3_20261215",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "3e0b8fb2e8048cd526d41486a2107b41ae74dbba",
+            "owner_note": "V13 PIT/CA/risk R3 released to main a6d4919c (PR #358, post-merge CI 49483916501 6/6 SUCCESS)"
           }
-        ]
+        ],
+        "release_sha": "a6d4919c1c463395ca0ac49e12445cb748821813"
       }
     ],
     "integration_agent": "Antigravity",
