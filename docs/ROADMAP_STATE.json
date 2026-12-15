@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 635,
+    "revision": 636,
     "history": [
       {
         "operation": "INIT",
@@ -16942,6 +16942,17 @@
         "agent": "Antigravity",
         "observed_head": "3cc2fd2bccce1b68112388c44012a2bbf014708e",
         "revision": 635
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V13_PIT_CA_R3_20261215",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "52d5eff1960863a1fdf061e57aedc5a7b74131ec",
+        "owner_note": "V13 R3 checkpoint 52d5eff1960863a1fdf061e57aedc5a7b74131ec verified test_root_consolidation_v7_source_transition + capacity + layout",
+        "agent": "Antigravity",
+        "observed_head": "98dab7f3338bf4647a74030c564061403d5a4dd9",
+        "revision": 636
       }
     ],
     "lanes": [
@@ -33383,8 +33394,8 @@
           "docs/ACTIVE_STATE.md",
           "export_ai_bundle.py"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "52d5eff1960863a1fdf061e57aedc5a7b74131ec",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -33399,6 +33410,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Activate V13 PIT/CA/risk R3"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V13_PIT_CA_R3_20261215",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "52d5eff1960863a1fdf061e57aedc5a7b74131ec",
+            "owner_note": "V13 R3 checkpoint 52d5eff1960863a1fdf061e57aedc5a7b74131ec verified test_root_consolidation_v7_source_transition + capacity + layout"
           }
         ]
       }
