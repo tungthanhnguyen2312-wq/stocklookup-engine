@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 621,
+    "revision": 622,
     "history": [
       {
         "operation": "INIT",
@@ -16800,6 +16800,17 @@
         "agent": "Antigravity",
         "observed_head": "6d5f5c3cea89f70672bc1bcb8cb827497c22246e",
         "revision": 621
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V12_20261215",
+        "from": "COMPLETE_LOCAL",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "da337ab9bc654ed63a52044de573cf9492216c9a",
+        "owner_note": "V12 released to main 7b0042a9 (PR #357, post-merge CI 49462670207 6/6 SUCCESS)",
+        "agent": "Antigravity",
+        "observed_head": "7c267c4ac6be38a692a4aac5e3da6896e53b725a",
+        "revision": 622
       }
     ],
     "lanes": [
@@ -32732,7 +32743,7 @@
           "run.py",
           "tools/operate_stocklookup.py"
         ],
-        "state": "COMPLETE_LOCAL",
+        "state": "MERGED_RELEASED",
         "checkpoint": "da337ab9bc654ed63a52044de573cf9492216c9a",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -32764,8 +32775,17 @@
             "to": "COMPLETE_LOCAL",
             "checkpoint": "da337ab9bc654ed63a52044de573cf9492216c9a",
             "owner_note": "V12 exact clean checkpoint da337ab9 after foundation_seams alignment"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V12_20261215",
+            "from": "COMPLETE_LOCAL",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "da337ab9bc654ed63a52044de573cf9492216c9a",
+            "owner_note": "V12 released to main 7b0042a9 (PR #357, post-merge CI 49462670207 6/6 SUCCESS)"
           }
-        ]
+        ],
+        "release_sha": "7b0042a95b9602ce6223205b6b5e48b51226cc6e"
       }
     ],
     "integration_agent": "Antigravity",
