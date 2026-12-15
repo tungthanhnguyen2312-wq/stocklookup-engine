@@ -16,7 +16,7 @@ sys_path = str(ROOT)
 import sys
 if sys_path not in sys.path:
     sys.path.insert(0, sys_path)
-from corporate_action_ledger import build_corporate_action_ledger
+from stocklookup_core.evidence.corporate_action_ledger import build_corporate_action_ledger
 from stocklookup_core.evidence.price_basis_events import project_price_test_events
 
 VERSION = "1.0.0"

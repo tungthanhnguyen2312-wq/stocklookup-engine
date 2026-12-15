@@ -9,7 +9,8 @@ Dashboard, root V7–V8 and FY cash quality) → `be249612` (Research Suite R2) 
 [Root V10](REPOSITORY_LAYOUT_MIGRATION.md#root-consolidation-v10) separates tactical replay
 and reuses verified flow and financial inputs; [Consolidation V11](REPOSITORY_LAYOUT_MIGRATION.md#consolidation-v11)
 deduplicates shared valuation helper `_num`; [Root V12](REPOSITORY_LAYOUT_MIGRATION.md#root-consolidation-v12)
-retires 4 root Python paths and 2 obsolete `.bat` wrappers (`183 → 179`). Verify deployed heads and native ownership
+retires 4 root Python paths and 2 obsolete `.bat` wrappers (`183 → 179`);
+[Root V13](REPOSITORY_LAYOUT_MIGRATION.md#root-consolidation-v13) relocates 10 PIT, CA, evidence-promotion, and risk modules (`179 → 169`). Verify deployed heads and native ownership
 directly. Earlier releases are in [history](internal/ACTIVE_STATE_HISTORY_20261215.md).
 
 ## 0. Navigation

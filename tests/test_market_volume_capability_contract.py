@@ -21,7 +21,7 @@ from pathlib import Path
 from stocklookup_core.research import analysis_lane_eligibility as lanes
 from stocklookup_core.evidence import market_volume_capability_matrix as capability
 import stocklookup_core.evidence.official_authority_candidates as candidates
-import risk_liquidity
+from stocklookup_core.portfolio import risk_liquidity
 from stocklookup_core.evidence import vci_volume_basis
 from stocklookup_core.evidence import vci_volume_composition as composition
 

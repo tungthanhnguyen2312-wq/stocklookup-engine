@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import corporate_action_factors as factors
-import corporate_action_ledger as ledger
+from stocklookup_core.evidence import corporate_action_factors as factors
+from stocklookup_core.evidence import corporate_action_ledger as ledger
 import semantic_evidence_bridge as bridge
 
 

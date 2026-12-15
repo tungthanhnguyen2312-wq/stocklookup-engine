@@ -25,8 +25,6 @@
     "completed_market_session_gate.py",
     "contextual_technical_features.py",
     "contextual_technical_primitives.py",
-    "corporate_action_factors.py",
-    "corporate_action_ledger.py",
     "corporate_currency_rollforward.py",
     "correlation_concentration_guard.py",
     "current_common_shares_authority.py",
@@ -54,7 +52,6 @@
     "dashboard_session_companions.py",
     "decision_intelligence_coverage_calibration.py",
     "decision_outcome_calibration_review.py",
-    "distribution_evidence.py",
     "dnse_access.py",
     "dnse_current_state_market_risk.py",
     "dnse_current_state_price_analytics.py",
@@ -67,7 +64,6 @@
     "dnse_volume_composition_reconciliation.py",
     "empirical_setup_outcome_calibration.py",
     "entity_classification_contract.py",
-    "evidence_promotion.py",
     "execution_capacity_research.py",
     "export_ai_bundle.py",
     "feature_input_fitness_contract.py",
@@ -136,10 +132,6 @@
     "pending_session_input_freeze.py",
     "personal_investment_decision_action_center.py",
     "personal_portfolio_quant_risk_decomposition.py",
-    "point_in_time_adjusted_prices.py",
-    "point_in_time_adjusted_returns.py",
-    "point_in_time_benchmark.py",
-    "point_in_time_market_risk.py",
     "polymorphic_current_strategy_classification.py",
     "portfolio_aware_decision.py",
     "portfolio_aware_opportunity_shortlist.py",
@@ -176,14 +168,12 @@
     "research_financial_fact_projection.py",
     "retained_evidence_catalog.py",
     "reviewed_interim_canonical_ingress.py",
-    "risk_liquidity.py",
     "roadmap_execution_state.py",
     "runtime_paths.py",
     "same_session_technical_coverage_disposition.py",
     "sector_relative_research_context.py",
     "semantic_evidence_bridge.py",
     "session_bar_integrity.py",
-    "share_basis_event_promotion.py",
     "statement_taxonomy_sidecar.py",
     "stock_analyzer.py",
     "stocklookup.py",
@@ -610,7 +600,17 @@
     "tactical_reversal_shadow_probe_policy.py": "stocklookup_core/tactical/tactical_reversal_shadow_probe_policy.py",
     "tactical_reversal_probe_policy_counterfactual_evaluation.py": "tools/replay/tactical/tactical_reversal_probe_policy_counterfactual_evaluation.py",
     "historical_tactical_replay_evidence_foundation.py": "tools/replay/tactical/historical_tactical_replay_evidence_foundation.py",
-    "tactical_reversal_retrospective_validation.py": "tools/replay/tactical/tactical_reversal_retrospective_validation.py"
+    "tactical_reversal_retrospective_validation.py": "tools/replay/tactical/tactical_reversal_retrospective_validation.py",
+    "point_in_time_adjusted_prices.py": "stocklookup_core/evidence/point_in_time_adjusted_prices.py",
+    "point_in_time_adjusted_returns.py": "stocklookup_core/evidence/point_in_time_adjusted_returns.py",
+    "point_in_time_benchmark.py": "stocklookup_core/evidence/point_in_time_benchmark.py",
+    "point_in_time_market_risk.py": "stocklookup_core/evidence/point_in_time_market_risk.py",
+    "corporate_action_ledger.py": "stocklookup_core/evidence/corporate_action_ledger.py",
+    "corporate_action_factors.py": "stocklookup_core/evidence/corporate_action_factors.py",
+    "distribution_evidence.py": "stocklookup_core/evidence/distribution_evidence.py",
+    "evidence_promotion.py": "stocklookup_core/evidence/evidence_promotion.py",
+    "share_basis_event_promotion.py": "stocklookup_core/evidence/share_basis_event_promotion.py",
+    "risk_liquidity.py": "stocklookup_core/portfolio/risk_liquidity.py"
   },
   "compatibility_entrypoints": {},
   "root_consolidation_v4": {
@@ -850,6 +850,33 @@
       "official_document_acquisition.py": "f114c6d9abdbe18f575fafef72a1136405c373b359a22194741d4bffcd350275",
       "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
       "sync_and_push.bat": "245b1d5d3690f84846f60a3019f7332bbde284ffec95774594b9108aded158ac"
+    }
+  },
+  "root_consolidation_v13": {
+    "base_commit": "7b0042a95b9602ce6223205b6b5e48b51226cc6e",
+    "relocations": {
+      "point_in_time_adjusted_prices.py": "stocklookup_core/evidence/point_in_time_adjusted_prices.py",
+      "point_in_time_adjusted_returns.py": "stocklookup_core/evidence/point_in_time_adjusted_returns.py",
+      "point_in_time_benchmark.py": "stocklookup_core/evidence/point_in_time_benchmark.py",
+      "point_in_time_market_risk.py": "stocklookup_core/evidence/point_in_time_market_risk.py",
+      "corporate_action_ledger.py": "stocklookup_core/evidence/corporate_action_ledger.py",
+      "corporate_action_factors.py": "stocklookup_core/evidence/corporate_action_factors.py",
+      "distribution_evidence.py": "stocklookup_core/evidence/distribution_evidence.py",
+      "evidence_promotion.py": "stocklookup_core/evidence/evidence_promotion.py",
+      "share_basis_event_promotion.py": "stocklookup_core/evidence/share_basis_event_promotion.py",
+      "risk_liquidity.py": "stocklookup_core/portfolio/risk_liquidity.py"
+    },
+    "source_sha256_lf": {
+      "point_in_time_adjusted_prices.py": "e7475eebcf612b0f7a1b3443765688c1f0460cd975a213b12c2692f7a30cd1b9",
+      "point_in_time_adjusted_returns.py": "b7c41b4e5c92cfcaa317d603215535af532143c340b0732d43582a7443f96370",
+      "point_in_time_benchmark.py": "83cda525b828f30b531bf31a95723e18281176b4a49b739763909ce5ecc427aa",
+      "point_in_time_market_risk.py": "de0a2d9d9dce80a86488df5c40ffd3468d1b8f337e63feaa196490ab08b41198",
+      "corporate_action_ledger.py": "b7fdf8079cd652b3246eaed29648ad7b0b4d96d8e04b11a4881def5e47f97233",
+      "corporate_action_factors.py": "fe1e67309410f709b1ec6ab3a54ce6ad6e2ec489d987e15893c743d20e8f0010",
+      "distribution_evidence.py": "37c89ea4b2fd3580f08d2c1a1f0abe535fdd04767899cd3a245573b5f56a5ee7",
+      "evidence_promotion.py": "a0e00ccbef37e28ceaa4b608ee99d99de5fc1393ba0a16cf49f329f40d0fcaf9",
+      "share_basis_event_promotion.py": "7c3c89ef04cc1bad794c4af80af5d70a494167dd84914710709f4ce5b0f9e16b",
+      "risk_liquidity.py": "56161db8b60402473f6184ace83a76566ed1967f069a5b69a8d7335b6034490a"
     }
   }
 }

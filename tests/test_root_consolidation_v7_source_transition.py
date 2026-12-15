@@ -34,6 +34,9 @@ def _live(path):
         return V9_ARCHIVE / (path + ".txt")
     if path in V9["prior_source_sha256_lf"]:
         return V9_ARCHIVE / (path.replace("/", "__") + ".txt")
+    v13_prior = ROOT / "tests/fixtures/major_consolidation_v13_pit_ca_20261215_corrective_sources" / (path.replace("/", "__") + ".txt")
+    if v13_prior.is_file():
+        return v13_prior
     return ROOT / path
 
 

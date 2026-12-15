@@ -72,7 +72,8 @@ def test_e1_official_exchange_evidence_has_no_root_path_or_shim():
         assert name + ".py" not in LAYOUT["compatibility_entrypoints"]
         assert importlib.util.find_spec(name) is None, name
     carried = {row[0].rsplit(".", 1)[1] for row in policy["relocated_debt_edges"]}
-    assert carried <= set(E1_OFFICIAL_EXCHANGE_EVIDENCE)
+    v13_relocated = {Path(p).stem for p in LAYOUT.get("root_consolidation_v13", {}).get("relocations", {}).values()}
+    assert carried <= set(E1_OFFICIAL_EXCHANGE_EVIDENCE) | v13_relocated
 
 
 BULK = json.loads((ROOT / "tests/fixtures/bulk_root_package_consolidation_relocations.json").read_text(encoding="utf-8"))

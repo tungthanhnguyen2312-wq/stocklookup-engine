@@ -2,24 +2,159 @@
   "schema": 1,
   "disposition": "E0 regression guard only; grandfathered edges are debt, not approval",
   "allowed_dependencies": {
-    "root": ["package", "acquisition", "evidence", "financial", "valuation", "tactical", "research", "decision", "portfolio"],
-    "tools": ["root", "package", "acquisition", "evidence", "financial", "valuation", "tactical", "research", "decision", "portfolio"],
+    "root": [
+      "package",
+      "acquisition",
+      "evidence",
+      "financial",
+      "valuation",
+      "tactical",
+      "research",
+      "decision",
+      "portfolio"
+    ],
+    "tools": [
+      "root",
+      "package",
+      "acquisition",
+      "evidence",
+      "financial",
+      "valuation",
+      "tactical",
+      "research",
+      "decision",
+      "portfolio"
+    ],
     "package": [],
-    "acquisition": ["package"],
-    "evidence": ["package", "acquisition"],
-    "financial": ["package", "acquisition", "evidence"],
-    "valuation": ["package", "acquisition", "evidence", "financial"],
-    "tactical": ["package", "acquisition", "evidence"],
-    "research": ["package", "acquisition", "evidence", "financial", "valuation", "tactical"],
-    "portfolio": ["package", "acquisition", "evidence", "financial", "valuation", "tactical", "research"],
-    "decision": ["package", "acquisition", "evidence", "financial", "valuation", "tactical", "research", "portfolio"]
+    "acquisition": [
+      "package"
+    ],
+    "evidence": [
+      "package",
+      "acquisition"
+    ],
+    "financial": [
+      "package",
+      "acquisition",
+      "evidence"
+    ],
+    "valuation": [
+      "package",
+      "acquisition",
+      "evidence",
+      "financial"
+    ],
+    "tactical": [
+      "package",
+      "acquisition",
+      "evidence"
+    ],
+    "research": [
+      "package",
+      "acquisition",
+      "evidence",
+      "financial",
+      "valuation",
+      "tactical"
+    ],
+    "portfolio": [
+      "package",
+      "acquisition",
+      "evidence",
+      "financial",
+      "valuation",
+      "tactical",
+      "research"
+    ],
+    "decision": [
+      "package",
+      "acquisition",
+      "evidence",
+      "financial",
+      "valuation",
+      "tactical",
+      "research",
+      "portfolio"
+    ]
   },
   "relocated_debt_disposition": "E1 layout relocations only: each row is a sealed-baseline root edge renamed by config/repository_layout.json; debt carried, not approved; listing cannot create a dependency",
   "relocated_debt_edges": [
-    ["stocklookup_core.evidence.hnx_disclosure_feed_parser", "official_source_registry", "module_load", "static", "from"],
-    ["stocklookup_core.evidence.hnx_financial_filing_scaleout", "official_financial_period_identity", "lazy", "static", "from"],
-    ["stocklookup_core.evidence.hnx_financial_filing_scaleout", "official_source_registry", "module_load", "static", "from"],
-    ["stocklookup_core.evidence.official_authority_candidates", "official_source_registry", "lazy", "static", "import"],
-    ["stocklookup_core.evidence.official_listing_page_parser", "official_source_registry", "module_load", "static", "from"]
+    [
+      "stocklookup_core.evidence.hnx_disclosure_feed_parser",
+      "official_source_registry",
+      "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.hnx_financial_filing_scaleout",
+      "official_financial_period_identity",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.hnx_financial_filing_scaleout",
+      "official_source_registry",
+      "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.official_authority_candidates",
+      "official_source_registry",
+      "lazy",
+      "static",
+      "import"
+    ],
+    [
+      "stocklookup_core.evidence.official_listing_page_parser",
+      "official_source_registry",
+      "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.corporate_action_factors",
+      "semantic_evidence_bridge",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.corporate_action_ledger",
+      "semantic_evidence_bridge",
+      "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.distribution_evidence",
+      "semantic_evidence_bridge",
+      "module_load",
+      "static",
+      "import"
+    ],
+    [
+      "stocklookup_core.evidence.evidence_promotion",
+      "semantic_evidence_bridge",
+      "module_load",
+      "static",
+      "import"
+    ],
+    [
+      "stocklookup_core.evidence.point_in_time_adjusted_prices",
+      "semantic_evidence_bridge",
+      "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.point_in_time_benchmark",
+      "semantic_evidence_bridge",
+      "module_load",
+      "static",
+      "from"
+    ]
   ]
 }

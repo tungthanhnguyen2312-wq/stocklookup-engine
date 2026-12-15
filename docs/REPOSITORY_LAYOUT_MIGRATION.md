@@ -232,3 +232,14 @@ and 2 obsolete `.bat` wrappers (`build_frontend.bat`, `sync_and_push.bat`):
   → `tools/replay/legacy_entrypoints/`.
 - Compatibility launcher `official_document_acquisition.py` retired (owner:
   `stocklookup_core/evidence/official_document_acquisition.py`).
+
+## Root consolidation V13
+
+The [layout map](../config/repository_layout.json) relocates 10 PIT, corporate-action,
+evidence-promotion, and risk modules (`179 → 169`) into their domain packages:
+- `stocklookup_core/evidence/`: `point_in_time_adjusted_prices.py`,
+  `point_in_time_adjusted_returns.py`, `point_in_time_benchmark.py`,
+  `point_in_time_market_risk.py`, `corporate_action_ledger.py`,
+  `corporate_action_factors.py`, `distribution_evidence.py`,
+  `evidence_promotion.py`, and `share_basis_event_promotion.py`.
+- `stocklookup_core/portfolio/`: `risk_liquidity.py`.

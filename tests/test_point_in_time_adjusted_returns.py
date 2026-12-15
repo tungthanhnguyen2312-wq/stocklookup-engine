@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import point_in_time_adjusted_returns as pit_ret
+from stocklookup_core.evidence import point_in_time_adjusted_returns as pit_ret
 import semantic_evidence_bridge as bridge
 
 
