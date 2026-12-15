@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 619,
+    "revision": 620,
     "history": [
       {
         "operation": "INIT",
@@ -16778,6 +16778,17 @@
         "agent": "Antigravity",
         "observed_head": "2a5a8d371b4b9699fa160a3d3b80546c4474f954",
         "revision": 619
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V12_20261215",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "d2e161c33d7ec9cea6aa9d42753d6796b9686c2f",
+        "owner_note": "V12 checkpoint d2e161c3 verified 205/205 local tests passing; PR #357 open",
+        "agent": "Antigravity",
+        "observed_head": "d7251f0b1aa7f3c917f5c0bd05a1def9830d6ca5",
+        "revision": 620
       }
     ],
     "lanes": [
@@ -32710,8 +32721,8 @@
           "run.py",
           "tools/operate_stocklookup.py"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "d2e161c33d7ec9cea6aa9d42753d6796b9686c2f",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -32726,6 +32737,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Activate V12 consolidation lane."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V12_20261215",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "d2e161c33d7ec9cea6aa9d42753d6796b9686c2f",
+            "owner_note": "V12 checkpoint d2e161c3 verified 205/205 local tests passing; PR #357 open"
           }
         ]
       }
