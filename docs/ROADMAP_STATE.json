@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 643,
+    "revision": 645,
     "history": [
       {
         "operation": "INIT",
@@ -17028,6 +17028,25 @@
         "agent": "Claude",
         "observed_head": "0faa6565e101ecbaf12f585548c8fb3b1d875625",
         "revision": 643
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_AB_20261215",
+        "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C directive under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: one Claude writer, isolated venv; Macro A structural consolidation; guarded release; no PIT/Daily launch.",
+        "agent": "Claude",
+        "observed_head": "e895cf95347332d25208a33706c612c27832023a",
+        "revision": 644
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_AB_20261215",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C directive under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: one Claude writer, isolated venv; Macro A structural consolidation; guarded release; no PIT/Daily launch.",
+        "agent": "Claude",
+        "observed_head": "e895cf95347332d25208a33706c612c27832023a",
+        "revision": 645
       }
     ],
     "lanes": [
@@ -33570,6 +33589,118 @@
           }
         ],
         "release_sha": "09c82d8fef3c116d71b26474e413101acf666962"
+      },
+      {
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_AB_20261215",
+        "responsible_agent": "Claude",
+        "branch": "claude/final-package-consolidation-20261215",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\final-package-consolidation-20261215",
+        "base_sha": "d289e0c84c46a2b9a186dee43207399baa42e2bb",
+        "domain": "producer-architecture-and-offline-replay",
+        "mode": "IMPLEMENTATION",
+        "lease_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: Macro A scoped historical-name resolution and retirement of 6 root compatibility interfaces (169 -> 163). Structural only; no formula, authority, policy or runtime change.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "architecture-and-regressions",
+          "capacity-source-transition",
+          "historical-compatibility",
+          "producer-ci"
+        ],
+        "allowed_paths": [
+          "annual_financial_ocr_materialization.py",
+          "canonical_trusted_subset_release.py",
+          "config/architecture_dependency_baseline.json",
+          "config/architecture_dependency_policy.json",
+          "config/daily_path_launchers.json",
+          "config/owner_daily_capacity_qualification.json",
+          "config/repository_layout.json",
+          "corporate_currency_rollforward.py",
+          "current_market_sector_leadership_context.py",
+          "docs/ACTIVE_STATE.md",
+          "docs/REPOSITORY_LAYOUT_MIGRATION.md",
+          "export_ai_bundle.py",
+          "financial_evidence_currency_refresh.py",
+          "financial_statement_template_recognizer.py",
+          "hose_public_xhr_and_periodic_series_recon.py",
+          "market_wide_current_descriptive_research.py",
+          "market_wide_current_fundamental_research.py",
+          "official_acquisition_budget.py",
+          "official_corporate_event_incremental_acquisition.py",
+          "official_financial_filing_evidence.py",
+          "official_financial_ocr_table_evidence.py",
+          "official_financial_pdf_page_evidence.py",
+          "official_financial_structural_table.py",
+          "official_financial_value_evidence.py",
+          "p3f13_official_financial_evidence_scaleout.py",
+          "qualified_research_snapshot_v2.py",
+          "sector_relative_research_context.py",
+          "statement_taxonomy_sidecar.py",
+          "stocklookup_core/acquisition/official_acquisition_budget.py",
+          "stocklookup_core/financial/sector_relative_research_context.py",
+          "stocklookup_core/financial/statement_taxonomy_sidecar.py",
+          "stocklookup_core/research/qualified_research_snapshot_v2.py",
+          "tests/_capacity_receipt_chain.py",
+          "tests/_historical_names.py",
+          "tests/fixtures/final_package_consolidation/",
+          "tests/test_canonical_trusted_subset_release.py",
+          "tests/test_current_valuation_opportunity_integration.py",
+          "tests/test_deterministic_release.py",
+          "tests/test_e4_infrastructure.py",
+          "tests/test_e5_runtime_seams.py",
+          "tests/test_e6_financial_boundary.py",
+          "tests/test_financial_registry_snapshots.py",
+          "tests/test_hose_disclosure_recovery.py",
+          "tests/test_hose_public_xhr_and_periodic_series_recon.py",
+          "tests/test_official_acquisition_budget.py",
+          "tests/test_owner_daily_host_preflight.py",
+          "tests/test_qualified_research_change_events.py",
+          "tests/test_qualified_research_snapshot_v2.py",
+          "tests/test_release_orchestrator.py",
+          "tests/test_repository_layout.py",
+          "tests/test_repository_layout_source_transition.py",
+          "tests/test_root_consolidation_v7_source_transition.py",
+          "tests/test_statement_taxonomy_sidecar.py",
+          "tests/test_wave_20261215_capacity.py",
+          "tools/analysis_coverage_scan.py",
+          "tools/build_statement_taxonomy_sidecar.py",
+          "tools/migrate_root_imports.py",
+          "tools/operate_stocklookup.py",
+          "tools/release_orchestrator.py",
+          "tools/replay/research_20260820/run_sector_relative_research_context.py",
+          "tools/run_entity_classification_scaleout_v1.py",
+          "tools/run_market_wide_current_descriptive_research.py"
+        ],
+        "shared_paths": [
+          "config/architecture_dependency_baseline.json",
+          "config/architecture_dependency_policy.json",
+          "config/daily_path_launchers.json",
+          "config/owner_daily_capacity_qualification.json",
+          "config/repository_layout.json",
+          "docs/ACTIVE_STATE.md",
+          "tests/test_financial_registry_snapshots.py",
+          "tools/operate_stocklookup.py",
+          "tools/release_orchestrator.py"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C directive under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: one Claude writer, isolated venv; Macro A structural consolidation; guarded release; no PIT/Daily launch.",
+          "integration_agent": "Claude"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_AB_20261215",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C directive under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: one Claude writer, isolated venv; Macro A structural consolidation; guarded release; no PIT/Daily launch."
+          }
+        ]
       }
     ],
     "integration_agent": "Claude",
