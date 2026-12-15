@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 641,
+    "revision": 642,
     "history": [
       {
         "operation": "INIT",
@@ -17005,6 +17005,17 @@
         "agent": "Antigravity",
         "observed_head": "be81450a8b623adce6d1484eb23d2fca4e3a9881",
         "revision": 641
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "README_FRONTAGE_20261215",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "c71821af46bbc59f04bda5d97c5712b221006bee",
+        "owner_note": "README_FRONTAGE_20261215 released to main 09c82d8f (PR #359, post-merge CI 49488824790 6/6 SUCCESS)",
+        "agent": "Antigravity",
+        "observed_head": "36989c58d45ed90a00e59594ba520b6fd11ba273",
+        "revision": 642
       }
     ],
     "lanes": [
@@ -33512,7 +33523,7 @@
         "shared_paths": [
           "README.md"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "c71821af46bbc59f04bda5d97c5712b221006bee",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -33536,8 +33547,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "c71821af46bbc59f04bda5d97c5712b221006bee",
             "owner_note": "README frontage checkpoint c71821af verified layout + capacity 44/44"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "README_FRONTAGE_20261215",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "c71821af46bbc59f04bda5d97c5712b221006bee",
+            "owner_note": "README_FRONTAGE_20261215 released to main 09c82d8f (PR #359, post-merge CI 49488824790 6/6 SUCCESS)"
           }
-        ]
+        ],
+        "release_sha": "09c82d8fef3c116d71b26474e413101acf666962"
       }
     ],
     "integration_agent": "Antigravity",
