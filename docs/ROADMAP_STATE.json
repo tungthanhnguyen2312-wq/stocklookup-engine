@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 611,
+    "revision": 613,
     "history": [
       {
         "operation": "INIT",
@@ -16696,6 +16696,25 @@
         "agent": "Antigravity",
         "observed_head": "ea066e2eb47908fb67df04d6d7ba892bea6c6744",
         "revision": 611
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "MAJOR_CONSOLIDATION_V11_20261215",
+        "owner_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION V11 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: break lazy cycles, deduplicate shared helpers, retire eligible root modules without aliases.",
+        "agent": "Antigravity",
+        "observed_head": "76ddc4c9f41baac443b39260405f13c266494d50",
+        "revision": 612
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V11_20261215",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Activate V11 consolidation lane.",
+        "agent": "Antigravity",
+        "observed_head": "76ddc4c9f41baac443b39260405f13c266494d50",
+        "revision": 613
       }
     ],
     "lanes": [
@@ -32459,6 +32478,76 @@
           }
         ],
         "release_sha": "913fa19efdd6ebfeac33c311fd3dfb12a53edf02"
+      },
+      {
+        "milestone_id": "MAJOR_CONSOLIDATION_V11_20261215",
+        "responsible_agent": "Antigravity",
+        "branch": "agy/major-consolidation-v11-20261215",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\major-consolidation-agy-20261215",
+        "base_sha": "913fa19efdd6ebfeac33c311fd3dfb12a53edf02",
+        "domain": "producer-architecture-and-offline-replay",
+        "mode": "IMPLEMENTATION",
+        "lease_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION V11 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: break lazy cycles, deduplicate shared helpers, retire eligible root modules without aliases.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "architecture-and-regressions",
+          "capacity-source-transition",
+          "producer-ci"
+        ],
+        "allowed_paths": [
+          "bounded_artifact_stream.py",
+          "technical_structure_context.py",
+          "stocklookup_core/valuation/financial_institution_valuation.py",
+          "technical_relationship_view.py",
+          "stocklookup_core/tactical/technical_relationship_view.py",
+          "stocklookup_core/tactical/contextual_technical_features_v2.py",
+          "stocklookup_core/research/thesis_evidence_adapters.py",
+          "volume_and_flow_context_v2.py",
+          "volume_and_flow_retained_v2.py",
+          "tools/run_thesis_evidence_matrix_acceptance.py",
+          "tests/test_monday_live_readiness.py",
+          "tests/test_technical_volume_flow_v2.py",
+          "tests/test_thesis_evidence_matrix.py",
+          "tests/test_thesis_evidence_stage2.py",
+          "share_basis_event_promotion.py",
+          "stocklookup_core/evidence/share_basis_event_promotion.py",
+          "tests/test_b1_share_basis_event_promotion.py",
+          "tests/test_hpg_common_share_semantics.py",
+          "config/repository_layout.json",
+          "config/owner_daily_capacity_qualification.json",
+          "docs/REPOSITORY_LAYOUT_MIGRATION.md",
+          "docs/ACTIVE_STATE.md",
+          "tests/_capacity_receipt_chain.py",
+          "tests/test_major_consolidation.py",
+          "tests/test_wave_20261215_capacity.py",
+          "tests/fixtures/major_consolidation_v11_20261215_corrective_sources/"
+        ],
+        "shared_paths": [
+          "bounded_artifact_stream.py",
+          "config/owner_daily_capacity_qualification.json",
+          "config/repository_layout.json",
+          "docs/ACTIVE_STATE.md"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION V11 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: break lazy cycles, deduplicate shared helpers, retire eligible root modules without aliases.",
+          "integration_agent": "Antigravity"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V11_20261215",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Activate V11 consolidation lane."
+          }
+        ]
       }
     ],
     "integration_agent": "Antigravity",
