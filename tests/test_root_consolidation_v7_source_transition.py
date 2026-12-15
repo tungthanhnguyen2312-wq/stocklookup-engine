@@ -30,6 +30,9 @@ def _live(path):
     """A later wave's archived predecessor stands in for a source that wave changed or retired."""
     if path == "tools/replay/market_data_recovery/cross_sectional_export.py":
         return ROOT / "tests/fixtures/major_consolidation_20261215_corrective_sources" / (path.replace("/", "__") + ".txt")
+    v13_prior = ROOT / "tests/fixtures/major_consolidation_v13_pit_ca_20261215_corrective_sources" / (path.replace("/", "__") + ".txt")
+    if v13_prior.is_file():
+        return v13_prior
     if path in V9["relocations"]:
         return V9_ARCHIVE / (path + ".txt")
     if path in V9["prior_source_sha256_lf"]:
