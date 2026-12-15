@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 638,
+    "revision": 641,
     "history": [
       {
         "operation": "INIT",
@@ -16975,6 +16975,36 @@
         "agent": "Antigravity",
         "observed_head": "3598d65b4d2e425a2a140f0b2df0125c27225e49",
         "revision": 638
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "README_FRONTAGE_20261215",
+        "owner_note": "Admit staged README frontage presentation refresh (README.md, docs/assets/research-flow.svg)",
+        "agent": "Antigravity",
+        "observed_head": "be81450a8b623adce6d1484eb23d2fca4e3a9881",
+        "revision": 639
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "README_FRONTAGE_20261215",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Activate README_FRONTAGE_20261215",
+        "agent": "Antigravity",
+        "observed_head": "be81450a8b623adce6d1484eb23d2fca4e3a9881",
+        "revision": 640
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "README_FRONTAGE_20261215",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "c71821af46bbc59f04bda5d97c5712b221006bee",
+        "owner_note": "README frontage checkpoint c71821af verified layout + capacity 44/44",
+        "agent": "Antigravity",
+        "observed_head": "be81450a8b623adce6d1484eb23d2fca4e3a9881",
+        "revision": 641
       }
     ],
     "lanes": [
@@ -33459,6 +33489,55 @@
           }
         ],
         "release_sha": "a6d4919c1c463395ca0ac49e12445cb748821813"
+      },
+      {
+        "milestone_id": "README_FRONTAGE_20261215",
+        "responsible_agent": "Antigravity",
+        "branch": "agy/readme-frontage-20261215",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\major-consolidation-agy-20261215",
+        "base_sha": "a6d4919c1c463395ca0ac49e12445cb748821813",
+        "domain": "repository-presentation",
+        "mode": "IMPLEMENTATION",
+        "lease_note": "Owner 2026-12-15 approved repository presentation refresh: integrate staged README.md and docs/assets/research-flow.svg.",
+        "dependencies": [],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "producer-ci"
+        ],
+        "allowed_paths": [
+          "README.md",
+          "docs/assets/research-flow.svg"
+        ],
+        "shared_paths": [
+          "README.md"
+        ],
+        "state": "REVIEW_READY",
+        "checkpoint": "c71821af46bbc59f04bda5d97c5712b221006bee",
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Admit staged README frontage presentation refresh (README.md, docs/assets/research-flow.svg)",
+          "integration_agent": "Antigravity"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "README_FRONTAGE_20261215",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Activate README_FRONTAGE_20261215"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "README_FRONTAGE_20261215",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "c71821af46bbc59f04bda5d97c5712b221006bee",
+            "owner_note": "README frontage checkpoint c71821af verified layout + capacity 44/44"
+          }
+        ]
       }
     ],
     "integration_agent": "Antigravity",
