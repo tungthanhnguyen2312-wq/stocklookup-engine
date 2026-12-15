@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 610,
+    "revision": 611,
     "history": [
       {
         "operation": "INIT",
@@ -16685,6 +16685,17 @@
         "agent": "Antigravity",
         "observed_head": "50122c9ccad7306f7339d64ea5c01ca1b8b5a1cf",
         "revision": 610
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_20261215",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "3224d619ca82b6dfd9b0407f1df8523aa73cae4b",
+        "owner_note": "PR #355 (V10) merged to main at 913fa19efdd6ebfeac33c311fd3dfb12a53edf02; post-merge Producer CI run 49434785631 6/6 COMPLETED/SUCCESS.",
+        "agent": "Antigravity",
+        "observed_head": "ea066e2eb47908fb67df04d6d7ba892bea6c6744",
+        "revision": 611
       }
     ],
     "lanes": [
@@ -31433,7 +31444,7 @@
           "capacity-source-transition",
           "producer-ci"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "3224d619ca82b6dfd9b0407f1df8523aa73cae4b",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -32437,8 +32448,17 @@
             "to_agent": "Antigravity",
             "checkpoint": "3224d619ca82b6dfd9b0407f1df8523aa73cae4b",
             "owner_note": "Owner 2026-12-15 successor directive: transfer Integration Owner from Codex to Antigravity for MAJOR_CONSOLIDATION_20261215 end-to-end continuation under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY; preserve in-flight lane and history."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_20261215",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "3224d619ca82b6dfd9b0407f1df8523aa73cae4b",
+            "owner_note": "PR #355 (V10) merged to main at 913fa19efdd6ebfeac33c311fd3dfb12a53edf02; post-merge Producer CI run 49434785631 6/6 COMPLETED/SUCCESS."
           }
-        ]
+        ],
+        "release_sha": "913fa19efdd6ebfeac33c311fd3dfb12a53edf02"
       }
     ],
     "integration_agent": "Antigravity",
