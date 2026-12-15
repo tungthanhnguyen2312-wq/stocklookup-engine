@@ -273,3 +273,17 @@ def copy_pinned(source, target) -> None:
     receipt = _receipt(root / "config/owner_daily_capacity_qualification.json") or {}
     if not any(relative in (receipt.get(name) or {}).get("removed_source_sha256_lf", {}) for name in STANDARD_SUCCESSORS):
         raise FileNotFoundError(source)
+
+
+def pinned_bytes(source) -> bytes:
+    """Bytes of a repository file, or the digest-verified archive of one a standard successor removed.
+
+    Sandboxes for sealed source transitions materialise the historical path with these bytes,
+    so the sealed transition is still verified against exactly the source it pinned.
+    """
+    from pathlib import Path
+    source = Path(source)
+    if source.is_file():
+        return source.read_bytes()
+    root = Path(__file__).resolve().parents[1]
+    return removed_source_bytes(root, source.resolve().relative_to(root).as_posix())

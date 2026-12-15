@@ -92,7 +92,7 @@ class OfficialAnchorTests(unittest.TestCase):
         self.assertEqual(loaded["HPG"]["identity_type"], "current_shares_outstanding_after_event")
 
     def test_the_retired_literals_are_produced_by_no_code_path(self) -> None:
-        source = (ROOT / "market_wide_current_shares_resolver.py").read_text(encoding="utf-8")
+        source = (ROOT / "stocklookup_core/financial/market_wide_current_shares_resolver.py").read_text(encoding="utf-8")
         for wrong in ("7163748865", "5589091222"):
             self.assertNotIn(wrong, source)
 

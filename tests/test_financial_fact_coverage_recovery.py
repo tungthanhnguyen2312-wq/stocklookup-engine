@@ -200,7 +200,7 @@ def _read(path: Path) -> dict:
 # ---------------------------------------------------------------------------
 
 def test_no_ticker_specific_branch_in_recovery_module():
-    source = Path(ROOT / "financial_fact_coverage_recovery.py").read_text(encoding="utf-8")
+    source = Path(ROOT / "stocklookup_core/financial/financial_fact_coverage_recovery.py").read_text(encoding="utf-8")
     for pattern in ('ticker == "', "ticker == '", 'if ticker in {"', "if ticker in ('"):
         assert pattern not in source, f"found ticker-specific branch pattern: {pattern}"
 

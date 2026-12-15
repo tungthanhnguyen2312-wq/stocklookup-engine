@@ -133,7 +133,7 @@ class OfficialEvidenceTests(unittest.TestCase):
         result = load_cited_financial_records(self.root, "ZZZ")
 
         self.assertEqual(result["status"], "available")
-        self.assertNotIn("HPG", Path(__file__).resolve().parents[1].joinpath("official_evidence.py").read_text(encoding="utf-8"))
+        self.assertNotIn("HPG", Path(__file__).resolve().parents[1].joinpath("stocklookup_core/evidence/official_evidence.py").read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

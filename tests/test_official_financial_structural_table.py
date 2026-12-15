@@ -338,7 +338,7 @@ class GovernanceTests(unittest.TestCase):
     """No ticker-specific branch, no network/OCR/provider fallback, no VALUE activation."""
 
     def test_no_ticker_or_network_or_ocr_constants_in_source(self):
-        source = (ROOT / "official_financial_structural_table.py").read_text(encoding="utf-8")
+        source = (ROOT / "stocklookup_core/financial/official_financial_structural_table.py").read_text(encoding="utf-8")
         tree = ast.parse(source)
         string_constants = {node.value for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str)}
         for ticker in ("AAA", "VNM", "HPG", "PAN", "QNS", "GAS", "VCB", "SSI"):
@@ -347,7 +347,7 @@ class GovernanceTests(unittest.TestCase):
             self.assertNotIn(forbidden, source)
 
     def test_no_value_or_recommendation_authority_terms_in_source(self):
-        source = (ROOT / "official_financial_structural_table.py").read_text(encoding="utf-8")
+        source = (ROOT / "stocklookup_core/financial/official_financial_structural_table.py").read_text(encoding="utf-8")
         for forbidden in ("recommendation", "ranking", "target_price", "probability", "position_size", "pit_backtest"):
             self.assertNotIn(forbidden, source.casefold())
 
@@ -361,7 +361,7 @@ class DispatchTests(unittest.TestCase):
         self.assertEqual(blocked[0]["reason"], "ENTITY_LAYOUT_NOT_SUPPORTED_BY_CORPORATE_TEMPLATE")
 
     def test_dispatch_fallback_only_fires_when_exact_form_finds_zero_tables(self):
-        source = (ROOT / "official_financial_pdf_page_evidence.py").read_text(encoding="utf-8")
+        source = (ROOT / "stocklookup_core/financial/official_financial_pdf_page_evidence.py").read_text(encoding="utf-8")
         self.assertIn("if not tables:", source)
         self.assertIn("official_financial_structural_table.build_structural_candidates", source)
 

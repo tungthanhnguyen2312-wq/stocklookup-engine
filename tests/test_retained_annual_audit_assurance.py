@@ -1,4 +1,5 @@
 """Auditor-page continuation and subset refresh preserve authority boundaries."""
+from _capacity_receipt_chain import pinned_bytes  # noqa: E402
 import copy
 import hashlib
 import json
@@ -208,7 +209,7 @@ def _assurance_transition_fixture(tmp_path):
                      spec["source_path"], spec["archive"]):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((root / relative).read_bytes())
+        target.write_bytes(pinned_bytes(root / relative))
     return transition, spec
 
 
