@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 624,
+    "revision": 625,
     "history": [
       {
         "operation": "INIT",
@@ -16830,6 +16830,17 @@
         "agent": "Antigravity",
         "observed_head": "e029e0ac8be29f1900cfd5d150cb29554fee67aa",
         "revision": 624
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V13_20261215",
+        "from": "ACTIVE",
+        "to": "ABANDONED",
+        "checkpoint": null,
+        "owner_note": "Abandon V13 shim-retirement draft: those 8 shims are required by 20261025/V8 historical interface tests; superseding with MAJOR_CONSOLIDATION_V13_PIT_CA_20261215",
+        "agent": "Antigravity",
+        "observed_head": "0e3c2fe2917d74e860ef4b9379cd94309d55ac6d",
+        "revision": 625
       }
     ],
     "lanes": [
@@ -32904,7 +32915,7 @@
           "tools/operate_stocklookup.py",
           "tools/release_orchestrator.py"
         ],
-        "state": "ACTIVE",
+        "state": "ABANDONED",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -32920,6 +32931,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Activate V13"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V13_20261215",
+            "from": "ACTIVE",
+            "to": "ABANDONED",
+            "checkpoint": null,
+            "owner_note": "Abandon V13 shim-retirement draft: those 8 shims are required by 20261025/V8 historical interface tests; superseding with MAJOR_CONSOLIDATION_V13_PIT_CA_20261215"
           }
         ]
       }
