@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 625,
+    "revision": 627,
     "history": [
       {
         "operation": "INIT",
@@ -16841,6 +16841,25 @@
         "agent": "Antigravity",
         "observed_head": "0e3c2fe2917d74e860ef4b9379cd94309d55ac6d",
         "revision": 625
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "MAJOR_CONSOLIDATION_V13_PIT_CA_20261215",
+        "owner_note": "Admit V13 PIT/CA/risk consolidation: relocate 10 unpinned root modules (179 -> 169) to stocklookup_core/evidence and stocklookup_core/portfolio",
+        "agent": "Antigravity",
+        "observed_head": "5114161c1501cc8656cb19618a4724f6b45f96b5",
+        "revision": 626
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V13_PIT_CA_20261215",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Activate MAJOR_CONSOLIDATION_V13_PIT_CA_20261215",
+        "agent": "Antigravity",
+        "observed_head": "5114161c1501cc8656cb19618a4724f6b45f96b5",
+        "revision": 627
       }
     ],
     "lanes": [
@@ -32939,6 +32958,114 @@
             "to": "ABANDONED",
             "checkpoint": null,
             "owner_note": "Abandon V13 shim-retirement draft: those 8 shims are required by 20261025/V8 historical interface tests; superseding with MAJOR_CONSOLIDATION_V13_PIT_CA_20261215"
+          }
+        ]
+      },
+      {
+        "milestone_id": "MAJOR_CONSOLIDATION_V13_PIT_CA_20261215",
+        "responsible_agent": "Antigravity",
+        "branch": "agy/major-consolidation-v13-pit-ca-20261215",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\major-consolidation-agy-20261215",
+        "base_sha": "7b0042a95b9602ce6223205b6b5e48b51226cc6e",
+        "domain": "producer-architecture-and-offline-replay",
+        "mode": "IMPLEMENTATION",
+        "lease_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION V13 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: relocate 10 PIT, CA, evidence-promotion, and market-risk modules (179 -> 169) into stocklookup_core/evidence and stocklookup_core/portfolio.",
+        "dependencies": [
+          "MAJOR_CONSOLIDATION_V12_20261215"
+        ],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "architecture-and-regressions",
+          "capacity-source-transition",
+          "producer-ci"
+        ],
+        "allowed_paths": [
+          "config/architecture_dependency_policy.json",
+          "config/owner_daily_capacity_qualification.json",
+          "config/repository_layout.json",
+          "corporate_action_factors.py",
+          "corporate_action_ledger.py",
+          "distribution_evidence.py",
+          "dnse_current_state_market_risk.py",
+          "dnse_current_state_price_analytics.py",
+          "docs/ACTIVE_STATE.md",
+          "docs/REPOSITORY_LAYOUT_MIGRATION.md",
+          "evidence_promotion.py",
+          "export_ai_bundle.py",
+          "market_price_volume_basis_authority.py",
+          "point_in_time_adjusted_prices.py",
+          "point_in_time_adjusted_returns.py",
+          "point_in_time_benchmark.py",
+          "point_in_time_market_risk.py",
+          "risk_liquidity.py",
+          "share_basis_event_promotion.py",
+          "stocklookup_core/evidence/corporate_action_factors.py",
+          "stocklookup_core/evidence/corporate_action_ledger.py",
+          "stocklookup_core/evidence/distribution_evidence.py",
+          "stocklookup_core/evidence/evidence_promotion.py",
+          "stocklookup_core/evidence/point_in_time_adjusted_prices.py",
+          "stocklookup_core/evidence/point_in_time_adjusted_returns.py",
+          "stocklookup_core/evidence/point_in_time_benchmark.py",
+          "stocklookup_core/evidence/point_in_time_market_risk.py",
+          "stocklookup_core/evidence/share_basis_event_promotion.py",
+          "stocklookup_core/portfolio/risk_liquidity.py",
+          "tests/_capacity_receipt_chain.py",
+          "tests/fixtures/major_consolidation_v13_pit_ca_20261215_corrective_sources/",
+          "tests/test_b1_share_basis_event_promotion.py",
+          "tests/test_corporate_action_factors.py",
+          "tests/test_corporate_action_ledger.py",
+          "tests/test_distribution_evidence.py",
+          "tests/test_evidence_promotion.py",
+          "tests/test_foundation_seams.py",
+          "tests/test_fpt_fy2025_official_financial_materialization.py",
+          "tests/test_hpg_common_share_semantics.py",
+          "tests/test_legacy_qualified_cohort_recovery.py",
+          "tests/test_major_consolidation.py",
+          "tests/test_market_volume_capability_contract.py",
+          "tests/test_official_annual_financial_fact_projection.py",
+          "tests/test_official_evidence.py",
+          "tests/test_pan_fy2024_financial_identity_qualification.py",
+          "tests/test_point_in_time_adjusted_prices.py",
+          "tests/test_point_in_time_adjusted_returns.py",
+          "tests/test_point_in_time_benchmark.py",
+          "tests/test_point_in_time_market_risk.py",
+          "tests/test_qns_pow_official_financial_materialization.py",
+          "tests/test_risk_liquidity.py",
+          "tests/test_ssi_fy2024_financial_identity_qualification.py",
+          "tests/test_ssi_official_financial_materialization.py",
+          "tests/test_vci_contract_reconciliation.py",
+          "tests/test_wave_20261215_capacity.py",
+          "tools/qualify_price_basis.py",
+          "tools/replay/legacy_financial_materializers/fpt_fy2025_official_financial_materialization.py",
+          "tools/replay/legacy_financial_materializers/legacy_qualified_cohort_recovery.py",
+          "tools/replay/legacy_financial_materializers/qns_pow_official_financial_materialization.py",
+          "tools/replay/legacy_financial_materializers/ssi_official_financial_materialization.py",
+          "tools/replay/legacy_financial_materializers/targeted_multi_period_official_financial_evidence.py"
+        ],
+        "shared_paths": [
+          "config/architecture_dependency_policy.json",
+          "config/owner_daily_capacity_qualification.json",
+          "config/repository_layout.json",
+          "docs/ACTIVE_STATE.md",
+          "export_ai_bundle.py"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Admit V13 PIT/CA/risk consolidation: relocate 10 unpinned root modules (179 -> 169) to stocklookup_core/evidence and stocklookup_core/portfolio",
+          "integration_agent": "Antigravity"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V13_PIT_CA_20261215",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Activate MAJOR_CONSOLIDATION_V13_PIT_CA_20261215"
           }
         ]
       }
