@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 622,
+    "revision": 624,
     "history": [
       {
         "operation": "INIT",
@@ -16811,6 +16811,25 @@
         "agent": "Antigravity",
         "observed_head": "7c267c4ac6be38a692a4aac5e3da6896e53b725a",
         "revision": 622
+      },
+      {
+        "operation": "ADMIT",
+        "milestone_id": "MAJOR_CONSOLIDATION_V13_20261215",
+        "owner_note": "Admit V13: retire 8 pure re-export compatibility shims (179 -> 171) and migrate 52 callers to stocklookup_core",
+        "agent": "Antigravity",
+        "observed_head": "e029e0ac8be29f1900cfd5d150cb29554fee67aa",
+        "revision": 623
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V13_20261215",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Activate V13",
+        "agent": "Antigravity",
+        "observed_head": "e029e0ac8be29f1900cfd5d150cb29554fee67aa",
+        "revision": 624
       }
     ],
     "lanes": [
@@ -32786,6 +32805,123 @@
           }
         ],
         "release_sha": "7b0042a95b9602ce6223205b6b5e48b51226cc6e"
+      },
+      {
+        "milestone_id": "MAJOR_CONSOLIDATION_V13_20261215",
+        "responsible_agent": "Antigravity",
+        "branch": "agy/major-consolidation-v13-20261215",
+        "worktree": "C:\\Projects\\StockLookup\\worktrees\\major-consolidation-agy-20261215",
+        "base_sha": "7b0042a95b9602ce6223205b6b5e48b51226cc6e",
+        "domain": "producer-architecture-and-offline-replay",
+        "mode": "IMPLEMENTATION",
+        "lease_note": "Owner 2026-12-15 MAJOR SYSTEM CONSOLIDATION V13 under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: retire 8 root compatibility re-export shims (owner_research_focus, official_acquisition_budget, official_financial_value_evidence, annual_financial_ocr_materialization, qualified_research_snapshot_v2, raw_pit_authority_matrix, sector_relative_research_context, statement_taxonomy_sidecar) and migrate all 52 callers to canonical stocklookup_core modules.",
+        "dependencies": [
+          "MAJOR_CONSOLIDATION_V12_20261215"
+        ],
+        "provides": {},
+        "consumes": {},
+        "required_checks": [
+          "architecture-and-regressions",
+          "capacity-source-transition",
+          "producer-ci"
+        ],
+        "allowed_paths": [
+          "owner_research_focus.py",
+          "official_acquisition_budget.py",
+          "official_financial_value_evidence.py",
+          "annual_financial_ocr_materialization.py",
+          "qualified_research_snapshot_v2.py",
+          "raw_pit_authority_matrix.py",
+          "sector_relative_research_context.py",
+          "statement_taxonomy_sidecar.py",
+          "ai_research_session_delivery.py",
+          "canonical_current_product_projections.py",
+          "canonical_trusted_subset_release.py",
+          "corporate_currency_rollforward.py",
+          "current_foreign_flow_retention.py",
+          "current_market_sector_leadership_context.py",
+          "export_ai_bundle.py",
+          "financial_evidence_currency_refresh.py",
+          "financial_statement_template_recognizer.py",
+          "hose_public_xhr_and_periodic_series_recon.py",
+          "market_wide_current_descriptive_research.py",
+          "market_wide_current_fundamental_research.py",
+          "official_corporate_event_incremental_acquisition.py",
+          "official_financial_filing_evidence.py",
+          "official_financial_ocr_table_evidence.py",
+          "official_financial_pdf_page_evidence.py",
+          "official_financial_structural_table.py",
+          "p3f13_official_financial_evidence_scaleout.py",
+          "personal_investment_decision_action_center.py",
+          "stocklookup_core/decision/daily_integrated_decision_brief.py",
+          "stocklookup_core/decision/integrated_investment_decision_product.py",
+          "tests/test_ai_research_session_delivery.py",
+          "tests/test_ai_research_ticker_extractor.py",
+          "tests/test_canonical_trusted_subset_release.py",
+          "tests/test_current_valuation_opportunity_integration.py",
+          "tests/test_deterministic_release.py",
+          "tests/test_foreign_flow_multi_session_history_and_persistence.py",
+          "tests/test_hose_disclosure_recovery.py",
+          "tests/test_hose_public_xhr_and_periodic_series_recon.py",
+          "tests/test_official_acquisition_budget.py",
+          "tests/test_owner_focus_core_financial_panel_coverage.py",
+          "tests/test_owner_research_focus.py",
+          "tests/test_portfolio_pit_execution_authority_r7.py",
+          "tests/test_qualified_research_change_events.py",
+          "tests/test_qualified_research_snapshot_v2.py",
+          "tests/test_raw_pit_authority_matrix.py",
+          "tests/test_release_orchestrator.py",
+          "tests/test_statement_taxonomy_sidecar.py",
+          "tools/analysis_coverage_scan.py",
+          "tools/build_statement_taxonomy_sidecar.py",
+          "tools/operate_stocklookup.py",
+          "tools/release_orchestrator.py",
+          "tools/replay/official_financial_evidence/owner_focus_core_financial_panel_coverage.py",
+          "tools/replay/official_financial_evidence/owner_focus_image_only_corporate_ocr_batch.py",
+          "tools/replay/research_20260820/run_sector_relative_research_context.py",
+          "tools/run_daily_integrated_decision_brief_replay.py",
+          "tools/run_entity_classification_scaleout_v1.py",
+          "tools/run_integrated_investment_decision_replay.py",
+          "tools/run_market_wide_current_descriptive_research.py",
+          "tools/run_portfolio_pit_execution_acceptance.py",
+          "tools/run_prospective_raw_pit_authority.py",
+          "tools/run_recovery_replay.py",
+          "config/daily_path_launchers.json",
+          "config/repository_layout.json",
+          "config/owner_daily_capacity_qualification.json",
+          "docs/ACTIVE_STATE.md",
+          "docs/REPOSITORY_LAYOUT_MIGRATION.md",
+          "tests/_capacity_receipt_chain.py",
+          "tests/test_wave_20261215_capacity.py",
+          "tests/test_major_consolidation.py",
+          "tests/fixtures/major_consolidation_v13_20261215_corrective_sources/"
+        ],
+        "shared_paths": [
+          "config/daily_path_launchers.json",
+          "config/owner_daily_capacity_qualification.json",
+          "config/repository_layout.json",
+          "docs/ACTIVE_STATE.md",
+          "tools/operate_stocklookup.py",
+          "tools/release_orchestrator.py"
+        ],
+        "state": "ACTIVE",
+        "checkpoint": null,
+        "authority_effect": "NONE",
+        "admission_authority": {
+          "kind": "EXPLICIT_OWNER_DIRECTIVE",
+          "note": "Admit V13: retire 8 pure re-export compatibility shims (179 -> 171) and migrate 52 callers to stocklookup_core",
+          "integration_agent": "Antigravity"
+        },
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V13_20261215",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Activate V13"
+          }
+        ]
       }
     ],
     "integration_agent": "Antigravity",
