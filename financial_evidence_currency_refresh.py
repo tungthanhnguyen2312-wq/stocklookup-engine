@@ -53,7 +53,7 @@ from official_financial_period_identity import (
     recognize_statement_period,
     recognize_unit_scale,
 )
-from official_financial_value_evidence import parse_accounting_integer
+from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
 from official_legacy_precedence import (
     EXACT_MATCH,
     LEGACY_ONLY,

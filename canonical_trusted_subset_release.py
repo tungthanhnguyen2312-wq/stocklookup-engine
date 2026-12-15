@@ -39,7 +39,7 @@ from export_ai_bundle import (
     build_trusted_subset_proof,
 )
 from stocklookup_core.financial.financial_entity_applicability import load_entity_profiles
-from statement_taxonomy_sidecar import (
+from stocklookup_core.financial.statement_taxonomy_sidecar import (
     SIDECAR_FILENAME,
     build_sidecar,
     resolve_entity_authority,

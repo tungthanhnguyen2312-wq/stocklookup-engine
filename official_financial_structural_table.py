@@ -45,7 +45,7 @@ import re
 from datetime import date
 from typing import Any, Mapping, Sequence
 
-from annual_financial_ocr_materialization import parse_accounting_integer, verified_extraction
+from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer, verified_extraction
 from financial_statement_template_recognizer import (
     GENERIC_METRIC_RULES,
     RecognizedUnitScale,

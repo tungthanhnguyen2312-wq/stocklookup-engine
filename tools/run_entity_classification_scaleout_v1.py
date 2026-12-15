@@ -38,7 +38,7 @@ from entity_classification_contract import (  # noqa: E402
 )
 from stocklookup_core.financial.entity_classification_scaleout import ReconciliationInput, reconcile_ticker  # noqa: E402
 from stocklookup_core.evidence.field_temporal_contract import stable_id  # noqa: E402
-from statement_taxonomy_sidecar import load_sidecar, taxonomy_index  # noqa: E402
+from stocklookup_core.financial.statement_taxonomy_sidecar import load_sidecar, taxonomy_index  # noqa: E402
 
 ARTIFACT_TYPE = "MARKET_WIDE_FINANCIAL_ENTITY_CLASSIFICATION_SCALEOUT_DIAGNOSTICS"
 AUTHORITY_TYPE = "PROMOTED_ENTITY_CLASSIFICATION_REGISTRY"

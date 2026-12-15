@@ -44,7 +44,8 @@ def _historical_manifest_bytes(relative: str) -> bytes:
     assert ROLLBACK_SOURCE not in LAYOUT_SOURCES
     amendments = json.loads((ROOT / "tests/fixtures/frozen_source_reviewed_amendments.json").read_bytes())
     pin = amendments["amendments"][ROLLBACK_SOURCE]
-    source = _lf((ROOT / ROLLBACK_SOURCE).read_bytes())
+    from _capacity_receipt_chain import peel_standard_source  # import-only standard successors peel first
+    source = peel_standard_source(ROOT, ROLLBACK_SOURCE, _lf((ROOT / ROLLBACK_SOURCE).read_bytes()))
     assert hashlib.sha256(source).hexdigest() == pin["sha256_lf"]
     marker = f'"{ROLLBACK_SOURCE}": "{pin["sha256_lf"]}"'.encode()
     original = f'"{ROLLBACK_SOURCE}": "{pin["base_sha256_lf"]}"'.encode()

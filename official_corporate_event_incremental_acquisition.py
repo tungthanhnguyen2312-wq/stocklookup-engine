@@ -30,7 +30,7 @@ from typing import Any, Mapping, Sequence
 import stocklookup_core.evidence.hnx_enumerable_universe_kllh_event_disclosure_scaleout as hnx_module
 import hose_public_xhr_and_periodic_series_recon as hose_module
 from vn_time import vn_now_iso, vn_today
-from official_acquisition_budget import AcquisitionBudget, AcquisitionBudgetExceeded
+from stocklookup_core.acquisition.official_acquisition_budget import AcquisitionBudget, AcquisitionBudgetExceeded
 
 CONTRACT_VERSION = "official_corporate_event_incremental_acquisition/v1"
 RAW_STORE_RELATIVE = Path("operations-review") / "official-corporate-event-raw-store"

@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from atomic_io import atomic_write_json  # noqa: E402
-from statement_taxonomy_sidecar import (  # noqa: E402
+from stocklookup_core.financial.statement_taxonomy_sidecar import (  # noqa: E402
     SIDECAR_FILENAME,
     build_sidecar,
     load_sidecar,

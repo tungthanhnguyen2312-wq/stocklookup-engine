@@ -3,7 +3,7 @@ import sys, unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from export_ai_bundle import build_qualified_research_snapshot_v2_for_bundle
-from qualified_research_snapshot_v2 import PRODUCTION_UNIVERSE, SCHEMA_VERSION, build, from_served_bundle
+from stocklookup_core.research.qualified_research_snapshot_v2 import PRODUCTION_UNIVERSE, SCHEMA_VERSION, build, from_served_bundle
 
 class SnapshotV2Tests(unittest.TestCase):
  def test_explicit_universe_and_deterministic_identity(self):

@@ -45,6 +45,7 @@ STANDARD_SUCCESSORS = (
     "major_consolidation_v11_20261215_corrective",
     "major_consolidation_v12_20261215_corrective",
     "major_consolidation_v13_pit_ca_20261215_corrective",
+    "macro_a_historical_name_resolution_corrective",
 )
 
 
@@ -194,3 +195,22 @@ def standard_successor_files(root) -> set:
         files.add("tests/fixtures/lean_daily_phase2b_source_transition_v1.json")
         files.update((receipt.get("lean_daily_phase2b_corrective") or {}).get("changed_source_paths", []))
     return files
+
+
+def later_archived_source(root, relative: str, after: str):
+    """Archived predecessor bytes of ``relative`` from the first standard successor newer than ``after``.
+
+    Wave-specific source-transition tests verify their recorded active pins against live
+    files. Once a later standard successor changes or retires such a file, its archive holds
+    the exact bytes that wave left behind; this returns that archive path (or ``None``), so a
+    new successor needs no bespoke fallback in each older wave's test.
+    """
+    from pathlib import Path
+    root = Path(root)
+    receipt = _receipt(root / "config/owner_daily_capacity_qualification.json") or {}
+    names = list(STANDARD_SUCCESSORS)
+    for name in names[names.index(after) + 1:]:
+        corrective = receipt.get(name) or {}
+        if relative in corrective.get("prior_source_sha256_lf", {}) or relative in corrective.get("removed_source_sha256_lf", {}):
+            return root / corrective["source_archive"] / (relative.replace("/", "__") + ".txt")
+    return None

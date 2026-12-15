@@ -17,7 +17,7 @@ from stocklookup_core.decision.opportunity_axis_freshness import (
     CURRENT, STALE_BUT_RESEARCH_USABLE, STALE_NOT_USABLE_FOR_THIS_AXIS, UNAVAILABLE,
     FutureInformationError, classify_axis_freshness,
 )
-from sector_relative_research_context import MIN_COHORT_MEMBERS
+from stocklookup_core.financial.sector_relative_research_context import MIN_COHORT_MEMBERS
 from stocklookup_core.decision.security_decision_context import infer_research_stance
 
 DECISION = "2026-08-28"

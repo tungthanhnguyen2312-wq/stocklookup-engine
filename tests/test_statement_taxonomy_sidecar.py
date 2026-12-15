@@ -13,7 +13,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import statement_taxonomy_sidecar as sidecar  # noqa: E402
+import stocklookup_core.financial.statement_taxonomy_sidecar as sidecar  # noqa: E402
 
 CORPORATE_ITEMS = ["current_assets", "current_liabilities", "short_term_borrowings", "inventories"]
 BANK_ITEMS = ["deposits_from_customers", "balances_with_the_sbv",

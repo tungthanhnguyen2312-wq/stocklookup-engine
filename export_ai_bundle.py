@@ -104,7 +104,7 @@ from stocklookup_core.decision.historical_scaleout import attach as attach_histo
 from stocklookup_core.research.qualified_research_brief import build as build_qualified_research_brief
 from stocklookup_core.research.qualified_research_delta import attach as attach_qualified_research_delta
 from stocklookup_core.research.qualified_research_snapshot import snapshot_as_bundle
-from qualified_research_snapshot_v2 import build as build_research_snapshot_v2
+from stocklookup_core.research.qualified_research_snapshot_v2 import build as build_research_snapshot_v2
 from stocklookup_core.research.qualified_research_change_events import build_v2 as build_research_change_events_v2
 from stocklookup_core.decision.opportunity_ranking import evaluate_opportunity, rank_opportunities
 from stocklookup_core.portfolio.risk_liquidity import evaluate_market_risk
@@ -218,7 +218,7 @@ from stocklookup_core.financial.fundamental_quality_evidence import (
     build_historical_fundamental_brief,
     build_historical_capital_structure_analysis,
 )
-from statement_taxonomy_sidecar import (
+from stocklookup_core.financial.statement_taxonomy_sidecar import (
     SIDECAR_FILENAME as TAXONOMY_SIDECAR_FILENAME,
     load_sidecar as load_taxonomy_sidecar,
     resolve_entity_authority,

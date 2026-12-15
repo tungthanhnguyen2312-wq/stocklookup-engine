@@ -285,7 +285,7 @@ def resolve_research_changes_v2_baseline(web_dir: Path, backend_dir: Path, produ
     except json.JSONDecodeError:
         return None
     sys.path.insert(0, str(producer_dir))
-    from qualified_research_snapshot_v2 import from_served_bundle
+    from stocklookup_core.research.qualified_research_snapshot_v2 import from_served_bundle
     baseline = from_served_bundle(served_bundle)
     baseline_dir = backend_dir / "reports"
     baseline_dir.mkdir(parents=True, exist_ok=True)

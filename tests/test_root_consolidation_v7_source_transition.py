@@ -12,6 +12,9 @@ WAVE = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_c
 
 
 V8 = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_v8"]
+MACRO_A_IMPORTS = {old[:-3]: new[:-3].replace("/", ".") for old, new in json.loads(
+    (ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_a"]["retired_historical_interfaces"].items()}
+from tools.migrate_root_imports import migrate_source  # noqa: E402
 
 
 def _prior(path):
@@ -37,7 +40,8 @@ def _live(path):
     v13_prior = ROOT / "tests/fixtures/major_consolidation_v13_pit_ca_20261215_corrective_sources" / (path.replace("/", "__") + ".txt")
     if v13_prior.is_file():
         return v13_prior
-    return ROOT / path
+    from _capacity_receipt_chain import later_archived_source
+    return later_archived_source(ROOT, path, "major_consolidation_v13_pit_ca_20261215_corrective") or ROOT / path
 
 
 def test_pending_capacity_corrective_pins_archive_and_live_sources():
@@ -90,4 +94,6 @@ def test_v7_implementation_parity():
             expected = expected.replace("from atomic_io import", "from stocklookup_core.acquisition.artifact_io import")
             expected += '\nDashboardSessionCompanionError.__module__ = "dashboard_session_companions"'
             expected += '\nSessionCompanionPlan.__module__ = "dashboard_session_companions"'
+        # Later waves' import-only migrations (tools/migrate_root_imports.py) apply on top.
+        expected = migrate_source(expected, MACRO_A_IMPORTS)
         assert ast.dump(ast.parse(expected)) == ast.dump(ast.parse((ROOT / new).read_bytes())), old

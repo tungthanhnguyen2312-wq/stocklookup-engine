@@ -236,15 +236,3 @@ def markdown_overlay(overlay: Mapping[str, Any]) -> str:
         if not entry["relative_metrics"]:
             lines.append(f"- DATA_GAP: relative context unavailable ({', '.join(sorted(set(entry['unavailable_metric_reasons'])))}).")
     return "\n".join(lines) + "\n"
-
-
-# Historical import and pickle names stay on the root module 'sector_relative_research_context', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "sector_relative_research_context"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

@@ -25,7 +25,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import release_orchestrator  # noqa: E402
-from qualified_research_snapshot_v2 import from_served_bundle  # noqa: E402
+from stocklookup_core.research.qualified_research_snapshot_v2 import from_served_bundle  # noqa: E402
 
 FIXTURE_SESSION = "2026-08-04"
 GIT_IDENTITY_ENV = {

@@ -150,9 +150,19 @@ def test_v4_pilot_module_clis_preserve_baseline_result_identity(module, flag, ex
     assert hashlib.sha256(encoded).hexdigest() == expected_sha256
 
 
+RETIRED = LAYOUT["root_consolidation_macro_a"]["retired_historical_interfaces"]
+HISTORICAL_HARNESSES = ("tests/test_e4_infrastructure.py", "tests/test_e5_runtime_seams.py", "tests/test_e6_financial_boundary.py")
+
+
 def test_root_names_imported_by_executed_historical_sources_are_not_relocated():
-    """Parity harnesses and replays execute immutable accepted sources by their original import names."""
+    """Parity harnesses and replays execute immutable accepted sources by their original import names.
+
+    Macro A: a relocated or retired name is allowed only when the scoped historical resolver
+    (tests/_historical_names.py) binds it to an importable current canonical module, and every
+    harness executes those sources through that resolver rather than a bare exec.
+    """
     import subprocess
+    import _historical_names as historical_names
     moved = {old[:-3] for old in BULK_RELOCATIONS}
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v4"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_dependency_breakout_v5"]["relocations"]}
@@ -160,8 +170,14 @@ def test_root_names_imported_by_executed_historical_sources_are_not_relocated():
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v8"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v9"]["relocations"]}
     moved |= {old[:-3] for old in LAYOUT["root_consolidation_v10"]["relocations"]}
+    moved |= {old[:-3] for old in RETIRED}
+    mapping = historical_names.historical_name_map(ROOT)
     for name in BULK["retained_root_for_historical_execution"]:
-        assert (ROOT / name).is_file() and name not in LAYOUT["relocations"], name
+        if name in RETIRED:
+            assert not (ROOT / name).exists() and name not in LAYOUT["grandfathered_root_python"], name
+            assert mapping[name[:-3]] == RETIRED[name][:-3].replace("/", "."), name
+        else:
+            assert (ROOT / name).is_file() and name not in LAYOUT["relocations"], name
     for ref, relative in BULK["historically_executed_sources"]:
         source = subprocess.check_output(["git", "show", f"{ref}:{relative}"], cwd=ROOT)
         for node in ast.walk(ast.parse(source)):
@@ -171,7 +187,49 @@ def test_root_names_imported_by_executed_historical_sources_are_not_relocated():
                 names = [node.module]
             else:
                 continue
-            assert not moved.intersection(name.split(".")[0] for name in names), (ref, relative, names)
+            for name in names:
+                head = name.split(".")[0]
+                if head not in moved:
+                    continue
+                target = historical_names.resolve(name, ROOT)
+                assert target != name and importlib.util.find_spec(target) is not None, (ref, relative, name)
+                assert (ROOT / (target.replace(".", "/") + ".py")).is_file(), (ref, relative, name, target)
+    for harness in HISTORICAL_HARNESSES:
+        tree = ast.parse((ROOT / harness).read_bytes())
+        calls = [n for n in ast.walk(tree) if isinstance(n, ast.Call)]
+        assert not [n for n in calls if isinstance(n.func, ast.Name) and n.func.id == "exec"], harness
+        assert [n for n in calls if isinstance(n.func, ast.Attribute) and n.func.attr == "execute_source"], harness
+
+
+def test_historical_resolver_is_scoped_and_binds_current_objects():
+    """Retired names resolve only inside the executed namespace, to the canonical module object."""
+    import subprocess
+    import sys
+    probe = r"""
+import importlib, pickle, sys
+sys.path.insert(0, sys.argv[1]); sys.path.insert(0, sys.argv[1] + '/tests')
+import _historical_names as h
+retired = h.historical_name_map(sys.argv[1])
+for old in sys.argv[2:]:
+    owner = importlib.import_module(retired[old])
+    module = h.execute_source(('import %s as bound\nfrom %s import *\n' % (old, old)).encode(), '<historical>', root=sys.argv[1])
+    assert module.bound is owner and module.bound is sys.modules[retired[old]], old
+    assert old not in sys.modules and importlib.util.find_spec(old) is None, old
+    try:
+        __import__(old)
+    except ImportError:
+        pass
+    else:
+        raise AssertionError('global import resolved ' + old)
+    for name, value in vars(owner).items():
+        if isinstance(value, type) and value.__module__ == owner.__name__:
+            assert getattr(module, name, value) is value
+            legacy = b'c' + old.encode() + b'\n' + name.encode() + b'\n.'
+            assert h.load_pickle(legacy, sys.argv[1]) is value, (old, name)
+            assert pickle.loads(pickle.dumps(value)) is value
+"""
+    subprocess.run([sys.executable, "-B", "-c", probe, str(ROOT), *[o[:-3] for o in RETIRED]],
+                   cwd=ROOT, check=True)
 
 
 def _root_identity_only_hub_importers(seam):
@@ -573,6 +631,11 @@ def test_layout_migration_20261025_root_interfaces_reexport_one_owner():
     for old, row in W4.get("root_interfaces", {}).items():
         owner = row["owner"]
         module = owner[:-3].replace("/", ".")
+        if old in RETIRED:
+            # Macro A retired this interface; its owner now carries its own module identity.
+            assert RETIRED[old] == owner and not (ROOT / old).exists(), old
+            assert old not in LAYOUT["grandfathered_root_python"], old
+            continue
         tree = ast.parse((ROOT / old).read_text(encoding="utf-8-sig"))
         body = [n for n in tree.body if not (isinstance(n, ast.Expr) and isinstance(n.value, ast.Constant))]
         assert len(body) == 1 and isinstance(body[0], ast.ImportFrom) and body[0].module == module, old
@@ -669,6 +732,14 @@ def test_v8_owners_and_required_historical_interfaces():
         assert old not in LAYOUT["compatibility_entrypoints"]
         assert not (ROOT / old).exists() and importlib.util.find_spec(old[:-3]) is None
     for old, row in V8["interfaces"].items():
+        if old in RETIRED:
+            assert RETIRED[old] == row["owner"] and not (ROOT / old).exists(), old
+            owner = row["owner"][:-3].replace("/", ".")
+            for path in row["required_by"]:
+                nodes = list(ast.walk(ast.parse((ROOT / path).read_bytes())))
+                assert any(isinstance(n, ast.ImportFrom) and n.module == owner for n in nodes), path
+                assert not any(isinstance(n, ast.ImportFrom) and n.module == old[:-3] for n in nodes), path
+            continue
         assert old in LAYOUT["grandfathered_root_python"] and old not in LAYOUT["relocations"]
         statement, = ast.parse((ROOT / old).read_bytes()).body
         assert isinstance(statement, ast.ImportFrom) and not statement.level
@@ -693,7 +764,10 @@ import importlib, json, sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 rows = json.loads(Path(sys.argv[2]).read_bytes())["interfaces"]
+retired = json.loads((Path(sys.argv[1]) / "config/repository_layout.json").read_bytes())["root_consolidation_macro_a"]["retired_historical_interfaces"]
 for old, row in rows.items():
+    if old in retired:
+        continue  # covered by test_historical_resolver_is_scoped_and_binds_current_objects
     legacy = importlib.import_module(old[:-3])
     owner = importlib.import_module(row["owner"][:-3].replace("/", "."))
     for name, value in vars(legacy).items():

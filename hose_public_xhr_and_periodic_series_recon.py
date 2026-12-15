@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Mapping
 from urllib.request import Request
 
-from official_acquisition_budget import AcquisitionBudget, AcquisitionBudgetExceeded
+from stocklookup_core.acquisition.official_acquisition_budget import AcquisitionBudget, AcquisitionBudgetExceeded
 
 from vn_time import vn_today
 

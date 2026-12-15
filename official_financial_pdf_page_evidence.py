@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 from typing import Any, Mapping
 
-from annual_financial_ocr_materialization import parse_accounting_integer
+from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer
 from financial_statement_template_recognizer import extract_generic_financial_statement_facts
 import official_financial_structural_table
 
