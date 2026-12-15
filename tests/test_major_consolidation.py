@@ -69,23 +69,7 @@ def test_replay_and_research_use_the_same_feature_calculation():
     assert replay._sanitize is owner._sanitize
 
 
-def test_v11_cycle_breaks_and_shared_helpers():
-    import bounded_artifact_stream as bas
-    from stocklookup_core.evidence import bounded_json
+def test_v11_shared_valuation_helper():
     from stocklookup_core.valuation import financial_institution_valuation as fi
     from stocklookup_core.valuation import long_term_earnings_productivity as lt
-    from _repository_graph import repository_graph
-    from tools import check_architecture as arch
-
-    assert bas.canonical_bytes is bounded_json.canonical_bytes
-    assert bas.record_mapping_digest is bounded_json.record_mapping_digest
-    assert bas.pretty_record_chunks is bounded_json.pretty_record_chunks
     assert fi._num is lt._num
-
-    edges = repository_graph()["edges"]
-    assert not any(s == "bounded_artifact_stream" and t == "prospective_decision_retention" for s, t, *_ in edges)
-    assert not any(s == "technical_structure_context" and t == "market_wide_current_descriptive_research" for s, t, *_ in edges)
-    _, cycles = arch.cyclic_components(edges, eager=False)
-    cycle_sets = [set(c) for c in cycles]
-    assert not any({"bounded_artifact_stream", "prospective_decision_retention"} <= c for c in cycle_sets)
-    assert not any({"technical_structure_context", "market_wide_current_descriptive_research"} <= c for c in cycle_sets)

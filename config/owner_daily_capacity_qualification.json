@@ -24,7 +24,7 @@
     "annual_financial_ocr_materialization.py": "61fa52407d8814c674447981fae14b15a16d6f80bbc3d7ea2616680e9238a678",
     "atomic_io.py": "87cdc583c1d3be4c2185cc8640beac6a9f8f5d9bb35733354605bcc6417f0a89",
     "bctc_processor.py": "2ee0a52c9e70fc083f7953b9dd65ccbafa3e1c089d63142ff154fce02ae41565",
-    "bounded_artifact_stream.py": "5cedd0387a575c9dc41628e2144d6915cc0e7643482905f3040cf6b3afe7d82b",
+    "bounded_artifact_stream.py": "3543d80afeece6ca958dcf0307570e3bbe0c4652da5429cfc039e3722c82e116",
     "bounded_orchestration_pilot.py": "c2fddbc5ba290d154a9b5d0905b611fcf068911a4be7da1cc2f1dda26a90b0c9",
     "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
     "candle_scan.py": "98a5dff289e1a199fb7e3279d13d2e5684089da372ae5bea7103cd3ed8eb1844",
@@ -1036,7 +1036,7 @@
     "sync_and_publish.bat": "9c7e87d97a76a6b548c4cb750a576a6752e48980381ed16f1cf20cd579597efc",
     "sync_and_push.bat": "245b1d5d3690f84846f60a3019f7332bbde284ffec95774594b9108aded158ac",
     "technical_relationship_view.py": "51da5a2e21abc5010cd4145a087d1aec71144fe593ce926fe6dda5dba70ed778",
-    "technical_structure_context.py": "e8b3e1d2e3265f979799b7fd353be9093c139c93ec98f59d01fc11c43aa934e8",
+    "technical_structure_context.py": "bd0a852b2f531863bf3294bf5cd68c32bed9e09b742321a712b31a2477cbd0f0",
     "tools/acquire_hnx_enumerable_event_slice.py": "3c6ca7e7e0f231191f0432424bed3f55e56d86169b4579892d0e2b19a054a1e7",
     "tools/acquisition_landing_operator.py": "187e6d4593abf46eaf0130ffa14a0cdd753da6d3f86f402e25a3503e703f8cab",
     "tools/admit_external_research.py": "de216ec73ce4f6dad4ffd4a8d8439006c4868d8454df81411f856bae0be02890",
@@ -5138,20 +5138,14 @@
     "predecessor_receipt_sha256_lf": "dff0d3f6517faa0f2f84028f764fd73c5363ab4ad5102f734d666347ff1ac9c6",
     "scope": "Break bounded_artifact_stream<->prospective_decision_retention and technical_structure_context<->market_wide_current_descriptive_research lazy cycles; deduplicate bounded_json and _num helpers",
     "changed_source_paths": [
-      "bounded_artifact_stream.py",
-      "stocklookup_core/valuation/financial_institution_valuation.py",
-      "technical_structure_context.py"
+      "stocklookup_core/valuation/financial_institution_valuation.py"
     ],
     "added_source_paths": [],
     "prior_source_sha256_lf": {
-      "bounded_artifact_stream.py": "3543d80afeece6ca958dcf0307570e3bbe0c4652da5429cfc039e3722c82e116",
-      "stocklookup_core/valuation/financial_institution_valuation.py": "b6d5432e64bbae6b4783c0deae5b74852ab787c2320c74f7d084728cbe9bd0cc",
-      "technical_structure_context.py": "bd0a852b2f531863bf3294bf5cd68c32bed9e09b742321a712b31a2477cbd0f0"
+      "stocklookup_core/valuation/financial_institution_valuation.py": "b6d5432e64bbae6b4783c0deae5b74852ab787c2320c74f7d084728cbe9bd0cc"
     },
     "active_source_sha256_lf": {
-      "bounded_artifact_stream.py": "5cedd0387a575c9dc41628e2144d6915cc0e7643482905f3040cf6b3afe7d82b",
-      "stocklookup_core/valuation/financial_institution_valuation.py": "87b5be6172d10f022388398320f747ec6d480cb374e54506ad4573447363f051",
-      "technical_structure_context.py": "e8b3e1d2e3265f979799b7fd353be9093c139c93ec98f59d01fc11c43aa934e8"
+      "stocklookup_core/valuation/financial_institution_valuation.py": "87b5be6172d10f022388398320f747ec6d480cb374e54506ad4573447363f051"
     },
     "source_archive": "tests/fixtures/major_consolidation_v11_20261215_corrective_sources/",
     "new_capacity_measurement": false,

@@ -220,8 +220,6 @@ the same series the projection publishes. Cohort selection and rebuild share the
 
 ## Consolidation V11
 
-V11 breaks two lazy import cycles (`bounded_artifact_stream` ↔
-`prospective_decision_retention`, `technical_structure_context` ↔
-`market_wide_current_descriptive_research`) and removes duplicate `bounded_json` helpers
-from `bounded_artifact_stream.py` and duplicate `_num` from
-`stocklookup_core/valuation/financial_institution_valuation.py` (183 root Python files).
+V11 deduplicates `_num` in `stocklookup_core/valuation/financial_institution_valuation.py`
+onto `stocklookup_core/valuation/long_term_earnings_productivity.py` while preserving
+frozen E4 and tactical owner source-digest chains (183 root Python files).
