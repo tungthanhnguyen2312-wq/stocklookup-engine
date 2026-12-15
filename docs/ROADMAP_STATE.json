@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 654,
+    "revision": 655,
     "history": [
       {
         "operation": "INIT",
@@ -18142,6 +18142,17 @@
         "agent": "Claude",
         "observed_head": "c0e88a6250761bcd8f752e2eab9f778f67a1229c",
         "revision": 654
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B_20261215",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "66d93aadcc1e0975ca2c3324d6fe6eb8ae90ce48",
+        "owner_note": "Reopen for CI corrective on PR #361 (run 49594719141: 3 relocation-related failures)",
+        "agent": "Claude",
+        "observed_head": "70f983264504d84b81465236ab9b55f61d06237f",
+        "revision": 655
       }
     ],
     "lanes": [
@@ -35431,7 +35442,7 @@
           "tools/replay/pilots/evidence_registry.py",
           "tools/run_provider_os_containment_qualification.py"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "66d93aadcc1e0975ca2c3324d6fe6eb8ae90ce48",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -36303,6 +36314,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "66d93aadcc1e0975ca2c3324d6fe6eb8ae90ce48",
             "owner_note": "Macro B first closure REVIEW_READY at 66d93aad: ratchet PASS, capacity source_matches True, impact 487 files: 0 introduced vs main baseline (1 order-dependent flake passes alone), E4/successor tamper tests pass"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B_20261215",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "66d93aadcc1e0975ca2c3324d6fe6eb8ae90ce48",
+            "owner_note": "Reopen for CI corrective on PR #361 (run 49594719141: 3 relocation-related failures)"
           }
         ]
       }
