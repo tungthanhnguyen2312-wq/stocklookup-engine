@@ -69,7 +69,7 @@
       ]
     },
     "tools/operate_stocklookup.py": {
-      "ast_sha256": "653bf7da36c15ba5abd9988515ca40e60a6344ebc228ef271781fa4c88557822",
+      "ast_sha256": "3f62bd380489ba9d0c19fe70a596e26778218c83a380bc806169711424adfc9e",
       "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof.",
       "targets": [
         "candle_scan.py",
@@ -82,7 +82,7 @@
       ]
     },
     "tools/release_orchestrator.py": {
-      "ast_sha256": "a74696fd9359a8c12c39096a815eb9fc811e7c5829dd2f900f0f8eccbb452af8",
+      "ast_sha256": "34fc398bab914faf44524704569f409ad78a309d81fcc48bb844718bcd6ba4d0",
       "reason": "Command plans to subprocess.run with cwd; loop dataflow is bounded.",
       "targets": [
         "publish_dashboard.py",

@@ -100,7 +100,8 @@ def test_issuer_exactness_unknown_family_and_native_fallback_remain_unchanged():
     assert currency.ENTITY_FAMILY.get("UNKNOWN") is None
     # Owner unchanged: the same unknown-family refusal still controls native fallback.
     source = "official_financial_ocr_table_evidence.py"
-    assert (ROOT / source).read_bytes().replace(b"\r\n", b"\n") == subprocess.check_output(
+    from _capacity_receipt_chain import peel_standard_source  # import-only standard successors peel first
+    assert peel_standard_source(ROOT, source, (ROOT / source).read_bytes().replace(b"\r\n", b"\n")) == subprocess.check_output(
         ["git", "show", BASE + ":" + source], cwd=ROOT).replace(b"\r\n", b"\n")
 
 

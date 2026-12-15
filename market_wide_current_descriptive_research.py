@@ -43,7 +43,7 @@ from stocklookup_core.tactical.market_regime_breadth_context import _descriptor
 from mva_daily_research_bundle import market_features
 import stocklookup_core.tactical.tactical_reference_window as reference_window
 import market_wide_current_liquidity_research as liquidity_module
-from sector_relative_research_context import MIN_COHORT_MEMBERS, _bucket
+from stocklookup_core.financial.sector_relative_research_context import MIN_COHORT_MEMBERS, _bucket
 import session_bar_integrity
 from technical_structure_context import resolve_target_session_observations
 

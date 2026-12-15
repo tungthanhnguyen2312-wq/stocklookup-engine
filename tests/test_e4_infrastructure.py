@@ -11,6 +11,8 @@ import sys
 
 import pytest
 
+import _historical_names as historical_names
+
 import bounded_artifact_stream as v1_stream
 import daily_session_level2_package as v1_paths
 import prospective_decision_retention as v1_json
@@ -247,7 +249,7 @@ def baseline_module(relative):
     import types
     source = subprocess.check_output(["git", "show", "0061d5f8afe4275ef6cf1dd7ba44930f559d2278:" + relative], cwd=ROOT)
     module = types.ModuleType("e4_baseline_library")
-    exec(compile(source, relative, "exec"), module.__dict__)
+    historical_names.execute_source(source, relative, module)  # retired root names resolve in scope
     return module
 
 

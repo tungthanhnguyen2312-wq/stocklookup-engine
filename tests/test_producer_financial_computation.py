@@ -216,7 +216,8 @@ def test_original_period_and_peer_contracts_against_pinned_sources():
         assert hashlib.sha256(source).hexdigest() == BASELINE["source_sha256_lf"][path]
         library = ModuleType(module.__name__)
         library.__file__ = module.__file__
-        exec(compile(source, path, "exec"), vars(library))
+        import _historical_names as historical_names  # retired root names resolve in scope only
+        historical_names.execute_source(source, path, library)
         original[name] = library
     inputs = _fixture_inputs(original["valuation"].ENGINE_PEER_FEATURES)
     assert _digest(inputs) == BASELINE["input_sha256"]

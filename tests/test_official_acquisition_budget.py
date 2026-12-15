@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from official_acquisition_budget import AcquisitionBudget, AcquisitionLimits, AcquisitionBudgetExceeded
+from stocklookup_core.acquisition.official_acquisition_budget import AcquisitionBudget, AcquisitionLimits, AcquisitionBudgetExceeded
 import official_corporate_event_incremental_acquisition as incremental
 import stocklookup_core.evidence.hnx_enumerable_universe_kllh_event_disclosure_scaleout as hnx
 from test_official_corporate_event_incremental_acquisition import _stocklookup_universe, _make_hnx_fetch, _hose_response
@@ -155,7 +155,7 @@ def test_invalid_limits_cannot_disable_bounds(value):
 
 
 def test_redirects_are_not_hidden_requests():
-    from official_acquisition_budget import _NoAutomaticRedirect
+    from stocklookup_core.acquisition.official_acquisition_budget import _NoAutomaticRedirect
     with pytest.raises(ValueError, match='REDIRECT_NOT_ADMITTED'):
         _NoAutomaticRedirect().redirect_request(None, None, 302, '', {}, 'https://elsewhere.invalid/')
 

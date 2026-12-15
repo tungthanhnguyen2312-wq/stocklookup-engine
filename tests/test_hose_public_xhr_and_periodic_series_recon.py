@@ -9,7 +9,7 @@ import ssl
 
 import pytest
 import hose_public_xhr_and_periodic_series_recon as hose
-from official_acquisition_budget import AcquisitionBudget
+from stocklookup_core.acquisition.official_acquisition_budget import AcquisitionBudget
 
 from hose_public_xhr_and_periodic_series_recon import PUBLIC_XHR, _disclosure_urls, build, replay
 

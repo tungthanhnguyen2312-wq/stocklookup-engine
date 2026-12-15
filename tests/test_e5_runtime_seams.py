@@ -12,6 +12,8 @@ import types
 
 import pytest
 
+import _historical_names as historical_names
+
 import corporate_currency_rollforward as rollforward
 import stocklookup_core.evidence.field_temporal_contract as legacy_field
 import official_financial_ocr_table_evidence as ocr
@@ -33,7 +35,7 @@ def baseline(relative):
         source = subprocess.check_output(['git','show',BASE+':'+relative],cwd=ROOT)
         module = types.ModuleType(name)
         sys.modules[name] = module  # dataclasses preserve ordinary module lookup
-        exec(compile(source,relative,'exec'),module.__dict__)
+        historical_names.execute_source(source, relative, module)  # retired root names resolve in scope
     return sys.modules[name]
 
 

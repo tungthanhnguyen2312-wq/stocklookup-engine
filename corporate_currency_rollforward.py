@@ -14,7 +14,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import official_corporate_event_incremental_acquisition as acquisition
-from official_acquisition_budget import AcquisitionBudget
+from stocklookup_core.acquisition.official_acquisition_budget import AcquisitionBudget
 
 VN = ZoneInfo("Asia/Ho_Chi_Minh")
 

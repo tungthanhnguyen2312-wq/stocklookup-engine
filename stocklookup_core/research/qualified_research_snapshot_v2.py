@@ -82,15 +82,3 @@ def from_served_bundle(bundle: Mapping[str, Any]) -> dict[str, Any]:
     """
     return build(bundle, source_identity={"reference_session_date": bundle.get("reference_session_date"),
                                           "bundle_generation": "export_ai_bundle"})
-
-
-# Historical import and pickle names stay on the root module 'qualified_research_snapshot_v2', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "qualified_research_snapshot_v2"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

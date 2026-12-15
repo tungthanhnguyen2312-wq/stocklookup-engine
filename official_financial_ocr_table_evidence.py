@@ -15,7 +15,7 @@ import re
 import subprocess
 from typing import Any, Mapping, Sequence
 
-from annual_financial_ocr_materialization import DEFAULT_ENGINE, parse_accounting_integer, sha256_file
+from stocklookup_core.evidence.annual_financial_ocr_materialization import DEFAULT_ENGINE, parse_accounting_integer, sha256_file
 from official_financial_assurance_evidence import REVIEWED, validate_assurance_claim
 from official_financial_period_identity import period_bounds
 from official_financial_structural_table import match_geometry_ambiguous_line_code_cell, match_geometry_table_row, match_quarterly_four_column_row

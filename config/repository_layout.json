@@ -6,7 +6,6 @@
   "grandfathered_root_python": [
     "ai_analyzer.py",
     "ai_research_session_delivery.py",
-    "annual_financial_ocr_materialization.py",
     "atomic_io.py",
     "bctc_processor.py",
     "bounded_artifact_stream.py",
@@ -111,7 +110,6 @@
     "news_ticker_mapping.py",
     "next_session_decision_brief.py",
     "observability_events.py",
-    "official_acquisition_budget.py",
     "official_annual_financial_fact_projection.py",
     "official_corporate_event_incremental_acquisition.py",
     "official_evidence.py",
@@ -121,7 +119,6 @@
     "official_financial_pdf_page_evidence.py",
     "official_financial_period_identity.py",
     "official_financial_structural_table.py",
-    "official_financial_value_evidence.py",
     "official_legacy_precedence.py",
     "official_liquidity_market_wide.py",
     "official_source_registry.py",
@@ -161,7 +158,6 @@
     "provider_windows_os_backend.py",
     "provider_worker_containment.py",
     "publish_dashboard.py",
-    "qualified_research_snapshot_v2.py",
     "raw_pit_authority_matrix.py",
     "release_checkout_identity.py",
     "release_session_contract.py",
@@ -171,10 +167,8 @@
     "roadmap_execution_state.py",
     "runtime_paths.py",
     "same_session_technical_coverage_disposition.py",
-    "sector_relative_research_context.py",
     "semantic_evidence_bridge.py",
     "session_bar_integrity.py",
-    "statement_taxonomy_sidecar.py",
     "stock_analyzer.py",
     "stocklookup.py",
     "technical_relationship_view.py",
@@ -877,6 +871,30 @@
       "evidence_promotion.py": "a0e00ccbef37e28ceaa4b608ee99d99de5fc1393ba0a16cf49f329f40d0fcaf9",
       "share_basis_event_promotion.py": "7c3c89ef04cc1bad794c4af80af5d70a494167dd84914710709f4ce5b0f9e16b",
       "risk_liquidity.py": "56161db8b60402473f6184ace83a76566ed1967f069a5b69a8d7335b6034490a"
+    }
+  },
+  "root_consolidation_macro_a": {
+    "base_commit": "d289e0c84c46a2b9a186dee43207399baa42e2bb",
+    "mechanism": "tests/_historical_names.py: historically executed sources resolve retired root names to the current canonical module only inside their own executed namespace (private __builtins__.__import__); no sys.meta_path hook, sys.path change or sys.modules alias.",
+    "retained_e4_v2_digest_interfaces": {
+      "owner_research_focus.py": "stocklookup_core/decision/daily_integrated_decision_brief.py imports it and is an E4 V2 code-digest input; retiring it needs an E4 V2 digest successor, not a capacity successor.",
+      "raw_pit_authority_matrix.py": "stocklookup_core/decision/integrated_investment_decision_product.py imports it and is an E4 V2 code-digest input."
+    },
+    "retired_historical_interfaces": {
+      "official_acquisition_budget.py": "stocklookup_core/acquisition/official_acquisition_budget.py",
+      "official_financial_value_evidence.py": "stocklookup_core/evidence/official_financial_value_evidence.py",
+      "annual_financial_ocr_materialization.py": "stocklookup_core/evidence/annual_financial_ocr_materialization.py",
+      "qualified_research_snapshot_v2.py": "stocklookup_core/research/qualified_research_snapshot_v2.py",
+      "sector_relative_research_context.py": "stocklookup_core/financial/sector_relative_research_context.py",
+      "statement_taxonomy_sidecar.py": "stocklookup_core/financial/statement_taxonomy_sidecar.py"
+    },
+    "source_sha256_lf": {
+      "official_acquisition_budget.py": "c43926c37515ce5465617bb71afe91e8440e6049c6586a49e19354e6065610b7",
+      "official_financial_value_evidence.py": "af053ce0319776250b31f15cc1a1318e9073061f1535df9492c6040b1df18709",
+      "annual_financial_ocr_materialization.py": "61fa52407d8814c674447981fae14b15a16d6f80bbc3d7ea2616680e9238a678",
+      "qualified_research_snapshot_v2.py": "2c2ce2b5d53d726e71545683598f58e0012051729463f70008f74a0ce7263f41",
+      "sector_relative_research_context.py": "c565ef4e558a70809b4df77bcf86d391646cfa9181d87d309c0a7007814ffc8f",
+      "statement_taxonomy_sidecar.py": "f4cd655e555a50f1fe0f28d09bdf2236aa36cb8acd745199bfa85d17b1939963"
     }
   }
 }

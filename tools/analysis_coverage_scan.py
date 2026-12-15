@@ -106,7 +106,7 @@ def altman_applicability_census(runtime_root: Path) -> dict[str, Any]:
     Nothing here grants eligibility that the bundle would not also grant.
     """
     from stocklookup_core.financial.altman_applicability import evaluate_altman_applicability
-    from statement_taxonomy_sidecar import load_sidecar, resolve_entity_authority, taxonomy_index
+    from stocklookup_core.financial.statement_taxonomy_sidecar import load_sidecar, resolve_entity_authority, taxonomy_index
 
     sidecar = load_sidecar(runtime_root)
     if sidecar is None:

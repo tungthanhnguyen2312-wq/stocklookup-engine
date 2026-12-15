@@ -174,7 +174,7 @@ class DeterministicGenerationTests(unittest.TestCase):
 class TaxonomySidecarDeterminismTests(unittest.TestCase):
     def test_sidecar_is_byte_identical_when_its_timestamps_are_pinned(self) -> None:
         require_runtime_path("data_bctc")
-        from statement_taxonomy_sidecar import build_sidecar
+        from stocklookup_core.financial.statement_taxonomy_sidecar import build_sidecar
         first = build_sidecar(RUNTIME_ROOT, generated_at=PINNED_EVALUATION_AT,
                               session_identity="2026-07-30")
         second = build_sidecar(RUNTIME_ROOT, generated_at=PINNED_EVALUATION_AT,
@@ -185,7 +185,7 @@ class TaxonomySidecarDeterminismTests(unittest.TestCase):
 
     def test_sidecar_records_fingerprint_ignores_the_clock(self) -> None:
         require_runtime_path("data_bctc")
-        from statement_taxonomy_sidecar import build_sidecar
+        from stocklookup_core.financial.statement_taxonomy_sidecar import build_sidecar
         early = build_sidecar(RUNTIME_ROOT, generated_at="2026-01-01T00:00:00+00:00",
                               session_identity="2026-07-30")
         late = build_sidecar(RUNTIME_ROOT, generated_at="2026-12-31T23:59:59+00:00",

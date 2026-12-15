@@ -11,6 +11,8 @@ import types
 
 import pytest
 
+import _historical_names as historical_names
+
 from tests.e6_financial_fixtures import LABEL_CASES, capture, consumer_outputs, metadata_cases, proved_fixture
 from stocklookup_core.evidence import financial_metadata_envelope as envelope, financial_row_identity as rows
 from stocklookup_core.financial import qualification_states as states
@@ -31,7 +33,7 @@ def baseline(relative):
         module = types.ModuleType(name); module.__file__ = str(ROOT/relative)
         sys.modules[name] = module
         source = subprocess.check_output(['git', 'show', BASE+':'+relative], cwd=ROOT)
-        exec(compile(source, relative, 'exec'), module.__dict__)
+        historical_names.execute_source(source, relative, module)  # retired root names resolve in scope
     return sys.modules[name]
 
 

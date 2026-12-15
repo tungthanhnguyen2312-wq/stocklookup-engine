@@ -243,3 +243,29 @@ evidence-promotion, and risk modules (`179 → 169`) into their domain packages:
   `corporate_action_factors.py`, `distribution_evidence.py`,
   `evidence_promotion.py`, and `share_basis_event_promotion.py`.
 - `stocklookup_core/portfolio/`: `risk_liquidity.py`.
+
+## Macro A — scoped historical-name resolution
+
+Historically executed sources (exact `git show` or archived bytes run by parity harnesses) used
+to pin every root name they import, so no such name could ever move. They now execute through
+[`tests/_historical_names.py`](../tests/_historical_names.py): the executed namespace gets a
+private `__builtins__.__import__` that binds names the layout records as relocated or retired
+(`root_consolidation_macro_a.retired_historical_interfaces` and every wave's `relocations`) to
+the current canonical module object. There is no `sys.meta_path` hook, `sys.path` change or
+`sys.modules` alias, so current code never sees a flat duplicate; source bytes and hashes are
+untouched, and object/exception identity, shared state and monkeypatching are the current
+module's (historical callers keep exercising current implementations). Historical pickles load
+through `load_pickle`.
+
+Retired root interfaces (`169 → 163`): `official_acquisition_budget.py`,
+`official_financial_value_evidence.py`, `annual_financial_ocr_materialization.py`,
+`qualified_research_snapshot_v2.py`, `sector_relative_research_context.py`,
+`statement_taxonomy_sidecar.py`. Their owners now carry their own module identity. Importers
+were migrated with [`tools/migrate_root_imports.py`](../tools/migrate_root_imports.py) (import
+statements only); frozen importers are carried by the standard capacity successor
+`macro_a_historical_name_resolution_corrective` (no new measurement).
+
+`owner_research_focus.py` and `raw_pit_authority_matrix.py` stay: their importers
+(`daily_integrated_decision_brief.py`, `integrated_investment_decision_product.py`) are E4 V2
+code-digest inputs, which the capacity successor does not peel. Retiring them needs an E4 V2
+digest successor first.

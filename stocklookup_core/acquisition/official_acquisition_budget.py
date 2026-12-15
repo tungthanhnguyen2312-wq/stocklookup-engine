@@ -160,15 +160,3 @@ class AcquisitionBudget:
                     request_count=len(self.requests), downloaded_bytes=self.downloaded_bytes,
                     elapsed_seconds=round(self.elapsed(), 6), terminal_state='EXHAUSTED' if self.reason else 'WITHIN_LIMITS',
                     reason=self.reason, termination=self.termination if self.reason else None, requests=[dict(row) for row in self.requests])
-
-
-# Historical import and pickle names stay on the root module 'official_acquisition_budget', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "official_acquisition_budget"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

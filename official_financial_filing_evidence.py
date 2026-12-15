@@ -87,7 +87,7 @@ def _admit_official_financial_fact(row: Mapping[str, Any], *, source_record: Map
     from official_financial_assurance_evidence import assurance_proof_is_bound
     from official_financial_period_identity import (period_bounds, recognize_statement_period,
         recognize_scope, recognize_currency, recognize_unit_scale, recognize_audit_or_review)
-    from official_financial_value_evidence import parse_accounting_integer
+    from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
     from financial_evidence_currency_contract import TARGET_PERIODS
 
     reasons, missing = [], []
