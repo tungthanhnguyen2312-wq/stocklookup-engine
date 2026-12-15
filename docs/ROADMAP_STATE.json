@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 653,
+    "revision": 654,
     "history": [
       {
         "operation": "INIT",
@@ -18131,6 +18131,17 @@
         "agent": "Claude",
         "observed_head": "441284097d87649130915b4c440975e8802f641c",
         "revision": 653
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B_20261215",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "66d93aadcc1e0975ca2c3324d6fe6eb8ae90ce48",
+        "owner_note": "Macro B first closure REVIEW_READY at 66d93aad: ratchet PASS, capacity source_matches True, impact 487 files: 0 introduced vs main baseline (1 order-dependent flake passes alone), E4/successor tamper tests pass",
+        "agent": "Claude",
+        "observed_head": "c0e88a6250761bcd8f752e2eab9f778f67a1229c",
+        "revision": 654
       }
     ],
     "lanes": [
@@ -35420,8 +35431,8 @@
           "tools/replay/pilots/evidence_registry.py",
           "tools/run_provider_os_containment_qualification.py"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "66d93aadcc1e0975ca2c3324d6fe6eb8ae90ce48",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -36284,6 +36295,14 @@
             "coordinator_head": "441284097d87649130915b4c440975e8802f641c",
             "lane_head": "66d93aadcc1e0975ca2c3324d6fe6eb8ae90ce48",
             "owner_note": "Exact scope correction before integration: archived prior source tools__replay__pilots__evidence_registry.py.txt (registry-named) declared allowed+shared"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B_20261215",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "66d93aadcc1e0975ca2c3324d6fe6eb8ae90ce48",
+            "owner_note": "Macro B first closure REVIEW_READY at 66d93aad: ratchet PASS, capacity source_matches True, impact 487 files: 0 introduced vs main baseline (1 order-dependent flake passes alone), E4/successor tamper tests pass"
           }
         ]
       }
