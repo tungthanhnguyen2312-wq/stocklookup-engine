@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 614,
+    "revision": 616,
     "history": [
       {
         "operation": "INIT",
@@ -16726,6 +16726,28 @@
         "agent": "Antigravity",
         "observed_head": "7a9949cb3c49efdad4e3dcfa9afe928c2f0f25d3",
         "revision": 614
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V11_20261215",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "21fc9d37a803b2b8a14da819af4feb02e287806e",
+        "owner_note": "Reopen V11 to preserve frozen E4/tactical chains.",
+        "agent": "Antigravity",
+        "observed_head": "dfa5dcc8882030fe0ea2225667cf7f3105c45352",
+        "revision": 615
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V11_20261215",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "22aec7fec0b933154fca97b448d2416b73085df8",
+        "owner_note": "V11 updated checkpoint 22aec7fe validated locally (488 tests passing).",
+        "agent": "Antigravity",
+        "observed_head": "dfa5dcc8882030fe0ea2225667cf7f3105c45352",
+        "revision": 616
       }
     ],
     "lanes": [
@@ -32542,7 +32564,7 @@
           "docs/ACTIVE_STATE.md"
         ],
         "state": "REVIEW_READY",
-        "checkpoint": "21fc9d37a803b2b8a14da819af4feb02e287806e",
+        "checkpoint": "22aec7fec0b933154fca97b448d2416b73085df8",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -32565,6 +32587,22 @@
             "to": "REVIEW_READY",
             "checkpoint": "21fc9d37a803b2b8a14da819af4feb02e287806e",
             "owner_note": "V11 consolidation checkpoint 21fc9d37 validated locally (550 + 10 tests passing)."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V11_20261215",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "21fc9d37a803b2b8a14da819af4feb02e287806e",
+            "owner_note": "Reopen V11 to preserve frozen E4/tactical chains."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V11_20261215",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "22aec7fec0b933154fca97b448d2416b73085df8",
+            "owner_note": "V11 updated checkpoint 22aec7fe validated locally (488 tests passing)."
           }
         ]
       }
