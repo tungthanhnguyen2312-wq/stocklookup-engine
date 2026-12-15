@@ -42,6 +42,7 @@ STANDARD_SUCCESSORS = (
     "research_suite_valuation_integration_corrective",
     "wave_20261215_consolidation_research_corrective",
     "major_consolidation_20261215_corrective",
+    "major_consolidation_v11_20261215_corrective",
 )
 
 

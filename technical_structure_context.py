@@ -142,9 +142,8 @@ def content_identity(value: Mapping[str, Any]) -> dict[str, str]:
 
 
 def _verify_descriptive_identity(source: Mapping[str, Any]) -> None:
-    import market_wide_current_descriptive_research as descriptive_module
-    identity = descriptive_module.content_identity(source)
-    if source.get("artifact_sha256") != identity["artifact_sha256"]:
+    payload = {key: item for key, item in source.items() if key not in {"artifact_sha256", "artifact_identity"}}
+    if source.get("artifact_sha256") != _hash(payload):
         raise TechnicalStructureContextError("DESCRIPTIVE_SOURCE_IDENTITY_MISMATCH")
 
 
