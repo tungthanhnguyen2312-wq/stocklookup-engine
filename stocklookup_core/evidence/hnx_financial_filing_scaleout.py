@@ -14,7 +14,7 @@ from stocklookup_core.acquisition.vietstock_policy import guarded_urlopen as url
 
 import stocklookup_core.evidence.hnx_disclosure_feed_parser as feed_parser
 import stocklookup_core.evidence.official_document_store as store
-from stocklookup_core.evidence.official_source_registry import ADMITTED, admit, load_registry
+from official_source_registry import ADMITTED, admit, load_registry
 
 CONTRACT_VERSION = "hnx_official_financial_filing_scaleout/v1"
 SOURCE_ID = "hnx"

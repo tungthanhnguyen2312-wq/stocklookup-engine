@@ -130,8 +130,8 @@ def test_b_off_exact_pre_b_valuation_materializer_and_ai_bytes(monkeypatch):
     def module(name, content, file):
         result = types.ModuleType(name)
         result.__file__ = str(root / file)
-        exec(compile(content, file, "exec"), result.__dict__)
-        return result
+        from _historical_names import execute_source  # retired root names resolve only here
+        return execute_source(content, file, result)
     archives = root / "tests/fixtures/dual_reader_ttm_valuation_b_v1_sources"
     prior_valuation = module("b_prior_valuation", (archives / "stocklookup_core__valuation__current_research_valuation_context.py.txt").read_bytes(), "stocklookup_core/valuation/current_research_valuation_context.py")
     prior_delivery = module("b_prior_delivery", (archives / "ai_research_session_delivery.py.txt").read_bytes(), "ai_research_session_delivery.py")

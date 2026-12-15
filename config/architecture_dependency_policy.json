@@ -332,6 +332,13 @@
       "from"
     ],
     [
+      "stocklookup_core.financial.official_financial_pdf_page_evidence",
+      "official_source_registry",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
       "stocklookup_core.financial.official_legacy_precedence",
       "financial_evidence_currency_contract",
       "module_load",

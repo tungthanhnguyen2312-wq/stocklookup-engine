@@ -274,7 +274,7 @@ def build_artifact(*, document: Mapping[str, Any], path: Path) -> dict[str, Any]
     if current:
         from financial_evidence_currency_refresh import _metadata_from_pages, _qualify_extracted_fact
         from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_native_document_assurance
-        from stocklookup_core.evidence.official_source_registry import load_registry
+        from official_source_registry import load_registry
         records = []
         for folder in (path.parent,path.parent.parent):
             manifest = folder/'official_document_acquisition_manifest.json'

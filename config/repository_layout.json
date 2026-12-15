@@ -79,6 +79,7 @@
     "observability_events.py",
     "official_corporate_event_incremental_acquisition.py",
     "official_financial_filing_evidence.py",
+    "official_source_registry.py",
     "operational_fundamental_context_integration.py",
     "owner_daily_progress.py",
     "p3f13_official_financial_evidence_scaleout.py",
@@ -944,7 +945,6 @@
     "retired_historical_interfaces": {
       "dashboard_session_companions.py": "stocklookup_core/decision/dashboard_session_companions.py",
       "macro_market_regime_decision_context.py": "stocklookup_core/decision/macro_market_regime_decision_context.py",
-      "official_source_registry.py": "stocklookup_core/evidence/official_source_registry.py",
       "owner_research_focus.py": "stocklookup_core/research/owner_research_focus.py",
       "price_basis_feature_fitness.py": "stocklookup_core/evidence/price_basis_feature_fitness.py",
       "price_structure_breakout_context.py": "stocklookup_core/tactical/price_structure_breakout_context.py",
@@ -993,7 +993,6 @@
       "official_financial_structural_table.py": "046600a0fd7ff79aacc1f5686414883da5e2376d9a2035a717736138be952e3c",
       "official_legacy_precedence.py": "bf50a8197d3acdfa84d40494a1e5df9801107c1b7473c360ba1ae442e586ed6e",
       "official_liquidity_market_wide.py": "aa3319a0da66bad04acaed32d0c850ebfe8775d341589362bd7f473447517d2a",
-      "official_source_registry.py": "b253783be431eca39060fefd0c5c1432a6ab92d1811b878067c8109e41e6d6b4",
       "owner_research_focus.py": "f2e213808b259b93028d9268718ec8107649b8d628f88cfaf9a1daef09b451cb",
       "price_basis_feature_fitness.py": "827b317546509ca3d086cdd4c23de449a3ec124947b08e3cebed57676b4ce779",
       "price_structure_breakout_context.py": "8abe47134077cfdfc03bdea192374bc2a34092d64912bd9c67525e73e3155388",
@@ -1004,6 +1003,9 @@
       "technical_relationship_view.py": "51da5a2e21abc5010cd4145a087d1aec71144fe593ce926fe6dda5dba70ed778",
       "volume_and_flow_context.py": "b56cef329d04ba8bd4c49edaf93a89fd9c823a43ac5c717240c649dde5278070",
       "volume_and_flow_context_v2.py": "bc226c3c7a90d45dc5d7ebdb526185feab197e957d9ce018c4d15ae0f5034c04"
+    },
+    "retained_historical_interfaces": {
+      "official_source_registry.py": "stocklookup_core/evidence/official_source_registry.py: V6 sealed importers (tests/test_source_admission_owner_v6.py SEALED_IMPORTS) import this name by exact text"
     }
   }
 }

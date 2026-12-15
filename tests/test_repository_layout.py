@@ -71,7 +71,10 @@ def test_e1_official_exchange_evidence_has_no_root_path_or_shim():
         assert name + ".py" not in LAYOUT["grandfathered_root_python"]
         assert name + ".py" not in LAYOUT["compatibility_entrypoints"]
         assert importlib.util.find_spec(name) is None, name
-    carried = {row[0].rsplit(".", 1)[1] for row in policy["relocated_debt_edges"]}
+    macro_b_targets = {Path(p).stem for p in LAYOUT.get("root_consolidation_macro_b", {}).get("relocations", {}).values()}
+    # A sealed edge renamed only because its *target* moved in Macro B is carried debt of that relocation.
+    carried = {row[0].rsplit(".", 1)[1] for row in policy["relocated_debt_edges"]
+               if row[1].rsplit(".", 1)[-1] not in macro_b_targets}
     v13_relocated = {Path(p).stem for p in LAYOUT.get("root_consolidation_v13", {}).get("relocations", {}).values()}
     macro_b_relocated = {Path(p).stem for p in LAYOUT.get("root_consolidation_macro_b", {}).get("relocations", {}).values()}
     assert carried <= set(E1_OFFICIAL_EXCHANGE_EVIDENCE) | v13_relocated | macro_b_relocated
@@ -699,16 +702,18 @@ from tools.replay.market_data_recovery import recovery_replay, session_registry_
 from tools.replay.official_financial_evidence import owner_focus_core_financial_panel_coverage
 assert recovery_replay.ROOT == owner_focus_core_financial_panel_coverage.ROOT == root
 assert recovery_replay.RecoveryWriter.__module__ == recovery_replay.__name__
-import dashboard_session_companions as dashboard
 from stocklookup_core.decision import dashboard_session_companions as companions
 from stocklookup_core.acquisition import feedback_publication_lock as locks
 import feedback_publication_lock as historical
-for interface, owner in ((dashboard, companions), (historical, locks)):
+# dashboard_session_companions was retired by Macro B: no root module, owner-named classes.
+import importlib.util
+assert importlib.util.find_spec("dashboard_session_companions") is None
+for interface, owner in ((historical, locks),):
     for name, obj in vars(interface).items():
         if not name.startswith("__"):
             assert obj is getattr(owner, name), name
 for cls in (companions.SessionCompanionPlan, companions.DashboardSessionCompanionError):
-    assert cls.__module__ == dashboard.__name__
+    assert cls.__module__ == companions.__name__
     assert getattr(importlib.import_module(cls.__module__), cls.__name__) is cls
 assert historical._held is locks._held
 assert historical.publication_lock is locks.publication_lock
@@ -742,7 +747,7 @@ def test_v8_owners_and_required_historical_interfaces():
             assert RETIRED[old] == row["owner"] and not (ROOT / old).exists(), old
             owner = row["owner"][:-3].replace("/", ".")
             for path in row["required_by"]:
-                nodes = list(ast.walk(ast.parse((ROOT / path).read_bytes())))
+                nodes = list(ast.walk(ast.parse((ROOT / LAYOUT["relocations"].get(path, path)).read_bytes())))
                 assert any(isinstance(n, ast.ImportFrom) and n.module == owner for n in nodes), path
                 assert not any(isinstance(n, ast.ImportFrom) and n.module == old[:-3] for n in nodes), path
             continue
@@ -753,7 +758,8 @@ def test_v8_owners_and_required_historical_interfaces():
         exports = {a.name for a in statement.names if not a.asname}
         assert "*" not in exports and row["required_by"]
         for path in row["required_by"]:
-            nodes = list(ast.walk(ast.parse((ROOT / path).read_bytes())))
+            # A required importer may itself move into its package; its import must not change.
+            nodes = list(ast.walk(ast.parse((ROOT / LAYOUT["relocations"].get(path, path)).read_bytes())))
             names = {a.name for n in nodes if isinstance(n, ast.ImportFrom) and n.module == old[:-3]
                      for a in n.names}
             assert names or any(a.name == old[:-3] for n in nodes if isinstance(n, ast.Import)

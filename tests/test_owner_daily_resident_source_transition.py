@@ -139,8 +139,8 @@ def test_exact_merged_archives_and_feedback_dependencies():
         assert _tplus_real_corpus_prior_bytes(ROOT, relative, current) == deployed
     for relative in ("retained_evidence_catalog.py", "stocklookup_core/evidence/storage_portability.py"):
         deployed = subprocess.check_output(["git", "show", BASE + ":" + relative], cwd=ROOT).replace(b"\r\n", b"\n")
-        from _capacity_receipt_chain import peel_standard_source
-        assert peel_standard_source(ROOT, relative, (ROOT / relative).read_bytes().replace(b"\r\n", b"\n")) == deployed
+        from _capacity_receipt_chain import pinned_bytes, peel_standard_source
+        assert peel_standard_source(ROOT, relative, pinned_bytes(ROOT / relative).replace(b"\r\n", b"\n")) == deployed
     assert legacy_source_identity(ROOT, version="v1")["code_digest"] == "fa79baadcca197493b9ca70067fbd153f5e8bb7f50dfb6dbc6da53f253483d46"
     successor = json.loads((ROOT / "tests/fixtures/owner_daily_brief_inputs_source_transition_v1.json").read_bytes())
     assert successor["previous_e4_v2_digest"] == spec["active_e4_v2_digest"]

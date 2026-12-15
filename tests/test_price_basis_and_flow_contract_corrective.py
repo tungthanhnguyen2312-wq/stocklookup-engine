@@ -204,7 +204,11 @@ def test_baseline_golden_structure_states_levels_and_lineage_are_unchanged():
     root = Path(__file__).resolve().parents[1]
     archive = root / "tests/fixtures/financial_research_v1_sources/technical_structure_context.py.txt"
     assert archive.read_bytes().replace(b"\r\n", b"\n") == historical_bytes(root, "technical_structure_context.py")
-    historical = runpy.run_path(str(archive))
+    # Exact sealed bytes; retired root names it imports resolve only inside this execution.
+    import types
+    from _historical_names import execute_source
+    module = types.ModuleType("<run_path>"); module.__file__ = str(archive)
+    historical = vars(execute_source(archive.read_bytes(), str(archive), module))
     path = Path(__file__).parent / "fixtures" / "price_basis_corrective_synthetic_golden.json"
     before = hashlib.sha256(path.read_bytes()).hexdigest()
     fixture = json.loads(path.read_text(encoding="utf-8"))

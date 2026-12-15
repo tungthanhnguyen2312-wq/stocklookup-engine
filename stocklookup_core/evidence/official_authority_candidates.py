@@ -162,7 +162,7 @@ def assert_not_acquirable(registry: Mapping[str, Any] | None = None) -> dict[str
     Issues no request. If a future edit adds a trading-statistics document type to an
     approved source, this raises -- which is the point.
     """
-    import stocklookup_core.evidence.official_source_registry as sources  # local import: keeps this module I/O-free
+    import official_source_registry as sources  # local import: keeps this module I/O-free
 
     loaded = registry if registry is not None else sources.load_registry()
     index = sources.source_index(loaded)
