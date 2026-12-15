@@ -145,6 +145,13 @@ def test_frozen_source_and_relocation_contracts_remain_exact():
         fixture = json.loads((ROOT / f"tests/fixtures/{wave}_relocations.json").read_bytes())
         assert fixture == {key: layout[wave][key] for key in ("base", "relocations")}
         groups.append(fixture["relocations"])
+    # V10 already carries both sides in the reviewed capacity transition.
+    receipt = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())
+    change = receipt["major_consolidation_20261215_corrective"]
+    retired = set(change["removed_source_sha256_lf"])
+    pairs = {Path(path).name: path for path in change["added_source_paths"] if Path(path).name in retired}
+    assert pairs.keys() == retired and pairs == layout["root_consolidation_v10"]["relocations"]
+    groups.append(pairs)
     assert sum(map(len, groups)) == len(set().union(*groups))  # pairwise disjoint accepted maps
     assert layout["relocations"] == {k: v for group in groups for k, v in group.items()}
 

@@ -186,16 +186,20 @@ def test_financial_cycle_cuts_and_restoration_are_real_daily_component_unchanged
     from tools import check_architecture as guard
     from tests.architecture_checkpoint_fixture import checkpoint_graph
     old=checkpoint_graph(ROOT,BASE,guard)
-    graph=guard.scan(ROOT)
+    from _repository_graph import repository_graph
+    graph=repository_graph()
     old_groups=guard.cyclic_components(old['edges'],eager=False)[1]
     groups=guard.cyclic_components(graph['edges'],eager=False)[1]
     financial=next(s for s in old_groups if 'official_financial_ocr_table_evidence' in s)
     assert len(financial)==10
     assert max(len(s) for s in groups if set(s)&set(financial))<=4
-    assert sum(map(len,groups))<=41
+    assert sum(map(len,groups))<=33
     daily=next(s for s in old_groups if 'canonical_daily_operation' in s)
     assert daily in groups and len(daily)==10
-    assert guard.cyclic_components(old['edges'],eager=True)[1]==guard.cyclic_components(graph['edges'],eager=True)[1]
+    assert guard.cyclic_components(old["edges"], eager=True)[1] == [[
+        "canonical_current_product_projections", "current_foreign_flow_enrichment_operation",
+        "current_foreign_flow_retention"]]
+    assert not guard.cyclic_components(graph["edges"], eager=True)[1]
     cuts=[('official_financial_filing_evidence','official_financial_ocr_table_evidence'),
         ('official_financial_filing_evidence','reviewed_interim_canonical_ingress'),
         ('reviewed_interim_canonical_ingress','official_financial_ocr_table_evidence'),
@@ -211,7 +215,10 @@ def test_financial_cycle_cuts_and_restoration_are_real_daily_component_unchanged
     assert not any(tuple(e[:2]) in cuts for e in edges)
     restored=edges+[e for e in old['edges'] if tuple(e[:2]) in cuts]
     restored_groups=guard.cyclic_components(restored,eager=False)[1]
-    assert financial in restored_groups and sum(map(len,restored_groups))==47
+    # Restoring the six E6 edges adds exactly six members. The separate flow,
+    # scoring and tactical cycle cuts (3 + 3 + 2 members) remain in effect.
+    assert financial in restored_groups
+    assert sum(map(len, restored_groups)) == sum(map(len, groups)) + 6 == 39
 
 
 def test_frozen_sources_e5_foundations_and_financial_authority_pins_are_unchanged():
