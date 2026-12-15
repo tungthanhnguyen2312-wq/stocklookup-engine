@@ -151,7 +151,8 @@ def test_v4_pilot_module_clis_preserve_baseline_result_identity(module, flag, ex
 
 
 RETIRED = LAYOUT["root_consolidation_macro_a"]["retired_historical_interfaces"]
-HISTORICAL_HARNESSES = ("tests/test_e4_infrastructure.py", "tests/test_e5_runtime_seams.py", "tests/test_e6_financial_boundary.py")
+HISTORICAL_HARNESSES = ("tests/test_e4_infrastructure.py", "tests/test_e5_runtime_seams.py", "tests/test_e6_financial_boundary.py",
+                        "tests/test_producer_financial_computation.py")
 
 
 def test_root_names_imported_by_executed_historical_sources_are_not_relocated():
