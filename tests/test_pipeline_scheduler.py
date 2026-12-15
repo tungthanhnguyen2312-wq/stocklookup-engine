@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import pipeline_scheduler as scheduler
+from tools.replay.legacy_entrypoints import pipeline_scheduler as scheduler
 
 class PipelineSchedulerTests(unittest.TestCase):
     def test_single_instance_lock_acquires_and_releases(self):

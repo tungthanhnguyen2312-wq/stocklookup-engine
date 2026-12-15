@@ -50,12 +50,11 @@ class ExchangePublishContractTests(unittest.TestCase):
     def test_publish_entrypoints_never_stage_everything(self):
         publisher = (ROOT / "publish_dashboard.py").read_text(encoding="utf-8")
         safe_bat = (ROOT / "sync_and_publish.bat").read_text(encoding="utf-8")
-        old_bat = (ROOT / "sync_and_push.bat").read_text(encoding="utf-8")
+        self.assertFalse((ROOT / "sync_and_push.bat").exists())
         self.assertIn('git("add", "--", *whitelist)', publisher)
         self.assertNotIn("git add .", publisher.lower())
         self.assertNotIn("git add -a", publisher.lower())
         self.assertNotIn("git add", safe_bat.lower())
-        self.assertIn("sync_and_publish.bat", old_bat)
 
     def test_build_manifest_public_schema_has_no_absolute_paths(self):
         manifest = json.loads(require_runtime_path("data", "build_info.json").read_text(encoding="utf-8"))

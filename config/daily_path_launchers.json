@@ -39,8 +39,8 @@
         "vn_indicators.py"
       ]
     },
-    "run.py": {
-      "ast_sha256": "db75e14b452cda079855263aaf00b4f49c3a449c1eb9af3aceb3e389b97703b7",
+    "tools/replay/legacy_entrypoints/run.py": {
+      "ast_sha256": "ee257c90fbd096f3af946fa91819f5db269af274224b707d989ea06db6c42cfa",
       "reason": "TASKS dictionary selection to subprocess.run; exact source covers selected script and argv.",
       "targets": [
         "ai_analyzer.py",
@@ -69,7 +69,7 @@
       ]
     },
     "tools/operate_stocklookup.py": {
-      "ast_sha256": "4f7f8fe242ae170f8edc347f82ced5ef6a5c5c7a9f066d49e891429e6e97c35d",
+      "ast_sha256": "653bf7da36c15ba5abd9988515ca40e60a6344ebc228ef271781fa4c88557822",
       "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof.",
       "targets": [
         "candle_scan.py",
@@ -179,7 +179,7 @@
       "stock_analyzer.py",
       "vn_indicators.py"
     ],
-    "run.py": [
+    "tools/replay/legacy_entrypoints/run.py": [
       "ai_analyzer.py",
       "bctc_processor.py",
       "candle_scan.py",
@@ -227,20 +227,20 @@
   "targets": [
     {
       "callers": [
-        "run.py"
+        "tools/replay/legacy_entrypoints/run.py"
       ],
       "path": "ai_analyzer.py"
     },
     {
       "callers": [
-        "run.py"
+        "tools/replay/legacy_entrypoints/run.py"
       ],
       "path": "bctc_processor.py"
     },
     {
       "callers": [
         "daily_analysis_pipeline.py",
-        "run.py",
+        "tools/replay/legacy_entrypoints/run.py",
         "tools/operate_stocklookup.py"
       ],
       "path": "candle_scan.py"
@@ -283,7 +283,7 @@
       "callers": [
         "canonical_daily_operation.py",
         "daily_analysis_pipeline.py",
-        "run.py"
+        "tools/replay/legacy_entrypoints/run.py"
       ],
       "path": "macro_sync.py"
     },
@@ -302,14 +302,14 @@
     {
       "callers": [
         "daily_analysis_pipeline.py",
-        "run.py"
+        "tools/replay/legacy_entrypoints/run.py"
       ],
       "path": "news_sync.py"
     },
     {
       "callers": [
         "daily_analysis_pipeline.py",
-        "run.py",
+        "tools/replay/legacy_entrypoints/run.py",
         "tools/release_orchestrator.py"
       ],
       "path": "publish_dashboard.py"
@@ -323,7 +323,7 @@
     {
       "callers": [
         "daily_analysis_pipeline.py",
-        "run.py",
+        "tools/replay/legacy_entrypoints/run.py",
         "tools/operate_stocklookup.py"
       ],
       "path": "stock_analyzer.py"
@@ -427,7 +427,7 @@
     {
       "callers": [
         "daily_analysis_pipeline.py",
-        "run.py"
+        "tools/replay/legacy_entrypoints/run.py"
       ],
       "path": "vn_indicators.py"
     }

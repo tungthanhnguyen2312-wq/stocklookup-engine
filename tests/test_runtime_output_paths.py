@@ -11,7 +11,7 @@ import candle_scan
 import macro_sync
 import news_sync
 import ai_analyzer
-import watchlist_eval
+from tools.replay.legacy_entrypoints import watchlist_eval
 from tools.replay.legacy_provider_sync import shareholders_sync
 from runtime_paths import RUNTIME_ROOT_ENV
 

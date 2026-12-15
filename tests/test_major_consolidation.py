@@ -73,3 +73,15 @@ def test_v11_shared_valuation_helper():
     from stocklookup_core.valuation import financial_institution_valuation as fi
     from stocklookup_core.valuation import long_term_earnings_productivity as lt
     assert fi._num is lt._num
+
+
+def test_v12_retired_entrypoints():
+    layout = json.loads((ROOT / "config/repository_layout.json").read_bytes())
+    wave = layout["root_consolidation_v12"]
+    assert len(wave["relocations"]) == 3
+    for old, new in wave["relocations"].items():
+        assert not (ROOT / old).exists() and old not in layout["grandfathered_root_python"]
+        assert (ROOT / new).is_file() and ((ROOT / new).parent / "__init__.py").is_file()
+    for removed in ("official_document_acquisition.py", "build_frontend.bat", "sync_and_push.bat"):
+        assert not (ROOT / removed).exists() and removed not in layout["grandfathered_root_python"]
+    assert "official_document_acquisition.py" not in layout["compatibility_entrypoints"]
