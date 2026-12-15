@@ -505,11 +505,11 @@ def test_missing_official_does_not_change_legacy_pb():
 def test_no_vnstock_vnai_in_refresh_modules():
     for module in (
         "financial_evidence_currency_refresh",
-        "official_legacy_precedence",
-        "official_financial_period_identity",
+        "stocklookup_core.financial.official_legacy_precedence",
+        "stocklookup_core.evidence.official_financial_period_identity",
         "financial_evidence_currency_contract",
     ):
-        source = inspect.getsource(__import__(module))
+        source = inspect.getsource(__import__("importlib").import_module(module))
         assert "import vnstock" not in source
         assert "import vnai" not in source
 

@@ -186,9 +186,10 @@ from datetime import datetime
 if FIRST == 'legacy':
  import field_temporal_contract as old
  import corporate_currency_rollforward as roll
- import official_financial_ocr_table_evidence as ocr
+ import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from stocklookup_core.evidence import field_identity as new, corporate_event_temporality as time, financial_document_text as text
-import field_temporal_contract as old, corporate_currency_rollforward as roll, official_financial_ocr_table_evidence as ocr
+import field_temporal_contract as old, corporate_currency_rollforward as roll
+import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from freshness_history import RULES
 assert old.stable_id is new.stable_id and old.canonical_json is new.canonical_json
 assert roll.context_known_by is time.context_known_by and ocr._normalize is text._normalize

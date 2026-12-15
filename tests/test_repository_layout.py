@@ -73,7 +73,8 @@ def test_e1_official_exchange_evidence_has_no_root_path_or_shim():
         assert importlib.util.find_spec(name) is None, name
     carried = {row[0].rsplit(".", 1)[1] for row in policy["relocated_debt_edges"]}
     v13_relocated = {Path(p).stem for p in LAYOUT.get("root_consolidation_v13", {}).get("relocations", {}).values()}
-    assert carried <= set(E1_OFFICIAL_EXCHANGE_EVIDENCE) | v13_relocated
+    macro_b_relocated = {Path(p).stem for p in LAYOUT.get("root_consolidation_macro_b", {}).get("relocations", {}).values()}
+    assert carried <= set(E1_OFFICIAL_EXCHANGE_EVIDENCE) | v13_relocated | macro_b_relocated
 
 
 BULK = json.loads((ROOT / "tests/fixtures/bulk_root_package_consolidation_relocations.json").read_text(encoding="utf-8"))
@@ -671,6 +672,9 @@ def test_v7_owners_and_frozen_importers():
         assert old not in LAYOUT["compatibility_entrypoints"]
         assert not (ROOT / old).exists() and importlib.util.find_spec(old[:-3]) is None
     for old, row in V7["interfaces"].items():
+        if old in RETIRED:
+            assert RETIRED[old] == row["owner"] and not (ROOT / old).exists(), old
+            continue
         assert old in LAYOUT["grandfathered_root_python"]
         assert old not in LAYOUT["relocations"] and old not in LAYOUT["compatibility_entrypoints"]
         statement, = ast.parse((ROOT / old).read_bytes()).body

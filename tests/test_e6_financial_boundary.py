@@ -155,9 +155,10 @@ def test_import_order_and_legacy_class_lookup(order):
     script='''import sys
 if ORDER=='legacy':
  import official_financial_filing_evidence as old
- import official_financial_ocr_table_evidence as ocr
+ import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from stocklookup_core.evidence import financial_metadata_envelope as new,financial_row_identity as rows
-import official_financial_filing_evidence as old,official_financial_ocr_table_evidence as ocr
+import official_financial_filing_evidence as old
+import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 assert old.EvidenceSpan is new.EvidenceSpan and old.qualify_document_metadata is new.qualify_document_metadata
 assert ocr.ROW_LABEL_CONTRACT is rows.ROW_LABEL_CONTRACT and ocr._identity_fold is rows._identity_fold
 import pickle
@@ -212,6 +213,8 @@ def test_financial_cycle_cuts_and_restoration_are_real_daily_component_unchanged
     # The live graph above still includes every real interface edge.
     wave = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_v8"]
     historical = {path[:-3].replace("/", "."): name for name, path in wave["consolidations"].items()}
+    macro_b = json.loads((ROOT / "config/repository_layout.json").read_bytes()).get("root_consolidation_macro_b", {})
+    historical.update({path[:-3].replace("/", "."): name[:-3] for name, path in macro_b.get("relocations", {}).items()})
     edges = [(historical.get(left, left), historical.get(right, right), *rest)
              for left, right, *rest in graph["edges"] if historical.get(right) != left]
     assert not any(tuple(e[:2]) in cuts for e in edges)

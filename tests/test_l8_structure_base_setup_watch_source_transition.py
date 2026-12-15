@@ -122,7 +122,12 @@ def test_l8_exact_e4_transition_rejects_tampering(tmp_path, tamper):
     path = tmp_path / transition.L8_STRUCTURE_SETUP_MANIFEST
     spec = json.loads(path.read_bytes())
     lean = transition._lean_daily_spec(tmp_path)
-    assert transition.active_thesis_evidence_identity(tmp_path)["active_e4_v2_digest"] == lean["active_e4_v2_digest"]
+    from tools import qualify_e4_infrastructure as e4
+    # Untampered sandbox: the chain verifies, the live identity is reported, and the
+    # successor-peeled digest is exactly the recorded chain head.
+    assert (transition.active_thesis_evidence_identity(tmp_path)["active_e4_v2_digest"]
+            == e4.source_identity(tmp_path, version="v2")["code_digest"])
+    assert transition._e4_tail_digest(tmp_path, "v2") == lean["active_e4_v2_digest"]
     name = transition.L8_STRUCTURE_SETUP_SOURCES[0]
     row = spec["sources"][name]
     if tamper == "scope": spec["scope"] = "EXPANDED"
@@ -136,5 +141,30 @@ def test_l8_exact_e4_transition_rejects_tampering(tmp_path, tamper):
     else: (tmp_path / name).write_bytes((tmp_path / name).read_bytes() + b"# tampered\n")
     path.write_text(json.dumps(spec), encoding="utf-8")
     # The existing capacity-source peel may detect a shared archive mutation first.
+    with pytest.raises((ValueError, AssertionError)):
+        transition.active_thesis_evidence_identity(tmp_path)
+
+
+@pytest.mark.parametrize("tamper", ["successor_archive", "unrecorded_live_change", "successor_active_pin"])
+def test_e4_standard_successor_peel_rejects_tampering(tmp_path, tamper):
+    """Later standard successors may change E4 inputs only through digest-bound archives."""
+    from test_thesis_evidence_source_transition import _copy_domain
+    from tools import verify_retention_reader_transition as transition
+    _copy_domain(tmp_path)
+    receipt_path = tmp_path / "config/owner_daily_capacity_qualification.json"
+    receipt = json.loads(receipt_path.read_bytes())
+    name = "macro_b_domain_package_consolidation_corrective"
+    source = "stocklookup_core/decision/daily_integrated_decision_brief.py"
+    assert source in receipt[name]["prior_source_sha256_lf"]
+    transition.active_thesis_evidence_identity(tmp_path)
+    if tamper == "successor_archive":
+        archive = tmp_path / receipt[name]["source_archive"] / (source.replace("/", "__") + ".txt")
+        archive.write_bytes(archive.read_bytes() + b"# tampered\n")
+    elif tamper == "unrecorded_live_change":
+        live = tmp_path / source
+        live.write_bytes(live.read_bytes() + b"# unrecorded\n")
+    else:
+        receipt[name]["active_source_sha256_lf"][source] = "0" * 64
+        receipt_path.write_bytes((json.dumps(receipt, indent=2, ensure_ascii=False) + "\n").encode())
     with pytest.raises((ValueError, AssertionError)):
         transition.active_thesis_evidence_identity(tmp_path)

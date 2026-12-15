@@ -262,12 +262,12 @@ def test_financial_v2_pin_unchanged():
 
 def test_zero_active_vnstock_in_correction_modules():
     for module in (
-        "historical_net_income_semantic_correction",
+        "stocklookup_core.financial.historical_net_income_semantic_correction",
         "canonical_fact_store",
         "p3f13_official_financial_evidence_scaleout",
         "semantic_evidence_bridge",
     ):
-        source = inspect.getsource(__import__(module))
+        source = inspect.getsource(__import__("importlib").import_module(module))
         assert "import vnstock" not in source
         assert "import vnai" not in source
 
