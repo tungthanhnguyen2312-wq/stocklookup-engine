@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 646,
+    "revision": 647,
     "history": [
       {
         "operation": "INIT",
@@ -17058,6 +17058,17 @@
         "agent": "Claude",
         "observed_head": "613321257f4c04a99e766c7ab1be036149377f67",
         "revision": 646
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_AB_20261215",
+        "from": "REVIEW_READY",
+        "to": "ACTIVE",
+        "checkpoint": "48d3fa7abaa3c0bad4cd331272e3d0213f2c7733",
+        "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: reopen REVIEW_READY -> ACTIVE solely to amend scope for the exact-head CI fix 5e72ce20 (tests/test_producer_financial_computation.py routed through the scoped resolver); PR #360 already merged 302b7ac1.",
+        "agent": "Claude",
+        "observed_head": "45aceafdd6dbbcefc37175dbb25c5acdf4540de3",
+        "revision": 647
       }
     ],
     "lanes": [
@@ -33694,7 +33705,7 @@
           "tools/operate_stocklookup.py",
           "tools/release_orchestrator.py"
         ],
-        "state": "REVIEW_READY",
+        "state": "ACTIVE",
         "checkpoint": "48d3fa7abaa3c0bad4cd331272e3d0213f2c7733",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -33718,6 +33729,14 @@
             "to": "REVIEW_READY",
             "checkpoint": "48d3fa7abaa3c0bad4cd331272e3d0213f2c7733",
             "owner_note": "Macro A checkpoint 48d3fa7a: scoped historical-name resolution + 6 interfaces retired (169 -> 163); local controlling 681 pass, impact selection 0 introduced; PR #360."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_AB_20261215",
+            "from": "REVIEW_READY",
+            "to": "ACTIVE",
+            "checkpoint": "48d3fa7abaa3c0bad4cd331272e3d0213f2c7733",
+            "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: reopen REVIEW_READY -> ACTIVE solely to amend scope for the exact-head CI fix 5e72ce20 (tests/test_producer_financial_computation.py routed through the scoped resolver); PR #360 already merged 302b7ac1."
           }
         ]
       }
