@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from stocklookup_core.evidence.field_identity import stable_id
-from financial_statement_template_recognizer import _normalize_text
+from stocklookup_core.financial.financial_statement_template_recognizer import _normalize_text
 from stocklookup_core.financial.fundamental_research_readiness import build_fundamental_research_artifact
 from stocklookup_core.financial.multi_period_financial_panel import (
     build_multi_period_financial_panel,

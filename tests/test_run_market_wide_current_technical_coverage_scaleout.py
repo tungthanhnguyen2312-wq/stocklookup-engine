@@ -11,11 +11,11 @@ from datetime import datetime, timezone
 import pytest
 
 from stocklookup_core.evidence.field_temporal_contract import stable_id
-from market_wide_current_descriptive_research import (
+from stocklookup_core.research.market_wide_current_descriptive_research import (
     MarketWideCurrentDescriptiveResearchError,
     build_artifact,
 )
-from market_wide_current_liquidity_research import content_identity as liquidity_content_identity
+from stocklookup_core.research.market_wide_current_liquidity_research import content_identity as liquidity_content_identity
 from market_wide_current_technical_coverage_scaleout import content_identity
 from tools import run_market_wide_current_technical_coverage_scaleout as runner
 

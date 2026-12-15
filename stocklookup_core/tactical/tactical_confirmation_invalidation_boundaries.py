@@ -66,7 +66,7 @@ def _context(*, tactical_record: Mapping[str, Any], descriptive_record: Mapping[
     technical = descriptive_record.get("technical_features") or {}
     values = technical.get("values") or {}
     # This consumer cannot authenticate factor chains; retained claims stay unverified.
-    from mva_daily_research_bundle import price_basis_qualification_from_window
+    from stocklookup_core.research.mva_daily_research_bundle import price_basis_qualification_from_window
     qualification = {**price_basis_qualification_from_window([]), **(technical.get("price_basis_qualification") or {}),
                      "price_basis_verified": False, "comparability": "NOT_ESTABLISHED", "historical_pit_eligible": False,
                      "raw_as_traded_authority": "NOT_PROMOTED", "price_unit": "UNVERIFIED_RESEARCH_PRICE"}
@@ -214,7 +214,7 @@ def build_artifact(*, tactical: Mapping[str, Any], current_descriptive: Mapping[
     anchors -- exactly action_instrumentation.py's original technical_risk_boundary anchors -- rather
     than being blocked."""
     _verify(tactical, 'stocklookup_core.tactical.watchlist_tactical_entry_classifier', "TACTICAL")
-    _verify(current_descriptive, "market_wide_current_descriptive_research", "DESCRIPTIVE")
+    _verify(current_descriptive, "stocklookup_core.research.market_wide_current_descriptive_research", "DESCRIPTIVE")
     if technical_structure is not None:
         _verify(technical_structure, 'technical_structure_context', "TECHNICAL_STRUCTURE")
         if technical_structure.get("session") != current_descriptive.get("session"):

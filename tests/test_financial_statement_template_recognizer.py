@@ -20,7 +20,7 @@ from stocklookup_core.evidence.annual_financial_ocr_materialization import (
     verified_debt_extraction,
     verified_extraction,
 )
-from financial_statement_template_recognizer import (
+from stocklookup_core.financial.financial_statement_template_recognizer import (
     CANONICAL_NET_INCOME_SEMANTIC,
     CONTRACT_VERSION,
     GENERIC_DEBT_COMPONENTS,
@@ -226,7 +226,7 @@ class ZeroTickerBranchGovernanceTests(unittest.TestCase):
     """Governance tests ensuring zero ticker-specific logic in production recognition modules."""
 
     def test_production_recognizer_has_zero_ticker_branches(self):
-        code_path = REPO_ROOT / "financial_statement_template_recognizer.py"
+        code_path = REPO_ROOT / "stocklookup_core/financial/financial_statement_template_recognizer.py"
         tree = ast.parse(code_path.read_text(encoding="utf-8"))
 
         forbidden_tickers = {"GAS", "VRE", "MWG", "VIC", "VNM", "HPG", "VCB", "SSI"}

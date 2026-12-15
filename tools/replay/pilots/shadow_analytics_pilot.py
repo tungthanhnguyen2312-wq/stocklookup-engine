@@ -19,7 +19,7 @@ from typing import Any, Iterable
 
 
 from tools.replay.pilots.evidence_registry import EvidenceRegistry
-from financial_observations import canonical_records, store_path
+from stocklookup_core.financial.financial_observations import canonical_records, store_path
 from semantic_evidence_bridge import enrich_canonical_records, reconcile_metric_identities
 from semantic_evidence_bridge import load_verified_share_basis
 

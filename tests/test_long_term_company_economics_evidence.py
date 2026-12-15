@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from tests.financial_source_fixture import bind_fixture_source, synthetic_retained_source_io
 
-import long_term_company_economics_evidence as economics
+import stocklookup_core.portfolio.long_term_company_economics_evidence as economics
 from stocklookup_core.research.thesis_evidence_contract import make_item, verify_identity
 
 ROOT = Path(__file__).resolve().parents[1]

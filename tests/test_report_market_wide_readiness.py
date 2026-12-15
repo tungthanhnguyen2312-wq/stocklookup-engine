@@ -54,9 +54,9 @@ class SessionDateWiresRealInputsTests(unittest.TestCase):
                  "not_applicable_ticker_counts": {n: 0 for n in runner.CAPABILITIES},
                  "enterprise_value_balance_sheet_components_ready": 0}):
             mocked_evaluate.return_value = {"ticker": "AAA", "periods": []}
-            with mock.patch("canonical_financial_bundle_section._resolve_session_inputs",
+            with mock.patch("stocklookup_core.financial.canonical_financial_bundle_section._resolve_session_inputs",
                             return_value=(21800.0, {"value": 1000, "status": "qualified"})) as mocked_resolve, \
-                 mock.patch("market_wide_current_shares_resolver._Store", return_value=object()):
+                 mock.patch("stocklookup_core.financial.market_wide_current_shares_resolver._Store", return_value=object()):
                 runner.main(["--runtime-root", str(ROOT), "--session-date", "2026-08-25"])
         mocked_resolve.assert_called_once()
         self.assertEqual(mocked_resolve.call_args[0][0], "AAA")
@@ -75,9 +75,9 @@ class SessionDateWiresRealInputsTests(unittest.TestCase):
                  "not_applicable_ticker_counts": {n: 0 for n in runner.CAPABILITIES},
                  "enterprise_value_balance_sheet_components_ready": 0}):
             mocked_evaluate.return_value = {"ticker": "AAA", "periods": []}
-            with mock.patch("canonical_financial_bundle_section._resolve_session_inputs",
+            with mock.patch("stocklookup_core.financial.canonical_financial_bundle_section._resolve_session_inputs",
                             side_effect=RuntimeError("boom")), \
-                 mock.patch("market_wide_current_shares_resolver._Store", return_value=object()):
+                 mock.patch("stocklookup_core.financial.market_wide_current_shares_resolver._Store", return_value=object()):
                 exit_code = runner.main(["--runtime-root", str(ROOT), "--session-date", "2026-08-25"])
         self.assertEqual(exit_code, 0)
         _, kwargs = mocked_evaluate.call_args

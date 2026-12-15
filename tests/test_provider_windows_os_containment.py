@@ -32,7 +32,7 @@ import pytest
 import provider_build_manifest as build_manifest
 import provider_egress_gateway as gateway
 import provider_os_enforcement as os_enforcement
-import provider_windows_os_backend as backend
+import stocklookup_core.acquisition.provider_windows_os_backend as backend
 import provider_worker_containment as worker_containment
 
 ROOT = Path(__file__).resolve().parents[1]

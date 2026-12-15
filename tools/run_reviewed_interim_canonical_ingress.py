@@ -20,13 +20,13 @@ if str(ROOT) not in sys.path:
 
 from financial_evidence_currency_contract import DEFAULT_LANDING_ROOT, PUBLIC_ARTIFACT_DIR  # noqa: E402
 from financial_evidence_currency_refresh import PUBLIC_FACTS, PUBLIC_PRECEDENCE  # noqa: E402
-from official_financial_assurance_evidence import resolve_document_assurance_evidence  # noqa: E402
-from official_financial_ocr_table_evidence import (  # noqa: E402
+from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_document_assurance_evidence  # noqa: E402
+from stocklookup_core.financial.official_financial_ocr_table_evidence import (  # noqa: E402
     materialize_tsv_pages, panel_facts_from_qualified_ocr, qualify_table_facts,
     resolve_scoped_statement_scope_evidence, resolve_scoped_unit_evidence,
     resolve_ambiguous_debt_line_code_cells,
 )
-from reviewed_interim_canonical_ingress import (  # noqa: E402
+from stocklookup_core.financial.reviewed_interim_canonical_ingress import (  # noqa: E402
     CONTRACT_VERSION, MILESTONE_ID, authority_projection, overlay_rows_from_panel_facts, precedence_row,
 )
 
@@ -240,7 +240,7 @@ def _registered_layout_metadata(record, spec, front, statements, metadata, front
     claims = dict(metadata.get("metadata_claims") or {})
     if all((claims.get(name) or {}).get("value") is not None for name in ("currency", "unit_scale")):
         return proof, metadata
-    from financial_statement_unit_resolution import parse_explicit_unit_declaration
+    from stocklookup_core.evidence.financial_statement_unit_resolution import parse_explicit_unit_declaration
     unit = statement_unit_metadata_claims(proof, front_matter_pages, parse_explicit_unit_declaration)
     if unit is None:
         return proof, metadata

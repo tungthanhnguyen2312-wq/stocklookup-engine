@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import canonical_financial_qualification_policy as policy  # noqa: E402
+import stocklookup_core.financial.canonical_financial_qualification_policy as policy  # noqa: E402
 
 
 def _fact(*, status: str = "provider_reported", period: str = "2024", scope: str = "consolidated") -> dict:

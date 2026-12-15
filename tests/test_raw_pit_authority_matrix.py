@@ -1,4 +1,4 @@
-import raw_pit_authority_matrix as m
+import stocklookup_core.evidence.raw_pit_authority_matrix as m
 
 EVIDENCE = {"prospective_sessions": 24, "prospective_dnse_bars": 100, "prospective_raw_qualified_bars": 40,
             "same_session_cross_source_agreement_09_28": 10, "hose_tickers": 403, "hose_event_tests_unadjusted": 3,

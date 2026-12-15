@@ -5,9 +5,9 @@ from decimal import Decimal
 import pytest
 
 import stocklookup_core.decision.current_research_decision_input as decision_input
-import liquidity_authority_contract as c
+import stocklookup_core.valuation.liquidity_authority_contract as c
 from stocklookup_core.evidence import official_exchange_trading_statistics as official
-import official_liquidity_market_wide as w
+import stocklookup_core.valuation.official_liquidity_market_wide as w
 from stocklookup_core.evidence.governed_trading_session_calendar import calendar_from_sessions
 from stocklookup_core.evidence.market_wide_historical_matched_liquidity import EXACT_WINDOW
 
@@ -273,7 +273,11 @@ def test_every_legacy_liquidity_proxy_consumer_is_classified():
 
     root = Path(__file__).resolve().parents[1]
     pattern = re.compile("|".join(w.LEGACY_PROXY_TOKENS))
-    found = {p.name for p in root.glob("*.py") if p.name != "official_liquidity_market_wide.py" and pattern.search(p.read_text(encoding="utf-8", errors="ignore"))}
+    import json
+    # Consumers relocated by the Macro B package consolidation keep their inventory name.
+    relocated = json.loads((root / "config/repository_layout.json").read_bytes()).get("root_consolidation_macro_b", {}).get("relocations", {})
+    candidates = [*root.glob("*.py"), *(root / path for path in relocated.values())]
+    found = {p.name for p in candidates if p.name != "official_liquidity_market_wide.py" and pattern.search(p.read_text(encoding="utf-8", errors="ignore"))}
     assert found <= set(w.LEGACY_LIQUIDITY_CONSUMERS), f"unclassified legacy liquidity consumers: {sorted(found - set(w.LEGACY_LIQUIDITY_CONSUMERS))}"
     assert set(w.LEGACY_LIQUIDITY_CONSUMERS) <= found, "inventory names a module that no longer references a legacy liquidity proxy"
     for name, item in w.LEGACY_LIQUIDITY_CONSUMERS.items():

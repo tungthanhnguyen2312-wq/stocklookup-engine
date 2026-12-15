@@ -136,7 +136,7 @@ def test_receipt_cutoff_uses_latest_required_original_including_composite_anchor
             r['postedDate']='2025-01-01'
         assert old.resolve_knowledge(future)(entry)==(cutoff,reasons)
         before=(datetime.fromisoformat(cutoff.replace('Z','+00:00'))-timedelta(microseconds=1)).isoformat()
-        import price_basis_feature_fitness as fitness
+        import stocklookup_core.evidence.price_basis_feature_fitness as fitness
         event=next(e for e in artifact['factor_chain_cohort']['events'] if e['event_id']==entry['event_id'])
         context=fitness.price_series_context(ticker=entry['ticker'],provider='HOSE',source_identity='hose:tradingresult',
             session_start='2025-12-01',session_end='2026-09-04',observed_basis=fitness.POINT_IN_TIME_ADJUSTED,

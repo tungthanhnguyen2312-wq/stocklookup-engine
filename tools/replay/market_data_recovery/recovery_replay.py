@@ -1159,7 +1159,7 @@ FF_COMPLETE = "COMPLETE_TERMINAL_CURSOR"
 
 
 def _ff_query(ticker: str, target_session: str, cursor: str | None) -> dict[str, Any]:
-    from dnse_foreign_trading_raw import request_query
+    from stocklookup_core.evidence.dnse_foreign_trading_raw import request_query
 
     return request_query(ticker, target_session, cursor=cursor)
 

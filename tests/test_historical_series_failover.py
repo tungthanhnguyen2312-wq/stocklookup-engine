@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 import pytest
 
-import historical_series_failover as history
+import stocklookup_core.acquisition.historical_series_failover as history
 from tools import run_market_wide_current_technical_coverage_scaleout as runner
 
 

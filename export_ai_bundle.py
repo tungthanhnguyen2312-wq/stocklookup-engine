@@ -85,10 +85,10 @@ from stocklookup_core.evidence.shareholder_pipeline import DONE, calculate_major
 from stocklookup_core.evidence.live_universe import summary as live_universe_summary
 from freshness_history import evaluate_analysis_readiness, freshness_envelope, parse_timestamp
 from stocklookup_core.financial.financial_canonicalization import canonicalize_financial_rows
-from official_evidence import load_cited_financial_records
+from stocklookup_core.evidence.official_evidence import load_cited_financial_records
 from stocklookup_core.evidence.financial_identity import empty_identity_export
 from stocklookup_core.evidence.corporate_actions_export import build_corporate_actions_section
-from financial_observations import canonical_records, read_observations, store_path
+from stocklookup_core.financial.financial_observations import canonical_records, read_observations, store_path
 from semantic_evidence_bridge import enrich_canonical_records, reconcile_metric_identities, load_verified_share_basis, latest_share_basis, load_verified_market_price, load_verified_ebitda_components, latest_ebitda_component, derive_ebitda, load_verified_citations, load_verified_financial_identities, latest_financial_identity
 from stocklookup_core.financial.altman_z_score import evaluate_altman_z_score
 from financial_mapping import get_default_registry
@@ -112,18 +112,18 @@ from stocklookup_core.evidence.qualified_market_observations import evaluate as 
 from stocklookup_core.research.analysis_lane_eligibility import evaluate_ticker_lanes
 from stocklookup_core.research.ticker_capability import build_ticker_capability_matrix
 from stocklookup_core.evidence.market_basis_capability_registry import MARKET_DATA_SOURCE_AUTHORITY_SELECTION
-from research_financial_fact_projection import (
+from stocklookup_core.financial.research_financial_fact_projection import (
     build_projection as build_research_financial_fact_projection,
     coverage_summary as research_financial_coverage_summary,
     select_research_source,
 )
-from canonical_financial_qualification_policy import load_evidence_index
+from stocklookup_core.financial.canonical_financial_qualification_policy import load_evidence_index
 from stocklookup_core.financial.canonical_conflict_decomposition import coverage_summary as canonical_conflict_coverage_summary
 from stocklookup_core.evidence.distribution_evidence import build_distribution_evidence_for_ticker
 from dnse_foreign_flow_store import build_series as build_dnse_foreign_flow_series
 from dnse_current_state_market_risk import build_current_state_market_risk_from_evidence_store
-from dnse_current_state_price_analytics import build_current_state_price_analytics_from_evidence_store
-from market_wide_current_liquidity_research import (
+from stocklookup_core.evidence.dnse_current_state_price_analytics import build_current_state_price_analytics_from_evidence_store
+from stocklookup_core.research.market_wide_current_liquidity_research import (
     content_identity as market_wide_current_liquidity_content_identity,
 )
 from stocklookup_core.evidence.market_wide_historical_matched_liquidity import (
@@ -136,7 +136,7 @@ from stocklookup_core.financial.financial_analysis_product_projection import (
     context_for_ticker as financial_analysis_context_for_ticker,
     validate_product_context as validate_financial_analysis_product_context,
 )
-from market_wide_current_descriptive_research import (
+from stocklookup_core.research.market_wide_current_descriptive_research import (
     content_identity as market_wide_current_descriptive_research_content_identity,
 )
 from current_market_sector_leadership_context import (
@@ -149,7 +149,7 @@ from stocklookup_core.decision.current_research_decision_packet_product import (
     load_verified_packet as load_current_research_decision_packet_artifact,
     project_ticker as project_current_research_decision_packet_ticker,
 )
-from current_research_scenario_context import (
+from stocklookup_core.decision.current_research_scenario_context import (
     content_identity as current_research_scenario_context_content_identity,
 )
 from stocklookup_core.decision.shadow_security_recommendation import (
@@ -209,7 +209,7 @@ from stocklookup_core.research.current_market_flow_positioning import (
 from stocklookup_core.tactical.watchlist_tactical_entry_classifier import (
     content_identity as watchlist_tactical_entry_classifier_content_identity,
 )
-from current_state_relative_valuation import (
+from stocklookup_core.valuation.current_state_relative_valuation import (
     STATUS_QUALIFIED as CURRENT_STATE_RELATIVE_VALUATION_STATUS_QUALIFIED,
     evaluate_current_state_relative_valuation,
 )
@@ -4636,7 +4636,7 @@ def attach_canonical_financial_facts(bundle_entries: dict[str, dict], root: Path
     a share count and a price for that session, so it has to be told which one; left to a
     default it stamped one session's shares onto every export.
     """
-    from canonical_financial_bundle_section import attach
+    from stocklookup_core.financial.canonical_financial_bundle_section import attach
 
     return attach(bundle_entries, root, include, session_date=session_date,
                   price_basis_verified=price_basis_verified)
@@ -4654,7 +4654,7 @@ def attach_pillar_a_research_projection(bundle_entries: dict[str, dict], root: P
     if not include:
         return None
     from canonical_fact_store import _load_state, read_facts
-    from official_annual_financial_fact_projection import facts_by_ticker
+    from stocklookup_core.financial.official_annual_financial_fact_projection import facts_by_ticker
     from stocklookup_core.financial.financial_entity_applicability import load_entity_profiles
 
     state = _load_state(root)
@@ -5001,7 +5001,7 @@ def attach_historical_decision_analysis(bundle_entries: dict[str, dict], include
     """
     if not include:
         return bundle_entries
-    from official_annual_financial_fact_projection import facts_for_ticker
+    from stocklookup_core.financial.official_annual_financial_fact_projection import facts_for_ticker
     allowed = set(PILOT_TICKERS) | {str(ticker).upper() for ticker in additional_tickers}
     for ticker in sorted(allowed):
         entry = bundle_entries.get(ticker)

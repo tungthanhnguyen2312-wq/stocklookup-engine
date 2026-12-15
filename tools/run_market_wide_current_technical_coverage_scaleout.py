@@ -23,7 +23,7 @@ from market_wide_current_technical_coverage_scaleout import (
     recovery_record,
 )
 from stocklookup_core.evidence.mva_exact_session_snapshot import EXACT_SESSION_OHLC_LOOKBACK_CALENDAR_DAYS
-from historical_series_failover import (
+from stocklookup_core.acquisition.historical_series_failover import (
     build_provider_series,
     recovery_record_from_selection,
     select_feature_safe_series,

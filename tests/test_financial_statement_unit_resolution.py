@@ -3,11 +3,11 @@ from __future__ import annotations
 
 import inspect
 
-from financial_statement_unit_resolution import (
+from stocklookup_core.evidence.financial_statement_unit_resolution import (
     CONTRACT_VERSION, declaration_from_tokens, parse_explicit_unit_declaration,
     resolve_unit_for_scope,
 )
-import official_financial_ocr_table_evidence as ocr
+import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 
 
 DOC = "a" * 64
@@ -127,5 +127,5 @@ def test_punctuation_split_cash_flow_heading_routes_without_altering_raw_value_t
 
 
 def test_no_ticker_specific_logic_in_scoped_resolver():
-    source = inspect.getsource(__import__("financial_statement_unit_resolution"))
+    source = inspect.getsource(__import__("importlib").import_module("stocklookup_core.evidence.financial_statement_unit_resolution"))
     assert "ticker ==" not in source and '"NVL"' not in source and '"FPT"' not in source

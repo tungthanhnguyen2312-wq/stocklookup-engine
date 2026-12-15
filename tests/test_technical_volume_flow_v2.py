@@ -6,12 +6,12 @@ from datetime import date, timedelta
 from pathlib import Path
 import pytest
 import canonical_market_bars as bars
-import contextual_technical_features as v1
+import stocklookup_core.tactical.contextual_technical_features as v1
 import stocklookup_core.tactical.contextual_technical_features_v2 as v2
 import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
-import technical_relationship_view as view
-import volume_and_flow_context as f1
-import volume_and_flow_context_v2 as f2
+import stocklookup_core.tactical.technical_relationship_view as view
+import stocklookup_core.tactical.volume_and_flow_context as f1
+import stocklookup_core.tactical.volume_and_flow_context_v2 as f2
 import prospective_decision_retention as retention
 import stocklookup_core.decision.integrated_investment_decision_product as product
 import market_wide_historical_research_context as history
@@ -310,7 +310,13 @@ def test_future_normal_product_then_full_retention_preserves_exact_v2():
     ("volume_and_flow_context.py","b56cef329d04ba8bd4c49edaf93a89fd9c823a43ac5c717240c649dde5278070"),
     ("technical_structure_context.py","bd0a852b2f531863bf3294bf5cd68c32bed9e09b742321a712b31a2477cbd0f0")])
 def test_frozen_producer_and_tactical_owner_bytes(name,digest):
-    assert hashlib.sha256((Path(__file__).resolve().parents[1]/name).read_text(encoding="utf-8").encode()).hexdigest()==digest
+    # Later import-only standard successors (relocation, import migration) are peeled
+    # through their digest-verified archives; the sealed producer bytes stay exact.
+    from _capacity_receipt_chain import peel_standard_source, removed_source_bytes
+    root=Path(__file__).resolve().parents[1]
+    data=(peel_standard_source(root,name,(root/name).read_bytes().replace(b"\r\n",b"\n")) if (root/name).is_file()
+          else removed_source_bytes(root,name))
+    assert hashlib.sha256(data).hexdigest()==digest
 
 
 def test_historical_diagnostic_never_qualifies_t0_even_with_synthetic_exact_seal():

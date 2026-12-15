@@ -17,9 +17,9 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import daily_session_level2_package as level2
-import liquidity_authority_contract as contract
+import stocklookup_core.valuation.liquidity_authority_contract as contract
 from stocklookup_core.evidence import official_exchange_trading_statistics as official
-import official_liquidity_market_wide as wide
+import stocklookup_core.valuation.official_liquidity_market_wide as wide
 from atomic_io import atomic_write_json
 
 MILESTONE = "DAILY_OFFICIAL_LIQUIDITY_ROLLFORWARD_V1"

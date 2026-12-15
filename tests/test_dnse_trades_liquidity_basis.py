@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import unittest
 
-import dnse_trades_liquidity_basis as basis
+import stocklookup_core.valuation.dnse_trades_liquidity_basis as basis
 import stocklookup_core.evidence.market_phase2_foundation as market_phase2_foundation
-from dnse_volume_composition_reconciliation import C5_CANDIDATE, ScaleStatus
+from stocklookup_core.evidence.dnse_volume_composition_reconciliation import C5_CANDIDATE, ScaleStatus
 
 
 def _raw_tick(board_id: str, *, time: str, match_price: float, match_qtty: float, avg_price: float,
@@ -330,7 +330,7 @@ class BoardSemanticReuseRegressionTests(unittest.TestCase):
         self.assertEqual(basis.KNOWN_BOARD_CODES, frozenset(market_phase2_foundation.DNSE_BOARD_SEMANTICS))
 
     def test_category_split_is_the_same_object_market_price_volume_basis_authority_uses(self) -> None:
-        import market_price_volume_basis_authority as capstone
+        import stocklookup_core.valuation.market_price_volume_basis_authority as capstone
         self.assertEqual(basis.assert_lot_and_route_not_conflated, capstone.assert_lot_and_route_not_conflated)
 
 
@@ -354,7 +354,7 @@ class ExistingRegressionSmokeTests(unittest.TestCase):
     """Confirms this milestone's read-only reuse did not disturb the capstone matrix it cites."""
 
     def test_market_price_volume_basis_authority_still_fail_closed(self) -> None:
-        import market_price_volume_basis_authority as capstone
+        import stocklookup_core.valuation.market_price_volume_basis_authority as capstone
         capstone.assert_registry_fail_closed()
 
 

@@ -1,4 +1,5 @@
 """Exact daily successor preserves the merged resume boundary and every older source receipt."""
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import hashlib
 import json
 import shutil
@@ -38,7 +39,7 @@ def test_daily_successor_rejects_tamper(tmp_path, tamper):
     for relative in (TPLUS_RESUME_SOURCE, TPLUS_DAILY_ARCHIVE, TPLUS_DAILY_MANIFEST):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        copy_pinned(ROOT / relative, target)
     if tamper == "live":
         (tmp_path / TPLUS_RESUME_SOURCE).write_bytes(b"changed")
     elif tamper == "archive":

@@ -26,7 +26,7 @@ import pandas as pd
 _HERE = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(_HERE))
 
-from dnse_volume_composition_reconciliation import (
+from stocklookup_core.evidence.dnse_volume_composition_reconciliation import (
     C5_CANDIDATE,
     CANONICAL_TRADES_LINEAGE_STATUS,
     CANONICAL_TRADES_SOURCE_COMMIT,

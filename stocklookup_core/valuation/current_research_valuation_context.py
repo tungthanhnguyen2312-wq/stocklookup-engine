@@ -556,7 +556,7 @@ def _official_equity_row(official_equity_facts: Sequence[Mapping[str, Any]] | No
     Facts known after the decision cutoff are excluded, and distinct values sharing the
     newest knowledge time and period fail closed instead of following input order.
     """
-    from official_legacy_precedence import official_is_value_qualified
+    from stocklookup_core.financial.official_legacy_precedence import official_is_value_qualified
 
     eligible = []
     for fact in official_equity_facts or ():
@@ -675,7 +675,7 @@ def _book_value_method(
     equity_value = chosen["reported_value"]
     formula = "research_usable_market_cap / VCI_total_owners_equity"
     if official is not None:
-        from official_legacy_precedence import EXACT_MATCH, TRUE_CONFLICT, compare_official_and_legacy
+        from stocklookup_core.financial.official_legacy_precedence import EXACT_MATCH, TRUE_CONFLICT, compare_official_and_legacy
         compared = compare_official_and_legacy(
             {**dict(official), "statement_family": "balance_sheet",
              "normalized_value": official.get("normalized_value") or official.get("value"),
@@ -750,7 +750,7 @@ def _official_reported_period_methods(*, ticker: str, entity: str, share_class: 
     denominator never upgrades the current issued-share numerator to exact authority.
     Absent facts do not manufacture methods; present-but-ineligible evidence stays visible.
     """
-    from official_legacy_precedence import official_is_value_qualified
+    from stocklookup_core.financial.official_legacy_precedence import official_is_value_qualified
     from stocklookup_core.evidence.temporal_freshness import reporting_period_basis
     from stocklookup_core.valuation import p3f_current_market_valuation as p3f
 

@@ -1,4 +1,5 @@
 """Exact E6 period-identity boundary and fail-closed tamper checks."""
+from _capacity_receipt_chain import pinned_bytes  # noqa: E402
 import hashlib
 import json
 from pathlib import Path
@@ -29,7 +30,7 @@ def test_period_identity_transition_rejects_tampering(tmp_path, tamper):
     for path in (MANIFEST, SOURCE, spec["archive"]):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((ROOT / path).read_bytes())
+        target.write_bytes(pinned_bytes(ROOT / path))
     if tamper in {"active", "archive"}:
         target = tmp_path / (SOURCE if tamper == "active" else spec["archive"])
         target.write_bytes(target.read_bytes() + b"# tampered\n")

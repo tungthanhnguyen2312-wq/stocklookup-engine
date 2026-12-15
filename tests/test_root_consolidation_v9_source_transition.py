@@ -11,6 +11,12 @@ ARCHIVE = ROOT / "tests/fixtures/root_consolidation_v9"
 FIXTURE = json.loads((ARCHIVE / "relocations.json").read_bytes())
 WAVE = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_v9"]
 DOTTED = {old[:-3]: new[:-3].replace("/", ".") for old, new in WAVE["relocations"].items()}
+# Later reviewed waves rewrite the same import lines to their own owners (Macro B relocations
+# and retirements); V9's own mapping keeps precedence.
+_MACRO_B = json.loads((ROOT / "config/repository_layout.json").read_bytes()).get("root_consolidation_macro_b", {})
+DOTTED = {**{old[:-3]: new[:-3].replace("/", ".") for old, new in
+             {**_MACRO_B.get("relocations", {}), **_MACRO_B.get("retired_historical_interfaces", {})}.items()},
+          **DOTTED}
 # The two replay-surface modules that resolve the checkout from their own path.
 CHECKOUT_ROOT_IDIOM = {"bctc_sync.py", "shareholders_sync.py"}
 

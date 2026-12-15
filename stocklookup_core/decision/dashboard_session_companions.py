@@ -668,8 +668,3 @@ def _build_report_html(manifest: Mapping[str, Any], *, build_id: str) -> str:
 </body>
 </html>
 """
-
-
-# Frozen release consumers resolve these classes through the historical module.
-DashboardSessionCompanionError.__module__ = "dashboard_session_companions"
-SessionCompanionPlan.__module__ = "dashboard_session_companions"

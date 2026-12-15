@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from current_common_shares_authority import (
+from stocklookup_core.valuation.current_common_shares_authority import (
     COMMON_OUTSTANDING,
     PROVIDER_REPORTED_LAGGED,
     UNVERIFIABLE_FRESHNESS,
@@ -44,7 +44,7 @@ from current_common_shares_authority import (
 )
 from stocklookup_core.evidence.current_official_market_universe import _identity as official_identity
 from stocklookup_core.evidence.field_temporal_contract import stable_id
-from market_wide_current_shares_resolver import resolve_market_wide_shares
+from stocklookup_core.financial.market_wide_current_shares_resolver import resolve_market_wide_shares
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import (
     build_current_valuation_artifact,
     content_identity,

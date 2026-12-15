@@ -145,7 +145,7 @@ def build_packet(
                 raise ValueError("FINANCIAL_CURRENCY_PACKET_RESERVED_FIELD_COLLISION")
             current[field] = {"claim": {"warning": True}, "value": value}
     if company_economics is not None:
-        from long_term_company_economics_evidence import packet_context
+        from stocklookup_core.portfolio.long_term_company_economics_evidence import packet_context
 
         view = packet_context(company_economics, ticker=ticker)
         matrix = view["matrix"]

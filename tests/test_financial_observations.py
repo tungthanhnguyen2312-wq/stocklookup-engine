@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from financial_observations import append_observations, canonical_records, observations_from_frame, read_observations
+from stocklookup_core.financial.financial_observations import append_observations, canonical_records, observations_from_frame, read_observations
 
 
 class FinancialObservationsTests(unittest.TestCase):

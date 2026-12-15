@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse, hashlib, json
 from pathlib import Path
 from typing import Any, Iterable
-from financial_observations import read_observations, store_path, canonical_records
+from stocklookup_core.financial.financial_observations import read_observations, store_path, canonical_records
 import semantic_evidence_bridge as bridge
 
 EVIDENCE=Path("data")/"official-evidence"

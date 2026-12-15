@@ -3,7 +3,7 @@ import json
 import pytest
 import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
 import stocklookup_core.tactical.contextual_technical_features_v2 as technical
-import volume_and_flow_context_v2 as flow
+import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
 import volume_and_flow_retained as old_adapter
 import volume_and_flow_retained_v2 as adapter
 import canonical_market_bars as bars

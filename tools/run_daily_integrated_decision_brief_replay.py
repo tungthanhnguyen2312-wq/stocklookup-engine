@@ -51,7 +51,7 @@ import stocklookup_core.tactical.market_structure_breakout_product_projection as
 import stocklookup_core.financial.market_wide_financial_analysis_v2_scaleout as fa_scaleout
 import stocklookup_core.tactical.market_wide_relative_volume_research as rvol_research
 import next_session_decision_brief as nsdb
-import owner_research_focus
+from stocklookup_core.research import owner_research_focus
 import technical_structure_context as tsc
 
 PREVIOUS_SESSION_DEFAULT = "2026-08-25"

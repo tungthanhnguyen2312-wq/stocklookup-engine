@@ -92,7 +92,7 @@ def _json(path):
 
 
 def _economics(args, paths):
-    import long_term_company_economics_evidence as economics
+    import stocklookup_core.portfolio.long_term_company_economics_evidence as economics
     from stocklookup_core.decision.human_ai_decision_evidence_packet import build_packet
 
     cutoff = economics._time(args.cutoff)
@@ -136,7 +136,7 @@ def _economics(args, paths):
 
 def _financial_quality(args, paths):
     import market_wide_current_fundamental_research as owner
-    from long_term_company_economics_evidence import _time
+    from stocklookup_core.portfolio.long_term_company_economics_evidence import _time
     from stocklookup_core.financial.interim_earnings_cash_research import financial_quality_decision_bridge, render_financial_quality
     from stocklookup_core.decision.human_ai_decision_evidence_packet import build_packet
 
@@ -239,7 +239,7 @@ def inspect(args):
     paths = {name: getattr(args, name).resolve(strict=True) for name in names}
     before = {name: _digest(path) for name, path in paths.items()}
     if args.research_action == "coverage":
-        import decision_intelligence_coverage_calibration as spine
+        import stocklookup_core.decision.decision_intelligence_coverage_calibration as spine
         session = _session(args.session)
         bodies = {}
         for name, (contract, session_key) in SOURCES.items():
@@ -295,7 +295,7 @@ def inspect(args):
     elif args.research_action == "financial-quality":
         result = _financial_quality(args, paths)
     else:
-        import decision_outcome_calibration_review as calibration
+        import stocklookup_core.decision.decision_outcome_calibration_review as calibration
         import prospective_decision_outcome_feedback as feedback
         from stocklookup_core.evidence.feedback_publication import open_feedback
         feedback_reader = open_feedback(paths["feedback"])

@@ -69,7 +69,7 @@
       ]
     },
     "tools/operate_stocklookup.py": {
-      "ast_sha256": "3f62bd380489ba9d0c19fe70a596e26778218c83a380bc806169711424adfc9e",
+      "ast_sha256": "055fddbcc8e98f031fb1524db483c1cb49543316f87d51a67e52ce498f94c138",
       "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof.",
       "targets": [
         "candle_scan.py",
@@ -82,7 +82,7 @@
       ]
     },
     "tools/release_orchestrator.py": {
-      "ast_sha256": "34fc398bab914faf44524704569f409ad78a309d81fcc48bb844718bcd6ba4d0",
+      "ast_sha256": "1942ec4a87b57daa3657148090690407f7535803a4c26b214889904916432635",
       "reason": "Command plans to subprocess.run with cwd; loop dataflow is bounded.",
       "targets": [
         "publish_dashboard.py",
@@ -101,7 +101,7 @@
       ]
     },
     "tools/run_provider_os_containment_qualification.py": {
-      "ast_sha256": "fcff8685b8619c667f85ca8ed0bb80438401e39bd1b8c81868fabee074b1b2d3",
+      "ast_sha256": "08c14bf403adf71d9cfe4990c593d3b4ac10f97a7f1d0abbc8173af42a76c963",
       "reason": "Reviewed flat provider bundle copy then backend.spawn_suspended_in_job(argv=...); bundle path is not repository-relative at runtime.",
       "targets": [
         "tools/provider_containment_probe.py"

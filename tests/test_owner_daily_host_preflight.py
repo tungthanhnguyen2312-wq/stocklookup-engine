@@ -10,7 +10,7 @@ import sys
 
 import pytest
 
-from _capacity_receipt_chain import peel_standard_source
+from _capacity_receipt_chain import pinned_bytes, peel_standard_source
 
 from tools import check_owner_daily_host_preflight as preflight
 from tools import run_owner_daily as owner
@@ -250,9 +250,12 @@ def test_governed_previous_valuation_context_capacity_successor_preserves_predec
     ]
     for path in corrective['changed_source_paths']:
         previous = subprocess.check_output(['git', 'show', f'{corrective["base_commit"]}:{path}'], cwd=root)
-        live = (root / path).read_bytes()
+        current = (root / path).read_bytes().replace(b'\r\n', b'\n')
+        # Later standard successors (import-only migration) are peeled to the bytes this corrective left.
+        live = peel_standard_source(root, path, current)
         assert hashlib.sha256(previous.replace(b'\r\n', b'\n')).hexdigest() == corrective['prior_source_sha256_lf'][path]
-        assert hashlib.sha256(live.replace(b'\r\n', b'\n')).hexdigest() == corrective['active_source_sha256_lf'][path] == receipt['source_sha256'][path]
+        assert hashlib.sha256(live).hexdigest() == corrective['active_source_sha256_lf'][path]
+        assert hashlib.sha256(current).hexdigest() == receipt['source_sha256'][path]
     (tmp_path / 'config').mkdir()
     bounded_receipt = copy.deepcopy(receipt)
     bounded_receipt['source_sha256'] = corrective['active_source_sha256_lf']
@@ -261,7 +264,7 @@ def test_governed_previous_valuation_context_capacity_successor_preserves_predec
     for path in corrective['changed_source_paths']:
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((root / path).read_bytes())
+        target.write_bytes(peel_standard_source(root, path, (root / path).read_bytes().replace(b'\r\n', b'\n')))
     assert preflight.capacity_qualification(tmp_path)['source_matches'] is True
     (tmp_path / 'governed_previous_operation.py').write_bytes(b'# tamper')
     assert preflight.capacity_qualification(tmp_path)['source_matches'] is False
@@ -515,7 +518,7 @@ def test_hose_capacity_successor_preserves_exact_predecessor_and_bounds(tmp_path
     for path in corrective['changed_source_paths']:
         previous = subprocess.check_output(['git','show',f'{corrective["base_commit"]}:{path}'],cwd=root)
         # Standard successors (e.g. Macro A import migration) are peeled to the bytes this corrective left.
-        live = peel_standard_source(root, path, (root / path).read_bytes().replace(b'\r\n', b'\n'))
+        live = peel_standard_source(root, path, pinned_bytes(root / path).replace(b'\r\n', b'\n'))
         assert hashlib.sha256(previous.replace(b'\r\n',b'\n')).hexdigest() == corrective['prior_source_sha256_lf'][path]
         assert hashlib.sha256(live).hexdigest() == corrective['active_source_sha256_lf'][path] == receipt['source_sha256'][path]
     (tmp_path / 'config').mkdir()
@@ -526,7 +529,7 @@ def test_hose_capacity_successor_preserves_exact_predecessor_and_bounds(tmp_path
     for path in corrective['changed_source_paths']:
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(peel_standard_source(root, path, (root / path).read_bytes().replace(b'\r\n', b'\n')))
+        target.write_bytes(peel_standard_source(root, path, pinned_bytes(root / path).replace(b'\r\n', b'\n')))
     assert preflight.capacity_qualification(tmp_path)['source_matches'] is True
     # Even a single unreviewed byte fails the complete-source equality gate.
     (tmp_path / corrective['changed_source_paths'][0]).write_bytes(b'# tamper')
@@ -1797,7 +1800,7 @@ def test_evf_source_registry_corrective_exact_chain_and_history():
         ["git", "show", f"{corrective['base_commit']}:{path}"], cwd=root))
     # EVF kept the flags; the later L2 standard successor alone flipped the VSDC flag (peeled here).
     from _capacity_receipt_chain import peel_standard_source
-    live_registry = peel_standard_source(root, path, (root / path).read_bytes())
+    live_registry = peel_standard_source(root, path, pinned_bytes(root / path))
     assert json.loads(live_registry)["feature_flags"] == baseline_registry["feature_flags"]
     # Every historical member keeps its literal bytes; only the two active pins change.
     decoder = json.JSONDecoder()
@@ -3774,7 +3777,7 @@ def test_d2_admission_enablement_capacity_exact_history_and_selectors():
     for path, digest in corrective["active_source_sha256_lf"].items():
         successor = next((c for c in later if path in c["prior_source_sha256_lf"]), None)
         content = (subprocess.check_output(["git", "show", f"{successor['base_commit']}:{path}"], cwd=root)
-                   if successor else peel_standard_source(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n")))
+                   if successor else peel_standard_source(root, path, pinned_bytes(root / path).replace(b"\r\n", b"\n")))
         assert hashlib.sha256(content.replace(b"\r\n", b"\n")).hexdigest() == digest == receipt["source_sha256"][path]
     for role, selector in receipt["financial_registry_inputs"].items():
         assert selector["revision"] == 2 and selector["path"].endswith("/r0002.json")

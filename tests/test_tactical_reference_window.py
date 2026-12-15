@@ -16,7 +16,7 @@ from pathlib import Path
 
 import stocklookup_core.decision.current_market_screening_opportunity_comparison_foundation as screening_module
 import stocklookup_core.tactical.market_structure_breakout_product_projection as projection_module
-import market_wide_current_descriptive_research as descriptive_module
+import stocklookup_core.research.market_wide_current_descriptive_research as descriptive_module
 import market_wide_current_fundamental_research as fundamental_module
 import session_bar_integrity
 import stocklookup_core.tactical.tactical_momentum_context as momentum_module
@@ -25,8 +25,8 @@ import technical_structure_context as structure_module
 import stocklookup_core.tactical.watchlist_tactical_entry_classifier as classifier_module
 from stocklookup_core.evidence.field_temporal_contract import stable_id
 from stocklookup_core.decision.integrated_investment_decision_product import decide_research_action_posture, evaluate_tactical_phase
-from market_wide_current_liquidity_research import content_identity as liquidity_content_identity
-from mva_daily_research_bundle import market_features
+from stocklookup_core.research.market_wide_current_liquidity_research import content_identity as liquidity_content_identity
+from stocklookup_core.research.mva_daily_research_bundle import market_features
 
 REPO = Path(__file__).resolve().parents[1]
 TARGET = "2026-08-21"

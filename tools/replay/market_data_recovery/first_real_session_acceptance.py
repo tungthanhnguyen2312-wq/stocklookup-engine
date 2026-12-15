@@ -12,7 +12,7 @@ import prospective_market_snapshot_contract as market
 import prospective_pit_capture as capture
 import prospective_pit_capture_retention as capture_store
 import stocklookup_core.tactical.contextual_technical_dispatch as technical
-import volume_and_flow_context_v2 as flow
+import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
 from governed_session_chain import are_consecutive_governed_sessions
 
 CONTRACT_VERSION = "first_real_session_acceptance/v1"

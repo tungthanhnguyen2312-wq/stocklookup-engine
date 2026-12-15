@@ -16,7 +16,7 @@ if str(TOOLS) not in sys.path:
 
 from discover_market_universe import CREDENTIAL_INJECTION_REQUIRED, main, run  # noqa: E402
 
-import market_raw_lake as lake  # noqa: E402
+import stocklookup_core.evidence.market_raw_lake as lake  # noqa: E402
 
 
 class _FakeResponse:

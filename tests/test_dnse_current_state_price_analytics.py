@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import dnse_current_state_price_analytics as m
+import stocklookup_core.evidence.dnse_current_state_price_analytics as m
 from stocklookup_core.evidence.dnse_ohlc_price_basis_capability import EVIDENCE_EVENTS, SOURCE_CONTRACT_VERSION
 from vn_time import VN_TZ
 

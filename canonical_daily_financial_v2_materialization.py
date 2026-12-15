@@ -112,7 +112,7 @@ def _load_dual_reader_ttm_research_overlay(*, repo_root: Path, decision_session:
             load_retained_native_verification_projections,
             retained_document_parse_page_context,
         )
-        import official_financial_ocr_table_evidence  # noqa: F401 - composition-root native builder
+        from stocklookup_core.financial import official_financial_ocr_table_evidence  # noqa: F401 - composition-root native builder
         from stocklookup_core.financial.financial_analysis_engine_v2 import official_h1_ttm_features
         retained = dual.load_admitted_rows(evidence_root, entries)
         cached_pages: dict[str, dict[int, str]] = {}
@@ -341,7 +341,7 @@ def build_calculation_readiness_context(
     explicit context record for every Daily ticker; it does not reproduce a formula or
     create a valuation lane.
     """
-    from canonical_financial_bundle_section import SECTION_KEY, attach
+    from stocklookup_core.financial.canonical_financial_bundle_section import SECTION_KEY, attach
 
     raw_records = (raw_valuation_artifact or {}).get("records") or {}
     entries: dict[str, dict[str, Any]] = {}
@@ -533,7 +533,7 @@ def build_evaluated_valuation_artifact(
             engine_records[ticker] = {**record, "features": merged}
     from stocklookup_core.valuation import provider_research_valuation as provider_valuation
     provider_rights = provider_valuation.load_rights()
-    from reviewed_interim_canonical_ingress import earnings_component_is_admitted
+    from stocklookup_core.financial.reviewed_interim_canonical_ingress import earnings_component_is_admitted
     rows = {
         ticker: valuation_context.evaluate_ticker_valuation(
             ticker=ticker, feature_record=None,

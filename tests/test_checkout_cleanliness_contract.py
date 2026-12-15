@@ -213,7 +213,7 @@ def test_approved_prefixes_match_declared_store_relative_constants():
     import canonical_fact_store
     import dnse_foreign_flow_store
     from stocklookup_core.evidence import dnse_market_risk_evidence_store as dnse_market_risk_evidence_store
-    import market_raw_lake
+    from stocklookup_core.evidence import market_raw_lake
     from stocklookup_core.financial import raw_financial_observations as raw_financial_store
 
     declared = {

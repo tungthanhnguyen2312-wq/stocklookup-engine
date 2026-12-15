@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 
 import stocklookup_core.decision.current_research_risk_register as register
-import current_research_scenario_context as scenario
+import stocklookup_core.decision.current_research_scenario_context as scenario
 import export_ai_bundle as bundle
 
 ROOT = Path(__file__).resolve().parents[1]

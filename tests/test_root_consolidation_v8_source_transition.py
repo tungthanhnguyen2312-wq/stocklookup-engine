@@ -10,6 +10,9 @@ ARCHIVE = ROOT / "tests/fixtures/root_consolidation_v7"
 WAVE = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_v8"]
 OWNERS = {**WAVE["relocations"], **{k + ".py": v for k, v in WAVE["consolidations"].items()}}
 IMPORTS = {path[:-3]: owner[:-3].replace("/", ".") for path, owner in OWNERS.items()}
+_MACRO_B = json.loads((ROOT / "config/repository_layout.json").read_bytes()).get("root_consolidation_macro_b", {})
+IMPORTS.update({old[:-3]: new[:-3].replace("/", ".") for old, new in
+                {**_MACRO_B.get("relocations", {}), **_MACRO_B.get("retired_historical_interfaces", {})}.items()})
 IMPORTS.update(
     freshness_history="stocklookup_core.evidence.freshness_history",
     entity_classification_contract="stocklookup_core.evidence.entity_classification_contract",

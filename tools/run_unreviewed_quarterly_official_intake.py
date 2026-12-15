@@ -24,8 +24,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from financial_evidence_currency_contract import DEFAULT_LANDING_ROOT, PUBLIC_ARTIFACT_DIR  # noqa: E402
-from official_financial_assurance_evidence import resolve_document_assurance_evidence  # noqa: E402
-from official_financial_ocr_table_evidence import (  # noqa: E402
+from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_document_assurance_evidence  # noqa: E402
+from stocklookup_core.financial.official_financial_ocr_table_evidence import (  # noqa: E402
     materialize_tsv_pages, qualify_table_facts, resolve_scoped_statement_scope_evidence, resolve_scoped_unit_evidence,
 )
 from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer  # noqa: E402

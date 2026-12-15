@@ -10,21 +10,21 @@ from pathlib import Path
 import pytest
 from tests.financial_source_fixture import bind_fixture_source, synthetic_retained_source_io
 
-import official_financial_assurance_evidence as assurance_module
-import reviewed_interim_canonical_ingress as ingress_module
+import stocklookup_core.evidence.official_financial_assurance_evidence as assurance_module
+import stocklookup_core.financial.reviewed_interim_canonical_ingress as ingress_module
 from canonical_fact_store import load_official_citations
 from financial_evidence_currency_contract import PUBLIC_ARTIFACT_DIR, official_ttm_eligible
 from financial_evidence_currency_refresh import (
     PUBLIC_FACTS, financial_v2_pin_decision, load_public_official_citations, load_public_official_fact_rows,
 )
-from official_financial_assurance_evidence import (
+from stocklookup_core.evidence.official_financial_assurance_evidence import (
     resolve_document_assurance_evidence, validate_assurance_claim,
 )
-from official_financial_ocr_table_evidence import panel_facts_from_qualified_ocr
-from official_legacy_precedence import (
+from stocklookup_core.financial.official_financial_ocr_table_evidence import panel_facts_from_qualified_ocr
+from stocklookup_core.financial.official_legacy_precedence import (
     EXACT_MATCH, NOT_COMPARABLE, TRUE_CONFLICT, official_is_value_qualified,
 )
-from reviewed_interim_canonical_ingress import authority_projection, overlay_rows_from_panel_facts, precedence_row
+from stocklookup_core.financial.reviewed_interim_canonical_ingress import authority_projection, overlay_rows_from_panel_facts, precedence_row
 
 ROOT = Path(__file__).resolve().parents[1]
 SHA = "a" * 64
@@ -71,7 +71,7 @@ def _facts(period: str = "2026-H1", status: str = "reviewed", evidence=None, **k
     if scope!='consolidated' or (status=='reviewed' and period.isdigit()) or str(knowledge)[:10]<=('2025-12-31' if period=='2025' else '2026-06-30'):
         return panel_facts_from_qualified_ocr(qualification,entity_type='corporate',statement_scope=scope,
             audit_or_review_status=status,assurance_evidence=evidence,knowledge_available_at=knowledge,observed_at=OBSERVED)
-    from official_financial_period_identity import period_bounds
+    from stocklookup_core.evidence.official_financial_period_identity import period_bounds
     start,end=period_bounds(period)
     value=qualification['qualified_facts'][0]
     source,context=bind_fixture_source({'ticker':'PNJ','canonical_metric':value['canonical_metric'],
@@ -350,7 +350,7 @@ def test_overlay_loader_accepts_rows_and_keeps_missing_overlay_empty(tmp_path):
 # ---- net_income vs attributable_net_income identity corrective --------------------------------
 from stocklookup_core.financial.canonical_financial_facts import METRIC_REGISTRY  # noqa: E402
 import financial_evidence_currency_contract as currency_contract  # noqa: E402
-from official_financial_ocr_table_evidence import STANDARD_FACT_RULES, row_label_supports_metric  # noqa: E402
+from stocklookup_core.financial.official_financial_ocr_table_evidence import STANDARD_FACT_RULES, row_label_supports_metric  # noqa: E402
 
 LINE60_LABEL = "Lợi nhuận sau thuế thu nhập doanh nghiệp"
 LINE61_LABEL = "Lợi nhuận sau thuế của công ty mẹ"

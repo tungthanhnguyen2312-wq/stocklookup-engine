@@ -95,7 +95,7 @@ from stocklookup_core.financial import market_wide_fundamental_feature_store
 from stocklookup_core.decision import screener_master_projection
 import stocklookup_core.tactical.tactical_behavior_context as tactical_behavior_context
 from stocklookup_core.decision import velocity_flow_price_presentation_projection
-from owner_research_focus import load_owner_research_focus
+from stocklookup_core.research.owner_research_focus import load_owner_research_focus
 from runtime_paths import runtime_root
 
 CONTRACT_VERSION = "canonical_current_product_projections/v1"

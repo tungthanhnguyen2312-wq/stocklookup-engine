@@ -15,7 +15,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 import bulk_ingest_dnse_raw as bulk  # noqa: E402
-import market_raw_lake as lake  # noqa: E402
+import stocklookup_core.evidence.market_raw_lake as lake  # noqa: E402
 
 
 class _FakeResponse:

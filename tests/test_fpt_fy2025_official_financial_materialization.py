@@ -10,9 +10,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import tools.replay.legacy_financial_materializers.fpt_fy2025_official_financial_materialization as fpt  # noqa: E402
 from stocklookup_core.evidence import evidence_promotion as promotion  # noqa: E402
-from canonical_financial_qualification_policy import load_evidence_index  # noqa: E402
-from official_annual_financial_fact_projection import facts_for_ticker  # noqa: E402
-from research_financial_fact_projection import build_projection  # noqa: E402
+from stocklookup_core.financial.canonical_financial_qualification_policy import load_evidence_index  # noqa: E402
+from stocklookup_core.financial.official_annual_financial_fact_projection import facts_for_ticker  # noqa: E402
+from stocklookup_core.financial.research_financial_fact_projection import build_projection  # noqa: E402
 
 
 class FptFy2025OfficialFinancialMaterializationTests(unittest.TestCase):

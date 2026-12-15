@@ -17,7 +17,7 @@ from datetime import date, timedelta
 
 import integrated_decision_prospective_feedback as feedback_module
 import stocklookup_core.tactical.market_structure_breakout_product_projection as projection_module
-import market_wide_current_descriptive_research as descriptive_module
+import stocklookup_core.research.market_wide_current_descriptive_research as descriptive_module
 import market_wide_historical_research_context as historical_module
 import stocklookup_core.tactical.market_wide_relative_volume_research as rvol_module
 import same_session_technical_coverage_disposition as disposition_module
@@ -25,7 +25,7 @@ import session_bar_integrity as integrity
 import stocklookup_core.tactical.tactical_momentum_context as momentum_module
 import technical_structure_context as structure_module
 from stocklookup_core.evidence.field_temporal_contract import stable_id
-from market_wide_current_liquidity_research import content_identity as liquidity_content_identity
+from stocklookup_core.research.market_wide_current_liquidity_research import content_identity as liquidity_content_identity
 
 TARGET = "2026-09-16"
 BASIS = "CURRENT_DESCRIPTIVE_DNSE_REST_ADJUSTED_RETROSPECTIVE_RAW_AS_TRADED_NOT_PROMOTED"

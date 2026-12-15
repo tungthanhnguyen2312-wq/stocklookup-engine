@@ -1,4 +1,5 @@
 """D4a peels to the exact origin/main pipeline bytes, keeps E4 v2 unchanged and fails closed on tamper."""
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import hashlib
 import json
 import shutil
@@ -78,7 +79,8 @@ def test_d4a_does_not_change_the_e4_v2_digest():
     lean_daily = json.loads((ROOT / "tests/fixtures/lean_daily_phase2b_source_transition_v1.json").read_bytes())
     assert lean_daily["previous_e4_v2_digest"] == structure_setup["active_e4_v2_digest"]
     assert structure_setup["previous_e4_v2_digest"] == publication["active_e4_v2_digest"]
-    assert e4.source_identity(ROOT, version="v2")["code_digest"] == lean_daily["active_e4_v2_digest"]
+    from tools.verify_retention_reader_transition import _e4_tail_digest
+    assert _e4_tail_digest(ROOT, "v2") == lean_daily["active_e4_v2_digest"]
 
 
 def test_other_sources_pass_through():
@@ -97,7 +99,7 @@ def test_d4a_successor_rejects_tamper(tmp_path, tamper):
                      "tests/fixtures/vowner_d3_wiring_v1_sources/canonical_post_close_pipeline.py.txt"):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        copy_pinned(ROOT / relative, target)
     # Verify the PDF runtime successor before tampering at the D4a boundary.
     live = _source_bytes_before_valuation_b_pdf_runtime(ROOT, STORAGE_REUSE_D4A_SOURCE)
     if tamper == "live":
@@ -125,7 +127,7 @@ def test_canonical_dispatch_transition_conserves_exact_prior_source(tmp_path, ta
     for name in (D4A_CANONICAL_MANIFEST, archive, predecessor):
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / name, target)
+        copy_pinned(ROOT / name, target)
     active = _lf((tmp_path / predecessor).read_bytes())
     if tamper == "live":
         active += b"# unreviewed\n"

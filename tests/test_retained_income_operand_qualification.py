@@ -14,13 +14,13 @@ from tests.test_official_financial_source_integrity import proved_fixture
 
 
 def annual_income_page():
-    from official_financial_ocr_table_evidence import _pages_by_statement_family
+    from stocklookup_core.financial.official_financial_ocr_table_evidence import _pages_by_statement_family
     path = Path(__file__).parent / 'fixtures/retained_interim_geometry/PNJ_FY25_income.json'
     return _pages_by_statement_family(json.loads(path.read_text(encoding='utf8')))['income_statement'][0]
 
 
 def test_annual_locator_excludes_off_row_gutter_without_repairing_amount():
-    from official_financial_structural_table import match_geometry_table_row
+    from stocklookup_core.financial.official_financial_structural_table import match_geometry_table_row
     from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer
     page = annual_income_page()
     original = copy.deepcopy(page)
@@ -38,7 +38,7 @@ def test_annual_locator_excludes_off_row_gutter_without_repairing_amount():
 
 @pytest.mark.parametrize('top,bottom,expected', [(1880, 1910, False), (1850, 1950, True), (1951, 1980, True)])
 def test_label_side_requires_overlap_of_both_boxes(top, bottom, expected):
-    from official_financial_structural_table import match_geometry_table_row
+    from stocklookup_core.financial.official_financial_structural_table import match_geometry_table_row
     page = annual_income_page()
     gutter = next(t for t in page['positioned_tokens'] if t['text'] == 'I' and t['x0'] < 100 and t['top'] == 1951)
     gutter.update(top=top, bottom=bottom)
@@ -75,7 +75,7 @@ def test_annual_document_list_registers_vre_without_widening_default_batch(monke
     'Loi nhuan sau thue cua cong tyme',
 ])
 def test_tt43_parent_labels_pass_both_existing_owners(label, monkeypatch):
-    from financial_statement_template_recognizer import GENERIC_METRIC_RULES
+    from stocklookup_core.financial.financial_statement_template_recognizer import GENERIC_METRIC_RULES
     # Entire document fixture is synthetic. Only its printed label differs.
     monkeypatch.setitem(GENERIC_METRIC_RULES['attributable_net_income'], 'source_label', label)
     row, context = proved_fixture(metric='attributable_net_income')
@@ -93,7 +93,7 @@ def test_tt43_parent_labels_pass_both_existing_owners(label, monkeypatch):
     ('attributable_net_income', '61', 'Loi nhuan sau thue cua Ceng ty me', 'METRIC_LITERAL_LABEL_NOT_SUPPORTED'),
 ])
 def test_admission_keeps_crossed_nci_and_damaged_letter_guards(metric, code, label, reason, monkeypatch):
-    from financial_statement_template_recognizer import GENERIC_METRIC_RULES
+    from stocklookup_core.financial.financial_statement_template_recognizer import GENERIC_METRIC_RULES
     monkeypatch.setitem(GENERIC_METRIC_RULES[metric], 'source_label', label)
     row, context = proved_fixture(metric=metric)
     row['line_code'] = code
@@ -118,8 +118,8 @@ def test_interest_and_jv_labels_cannot_cross(code, label):
 
 
 def test_retained_hpg_annual_code23_is_interest_not_code24():
-    from official_financial_ocr_table_evidence import _pages_by_statement_family
-    from official_financial_structural_table import match_geometry_table_row
+    from stocklookup_core.financial.official_financial_ocr_table_evidence import _pages_by_statement_family
+    from stocklookup_core.financial.official_financial_structural_table import match_geometry_table_row
     fixture=Path(__file__).parent/'fixtures/retained_interim_geometry/HPG_FY25.json'
     mat=json.loads(fixture.read_text(encoding='utf8'))['statements']
     page=_pages_by_statement_family(mat)['income_statement'][0]
@@ -181,7 +181,7 @@ def test_form_and_final_literal_guards_cannot_cross(reference, code, label):
 
 
 def test_other_matters_never_establishes_current_document_period():
-    from official_financial_period_identity import recognize_statement_period as period
+    from stocklookup_core.evidence.official_financial_period_identity import recognize_statement_period as period
     assert period('BÁO CÁO SOÁT XÉT\nVén đề khác\nGiữa niên độ cho kỳ 6 tháng kết thúc ngày 30 tháng 6 năm 2024')['period'] is None
     text = 'Cho nam tai chinh két thúc ngay 31 thang 12 nam 2025'
     assert period(text)['period'] == '2025'
@@ -205,7 +205,7 @@ def test_hol11_retained_pnj_year_headers_are_bound_without_waiving_row_checks():
     from stocklookup_core.evidence import official_ocr_layout_proof as lp
     from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
     page = annual_income_page()
-    from official_financial_structural_table import match_geometry_table_row
+    from stocklookup_core.financial.official_financial_structural_table import match_geometry_table_row
     found = match_geometry_table_row(page, line_code='60', target_period='2025')
     row = found['row_object']
     identities = row['column_bands']['header_evidence']['period_identities']

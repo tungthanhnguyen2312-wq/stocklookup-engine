@@ -134,7 +134,7 @@ def test_context_never_direction(axis,sub):
 @pytest.mark.parametrize("version",[1,2])
 def test_actual_technical_v1_v2_dispatch(version):
     from test_technical_volume_flow_v2 import context
-    import contextual_technical_features as v1
+    import stocklookup_core.tactical.contextual_technical_features as v1
     import stocklookup_core.tactical.contextual_technical_features_v2 as v2
     inputs=context(v1 if version==1 else v2)
     records=a.adapt_technical(inputs)
@@ -147,7 +147,7 @@ def test_actual_technical_v1_v2_dispatch(version):
 @pytest.mark.parametrize("net,state,unknown",[(0,"NEUTRAL",None),(100,"UNKNOWN","POLICY_NOT_AUTHORIZED"),(-100,"UNKNOWN","POLICY_NOT_AUTHORIZED")])
 def test_actual_foreign_fact_only(net,state,unknown):
     from test_volume_and_flow_context import foreign
-    import volume_and_flow_context_v2 as flow
+    import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
     series,dates=foreign(5,[net]*5)
     items=flow.foreign_items("VNM","2026-10-02",series,in_cohort=True,exhaustive_dates=dates)
     native=flow.seal({"items":items},"volume_flow_instrument/v2")
@@ -161,7 +161,7 @@ def test_actual_foreign_fact_only(net,state,unknown):
 def test_registry_matches_current_main_closed_vocabularies():
     import stocklookup_core.financial.fundamental_signal_consumption_contract as fundamental
     import stocklookup_core.tactical.tactical_confirmation_context as confirmation
-    import technical_relationship_view as bridge
+    import stocklookup_core.tactical.technical_relationship_view as bridge
     assert set(a.FUNDAMENTAL)==set(product.FUNDAMENTAL_STATES)
     assert set(a.AVAILABILITY)==set(fundamental.EVIDENCE_AVAILABILITY_STATES)
     assert set(a.LEGACY_PARTICIPATION)==set(confirmation._CONFIRMATION_STATES)
@@ -290,7 +290,7 @@ def test_exact_future_integrated_seal_is_readable_and_missing_seal_demotes():
 
 def test_qualified_owned_price_flow_annotation_can_conflict_without_directional_flow():
     from test_volume_and_flow_context import foreign
-    import volume_and_flow_context_v2 as flow
+    import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
     series,dates=foreign(5,[10]*5)
     for observation in series["observations"]: observation["ticker"]="FPT"
     natives=flow.foreign_items("FPT","2026-10-02",series,in_cohort=True,exhaustive_dates=dates)

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from market_wide_current_shares_resolver import (
+from stocklookup_core.financial.market_wide_current_shares_resolver import (
     resolve_market_wide_shares, retained_official_share_events, retained_exchange_share_observations,
 )
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import build_current_valuation_artifact

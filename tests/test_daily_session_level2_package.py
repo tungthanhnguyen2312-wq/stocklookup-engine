@@ -579,16 +579,16 @@ def test_technical_recovery_cache_rejected_and_regenerated_when_identity_is_stal
 
     regenerated_path = regenerated_out_dirs[0] / "market_wide_current_technical_coverage_recovery_artifact.json"
     regenerated = json.loads(regenerated_path.read_text(encoding="utf-8"))
-    from market_wide_current_descriptive_research import content_identity
+    from stocklookup_core.research.market_wide_current_descriptive_research import content_identity
     assert regenerated["artifact_sha256"] == content_identity(regenerated)["artifact_sha256"]
 
     # Downstream descriptive-research must accept the regenerated artifact, using the real,
     # unmodified verifier -- not a relaxed or bypassed one.
-    from market_wide_current_descriptive_research import build_artifact
+    from stocklookup_core.research.market_wide_current_descriptive_research import build_artifact
     ur = {"records": {}, "input_candidates": {"resolved_completed_session": session},
           "current_active_equity_denominator": {"count": 1}, "observed_session_cohort": {"count": 0}}
     ur.update(content_identity(ur))
-    import market_wide_current_liquidity_research as liquidity_module
+    import stocklookup_core.research.market_wide_current_liquidity_research as liquidity_module
     liq = {"records": {}, "resolved_completed_session": session,
            "universe": {"source_snapshot_identity": snapshot_identity}}
     liq.update(liquidity_module.content_identity(liq))

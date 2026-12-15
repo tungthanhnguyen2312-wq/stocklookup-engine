@@ -252,7 +252,8 @@ def test_active_coupled_digest_refuses_both_prior_declared_and_main_receipts():
     lean_daily = json.loads((ROOT / "tests/fixtures/lean_daily_phase2b_source_transition_v1.json").read_bytes())
     assert lean_daily["previous_e4_v2_digest"] == structure_setup["active_e4_v2_digest"]
     assert structure_setup["previous_e4_v2_digest"] == publication["active_e4_v2_digest"]
-    assert live["code_digest"] == lean_daily["active_e4_v2_digest"]
+    from tools.verify_retention_reader_transition import _e4_tail_digest
+    assert _e4_tail_digest(ROOT, "v2") == lean_daily["active_e4_v2_digest"]
     for old in (row["prior_declared_e4_v2_digest"], row["base_live_e4_v2_digest"], row["active_e4_v2_digest"],
                 feedback_io["active_e4_v2_digest"], retry["active_e4_v2_digest"]):
         assert old != live["code_digest"]

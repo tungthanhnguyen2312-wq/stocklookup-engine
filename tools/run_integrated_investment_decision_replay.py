@@ -36,10 +36,10 @@ import stocklookup_core.financial.financial_analysis_engine_v2 as fa_engine
 import stocklookup_core.financial.financial_analysis_product_projection as fa_projection
 import stocklookup_core.decision.integrated_investment_decision_product as iidp
 import stocklookup_core.tactical.market_structure_breakout_product_projection as msb_proj
-import market_wide_current_descriptive_research as desc_research
+import stocklookup_core.research.market_wide_current_descriptive_research as desc_research
 import stocklookup_core.financial.market_wide_financial_analysis_v2_scaleout as fa_scaleout
 import stocklookup_core.tactical.market_wide_relative_volume_research as rvol_research
-import owner_research_focus
+from stocklookup_core.research import owner_research_focus
 import technical_structure_context as tsc
 
 DEFAULT_OUT_DIR = ROOT / "operations-review" / "integrated-investment-decision-terminal-correction-20260902"

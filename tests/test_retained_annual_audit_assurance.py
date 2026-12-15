@@ -1,11 +1,12 @@
 """Auditor-page continuation and subset refresh preserve authority boundaries."""
+from _capacity_receipt_chain import pinned_bytes  # noqa: E402
 import copy
 import hashlib
 import json
 from pathlib import Path
 import pytest
 from tests.test_reviewed_interim_canonical_ingress import _materialization, REVIEW_PAGE
-from official_financial_assurance_evidence import resolve_document_assurance_evidence, validate_assurance_claim
+from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_document_assurance_evidence, validate_assurance_claim
 from tools.run_reviewed_interim_canonical_ingress import write_outputs
 from financial_evidence_currency_refresh import PUBLIC_FACTS, PUBLIC_PRECEDENCE
 
@@ -208,7 +209,7 @@ def _assurance_transition_fixture(tmp_path):
                      spec["source_path"], spec["archive"]):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((root / relative).read_bytes())
+        target.write_bytes(pinned_bytes(root / relative))
     return transition, spec
 
 

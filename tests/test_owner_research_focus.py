@@ -1,4 +1,4 @@
-from owner_research_focus import broader_watchlist, load_owner_research_focus, owner_focus_tickers
+from stocklookup_core.research.owner_research_focus import broader_watchlist, load_owner_research_focus, owner_focus_tickers
 
 
 def test_owner_focus_config_is_portable_and_not_holdings():

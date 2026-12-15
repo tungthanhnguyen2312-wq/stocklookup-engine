@@ -17,8 +17,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 # Registry module names are serialized identity text; a governed relocation resolves the original label.
 _RELOCATIONS = json.loads((Path(__file__).resolve().parents[1] / "config/repository_layout.json")
                           .read_text(encoding="utf-8"))["relocations"]
+# A pointer may name a retired historical interface; it resolves to that interface's owner.
+_LAYOUT = json.loads((Path(__file__).resolve().parents[1] / "config/repository_layout.json").read_text(encoding="utf-8"))
+_RELOCATIONS = {**{old: owner for wave in ("root_consolidation_macro_a", "root_consolidation_macro_b")
+                   for old, owner in _LAYOUT.get(wave, {}).get("retired_historical_interfaces", {}).items()},
+                **_RELOCATIONS}
 
-import feature_input_fitness_contract as fitness
+import stocklookup_core.financial.feature_input_fitness_contract as fitness
 import stocklookup_core.financial.financial_entity_applicability as financial_entity_applicability
 from stocklookup_core.financial import monetary_basis_contract
 import stocklookup_core.evidence.multi_source_market_evidence_contract as multi_source_market_evidence_contract

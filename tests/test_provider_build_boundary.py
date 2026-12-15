@@ -324,7 +324,7 @@ def test_resolver_no_longer_silently_imports_provider():
 
 
 def test_harmless_retained_data_readers_remain_importable():
-    import financial_observations
+    from stocklookup_core.financial import financial_observations
     from tools.replay.legacy_provider_sync import index_constituents_sync
     import meta_sync
     assert callable(getattr(financial_observations, "ingest_pilot", None) or True)

@@ -130,7 +130,7 @@ def compatible_measurement(left: Mapping[str, Any], right: Mapping[str, Any]) ->
 
 
 def _assurance_bound(row: Mapping[str, Any]) -> bool:
-    from official_financial_assurance_evidence import assurance_proof_is_bound
+    from stocklookup_core.evidence.official_financial_assurance_evidence import assurance_proof_is_bound
     return assurance_proof_is_bound(row.get("audit_or_review_status"), row.get("assurance_evidence"),
                                     document_sha256=row.get("document_sha256"))
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from current_common_shares_authority import (
+from stocklookup_core.valuation.current_common_shares_authority import (
     COMMON_OUTSTANDING,
     CORPORATE_ACTION_RECONCILIATION_REQUIRED,
     PROVIDER_REPORTED_CURRENT_RESEARCH,

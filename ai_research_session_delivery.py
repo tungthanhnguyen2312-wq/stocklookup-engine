@@ -23,7 +23,7 @@ from stocklookup_core.decision.current_daily_decision_research_product import (
     ABSENT_OWNER_FOCUS_STATUS, INTEGRATED_PEER_VERDICTS, is_present_research_card, reconcile_card_decision_boundaries, build_setup_visibility,
     reconcile_card_peer_valuation,
 )
-from owner_research_focus import load_owner_research_focus, owner_focus_tickers
+from stocklookup_core.research.owner_research_focus import load_owner_research_focus, owner_focus_tickers
 from stocklookup_core.financial.financial_analysis_product_projection import context_for_ticker, validate_product_context
 
 

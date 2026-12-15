@@ -17,13 +17,13 @@ from typing import Any, Mapping, Sequence
 import fitz
 
 from stocklookup_core.evidence.annual_financial_ocr_materialization import DEFAULT_ENGINE, sha256_file
-from official_financial_ocr_table_evidence import (
+from stocklookup_core.financial.official_financial_ocr_table_evidence import (
     materialize_tsv_pages, panel_facts_from_qualified_ocr, qualify_table_facts,
     resolve_ambiguous_debt_line_code_cells, resolve_scoped_unit_evidence,
 )
-from official_financial_structural_table import reconcile_against_existing_panel
+from stocklookup_core.financial.official_financial_structural_table import reconcile_against_existing_panel
 from tools.replay.official_financial_evidence.owner_focus_core_financial_panel_coverage import RETAINED_PDF_INVENTORY, build_artifact as build_owner_focus
-from owner_research_focus import owner_focus_tickers
+from stocklookup_core.research.owner_research_focus import owner_focus_tickers
 from p3f13_official_financial_evidence_scaleout import merge_document_qualified_facts_into_panel
 import market_wide_current_fundamental_research as current_fundamental
 import p3f13_official_financial_evidence_scaleout as p3f13

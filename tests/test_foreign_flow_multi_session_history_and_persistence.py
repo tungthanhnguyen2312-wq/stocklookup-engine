@@ -25,7 +25,7 @@ from unittest import mock
 import current_foreign_flow_retention as retention
 import dnse_foreign_flow_store as store
 import flow_price_divergence_shadow as shadow
-from owner_research_focus import load_owner_research_focus
+from stocklookup_core.research.owner_research_focus import load_owner_research_focus
 
 GOVERNED_COHORT = ["EVF", "FPT", "HPG", "NVL", "PAN", "PNJ", "POW", "PVD", "QNS", "SSI", "VNM"]
 NON_COHORT_TICKER = "AAA"

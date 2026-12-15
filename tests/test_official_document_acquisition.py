@@ -15,7 +15,7 @@ def test_retained_native_page_digest_preserves_proof_bytes_without_ocr_extractor
     # and absent-page null must remain byte-identical to the existing OCR proof.
     cases = [(None, b'null'), ('', b'""'), ('a\n"b', b'"a\\n\\"b"'),
              ('Lợi nhuận', '"Lợi nhuận"'.encode('utf-8'))]
-    with patch.dict(sys.modules, {'official_financial_ocr_table_evidence': None}):
+    with patch.dict(sys.modules, {'stocklookup_core.financial.official_financial_ocr_table_evidence': None}):
         for page_text, retained_bytes in cases:
             assert _native_page_text_sha256(page_text) == hashlib.sha256(retained_bytes).hexdigest()
     assert _native_page_text_sha256(None) != _native_page_text_sha256('')

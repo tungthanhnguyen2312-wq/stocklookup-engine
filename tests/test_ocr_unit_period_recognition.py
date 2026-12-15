@@ -1,6 +1,6 @@
 """OCR glyph variants of explicit unit labels and the VAS interim operating-period phrase."""
-from financial_statement_unit_resolution import parse_explicit_unit_declaration
-from official_financial_period_identity import recognize_statement_period, recognize_unit_scale
+from stocklookup_core.evidence.financial_statement_unit_resolution import parse_explicit_unit_declaration
+from stocklookup_core.evidence.official_financial_period_identity import recognize_statement_period, recognize_unit_scale
 from tools.run_reviewed_interim_canonical_ingress import ocr_page_text
 
 

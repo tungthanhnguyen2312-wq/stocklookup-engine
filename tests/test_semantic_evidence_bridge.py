@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 import semantic_evidence_bridge as bridge
-from financial_observations import append_observations, canonical_records, observations_from_frame, store_path
+from stocklookup_core.financial.financial_observations import append_observations, canonical_records, observations_from_frame, store_path
 
 
 def _hash(value):
@@ -391,7 +391,7 @@ class SemanticEvidenceBridgeTests(unittest.TestCase):
             verified = bridge.load_verified_financial_identities(root)
             self.assertEqual(verified["by_key"], {})
             self.assertEqual(verified["status"], "unavailable")
-            from historical_net_income_semantic_correction import apply_to_verified_identities
+            from stocklookup_core.financial.historical_net_income_semantic_correction import apply_to_verified_identities
             self.assertEqual(apply_to_verified_identities({}), {})
 
 

@@ -10,7 +10,7 @@ import stocklookup_core.decision.current_research_decision_input as decision_inp
 import daily_official_liquidity_rollforward as rollforward
 import stocklookup_core.portfolio.execution_capacity_research as capacity
 from stocklookup_core.evidence import official_exchange_trading_statistics as official
-import official_liquidity_market_wide as wide
+import stocklookup_core.valuation.official_liquidity_market_wide as wide
 import stocklookup_core.acquisition.owner_daily_progress as progress
 from tests.test_daily_liquidity_authority_wiring import _descriptive
 from tests.test_execution_capacity_research import SESSION, _official, _policy
@@ -38,7 +38,7 @@ def _artifact(session=TARGET, records=None, **overrides):
         },
     }
     payload.update(overrides)
-    payload.update(__import__("liquidity_authority_contract").content_identity(payload, kind="official_exchange_liquidity_research"))
+    payload.update(__import__("importlib").import_module("stocklookup_core.valuation.liquidity_authority_contract").content_identity(payload, kind="official_exchange_liquidity_research"))
     return payload
 
 
@@ -55,7 +55,7 @@ def test_malformed_artifact_fails_component_closed():
     assert status == rollforward.MALFORMED_ARTIFACT and rejected is None
     opened = _artifact()
     opened["authority_boundary"]["POSITION_SIZING"] = "ELIGIBLE"
-    opened.update(__import__("liquidity_authority_contract").content_identity(opened, kind="official_exchange_liquidity_research"))
+    opened.update(__import__("importlib").import_module("stocklookup_core.valuation.liquidity_authority_contract").content_identity(opened, kind="official_exchange_liquidity_research"))
     _, status = rollforward.accept_same_session_official_artifact(opened, TARGET)
     assert status == rollforward.MALFORMED_ARTIFACT
 
@@ -348,6 +348,6 @@ def test_real_403_plan_stays_over_budget_at_governed_ceiling():
 def test_rehashed_same_session_artifact_cannot_promote_forbidden_authority(key, value):
     opened = _artifact()
     opened["authority_boundary"][key] = value
-    opened.update(__import__("liquidity_authority_contract").content_identity(opened, kind="official_exchange_liquidity_research"))
+    opened.update(__import__("importlib").import_module("stocklookup_core.valuation.liquidity_authority_contract").content_identity(opened, kind="official_exchange_liquidity_research"))
     rejected, status = rollforward.accept_same_session_official_artifact(opened, TARGET)
     assert status == rollforward.MALFORMED_ARTIFACT and rejected is None

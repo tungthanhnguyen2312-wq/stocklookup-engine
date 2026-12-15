@@ -20,7 +20,7 @@ from stocklookup_core.evidence import pit_price_reconstruction_contract as pit
 # stays put and binds the gate as `pit` on both sides, so reach it through that one import.
 market_only = canonical_market_bars.pit
 assert market_only.CONTRACT_VERSION == "market_only_pit_eligibility/v1"
-import price_basis_feature_fitness as fitness
+import stocklookup_core.evidence.price_basis_feature_fitness as fitness
 from stocklookup_core.evidence import official_corporate_action_ledger as ledger
 from stocklookup_core.evidence import qualified_corporate_action_factor_chain as factor_chain
 from stocklookup_core.evidence.corporate_action_events import parse_entitlement_ratio, reviewed_scan_observation

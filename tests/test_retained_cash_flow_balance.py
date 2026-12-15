@@ -3,8 +3,8 @@ import copy
 import json
 from pathlib import Path
 import pytest
-import official_financial_structural_table as geometry
-import official_financial_ocr_table_evidence as ocr
+import stocklookup_core.financial.official_financial_structural_table as geometry
+import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 
 FIXTURES = Path(__file__).parent / "fixtures/retained_cash_flow_balance"
 
@@ -91,7 +91,7 @@ def test_secondary_code_must_be_raw_exact_without_character_repair(raw):
 
 def _bound_candidate(template):
     """Owned synthetic source proof; the retained historical row itself is never requalified."""
-    from official_financial_period_identity import period_bounds
+    from stocklookup_core.evidence.official_financial_period_identity import period_bounds
     from tests.financial_source_fixture import bind_fixture_source
     start, end = period_bounds(template["reporting_period"])
     return bind_fixture_source({"qualification_state": "QUALIFIED", "period_type": "annual",

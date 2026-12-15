@@ -131,7 +131,7 @@ def _scope_case():
 
 
 def _verify_scope(row, evidence, proof, source):
-    from official_financial_period_identity import recognize_scope
+    from stocklookup_core.evidence.official_financial_period_identity import recognize_scope
     return form.verify_evf_document_scope(row, evidence, proof=proof, source_record=source,
         families=["claude", "gpt"], family_aliases=dual.FAMILY_ALIASES, time=dual._time,
         input_binding_matches=dual.input_binding_matches, recognize_scope=recognize_scope)

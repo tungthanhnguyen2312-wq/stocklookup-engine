@@ -10,9 +10,9 @@ import pytest
 import canonical_market_bars as bars
 import flow_price_divergence_shadow as flow
 import stocklookup_core.tactical.market_structure_breakout_product_projection as projection
-import market_wide_current_descriptive_research as descriptive
+import stocklookup_core.research.market_wide_current_descriptive_research as descriptive
 import multi_session_signal_velocity as velocity
-import mva_daily_research_bundle as features
+import stocklookup_core.research.mva_daily_research_bundle as features
 import stocklookup_core.tactical.tactical_confirmation_invalidation_boundaries as boundaries
 import technical_structure_context as structure
 
@@ -204,7 +204,11 @@ def test_baseline_golden_structure_states_levels_and_lineage_are_unchanged():
     root = Path(__file__).resolve().parents[1]
     archive = root / "tests/fixtures/financial_research_v1_sources/technical_structure_context.py.txt"
     assert archive.read_bytes().replace(b"\r\n", b"\n") == historical_bytes(root, "technical_structure_context.py")
-    historical = runpy.run_path(str(archive))
+    # Exact sealed bytes; retired root names it imports resolve only inside this execution.
+    import types
+    from _historical_names import execute_source
+    module = types.ModuleType("<run_path>"); module.__file__ = str(archive)
+    historical = vars(execute_source(archive.read_bytes(), str(archive), module))
     path = Path(__file__).parent / "fixtures" / "price_basis_corrective_synthetic_golden.json"
     before = hashlib.sha256(path.read_bytes()).hexdigest()
     fixture = json.loads(path.read_text(encoding="utf-8"))
@@ -269,7 +273,7 @@ def test_retained_adapters_share_gate_and_preserve_source_bytes(tmp_path, monkey
     from bounded_artifact_stream import source_hash
     import volume_and_flow_retained as v1
     import volume_and_flow_retained_v2 as v2
-    import volume_and_flow_context as context
+    import stocklookup_core.tactical.volume_and_flow_context as context
     adapter = v1 if adapter_version == "v1" else v2
     root, runtime, batch = fixture(tmp_path, monkeypatch)
     source = artifact()

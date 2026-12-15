@@ -137,8 +137,8 @@ def adapt_integrated(row, *, bindings=None):
 
 def adapt_technical(context, *, bindings=None):
     import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
-    import technical_relationship_view as bridge
-    from contextual_technical_primitives import USABLE
+    import stocklookup_core.tactical.technical_relationship_view as bridge
+    from stocklookup_core.tactical.contextual_technical_primitives import USABLE
     version=dispatch.verify_context(context)
     views=bridge.build_views(context)
     items=[]
@@ -180,8 +180,8 @@ def adapt_technical(context, *, bindings=None):
 
 
 def adapt_flow_record(record):
-    import volume_and_flow_context_v2 as flow
-    from contextual_technical_primitives import USABLE
+    import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
+    from stocklookup_core.tactical.contextual_technical_primitives import USABLE
     flow.verify(record,"volume_flow_instrument/v2")
     items=[]
     owned_relations=set()

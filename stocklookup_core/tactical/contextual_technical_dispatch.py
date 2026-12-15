@@ -10,7 +10,7 @@ PRODUCTION_V2_START_SESSION = "2026-10-03"
 
 def module_for_version(version):
     if version == V1:
-        import contextual_technical_features as producer
+        import stocklookup_core.tactical.contextual_technical_features as producer
     elif version == V2:
         import stocklookup_core.tactical.contextual_technical_features_v2 as producer
     else:
@@ -42,7 +42,7 @@ def verify_context(context, *, ticker=None, session=None):
     ticker = ticker or context.get("ticker")
     session = session or context.get("as_of_session")
     if version == V1:
-        from volume_and_flow_context import verify_technical
+        from stocklookup_core.tactical.volume_and_flow_context import verify_technical
         verify_technical(context, ticker, session)
     else:
         from stocklookup_core.tactical.contextual_technical_features_v2 import verify_context as verify

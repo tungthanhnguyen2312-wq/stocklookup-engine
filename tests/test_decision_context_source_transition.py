@@ -1,4 +1,5 @@
 """2026-11-08 decision-context successor: the brief's additive fields are a bounded, archived boundary."""
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import hashlib
 import json
 import shutil
@@ -58,7 +59,7 @@ def test_boundary_refuses_tampering(tmp_path, tamper):
     for path in (DECISION_CONTEXT_MANIFEST, DECISION_CONTEXT_SOURCE, DECISION_CONTEXT_ARCHIVE):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / path, target)
+        copy_pinned(ROOT / path, target)
     if tamper == "live":
         (tmp_path / DECISION_CONTEXT_SOURCE).write_bytes(b"tampered")
     elif tamper in {"archive", "forged_prior"}:

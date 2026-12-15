@@ -7,7 +7,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from financial_observations import read_observations, store_path
+from stocklookup_core.financial.financial_observations import read_observations, store_path
 from stocklookup_core.evidence.provider_price_basis_registry import ineligibility_reason, raw_as_traded_eligible
 
 VERSION = "1.0.0"
@@ -1357,7 +1357,7 @@ def load_verified_financial_identities(runtime_root: Path) -> dict[str, Any]:
     Returns {"status": ..., "version": VERSION, "by_key": {(ticker, metric,
     reporting_period): verified_entry}, "rejected": [...]}. Fails closed per record.
     """
-    from historical_net_income_semantic_correction import (
+    from stocklookup_core.financial.historical_net_income_semantic_correction import (
         apply_to_verified_identities,
         load_semantic_correction_artifacts,
     )

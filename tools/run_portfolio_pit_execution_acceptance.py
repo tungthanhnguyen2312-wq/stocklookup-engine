@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import raw_pit_authority_matrix as authority
+import stocklookup_core.evidence.raw_pit_authority_matrix as authority
 import stocklookup_core.decision.integrated_investment_decision_product as integrated
 import stocklookup_core.portfolio.execution_capacity_research as capacity
 from stocklookup_core.evidence.field_temporal_contract import stable_id

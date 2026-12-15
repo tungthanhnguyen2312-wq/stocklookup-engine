@@ -569,7 +569,7 @@ def test_producer_own_not_available_is_never_rewritten_to_available():
 
 
 def test_price_basis_fitness_reuses_existing_contract_never_widens_verdict():
-    import price_basis_feature_fitness
+    from stocklookup_core.evidence import price_basis_feature_fitness
 
     workspace = _workspace_artifact({"AAA": _workspace_card("AAA")})
     screener = _screener_artifact({"AAA": _screener_card("AAA")})
@@ -734,7 +734,7 @@ def test_real_20260915_hpg_ssi_pan_technical_field_availability():
     ``coverage`` block exactly), so this proves real RSI/MA/MACD/structure pass-through for
     HPG/SSI/PAN specifically -- not merely that the packet builds without error."""
     import daily_session_level2_package as level2
-    import price_basis_feature_fitness
+    from stocklookup_core.evidence import price_basis_feature_fitness
 
     root = REPO_ROOT
     workspace = json.loads((_REAL_OP_DIR / "investment_decision_workspace_projection.json").read_text(encoding="utf-8"))

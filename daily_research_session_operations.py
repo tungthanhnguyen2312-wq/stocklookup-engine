@@ -395,7 +395,7 @@ def build_operation(inputs: Mapping[str, Any], session: str, *, producer_head: s
     regime_context = canonical_packet = None
     packet_inputs = dict(decision_packet_inputs or {})
     if macro_cutoff is not None and session > "2026-10-07":
-        from macro_market_regime_decision_context import build_context
+        from stocklookup_core.decision.macro_market_regime_decision_context import build_context
         regime_context = build_context(macro=macro, breadth=packet_inputs.get("breadth"), sector_leadership=packet_inputs.get("market_sector"), presentation=macro_presentation_context, session=session, cutoff=macro_cutoff, knowledge_available_at=macro_cutoff)
         if opportunity is not None:
             from stocklookup_core.decision.current_research_decision_packet import build_artifact

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from official_financial_pdf_page_evidence import build_artifact
-import official_financial_structural_table as structural
+from stocklookup_core.financial.official_financial_pdf_page_evidence import build_artifact
+import stocklookup_core.financial.official_financial_structural_table as structural
 
 
 ROOT = Path(__file__).resolve().parents[1]

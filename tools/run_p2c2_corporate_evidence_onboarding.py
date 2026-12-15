@@ -42,7 +42,7 @@ from stocklookup_core.evidence.official_document_qualification import (
     persist_document_qualification,
     qualify_retained_document,
 )
-from financial_statement_template_recognizer import (
+from stocklookup_core.financial.financial_statement_template_recognizer import (
     CANONICAL_NET_INCOME_SEMANTIC,
     CONTRACT_VERSION as TEMPLATE_RECOGNIZER_CONTRACT,
 )

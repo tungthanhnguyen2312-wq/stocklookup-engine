@@ -1,6 +1,7 @@
 """V6 official-source admission owner: one implementation, historical root names."""
 from __future__ import annotations
 
+import json
 import os
 import pickle
 import subprocess
@@ -168,8 +169,10 @@ def test_root_attribute_patches_redirect_path_and_load_registry(tmp_path):
 
 
 def test_sealed_root_importers_remain_and_live_consumers_use_the_owner():
+    relocated = json.loads((ROOT / "config/repository_layout.json").read_bytes())["relocations"]
     for relative, snippet in SEALED_IMPORTS.items():
-        assert snippet in (ROOT / relative).read_text(encoding="utf-8")
+        # A sealed importer may move into its package; its exact import text may not change.
+        assert snippet in (ROOT / relocated.get(relative, relative)).read_text(encoding="utf-8")
     for relative in RETARGETED:
         text = (ROOT / relative).read_text(encoding="utf-8")
         assert "stocklookup_core.evidence.official_source_registry" in text

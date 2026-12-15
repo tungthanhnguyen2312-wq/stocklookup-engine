@@ -70,7 +70,7 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
 def _foreign_flow_cohort(enabled: bool) -> list[str]:
     if not enabled:
         return []
-    from owner_research_focus import load_owner_research_focus
+    from stocklookup_core.research.owner_research_focus import load_owner_research_focus
 
     return sorted({str(t).upper() for t in load_owner_research_focus().get("broader_watchlist") or ()})
 

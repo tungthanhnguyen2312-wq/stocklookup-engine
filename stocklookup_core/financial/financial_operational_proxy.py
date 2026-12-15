@@ -83,7 +83,7 @@ from stocklookup_core.financial.financial_entity_applicability import (
     CORPORATE_ONLY_METRICS,
     FINANCIAL_ENTITY_TYPES,
 )
-from financial_fact_coverage_recovery import CORPORATE_IDENTITIES
+from stocklookup_core.financial.financial_fact_coverage_recovery import CORPORATE_IDENTITIES
 from provider_financial_semantic_basis import (
     classify_provider_exact_research_usable,
 )

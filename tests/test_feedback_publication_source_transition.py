@@ -31,10 +31,10 @@ def test_transition_exact_and_all_prior_chains_peel_first(tmp_path):
     manifest = tmp_path / transition.PHASE0C_FEEDBACK_PUBLICATION_MANIFEST
     manifest.parent.mkdir(parents=True)
     manifest.write_bytes((ROOT / transition.PHASE0C_FEEDBACK_PUBLICATION_MANIFEST).read_bytes())
-    from _capacity_receipt_chain import peel_standard_source
+    from _capacity_receipt_chain import pinned_bytes, peel_standard_source
     for relative, row in spec['sources'].items():
         # Live bytes as of this corrective: later standard successors are peeled digest-exactly.
-        active = peel_standard_source(ROOT, relative, (ROOT / relative).read_bytes().replace(b'\r\n', b'\n'))
+        active = peel_standard_source(ROOT, relative, pinned_bytes(ROOT / relative).replace(b'\r\n', b'\n'))
         prior = (ROOT / row['archive']).read_bytes().replace(b'\r\n', b'\n')
         assert transition._phase0c_feedback_publication_prior_bytes(ROOT, relative, active) == prior
         assert transition._phase0c_feedback_publication_prior_bytes(ROOT, relative, active + b' ') == active + b' '
@@ -52,7 +52,7 @@ def test_transition_exact_and_all_prior_chains_peel_first(tmp_path):
 
 
 def test_corrective_conserves_predecessor_and_all_bounds():
-    from _capacity_receipt_chain import peel_standard_source, peel_standard_successors
+    from _capacity_receipt_chain import pinned_bytes, peel_standard_source, peel_standard_successors
     receipt = peel_standard_successors(json.loads((ROOT / 'config/owner_daily_capacity_qualification.json').read_bytes()))
     before_bytes = (ROOT / 'tests/fixtures/phase0c_feedback_publication_v1_sources/owner_daily_capacity_qualification.json.txt').read_bytes()
     before = json.loads(before_bytes)
@@ -66,7 +66,7 @@ def test_corrective_conserves_predecessor_and_all_bounds():
         del prior['source_sha256'][name]
     assert prior == before
     for name, digest in {**correction['active_source_sha256_lf'], **correction['added_source_sha256_lf']}.items():
-        live = peel_standard_source(ROOT, name, (ROOT / name).read_bytes().replace(b'\r\n', b'\n'))
+        live = peel_standard_source(ROOT, name, pinned_bytes(ROOT / name).replace(b'\r\n', b'\n'))
         assert receipt['source_sha256'][name] == digest == sha(live)
     assert correction['new_capacity_measurement'] is correction['whole_daily_requalification'] is False
     assert correction['release_authority'] == 'NOT_GRANTED'

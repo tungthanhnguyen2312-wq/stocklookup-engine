@@ -11,7 +11,7 @@ import json
 import unittest
 from pathlib import Path
 
-import financial_fact_coverage_recovery as ffcr
+import stocklookup_core.financial.financial_fact_coverage_recovery as ffcr
 import stocklookup_core.financial.fundamental_cross_sectional_scoring as fcss
 import stocklookup_core.financial.fundamental_research_cohort_scaleout as scaleout
 import market_wide_historical_fundamentals_scaleout as mwhfs

@@ -7,7 +7,7 @@ import hashlib
 from pathlib import Path
 
 from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer
-from official_financial_pdf_page_evidence import (
+from stocklookup_core.financial.official_financial_pdf_page_evidence import (
     VERSION,
     build_artifact,
     extract_candidates,
@@ -140,7 +140,7 @@ def test_artifact_is_deterministic_and_production_module_has_no_ticker_network_o
         "production_db_mutated": False, "value_or_recommendation_activated": False,
     }
 
-    source = (ROOT / "official_financial_pdf_page_evidence.py").read_text(encoding="utf-8")
+    source = (ROOT / "stocklookup_core/financial/official_financial_pdf_page_evidence.py").read_text(encoding="utf-8")
     tree = ast.parse(source)
     assert "AAA" not in {node.value for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str)}
     assert "requests" not in source and "urllib" not in source and "sqlite" not in source

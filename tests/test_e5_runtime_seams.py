@@ -16,7 +16,7 @@ import _historical_names as historical_names
 
 import corporate_currency_rollforward as rollforward
 import stocklookup_core.evidence.field_temporal_contract as legacy_field
-import official_financial_ocr_table_evidence as ocr
+import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from stocklookup_core.evidence import corporate_event_temporality as event_time
 from stocklookup_core.evidence import field_identity, financial_document_text, research_output_fields
 from e5_seam_fixtures import consumer_outputs
@@ -84,7 +84,7 @@ def test_normalizer_exact_original_strings_and_errors(text):
 
 @pytest.mark.parametrize('text',[t for t in TEXTS if isinstance(t,str)])
 def test_assurance_negation_consumer_parity(text):
-    import official_financial_period_identity as current
+    import stocklookup_core.evidence.official_financial_period_identity as current
     old = baseline('official_financial_period_identity.py')
     assert current.recognize_audit_or_review(text) == old.recognize_audit_or_review(text)
     assert current.assurance_language_is_negative(text) == old.assurance_language_is_negative(text)
@@ -153,8 +153,8 @@ def test_financial_packet_nested_forbidden_fields_still_fail_closed(field):
 
 def test_lazy_consumer_monkeypatches_and_existing_mutable_contract_are_live(monkeypatch):
     import stocklookup_core.evidence.current_official_event_context as event
-    import official_financial_assurance_evidence as assurance
-    import official_financial_period_identity as period
+    import stocklookup_core.evidence.official_financial_assurance_evidence as assurance
+    import stocklookup_core.evidence.official_financial_period_identity as period
     value = copy.deepcopy(FIXTURE['outputs']['event_projection'])
     monkeypatch.setattr(event_time,'context_known_by',lambda *args:False)
     with pytest.raises(ValueError,match='NOT_KNOWN_BY_SESSION_CUTOFF'):
@@ -186,9 +186,10 @@ from datetime import datetime
 if FIRST == 'legacy':
  import field_temporal_contract as old
  import corporate_currency_rollforward as roll
- import official_financial_ocr_table_evidence as ocr
+ import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from stocklookup_core.evidence import field_identity as new, corporate_event_temporality as time, financial_document_text as text
-import field_temporal_contract as old, corporate_currency_rollforward as roll, official_financial_ocr_table_evidence as ocr
+import field_temporal_contract as old, corporate_currency_rollforward as roll
+import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from freshness_history import RULES
 assert old.stable_id is new.stable_id and old.canonical_json is new.canonical_json
 assert roll.context_known_by is time.context_known_by and ocr._normalize is text._normalize
@@ -204,7 +205,7 @@ for function in (roll.context_known_by,time.context_known_by):
 def test_foundations_load_without_orchestration_or_freshness_side_effects():
     script = '''import sys
 from stocklookup_core.evidence import field_identity,corporate_event_temporality,financial_document_text,research_output_fields
-assert not {'corporate_currency_rollforward','current_official_event_context','field_temporal_contract','freshness_history','stocklookup_core.evidence.freshness_history','official_financial_ocr_table_evidence','official_financial_assurance_evidence','stocklookup_core.decision.human_ai_decision_evidence_packet'} & set(sys.modules)
+assert not {'corporate_currency_rollforward','current_official_event_context','field_temporal_contract','freshness_history','stocklookup_core.evidence.freshness_history','stocklookup_core.financial.official_financial_ocr_table_evidence','stocklookup_core.evidence.official_financial_assurance_evidence','stocklookup_core.decision.human_ai_decision_evidence_packet'} & set(sys.modules)
 '''
     subprocess.run([sys.executable,'-c',script],cwd=ROOT,check=True,capture_output=True)
     for filename in ('field_identity.py','corporate_event_temporality.py','financial_document_text.py','research_output_fields.py'):

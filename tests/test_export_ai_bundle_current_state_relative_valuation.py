@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import current_state_relative_valuation as valuation_module  # noqa: E402
+import stocklookup_core.valuation.current_state_relative_valuation as valuation_module  # noqa: E402
 from export_ai_bundle import (  # noqa: E402
     attach_current_state_relative_valuation,
     build_current_state_relative_valuation_for_ticker_safe,

@@ -30,7 +30,7 @@ from typing import Any, Mapping, Sequence
 
 import session_bar_integrity
 from field_temporal_contract import stable_id as _p3f9b_stable_id
-from price_structure_breakout_context import NEAR
+from stocklookup_core.tactical.price_structure_breakout_context import NEAR
 
 # ── Contract versioning ───────────────────────────────────────────────────────
 CONTRACT_VERSION = "technical_structure_context/v2"
@@ -112,7 +112,7 @@ def price_basis_fitness_context(
     it explicitly, receiving the retained basis/provenance gaps rather than a rewritten tactical
     state.
     """
-    import price_basis_feature_fitness
+    from stocklookup_core.evidence import price_basis_feature_fitness
 
     return price_basis_feature_fitness.current_research_context_from_technical_features(
         ticker=ticker,
@@ -142,7 +142,7 @@ def content_identity(value: Mapping[str, Any]) -> dict[str, str]:
 
 
 def _verify_descriptive_identity(source: Mapping[str, Any]) -> None:
-    import market_wide_current_descriptive_research as descriptive_module
+    import stocklookup_core.research.market_wide_current_descriptive_research as descriptive_module
     identity = descriptive_module.content_identity(source)
     if source.get("artifact_sha256") != identity["artifact_sha256"]:
         raise TechnicalStructureContextError("DESCRIPTIVE_SOURCE_IDENTITY_MISMATCH")
@@ -720,7 +720,7 @@ def _classify_ticker(
     trigger = _trigger_v3(closes, brk_v3, bos, pivot)
     invalidation = _invalidation_v3(closes, swing_ctx, v1_structure)
 
-    from mva_daily_research_bundle import price_basis_qualification_from_window
+    from stocklookup_core.research.mva_daily_research_bundle import price_basis_qualification_from_window
     # Qualify the actual source window, not flags supplied on a descriptive object.
     source_rows = history_record.get("observations") or []
     selected_rows = sorted([r for r in source_rows if isinstance(r, Mapping)

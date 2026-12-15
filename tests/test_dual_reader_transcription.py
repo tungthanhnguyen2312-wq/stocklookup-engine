@@ -23,7 +23,7 @@ OFFICIAL_LANDING = "data-landing/official-financial-filings-v1"
 def test_pow_retained_pdf_replay_uses_runtime_parser_and_fails_closed_without_it(tmp_path, monkeypatch):
     from _test_tiers import retained_evidence_root
     from canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay
-    import official_financial_ocr_table_evidence  # noqa: F401 - registers the native artifact builder
+    from stocklookup_core.financial import official_financial_ocr_table_evidence  # noqa: F401 - registers the native artifact builder
 
     repo = Path(__file__).resolve().parents[1]
     config = dual.load_dual_reader_ttm_research_config(repo)
@@ -226,7 +226,7 @@ def test_exact_form_circular_suffix(suffix, accepted):
 
 
 def test_agreed_unit_requires_two_identical_explicit_vnd_literals():
-    from financial_statement_unit_resolution import parse_explicit_unit_declaration as parse
+    from stocklookup_core.evidence.financial_statement_unit_resolution import parse_explicit_unit_declaration as parse
     literal = "Đơn vị tính: Đồng Việt Nam"
     tables = [{"currency_unit_literal": literal}, {"currency_unit_literal": literal}]
     assert dual.agreed_vnd_unit(tables, parse)["unit_scale"] == 1
@@ -273,10 +273,10 @@ def _pdf(text, *, image_only=False):
 
 def _fixture(tmp_path, period="2026-H1", value=123, metric="attributable_net_income", *, image_only=False,
              native_text_override=None, ticker="PNJ", source_url=None):
-    from official_financial_assurance_evidence import resolve_native_document_assurance
-    from official_financial_period_identity import period_bounds
+    from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_native_document_assurance
+    from stocklookup_core.evidence.official_financial_period_identity import period_bounds
     from official_source_registry import load_registry
-    from financial_statement_template_recognizer import GENERIC_METRIC_RULES
+    from stocklookup_core.financial.financial_statement_template_recognizer import GENERIC_METRIC_RULES
     from financial_evidence_currency_contract import ISSUER_IR_INDEX_SEEDS, ENTITY_FAMILY
     from urllib.parse import urlsplit
 
@@ -816,7 +816,7 @@ def test_only_whole_bare_vnd_is_added_other_units_keep_existing_handling(tmp_pat
 
 
 def test_bare_vnd_mapping_is_single_and_delegates_otherwise():
-    from financial_statement_unit_resolution import parse_explicit_unit_declaration as parse
+    from stocklookup_core.evidence.financial_statement_unit_resolution import parse_explicit_unit_declaration as parse
     assert dual._unit('VND', parse)['currency'] == 'VND' and dual._unit('VND', parse)['unit_scale'] == 1
     for literal in ('Đơn vị: VND', 'Đơn vị: Triệu VND', 'Nghìn VND', 'VNĐ triệu', 'vnd'):
         assert dual._unit(literal, parse) == parse(literal)
@@ -932,7 +932,7 @@ def _unit_gap_fixture(tmp_path, period='2026-H1', *, missing_units=True, image_o
         _change_reader(directory, row, proof, lambda raw: raw['table'].update(
             currency_unit_literal='Đơn vị tính: Đồng Việt Nam'), index=index)
     context['document_pages'][1] = context['document_pages'][1].replace('Unit: VND', 'garbled')
-    from official_financial_assurance_evidence import resolve_native_document_assurance
+    from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_native_document_assurance
     row['assurance_evidence'] = resolve_native_document_assurance(
         row['document_sha256'], context['document_pages'])
     if missing_units:
@@ -1065,7 +1065,7 @@ def _seal_ocr_pages(row, proof, pages):
 @pytest.mark.parametrize('case', ['ready', 'cutoff', 'wrong_root', 'pdf_hash', 'row_value',
                                   'missing_operand', 'native_proof_hash'])
 def test_dual_h1_engine_replays_zero_native_proof_only_with_registered_builder(tmp_path, monkeypatch, metric, case):
-    from official_financial_pdf_page_evidence import build_artifact
+    from stocklookup_core.financial.official_financial_pdf_page_evidence import build_artifact
     from stocklookup_core.evidence import official_document_qualification as owner
     from stocklookup_core.evidence import official_ocr_layout_proof as ocr
     from stocklookup_core.financial.financial_analysis_engine_v2 import official_h1_ttm_features
@@ -1365,9 +1365,9 @@ def _form_fixture(tmp_path, code="200", form="B02-CTCK/HN", period="2025"):
 
 
 def _verify_form(row, context, directory):
-    from official_financial_period_identity import recognize_statement_period, recognize_scope
+    from stocklookup_core.evidence.official_financial_period_identity import recognize_statement_period, recognize_scope
     from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
-    from financial_statement_unit_resolution import parse_explicit_unit_declaration
+    from stocklookup_core.evidence.financial_statement_unit_resolution import parse_explicit_unit_declaration
     return dual.verify_dual_reader_transcription(row, dual.load_retained_dual_reader_proof(row, directory),
         source_record=context["source_record"], retained_bytes=context["retained_bytes"],
         parse_amount=parse_accounting_integer, parse_unit=parse_explicit_unit_declaration,

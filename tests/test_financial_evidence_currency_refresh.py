@@ -32,9 +32,9 @@ from financial_evidence_currency_refresh import (
     run_refresh,
 )
 from official_financial_filing_evidence import METADATA_BLOCKED, METADATA_QUALIFIED, qualify_document_metadata
-from official_financial_period_identity import recognize_statement_period, recognize_unit_scale
+from stocklookup_core.evidence.official_financial_period_identity import recognize_statement_period, recognize_unit_scale
 from stocklookup_core.evidence.official_financial_value_evidence import qualify_value_evidence
-from official_legacy_precedence import (
+from stocklookup_core.financial.official_legacy_precedence import (
     BOTH_ABSENT,
     EXACT_MATCH,
     LEGACY_ONLY,
@@ -87,7 +87,7 @@ def _fact(ticker="HPG", metric="shareholders_equity", period="2025", value=1000,
         "source_span": {"document_sha256": SHA, "text": "equity", "source_page": 1},
         "extraction_mode": "native_text",
     }
-    from official_financial_period_identity import period_bounds
+    from stocklookup_core.evidence.official_financial_period_identity import period_bounds
     if period in {'2025','2026-H1','2026-Q2'} and metric != 'total_equity':
         start,end = period_bounds(period)
         row.update(period_start=start,period_end=end,period_type='annual' if period=='2025' else 'interim')
@@ -505,11 +505,11 @@ def test_missing_official_does_not_change_legacy_pb():
 def test_no_vnstock_vnai_in_refresh_modules():
     for module in (
         "financial_evidence_currency_refresh",
-        "official_legacy_precedence",
-        "official_financial_period_identity",
+        "stocklookup_core.financial.official_legacy_precedence",
+        "stocklookup_core.evidence.official_financial_period_identity",
         "financial_evidence_currency_contract",
     ):
-        source = inspect.getsource(__import__(module))
+        source = inspect.getsource(__import__("importlib").import_module(module))
         assert "import vnstock" not in source
         assert "import vnai" not in source
 

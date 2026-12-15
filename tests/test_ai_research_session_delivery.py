@@ -6,7 +6,7 @@ import pytest
 
 from ai_research_session_delivery import AI_CONTRACT, FULL_UNIVERSE_COMPANION_ROLE, PRIMARY_HUMAN_REVIEW_FILENAME, build_delivery
 from stocklookup_core.decision.current_daily_decision_research_product import OWNER_FOCUS_TICKERS, WATCHLIST, ABSENT_OWNER_FOCUS_STATUS
-from owner_research_focus import broader_watchlist, owner_focus_tickers
+from stocklookup_core.research.owner_research_focus import broader_watchlist, owner_focus_tickers
 
 
 def _integrated_delivery_fixture(*, session="2026-08-21", identity="integrated_investment_decision_product/v1:integrated-1"):

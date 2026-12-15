@@ -22,8 +22,8 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any, Mapping
 
-import dnse_index_return_series_capability as index_capability
-from dnse_current_state_price_analytics import normalize_bars
+import stocklookup_core.evidence.dnse_index_return_series_capability as index_capability
+from stocklookup_core.evidence.dnse_current_state_price_analytics import normalize_bars
 from vn_time import VN_TZ
 
 CONTRACT_VERSION = "dnse_vnindex_session_level/v1"

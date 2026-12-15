@@ -2,11 +2,11 @@
 import json
 from pathlib import Path
 import pytest
-from official_financial_ocr_table_evidence import (
+from stocklookup_core.financial.official_financial_ocr_table_evidence import (
     qualify_table_facts, resolve_scoped_statement_scope_evidence, resolve_scoped_unit_evidence,
     row_label_supports_metric,
 )
-from reviewed_interim_canonical_ingress import (
+from stocklookup_core.financial.reviewed_interim_canonical_ingress import (
     EARNINGS_COMPONENT_CONTRACT, CONTRACT_VERSION, earnings_component_is_admitted, overlay_rows_from_panel_facts,
 )
 from tools.run_retained_h1_component_context import emphasis_of_matter_evidence

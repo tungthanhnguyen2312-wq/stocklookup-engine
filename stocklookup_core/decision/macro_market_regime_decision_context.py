@@ -753,15 +753,3 @@ def milestone_report() -> dict[str, Any]:
         "ui_effect": "NONE",
         "successor_started": False,
     }
-
-
-# Historical import and pickle names stay on the root module 'macro_market_regime_decision_context', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "macro_market_regime_decision_context"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

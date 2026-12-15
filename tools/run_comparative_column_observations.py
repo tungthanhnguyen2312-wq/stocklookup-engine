@@ -140,7 +140,7 @@ def observations_for_document(facts: list[dict[str, Any]], qualification: dict[s
 
 
 def run(*, landing_root: Path, public_root: Path, observed_at: str | None = None) -> dict[str, Any]:
-    from official_financial_ocr_table_evidence import (
+    from stocklookup_core.financial.official_financial_ocr_table_evidence import (
         materialize_tsv_pages, qualify_table_facts, resolve_scoped_statement_scope_evidence, resolve_scoped_unit_evidence)
     observed_at = observed_at or datetime.now(timezone.utc).isoformat()
     groups = _admitted_income_facts(public_root)

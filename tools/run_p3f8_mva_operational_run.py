@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
 
 from stocklookup_core.evidence.field_temporal_contract import stable_id
 from freshness_history import latest_completed_market_day
-import mva_daily_research_bundle as mva_bundle
+import stocklookup_core.research.mva_daily_research_bundle as mva_bundle
 from runtime_paths import runtime_root as resolve_runtime_root
 
 VERSION = "1.0.0"

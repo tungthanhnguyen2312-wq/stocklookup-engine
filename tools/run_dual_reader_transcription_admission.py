@@ -148,12 +148,12 @@ def build_rows(*, spec: Mapping[str, Any], document_evidence: Mapping[str, Any],
     splits it. Values are parsed by the existing accounting-integer owner.
     """
     from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
-    from official_financial_period_identity import period_bounds
+    from stocklookup_core.evidence.official_financial_period_identity import period_bounds
     # Decision 2 condition 3: use the two readers' identical statement-page unit
     # when both tables are supplied. Metadata and the full retained proof remain
     # independent admission gates; this does not repair an OCR metadata envelope.
     if other_tables:
-        from financial_statement_unit_resolution import parse_explicit_unit_declaration
+        from stocklookup_core.evidence.financial_statement_unit_resolution import parse_explicit_unit_declaration
         unit = dual.agreed_vnd_unit((raw_table, *other_tables), parse_explicit_unit_declaration)
         if unit is None:
             raise ValueError("READERS_UNIT_LITERAL_NOT_IDENTICAL_EXPLICIT_VND")
@@ -316,7 +316,7 @@ def verify_release_identity(*, root: Path, released_commit: str, required_ancest
 def run(*, landing_root: Path, reader_root: Path, document_evidence_path: Path, ocr_layout_proof_path: Path,
         admission_completed_at: str | None = None, spec: Mapping[str, Any] = HPG_2025_H1_P10,
         supplementary_evidence_path: Path | None = None) -> dict[str, Any]:
-    import official_financial_ocr_table_evidence  # noqa: F401 - registers native PDF artifact builder
+    from stocklookup_core.financial import official_financial_ocr_table_evidence  # noqa: F401 - registers native PDF artifact builder
     from stocklookup_core.evidence.official_document_qualification import admit_retained_financial_fact
     from stocklookup_core.evidence.official_ocr_layout_proof import PROOF_DIR as OCR_DIR, verify_proof_identity
     from stocklookup_core.evidence.financial_row_identity import _identity_fold

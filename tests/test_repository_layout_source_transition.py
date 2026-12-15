@@ -1,4 +1,5 @@
 """Repository layout source transition: import-retarget only, versioned, no receipt adoption."""
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import ast
 import hashlib
 import json
@@ -211,7 +212,7 @@ def _copy_boundary(tmp_path: Path) -> None:
     for relative in paths:
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        copy_pinned(ROOT / relative, target)
 
 
 def test_tampered_live_source_fails_the_binding(tmp_path):
@@ -318,7 +319,7 @@ def test_pending_daily_commit_successor_refuses_tampering(tmp_path, tamper):
     for relative in (manifest, 'tools/run_owner_daily.py', spec['archive']):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        copy_pinned(ROOT / relative, target)
     source = tmp_path / 'tools/run_owner_daily.py'
     live = _source_bytes_before_valuation_b_pdf_runtime(ROOT, 'tools/run_owner_daily.py')
     from tools.verify_retention_reader_transition import _core_ai_fast_path_prior_bytes, _publication_conclusion_prior_bytes
@@ -328,7 +329,7 @@ def test_pending_daily_commit_successor_refuses_tampering(tmp_path, tamper):
     for relative in (publication, publication_spec['archive'], core_ai, json.loads((ROOT / core_ai).read_bytes())['archive']):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        copy_pinned(ROOT / relative, target)
     from tools.verify_retention_reader_transition import _tactical_shadow_prior_bytes
     live = _tactical_shadow_prior_bytes(ROOT, 'tools/run_owner_daily.py', live)
     live = _core_ai_fast_path_prior_bytes(tmp_path, 'tools/run_owner_daily.py', live)
@@ -387,7 +388,7 @@ def test_core_ai_successor_refuses_tampering(tmp_path, tamper):
     for relative in (CORE_AI_MANIFEST, spec['archive']):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        copy_pinned(ROOT / relative, target)
     from tools.verify_retention_reader_transition import _tactical_shadow_prior_bytes
     live = _tactical_shadow_prior_bytes(ROOT, 'tools/run_owner_daily.py',
         _source_bytes_before_valuation_b_pdf_runtime(ROOT, 'tools/run_owner_daily.py'))

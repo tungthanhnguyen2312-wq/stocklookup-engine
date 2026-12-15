@@ -1,4 +1,5 @@
 """Closed historical transition for the one approved Thesis production source."""
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import hashlib
 import json
 from pathlib import Path
@@ -34,7 +35,7 @@ def _lf(path: Path) -> bytes:
 def _copy_file(root: Path, relative: str) -> None:
     target = root / relative
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(ROOT / relative, target)
+    copy_pinned(ROOT / relative, target)
 
 
 def _copy_boundary(tmp_path: Path) -> None:
@@ -204,7 +205,9 @@ def test_exact_thesis_transition_keeps_historical_v2_and_hashes_active_bytes():
     lean_daily = json.loads((ROOT / "tests/fixtures/lean_daily_phase2b_source_transition_v1.json").read_bytes())
     assert lean_daily["previous_e4_v2_digest"] == structure_setup["active_e4_v2_digest"]
     assert structure_setup["previous_e4_v2_digest"] == publication["active_e4_v2_digest"]
-    assert identity["active_e4_v2_digest"] == lean_daily["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
+    # Later standard successors may change E4 inputs; the chain head is their peeled digest.
+    assert identity["active_e4_v2_digest"] == e4.source_identity(ROOT, version="v2")["code_digest"]
+    assert transition._e4_tail_digest(ROOT, "v2") == lean_daily["active_e4_v2_digest"]
     assert identity["active_e4_v2_digest"] not in {HISTORICAL_V2, MIXED_V2}
     assert identity["historical_receipt_adoption"] is False
     assert identity["release_authority"] == "NOT_GRANTED"

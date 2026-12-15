@@ -25,7 +25,7 @@ import json
 import pandas as pd
 import pytest
 
-from dnse_volume_composition_reconciliation import (
+from stocklookup_core.evidence.dnse_volume_composition_reconciliation import (
     C5_CANDIDATE,
     CANDIDATE_DEFINITIONS,
     CANONICAL_TRADES_LINEAGE_STATUS,

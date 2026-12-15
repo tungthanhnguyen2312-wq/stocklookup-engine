@@ -14,7 +14,7 @@ from stocklookup_core.research.ai_research_ticker_extractor import (
     write_packet,
 )
 from stocklookup_core.decision.current_daily_decision_research_product import OWNER_FOCUS_TICKERS, WATCHLIST
-from owner_research_focus import owner_focus_tickers
+from stocklookup_core.research.owner_research_focus import owner_focus_tickers
 
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -33,8 +33,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import dnse_trades_liquidity_basis as descriptive_basis  # noqa: E402
-import liquidity_authority_contract as contract  # noqa: E402
+import stocklookup_core.valuation.dnse_trades_liquidity_basis as descriptive_basis  # noqa: E402
+import stocklookup_core.valuation.liquidity_authority_contract as contract  # noqa: E402
 from stocklookup_core.evidence import official_exchange_trading_statistics as official  # noqa: E402
 from stocklookup_core.acquisition.artifact_io import atomic_write_file, atomic_write_json  # noqa: E402
 from stocklookup_core.evidence.governed_trading_session_calendar import load_governed_trading_session_calendar  # noqa: E402

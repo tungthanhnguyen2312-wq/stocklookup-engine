@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from stocklookup_core.financial.fundamental_research_readiness import build_fundamental_research_artifact
-from financial_statement_template_recognizer import normalize_monetary_display_value
+from stocklookup_core.financial.financial_statement_template_recognizer import normalize_monetary_display_value
 from official_financial_filing_evidence import qualify_document_metadata
 from stocklookup_core.evidence.official_financial_value_evidence import qualify_value_evidence
 
@@ -199,7 +199,7 @@ def apply_canonical_identity_corrections(panel: Mapping[str, Any]) -> list[dict[
     They must no longer replace line-60 ``net_income`` with line-61 while keeping
     metric ``net_income``. Current authority is applied by semantic metric relabel.
     """
-    from historical_net_income_semantic_correction import apply_to_facts, load_semantic_correction_artifacts
+    from stocklookup_core.financial.historical_net_income_semantic_correction import apply_to_facts, load_semantic_correction_artifacts
 
     loaded = load_semantic_correction_artifacts(ROOT)
     corrections = []

@@ -36,7 +36,7 @@ PRODUCER_ROOT = SCRIPT_PATH.parent.parent
 if str(PRODUCER_ROOT) not in sys.path:
     sys.path.insert(0, str(PRODUCER_ROOT))
 
-from dashboard_session_companions import (  # noqa: E402
+from stocklookup_core.decision.dashboard_session_companions import (  # noqa: E402
     DashboardSessionCompanionError,
     companion_relpaths,
 )

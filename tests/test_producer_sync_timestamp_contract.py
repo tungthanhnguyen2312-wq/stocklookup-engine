@@ -43,7 +43,7 @@ sys.path.insert(0, str(ROOT))
 import ai_analyzer  # noqa: E402
 from tools.replay.legacy_provider_sync import bctc_sync  # noqa: E402
 from tools.replay.legacy_provider_sync import blacklist_sync  # noqa: E402
-import market_wide_current_shares_resolver as shares_resolver  # noqa: E402
+import stocklookup_core.financial.market_wide_current_shares_resolver as shares_resolver  # noqa: E402
 import meta_sync  # noqa: E402
 import news_sync  # noqa: E402
 from tools.replay.legacy_provider_sync import shareholders_sync  # noqa: E402

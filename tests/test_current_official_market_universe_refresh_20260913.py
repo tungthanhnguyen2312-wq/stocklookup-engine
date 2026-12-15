@@ -20,7 +20,7 @@ from stocklookup_core.evidence.current_official_market_universe import (
     OFFICIAL_ONLY_NOT_IN_STOCKLOOKUP, STATUS_NORMAL, STATUS_NOT_PROVIDED, STATUS_UNKNOWN_CODE,
     _hose_official_security_status, _source_row, build_artifact, replay,
 )
-from hose_public_xhr_and_periodic_series_recon import build as build_hose
+from stocklookup_core.acquisition.hose_public_xhr_and_periodic_series_recon import build as build_hose
 
 
 ROOT = Path(__file__).resolve().parents[1]

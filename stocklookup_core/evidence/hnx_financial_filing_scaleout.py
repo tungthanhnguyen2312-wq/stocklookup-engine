@@ -102,7 +102,7 @@ def _pdf_metadata(data: bytes, reporting_period: str, title_scope: str) -> tuple
         pages=[page.extract_text() or "" for page in PdfReader(io.BytesIO(data)).pages]
     except Exception: return ({"scope":"UNKNOWN", "audit_review_status":"UNKNOWN", "currency":"UNKNOWN", "unit_scale":None, "parser_status":"NEEDS_OCR"}, [])
     text="\n".join(pages).lower()
-    from official_financial_period_identity import recognize_scope, recognize_audit_or_review, recognize_statement_period
+    from stocklookup_core.evidence.official_financial_period_identity import recognize_scope, recognize_audit_or_review, recognize_statement_period
     scope=recognize_scope(text)["statement_scope"] or "UNKNOWN"
     audit=(recognize_audit_or_review(text)["audit_or_review_status"] or "UNKNOWN").upper()
     actual_period=recognize_statement_period(text)["period"]

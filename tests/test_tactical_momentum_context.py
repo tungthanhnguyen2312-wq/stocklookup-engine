@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import market_wide_current_descriptive_research as descriptive_module
+import stocklookup_core.research.market_wide_current_descriptive_research as descriptive_module
 import market_wide_current_technical_coverage_scaleout as recovery_module
 import stocklookup_core.tactical.tactical_momentum_context as momentum
 from stocklookup_core.evidence.field_temporal_contract import stable_id

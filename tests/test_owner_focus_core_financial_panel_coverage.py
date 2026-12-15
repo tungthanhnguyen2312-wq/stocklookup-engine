@@ -8,7 +8,7 @@ from tools.replay.official_financial_evidence.owner_focus_core_financial_panel_c
     core_panel_contract,
     execute,
 )
-from owner_research_focus import owner_focus_tickers
+from stocklookup_core.research.owner_research_focus import owner_focus_tickers
 
 
 def _artifact():

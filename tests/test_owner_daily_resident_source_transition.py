@@ -1,4 +1,5 @@
 """Resident preseal changes preserve historical bytes and the deployed T+ reuse domain."""
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import hashlib
 import json
 import shutil
@@ -97,7 +98,7 @@ def test_evaluated_input_boundary_refuses_tampering(tmp_path, tamper):
     for relative in (EVALUATED_INPUT_MANIFEST, EVALUATED_INPUT_SOURCE, EVALUATED_INPUT_ARCHIVE):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        copy_pinned(ROOT / relative, target)
     # Exercise this historical boundary with its own active bytes; the newest
     # lifetime boundary has independent live/archive/scope tamper checks above.
     from tools.verify_retention_reader_transition import POST_PRODUCER_ARCHIVE
@@ -138,8 +139,8 @@ def test_exact_merged_archives_and_feedback_dependencies():
         assert _tplus_real_corpus_prior_bytes(ROOT, relative, current) == deployed
     for relative in ("retained_evidence_catalog.py", "stocklookup_core/evidence/storage_portability.py"):
         deployed = subprocess.check_output(["git", "show", BASE + ":" + relative], cwd=ROOT).replace(b"\r\n", b"\n")
-        from _capacity_receipt_chain import peel_standard_source
-        assert peel_standard_source(ROOT, relative, (ROOT / relative).read_bytes().replace(b"\r\n", b"\n")) == deployed
+        from _capacity_receipt_chain import pinned_bytes, peel_standard_source
+        assert peel_standard_source(ROOT, relative, pinned_bytes(ROOT / relative).replace(b"\r\n", b"\n")) == deployed
     assert legacy_source_identity(ROOT, version="v1")["code_digest"] == "fa79baadcca197493b9ca70067fbd153f5e8bb7f50dfb6dbc6da53f253483d46"
     successor = json.loads((ROOT / "tests/fixtures/owner_daily_brief_inputs_source_transition_v1.json").read_bytes())
     assert successor["previous_e4_v2_digest"] == spec["active_e4_v2_digest"]
@@ -180,7 +181,7 @@ def test_resident_boundary_refuses_tampering(tmp_path, tamper):
     for path in (RESIDENT_MANIFEST, relative, spec["sources"][relative]["archive"]):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / path, target)
+        copy_pinned(ROOT / path, target)
     if tamper == "live":
         (tmp_path / relative).write_bytes(b"tampered")
     elif tamper in {"archive", "forged_prior"}:
@@ -211,7 +212,7 @@ def test_brief_input_boundary_refuses_tampering(tmp_path, tamper):
     for path in (BRIEF_INPUT_MANIFEST, BRIEF_INPUT_SOURCE, BRIEF_INPUT_ARCHIVE):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / path, target)
+        copy_pinned(ROOT / path, target)
     if tamper == "live":
         (tmp_path / BRIEF_INPUT_SOURCE).write_bytes(b"tampered")
     elif tamper in {"archive", "forged_prior"}:

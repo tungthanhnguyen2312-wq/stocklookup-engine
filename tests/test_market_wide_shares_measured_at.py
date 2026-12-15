@@ -16,7 +16,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import market_wide_current_shares_resolver as shares_resolver  # noqa: E402
+import stocklookup_core.financial.market_wide_current_shares_resolver as shares_resolver  # noqa: E402
 
 
 class MeasuredAtTests(unittest.TestCase):
@@ -35,7 +35,7 @@ class MeasuredAtTests(unittest.TestCase):
         self.assertRegex(result["measured_at"], r"\+07:00$")
 
     def test_no_bare_astimezone_left_in_source(self):
-        source = (ROOT / "market_wide_current_shares_resolver.py").read_text(encoding="utf-8")
+        source = (ROOT / "stocklookup_core/financial/market_wide_current_shares_resolver.py").read_text(encoding="utf-8")
         self.assertNotIn("astimezone()", source)
 
 
