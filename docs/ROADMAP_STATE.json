@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 616,
+    "revision": 617,
     "history": [
       {
         "operation": "INIT",
@@ -16748,6 +16748,17 @@
         "agent": "Antigravity",
         "observed_head": "dfa5dcc8882030fe0ea2225667cf7f3105c45352",
         "revision": 616
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "MAJOR_CONSOLIDATION_V11_20261215",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "22aec7fec0b933154fca97b448d2416b73085df8",
+        "owner_note": "PR #356 (V11) merged to main at 0ad6a32b15fe1a73179c3cf40743d64915fb459e; post-merge Producer CI run 49451095908 6/6 COMPLETED/SUCCESS.",
+        "agent": "Antigravity",
+        "observed_head": "5a9aebf7c970aa5eea700576a65aa3116291e8c8",
+        "revision": 617
       }
     ],
     "lanes": [
@@ -32563,7 +32574,7 @@
           "config/repository_layout.json",
           "docs/ACTIVE_STATE.md"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "22aec7fec0b933154fca97b448d2416b73085df8",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -32603,8 +32614,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "22aec7fec0b933154fca97b448d2416b73085df8",
             "owner_note": "V11 updated checkpoint 22aec7fe validated locally (488 tests passing)."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "MAJOR_CONSOLIDATION_V11_20261215",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "22aec7fec0b933154fca97b448d2416b73085df8",
+            "owner_note": "PR #356 (V11) merged to main at 0ad6a32b15fe1a73179c3cf40743d64915fb459e; post-merge Producer CI run 49451095908 6/6 COMPLETED/SUCCESS."
           }
-        ]
+        ],
+        "release_sha": "0ad6a32b15fe1a73179c3cf40743d64915fb459e"
       }
     ],
     "integration_agent": "Antigravity",
