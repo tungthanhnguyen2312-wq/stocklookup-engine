@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 649,
+    "revision": 650,
     "history": [
       {
         "operation": "INIT",
@@ -17248,6 +17248,17 @@
         "agent": "Claude",
         "observed_head": "0c7fb0d9825e969a9160ae27fcc7c09c57a9f985",
         "revision": 649
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_AB_20261215",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "5e72ce2050bd4bf78eec0a7ef7ec0a23168dd1ff",
+        "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C: PR #360 merged 302b7ac1, post-merge CI 49549288894 6/6, Production ff-only 302b7ac1 (protected registry preserved).",
+        "agent": "Claude",
+        "observed_head": "85da965479e4393c0a889a7efe75bb94e37cb196",
+        "revision": 650
       }
     ],
     "lanes": [
@@ -33885,7 +33896,7 @@
           "tools/operate_stocklookup.py",
           "tools/release_orchestrator.py"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "5e72ce2050bd4bf78eec0a7ef7ec0a23168dd1ff",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -34088,8 +34099,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "5e72ce2050bd4bf78eec0a7ef7ec0a23168dd1ff",
             "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C: exact-head checkpoint 5e72ce20 (PR #360 exact-head CI 6/6 SUCCESS)."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_AB_20261215",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "5e72ce2050bd4bf78eec0a7ef7ec0a23168dd1ff",
+            "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C: PR #360 merged 302b7ac1, post-merge CI 49549288894 6/6, Production ff-only 302b7ac1 (protected registry preserved)."
           }
-        ]
+        ],
+        "release_sha": "302b7ac16b5c3548c451f35f2abcc587dc2925c7"
       }
     ],
     "integration_agent": "Claude",
