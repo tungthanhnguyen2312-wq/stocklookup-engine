@@ -275,7 +275,7 @@ def _fixture(tmp_path, period="2026-H1", value=123, metric="attributable_net_inc
              native_text_override=None, ticker="PNJ", source_url=None):
     from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_native_document_assurance
     from stocklookup_core.evidence.official_financial_period_identity import period_bounds
-    from stocklookup_core.evidence.official_source_registry import load_registry
+    from official_source_registry import load_registry
     from stocklookup_core.financial.financial_statement_template_recognizer import GENERIC_METRIC_RULES
     from financial_evidence_currency_contract import ISSUER_IR_INDEX_SEEDS, ENTITY_FAMILY
     from urllib.parse import urlsplit

@@ -6,7 +6,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from stocklookup_core.evidence.official_source_registry import ADMITTED, REASON_HOST_NOT_ALLOWED, admit, load_registry
+from official_source_registry import ADMITTED, REASON_HOST_NOT_ALLOWED, admit, load_registry
 from stocklookup_core.evidence.official_source_registry_owner_promotion import OWNER_APPROVED_HOSTS, build_artifact
 
 

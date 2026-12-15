@@ -24,7 +24,7 @@ import stocklookup_core.evidence.official_document_acquisition as acquisition  #
 import stocklookup_core.evidence.official_document_discovery as discovery  # noqa: E402
 import stocklookup_core.evidence.official_document_store as store  # noqa: E402
 import stocklookup_core.evidence.official_listing_page_parser as parser  # noqa: E402
-import stocklookup_core.evidence.official_source_registry as registry  # noqa: E402
+import official_source_registry as registry  # noqa: E402
 
 INDEX_TYPE = "announcement_index_page"
 LISTING_URL = "https://vsd.vn/en/alc/6"

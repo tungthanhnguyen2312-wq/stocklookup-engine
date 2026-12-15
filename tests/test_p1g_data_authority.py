@@ -19,7 +19,7 @@ CONSUMER_ROOT = ROOT.parent / "ai-core-private"
 SESSION = "2026-07-30"
 
 
-import stocklookup_core.evidence.official_source_registry as registry  # noqa: E402
+import official_source_registry as registry  # noqa: E402
 import stocklookup_core.evidence.official_document_store as doc_store  # noqa: E402
 import stocklookup_core.evidence.corporate_action_events as events  # noqa: E402
 from stocklookup_core.evidence import official_corporate_action_ledger as ledger  # noqa: E402

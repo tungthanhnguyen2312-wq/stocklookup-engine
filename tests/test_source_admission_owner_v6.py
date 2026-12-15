@@ -9,7 +9,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import stocklookup_core.evidence.official_source_registry as root
+import official_source_registry as root
 import stocklookup_core.evidence.official_source_registry as owner
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import stocklookup_core.evidence.official_document_acquisition as acquisition
-import stocklookup_core.evidence.official_source_registry as registry
+import official_source_registry as registry
 
 
 class RecordingFetcher:

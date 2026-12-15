@@ -28,7 +28,7 @@ import stocklookup_core.evidence.corporate_action_events as events  # noqa: E402
 from tools.replay.legacy_provider_sync import missing_payload_reconciliation as reconciliation  # noqa: E402
 from stocklookup_core.evidence import official_corporate_action_ledger as ledger  # noqa: E402
 import stocklookup_core.evidence.official_document_store as document_store  # noqa: E402
-import stocklookup_core.evidence.official_source_registry as registry  # noqa: E402
+import official_source_registry as registry  # noqa: E402
 
 _HTML = (b"<html><body><p>Thong bao</p></body></html>")
 _PDF = b"%PDF-1.4\n% minimal\n"
@@ -499,7 +499,7 @@ class VcbListingTransferNoticeTests(unittest.TestCase):
         if source is None:
             self.skipTest("retained VCB registration certificate is not present")
         from stocklookup_core.evidence.official_listing_page_parser import parse_index_page
-        from stocklookup_core.evidence.official_source_registry import load_registry
+        from official_source_registry import load_registry
         parsed = parse_index_page(
             (self.RETAINED / source["relative_path"]).read_bytes(),
             listing_url=source["canonical_url"], source_id="vsdc", ticker="VCB",

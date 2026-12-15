@@ -36,7 +36,7 @@ from stocklookup_core.financial.generic_financial_canonicalizer import (
     canonicalize_citation,
 )
 import stocklookup_core.financial.multi_period_financial_panel as panel_module
-from stocklookup_core.evidence.official_source_registry import ADMITTED, admit, load_registry
+from official_source_registry import ADMITTED, admit, load_registry
 from stocklookup_core.evidence.official_document_qualification import (
     QUALIFICATION_SUCCESS_STATUS,
     persist_document_qualification,

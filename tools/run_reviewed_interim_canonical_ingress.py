@@ -155,7 +155,7 @@ def run(*, landing_root: Path, document_specs=DOCUMENTS, reporting_period: str =
                 for materialization in (front, statements) for page in materialization["pages"]]
         if assurance["state"] == "QUALIFIED":
             from financial_evidence_currency_refresh import _metadata_from_pages
-            from stocklookup_core.evidence.official_source_registry import load_registry
+            from official_source_registry import load_registry
             pages = {page['page_number']: ocr_page_text(page)
                      for materialization in (front, statements) for page in materialization['pages']}
             retained_path = (evidence_root / record['relative_path']).resolve()

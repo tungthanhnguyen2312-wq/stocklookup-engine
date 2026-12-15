@@ -63,7 +63,7 @@ from stocklookup_core.financial.official_legacy_precedence import (
 )
 import stocklookup_core.evidence.official_document_acquisition as acquirer
 import time
-import stocklookup_core.evidence.official_source_registry as registry_module
+import official_source_registry as registry_module
 
 VERSION = "1.0.0"
 SOURCE_ID = "issuer_ir"
@@ -482,7 +482,7 @@ def extract_from_retained_pdf(document: Mapping[str, Any], path: Path, *, allow_
         mapped["reporting_period"] = mapped.get("fiscal_period") or (metadata.get("metadata_claims") or {}).get(
             "reporting_period", {},
         ).get("value")
-        from stocklookup_core.evidence.official_source_registry import load_registry
+        from official_source_registry import load_registry
         facts.append(_qualify_extracted_fact(mapped, {**document, "document_metadata": metadata,
             "assurance_evidence": assurance, "audit_or_review_status": assurance.get("audit_or_review_status"),
             "_retained_bytes": retained_bytes, "_source_record": document, "_source_registry": load_registry(),

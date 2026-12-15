@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import stocklookup_core.evidence.hnx_disclosure_feed_parser as parser  # noqa: E402
-import stocklookup_core.evidence.official_source_registry as registry  # noqa: E402
+import official_source_registry as registry  # noqa: E402
 
 REG = registry.load_registry()
 FEED_URL = "https://www.hnx.vn/3/vi_vn/thong-tin-cong-bo-tu-to-chuc-phat-hanh.rss"

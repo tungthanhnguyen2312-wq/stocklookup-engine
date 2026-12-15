@@ -83,7 +83,7 @@ def _admit_official_financial_fact(row: Mapping[str, Any], *, source_record: Map
     This projection never repairs or publishes evidence and never expands period authority.
     """
     from datetime import datetime
-    from stocklookup_core.evidence.official_source_registry import admit, ADMITTED
+    from official_source_registry import admit, ADMITTED
     from stocklookup_core.evidence.official_financial_assurance_evidence import assurance_proof_is_bound
     from stocklookup_core.evidence.official_financial_period_identity import (period_bounds, recognize_statement_period,
         recognize_scope, recognize_currency, recognize_unit_scale, recognize_audit_or_review)

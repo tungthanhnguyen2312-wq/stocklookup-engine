@@ -159,7 +159,7 @@ def test_pinned_legacy_rows_still_respect_cutoff_and_intended_use():
 def proved_fixture(period="2026-H1", *, ticker="PNJ", metric="revenue", value=123,
                    currency="VND", scale=1, observed="2026-10-07T00:00:00Z", native_pdf=False):
     """Entirely synthetic document/source; no real issuer disclosure is fabricated."""
-    from stocklookup_core.evidence.official_source_registry import load_registry
+    from official_source_registry import load_registry
     from official_financial_filing_evidence import qualify_document_metadata
     from stocklookup_core.evidence.official_financial_period_identity import period_bounds
     from stocklookup_core.financial.financial_statement_template_recognizer import GENERIC_METRIC_RULES
