@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 648,
+    "revision": 649,
     "history": [
       {
         "operation": "INIT",
@@ -17237,6 +17237,17 @@
         "agent": "Claude",
         "observed_head": "09241c249839a5ad0e7e4521cdbe13acbdc22651",
         "revision": 648
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_AB_20261215",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "5e72ce2050bd4bf78eec0a7ef7ec0a23168dd1ff",
+        "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C: exact-head checkpoint 5e72ce20 (PR #360 exact-head CI 6/6 SUCCESS).",
+        "agent": "Claude",
+        "observed_head": "0c7fb0d9825e969a9160ae27fcc7c09c57a9f985",
+        "revision": 649
       }
     ],
     "lanes": [
@@ -33874,8 +33885,8 @@
           "tools/operate_stocklookup.py",
           "tools/release_orchestrator.py"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "48d3fa7abaa3c0bad4cd331272e3d0213f2c7733",
+        "state": "REVIEW_READY",
+        "checkpoint": "5e72ce2050bd4bf78eec0a7ef7ec0a23168dd1ff",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -34069,6 +34080,14 @@
             "coordinator_head": "09241c249839a5ad0e7e4521cdbe13acbdc22651",
             "lane_head": "48d3fa7abaa3c0bad4cd331272e3d0213f2c7733",
             "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C: add tests/test_producer_financial_computation.py (pinned-source oracle routed through tests/_historical_names.py scoped resolver; required by exact-head CI on PR #360). Test-only; no runtime, authority or frozen-identity change."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_AB_20261215",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "5e72ce2050bd4bf78eec0a7ef7ec0a23168dd1ff",
+            "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C: exact-head checkpoint 5e72ce20 (PR #360 exact-head CI 6/6 SUCCESS)."
           }
         ]
       }
