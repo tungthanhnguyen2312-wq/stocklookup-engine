@@ -14,7 +14,7 @@ ENTRYPOINTS = (
     "canonical_post_close_pipeline", "daily_session_level2_package",
     "canonical_daily_financial_v2_materialization", "stocklookup_core.decision.current_research_decision_input",
     "stocklookup_core.valuation.current_research_valuation_context", "current_corporate_event_context",
-    "official_liquidity_market_wide", "stocklookup_core.evidence.prospective_pit_evidence_analysis",
+    "stocklookup_core.valuation.official_liquidity_market_wide", "stocklookup_core.evidence.prospective_pit_evidence_analysis",
     "stocklookup_core.evidence.dnse_prospective_pit_shadow", 'stocklookup_core.portfolio.execution_capacity_research', 'stocklookup_core.portfolio.portfolio_aware_decision',
     "tools.run_market_wide_current_technical_coverage_scaleout",
     "tools.run_market_data_historical_series_failover",
