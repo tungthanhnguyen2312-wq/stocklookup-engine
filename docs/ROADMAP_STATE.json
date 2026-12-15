@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 656,
+    "revision": 657,
     "history": [
       {
         "operation": "INIT",
@@ -19010,6 +19010,17 @@
         "agent": "Claude",
         "observed_head": "9e87222dee63154dd345e0c37136729eba8baba2",
         "revision": 656
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B_20261215",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "0d1386ba47b2e43098eebcf7a5b49d8fefb4e724",
+        "owner_note": "CI corrective REVIEW_READY at 0d1386ba: V9 parity + zero-Vnstock audit fixed; successor regenerated; ratchet PASS; source_matches True; 220 targeted tests pass",
+        "agent": "Claude",
+        "observed_head": "02f069fcdae02cf62a1e13b5cef8e1092f94b60d",
+        "revision": 657
       }
     ],
     "lanes": [
@@ -36301,8 +36312,8 @@
           "tools/replay/pilots/evidence_registry.py",
           "tools/run_provider_os_containment_qualification.py"
         ],
-        "state": "ACTIVE",
-        "checkpoint": "66d93aadcc1e0975ca2c3324d6fe6eb8ae90ce48",
+        "state": "REVIEW_READY",
+        "checkpoint": "0d1386ba47b2e43098eebcf7a5b49d8fefb4e724",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -38033,6 +38044,14 @@
             "coordinator_head": "9e87222dee63154dd345e0c37136729eba8baba2",
             "lane_head": "66d93aadcc1e0975ca2c3324d6fe6eb8ae90ce48",
             "owner_note": "CI corrective scope before integration: tools/audit_zero_active_vnstock.py (canonical entrypoint name) and tests/test_root_consolidation_v9_source_transition.py (later-wave import map)"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B_20261215",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "0d1386ba47b2e43098eebcf7a5b49d8fefb4e724",
+            "owner_note": "CI corrective REVIEW_READY at 0d1386ba: V9 parity + zero-Vnstock audit fixed; successor regenerated; ratchet PASS; source_matches True; 220 targeted tests pass"
           }
         ]
       }
