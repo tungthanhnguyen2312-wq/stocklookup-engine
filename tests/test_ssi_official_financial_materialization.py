@@ -13,7 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import evidence_promotion as promotion  # noqa: E402
+from stocklookup_core.evidence import evidence_promotion as promotion  # noqa: E402
 import semantic_evidence_bridge as bridge  # noqa: E402
 import tools.replay.legacy_financial_materializers.ssi_official_financial_materialization as milestone  # noqa: E402
 

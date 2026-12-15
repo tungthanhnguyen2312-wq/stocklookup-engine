@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from risk_liquidity import evaluate_market_risk as e
+from stocklookup_core.portfolio.risk_liquidity import evaluate_market_risk as e
 
 _FAKE_PIT_RESULT = {
     "status": "available",
@@ -43,7 +43,7 @@ class T(unittest.TestCase):
         unlike every sibling metric in this same function (realized_volatility etc.), which
         correctly gates on it. A value can legitimately exist (deterministic, lineage-
         tracked) while still not being investment-actionable when basis is unqualified."""
-        with patch("risk_liquidity.calculate_point_in_time_beta_and_correlation", return_value=_FAKE_PIT_RESULT):
+        with patch("stocklookup_core.portfolio.risk_liquidity.calculate_point_in_time_beta_and_correlation", return_value=_FAKE_PIT_RESULT):
             unqualified = e({"ticker": "VNM", "current_actionable": False}, runtime_root=None)
             qualified = e({"ticker": "VNM", "current_actionable": True}, runtime_root=None)
 

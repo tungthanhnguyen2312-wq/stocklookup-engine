@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import point_in_time_market_risk as pit_risk
+from stocklookup_core.evidence import point_in_time_market_risk as pit_risk
 import semantic_evidence_bridge as bridge
 
 

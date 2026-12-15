@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import market_wide_current_shares_resolver as shares  # noqa: E402
-import share_basis_event_promotion as promotion  # noqa: E402
+from stocklookup_core.evidence import share_basis_event_promotion as promotion  # noqa: E402
 
 RUNTIME = ROOT.parent / "dashboard-runtime"
 SESSION = "2026-08-03"

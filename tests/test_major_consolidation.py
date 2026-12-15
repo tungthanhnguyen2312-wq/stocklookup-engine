@@ -85,3 +85,12 @@ def test_v12_retired_entrypoints():
     for removed in ("official_document_acquisition.py", "build_frontend.bat", "sync_and_push.bat"):
         assert not (ROOT / removed).exists() and removed not in layout["grandfathered_root_python"]
     assert "official_document_acquisition.py" not in layout["compatibility_entrypoints"]
+
+
+def test_v13_relocated_pit_ca_and_risk_family():
+    layout = json.loads((ROOT / "config/repository_layout.json").read_bytes())
+    wave = layout["root_consolidation_v13"]
+    assert len(wave["relocations"]) == 10
+    for old, new in wave["relocations"].items():
+        assert not (ROOT / old).exists() and old not in layout["grandfathered_root_python"]
+        assert layout["relocations"][old] == new and (ROOT / new).is_file()

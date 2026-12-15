@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import evidence_promotion as promotion
+from stocklookup_core.evidence import evidence_promotion as promotion
 from official_evidence import load_cited_financial_records
 
 

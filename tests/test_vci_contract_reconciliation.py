@@ -138,7 +138,7 @@ class RetrospectiveRewritePreventsRawEligibility(unittest.TestCase):
 
     def test_the_adjustment_factor_path_refuses_an_already_adjusted_reference(self):
         import inspect
-        import corporate_action_factors as factors
+        from stocklookup_core.evidence import corporate_action_factors as factors
 
         source = inspect.getsource(factors)
         self.assertIn("raw_as_traded_eligible", source)

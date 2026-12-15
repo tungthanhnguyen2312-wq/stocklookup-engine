@@ -44,6 +44,7 @@ STANDARD_SUCCESSORS = (
     "major_consolidation_20261215_corrective",
     "major_consolidation_v11_20261215_corrective",
     "major_consolidation_v12_20261215_corrective",
+    "major_consolidation_v13_pit_ca_20261215_corrective",
 )
 
 

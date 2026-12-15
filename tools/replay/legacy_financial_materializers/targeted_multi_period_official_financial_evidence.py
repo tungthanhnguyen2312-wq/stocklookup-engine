@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-import evidence_promotion as promotion
+from stocklookup_core.evidence import evidence_promotion as promotion
 from stocklookup_core.evidence.annual_financial_ocr_materialization import verified_debt_extraction, verified_extraction
 
 
