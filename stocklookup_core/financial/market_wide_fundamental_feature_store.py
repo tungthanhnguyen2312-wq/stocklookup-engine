@@ -112,12 +112,11 @@ def _series_label(row: Mapping[str, Any]) -> str:
     return str(row.get("native_period_label") or row.get("period_end"))
 
 
-def _with_unverified(feature: Mapping[str, Any], feature_id: str, raw_rows: Sequence[Mapping[str, Any]],
+def _with_unverified(feature: Mapping[str, Any], feature_id: str, unverified: Sequence[Mapping[str, Any]],
                      metrics: Sequence[str]) -> dict[str, Any]:
     if feature.get("status") != FEATURE_BLOCKED or list(feature.get("blocker_reason_codes") or []) not in _UNVERIFIED_BLOCK_CODES:
         return dict(feature)
-    observed = [row for row in raw_rows if _kbs_income_unverified(row) and row.get("canonical_metric") in metrics
-                and _usable(row)]
+    observed = [row for row in unverified if row.get("canonical_metric") in metrics]
     if not observed:
         return dict(feature)
     return _blocked(feature_id, KBS_PERIOD_IDENTITY_UNVERIFIED, inputs=observed)
@@ -139,19 +138,23 @@ def _groups(rows: Sequence[Mapping[str, Any]], metric: str, semantic: str) -> di
     return out
 
 
-def _index_rows(rows: Sequence[Mapping[str, Any]]) -> dict:
+def _index_rows(rows: Sequence[Mapping[str, Any]]) -> tuple[dict, list[Mapping[str, Any]]]:
     """Index the existing native-series research groups once, with last-row wins.
 
     This store's source-file key and truthy lineage gate remain separate from
     Financial V2's stricter observation qualification and conflict handling.
     """
     groups = defaultdict(lambda: defaultdict(dict))
+    # Keep disqualified KBS evidence in input order, including duplicates, for blocker lineage.
+    unverified = []
     for row in rows:
         if _usable(row):
             metric, semantic = row.get("canonical_metric"), row.get("period_semantic_state")
-            if isinstance(metric, str) and isinstance(semantic, str) and not _kbs_income_unverified(row):
+            if _kbs_income_unverified(row):
+                unverified.append(row)
+            elif isinstance(metric, str) and isinstance(semantic, str):
                 groups[(metric, semantic)][_key(row)][_series_label(row)] = row
-    return dict(groups)
+    return dict(groups), unverified
 
 
 def _best(groups: Mapping[tuple[str, str, str, str], Mapping[str, Mapping[str, Any]]]) -> Mapping[str, Mapping[str, Any]]:
@@ -280,18 +283,18 @@ def _compact_feature(feature: Mapping[str, Any]) -> dict[str, Any]:
 
 def build_ticker_record(ticker: str, rows: Sequence[Mapping[str, Any]], profiles: Mapping[str, str]) -> dict[str, Any]:
     entity_applicability, entity_type = _entity_state(ticker, profiles)
-    series = _index_rows(rows)
+    series, unverified = _index_rows(rows)
     revenue = _best(_groups(series, "revenue", "STANDALONE_QUARTER"))
     earnings = _best(_groups(series, "net_income", "STANDALONE_QUARTER"))
     ocf = _best(_groups(series, "operating_cash_flow", "STANDALONE_QUARTER"))
     features = {
-        "revenue_same_period_yoy": _with_unverified(_yoy(revenue, "revenue_same_period_yoy"), "revenue_same_period_yoy", rows, ("revenue",)),
-        "net_income_same_period_yoy": _with_unverified(_yoy(earnings, "net_income_same_period_yoy", earnings=True), "net_income_same_period_yoy", rows, ("net_income",)),
-        "revenue_ttm_sum": _with_unverified(_ttm(revenue, "revenue_ttm_sum"), "revenue_ttm_sum", rows, ("revenue",)),
-        "net_income_ttm_sum": _with_unverified(_ttm(earnings, "net_income_ttm_sum"), "net_income_ttm_sum", rows, ("net_income",)),
-        "operating_cash_flow_ttm_sum": _with_unverified(_ttm(ocf, "operating_cash_flow_ttm_sum"), "operating_cash_flow_ttm_sum", rows, ("operating_cash_flow",)),
-        "net_margin": _with_unverified(_ratio("net_margin", _same_period_pair(series, "net_income", "revenue")), "net_margin", rows, ("net_income", "revenue")),
-        "gross_margin": _with_unverified(_ratio("gross_margin", _same_period_pair(series, "gross_profit", "revenue")), "gross_margin", rows, ("gross_profit", "revenue")),
+        "revenue_same_period_yoy": _with_unverified(_yoy(revenue, "revenue_same_period_yoy"), "revenue_same_period_yoy", unverified, ("revenue",)),
+        "net_income_same_period_yoy": _with_unverified(_yoy(earnings, "net_income_same_period_yoy", earnings=True), "net_income_same_period_yoy", unverified, ("net_income",)),
+        "revenue_ttm_sum": _with_unverified(_ttm(revenue, "revenue_ttm_sum"), "revenue_ttm_sum", unverified, ("revenue",)),
+        "net_income_ttm_sum": _with_unverified(_ttm(earnings, "net_income_ttm_sum"), "net_income_ttm_sum", unverified, ("net_income",)),
+        "operating_cash_flow_ttm_sum": _with_unverified(_ttm(ocf, "operating_cash_flow_ttm_sum"), "operating_cash_flow_ttm_sum", unverified, ("operating_cash_flow",)),
+        "net_margin": _with_unverified(_ratio("net_margin", _same_period_pair(series, "net_income", "revenue")), "net_margin", unverified, ("net_income", "revenue")),
+        "gross_margin": _with_unverified(_ratio("gross_margin", _same_period_pair(series, "gross_profit", "revenue")), "gross_margin", unverified, ("gross_profit", "revenue")),
         "total_assets_pit_trajectory": _trajectory(series, "total_assets"),
         "shareholders_equity_pit_trajectory": _trajectory(series, "shareholders_equity"),
         "cash_and_cash_equivalents_pit_trajectory": _trajectory(series, "cash_and_cash_equivalents"),
@@ -306,13 +309,13 @@ def build_ticker_record(ticker: str, rows: Sequence[Mapping[str, Any]], profiles
                                           method="same_native_latest_sign/v1", inputs=[latest_earnings],
                                           state="PROFITABLE" if latest_earnings["reported_value"] > 0 else "LOSS_MAKING" if latest_earnings["reported_value"] < 0 else "BREAK_EVEN")
                                 if latest_earnings else _blocked("profit_state", "MISSING_STANDALONE_QUARTER_EARNINGS")),
-                               "profit_state", rows, ("net_income",))
+                               "profit_state", unverified, ("net_income",))
     features["operating_cash_flow_sign"] = (_feature("operating_cash_flow_sign", value=latest_ocf["reported_value"], status=PROXY, compatibility=NATIVE,
                                                        method="same_native_latest_sign/v1", inputs=[latest_ocf],
                                                        state="POSITIVE_CFO" if latest_ocf["reported_value"] > 0 else "NEGATIVE_CFO" if latest_ocf["reported_value"] < 0 else "ZERO_CFO")
                                            if latest_ocf else _blocked("operating_cash_flow_sign", "MISSING_STANDALONE_QUARTER_CFO"))
-    features["cfo_to_net_income"] = _ratio("cfo_to_net_income", _same_period_pair(series, "operating_cash_flow", "net_income"))
     cash_pair = _same_period_pair(series, "operating_cash_flow", "net_income")
+    features["cfo_to_net_income"] = _ratio("cfo_to_net_income", cash_pair)
     features["cash_earnings_alignment"] = (_feature("cash_earnings_alignment", value=None, status=PROXY, compatibility=NATIVE,
                                                        method="same_native_cash_earnings_sign_alignment/v1", inputs=list(cash_pair),
                                                        state="NEGATIVE_CFO_WITH_PROFIT" if cash_pair[0]["reported_value"] < 0 < cash_pair[1]["reported_value"] else "CASH_BACKED_EARNINGS" if cash_pair[0]["reported_value"] > 0 and cash_pair[1]["reported_value"] > 0 else "EARNINGS_AHEAD_OF_CASH")

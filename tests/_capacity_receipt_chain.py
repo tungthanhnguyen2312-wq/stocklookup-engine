@@ -41,6 +41,7 @@ STANDARD_SUCCESSORS = (
     "private_dashboard_research_corrective",
     "research_suite_valuation_integration_corrective",
     "wave_20261215_consolidation_research_corrective",
+    "major_consolidation_20261215_corrective",
 )
 
 
@@ -178,9 +179,14 @@ def standard_successor_files(root) -> set:
     if (root / l8_transition).is_file():
         files.add(l8_transition)
     for name in STANDARD_SUCCESSORS:
-        archive = (receipt.get(name) or {}).get("source_archive")
-        if archive and (root / archive).is_dir():
-            files.update(p.relative_to(root).as_posix() for p in (root / archive).iterdir())
+        correction = receipt.get(name) or {}
+        archive = correction.get("source_archive")
+        if archive:
+            # Source peels read these blobs only. Receipt tests check full predecessor
+            # receipts independently, without copying the growing chain into every sandbox.
+            for key in ("prior_source_sha256_lf", "removed_source_sha256_lf"):
+                files.update((Path(archive) / (path.replace("/", "__") + ".txt")).as_posix()
+                             for path in correction.get(key, {}))
     if (root / "tests/fixtures/lean_daily_phase2b_source_transition_v1.json").is_file():
         files.add("tests/fixtures/lean_daily_phase2b_source_transition_v1.json")
         files.update((receipt.get("lean_daily_phase2b_corrective") or {}).get("changed_source_paths", []))

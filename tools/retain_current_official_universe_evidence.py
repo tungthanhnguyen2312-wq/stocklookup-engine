@@ -5,7 +5,7 @@ Promotes an explicitly-named, already-qualified ``current_official_market_univer
 into its durable, git-tracked retained-evidence location
 (``operations-review/hnx-upcom-official-security-status-enrichment-v1-20260913/current_official_
 market_universe_with_security_status_artifact.json`` -- the exact path
-``canonical_current_product_projections.CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE`` pins),
+``current_official_market_universe.CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE`` pins),
 so a clean checkout of this repository can resolve it without depending on the specific worktree
 that originally produced it.
 
@@ -30,10 +30,11 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-import canonical_current_product_projections as ccpp  # noqa: E402
-from stocklookup_core.evidence.current_official_market_universe import RetentionError, retain_evidence  # noqa: E402
+from stocklookup_core.evidence.current_official_market_universe import (  # noqa: E402
+    CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE, RetentionError, retain_evidence,
+)
 
-DEFAULT_DESTINATION = PROJECT_ROOT / ccpp.CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE
+DEFAULT_DESTINATION = PROJECT_ROOT / CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE
 
 
 def main() -> int:

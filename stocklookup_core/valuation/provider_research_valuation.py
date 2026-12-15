@@ -303,6 +303,29 @@ def prepare_rows(rows: Sequence[Mapping[str, Any]], verdict: Mapping[str, Any] |
     return result
 
 
+def check_owner_surface_rights(
+    rights: Mapping[str, Any],
+    *,
+    surface: str,
+    repo_root: Path,
+) -> tuple[bool, str | None]:
+    """Require a verified grant naming the requested private surface."""
+    from stocklookup_core.financial import vietstock_owner_snapshot_store as owner_store
+
+    if surface == PUBLIC_SURFACE:
+        return False, "PUBLIC_V_OWNER_VALUES_DENIED"
+    if surface not in PRIVATE_SURFACES:
+        return False, "UNKNOWN_DISTRIBUTION_SURFACE"
+    try:
+        grant = owner_store.verify_owner_rights(repo_root, rights=rights)
+    except (OSError, ValueError):
+        return False, "V_OWNER_RIGHTS_UNAUTHORIZED"
+    surfaces = grant.get("surfaces") or {}
+    if surfaces.get(surface) != "ALLOWED":
+        return False, "V_OWNER_SURFACE_RIGHTS_DENIED"
+    return True, None
+
+
 def load_rights() -> Mapping[str, Any]:
     try:
         value = json.loads((Path(__file__).resolve().parents[2] /

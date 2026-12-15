@@ -28,6 +28,8 @@ V9 = json.loads((V9_ARCHIVE / "relocations.json").read_bytes())
 
 def _live(path):
     """A later wave's archived predecessor stands in for a source that wave changed or retired."""
+    if path == "tools/replay/market_data_recovery/cross_sectional_export.py":
+        return ROOT / "tests/fixtures/major_consolidation_20261215_corrective_sources" / (path.replace("/", "__") + ".txt")
     if path in V9["relocations"]:
         return V9_ARCHIVE / (path + ".txt")
     if path in V9["prior_source_sha256_lf"]:
@@ -64,6 +66,8 @@ def test_pending_capacity_corrective_pins_archive_and_live_sources():
     assert all(not (ROOT / p).exists() for p in removed)
 
     receipt = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())
+    from _capacity_receipt_chain import peel_standard_successors
+    receipt = peel_standard_successors(receipt, keep=(BLOCK["proposed_name"],))
     pins = receipt["source_sha256"]
     # Accept a complete predecessor or a complete applied transition, never mixed pins.
     expected = active if BLOCK["proposed_name"] in receipt else prior

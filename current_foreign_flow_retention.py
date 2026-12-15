@@ -1,13 +1,11 @@
 """No-network foundation for bounded current DNSE VALUE-flow retention."""
 from __future__ import annotations
 
-import copy
 import hashlib
 import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-import canonical_current_product_projections as projections
 from stocklookup_core.evidence import current_official_market_universe as official
 from stocklookup_core.evidence import current_research_official_universe_scope as scope
 from stocklookup_core.evidence.dnse_foreign_flow_capability import assert_point_in_time_consistency, normalize_record
@@ -29,9 +27,10 @@ def _focus_identity(focus: Mapping[str, Any]) -> str:
     return "owner_research_focus:" + hashlib.sha256(json.dumps(dict(focus), sort_keys=True, default=list, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
 
 
-def build_manifest(*, reference_session: str, owner_focus: Mapping[str, Any], official_artifact: Mapping[str, Any]) -> dict[str, Any]:
+def build_manifest(*, reference_session: str, owner_focus: Mapping[str, Any], official_artifact: Mapping[str, Any],
+                   expected_identity: str | None = None) -> dict[str, Any]:
     """Freeze a configured, pre-flow cohort; no price, Velocity, or ranking input."""
-    official.verify_retained_artifact(official_artifact, label="FOREIGN_FLOW_OFFICIAL_UNIVERSE")
+    official.verify_retained_artifact(official_artifact, label="FOREIGN_FLOW_OFFICIAL_UNIVERSE", expected_identity=expected_identity)
     resolved = scope.resolve_scope(official_artifact=official_artifact, research_session=reference_session)
     if not resolved.get("temporally_eligible"):
         raise ValueError("OFFICIAL_UNIVERSE_TEMPORALLY_INELIGIBLE")
@@ -58,10 +57,10 @@ def build_manifest(*, reference_session: str, owner_focus: Mapping[str, Any], of
 
 def build_manifest_from_root(root: str | Path, reference_session: str) -> dict[str, Any]:
     root = Path(root)
-    artifact_path = root / projections.CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE
+    artifact_path = root / official.CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE
     artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
-    official.verify_retained_artifact(artifact, label="FOREIGN_FLOW_OFFICIAL_UNIVERSE", expected_identity=projections.CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_EXPECTED_IDENTITY)
-    return build_manifest(reference_session=reference_session, owner_focus=load_owner_research_focus(), official_artifact=artifact)
+    return build_manifest(reference_session=reference_session, owner_focus=load_owner_research_focus(),
+                          official_artifact=artifact, expected_identity=official.CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_EXPECTED_IDENTITY)
 
 
 def dry_run_plan(*, root: str | Path, runtime_root: str | Path, reference_session: str) -> dict[str, Any]:

@@ -11,30 +11,12 @@ from stocklookup_core.valuation import financial_institution_valuation as fiv
 from stocklookup_core.valuation import long_term_earnings_productivity as ltp
 from stocklookup_core.valuation.provider_research_valuation import build_ev_bridge
 
+from . import vowner_fy_cash_quality as p2, fy_opportunity_discovery as p5
 from .company_research_sector_metrics import (
     FINANCIAL, REAL_ESTATE, SECTOR, cell, combine, financial, ratio, real_estate,
 )
 
 
-def _engines():
-    # P2 imports the Excel reader transitively. Only its pure math and P5 are needed.
-    from importlib.util import find_spec
-    from unittest.mock import patch
-    from types import ModuleType
-    import sys
-
-    if find_spec("openpyxl") is not None:
-        from . import vowner_fy_cash_quality, fy_opportunity_discovery
-        return vowner_fy_cash_quality, fy_opportunity_discovery
-
-    # Without openpyxl, stub only the Excel reader module while the pure modules import.
-    reader = __package__ + ".vowner_fundamental_trends"
-    with patch.dict(sys.modules, {reader: ModuleType(reader)}):
-        from . import vowner_fy_cash_quality, fy_opportunity_discovery
-        return vowner_fy_cash_quality, fy_opportunity_discovery
-
-
-p2, p5 = _engines()
 TIER = "PRIVATE_RETROSPECTIVE_RESEARCH"
 OWNER = "owner_pat_before_reserve_appropriation"
 DIRECT = "UNAVAILABLE_DIRECT_METHOD"

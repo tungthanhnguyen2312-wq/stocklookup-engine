@@ -6,9 +6,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import historical_tactical_replay_evidence_foundation as foundation
-import tactical_reversal_probe_policy_counterfactual_evaluation as probe
-import tactical_reversal_retrospective_validation as validation
+from tools.replay.tactical import historical_tactical_replay_evidence_foundation as foundation
+from tools.replay.tactical import tactical_reversal_probe_policy_counterfactual_evaluation as probe
+from tools.replay.tactical import tactical_reversal_retrospective_validation as validation
 import stocklookup_core.tactical.watchlist_tactical_entry_classifier as classifier
 
 

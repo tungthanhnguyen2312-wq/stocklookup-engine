@@ -23,8 +23,16 @@ env:
   CORE_INSTALL: python -m pip install -r requirements.txt -r requirements-test.txt -c constraints.txt
   HERMETIC_MARKERS: not retained_evidence and not provider_runtime
   FOCUSED_SELECTION: >-
+    tests/test_wave_20261215_capacity.py
+    tests/test_root_consolidation_v7_source_transition.py
+    tests/test_root_consolidation_v7_v8_source_transition.py
+    tests/test_root_consolidation_v8_source_transition.py
+    tests/test_root_consolidation_v9_source_transition.py
+    tests/test_producer_financial_computation.py
+    tests/test_current_foreign_flow_daily_activation.py
+    tests/test_current_foreign_flow_enrichment_operation.py
+    tests/test_major_consolidation.py
     tests/test_record_artifact_loading.py
-    tests/test_architecture_ratchet.py
     tests/test_foundation_seams.py
     tests/test_e4_infrastructure.py
     tests/test_e5_runtime_seams.py
@@ -148,7 +156,6 @@ env:
     tests/test_thesis_catalyst_downside_research_cases.py
     tests/test_daily_session_shadow_recommendation.py
     tests/test_long_term_company_economics_evidence.py
-    tests/test_repository_layout.py
     tests/test_acquisition_landing_contract.py
     tests/test_acquisition_landing_checkpoint.py
     tests/test_acquisition_landing_isolation.py
@@ -379,8 +386,6 @@ jobs:
           tests/test_daily_lazy_import_closure.py
           tests/test_roadmap_execution_state.py
           tests/test_parallel_domain_control_plane.py
-          tests/test_production_call_shape_smoke.py::test_offline_guard_blocks_requests_urllib_and_vnstock_import
-          tests/test_production_call_shape_smoke.py::test_owner_daily_entry_route_remains_canonical
 
   production-call-shape-smoke:
     name: Offline production call-shape smoke

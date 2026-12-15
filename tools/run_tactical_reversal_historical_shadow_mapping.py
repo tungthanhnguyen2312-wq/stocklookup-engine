@@ -29,7 +29,7 @@ for path in (ROOT, TOOLS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-import tactical_reversal_prospective_shadow_collection as collection  # noqa: E402
+from stocklookup_core.tactical import tactical_reversal_prospective_shadow_collection as collection  # noqa: E402
 from run_tactical_reversal_prospective_shadow_collection import collect_session, mature_all  # noqa: E402
 
 

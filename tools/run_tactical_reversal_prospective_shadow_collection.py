@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import tactical_reversal_prospective_shadow_collection as collection  # noqa: E402
-from tactical_prospective_outcome_store import outcome_session_writer  # noqa: E402
+from stocklookup_core.tactical import tactical_reversal_prospective_shadow_collection as collection  # noqa: E402
+from stocklookup_core.tactical.tactical_prospective_outcome_store import outcome_session_writer  # noqa: E402
 
 
 def _future_rows(ticker: str, sessions: list[str], artifacts_by_session: dict[str, Any]) -> list[dict[str, Any]]:

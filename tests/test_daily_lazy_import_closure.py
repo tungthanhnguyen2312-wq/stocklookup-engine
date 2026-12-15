@@ -40,7 +40,8 @@ NON_DAILY_LAUNCH_TARGETS = {"ai_analyzer", "bctc_processor", "metadata_registry_
 
 @lru_cache(maxsize=4)
 def daily_reachable(root: Path = ROOT) -> list[str]:
-    scan = guard.scan(root)
+    from _repository_graph import repository_graph
+    scan = repository_graph() if root == ROOT else guard.scan(root)
     graph = defaultdict(set)
     for source, target, context, *_ in scan["edges"]:
         if context != "type_checking":

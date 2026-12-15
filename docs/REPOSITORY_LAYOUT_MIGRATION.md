@@ -204,3 +204,16 @@ Fifteen retired Vnstock/KBS/VCI provider-sync modules move to
 `tools/replay/legacy_provider_sync/`. The PIT price-reconstruction classifier moves to
 `stocklookup_core/evidence/`, and the evidence-registry pilot library moves to
 `tools/replay/pilots/`. The root falls from 206 to 189 Python files.
+
+## Root consolidation V10
+
+The [layout map](../config/repository_layout.json) retires six roots (189 → 183).
+Prospective collection, the outcome store and shadow policy live in
+`stocklookup_core/tactical/`. They share T0 candidate rules with reconstruction,
+retrospective validation and counterfactual evaluation in `tools/replay/tactical/`.
+The three existing tactical runners keep their CLI paths. No live import loads the replay
+stack to evaluate a candidate. The capacity archive holds the single set of predecessors.
+
+Official-universe path and identity pins belong to evidence. The flow store verifies
+the same series the projection publishes. Cohort selection and rebuild share the pure
+[percentile calculation](../stocklookup_core/financial/fundamental_percentiles.py).

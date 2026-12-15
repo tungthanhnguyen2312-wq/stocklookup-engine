@@ -599,3 +599,31 @@ def build_series(
         "limitations": limitations,
         "is_actionable": False,
     }
+
+
+def verify_current_series(series: Mapping[str, Any], ticker: str, session: str) -> dict[str, Any]:
+    """Verify one built series. Its observations preserve every raw session, including duplicates."""
+    latest = series.get("latest_session") or {}
+    freshness = series.get("freshness") or {}
+    same_session_count = sum(
+        1 for observation in series["observations"]
+        if observation.get("session_date") == session
+    )
+    buy, sell, net = (latest.get("foreign_buy_value_vnd"), latest.get("foreign_sell_value_vnd"),
+                      latest.get("foreign_net_value_vnd"))
+    checks = {
+        "ticker_present": latest.get("ticker") == ticker,
+        "exact_session_observation_exists": latest.get("session_date") == session,
+        "qualification_status_value_only": latest.get("qualification_status") == VALUE_QUALIFICATION_STATUS,
+        "source_is_dnse": latest.get("source") == PROVIDER,
+        "buy_sell_net_arithmetic_consistent": (
+            buy is not None and sell is not None and net is not None and net == buy - sell
+        ),
+        "no_conflicting_same_session_observation": same_session_count <= 1,
+        "freshness_current": freshness.get("status") == FRESHNESS_CURRENT,
+    }
+    failing = [name for name, ok in checks.items() if not ok]
+    return {
+        "status": "CURRENT" if not failing else "NOT_CURRENT",
+        "checks": checks, "failing_checks": failing, "freshness": dict(freshness),
+    }

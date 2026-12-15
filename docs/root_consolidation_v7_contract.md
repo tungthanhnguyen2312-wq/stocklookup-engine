@@ -1,4 +1,4 @@
-# Root consolidation V7 and V8
+# Root consolidation V7–V9
 
 ## V7
 
@@ -102,5 +102,5 @@ The same fixture directory archives each predecessor and each capacity-pinned so
 changed in place. The registry predecessor is archived too. Because V9 changes
 `config/repository_layout.json` and retires `pit_price_reconstruction_contract.py`,
 the staged V7 check reads those two predecessors from the V9 archive.
-No capacity corrective is staged. Integration adds one successor for the changed,
-added and removed paths listed in the fixture.
+The V9 successor is `wave_20261215_consolidation_research_corrective`.
+See [V10](REPOSITORY_LAYOUT_MIGRATION.md#root-consolidation-v10) for subsequent moves.

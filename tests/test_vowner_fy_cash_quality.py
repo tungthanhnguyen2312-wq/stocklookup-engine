@@ -5,7 +5,7 @@ import unittest
 from io import BytesIO
 from unittest.mock import Mock, patch
 
-from stocklookup_core.decision import vowner_fy_cash_quality as fy
+from stocklookup_core.decision import vowner_fy_cash_quality as fy, vowner_fundamental_trends as l4
 from tools.run_vowner_fy_cash_quality import summary
 
 
@@ -19,7 +19,7 @@ def annual(year, unit="1 VND", **changes):
 
 
 def evaluate(rows, entity="corporate"):
-    config = fy.l4.load_trends_config()
+    config = l4.load_trends_config()
     return fy._ticker("ABC", entity, config["entity_classes_not_applicable_corporate_working_capital"], rows)
 
 
@@ -137,7 +137,7 @@ class CashQualityTests(unittest.TestCase):
 
     def test_gating(self):
         for entity in ("bank", "insurance", "finance_company", "securities"):
-            self.assertEqual(evaluate(annual(2025), entity)["status"], fy.l4.NOT_APPLICABLE_ENTITY_CLASS)
+            self.assertEqual(evaluate(annual(2025), entity)["status"], l4.NOT_APPLICABLE_ENTITY_CLASS)
 
     def test_positive_growth_comparison_and_missing_base(self):
         self.assertIs(fy._weak(12, 10, 11, 10), True)
@@ -230,6 +230,6 @@ class CashQualityTests(unittest.TestCase):
             list(fy._printed_rows(path, "wrong", {}))
 
     def test_denied_before_read(self):
-        with patch.object(fy.l4, "_check_surface_rights", return_value=(False, "DENIED")):
+        with patch.object(l4, "_check_surface_rights", return_value=(False, "DENIED")):
             with self.assertRaises(PermissionError):
                 fy.build_vowner_fy_cash_quality(None)

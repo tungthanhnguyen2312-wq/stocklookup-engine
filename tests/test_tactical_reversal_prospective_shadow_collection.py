@@ -3,9 +3,8 @@ import inspect
 import json
 import tempfile
 import unittest
-from pathlib import Path
 
-import tactical_reversal_prospective_shadow_collection as collection
+from stocklookup_core.tactical import tactical_reversal_prospective_shadow_collection as collection
 
 
 R8 = "R8_SELLING_PRESSURE_EASING"

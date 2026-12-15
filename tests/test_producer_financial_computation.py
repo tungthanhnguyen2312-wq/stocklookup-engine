@@ -76,10 +76,10 @@ def _fixture_cases():
             'scoring': [_fixture_scoring_base(31), _fixture_scoring_base(0)],
             'peers': [_fixture_peer_rows(31), _fixture_peer_rows(2)]}
 
-def _fixture_inputs():
+def _fixture_inputs(peer_features=valuation.ENGINE_PEER_FEATURES):
     inputs = _fixture_cases()
     for kind, names in [('fundamental_peers', valuation.FUNDAMENTAL_PEER_FEATURES),
-                        ('engine_peers', valuation.ENGINE_PEER_FEATURES)]:
+                        ('engine_peers', peer_features)]:
         inputs[kind] = []
         for count in (31, 2):
             records = {}
@@ -99,7 +99,7 @@ BASELINE['inputs'] = _fixture_inputs()
 def _digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
 
-def _evaluate(kind, value):
+def _evaluate(kind, value, *, engine=engine, store=store, valuation=valuation):
     if kind == 'engine':
         return engine.build_ticker_context('AAA', value['rows'], issuer_type=value['entity'], source_identities={'retained':'same'})
     if kind == 'store':
@@ -125,7 +125,8 @@ def test_outputs_match_exact_accepted_source(kind, index):
     value = copy.deepcopy(BASELINE['inputs'][input_kind][index])
     original = copy.deepcopy(value)
     output = _evaluate(kind, value)
-    assert _digest(output) == BASELINE['expected_output_sha256'][kind][index]
+    expected = BASELINE['released']['expected_output_sha256'].get(kind, BASELINE['expected_output_sha256'][kind])
+    assert _digest(output) == expected[index]
     # The valuation method join intentionally enriches its existing row objects.
     if kind != 'peers':
         assert value == original
@@ -199,4 +200,26 @@ def test_active_quarterly_features_have_one_builder_and_retain_existing_labels()
 
 
 def test_fixture_recipe_reproduces_accepted_input_bytes():
-    assert _digest(BASELINE['inputs']) == BASELINE['input_sha256']
+    assert _digest(BASELINE['inputs']) == BASELINE['released']['input_sha256']
+
+
+def test_original_period_and_peer_contracts_against_pinned_sources():
+    """Preserve the original oracle independently of later KBS and peer coverage changes."""
+    import subprocess
+    from types import ModuleType
+
+    root = Path(__file__).resolve().parents[1]
+    original = {}
+    for name, module in (("engine", engine), ("store", store), ("valuation", valuation)):
+        path = Path(module.__file__).relative_to(root).as_posix()
+        source = subprocess.check_output(["git", "show", BASELINE["accepted_sha"] + ":" + path], cwd=root)
+        assert hashlib.sha256(source).hexdigest() == BASELINE["source_sha256_lf"][path]
+        library = ModuleType(module.__name__)
+        library.__file__ = module.__file__
+        exec(compile(source, path, "exec"), vars(library))
+        original[name] = library
+    inputs = _fixture_inputs(original["valuation"].ENGINE_PEER_FEATURES)
+    assert _digest(inputs) == BASELINE["input_sha256"]
+    for kind in ("engine", "store", "engine_peers"):
+        outputs = [_digest(_evaluate(kind, copy.deepcopy(value), **original)) for value in inputs[kind]]
+        assert outputs == BASELINE["expected_output_sha256"][kind], kind

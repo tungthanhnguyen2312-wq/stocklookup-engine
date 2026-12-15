@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import tactical_reversal_shadow_probe_policy as shadow
+from stocklookup_core.tactical import tactical_reversal_shadow_probe_policy as shadow
 
 
 def _classifier_record(*, rule_id, entry_state="SELLING_PRESSURE_EASING", entry_action="WAIT",
