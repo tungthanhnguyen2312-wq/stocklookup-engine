@@ -217,3 +217,9 @@ stack to evaluate a candidate. The capacity archive holds the single set of pred
 Official-universe path and identity pins belong to evidence. The flow store verifies
 the same series the projection publishes. Cohort selection and rebuild share the pure
 [percentile calculation](../stocklookup_core/financial/fundamental_percentiles.py).
+
+## Consolidation V11
+
+V11 deduplicates `_num` in `stocklookup_core/valuation/financial_institution_valuation.py`
+onto `stocklookup_core/valuation/long_term_earnings_productivity.py` while preserving
+frozen E4 and tactical owner source-digest chains (183 root Python files).

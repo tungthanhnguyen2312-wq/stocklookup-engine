@@ -12,6 +12,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("research_suite_valuation_integration_corrective", "private_dashboard_research_corrective"),
     ("wave_20261215_consolidation_research_corrective", "research_suite_valuation_integration_corrective"),
     ("major_consolidation_20261215_corrective", "wave_20261215_consolidation_research_corrective"),
+    ("major_consolidation_v11_20261215_corrective", "major_consolidation_20261215_corrective"),
 ])
 def test_exact_capacity_predecessor(name, predecessor):
     root = Path(__file__).resolve().parents[1]

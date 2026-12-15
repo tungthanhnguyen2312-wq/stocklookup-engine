@@ -67,3 +67,9 @@ def test_replay_and_research_use_the_same_feature_calculation():
     from tools.replay.market_data_recovery import cross_sectional_export as replay
     assert replay.compute_vectorized_market_features is owner.compute_vectorized_features
     assert replay._sanitize is owner._sanitize
+
+
+def test_v11_shared_valuation_helper():
+    from stocklookup_core.valuation import financial_institution_valuation as fi
+    from stocklookup_core.valuation import long_term_earnings_productivity as lt
+    assert fi._num is lt._num

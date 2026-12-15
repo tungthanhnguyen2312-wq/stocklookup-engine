@@ -51,14 +51,7 @@ AVAILABLE_STATES = ("AVAILABLE", "AVAILABLE_PROXY")
 CAPITAL_LIMITATION = "SECTOR_CAPITAL_CONSTRAINT_NOT_MODELLED_GROWTH_NOT_CAPPED_BY_CAPITAL_ADEQUACY_OR_LEVERAGE"
 
 
-def _num(value: Any) -> float | None:
-    if isinstance(value, bool) or value is None:
-        return None
-    try:
-        value = float(value)
-    except (TypeError, ValueError):
-        return None
-    return value if math.isfinite(value) else None
+_num = lt._num
 
 
 def gordon_justified_pb(roe: float, coe: float, g: float) -> tuple[float | None, str | None]:

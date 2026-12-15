@@ -1372,7 +1372,7 @@
     "tools/run_company_research_conditions.py": "ffe1313f9c3456d9ace8486bbbbeb01ee7e295a6f68ea330a26802008cec6ff3",
     "tools/run_company_research_desk.py": "b9007a9f70db6bf87b995d891298bf199ea1411e38aecb956bcb86271838d32a",
     "stocklookup_core/decision/historical_evidence_utilization.py": "499a0f03f887a4e6f7f5df5bfc7dd245bbe40b3c109d5b688b0b6053f498d33a",
-    "stocklookup_core/valuation/financial_institution_valuation.py": "b6d5432e64bbae6b4783c0deae5b74852ab787c2320c74f7d084728cbe9bd0cc",
+    "stocklookup_core/valuation/financial_institution_valuation.py": "87b5be6172d10f022388398320f747ec6d480cb374e54506ad4573447363f051",
     "stocklookup_core/valuation/long_term_earnings_productivity.py": "7d28c4e4db879a77093b5bc4dda88adaf1e4d4c6bd5c5c9749617e289c5beb44",
     "tools/build_historical_evidence_utilization.py": "18d895965d143af2f36f4b0606b508791a637002ec910bfe58bc21cbc57fb3bf",
     "stocklookup_core/evidence/pit_price_reconstruction_contract.py": "e7c038bf9749701b5d02151d5c7ae062785bc62799dca7d755a381d992806c40",
@@ -5131,5 +5131,27 @@
     "whole_daily_requalification": false,
     "release_authority": "NOT_GRANTED",
     "rationale": "Remove six tactical root paths and preserve their predecessor digests. Reuse one verified flow snapshot and one row qualification pass. No new measurement, threshold change or live acceptance."
+  },
+  "major_consolidation_v11_20261215_corrective": {
+    "base_commit": "913fa19efdd6ebfeac33c311fd3dfb12a53edf02",
+    "predecessor_corrective": "major_consolidation_20261215_corrective",
+    "predecessor_receipt_sha256_lf": "dff0d3f6517faa0f2f84028f764fd73c5363ab4ad5102f734d666347ff1ac9c6",
+    "scope": "Break bounded_artifact_stream<->prospective_decision_retention and technical_structure_context<->market_wide_current_descriptive_research lazy cycles; deduplicate bounded_json and _num helpers",
+    "changed_source_paths": [
+      "stocklookup_core/valuation/financial_institution_valuation.py"
+    ],
+    "added_source_paths": [],
+    "prior_source_sha256_lf": {
+      "stocklookup_core/valuation/financial_institution_valuation.py": "b6d5432e64bbae6b4783c0deae5b74852ab787c2320c74f7d084728cbe9bd0cc"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/valuation/financial_institution_valuation.py": "87b5be6172d10f022388398320f747ec6d480cb374e54506ad4573447363f051"
+    },
+    "source_archive": "tests/fixtures/major_consolidation_v11_20261215_corrective_sources/",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "release_authority": "NOT_GRANTED",
+    "rationale": "Break two lazy import cycles and deduplicate bounded_json and _num helpers. No new measurement, threshold change or live acceptance.",
+    "added_source_sha256_lf": {}
   }
 }
