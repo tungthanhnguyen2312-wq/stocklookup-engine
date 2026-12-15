@@ -12,7 +12,7 @@ from pathlib import Path
 import pandas as pd
 
 import semantic_evidence_bridge as bridge
-from financial_observations import append_observations, canonical_records, observations_from_frame, read_observations, store_path
+from stocklookup_core.financial.financial_observations import append_observations, canonical_records, observations_from_frame, read_observations, store_path
 from stocklookup_core.valuation.intrinsic_valuation import evaluate_intrinsic_valuation
 from stocklookup_core.valuation.relative_valuation import evaluate_relative_valuation
 

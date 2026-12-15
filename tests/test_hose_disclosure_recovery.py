@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 import pytest
 
-import hose_public_xhr_and_periodic_series_recon as hose
+import stocklookup_core.acquisition.hose_public_xhr_and_periodic_series_recon as hose
 from stocklookup_core.acquisition.official_acquisition_budget import AcquisitionBudget, AcquisitionBudgetExceeded, AcquisitionLimits
 from test_hose_public_xhr_and_periodic_series_recon import _response
 

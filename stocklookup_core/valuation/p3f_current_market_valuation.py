@@ -14,10 +14,10 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from stocklookup_core.evidence import dnse_ohlc_price_basis_capability as price_basis
-from dnse_current_state_price_analytics import build_current_state_price_analytics_from_evidence_store
+from stocklookup_core.evidence.dnse_current_state_price_analytics import build_current_state_price_analytics_from_evidence_store
 from stocklookup_core.evidence.dnse_market_risk_evidence_store import read_stock_ohlc
 from stocklookup_core.evidence.field_identity import stable_id
-from current_state_relative_valuation import PRICE_UNIT, PRICE_UNIT_TO_VND, resolve_current_shares
+from stocklookup_core.valuation.current_state_relative_valuation import PRICE_UNIT, PRICE_UNIT_TO_VND, resolve_current_shares
 
 SCHEMA_VERSION = "1.0.0"
 CONTRACT_VERSION = "p3f_current_market_valuation/v1"

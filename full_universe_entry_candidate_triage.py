@@ -13,7 +13,7 @@ from typing import Any, Mapping
 
 from stocklookup_core.evidence.field_identity import stable_id
 from stocklookup_core.decision.current_market_screening_opportunity_comparison_foundation import content_identity as screening_identity
-from market_wide_current_descriptive_research import content_identity as descriptive_identity
+from stocklookup_core.research.market_wide_current_descriptive_research import content_identity as descriptive_identity
 from stocklookup_core.tactical.watchlist_tactical_entry_classifier import content_identity as tactical_identity
 
 CONTRACT_VERSION = "full_universe_entry_candidate_triage/v1"

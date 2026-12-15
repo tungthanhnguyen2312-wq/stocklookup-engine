@@ -45,7 +45,7 @@ from financial_evidence_currency_contract import (
     pin_rebuild_eligible,
 )
 from stocklookup_core.evidence.financial_metadata_envelope import METADATA_QUALIFIED, qualify_document_metadata
-from official_financial_period_identity import (
+from stocklookup_core.evidence.official_financial_period_identity import (
     period_bounds,
     recognize_audit_or_review,
     recognize_currency,
@@ -54,7 +54,7 @@ from official_financial_period_identity import (
     recognize_unit_scale,
 )
 from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
-from official_legacy_precedence import (
+from stocklookup_core.financial.official_legacy_precedence import (
     EXACT_MATCH,
     LEGACY_ONLY,
     NOT_COMPARABLE,
@@ -63,7 +63,7 @@ from official_legacy_precedence import (
 )
 import stocklookup_core.evidence.official_document_acquisition as acquirer
 import time
-import official_source_registry as registry_module
+import stocklookup_core.evidence.official_source_registry as registry_module
 
 VERSION = "1.0.0"
 SOURCE_ID = "issuer_ir"
@@ -341,7 +341,7 @@ def _qualify_extracted_fact(fact: Mapping[str, Any], document: Mapping[str, Any]
         blockers.append("EXTRACTED_FACT_NOT_QUALIFIED")
     if (document.get("document_metadata") or {}).get("qualification_status") != "DOCUMENT_METADATA_QUALIFIED":
         blockers.append("DOCUMENT_METADATA_NOT_QUALIFIED")
-    from official_financial_assurance_evidence import assurance_proof_is_bound
+    from stocklookup_core.evidence.official_financial_assurance_evidence import assurance_proof_is_bound
     if not assurance_proof_is_bound(document.get("audit_or_review_status"), document.get("assurance_evidence"), document_sha256=sha):
         blockers.append("DOCUMENT_ASSURANCE_PROOF_NOT_BOUND")
     if not sha or len(sha) != 64:
@@ -453,7 +453,7 @@ def _metadata_from_pages(pages_text: str | Mapping[int, str], document: Mapping[
 
 
 def extract_from_retained_pdf(document: Mapping[str, Any], path: Path, *, allow_ocr: bool = False) -> dict[str, Any]:
-    from official_financial_pdf_page_evidence import build_artifact
+    from stocklookup_core.financial.official_financial_pdf_page_evidence import build_artifact
 
     entity = entity_family(str(document.get("ticker") or ""))
     payload = {**dict(document), "entity_type": entity if entity == "corporate" else entity}
@@ -467,7 +467,7 @@ def extract_from_retained_pdf(document: Mapping[str, Any], path: Path, *, allow_
     retained_bytes = path.read_bytes()
     verified = hashlib.sha256(retained_bytes).hexdigest() == document["sha256"]
     metadata = _metadata_from_pages(pages_text, {**payload, "sha256": document["sha256"], "immutable_bytes_verified": verified})
-    from official_financial_assurance_evidence import resolve_native_document_assurance
+    from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_native_document_assurance
     assurance = resolve_native_document_assurance(document["sha256"], {n:t for n,t in pages_text.items() if n <= 8})
     facts = []
     if ocr["status"] == "IMAGE_ONLY_FAIL_CLOSED":
@@ -482,7 +482,7 @@ def extract_from_retained_pdf(document: Mapping[str, Any], path: Path, *, allow_
         mapped["reporting_period"] = mapped.get("fiscal_period") or (metadata.get("metadata_claims") or {}).get(
             "reporting_period", {},
         ).get("value")
-        from official_source_registry import load_registry
+        from stocklookup_core.evidence.official_source_registry import load_registry
         facts.append(_qualify_extracted_fact(mapped, {**document, "document_metadata": metadata,
             "assurance_evidence": assurance, "audit_or_review_status": assurance.get("audit_or_review_status"),
             "_retained_bytes": retained_bytes, "_source_record": document, "_source_registry": load_registry(),

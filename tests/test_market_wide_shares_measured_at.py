@@ -16,7 +16,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import market_wide_current_shares_resolver as shares_resolver  # noqa: E402
+import stocklookup_core.financial.market_wide_current_shares_resolver as shares_resolver  # noqa: E402
 
 
 class MeasuredAtTests(unittest.TestCase):

@@ -47,8 +47,8 @@ from typing import Any, Callable, Mapping, Sequence
 
 import current_foreign_flow_retention as retention
 import dnse_foreign_flow_store as store
-import dnse_foreign_trading_raw as raw_contract
-import market_raw_lake as lake
+import stocklookup_core.evidence.dnse_foreign_trading_raw as raw_contract
+import stocklookup_core.evidence.market_raw_lake as lake
 from stocklookup_core.evidence.dnse_foreign_flow_capability import DnseForeignFlowError
 from vn_time import vn_now_iso
 

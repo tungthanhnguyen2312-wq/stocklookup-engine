@@ -13,7 +13,7 @@ if str(TOOLS) not in sys.path:
     sys.path.insert(0, str(TOOLS))
 
 import bulk_ingest_dnse_foreign_trading_raw as ingest  # noqa: E402
-import dnse_foreign_trading_raw as contract  # noqa: E402
+import stocklookup_core.evidence.dnse_foreign_trading_raw as contract  # noqa: E402
 from stocklookup_core.evidence import market_data_source_authority as authority  # noqa: E402
 
 

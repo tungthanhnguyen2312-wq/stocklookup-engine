@@ -113,9 +113,9 @@ def main(argv: list[str] | None = None) -> int:
 
     shares_store = None
     if args.session_date:
-        from canonical_financial_bundle_section import _resolve_session_inputs
+        from stocklookup_core.financial.canonical_financial_bundle_section import _resolve_session_inputs
         try:
-            from market_wide_current_shares_resolver import _Store
+            from stocklookup_core.financial.market_wide_current_shares_resolver import _Store
             shares_store = _Store(runtime_root)
         except Exception:  # noqa: BLE001 - each ticker then resolves fail-closed on its own
             shares_store = None

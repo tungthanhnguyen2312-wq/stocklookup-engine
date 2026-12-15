@@ -77,8 +77,8 @@ from stocklookup_core.financial.raw_financial_observations import (
     state_index as raw_state_index,
 )
 from stocklookup_core.financial.statement_taxonomy_classifier import classify_statement_taxonomy
-from official_annual_financial_fact_projection import facts_for_ticker as official_annual_facts
-from canonical_financial_qualification_policy import QUALIFIED as POLICY_QUALIFIED, apply_policy, load_evidence_index
+from stocklookup_core.financial.official_annual_financial_fact_projection import facts_for_ticker as official_annual_facts
+from stocklookup_core.financial.canonical_financial_qualification_policy import QUALIFIED as POLICY_QUALIFIED, apply_policy, load_evidence_index
 
 STORE_SCHEMA_VERSION = "1.0.0"
 
@@ -260,7 +260,7 @@ def load_official_citations(runtime_root: Path | str) -> dict[tuple, dict[str, A
         if (metric in stock_metrics or financial_identity_is_stock_metric(metric)) and period.isdigit():
             citations[(ticker, metric, f"{period}-Q4")] = dict(entry)
         # A retained H1 statement does not prove a Q2 filing identity.
-    from historical_net_income_semantic_correction import (
+    from stocklookup_core.financial.historical_net_income_semantic_correction import (
         apply_to_citation_mapping,
         load_semantic_correction_artifacts,
     )

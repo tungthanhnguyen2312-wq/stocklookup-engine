@@ -36,13 +36,13 @@ from stocklookup_core.financial.generic_financial_canonicalizer import (
     canonicalize_citation,
 )
 import stocklookup_core.financial.multi_period_financial_panel as panel_module
-from official_source_registry import ADMITTED, admit, load_registry
+from stocklookup_core.evidence.official_source_registry import ADMITTED, admit, load_registry
 from stocklookup_core.evidence.official_document_qualification import (
     QUALIFICATION_SUCCESS_STATUS,
     persist_document_qualification,
     qualify_retained_document,
 )
-from financial_statement_template_recognizer import (
+from stocklookup_core.financial.financial_statement_template_recognizer import (
     CANONICAL_NET_INCOME_SEMANTIC,
     CONTRACT_VERSION as TEMPLATE_RECOGNIZER_CONTRACT,
 )

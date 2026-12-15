@@ -72,7 +72,7 @@ def test_bodyless_or_ambiguous_notice_refused_without_retention(tmp_path, kind, 
 @pytest.mark.parametrize('kind', ['corporate_action_notice', 'last_registration_date_notice'])
 def test_shell_supersession_append_only_and_loader_diagnostics(tmp_path, kind):
     from test_vsdc_hose_share_events import _load
-    from market_wide_current_shares_resolver import ShareStoreUnreadable
+    from stocklookup_core.financial.market_wide_current_shares_resolver import ShareStoreUnreadable
     root = tmp_path / 'notices'
     row = spec('BMI', document_class=kind)
     if kind == 'corporate_action_notice':

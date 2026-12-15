@@ -65,7 +65,7 @@ def _project_ticker(ticker: str, record: Mapping[str, Any], session: str) -> dic
             "CONFIRMED_SWING_HIGH_BY_RULE_OR_V1_RESISTANCE_FALLBACK": ">",
         }.get(invalid.get("invalidation_method"))
 
-    from mva_daily_research_bundle import price_basis_qualification_from_window
+    from stocklookup_core.research.mva_daily_research_bundle import price_basis_qualification_from_window
     qualification = {**price_basis_qualification_from_window([]), **(record.get("price_basis_qualification") or {}),
         "price_basis_verified": False, "comparability": "NOT_ESTABLISHED", "historical_pit_eligible": False,
         "raw_as_traded_authority": "NOT_PROMOTED", "price_unit": "UNVERIFIED_RESEARCH_PRICE"}

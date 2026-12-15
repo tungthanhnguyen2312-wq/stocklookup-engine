@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 
 from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw, is_retryable
 import tools.replay.market_data_recovery.dnse_intraday_history_raw as contract
-import market_raw_lake as lake
+import stocklookup_core.evidence.market_raw_lake as lake
 from runtime_paths import runtime_root as resolve_runtime_root
 import vn_time
 from dnse_access import credential_status, credentials_for_request

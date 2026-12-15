@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
-from mva_daily_research_bundle import build_mva_daily_research_bundle
+from stocklookup_core.research.mva_daily_research_bundle import build_mva_daily_research_bundle
 from runtime_paths import runtime_root
 DEFAULT_OUTPUT_DIR = ROOT / "operations-review" / "p3f7-mva-daily-research-bundle-20260820"
 def main(argv: list[str] | None = None) -> int:

@@ -1,4 +1,5 @@
 """Closed historical transition for the two approved orchestration sources."""
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import hashlib
 import json
 from pathlib import Path
@@ -123,7 +124,7 @@ def _copy_boundary(tmp_path: Path) -> None:
     for relative in paths:
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        copy_pinned(ROOT / relative, target)
 
 
 def test_tampered_active_source_fails_the_binding(tmp_path):

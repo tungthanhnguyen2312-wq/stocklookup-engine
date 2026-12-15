@@ -8,10 +8,10 @@ from urllib.error import HTTPError, URLError
 import ssl
 
 import pytest
-import hose_public_xhr_and_periodic_series_recon as hose
+import stocklookup_core.acquisition.hose_public_xhr_and_periodic_series_recon as hose
 from stocklookup_core.acquisition.official_acquisition_budget import AcquisitionBudget
 
-from hose_public_xhr_and_periodic_series_recon import PUBLIC_XHR, _disclosure_urls, build, replay
+from stocklookup_core.acquisition.hose_public_xhr_and_periodic_series_recon import PUBLIC_XHR, _disclosure_urls, build, replay
 
 
 def _response(url: str):

@@ -1,3 +1,4 @@
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import hashlib
 import json
 from pathlib import Path
@@ -57,7 +58,7 @@ def test_b_transition_temp_root_copies_all_new_inputs_and_refuses_tampering(tmp_
     for path in (manifest, *(r["archive"] for r in spec["sources"].values())):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / path, target)
+        copy_pinned(ROOT / path, target)
     active = verifier._source_bytes_before_earnings_quality(ROOT, relative)
     (tmp_path / relative).write_bytes(active)
     if tamper == "archive": (tmp_path / row["archive"]).write_bytes(b"tampered")
@@ -84,7 +85,7 @@ def test_original_closed_domains_recomputed_and_new_execution_is_separate():
 @pytest.mark.parametrize("target", [ARCHIVE, "prospective_decision_retention.py", MANIFEST])
 def test_tampered_boundary_fails_closed(tmp_path, target):
     for relative in (ARCHIVE, "prospective_decision_retention.py", MANIFEST, "tests/fixtures/e2e3_frozen_sources.json"):
-        p = tmp_path / relative; p.parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(ROOT / relative, p)
+        p = tmp_path / relative; p.parent.mkdir(parents=True, exist_ok=True); copy_pinned(ROOT / relative, p)
     p = tmp_path / target
     if target == MANIFEST:
         value = json.loads(p.read_bytes()); value["legacy_sha256_lf"] = "0" * 64; p.write_text(json.dumps(value))

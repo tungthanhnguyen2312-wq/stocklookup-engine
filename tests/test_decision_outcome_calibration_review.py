@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import decision_outcome_calibration_review as review
+import stocklookup_core.decision.decision_outcome_calibration_review as review
 
 
 def _row(**overrides):

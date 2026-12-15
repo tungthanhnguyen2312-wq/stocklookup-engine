@@ -424,6 +424,13 @@ def relocation_carried(current: dict, baseline: dict, policy: dict, relocations:
             errors.append("STALE_RELOCATED_DEBT:" + repr(row))
         else:
             carried.add(row)
+    # ``from pkg.mod import x`` also loads ``pkg``: the parent-package edge of a carried
+    # relocated edge is the same reviewed dependency, never a separate new one.
+    for row in list(carried):
+        parent = row[1].rpartition(".")[0]
+        implied = (row[0], parent) + row[2:]
+        if parent.startswith("stocklookup_core") and implied in present:
+            carried.add(implied)
     return carried, errors
 
 
@@ -433,10 +440,14 @@ def regressions(current: dict, baseline: dict, policy: dict, relocations: dict |
     for edge in current["edges"]:
         if forbidden(edge, policy) and tuple(edge) not in grandfathered and tuple(edge) not in carried:
             errors.append("NEW_BACKWARD_DEPENDENCY:" + repr(edge))
+    origins = relocated_origins(baseline, relocations)
     for key in ("eager_cycle_edges", "runtime_cycle_edges", "unresolved_dynamic"):
         old = {tuple(e) for e in baseline[key]}
         for row in current[key]:
-            if tuple(row) not in old:
+            # A cycle edge renamed only by a layout relocation is the same sealed cycle edge.
+            renamed = (tuple(origins.get(v, v) for v in row[:2]) + tuple(row[2:])
+                       if key != "unresolved_dynamic" else tuple(row))
+            if tuple(row) not in old and renamed not in old:
                 errors.append("NEW_" + key.upper() + ":" + repr(row))
     accepted = {tuple(row) for row in baseline.get('dynamic_sites', [])}
     for row in current.get('dynamic_sites', []):

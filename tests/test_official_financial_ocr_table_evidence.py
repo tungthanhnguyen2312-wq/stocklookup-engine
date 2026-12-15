@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer
-import official_financial_ocr_table_evidence as cell_module
-from official_financial_ocr_table_evidence import (
+import stocklookup_core.financial.official_financial_ocr_table_evidence as cell_module
+from stocklookup_core.financial.official_financial_ocr_table_evidence import (
     CELL_CODE_READ_CONFIG,
     assess_secondary_line_code_raw,
     materialize_tsv_pages,
@@ -21,8 +21,8 @@ from official_financial_ocr_table_evidence import (
     resolve_scoped_unit_evidence,
     resolve_statement_scope_for_page,
 )
-from financial_statement_unit_resolution import resolve_unit_for_scope
-from official_financial_structural_table import match_geometry_ambiguous_line_code_cell, match_geometry_table_row
+from stocklookup_core.evidence.financial_statement_unit_resolution import resolve_unit_for_scope
+from stocklookup_core.financial.official_financial_structural_table import match_geometry_ambiguous_line_code_cell, match_geometry_table_row
 
 
 ROOT = Path(__file__).resolve().parents[1]

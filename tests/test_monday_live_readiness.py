@@ -10,8 +10,8 @@ import prospective_decision_retention as retention
 import prospective_t0_seal_index as index
 import canonical_market_bars as bars
 import dnse_foreign_flow_store as foreign
-import volume_and_flow_context_v2 as flow
-import technical_relationship_view as bridge
+import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
+import stocklookup_core.tactical.technical_relationship_view as bridge
 import tools.replay.market_data_recovery.first_real_session_acceptance as harness
 from test_prospective_pit_capture import capture_session, calendar as receipt, DAY, TIME
 from test_canonical_market_bars import daily

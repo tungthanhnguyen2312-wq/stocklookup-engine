@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 from tools.replay.tactical import historical_tactical_replay_evidence_foundation as foundation
-import market_wide_current_descriptive_research as descriptive_module
+import stocklookup_core.research.market_wide_current_descriptive_research as descriptive_module
 import stocklookup_core.tactical.watchlist_tactical_entry_classifier as classifier
 
 

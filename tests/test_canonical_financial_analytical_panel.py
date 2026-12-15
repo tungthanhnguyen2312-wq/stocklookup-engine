@@ -70,7 +70,7 @@ def test_real_observation_resolves_first_observed_conservative_knowledge():
 
 
 def test_feature_fitness_families_point_at_the_real_registry():
-    import feature_input_fitness_contract as fitness
+    import stocklookup_core.financial.feature_input_fitness_contract as fitness
     record = panel.build_panel_record(_fact())
     for family in record["feature_fitness_families"]:
         fitness.describe(family)  # raises FeatureInputFitnessError if the name is unknown

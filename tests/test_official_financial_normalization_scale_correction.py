@@ -1,6 +1,6 @@
 import pytest
 
-from financial_statement_template_recognizer import normalize_monetary_display_value
+from stocklookup_core.financial.financial_statement_template_recognizer import normalize_monetary_display_value
 import p3f13_official_financial_evidence_scaleout as p3f13
 
 

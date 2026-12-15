@@ -10,9 +10,9 @@ import pytest
 
 import stocklookup_core.decision.current_research_decision_input as decision_input
 import stocklookup_core.decision.integrated_investment_decision_product as iidp
-import liquidity_authority_contract as contract
+import stocklookup_core.valuation.liquidity_authority_contract as contract
 from stocklookup_core.evidence import official_exchange_trading_statistics as official
-import official_liquidity_market_wide as wide
+import stocklookup_core.valuation.official_liquidity_market_wide as wide
 from tools import run_liquidity_authority_closure as closure
 from tools import run_liquidity_market_wide_operationalization as runner
 

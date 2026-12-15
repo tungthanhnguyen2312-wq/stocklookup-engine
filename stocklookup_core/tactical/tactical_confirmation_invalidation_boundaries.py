@@ -66,7 +66,7 @@ def _context(*, tactical_record: Mapping[str, Any], descriptive_record: Mapping[
     technical = descriptive_record.get("technical_features") or {}
     values = technical.get("values") or {}
     # This consumer cannot authenticate factor chains; retained claims stay unverified.
-    from mva_daily_research_bundle import price_basis_qualification_from_window
+    from stocklookup_core.research.mva_daily_research_bundle import price_basis_qualification_from_window
     qualification = {**price_basis_qualification_from_window([]), **(technical.get("price_basis_qualification") or {}),
                      "price_basis_verified": False, "comparability": "NOT_ESTABLISHED", "historical_pit_eligible": False,
                      "raw_as_traded_authority": "NOT_PROMOTED", "price_unit": "UNVERIFIED_RESEARCH_PRICE"}

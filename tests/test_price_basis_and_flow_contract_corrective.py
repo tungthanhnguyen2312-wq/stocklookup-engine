@@ -10,9 +10,9 @@ import pytest
 import canonical_market_bars as bars
 import flow_price_divergence_shadow as flow
 import stocklookup_core.tactical.market_structure_breakout_product_projection as projection
-import market_wide_current_descriptive_research as descriptive
+import stocklookup_core.research.market_wide_current_descriptive_research as descriptive
 import multi_session_signal_velocity as velocity
-import mva_daily_research_bundle as features
+import stocklookup_core.research.mva_daily_research_bundle as features
 import stocklookup_core.tactical.tactical_confirmation_invalidation_boundaries as boundaries
 import technical_structure_context as structure
 
@@ -269,7 +269,7 @@ def test_retained_adapters_share_gate_and_preserve_source_bytes(tmp_path, monkey
     from bounded_artifact_stream import source_hash
     import volume_and_flow_retained as v1
     import volume_and_flow_retained_v2 as v2
-    import volume_and_flow_context as context
+    import stocklookup_core.tactical.volume_and_flow_context as context
     adapter = v1 if adapter_version == "v1" else v2
     root, runtime, batch = fixture(tmp_path, monkeypatch)
     source = artifact()

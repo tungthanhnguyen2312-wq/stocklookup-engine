@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import current_state_relative_valuation as m  # noqa: E402
+import stocklookup_core.valuation.current_state_relative_valuation as m  # noqa: E402
 from stocklookup_core.evidence.share_transition_bridge import resolve_share_transition  # noqa: E402
 
 RUNTIME_ROOT = ROOT.parent / "dashboard-runtime"
@@ -199,10 +199,10 @@ class EvaluateFormulaTests(unittest.TestCase):
     inputs -- proves the formulas are correct, not just that the fail-closed paths work."""
 
     def _evaluate(self, financial=None):
-        with patch("current_state_relative_valuation.price_basis_capability.current_state_eligibility",
+        with patch("stocklookup_core.valuation.current_state_relative_valuation.price_basis_capability.current_state_eligibility",
                    return_value={"eligible_for_current_state_price_analytics": True, "status": "QUALIFIED"}), \
-             patch("current_state_relative_valuation.resolve_current_price", return_value=_qualified_price()), \
-             patch("current_state_relative_valuation.resolve_current_shares", return_value=_qualified_shares()):
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_price", return_value=_qualified_price()), \
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_shares", return_value=_qualified_shares()):
             return m.evaluate_current_state_relative_valuation(
                 "HPG", runtime_root=RUNTIME_ROOT, financial=financial or _qualified_financial(),
                 entity_type="corporate", reference_session_date="2026-08-07",
@@ -239,10 +239,10 @@ class EvaluateFormulaTests(unittest.TestCase):
         self.assertEqual(m.STATUS_QUALIFIED, self._evaluate()["status"])
 
     def test_bank_entity_type_makes_ev_methods_inapplicable(self):
-        with patch("current_state_relative_valuation.price_basis_capability.current_state_eligibility",
+        with patch("stocklookup_core.valuation.current_state_relative_valuation.price_basis_capability.current_state_eligibility",
                    return_value={"eligible_for_current_state_price_analytics": True}), \
-             patch("current_state_relative_valuation.resolve_current_price", return_value=_qualified_price()), \
-             patch("current_state_relative_valuation.resolve_current_shares", return_value=_qualified_shares()):
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_price", return_value=_qualified_price()), \
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_shares", return_value=_qualified_shares()):
             result = m.evaluate_current_state_relative_valuation(
                 "SOME_BANK", runtime_root=RUNTIME_ROOT, financial=_qualified_financial(), entity_type="bank",
             )
@@ -263,9 +263,9 @@ class EvaluateFormulaTests(unittest.TestCase):
         self.assertEqual("incomparable", result["methods"]["pe"]["state"])
 
     def test_price_not_qualified_blocks_every_method(self):
-        with patch("current_state_relative_valuation.price_basis_capability.current_state_eligibility",
+        with patch("stocklookup_core.valuation.current_state_relative_valuation.price_basis_capability.current_state_eligibility",
                    return_value={"eligible_for_current_state_price_analytics": True}), \
-             patch("current_state_relative_valuation.resolve_current_price", return_value=_not_qualified_price()):
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_price", return_value=_not_qualified_price()):
             result = m.evaluate_current_state_relative_valuation(
                 "HPG", runtime_root=RUNTIME_ROOT, financial=_qualified_financial(), entity_type="corporate",
             )
@@ -276,10 +276,10 @@ class EvaluateFormulaTests(unittest.TestCase):
             self.assertIn("qualified_current_price", result["methods"][name]["missing_inputs"])
 
     def test_shares_not_qualified_for_session_blocks_every_method_but_price_is_shown(self):
-        with patch("current_state_relative_valuation.price_basis_capability.current_state_eligibility",
+        with patch("stocklookup_core.valuation.current_state_relative_valuation.price_basis_capability.current_state_eligibility",
                    return_value={"eligible_for_current_state_price_analytics": True}), \
-             patch("current_state_relative_valuation.resolve_current_price", return_value=_qualified_price()), \
-             patch("current_state_relative_valuation.resolve_current_shares", return_value=_not_qualified_shares()):
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_price", return_value=_qualified_price()), \
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_shares", return_value=_not_qualified_shares()):
             result = m.evaluate_current_state_relative_valuation(
                 "HPG", runtime_root=RUNTIME_ROOT, financial=_qualified_financial(), entity_type="corporate",
             )
@@ -291,10 +291,10 @@ class EvaluateFormulaTests(unittest.TestCase):
             self.assertIsNone(result["methods"][name]["observed_value"])
 
     def test_ineligible_ticker_never_calls_price_or_shares_resolvers(self):
-        with patch("current_state_relative_valuation.price_basis_capability.current_state_eligibility",
+        with patch("stocklookup_core.valuation.current_state_relative_valuation.price_basis_capability.current_state_eligibility",
                    return_value={"eligible_for_current_state_price_analytics": False, "status": "NOT_QUALIFIED_FOR_DNSE_PRICE_ANALYTICS"}), \
-             patch("current_state_relative_valuation.resolve_current_price") as price_fn, \
-             patch("current_state_relative_valuation.resolve_current_shares") as shares_fn:
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_price") as price_fn, \
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_shares") as shares_fn:
             result = m.evaluate_current_state_relative_valuation(
                 "VNM", runtime_root=RUNTIME_ROOT, financial=_qualified_financial(),
             )
@@ -319,10 +319,10 @@ class EvaluateFormulaTests(unittest.TestCase):
             "state": "available", "observed_multiple": 10.55, "denominator_identity": "net_income",
             "statement_scope": "consolidated", "historical_only": True, "price_as_of_date": "2024-12-31",
         }}}
-        with patch("current_state_relative_valuation.price_basis_capability.current_state_eligibility",
+        with patch("stocklookup_core.valuation.current_state_relative_valuation.price_basis_capability.current_state_eligibility",
                    return_value={"eligible_for_current_state_price_analytics": True}), \
-             patch("current_state_relative_valuation.resolve_current_price", return_value=_qualified_price()), \
-             patch("current_state_relative_valuation.resolve_current_shares", return_value=_qualified_shares()):
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_price", return_value=_qualified_price()), \
+             patch("stocklookup_core.valuation.current_state_relative_valuation.resolve_current_shares", return_value=_qualified_shares()):
             result = m.evaluate_current_state_relative_valuation(
                 "HPG", runtime_root=RUNTIME_ROOT, financial=_qualified_financial(), entity_type="corporate",
                 historical_relative_valuation=historical,

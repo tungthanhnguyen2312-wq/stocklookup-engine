@@ -4,10 +4,10 @@ from datetime import date, timedelta
 
 import pytest
 
-import contextual_technical_features as technical
+import stocklookup_core.tactical.contextual_technical_features as technical
 import dnse_foreign_flow_store as store
 import prospective_decision_retention as retention
-import volume_and_flow_context as vf
+import stocklookup_core.tactical.volume_and_flow_context as vf
 from test_contextual_technical_features import series, seal, CUTOFF, ASOF
 
 

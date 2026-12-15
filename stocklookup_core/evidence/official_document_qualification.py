@@ -77,7 +77,7 @@ def retained_document_parse_page_context(pages_by_sha: Mapping[str, Mapping[int,
 
 def retained_assurance_is_bound(status, evidence, *, document_sha256):
     """Reuse this owner's existing assurance identity check for retained fields."""
-    from official_financial_assurance_evidence import assurance_proof_is_bound
+    from stocklookup_core.evidence.official_financial_assurance_evidence import assurance_proof_is_bound
     return assurance_proof_is_bound(status, evidence, document_sha256=document_sha256)
 
 SUPPORTED_DOCUMENT_CLASSES = frozenset({
@@ -233,7 +233,7 @@ def qualify_retained_document(
         import io
         from pypdf import PdfReader
         from financial_evidence_currency_refresh import _metadata_from_pages
-        from official_financial_assurance_evidence import resolve_native_document_assurance, assurance_proof_is_bound
+        from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_native_document_assurance, assurance_proof_is_bound
         from stocklookup_core.evidence.financial_metadata_envelope import METADATA_QUALIFIED
         reader = PdfReader(io.BytesIO(doc_path.read_bytes())) if doc_path is not None else None
         pages = {index+1:reader.pages[index].extract_text() or "" for index in range(min(8,len(reader.pages)))} if reader else {}

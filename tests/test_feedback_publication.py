@@ -101,7 +101,7 @@ def test_integrity(tmp_path, full, damage):
 
 
 def test_calibration_and_retained_entry_point(tmp_path, full):
-    from decision_outcome_calibration_review import iter_feedback_records, review_feedback_artifact
+    from stocklookup_core.decision.decision_outcome_calibration_review import iter_feedback_records, review_feedback_artifact
     legacy, output, store = tmp_path / 'old.json', tmp_path / 'new.json', tmp_path / pub.STORE
     legacy.write_bytes(pub.canonical(full))
     publish(output, full, store)
@@ -132,7 +132,7 @@ def test_streaming_seam_full_builder_parity_and_cache_eviction(tmp_path):
 
 
 def test_retained_closure_parity(tmp_path, full, monkeypatch):
-    import decision_intelligence_coverage_calibration as closure
+    import stocklookup_core.decision.decision_intelligence_coverage_calibration as closure
     monkeypatch.setattr(closure, 'load_retained_coverage', lambda *a, **k: {'rows': [], 'summary': {}, 'index_identity': 'same'})
     monkeypatch.setattr(closure.panel, 'index_retained_root', lambda *a, **k: {'rows': []})
     monkeypatch.setattr(closure.panel, 'enrich_panel', lambda *a, **k: {'rows': []})

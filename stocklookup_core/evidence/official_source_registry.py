@@ -393,14 +393,3 @@ def registry_summary(registry: Mapping[str, Any] | None = None) -> dict[str, Any
         "allowed_host_count": sum(len(source.get("allowed_hosts") or [])
                                   for source in sources.values()),
     }
-
-
-# Historical import and pickle names stay on the root module. The code filename
-# remains this package file; there is no second admission implementation.
-_HISTORICAL_MODULE = "official_source_registry"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

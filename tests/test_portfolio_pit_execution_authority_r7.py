@@ -3,7 +3,7 @@ import copy
 import socket
 
 import pytest
-import raw_pit_authority_matrix as a
+import stocklookup_core.evidence.raw_pit_authority_matrix as a
 import stocklookup_core.portfolio.portfolio_aware_decision as p
 import stocklookup_core.portfolio.current_portfolio_risk_envelope as portfolio
 import stocklookup_core.decision.integrated_investment_decision_product as integrated

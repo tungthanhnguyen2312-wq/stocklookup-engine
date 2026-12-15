@@ -4,18 +4,18 @@ import json
 from pathlib import Path
 
 import pytest
-from official_financial_ocr_table_evidence import (
+from stocklookup_core.financial.official_financial_ocr_table_evidence import (
     qualify_table_facts, resolve_scoped_unit_evidence,
     resolve_scoped_statement_scope_evidence, row_label_supports_metric,
     _pages_by_statement_family,
 )
-from official_financial_structural_table import match_geometry_table_row
+from stocklookup_core.financial.official_financial_structural_table import match_geometry_table_row
 
 FIXTURES = Path(__file__).parent / 'fixtures' / 'retained_interim_geometry'
 
 
 def test_audited_annual_split_baseline_header_requires_literal_source_line():
-    from official_financial_assurance_evidence import resolve_document_assurance_evidence
+    from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_document_assurance_evidence
     mat = materialization('HPG_FY25')
     assert resolve_document_assurance_evidence(mat['front'])['state'] == 'QUALIFIED'
     result = qualify_table_facts(mat['statements'], ticker='HPG', reporting_period='2025')

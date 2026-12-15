@@ -22,7 +22,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import market_wide_historical_research_context as historical_module
-import mva_daily_research_bundle as bundle_module
+import stocklookup_core.research.mva_daily_research_bundle as bundle_module
 import session_bar_integrity as integrity
 
 T0 = "2026-09-16"

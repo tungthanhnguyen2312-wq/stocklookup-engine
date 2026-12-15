@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 import pandas as pd
 
-import market_raw_lake as lake
+import stocklookup_core.evidence.market_raw_lake as lake
 from stocklookup_core.evidence.market_data_contracts import RawObservation
 
 

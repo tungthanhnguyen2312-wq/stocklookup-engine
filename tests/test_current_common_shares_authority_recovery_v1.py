@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from current_common_shares_authority import (
+from stocklookup_core.valuation.current_common_shares_authority import (
     CORPORATE_ACTION_RECONCILIATION_REQUIRED,
     PROVIDER_REPORTED_CURRENT_RESEARCH,
     PROVIDER_REPORTED_LAGGED,
@@ -27,7 +27,7 @@ from current_common_shares_authority import (
     build_current_common_shares_authority,
     resolve_ticker_share_authority,
 )
-import market_wide_current_shares_resolver as resolver_module
+import stocklookup_core.financial.market_wide_current_shares_resolver as resolver_module
 from tools.derive_current_common_shares_authority_recovery_v1 import (
     BOUNDED_LIVE_OVERRIDES,
     SESSION,

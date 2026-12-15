@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from stocklookup_core.evidence import evidence_promotion as promotion
-from official_evidence import load_cited_financial_records
+from stocklookup_core.evidence.official_evidence import load_cited_financial_records
 
 
 class OfficialEvidenceTests(unittest.TestCase):

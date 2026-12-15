@@ -31,7 +31,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Mapping
 
-from market_wide_current_shares_resolver import (
+from stocklookup_core.financial.market_wide_current_shares_resolver import (
     _PERIOD_END_IDENTITY,
     _Store,
     ShareStoreUnreadable,

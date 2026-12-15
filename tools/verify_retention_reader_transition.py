@@ -429,17 +429,45 @@ def _lean_daily_prior_bytes(root: Path, relative: str, live: bytes) -> bytes:
 
 def _verify_lean_daily_live_sources(root: Path, spec: dict) -> None:
     for relative in LEAN_DAILY_SOURCES:
-        live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+        live = _e4_tail_source_bytes(root, relative).replace(b"\r\n", b"\n")
         if hashlib.sha256(live).hexdigest() != spec["sources"][relative]["active_sha256_lf"]:
             raise ValueError("LEAN_DAILY_SOURCE_TRANSITION_BINDING_INVALID")
         _lean_daily_prior_bytes(root, relative, live)
+
+
+def _live_source_bytes(root: Path, relative: str) -> bytes:
+    """Raw live bytes of one historically pinned source path.
+
+    The test suite binds this to the standard-successor ledger
+    (``tests/_capacity_receipt_chain``) so a path a later successor relocated reads its
+    digest-verified last pinned bytes; historical links never adopt the new location.
+    """
+    return (root / relative).read_bytes()
+
+
+def _e4_tail_source_bytes(root: Path, relative: str) -> bytes:
+    """LF source bytes as of the E4 chain head (the lean-daily link).
+
+    Identity here; the test suite peels standard successors recorded after that link,
+    each bound to its own archived prior bytes.
+    """
+    return _live_source_bytes(root, relative).replace(b"\r\n", b"\n")
+
+
+def _e4_tail_digest(root: Path, version: str) -> str:
+    """E4 code digest over ``_e4_tail_source_bytes`` (same algorithm as ``source_identity``)."""
+    digest = hashlib.sha256(b"e4_infrastructure_source/v2\0" if version == "v2" else b"")
+    sources = list(e4.V1_SOURCES) + ([(p, p) for p in e4.V2_SOURCES] if version == "v2" else [])
+    for label, relative in sources:
+        digest.update(label.encode() + b"\0" + hashlib.sha256(_e4_tail_source_bytes(root, relative)).digest())
+    return digest.hexdigest()
 
 
 def _lean_daily_predecessor_digest(root: Path, version: str) -> str:
     digest = hashlib.sha256(b"e4_infrastructure_source/v2\0" if version == "v2" else b"")
     sources = list(e4.V1_SOURCES) + ([(p, p) for p in e4.V2_SOURCES] if version == "v2" else [])
     for label, relative in sources:
-        live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+        live = _e4_tail_source_bytes(root, relative).replace(b"\r\n", b"\n")
         prior = _lean_daily_prior_bytes(root, relative, live)
         digest.update(label.encode() + b"\0" + hashlib.sha256(prior).digest())
     return digest.hexdigest()
@@ -661,7 +689,7 @@ def _earnings_quality_prior_bytes(root: Path, relative: str, active: bytes) -> b
 
 
 def _source_bytes_before_earnings_quality(root: Path, relative: str) -> bytes:
-    live = _p0_handoff_capacity_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+    live = _p0_handoff_capacity_prior_bytes(root, relative, _live_source_bytes(root, relative).replace(b"\r\n", b"\n"))
     return _earnings_quality_prior_bytes(root, relative, live)
 
 
@@ -2227,7 +2255,7 @@ def _thesis_production_prior_bytes(root: Path, relative: str) -> bytes:
             or spec.get("exception_scope") != THESIS_SCOPE or spec.get("release_authority") != "NOT_GRANTED"
             or spec.get("source_path") != THESIS_SOURCE or spec.get("archive") != THESIS_ARCHIVE):
         raise ValueError("THESIS_SOURCE_TRANSITION_SCOPE_INVALID")
-    active = _thesis_root_prior_bytes(root, (root / THESIS_SOURCE).read_bytes().replace(b"\r\n", b"\n"))
+    active = _thesis_root_prior_bytes(root, _live_source_bytes(root, THESIS_SOURCE).replace(b"\r\n", b"\n"))
     prior = (root / THESIS_ARCHIVE).read_bytes().replace(b"\r\n", b"\n")
     prior_sha = hashlib.sha256(prior).hexdigest()
     active_sha = hashlib.sha256(active).hexdigest()
@@ -2929,7 +2957,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     """Attest the live Thesis source without adopting its historical or mixed digest."""
     spec = json.loads((root / THESIS_MANIFEST).read_bytes())
     historical_file = historical_bytes(root, THESIS_SOURCE)
-    live_file = (root / THESIS_SOURCE).read_bytes().replace(b"\r\n", b"\n")
+    live_file = _live_source_bytes(root, THESIS_SOURCE).replace(b"\r\n", b"\n")
     active_file = _thesis_root_prior_bytes(root, live_file)
     historical_sha = hashlib.sha256(historical_file).hexdigest()
     active_sha = hashlib.sha256(active_file).hexdigest()
@@ -2973,7 +3001,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
         if post_producer["previous_e4_v2_digest"] != expected_execution:
             raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
         expected_execution = post_producer["active_e4_v2_digest"]
-    streaming_bytes = (root / TPLUS_RESUME_SOURCE).read_bytes().replace(b"\r\n", b"\n")
+    streaming_bytes = _live_source_bytes(root, TPLUS_RESUME_SOURCE).replace(b"\r\n", b"\n")
     if (root / TPLUS_M1B_MANIFEST).is_file():
         streaming_bytes = _tplus_m1b_prior_bytes(root, TPLUS_RESUME_SOURCE, streaming_bytes)
     if (root / TPLUS_INCREMENTAL_MANIFEST).is_file():
@@ -3001,7 +3029,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
         expected_execution = thesis_root["active_e4_v2_digest"]
     summary_manifest = root / LEGACY_SUMMARY_MANIFEST
     if summary_manifest.is_file():
-        live_feedback = (root / LEGACY_SUMMARY_SOURCE).read_bytes().replace(b"\r\n", b"\n")
+        live_feedback = _live_source_bytes(root, LEGACY_SUMMARY_SOURCE).replace(b"\r\n", b"\n")
         _legacy_summary_fingerprint_prior_bytes(root, LEGACY_SUMMARY_SOURCE, live_feedback)
         summary_fp = json.loads(summary_manifest.read_bytes())
         if summary_fp["previous_e4_v2_digest"] != expected_execution:
@@ -3009,7 +3037,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
         expected_execution = summary_fp["active_e4_v2_digest"]
     context_manifest = root / DECISION_CONTEXT_MANIFEST
     if context_manifest.is_file():
-        live_brief = (root / DECISION_CONTEXT_SOURCE).read_bytes().replace(b"\r\n", b"\n")
+        live_brief = _live_source_bytes(root, DECISION_CONTEXT_SOURCE).replace(b"\r\n", b"\n")
         _decision_context_prior_bytes(root, DECISION_CONTEXT_SOURCE, live_brief)
         context = json.loads(context_manifest.read_bytes())
         if context["previous_e4_v2_digest"] != expected_execution:
@@ -3148,7 +3176,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     earnings_quality = _earnings_quality_spec(root)
     if earnings_quality is not None:
         for relative in EARNINGS_QUALITY_SOURCES:
-            live = _p0_handoff_capacity_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+            live = _p0_handoff_capacity_prior_bytes(root, relative, _live_source_bytes(root, relative).replace(b"\r\n", b"\n"))
             if hashlib.sha256(live).hexdigest() != earnings_quality["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("EARNINGS_QUALITY_SOURCE_TRANSITION_BINDING_INVALID")
             _earnings_quality_prior_bytes(root, relative, live)
@@ -3159,7 +3187,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if p0_handoff is not None:
         for relative in P0_HANDOFF_CAPACITY_SOURCES:
             live = _phase0_storage_survival_prior_bytes(
-                root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+                root, relative, _live_source_bytes(root, relative).replace(b"\r\n", b"\n"))
             if hashlib.sha256(live).hexdigest() != p0_handoff["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("P0_HANDOFF_CAPACITY_SOURCE_TRANSITION_BINDING_INVALID")
             _p0_handoff_capacity_prior_bytes(root, relative, live)
@@ -3169,7 +3197,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     phase0_storage = _phase0_storage_survival_spec(root)
     if phase0_storage is not None:
         for relative in PHASE0_STORAGE_SURVIVAL_SOURCES:
-            live = _phase0b_sparse_iid_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+            live = _phase0b_sparse_iid_prior_bytes(root, relative, _live_source_bytes(root, relative).replace(b"\r\n", b"\n"))
             if hashlib.sha256(live).hexdigest() != phase0_storage["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("PHASE0_STORAGE_SURVIVAL_SOURCE_TRANSITION_BINDING_INVALID")
             _phase0_storage_survival_prior_bytes(root, relative, live)
@@ -3180,7 +3208,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if sparse is not None:
         for relative in PHASE0B_SPARSE_IID_SOURCES:
             live = _phase0c_feedback_publication_prior_bytes(
-                root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+                root, relative, _live_source_bytes(root, relative).replace(b"\r\n", b"\n"))
             if hashlib.sha256(live).hexdigest() != sparse["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("PHASE0B_SPARSE_IID_SOURCE_TRANSITION_BINDING_INVALID")
             _phase0b_sparse_iid_prior_bytes(root, relative, live)
@@ -3191,7 +3219,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if feedback_publication is not None:
         for relative in PHASE0C_FEEDBACK_PUBLICATION_SOURCES:
             live = _standard_successor_live_bytes(
-                root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+                root, relative, _live_source_bytes(root, relative).replace(b"\r\n", b"\n"))
             if hashlib.sha256(live).hexdigest() != feedback_publication["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("PHASE0C_FEEDBACK_PUBLICATION_SOURCE_TRANSITION_BINDING_INVALID")
             _phase0c_feedback_publication_prior_bytes(root, relative, live)
@@ -3202,7 +3230,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     if structure_setup is not None:
         prior_sources = {}
         for relative in L8_STRUCTURE_SETUP_SOURCES:
-            live = _lean_daily_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+            live = _lean_daily_prior_bytes(root, relative, _e4_tail_source_bytes(root, relative).replace(b"\r\n", b"\n"))
             row = structure_setup["sources"][relative]
             prior = _l8_structure_setup_prior_bytes(root, relative, live)
             if (hashlib.sha256(live).hexdigest() != row["active_sha256_lf"]
@@ -3213,7 +3241,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
         for label, relative in list(e4.V1_SOURCES) + [(p, p) for p in e4.V2_SOURCES]:
             payload = prior_sources.get(relative)
             if payload is None:
-                payload = _lean_daily_prior_bytes(root, relative, (root / relative).read_bytes().replace(b"\r\n", b"\n"))
+                payload = _lean_daily_prior_bytes(root, relative, _e4_tail_source_bytes(root, relative).replace(b"\r\n", b"\n"))
             predecessor.update(label.encode() + b"\0" + hashlib.sha256(payload).digest())
         if (structure_setup["previous_e4_v2_digest"] != expected_execution
                 or predecessor.hexdigest() != expected_execution
@@ -3231,10 +3259,13 @@ def active_thesis_evidence_identity(root: Path) -> dict:
         if (lean_daily["previous_e4_v2_digest"] != expected_execution
                 or _lean_daily_predecessor_digest(root, "v2") != expected_execution
                 or _lean_daily_predecessor_digest(root, "v1") != lean_daily["previous_e4_v1_digest"]
-                or e4.source_identity(root, version="v1")["code_digest"] != lean_daily["active_e4_v1_digest"]):
+                or _e4_tail_digest(root, "v1") != lean_daily["active_e4_v1_digest"]):
             raise ValueError("LEAN_DAILY_SOURCE_PREDECESSOR_DIGEST_MISMATCH")
         expected_execution = lean_daily["active_e4_v2_digest"]
-    if execution["code_digest"] != expected_execution or execution["code_digest"] == historical["code_digest"]:
+    # Later standard source successors may change E4 inputs; each change is bound to the
+    # successor's archived prior bytes, so the peeled tail digest must still be the chain head.
+    if (_e4_tail_digest(root, "v2") != expected_execution
+            or execution["code_digest"] == historical["code_digest"]):
         raise ValueError("THESIS_SOURCE_ACTIVE_DIGEST_MISMATCH")
     if spec["rejected_mixed_digest"] in {execution["code_digest"], historical["code_digest"]}:
         raise ValueError("THESIS_SOURCE_MIXED_DIGEST_REJECTED")
@@ -3290,7 +3321,7 @@ def layout_transition_identity(root: Path) -> dict:
         if not isinstance(row, dict) or row.get("archive") != expected_archive or row.get("governing_manifest") != governing:
             raise ValueError("LAYOUT_SOURCE_ARCHIVE_PATH_INVALID")
         prior_sha = hashlib.sha256((root / expected_archive).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
-        live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+        live = _live_source_bytes(root, relative).replace(b"\r\n", b"\n")
         prior_live = _valuation_b_pdf_runtime_prior_bytes(
             root, relative, _p0_handoff_capacity_prior_bytes(root, relative, live),
         )

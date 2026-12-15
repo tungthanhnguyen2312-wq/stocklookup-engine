@@ -8,7 +8,7 @@ import pandas as pd
 
 import semantic_evidence_bridge as bridge
 from export_ai_bundle import _financial_input
-from financial_observations import append_observations, canonical_records, observations_from_frame, read_observations, store_path
+from stocklookup_core.financial.financial_observations import append_observations, canonical_records, observations_from_frame, read_observations, store_path
 
 
 def _hash(value):

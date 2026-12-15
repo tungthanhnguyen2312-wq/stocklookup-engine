@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-import official_source_registry as registry  # noqa: E402
+import stocklookup_core.evidence.official_source_registry as registry  # noqa: E402
 import operate_stocklookup as operate  # noqa: E402
 
 SESSION = "2026-08-03"

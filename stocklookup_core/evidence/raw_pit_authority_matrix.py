@@ -327,15 +327,3 @@ def evaluate(evidence: Mapping[str, Any]) -> dict[str, Any]:
     }
     return {"contract_version": CONTRACT_VERSION, "dimensions": list(DIMENSIONS), "before": dict(BEFORE), "after": after,
             "changed": [d for d in DIMENSIONS if after[d]["state"] != BEFORE[d]]}
-
-
-# Historical import and pickle names stay on the root module 'raw_pit_authority_matrix', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "raw_pit_authority_matrix"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

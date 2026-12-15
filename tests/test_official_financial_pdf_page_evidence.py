@@ -7,7 +7,7 @@ import hashlib
 from pathlib import Path
 
 from stocklookup_core.evidence.annual_financial_ocr_materialization import parse_accounting_integer
-from official_financial_pdf_page_evidence import (
+from stocklookup_core.financial.official_financial_pdf_page_evidence import (
     VERSION,
     build_artifact,
     extract_candidates,

@@ -271,7 +271,7 @@ def production_backend() -> ProviderOSEnforcementBackend | None:
     ``backend is production_backend()``."""
     if sys.platform != "win32":
         return None
-    import provider_windows_os_backend
+    from stocklookup_core.acquisition import provider_windows_os_backend
 
     return provider_windows_os_backend.configured_backend()
 

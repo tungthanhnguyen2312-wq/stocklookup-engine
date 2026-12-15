@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from official_financial_pdf_page_evidence import build_artifact as build_page_evidence_artifact
+from stocklookup_core.financial.official_financial_pdf_page_evidence import build_artifact as build_page_evidence_artifact
 
 
 VERSION = "retained_official_financial_pdf_scaleout/v1"

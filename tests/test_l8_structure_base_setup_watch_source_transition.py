@@ -71,13 +71,14 @@ def test_e4_transition_proves_exact_prior_sources_and_rejects_receipt_reuse():
         base = subprocess.check_output(["git", "show", spec["base_commit"] + ":" + name], cwd=ROOT).replace(b"\r\n", b"\n")
         assert archived == base
         assert sha(base) == row["prior_sha256_lf"]
-        live = transition._lean_daily_prior_bytes(ROOT, name, (ROOT / name).read_bytes().replace(b"\r\n", b"\n"))
+        live = transition._lean_daily_prior_bytes(ROOT, name, transition._e4_tail_source_bytes(ROOT, name))
         assert sha(live) == row["active_sha256_lf"]
         assert transition._l8_structure_setup_prior_bytes(ROOT, name, live) == archived
     current = e4.source_identity(ROOT, version="v2")
     lean = transition._lean_daily_spec(ROOT)
     assert lean["previous_e4_v2_digest"] == spec["active_e4_v2_digest"]
-    assert transition.active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == current["code_digest"] == lean["active_e4_v2_digest"]
+    assert transition.active_thesis_evidence_identity(ROOT)["active_e4_v2_digest"] == current["code_digest"]
+    assert transition._e4_tail_digest(ROOT, "v2") == lean["active_e4_v2_digest"]
     assert current["code_digest"] != spec["previous_e4_v2_digest"]
     previous = {**current, "code_digest": spec["previous_e4_v2_digest"], "input_digest": "fixed"}
     current = {**current, "input_digest": "fixed"}

@@ -15,7 +15,7 @@ CONSUMER_ROOT = ROOT.parent / "ai-core-private"
 SESSION = "2026-07-30"
 
 
-from canonical_financial_bundle_section import attach  # noqa: E402
+from stocklookup_core.financial.canonical_financial_bundle_section import attach  # noqa: E402
 
 if CONSUMER_ROOT.is_dir():
     sys.path.insert(0, str(CONSUMER_ROOT))

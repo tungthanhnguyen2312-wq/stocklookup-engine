@@ -1,4 +1,5 @@
 """Resident preseal changes preserve historical bytes and the deployed T+ reuse domain."""
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import hashlib
 import json
 import shutil
@@ -97,7 +98,7 @@ def test_evaluated_input_boundary_refuses_tampering(tmp_path, tamper):
     for relative in (EVALUATED_INPUT_MANIFEST, EVALUATED_INPUT_SOURCE, EVALUATED_INPUT_ARCHIVE):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        copy_pinned(ROOT / relative, target)
     # Exercise this historical boundary with its own active bytes; the newest
     # lifetime boundary has independent live/archive/scope tamper checks above.
     from tools.verify_retention_reader_transition import POST_PRODUCER_ARCHIVE
@@ -180,7 +181,7 @@ def test_resident_boundary_refuses_tampering(tmp_path, tamper):
     for path in (RESIDENT_MANIFEST, relative, spec["sources"][relative]["archive"]):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / path, target)
+        copy_pinned(ROOT / path, target)
     if tamper == "live":
         (tmp_path / relative).write_bytes(b"tampered")
     elif tamper in {"archive", "forged_prior"}:
@@ -211,7 +212,7 @@ def test_brief_input_boundary_refuses_tampering(tmp_path, tamper):
     for path in (BRIEF_INPUT_MANIFEST, BRIEF_INPUT_SOURCE, BRIEF_INPUT_ARCHIVE):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / path, target)
+        copy_pinned(ROOT / path, target)
     if tamper == "live":
         (tmp_path / BRIEF_INPUT_SOURCE).write_bytes(b"tampered")
     elif tamper in {"archive", "forged_prior"}:

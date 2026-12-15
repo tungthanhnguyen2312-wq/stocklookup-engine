@@ -6,12 +6,12 @@ from datetime import date, timedelta
 from pathlib import Path
 import pytest
 import canonical_market_bars as bars
-import contextual_technical_features as v1
+import stocklookup_core.tactical.contextual_technical_features as v1
 import stocklookup_core.tactical.contextual_technical_features_v2 as v2
 import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
-import technical_relationship_view as view
-import volume_and_flow_context as f1
-import volume_and_flow_context_v2 as f2
+import stocklookup_core.tactical.technical_relationship_view as view
+import stocklookup_core.tactical.volume_and_flow_context as f1
+import stocklookup_core.tactical.volume_and_flow_context_v2 as f2
 import prospective_decision_retention as retention
 import stocklookup_core.decision.integrated_investment_decision_product as product
 import market_wide_historical_research_context as history

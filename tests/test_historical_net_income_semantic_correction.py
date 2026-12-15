@@ -9,14 +9,14 @@ import pytest
 
 from canonical_fact_store import load_official_citations
 from stocklookup_core.financial.canonical_financial_facts import METRIC_REGISTRY
-from financial_statement_template_recognizer import (
+from stocklookup_core.financial.financial_statement_template_recognizer import (
     CANONICAL_ATTRIBUTABLE_NET_INCOME_SEMANTIC,
     CANONICAL_NET_INCOME_SEMANTIC,
     GENERIC_METRIC_RULES,
     attributable_net_income_line_codes_for_scope,
     net_income_line_codes_for_scope,
 )
-from historical_net_income_semantic_correction import (
+from stocklookup_core.financial.historical_net_income_semantic_correction import (
     CLASS_A,
     CLASS_D_UNRESOLVED,
     COMPATIBILITY_ALIAS,
@@ -53,8 +53,8 @@ from historical_net_income_semantic_correction import (
     unresolved_consumer_fail_closed,
 )
 from semantic_evidence_bridge import load_verified_financial_identities
-from official_financial_ocr_table_evidence import STANDARD_FACT_RULES, row_label_supports_metric
-from official_legacy_precedence import NOT_COMPARABLE
+from stocklookup_core.financial.official_financial_ocr_table_evidence import STANDARD_FACT_RULES, row_label_supports_metric
+from stocklookup_core.financial.official_legacy_precedence import NOT_COMPARABLE
 from financial_evidence_currency_refresh import financial_v2_pin_decision
 
 

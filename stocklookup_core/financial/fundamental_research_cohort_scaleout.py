@@ -45,7 +45,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-import financial_fact_coverage_recovery as ffcr
+import stocklookup_core.financial.financial_fact_coverage_recovery as ffcr
 from stocklookup_core.financial import fundamental_percentiles as fcss
 import market_wide_historical_fundamentals_scaleout as mwhfs
 from stocklookup_core.financial import p3f10_fundamental_evidence_scaleout as p3f10mod

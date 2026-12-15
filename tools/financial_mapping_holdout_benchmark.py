@@ -90,7 +90,7 @@ def ocr_jobs(plan, manifest_path=DEFAULT_MANIFEST):
 
 
 def prepare_ocr(plan, sources, cache, manifest_path=DEFAULT_MANIFEST):
-    from official_financial_ocr_table_evidence import materialize_tsv_pages
+    from stocklookup_core.financial.official_financial_ocr_table_evidence import materialize_tsv_pages
     jobs = ocr_jobs(plan, manifest_path)
     cache.mkdir(parents=True, exist_ok=True)
     for name, (digest, numbers) in jobs.items():

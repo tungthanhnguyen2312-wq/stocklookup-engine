@@ -3,7 +3,7 @@ import copy
 import pytest
 
 from stocklookup_core.decision.current_market_screening_opportunity_comparison_foundation import build_artifact
-from market_wide_current_descriptive_research import content_identity as descriptive_identity
+from stocklookup_core.research.market_wide_current_descriptive_research import content_identity as descriptive_identity
 
 
 def _technical(*, current=True, momentum=0.0, relative_volume=1.0, provider_volume_fitness=None):

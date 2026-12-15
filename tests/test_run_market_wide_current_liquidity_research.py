@@ -16,7 +16,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from market_wide_current_liquidity_research import content_identity
+from stocklookup_core.research.market_wide_current_liquidity_research import content_identity
 from tools.run_market_wide_current_liquidity_research import consolidate
 
 

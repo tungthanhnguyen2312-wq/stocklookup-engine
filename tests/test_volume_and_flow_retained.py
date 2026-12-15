@@ -7,8 +7,8 @@ import pytest
 
 import canonical_market_bars as bars
 import canonical_post_close_pipeline as pipeline
-import contextual_technical_features as technical
-import volume_and_flow_context as context
+import stocklookup_core.tactical.contextual_technical_features as technical
+import stocklookup_core.tactical.volume_and_flow_context as context
 import volume_and_flow_retained as adapter
 from bounded_artifact_stream import source_hash
 from test_canonical_market_bars import daily

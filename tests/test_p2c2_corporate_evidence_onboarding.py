@@ -17,7 +17,7 @@ from tools.run_p2c2_corporate_evidence_onboarding import (
     execute_p2c2_onboarding,
     generate_readiness_report,
 )
-from official_source_registry import ADMITTED, admit, load_registry
+from stocklookup_core.evidence.official_source_registry import ADMITTED, admit, load_registry
 from stocklookup_core.evidence.official_document_qualification import QUALIFICATION_SUCCESS_STATUS, qualify_retained_document
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent

@@ -20,7 +20,7 @@ from stocklookup_core.evidence.annual_financial_ocr_materialization import (
     verified_debt_extraction,
     verified_extraction,
 )
-from financial_statement_template_recognizer import (
+from stocklookup_core.financial.financial_statement_template_recognizer import (
     CANONICAL_NET_INCOME_SEMANTIC,
     CONTRACT_VERSION,
     GENERIC_DEBT_COMPONENTS,

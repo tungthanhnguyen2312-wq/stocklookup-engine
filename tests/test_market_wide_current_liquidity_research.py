@@ -1,4 +1,4 @@
-from market_wide_current_liquidity_research import artifact_authority_boundary, build_artifact
+from stocklookup_core.research.market_wide_current_liquidity_research import artifact_authority_boundary, build_artifact
 
 def _trade(): return {"ok":True,"body":{"trades":[{"boardId":"G1","time":"2026-08-21 14:59:00","matchPrice":1,"matchQtty":1,"avgPrice":1,"totalVolumeTraded":10,"grossTradeAmount":1},{"boardId":"T1","time":"2026-08-21 14:59:00","matchPrice":1,"matchQtty":1,"avgPrice":1,"totalVolumeTraded":2,"grossTradeAmount":1}]}}
 def _ohlc(): return {"ok":True,"body":{"t":[1787328000],"v":[100]}}

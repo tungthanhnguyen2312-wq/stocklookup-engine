@@ -147,7 +147,7 @@ def test_pre_handoff_feedback_is_superseded_by_default(monkeypatch, tmp_path):
 
 
 def test_calibration_falls_back_to_post_handoff_feedback(tmp_path):
-    import decision_intelligence_coverage_calibration as calibration
+    import stocklookup_core.decision.decision_intelligence_coverage_calibration as calibration
 
     source = Path(calibration.__file__).read_text(encoding="utf-8")
     assert "prospective-decision-outcome-feedback-post-handoff-v1" in source

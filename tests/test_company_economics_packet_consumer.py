@@ -10,7 +10,7 @@ import sys
 import pytest
 from tests.financial_source_fixture import bind_fixture_source, synthetic_retained_source_io
 
-import long_term_company_economics_evidence as economics
+import stocklookup_core.portfolio.long_term_company_economics_evidence as economics
 from stocklookup_core.decision.human_ai_decision_evidence_packet import build_packet
 from tools import inspect_decision_research as cli
 

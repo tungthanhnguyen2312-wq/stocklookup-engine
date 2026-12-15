@@ -5,8 +5,8 @@ from collections import Counter
 import canonical_market_bars as bars
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import technical_structure_context as structure
-import technical_relationship_view as bridge
-from contextual_technical_primitives import (USABLE, morphology, finite_number as _number,
+import stocklookup_core.tactical.technical_relationship_view as bridge
+from stocklookup_core.tactical.contextual_technical_primitives import (USABLE, morphology, finite_number as _number,
     valid_ohlc as _ohlc_valid, series_signature as _signature, canonical_window_fitness as _gate,
     true_range as _true_range, distribution as _distribution, bar_units as _bar_units,
     level_observation as _level, morphology_labels as _pattern_labels)

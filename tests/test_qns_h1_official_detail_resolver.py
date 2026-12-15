@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 import market_wide_current_fundamental_research as fundamental
-from official_financial_ocr_table_evidence import row_label_supports_metric
+from stocklookup_core.financial.official_financial_ocr_table_evidence import row_label_supports_metric
 from stocklookup_core.financial.source_faithful_numeric_glyph_normalization import normalization_decision
 import tools.replay.official_financial_evidence.qns_h1_official_detail_resolver as resolver
 

@@ -513,7 +513,7 @@ class HoseIsACandidateOnly(unittest.TestCase):
         self.assertFalse(verdict["acquirable"])
 
     def test_adding_a_trading_statistics_document_type_to_an_approved_source_fails(self):
-        import official_source_registry as sources
+        import stocklookup_core.evidence.official_source_registry as sources
 
         registry = json.loads(json.dumps(sources.load_registry()))
         for source in registry["sources"]:

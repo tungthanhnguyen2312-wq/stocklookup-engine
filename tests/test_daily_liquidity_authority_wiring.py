@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import stocklookup_core.decision.current_research_decision_input as decision_input
 import stocklookup_core.portfolio.execution_capacity_research as capacity
-import market_wide_current_liquidity_research as descriptive
-import official_liquidity_market_wide as wide
+import stocklookup_core.research.market_wide_current_liquidity_research as descriptive
+import stocklookup_core.valuation.official_liquidity_market_wide as wide
 from tests.test_execution_capacity_research import SESSION, _official, _policy
 from tests.test_official_liquidity_market_wide import _frame_row, _record, _slot
 from stocklookup_core.evidence import official_exchange_trading_statistics as official

@@ -2,7 +2,7 @@ import inspect
 import unittest
 from unittest import mock
 
-import price_basis_feature_fitness as basis
+import stocklookup_core.evidence.price_basis_feature_fitness as basis
 from tools.replay.tactical import tactical_reversal_retrospective_validation as validation
 import stocklookup_core.tactical.watchlist_tactical_entry_classifier as classifier
 

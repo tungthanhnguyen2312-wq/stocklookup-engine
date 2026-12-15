@@ -6,7 +6,7 @@ import unittest
 from datetime import datetime
 from pathlib import Path
 
-import dnse_index_return_series_capability as m
+import stocklookup_core.evidence.dnse_index_return_series_capability as m
 from vn_time import VN_TZ
 
 # Real, shape-matched VNINDEX-like closes over 19 consecutive sessions (values
@@ -465,7 +465,7 @@ class RealRetainedEvidenceTests(unittest.TestCase):
     def test_real_vnindex_evidence_qualifies_with_exact_cross_check_match(self):
         import json
 
-        import dnse_current_state_price_analytics as price_analytics
+        import stocklookup_core.evidence.dnse_current_state_price_analytics as price_analytics
 
         evidence = json.loads(REAL_INDEX_EVIDENCE.read_text(encoding="utf-8"))
         ohlc_results = [r for r in evidence["results"] if r.get("capability") == "ohlc"]

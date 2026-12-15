@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-import market_wide_current_shares_resolver as shares
+import stocklookup_core.financial.market_wide_current_shares_resolver as shares
 
 CUTOFF = datetime(2026, 11, 23, 10, 30, tzinfo=timezone.utc)
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import STALE_FAIL_CLOSED_AUTHORITIES

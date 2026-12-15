@@ -80,14 +80,14 @@ def consumer_outputs(*, include_native=False):
 def _consumer_outputs(*, include_native=False):
     import official_financial_filing_evidence as filing
     import financial_evidence_currency_refresh as refresh
-    import official_financial_ocr_table_evidence as ocr
-    import official_financial_pdf_page_evidence as pdf
-    import official_financial_assurance_evidence as assurance
-    import official_legacy_precedence as precedence
-    import canonical_financial_qualification_policy as policy
+    import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
+    import stocklookup_core.financial.official_financial_pdf_page_evidence as pdf
+    import stocklookup_core.evidence.official_financial_assurance_evidence as assurance
+    import stocklookup_core.financial.official_legacy_precedence as precedence
+    import stocklookup_core.financial.canonical_financial_qualification_policy as policy
     from stocklookup_core.evidence import official_document_qualification as registration
     from tests.test_reviewed_interim_canonical_ingress import _facts, _reviewed_evidence
-    import reviewed_interim_canonical_ingress as ingress
+    import stocklookup_core.financial.reviewed_interim_canonical_ingress as ingress
     result = {"metadata": [capture(lambda value=value: filing.qualify_document_metadata(value))
                            for value in metadata_cases()],
               "labels": [capture(lambda m=m, label=label: ocr.row_label_supports_metric(m, label))

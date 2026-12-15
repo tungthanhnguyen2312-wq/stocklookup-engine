@@ -28,18 +28,30 @@ class MigrationRefused(ValueError):
     pass
 
 
-def _offsets(text: str) -> list[int]:
-    starts, total = [0], 0
-    for line in text.splitlines(keepends=True):
-        total += len(line)
-        starts.append(total)
-    return starts
+_LINE_BREAK = re.compile(r"\r\n|\r|\n")
+
+
+def _line_starts(text: str) -> list[int]:
+    """Character offset of every physical line, using only the breaks the tokenizer counts.
+
+    ``str.splitlines`` also splits on form feed, U+2028 and similar, which Python source
+    does not treat as line ends, so it would shift every later AST position.
+    """
+    return [0] + [match.end() for match in _LINE_BREAK.finditer(text)]
+
+
+def _position(text: str, starts: list[int], lineno: int, col_utf8: int) -> int:
+    """Convert an AST (line, UTF-8 byte column) pair into a character offset of ``text``."""
+    line_start = starts[lineno - 1]
+    line_end = starts[lineno] if lineno < len(starts) else len(text)
+    prefix = text[line_start:line_end].encode("utf-8")[:col_utf8]
+    return line_start + len(prefix.decode("utf-8"))
 
 
 def migrate_source(text: str, mapping: dict[str, str], *, filename: str = "<source>") -> str:
     """Return ``text`` with mapped absolute imports rewritten; ``mapping`` is old -> new dotted."""
     tree = ast.parse(text, filename=filename)
-    starts = _offsets(text)
+    starts = _line_starts(text)
     edits: list[tuple[int, int, str]] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom) and not node.level and node.module:
@@ -48,8 +60,8 @@ def migrate_source(text: str, mapping: dict[str, str], *, filename: str = "<sour
                 continue
             if dot:
                 raise MigrationRefused(f"{filename}:{node.lineno}: submodule import {node.module}")
-            begin = starts[node.lineno - 1] + node.col_offset
-            end = starts[node.end_lineno - 1] + node.end_col_offset
+            begin = _position(text, starts, node.lineno, node.col_offset)
+            end = _position(text, starts, node.end_lineno, node.end_col_offset)
             segment = text[begin:end]
             new, count = re.subn(r"^from(\s+)" + re.escape(head) + r"(?=\s)", r"from\g<1>" + mapping[head], segment)
             if count != 1:
@@ -70,8 +82,8 @@ def migrate_source(text: str, mapping: dict[str, str], *, filename: str = "<sour
                 if leaf != alias.name or not package:
                     raise MigrationRefused(f"{filename}:{node.lineno}: bare import would change binding name")
                 new = f"from {package} import {leaf}"
-            begin = starts[node.lineno - 1] + node.col_offset
-            end = starts[node.end_lineno - 1] + node.end_col_offset
+            begin = _position(text, starts, node.lineno, node.col_offset)
+            end = _position(text, starts, node.end_lineno, node.end_col_offset)
             edits.append((begin, end, new))
     for begin, end, new in sorted(edits, reverse=True):
         text = text[:begin] + new + text[end:]
@@ -107,10 +119,8 @@ def main(argv=None) -> int:
         raw = path.read_bytes()
         bom = raw.startswith(b"\xef\xbb\xbf")
         text = raw[3 if bom else 0:].decode("utf-8")
-        newline = "\r\n" if "\r\n" in text else None
-        new = migrate_source(text.replace("\r\n", "\n") if newline else text, mapping, filename=name)
-        if newline:
-            new = new.replace("\n", "\r\n")
+        # Line endings (including mixed ones) are preserved: only the import spans change.
+        new = migrate_source(text, mapping, filename=name)
         if new != text:
             changed.append(name)
             if not args.check:

@@ -129,7 +129,7 @@ def test_pb_fail_closed_on_negative_stale_conflict_entity_and_basis() -> None:
 
 
 def test_pb_does_not_replace_legacy_on_scope_period_or_missing_scope(monkeypatch) -> None:
-    from official_legacy_precedence import NOT_COMPARABLE
+    from stocklookup_core.financial.official_legacy_precedence import NOT_COMPARABLE
     from tests.test_financial_evidence_currency_refresh import _fact, _pb_official
     from tests.financial_source_fixture import install_synthetic_admission
     # Synthetic official proof needs a registered issuer domain; the shared helper values HPG.

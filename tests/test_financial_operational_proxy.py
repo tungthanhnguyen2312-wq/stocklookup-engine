@@ -336,7 +336,7 @@ def test_no_official_comparator_at_all_is_distinct_from_scope_or_period_mismatch
 # 11 & 12. Total PAT vs parent earnings, total equity vs parent equity remain distinct.
 # ---------------------------------------------------------------------------
 def test_bounded_identity_set_reuses_existing_corporate_names_without_inventing_a_conflated_one():
-    from financial_fact_coverage_recovery import CORPORATE_IDENTITIES
+    from stocklookup_core.financial.financial_fact_coverage_recovery import CORPORATE_IDENTITIES
     assert fop.ELIGIBLE_METRICS == frozenset(CORPORATE_IDENTITIES)
     # The bank/securities parent-attributable identities are a structurally separate
     # vocabulary this module never touches (entity scope is bounded to corporate).
@@ -346,7 +346,7 @@ def test_bounded_identity_set_reuses_existing_corporate_names_without_inventing_
 
 
 def test_module_is_bounded_to_corporate_so_it_cannot_conflate_bank_total_and_parent_earnings():
-    from financial_fact_coverage_recovery import REQUIRED_IDENTITIES_BY_ENTITY
+    from stocklookup_core.financial.financial_fact_coverage_recovery import REQUIRED_IDENTITIES_BY_ENTITY
     assert fop.SUPPORTED_ENTITY_TYPES == frozenset({"corporate"})
     # Bank/securities keep their own distinct required-identity tuples elsewhere; this
     # module never evaluates a bank/securities ticker at all (test 14 proves this too).

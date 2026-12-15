@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import current_valuation_input_authority as authority
+import stocklookup_core.valuation.current_valuation_input_authority as authority
 from dnse_access import credentials_for_request
 from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw
 from stocklookup_core.evidence import dnse_market_risk_evidence_store as evidence_store

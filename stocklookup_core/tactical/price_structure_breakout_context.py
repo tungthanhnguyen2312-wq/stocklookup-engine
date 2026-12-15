@@ -30,15 +30,3 @@ def scenario_overlay(context:Mapping[str,Any],scenarios:Mapping[str,Any])->dict[
     out={'contract_version':'price_structure_scenario_fact_overlay/v1','price_structure_identity':context['artifact_identity'],'entries':[{'ticker':t,'classification':'FACT','price_structure':{'state':by[t]['structure_status'],'range_state':by[t].get('range_state'),'trend_structure_state':by[t].get('trend_structure_state'),'source_identity':context['artifact_identity']},'warning':'DESCRIPTIVE_CURRENT_TECHNICAL_CONTEXT_NOT_A_FORECAST_OR_PROBABILITY'} for t in sorted(eligible)]};out['artifact_identity']='price_structure_scenario_fact_overlay:'+_hash(out);return out
 def review_overlay(context:Mapping[str,Any],review:Mapping[str,Any])->dict[str,Any]:
     by={x['ticker']:x for x in context['records']};out={'contract_version':'price_structure_review_overlay/v1','price_structure_identity':context['artifact_identity'],'entries':[{'ticker':x['ticker'],'section':'PRICE_STRUCTURE','structure':by[x['ticker']]} for x in review['owner_review_queue']]};out['artifact_identity']='price_structure_review_overlay:'+_hash(out);return out
-
-
-# Historical import and pickle names stay on the root module 'price_structure_breakout_context', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "price_structure_breakout_context"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

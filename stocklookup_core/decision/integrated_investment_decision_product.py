@@ -2181,7 +2181,7 @@ def build_ticker_integrated_decision(
         official_liquidity_record=official_liquidity_record,
         operational_context=operational_fundamental_context_record if bridge_consulted else None,
     )
-    from raw_pit_authority_matrix import attach_current_readiness
+    from stocklookup_core.evidence.raw_pit_authority_matrix import attach_current_readiness
     return attach_current_readiness(record)
 
 
@@ -2334,7 +2334,7 @@ def build_artifact(
             raise IntegratedDecisionProductError("OPERATIONAL_FUNDAMENTAL_COHORT_MISMATCH")
     official_liquidity_records: Mapping[str, Any] = {}
     if official_liquidity_artifact is not None:
-        import liquidity_authority_contract as liquidity_contract
+        import stocklookup_core.valuation.liquidity_authority_contract as liquidity_contract
         if (official_liquidity_artifact.get("contract_version") != OFFICIAL_LIQUIDITY_RESEARCH_CONTRACT
                 or liquidity_contract.content_identity(official_liquidity_artifact, kind="official_exchange_liquidity_research").get("artifact_identity")
                 != official_liquidity_artifact.get("artifact_identity")):

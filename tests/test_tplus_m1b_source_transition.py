@@ -1,4 +1,5 @@
 """M1b peels to the merged M1 streaming bytes and fails closed on tamper."""
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import hashlib
 import json
 import shutil
@@ -42,7 +43,7 @@ def test_m1b_successor_rejects_tamper(tmp_path, tamper):
     for relative in (TPLUS_RESUME_SOURCE, TPLUS_M1B_ARCHIVE, TPLUS_M1B_MANIFEST):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        copy_pinned(ROOT / relative, target)
     if tamper == "live":
         (tmp_path / TPLUS_RESUME_SOURCE).write_bytes(b"changed")
     elif tamper == "archive":
@@ -68,7 +69,7 @@ def test_feedback_io_rejects_tampered_archive(tmp_path):
     for relative in (TPLUS_FEEDBACK_IO_ARCHIVE, TPLUS_FEEDBACK_IO_MANIFEST):
         dest = tmp_path / relative
         dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, dest)
+        copy_pinned(ROOT / relative, dest)
     (tmp_path / TPLUS_FEEDBACK_IO_ARCHIVE).write_bytes(b"changed")
     with pytest.raises(ValueError, match="TPLUS_FEEDBACK_IO_SOURCE_TRANSITION_BINDING_INVALID"):
         _tplus_feedback_io_prior_bytes(tmp_path, TPLUS_RESUME_SOURCE, _lf((ROOT / TPLUS_RESUME_SOURCE).read_bytes()))

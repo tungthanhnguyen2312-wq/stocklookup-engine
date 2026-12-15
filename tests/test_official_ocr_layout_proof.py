@@ -1,7 +1,7 @@
 """Owner corrective 2026-11-07: coordinate proofs for a registered image-only layout (HPG H1/2026)."""
 import copy
 
-from financial_statement_unit_resolution import parse_explicit_unit_declaration as PU
+from stocklookup_core.evidence.financial_statement_unit_resolution import parse_explicit_unit_declaration as PU
 from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer as PA
 
 from stocklookup_core.evidence import official_ocr_layout_proof as lp
@@ -282,8 +282,8 @@ def test_retained_zero_native_candidate_replay_requires_every_source_binding(tmp
     import json
     import pypdf
     import official_financial_filing_evidence as filing
-    import official_financial_pdf_page_evidence as native_owner
-    from official_financial_ocr_table_evidence import _hash
+    import stocklookup_core.financial.official_financial_pdf_page_evidence as native_owner
+    from stocklookup_core.financial.official_financial_ocr_table_evidence import _hash
     from stocklookup_core.evidence.official_document_qualification import admit_retained_financial_fact
     payload = b'%PDF synthetic zero-candidate fixture'
     sha = hashlib.sha256(payload).hexdigest()
@@ -333,7 +333,7 @@ def _zero_native_candidate_fixture(tmp_path, monkeypatch):
     import json
     import pypdf
     import official_financial_filing_evidence as filing
-    from official_financial_ocr_table_evidence import _hash
+    from stocklookup_core.financial.official_financial_ocr_table_evidence import _hash
     payload = b'%PDF synthetic zero-candidate di fixture'
     sha = hashlib.sha256(payload).hexdigest()
     monkeypatch.setitem(lp.LAYOUT_PROOFS, sha, dict(lp.LAYOUT_PROOFS[SHA]))

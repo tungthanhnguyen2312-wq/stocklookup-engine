@@ -1342,12 +1342,12 @@ def project_session(*, baseline: Mapping[str, Any], official_rows: list[Mapping[
     """
     import copy
     from financial_evidence_currency_contract import COHORT, TARGET_INTERIM_PERIODS
-    from reviewed_interim_canonical_ingress import (
+    from stocklookup_core.financial.reviewed_interim_canonical_ingress import (
         authority_projection, FOREIGN_CONTEXT_METRICS, CONTRACT_VERSION as INTERIM_INGRESS,
         EARNINGS_COMPONENT_SPECS, EARNINGS_COMPONENT_REASONS, earnings_component_is_admitted,
         ANNUAL_CONTEXT_CONTRACT,
     )
-    from official_financial_assurance_evidence import assurance_status_is_qualified
+    from stocklookup_core.evidence.official_financial_assurance_evidence import assurance_status_is_qualified
 
     if baseline.get("contract_version") != CONTRACT_VERSION or content_identity(baseline) != {
         k: baseline.get(k) for k in ("artifact_sha256", "artifact_identity")

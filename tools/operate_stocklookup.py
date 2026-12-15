@@ -381,7 +381,7 @@ class Operator:
         packages, but never `metadata`. A universe whose share counts were observed days
         before the session therefore passed every gate silently.
         """
-        from market_wide_current_shares_resolver import resolve_market_wide_shares
+        from stocklookup_core.financial.market_wide_current_shares_resolver import resolve_market_wide_shares
 
         summary = resolve_market_wide_shares(self.root, session)
         if summary.get("status") != "measured":
@@ -693,7 +693,7 @@ class Operator:
         if not self.reference_session_date:
             return {"status": "unavailable", "reason": "no reference session was resolved"}
         try:
-            from market_wide_current_shares_resolver import resolve_market_wide_shares
+            from stocklookup_core.financial.market_wide_current_shares_resolver import resolve_market_wide_shares
             summary = resolve_market_wide_shares(self.root, self.reference_session_date)
         except Exception as exc:  # noqa: BLE001 - reported, never fatal to the artifact set
             return {"status": "unresolved_error", "reason": f"{type(exc).__name__}: {exc}"}

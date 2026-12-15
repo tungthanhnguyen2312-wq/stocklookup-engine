@@ -5,9 +5,9 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 import pytest
-import official_financial_ocr_table_evidence as ocr
-import official_financial_pdf_page_evidence as native
-from official_financial_assurance_evidence import resolve_document_assurance_evidence
+import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
+import stocklookup_core.financial.official_financial_pdf_page_evidence as native
+from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_document_assurance_evidence
 FIXTURE=Path(__file__).parent / "fixtures/nvl_reviewed_h1/positioned_source_tokens.json"
 
 def test_actual_reviewed_source_has_no_qualified_financial_values():

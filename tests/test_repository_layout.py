@@ -150,7 +150,8 @@ def test_v4_pilot_module_clis_preserve_baseline_result_identity(module, flag, ex
     assert hashlib.sha256(encoded).hexdigest() == expected_sha256
 
 
-RETIRED = LAYOUT["root_consolidation_macro_a"]["retired_historical_interfaces"]
+RETIRED = {**LAYOUT["root_consolidation_macro_a"]["retired_historical_interfaces"],
+           **LAYOUT.get("root_consolidation_macro_b", {}).get("retired_historical_interfaces", {})}
 HISTORICAL_HARNESSES = ("tests/test_e4_infrastructure.py", "tests/test_e5_runtime_seams.py", "tests/test_e6_financial_boundary.py",
                         "tests/test_producer_financial_computation.py")
 

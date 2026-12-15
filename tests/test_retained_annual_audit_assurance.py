@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import pytest
 from tests.test_reviewed_interim_canonical_ingress import _materialization, REVIEW_PAGE
-from official_financial_assurance_evidence import resolve_document_assurance_evidence, validate_assurance_claim
+from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_document_assurance_evidence, validate_assurance_claim
 from tools.run_reviewed_interim_canonical_ingress import write_outputs
 from financial_evidence_currency_refresh import PUBLIC_FACTS, PUBLIC_PRECEDENCE
 

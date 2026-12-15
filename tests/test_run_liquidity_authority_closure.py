@@ -6,7 +6,7 @@ import json
 from datetime import date, datetime, timezone
 from pathlib import Path
 
-import liquidity_authority_contract as contract
+import stocklookup_core.valuation.liquidity_authority_contract as contract
 from stocklookup_core.evidence import official_exchange_trading_statistics as official
 from tools import run_liquidity_authority_closure as runner
 

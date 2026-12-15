@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from market_wide_current_descriptive_research import build_artifact
+from stocklookup_core.research.market_wide_current_descriptive_research import build_artifact
 from stocklookup_core.financial.sector_relative_research_context import load_provider_descriptive_industry_classes, load_qualified_entity_classes
 
 DEFAULT_UNIVERSE_RESOLUTION = ROOT / "operations-review/current-universe-status-and-session-coverage-resolution-v1-20260823/current_universe_status_and_session_coverage_resolution_artifact.json"

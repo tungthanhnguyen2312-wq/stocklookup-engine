@@ -5,9 +5,9 @@ from decimal import Decimal
 import pytest
 
 import stocklookup_core.decision.current_research_decision_input as decision_input
-import liquidity_authority_contract as c
+import stocklookup_core.valuation.liquidity_authority_contract as c
 from stocklookup_core.evidence import official_exchange_trading_statistics as official
-import official_liquidity_market_wide as w
+import stocklookup_core.valuation.official_liquidity_market_wide as w
 from stocklookup_core.evidence.governed_trading_session_calendar import calendar_from_sessions
 from stocklookup_core.evidence.market_wide_historical_matched_liquidity import EXACT_WINDOW
 

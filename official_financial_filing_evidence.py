@@ -83,9 +83,9 @@ def _admit_official_financial_fact(row: Mapping[str, Any], *, source_record: Map
     This projection never repairs or publishes evidence and never expands period authority.
     """
     from datetime import datetime
-    from official_source_registry import admit, ADMITTED
-    from official_financial_assurance_evidence import assurance_proof_is_bound
-    from official_financial_period_identity import (period_bounds, recognize_statement_period,
+    from stocklookup_core.evidence.official_source_registry import admit, ADMITTED
+    from stocklookup_core.evidence.official_financial_assurance_evidence import assurance_proof_is_bound
+    from stocklookup_core.evidence.official_financial_period_identity import (period_bounds, recognize_statement_period,
         recognize_scope, recognize_currency, recognize_unit_scale, recognize_audit_or_review)
     from stocklookup_core.evidence.official_financial_value_evidence import parse_accounting_integer
     from financial_evidence_currency_contract import TARGET_PERIODS
@@ -94,7 +94,7 @@ def _admit_official_financial_fact(row: Mapping[str, Any], *, source_record: Map
     dual = None
     if row.get("dual_reader_transcription") is not None:
         from stocklookup_core.evidence.dual_reader_transcription import verify_dual_reader_transcription
-        from financial_statement_unit_resolution import parse_explicit_unit_declaration
+        from stocklookup_core.evidence.financial_statement_unit_resolution import parse_explicit_unit_declaration
         dual = verify_dual_reader_transcription(row, dual_reader_proof, source_record=source_record,
             retained_bytes=retained_bytes, parse_amount=parse_accounting_integer,
             parse_unit=parse_explicit_unit_declaration, recognize_period=recognize_statement_period,
@@ -222,14 +222,14 @@ def _admit_official_financial_fact(row: Mapping[str, Any], *, source_record: Map
             if not assurance_pages:
                 reasons.append("RETAINED_ASSURANCE_TEXT_NOT_EXPLICIT")
             else:
-                from official_financial_assurance_evidence import resolve_native_document_assurance
+                from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_native_document_assurance
                 actual_assurance = resolve_native_document_assurance(sha, assurance_pages)
                 if actual_assurance.get("audit_or_review_status") != row.get("audit_or_review_status"):
                     reasons.append("RETAINED_ASSURANCE_TEXT_NOT_EXPLICIT")
             proof = row.get("assurance_evidence") or {}
             native = proof.get("native_text_evidence")
             if isinstance(native, Mapping):
-                from official_financial_assurance_evidence import resolve_native_document_assurance
+                from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_native_document_assurance
                 numbers = native.get("page_numbers") or []
                 if (not numbers or len(numbers)>8 or any(number not in document_pages for number in numbers)
                         or resolve_native_document_assurance(sha, {number:document_pages[number] for number in numbers}).get("evidence_id") != proof.get("evidence_id")):
@@ -334,7 +334,7 @@ def _admit_official_financial_fact(row: Mapping[str, Any], *, source_record: Map
             reasons.append("ANNUAL_ASSURANCE_NOT_AUDITED")
     if not row.get("canonical_metric") or not row.get("citation_id") or row.get("statement_scope") != "consolidated":
         reasons.append("FACT_SEMANTIC_IDENTITY_INCOMPLETE")
-    from financial_statement_template_recognizer import GENERIC_METRIC_RULES, _normalize_text
+    from stocklookup_core.financial.financial_statement_template_recognizer import GENERIC_METRIC_RULES, _normalize_text
     from stocklookup_core.evidence.financial_row_identity import row_label_supports_metric
     metric = str(row.get("canonical_metric") or "")
     from stocklookup_core.evidence.financial_row_identity import LINE_CODE_IDENTITY_CONFLICTS
@@ -448,7 +448,7 @@ def _admit_official_financial_fact(row: Mapping[str, Any], *, source_record: Map
         # Registered image-only layout (Owner corrective 2026-11-07): coordinate proofs replace exactly
         # the contiguous-span and front-page-unit text checks; every other reason stays.
         from stocklookup_core.evidence.official_ocr_layout_proof import apply_layout_proof
-        from financial_statement_unit_resolution import parse_explicit_unit_declaration
+        from stocklookup_core.evidence.financial_statement_unit_resolution import parse_explicit_unit_declaration
         reasons, missing = apply_layout_proof(row, ocr_layout_proof, metadata if isinstance(metadata, Mapping) else None,
                                               reasons, missing, parse_amount=parse_accounting_integer,
                                               parse_unit=parse_explicit_unit_declaration)

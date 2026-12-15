@@ -22,7 +22,7 @@ from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout imp
     content_identity,
     official_research_universe_tickers,
 )
-from market_wide_current_shares_resolver import (
+from stocklookup_core.financial.market_wide_current_shares_resolver import (
     resolve_market_wide_shares, retained_exchange_share_observations, retained_official_share_events,
 )
 from stocklookup_core.evidence.evidence_roots import governed_evidence_roots

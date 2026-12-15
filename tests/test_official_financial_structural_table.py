@@ -23,9 +23,9 @@ import json
 from pathlib import Path
 import unittest
 
-from financial_statement_template_recognizer import StatementType
-import official_financial_pdf_page_evidence as pdf_page_evidence
-import official_financial_structural_table as structural
+from stocklookup_core.financial.financial_statement_template_recognizer import StatementType
+import stocklookup_core.financial.official_financial_pdf_page_evidence as pdf_page_evidence
+import stocklookup_core.financial.official_financial_structural_table as structural
 
 
 ROOT = Path(__file__).resolve().parents[1]

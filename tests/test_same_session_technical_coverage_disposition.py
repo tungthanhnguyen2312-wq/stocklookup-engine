@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from market_wide_current_descriptive_research import (
+from stocklookup_core.research.market_wide_current_descriptive_research import (
     MarketWideCurrentDescriptiveResearchError,
     build_artifact,
 )

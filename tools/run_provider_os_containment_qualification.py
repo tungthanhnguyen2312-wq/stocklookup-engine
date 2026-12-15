@@ -55,7 +55,7 @@ if str(ROOT) not in sys.path:
 import provider_build_manifest as build_manifest  # noqa: E402
 import provider_egress_gateway as gateway  # noqa: E402
 import provider_os_enforcement as os_enforcement  # noqa: E402
-import provider_windows_os_backend as backend  # noqa: E402
+import stocklookup_core.acquisition.provider_windows_os_backend as backend  # noqa: E402
 import provider_worker_containment as worker_containment  # noqa: E402
 
 PROBE_SOURCE = ROOT / "tools" / "provider_containment_probe.py"

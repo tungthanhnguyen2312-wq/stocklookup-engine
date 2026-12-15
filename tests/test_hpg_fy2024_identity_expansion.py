@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import semantic_evidence_bridge as bridge  # noqa: E402
-from financial_observations import _hash as fo_hash, store_path, append_observations, canonical_records  # noqa: E402
+from stocklookup_core.financial.financial_observations import _hash as fo_hash, store_path, append_observations, canonical_records  # noqa: E402
 
 
 def _manifest_and_pdf(root: Path, ticker: str = "HPG") -> tuple[str, bytes]:

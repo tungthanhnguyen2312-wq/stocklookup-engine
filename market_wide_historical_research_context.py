@@ -22,8 +22,8 @@ from stocklookup_core.evidence.field_identity import stable_id as _p3f9b_stable_
 from market_wide_current_technical_coverage_scaleout import (
     content_identity as recovery_content_identity,
 )
-from mva_daily_research_bundle import LOOKBACK_SESSIONS, _as_float, market_features
-from price_structure_breakout_context import NEAR
+from stocklookup_core.research.mva_daily_research_bundle import LOOKBACK_SESSIONS, _as_float, market_features
+from stocklookup_core.tactical.price_structure_breakout_context import NEAR
 
 CONTRACT_VERSION = "market_wide_historical_research_context/v1"
 FIFTY_TWO_WEEK_OBSERVATIONS = 252

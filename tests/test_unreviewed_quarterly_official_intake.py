@@ -3,8 +3,8 @@ import json
 
 import pytest
 
-import official_financial_ocr_table_evidence as ocr
-from official_financial_structural_table import match_quarterly_four_column_row
+import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
+from stocklookup_core.financial.official_financial_structural_table import match_quarterly_four_column_row
 from tools import run_unreviewed_quarterly_official_intake as intake
 
 H = 30.0

@@ -19,7 +19,7 @@ sys.path.insert(0,str(ROOT))
 sys.path.insert(0,str(ROOT/"tests"))
 
 import stocklookup_core.decision.integrated_investment_decision_product as decision
-import volume_and_flow_context as context
+import stocklookup_core.tactical.volume_and_flow_context as context
 from volume_and_flow_retained import collect
 from bounded_artifact_stream import source_hash, stream_artifact
 from flow_price_divergence_shadow import write_immutable

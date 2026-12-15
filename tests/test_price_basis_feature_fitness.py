@@ -7,8 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import feature_input_fitness_contract as registry
-import price_basis_feature_fitness as basis
+import stocklookup_core.financial.feature_input_fitness_contract as registry
+import stocklookup_core.evidence.price_basis_feature_fitness as basis
 from tools import run_price_basis_semantics_diagnostic as diagnostic
 
 

@@ -14,9 +14,9 @@ import canonical_market_bars as bars
 import daily_session_level2_package as level2
 import dnse_foreign_flow_store as store
 import market_wide_historical_research_context as history
-import volume_and_flow_context_v2 as context
+import stocklookup_core.tactical.volume_and_flow_context_v2 as context
 import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
-import technical_relationship_view as bridge
+import stocklookup_core.tactical.technical_relationship_view as bridge
 from bounded_artifact_stream import header, source_hash, stream_artifact
 from stocklookup_core.evidence.daily_session_completion_reference import load_qualified_completed_sessions
 
@@ -143,7 +143,7 @@ def collect(*, source_root, runtime_root, session, feature_batch=None, feature_b
     if set(technical) != expected_scope: raise ValueError("VOLUME_TECHNICAL_SCOPE_MISMATCH")
     # Pair by the retained batch's actual contract, including historical imports.
     if version == dispatch.V1 and not allow_legacy_bridge:
-        import volume_and_flow_context as producer
+        import stocklookup_core.tactical.volume_and_flow_context as producer
     else:
         producer = context
     v2_consumer = version == dispatch.V2 or allow_legacy_bridge

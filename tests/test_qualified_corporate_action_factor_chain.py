@@ -118,7 +118,7 @@ class FactorChainBuildTests(unittest.TestCase):
         self.assertTrue(all(result == results[0] for result in results))
 
     def test_price_series_context_consumes_qualified_chain_shape(self):
-        import price_basis_feature_fitness as fitness
+        import stocklookup_core.evidence.price_basis_feature_fitness as fitness
         entry = _entry(ex_date="2026-06-20")
         built = factor_chain.build_factor_chain_entry(entry, knowledge_cutoff="2026-06-19T18:00:00+07:00")
         context = fitness.price_series_context(
@@ -133,7 +133,7 @@ class FactorChainBuildTests(unittest.TestCase):
         self.assertEqual(context["corporate_action_factor_chain"]["identity"], built["identity"])
 
     def test_unqualified_chain_leaves_pit_backtest_unqualified(self):
-        import price_basis_feature_fitness as fitness
+        import stocklookup_core.evidence.price_basis_feature_fitness as fitness
         entry = _entry(record_date="2026-06-18")  # missing explicit ex-date
         built = factor_chain.build_factor_chain_entry(entry, knowledge_cutoff="2026-06-19T18:00:00+07:00")
         context = fitness.price_series_context(

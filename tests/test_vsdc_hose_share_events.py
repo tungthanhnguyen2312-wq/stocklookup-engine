@@ -8,7 +8,7 @@ import types
 
 import pytest
 
-import market_wide_current_shares_resolver as shares
+import stocklookup_core.financial.market_wide_current_shares_resolver as shares
 from stocklookup_core.evidence.corporate_action_events import parse_retained_vsdc_notice
 from stocklookup_core.evidence.official_document_acquisition import acquire, MANIFEST, TICKERS
 from stocklookup_core.evidence.official_source_registry import load_registry

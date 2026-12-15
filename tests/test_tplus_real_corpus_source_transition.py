@@ -1,4 +1,5 @@
 """The 2026-11-03 T+ evidence-root successor binds exactly two sources and conserves every older pin."""
+from _capacity_receipt_chain import copy_pinned  # noqa: E402
 import hashlib
 import json
 import shutil
@@ -52,10 +53,10 @@ def test_successor_rejects_tamper(tmp_path, tamper):
     for path in (relative, spec["sources"][relative]["archive"], TPLUS_REAL_CORPUS_MANIFEST):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / path, target)
+        copy_pinned(ROOT / path, target)
     # Exercise this layer at its own boundary. The newer successor is not part of the isolated tree.
     if relative == TPLUS_RESUME_SOURCE:
-        shutil.copyfile(ROOT / "tests/fixtures/tplus_incremental_cost_v2_sources/prospective_feedback_streaming.py.txt",
+        copy_pinned(ROOT / "tests/fixtures/tplus_incremental_cost_v2_sources/prospective_feedback_streaming.py.txt",
                         tmp_path / relative)
     if tamper == "live":
         (tmp_path / relative).write_bytes(b"changed")

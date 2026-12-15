@@ -67,15 +67,3 @@ def owner_focus_tickers(path: Path | None = None) -> tuple[str, ...]:
 
 def broader_watchlist(path: Path | None = None) -> tuple[str, ...]:
     return load_owner_research_focus(path)["broader_watchlist"]
-
-
-# Historical import and pickle names stay on the root module 'owner_research_focus', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "owner_research_focus"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

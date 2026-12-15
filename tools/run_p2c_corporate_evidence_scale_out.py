@@ -32,7 +32,7 @@ from stocklookup_core.financial.generic_financial_canonicalizer import (
     SCHEMA_VERSION as GENERIC_SCHEMA_VERSION,
     canonicalize_citation,
 )
-from official_source_registry import admit, load_registry
+from stocklookup_core.evidence.official_source_registry import admit, load_registry
 
 SCHEMA_VERSION = "1.0.0"
 CONTRACT_VERSION = "p2c_corporate_scale_out/v1"

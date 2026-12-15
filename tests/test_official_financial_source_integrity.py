@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 
 import financial_evidence_currency_refresh as refresh
-import official_financial_assurance_evidence as assurance
-from official_financial_period_identity import recognize_audit_or_review, recognize_statement_period
+import stocklookup_core.evidence.official_financial_assurance_evidence as assurance
+from stocklookup_core.evidence.official_financial_period_identity import recognize_audit_or_review, recognize_statement_period
 from tools.run_reviewed_interim_canonical_ingress import write_outputs
 
 
@@ -159,10 +159,10 @@ def test_pinned_legacy_rows_still_respect_cutoff_and_intended_use():
 def proved_fixture(period="2026-H1", *, ticker="PNJ", metric="revenue", value=123,
                    currency="VND", scale=1, observed="2026-10-07T00:00:00Z", native_pdf=False):
     """Entirely synthetic document/source; no real issuer disclosure is fabricated."""
-    from official_source_registry import load_registry
+    from stocklookup_core.evidence.official_source_registry import load_registry
     from official_financial_filing_evidence import qualify_document_metadata
-    from official_financial_period_identity import period_bounds
-    from financial_statement_template_recognizer import GENERIC_METRIC_RULES
+    from stocklookup_core.evidence.official_financial_period_identity import period_bounds
+    from stocklookup_core.financial.financial_statement_template_recognizer import GENERIC_METRIC_RULES
     from financial_evidence_currency_contract import ISSUER_IR_INDEX_SEEDS
     annual=period=="2025"
     status="audited" if annual else "reviewed"
@@ -345,7 +345,7 @@ def test_malformed_or_contradictory_proof_cannot_promote(change):
 
 @pytest.mark.parametrize('manifest_present',[True,False])
 def test_native_panel_adapter_cannot_promote_unadmitted_current_source(tmp_path,monkeypatch,manifest_present):
-    import official_financial_pdf_page_evidence as pdf
+    import stocklookup_core.financial.official_financial_pdf_page_evidence as pdf
     row,context=proved_fixture('2025',native_pdf=True)
     path=tmp_path/'fixture.pdf';path.write_bytes(context['retained_bytes'])
     source=context['source_record']
@@ -561,7 +561,7 @@ def test_negated_retained_assurance_cannot_qualify_at_resolver():
 
 
 def test_canonical_policy_does_not_admit_direct_citation_labels():
-    from canonical_financial_qualification_policy import evaluate_fact
+    from stocklookup_core.financial.canonical_financial_qualification_policy import evaluate_fact
     from tests.test_canonical_financial_qualification_policy import _fact
     fact=_fact(status="qualified");fact.update(citation_id="fake-citation",evidence_id="fake-evidence")
     assert evaluate_fact(fact)["status"]!="qualified"
@@ -570,7 +570,7 @@ def test_canonical_policy_does_not_admit_direct_citation_labels():
 def test_metadata_blocked_row_cannot_reach_fundamental_or_valuation():
     from tests.test_current_official_evidence_projection import baseline
     from market_wide_current_fundamental_research import project_session
-    from official_legacy_precedence import official_is_value_qualified
+    from stocklookup_core.financial.official_legacy_precedence import official_is_value_qualified
     row,_=proved_fixture()
     row["document_metadata"]["qualification_status"]="DOCUMENT_METADATA_BLOCKED"
     result=project_session(baseline=baseline(),official_rows=[row],session="2026-10-08",cutoff="2026-10-08T15:00:00+07:00")

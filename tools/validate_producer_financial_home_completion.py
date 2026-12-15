@@ -125,7 +125,7 @@ def compatible_income(asset, income, record, session):
 
 
 def financial_probe(probe_path, evidence_root, manifest_path, official_path, matrix_path, session):
-    import official_financial_ocr_table_evidence as ocr
+    import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
     probe = read_json(probe_path)
     record = probe["record"]
     retained = read_json(manifest_path)["records"]
