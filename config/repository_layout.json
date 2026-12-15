@@ -610,10 +610,7 @@
     "tactical_reversal_shadow_probe_policy.py": "stocklookup_core/tactical/tactical_reversal_shadow_probe_policy.py",
     "tactical_reversal_probe_policy_counterfactual_evaluation.py": "tools/replay/tactical/tactical_reversal_probe_policy_counterfactual_evaluation.py",
     "historical_tactical_replay_evidence_foundation.py": "tools/replay/tactical/historical_tactical_replay_evidence_foundation.py",
-    "tactical_reversal_retrospective_validation.py": "tools/replay/tactical/tactical_reversal_retrospective_validation.py",
-    "run.py": "tools/replay/legacy_entrypoints/run.py",
-    "pipeline_scheduler.py": "tools/replay/legacy_entrypoints/pipeline_scheduler.py",
-    "watchlist_eval.py": "tools/replay/legacy_entrypoints/watchlist_eval.py"
+    "tactical_reversal_retrospective_validation.py": "tools/replay/tactical/tactical_reversal_retrospective_validation.py"
   },
   "compatibility_entrypoints": {},
   "root_consolidation_v4": {

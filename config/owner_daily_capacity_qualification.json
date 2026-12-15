@@ -68,7 +68,7 @@
     "config/provider_dependency_lock.json": "1ae9914d41b7810b5477c323764e13115cddd5934ca93f61bcba168bffabdc17",
     "config/provider_revocation_registry.json": "4b00bc49dc66956ab084e3f193df88f896dc3d30579bdcbdbc69439bbad6cbb4",
     "config/provider_runtime_policy.json": "066ecf5189684115832a26f926e60d9298efb5a2a13a6f163a922d2f7e26d2fe",
-    "config/repository_layout.json": "91a2cfa2c89073d662fda827edea2fed564a4eb7bcc8acb4b4449d69b3c2b0cc",
+    "config/repository_layout.json": "8f20dcd9318586cdda3023795dd07b20481562ac678cfec85d96fc93922f3271",
     "config/retained_evidence_cold_catalog.json": "2e5c35a2e89f8528a6d1f4df883b60c9a1ccc9b8052313655f3689034fdccad0",
     "config/retained_evidence_quarantine.json": "e1e10be6c2b0e9faa9741438a185e9015beeaa8a8ac697fea765c532631d653b",
     "config/sector_line_mapping_candidates_v1.json": "be06b061c490c77563477b03fab3ff49b77e7e07b0b8ed294bea586c37eb8fb6",
@@ -5191,7 +5191,7 @@
     },
     "active_source_sha256_lf": {
       "config/daily_path_launchers.json": "314bfc87ad680fff980b57667e6a37b3d60315467a9333f8dee302dc16d5d6a7",
-      "config/repository_layout.json": "91a2cfa2c89073d662fda827edea2fed564a4eb7bcc8acb4b4449d69b3c2b0cc",
+      "config/repository_layout.json": "8f20dcd9318586cdda3023795dd07b20481562ac678cfec85d96fc93922f3271",
       "tools/operate_stocklookup.py": "7270175d8ee5e403d77aca208260c340ec3211e324757095a286e003948dfc31"
     },
     "added_source_sha256_lf": {

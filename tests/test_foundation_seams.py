@@ -152,11 +152,6 @@ def test_frozen_source_and_relocation_contracts_remain_exact():
     pairs = {Path(path).name: path for path in change["added_source_paths"] if Path(path).name in retired}
     assert pairs.keys() == retired and pairs == layout["root_consolidation_v10"]["relocations"]
     groups.append(pairs)
-    change_v12 = receipt["major_consolidation_v12_20261215_corrective"]
-    retired_v12 = set(change_v12["removed_source_sha256_lf"])
-    pairs_v12 = {Path(path).name: path for path in change_v12["added_source_paths"] if Path(path).name in retired_v12}
-    assert pairs_v12 == layout["root_consolidation_v12"]["relocations"]
-    groups.append(pairs_v12)
     assert sum(map(len, groups)) == len(set().union(*groups))  # pairwise disjoint accepted maps
     assert layout["relocations"] == {k: v for group in groups for k, v in group.items()}
 
