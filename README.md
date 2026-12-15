@@ -1,53 +1,75 @@
-# Stock Lookup — Evidence-driven Vietnamese Equity Research System
+# Stock Lookup — Vietnamese Equity Research Engine
 
 <img align="right" src="docs/assets/stocklookup-mark.svg" width="86" alt="Stock Lookup" />
 
-Stock Lookup là hệ thống nghiên cứu cổ phiếu Việt Nam độc lập do một nhà đầu tư xây dựng cho chính mình. [Mục tiêu của chủ dự án](docs/PRODUCT_NORTH_STAR.md) là hiểu doanh nghiệp để tích lũy trong 10–20 năm, theo dõi rủi ro danh mục và nhận diện cơ hội chiến thuật. Đây là dự án cá nhân, không phải dịch vụ thương mại hay bộ công cụ cài xong là có sẵn dữ liệu.
+**Tự thu thập dữ liệu. Tự tính toán. Tự kiểm chứng.**
+
+Stock Lookup là hệ thống nghiên cứu cổ phiếu Việt Nam tôi xây dựng để chủ động đầu tư, từ tích lũy dài hạn đến nhận diện cơ hội ngắn hạn, mà không phải liên tục tìm kiếm số liệu trên nhiều website hay phụ thuộc vào nhận định của người khác.
+
+Hệ thống thu thập và lưu giữ dữ liệu từ các nguồn phù hợp, sau đó dùng Python trên máy tính cá nhân để chuẩn hóa, tính toán và phân tích. Mục tiêu là tập trung những thông tin cần thiết để hiểu doanh nghiệp, đánh giá cổ phiếu và theo dõi danh mục trong một không gian nghiên cứu nhất quán.
 
 [![Producer CI](https://github.com/tungthanhnguyen2312-wq/stocklookup-engine/actions/workflows/producer-ci.yml/badge.svg?branch=main)](https://github.com/tungthanhnguyen2312-wq/stocklookup-engine/actions/workflows/producer-ci.yml)
 [![Python 3.13 in CI](https://img.shields.io/badge/CI-Python%203.13-33345C)](docs/CI_AND_DEPENDENCY_TIERS.md)
 [![MIT License](https://img.shields.io/badge/License-MIT-33345C)](LICENSE)
 
+## Từ dữ liệu gốc đến góc nhìn đầu tư
+
+![Luồng nghiên cứu của Stock Lookup: thu thập, kiểm chứng, tính toán bằng Python, trình bày kết quả và hỗ trợ quyết định. AI hỗ trợ đọc và phản biện bằng chứng.](docs/assets/research-flow.svg)
+
+Dữ liệu thị trường, báo cáo tài chính và công bố doanh nghiệp là đầu vào. Engine chịu trách nhiệm lưu bằng chứng, xác định phạm vi và thời điểm của dữ liệu, tính các chỉ số tài chính, định giá, đặc trưng giá–khối lượng và rủi ro. Kết quả được tổ chức thành hồ sơ nghiên cứu và Dashboard để có thể xem xét trên máy cá nhân.
+
+Việc cập nhật nguồn vẫn cần kết nối mạng và quyền truy cập phù hợp. Với dữ liệu đã lưu và đủ điều kiện, các phép tính được thực hiện tại chỗ, có thể chạy lại mà không cần tìm kiếm web hay gọi AI cho từng chỉ số.
+
+## Stock Lookup giúp trả lời những câu hỏi nào?
+
+| Câu hỏi đầu tư | Năng lực nghiên cứu |
+| --- | --- |
+| **Doanh nghiệp tốt hay xấu?** | [Phân tích tài chính](stocklookup_core/financial/README.md): tăng trưởng, chất lượng lợi nhuận, dòng tiền, hiệu quả sử dụng vốn, cấu trúc tài chính và giá trị trên mỗi cổ phiếu; phân biệt đặc thù từng nhóm ngành. |
+| **Cổ phiếu rẻ hay đắt?** | [Định giá](stocklookup_core/valuation/README.md): P/E, P/B, EV và các phương pháp so sánh phù hợp; nghiên cứu P/B–ROE, lợi nhuận thặng dư và kỳ vọng hàm ý khi đủ dữ liệu, giả định. |
+| **Giá và thị trường đang diễn biến thế nào?** | [Phân tích kỹ thuật](stocklookup_core/tactical/README.md): dữ liệu nến, xu hướng, cấu trúc giá, khối lượng, động lượng, bối cảnh thị trường và điều kiện xác nhận hoặc vô hiệu hóa. |
+| **Đâu là cơ hội, đâu là rủi ro?** | [Bộ lọc và quyết định nghiên cứu](stocklookup_core/decision/README.md): tăng trưởng, chất lượng, định giá, cổ tức, tín hiệu chiến thuật và cảnh báo bẫy giá trị. |
+| **Cổ phiếu có phù hợp với danh mục?** | [Quản trị danh mục](stocklookup_core/portfolio/README.md): tập trung, tương quan, rủi ro và sự phù hợp với luận điểm đầu tư. |
+| **Điều gì đã thay đổi?** | [Hồ sơ nghiên cứu](stocklookup_core/research/README.md): lưu luận điểm, phản biện, điều kiện theo dõi và [đối chiếu với kết quả sau đó](docs/empirical_setup_outcome_calibration_contract.md). |
+
+Mục tiêu là nghiên cứu một cổ phiếu trong bối cảnh đầy đủ, thay vì kết luận tốt/xấu hay rẻ/đắt chỉ từ một chỉ số hoặc một tín hiệu. Các phương pháp chỉ được sử dụng trong phạm vi dữ liệu phù hợp; không phải mọi chỉ tiêu đều có đủ đầu vào cho mọi mã.
+
 ## Lợi nhuận tăng, tiền có về?
 
-Một doanh nghiệp báo lãi 100 tỷ đồng trong năm, tăng 25%. Cùng kỳ, dòng tiền từ hoạt động kinh doanh chỉ đạt 60 tỷ đồng. Trước khi dùng mức tăng trưởng ấy để định giá, nhà đầu tư cần kiểm tra điều gì?
+Một doanh nghiệp báo lãi 100 tỷ đồng, tăng 25% so với năm trước. Nhưng dòng tiền kinh doanh giảm từ 72 xuống 60 tỷ đồng. Tỷ lệ dòng tiền kinh doanh trên lợi nhuận giảm từ 0,90 xuống 0,60.
 
-![Minh họa Dashboard bằng dữ liệu giả lập. Lợi nhuận tăng từ 80 lên 100 tỷ đồng, dòng tiền kinh doanh giảm từ 72 xuống 60 tỷ đồng.](docs/assets/research-note.svg)
+![Ví dụ giả lập: lợi nhuận tăng từ 80 lên 100 tỷ đồng, dòng tiền kinh doanh giảm từ 72 xuống 60 tỷ đồng.](docs/assets/research-note.svg)
 
-*Bố cục minh họa với số liệu giả lập. Không có dữ liệu cá nhân hay dữ liệu từ nhà cung cấp.*
+*Số liệu giả lập minh họa phương pháp nghiên cứu.*
 
-**Kiểm tra nguồn và thời điểm.** [Engine lưu bản gốc](stocklookup_core/acquisition/README.md) và [truy nguồn từng quan sát](stocklookup_core/evidence/README.md) theo kỳ báo cáo và mục đích sử dụng. Báo cáo kết thúc ngày 31/12 có thể đến tháng 3 mới được công bố. Khi dựng lại góc nhìn tháng 1 (point-in-time, PIT), hệ thống cần bằng chứng thông tin đã có vào lúc đó. Ngày kết thúc kỳ không đủ để xác nhận.
+Sự khác biệt này không tự động chứng minh doanh nghiệp yếu đi. Nó đặt ra những câu hỏi cần kiểm tra: khoản phải thu và hàng tồn kho có tăng không, lợi nhuận có yếu tố bất thường không, dòng tiền giảm là tạm thời hay kéo dài? Trước khi đưa kết quả vào định giá, cần hiểu chất lượng lợi nhuận và bối cảnh kinh doanh.
 
-**Đọc đúng loại báo cáo.** [Phân tích tài chính](stocklookup_core/financial/README.md) phân biệt doanh nghiệp thông thường với ngân hàng, công ty chứng khoán và bảo hiểm. Chẳng hạn, EBITDA của ngân hàng được đánh dấu *không áp dụng*, khác với *thiếu dữ liệu*. Với doanh nghiệp trong ví dụ, dòng tiền kinh doanh trên lợi nhuận sau thuế cùng năm tài chính (FY) giảm từ 0,90 xuống 0,60. Một bước tiếp theo là xem biến động khoản phải thu và hàng tồn kho.
+Đó là cách Stock Lookup kết nối những con số thành một quá trình nghiên cứu, thay vì chỉ hiển thị chúng trên bảng lọc.
 
-**Đặt giá vào bối cảnh.** [Định giá](stocklookup_core/valuation/README.md) kiểm tra mẫu số của P/E, P/B và khả năng so sánh với doanh nghiệp cùng nhóm. Các phép tính dùng quy tắc xác định, có thể tính lại từ cùng đầu vào và cấu hình. [Các bộ lọc cơ hội](config/vowner_research_screen_presets.json) tách riêng tăng trưởng có dòng tiền hỗ trợ, cổ tức có nguồn chi trả và cổ phiếu giá thấp kèm cảnh báo. Bộ lọc tăng trưởng dùng 12 tháng gần nhất (TTM). Chỉ riêng ví dụ FY chưa đủ để kết luận cổ phiếu qua bộ lọc.
+## Nguyên tắc thiết kế
 
-## Từ quan sát đến kiểm chứng
+- **Dựa trên bằng chứng.** Có thể truy nguồn quan sát, kỳ báo cáo, đơn vị và phạm vi sử dụng.
+- **Đúng thời điểm.** Khi dựng lại quá khứ (point-in-time), chỉ sử dụng thông tin có bằng chứng đã được biết tại thời điểm đó; lịch sử thu thập sau này không tự trở thành dữ liệu PIT.
+- **Tính toán tái lập.** Python tính chỉ số theo quy tắc xác định. Phân biệt số liệu đủ điều kiện, giá trị ước tính, thiếu dữ liệu và chỉ tiêu không áp dụng.
+- **Độc lập với nhận định bên ngoài.** AI có thể giúp đọc bằng chứng, tổng hợp và phản biện; không phải nguồn số liệu hay người quyết định thay nhà đầu tư.
 
-- [Theo dõi chiến thuật](stocklookup_core/tactical/README.md) đặt cấu trúc nền giá trong bối cảnh xu hướng và độ rộng thị trường, ghi rõ điều kiện xác nhận hoặc vô hiệu hóa một thiết lập.
-- [Xem lại danh mục](stocklookup_core/portfolio/README.md) giúp nhận ra rủi ro tập trung và tương quan. [Hồ sơ nghiên cứu](stocklookup_core/research/README.md) lưu luận điểm và phản biện. AI có thể hỗ trợ đọc bằng chứng, còn engine chịu trách nhiệm tính số liệu.
-- [Học từ kết quả](docs/empirical_setup_outcome_calibration_contract.md) bắt đầu bằng việc lưu nhận định tại thời điểm T0. Khi có dữ liệu mới, người nghiên cứu có thể xem lại bối cảnh ban đầu và đối chiếu với diễn biến sau đó. Mẫu quan sát còn hạn chế. Việc xem lại này không mô phỏng khớp lệnh hay chứng minh hiệu quả chiến lược.
+## Engine và không gian nghiên cứu
 
-## Engine và hai chế độ Dashboard
-
-| Thành phần | Phạm vi |
+| Thành phần | Vai trò |
 | --- | --- |
-| [Engine · Producer](stocklookup_core/README.md) | Kho mã này thu thập, chuẩn hóa, tính toán và tạo kết quả nghiên cứu cho các giao diện đọc. |
-| [Dashboard · LOCAL](docs/private_owner_surface_contract.md) | Không gian nghiên cứu chính của chủ dự án trên máy cá nhân, cổng `8770`. Dữ liệu riêng, danh mục và các chỉ số chỉ được phép dùng nội bộ luôn ở máy cá nhân, không bao giờ công bố. |
-| [Dashboard · GitHub](https://github.com/tungthanhnguyen2312-wq/stocklookup-dashboard) | Giao diện công khai phụ với dữ liệu giới hạn. Với các chỉ số V-OWNER, bản công khai chỉ thể hiện trạng thái. Cần kiểm tra ngày dữ liệu trước khi sử dụng. |
+| [Engine · Producer](stocklookup_core/README.md) | Thu thập, lưu bằng chứng, chuẩn hóa và tính toán. Đây là kho mã nguồn chính. |
+| [Dashboard · LOCAL](docs/private_owner_surface_contract.md) | Không gian nghiên cứu chính trên máy cá nhân: hồ sơ doanh nghiệp, điều kiện theo dõi, định giá, thị trường và danh mục riêng. |
+| [Dashboard · GitHub](https://github.com/tungthanhnguyen2312-wq/stocklookup-dashboard) | Giao diện công khai phụ với phạm vi thông tin được phép chia sẻ. |
 
-## Giới hạn dữ liệu
+## Tìm hiểu mã nguồn
 
-Dữ liệu trên HOSE, HNX và UPCoM có độ phủ khác nhau theo mã, kỳ và chỉ tiêu. Các giá trị tính từ nguồn cung cấp mang nhãn `PROVIDER_RESEARCH` chỉ phục vụ nghiên cứu hiện tại. Muốn xác nhận số liệu chính thức cần đối chiếu báo cáo gốc. Khả năng nhận dạng chữ (OCR) trên báo cáo dạng ảnh còn hạn chế.
+[Bản đồ hệ thống](docs/SYSTEM_MAP.md) · [Năng lực hiện có](docs/CAPABILITIES.md) · [Trạng thái](docs/ACTIVE_STATE.md) · [Lộ trình](docs/ROADMAP_CURRENT.md)
 
-Lịch sử [Vietstock trong bộ V-OWNER](docs/vietstock_automated_collection_stop_contract.md) hiện bắt đầu từ FY2024. Một số mã thiếu kỳ để so sánh. Ngày do nhà cung cấp ghi nhận chưa đủ để dùng cho kiểm định lịch sử PIT. [Bộ lọc](stocklookup_core/decision/README.md) không thay giá trị thiếu bằng số 0.
+[Bản đồ tài liệu](docs/README.md) · [Quy trình Daily](docs/DAILY_PIPELINE.md) · [Mục tiêu dự án](docs/PRODUCT_NORTH_STAR.md) · [Đóng góp](CONTRIBUTING.md)
 
-**Kết quả chỉ phục vụ nghiên cứu, không phải lời khuyên đầu tư. Stock Lookup không đặt lệnh.**
+## Phạm vi và dữ liệu
 
-## Đọc tiếp
+Stock Lookup là dự án nghiên cứu cá nhân, tập trung vào thị trường HOSE, HNX và UPCoM. Độ phủ, độ mới và chất lượng dữ liệu khác nhau theo nguồn, mã, kỳ và chỉ tiêu. Nghiên cứu hiện tại, số liệu proxy và kiểm định lịch sử PIT là các phạm vi riêng biệt; không dùng giá trị thiếu thay bằng 0. Những giới hạn của từng phương pháp được ghi trong [tài liệu năng lực](docs/CAPABILITIES.md) và [quy tắc bằng chứng](docs/AUTHORITY.md).
 
-[Bản đồ tài liệu](docs/README.md) · [Năng lực hiện có](docs/CAPABILITIES.md) · [Trạng thái](docs/ACTIVE_STATE.md) · [Lộ trình](docs/ROADMAP_CURRENT.md)
+Mã nguồn được công bố theo [giấy phép MIT](LICENSE). Repository không đóng gói sẵn dữ liệu thị trường; quyền sử dụng dữ liệu tùy thuộc từng nguồn. Dữ liệu cá nhân, danh mục và dữ liệu chỉ được phép sử dụng nội bộ không xuất bản. Xem [bảo mật](SECURITY.md).
 
-Để tìm hiểu mã nguồn, bắt đầu từ [System Map](docs/SYSTEM_MAP.md) và [hướng dẫn đóng góp](CONTRIBUTING.md). [Quy trình Daily](docs/DAILY_PIPELINE.md) dành riêng cho chủ dự án và cần môi trường dữ liệu đã chuẩn bị.
-
-[Giấy phép MIT](LICENSE) áp dụng cho mã nguồn. Quyền sử dụng và phân phối dữ liệu phụ thuộc từng nguồn. Xem [quy tắc sử dụng bằng chứng](docs/AUTHORITY.md) và [hướng dẫn bảo mật](SECURITY.md).
+Kết quả phục vụ nghiên cứu và hỗ trợ quyết định; Stock Lookup không đặt lệnh.
