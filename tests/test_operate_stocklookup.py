@@ -354,7 +354,7 @@ class InvocationTests(unittest.TestCase):
         self.assertEqual(runner.calls, [])
 
     def test_a_second_instance_is_refused_while_the_lock_is_held(self):
-        from pipeline_scheduler import PipelineLock
+        from tools.replay.legacy_entrypoints.pipeline_scheduler import PipelineLock
         with PipelineLock(self.root / "locks" / "pipeline.lock"):
             self.assertEqual(operate.main(["--runtime-root", str(self.root), "--execute"],
                                           runner=RecordingRunner()), 3)

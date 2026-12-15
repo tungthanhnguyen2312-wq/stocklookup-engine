@@ -19,7 +19,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import watchlist_eval as we  # noqa: E402
+from tools.replay.legacy_entrypoints import watchlist_eval as we  # noqa: E402
 
 # Lịch 10 phiên D1..D10 (chuỗi ngày bất kỳ, chỉ cần tăng dần — không cần là ngày thật).
 CALENDAR = [f"2026-01-{d:02d}" for d in range(1, 11)]

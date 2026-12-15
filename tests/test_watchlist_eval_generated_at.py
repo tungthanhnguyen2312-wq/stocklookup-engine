@@ -14,7 +14,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import watchlist_eval as we  # noqa: E402
+from tools.replay.legacy_entrypoints import watchlist_eval as we  # noqa: E402
 from test_watchlist_eval import CALENDAR, _build_memory_db  # noqa: E402
 
 D1 = CALENDAR[0]
@@ -44,7 +44,7 @@ class BuildReportGeneratedAtTests(unittest.TestCase):
         self.assertRegex(report["generated_at"], r"\+07:00$")
 
     def test_no_bare_astimezone_left_in_source(self):
-        source = (ROOT / "watchlist_eval.py").read_text(encoding="utf-8")
+        source = (ROOT / "tools/replay/legacy_entrypoints/watchlist_eval.py").read_text(encoding="utf-8")
         self.assertNotIn("astimezone()", source)
 
 

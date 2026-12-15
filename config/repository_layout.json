@@ -118,7 +118,6 @@
     "official_acquisition_budget.py",
     "official_annual_financial_fact_projection.py",
     "official_corporate_event_incremental_acquisition.py",
-    "official_document_acquisition.py",
     "official_evidence.py",
     "official_financial_assurance_evidence.py",
     "official_financial_filing_evidence.py",
@@ -137,7 +136,6 @@
     "pending_session_input_freeze.py",
     "personal_investment_decision_action_center.py",
     "personal_portfolio_quant_risk_decomposition.py",
-    "pipeline_scheduler.py",
     "point_in_time_adjusted_prices.py",
     "point_in_time_adjusted_returns.py",
     "point_in_time_benchmark.py",
@@ -180,7 +178,6 @@
     "reviewed_interim_canonical_ingress.py",
     "risk_liquidity.py",
     "roadmap_execution_state.py",
-    "run.py",
     "runtime_paths.py",
     "same_session_technical_coverage_disposition.py",
     "sector_relative_research_context.py",
@@ -197,8 +194,7 @@
     "volume_and_flow_context.py",
     "volume_and_flow_context_v2.py",
     "volume_and_flow_retained.py",
-    "volume_and_flow_retained_v2.py",
-    "watchlist_eval.py"
+    "volume_and_flow_retained_v2.py"
   ],
   "relocations": {
     "acquisition_landing_atomic_io.py": "stocklookup_core/acquisition/acquisition_landing_atomic_io.py",
@@ -614,11 +610,12 @@
     "tactical_reversal_shadow_probe_policy.py": "stocklookup_core/tactical/tactical_reversal_shadow_probe_policy.py",
     "tactical_reversal_probe_policy_counterfactual_evaluation.py": "tools/replay/tactical/tactical_reversal_probe_policy_counterfactual_evaluation.py",
     "historical_tactical_replay_evidence_foundation.py": "tools/replay/tactical/historical_tactical_replay_evidence_foundation.py",
-    "tactical_reversal_retrospective_validation.py": "tools/replay/tactical/tactical_reversal_retrospective_validation.py"
+    "tactical_reversal_retrospective_validation.py": "tools/replay/tactical/tactical_reversal_retrospective_validation.py",
+    "run.py": "tools/replay/legacy_entrypoints/run.py",
+    "pipeline_scheduler.py": "tools/replay/legacy_entrypoints/pipeline_scheduler.py",
+    "watchlist_eval.py": "tools/replay/legacy_entrypoints/watchlist_eval.py"
   },
-  "compatibility_entrypoints": {
-    "official_document_acquisition.py": "Existing offline import CLI; delegates to the evidence package main()."
-  },
+  "compatibility_entrypoints": {},
   "root_consolidation_v4": {
     "milestone": "PRODUCER_ROOT_MODULE_CONSOLIDATION_AND_NET_FILE_REDUCTION_V4",
     "baseline": "416c3083a7547039386c330f550ed2dbf7eed324",
@@ -833,6 +830,29 @@
       "tactical_reversal_probe_policy_counterfactual_evaluation.py": "0681778a5946a2537763ee182ae149a0c66a5cd2fec24b106814cbe5af697304",
       "historical_tactical_replay_evidence_foundation.py": "3e17bf474dc45d8b1fa5145a2f7ba207c5680360596f2a911702bd08329e4b6c",
       "tactical_reversal_retrospective_validation.py": "335d80e33ddfec1121c0e591d7378888b738cfeb8a7a9b33ffb42bed431d9712"
+    }
+  },
+  "root_consolidation_v12": {
+    "base_commit": "0ad6a32b15fe1a73179c3cf40743d64915fb459e",
+    "relocations": {
+      "run.py": "tools/replay/legacy_entrypoints/run.py",
+      "pipeline_scheduler.py": "tools/replay/legacy_entrypoints/pipeline_scheduler.py",
+      "watchlist_eval.py": "tools/replay/legacy_entrypoints/watchlist_eval.py"
+    },
+    "retired_compatibility_entrypoints": [
+      "official_document_acquisition.py"
+    ],
+    "retired_obsolete_scripts": [
+      "build_frontend.bat",
+      "sync_and_push.bat"
+    ],
+    "source_sha256_lf": {
+      "run.py": "60ef4b67c1e971c63ae5da2a01defed16b4b891b3279e0c18419b05d199bdf5f",
+      "pipeline_scheduler.py": "d23dcf1fc1070fcd8b0b60e0cf7e7990775c3eca71da665ee90077719e56553e",
+      "watchlist_eval.py": "51042477e5305317368b6af52f5d4859be4477388dd46662fef43e398b5dc5c9",
+      "official_document_acquisition.py": "f114c6d9abdbe18f575fafef72a1136405c373b359a22194741d4bffcd350275",
+      "build_frontend.bat": "8fb96adbcf4858006eb116c26cf2d0c48760b77a324238c93a8cba2ef191ecff",
+      "sync_and_push.bat": "245b1d5d3690f84846f60a3019f7332bbde284ffec95774594b9108aded158ac"
     }
   }
 }

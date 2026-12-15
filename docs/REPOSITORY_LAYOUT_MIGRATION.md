@@ -223,3 +223,12 @@ the same series the projection publishes. Cohort selection and rebuild share the
 V11 deduplicates `_num` in `stocklookup_core/valuation/financial_institution_valuation.py`
 onto `stocklookup_core/valuation/long_term_earnings_productivity.py` while preserving
 frozen E4 and tactical owner source-digest chains (183 root Python files).
+
+## Root consolidation V12
+
+The [layout map](../config/repository_layout.json) retires 4 root Python paths (`183 → 179`)
+and 2 obsolete `.bat` wrappers (`build_frontend.bat`, `sync_and_push.bat`):
+- Legacy entrypoints: `run.py`, `pipeline_scheduler.py`, and `watchlist_eval.py`
+  → `tools/replay/legacy_entrypoints/`.
+- Compatibility launcher `official_document_acquisition.py` retired (owner:
+  `stocklookup_core/evidence/official_document_acquisition.py`).
