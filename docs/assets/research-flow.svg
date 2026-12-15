@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 326" role="img" aria-labelledby="title desc">
+  <title id="title">Stock Lookup — Từ dữ liệu gốc đến quyết định đầu tư</title>
+  <desc id="desc">Thu thập dữ liệu, lưu và kiểm chứng, tính toán tại máy cá nhân bằng Python, trình bày hồ sơ nghiên cứu. AI hỗ trợ phản biện, con người quyết định.</desc>
+  <rect width="1000" height="326" rx="8" fill="#faf6eb"/>
+  <rect width="1000" height="58" rx="8" fill="#292943"/>
+  <rect y="48" width="1000" height="10" fill="#292943"/>
+  <g font-family="Segoe UI, Arial, sans-serif" fill="#292943">
+    <path fill="#ed7953" d="M24 19h12v-6h12v24H36v6H24z"/>
+    <text x="64" y="36" font-size="21" font-weight="700" fill="#faf6eb" letter-spacing="1">STOCK LOOKUP</text>
+    <text x="976" y="35" font-size="17" fill="#faf6eb" text-anchor="end">Từ dữ liệu gốc đến góc nhìn đầu tư</text>
+    <g stroke="#d7d1c6" fill="#fffdf8" stroke-width="1.5">
+      <rect x="24" y="86" width="210" height="124" rx="7"/>
+      <rect x="264" y="86" width="210" height="124" rx="7"/>
+      <rect x="504" y="86" width="240" height="124" rx="7" fill="#292943" stroke="#292943"/>
+      <rect x="774" y="86" width="202" height="124" rx="7"/>
+    </g>
+    <g fill="none" stroke="#8b8795" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M239 148h20m-7-6 7 6-7 6"/>
+      <path d="M479 148h20m-7-6 7 6-7 6"/>
+      <path d="M749 148h20m-7-6 7 6-7 6"/>
+    </g>
+    <g font-size="12" font-weight="700" letter-spacing="1.4" fill="#766f82">
+      <text x="40" y="108">01 / NGUỒN</text>
+      <text x="280" y="108">02 / BẰNG CHỨNG</text>
+      <text x="520" y="108" fill="#ed7953">03 / LOCAL ENGINE</text>
+      <text x="790" y="108">04 / NGHIÊN CỨU</text>
+    </g>
+    <g font-size="19" font-weight="700">
+      <text x="40" y="137">Thu thập</text>
+      <text x="280" y="137">Kiểm chứng</text>
+      <text x="520" y="137" fill="#faf6eb">Tính toán Python</text>
+      <text x="790" y="137">Dashboard</text>
+    </g>
+    <g font-size="15" fill="#545268">
+      <text x="40" y="160">Giá · Khối lượng</text>
+      <text x="40" y="179">Báo cáo tài chính</text>
+      <text x="40" y="198">Công bố doanh nghiệp</text>
+      <text x="280" y="160">Lưu dữ liệu gốc</text>
+      <text x="280" y="179">Nguồn · Kỳ · Đơn vị</text>
+      <text x="280" y="198">Thời điểm · Chất lượng</text>
+      <text x="520" y="160" fill="#f0e9dc">Tài chính · Định giá</text>
+      <text x="520" y="179" fill="#f0e9dc">Nến · Chỉ báo · Thị trường</text>
+      <text x="520" y="198" fill="#f0e9dc">Danh mục · Rủi ro</text>
+      <text x="790" y="160">Hồ sơ doanh nghiệp</text>
+      <text x="790" y="179">Cơ hội · Cảnh báo</text>
+      <text x="790" y="198">Luận điểm đầu tư</text>
+    </g>
+    <path d="M624 210v18H320v12" fill="none" stroke="#8b8795" stroke-dasharray="5 4"/>
+    <rect x="177" y="240" width="286" height="44" rx="6" fill="#fffdf8" stroke="#d7d1c6"/>
+    <text x="320" y="258" font-size="15" font-weight="700" text-anchor="middle">AI hỗ trợ nghiên cứu</text>
+    <text x="320" y="274" font-size="12" fill="#766f82" text-anchor="middle">Giải thích và phản biện bằng chứng</text>
+    <path d="M463 262h112m-7-6 7 6-7 6M875 210v18H775v12" fill="none" stroke="#8b8795" stroke-width="1.5" stroke-linecap="round"/>
+    <rect x="580" y="240" width="390" height="44" rx="6" fill="#f3e4d8" stroke="#ed7953"/>
+    <text x="775" y="258" font-size="16" font-weight="700" text-anchor="middle">Nhà đầu tư quyết định</text>
+    <text x="775" y="274" font-size="12" fill="#66536a" text-anchor="middle">Đối chiếu kết quả · Cập nhật luận điểm</text>
+    <text x="24" y="308" font-size="12" fill="#766f82">Tính toán tại chỗ từ dữ liệu đã lưu · Kết nối mạng khi cập nhật nguồn · Sơ đồ khái niệm</text>
+  </g>
+</svg>
