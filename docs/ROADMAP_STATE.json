@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 674,
+    "revision": 675,
     "history": [
       {
         "operation": "INIT",
@@ -21017,6 +21017,17 @@
         "agent": "Codex",
         "observed_head": "dba7e8f531da5e8898c9a68fd50a878d576394f7",
         "revision": 674
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B5_20261216",
+        "from": "ADMITTED",
+        "to": "ACTIVE",
+        "checkpoint": null,
+        "owner_note": "Canonicalize session delivery, decision surfaces, retained flow and provider inputs without changing the runtime entrypoints.",
+        "agent": "Codex",
+        "observed_head": "65937e646745824d2f8e679a8bd10df0334350df",
+        "revision": 675
       }
     ],
     "lanes": [
@@ -43640,7 +43651,7 @@
           "tests/test_session_registry_gap_reconciliation.py",
           "tools/run_owner_daily.py"
         ],
-        "state": "ADMITTED",
+        "state": "ACTIVE",
         "checkpoint": null,
         "authority_effect": "NONE",
         "admission_authority": {
@@ -43648,7 +43659,16 @@
           "note": "Continue Owner-delegated independent session delivery and source projections. Preserve launch checks and freeze.",
           "integration_agent": "Codex"
         },
-        "history": []
+        "history": [
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B5_20261216",
+            "from": "ADMITTED",
+            "to": "ACTIVE",
+            "checkpoint": null,
+            "owner_note": "Canonicalize session delivery, decision surfaces, retained flow and provider inputs without changing the runtime entrypoints."
+          }
+        ]
       }
     ],
     "integration_agent": "Codex",
