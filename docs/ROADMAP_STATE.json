@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 671,
+    "revision": 672,
     "history": [
       {
         "operation": "INIT",
@@ -20987,6 +20987,17 @@
         "agent": "Codex",
         "observed_head": "5301fcec9f6a30aa157f3c3a6cd24d212fc2e801",
         "revision": 671
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B4_20261216",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "feb6aa5da93c378ad4b69cd08690a9d021072553",
+        "owner_note": "B4 relocates 22 domain modules. Local hosted tiers, baseline comparisons and native Windows reruns recorded. Exact hosted CI required.",
+        "agent": "Codex",
+        "observed_head": "7a77c0ad8b3084b6ff0d87b4ef00ff55f3209e06",
+        "revision": 672
       }
     ],
     "lanes": [
@@ -43310,8 +43321,8 @@
           "tools/operate_stocklookup.py",
           "tools/run_owner_daily.py"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "feb6aa5da93c378ad4b69cd08690a9d021072553",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -43326,6 +43337,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Implement admitted B4 domain packages and source transition on released B3."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B4_20261216",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "feb6aa5da93c378ad4b69cd08690a9d021072553",
+            "owner_note": "B4 relocates 22 domain modules. Local hosted tiers, baseline comparisons and native Windows reruns recorded. Exact hosted CI required."
           }
         ]
       }
