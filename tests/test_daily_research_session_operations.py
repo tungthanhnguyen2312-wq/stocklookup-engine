@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from daily_research_session_operations import bind_integrated_decision_brief_before_sealing, build_operation, load_registry, materialize, resolve_inputs, validate_coherence
+from stocklookup_core.decision.daily_research_session_operations import bind_integrated_decision_brief_before_sealing, build_operation, load_registry, materialize, resolve_inputs, validate_coherence
 
 
 ROOT = Path(__file__).resolve().parents[1]

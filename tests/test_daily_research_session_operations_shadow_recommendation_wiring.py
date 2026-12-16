@@ -13,7 +13,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from daily_research_session_operations import build_operation, load_registry, resolve_inputs
+from stocklookup_core.decision.daily_research_session_operations import build_operation, load_registry, resolve_inputs
 from stocklookup_core.decision.daily_session_shadow_recommendation import build as build_daily_session_shadow_recommendation
 
 

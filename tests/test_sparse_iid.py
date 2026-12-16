@@ -78,12 +78,13 @@ def test_stream_measure_matches_actual_serialization(tmp_path):
 
 
 def test_ai_delivery_preserves_historical_projection():
-    from ai_research_session_delivery import project_integrated_decision_for_ai_delivery
+    from stocklookup_core.decision.ai_research_session_delivery import project_integrated_decision_for_ai_delivery
     old = historical_record()
     assert project_integrated_decision_for_ai_delivery(codec.sparse_iid_record(old)) == project_integrated_decision_for_ai_delivery(old)
 
 
 def test_source_transition_is_exact_and_rejects_archive_tampering(tmp_path):
+    from _capacity_receipt_chain import pinned_bytes
     from tools import verify_retention_reader_transition as transition
     root = Path(__file__).resolve().parents[1]
     spec = transition._phase0b_sparse_iid_spec(root)
@@ -91,7 +92,7 @@ def test_source_transition_is_exact_and_rejects_archive_tampering(tmp_path):
     manifest.parent.mkdir(parents=True)
     manifest.write_bytes((root / transition.PHASE0B_SPARSE_IID_MANIFEST).read_bytes())
     for relative, row in spec["sources"].items():
-        live = (root / relative).read_bytes().replace(b"\r\n", b"\n")
+        live = pinned_bytes(root / relative).replace(b"\r\n", b"\n")
         live = transition._phase0c_feedback_publication_prior_bytes(root, relative, live)
         prior = (root / row["archive"]).read_bytes().replace(b"\r\n", b"\n")
         assert transition._phase0b_sparse_iid_prior_bytes(root, relative, live) == prior

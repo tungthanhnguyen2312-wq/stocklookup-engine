@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-import canonical_current_product_projections as ccpp
+import stocklookup_core.decision.canonical_current_product_projections as ccpp
 import canonical_post_close_pipeline as cpc
 import stocklookup_core.decision.current_opportunity_prioritization as opportunity_module
 import stocklookup_core.decision.daily_integrated_decision_brief as brief_module
@@ -30,7 +30,7 @@ import stocklookup_core.decision.dashboard_home_summary as home_module
 import stocklookup_core.decision.full_universe_entry_candidate_triage as triage_module
 import stocklookup_core.decision.integrated_investment_decision_product as iidp
 import stocklookup_core.decision.investment_decision_workspace_projection as workspace_module
-import personal_investment_decision_action_center as action_center
+import stocklookup_core.decision.personal_investment_decision_action_center as action_center
 import stocklookup_core.decision.workspace_public_read_model as read_model
 from _integrated_decision_fixture import disposition_artifact, disposition_record, integrated_decision
 from test_canonical_current_product_projections import _registry_inputs

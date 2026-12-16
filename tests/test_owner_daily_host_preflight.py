@@ -255,12 +255,14 @@ def test_governed_previous_valuation_context_capacity_successor_preserves_predec
     ]
     for path in corrective['changed_source_paths']:
         previous = subprocess.check_output(['git', 'show', f'{corrective["base_commit"]}:{path}'], cwd=root)
-        current = (root / path).read_bytes().replace(b'\r\n', b'\n')
+        current = pinned_bytes(root / path).replace(b'\r\n', b'\n')
         # Later standard successors (import-only migration) are peeled to the bytes this corrective left.
         live = peel_standard_source(root, path, current)
         assert hashlib.sha256(previous.replace(b'\r\n', b'\n')).hexdigest() == corrective['prior_source_sha256_lf'][path]
         assert hashlib.sha256(live).hexdigest() == corrective['active_source_sha256_lf'][path]
-        assert hashlib.sha256(current).hexdigest() == receipt['source_sha256'][path]
+        active = json.loads((root / "config/repository_layout.json").read_bytes())["relocations"].get(path, path)
+        active_bytes = (root / active).read_bytes().replace(b'\r\n', b'\n')
+        assert hashlib.sha256(active_bytes).hexdigest() == receipt['source_sha256'][active]
     (tmp_path / 'config').mkdir()
     bounded_receipt = copy.deepcopy(receipt)
     bounded_receipt['source_sha256'] = corrective['active_source_sha256_lf']
@@ -269,7 +271,7 @@ def test_governed_previous_valuation_context_capacity_successor_preserves_predec
     for path in corrective['changed_source_paths']:
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(peel_standard_source(root, path, (root / path).read_bytes().replace(b'\r\n', b'\n')))
+        target.write_bytes(peel_standard_source(root, path, pinned_bytes(root / path).replace(b'\r\n', b'\n')))
     assert preflight.capacity_qualification(tmp_path)['source_matches'] is True
     (tmp_path / 'governed_previous_operation.py').write_bytes(b'# tamper')
     assert preflight.capacity_qualification(tmp_path)['source_matches'] is False

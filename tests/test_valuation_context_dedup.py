@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-import canonical_current_product_projections as projections
+import stocklookup_core.decision.canonical_current_product_projections as projections
 
 SESSION = "2026-12-04"
 NAME = "current_research_valuation_context_artifact.json"

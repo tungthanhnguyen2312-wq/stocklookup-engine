@@ -6,7 +6,7 @@ import pytest
 
 from stocklookup_core.evidence.bounded_artifact_stream import canonical_bytes, record_mapping_digest
 from stocklookup_core.evidence.bounded_artifact_stream import pretty_record_chunks
-import daily_research_session_operations as operations
+import stocklookup_core.decision.daily_research_session_operations as operations
 import stocklookup_core.decision.integrated_investment_decision_product as iid
 
 

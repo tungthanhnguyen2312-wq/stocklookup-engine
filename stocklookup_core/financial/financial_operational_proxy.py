@@ -84,7 +84,7 @@ from stocklookup_core.financial.financial_entity_applicability import (
     FINANCIAL_ENTITY_TYPES,
 )
 from stocklookup_core.financial.financial_fact_coverage_recovery import CORPORATE_IDENTITIES
-from provider_financial_semantic_basis import (
+from stocklookup_core.financial.provider_financial_semantic_basis import (
     classify_provider_exact_research_usable,
 )
 from stocklookup_core.financial.semantic_evidence_bridge import financial_identity_is_stock_metric

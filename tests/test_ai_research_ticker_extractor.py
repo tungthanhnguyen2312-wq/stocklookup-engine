@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from ai_research_session_delivery import build_delivery
+from stocklookup_core.decision.ai_research_session_delivery import build_delivery
 from stocklookup_core.research.ai_research_ticker_extractor import (
     ABSENT_STATUS,
     TickerExtractorError,

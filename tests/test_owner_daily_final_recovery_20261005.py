@@ -29,7 +29,7 @@ import canonical_post_close_pipeline as pipeline
 import stocklookup_core.evidence.current_official_event_context as event_context
 import stocklookup_core.acquisition.owner_daily_journal as journal
 import stocklookup_core.decision.post_handoff_presentation_attestation as presentation_attestation
-from daily_research_session_operations import _identity as operation_identity_of
+from stocklookup_core.decision.daily_research_session_operations import _identity as operation_identity_of
 from tools import run_owner_daily as workflow
 
 SESSION = "2026-10-05"

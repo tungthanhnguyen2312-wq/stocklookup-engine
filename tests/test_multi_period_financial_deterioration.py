@@ -10,7 +10,7 @@ from stocklookup_core.financial import financial_analysis_engine_v2 as engine
 from stocklookup_core.financial import financial_analysis_product_projection as projection
 from stocklookup_core.valuation import current_research_valuation_context as valuation
 from stocklookup_core.decision import integrated_investment_decision_product as decision
-from ai_research_session_delivery import project_integrated_decision_for_ai_delivery, _decision_card
+from stocklookup_core.decision.ai_research_session_delivery import project_integrated_decision_for_ai_delivery, _decision_card
 import stocklookup_core.research.canonical_daily_financial_v2_materialization as material
 
 

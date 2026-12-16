@@ -139,7 +139,7 @@ def emit(source: Path, repo: Path, retained: Path, session: str, out: Path, *,
     operation_path = resolve(f"{OPERATIONS}/{session}/{operation_id.split(':')[-1]}/run_manifest.json")
     producer_path = resolve(f"{RUNS}/{session}/{run_id.split(':')[-1]}/run_manifest.json")
     operation, producer = (json.loads(p.read_bytes()) for p in (operation_path, producer_path))
-    from daily_research_session_operations import _identity
+    from stocklookup_core.decision.daily_research_session_operations import _identity
     from daily_producer_pipeline import _run_identity
     v.require(operation.get("market_session") == session and _identity(operation) == operation_id,
               "operation manifest hash mismatch")

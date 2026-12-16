@@ -6,7 +6,7 @@ import pytest
 
 import stocklookup_core.decision.integrated_investment_decision_product as owner
 import stocklookup_core.decision.daily_integrated_decision_brief as brief
-import next_session_decision_brief as next_brief
+import stocklookup_core.decision.next_session_decision_brief as next_brief
 import stocklookup_core.portfolio.portfolio_aware_decision as portfolio
 import stocklookup_core.decision.current_research_decision_packet as packet
 import stocklookup_core.decision.current_research_decision_packet_product as packet_product
@@ -221,7 +221,7 @@ def test_absent_price_evidence_gates_real_reduce_not_only_wait():
 
 
 def test_actual_workspace_reads_legacy_v1_hold_without_class(tmp_path):
-    import canonical_current_product_projections as projections
+    import stocklookup_core.decision.canonical_current_product_projections as projections
     from test_current_decision_surface_convergence import _workspace_inputs
     legacy = integrated_decision(SESSION, ["SYN"], currency_by_ticker={"SYN": "CURRENT_SESSION"})
     legacy["research_action_policy_version"] = "v1"

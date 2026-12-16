@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 from stocklookup_core.research.ai_handoff_publication import _unsafe
-from daily_research_session_operations import load_registry
-from next_session_decision_brief import (
+from stocklookup_core.decision.daily_research_session_operations import load_registry
+from stocklookup_core.decision.next_session_decision_brief import (
     AVAILABLE,
     NOT_APPLICABLE,
     PARTIAL,
@@ -36,7 +36,7 @@ pytestmark = pytest.mark.skipif(not _LATEST_POINTER.is_file(), reason="real 2026
 
 
 def test_preseal_payload_uses_explicit_current_delivery_without_operation_discovery(monkeypatch, tmp_path):
-    import next_session_decision_brief as module
+    import stocklookup_core.decision.next_session_decision_brief as module
 
     captured = {}
     registry = {"completed_sessions": {

@@ -11,7 +11,7 @@ from pathlib import Path
 import pytest
 
 from _flow_velocity import velocity as _velocity
-import canonical_current_product_projections as ccpp
+import stocklookup_core.decision.canonical_current_product_projections as ccpp
 import canonical_post_close_pipeline as cpc
 import current_foreign_flow_enrichment_operation as op
 import stocklookup_core.research.current_foreign_flow_retention as retention

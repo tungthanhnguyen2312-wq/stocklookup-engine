@@ -1,7 +1,7 @@
 import pytest
 
 import stocklookup_core.decision.integrated_investment_decision_product as product
-from ai_research_session_delivery import project_integrated_decision_for_ai_delivery
+from stocklookup_core.decision.ai_research_session_delivery import project_integrated_decision_for_ai_delivery
 
 
 def decision(sector):

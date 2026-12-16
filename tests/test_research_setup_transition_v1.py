@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-import next_session_decision_brief as brief_mod
-import personal_investment_decision_action_center as ac
+import stocklookup_core.decision.next_session_decision_brief as brief_mod
+import stocklookup_core.decision.personal_investment_decision_action_center as ac
 import stocklookup_core.decision.integrated_investment_decision_product as iid
 
 SESSION = "2026-08-28"

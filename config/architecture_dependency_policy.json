@@ -137,20 +137,6 @@
     ],
     [
       "stocklookup_core.decision.daily_session_level2_package",
-      "daily_recovery_eligibility_projection",
-      "lazy",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.decision.daily_session_level2_package",
-      "daily_research_session_operations",
-      "module_load",
-      "static",
-      "from"
-    ],
-    [
-      "stocklookup_core.decision.daily_session_level2_package",
       "provider_runtime_state",
       "lazy",
       "static",

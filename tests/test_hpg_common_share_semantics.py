@@ -81,7 +81,7 @@ def test_later_known_note_cannot_enter_completed_cutoff_or_historical_point_sess
 def test_historical_observation_reaches_consumers_with_exact_gap_and_no_current_valuation():
     from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import _share_from_authority_record
     from stocklookup_core.decision.current_research_decision_packet import _valuation
-    from ai_research_session_delivery import _valuation_handoff
+    from stocklookup_core.decision.ai_research_session_delivery import _valuation_handoff
     o = observation()
     record = resolve_ticker_share_authority('HPG', session='2026-10-07', official_common=o,
         knowledge_cutoff=o['knowledge_available_at'])

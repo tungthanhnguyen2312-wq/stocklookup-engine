@@ -66,7 +66,7 @@ def _gated_record(ticker: str) -> dict[str, Any]:
 
 
 def _cockpit(session: str, *, change: Mapping[str, Any] | None, records: Mapping[str, Any] | None = None) -> dict[str, Any]:
-    from ai_research_session_delivery import brief_market_context
+    from stocklookup_core.decision.ai_research_session_delivery import brief_market_context
     from stocklookup_core.decision import daily_integrated_decision_brief as dib
     market_transition = {"availability": "AVAILABLE", "matched_cohort": change} if change is not None else None
     posture = {"availability": "AVAILABLE", "records": {"AAA": {"transition": "POSTURE_UNCHANGED"}}}
@@ -84,7 +84,7 @@ def _cockpit(session: str, *, change: Mapping[str, Any] | None, records: Mapping
 
 def _change(cur_s: str, cur: Mapping[str, Any], prev_s: str, prev: Mapping[str, Any] | None,
             metadata: Mapping[str, Any] | None = ADJACENT, *, cur_delta: int = 0) -> dict[str, Any]:
-    from next_session_decision_brief import _matched_cohort_change
+    from stocklookup_core.decision.next_session_decision_brief import _matched_cohort_change
     from stocklookup_core.decision.market_close_intelligence import participation_snapshot, session_change
     if prev is None:
         current = participation_snapshot(session=cur_s, descriptive=_descriptive(cur_s, cur))

@@ -701,7 +701,7 @@ def _timing_by_ticker(historical_sessions: Mapping[str, Mapping[str, Any]]) -> d
 
 def _pan_control_replay(retained_evidence_root: Path) -> dict[str, Any]:
     """Use only the exact retained September sources to explain the requested PAN control."""
-    import daily_research_session_operations as session_operations
+    import stocklookup_core.decision.daily_research_session_operations as session_operations
 
     registry = session_operations.load_registry(retained_evidence_root)
     controls: dict[str, Any] = {}

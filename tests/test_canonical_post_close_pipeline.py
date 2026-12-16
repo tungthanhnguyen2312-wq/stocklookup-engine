@@ -7,11 +7,11 @@ from pathlib import Path
 
 import pytest
 
-import canonical_current_product_projections as ccpp
+import stocklookup_core.decision.canonical_current_product_projections as ccpp
 import canonical_post_close_pipeline as cpc
-import daily_research_session_operations as dros
+import stocklookup_core.decision.daily_research_session_operations as dros
 import stocklookup_core.decision.daily_session_level2_package as level2
-from daily_research_session_operations import load_registry
+from stocklookup_core.decision.daily_research_session_operations import load_registry
 from stocklookup_core.acquisition.vn_time import VN_TZ
 
 from _retained_scratch import enrichment_roots
@@ -1793,8 +1793,8 @@ def test_new_daily_binds_exact_current_context_only_before_decision_cutoff(tmp_p
 
 
 def test_current_post_handoff_brief_consumes_overlay_without_rewriting_frozen_brief(tmp_path, monkeypatch):
-    import canonical_current_product_projections as ccpp
-    import daily_research_session_operations as operations
+    import stocklookup_core.decision.canonical_current_product_projections as ccpp
+    import stocklookup_core.decision.daily_research_session_operations as operations
     import stocklookup_core.decision.daily_integrated_decision_brief as brief_module
     import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as incremental
     import stocklookup_core.decision.corporate_currency_rollforward as corporate

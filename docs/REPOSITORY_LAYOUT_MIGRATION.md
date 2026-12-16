@@ -328,3 +328,24 @@ keep their previous behavior. The extraction cache reads the packaged verifier
 sources. The T0 projection verifier retains the same five input byte sequences as
 B3. The dependency policy carries 51 edges already present in the sealed graph,
 down from 66. No new Daily measurement is attached to this source transition.
+
+### Macro B5 session projections and inputs
+
+The decision package now owns the research session operation, its delivery
+and current product projections, the next-session brief, the action center
+and both retained volume and flow readers. The financial package owns
+provider semantic qualification. The tactical package owns the recovery
+projection beside the breadth input it consumes. These nine transfers
+leave 34 Python files at the root.
+
+The Consumer continues to read the serialized brief. Operation identities,
+registry locations, policy and output schemas stay unchanged. The structural
+workflow compiles the same session module at its package path. Verification
+of the B4 and B5 predecessor archives follows release order. The carried
+dependency list falls from 51 to 49 with no new runtime cycle.
+
+The remaining root files include executable entrypoints, orchestration that
+calls tools, the provider worker bundle, external path contracts and the
+historical source registry interface required by sealed callers. The B5
+source transition records no new capacity measurement. The next genuine
+Owner Daily must cover the deployed chain before Macro C.

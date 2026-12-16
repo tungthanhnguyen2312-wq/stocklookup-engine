@@ -362,7 +362,7 @@ def vault_fixture(tmp_path):
 
 def boundary_fixture(fixture, *, qualified=False):
     source, _, _, _ = fixture
-    from daily_research_session_operations import _identity
+    from stocklookup_core.decision.daily_research_session_operations import _identity
     from daily_producer_pipeline import _run_identity
     operation = dict(market_session=SESSION)
     operation["operation_identity"] = _identity(operation)

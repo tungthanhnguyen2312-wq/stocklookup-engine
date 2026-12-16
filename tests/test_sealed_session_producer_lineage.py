@@ -8,7 +8,7 @@ import pytest
 
 import canonical_daily_operation as cdo
 import daily_producer_pipeline as producer
-from daily_research_session_operations import refuse_competing_sealed_operation
+from stocklookup_core.decision.daily_research_session_operations import refuse_competing_sealed_operation
 from stocklookup_core.research.flow_price_divergence_shadow import write_immutable
 from test_canonical_daily_operation import (
     POST_CLOSE, SESSION, _acquired, _patch_downstream, _run, _working_dates, _write_runtime,

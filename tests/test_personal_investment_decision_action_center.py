@@ -5,7 +5,7 @@ below is fabricated for test purposes only.
 """
 from __future__ import annotations
 
-import personal_investment_decision_action_center as ac
+import stocklookup_core.decision.personal_investment_decision_action_center as ac
 
 SESSION = "2026-09-16"
 

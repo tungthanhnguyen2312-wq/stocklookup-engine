@@ -14,8 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from daily_research_session_operations import _identity as operation_identity
-from daily_research_session_operations import brief_retention_identity
+from stocklookup_core.decision.daily_research_session_operations import _identity as operation_identity
+from stocklookup_core.decision.daily_research_session_operations import brief_retention_identity
 from stocklookup_core.acquisition.artifact_io import retain_immutable_bytes
 from stocklookup_core.decision.current_daily_decision_research_product import content_identity as product_identity
 from stocklookup_core.decision.current_thesis_case_context import _identity as thesis_identity

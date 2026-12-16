@@ -15,7 +15,7 @@ _MACRO_B = _LAYOUT["root_consolidation_macro_b"]
 _B3 = _LAYOUT["root_consolidation_macro_b3"]
 _B2 = _LAYOUT["root_consolidation_macro_b2"]
 IMPORTS.update({old[:-3]: new[:-3].replace("/", ".") for old, new in
-                {**_LAYOUT["root_consolidation_macro_b4"]["relocations"], **_B3["relocations"], **_B3["retired_historical_interfaces"], **_B2["relocations"], **_B2["retired_historical_interfaces"], **_MACRO_B.get("relocations", {}), **_MACRO_B.get("retired_historical_interfaces", {})}.items()})
+                {**_LAYOUT["root_consolidation_macro_b5"]["relocations"], **_LAYOUT["root_consolidation_macro_b4"]["relocations"], **_B3["relocations"], **_B3["retired_historical_interfaces"], **_B2["relocations"], **_B2["retired_historical_interfaces"], **_MACRO_B.get("relocations", {}), **_MACRO_B.get("retired_historical_interfaces", {})}.items()})
 IMPORTS.update(
     freshness_history="stocklookup_core.evidence.freshness_history",
     entity_classification_contract="stocklookup_core.evidence.entity_classification_contract",

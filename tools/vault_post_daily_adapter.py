@@ -66,7 +66,7 @@ def qualified_boundary(source: Path, boundary: Path, boundary_sha: str, *, max_b
         v.require(record.get("session") == session and all(record.get(k) == val for k, val in required.items())
                   and (record.get("acquisition") or {}).get("resolved_completed_session") == session,
                   "Daily completion boundary failed")
-        from daily_research_session_operations import _identity
+        from stocklookup_core.decision.daily_research_session_operations import _identity
         from daily_producer_pipeline import _run_identity
         operation_id = operation.get("operation_identity")
         v.require(operation.get("market_session") == session and _identity(operation) == operation_id

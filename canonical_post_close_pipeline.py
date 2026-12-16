@@ -48,7 +48,7 @@ from stocklookup_core.decision.canonical_dashboard_runtime_release import (
 )
 from stocklookup_core.evidence.completed_market_session_gate import DEFAULT_POST_CLOSE_ATTEMPT_FLOOR
 from daily_producer_pipeline import DailyProducerError, run_daily_producer
-from daily_research_session_operations import (
+from stocklookup_core.decision.daily_research_session_operations import (
     load_registry,
     resolve_inputs,
     selection_identities,
@@ -1141,7 +1141,7 @@ def build_enrichment_components(
     def _integrated_investment_decision_product():
         nonlocal iid_write_receipt
         from stocklookup_core.decision.integrated_investment_decision_product import build_artifact as build
-        import canonical_current_product_projections as product_projections
+        import stocklookup_core.decision.canonical_current_product_projections as product_projections
         import stocklookup_core.research.canonical_daily_financial_v2_materialization as fin_v2_material
         import stocklookup_core.evidence.entity_classification_contract as entity_contract
         import stocklookup_core.financial.financial_v2_current_input_authority as fin_v2_authority
@@ -1795,8 +1795,8 @@ def run_post_handoff_presentation_projection(
         return {"status": "UNAVAILABLE", "session": session,
                 "reason": "PRESENTATION_PROJECTION_INTEGRATED_DECISION_UNAVAILABLE"}
     try:
-        from daily_research_session_operations import load_registry, resolve_inputs
-        from canonical_current_product_projections import materialize_and_write_current_product_projections
+        from stocklookup_core.decision.daily_research_session_operations import load_registry, resolve_inputs
+        from stocklookup_core.decision.canonical_current_product_projections import materialize_and_write_current_product_projections
         from stocklookup_core.acquisition.vn_time import vn_now
 
         registry = load_registry(root)
@@ -1965,9 +1965,9 @@ def run_volume_and_flow_context(root: Path, runtime_root: Path, session: str,
     """Separate retained-only observer; no sealed decision or policy mutation."""
     from stocklookup_core.tactical.contextual_technical_dispatch import production_version, V2
     if production_version(session) == V2:
-        from volume_and_flow_retained_v2 import collect
+        from stocklookup_core.decision.volume_and_flow_retained_v2 import collect
     else:
-        from volume_and_flow_retained import collect
+        from stocklookup_core.decision.volume_and_flow_retained import collect
     from stocklookup_core.research.flow_price_divergence_shadow import write_immutable
     try:
         velocity = _load(root / signal_velocity["path"]) if signal_velocity.get("status") == "COLLECTED" else None

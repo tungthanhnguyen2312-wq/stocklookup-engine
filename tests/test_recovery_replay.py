@@ -1106,7 +1106,8 @@ def test_recovery_modules_never_import_a_vnstock_provider_package():
                            "ai_handoff_publication", "stocklookup_core.research.ai_handoff_publication",
                            "dashboard_release_publisher", "stocklookup_core.decision.dashboard_release_publisher",
                            "integrated_investment_decision_product", "daily_integrated_decision_brief",
-                           "canonical_daily_operation", "next_session_decision_brief"}
+                           "canonical_daily_operation", "next_session_decision_brief",
+                           "stocklookup_core.decision.next_session_decision_brief"}
 
 
 def test_unknown_disposition_is_never_complete(tmp_path):

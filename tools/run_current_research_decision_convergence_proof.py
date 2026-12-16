@@ -399,7 +399,7 @@ def _baseline_vs_after(baseline: Mapping[str, Any], after: Mapping[str, Any], bi
 
 
 def _research_packet(after: Mapping[str, Any], session: str) -> dict[str, Any]:
-    import ai_research_session_delivery as delivery
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
     overlay = delivery.project_integrated_decision_delivery_overlay(session, after, None)
     missing = [t for t, row in overlay["records"].items()
                if (row.get("current_research_decision_input") or {}).get("contract_version") != "current_research_decision_input/v1"]

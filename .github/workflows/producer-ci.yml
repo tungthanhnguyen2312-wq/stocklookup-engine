@@ -376,7 +376,7 @@ jobs:
       - run: ${{ env.CORE_INSTALL }}
       - run: python -m pip check
       - run: python tools/verify_dependency_tiers.py --installed
-      - run: python -m py_compile stocklookup.py daily_analysis_pipeline.py canonical_daily_operation.py daily_producer_pipeline.py daily_research_session_operations.py
+      - run: python -m py_compile stocklookup.py daily_analysis_pipeline.py canonical_daily_operation.py daily_producer_pipeline.py stocklookup_core/decision/daily_research_session_operations.py
       - run: python -c "import json; json.load(open('docs/ROADMAP_STATE.json', encoding='utf-8'))"
       - run: python tools/stocklookup_roadmap.py --check
       - run: >-

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-import personal_investment_decision_action_center as ac
+import stocklookup_core.decision.personal_investment_decision_action_center as ac
 from stocklookup_core.research.canonical_daily_financial_v2_materialization import _identity as valuation_identity
 from stocklookup_core.portfolio import action_center_opportunity_cost as consumer
 from stocklookup_core.portfolio import portfolio_opportunity_cost_research as engine
@@ -210,7 +210,7 @@ def test_no_opt_in_is_identical_and_no_production_or_public_consumer():
     stripped = {k: v for k, v in opt_in.items() if k not in {"opportunity_cost_research", "artifact_identity", "artifact_sha256", "requested_at"}}
     assert all(stripped[k] == v for k, v in baseline.items() if k not in {"artifact_identity", "artifact_sha256", "requested_at"})
     root = Path(__file__).resolve().parents[1]
-    tree = ast.parse((root / "personal_investment_decision_action_center.py").read_text(encoding="utf-8"))
+    tree = ast.parse((root / "stocklookup_core/decision/personal_investment_decision_action_center.py").read_text(encoding="utf-8"))
     resolver = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "evaluate_from_retained_artifacts")
     assert "opportunity_cost_input" not in ast.unparse(resolver)
     for filename in ("canonical_post_close_pipeline.py", "tools/release_orchestrator.py", "stocklookup_core/research/ai_handoff_publication.py", "tools/run_owner_daily.py"):

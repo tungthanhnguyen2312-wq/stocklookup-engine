@@ -279,7 +279,7 @@ def test_portable_corrective_acceptance():
 @pytest.mark.parametrize("missing",[False,True])
 def test_normal_v2_observer_uses_index_and_never_loads_snapshot(tmp_path,monkeypatch,missing):
     import canonical_post_close_pipeline as pipeline
-    import volume_and_flow_retained_v2 as adapter
+    import stocklookup_core.decision.volume_and_flow_retained_v2 as adapter
     c,snapshot,path,ref=sealed_fixture(tmp_path)
     if missing:Path(ref["path"]).unlink()
     binding={"status":"RETAINED","path":str(path),"identity":snapshot["snapshot_identity"],"seal_index":{"status":"RETAINED",**ref}}

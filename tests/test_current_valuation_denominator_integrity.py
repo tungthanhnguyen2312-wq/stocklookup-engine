@@ -194,7 +194,7 @@ def test_official_component_requires_both_ingress_callback_and_document_admissio
 
 
 def test_private_delivery_carries_quality_and_public_delivery_carries_status_only():
-    from ai_research_session_delivery import _attach_pe_ttm_context
+    from stocklookup_core.decision.ai_research_session_delivery import _attach_pe_ttm_context
     from stocklookup_core.valuation.provider_research_valuation import project_surface
 
     context = integrity.build_pe_ttm_context(

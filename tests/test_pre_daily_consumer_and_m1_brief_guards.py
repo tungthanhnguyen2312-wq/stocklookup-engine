@@ -333,9 +333,9 @@ def _operation(tmp_path: Path, *, m1: bool = True, declare: bool = True, write_b
     tickers); and an AI delivery projected by the serializer's own overlay function."""
     import stocklookup_core.decision.current_daily_decision_research_product as daily_product_contract
     import stocklookup_core.decision.daily_integrated_decision_brief as brief_contract
-    from ai_research_session_delivery import project_integrated_decision_delivery_overlay
-    from daily_research_session_operations import _identity as operation_identity_of
-    from daily_research_session_operations import brief_retention_identity
+    from stocklookup_core.decision.ai_research_session_delivery import project_integrated_decision_delivery_overlay
+    from stocklookup_core.decision.daily_research_session_operations import _identity as operation_identity_of
+    from stocklookup_core.decision.daily_research_session_operations import brief_retention_identity
 
     source = tmp_path / "op"
     source.mkdir()
@@ -803,7 +803,7 @@ def test_m1_applicability_comes_only_from_the_sealed_manifest(tmp_path):
 
 
 def test_the_sealed_manifest_cannot_be_downgraded(monkeypatch, tmp_path):
-    from daily_research_session_operations import _identity as operation_identity_of
+    from stocklookup_core.decision.daily_research_session_operations import _identity as operation_identity_of
     # Editing the manifest's M1 marker breaks its own identity ...
     source = _operation(tmp_path)
     original = _operation_identity(source)
@@ -920,7 +920,7 @@ _WRAPPER_BINDING = "M1_DAILY_BRIEF_RETENTION_BINDING_MISMATCH"
 
 
 def _reseal(wrapper: dict) -> None:
-    from daily_research_session_operations import brief_retention_identity
+    from stocklookup_core.decision.daily_research_session_operations import brief_retention_identity
     wrapper.update(brief_retention_identity(wrapper))
 
 
@@ -954,7 +954,7 @@ _WRAPPER_TAMPERS = {
 
 
 def test_the_valid_retained_wrapper_is_self_identifying_and_passes(monkeypatch, tmp_path):
-    from daily_research_session_operations import brief_retention_identity
+    from stocklookup_core.decision.daily_research_session_operations import brief_retention_identity
     source = _operation(tmp_path)
     wrapper = json.loads((source / _WRAPPER).read_text())
     assert {key: wrapper[key] for key in ("artifact_sha256", "artifact_identity")} == brief_retention_identity(wrapper)
@@ -987,7 +987,7 @@ def test_a_wrapper_that_is_not_its_own_sealed_identity_is_refused(monkeypatch, t
 
 def test_the_writer_and_the_verifier_share_one_wrapper_identity_rule():
     import inspect
-    import daily_research_session_operations as operations
+    import stocklookup_core.decision.daily_research_session_operations as operations
     assert "brief_retention_identity" in inspect.getsource(operations._integrated_brief_retention_artifact)
     assert "brief_retention_identity" in inspect.getsource(workflow.resolve_m1_handoff_authority)
 

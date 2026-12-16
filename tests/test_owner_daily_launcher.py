@@ -485,7 +485,7 @@ def test_inactive_checkout_refused_before_logs(tmp_path, frontdoor):
 
 
 def test_workspace_action_center_stays_private_and_off_system_volume(volumes, monkeypatch):
-    import personal_investment_decision_action_center as action_center
+    import stocklookup_core.decision.personal_investment_decision_action_center as action_center
     profile, _ = profile_fixture(volumes, monkeypatch)
     private = action_center.default_action_center_root()
     assert private == volumes[1] / "private-action-center"

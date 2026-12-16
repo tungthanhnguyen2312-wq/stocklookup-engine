@@ -268,7 +268,7 @@ def test_session_change_emits_no_score_recommendation_or_sizing():
 
 
 def test_next_session_market_transition_attaches_matched_cohort_from_governed_pair():
-    import next_session_decision_brief as nsb
+    import stocklookup_core.decision.next_session_decision_brief as nsb
     current, previous = _desc_with(S, CURRENT_ROWS), _desc_with(P, PRIOR_ROWS)
     immediate = {"is_immediate_previous_completed_session": True, "session_gap_trading_sessions": 0}
     ch = nsb._matched_cohort_change(current, previous, immediate)
@@ -281,7 +281,7 @@ def test_next_session_market_transition_attaches_matched_cohort_from_governed_pa
 
 
 def test_integrated_brief_what_changed_today_carries_compact_participation_change():
-    import next_session_decision_brief as nsb
+    import stocklookup_core.decision.next_session_decision_brief as nsb
     from stocklookup_core.decision import daily_integrated_decision_brief as dib
     change = nsb._matched_cohort_change(_desc_with(S, CURRENT_ROWS), _desc_with(P, PRIOR_ROWS),
                                         {"is_immediate_previous_completed_session": True})

@@ -78,8 +78,8 @@ def test_bounded_atomic_copy_preserves_existing_validation_promotion_contract(tm
 
 
 def test_materialization_and_owner_retention_never_buffer_the_complete_companion(tmp_path, monkeypatch):
-    import ai_research_session_delivery as delivery
-    import daily_research_session_operations as operations
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
+    import stocklookup_core.decision.daily_research_session_operations as operations
     import daily_producer_pipeline as producer
     from tests.test_ai_research_session_delivery import _operation
     operation = _operation()
@@ -108,8 +108,8 @@ def test_materialization_and_owner_retention_never_buffer_the_complete_companion
 
 
 def test_failed_delivery_projection_does_not_publish_the_spooled_companion(tmp_path, monkeypatch):
-    import ai_research_session_delivery as delivery
-    import daily_research_session_operations as operations
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
+    import stocklookup_core.decision.daily_research_session_operations as operations
     from tests.test_ai_research_session_delivery import _operation
     operation = _operation()
     operation.update(inputs={'descriptive': {'records': {'AAA': {}}}}, snapshot={},
@@ -355,7 +355,7 @@ def test_workspace_card_hash_preserves_strict_nonfinite_refusal():
 
 @pytest.mark.parametrize('nested', [False, True])
 def test_large_supplementary_records_lists_and_financial_wrapper_are_bounded(tmp_path, monkeypatch, nested):
-    from canonical_current_product_projections import _load_json
+    from stocklookup_core.decision.canonical_current_product_projections import _load_json
     body = {'records': [{'text': 'x' * 1024**2, 'order': i} for i in range(18)], 'z': False}
     value = {'financial_analysis_product': body, 'a': 'Việt Nam'} if nested else body
     path = tmp_path/'supplementary.json'
@@ -378,7 +378,7 @@ def test_opportunity_record_hash_matches_original_strict_identity(records):
 @pytest.mark.parametrize('cards', [{}, {'ZZZ': {'text': 'Việt Nam', 'nested': [None, False, -0.0]},
     'AAA': {'value': 1e-9}}])
 def test_workspace_stream_writer_preserves_exact_native_bytes(tmp_path, cards):
-    from canonical_current_product_projections import _write_workspace_json
+    from stocklookup_core.decision.canonical_current_product_projections import _write_workspace_json
     payload = {'z': 1, 'cards': cards, 'a': 'end'}
     path = tmp_path/'workspace.json'
     _write_workspace_json(path, payload)
@@ -386,7 +386,7 @@ def test_workspace_stream_writer_preserves_exact_native_bytes(tmp_path, cards):
 
 
 def test_workspace_stream_writer_validation_failure_preserves_previous_output(tmp_path, monkeypatch):
-    from canonical_current_product_projections import _write_workspace_json
+    from stocklookup_core.decision.canonical_current_product_projections import _write_workspace_json
     from stocklookup_core.evidence import record_artifact_loading as loader
     path = tmp_path/'workspace.json'
     path.write_bytes(b'previous')
@@ -400,7 +400,7 @@ def test_workspace_stream_writer_validation_failure_preserves_previous_output(tm
 
 
 def test_evaluated_copy_streams_native_bytes_and_validates_every_discarded_record(tmp_path, monkeypatch):
-    from canonical_current_product_projections import _write_workspace_json
+    from stocklookup_core.decision.canonical_current_product_projections import _write_workspace_json
     from stocklookup_core.evidence import record_artifact_loading as loader
     payload = {'records': {'Z': {'text': 'Việt Nam'}, 'A': {'number': -0.0}},
                'valuation_balance_sheet_divergence_context': {'records': {'A': {'value': None}}},

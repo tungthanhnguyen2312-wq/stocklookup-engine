@@ -65,7 +65,7 @@ def test_reported_component_survives_consumers_with_unknown_recurrence_and_no_no
     assert evidence['normalized_value']==184751000000
     assert evidence['valuation_use']=='NOT_PERMITTED_EARNINGS_COMPONENT_CONTEXT'
     assert _financial_input(value['records']['VRE'],value)['earnings_quality_context']==quality
-    from ai_research_session_delivery import _compact_context
+    from stocklookup_core.decision.ai_research_session_delivery import _compact_context
     assert _compact_context('VRE',{'product':{}},{'fundamental':value})['fundamental_context']['earnings_quality_context']==quality
     assert value['records']['PNJ']['earnings_quality_context']['status']=='UNKNOWN'
     from stocklookup_core.financial.financial_evidence_currency_refresh import load_public_official_citations
@@ -112,7 +112,7 @@ def test_usd_income_survives_consumers_without_fx_or_annual_input_promotion():
     assert value['records']['PVD']['authority_tier'] == before['records']['PVD']['authority_tier']
     from stocklookup_core.financial.financial_evidence_currency_refresh import load_public_official_citations
     assert not any(key[0]=='PVD' for key in load_public_official_citations(ROOT))
-    from ai_research_session_delivery import _compact_context
+    from stocklookup_core.decision.ai_research_session_delivery import _compact_context
     compact = _compact_context('PVD',{'product':{}},{'fundamental':value})
     assert compact['fundamental_context']['official_field_context'] == fields
 
@@ -299,7 +299,7 @@ def test_session_projection_is_registered_and_completed_locks_reject_replacement
 
 
 def test_delivery_preserves_field_context_beyond_the_generic_compactor():
-    from ai_research_session_delivery import _compact_context
+    from stocklookup_core.decision.ai_research_session_delivery import _compact_context
     value = project()
     context = _compact_context("PNJ", {"product": {}}, {
         "fundamental": value, "corporate_intelligence": {"session": SESSION,
@@ -311,7 +311,7 @@ def test_delivery_preserves_field_context_beyond_the_generic_compactor():
 
 
 def test_delivery_localizes_a_differently_bound_event_context():
-    from ai_research_session_delivery import _compact_context
+    from stocklookup_core.decision.ai_research_session_delivery import _compact_context
     context = _compact_context("PNJ", {"product": {}, "manifest": {"market_session": SESSION}}, {
         "event_context": {"artifact_identity": "official:selected"},
         "corporate_intelligence": {"session": SESSION,

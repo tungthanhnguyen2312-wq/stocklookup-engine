@@ -4,7 +4,7 @@ from copy import deepcopy
 
 import pytest
 
-from ai_research_session_delivery import AI_CONTRACT, FULL_UNIVERSE_COMPANION_ROLE, PRIMARY_HUMAN_REVIEW_FILENAME, build_delivery
+from stocklookup_core.decision.ai_research_session_delivery import AI_CONTRACT, FULL_UNIVERSE_COMPANION_ROLE, PRIMARY_HUMAN_REVIEW_FILENAME, build_delivery
 from stocklookup_core.decision.current_daily_decision_research_product import OWNER_FOCUS_TICKERS, WATCHLIST, ABSENT_OWNER_FOCUS_STATUS
 from stocklookup_core.research.owner_research_focus import broader_watchlist, owner_focus_tickers
 
@@ -81,7 +81,7 @@ def test_public_cockpit_preserves_daily_input_identity_parity():
 
 
 def test_lazy_delivery_keeps_all_five_eager_output_bytes_and_source_ownership(monkeypatch):
-    import ai_research_session_delivery as delivery
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
     integrated = _integrated_delivery_fixture()
     brief = _daily_brief_fixture(integrated)
     inputs = {"descriptive": {"records": {"AAA": {}}}, "tactical": {"records": {"AAA": {}}},
@@ -100,7 +100,7 @@ def test_lazy_delivery_keeps_all_five_eager_output_bytes_and_source_ownership(mo
 
 @pytest.mark.parametrize('integrated', [False, True])
 def test_spooled_companion_preserves_all_five_native_payloads(tmp_path, monkeypatch, integrated):
-    import ai_research_session_delivery as delivery
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
     operation = _operation()
     inputs = {'descriptive': {'records': {'ZZZ': {}, 'AAA': {}, 'BBB': {}}},
               'tactical': {'records': {}}, 'fundamental': {'records': {}}, 'valuation': {'records': {}}}
@@ -130,7 +130,7 @@ def test_spooled_companion_refuses_short_writes():
 
 
 def test_valuation_handoff_preserves_research_proxy_versus_authoritative_unavailable():
-    from ai_research_session_delivery import _valuation_handoff
+    from stocklookup_core.decision.ai_research_session_delivery import _valuation_handoff
     row = {
         "price_input": {"status": "PRICE_READY", "session": "2026-08-26"},
         "share_basis_input": {"status": "PROVIDER_REPORTED_LAGGED"},
@@ -374,7 +374,7 @@ def _accounting_delivery_inputs(session):
 
 @pytest.mark.parametrize("session", ["2026-10-12", "2026-10-13"])
 def test_possible_sealed_deliveries_keep_all_shipped_bytes(session, monkeypatch, legacy_accounting_delivery_projection):
-    import ai_research_session_delivery as delivery
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
 
     monkeypatch.setattr(delivery, "owner_focus_tickers", lambda: ("AAA",))
     operation, integrated, _brief, inputs = _accounting_delivery_inputs(session)
@@ -392,7 +392,7 @@ def test_possible_sealed_deliveries_keep_all_shipped_bytes(session, monkeypatch,
 
 @pytest.mark.parametrize("source_session", [None, "", "not-a-date", "2026-02-30", "20261014", "2026-10-14T00:00:00Z"])
 def test_absent_invalid_or_noncanonical_source_session_keeps_legacy_projection(source_session, legacy_accounting_delivery_projection):
-    from ai_research_session_delivery import project_integrated_decision_for_ai_delivery
+    from stocklookup_core.decision.ai_research_session_delivery import project_integrated_decision_for_ai_delivery
 
     _operation, integrated, _brief, _inputs = _accounting_delivery_inputs("2026-10-14")
     record = integrated["records"]["AAA"]
@@ -403,7 +403,7 @@ def test_absent_invalid_or_noncanonical_source_session_keeps_legacy_projection(s
 
 @pytest.mark.parametrize("session", ["2026-10-13", "2026-10-14", "2026-10-15"])
 def test_actual_delivery_verifier_and_cockpit_preserve_prospective_accounting_labels(session, monkeypatch, tmp_path):
-    import ai_research_session_delivery as delivery
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
     from pathlib import Path
     # This imports verifier functions, not the production launcher. An operator's
     # active-writer binding on the test host must not authorize/refuse a fixture.
@@ -768,7 +768,7 @@ def test_integrated_projection_never_recomputes_or_fabricates_decision_fields():
         # Unknown stays unknown: an absent source field is delivered as null, never inferred.
         assert row["position_context"] is None
         assert row["evidence_currency_lineage"] is None
-    source = open(__import__("ai_research_session_delivery").__file__, encoding="utf-8").read()
+    source = open(__import__("importlib").import_module("stocklookup_core.decision.ai_research_session_delivery").__file__, encoding="utf-8").read()
     assert "research_stance" not in source
 
 
@@ -804,7 +804,7 @@ def test_delivery_and_cockpit_never_pair_a_peer_verdict_with_a_peer_valuation_ga
 
 
 def test_cockpit_carries_brief_market_context_verbatim_only_when_the_brief_has_it():
-    import ai_research_session_delivery as delivery
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
     integrated = _integrated_delivery_fixture()
     inputs = {"descriptive": {"records": {"AAA": {}}}, "tactical": {"records": {"AAA": {}}},
               "fundamental": {"records": {}}, "valuation": {"records": {}},
@@ -830,7 +830,7 @@ def test_cockpit_carries_brief_market_context_verbatim_only_when_the_brief_has_i
 
 
 def test_discovery_projection_flags_ssi_structural_veto_without_mutating_membership():
-    from ai_research_session_delivery import _discovery_cohorts_with_veto, _analysis_scope
+    from stocklookup_core.decision.ai_research_session_delivery import _discovery_cohorts_with_veto, _analysis_scope
     cohorts = {"EARLY_REVERSAL": {"count": 1, "tickers": ["SSI"]}}
     integrated = {"records": {"SSI": {"tactical_phase": "BREAKDOWN", "decision_identity": "decision:ssi",
                                       "counter_thesis": ["BEARISH_BOS_TRIGGER_FIRED"]}}}
@@ -845,7 +845,7 @@ def test_discovery_projection_flags_ssi_structural_veto_without_mutating_members
 
 
 def test_composite_balance_sheet_direction_carries_lag_beside_state():
-    from ai_research_session_delivery import financial_research_composite
+    from stocklookup_core.decision.ai_research_session_delivery import financial_research_composite
     record = {"financial_composite_context": {"financial_composite_state": "FUNDAMENTALS_IMPROVING",
         "evidence_basis": {"scope": "BALANCE_SHEET_ONLY", "observations": [{"completed_quarter_lag": 3}],
                            "missing_income_components": ["QUALIFIED_COMPARABLE_REVENUE_AND_EARNINGS"]}}}
@@ -857,7 +857,7 @@ def test_composite_balance_sheet_direction_carries_lag_beside_state():
 
 
 def test_delivery_preserves_pe_window_and_inconsistency():
-    from ai_research_session_delivery import _valuation_methods_for_delivery
+    from stocklookup_core.decision.ai_research_session_delivery import _valuation_methods_for_delivery
     record = {"valuation_methods": {"P/E_TTM": {"method_id": "P/E_TTM", "value": 6.827,
         "period_end": "2026-06-30", "earnings_window": {"end": "2026-06-30"},
         "valuation_consistency": {"status": "INCONSISTENT", "coherent_pair": False},

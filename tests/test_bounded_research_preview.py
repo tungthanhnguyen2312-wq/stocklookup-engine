@@ -10,8 +10,8 @@ import tracemalloc
 
 import pytest
 
-import daily_research_session_operations as ops
-import personal_investment_decision_action_center as ac
+import stocklookup_core.decision.daily_research_session_operations as ops
+import stocklookup_core.decision.personal_investment_decision_action_center as ac
 from stocklookup_core.decision import bounded_research_preview as b
 from stocklookup_core.decision import integrated_investment_decision_product as iid
 from stocklookup_core.evidence import artifact_stream as stream

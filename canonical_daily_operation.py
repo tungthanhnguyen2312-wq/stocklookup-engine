@@ -102,7 +102,7 @@ from stocklookup_core.evidence.completed_market_session_gate import (
     retained_exact_session_resume_eligible,
 )
 from daily_producer_pipeline import DailyProducerError, load_verified_sealed_producer, run_daily_producer
-from daily_research_session_operations import load_registry
+from stocklookup_core.decision.daily_research_session_operations import load_registry
 from governed_previous_operation import AVAILABLE as PREVIOUS_OPERATION_AVAILABLE
 from governed_previous_operation import resolve_governed_previous_operation
 from stocklookup_core.evidence.field_temporal_contract import stable_id
@@ -806,10 +806,10 @@ def _build_preseal_daily_integrated_brief(
     operation nor a post-hoc repair; only the subsequently Brief-bound operation
     is materialized.  All Analytical inputs are caller-owned/session-addressed.
     """
-    from ai_research_session_delivery import build_delivery
+    from stocklookup_core.decision.ai_research_session_delivery import build_delivery
     from stocklookup_core.decision.daily_integrated_decision_brief import build_from_session
     from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
-    from next_session_decision_brief import _bind_resident_file, build_from_current_delivery_payload
+    from stocklookup_core.decision.next_session_decision_brief import _bind_resident_file, build_from_current_delivery_payload
 
     binding = operation.get("integrated_delivery")
     if not isinstance(binding, Mapping):

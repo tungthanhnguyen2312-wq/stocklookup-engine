@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 from _flow_velocity import velocity as _velocity
-import canonical_current_product_projections as ccpp
+import stocklookup_core.decision.canonical_current_product_projections as ccpp
 from test_investment_decision_workspace_projection import (
     _artifact, valuation_record, watchlist as _watchlist_record,
 )
@@ -728,7 +728,7 @@ def _replay_root() -> Path:
 )
 def test_retained_2026_09_11_replay_materializes_genuinely_current_products(tmp_path, monkeypatch):
     root = _replay_root()
-    from daily_research_session_operations import load_registry, resolve_inputs
+    from stocklookup_core.decision.daily_research_session_operations import load_registry, resolve_inputs
 
     registry = load_registry(root)
     registry_inputs, _entries = resolve_inputs(root, REPLAY_SESSION, registry)

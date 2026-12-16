@@ -4,7 +4,7 @@ from pathlib import Path
 from stocklookup_core.financial import canonical_financial_facts as facts
 import stocklookup_core.financial.financial_fact_coverage_recovery as ffcr
 import stocklookup_core.financial.market_wide_current_fundamental_research as mwcfr
-import provider_financial_semantic_basis as pfsb
+import stocklookup_core.financial.provider_financial_semantic_basis as pfsb
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -385,6 +385,6 @@ def test_module_makes_no_live_network_call():
 
 
 def test_no_ticker_specific_branch_in_semantic_basis_module():
-    source = Path(ROOT / "provider_financial_semantic_basis.py").read_text(encoding="utf-8")
+    source = Path(ROOT / "stocklookup_core/financial/provider_financial_semantic_basis.py").read_text(encoding="utf-8")
     for pattern in ('ticker == "', "ticker == '", 'if ticker in {"', "if ticker in ('"):
         assert pattern not in source, f"found ticker-specific branch pattern: {pattern}"

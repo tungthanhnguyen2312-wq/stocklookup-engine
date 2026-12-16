@@ -679,8 +679,8 @@ def _load_real_technical_axes(root: Path, session: str):
     reason="real 2026-09-15 operations-review evidence not present in this checkout",
 )
 def test_real_20260915_packet_matches_released_counts_and_validation_tickers():
-    import canonical_current_product_projections as ccpp
-    import daily_research_session_operations as dso
+    import stocklookup_core.decision.canonical_current_product_projections as ccpp
+    import stocklookup_core.decision.daily_research_session_operations as dso
     import governed_previous_operation as gpo
 
     root = REPO_ROOT

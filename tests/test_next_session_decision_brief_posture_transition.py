@@ -6,7 +6,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import next_session_decision_brief as nsdb
+import stocklookup_core.decision.next_session_decision_brief as nsdb
 
 
 def _rec(posture: str, phase: str = "TREND_CONTINUATION") -> dict:

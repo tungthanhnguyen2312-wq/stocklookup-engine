@@ -15,8 +15,8 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from stocklookup_core.decision.daily_session_shadow_recommendation import DailySessionShadowRecommendationError, resolve_or_build as resolve_or_build_daily_session_shadow_recommendation
-from daily_research_session_operations import load_registry, resolve_inputs, run_session_operation, validate_coherence
-from canonical_current_product_projections import materialize_and_write_current_product_projections
+from stocklookup_core.decision.daily_research_session_operations import load_registry, resolve_inputs, run_session_operation, validate_coherence
+from stocklookup_core.decision.canonical_current_product_projections import materialize_and_write_current_product_projections
 from stocklookup_core.evidence.field_temporal_contract import stable_id
 from stocklookup_core.acquisition.owner_daily_progress import observe_canonical_failure, safe_callback
 from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
@@ -533,7 +533,7 @@ def run_daily_producer(
     del inputs
     report("Giải quyết đầu vào và báo cáo shadow", "END")
     report("Tạo sản phẩm phiên và gói bàn giao", "BEGIN")
-    from ai_research_session_delivery import delivery_reuse_scope
+    from stocklookup_core.decision.ai_research_session_delivery import delivery_reuse_scope
     try:
         with delivery_reuse_scope():
             operation, operation_dir = run_session_operation(

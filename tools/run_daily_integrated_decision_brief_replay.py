@@ -50,7 +50,7 @@ import stocklookup_core.decision.integrated_investment_decision_product as iidp
 import stocklookup_core.tactical.market_structure_breakout_product_projection as msb_proj
 import stocklookup_core.financial.market_wide_financial_analysis_v2_scaleout as fa_scaleout
 import stocklookup_core.tactical.market_wide_relative_volume_research as rvol_research
-import next_session_decision_brief as nsdb
+import stocklookup_core.decision.next_session_decision_brief as nsdb
 from stocklookup_core.research import owner_research_focus
 import stocklookup_core.tactical.technical_structure_context as tsc
 

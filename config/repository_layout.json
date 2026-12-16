@@ -5,11 +5,9 @@
   "baseline_root_python": 595,
   "grandfathered_root_python": [
     "ai_analyzer.py",
-    "ai_research_session_delivery.py",
     "bctc_processor.py",
     "bounded_orchestration_pilot.py",
     "candle_scan.py",
-    "canonical_current_product_projections.py",
     "canonical_daily_operation.py",
     "canonical_post_close_pipeline.py",
     "canonical_trusted_subset_release.py",
@@ -21,8 +19,6 @@
     "daily_execution_environment.py",
     "daily_official_liquidity_rollforward.py",
     "daily_producer_pipeline.py",
-    "daily_recovery_eligibility_projection.py",
-    "daily_research_session_operations.py",
     "execution_capacity_research.py",
     "export_ai_bundle.py",
     "financial_mapping.py",
@@ -34,9 +30,7 @@
     "metadata_registry_export.py",
     "news_sync.py",
     "news_ticker_mapping.py",
-    "next_session_decision_brief.py",
     "official_source_registry.py",
-    "personal_investment_decision_action_center.py",
     "personal_portfolio_quant_risk_decomposition.py",
     "portfolio_aware_decision.py",
     "portfolio_aware_opportunity_shortlist.py",
@@ -48,7 +42,6 @@
     "provider_build_manifest.py",
     "provider_egress_gateway.py",
     "provider_execution_guard.py",
-    "provider_financial_semantic_basis.py",
     "provider_os_enforcement.py",
     "provider_runtime_state.py",
     "provider_worker_containment.py",
@@ -56,9 +49,7 @@
     "roadmap_execution_state.py",
     "stock_analyzer.py",
     "stocklookup.py",
-    "vn_indicators.py",
-    "volume_and_flow_retained.py",
-    "volume_and_flow_retained_v2.py"
+    "vn_indicators.py"
   ],
   "relocations": {
     "acquisition_landing_atomic_io.py": "stocklookup_core/acquisition/acquisition_landing_atomic_io.py",
@@ -577,7 +568,16 @@
     "current_evidence_bound_scenario.py": "stocklookup_core/decision/current_evidence_bound_scenario.py",
     "current_market_sector_leadership_context.py": "stocklookup_core/decision/current_market_sector_leadership_context.py",
     "full_universe_entry_candidate_triage.py": "stocklookup_core/decision/full_universe_entry_candidate_triage.py",
-    "corporate_currency_rollforward.py": "stocklookup_core/decision/corporate_currency_rollforward.py"
+    "corporate_currency_rollforward.py": "stocklookup_core/decision/corporate_currency_rollforward.py",
+    "provider_financial_semantic_basis.py": "stocklookup_core/financial/provider_financial_semantic_basis.py",
+    "daily_recovery_eligibility_projection.py": "stocklookup_core/tactical/daily_recovery_eligibility_projection.py",
+    "ai_research_session_delivery.py": "stocklookup_core/decision/ai_research_session_delivery.py",
+    "canonical_current_product_projections.py": "stocklookup_core/decision/canonical_current_product_projections.py",
+    "daily_research_session_operations.py": "stocklookup_core/decision/daily_research_session_operations.py",
+    "next_session_decision_brief.py": "stocklookup_core/decision/next_session_decision_brief.py",
+    "personal_investment_decision_action_center.py": "stocklookup_core/decision/personal_investment_decision_action_center.py",
+    "volume_and_flow_retained.py": "stocklookup_core/decision/volume_and_flow_retained.py",
+    "volume_and_flow_retained_v2.py": "stocklookup_core/decision/volume_and_flow_retained_v2.py"
   },
   "compatibility_entrypoints": {},
   "root_consolidation_v4": {
@@ -1150,6 +1150,33 @@
       "p3f13_official_financial_evidence_scaleout.py": "aff9f986c545c18e375e8b1d2afa36d59fbf468929dd9e7d4042ca401cb5fda2",
       "same_session_technical_coverage_disposition.py": "5f0f56e745dd74e4790949489000e658907f28dec95897dbd1fe5f7ed321d0a9",
       "technical_structure_context.py": "968aa096a360414209e01388e60ba0b1f6d0aadbc96001599a9513e2af964cc2"
+    }
+  },
+  "root_consolidation_macro_b5": {
+    "base_commit": "0f3522aaabb28162e0f8ff940060a0c679003040",
+    "mechanism": "Implementation closures relocated into existing domain packages with tools/migrate_root_imports.py (AST import spans only; strings, identity labels and JSON unchanged). Historically executed sources resolve these names through tests/_historical_names.py; historical source-transition links read relocated paths' last pinned bytes from the standard capacity successor ledger; the E4 code-digest chain peels standard successors after the lean-daily head.",
+    "relocations": {
+      "ai_research_session_delivery.py": "stocklookup_core/decision/ai_research_session_delivery.py",
+      "canonical_current_product_projections.py": "stocklookup_core/decision/canonical_current_product_projections.py",
+      "daily_recovery_eligibility_projection.py": "stocklookup_core/tactical/daily_recovery_eligibility_projection.py",
+      "daily_research_session_operations.py": "stocklookup_core/decision/daily_research_session_operations.py",
+      "next_session_decision_brief.py": "stocklookup_core/decision/next_session_decision_brief.py",
+      "personal_investment_decision_action_center.py": "stocklookup_core/decision/personal_investment_decision_action_center.py",
+      "provider_financial_semantic_basis.py": "stocklookup_core/financial/provider_financial_semantic_basis.py",
+      "volume_and_flow_retained.py": "stocklookup_core/decision/volume_and_flow_retained.py",
+      "volume_and_flow_retained_v2.py": "stocklookup_core/decision/volume_and_flow_retained_v2.py"
+    },
+    "retired_historical_interfaces": {},
+    "source_sha256_lf": {
+      "ai_research_session_delivery.py": "43e3e8d956fdcdf347c294a36bb4db03865096bc41bd127adba16beb1560e343",
+      "canonical_current_product_projections.py": "3ada3192689decd83eaf81d049c57ba263a3dbdcda8c4a2745966c62f90ba70f",
+      "daily_recovery_eligibility_projection.py": "a0a6d77aecaaab44734615a81801e731a4fd96cdda59711c6c99e251a12a7847",
+      "daily_research_session_operations.py": "81ac4ba9b3bed6b28469566102ee511a59bcb68e0aa73d6a37cf2ab503e751a6",
+      "next_session_decision_brief.py": "69349fff6a4791749ce17d69b587a126bcf0e346772496157631ced3e7f2a8e1",
+      "personal_investment_decision_action_center.py": "d7e3010b5c7a461fbca1afaed4f6a310a0a89ae22e8d5126339fb1db4ed3c21c",
+      "provider_financial_semantic_basis.py": "2bc46ce28be2eaab703fc4fb2426e6ba6775cf0272cccea93a7aacfe1f7c6430",
+      "volume_and_flow_retained.py": "c97bde53419b212758b9524798a3eec0bb51bdb9d7571287882a036bd739d7a9",
+      "volume_and_flow_retained_v2.py": "86a996a9d55382bb4a27ae14579386e0c2c65653e2f3d9e2eb105627e59fbc7d"
     }
   }
 }

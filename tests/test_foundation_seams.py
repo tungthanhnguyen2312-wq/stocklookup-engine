@@ -87,7 +87,7 @@ assert 'canonical_daily_operation' not in __import__('sys').modules
 
 
 def test_registry_default_override_errors_and_legacy_callable(tmp_path, monkeypatch):
-    from daily_research_session_operations import load_registry
+    from stocklookup_core.decision.daily_research_session_operations import load_registry
     assert load_registry is registry.load_registry
     root = tmp_path / "root"
     (root / "config").mkdir(parents=True)
@@ -117,7 +117,7 @@ import sys
 from stocklookup_core.evidence import session_registry, temporal_freshness
 assert not any(name.startswith(('stocklookup_core.decision.', 'stocklookup_core.financial.',
                                 'stocklookup_core.valuation.')) for name in sys.modules)
-assert 'daily_research_session_operations' not in sys.modules
+assert 'stocklookup_core.decision.daily_research_session_operations' not in sys.modules
 assert 'stocklookup_core.evidence.prospective_decision_retention' not in sys.modules
 '''
     subprocess.run([sys.executable, "-c", script], cwd=ROOT, check=True, capture_output=True, text=True)
@@ -192,6 +192,11 @@ def test_frozen_source_and_relocation_contracts_remain_exact():
     pairs = {Path(path).name: path for path in step["added_source_paths"]}
     assert pairs == b4["relocations"] and pairs.keys() == set(step["removed_source_sha256_lf"])
     groups.append(pairs)
+    b5 = layout["root_consolidation_macro_b5"]
+    step = receipt["macro_b5_session_corrective"]
+    pairs = {Path(path).name: path for path in step["added_source_paths"]}
+    assert pairs == b5["relocations"] and pairs.keys() == set(step["removed_source_sha256_lf"])
+    groups.append(pairs)
     assert sum(map(len, groups)) == len(set().union(*groups))  # pairwise disjoint accepted maps
     assert layout["relocations"] == {k: v for group in groups for k, v in group.items()}
 
@@ -223,6 +228,8 @@ B3_WAVE = json.loads((ROOT / "config/repository_layout.json").read_bytes())["roo
     (B3_WAVE, "macro_b3_feedback_corrective"),
     (json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b4"],
      "macro_b4_domain_corrective"),
+    (json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b5"],
+     "macro_b5_session_corrective"),
 ])
 def test_originals_match_the_successor_and_scoped_imports_share_one_owner(wave, successor):
     ledger = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())

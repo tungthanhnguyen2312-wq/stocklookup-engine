@@ -472,6 +472,7 @@ STANDARD_SUCCESSORS = (
     "macro_b2_foundation_corrective",
     "macro_b3_feedback_corrective",
     "macro_b4_domain_corrective",
+    "macro_b5_session_corrective",
 )
 
 

@@ -199,7 +199,7 @@ from stocklookup_core.decision.current_daily_decision_research_product import (
 from stocklookup_core.decision.daily_opportunity_decision_queue import (
     content_identity as daily_opportunity_decision_queue_content_identity,
 )
-from daily_research_session_operations import (
+from stocklookup_core.decision.daily_research_session_operations import (
     _identity as daily_research_session_operation_identity,
     assert_manifest_and_queue_match_registered_session,
 )

@@ -9,7 +9,7 @@ from unittest.mock import patch
 import pytest
 import stocklookup_core.decision.daily_session_level2_package as level2
 import stocklookup_core.financial.market_wide_current_fundamental_research as fundamental
-import ai_research_session_delivery as delivery
+import stocklookup_core.decision.ai_research_session_delivery as delivery
 from stocklookup_core.financial import official_income_prior_period_pairing as pairing
 from tests.test_official_income_prior_period_pairing import current, governed, prior, record, CUTOFF
 from tests.test_current_official_evidence_projection import baseline
