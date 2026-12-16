@@ -33,17 +33,20 @@ Việc cập nhật nguồn vẫn cần kết nối mạng và quyền truy cậ
 
 Mục tiêu là nghiên cứu một cổ phiếu trong bối cảnh đầy đủ, thay vì kết luận tốt/xấu hay rẻ/đắt chỉ từ một chỉ số hoặc một tín hiệu. Các phương pháp chỉ được sử dụng trong phạm vi dữ liệu phù hợp; không phải mọi chỉ tiêu đều có đủ đầu vào cho mọi mã.
 
-## Lợi nhuận tăng, tiền có về?
+## Ví dụ: một chỉ số đi qua engine như thế nào
 
-Một doanh nghiệp báo lãi 100 tỷ đồng, tăng 25% so với năm trước. Nhưng dòng tiền kinh doanh giảm từ 72 xuống 60 tỷ đồng. Tỷ lệ dòng tiền kinh doanh trên lợi nhuận giảm từ 0,90 xuống 0,60.
+Lấy một chỉ số quen thuộc, tỷ lệ dòng tiền kinh doanh trên lợi nhuận sau thuế. Engine xử lý nó qua bốn bước:
+
+1. **Lưu bằng chứng.** Báo cáo tài chính gốc được giữ nguyên, kèm nguồn, kỳ báo cáo, đơn vị và thời điểm công bố.
+2. **Chuẩn hóa.** Hai đầu vào phải cùng kỳ, cùng phạm vi báo cáo (hợp nhất hay riêng lẻ) và cùng đơn vị. Engine không tự suy đơn vị hay quy mô.
+3. **Tính toán tất định.** Python tính theo quy tắc cố định, nên chạy lại trên cùng dữ liệu luôn cho cùng kết quả.
+4. **Gắn nhãn mức độ dùng được.** Thiếu đầu vào thì kết quả là `UNKNOWN`, không phải 0. Chỉ tiêu không phù hợp với loại hình doanh nghiệp, chẳng hạn ngân hàng, được đánh dấu là không áp dụng.
 
 ![Ví dụ giả lập: lợi nhuận tăng từ 80 lên 100 tỷ đồng, dòng tiền kinh doanh giảm từ 72 xuống 60 tỷ đồng.](docs/assets/research-note.svg)
 
-*Số liệu giả lập minh họa phương pháp nghiên cứu.*
+*Số liệu giả lập, chỉ minh họa đầu ra của engine.*
 
-Sự khác biệt này không tự động chứng minh doanh nghiệp yếu đi. Nó đặt ra những câu hỏi cần kiểm tra: khoản phải thu và hàng tồn kho có tăng không, lợi nhuận có yếu tố bất thường không, dòng tiền giảm là tạm thời hay kéo dài? Trước khi đưa kết quả vào định giá, cần hiểu chất lượng lợi nhuận và bối cảnh kinh doanh.
-
-Đó là cách Stock Lookup kết nối những con số thành một quá trình nghiên cứu, thay vì chỉ hiển thị chúng trên bảng lọc.
+Trong ví dụ, lợi nhuận tăng từ 80 lên 100 nhưng dòng tiền kinh doanh giảm từ 72 xuống 60, nên tỷ lệ giảm từ 0,90 xuống 0,60. Engine không kết luận doanh nghiệp tốt hay xấu. Nó ghi lại phép tính có thể truy nguồn và chỉ ra những dữ liệu cần kiểm tra tiếp, như khoản phải thu và hàng tồn kho. Việc đánh giá thuộc về người nghiên cứu.
 
 ## Nguyên tắc thiết kế
 
