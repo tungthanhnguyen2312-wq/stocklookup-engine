@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 667,
+    "revision": 668,
     "history": [
       {
         "operation": "INIT",
@@ -20946,6 +20946,17 @@
         "agent": "Codex",
         "observed_head": "8b7ef4a26f79f5e7b1e705098686071d9673bf2a",
         "revision": 667
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B3_20261216",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "0aed612ab6c275575b6cca9f7ba5d7602badc7d6",
+        "owner_note": "Macro B3 17 moves, 11 interface retirements, root 93 to 65. CI tiers run locally with corrective reruns and three prior fixture failures. Frozen replay, architecture, capacity and runtime checks pass. Hosted CI required.",
+        "agent": "Codex",
+        "observed_head": "116944c7d9e205c8ab816978466240b44de7e6ae",
+        "revision": 668
       }
     ],
     "lanes": [
@@ -41835,8 +41846,8 @@
           "tools/run_owner_daily.py",
           "tools/run_thesis_evidence_stage2_acceptance.py"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "0aed612ab6c275575b6cca9f7ba5d7602badc7d6",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -42817,6 +42828,14 @@
             "coordinator_head": "8b7ef4a26f79f5e7b1e705098686071d9673bf2a",
             "lane_head": "18a95b5047af5170386eca396dd5116849b884a3",
             "owner_note": "Explicit shared lease for the exact evidence_registry predecessor archive plus E4 and T+ historical regression fixtures."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B3_20261216",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "0aed612ab6c275575b6cca9f7ba5d7602badc7d6",
+            "owner_note": "Macro B3 17 moves, 11 interface retirements, root 93 to 65. CI tiers run locally with corrective reruns and three prior fixture failures. Frozen replay, architecture, capacity and runtime checks pass. Hosted CI required."
           }
         ]
       }
