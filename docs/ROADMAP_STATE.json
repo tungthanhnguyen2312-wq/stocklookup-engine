@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 657,
+    "revision": 658,
     "history": [
       {
         "operation": "INIT",
@@ -19021,6 +19021,17 @@
         "agent": "Claude",
         "observed_head": "02f069fcdae02cf62a1e13b5cef8e1092f94b60d",
         "revision": 657
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B_20261215",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "0d1386ba47b2e43098eebcf7a5b49d8fefb4e724",
+        "owner_note": "PR #361 merged 14254b4c; post-merge CI 49677722336 6/6; Production ff-only 302b7ac1->14254b4c verified (registry preserved, source_matches True, import smoke 15/15)",
+        "agent": "Claude",
+        "observed_head": "886aecd491fbed65be9a39cd065c47c34ad4e364",
+        "revision": 658
       }
     ],
     "lanes": [
@@ -36312,7 +36323,7 @@
           "tools/replay/pilots/evidence_registry.py",
           "tools/run_provider_os_containment_qualification.py"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "0d1386ba47b2e43098eebcf7a5b49d8fefb4e724",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -38052,8 +38063,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "0d1386ba47b2e43098eebcf7a5b49d8fefb4e724",
             "owner_note": "CI corrective REVIEW_READY at 0d1386ba: V9 parity + zero-Vnstock audit fixed; successor regenerated; ratchet PASS; source_matches True; 220 targeted tests pass"
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B_20261215",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "0d1386ba47b2e43098eebcf7a5b49d8fefb4e724",
+            "owner_note": "PR #361 merged 14254b4c; post-merge CI 49677722336 6/6; Production ff-only 302b7ac1->14254b4c verified (registry preserved, source_matches True, import smoke 15/15)"
           }
-        ]
+        ],
+        "release_sha": "14254b4c318b8ceb36640056f3872e1490a675f5"
       }
     ],
     "integration_agent": "Claude",
