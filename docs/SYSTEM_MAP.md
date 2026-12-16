@@ -194,7 +194,7 @@ and [acceptance](internal/R6_PROSPECTIVE_LEARNING_ACCEPTANCE.json).
 
 ### 5. Canonical / Current Research
 - **Responsibility:** Deterministic multi-axis research computation across descriptive metrics, breadth, sector leadership, corporate intelligence, screening opportunities, and daily producer operations.
-- **Primary Entry Module:** [`daily_producer_pipeline.py`](../daily_producer_pipeline.py) / [`daily_research_session_operations.py`](../daily_research_session_operations.py)
+- **Primary Entry Module:** [`daily_producer_pipeline.py`](../daily_producer_pipeline.py) / [`daily_research_session_operations.py`](../stocklookup_core/decision/daily_research_session_operations.py)
 - **Key Output Contract:** `daily_research_session_operation/v1` (`daily_research_session_operations_artifact.json`, `ai_research_session_bundle.json`).
 - **Decision-fitness diagnostic:** `current_research_decision_input.py` now exposes `current_research_coverage_decision_fitness/v1`, a read-only market-wide coverage/gap projection over the existing Integrated Decision input contract. CLI: `tools/build_current_research_decision_fitness.py`. It does not recompute analytical axes or alter posture/authority.
 
@@ -222,17 +222,17 @@ and [acceptance](internal/R6_PROSPECTIVE_LEARNING_ACCEPTANCE.json).
 
 ### 10. Screener Master Projection
 - **Responsibility:** Presentation read-model joining the canonical screening snapshot with Decision Workspace cards, Financial V2 compact states, VCI sector labels, and tactical/liquidity fields.
-- **Primary Entry Module:** [`screener_master_projection.py`](../screener_master_projection.py)
+- **Primary Entry Module:** [`screener_master_projection.py`](../stocklookup_core/decision/screener_master_projection.py)
 - **Key Output Contract:** `screener_master_projection/v1` (`screener_master_projection_artifact.json`, `screener_master_projection.json`).
 
 ### 11. AI Handoff
 - **Responsibility:** Deterministic packaging and idempotent git publication of daily research session bundle and next-session decision brief to the private AI handoff repository.
-- **Primary Entry Module:** [`ai_handoff_publication.py`](../stocklookup_core/research/ai_handoff_publication.py) / [`next_session_decision_brief.py`](../next_session_decision_brief.py)
+- **Primary Entry Module:** [`ai_handoff_publication.py`](../stocklookup_core/research/ai_handoff_publication.py) / [`next_session_decision_brief.py`](../stocklookup_core/decision/next_session_decision_brief.py)
 - **Key Output Contract:** Git commit in private handoff repo (`LATEST.json`, `ai_research_session_bundle.json`, `next_session_decision_brief.json`).
 
 ### 12. Dashboard Release
 - **Responsibility:** Atomic validation, staging, and publishing of canonical runtime artifacts and projection models to the web dashboard distribution repository.
-- **Primary Entry Module:** [`dashboard_release_publisher.py`](../dashboard_release_publisher.py) / [`publish_dashboard.py`](../publish_dashboard.py)
+- **Primary Entry Module:** [`dashboard_release_publisher.py`](../stocklookup_core/decision/dashboard_release_publisher.py) / [`publish_dashboard.py`](../publish_dashboard.py)
 - **Key Output Contract:** Published dashboard bundle (`decision_workspace_cards.json`, `screener_master_projection.json`, `bundle_manifest.json`).
 
 

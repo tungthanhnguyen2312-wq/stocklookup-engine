@@ -2,7 +2,7 @@
 
 Contracts: `market_close_participation_snapshot/v1`, `matched_cohort_session_change/v1`.
 Code: [`market_close_intelligence.py`](../stocklookup_core/decision/market_close_intelligence.py)
-(pure functions), attached by [`next_session_decision_brief.py`](../next_session_decision_brief.py)
+(pure functions), attached by [`next_session_decision_brief.py`](../stocklookup_core/decision/next_session_decision_brief.py)
 `market_transition.matched_cohort` and surfaced as
 `daily_integrated_decision_brief` `what_changed_today.market_participation_change`.
 Tests: [`tests/test_market_close_intelligence.py`](../tests/test_market_close_intelligence.py).
