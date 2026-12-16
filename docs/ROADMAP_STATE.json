@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 662,
+    "revision": 663,
     "history": [
       {
         "operation": "INIT",
@@ -19934,6 +19934,17 @@
         "agent": "Codex",
         "observed_head": "ba641f6f8dd8bb55e15e16c8050fae3eb1851b10",
         "revision": 662
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B2_20261216",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "ce2de9b2b0ad3a4ffdd3c938f225a30dad364eef",
+        "owner_note": "B2 local tiers and corrective verification complete. Three focused host-only failures reproduced on base. Review and CI required at the exact checkpoint.",
+        "agent": "Codex",
+        "observed_head": "65dfd89a3f27dc93f25db03db8c81e345fcdea4a",
+        "revision": 663
       }
     ],
     "lanes": [
@@ -39424,8 +39435,8 @@
           "tools/run_thesis_evidence_stage2_acceptance.py",
           "vn_time.py"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "ce2de9b2b0ad3a4ffdd3c938f225a30dad364eef",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -40306,6 +40317,14 @@
             "coordinator_head": "ba641f6f8dd8bb55e15e16c8050fae3eb1851b10",
             "lane_head": "14254b4c318b8ceb36640056f3872e1490a675f5",
             "owner_note": "B2 dependency closure. Lease exact draft bundle paths and affected historical and regression contracts, without launch approval or changes to sealed hashes."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B2_20261216",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "ce2de9b2b0ad3a4ffdd3c938f225a30dad364eef",
+            "owner_note": "B2 local tiers and corrective verification complete. Three focused host-only failures reproduced on base. Review and CI required at the exact checkpoint."
           }
         ]
       }
