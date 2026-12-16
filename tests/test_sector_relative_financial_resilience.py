@@ -10,7 +10,7 @@ from stocklookup_core.financial import financial_analysis_product_projection as 
 from stocklookup_core.valuation import current_research_valuation_context as valuation
 from stocklookup_core.decision import integrated_investment_decision_product as decision
 from ai_research_session_delivery import project_integrated_decision_for_ai_delivery, _decision_card
-import canonical_daily_financial_v2_materialization as material
+import stocklookup_core.research.canonical_daily_financial_v2_materialization as material
 
 
 PERIODS = ["2025-Q3","2025-Q4","2026-Q1"]

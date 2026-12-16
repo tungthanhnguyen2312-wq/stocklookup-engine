@@ -20,7 +20,7 @@ import stocklookup_core.evidence.entity_classification_contract as entity_contra
 import stocklookup_core.decision.integrated_investment_decision_product as iidp
 from stocklookup_core.financial import market_wide_fundamental_feature_store as feature_store
 import stocklookup_core.financial.operational_fundamental_context_integration as bridge
-import same_session_technical_coverage_disposition as disposition_module
+import stocklookup_core.evidence.same_session_technical_coverage_disposition as disposition_module
 from _integrated_decision_fixture import disposition_artifact, disposition_record
 from stocklookup_core.valuation.current_research_valuation_context import evaluate_ticker_valuation, readiness_period_blocker
 from tools import current_research_capability_map as capability
@@ -520,7 +520,7 @@ def test_research_packet_passes_the_decision_input_through_unchanged() -> None:
 def _patch_daily_enrichment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, feature_store_status: str = "MATERIALIZED",
                             liquidity_session: str = SESSION) -> dict:
     import canonical_current_product_projections as ccp
-    import canonical_daily_financial_v2_materialization as fin_material
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as fin_material
     import canonical_post_close_pipeline as cpc
     import stocklookup_core.decision.daily_session_level2_package as level2
     import stocklookup_core.financial.financial_v2_current_input_authority as fin_authority
@@ -528,7 +528,7 @@ def _patch_daily_enrichment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, 
     import stocklookup_core.tactical.market_wide_relative_volume_research as rvol
     import stocklookup_core.tactical.tactical_confirmation_context as confirmation
     import stocklookup_core.tactical.tactical_momentum_context as momentum
-    import technical_structure_context as tsc
+    import stocklookup_core.tactical.technical_structure_context as tsc
 
     tickers = ["BNK", "COR"]
     store = _feature_store({"BNK": _store_record("BNK", "bank"), "COR": _store_record("COR", "corporate")})

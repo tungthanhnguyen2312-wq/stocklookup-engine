@@ -141,7 +141,7 @@ def test_success_retains_actual_completed_clock_separate_from_request(tmp_path,m
 
 
 def test_market_source_failure_is_saved_after_bounded_retry_without_false_success(tmp_path,monkeypatch):
-    import official_corporate_event_incremental_acquisition as acquisition
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as acquisition
     import stocklookup_core.evidence.hnx_enumerable_universe_kllh_event_disclosure_scaleout as hnx
     from test_official_corporate_event_incremental_acquisition import _stocklookup_universe,_make_hnx_fetch,_hose_response
     _stocklookup_universe(tmp_path)

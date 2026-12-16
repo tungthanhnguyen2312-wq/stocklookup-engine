@@ -35,8 +35,8 @@ class PillarARequestScopedCacheTests(unittest.TestCase):
 
         entries = {"VNM": {"financial_canonical": {"status": "available"}}}
         observed_stages: list[tuple[str, str | None]] = []
-        with patch("canonical_fact_store._load_state", return_value=state), \
-             patch("canonical_fact_store.read_facts", side_effect=read_facts), \
+        with patch("stocklookup_core.financial.canonical_fact_store._load_state", return_value=state), \
+             patch("stocklookup_core.financial.canonical_fact_store.read_facts", side_effect=read_facts), \
              patch("stocklookup_core.financial.official_annual_financial_fact_projection.facts_by_ticker", return_value={}) as official_index, \
              patch('stocklookup_core.financial.financial_entity_applicability.load_entity_profiles', return_value={}), \
              patch.object(exporter, "load_evidence_index", return_value={}), \

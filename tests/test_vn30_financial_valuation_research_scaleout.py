@@ -6,7 +6,7 @@ from tests.financial_source_fixture import synthetic_retained_source_io  # noqa:
 
 from stocklookup_core.financial import financial_analysis_engine_v2 as engine
 from stocklookup_core.valuation import current_research_valuation_context as valuation
-import canonical_daily_financial_v2_materialization as material
+import stocklookup_core.research.canonical_daily_financial_v2_materialization as material
 from tools.replay_vn30_financial_valuation_research_scaleout import validate_source_binding
 from tests.test_current_financial_valuation_input_unlock import fact, raw, evaluate
 from tests.test_financial_analysis_engine_v2 import row

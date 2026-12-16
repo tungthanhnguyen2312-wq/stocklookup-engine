@@ -1222,7 +1222,7 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
                 context["integrated_decision_v1"] = copy.deepcopy(record)
                 primary["ticker_research_contexts"][ticker] = context
         if opportunity_comparison_request is not None:
-            from current_evidence_bound_scenario import bind_integrated_scenarios
+            from stocklookup_core.decision.current_evidence_bound_scenario import bind_integrated_scenarios
             from stocklookup_core.research.evidence_aware_candidate_comparison import build_integrated_comparison
             if integrated_decision is None:
                 raise ValueError("SELECTED_COMPARISON_REQUIRES_VERIFIED_INTEGRATED_DECISION")
@@ -1230,7 +1230,7 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
                 build_integrated_comparison(opportunity_comparison_request, integrated_decision=integrated_decision,
                                             bind_scenarios=bind_integrated_scenarios))
         if include_thesis_discovery:
-            from current_evidence_bound_scenario import bind_integrated_scenarios
+            from stocklookup_core.decision.current_evidence_bound_scenario import bind_integrated_scenarios
             from stocklookup_core.research.evidence_aware_candidate_comparison import build_thesis_discovery, verified_thesis_discovery
             if integrated_decision is None:
                 raise ValueError("THESIS_DISCOVERY_REQUIRES_VERIFIED_INTEGRATED_DECISION")

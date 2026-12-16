@@ -17,7 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import canonical_fact_store  # noqa: E402
+from stocklookup_core.financial import canonical_fact_store  # noqa: E402
 from stocklookup_core.evidence import evidence_promotion as promotion  # noqa: E402
 import stocklookup_core.financial.semantic_evidence_bridge as bridge  # noqa: E402
 from stocklookup_core.evidence.provider_official_bridge import exact_links, provider_observation, provider_snapshot  # noqa: E402

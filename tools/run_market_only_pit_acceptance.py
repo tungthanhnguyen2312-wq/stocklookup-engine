@@ -18,7 +18,7 @@ INPUT_IDS = {"dnse_snapshots", "hose_snapshots", "raw_pit_authority", "current_u
 
 
 def listing_continuity_acceptance(*, source_root: Path, acquisition_session: str, expected_attempt_identity: str, output_root: Path) -> dict:
-    from official_corporate_event_incremental_acquisition import verify_successful_acquisition, RAW_STORE_RELATIVE
+    from stocklookup_core.evidence.official_corporate_event_incremental_acquisition import verify_successful_acquisition, RAW_STORE_RELATIVE
     from stocklookup_core.evidence.prospective_market_evidence_retention import retain_selected_listing_sources
     verified = verify_successful_acquisition(source_root,acquisition_session)
     if verified["attempt_identity"] != expected_attempt_identity:

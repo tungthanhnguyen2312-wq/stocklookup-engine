@@ -158,7 +158,7 @@ def test_price_share_mismatch_blocks_comparison_and_reverse_only():
 
 
 def test_canonical_producer_attach_preserves_every_relative_verdict():
-    import canonical_daily_financial_v2_materialization as material
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as material
     kwargs = dict(engine_artifact={"records":{}}, raw_valuation_artifact={"records":{}},
                   product_tickers=["TEST"], requested_at="2026-10-01T16:00:00+07:00",
                   entity_applicability_artifact={"records":{"TEST":{"entity_class":"corporate","applicability_status":"RESOLVED"}}})
@@ -265,7 +265,7 @@ def test_irrelevant_financial_units_and_order_do_not_change_price_comparison():
 
 @pytest.mark.parametrize("content", [None, "{bad-json", '{"contract_version":"wrong","assumption_sets":{}}'])
 def test_missing_or_invalid_config_blocks_only_intrinsic_context(tmp_path, monkeypatch, content):
-    import canonical_daily_financial_v2_materialization as material
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as material
     path = tmp_path / "governed.json"
     if content is not None:
         path.write_text(content, encoding="utf-8")

@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 
 from daily_producer_pipeline import resolve_latest_registered_completed_session
 from stocklookup_core.evidence.session_registry import load_registry
-from full_universe_entry_candidate_triage import replay as replay_triage
+from stocklookup_core.decision.full_universe_entry_candidate_triage import replay as replay_triage
 from stocklookup_core.research.prospective_research_learning import (
     freeze_prospective_research_cohort,
     replay_prospective_research_cohort_snapshot,

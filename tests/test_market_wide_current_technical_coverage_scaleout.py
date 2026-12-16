@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import pytest
 
 from stocklookup_core.evidence.field_temporal_contract import stable_id
-from market_wide_current_technical_coverage_scaleout import (
+from stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout import (
     build_recovery_artifact,
     content_identity,
     recovery_candidates,

@@ -10,8 +10,8 @@ from stocklookup_core.research.market_wide_current_descriptive_research import (
     MarketWideCurrentDescriptiveResearchError,
     build_artifact,
 )
-from market_wide_current_technical_coverage_scaleout import recovery_candidates
-from same_session_technical_coverage_disposition import (
+from stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout import recovery_candidates
+from stocklookup_core.evidence.same_session_technical_coverage_disposition import (
     DISPOSITIONS,
     _classify_one,
     build,
@@ -111,7 +111,7 @@ def test_recovery_candidates_never_include_session_missing_names():
         }
         for ticker, record in descriptive["records"].items()
     }
-    from market_wide_current_technical_coverage_scaleout import content_identity as recovery_identity
+    from stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout import content_identity as recovery_identity
     baseline = {"records": baseline_records}
     baseline.update(recovery_identity(baseline))
     selected = set(recovery_candidates(baseline_artifact=baseline, p3f9b_snapshot=snapshot))

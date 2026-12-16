@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from tests.financial_source_fixture import bind_fixture_source, synthetic_retained_source_io
 
-from financial_evidence_currency_contract import (
+from stocklookup_core.evidence.financial_evidence_currency_contract import (
     COHORT,
     EVF_BLOCKER,
     FINANCIAL_V2_PIN_TICKER_THRESHOLD,
@@ -20,7 +20,7 @@ from financial_evidence_currency_contract import (
     official_ttm_eligible,
     pin_rebuild_eligible,
 )
-from financial_evidence_currency_refresh import (
+from stocklookup_core.financial.financial_evidence_currency_refresh import (
     BoundedHttpBudget,
     OfficialOverlayArtifactError,
     extract_from_retained_pdf,
@@ -31,7 +31,7 @@ from financial_evidence_currency_refresh import (
     restatement_envelope,
     run_refresh,
 )
-from official_financial_filing_evidence import METADATA_BLOCKED, METADATA_QUALIFIED, qualify_document_metadata
+from stocklookup_core.financial.official_financial_filing_evidence import METADATA_BLOCKED, METADATA_QUALIFIED, qualify_document_metadata
 from stocklookup_core.evidence.official_financial_period_identity import recognize_statement_period, recognize_unit_scale
 from stocklookup_core.evidence.official_financial_value_evidence import qualify_value_evidence
 from stocklookup_core.financial.official_legacy_precedence import (
@@ -44,8 +44,8 @@ from stocklookup_core.financial.official_legacy_precedence import (
     compare_official_and_legacy,
     official_is_value_qualified,
 )
-import canonical_daily_financial_v2_materialization as fin_v2_material
-import canonical_fact_store as fact_store
+import stocklookup_core.research.canonical_daily_financial_v2_materialization as fin_v2_material
+import stocklookup_core.financial.canonical_fact_store as fact_store
 from official_source_registry import ADMITTED, admit, load_registry
 import stocklookup_core.evidence.official_document_acquisition as acquirer
 import stocklookup_core.valuation.current_research_valuation_context as valuation
@@ -302,7 +302,7 @@ def test_ttm_not_promoted_from_fy_plus_h1():
 def test_qualified_batch_publication_integrates_independent_sources(tmp_path: Path):
     # Exercise publication directly; never execute the production refresh orchestrator.
     from tools.run_reviewed_interim_canonical_ingress import write_outputs
-    from financial_evidence_currency_refresh import PUBLIC_FACTS
+    from stocklookup_core.financial.financial_evidence_currency_refresh import PUBLIC_FACTS
     facts = [
         _fact("HPG", "shareholders_equity", "2025", 10),
         _fact("PVD", "net_income", "2025", 20, statement_family="income_statement"),
@@ -335,7 +335,7 @@ def test_http_budget_stops_at_cap():
 
 
 def test_cached_document_retains_original_observation_time(tmp_path):
-    from financial_evidence_currency_refresh import _acquire_one
+    from stocklookup_core.financial.financial_evidence_currency_refresh import _acquire_one
     spec={'ticker':'HPG','source_id':'issuer_ir','document_class':INDEX_DOCUMENT_TYPE,
           'reporting_period':'2025','canonical_url':'https://www.hoaphat.com.vn/index'}
     calls=[]
@@ -353,7 +353,7 @@ def test_cached_document_retains_original_observation_time(tmp_path):
 
 @pytest.mark.parametrize('cap,expected_requests,expected_state',[(1,1,'HTTP_REQUEST_CAP_REACHED'),(2,2,'retained')])
 def test_native_redirects_consume_actual_http_budget(tmp_path,monkeypatch,cap,expected_requests,expected_state):
-    from financial_evidence_currency_refresh import _acquire_one
+    from stocklookup_core.financial.financial_evidence_currency_refresh import _acquire_one
     class Response:
         status_code=200;headers={'Content-Type':'text/html'}
         is_redirect=False;is_permanent_redirect=False
@@ -376,7 +376,7 @@ def test_native_redirects_consume_actual_http_budget(tmp_path,monkeypatch,cap,ex
 
 
 def test_direct_annual_and_index_selection_share_two_document_limit(tmp_path,monkeypatch):
-    import financial_evidence_currency_refresh as module
+    import stocklookup_core.financial.financial_evidence_currency_refresh as module
     monkeypatch.setattr(module,'extract_from_retained_pdf',lambda *a,**k:{'facts':[],'metadata':{}})
     seen=[]
     def fetch(url,**kwargs):
@@ -504,10 +504,10 @@ def test_missing_official_does_not_change_legacy_pb():
 
 def test_no_vnstock_vnai_in_refresh_modules():
     for module in (
-        "financial_evidence_currency_refresh",
+        "stocklookup_core.financial.financial_evidence_currency_refresh",
         "stocklookup_core.financial.official_legacy_precedence",
         "stocklookup_core.evidence.official_financial_period_identity",
-        "financial_evidence_currency_contract",
+        "stocklookup_core.evidence.financial_evidence_currency_contract",
     ):
         source = inspect.getsource(__import__("importlib").import_module(module))
         assert "import vnstock" not in source

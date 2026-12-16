@@ -591,7 +591,7 @@ def test_earnings_quality_capacity_preserves_exact_predecessor_and_rejects_tampe
     for path in transition.EARNINGS_QUALITY_SOURCES:
         row = spec["sources"][path]
         old = subprocess.check_output(["git", "show", f"707ec26f:{path}"], cwd=root).replace(b"\r\n", b"\n")
-        live = transition._p0_handoff_capacity_prior_bytes(root, path, (root / path).read_bytes().replace(b"\r\n", b"\n"))
+        live = transition._p0_handoff_capacity_prior_bytes(root, path, transition._live_source_bytes(root, path).replace(b"\r\n", b"\n"))
         assert receipt["source_sha256"][path] == hashlib.sha256(live).hexdigest() == row["active_sha256_lf"]
         assert corrective["prior_source_sha256_lf"][path] == hashlib.sha256(old).hexdigest() == row["prior_sha256_lf"]
         archive = tmp_path / row["archive"]

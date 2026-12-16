@@ -12,9 +12,9 @@ from tests.financial_source_fixture import bind_fixture_source, synthetic_retain
 
 import stocklookup_core.evidence.official_financial_assurance_evidence as assurance_module
 import stocklookup_core.financial.reviewed_interim_canonical_ingress as ingress_module
-from canonical_fact_store import load_official_citations
-from financial_evidence_currency_contract import PUBLIC_ARTIFACT_DIR, official_ttm_eligible
-from financial_evidence_currency_refresh import (
+from stocklookup_core.financial.canonical_fact_store import load_official_citations
+from stocklookup_core.evidence.financial_evidence_currency_contract import PUBLIC_ARTIFACT_DIR, official_ttm_eligible
+from stocklookup_core.financial.financial_evidence_currency_refresh import (
     PUBLIC_FACTS, financial_v2_pin_decision, load_public_official_citations, load_public_official_fact_rows,
 )
 from stocklookup_core.evidence.official_financial_assurance_evidence import (
@@ -148,7 +148,7 @@ def test_annual_scope_requires_audited_vnd_2025_document_evidence(change):
 
 
 def annual_projection(rows,cutoff='2026-10-07T23:00:00+07:00'):
-    import market_wide_current_fundamental_research as f
+    import stocklookup_core.financial.market_wide_current_fundamental_research as f
     base={'contract_version':f.CONTRACT_VERSION,'records':{'PNJ':{'authority_tier':'PROVIDER_RESEARCH','metrics':[]}}}
     base.update(f.content_identity(base))
     value=f.project_session(baseline=base,official_rows=rows,session='2026-10-07',cutoff=cutoff)
@@ -349,7 +349,7 @@ def test_overlay_loader_accepts_rows_and_keeps_missing_overlay_empty(tmp_path):
 
 # ---- net_income vs attributable_net_income identity corrective --------------------------------
 from stocklookup_core.financial.canonical_financial_facts import METRIC_REGISTRY  # noqa: E402
-import financial_evidence_currency_contract as currency_contract  # noqa: E402
+import stocklookup_core.evidence.financial_evidence_currency_contract as currency_contract  # noqa: E402
 from stocklookup_core.financial.official_financial_ocr_table_evidence import STANDARD_FACT_RULES, row_label_supports_metric  # noqa: E402
 
 LINE60_LABEL = "Lợi nhuận sau thuế thu nhập doanh nghiệp"

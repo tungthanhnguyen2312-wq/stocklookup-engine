@@ -43,7 +43,7 @@ def test_repeated_schema_and_lineage_strings_share_storage_without_sharing_mutab
 def test_periodic_semantic_jsonl_uses_the_same_bounded_sharing_without_changing_flow_gate(tmp_path):
     import gzip
     from types import SimpleNamespace
-    import canonical_daily_financial_v2_materialization as materialization
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as materialization
     rows = [{'ticker': 'AAA', 'source_lineage': {'provider': 'VCI'},
              'period_semantic_state': 'POINT_IN_TIME_BALANCE_SHEET',
              'unknown': ['retained native lineage '+str(1), [None, False, -0.0, 1e-9]]}

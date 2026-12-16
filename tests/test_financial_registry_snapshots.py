@@ -24,8 +24,8 @@ def _wire(value):
 
 
 def test_complete_baseline_entry_equality():
-    import financial_evidence_currency_contract as currency
-    import official_financial_filing_evidence as filing
+    import stocklookup_core.evidence.financial_evidence_currency_contract as currency
+    import stocklookup_core.financial.official_financial_filing_evidence as filing
     baseline = json.loads(BASELINE.read_bytes())
     actual = {"specs": runner.SPECS, "layouts": layouts.LAYOUT_PROOFS,
               "exact_issuer_names": layouts.EXACT_REGISTERED_ISSUER_NAMES,
@@ -41,7 +41,7 @@ def test_complete_baseline_entry_equality():
     assert all(isinstance(p["statement_pages"], tuple) for p in layouts.LAYOUT_PROOFS.values())
     assert all(isinstance(v, tuple) for v in layouts.EXACT_REGISTERED_ISSUER_NAMES.values())
     # Cohort is a literal independent of the registry's membership.
-    tree = ast.parse((ROOT / "financial_evidence_currency_contract.py").read_bytes())
+    tree = ast.parse((ROOT / "stocklookup_core/evidence/financial_evidence_currency_contract.py").read_bytes())
     cohort = next(n.value for n in tree.body if isinstance(n, ast.AnnAssign) and n.target.id == "COHORT")
     assert _wire(ast.literal_eval(cohort)) == baseline["cohort"]
 
@@ -89,7 +89,7 @@ def test_cached_parse_uses_exact_hashed_bytes_and_returns_detached_values(tmp_pa
 
 
 def test_issuer_exactness_unknown_family_and_native_fallback_remain_unchanged():
-    import financial_evidence_currency_contract as currency
+    import stocklookup_core.evidence.financial_evidence_currency_contract as currency
     baseline = json.loads(BASELINE.read_bytes())
     for ticker, names in baseline["exact_issuer_names"].items():
         for name in names:

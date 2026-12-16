@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import unittest
 
-from p3f13_official_financial_evidence_scaleout import execute, build_scaleout_artifact
+from stocklookup_core.financial.p3f13_official_financial_evidence_scaleout import execute, build_scaleout_artifact
 
 
 ROOT = Path(__file__).resolve().parents[1]

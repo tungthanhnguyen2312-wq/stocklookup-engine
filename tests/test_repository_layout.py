@@ -71,7 +71,7 @@ def test_e1_official_exchange_evidence_has_no_root_path_or_shim():
         assert name + ".py" not in LAYOUT["grandfathered_root_python"]
         assert name + ".py" not in LAYOUT["compatibility_entrypoints"]
         assert importlib.util.find_spec(name) is None, name
-    targets = [v for name in ("root_consolidation_macro_b", "root_consolidation_macro_b2", "root_consolidation_macro_b3")
+    targets = [v for name in ("root_consolidation_macro_b", "root_consolidation_macro_b2", "root_consolidation_macro_b3", "root_consolidation_macro_b4")
                for v in LAYOUT[name]["relocations"].values()]
     macro_b_targets = {Path(p).stem for p in targets}
     # A sealed edge renamed only because its *target* moved in Macro B is carried debt of that relocation.
@@ -156,7 +156,7 @@ def test_v4_pilot_module_clis_preserve_baseline_result_identity(module, flag, ex
 
 
 RETIRED = {old: owner for wave in ("root_consolidation_macro_a", "root_consolidation_macro_b",
-                                   "root_consolidation_macro_b2", "root_consolidation_macro_b3")
+                                   "root_consolidation_macro_b2", "root_consolidation_macro_b3", "root_consolidation_macro_b4")
            for old, owner in LAYOUT[wave]["retired_historical_interfaces"].items()}
 HISTORICAL_HARNESSES = ("tests/test_e4_infrastructure.py", "tests/test_e5_runtime_seams.py", "tests/test_e6_financial_boundary.py",
                         "tests/test_producer_financial_computation.py", "tests/test_retention_reader_transition.py")

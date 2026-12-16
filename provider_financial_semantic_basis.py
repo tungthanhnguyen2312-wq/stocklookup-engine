@@ -599,7 +599,7 @@ def load_provider_exact_research_evidence(
     -- a ticker with zero citations cannot reach this tier via the per-fact route, and the shape
     route (checked identically here) needs no per-ticker evidence at all.
     """
-    import canonical_fact_store as store  # local import: this module has no other reason to load
+    import stocklookup_core.financial.canonical_fact_store as store  # local import: this module has no other reason to load
     # the store/DataFrame dependency chain, so importable-without-pandas stays true for every other
     # function here (all pure, all synthetic-fact-testable, as the test suite relies on).
 

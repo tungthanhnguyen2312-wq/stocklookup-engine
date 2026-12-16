@@ -37,9 +37,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-import market_wide_current_fundamental_research as mwcfr
+import stocklookup_core.financial.market_wide_current_fundamental_research as mwcfr
 from stocklookup_core.financial import p3f10_fundamental_evidence_scaleout as p3f10mod
-import p3f13_official_financial_evidence_scaleout as p3f13mod
+import stocklookup_core.financial.p3f13_official_financial_evidence_scaleout as p3f13mod
 from stocklookup_core.evidence.field_identity import stable_id
 
 CONTRACT_VERSION = "financial_fact_coverage_recovery/v1"

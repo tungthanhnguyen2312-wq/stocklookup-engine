@@ -7,12 +7,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import current_financial_momentum_context as momentum
+import stocklookup_core.research.current_financial_momentum_context as momentum
 from stocklookup_core.evidence import current_official_market_universe as official
 import export_ai_bundle as bundle
 import stocklookup_core.evidence.polymorphic_current_strategy_classification as strategy
 from stocklookup_core.research.market_wide_current_descriptive_research import content_identity as descriptive_identity
-from market_wide_current_fundamental_research import content_identity as fundamental_identity
+from stocklookup_core.financial.market_wide_current_fundamental_research import content_identity as fundamental_identity
 
 
 ROOT = Path(__file__).resolve().parents[1]

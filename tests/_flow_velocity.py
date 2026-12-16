@@ -3,7 +3,7 @@
 
 def velocity(session, ticker="HPG", *, version="v1.2"):
     # Explicit synthetic source binding, sealed with the genuine producer digest.
-    from multi_session_signal_velocity import _identity
+    from stocklookup_core.research.multi_session_signal_velocity import _identity
     return _identity({
         "schema_version": "1.2.0", "contract_version": "multi_session_signal_velocity/" + version,
         "source_inventory": [{"session": session, "snapshot_identity": "synthetic:presentation:t0", "classification": "QUALIFIED"}],

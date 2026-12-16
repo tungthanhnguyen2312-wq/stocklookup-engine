@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from market_wide_current_fundamental_research import execute  # noqa: E402
+from stocklookup_core.financial.market_wide_current_fundamental_research import execute  # noqa: E402
 
 DEFAULT_OUT = ROOT / "operations-review" / "market-wide-current-fundamental-research-v1-20260823"
 ARTIFACT_FILENAME = "market_wide_current_fundamental_research_artifact.json"

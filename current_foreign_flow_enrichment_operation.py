@@ -45,7 +45,7 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
-import current_foreign_flow_retention as retention
+import stocklookup_core.research.current_foreign_flow_retention as retention
 import stocklookup_core.evidence.dnse_foreign_flow_store as store
 import stocklookup_core.evidence.dnse_foreign_trading_raw as raw_contract
 import stocklookup_core.evidence.market_raw_lake as lake

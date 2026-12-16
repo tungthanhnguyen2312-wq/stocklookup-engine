@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import canonical_daily_financial_v2_materialization as fin_v2_material
+import stocklookup_core.research.canonical_daily_financial_v2_materialization as fin_v2_material
 import stocklookup_core.financial.fundamental_signal_consumption_contract as contract
 from stocklookup_core.financial import provider_financial_monetary_basis_verdict as verdict_pin
 from tools import current_research_capability_map as capability

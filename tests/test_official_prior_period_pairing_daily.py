@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 import pytest
 import stocklookup_core.decision.daily_session_level2_package as level2
-import market_wide_current_fundamental_research as fundamental
+import stocklookup_core.financial.market_wide_current_fundamental_research as fundamental
 import ai_research_session_delivery as delivery
 from stocklookup_core.financial import official_income_prior_period_pairing as pairing
 from tests.test_official_income_prior_period_pairing import current, governed, prior, record, CUTOFF
@@ -89,7 +89,7 @@ def test_daily_calls_existing_loader_and_projection_then_existing_card(tmp_path,
                     if json.loads(line)["ticker"] == "HPG" and json.loads(line)["canonical_metric"] == "net_income")
     template.update(normalized_value=120, value=120)
     fact, _ = bind_fixture_source(template)
-    import financial_evidence_currency_refresh as refresh
+    import stocklookup_core.financial.financial_evidence_currency_refresh as refresh
     monkeypatch.setattr(refresh, "load_public_official_fact_rows", lambda root: [fact])
     rows = prior(governed(100, ticker="HPG"))
     with patch.object(pairing, "load_prior_period_inputs", return_value=bundle(rows)) as loader:
@@ -116,7 +116,7 @@ def test_daily_calls_existing_loader_and_projection_then_existing_card(tmp_path,
                                    prior(governed(100, currency=None))])
 def test_daily_no_qualified_known_input_preserves_projection_identity(tmp_path, monkeypatch, rows):
     source = daily_fixture(tmp_path, monkeypatch)
-    import financial_evidence_currency_refresh as refresh
+    import stocklookup_core.financial.financial_evidence_currency_refresh as refresh
     monkeypatch.setattr(refresh, "load_public_official_fact_rows", lambda root: [])
     monkeypatch.setattr(pairing, "load_prior_period_inputs", lambda **kwargs: bundle(rows))
     expected = fundamental.project_session(baseline=source, official_rows=[], session=SESSION, cutoff=NEW_CUTOFF)

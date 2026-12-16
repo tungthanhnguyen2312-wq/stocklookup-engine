@@ -100,7 +100,7 @@ def _bound_candidate(template):
 
 def test_append_only_refresh_preserves_first_qualification_and_precedence(tmp_path, monkeypatch):
     from tools.run_reviewed_interim_canonical_ingress import write_outputs
-    from financial_evidence_currency_refresh import PUBLIC_FACTS, PUBLIC_PRECEDENCE
+    from stocklookup_core.financial.financial_evidence_currency_refresh import PUBLIC_FACTS, PUBLIC_PRECEDENCE
     from tests.financial_source_fixture import install_synthetic_admission
     install_synthetic_admission(monkeypatch)
     old = {"ticker": "PNJ", "canonical_metric": "cash_and_equivalents", "reporting_period": "2025",

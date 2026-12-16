@@ -365,7 +365,7 @@ def test_basis_decomposition_and_private_rights_preserve_the_independent_officia
 )
 def test_retained_20261130_k6_pow_nvl_hah_golden_is_byte_identical():
     from _test_tiers import retained_evidence_root
-    from canonical_daily_financial_v2_materialization import build_engine_artifact, build_evaluated_valuation_artifact
+    from stocklookup_core.research.canonical_daily_financial_v2_materialization import build_engine_artifact, build_evaluated_valuation_artifact
     from stocklookup_core.evidence.entity_classification_contract import entity_applicability_content_identity
     from stocklookup_core.evidence.bounded_json import canonical_bytes
     from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
@@ -447,7 +447,7 @@ def test_retained_quality_replay_with_explicitly_absent_legacy_engine(tmp_path):
     identity, and retains its actual three-ticker output for inspection.
     """
     from _test_tiers import retained_evidence_root
-    from canonical_daily_financial_v2_materialization import build_evaluated_valuation_artifact
+    from stocklookup_core.research.canonical_daily_financial_v2_materialization import build_evaluated_valuation_artifact
     from stocklookup_core.evidence.bounded_json import canonical_bytes
     from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
     from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import content_identity

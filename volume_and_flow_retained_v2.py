@@ -13,7 +13,7 @@ from pathlib import Path
 import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.decision.daily_session_level2_package as level2
 import stocklookup_core.evidence.dnse_foreign_flow_store as store
-import market_wide_historical_research_context as history
+import stocklookup_core.research.market_wide_historical_research_context as history
 import stocklookup_core.tactical.volume_and_flow_context_v2 as context
 import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
 import stocklookup_core.tactical.technical_relationship_view as bridge
@@ -175,7 +175,7 @@ def collect(*, source_root, runtime_root, session, feature_batch=None, feature_b
     def sector_record(t,r):
         classification = r.get("sector_classification") or {}
         # Same classification tuple as current_market_sector_leadership_context.
-        import current_market_sector_leadership_context as leadership
+        import stocklookup_core.decision.current_market_sector_leadership_context as leadership
         key = leadership._classification_key(r)
         if key is not None: sectors[t] = "|".join(key)
     descriptive_meta, descriptive_digest, _ = stream_artifact(paths["descriptive"], excluded={"artifact_identity","artifact_sha256"},on_record=sector_record)

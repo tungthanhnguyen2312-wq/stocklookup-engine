@@ -8,8 +8,8 @@ import pytest
 import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.tactical.contextual_technical_features as features
 import stocklookup_core.decision.integrated_investment_decision_product as product
-import market_wide_historical_research_context as history
-import technical_structure_context as owned
+import stocklookup_core.research.market_wide_historical_research_context as history
+import stocklookup_core.tactical.technical_structure_context as owned
 from test_canonical_market_bars import daily
 from test_market_only_pit_eligibility import observation, rehash
 

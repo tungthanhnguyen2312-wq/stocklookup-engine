@@ -45,7 +45,7 @@ import stocklookup_core.tactical.tactical_reference_window as reference_window
 import stocklookup_core.research.market_wide_current_liquidity_research as liquidity_module
 from stocklookup_core.financial.sector_relative_research_context import MIN_COHORT_MEMBERS, _bucket
 from stocklookup_core.evidence import session_bar_integrity
-from technical_structure_context import resolve_target_session_observations
+from stocklookup_core.tactical.technical_structure_context import resolve_target_session_observations
 
 CONTRACT_VERSION = "market_wide_current_descriptive_research/v1"
 LOOKBACK_SESSIONS = 20

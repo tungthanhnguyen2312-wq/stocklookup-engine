@@ -14,7 +14,7 @@ from stocklookup_core.financial.official_financial_ocr_table_evidence import pan
 from stocklookup_core.financial.reviewed_interim_canonical_ingress import earnings_component_is_admitted, overlay_rows_from_panel_facts
 from tests.test_current_official_evidence_projection import baseline
 from tests.financial_source_fixture import bind_fixture_source, synthetic_retained_source_io
-import market_wide_current_fundamental_research as fundamental
+import stocklookup_core.financial.market_wide_current_fundamental_research as fundamental
 
 FIXTURE = Path(__file__).parent / "fixtures/fpt_official_evidence"
 ROOT = Path(__file__).resolve().parents[1]

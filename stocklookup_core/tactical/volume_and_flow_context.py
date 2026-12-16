@@ -12,8 +12,8 @@ from datetime import date, timedelta
 
 import stocklookup_core.tactical.contextual_technical_features as technical
 import stocklookup_core.evidence.dnse_foreign_flow_store as flow_store
-import flow_price_divergence_shadow as divergence
-import technical_structure_context as conventions
+import stocklookup_core.research.flow_price_divergence_shadow as divergence
+import stocklookup_core.tactical.technical_structure_context as conventions
 
 CONTRACT_VERSION = "volume_and_flow_context/v1"
 ITEM_VERSION = "volume_and_flow_evidence/v1"

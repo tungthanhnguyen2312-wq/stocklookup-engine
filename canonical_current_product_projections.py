@@ -78,7 +78,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from stocklookup_core.acquisition.artifact_io import atomic_write_file, atomic_write_json
-import canonical_daily_financial_v2_materialization
+from stocklookup_core.research import canonical_daily_financial_v2_materialization
 from stocklookup_core.evidence import current_official_market_universe
 from stocklookup_core.evidence.current_official_market_universe import (
     CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_RELATIVE, CURRENT_OFFICIAL_UNIVERSE_EVIDENCE_EXPECTED_IDENTITY,
@@ -89,7 +89,7 @@ import stocklookup_core.valuation.current_valuation_opportunity_integration as c
 from stocklookup_core.decision import dashboard_home_summary
 import stocklookup_core.financial.financial_v2_current_input_authority as financial_v2_current_input_authority
 from stocklookup_core.evidence import dnse_foreign_flow_store
-import flow_price_divergence_shadow
+from stocklookup_core.research import flow_price_divergence_shadow
 import stocklookup_core.decision.investment_decision_workspace_projection as investment_decision_workspace_projection
 from stocklookup_core.financial import market_wide_fundamental_feature_store
 from stocklookup_core.decision import screener_master_projection
@@ -695,7 +695,7 @@ def materialize_current_investment_decision_workspace(
         requested = sorted(set(integrated_investment_decision_product["records"]) & set(daily_tickers))
         if requested:
             try:
-                from current_evidence_bound_scenario import IntegratedScenarioBindingError, bind_integrated_scenarios
+                from stocklookup_core.decision.current_evidence_bound_scenario import IntegratedScenarioBindingError, bind_integrated_scenarios
                 scenario_binding = bind_integrated_scenarios(
                     session=session,
                     integrated_decision=integrated_investment_decision_product,
@@ -944,7 +944,7 @@ def materialize_and_write_current_product_projections(
         )
         workspace = workspace_bundle["workspace"]
         if current_corporate_knowledge_overlay is not None:
-            from corporate_currency_rollforward import current_product_projection
+            from stocklookup_core.decision.corporate_currency_rollforward import current_product_projection
             workspace = current_product_projection(workspace, current_corporate_knowledge_overlay)
         snapshot_root = Path(runtime_root_override) if runtime_root_override is not None else runtime_root(root)
         snapshot_path = snapshot_root / "screen_snapshot.csv"

@@ -119,7 +119,7 @@ def _b_research_case(ticker="NVL"):
 def test_b_off_exact_pre_b_valuation_materializer_and_ai_bytes(monkeypatch):
     import copy, json, subprocess, types
     from pathlib import Path
-    import canonical_daily_financial_v2_materialization as materializer
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as materializer
     import stocklookup_core.valuation.current_research_valuation_context as valuation
     import ai_research_session_delivery as delivery
     from stocklookup_core.evidence import dual_reader_transcription as dual
@@ -210,7 +210,7 @@ def test_b_ai_omits_incomplete_research_method(missing):
 
 
 def test_b_overlay_off_corrupt_on_unset_root_and_preapproval(monkeypatch, tmp_path):
-    from canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay as load
+    from stocklookup_core.research.canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay as load
     config = _b_config()
     kwargs = dict(repo_root=tmp_path, decision_session="2026-11-28", product_tickers=["NVL", "POW"], official_financial_facts=[])
     assert load(**kwargs, config=config)["state"] == "OFF"
@@ -225,7 +225,7 @@ def test_b_overlay_off_corrupt_on_unset_root_and_preapproval(monkeypatch, tmp_pa
 
 def test_b_active_approval_blocks_history_and_allows_prospective_overlay(monkeypatch, tmp_path):
     from pathlib import Path
-    from canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay as load
+    from stocklookup_core.research.canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay as load
     from stocklookup_core.evidence import dual_reader_transcription as dual
     config = dual.load_dual_reader_ttm_research_config(Path(__file__).resolve().parents[1])
     assert config["enabled"] is True
@@ -251,7 +251,7 @@ def test_b_active_approval_blocks_history_and_allows_prospective_overlay(monkeyp
 
 
 def test_b_overlay_on_real_engine_empty_frozen_rows(monkeypatch, tmp_path):
-    from canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay as load
+    from stocklookup_core.research.canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay as load
     from stocklookup_core.evidence import dual_reader_transcription as dual
     config = _b_config()
     config["enabled"] = True
@@ -276,7 +276,7 @@ def test_b_overlay_on_real_engine_empty_frozen_rows(monkeypatch, tmp_path):
 
 def test_b_overlay_on_real_engine_three_periods_nvl_pb_closed_and_peer_isolated(monkeypatch, tmp_path):
     import copy
-    from canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay as load
+    from stocklookup_core.research.canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay as load
     from stocklookup_core.evidence import dual_reader_transcription as dual
     import stocklookup_core.evidence.official_document_qualification as admission
     from test_financial_flow_semantics_ttm_bridge import _official_operands

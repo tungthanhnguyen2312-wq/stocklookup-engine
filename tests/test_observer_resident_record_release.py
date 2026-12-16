@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from flow_price_divergence_shadow import write_immutable
+from stocklookup_core.research.flow_price_divergence_shadow import write_immutable
 from tools.verify_retention_reader_transition import (
     OBSERVER_RESIDENT_RELEASE_PRIOR,
     OBSERVER_RESIDENT_RELEASE_SOURCE,

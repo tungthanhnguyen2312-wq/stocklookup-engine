@@ -3,7 +3,7 @@ from __future__ import annotations
 import inspect
 
 import stocklookup_core.financial.fundamental_market_opportunity_ranking as ranking
-import market_wide_current_fundamental_research as consumer
+import stocklookup_core.financial.market_wide_current_fundamental_research as consumer
 
 
 def _axis(score: float | None):

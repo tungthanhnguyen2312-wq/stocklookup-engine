@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-import market_wide_current_fundamental_research as fundamental
+import stocklookup_core.financial.market_wide_current_fundamental_research as fundamental
 import stocklookup_core.evidence.official_document_acquisition as acquisition
 from stocklookup_core.financial.official_financial_ocr_table_evidence import (
     qualify_table_facts, resolve_scoped_statement_scope_evidence, resolve_scoped_unit_evidence,

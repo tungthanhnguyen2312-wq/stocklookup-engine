@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from stocklookup_core.decision.current_daily_decision_research_product import build as build_product, content_identity as product_identity, markdown
-from current_evidence_bound_scenario import build as build_scenario, content_identity as scenario_identity
+from stocklookup_core.decision.current_evidence_bound_scenario import build as build_scenario, content_identity as scenario_identity
 from stocklookup_core.evidence.field_temporal_contract import stable_id
 from stocklookup_core.research.market_wide_current_corporate_intelligence import prospective_context
 from stocklookup_core.evidence.polymorphic_current_strategy_classification import build as build_strategy, content_identity as strategy_identity, prospective_context as strategy_prospective_context

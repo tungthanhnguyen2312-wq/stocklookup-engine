@@ -471,6 +471,7 @@ STANDARD_SUCCESSORS = (
     "macro_b_domain_package_consolidation_corrective",
     "macro_b2_foundation_corrective",
     "macro_b3_feedback_corrective",
+    "macro_b4_domain_corrective",
 )
 
 

@@ -314,3 +314,17 @@ and V2 identities use the ordered `FEEDBACK_MODULES` paths and preserve the V1
 labels. Computing the digest reads source files without importing the evaluator
 graph. A different digest invalidates reuse. The B3 capacity successor records
 source changes only. Owner Daily acceptance is still required.
+
+### Macro B4 financial, technical and research owners
+
+The B4 inventory records 22 implementation moves (65 → 43 root modules). Evidence
+owns financial currency and session coverage contracts. Financial owns the fact
+store, filing evidence, refresh and scaleout. Research owns historical market
+context and multi-session velocity. Tactical owns technical structure and market
+risk. Decision owns the current scenario, leadership and entry triage.
+
+Checkout-relative configuration, historical source labels and the three launchers
+keep their previous behavior. The extraction cache reads the packaged verifier
+sources. The T0 projection verifier retains the same five input byte sequences as
+B3. The dependency policy carries 51 edges already present in the sealed graph,
+down from 66. No new Daily measurement is attached to this source transition.

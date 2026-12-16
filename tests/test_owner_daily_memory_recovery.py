@@ -323,7 +323,7 @@ def test_delivery_verifier_hashes_companion_without_whole_file_buffer(tmp_path, 
 @pytest.mark.parametrize('records', [{}, {'ZZZ': {'nested': (None, False, float('nan'), -0.0),
     'text': 'Việt Nam', 'opaque': Path('evidence.json')}, 'AAA': {'number': 1e-9}}, {1: {}}])
 def test_scenario_binding_chunk_hash_equals_original_field_identity(records):
-    from current_evidence_bound_scenario import binding_content_identity
+    from stocklookup_core.decision.current_evidence_bound_scenario import binding_content_identity
     from stocklookup_core.evidence.field_identity import stable_id
     payload = {'records': records, 'session': '2026-10-23', 'metadata': {'z': 3}}
     expected = stable_id(payload)
@@ -331,7 +331,7 @@ def test_scenario_binding_chunk_hash_equals_original_field_identity(records):
 
 
 def test_scenario_binding_chunk_hash_preserves_nonfinite_refusal():
-    from current_evidence_bound_scenario import binding_content_identity
+    from stocklookup_core.decision.current_evidence_bound_scenario import binding_content_identity
     with pytest.raises(ValueError):
         binding_content_identity({'records': {'AAA': {'value': float('inf')}}})
 

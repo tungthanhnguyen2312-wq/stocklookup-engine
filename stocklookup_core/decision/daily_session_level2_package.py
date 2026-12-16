@@ -162,7 +162,7 @@ def _technical_recovery_validation(
     # Use the recovery producer's own content-identity helper so both the digest and its
     # contract-qualified identity are independently recomputed.  The descriptive-research
     # consumer checks the same digest; this additionally proves the producer identity field.
-    from market_wide_current_technical_coverage_scaleout import content_identity
+    from stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout import content_identity
     recomputed = content_identity(artifact)
     result.update({
         "stored_artifact_sha256": artifact.get("artifact_sha256"),
@@ -301,7 +301,7 @@ def validated_session_fundamental_path(artifact_root: Path, authority_root: Path
     path = session_fundamental_path(artifact_root, session)
     if not path.is_file():
         return None
-    from market_wide_current_fundamental_research import content_identity, CONTRACT_VERSION
+    from stocklookup_core.financial.market_wide_current_fundamental_research import content_identity, CONTRACT_VERSION
     value = _load(path)
     if (not value or value.get("contract_version") != CONTRACT_VERSION or value.get("research_session") != session
             or {k: value.get(k) for k in ("artifact_sha256", "artifact_identity")} != content_identity(value)):
@@ -1904,9 +1904,9 @@ def materialize_independent_components(
     completed = (registry.get("completed_sessions") or {}).get(session) or {}
     projected_path = session_fundamental_path(artifact_root, session)
     if completed.get("status") != "COMPLETED_RETAINED_EVIDENCE" and not projected_path.exists() and retained_paths["fundamental"].exists():
-        from financial_evidence_currency_refresh import load_public_official_fact_rows
-        from market_wide_current_fundamental_research import project_session
-        from financial_evidence_currency_contract import PUBLIC_ARTIFACT_DIR
+        from stocklookup_core.financial.financial_evidence_currency_refresh import load_public_official_fact_rows
+        from stocklookup_core.financial.market_wide_current_fundamental_research import project_session
+        from stocklookup_core.evidence.financial_evidence_currency_contract import PUBLIC_ARTIFACT_DIR
         from stocklookup_core.financial.official_income_prior_period_pairing import (
             load_prior_period_inputs, qualified_prior_inputs_at_cutoff,
         )
@@ -1981,7 +1981,7 @@ def materialize_independent_components(
         ])
     disp_out = paths["technical_coverage_disposition"]
     if not disp_out.exists():
-        from same_session_technical_coverage_disposition import build as build_disp, content_identity as disp_id
+        from stocklookup_core.evidence.same_session_technical_coverage_disposition import build as build_disp, content_identity as disp_id
         disp_art = build_disp(
             descriptive=json.loads(desc_out.read_text("utf-8")),
             official_universe=json.loads(official_u.read_text("utf-8")),
@@ -2021,7 +2021,7 @@ def maybe_build_triage_dependent(
         and paths["screening_foundation"].exists()
         and paths["tactical_classifier"].exists()
     ):
-        from full_universe_entry_candidate_triage import build as build_triage, replay as replay_triage
+        from stocklookup_core.decision.full_universe_entry_candidate_triage import build as build_triage, replay as replay_triage
         triage_art = build_triage(
             descriptive=json.loads(paths["descriptive_research"].read_text(encoding="utf-8")),
             screening=json.loads(paths["screening_foundation"].read_text(encoding="utf-8")),
@@ -2050,7 +2050,7 @@ def maybe_build_triage_dependent(
             return {"built": False, "reason": triage}
     if paths["scenario"].exists() and paths["strategy"].exists() and paths["opportunity_prioritization"].exists():
         return {"built": False, "reason": {"status": "ALREADY_PRESENT_EXACT_SESSION_TRIAGE"}}
-    from current_evidence_bound_scenario import build as build_scenario
+    from stocklookup_core.decision.current_evidence_bound_scenario import build as build_scenario
     from stocklookup_core.evidence.polymorphic_current_strategy_classification import build as build_strategy
     from stocklookup_core.decision.current_opportunity_prioritization import build as build_opp, content_identity as opp_id
     triage_path = paths["session_triage"] if generated_triage else (

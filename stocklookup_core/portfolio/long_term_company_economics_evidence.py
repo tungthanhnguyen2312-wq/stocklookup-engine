@@ -14,7 +14,7 @@ import math
 import re
 from typing import Any, Mapping, Sequence
 
-import market_wide_current_fundamental_research as fundamental
+import stocklookup_core.financial.market_wide_current_fundamental_research as fundamental
 from stocklookup_core.portfolio.portfolio_opportunity_cost_research import _strategic
 
 CONTRACT_VERSION = "long_term_company_economics_evidence/v1"

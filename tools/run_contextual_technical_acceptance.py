@@ -23,7 +23,7 @@ import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.tactical.contextual_technical_features as features
 import stocklookup_core.decision.daily_session_level2_package as level2
 import stocklookup_core.decision.integrated_investment_decision_product as product
-import market_wide_historical_research_context as history
+import stocklookup_core.research.market_wide_historical_research_context as history
 import stocklookup_core.evidence.prospective_decision_retention as retention
 from stocklookup_core.evidence.field_temporal_contract import _sanitize_for_json
 from test_production_call_shape_smoke import _offline_smoke_guard

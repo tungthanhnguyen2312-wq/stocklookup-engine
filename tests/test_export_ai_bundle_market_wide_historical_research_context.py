@@ -17,7 +17,7 @@ from tests.test_market_wide_historical_research_context import (
     p3f9b_snapshot,
     universe_resolution,
 )
-from market_wide_historical_research_context import FORBIDDEN_PAYLOAD_TOKENS, build_artifact
+from stocklookup_core.research.market_wide_historical_research_context import FORBIDDEN_PAYLOAD_TOKENS, build_artifact
 
 
 class ExportAiBundleMarketWideHistoricalResearchContextTests(unittest.TestCase):

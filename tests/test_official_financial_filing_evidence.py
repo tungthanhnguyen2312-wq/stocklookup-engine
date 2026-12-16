@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import inspect
 
-from official_financial_filing_evidence import METADATA_BLOCKED, METADATA_QUALIFIED, qualify_document_metadata
+from stocklookup_core.financial.official_financial_filing_evidence import METADATA_BLOCKED, METADATA_QUALIFIED, qualify_document_metadata
 
 
 SHA = "a" * 64

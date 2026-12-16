@@ -24,7 +24,7 @@ if str(ROOT) not in sys.path:
 from current_foreign_flow_enrichment_operation import (  # noqa: E402
     acquire_foreign_flow_for_manifest, write_operation_snapshot,
 )
-from current_foreign_flow_retention import build_manifest_from_root  # noqa: E402
+from stocklookup_core.research.current_foreign_flow_retention import build_manifest_from_root  # noqa: E402
 from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402
 
 

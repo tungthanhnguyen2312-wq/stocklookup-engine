@@ -11,13 +11,13 @@ from pathlib import Path
 import stocklookup_core.decision.current_research_decision_packet as packet
 import export_ai_bundle as bundle
 from stocklookup_core.research.current_corporate_event_context import content_identity as event_identity
-from current_evidence_bound_scenario import content_identity as scenario_identity
-from current_financial_momentum_context import content_identity as financial_identity
-from current_market_sector_leadership_context import content_identity as leadership_identity
+from stocklookup_core.decision.current_evidence_bound_scenario import content_identity as scenario_identity
+from stocklookup_core.research.current_financial_momentum_context import content_identity as financial_identity
+from stocklookup_core.decision.current_market_sector_leadership_context import content_identity as leadership_identity
 from stocklookup_core.decision.current_opportunity_prioritization import content_identity as opportunity_identity
 from stocklookup_core.decision.current_research_risk_register import content_identity as risk_identity
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import content_identity as valuation_identity
-from market_wide_historical_research_context import content_identity as historical_identity
+from stocklookup_core.research.market_wide_historical_research_context import content_identity as historical_identity
 
 ROOT = Path(__file__).resolve().parents[1]
 OPTIONAL = tuple(packet.SPECS)

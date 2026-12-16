@@ -10,8 +10,8 @@ import pytest
 from _test_tiers import retained_evidence_root
 
 from stocklookup_core.evidence.field_temporal_contract import stable_id as p3f9b_stable_id
-from market_wide_current_technical_coverage_scaleout import content_identity as recovery_content_identity
-from market_wide_historical_research_context import (
+from stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout import content_identity as recovery_content_identity
+from stocklookup_core.research.market_wide_historical_research_context import (
     BLOCKED_OUTPUTS,
     FORBIDDEN_PAYLOAD_TOKENS,
     PRICE_BASIS,

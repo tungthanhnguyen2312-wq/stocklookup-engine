@@ -23,7 +23,7 @@ import unittest
 from pathlib import Path
 
 import export_ai_bundle as bundle
-from market_wide_current_fundamental_research import build_artifact, content_identity
+from stocklookup_core.financial.market_wide_current_fundamental_research import build_artifact, content_identity
 
 
 def _frozen_p3f10() -> dict:

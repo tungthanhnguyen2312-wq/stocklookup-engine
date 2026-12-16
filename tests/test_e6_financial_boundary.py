@@ -16,7 +16,7 @@ import _historical_names as historical_names
 from tests.e6_financial_fixtures import LABEL_CASES, capture, consumer_outputs, metadata_cases, proved_fixture
 from stocklookup_core.evidence import financial_metadata_envelope as envelope, financial_row_identity as rows
 from stocklookup_core.financial import qualification_states as states
-import official_financial_filing_evidence as filing
+import stocklookup_core.financial.official_financial_filing_evidence as filing
 import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -63,7 +63,7 @@ def test_shared_envelope_classes_functions_constants_and_mutable_row_policy():
     import stocklookup_core.financial.reviewed_interim_canonical_ingress as ingress
     import stocklookup_core.financial.canonical_financial_qualification_policy as policy
     import stocklookup_core.financial.official_legacy_precedence as precedence
-    import financial_evidence_currency_refresh as refresh
+    import stocklookup_core.financial.financial_evidence_currency_refresh as refresh
     for name in ('EvidenceSpan','_span','qualify_document_metadata','canonical_json','stable_id',
                  'REQUIRED_METADATA','METADATA_QUALIFIED','METADATA_BLOCKED'):
         assert getattr(filing,name) is getattr(envelope,name)
@@ -154,18 +154,20 @@ def test_optional_native_parser_registration_exact_original(tmp_path,period):
 def test_import_order_and_legacy_class_lookup(order):
     script='''import sys
 if ORDER=='legacy':
- import official_financial_filing_evidence as old
+ import stocklookup_core.financial.official_financial_filing_evidence as old
  import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from stocklookup_core.evidence import financial_metadata_envelope as new,financial_row_identity as rows
-import official_financial_filing_evidence as old
+import stocklookup_core.financial.official_financial_filing_evidence as old
 import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 assert old.EvidenceSpan is new.EvidenceSpan and old.qualify_document_metadata is new.qualify_document_metadata
 assert ocr.ROW_LABEL_CONTRACT is rows.ROW_LABEL_CONTRACT and ocr._identity_fold is rows._identity_fold
 import pickle
 value=new.EvidenceSpan('owned','a'*64,1,'literal','owned')
 assert pickle.loads(pickle.dumps(value))==value
-# Historical pickle lookup still finds the same class through the legacy alias.
-assert pickle.loads(b'cofficial_financial_filing_evidence\\nEvidenceSpan\\n.') is new.EvidenceSpan
+# Historical names are resolved only for the archived pickle.
+from tests._historical_names import load_pickle
+assert 'official_financial_filing_evidence' not in sys.modules
+assert load_pickle(b'cofficial_financial_filing_evidence\\nEvidenceSpan\\n.') is new.EvidenceSpan
 '''
     subprocess.run([sys.executable,'-c','ORDER='+repr(order)+'\n'+script],cwd=ROOT,capture_output=True,check=True)
 
@@ -174,7 +176,7 @@ def test_lower_contracts_load_without_admission_extraction_or_policy():
     script='''import sys
 from stocklookup_core.evidence import financial_metadata_envelope,financial_row_identity
 from stocklookup_core.financial import qualification_states
-assert not {'stocklookup_core.financial.official_financial_ocr_table_evidence','financial_evidence_currency_refresh','official_financial_filing_evidence','stocklookup_core.financial.reviewed_interim_canonical_ingress','stocklookup_core.financial.official_legacy_precedence','stocklookup_core.financial.canonical_financial_qualification_policy','stocklookup_core.financial.semantic_evidence_bridge'} & set(sys.modules)
+assert not {'stocklookup_core.financial.official_financial_ocr_table_evidence','stocklookup_core.financial.financial_evidence_currency_refresh','stocklookup_core.financial.official_financial_filing_evidence','stocklookup_core.financial.reviewed_interim_canonical_ingress','stocklookup_core.financial.official_legacy_precedence','stocklookup_core.financial.canonical_financial_qualification_policy','stocklookup_core.financial.semantic_evidence_bridge'} & set(sys.modules)
 '''
     subprocess.run([sys.executable,'-c',script],cwd=ROOT,capture_output=True,check=True)
     for name in ('stocklookup_core/evidence/financial_metadata_envelope.py','stocklookup_core/evidence/financial_row_identity.py','stocklookup_core/financial/qualification_states.py'):
@@ -221,6 +223,8 @@ def test_financial_cycle_cuts_and_restoration_are_real_daily_component_unchanged
     macro_b = json.loads((ROOT / "config/repository_layout.json").read_bytes()).get("root_consolidation_macro_b", {})
     historical.update({path[:-3].replace("/", "."): name[:-3] for name, path in macro_b.get("relocations", {}).items()})
     historical.update({current: original for original, current in moved.items()})
+    b4 = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b4"]
+    historical.update({path[:-3].replace("/", "."): name[:-3] for name, path in b4["relocations"].items()})
     edges = [(historical.get(left, left), historical.get(right, right), *rest)
              for left, right, *rest in graph["edges"] if historical.get(right) != left]
     assert not any(tuple(e[:2]) in cuts for e in edges)

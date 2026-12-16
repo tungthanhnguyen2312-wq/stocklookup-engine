@@ -436,7 +436,7 @@ def _write_valid_p3f9b_snapshot(path: Path, session: str) -> str:
 
 
 def _valid_technical_recovery_payload(session: str, snapshot_identity: str) -> dict:
-    from market_wide_current_technical_coverage_scaleout import content_identity
+    from stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout import content_identity
     payload = {
         "target_session": session,
         "source_lineage": {"p3f9b_snapshot_identity": snapshot_identity},
@@ -525,7 +525,7 @@ def test_retained_technical_resolution_fails_closed_for_conflicting_replacements
     _write_json(first, _valid_technical_recovery_payload(session, snapshot_identity))
     conflicting = _valid_technical_recovery_payload(session, snapshot_identity)
     conflicting["recovered_history_overrides"] = {"AAA": {"history": [1]}}
-    from market_wide_current_technical_coverage_scaleout import content_identity
+    from stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout import content_identity
     conflicting.update(content_identity(conflicting))
     _write_json(second, conflicting)
 

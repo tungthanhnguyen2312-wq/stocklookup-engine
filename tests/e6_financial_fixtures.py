@@ -78,8 +78,8 @@ def consumer_outputs(*, include_native=False):
 
 
 def _consumer_outputs(*, include_native=False):
-    import official_financial_filing_evidence as filing
-    import financial_evidence_currency_refresh as refresh
+    import stocklookup_core.financial.official_financial_filing_evidence as filing
+    import stocklookup_core.financial.financial_evidence_currency_refresh as refresh
     import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
     import stocklookup_core.financial.official_financial_pdf_page_evidence as pdf
     import stocklookup_core.evidence.official_financial_assurance_evidence as assurance

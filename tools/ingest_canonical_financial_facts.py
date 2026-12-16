@@ -40,7 +40,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from canonical_fact_store import ingest, store_root, verify  # noqa: E402
+from stocklookup_core.financial.canonical_fact_store import ingest, store_root, verify  # noqa: E402
 
 
 def _print_ingest(result: dict) -> None:

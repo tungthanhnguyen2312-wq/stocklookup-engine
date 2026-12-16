@@ -781,7 +781,7 @@ def test_ttm_negative_profit_is_not_positive_pe_but_yield_and_eps_survive():
 
 
 def test_empty_provider_materializer_methods_always_have_status():
-    import canonical_daily_financial_v2_materialization as materializer
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as materializer
     args = case()
     result = materializer.build_evaluated_valuation_artifact(
         engine_artifact={"artifact_identity": "SYNTHETIC", "records": {}},

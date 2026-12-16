@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import multi_session_signal_velocity as velocity
+import stocklookup_core.research.multi_session_signal_velocity as velocity
 
 
 def run(*, root: str | Path = ROOT, output: str | Path | None = None) -> dict:

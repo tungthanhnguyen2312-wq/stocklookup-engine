@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
-from official_financial_filing_evidence import METADATA_QUALIFIED, qualify_document_metadata
+from stocklookup_core.financial.official_financial_filing_evidence import METADATA_QUALIFIED, qualify_document_metadata
 
 
 ROOT = Path(__file__).resolve().parents[3]

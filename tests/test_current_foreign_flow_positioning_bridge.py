@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import tools.replay.market_data_recovery.current_foreign_flow_positioning_bridge as bridge
-import current_foreign_flow_retention as retention
+import stocklookup_core.research.current_foreign_flow_retention as retention
 from stocklookup_core.evidence.dnse_foreign_flow_capability import normalize_record
 
 SESSION = "2026-09-18"

@@ -210,7 +210,7 @@ def test_classification_never_mutates_the_checkout(tmp_path):
 
 
 def test_approved_prefixes_match_declared_store_relative_constants():
-    import canonical_fact_store
+    from stocklookup_core.financial import canonical_fact_store
     from stocklookup_core.evidence import dnse_foreign_flow_store
     from stocklookup_core.evidence import dnse_market_risk_evidence_store as dnse_market_risk_evidence_store
     from stocklookup_core.evidence import market_raw_lake

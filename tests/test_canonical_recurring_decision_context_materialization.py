@@ -27,7 +27,7 @@ import stocklookup_core.decision.current_market_screening_opportunity_comparison
 import stocklookup_core.research.market_wide_current_descriptive_research as descriptive_module
 import stocklookup_core.tactical.tactical_confirmation_invalidation_boundaries as boundaries_module
 import stocklookup_core.tactical.tactical_setup_tags as tags_module
-import technical_structure_context as structure_module
+import stocklookup_core.tactical.technical_structure_context as structure_module
 import stocklookup_core.tactical.watchlist_tactical_entry_classifier as tactical_module
 
 ROOT = Path(__file__).resolve().parents[1]

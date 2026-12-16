@@ -144,7 +144,7 @@ class RepresentativePacketSurfaceTests(unittest.TestCase):
         opt = _optional_artifacts()
         opt["financial_momentum"]["records"]["AAA"]["coverage_status"] = "INSUFFICIENT"
         opt["financial_momentum"]["records"]["AAA"]["financial_momentum_state"] = "INSUFFICIENT_COMPARABLE_DATA"
-        from current_financial_momentum_context import content_identity as financial_identity
+        from stocklookup_core.research.current_financial_momentum_context import content_identity as financial_identity
         signed = copy.deepcopy(opt["financial_momentum"])
         signed.pop("artifact_sha256", None); signed.pop("artifact_identity", None)
         signed.update(financial_identity(signed))

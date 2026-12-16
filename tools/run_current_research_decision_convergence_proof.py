@@ -179,7 +179,7 @@ def assemble(args: argparse.Namespace) -> None:
     sys.addaudithook(network_audit)
     sys.dont_write_bytecode = True
     sys.path.insert(0, str(code_root))
-    import canonical_daily_financial_v2_materialization as fin_v2_material
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as fin_v2_material
     import canonical_post_close_pipeline as cpc
     import stocklookup_core.decision.daily_session_level2_package as level2
     import stocklookup_core.decision.integrated_investment_decision_product as integrated

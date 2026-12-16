@@ -14,9 +14,9 @@ from _flow_velocity import velocity as _velocity
 import canonical_current_product_projections as ccpp
 import canonical_post_close_pipeline as cpc
 import current_foreign_flow_enrichment_operation as op
-import current_foreign_flow_retention as retention
+import stocklookup_core.research.current_foreign_flow_retention as retention
 import stocklookup_core.evidence.dnse_foreign_flow_store as store
-import flow_price_divergence_shadow as flow_price
+import stocklookup_core.research.flow_price_divergence_shadow as flow_price
 from stocklookup_core.evidence.dnse_foreign_flow_capability import normalize_record
 from stocklookup_core.decision.velocity_flow_price_presentation_projection import flow_price_view
 

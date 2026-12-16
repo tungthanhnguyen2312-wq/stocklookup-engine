@@ -176,8 +176,8 @@ def test_apply_replaces_only_the_two_text_checks_and_only_for_registered_layouts
 def test_modern_overlay_rows_require_a_registered_layout_proof(tmp_path):
     import json
     import pytest
-    from financial_evidence_currency_contract import PUBLIC_ARTIFACT_DIR
-    from financial_evidence_currency_refresh import (PUBLIC_LAYOUT_PROOF_FACTS, OfficialOverlayArtifactError,
+    from stocklookup_core.evidence.financial_evidence_currency_contract import PUBLIC_ARTIFACT_DIR
+    from stocklookup_core.financial.financial_evidence_currency_refresh import (PUBLIC_LAYOUT_PROOF_FACTS, OfficialOverlayArtifactError,
                                                      load_public_official_fact_rows)
     public = tmp_path / PUBLIC_ARTIFACT_DIR
     public.mkdir(parents=True)
@@ -281,7 +281,7 @@ def test_retained_zero_native_candidate_replay_requires_every_source_binding(tmp
     import hashlib
     import json
     import pypdf
-    import official_financial_filing_evidence as filing
+    import stocklookup_core.financial.official_financial_filing_evidence as filing
     import stocklookup_core.financial.official_financial_pdf_page_evidence as native_owner
     from stocklookup_core.financial.official_financial_ocr_table_evidence import _hash
     from stocklookup_core.evidence.official_document_qualification import admit_retained_financial_fact
@@ -332,7 +332,7 @@ def _zero_native_candidate_fixture(tmp_path, monkeypatch):
     import hashlib
     import json
     import pypdf
-    import official_financial_filing_evidence as filing
+    import stocklookup_core.financial.official_financial_filing_evidence as filing
     from stocklookup_core.financial.official_financial_ocr_table_evidence import _hash
     payload = b'%PDF synthetic zero-candidate di fixture'
     sha = hashlib.sha256(payload).hexdigest()

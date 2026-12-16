@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import current_market_sector_leadership_context as sector_context
+import stocklookup_core.decision.current_market_sector_leadership_context as sector_context
 import stocklookup_core.valuation.current_research_valuation_context as valuation_context
 import stocklookup_core.decision.daily_integrated_decision_brief as brief_module
 import stocklookup_core.decision.daily_session_level2_package as level2
@@ -52,7 +52,7 @@ import stocklookup_core.financial.market_wide_financial_analysis_v2_scaleout as 
 import stocklookup_core.tactical.market_wide_relative_volume_research as rvol_research
 import next_session_decision_brief as nsdb
 from stocklookup_core.research import owner_research_focus
-import technical_structure_context as tsc
+import stocklookup_core.tactical.technical_structure_context as tsc
 
 PREVIOUS_SESSION_DEFAULT = "2026-08-25"
 CURRENT_SESSION_DEFAULT = "2026-08-28"

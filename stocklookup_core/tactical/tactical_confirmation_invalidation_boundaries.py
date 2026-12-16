@@ -216,7 +216,7 @@ def build_artifact(*, tactical: Mapping[str, Any], current_descriptive: Mapping[
     _verify(tactical, 'stocklookup_core.tactical.watchlist_tactical_entry_classifier', "TACTICAL")
     _verify(current_descriptive, "stocklookup_core.research.market_wide_current_descriptive_research", "DESCRIPTIVE")
     if technical_structure is not None:
-        _verify(technical_structure, 'technical_structure_context', "TECHNICAL_STRUCTURE")
+        _verify(technical_structure, 'stocklookup_core.tactical.technical_structure_context', "TECHNICAL_STRUCTURE")
         if technical_structure.get("session") != current_descriptive.get("session"):
             raise TacticalBoundariesError("TECHNICAL_STRUCTURE_SESSION_MISMATCH")
 

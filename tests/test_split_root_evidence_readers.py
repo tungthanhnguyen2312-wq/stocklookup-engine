@@ -236,7 +236,7 @@ def test_every_current_product_axis_resolves_when_only_the_retained_root_has_it(
 
 
 def test_velocity_discovery_reads_handoffs_and_operations_from_retained_root(split):
-    import multi_session_signal_velocity as velocity
+    import stocklookup_core.research.multi_session_signal_velocity as velocity
     producer, retained = split
     handoff = Path("operations-review/canonical-post-close-v1") / SESSION / "session_handoff_bundle.json"
     (retained / handoff).parent.mkdir(parents=True)

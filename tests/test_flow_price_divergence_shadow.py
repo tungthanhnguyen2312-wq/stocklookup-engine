@@ -6,7 +6,7 @@ import hashlib
 import pytest
 
 import canonical_post_close_pipeline as cpc
-import flow_price_divergence_shadow as shadow
+import stocklookup_core.research.flow_price_divergence_shadow as shadow
 
 
 SESSION = "2026-09-18"

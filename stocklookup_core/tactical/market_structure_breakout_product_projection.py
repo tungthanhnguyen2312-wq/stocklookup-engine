@@ -147,7 +147,7 @@ def build_artifact(
 
     Verifies source artifact identity before consuming it.
     """
-    import technical_structure_context as tsc
+    import stocklookup_core.tactical.technical_structure_context as tsc
     identity_check = tsc.content_identity(technical_structure)
     if technical_structure.get("artifact_sha256") != identity_check["artifact_sha256"]:
         raise ValueError("TECHNICAL_STRUCTURE_CONTEXT_IDENTITY_MISMATCH")

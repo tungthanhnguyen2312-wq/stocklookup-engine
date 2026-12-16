@@ -378,7 +378,7 @@ def prepare_macro_delivery(root: Path, session: str, *, artifact_root: Path, enr
     packet_inputs = {key: _load(paths[path_key]) for key, path_key in (("market_sector", "sector_leadership"), ("risk_register", "risk_register"))}
     sector = packet_inputs["market_sector"]
     if sector is not None:
-        from current_market_sector_leadership_context import content_identity
+        from stocklookup_core.decision.current_market_sector_leadership_context import content_identity
         if sector.get("session") != session or any(sector.get(k) != v for k, v in content_identity(sector).items()):
             packet_inputs["market_sector"] = None  # Local optional input rejection, not a core Daily failure.
     for key, component in (("financial_momentum", "financial_momentum"), ("corporate_event", "corporate_event_context"), ("historical", "historical_context")):

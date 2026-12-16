@@ -66,12 +66,12 @@ class NativeCapture:
         return retain_existing_calendar_probe(calendar, root=self.retained)
 
     def listing(self, session):
-        from corporate_currency_rollforward import rollforward
+        from stocklookup_core.decision.corporate_currency_rollforward import rollforward
         from stocklookup_core.evidence.prospective_market_evidence_retention import retain_selected_listing_sources
         if self.clock().date().isoformat() != session:
             # The outer window extends overnight, but positive listing presence
             # must have genuine same-session knowledge. Never relabel today's rows.
-            from official_corporate_event_incremental_acquisition import verify_successful_acquisition
+            from stocklookup_core.evidence.official_corporate_event_incremental_acquisition import verify_successful_acquisition
             verify_successful_acquisition(self.retained, session)
             return retain_selected_listing_sources(self.retained, acquisition_session=session, root=self.retained)
         result = rollforward(self.retained, target_market_session=session, observed_at=self.clock(), allow_acquisition=True)
@@ -150,7 +150,7 @@ def binding():
 def backup_sources(paths, session, destination):
     """Copy bounded current source families only; immutable history is never rolled back."""
     import stocklookup_core.decision.daily_session_level2_package as level2
-    import official_corporate_event_incremental_acquisition as official
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as official
     root = paths['retained']
     targets = level2.session_artifact_paths(root, session)
     selected = [targets[key].parent for key in ('exact_session_snapshot', 'dnse_only_exact_session_snapshot', 'multi_source_market_evidence')]

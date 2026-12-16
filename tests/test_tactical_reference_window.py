@@ -17,11 +17,11 @@ from pathlib import Path
 import stocklookup_core.decision.current_market_screening_opportunity_comparison_foundation as screening_module
 import stocklookup_core.tactical.market_structure_breakout_product_projection as projection_module
 import stocklookup_core.research.market_wide_current_descriptive_research as descriptive_module
-import market_wide_current_fundamental_research as fundamental_module
+import stocklookup_core.financial.market_wide_current_fundamental_research as fundamental_module
 from stocklookup_core.evidence import session_bar_integrity
 import stocklookup_core.tactical.tactical_momentum_context as momentum_module
 import stocklookup_core.tactical.tactical_reference_window as window
-import technical_structure_context as structure_module
+import stocklookup_core.tactical.technical_structure_context as structure_module
 import stocklookup_core.tactical.watchlist_tactical_entry_classifier as classifier_module
 from stocklookup_core.evidence.field_temporal_contract import stable_id
 from stocklookup_core.decision.integrated_investment_decision_product import decide_research_action_posture, evaluate_tactical_phase
@@ -323,7 +323,7 @@ class PolicyInvarianceTests(unittest.TestCase):
                              decide_research_action_posture(tactical_phase=phase_b[0], tactical_rec=other_projection[ticker], **common))
 
     def test_posture_structure_and_priority_modules_do_not_use_the_reference_window(self) -> None:
-        for name in ("stocklookup_core/decision/integrated_investment_decision_product.py", "technical_structure_context.py",
+        for name in ("stocklookup_core/decision/integrated_investment_decision_product.py", "stocklookup_core/tactical/technical_structure_context.py",
                      "stocklookup_core/tactical/market_structure_breakout_product_projection.py", "stocklookup_core/decision/daily_opportunity_decision_queue.py",
                      "stocklookup_core/decision/current_opportunity_prioritization.py"):
             with self.subTest(module=name):

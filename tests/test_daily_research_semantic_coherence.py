@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-import canonical_daily_financial_v2_materialization as financial
+import stocklookup_core.research.canonical_daily_financial_v2_materialization as financial
 import stocklookup_core.decision.daily_integrated_decision_brief as brief
 import stocklookup_core.decision.daily_opportunity_decision_queue as queue
 import stocklookup_core.decision.integrated_investment_decision_product as iid

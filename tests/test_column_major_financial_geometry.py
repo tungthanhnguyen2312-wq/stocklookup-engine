@@ -207,7 +207,7 @@ def test_hpg_2022_and_2023_independently_qualify_geometry_cited_target_facts():
 def test_hpg_existing_official_collisions_remain_explicit_and_never_ingress():
     if not MANIFEST.is_file():
         pytest.skip("retained HPG official evidence is not present in this worktree")
-    import p3f13_official_financial_evidence_scaleout as p3f13
+    import stocklookup_core.financial.p3f13_official_financial_evidence_scaleout as p3f13
 
     candidates = [candidate for artifact in _hpg_artifacts().values() for candidate in artifact["fact_candidates"]]
     records = structural.reconcile_against_existing_panel(candidates, p3f13.execute()["refreshed_panel_data"])

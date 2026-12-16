@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from financial_evidence_currency_contract import DEFAULT_LANDING_ROOT, PUBLIC_ARTIFACT_DIR  # noqa: E402
-from financial_evidence_currency_refresh import PUBLIC_FACTS, PUBLIC_PRECEDENCE  # noqa: E402
+from stocklookup_core.evidence.financial_evidence_currency_contract import DEFAULT_LANDING_ROOT, PUBLIC_ARTIFACT_DIR  # noqa: E402
+from stocklookup_core.financial.financial_evidence_currency_refresh import PUBLIC_FACTS, PUBLIC_PRECEDENCE  # noqa: E402
 from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_document_assurance_evidence  # noqa: E402
 from stocklookup_core.financial.official_financial_ocr_table_evidence import (  # noqa: E402
     materialize_tsv_pages, panel_facts_from_qualified_ocr, qualify_table_facts,
@@ -78,7 +78,7 @@ def run(*, landing_root: Path, document_specs=DOCUMENTS, reporting_period: str =
         front_matter_pages=FRONT_MATTER_PAGES, allow_unqualified_native_fallback: bool = False,
         interim_qualified_at: str | None = None, normalize_superscript_digits: bool = False,
         allow_prior_h1_operands: bool = False) -> dict[str, Any]:
-    from financial_evidence_currency_contract import COHORT, TARGET_PERIODS
+    from stocklookup_core.evidence.financial_evidence_currency_contract import COHORT, TARGET_PERIODS
     from stocklookup_core.evidence.official_ocr_layout_proof import layout_for
     prior_h1 = (allow_prior_h1_operands and reporting_period == "2025-H1"
                 and all((layout_for(s["sha256"]) or {}).get("reporting_period") == "2025-H1"
@@ -154,7 +154,7 @@ def run(*, landing_root: Path, document_specs=DOCUMENTS, reporting_period: str =
                 "route": page["route"], "native_failure_evidence": page.get("native_failure_evidence")}
                 for materialization in (front, statements) for page in materialization["pages"]]
         if assurance["state"] == "QUALIFIED":
-            from financial_evidence_currency_refresh import _metadata_from_pages
+            from stocklookup_core.financial.financial_evidence_currency_refresh import _metadata_from_pages
             from official_source_registry import load_registry
             pages = {page['page_number']: ocr_page_text(page)
                      for materialization in (front, statements) for page in materialization['pages']}
@@ -260,8 +260,8 @@ def _registered_layout_metadata(record, spec, front, statements, metadata, front
 def write_outputs(result: dict[str, Any], public_root: Path, *, preserve_other_periods: bool = False,
                   report_name: str = REPORT_NAME, preserve_other_documents: bool = False,
                   append_new_facts_only: bool = False) -> None:
-    from official_financial_filing_evidence import append_precedence_for_keys, official_fact_key
-    from official_financial_filing_evidence import plan_official_overlay_publication
+    from stocklookup_core.financial.official_financial_filing_evidence import append_precedence_for_keys, official_fact_key
+    from stocklookup_core.financial.official_financial_filing_evidence import plan_official_overlay_publication
     from stocklookup_core.evidence.official_document_qualification import admit_retained_financial_fact
     from stocklookup_core.evidence.official_document_qualification import _publish_official_artifacts
     # Publication is append-only for every mode: legacy preservation flags no longer
@@ -297,9 +297,9 @@ def write_layout_proof_outputs(result: dict[str, Any], public_root: Path, *, rep
     Admission is the full retained replay (``admit_retained_financial_fact``), which reloads the proof
     from the landing root by hash; a row that does not replay as ADMITTED is not published.
     """
-    from financial_evidence_currency_refresh import PUBLIC_LAYOUT_PROOF_FACTS, PUBLIC_LAYOUT_PROOF_PRECEDENCE
-    from official_financial_filing_evidence import append_precedence_for_keys, official_fact_key
-    from official_financial_filing_evidence import plan_official_overlay_publication
+    from stocklookup_core.financial.financial_evidence_currency_refresh import PUBLIC_LAYOUT_PROOF_FACTS, PUBLIC_LAYOUT_PROOF_PRECEDENCE
+    from stocklookup_core.financial.official_financial_filing_evidence import append_precedence_for_keys, official_fact_key
+    from stocklookup_core.financial.official_financial_filing_evidence import plan_official_overlay_publication
     from stocklookup_core.evidence.official_ocr_layout_proof import canonical_json as proof_json, proof_reference
     from stocklookup_core.evidence.official_document_qualification import (
         _publish_official_artifacts, admit_retained_financial_fact)

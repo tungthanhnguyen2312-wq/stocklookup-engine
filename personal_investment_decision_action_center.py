@@ -1247,7 +1247,7 @@ def build_artifact(
                 raise ActionCenterError("OPPORTUNITY_COST_PORTFOLIO_DECISION_SOURCE_MISMATCH")
         body["opportunity_cost_research"] = view
     if opportunity_comparison_request is not None:
-        from current_evidence_bound_scenario import bind_integrated_scenarios
+        from stocklookup_core.decision.current_evidence_bound_scenario import bind_integrated_scenarios
         from stocklookup_core.research.evidence_aware_candidate_comparison import build_integrated_comparison
         if set(opportunity_comparison_request.get("tickers") or []) & set(excluded_tickers):
             raise ActionCenterError("SELECTED_COMPARISON_CONTAINS_EXCLUDED_TICKER")
@@ -1255,7 +1255,7 @@ def build_artifact(
             opportunity_comparison_request, integrated_decision=integrated_decision_artifact,
             bind_scenarios=bind_integrated_scenarios)
     if include_thesis_discovery:
-        from current_evidence_bound_scenario import bind_integrated_scenarios
+        from stocklookup_core.decision.current_evidence_bound_scenario import bind_integrated_scenarios
         from stocklookup_core.research.evidence_aware_candidate_comparison import build_thesis_discovery
         body["thesis_opportunity_discovery"] = build_thesis_discovery(
             integrated_decision=integrated_decision_artifact, bind_scenarios=bind_integrated_scenarios,

@@ -8,13 +8,13 @@ from pathlib import Path
 import pytest
 
 import stocklookup_core.evidence.canonical_market_bars as bars
-import flow_price_divergence_shadow as flow
+import stocklookup_core.research.flow_price_divergence_shadow as flow
 import stocklookup_core.tactical.market_structure_breakout_product_projection as projection
 import stocklookup_core.research.market_wide_current_descriptive_research as descriptive
-import multi_session_signal_velocity as velocity
+import stocklookup_core.research.multi_session_signal_velocity as velocity
 import stocklookup_core.research.mva_daily_research_bundle as features
 import stocklookup_core.tactical.tactical_confirmation_invalidation_boundaries as boundaries
-import technical_structure_context as structure
+import stocklookup_core.tactical.technical_structure_context as structure
 
 SESSION = "2026-10-08"
 BASIS = "CURRENT_DESCRIPTIVE_DNSE_REST_ADJUSTED_RETROSPECTIVE_RAW_AS_TRADED_NOT_PROMOTED"

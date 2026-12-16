@@ -72,8 +72,8 @@ def _snapshot_csv(path: Path, tickers=("AAA", "BBB")) -> None:
 
 def test_current_corporate_projection_keeps_frozen_decision_and_posture(tmp_path):
     import copy
-    import corporate_currency_rollforward as corporate
-    import official_corporate_event_incremental_acquisition as incremental
+    import stocklookup_core.decision.corporate_currency_rollforward as corporate
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as incremental
     import stocklookup_core.decision.investment_decision_workspace_projection as workspace_contract
     bundle = _materialize_workspace(
         session=SESSION, registry_inputs=_registry_inputs(), supplementary={},
@@ -101,8 +101,8 @@ def test_current_corporate_projection_keeps_frozen_decision_and_posture(tmp_path
 
 
 def test_current_brief_overlay_is_a_separate_product():
-    import corporate_currency_rollforward as corporate
-    import official_corporate_event_incremental_acquisition as incremental
+    import stocklookup_core.decision.corporate_currency_rollforward as corporate
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as incremental
     import stocklookup_core.decision.daily_integrated_decision_brief as brief_contract
     brief = {"contract_version": brief_contract.CONTRACT_VERSION, "session": SESSION,
              "research_action_posture": "WAIT", "watchlist": [{"ticker": "AAA", "posture": "WAIT"}]}
@@ -118,7 +118,7 @@ def test_current_brief_overlay_is_a_separate_product():
 
 
 def test_explicit_current_overlay_reaches_written_dashboard_workspace(tmp_path, monkeypatch):
-    import official_corporate_event_incremental_acquisition as incremental
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as incremental
     runtime = tmp_path / "runtime"
     runtime.mkdir()
     _snapshot_csv(runtime / "screen_snapshot.csv")
@@ -470,7 +470,7 @@ def test_flow_observer_restaging_never_moves_posture_or_evidence_currency(tmp_pa
 
 @pytest.mark.parametrize("defect", ["digest", "schema", "binding", "vocabulary", "policy_epoch"])
 def test_invalid_velocity_cannot_create_a_presentation_relationship_or_move_policy(tmp_path, monkeypatch, defect):
-    from multi_session_signal_velocity import _identity
+    from stocklookup_core.research.multi_session_signal_velocity import _identity
     producer, runtime = _split_roots(tmp_path, monkeypatch)
     inputs = _registry_inputs(tickers=("HPG", "BBB"))
     integrated = _integrated_for(SESSION, inputs)

@@ -21,7 +21,7 @@ from datetime import date, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import market_wide_historical_research_context as historical_module
+import stocklookup_core.research.market_wide_historical_research_context as historical_module
 import stocklookup_core.research.mva_daily_research_bundle as bundle_module
 import stocklookup_core.evidence.session_bar_integrity as integrity
 

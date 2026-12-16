@@ -187,6 +187,11 @@ def test_frozen_source_and_relocation_contracts_remain_exact():
     assert len(sealed) == 10
     assert all(pairs[p] == manifest["relocations"][p] for p in sealed)
     groups.append({p: target for p, target in pairs.items() if p not in sealed})
+    b4 = layout["root_consolidation_macro_b4"]
+    step = receipt["macro_b4_domain_corrective"]
+    pairs = {Path(path).name: path for path in step["added_source_paths"]}
+    assert pairs == b4["relocations"] and pairs.keys() == set(step["removed_source_sha256_lf"])
+    groups.append(pairs)
     assert sum(map(len, groups)) == len(set().union(*groups))  # pairwise disjoint accepted maps
     assert layout["relocations"] == {k: v for group in groups for k, v in group.items()}
 
@@ -216,6 +221,8 @@ B3_WAVE = json.loads((ROOT / "config/repository_layout.json").read_bytes())["roo
 @pytest.mark.parametrize("wave, successor", [
     (B2_WAVE, "macro_b2_foundation_corrective"),
     (B3_WAVE, "macro_b3_feedback_corrective"),
+    (json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b4"],
+     "macro_b4_domain_corrective"),
 ])
 def test_originals_match_the_successor_and_scoped_imports_share_one_owner(wave, successor):
     ledger = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())
@@ -260,3 +267,23 @@ for name, expected in pins.items():
 """
     subprocess.run([sys.executable, "-I", "-B", "-c", script, str(ROOT), B2_MANIFEST],
                    cwd=tmp_path, check=True, timeout=120)
+
+def test_b4_native_extraction_identity_reads_package_owners(tmp_path, monkeypatch):
+    from stocklookup_core.evidence import official_document_qualification as qualification
+
+    # An empty corpus still binds all extractor sources before consulting the cache.
+    monkeypatch.setattr(qualification, "_NATIVE_ARTIFACT_BUILDER", lambda **kw: pytest.fail("unexpected build"))
+    original = Path.read_bytes
+    reads = set()
+
+    def observe(path):
+        reads.add(path.resolve())
+        return original(path)
+
+    monkeypatch.setattr(Path, "read_bytes", observe)
+    assert qualification.load_retained_native_verification_projections(
+        [], evidence_root=tmp_path, cache_root=None, relevant_config_digest="a" * 64,
+    ) == {}
+    assert ROOT / "stocklookup_core/financial/financial_evidence_currency_refresh.py" in reads
+    assert ROOT / "stocklookup_core/evidence/financial_evidence_currency_contract.py" in reads
+    assert ROOT / "config/official_source_registry.json" in reads

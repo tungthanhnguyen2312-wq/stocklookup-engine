@@ -22,7 +22,7 @@ import stocklookup_core.decision.integrated_investment_decision_product as decis
 import stocklookup_core.tactical.volume_and_flow_context as context
 from volume_and_flow_retained import collect
 from stocklookup_core.evidence.bounded_artifact_stream import source_hash, stream_artifact
-from flow_price_divergence_shadow import write_immutable
+from stocklookup_core.research.flow_price_divergence_shadow import write_immutable
 from test_production_call_shape_smoke import _offline_smoke_guard
 
 

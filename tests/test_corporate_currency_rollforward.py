@@ -2,7 +2,7 @@ from datetime import datetime
 from pathlib import Path
 import json
 import pytest
-import corporate_currency_rollforward as r
+import stocklookup_core.decision.corporate_currency_rollforward as r
 
 NOW = datetime.fromisoformat("2026-10-02T12:00:00+07:00")
 

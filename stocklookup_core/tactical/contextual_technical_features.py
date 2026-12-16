@@ -11,7 +11,7 @@ from collections import Counter
 
 import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
-import technical_structure_context as structure
+import stocklookup_core.tactical.technical_structure_context as structure
 
 CONTRACT_VERSION = "contextual_technical_feature_set/v1"
 AUTHORITY_EFFECT = "NONE / DETERMINISTIC_DESCRIPTIVE_TECHNICAL_CONTEXT_ONLY"

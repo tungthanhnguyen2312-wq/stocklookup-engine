@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-import canonical_daily_financial_v2_materialization as materialization
+import stocklookup_core.research.canonical_daily_financial_v2_materialization as materialization
 import stocklookup_core.financial.financial_v2_current_input_authority as auth
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -225,7 +225,7 @@ def test_session_artifact_zero_silent_drops_over_superset_denominator(engine_art
 # --- 6. no ticker hardcoding ---
 
 def test_no_ticker_hardcoded_in_materialization_module():
-    source = (ROOT / "canonical_daily_financial_v2_materialization.py").read_text(encoding="utf-8")
+    source = (ROOT / "stocklookup_core/research/canonical_daily_financial_v2_materialization.py").read_text(encoding="utf-8")
     for ticker in ("HPG", "VCB", "SSI", "PNJ", "FPT", "PVD", "QNS"):
         assert f'"{ticker}"' not in source
         assert f"'{ticker}'" not in source

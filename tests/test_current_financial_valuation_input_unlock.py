@@ -172,7 +172,7 @@ def test_existing_axis_preserves_numerical_provenance_and_no_fake_ttm():
 
 
 def test_existing_materializer_accepts_explicit_official_input_and_packet_schema():
-    from canonical_daily_financial_v2_materialization import build_evaluated_valuation_artifact
+    from stocklookup_core.research.canonical_daily_financial_v2_materialization import build_evaluated_valuation_artifact
     facts = [fact("net_income")]
     artifact = build_evaluated_valuation_artifact(engine_artifact={"records": {}},
         raw_valuation_artifact={"records": {"PNJ": raw()}}, product_tickers=["PNJ"],
