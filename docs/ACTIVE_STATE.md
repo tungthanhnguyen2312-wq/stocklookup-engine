@@ -5,7 +5,7 @@
 The 2026-12-15 Daily accepted the chain through V13. The Owner Daily on 2026-12-16 passed on the Macro A through B3 chain
 (a478f968). Wall time grew from 5,480 to 8,093 seconds. Retained T0 verification
 accounted for 2,559 seconds versus 39 the day before. Peak private memory rose
-from 7.35 to 7.46 GB. B4 still requires a subsequent genuine Daily. The chain through PR #354 is `93ce5a92` (Lean Daily 2B, private
+from 7.35 to 7.46 GB. B4 and B5 require a subsequent genuine Daily on the deployed chain. The chain through PR #354 is `93ce5a92` (Lean Daily 2B, private
 Dashboard, root V7–V8 and FY cash quality) → `be249612` (Research Suite R2) → `373ce17c`
 (docs) → `0ea3988f` (V9, succession and dependency corrections, per-share, EV and reverse DCF).
 [Root V10](REPOSITORY_LAYOUT_MIGRATION.md#root-consolidation-v10) separates tactical replay
@@ -16,7 +16,8 @@ retires 4 root Python paths and 2 obsolete `.bat` wrappers (`183 → 179`);
 [Macro A](REPOSITORY_LAYOUT_MIGRATION.md#macro-a--scoped-historical-name-resolution) adds scoped historical-name resolution and retires 6 root compatibility interfaces (`169 → 163`). [Macro B](REPOSITORY_LAYOUT_MIGRATION.md#macro-b--domain-packages-and-foundations)
 moved 46 implementations and retired six interfaces in #361 (163 → 111). B2 consolidated the
 foundations and deferred modules in #362 (111 → 93). B3 moves the feedback and session
-sources and retires eleven redundant root interfaces (93 → 65). B4 moves 22 domain modules (65 → 43). The Owner appointed Codex at native revision
+sources and retires eleven redundant root interfaces (93 → 65). B4 (#364) moved 22 domain modules (65 → 43).
+B5 packages nine session and input projections (43 → 34). The Owner appointed Codex at native revision
 659. Verify deployed heads and current ownership directly. Earlier releases are in [history](internal/ACTIVE_STATE_HISTORY_20261215.md).
 
 ## 0. Navigation

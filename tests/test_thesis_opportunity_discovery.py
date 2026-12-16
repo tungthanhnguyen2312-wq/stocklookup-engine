@@ -9,7 +9,7 @@ from tests.test_sector_relative_financial_resilience import scenario
 from tests.test_valuation_balance_sheet_divergence import run
 from stocklookup_core.decision import integrated_investment_decision_product as iid
 from stocklookup_core.research import evidence_aware_candidate_comparison as comparison
-import personal_investment_decision_action_center as action_center
+import stocklookup_core.decision.personal_investment_decision_action_center as action_center
 
 
 def test_lane_membership_is_exactly_the_comparison_findings_and_source_is_unchanged():
@@ -54,7 +54,7 @@ def test_identity_protects_discovery_delivery_and_markdown():
 
 
 def test_action_center_and_ai_delivery_are_opt_in_and_additive(monkeypatch):
-    import ai_research_session_delivery as delivery
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
     from tests.test_ai_research_session_delivery import _operation
     product = source()
     plain = action_center.build_artifact(session=SESSION, requested_at="retained", integrated_decision_artifact=product)

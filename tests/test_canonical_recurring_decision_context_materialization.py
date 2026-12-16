@@ -16,7 +16,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import canonical_current_product_projections as ccpp
+import stocklookup_core.decision.canonical_current_product_projections as ccpp
 from stocklookup_core.financial import market_wide_fundamental_feature_store as feature_store_module
 import stocklookup_core.tactical.tactical_behavior_context as compact_module
 from test_tactical_behavior_context import (
@@ -245,6 +245,6 @@ def test_tactical_behavior_repeated_build_is_deterministic():
 
 def test_tactical_behavior_no_historical_dated_path_referenced_in_orchestration_source():
     """Static guard: no glob/mtime/hardcoded-dated fallback in the orchestration module."""
-    source = (ROOT / "canonical_current_product_projections.py").read_text(encoding="utf-8")
+    source = (ROOT / "stocklookup_core/decision/canonical_current_product_projections.py").read_text(encoding="utf-8")
     for forbidden in ("glob(", "rglob(", "getmtime", "-20260831", "-20260828"):
         assert forbidden not in source, f"forbidden pattern found: {forbidden}"

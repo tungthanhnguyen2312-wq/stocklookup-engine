@@ -510,7 +510,7 @@ def replay_ttm(config_path: Path, decision_session: str, tickers, *, evidence_ro
             return {"state": "PRE_APPROVAL_CUTOFF", "reason": "REGISTRY_APPROVAL_AFTER_KNOWLEDGE_CUTOFF", "records": {}, "network_used": False}
     from stocklookup_core.research.canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay
     from stocklookup_core.valuation import current_research_valuation_context as valuation
-    from ai_research_session_delivery import _valuation_methods_for_delivery
+    from stocklookup_core.decision.ai_research_session_delivery import _valuation_methods_for_delivery
     overlay = _load_dual_reader_ttm_research_overlay(repo_root=root, decision_session=decision_session,
         product_tickers=tickers, official_financial_facts=[], evidence_root=evidence_root, config=config)
     if overlay["state"] == "OFF":

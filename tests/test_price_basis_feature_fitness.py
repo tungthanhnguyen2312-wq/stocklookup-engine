@@ -186,5 +186,5 @@ def test_retained_diagnostic_reports_each_representative_ticker_without_daily_mu
 def session_operations_required_names() -> tuple[str, ...]:
     # Keep the fixture aligned with the existing registered-session contract instead of copying a
     # hand-maintained tuple into the test.
-    import daily_research_session_operations
+    from stocklookup_core.decision import daily_research_session_operations
     return tuple(daily_research_session_operations.REQUIRED)

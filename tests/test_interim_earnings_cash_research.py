@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-import ai_research_session_delivery as delivery
+import stocklookup_core.decision.ai_research_session_delivery as delivery
 from stocklookup_core.financial.interim_earnings_cash_research import (
     GATES_PATH, interim_earnings_cash_research_context, load_issuer_gates,
 )

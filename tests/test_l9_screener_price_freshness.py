@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-import canonical_current_product_projections as projections
+import stocklookup_core.decision.canonical_current_product_projections as projections
 import stocklookup_core.decision.canonical_dashboard_runtime_release as runtime_release
 from stocklookup_core.decision.screener_master_projection import (
     PRICE_FRESHNESS_CURRENT,

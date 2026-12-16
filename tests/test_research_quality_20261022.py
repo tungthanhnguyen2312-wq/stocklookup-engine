@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 import stocklookup_core.tactical.technical_structure_context as technical
-import ai_research_session_delivery as delivery
+import stocklookup_core.decision.ai_research_session_delivery as delivery
 from stocklookup_core.tactical.market_structure_breakout_product_projection import _project_ticker
 from stocklookup_core.decision import integrated_investment_decision_product as owner
 

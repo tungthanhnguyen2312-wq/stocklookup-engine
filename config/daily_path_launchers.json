@@ -10,7 +10,7 @@
       ]
     },
     "canonical_daily_operation.py": {
-      "ast_sha256": "1d24c0e7191603b33a8527922ace02efc4a5807433fc60ed83f5a8162e1e52dd",
+      "ast_sha256": "591ab4bd172287c8d9d64b59fe41c168810a5285bd8d6f5d3701fedd5cabacfd",
       "reason": "Macro argv resolved; release_orchestrator called in-process via import/parse_args, injected runner is bounded. 2026-10-21 review: AST refresh is the approved evaluated-valuation read only; resolved subprocess argv is unchanged from origin/main. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. Resident-IID and post-seal allocation bounds only; subprocess argv remains macro_sync.py. CORE + AI defers the retained tactical shadow child. 2026-11-19 observer-window record release: AST refresh drops the sealed Integrated Decision record map during observers and restores it through the bounded record reader only at presentation; resolved subprocess argv is unchanged. 2026-11-19 sealed-lineage reuse: a verified same-session Producer seal supplies its existing heads before a new identity is hashed; resolved subprocess argv is unchanged. 2026-11-19 sealed-producer resume: one verified same-session seal is returned without a new macro acquisition or cutoff; resolved subprocess argv is unchanged. 2026-11-20 late-stage capacity corrective: release already-sealed post-handoff producer/packet/enrichment graphs and drop restored Integrated Decision records immediately after presentation before runtime restage; resolved subprocess argv is unchanged.",
       "targets": [
         "macro_sync.py",
@@ -18,7 +18,7 @@
       ]
     },
     "canonical_post_close_pipeline.py": {
-      "ast_sha256": "175cc9a9e516d978c98f81ef5b6166b0f7a657c9250cbcf5f4ea436ca8565507",
+      "ast_sha256": "a5f9ab0eddeda35d3c5d263a0d00de4c2e3bcc0856b44b0b17e94add47069c9e",
       "reason": "Child argv passed to imported run_observed_subprocess and progress wrapper; exact source contract covers delegation. 2026-10-21 review: AST refresh is the approved evaluated-valuation join only; resolved subprocess argv is unchanged from origin/main. Shareholder research join only; invocation paths and unresolved argv sites match e86b5f96 exactly. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. IID runtime-memory corrective: resolved subprocess argv and unresolved sites are unchanged; AST refresh is graph lifetime only. T+ real-corpus corrective: the feedback child's --root is the operation evidence root (output_root); child argv shape and targets unchanged. 2026-11-06 D4a storage reuse: AST refresh adds the Owner storage-reuse switch loader, an IID working-view hardlink branch and one run_daily_producer keyword; resolved and unresolved subprocess argv are identical to 0258f391. 2026-11-20 late-stage capacity corrective: bounded streaming Workspace metadata reads in _sealed_workspace_lineage and run_post_handoff_presentation_projection without full-file reload; resolved subprocess argv is unchanged. 2026-11-21 T+ retry integrity: the Pre-handoff feedback child additionally receives --pre-handoff-session <session> (accepted by the same target, tools/run_prospective_decision_outcome_feedback.py) and an IMMUTABLE_CONFLICT result names the retained COMPLETE artifact; child targets, interpreter and every other argv element are unchanged. 2026-11-29 V-OWNER wiring: passes the existing retained-evidence root to the valuation materializer; resolved subprocess paths and unresolved argv sites are identical to 5eca21bd. 2026-11-30 Valuation B PDF runtime: logs K6 evaluated-method coverage. Invocation paths and unresolved argv sites match 64035b59. Phase 0-C adds --incremental-publication for future post-handoff sessions; target and containment unchanged.",
       "targets": [
         "tools/run_prospective_decision_outcome_feedback.py",
@@ -54,7 +54,7 @@
       ]
     },
     "stocklookup.py": {
-      "ast_sha256": "c1b4e809a33505f11a77c8f14214354fea418de891264fbc410f832e3130ea3f",
+      "ast_sha256": "cacba52ec5c6cef842a9909379537b62553ec80c45867cd3df3c6c30b4ccbbfc",
       "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. Launcher corrective: same canonical argv and guards; sequential supervisor handoff and deferred publication imports only.",
       "targets": [
         "daily_analysis_pipeline.py",
@@ -92,7 +92,7 @@
       ]
     },
     "tools/run_owner_daily.py": {
-      "ast_sha256": "188c0d2e7aaf481932ff1d14d9d631322e6ea2a90504e573479dcdb53c728c09",
+      "ast_sha256": "6a2142de4da52f130c4efa9e9018f19f9be422f98006fde64f99cf394f410abc",
       "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. October-27 capacity corrective: same canonical argv, strict contained child for the qualified physical admission band; session/publication code unchanged. Launcher corrective: same canonical argv and guards; sequential supervisor handoff and deferred publication imports only. IID runtime-memory corrective: same canonical argv; capacity diagnostics only. Capture-only corrective: shared exclusive writer lease only; existing Daily argv and workflow body unchanged. Multi-freeze recovery corrective: commit_daily_state commits only the sealed session's registry rows via git hash-object/update-index; Daily argv unchanged. November-4 publication recovery: exact completed-session pending commit admission and non-force push retry with remote SHA verification; canonical Daily argv unchanged. November-9 publication conclusion: phase 5 emits FAILED unless Dashboard publication is READY, SKIPPED, or disabled; canonical Daily argv unchanged. November-13 CORE + AI default: run_workflow takes the Owner workflow mode; Dashboard publication, Action Center and Owner view run only on --full-publish; remote handoff attestation is checked in the handoff phase; _run_daily and the host gate were preserved there. Tactical shadow deferral adds only a CORE + AI argument to the same canonical child. 2026-11-16 subtree codec: the M1 full-universe verifier decodes record_subtree_refs/v1 rows; argv references unchanged. 2026-12-04 P0 streaming handoff verify: resolve_m1_handoff_authority streams IID records into compact _ProjectionDigest hashes; argv references unchanged. Phase 1-B adds a fail-soft parent-process refresh of the LOCAL private Owner surface after the verified AI handoff (in-process call, no subprocess); child targets, interpreter and every argv element are unchanged. 2026-12-07 finalization visibility: the parent emits owner-visible post-handoff finalization events around the existing private-surface refresh and retained-session compaction; child targets, interpreter and every argv element are unchanged. 2026-12-12 private dashboard independence: after the mandatory local gates and the handoff local-evidence checks the exact-session LOCAL surface is refreshed in-process before the remote AI handoff; a remote failure re-raises the same failure; additive local_readiness reporting only; child targets, interpreter and every argv element are unchanged.",
       "targets": [
         "daily_analysis_pipeline.py",
@@ -118,13 +118,13 @@
   "non_python_callers": {
     ".github/workflows/producer-ci.yml": {
       "kind": "compile_and_cli",
-      "reason": "Structural and smoke gates run once. Focused CI covers source succession, financial parity, foreign flow and tactical consolidation. Launcher commands and targets are unchanged.",
-      "sha256": "53a8b0fbdcc941901f2a0697c3b5ae1e0727e8782e98850f24d0dea359925eef",
+      "reason": "Structural and smoke gates run once. Focused CI covers source succession, financial parity, foreign flow and tactical consolidation. B5 keeps the same compilation check at the packaged session operations path.",
+      "sha256": "65d7176fcad0057468620264a9522a58d6ce0afd60516a62ccd24c052502ad34",
       "targets": [
         "canonical_daily_operation.py",
         "daily_analysis_pipeline.py",
         "daily_producer_pipeline.py",
-        "daily_research_session_operations.py",
+        "stocklookup_core/decision/daily_research_session_operations.py",
         "roadmap_execution_state.py",
         "stocklookup.py",
         "tools/stocklookup_roadmap.py",
@@ -269,7 +269,7 @@
       "callers": [
         ".github/workflows/producer-ci.yml"
       ],
-      "path": "daily_research_session_operations.py"
+      "path": "stocklookup_core/decision/daily_research_session_operations.py"
     },
     {
       "callers": [

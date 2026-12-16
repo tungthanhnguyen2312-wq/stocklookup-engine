@@ -24,7 +24,7 @@ def git(repo, *args):
 
 @pytest.fixture
 def completed(tmp_path, request):
-    from daily_research_session_operations import _identity
+    from stocklookup_core.decision.daily_research_session_operations import _identity
     from daily_producer_pipeline import _run_identity
     from stocklookup_core.decision.prospective_t0_seal_index import publish
     import stocklookup_core.evidence.prospective_decision_retention as retention

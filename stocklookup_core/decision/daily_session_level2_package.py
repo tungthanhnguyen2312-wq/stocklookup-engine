@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Callable, Mapping
 
 from daily_producer_pipeline import DailyProducerError, completed_session_gate
-from daily_research_session_operations import load_registry
+from stocklookup_core.decision.daily_research_session_operations import load_registry
 from stocklookup_core.evidence.field_temporal_contract import stable_id
 from stocklookup_core.evidence.mva_exact_session_snapshot import resolved_completed_session
 from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
@@ -1555,7 +1555,7 @@ def ensure_exact_session_snapshot(
     # only (never a resolved/recovered snapshot -- no circularity, see that module's docstring).
     # Degrades to "no filter" on any missing/stale/mismatched retained evidence -- never a hard
     # Daily dependency.
-    import daily_recovery_eligibility_projection as eligibility_projection
+    import stocklookup_core.tactical.daily_recovery_eligibility_projection as eligibility_projection
     recovery_eligibility = eligibility_projection.project_recovery_eligibility(dnse_snapshot)
     eligible_set = eligibility_projection.recovery_eligible_ticker_set(recovery_eligibility)
     dnse_missing_tickers = [t for t in all_tickers if t not in set(dnse_exact_tickers)]

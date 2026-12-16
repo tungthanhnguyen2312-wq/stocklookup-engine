@@ -153,7 +153,7 @@ def _semantic(b, mapping, rows, folded):
               and (record.get("acquisition") or {}).get("resolved_completed_session") == session,
               "Daily completion boundary failed")
     v.require(record.get("requested_at") == b["cutoff"], "ORIGINAL_CUTOFF_MISMATCH")
-    from daily_research_session_operations import _identity
+    from stocklookup_core.decision.daily_research_session_operations import _identity
     from daily_producer_pipeline import _run_identity
     operation_id = operation.get("operation_identity")
     v.require(operation.get("market_session") == session and _identity(operation) == operation_id

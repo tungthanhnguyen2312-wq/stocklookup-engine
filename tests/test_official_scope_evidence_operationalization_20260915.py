@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-import canonical_current_product_projections as ccpp
+import stocklookup_core.decision.canonical_current_product_projections as ccpp
 from stocklookup_core.evidence import current_official_market_universe as com
 from stocklookup_core.evidence.current_official_market_universe import RetentionError, retain_evidence
 

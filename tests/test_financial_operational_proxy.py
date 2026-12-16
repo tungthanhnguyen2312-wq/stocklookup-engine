@@ -66,7 +66,7 @@ def test_three_evidence_tiers_are_distinct_string_values():
 def test_tier_names_do_not_collide_with_any_existing_tier_or_status_vocabulary():
     from stocklookup_core.financial import canonical_financial_facts as cff
     import stocklookup_core.financial.market_wide_current_fundamental_research as mwcfr
-    import provider_financial_semantic_basis as pfsb
+    import stocklookup_core.financial.provider_financial_semantic_basis as pfsb
 
     existing = {
         cff.STATUS_QUALIFIED, cff.STATUS_PROVIDER_REPORTED, cff.STATUS_PARTIAL,

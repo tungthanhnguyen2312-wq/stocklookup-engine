@@ -45,7 +45,7 @@ def _producer_failure_message(code: int) -> str | None:
 
 def _previous(session: str, root: Path, *, operation_root: Path | None = None) -> Path | None:
     """Return the bundle selected by the shared governed-previous-operation contract."""
-    from daily_research_session_operations import load_registry
+    from stocklookup_core.decision.daily_research_session_operations import load_registry
     from governed_previous_operation import AVAILABLE, NO_PRIOR_GOVERNED_SESSION, resolve_governed_previous_operation
 
     registry = load_registry(root)
@@ -72,8 +72,8 @@ def _decision_brief(
 ) -> Path | None:
     """Best-effort, non-blocking: the brief is derived evidence, never a gate on publication."""
     try:
-        from next_session_decision_brief import build_from_previous_bundle_path
-        from daily_research_session_operations import load_registry
+        from stocklookup_core.decision.next_session_decision_brief import build_from_previous_bundle_path
+        from stocklookup_core.decision.daily_research_session_operations import load_registry
         brief = build_from_previous_bundle_path(
             root=root, session=session, source=operation, previous=previous_bundle,
             run_identity=run_identity, registry=load_registry(registry_root or root),
@@ -120,7 +120,7 @@ def _daily_integrated_decision_brief(
         # immutable, bound companion.  The resolver is session-addressed; it
         # never scans operations-review for a newer or similar-looking result.
         try:
-            from daily_research_session_operations import load_registry, retain_integrated_decision_brief
+            from stocklookup_core.decision.daily_research_session_operations import load_registry, retain_integrated_decision_brief
             from stocklookup_core.decision.daily_session_level2_package import session_artifact_paths
             integrated_path = session_artifact_paths(root, session)["integrated_investment_decision_product"]
             integrated = json.loads(integrated_path.read_text(encoding="utf-8"))
@@ -408,7 +408,7 @@ def main(argv=None) -> int:
     if a.command == "action-center":
         import datetime as _dt_ac
 
-        import personal_investment_decision_action_center as ac
+        import stocklookup_core.decision.personal_investment_decision_action_center as ac
         try:
             artifact = ac.evaluate_from_retained_artifacts(
                 repo_root=ROOT, session=a.session, portfolio_root=a.portfolio_root,

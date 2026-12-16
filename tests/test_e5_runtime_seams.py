@@ -233,7 +233,7 @@ def test_cycle_cuts_remain_real_and_restoring_them_restores_coupling():
     wave = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_v8"]
     historical = {path[:-3].replace("/", "."): name for name, path in wave["consolidations"].items()}
     b4 = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b4"]
-    historical.update({path[:-3].replace("/", "."): name[:-3] for name, path in b4["relocations"].items()})
+    historical.update({path[:-3].replace("/", "."): name[:-3] for name, path in (b4["relocations"] | json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b5"]["relocations"]).items()})
     edges = [(historical.get(left, left), historical.get(right, right), *rest)
              for left, right, *rest in graph["edges"] if historical.get(right) != left]
     assert not any(tuple(edge[:2]) in cuts for edge in edges)

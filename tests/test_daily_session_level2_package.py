@@ -8,7 +8,7 @@ from unittest.mock import patch
 import pytest
 
 import stocklookup_core.decision.daily_session_level2_package as level2
-from daily_research_session_operations import load_registry
+from stocklookup_core.decision.daily_research_session_operations import load_registry
 from stocklookup_core.decision.daily_session_level2_package import (
     BLOCKED_BY_STALE_TRIAGE_DEPENDENCY,
     EXACT_SESSION_CLEAN,

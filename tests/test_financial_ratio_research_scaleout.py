@@ -8,7 +8,7 @@ from tests.test_financial_peer_decision_integration import build
 from stocklookup_core.financial import financial_analysis_engine_v2 as engine
 from stocklookup_core.financial import financial_analysis_product_projection as projection
 from stocklookup_core.valuation import current_research_valuation_context as valuation
-from ai_research_session_delivery import project_integrated_decision_for_ai_delivery
+from stocklookup_core.decision.ai_research_session_delivery import project_integrated_decision_for_ai_delivery
 
 
 PERIODS = ["2024-Q4", "2025-Q1", "2025-Q2", "2025-Q3", "2025-Q4", "2026-Q1", "2026-Q2"]

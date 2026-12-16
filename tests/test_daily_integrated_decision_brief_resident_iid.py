@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 import canonical_daily_operation
-import next_session_decision_brief as next_brief
+import stocklookup_core.decision.next_session_decision_brief as next_brief
 import stocklookup_core.decision.daily_integrated_decision_brief as brief
 from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
 from test_daily_integrated_decision_brief import _record

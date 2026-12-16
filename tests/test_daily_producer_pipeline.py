@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from ai_research_session_delivery import build_delivery
+from stocklookup_core.decision.ai_research_session_delivery import build_delivery
 from daily_producer_pipeline import (
     DailyProducerError,
     _verify_delivery,
@@ -15,7 +15,7 @@ from daily_producer_pipeline import (
     resolve_latest_registered_completed_session,
     run_daily_producer,
 )
-from daily_research_session_operations import load_registry, resolve_inputs, validate_coherence
+from stocklookup_core.decision.daily_research_session_operations import load_registry, resolve_inputs, validate_coherence
 from stocklookup_core.acquisition.vn_time import VN_TZ
 
 

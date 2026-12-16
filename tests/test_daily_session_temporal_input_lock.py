@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from daily_research_session_operations import (
+from stocklookup_core.decision.daily_research_session_operations import (
     _identity,
     assert_inputs_match_registered_session,
     assert_manifest_and_queue_match_registered_session,

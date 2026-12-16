@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from daily_research_session_operations import build_operation, load_registry, materialize, resolve_inputs
+from stocklookup_core.decision.daily_research_session_operations import build_operation, load_registry, materialize, resolve_inputs
 
 ROOT = Path(__file__).resolve().parents[1]
 OPS = ROOT / "operations-review"

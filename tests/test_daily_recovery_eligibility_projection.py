@@ -11,7 +11,7 @@ from pathlib import Path
 
 from stocklookup_core.tactical import current_market_universe_breadth_foundation as breadth_mod
 from stocklookup_core.evidence import current_universe_status_and_session_coverage_resolution as status_mod
-import daily_recovery_eligibility_projection as project
+import stocklookup_core.tactical.daily_recovery_eligibility_projection as project
 
 
 def _dnse_snapshot(records: dict) -> dict:

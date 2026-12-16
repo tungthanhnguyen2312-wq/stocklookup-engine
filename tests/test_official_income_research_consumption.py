@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-import ai_research_session_delivery as delivery
+import stocklookup_core.decision.ai_research_session_delivery as delivery
 from stocklookup_core.financial.fundamental_signal_consumption_contract import (
     official_income_research_context, research_evidence_basis,
 )

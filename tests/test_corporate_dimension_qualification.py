@@ -4,7 +4,7 @@ import pytest
 
 import stocklookup_core.decision.current_research_decision_input as dimension
 import stocklookup_core.decision.integrated_investment_decision_product as product
-from ai_research_session_delivery import project_integrated_decision_for_ai_delivery
+from stocklookup_core.decision.ai_research_session_delivery import project_integrated_decision_for_ai_delivery
 
 
 def decision(*, state="INFORMATIONAL_ONLY", fitness="AVAILABLE", session="2026-09-30"):

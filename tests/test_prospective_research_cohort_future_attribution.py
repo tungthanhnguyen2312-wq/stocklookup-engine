@@ -415,7 +415,7 @@ def test_ambiguous_exact_session_copies_fail_closed(tmp_path):
         (directory / 'p3f9b_mva_exact_session_snapshot.json').write_text(json.dumps(snap), encoding='utf-8')
         (directory / 'p3f9b_market_wide_exact_session_scaleout_artifact.json').write_text(
             json.dumps(scale), encoding='utf-8')
-    from daily_research_session_operations import load_registry
+    from stocklookup_core.decision.daily_research_session_operations import load_registry
     loaded = load_registry(tmp_path)
     with pytest.raises(ValueError, match='AMBIGUOUS_EXACT_SESSION_SOURCE'):
         resolve_exact_session_bundle(FUTURE_SESSION, tmp_path, registry=loaded)

@@ -202,6 +202,8 @@ def test_financial_cycle_cuts_and_restoration_are_real_daily_component_unchanged
     daily=next(s for s in old_groups if 'canonical_daily_operation' in s)
     b3 = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b3"]
     moved = {old[:-3]: new[:-3].replace("/", ".") for old, new in b3["relocations"].items()}
+    b5 = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b5"]
+    moved.update({old[:-3]: new[:-3].replace("/", ".") for old, new in b5["relocations"].items()})
     assert sorted(moved.get(name, name) for name in daily) in groups and len(daily) == 10
     # The bounded encoder no longer calls back into decision retention.
     assert sum(map(len, groups)) == 31
@@ -224,7 +226,7 @@ def test_financial_cycle_cuts_and_restoration_are_real_daily_component_unchanged
     historical.update({path[:-3].replace("/", "."): name[:-3] for name, path in macro_b.get("relocations", {}).items()})
     historical.update({current: original for original, current in moved.items()})
     b4 = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b4"]
-    historical.update({path[:-3].replace("/", "."): name[:-3] for name, path in b4["relocations"].items()})
+    historical.update({path[:-3].replace("/", "."): name[:-3] for name, path in (b4["relocations"] | json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b5"]["relocations"]).items()})
     edges = [(historical.get(left, left), historical.get(right, right), *rest)
              for left, right, *rest in graph["edges"] if historical.get(right) != left]
     assert not any(tuple(e[:2]) in cuts for e in edges)

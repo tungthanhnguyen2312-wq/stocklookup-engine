@@ -38,7 +38,7 @@ def test_six_retired_names_share_the_capacity_archive():
 
 
 def test_flow_projects_the_verified_snapshot_once(tmp_path, monkeypatch):
-    import canonical_current_product_projections as projections
+    import stocklookup_core.decision.canonical_current_product_projections as projections
     import stocklookup_core.evidence.dnse_foreign_flow_store as store
 
     session = "2026-09-23"

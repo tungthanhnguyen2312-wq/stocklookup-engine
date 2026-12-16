@@ -271,8 +271,8 @@ def test_current_equal_swing_golden_has_consistent_bearish_range_break():
 def test_retained_adapters_share_gate_and_preserve_source_bytes(tmp_path, monkeypatch, adapter_version, epoch_break):
     from test_volume_and_flow_retained import fixture, ASOF
     from stocklookup_core.evidence.bounded_artifact_stream import source_hash
-    import volume_and_flow_retained as v1
-    import volume_and_flow_retained_v2 as v2
+    import stocklookup_core.decision.volume_and_flow_retained as v1
+    import stocklookup_core.decision.volume_and_flow_retained_v2 as v2
     import stocklookup_core.tactical.volume_and_flow_context as context
     adapter = v1 if adapter_version == "v1" else v2
     root, runtime, batch = fixture(tmp_path, monkeypatch)

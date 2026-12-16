@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 
-import ai_research_session_delivery as delivery
+import stocklookup_core.decision.ai_research_session_delivery as delivery
 import stocklookup_core.decision.current_research_decision_input as decision_input
 import stocklookup_core.evidence.entity_classification_contract as entity_contract
 import stocklookup_core.decision.integrated_investment_decision_product as iidp
@@ -519,7 +519,7 @@ def test_research_packet_passes_the_decision_input_through_unchanged() -> None:
 
 def _patch_daily_enrichment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, feature_store_status: str = "MATERIALIZED",
                             liquidity_session: str = SESSION) -> dict:
-    import canonical_current_product_projections as ccp
+    import stocklookup_core.decision.canonical_current_product_projections as ccp
     import stocklookup_core.research.canonical_daily_financial_v2_materialization as fin_material
     import canonical_post_close_pipeline as cpc
     import stocklookup_core.decision.daily_session_level2_package as level2

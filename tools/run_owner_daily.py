@@ -840,7 +840,7 @@ def _load_strict_json(text: str) -> Any:
 def _sealed_operation_manifest(source: Path, session: str, expected_operation_identity: str | None) -> Mapping[str, Any]:
     """The retained operation's own sealed manifest: it must recompute to its ``operation_identity``
     and, when the caller knows it, be the completed Daily's operation."""
-    from daily_research_session_operations import _identity as operation_identity_of
+    from stocklookup_core.decision.daily_research_session_operations import _identity as operation_identity_of
     try:
         manifest = json.loads((source / _OPERATION_MANIFEST_FILENAME).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
@@ -880,8 +880,8 @@ def resolve_m1_handoff_authority(source: Path, session: str, *, root: Path | Non
     import stocklookup_core.decision.current_daily_decision_research_product as daily_product_contract
     import stocklookup_core.decision.daily_integrated_decision_brief as brief_contract
     import stocklookup_core.decision.integrated_investment_decision_product as integrated_contract
-    from ai_research_session_delivery import project_integrated_decision_delivery_overlay, project_integrated_decision_for_ai_delivery
-    from daily_research_session_operations import BRIEF_RETENTION_CONTRACT, brief_retention_identity
+    from stocklookup_core.decision.ai_research_session_delivery import project_integrated_decision_delivery_overlay, project_integrated_decision_for_ai_delivery
+    from stocklookup_core.decision.daily_research_session_operations import BRIEF_RETENTION_CONTRACT, brief_retention_identity
     from stocklookup_core.evidence.artifact_stream import stream_artifact
     from stocklookup_core.evidence.record_artifact_loading import load_record_artifact
     from stocklookup_core.portfolio.portfolio_aware_decision import operation_bound_integrated_decision_candidates
@@ -1335,7 +1335,7 @@ def publish_ai_handoff(root: Path, handoff_repo: Path, completion: Mapping[str, 
 
 def materialize_action_center(root: Path, session: str) -> dict[str, Any]:
     """Use the released local-only Action Center; it never enters either Git publication path."""
-    import personal_investment_decision_action_center as action_center
+    import stocklookup_core.decision.personal_investment_decision_action_center as action_center
     try:
         artifact = action_center.evaluate_from_retained_artifacts(
             repo_root=root, session=session, requested_at=datetime.now().astimezone().isoformat(timespec="seconds"),
@@ -1812,7 +1812,7 @@ def _verify_action_center_ready(session: str, *, root: Path | None = None) -> di
     writes it (`personal_investment_decision_action_center.write_private_artifact`/
     `write_markdown`) and confirms both files exist and the JSON payload is genuinely addressed
     to `session` with a real identity -- never merely that a file of that name is present."""
-    import personal_investment_decision_action_center as action_center
+    import stocklookup_core.decision.personal_investment_decision_action_center as action_center
     base = root or action_center.default_action_center_root()
     json_path = base / session / "personal_investment_decision_action_center_v1.json"
     markdown_path = base / session / "personal_investment_decision_action_center.md"

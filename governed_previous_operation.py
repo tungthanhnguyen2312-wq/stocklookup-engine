@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping
 
-from daily_research_session_operations import frozen_input_identities
+from stocklookup_core.decision.daily_research_session_operations import frozen_input_identities
 
 
 AVAILABLE = "AVAILABLE"

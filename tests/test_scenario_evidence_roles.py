@@ -1,7 +1,7 @@
 import copy
 import pytest
 import stocklookup_core.decision.current_evidence_bound_scenario as scenario
-from ai_research_session_delivery import _compact_context, project_current_scenario_for_ai_delivery
+from stocklookup_core.decision.ai_research_session_delivery import _compact_context, project_current_scenario_for_ai_delivery
 
 
 @pytest.mark.parametrize('state',['DOWNTREND','DISTRIBUTION_RISK','UPTREND_CONFIRMED','EARLY_REVERSAL_CANDIDATE','SIDEWAYS_NEUTRAL'])

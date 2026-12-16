@@ -190,7 +190,7 @@ def test_integrated_decision_candidates_cover_the_retained_root_in_order(split):
 
 
 def test_current_product_supplementary_axes_resolve_from_retained_root(split):
-    import canonical_current_product_projections as projections
+    import stocklookup_core.decision.canonical_current_product_projections as projections
     producer, retained = split
     rel = Path("operations-review/financial-analysis-product-v2-20261019/financial_analysis_product_artifact.json")
     (retained / rel).parent.mkdir(parents=True)
@@ -203,7 +203,7 @@ def test_current_product_supplementary_axes_resolve_from_retained_root(split):
 
 
 def test_current_product_supplementary_checkout_copy_wins(split):
-    import canonical_current_product_projections as projections
+    import stocklookup_core.decision.canonical_current_product_projections as projections
     producer, retained = split
     rel = Path("operations-review/current-market-sector-leadership-context-v1-20261019/current_market_sector_leadership_context_artifact.json")
     for base, marker in ((producer, "checkout"), (retained, "retained")):
@@ -213,7 +213,7 @@ def test_current_product_supplementary_checkout_copy_wins(split):
 
 
 def _all_supplementary_relatives():
-    import canonical_current_product_projections as projections
+    import stocklookup_core.decision.canonical_current_product_projections as projections
     compact = SESSION.replace("-", "")
     rows = [("supplementary", name, Path("operations-review") / d.format(session=compact) / f)
             for name, (d, f) in projections.SUPPLEMENTARY_INPUT_TEMPLATES.items()]
@@ -226,7 +226,7 @@ def _all_supplementary_relatives():
 def test_every_current_product_axis_resolves_when_only_the_retained_root_has_it(split, kind, name, relative):
     # Guard against the 2026-10-19 mass degradation: an axis sealed only under the governed
     # operation-output root must never silently resolve to None (every card UNAVAILABLE).
-    import canonical_current_product_projections as projections
+    import stocklookup_core.decision.canonical_current_product_projections as projections
     producer, retained = split
     (retained / relative).parent.mkdir(parents=True, exist_ok=True)
     (retained / relative).write_text(json.dumps({"axis": name}), encoding="utf-8")

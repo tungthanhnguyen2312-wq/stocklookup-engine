@@ -28,6 +28,8 @@ def test_repository_dependency_ratchet():
     retired = {"current_foreign_flow_retention", "canonical_current_product_projections",
                "stocklookup_core.financial.fundamental_cross_sectional_scoring",
                "stocklookup_core.tactical.tactical_prospective_outcome_store"}
+    retired.update({"stocklookup_core.research.current_foreign_flow_retention",
+                    "stocklookup_core.decision.canonical_current_product_projections"})
     assert all(retired.isdisjoint(component) for component in current["runtime_sccs"])
 
 

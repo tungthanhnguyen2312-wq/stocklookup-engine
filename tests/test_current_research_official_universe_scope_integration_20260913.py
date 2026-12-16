@@ -341,14 +341,14 @@ def test_21_canonical_current_product_path_wires_official_scope_non_destructivel
     # evidence is absent (e.g. this repo checkout has no operations-review evidence at all),
     # resolution degrades to None and both products stay byte-identical to the pre-wiring
     # behavior -- verified end to end, not just by source inspection.
-    import canonical_current_product_projections as ccpp
+    import stocklookup_core.decision.canonical_current_product_projections as ccpp
     scope = ccpp.resolve_current_research_official_universe_scope(Path("/definitely/does/not/exist"), "2026-09-20")
     assert scope is None
 
 
 @_REQUIRES_REAL_EVIDENCE
 def test_21b_canonical_resolver_reads_pinned_real_evidence():
-    import canonical_current_product_projections as ccpp
+    import stocklookup_core.decision.canonical_current_product_projections as ccpp
     scope = ccpp.resolve_current_research_official_universe_scope(ROOT, "2026-09-20")
     assert scope is not None
     assert scope["source_reference_ticker_count"] == 1683

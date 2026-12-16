@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 import stocklookup_core.research.current_corporate_intelligence_axis as axis
-import ai_research_session_delivery as delivery
+import stocklookup_core.decision.ai_research_session_delivery as delivery
 from stocklookup_core.research import shareholder_economics as economics
 
 ROOT = Path(__file__).resolve().parents[1]

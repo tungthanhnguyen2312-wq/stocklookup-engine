@@ -121,7 +121,7 @@ def test_b_off_exact_pre_b_valuation_materializer_and_ai_bytes(monkeypatch):
     from pathlib import Path
     import stocklookup_core.research.canonical_daily_financial_v2_materialization as materializer
     import stocklookup_core.valuation.current_research_valuation_context as valuation
-    import ai_research_session_delivery as delivery
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
     from stocklookup_core.evidence import dual_reader_transcription as dual
     historical_config = _b_config()
     assert historical_config["enabled"] is False
@@ -162,7 +162,7 @@ def test_b_nvl_ttm_numeric_lead_immutable_pb_closed_and_peer_isolated():
     import copy
     from stocklookup_core.evidence import dual_reader_transcription as dual
     from stocklookup_core.research.ai_handoff_publication import _unsafe_pointer
-    from ai_research_session_delivery import _valuation_methods_for_delivery
+    from stocklookup_core.decision.ai_research_session_delivery import _valuation_methods_for_delivery
     financial, research = _b_research_case()
     before = copy.deepcopy(financial)
     raw = valuation_record(market_cap_metric(4000))
@@ -191,7 +191,7 @@ def test_b_nvl_ttm_numeric_lead_immutable_pb_closed_and_peer_isolated():
 @pytest.mark.parametrize("missing", ["authority_effect", "evidence_tier", "pit_backtest_eligible", "knowledge_available_at",
     "limitations", "share_basis_caveats", "research_caveats", "old_session", "absolute_path", "promoted_lead"])
 def test_b_ai_omits_incomplete_research_method(missing):
-    from ai_research_session_delivery import _valuation_methods_for_delivery
+    from stocklookup_core.decision.ai_research_session_delivery import _valuation_methods_for_delivery
     from stocklookup_core.evidence import dual_reader_transcription as dual
     method = {"value": 5, "status": "RESEARCH_USABLE", "authority_effect": "OFFLINE_RESEARCH_ONLY",
         "evidence_tier": dual.EVIDENCE_TIER, "pit_backtest_eligible": False,

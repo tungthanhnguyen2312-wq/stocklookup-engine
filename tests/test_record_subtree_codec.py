@@ -83,7 +83,7 @@ def test_malformed_references_refuse(tamper):
 
 def test_delivery_switch_preserves_every_logical_row_and_hashes_written_bytes(monkeypatch):
     import hashlib
-    import ai_research_session_delivery as delivery
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
     from tests.test_ai_research_session_delivery import _daily_brief_fixture, _integrated_delivery_fixture, _operation
     iid = _integrated_delivery_fixture()
     inputs = {"descriptive": {"records": {"AAA": {}, "BBB": {}}}, "tactical": {"records": {}},
@@ -116,7 +116,7 @@ def test_readers_expand_encoded_rows(tmp_path):
 
 def _m1_delivery(tmp_path, monkeypatch, *, codec):
     from pathlib import Path
-    import ai_research_session_delivery as delivery
+    import stocklookup_core.decision.ai_research_session_delivery as delivery
     from tests.test_ai_research_session_delivery import _accounting_delivery_inputs
     with monkeypatch.context() as isolated:
         isolated.setattr(Path, "home", lambda: tmp_path)

@@ -446,7 +446,7 @@ def test_no_network_in_valuation_session_native_path():
     for rel in (
         "stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py",
         "tools/derive_market_wide_current_valuation_input_scaleout.py",
-        "ai_research_session_delivery.py",
+        "stocklookup_core/decision/ai_research_session_delivery.py",
     ):
         text = (root / rel).read_text(encoding="utf-8")
         for token in banned:

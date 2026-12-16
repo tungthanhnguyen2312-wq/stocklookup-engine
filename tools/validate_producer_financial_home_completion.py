@@ -213,7 +213,7 @@ def home_probe(presentation):
             "EMPTY_AND_ABSENT_COLLAPSED")
     # Exercise the real source publication writer with retained owners supplied
     # as fixtures. No acquisition/financial computation or production root read.
-    import canonical_current_product_projections as publication
+    import stocklookup_core.decision.canonical_current_product_projections as publication
     with tempfile.TemporaryDirectory(prefix="producer-home-staging-") as scratch:
         root = Path(scratch)
         overrides = {

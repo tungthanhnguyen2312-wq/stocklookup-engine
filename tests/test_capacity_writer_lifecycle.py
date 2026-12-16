@@ -12,7 +12,7 @@ import pytest
 
 from stocklookup_core.acquisition.artifact_io import AtomicWriteError
 import stocklookup_core.acquisition.immutable_delivery as publication
-import daily_research_session_operations as dro
+import stocklookup_core.decision.daily_research_session_operations as dro
 import daily_producer_pipeline as producer
 from daily_producer_pipeline import _retain_owner_delivery, _write_immutable, DailyProducerError
 from tools.vault_snapshot import fingerprint
