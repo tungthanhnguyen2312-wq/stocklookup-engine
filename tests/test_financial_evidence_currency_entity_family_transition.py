@@ -8,6 +8,8 @@ from urllib.parse import urlsplit
 
 import pytest
 
+from _capacity_receipt_chain import pinned_bytes
+
 from tools.verify_retention_reader_transition import (
     FINANCIAL_EVIDENCE_CURRENCY_CONTRACT_ARCHIVE as ARCHIVE,
     FINANCIAL_EVIDENCE_CURRENCY_CONTRACT_MANIFEST as MANIFEST,
@@ -24,7 +26,8 @@ def _copy_transition(root):
     for relative in (SOURCE, ARCHIVE, MANIFEST):
         target = root / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes((ROOT / relative).read_bytes())
+        # A relocated source materialises from its digest-verified archive at the sealed path.
+        target.write_bytes(pinned_bytes(ROOT / relative))
     return json.loads((root / MANIFEST).read_bytes())
 
 

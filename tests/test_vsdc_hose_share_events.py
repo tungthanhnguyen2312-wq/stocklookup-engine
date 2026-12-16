@@ -8,6 +8,8 @@ import types
 
 import pytest
 
+import _historical_names as historical_names
+
 import stocklookup_core.financial.market_wide_current_shares_resolver as shares
 from stocklookup_core.evidence.corporate_action_events import parse_retained_vsdc_notice
 from stocklookup_core.evidence.official_document_acquisition import acquire, MANIFEST, TICKERS
@@ -89,7 +91,7 @@ def test_bmi_withheld_only_when_enabled_and_never_replaced(tmp_path, monkeypatch
     _context(tmp_path, "2026-10-16", [_event("DHT", "BONUS", "2026-10-05")])
     legacy = types.ModuleType("baseline_shares")
     source = subprocess.check_output(["git", "show", "7ea5b514:market_wide_current_shares_resolver.py"])
-    exec(compile(source, "baseline_shares.py", "exec"), legacy.__dict__)
+    historical_names.execute_source(source, "baseline_shares.py", legacy)
     legacy.vn_now_iso = lambda: "fixed-run-time"
     old_events = legacy.retained_official_share_events([tmp_path], "2026-11-23")
     off = _load(tmp_path, enabled=False)
@@ -297,7 +299,7 @@ def test_registration_flag_off_byte_parity_with_task_head(tmp_path, monkeypatch)
     root = _runtime(tmp_path / 'runtime', [('VDS', 1000.0, '2026-08-14')])
     legacy = types.ModuleType('task_head_shares')
     source = subprocess.check_output(['git', 'show', '19a8a908:market_wide_current_shares_resolver.py'])
-    exec(compile(source, 'task_head_shares.py', 'exec'), legacy.__dict__)
+    historical_names.execute_source(source, 'task_head_shares.py', legacy)
     legacy.vn_now_iso = lambda: 'fixed-run-time'
     monkeypatch.setattr(shares, 'vn_now_iso', lambda: 'fixed-run-time')
     before = legacy.retained_official_share_events([tmp_path], '2026-11-23', known_by=CUTOFF)
