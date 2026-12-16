@@ -23,7 +23,7 @@ from tempfile import TemporaryDirectory
 
 import market_wide_historical_research_context as historical_module
 import stocklookup_core.research.mva_daily_research_bundle as bundle_module
-import session_bar_integrity as integrity
+import stocklookup_core.evidence.session_bar_integrity as integrity
 
 T0 = "2026-09-16"
 BASIS = "CURRENT_DESCRIPTIVE_DNSE_REST_ADJUSTED_RETROSPECTIVE_RAW_AS_TRADED_NOT_PROMOTED"

@@ -186,7 +186,7 @@ def test_v1_identity_readability_and_class_pair_tamper_refusal():
 
 
 def test_actual_epoch_transition_materialization_and_daily_class_groups(tmp_path):
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     previous = integrated_decision("2026-08-27", ["SYN"], tactical_records={"SYN": tactical()},
                                   currency_by_ticker={"SYN": "CURRENT_SESSION"})
     previous.pop("research_action_policy_version")

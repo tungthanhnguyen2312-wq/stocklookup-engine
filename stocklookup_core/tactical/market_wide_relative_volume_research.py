@@ -14,7 +14,7 @@ from datetime import date
 from statistics import median
 from typing import Any, Mapping
 
-import session_bar_integrity
+from stocklookup_core.evidence import session_bar_integrity
 
 
 CONTRACT_VERSION = "market_wide_relative_volume_research/v1"

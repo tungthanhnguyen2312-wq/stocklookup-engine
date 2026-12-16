@@ -19,7 +19,7 @@ _RELOCATIONS = json.loads((Path(__file__).resolve().parents[1] / "config/reposit
                           .read_text(encoding="utf-8"))["relocations"]
 # A pointer may name a retired historical interface; it resolves to that interface's owner.
 _LAYOUT = json.loads((Path(__file__).resolve().parents[1] / "config/repository_layout.json").read_text(encoding="utf-8"))
-_RELOCATIONS = {**{old: owner for wave in ("root_consolidation_macro_a", "root_consolidation_macro_b", "root_consolidation_macro_b2")
+_RELOCATIONS = {**{old: owner for wave in ("root_consolidation_macro_a", "root_consolidation_macro_b", "root_consolidation_macro_b2", "root_consolidation_macro_b3")
                    for old, owner in _LAYOUT.get(wave, {}).get("retired_historical_interfaces", {}).items()},
                 **_RELOCATIONS}
 

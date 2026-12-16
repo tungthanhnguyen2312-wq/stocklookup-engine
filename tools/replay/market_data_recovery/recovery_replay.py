@@ -1505,7 +1505,7 @@ def _parse_rows(envelope: Mapping[str, Any], body: Any, target_session: str) -> 
 
 
 def _ticker_descriptors(rows: list[dict[str, Any]], target: str) -> dict[str, Any]:
-    import session_bar_integrity
+    from stocklookup_core.evidence import session_bar_integrity
     import stocklookup_core.tactical.tactical_reference_window as window
 
     integrity = session_bar_integrity.resolve_session_bars(rows, as_of_session=target)

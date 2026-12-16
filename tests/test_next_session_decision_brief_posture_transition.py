@@ -79,7 +79,7 @@ class TestResolveIntegratedDecisionArtifact:
         assert nsdb._resolve_integrated_decision_artifact(tmp_path, "2026-08-28") is None
 
     def test_fails_closed_on_session_mismatch(self, tmp_path):
-        import daily_session_level2_package as level2
+        import stocklookup_core.decision.daily_session_level2_package as level2
         path = level2.session_artifact_paths(tmp_path, "2026-08-28")["integrated_investment_decision_product"]
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"session": "2026-08-27", "records": {}}), encoding="utf-8")
@@ -90,7 +90,7 @@ class TestResolveIntegratedDecisionArtifact:
             assert "INTEGRATED_DECISION_ARTIFACT_SESSION_MISMATCH" in str(exc)
 
     def test_loads_matching_session_artifact(self, tmp_path):
-        import daily_session_level2_package as level2
+        import stocklookup_core.decision.daily_session_level2_package as level2
         path = level2.session_artifact_paths(tmp_path, "2026-08-28")["integrated_investment_decision_product"]
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"session": "2026-08-28", "records": {"HPG": {}}}), encoding="utf-8")
@@ -105,7 +105,7 @@ class TestPostureTransitionSection:
         assert "CURRENT_INTEGRATED_DECISION_ARTIFACT_NOT_MATERIALIZED" in section["reason_codes"]
 
     def test_full_pair_produces_records_and_counts(self, tmp_path):
-        import daily_session_level2_package as level2
+        import stocklookup_core.decision.daily_session_level2_package as level2
         prev_path = level2.session_artifact_paths(tmp_path, "2026-08-27")["integrated_investment_decision_product"]
         curr_path = level2.session_artifact_paths(tmp_path, "2026-08-28")["integrated_investment_decision_product"]
         prev_path.parent.mkdir(parents=True, exist_ok=True)
@@ -119,7 +119,7 @@ class TestPostureTransitionSection:
 
 
 def _write_artifact(root, session, artifact, *, pretty=False):
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     path = level2.session_artifact_paths(root, session)["integrated_investment_decision_product"]
     path.parent.mkdir(parents=True, exist_ok=True)
     if pretty:
@@ -160,7 +160,7 @@ class TestCompactPostureProjection:
             assert "IDENTITY_MISMATCH" in str(exc)
 
     def test_resident_current_skips_full_read_and_streams_previous(self, tmp_path, monkeypatch):
-        import daily_session_level2_package as level2
+        import stocklookup_core.decision.daily_session_level2_package as level2
         previous = {"session": "2026-08-27", "artifact_identity": "prev:x", "records": {"HPG": _rec("EARLY_WATCH"), "AAA": _rec("HOLD")}}
         current = {"session": "2026-08-28", "contract_version": "integrated_investment_decision_product/v1",
                    "artifact_identity": "curr:x", "artifact_sha256": "abc",

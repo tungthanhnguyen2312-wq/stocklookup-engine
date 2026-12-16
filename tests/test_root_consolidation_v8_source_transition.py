@@ -12,9 +12,10 @@ OWNERS = {**WAVE["relocations"], **{k + ".py": v for k, v in WAVE["consolidation
 IMPORTS = {path[:-3]: owner[:-3].replace("/", ".") for path, owner in OWNERS.items()}
 _LAYOUT = json.loads((ROOT / "config/repository_layout.json").read_bytes())
 _MACRO_B = _LAYOUT["root_consolidation_macro_b"]
+_B3 = _LAYOUT["root_consolidation_macro_b3"]
 _B2 = _LAYOUT["root_consolidation_macro_b2"]
 IMPORTS.update({old[:-3]: new[:-3].replace("/", ".") for old, new in
-                {**_B2["relocations"], **_B2["retired_historical_interfaces"], **_MACRO_B.get("relocations", {}), **_MACRO_B.get("retired_historical_interfaces", {})}.items()})
+                {**_B3["relocations"], **_B3["retired_historical_interfaces"], **_B2["relocations"], **_B2["retired_historical_interfaces"], **_MACRO_B.get("relocations", {}), **_MACRO_B.get("retired_historical_interfaces", {})}.items()})
 IMPORTS.update(
     freshness_history="stocklookup_core.evidence.freshness_history",
     entity_classification_contract="stocklookup_core.evidence.entity_classification_contract",
@@ -44,7 +45,7 @@ def _expected(old):
                 if alias.name in IMPORTS:
                     alias.asname = alias.asname or alias.name
                     alias.name = IMPORTS[alias.name]
-    if old in WAVE["retained_historical_interfaces"] and old not in _B2["retired_historical_interfaces"]:
+    if old in WAVE["retained_historical_interfaces"] and old not in (_B2["retired_historical_interfaces"] | _B3["retired_historical_interfaces"]):
         for cls in [node for node in tree.body if isinstance(node, ast.ClassDef)]:
             tree.body.extend(ast.parse(f"{cls.name}.__module__ = {old[:-3]!r}").body)
     return tree

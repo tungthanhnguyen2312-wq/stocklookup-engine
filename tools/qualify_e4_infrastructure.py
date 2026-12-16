@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+# Execution paths at the historical E4 boundary. Archived replay uses this
+# inventory even after a later source relocation.
 V1_SOURCES = (
     ("prospective_decision_outcome_feedback", "prospective_decision_outcome_feedback.py"),
     ("integrated_decision_prospective_feedback", "integrated_decision_prospective_feedback.py"),
@@ -51,7 +53,12 @@ def source_identity(root: Path, *, version: str) -> dict:
     digest = hashlib.sha256()
     if version == "v2":
         digest.update(b"e4_infrastructure_source/v2\0")
-    sources = list(V1_SOURCES)
+    from stocklookup_core.evidence.source_verifier import FEEDBACK_MODULES
+
+    sources = [(name.rsplit(".", 1)[-1], name.replace(".", "/") + ".py")
+               for name in FEEDBACK_MODULES]
+    if [label for label, _ in sources] != [label for label, _ in V1_SOURCES]:
+        raise ValueError("E4_SOURCE_LABELS_INVALID")
     if version == "v2":
         sources.extend((path, path) for path in V2_SOURCES)
     inventory = {}
@@ -83,9 +90,9 @@ def candidate_reuse_eligible(retained: dict, candidate: dict, *, input_digest: s
 
 def qualify(root: Path) -> dict:
     """Execute frozen V1 and candidate on the same synthetic values; no file outputs."""
-    import daily_session_level2_package as legacy_paths
-    import prospective_decision_retention as legacy_json
-    import prospective_feedback_streaming as feedback
+    import stocklookup_core.decision.daily_session_level2_package as legacy_paths
+    import stocklookup_core.evidence.prospective_decision_retention as legacy_json
+    import stocklookup_core.decision.prospective_feedback_streaming as feedback
     from stocklookup_core.evidence import bounded_json, session_paths
 
     # Imports above intentionally resolve this checkout. Reject a caller supplying

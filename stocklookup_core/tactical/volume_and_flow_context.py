@@ -107,7 +107,7 @@ def technical_relationship(frame, participation):
 class SealedTechnicalBindings:
     """Validate the retained snapshot once, extracting only exact feature refs."""
     def __init__(self, snapshot):
-        import prospective_decision_retention as retention
+        import stocklookup_core.evidence.prospective_decision_retention as retention
         if not retention.validate_snapshot(snapshot):
             raise ValueError("VOLUME_SEALED_SNAPSHOT_INVALID")
         self.snapshot_identity = snapshot["snapshot_identity"]

@@ -8,7 +8,7 @@ import statistics
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
-import canonical_market_bars as bars
+import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.tactical.technical_relationship_view as bridge
 import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
 from stocklookup_core.tactical.contextual_technical_primitives import USABLE, canonical_window_fitness, finite_number
@@ -73,7 +73,7 @@ def _item(**kwargs):
 
 class SealedTechnicalBindings:
     def __init__(self, snapshot):
-        import prospective_decision_retention as retention
+        import stocklookup_core.evidence.prospective_decision_retention as retention
         if not retention.validate_snapshot(snapshot): raise ValueError("VOLUME_SEALED_SNAPSHOT_INVALID")
         self.snapshot_identity = snapshot["snapshot_identity"]
         self.bindings = {}
@@ -84,7 +84,7 @@ class SealedTechnicalBindings:
                 self.bindings[ticker] = (row["decision_session"], version, projection["artifact_identity"])
 
 def _is_sealed_bindings(value):
-    from prospective_t0_seal_index import SealedBindings
+    from stocklookup_core.decision.prospective_t0_seal_index import SealedBindings
     return isinstance(value, (SealedTechnicalBindings, SealedBindings))
 
 def _stage(view, sealed_snapshot):

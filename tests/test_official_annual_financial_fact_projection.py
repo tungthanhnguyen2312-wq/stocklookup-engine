@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 from stocklookup_core.evidence import evidence_promotion as promotion  # noqa: E402
 import stocklookup_core.financial.official_annual_financial_fact_projection as annual  # noqa: E402
 import stocklookup_core.financial.research_financial_fact_projection as research  # noqa: E402
-import semantic_evidence_bridge as bridge  # noqa: E402
+import stocklookup_core.financial.semantic_evidence_bridge as bridge  # noqa: E402
 
 
 class OfficialAnnualFinancialFactProjectionTests(unittest.TestCase):

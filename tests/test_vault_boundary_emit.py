@@ -26,8 +26,8 @@ def git(repo, *args):
 def completed(tmp_path, request):
     from daily_research_session_operations import _identity
     from daily_producer_pipeline import _run_identity
-    from prospective_t0_seal_index import publish
-    import prospective_decision_retention as retention
+    from stocklookup_core.decision.prospective_t0_seal_index import publish
+    import stocklookup_core.evidence.prospective_decision_retention as retention
 
     source = tmp_path / "source"
     repo, retained = source / "repo", source / "retained"

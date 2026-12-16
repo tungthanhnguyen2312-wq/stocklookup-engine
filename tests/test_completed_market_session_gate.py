@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-import completed_market_session_gate as gate
+import stocklookup_core.evidence.completed_market_session_gate as gate
 from stocklookup_core.acquisition.vn_time import VN_TZ
 
 SESSION = "2026-08-26"

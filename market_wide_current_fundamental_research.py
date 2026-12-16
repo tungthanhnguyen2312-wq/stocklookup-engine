@@ -37,7 +37,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Mapping
 
-from entity_classification_contract import EntityClass
+from stocklookup_core.evidence.entity_classification_contract import EntityClass
 from p3f13_official_financial_evidence_scaleout import DEFAULT_P3F10 as DEFAULT_P3F10_FROZEN
 from p3f13_official_financial_evidence_scaleout import execute as execute_p3f13
 from stocklookup_core.financial.sector_financial_taxonomy import evaluate_metric_sector_applicability

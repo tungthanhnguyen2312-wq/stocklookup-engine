@@ -2,6 +2,7 @@
 import hashlib
 import json
 import shutil
+from _capacity_receipt_chain import pinned_bytes
 from pathlib import Path
 
 import pytest
@@ -23,7 +24,7 @@ def _copy(tmp_path: Path) -> None:
                      storage["sources"][TPLUS_RESUME_SOURCE]["archive"], "tests/fixtures/e2e3_frozen_sources.json"):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(ROOT / relative, target)
+        target.write_bytes(pinned_bytes(ROOT / relative))
 
 
 def test_successor_peels_to_the_unchanged_storage_boundary():
@@ -31,7 +32,7 @@ def test_successor_peels_to_the_unchanged_storage_boundary():
     row = spec["sources"][TPLUS_RESUME_SOURCE]
     storage = json.loads((ROOT / STORAGE_MANIFEST).read_bytes())["sources"][TPLUS_RESUME_SOURCE]
     assert row["prior_sha256_lf"] == storage["active_sha256_lf"]  # the older manifest is not repinned
-    live = (ROOT / TPLUS_RESUME_SOURCE).read_bytes().replace(b"\r\n", b"\n")
+    live = pinned_bytes(ROOT / TPLUS_RESUME_SOURCE).replace(b"\r\n", b"\n")
     current = _tplus_incremental_cost_prior_bytes(ROOT, TPLUS_RESUME_SOURCE, _tplus_m1b_prior_bytes(ROOT, TPLUS_RESUME_SOURCE, live))
     live = _tplus_real_corpus_prior_bytes(ROOT, TPLUS_RESUME_SOURCE, current)
     boundary = _tplus_daily_prior_bytes(ROOT, TPLUS_RESUME_SOURCE, live)

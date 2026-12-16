@@ -6,9 +6,9 @@ from pathlib import Path
 
 import pytest
 
-import prospective_decision_retention as retention
-import prospective_feedback_streaming as streaming
-import prospective_t0_seal_index as seals
+import stocklookup_core.evidence.prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_feedback_streaming as streaming
+import stocklookup_core.decision.prospective_t0_seal_index as seals
 from stocklookup_core.evidence.field_identity import stable_id
 from test_prospective_decision_retention import _integrated, _price_snapshot, _snapshot, _bind
 

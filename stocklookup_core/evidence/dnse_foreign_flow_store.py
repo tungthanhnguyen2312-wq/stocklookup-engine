@@ -261,7 +261,7 @@ def _governed_pair_proof(previous, current, cutoff, calendar_evidence):
     ``source_identities`` stays its own calendar segment's list, as in a direct call. The memo
     retains no caller-owned lists. Bounded.
     """
-    from governed_session_chain import are_consecutive_governed_sessions
+    from stocklookup_core.evidence.governed_session_chain import are_consecutive_governed_sessions
     if (not isinstance(calendar_evidence, Mapping) or
         calendar_evidence.get("contract_version") != "governed_calendar_evidence_at_cutoff/v1" or
         not all(isinstance(v, str) for v in (previous, current, cutoff))):
@@ -541,7 +541,7 @@ def build_series(
         if qualified_session_registry_path is not None else frozenset()
     )
     if calendar_evidence is None and qualified_session_registry_path and reference_session_date and reference_session_date >= CAPTURE_START_NOT_BEFORE:
-        from prospective_pit_capture_retention import calendar_evidence_at_cutoff
+        from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
         known = [o["observed_at"] for o in observations if o.get("observed_at")]
         if known:
             # max(key=) would order by the aware instant but still pass the raw

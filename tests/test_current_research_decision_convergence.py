@@ -16,10 +16,10 @@ import pytest
 
 import ai_research_session_delivery as delivery
 import stocklookup_core.decision.current_research_decision_input as decision_input
-import entity_classification_contract as entity_contract
+import stocklookup_core.evidence.entity_classification_contract as entity_contract
 import stocklookup_core.decision.integrated_investment_decision_product as iidp
 from stocklookup_core.financial import market_wide_fundamental_feature_store as feature_store
-import operational_fundamental_context_integration as bridge
+import stocklookup_core.financial.operational_fundamental_context_integration as bridge
 import same_session_technical_coverage_disposition as disposition_module
 from _integrated_decision_fixture import disposition_artifact, disposition_record
 from stocklookup_core.valuation.current_research_valuation_context import evaluate_ticker_valuation, readiness_period_blocker
@@ -522,7 +522,7 @@ def _patch_daily_enrichment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, *, 
     import canonical_current_product_projections as ccp
     import canonical_daily_financial_v2_materialization as fin_material
     import canonical_post_close_pipeline as cpc
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     import stocklookup_core.financial.financial_v2_current_input_authority as fin_authority
     import stocklookup_core.tactical.market_structure_breakout_product_projection as msb
     import stocklookup_core.tactical.market_wide_relative_volume_research as rvol

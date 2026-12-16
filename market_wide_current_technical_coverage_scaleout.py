@@ -6,10 +6,10 @@ import json
 from collections import Counter
 from typing import Any, Mapping, Sequence
 
-import session_bar_integrity
+from stocklookup_core.evidence import session_bar_integrity
 from stocklookup_core.evidence.field_identity import stable_id
 from stocklookup_core.research.mva_daily_research_bundle import market_features
-from mva_exact_session_snapshot import _observation_rows
+from stocklookup_core.evidence.mva_exact_session_snapshot import _observation_rows
 
 
 CONTRACT_VERSION = "market_wide_current_technical_coverage_scaleout/v1"

@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 import pytest
 
-from entity_classification_contract import (
+from stocklookup_core.evidence.entity_classification_contract import (
     AUTHORITY_SCOPE_CURRENT_STATE,
     ClassificationStatus,
     ConfidenceSemantics,
@@ -133,7 +133,7 @@ def test_layered_profiles_merging():
     and original-promoted records are the fixed part of this invariant; the other two
     counts are read from their own manifests rather than hardcoded, since widening them is
     the entire point of those milestones."""
-    from entity_classification_contract import (
+    from stocklookup_core.evidence.entity_classification_contract import (
         load_legacy_recovery_entity_classifications,
         load_scaleout_promoted_entity_classifications,
     )

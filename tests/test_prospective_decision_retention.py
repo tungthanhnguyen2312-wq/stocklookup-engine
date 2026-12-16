@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-import prospective_decision_outcome_feedback as feedback
-import prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
+import stocklookup_core.evidence.prospective_decision_retention as retention
 
 
 def _axis(state: str = "AVAILABLE") -> dict:

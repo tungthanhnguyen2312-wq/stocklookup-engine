@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import semantic_evidence_bridge as bridge  # noqa: E402
+import stocklookup_core.financial.semantic_evidence_bridge as bridge  # noqa: E402
 from stocklookup_core.financial.financial_observations import _hash as fo_hash, store_path, append_observations, canonical_records  # noqa: E402
 
 

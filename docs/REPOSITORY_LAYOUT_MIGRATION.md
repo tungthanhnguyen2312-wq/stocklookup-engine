@@ -290,3 +290,27 @@ verification reads the digest-checked predecessor archives through the offline v
 Current code imports only the package owners. The isolated provider draft stays disabled.
 The `macro_b2_foundation_corrective` successor records source changes only. Live
 acceptance requires a genuine Owner Daily.
+
+### Macro B3 feedback and session sources
+
+The B3 inventory in `root_consolidation_macro_b3` records 17 moves and 11 interface
+retirements (93 → 65 root modules). `stocklookup_core.evidence` owns canonical
+market bars, the session chain, evidence retention and bounded JSON streams. Retention
+uses the stream encoder directly. The stream no longer imports retention.
+This removes a two-module cycle. The ten-member Daily cycle is unchanged after
+mapping names to their package owners. Moving the session package makes existing
+calls back into orchestration visible as dependency debt. The architecture guard
+checks each carried edge against the sealed graph.
+
+`stocklookup_core.decision` owns the session package, T0 index, outcome measurement
+and feedback. `stocklookup_core.financial` owns the semantic evidence bridge.
+Package owners replace the corporate context, market evidence, release,
+Dashboard, classification and operational fundamental interfaces. The V6 registry
+interface still has a sealed caller.
+
+The ten formerly flat E4 paths are appended to the frozen source map. Historical
+replay uses the original paths and digest-checked predecessor bytes. Current V1
+and V2 identities use the ordered `FEEDBACK_MODULES` paths and preserve the V1
+labels. Computing the digest reads source files without importing the evaluator
+graph. A different digest invalidates reuse. The B3 capacity successor records
+source changes only. Owner Daily acceptance is still required.

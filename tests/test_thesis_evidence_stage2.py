@@ -7,8 +7,8 @@ import stocklookup_core.research.thesis_evidence_production as engine
 import stocklookup_core.research.thesis_evidence_contract as c
 import stocklookup_core.research.thesis_evidence_adapters as adapters
 import stocklookup_core.research.thesis_evidence_matrix as matrix
-import prospective_t0_seal_index as seals
-import prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_t0_seal_index as seals
+import stocklookup_core.evidence.prospective_decision_retention as retention
 import stocklookup_core.decision.integrated_investment_decision_product as product
 import stocklookup_core.tactical.contextual_technical_features_v2 as technical
 import stocklookup_core.tactical.technical_relationship_view as bridge
@@ -149,7 +149,7 @@ def test_child_failure_does_not_change_capture_marker_or_t0(tmp_path,monkeypatch
     capture_session(tmp_path,calendar_days=[DAY,"2026-10-06"])
     args,_,_,_,path,_=fixture(tmp_path)
     marker=tmp_path/"operations-review/prospective-pit-capture-v1/first_complete_capture_session.json"
-    import prospective_pit_capture_retention as captures
+    import stocklookup_core.evidence.prospective_pit_capture_retention as captures
     marker=tmp_path/captures.STORE/"first_complete_capture_session.json"
     before={p:p.read_bytes() for p in (marker,path)}
     monkeypatch.setattr(runtime,"AUTOMATIC_HOOK_ENABLED",True)

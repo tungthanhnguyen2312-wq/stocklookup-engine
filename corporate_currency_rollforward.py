@@ -32,7 +32,7 @@ def current_product_projection(frozen_product: dict, overlay: dict) -> dict:
     The frozen product is copied intact, including action posture and source
     identities. The current projection gets a distinct identity and temporal lane.
     """
-    from current_official_event_context import _verify
+    from stocklookup_core.evidence.current_official_event_context import _verify
     _verify(overlay, "CURRENT_CORPORATE_KNOWLEDGE_OVERLAY")
     if overlay.get("historical_use_allowed") is not False or overlay.get("non_voting") is not True:
         raise ValueError("CURRENT_OVERLAY_AUTHORITY_BOUNDARY_INVALID")
@@ -143,7 +143,7 @@ def rollforward(root: Path, *, target_market_session: str, observed_at: datetime
         context = json.loads(raw)
         if context.get("artifact_identity") != result["artifact_identity"]:
             raise ValueError("SELECTED_CONTEXT_IDENTITY_MISMATCH")
-        import current_official_event_context
+        from stocklookup_core.evidence import current_official_event_context
         current_official_event_context.replay(context)
         if not context_known_by(context, observed):
             raise ValueError("FUTURE_OR_UNQUALIFIED_EVENT_KNOWLEDGE_TIME")

@@ -5,7 +5,7 @@ import pytest
 
 from stocklookup_core.research.durable_prospective_research_case_store import DurableProspectiveResearchCaseStore
 from stocklookup_core.research.prospective_case_admission_policy import AdmissionPolicyError, apply_admission_policy, material_decision_state_signature, retain_admitted_cases
-from prospective_decision_outcome_measurement import build_outcome_artifact, load_genuine_case_envelopes
+from stocklookup_core.decision.prospective_decision_outcome_measurement import build_outcome_artifact, load_genuine_case_envelopes
 
 
 def _card(ticker, stance, *, entry="BASE_BUILDING"):

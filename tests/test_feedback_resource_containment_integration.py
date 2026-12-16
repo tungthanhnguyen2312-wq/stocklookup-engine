@@ -20,7 +20,7 @@ import pytest
 
 import canonical_post_close_pipeline as cpc
 import stocklookup_core.acquisition.feedback_resource_guard as guard
-import prospective_feedback_streaming as streaming
+import stocklookup_core.decision.prospective_feedback_streaming as streaming
 from tests.test_prospective_feedback_streaming import _corpus, _legacy_artifact
 
 REPO = Path(__file__).resolve().parents[1]
@@ -50,7 +50,7 @@ def _patched_child(tmp_path: Path, body: str, root: Path, state: Path, output: P
     script.write_text(textwrap.dedent(f"""
         import sys
         sys.path.insert(0, {str(REPO)!r})
-        import prospective_feedback_streaming as streaming
+        import stocklookup_core.decision.prospective_feedback_streaming as streaming
         {body}
         from tools.run_prospective_decision_outcome_feedback import run_streaming
         sys.exit(run_streaming(root={str(root)!r}, output={str(output)!r}, result={str(output) + '.status.json'!r}, state_root={str(state)!r})["exit"])

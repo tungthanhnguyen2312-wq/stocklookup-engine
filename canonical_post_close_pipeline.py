@@ -40,13 +40,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-import daily_session_level2_package as level2
-import release_session_contract
-from canonical_dashboard_runtime_release import (
+import stocklookup_core.decision.daily_session_level2_package as level2
+from stocklookup_core.evidence import release_session_contract
+from stocklookup_core.decision.canonical_dashboard_runtime_release import (
     CanonicalRuntimeReleaseError,
     materialize_canonical_runtime_release,
 )
-from completed_market_session_gate import DEFAULT_POST_CLOSE_ATTEMPT_FLOOR
+from stocklookup_core.evidence.completed_market_session_gate import DEFAULT_POST_CLOSE_ATTEMPT_FLOOR
 from daily_producer_pipeline import DailyProducerError, run_daily_producer
 from daily_research_session_operations import (
     load_registry,
@@ -54,8 +54,8 @@ from daily_research_session_operations import (
     selection_identities,
     validate_coherence,
 )
-from multi_source_exact_session_resolver import DEGRADED_RECOVERY_COMPLETED
-from multi_source_market_evidence_contract import DNSE_HEALTH_BROAD_STALE_OR_INCOMPLETE_EOD
+from stocklookup_core.evidence.multi_source_exact_session_resolver import DEGRADED_RECOVERY_COMPLETED
+from stocklookup_core.evidence.multi_source_market_evidence_contract import DNSE_HEALTH_BROAD_STALE_OR_INCOMPLETE_EOD
 from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
 
 ROOT = Path(__file__).resolve().parent
@@ -790,7 +790,7 @@ def acquire_and_materialize(
         )
     # Retain selected listing evidence before complete market companions. The
     # original price retrieved_at remains authoritative, including the raw fallback.
-    import prospective_market_evidence_retention as pit_retention
+    import stocklookup_core.evidence.prospective_market_evidence_retention as pit_retention
     prospective_evidence = {}
     corporate_rollforward = None
     corporate_frozen_inputs = None
@@ -850,7 +850,7 @@ def acquire_and_materialize(
     # exact original bytes; exchange/representation arrive in a separate batch.
     prospective_evidence["market"] = pit_retention.attempt(
         pit_retention.retain_market, snapshot, session=session, root=output_root)
-    import prospective_pit_capture_retention as capture_retention
+    import stocklookup_core.evidence.prospective_pit_capture_retention as capture_retention
     prospective_evidence["capture"] = pit_retention.attempt(
         capture_retention.retain_capture_bindings, snapshot, session=session,
         evidence=prospective_evidence, root=output_root, created_at=capture_retention.io_known_at())
@@ -1033,7 +1033,7 @@ def build_enrichment_components(
                    "receipt": receipt, "official_event_context": corporate_currency_rollforward.current_context(),
                    "non_voting": True, "historical_use_allowed": False}
         try:
-            from current_corporate_intelligence_axis import build_artifact, build_forward_driver_context, forward_driver_coverage
+            from stocklookup_core.research.current_corporate_intelligence_axis import build_artifact, build_forward_driver_context, forward_driver_coverage
             current = overlay["official_event_context"]
             universe = _load(retained_evidence_root / "operations-review" / "current-official-market-universe-integration-v1-20260824" / "current_official_market_universe_artifact.json")
             if not current or not universe or universe.get("artifact_identity") != (current.get("source_artifact_identities") or {}).get("official_universe"):
@@ -1064,7 +1064,7 @@ def build_enrichment_components(
                 _copy_iid_working_view(paths["integrated_investment_decision_product"], out,
                                        session=session, artifact=artifact, receipt=iid_write_receipt,
                                        link=storage_reuse["iid_working_view_hardlink"])
-                from prospective_decision_outcome_feedback import retain_iid_classification_summary
+                from stocklookup_core.decision.prospective_decision_outcome_feedback import retain_iid_classification_summary
                 retain_iid_classification_summary(output_root, out, artifact)
             else:
                 _write_json(out, artifact)
@@ -1101,7 +1101,7 @@ def build_enrichment_components(
                 for ticker, row in (source.get("records") or {}).items()}
 
     def _corporate_event_context():
-        from current_corporate_event_context import build_artifact as build, load_supplemental_retained_events
+        from stocklookup_core.research.current_corporate_event_context import build_artifact as build, load_supplemental_retained_events
         official_universe = _load(retained_paths["official_universe"])
         official_event_context = _load(retained_paths["official_event_context"])
         if not official_universe or not official_event_context:
@@ -1121,7 +1121,7 @@ def build_enrichment_components(
 
     def _historical_context():
         from market_wide_historical_research_context import build_artifact as build
-        from prospective_pit_capture_retention import calendar_evidence_at_cutoff
+        from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
         universe_resolution = _load(paths["universe_resolution"])
         p3f9b_snapshot = _load(paths["exact_session_snapshot"])
         technical_recovery = _load(paths["technical_recovery"])
@@ -1142,10 +1142,10 @@ def build_enrichment_components(
         from stocklookup_core.decision.integrated_investment_decision_product import build_artifact as build
         import canonical_current_product_projections as product_projections
         import canonical_daily_financial_v2_materialization as fin_v2_material
-        import entity_classification_contract as entity_contract
+        import stocklookup_core.evidence.entity_classification_contract as entity_contract
         import stocklookup_core.financial.financial_v2_current_input_authority as fin_v2_authority
         import stocklookup_core.decision.integrated_investment_decision_product as integrated_contract
-        import operational_fundamental_context_integration as operational_fundamental
+        import stocklookup_core.financial.operational_fundamental_context_integration as operational_fundamental
         import stocklookup_core.tactical.market_structure_breakout_product_projection as msb_proj
         import stocklookup_core.tactical.market_wide_relative_volume_research as rvol_research
         import stocklookup_core.tactical.tactical_confirmation_context as confirmation_context
@@ -1392,7 +1392,7 @@ def build_enrichment_components(
         # over by silently re-labelling old evidence as current.
         corporate_intelligence_artifact = None
         try:
-            from current_corporate_intelligence_axis import build_artifact as build_corporate_intelligence_axis
+            from stocklookup_core.research.current_corporate_intelligence_axis import build_artifact as build_corporate_intelligence_axis
             official_universe_ci = _load(retained_paths["official_universe"])
             official_event_context_ci = _load(retained_paths["official_event_context"])
             market_wide_ci = (_load(retained_paths["corporate_intelligence"])
@@ -1458,7 +1458,7 @@ def build_enrichment_components(
                 or res.get("artifact_identity") != integrated_contract.CONTRACT_VERSION + ":" + res["artifact_sha256"]):
             raise CanonicalPostCloseError("INTEGRATED_DECISION_BUILDER_IDENTITY_OR_CONTRACT_MISMATCH")
         iid_write_receipt = _write_json(paths["integrated_investment_decision_product"], res, capture_iid_receipt=True)
-        from prospective_decision_outcome_feedback import retain_iid_classification_summary
+        from stocklookup_core.decision.prospective_decision_outcome_feedback import retain_iid_classification_summary
         retain_iid_classification_summary(output_root, paths["integrated_investment_decision_product"], res)
         return res
 
@@ -1493,7 +1493,7 @@ def retain_prospective_decision_snapshot(
     genuinely changed decision a distinct snapshot; no session-shaped working
     artifact can silently rewrite the original T0 decision.
     """
-    from prospective_decision_retention import build_snapshot, write_immutable_snapshot
+    from stocklookup_core.evidence.prospective_decision_retention import build_snapshot, write_immutable_snapshot
     from stocklookup_core.tactical.contextual_technical_dispatch import PRODUCTION_V2_START_SESSION
 
     if session >= PRODUCTION_V2_START_SESSION:
@@ -1518,8 +1518,8 @@ def retain_prospective_decision_snapshot(
         seal_index = None
         def index_written(path, file_sha256):
             nonlocal seal_index
-            from prospective_t0_seal_index import from_snapshot
-            from prospective_pit_capture_retention import io_known_at
+            from stocklookup_core.decision.prospective_t0_seal_index import from_snapshot
+            from stocklookup_core.evidence.prospective_pit_capture_retention import io_known_at
             try:
                 seal_index = {"status": "RETAINED", **from_snapshot(snapshot,path,
                     created_at=io_known_at(),file_sha256=file_sha256)}
@@ -1543,8 +1543,8 @@ def _original_session_t0(base: Path, session: str) -> dict[str, Any] | None:
     (write-receipt) entries. Returns None only when no T0 sealing ever began for the session.
     Ambiguous or unverifiable retained T0 fails soft as UNAVAILABLE; it is never replaced.
     """
-    import prospective_t0_seal_index as seals
-    from prospective_decision_retention import SNAPSHOT_PREFIX
+    import stocklookup_core.decision.prospective_t0_seal_index as seals
+    from stocklookup_core.evidence.prospective_decision_retention import SNAPSHOT_PREFIX
 
     session_dir = Path(base) / "operations-review" / "prospective-decision-retention-v1" / session
     capture_path = Path(base) / "operations-review" / "prospective-pit-capture-v1" / "sessions" / f"{session}.json"
@@ -1637,7 +1637,7 @@ def run_flow_price_divergence_shadow(root: Path, runtime_root: Path, session: st
                 "reason": "SIGNAL_VELOCITY_IDENTITY_MISMATCH"}
     velocity_body = {key: value for key, value in velocity.items()
                      if key not in {"artifact_identity", "artifact_sha256"}}
-    from bounded_artifact_stream import record_mapping_digest
+    from stocklookup_core.evidence.bounded_artifact_stream import record_mapping_digest
     velocity_digest = record_mapping_digest(velocity_body)
     if (velocity.get("artifact_sha256") != velocity_digest or
             velocity.get("artifact_identity") != "multi_session_signal_velocity:" + velocity_digest):
@@ -1973,7 +1973,7 @@ def run_volume_and_flow_context(root: Path, runtime_root: Path, session: str,
         sealed = None
         if snapshot_binding and snapshot_binding.get("status") == "RETAINED":
             if production_version(session) == V2:
-                from prospective_t0_seal_index import load_verified
+                from stocklookup_core.decision.prospective_t0_seal_index import load_verified
                 index_ref = snapshot_binding.get("seal_index") or {}
                 if index_ref.get("status") == "RETAINED":
                     try:
@@ -2062,7 +2062,7 @@ def frozen_optional_session_inputs(root: Path, session: str, *, registry_path: P
                 or not artifact or artifact.get("artifact_identity") != lock.get(key)):
             raise CanonicalPostCloseError("COMPLETED_SESSION_INPUT_MUTATION_REJECTED:" + session)
         try:
-            from current_official_event_context import _verify
+            from stocklookup_core.evidence.current_official_event_context import _verify
             _verify(artifact, "FROZEN_OPTIONAL_INPUT")
         except ValueError as exc:
             raise CanonicalPostCloseError("COMPLETED_SESSION_INPUT_MUTATION_REJECTED:" + session + ":" + str(exc)) from exc
@@ -2084,7 +2084,7 @@ def capture_corporate_session_inputs(root: Path, retained_root: Path, session: s
         return frozen_optional_session_inputs(root, session)
     from corporate_currency_rollforward import context_known_by
     from official_corporate_event_incremental_acquisition import _retain_context
-    from current_official_event_context import _verify
+    from stocklookup_core.evidence.current_official_event_context import _verify
     cutoff = datetime.fromisoformat(f"{session}T15:00:00+07:00")
     paths = level2.session_artifact_paths(retained_root, session)
     selected = {}
@@ -2106,7 +2106,7 @@ def capture_corporate_session_inputs(root: Path, retained_root: Path, session: s
                 if key == "event_context" and not context_known_by(artifact, cutoff):
                     continue
                 if key == "event_context":
-                    from current_official_event_context import project_session_context
+                    from stocklookup_core.evidence.current_official_event_context import project_session_context
                     artifact = project_session_context(artifact, session=session, cutoff=cutoff.isoformat())
                 out = root / "operations-review" / "corporate-daily-frozen-inputs-v1" / session / (artifact["artifact_sha256"] + ".json")
                 _retain_context(out, artifact)
@@ -2153,7 +2153,7 @@ def register_session_inputs(
                 artifact = _load(root / entry["path"])
                 if not artifact or artifact.get("artifact_identity") != entry["artifact_identity"]:
                     raise CanonicalPostCloseError("CAPTURED_OPTIONAL_INPUT_MUTATION_REJECTED:" + registry_key)
-                from current_official_event_context import _verify
+                from stocklookup_core.evidence.current_official_event_context import _verify
                 _verify(artifact, "CAPTURED_OPTIONAL_INPUT")
                 selection[registry_key] = dict(entry)
             continue
@@ -2329,7 +2329,7 @@ def run_bounded_prospective_feedback(
     def record_unavailable(reason_code: str, detail: str, resource: Any = None) -> None:
         """The latest attempt is always inspectable: a killed or refused child cannot write its own status."""
         try:
-            import prospective_feedback_streaming as streaming
+            import stocklookup_core.decision.prospective_feedback_streaming as streaming
             from stocklookup_core.acquisition.feedback_publication_lock import publication_locks
             # Never wait outside the child's total deadline. A live writer owns
             # the pointer; this attempt's returned result still exposes failure.
@@ -2409,7 +2409,7 @@ def run_bounded_prospective_feedback(
         # This attempt's inputs produced different content. The earlier attempt's COMPLETE artifact
         # remains the session's immutable evidence; name it instead of implying nothing exists.
         try:
-            import prospective_feedback_streaming as streaming
+            import stocklookup_core.decision.prospective_feedback_streaming as streaming
             completion = streaming.read_completion(output) if output.is_file() else None
             if completion:
                 retained = {"artifact_identity": completion.get("artifact_identity"), "path": str(output),
@@ -2740,9 +2740,9 @@ def run_canonical_post_close(
         root, session, producer_result=producer_result, enrichment=enrichment,
         exact_session_snapshot=acquisition.get("snapshot"),
     )
-    import prospective_pit_capture_retention as capture_retention
-    import prospective_market_evidence_retention as pit_retention
-    from completed_market_session_gate import evaluate_completed_market_session_gate
+    import stocklookup_core.evidence.prospective_pit_capture_retention as capture_retention
+    import stocklookup_core.evidence.prospective_market_evidence_retention as pit_retention
+    from stocklookup_core.evidence.completed_market_session_gate import evaluate_completed_market_session_gate
     capture_known_at = capture_retention.io_known_at()
     capture_gate = evaluate_completed_market_session_gate(requested_at=capture_known_at,
         requested_session=session, exact_session_evidence=acquisition.get("snapshot"), allow_provider_probe=False)

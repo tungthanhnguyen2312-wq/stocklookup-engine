@@ -311,15 +311,3 @@ def build_daily_artifact(*, session: str, candidate_tickers: Sequence[str],
                                  "scope": "integration fitness only; original feature status and period are preserved"}}
     result.update(content_identity(result))
     return result
-
-
-# Historical import and pickle names stay on the root module 'operational_fundamental_context_integration', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "operational_fundamental_context_integration"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

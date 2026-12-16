@@ -18,8 +18,13 @@ def _e4_before_phase0b(root):
     from tools import verify_retention_reader_transition as transition
     identity = source_identity(root, version="v2")
     digest = hashlib.sha256(b"e4_infrastructure_source/v2\0")
+    # Bind the pre-relocation inventory before peeling its historical successors.
+    from tools.qualify_e4_infrastructure import V1_SOURCES
+    from _capacity_receipt_chain import pinned_bytes
+    paths = dict(V1_SOURCES)
     for label, row in identity["sources"].items():
-        content = (root / row["path"]).read_bytes().replace(b"\r\n", b"\n")
+        row["path"] = paths.get(label, row["path"])
+        content = pinned_bytes(root / row["path"]).replace(b"\r\n", b"\n")
         content = transition._phase0b_sparse_iid_prior_bytes(root, row["path"], content)
         digest.update(label.encode() + b"\0" + hashlib.sha256(content).digest())
     return digest.hexdigest()
@@ -102,7 +107,8 @@ def test_exact_current_sources_and_preserved_history_reject_tampering(tmp_path):
     spec=json.loads((root/spec_path).read_bytes());target=tmp_path/spec_path
     target.parent.mkdir(parents=True);target.write_text(json.dumps(spec))
     for path,row in spec['sources'].items():
-        active=(root/path).read_bytes().replace(b'\r\n',b'\n')
+        from _capacity_receipt_chain import pinned_bytes
+        active=pinned_bytes(root/path).replace(b'\r\n',b'\n')
         # Standard successors (L1..L9) archive their prior bytes; peel them first.
         from _capacity_receipt_chain import peel_standard_source
         active=peel_standard_source(root,path,active)

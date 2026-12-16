@@ -78,7 +78,7 @@ def test_remote_completion_failure_retains_exact_recoverable_source_sha(monkeypa
 
 def test_legacy_publisher_is_not_a_remote_control_plane():
     source = Path(stocklookup.__file__).read_text(encoding="utf-8")
-    legacy = (stocklookup.ROOT / "dashboard_release_publisher.py").read_text(encoding="utf-8")
+    legacy = (stocklookup.ROOT / "stocklookup_core/decision/dashboard_release_publisher.py").read_text(encoding="utf-8")
     assert "complete_governed_dashboard_publication(" in source
     assert "LEGACY_DASHBOARD_PUBLISHER_REMOTE_DISABLED" in legacy
     assert '"git", "push"' not in legacy[legacy.index("def publish_dashboard_release("):]

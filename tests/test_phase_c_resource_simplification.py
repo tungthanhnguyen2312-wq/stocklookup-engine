@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from bounded_artifact_stream import canonical_bytes, record_mapping_digest
-from bounded_artifact_stream import pretty_record_chunks
+from stocklookup_core.evidence.bounded_artifact_stream import canonical_bytes, record_mapping_digest
+from stocklookup_core.evidence.bounded_artifact_stream import pretty_record_chunks
 import daily_research_session_operations as operations
 import stocklookup_core.decision.integrated_investment_decision_product as iid
 
@@ -40,7 +40,7 @@ def test_iid_identity_exclusions_and_strict_float_semantics():
 
 
 def test_identity_never_encodes_the_whole_artifact_or_records_mapping(monkeypatch):
-    import bounded_artifact_stream as stream
+    import stocklookup_core.evidence.bounded_artifact_stream as stream
     artifact={'records':{str(i):{'ticker':str(i),'text':'ĐỒNG 😀'} for i in range(100)}}
     original=stream.canonical_bytes
     def bounded(value):

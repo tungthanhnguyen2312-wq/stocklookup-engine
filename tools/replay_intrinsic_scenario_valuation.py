@@ -13,7 +13,7 @@ import canonical_daily_financial_v2_materialization as material
 import stocklookup_core.research.current_corporate_intelligence_axis as corporate
 import stocklookup_core.decision.current_research_decision_input as decision_input
 import stocklookup_core.valuation.current_research_valuation_context as valuation
-import entity_classification_contract as entity
+import stocklookup_core.evidence.entity_classification_contract as entity
 import stocklookup_core.financial.financial_v2_current_input_authority as authority
 import stocklookup_core.decision.integrated_investment_decision_product as integrated
 import stocklookup_core.valuation.intrinsic_valuation as intrinsic

@@ -1221,8 +1221,3 @@ def materialize_release_ready_runtime(
     _verify_runtime_manifest_coherence(runtime_root, root=root)
     baseline["presentation_restage"] = restage
     return baseline
-
-
-# Preserve historical pickle and reflection identities.
-CanonicalRuntimeReleaseError.__module__ = "canonical_dashboard_runtime_release"
-_RestageRefused.__module__ = "canonical_dashboard_runtime_release"

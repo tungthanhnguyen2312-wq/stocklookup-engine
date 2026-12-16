@@ -71,7 +71,7 @@ def test_e1_official_exchange_evidence_has_no_root_path_or_shim():
         assert name + ".py" not in LAYOUT["grandfathered_root_python"]
         assert name + ".py" not in LAYOUT["compatibility_entrypoints"]
         assert importlib.util.find_spec(name) is None, name
-    targets = [v for name in ("root_consolidation_macro_b", "root_consolidation_macro_b2")
+    targets = [v for name in ("root_consolidation_macro_b", "root_consolidation_macro_b2", "root_consolidation_macro_b3")
                for v in LAYOUT[name]["relocations"].values()]
     macro_b_targets = {Path(p).stem for p in targets}
     # A sealed edge renamed only because its *target* moved in Macro B is carried debt of that relocation.
@@ -156,7 +156,7 @@ def test_v4_pilot_module_clis_preserve_baseline_result_identity(module, flag, ex
 
 
 RETIRED = {old: owner for wave in ("root_consolidation_macro_a", "root_consolidation_macro_b",
-                                   "root_consolidation_macro_b2")
+                                   "root_consolidation_macro_b2", "root_consolidation_macro_b3")
            for old, owner in LAYOUT[wave]["retired_historical_interfaces"].items()}
 HISTORICAL_HARNESSES = ("tests/test_e4_infrastructure.py", "tests/test_e5_runtime_seams.py", "tests/test_e6_financial_boundary.py",
                         "tests/test_producer_financial_computation.py", "tests/test_retention_reader_transition.py")
@@ -243,7 +243,9 @@ for old in sys.argv[2:]:
 def _root_identity_only_hub_importers(seam):
     """Root modules importing only the field-identity primitives through the temporal hub path."""
     found = set()
-    for path in ROOT.glob("*.py"):
+    paths = list(ROOT.glob("*.py")) + [ROOT / LAYOUT["relocations"][old]
+                                      for old in seam["retained_hub_importers"] if old in LAYOUT["relocations"]]
+    for path in paths:
         tree = ast.parse(path.read_bytes().decode("utf-8-sig"))
         nodes = [n for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module == seam["hub"] and not n.level]
         if nodes and all({a.name for a in n.names} <= set(seam["primitives"]) for n in nodes):
@@ -755,6 +757,8 @@ def test_v8_owners_and_required_historical_interfaces():
                 nodes = list(ast.walk(ast.parse((ROOT / LAYOUT["relocations"].get(path, path)).read_bytes())))
                 imports = {a.name for n in nodes if isinstance(n, ast.Import) for a in n.names}
                 imports.update(n.module for n in nodes if isinstance(n, ast.ImportFrom))
+                imports.update(f"{n.module}.{a.name}" for n in nodes if isinstance(n, ast.ImportFrom)
+                               and not n.level for a in n.names)
                 assert owner in imports and old[:-3] not in imports, path
             continue
         assert old in LAYOUT["grandfathered_root_python"] and old not in LAYOUT["relocations"]

@@ -174,7 +174,7 @@ def test_lower_contracts_load_without_admission_extraction_or_policy():
     script='''import sys
 from stocklookup_core.evidence import financial_metadata_envelope,financial_row_identity
 from stocklookup_core.financial import qualification_states
-assert not {'stocklookup_core.financial.official_financial_ocr_table_evidence','financial_evidence_currency_refresh','official_financial_filing_evidence','stocklookup_core.financial.reviewed_interim_canonical_ingress','stocklookup_core.financial.official_legacy_precedence','stocklookup_core.financial.canonical_financial_qualification_policy','semantic_evidence_bridge'} & set(sys.modules)
+assert not {'stocklookup_core.financial.official_financial_ocr_table_evidence','financial_evidence_currency_refresh','official_financial_filing_evidence','stocklookup_core.financial.reviewed_interim_canonical_ingress','stocklookup_core.financial.official_legacy_precedence','stocklookup_core.financial.canonical_financial_qualification_policy','stocklookup_core.financial.semantic_evidence_bridge'} & set(sys.modules)
 '''
     subprocess.run([sys.executable,'-c',script],cwd=ROOT,capture_output=True,check=True)
     for name in ('stocklookup_core/evidence/financial_metadata_envelope.py','stocklookup_core/evidence/financial_row_identity.py','stocklookup_core/financial/qualification_states.py'):
@@ -198,7 +198,12 @@ def test_financial_cycle_cuts_and_restoration_are_real_daily_component_unchanged
     assert max(len(s) for s in groups if set(s)&set(financial))<=4
     assert sum(map(len,groups))<=33
     daily=next(s for s in old_groups if 'canonical_daily_operation' in s)
-    assert daily in groups and len(daily)==10
+    b3 = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b3"]
+    moved = {old[:-3]: new[:-3].replace("/", ".") for old, new in b3["relocations"].items()}
+    assert sorted(moved.get(name, name) for name in daily) in groups and len(daily) == 10
+    # The bounded encoder no longer calls back into decision retention.
+    assert sum(map(len, groups)) == 31
+    assert all(moved["bounded_artifact_stream"] not in group for group in groups)
     assert guard.cyclic_components(old["edges"], eager=True)[1] == [[
         "canonical_current_product_projections", "current_foreign_flow_enrichment_operation",
         "current_foreign_flow_retention"]]
@@ -215,6 +220,7 @@ def test_financial_cycle_cuts_and_restoration_are_real_daily_component_unchanged
     historical = {path[:-3].replace("/", "."): name for name, path in wave["consolidations"].items()}
     macro_b = json.loads((ROOT / "config/repository_layout.json").read_bytes()).get("root_consolidation_macro_b", {})
     historical.update({path[:-3].replace("/", "."): name[:-3] for name, path in macro_b.get("relocations", {}).items()})
+    historical.update({current: original for original, current in moved.items()})
     edges = [(historical.get(left, left), historical.get(right, right), *rest)
              for left, right, *rest in graph["edges"] if historical.get(right) != left]
     assert not any(tuple(e[:2]) in cuts for e in edges)
@@ -223,7 +229,7 @@ def test_financial_cycle_cuts_and_restoration_are_real_daily_component_unchanged
     # Restoring the six E6 edges adds exactly six members. The separate flow,
     # scoring and tactical cycle cuts (3 + 3 + 2 members) remain in effect.
     assert financial in restored_groups
-    assert sum(map(len, restored_groups)) == sum(map(len, groups)) + 6 == 39
+    assert sum(map(len, restored_groups)) == sum(map(len, groups)) + 6 == 37
 
 
 def test_frozen_sources_e5_foundations_and_financial_authority_pins_are_unchanged():

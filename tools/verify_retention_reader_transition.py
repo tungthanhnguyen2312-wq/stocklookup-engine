@@ -470,6 +470,7 @@ STANDARD_SUCCESSORS = (
     "macro_a_historical_name_resolution_corrective",
     "macro_b_domain_package_consolidation_corrective",
     "macro_b2_foundation_corrective",
+    "macro_b3_feedback_corrective",
 )
 
 
@@ -2815,8 +2816,23 @@ def evf_registry_prior_manifest_bytes(root: Path, relative: str, active: bytes) 
                                      "EVF_REGISTRY_MANIFEST_")
     if spec != EVF_REGISTRY_MANIFEST_TRANSITION:
         raise ValueError("EVF_REGISTRY_MANIFEST_SCOPE_INVALID")
-    # B2 only appends these two owners. Reconstruct the exact EVF head before
-    # validating its digest and the original single-pin substitution below.
+    # Peel only the exact B3 append, then the two B2 owners. Reconstruct
+    # the original EVF head before checking the single-pin substitution.
+    b3 = (b',\n'
+          b'    "bounded_artifact_stream.py": "stocklookup_core/evidence/bounded_artifact_stream.py",\n'
+          b'    "session_bar_integrity.py": "stocklookup_core/evidence/session_bar_integrity.py",\n'
+          b'    "governed_session_chain.py": "stocklookup_core/evidence/governed_session_chain.py",\n'
+          b'    "prospective_pit_capture_retention.py": "stocklookup_core/evidence/prospective_pit_capture_retention.py",\n'
+          b'    "prospective_decision_retention.py": "stocklookup_core/evidence/prospective_decision_retention.py",\n'
+          b'    "daily_session_level2_package.py": "stocklookup_core/decision/daily_session_level2_package.py",\n'
+          b'    "prospective_feedback_streaming.py": "stocklookup_core/decision/prospective_feedback_streaming.py",\n'
+          b'    "prospective_decision_outcome_feedback.py": "stocklookup_core/decision/prospective_decision_outcome_feedback.py",\n'
+          b'    "integrated_decision_prospective_feedback.py": "stocklookup_core/decision/integrated_decision_prospective_feedback.py",\n'
+          b'    "prospective_decision_outcome_measurement.py": "stocklookup_core/decision/prospective_decision_outcome_measurement.py"\n'
+          b'  }\n'
+          b'}')
+    if active.endswith(b3):
+        active = active[:-len(b3)] + b"\n  }\n}"
     if hashlib.sha256(active).hexdigest() != spec["active_sha256_lf"]:
         suffix = (b',\n    "vn_time.py": "stocklookup_core/acquisition/vn_time.py",'
                   b'\n    "runtime_paths.py": "stocklookup_core/evidence/runtime_paths.py"\n  }\n}')

@@ -208,7 +208,7 @@ def test_independent_official_route_is_not_vietstock():
 
 
 def test_old_mirror_acceptance_cannot_qualify_restricted_retained_document(tmp_path):
-    import semantic_evidence_bridge as bridge
+    import stocklookup_core.financial.semantic_evidence_bridge as bridge
     digest = "63498215e56d0d61a6c27c161913395cdbac45a027017b308301b771e27aa104"
     record = {"sha256": digest, "evidence_id": "retained-mirror", "qualification_state": "qualified"}
     assert policy.restricted_retained_record(record)

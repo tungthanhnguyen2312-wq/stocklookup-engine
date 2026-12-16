@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-import integrated_decision_prospective_feedback as feedback
+import stocklookup_core.decision.integrated_decision_prospective_feedback as feedback
 
 
 def _p3f9b(ticker: str, observations: list[dict]) -> dict:

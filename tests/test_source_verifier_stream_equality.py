@@ -13,9 +13,9 @@ from typing import Any, Mapping
 
 import pytest
 
-import bounded_artifact_stream as bas
-import prospective_decision_retention as retention
-import prospective_feedback_streaming as streaming  # binds _retention/_streaming runtime
+import stocklookup_core.evidence.bounded_artifact_stream as bas
+import stocklookup_core.evidence.prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_feedback_streaming as streaming  # binds _retention/_streaming runtime
 from stocklookup_core.evidence import source_verifier_receipts as receipts
 
 

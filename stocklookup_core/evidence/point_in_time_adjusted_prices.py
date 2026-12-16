@@ -17,7 +17,7 @@ from stocklookup_core.evidence.corporate_action_factors import (
     derive_cash_dividend_adjustment_factors,
     derive_non_cash_adjustment_factors,
 )
-from semantic_evidence_bridge import DB_RELATIVE, load_verified_market_price
+from stocklookup_core.financial.semantic_evidence_bridge import DB_RELATIVE, load_verified_market_price
 
 ADJUSTMENT_CONTRACT_VERSION = "1.0.0"
 

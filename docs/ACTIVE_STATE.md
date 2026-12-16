@@ -12,8 +12,9 @@ deduplicates shared valuation helper `_num`; [Root V12](REPOSITORY_LAYOUT_MIGRAT
 retires 4 root Python paths and 2 obsolete `.bat` wrappers (`183 → 179`);
 [Root V13](REPOSITORY_LAYOUT_MIGRATION.md#root-consolidation-v13) relocates 10 PIT, CA, evidence-promotion, and risk modules (`179 → 169`); the 2026-12-15 Daily accepted that chain live (PASS, 91 min, 7.35 GB peak).
 [Macro A](REPOSITORY_LAYOUT_MIGRATION.md#macro-a--scoped-historical-name-resolution) adds scoped historical-name resolution and retires 6 root compatibility interfaces (`169 → 163`). [Macro B](REPOSITORY_LAYOUT_MIGRATION.md#macro-b--domain-packages-and-foundations)
-moved 46 implementations and retired six interfaces in #361 (163 → 111). B2 consolidates the
-foundations and deferred modules (111 → 93). The Owner appointed Codex at native revision
+moved 46 implementations and retired six interfaces in #361 (163 → 111). B2 consolidated the
+foundations and deferred modules in #362 (111 → 93). B3 moves the feedback and session
+sources and retires eleven redundant root interfaces (93 → 65). The Owner appointed Codex at native revision
 659. Verify deployed heads and current ownership directly. Earlier releases are in [history](internal/ACTIVE_STATE_HISTORY_20261215.md).
 
 ## 0. Navigation

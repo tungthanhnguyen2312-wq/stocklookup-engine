@@ -18,8 +18,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import stocklookup_core.decision.empirical_setup_outcome_calibration as calibration
-import prospective_decision_outcome_feedback as feedback
-import prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
+import stocklookup_core.evidence.prospective_decision_retention as retention
 from stocklookup_core.decision.empirical_setup_outcome_calibration import build_calibration_artifact, public_console_summary  # noqa: E402
 
 
@@ -133,13 +133,16 @@ def retained_acceptance(root, *, baseline_inventory=None, baseline_feedback=None
         "accumulation_gate": "NEW_IMMUTABLE_T0_WITH_KNOWN_POLICY_AND_FEATURE_VERSIONS; 50_MATURE_OBSERVATIONS_FROM_10_DISTINCT_T0_SESSIONS_PER_COMPARABLE_HORIZON; QUALIFIED_PRICE_BASIS; PREDECLARED_GOVERNED_REVIEW_RULE",
         "source_hashes": dict(sorted(source_hashes.items())), "source_file_count": len(source_hashes),
         "implementation_source_sha256": {
-            name: _source_digest(ROOT / ("stocklookup_core/decision/" + name if name in {
-                "empirical_setup_outcome_calibration.py", "integrated_investment_decision_product.py"
-            } else name))
-            for name in ("empirical_setup_outcome_calibration.py", "prospective_decision_outcome_feedback.py",
-                         "prospective_decision_outcome_measurement.py", "prospective_decision_retention.py",
-                         "integrated_decision_prospective_feedback.py", "integrated_investment_decision_product.py",
-                         "tools/run_empirical_setup_outcome_calibration.py")
+            Path(path).name if not path.startswith("tools/") else path: _source_digest(ROOT / path)
+            for path in (
+                "stocklookup_core/decision/empirical_setup_outcome_calibration.py",
+                "stocklookup_core/decision/prospective_decision_outcome_feedback.py",
+                "stocklookup_core/decision/prospective_decision_outcome_measurement.py",
+                "stocklookup_core/evidence/prospective_decision_retention.py",
+                "stocklookup_core/decision/integrated_decision_prospective_feedback.py",
+                "stocklookup_core/decision/integrated_investment_decision_product.py",
+                "tools/run_empirical_setup_outcome_calibration.py",
+            )
         },
         "mutation_check": {"changed_source_files": [], "unchanged": True, "baseline_hashes_unchanged": True},
         "deterministic_replay": {"reversed_input_order_identity_equal": True, "artifact_identity": artifact["artifact_identity"]},

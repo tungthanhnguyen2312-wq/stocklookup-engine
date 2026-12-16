@@ -328,7 +328,7 @@ def materialize_current_official_event_context(
     Sections 14-15). Writes to the exact directory-naming convention
     compatibility discovery helpers scan for. Canonical consumers must bind an explicit selection;
     materialization alone does not establish historical or market-session eligibility."""
-    import current_official_event_context as event_context_module
+    import stocklookup_core.evidence.current_official_event_context as event_context_module
 
     if acquisition_session is not None:
         attempt = _load(_session_dir(root, acquisition_session) / ATTEMPT_FILENAME)

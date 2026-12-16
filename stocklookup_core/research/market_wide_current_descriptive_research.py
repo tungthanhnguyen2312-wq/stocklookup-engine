@@ -44,7 +44,7 @@ from stocklookup_core.research.mva_daily_research_bundle import market_features
 import stocklookup_core.tactical.tactical_reference_window as reference_window
 import stocklookup_core.research.market_wide_current_liquidity_research as liquidity_module
 from stocklookup_core.financial.sector_relative_research_context import MIN_COHORT_MEMBERS, _bucket
-import session_bar_integrity
+from stocklookup_core.evidence import session_bar_integrity
 from technical_structure_context import resolve_target_session_observations
 
 CONTRACT_VERSION = "market_wide_current_descriptive_research/v1"

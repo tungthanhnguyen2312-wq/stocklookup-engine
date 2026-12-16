@@ -27,7 +27,7 @@ RUNS = "operations-review/daily-producer-runs-v1"
 
 def artifact_digest(path: Path) -> tuple[dict, str]:
     """Canonical content SHA with one mapping/list record resident at a time."""
-    from bounded_artifact_stream import ObjectStream, canonical_bytes
+    from stocklookup_core.evidence.bounded_artifact_stream import ObjectStream, canonical_bytes
     digest, meta = hashlib.sha256(), {}
     digest.update(b"{")
     first = True

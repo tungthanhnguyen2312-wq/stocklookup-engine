@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from prospective_decision_outcome_feedback import build_feedback_artifact, evidence_views  # noqa: E402
+from stocklookup_core.decision.prospective_decision_outcome_feedback import build_feedback_artifact, evidence_views  # noqa: E402
 
 
 def _write_immutable(path: Path, value: object) -> None:
@@ -71,7 +71,7 @@ def run_streaming(*, root: str | Path, output: str | Path, result: str | Path | 
     # The attempt-local IPC file is not a shared pointer. Hold both target and
     # shared status leases through COMPLETE and status publication.
     with publication_locks(output, status):
-        import prospective_feedback_streaming as streaming
+        import stocklookup_core.decision.prospective_feedback_streaming as streaming
         state = Path(kwargs.get("state_root") or root) / streaming.PARTITION_DIR
         # Native pre/post calls share nested variants. Sweep only dead-writer temporaries under
         # the same state lease the builder holds; completed manifests/data remain untouched.
@@ -89,7 +89,7 @@ def _run_streaming(*, root: str | Path, output: str | Path, result: str | Path |
     """Resource-bounded builder: streams every source, publishes atomically, returns a small status (never the artifact)."""
     import traceback
     import stocklookup_core.acquisition.feedback_resource_guard as guard
-    import prospective_feedback_streaming as streaming
+    import stocklookup_core.decision.prospective_feedback_streaming as streaming
 
     def finish(payload: dict, code: int) -> int:
         payload.setdefault("peak_memory_bytes", guard.peak_memory_bytes())
@@ -160,7 +160,7 @@ if __name__ == "__main__":
             parser.error("--seed-state-only requires --state-root")
         if args.output or args.evidence_dir or args.legacy_in_memory:
             parser.error("--seed-state-only does not accept an output path")
-        import prospective_feedback_streaming as streaming
+        import stocklookup_core.decision.prospective_feedback_streaming as streaming
         try:
             report = streaming.seed_feedback_state(args.root, args.state_root)
         except streaming.FeedbackStreamError as exc:
@@ -172,7 +172,7 @@ if __name__ == "__main__":
     if args.scrub_sources:
         if not args.state_root:
             parser.error("--scrub-sources requires --state-root")
-        import prospective_feedback_streaming as streaming
+        import stocklookup_core.decision.prospective_feedback_streaming as streaming
         try:
             report = streaming.scrub_sources(args.root, args.state_root)
         except streaming.SourceIntegrityError as exc:

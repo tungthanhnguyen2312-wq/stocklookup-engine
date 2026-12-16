@@ -13,9 +13,9 @@ import pytest
 
 import _historical_names as historical_names
 
-import bounded_artifact_stream as v1_stream
-import daily_session_level2_package as v1_paths
-import prospective_decision_retention as v1_json
+import stocklookup_core.evidence.bounded_artifact_stream as v1_stream
+import stocklookup_core.decision.daily_session_level2_package as v1_paths
+import stocklookup_core.evidence.prospective_decision_retention as v1_json
 from stocklookup_core.evidence.field_temporal_contract import _sanitize_for_json
 from stocklookup_core.evidence import artifact_stream, bounded_json, session_paths
 from tools import qualify_e4_infrastructure as qualifier
@@ -175,10 +175,10 @@ def test_large_records_remain_record_bounded(monkeypatch):
 
 
 @pytest.mark.parametrize("order", [
-    ["prospective_decision_retention", "bounded_artifact_stream", "stocklookup_core.evidence.bounded_json"],
-    ["bounded_artifact_stream", "prospective_decision_retention", "stocklookup_core.evidence.bounded_json"],
-    ["stocklookup_core.evidence.bounded_json", "stocklookup_core.evidence.artifact_stream", "prospective_decision_retention"],
-    ["stocklookup_core.evidence.session_paths", "daily_session_level2_package", "canonical_post_close_pipeline"],
+    ["stocklookup_core.evidence.prospective_decision_retention", "stocklookup_core.evidence.bounded_artifact_stream", "stocklookup_core.evidence.bounded_json"],
+    ["stocklookup_core.evidence.bounded_artifact_stream", "stocklookup_core.evidence.prospective_decision_retention", "stocklookup_core.evidence.bounded_json"],
+    ["stocklookup_core.evidence.bounded_json", "stocklookup_core.evidence.artifact_stream", "stocklookup_core.evidence.prospective_decision_retention"],
+    ["stocklookup_core.evidence.session_paths", "stocklookup_core.decision.daily_session_level2_package", "canonical_post_close_pipeline"],
 ])
 def test_import_order_and_foundation_isolation(order):
     source = "import importlib,sys\n"
@@ -190,7 +190,7 @@ def test_import_order_and_foundation_isolation(order):
 def test_foundations_never_import_orchestration():
     source = '''from stocklookup_core.evidence import bounded_json, artifact_stream, session_paths
 import sys
-assert not {'daily_session_level2_package','prospective_decision_retention','bounded_artifact_stream','canonical_post_close_pipeline'} & set(sys.modules)
+assert not {'stocklookup_core.decision.daily_session_level2_package','stocklookup_core.evidence.prospective_decision_retention','stocklookup_core.evidence.bounded_artifact_stream','canonical_post_close_pipeline'} & set(sys.modules)
 '''
     subprocess.run([sys.executable, "-c", source], cwd=ROOT, check=True, capture_output=True)
     for file in ("bounded_json.py", "session_paths.py", "artifact_stream.py"):
@@ -203,7 +203,7 @@ assert not {'daily_session_level2_package','prospective_decision_retention','bou
 
 
 def test_source_identity_version_mismatch_is_not_byte_parity(tmp_path):
-    import prospective_feedback_streaming as feedback
+    import stocklookup_core.decision.prospective_feedback_streaming as feedback
     before = qualifier.source_identity(ROOT, version="v1")
     candidate = qualifier.source_identity(ROOT, version="v2")
     assert before["code_digest"] == feedback.code_digest()

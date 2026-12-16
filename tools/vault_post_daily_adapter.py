@@ -92,7 +92,7 @@ def qualified_boundary(source: Path, boundary: Path, boundary_sha: str, *, max_b
                       and not any(token.lower() in rel.lower() for token in MUTABLE), "mutable source refused")
         t0 = handoff.get("prospective_decision_snapshot") or {}
         if any(row["family"] == "T0" for row in files):
-            from prospective_t0_seal_index import load_verified
+            from stocklookup_core.decision.prospective_t0_seal_index import load_verified
             ref = dict(t0.get("seal_index") or {})
             relative_root = (v.safe_path(source, b["native_reference_root"])
                              if b.get("native_reference_root") else source)

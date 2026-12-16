@@ -171,7 +171,8 @@ def test_real_daily_to_packet_handoff_and_cockpit(monkeypatch, tmp_path, missing
     def acquire():
         if missing: raise OSError("offline source unavailable")
         return macro()
-    paths = __import__('daily_session_level2_package').session_artifact_paths(tmp_path, SESSION)
+    from stocklookup_core.decision.daily_session_level2_package import session_artifact_paths
+    paths = session_artifact_paths(tmp_path, SESSION)
     paths["sector_leadership"].parent.mkdir(parents=True, exist_ok=True)
     paths["sector_leadership"].write_text(json.dumps(sector()), encoding="utf-8")
     _patch_downstream(monkeypatch, tmp_path)

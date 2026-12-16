@@ -6,8 +6,8 @@ import stocklookup_core.tactical.contextual_technical_features_v2 as technical
 import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
 import volume_and_flow_retained as old_adapter
 import volume_and_flow_retained_v2 as adapter
-import canonical_market_bars as bars
-from bounded_artifact_stream import source_hash
+import stocklookup_core.evidence.canonical_market_bars as bars
+from stocklookup_core.evidence.bounded_artifact_stream import source_hash
 from test_volume_and_flow_retained import fixture, ASOF, CUTOFF
 from test_contextual_technical_features import series
 

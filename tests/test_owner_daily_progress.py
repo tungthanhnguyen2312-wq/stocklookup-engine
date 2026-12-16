@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-import daily_session_level2_package as level2
-import mva_exact_session_snapshot as snapshotter
+import stocklookup_core.decision.daily_session_level2_package as level2
+import stocklookup_core.evidence.mva_exact_session_snapshot as snapshotter
 import stocklookup_core.acquisition.owner_daily_progress as progress
 from tools import run_owner_daily as owner_daily
 

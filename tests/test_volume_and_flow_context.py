@@ -6,7 +6,7 @@ import pytest
 
 import stocklookup_core.tactical.contextual_technical_features as technical
 import stocklookup_core.evidence.dnse_foreign_flow_store as store
-import prospective_decision_retention as retention
+import stocklookup_core.evidence.prospective_decision_retention as retention
 import stocklookup_core.tactical.volume_and_flow_context as vf
 from test_contextual_technical_features import series, seal, CUTOFF, ASOF
 
@@ -304,7 +304,7 @@ def test_exact_completed_periods_can_qualify_and_missing_period_is_blocked(tf):
             year,month=divmod(month_index,12);month+=1
             start=date(year,month,1);end=date(year,month,calendar.monthrange(year,month)[1])
         from test_canonical_market_bars import daily
-        from canonical_market_bars import derive
+        from stocklookup_core.evidence.canonical_market_bars import derive
         constituents=[daily(start.isoformat(),retrieved_at=start.isoformat()+"T09:00:00Z",volume=100+index),
                       daily(end.isoformat(),retrieved_at=end.isoformat()+"T09:00:00Z",volume=100+index)]
         ledger={"sessions":[start.isoformat(),end.isoformat()],"window_start":start.isoformat(),"window_end":end.isoformat(),

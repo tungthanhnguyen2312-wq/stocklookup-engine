@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-import daily_session_level2_package as level2
+import stocklookup_core.decision.daily_session_level2_package as level2
 import market_wide_current_fundamental_research as fundamental
 import ai_research_session_delivery as delivery
 from stocklookup_core.financial import official_income_prior_period_pairing as pairing
@@ -172,6 +172,7 @@ def test_malformed_semantic_corrections_fail_closed_before_loading_owners(tmp_pa
 def test_exact_daily_source_transition_conserves_pins_and_rejects_tampering(tmp_path):
     from tools.verify_retention_reader_transition import historical_bytes, legacy_source_identity, FINANCIAL_RESEARCH_MANIFEST
     from tools.qualify_e4_infrastructure import source_identity
+    from _capacity_receipt_chain import pinned_bytes
     relative = "daily_session_level2_package.py"
     pins = json.loads((ROOT / "tests/fixtures/e2e3_frozen_sources.json").read_bytes())["source_sha256_lf"]
     original = subprocess.check_output(["git", "show", "829500e7:" + relative], cwd=ROOT).replace(b"\r\n", b"\n")
@@ -183,7 +184,7 @@ def test_exact_daily_source_transition_conserves_pins_and_rejects_tampering(tmp_
         assert source_identity(ROOT, version=version)["code_digest"] != expected
     for rel in [relative, FINANCIAL_RESEARCH_MANIFEST, "tests/fixtures/e2e3_frozen_sources.json",
                 "tests/fixtures/financial_research_v1_sources/" + relative + ".txt"]:
-        dest = tmp_path / rel; dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes((ROOT / rel).read_bytes())
+        dest = tmp_path / rel; dest.parent.mkdir(parents=True, exist_ok=True); dest.write_bytes(pinned_bytes(ROOT / rel))
     (tmp_path / relative).write_bytes((tmp_path / relative).read_bytes() + b"\n# unreviewed mutation\n")
     with pytest.raises(ValueError, match="TRANSITION_BINDING_INVALID"):
         historical_bytes(tmp_path, relative)

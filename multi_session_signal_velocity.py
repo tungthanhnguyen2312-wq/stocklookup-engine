@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 import stocklookup_core.financial.fundamental_signal_consumption_contract as fundamental_signals
-import prospective_decision_retention as retention
+import stocklookup_core.evidence.prospective_decision_retention as retention
 from stocklookup_core.evidence import source_file_fingerprint as native_fingerprint
 
 # v1.3 (CURRENT_RESEARCH_FUNDAMENTAL_PROMOTION_HARDENING_V1): a fundamental_trajectory change
@@ -20,7 +20,7 @@ AXES=("price_momentum","structural_repair","participation_confirmation","setup_m
 
 def _canon(value: Any)->str: return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(",",":"),allow_nan=False)
 def _identity(payload:dict[str,Any])->dict[str,Any]:
-    from bounded_artifact_stream import record_mapping_digest
+    from stocklookup_core.evidence.bounded_artifact_stream import record_mapping_digest
     body={k:v for k,v in payload.items() if k not in {"artifact_identity","artifact_sha256"}}; digest=record_mapping_digest(body)
     payload.update(artifact_sha256=digest,artifact_identity="multi_session_signal_velocity:"+digest); return payload
 def _load(path:Path)->dict[str,Any]|None:
@@ -110,7 +110,7 @@ def _project_snapshot(path: Path, *, raw_proof: dict | None = None) -> tuple[dic
     discovery remains available for callers explicitly requiring the snapshot.
     """
     _warm_sequential_cache(path)
-    from bounded_artifact_stream import ObjectStream, canonical_bytes
+    from stocklookup_core.evidence.bounded_artifact_stream import ObjectStream, canonical_bytes
     records = {}
     valid = True
     def consume(ticker, row):
@@ -258,7 +258,7 @@ def _read_state_json(path: Path) -> dict[str, Any] | None:
 
 @lru_cache(maxsize=1)
 def _projection_verifier_sha() -> str:
-    import bounded_artifact_stream
+    from stocklookup_core.evidence import bounded_artifact_stream
 
     digest = hashlib.sha256()
     for module in (__file__, retention.__file__, bounded_artifact_stream.__file__,

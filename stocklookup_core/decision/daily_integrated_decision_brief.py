@@ -32,7 +32,7 @@ from typing import Any, Mapping, Sequence
 
 from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
 import stocklookup_core.decision.integrated_investment_decision_product as integrated_decision_module
-import integrated_decision_prospective_feedback as feedback_bridge
+import stocklookup_core.decision.integrated_decision_prospective_feedback as feedback_bridge
 from stocklookup_core.research import owner_research_focus
 import stocklookup_core.tactical.structure_base_setup_watch as structure_setup_module
 

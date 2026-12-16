@@ -89,7 +89,7 @@ def test_e4_transition_proves_exact_prior_sources_and_rejects_receipt_reuse():
 
 def test_l8_keeps_actual_runtime_feedback_verifier_and_projection_digests():
     import subprocess
-    import prospective_feedback_streaming as feedback
+    import stocklookup_core.decision.prospective_feedback_streaming as feedback
     from stocklookup_core.evidence import source_verifier
     from tools import qualify_e4_infrastructure as e4
     from tools import verify_retention_reader_transition as transition

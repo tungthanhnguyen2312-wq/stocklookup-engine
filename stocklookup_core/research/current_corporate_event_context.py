@@ -554,7 +554,3 @@ def build_artifact(
 def load_supplemental_retained_events(root: Path, session: str) -> list[dict[str, Any]]:
     """Issuer/VSDC chains already used by corporate intelligence; adapter events are not re-imported."""
     return load_retained_events(root, session, official_event_context=None)
-
-
-# Preserve historical pickle and reflection identities.
-CurrentCorporateEventContextError.__module__ = "current_corporate_event_context"

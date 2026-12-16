@@ -417,7 +417,7 @@ def _verify_delivery(operation: Mapping[str, Any], operation_dir: Path) -> dict[
                 raise DailyProducerError("DAILY_INTEGRATED_BRIEF_RETENTION_MISSING")
     for filename, record in manifest.get("files", {}).items():
         path = operation_dir / filename
-        from bounded_artifact_stream import source_hash
+        from stocklookup_core.evidence.bounded_artifact_stream import source_hash
         if not path.is_file() or source_hash(path) != record.get("sha256"):
             raise DailyProducerError("AI_DELIVERY_SELF_VERIFICATION_FAILED:" + filename)
     return {"status": "PASS", "session": bundle["session"], "operation_identity": expected_operation, "product_identity": expected_product, "input_identity_parity": "PASS", "files_verified": sorted(manifest["files"])}

@@ -15,8 +15,8 @@ from pathlib import Path
 
 import pytest
 
-import bounded_artifact_stream as bas
-import prospective_feedback_streaming as streaming
+import stocklookup_core.evidence.bounded_artifact_stream as bas
+import stocklookup_core.decision.prospective_feedback_streaming as streaming
 from stocklookup_core.evidence.source_file_fingerprint import source_file_fingerprint
 from tests.test_prospective_feedback_streaming import _add_legacy, _add_modern, _build, _corpus, _legacy_artifact
 
@@ -191,7 +191,7 @@ def test_legacy_fingerprint_hit_does_not_hash(tmp_path, monkeypatch):
 
 
 def _count_summary_hashes(monkeypatch):
-    import prospective_decision_outcome_feedback as feedback
+    import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
     calls = {"n": 0}
     real = feedback._source_fingerprint
 
@@ -204,7 +204,7 @@ def _count_summary_hashes(monkeypatch):
 
 
 def test_summary_anchor_skips_the_next_hash_and_preserves_inventory(tmp_path, monkeypatch):
-    import prospective_decision_outcome_feedback as feedback
+    import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
     root, state = tmp_path / "evidence", tmp_path / "state"
     _add_legacy(root, "2026-02-08", 1)
     cold: dict = {}
@@ -223,7 +223,7 @@ def test_summary_anchor_skips_the_next_hash_and_preserves_inventory(tmp_path, mo
 
 
 def test_summary_anchor_mismatch_or_corrupt_identity_hashes(tmp_path, monkeypatch):
-    import prospective_decision_outcome_feedback as feedback
+    import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
     import stocklookup_core.evidence.source_file_fingerprint as fingerprint_mod
     root, state = tmp_path / "evidence", tmp_path / "state"
     _add_legacy(root, "2026-02-09", 2)

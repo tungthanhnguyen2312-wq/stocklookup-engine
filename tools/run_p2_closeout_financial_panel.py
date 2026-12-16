@@ -17,7 +17,7 @@ repo_root = Path(__file__).resolve().parent.parent
 if str(repo_root) not in sys.path:
     sys.path.insert(0, str(repo_root))
 
-from entity_classification_contract import (
+from stocklookup_core.evidence.entity_classification_contract import (
     EntityClass,
     load_promoted_entity_classifications,
     resolve_layered_entity_classification,

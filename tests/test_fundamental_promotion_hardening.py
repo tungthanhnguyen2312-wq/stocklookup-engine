@@ -19,8 +19,8 @@ import stocklookup_core.decision.integrated_investment_decision_product as iidp
 import stocklookup_core.financial.market_wide_financial_analysis_v2_scaleout as scaleout
 import multi_session_signal_velocity as velocity
 import next_session_decision_brief as next_brief
-import prospective_decision_outcome_feedback as feedback
-import prospective_decision_outcome_measurement as measurement
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
+import stocklookup_core.decision.prospective_decision_outcome_measurement as measurement
 
 SESSION = "2026-09-24"  # last completed quarter 2026-Q2
 CURRENT_PERIOD = "2026-Q2"
@@ -413,7 +413,7 @@ def test_changed_decision_modules_never_import_a_provider() -> None:
     root = Path(__file__).resolve().parents[1]
     probe = ("import sys; import stocklookup_core.financial.fundamental_signal_consumption_contract, stocklookup_core.decision.integrated_investment_decision_product, "
              "stocklookup_core.research.asymmetric_dislocation_research, multi_session_signal_velocity, next_session_decision_brief, "
-             "prospective_decision_outcome_feedback, prospective_decision_outcome_measurement, stocklookup_core.decision.current_research_decision_input; "
+             "stocklookup_core.decision.prospective_decision_outcome_feedback, stocklookup_core.decision.prospective_decision_outcome_measurement, stocklookup_core.decision.current_research_decision_input; "
              "print(sorted(m for m in sys.modules if m.split('.')[0] in ('vnstock', 'vnai', 'vnstock_data')))")
     completed = subprocess.run([sys.executable, "-c", probe], cwd=root, capture_output=True, text=True, check=True)
     assert completed.stdout.strip() == "[]"

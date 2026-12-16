@@ -12,7 +12,7 @@ import json
 from collections import Counter
 from typing import Any, Mapping
 
-import session_bar_integrity
+from stocklookup_core.evidence import session_bar_integrity
 from stocklookup_core.evidence.current_official_market_universe import (
     OFFICIAL_CURRENT_EXCHANGE_SECURITY,
     OFFICIAL_CURRENT_STOCK_LIST_CANDIDATE,

@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-import integrated_decision_prospective_feedback as bridge
-import prospective_decision_outcome_feedback as feedback
+import stocklookup_core.decision.integrated_decision_prospective_feedback as bridge
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
 from tools.run_prospective_decision_outcome_feedback import run
 
 
@@ -360,7 +360,7 @@ def test_settled_cache_invalidates_dependency_and_binding(tmp_path, monkeypatch,
 
 @pytest.mark.parametrize("role", ["trigger", "invalidation"])
 def test_open_condition_never_settles(tmp_path, role):
-    import prospective_decision_retention as retention
+    import stocklookup_core.evidence.prospective_decision_retention as retention
     chain = [f"2026-01-{n:02d}" for n in range(1, 23)]
     snapshots = {s: _snapshot(s, 100) for s in chain}
     record = _record(chain[0])
@@ -409,7 +409,7 @@ def test_full_artifact_settled_warm_equals_oracle(tmp_path):
 
 
 def test_satisfied_conditions_terminal_but_incomplete_future_not_terminal(tmp_path):
-    import prospective_decision_retention as retention
+    import stocklookup_core.evidence.prospective_decision_retention as retention
     chain = [f"2026-01-{n:02d}" for n in range(1, 23)]
     snapshots = {s: _snapshot(s, 100) for s in chain}
     record = _record(chain[0])
@@ -441,7 +441,7 @@ def test_settled_cache_prunes_entries_without_changing_full_output(tmp_path, mon
 
 
 def test_structural_non_machine_conditions_settle_with_terminal_horizons(tmp_path):
-    import prospective_decision_retention as retention
+    import stocklookup_core.evidence.prospective_decision_retention as retention
     chain = [f"2026-01-{n:02d}" for n in range(1, 23)]
     snapshots = {s: _snapshot(s, 100) for s in chain}
     record = _record(chain[0])
@@ -455,7 +455,7 @@ def test_structural_non_machine_conditions_settle_with_terminal_horizons(tmp_pat
 
 
 def _directional_row(*, posture: str, operator: str, level: float, closes: list[float]):
-    import prospective_decision_retention as retention
+    import stocklookup_core.evidence.prospective_decision_retention as retention
     chain = [f"2026-01-{n:02d}" for n in range(1, len(closes) + 1)]
     snapshots = {s: _snapshot(s, close) for s, close in zip(chain, closes)}
     record = _record(chain[0], posture=posture)

@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-import prospective_decision_outcome_feedback as feedback
-import prospective_feedback_streaming as streaming
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
+import stocklookup_core.decision.prospective_feedback_streaming as streaming
 from tests.test_prospective_feedback_streaming import (
     _add_legacy, _add_modern, _bind, _build, _corpus, _legacy_artifact, _write, TICKERS,
 )
@@ -156,7 +156,7 @@ def test_derived_storage_budget_preserves_pinned_files_and_refuses_oversized_act
 
 
 def test_strict_future_context_change_never_uses_a_legacy_extension_proof(tmp_path, monkeypatch):
-    import prospective_pit_capture_retention as store
+    import stocklookup_core.evidence.prospective_pit_capture_retention as store
     from tests.test_prospective_feedback_streaming import _FutureChain
     root, state = tmp_path / "evidence", tmp_path / "state"
     sessions = _corpus(root)

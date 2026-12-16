@@ -29,7 +29,7 @@ Measurement basis: the 2026-11-27 Daily and the 2026-11-29 rights review (host-l
 ## NOW — finish the analytical product
 
 The 2026-12-15 Daily accepted the chain through V13. Macro A (#360) and the first Macro B
-closure (#361) were released afterward. Foundation consolidation continues under the same
+closure (#361) were followed by B2 (#362). E4 feedback and session consolidation continues under the same
 [release gates](ACTIVE_STATE.md). Macro C awaits live acceptance on the deployed Macro B chain.
 Valuation B is ON for POW/NVL/HAH research P/E TTM (D4).
 Rights are per surface: VCI/KBS derived metrics and V-OWNER imports serve local/private research,

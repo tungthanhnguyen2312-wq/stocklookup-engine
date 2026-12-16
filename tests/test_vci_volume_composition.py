@@ -335,7 +335,7 @@ class PriorVerdictsIntact(unittest.TestCase):
 
     def test_p2a_consumers_still_reject_vci_price_citations(self):
         import inspect
-        import semantic_evidence_bridge as bridge
+        import stocklookup_core.financial.semantic_evidence_bridge as bridge
 
         self.assertIn("raw_as_traded_eligible", inspect.getsource(bridge.load_verified_market_price))
 

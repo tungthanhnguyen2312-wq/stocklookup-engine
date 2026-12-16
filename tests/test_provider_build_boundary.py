@@ -318,7 +318,7 @@ def test_core_python_manual_provider_execution_fails_fast():
 
 
 def test_resolver_no_longer_silently_imports_provider():
-    from multi_source_exact_session_resolver import _require_fetch_boundary
+    from stocklookup_core.evidence.multi_source_exact_session_resolver import _require_fetch_boundary
     with pytest.raises(rt.SupplementalProviderRuntimeUnavailable):
         _require_fetch_boundary(None)
 

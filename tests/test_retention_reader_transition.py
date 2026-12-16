@@ -1,4 +1,4 @@
-from _capacity_receipt_chain import copy_pinned  # noqa: E402
+from _capacity_receipt_chain import copy_pinned, pinned_bytes  # noqa: E402
 import hashlib
 import json
 from pathlib import Path
@@ -10,8 +10,8 @@ import importlib
 import ast
 
 import pytest
-import prospective_decision_retention as retention
-import prospective_feedback_streaming as streaming
+import stocklookup_core.evidence.prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_feedback_streaming as streaming
 from tools import qualify_e4_infrastructure as e4
 from tools.verify_retention_reader_transition import historical_bytes, legacy_source_identity, active_reader_identity, ARCHIVE, MANIFEST
 from test_prospective_t0_reuse_lineage import reuse, inventory
@@ -88,7 +88,7 @@ def test_original_closed_domains_recomputed_and_new_execution_is_separate():
 @pytest.mark.parametrize("target", [ARCHIVE, "prospective_decision_retention.py", MANIFEST])
 def test_tampered_boundary_fails_closed(tmp_path, target):
     for relative in (ARCHIVE, "prospective_decision_retention.py", MANIFEST, "tests/fixtures/e2e3_frozen_sources.json"):
-        p = tmp_path / relative; p.parent.mkdir(parents=True, exist_ok=True); copy_pinned(ROOT / relative, p)
+        p = tmp_path / relative; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(pinned_bytes(ROOT / relative))
     p = tmp_path / target
     if target == MANIFEST:
         value = json.loads(p.read_bytes()); value["legacy_sha256_lf"] = "0" * 64; p.write_text(json.dumps(value))
@@ -133,9 +133,11 @@ def test_actual_historical_verifier_rejects_new_receipt_and_reverse(reuse):
     historical, modules, packages = {}, {}, {}
     for _, relative in e4.V1_SOURCES:
         content = historical_bytes(ROOT, relative)
-        if relative == "prospective_feedback_streaming.py" or content != (ROOT / relative).read_bytes().replace(b"\r\n", b"\n"):
+        if relative == "prospective_feedback_streaming.py" or not (ROOT / relative).exists() or content != (ROOT / relative).read_bytes().replace(b"\r\n", b"\n"):
             historical[relative[:-3].replace("/", ".")] = (relative, content)
     assert "prospective_decision_retention" in historical
+    # The exact isolated V1 sources take priority over scoped fallback to
+    # relocated owners for all other imports.
     original_import = builtins.__import__
     def load(name):
         if name not in modules:
@@ -144,7 +146,8 @@ def test_actual_historical_verifier_rejects_new_receipt_and_reverse(reuse):
             path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(content)
             module = modules[name] = types.ModuleType("isolated_historical_" + name)
             module.__file__ = str(path)
-            historical_names.execute_source(content, str(path), module, base_import=old_import)
+            historical_names.execute_source(content, str(path), module, base_import=old_import,
+                                            isolated_names=historical)
             if "import_module" in module.__dict__:
                 module.import_module = lambda n: load(n) if n in historical else importlib.import_module(n)
         return modules[name]
@@ -182,12 +185,48 @@ def test_snapshot_validator_writer_and_identity_algorithms_are_verbatim():
     # Only the reviewed imports may differ inside these original algorithms.
     original = historical_bytes(ROOT, "prospective_decision_retention.py").decode("utf-8")
     old = ast.parse(migrate_source(original, {
+        "bounded_artifact_stream": "stocklookup_core.evidence.bounded_artifact_stream",
         "owner_daily_progress": "stocklookup_core.acquisition.owner_daily_progress",
         "prospective_market_snapshot_contract": "stocklookup_core.evidence.prospective_market_snapshot_contract",
         "retained_evidence_catalog": "stocklookup_core.evidence.retained_evidence_catalog",
     }))
-    new = ast.parse((ROOT / "prospective_decision_retention.py").read_text(encoding="utf-8"))
+    new = ast.parse(Path(retention.__file__).read_text(encoding="utf-8"))
     functions = lambda tree: {node.name: ast.dump(node, include_attributes=False) for node in tree.body if isinstance(node, ast.FunctionDef)}
     before, after = functions(old), functions(new)
     for name in ("validate_snapshot", "build_snapshot", "write_immutable_snapshot", "_identity", "_hash"):
         assert before[name] == after[name], name
+
+
+def test_feedback_sources_keep_labels_resolve_live_owners_and_invalidate_reuse(monkeypatch):
+    from stocklookup_core.evidence import source_verifier
+    from stocklookup_core.decision import daily_session_level2_package
+
+    assert daily_session_level2_package.ROOT_DEFAULT == ROOT
+    identity = e4.source_identity(ROOT, version="v1")
+    assert list(identity["sources"]) == [label for label, _ in e4.V1_SOURCES]
+    assert streaming.code_digest() == identity["code_digest"]
+    real_read = Path.read_bytes
+    for name in source_verifier.FEEDBACK_MODULES:
+        path = Path(importlib.import_module(name).__file__).resolve()
+        label = name.rsplit(".", 1)[1]
+        assert identity["sources"][label]["path"] == path.relative_to(ROOT).as_posix()
+        with monkeypatch.context() as patch:
+            def mutated(file):
+                return real_read(file) + (b"# altered" if file == path else b"")
+            patch.setattr(Path, "read_bytes", mutated)
+            changed = streaming.code_digest()
+            assert changed != identity["code_digest"]
+            assert changed == e4.source_identity(ROOT, version="v1")["code_digest"]
+
+
+@pytest.mark.parametrize("pretty", [False, True])
+def test_shared_stream_encoder_matches_predecessor_bytes(pretty):
+    from stocklookup_core.evidence import bounded_artifact_stream as stream
+    from _capacity_receipt_chain import pinned_bytes
+
+    source = pinned_bytes(ROOT / "prospective_decision_retention.py")
+    previous = historical_names.execute_source(source.decode("utf-8"), "<pre-B3>")
+    assert retention._json_bytes is stream.json_bytes
+    for data in ({"records": {"z": ["Đồng", None, 7], "a": True}},
+                 {"records": [{"k": "a" * 65537}, {}]}, ["x", 1, 3.5]):
+        assert list(stream.json_bytes(data, pretty=pretty)) == list(previous._json_bytes(data, pretty=pretty))

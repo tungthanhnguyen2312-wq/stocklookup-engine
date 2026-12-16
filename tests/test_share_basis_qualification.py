@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import semantic_evidence_bridge as bridge
+import stocklookup_core.financial.semantic_evidence_bridge as bridge
 from export_ai_bundle import _net_net_share_count
 from stocklookup_core.valuation.intrinsic_valuation import evaluate_intrinsic_valuation
 from stocklookup_core.valuation.relative_valuation import evaluate_relative_valuation

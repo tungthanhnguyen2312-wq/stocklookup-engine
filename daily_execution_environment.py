@@ -201,7 +201,7 @@ def required_retained_inputs(
     silently copied from another operation.  The list mirrors the static inputs reached by the
     Level-2 builders and the pinned Financial V2 authority resolver.
     """
-    from daily_session_level2_package import session_artifact_paths
+    from stocklookup_core.decision.daily_session_level2_package import session_artifact_paths
     import stocklookup_core.financial.financial_v2_current_input_authority as financial_authority
 
     root = Path(retained_root)
@@ -299,7 +299,7 @@ def missing_retained_inputs(
 
 
 def _snapshot_plan(output_root: Path, session: str) -> list[dict[str, Any]]:
-    from daily_session_level2_package import _canonical_snapshot_gate_satisfied, session_artifact_paths
+    from stocklookup_core.decision.daily_session_level2_package import _canonical_snapshot_gate_satisfied, session_artifact_paths
     from stocklookup_core.evidence.field_identity import stable_id
 
     paths = session_artifact_paths(output_root, session)

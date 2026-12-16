@@ -28,10 +28,10 @@ from stocklookup_core.decision import private_owner_surface as pos
 
 def composition_dependencies() -> dict[str, Any]:
     """Root-module dependencies injected into the core private surface (composition root)."""
-    import release_session_contract
+    from stocklookup_core.evidence import release_session_contract
 
     def materialize_runtime(*args: Any, **kwargs: Any) -> Any:
-        from canonical_dashboard_runtime_release import materialize_release_ready_runtime
+        from stocklookup_core.decision.canonical_dashboard_runtime_release import materialize_release_ready_runtime
         return materialize_release_ready_runtime(*args, **kwargs)
 
     try:

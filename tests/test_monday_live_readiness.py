@@ -3,12 +3,12 @@ import copy
 import json
 from pathlib import Path
 import pytest
-import governed_session_chain as calendar
-import prospective_pit_capture_retention as store
+import stocklookup_core.evidence.governed_session_chain as calendar
+import stocklookup_core.evidence.prospective_pit_capture_retention as store
 import stocklookup_core.evidence.prospective_pit_capture as capture
-import prospective_decision_retention as retention
-import prospective_t0_seal_index as index
-import canonical_market_bars as bars
+import stocklookup_core.evidence.prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_t0_seal_index as index
+import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.evidence.dnse_foreign_flow_store as foreign
 import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
 import stocklookup_core.tactical.technical_relationship_view as bridge
@@ -121,7 +121,7 @@ def sealed_fixture(root):
     snapshot=retention.build_snapshot(session=DAY,operation_identity="fixture:operation",producer_run_identity="fixture:run",
         integrated_artifact={"contract_version":"integrated_investment_decision_product/v1","session":DAY,"artifact_identity":"fixture:iid","records":{"VNM":decision}})
     path=retention.write_immutable_snapshot(root,snapshot)
-    from bounded_artifact_stream import source_hash
+    from stocklookup_core.evidence.bounded_artifact_stream import source_hash
     ref=index.from_snapshot(snapshot,path,created_at=TIME,file_sha256=source_hash(path))
     return c,snapshot,path,ref
 
@@ -254,7 +254,7 @@ def test_large_snapshot_payload_does_not_enlarge_index_or_get_deserialized(tmp_p
     decision["synthetic_explanation_padding"]="x"*(2*1024*1024)
     large=retention.build_snapshot(session=DAY,operation_identity="fixture:operation",producer_run_identity="fixture:run",
         integrated_artifact={"contract_version":"integrated_investment_decision_product/v1","session":DAY,"artifact_identity":"fixture:iid","records":{"VNM":decision}})
-    from bounded_artifact_stream import source_hash
+    from stocklookup_core.evidence.bounded_artifact_stream import source_hash
     large_path=retention.write_immutable_snapshot(tmp_path/"large",large)
     large_ref=index.from_snapshot(large,large_path,created_at=TIME,file_sha256=source_hash(large_path))
     assert large_path.stat().st_size>2*1024*1024 and Path(large_ref["path"]).stat().st_size==baseline

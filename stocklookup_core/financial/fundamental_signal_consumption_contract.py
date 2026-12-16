@@ -58,7 +58,7 @@ from datetime import date
 import re
 from typing import Any, Mapping, Sequence
 
-from operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
+from stocklookup_core.financial.operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
 from stocklookup_core.decision.opportunity_axis_freshness import CURRENT, STALE_BUT_RESEARCH_USABLE, classify_financial_period_freshness
 
 CONTRACT_VERSION = "fundamental_signal_consumption/v1"

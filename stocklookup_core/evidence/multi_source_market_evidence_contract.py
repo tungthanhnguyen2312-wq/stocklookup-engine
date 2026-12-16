@@ -719,7 +719,3 @@ def license_qualifies_for_core_daily(license_name: Any) -> bool:
 
 def license_values_corroborated(license_name: Any) -> bool:
     return license_name in CORROBORATED_VALUE_LICENSES
-
-
-# Preserve historical pickle and reflection identities.
-MultiSourceEvidenceError.__module__ = "multi_source_market_evidence_contract"

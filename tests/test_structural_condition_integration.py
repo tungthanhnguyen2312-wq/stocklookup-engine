@@ -2,8 +2,8 @@ import pytest
 
 import stocklookup_core.decision.integrated_investment_decision_product as product
 import stocklookup_core.tactical.market_structure_breakout_product_projection as projection
-import prospective_decision_retention as retention
-import prospective_decision_outcome_feedback as feedback
+import stocklookup_core.evidence.prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
 from ai_research_session_delivery import project_integrated_decision_for_ai_delivery
 
 

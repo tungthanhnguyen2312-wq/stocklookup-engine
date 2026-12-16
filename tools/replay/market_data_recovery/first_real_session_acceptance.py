@@ -10,10 +10,10 @@ import json
 import time
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import stocklookup_core.evidence.prospective_pit_capture as capture
-import prospective_pit_capture_retention as capture_store
+import stocklookup_core.evidence.prospective_pit_capture_retention as capture_store
 import stocklookup_core.tactical.contextual_technical_dispatch as technical
 import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
-from governed_session_chain import are_consecutive_governed_sessions
+from stocklookup_core.evidence.governed_session_chain import are_consecutive_governed_sessions
 
 CONTRACT_VERSION = "first_real_session_acceptance/v1"
 STATES = ("OPEN", "PROGRESSED", "STILL_BLOCKED", "NOT_EVALUABLE")
@@ -184,8 +184,8 @@ def _read_status(path):
 
 def collect(root, *, session, cutoff, technical_path=None, flow_path=None, snapshot_binding=None, decision_path=None,thesis_t0_path=None,thesis_current_path=None,thesis_references=None,feedback_status_paths=None):
     """Explicit artifacts only; large corpora parsed once with bounded members."""
-    from bounded_artifact_stream import stream_artifact
-    from prospective_t0_seal_index import load_verified
+    from stocklookup_core.evidence.bounded_artifact_stream import stream_artifact
+    from stocklookup_core.decision.prospective_t0_seal_index import load_verified
     root=Path(root); calendar=capture_store.calendar_evidence_at_cutoff(root,cutoff=cutoff)
     record_path=root/capture_store.STORE/"sessions"/(session+".json")
     record=capture_store.verify_complete_session(root,capture_store._read(record_path)) if record_path.exists() else None

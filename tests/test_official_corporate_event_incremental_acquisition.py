@@ -260,7 +260,7 @@ def test_materialize_current_official_event_context_from_latest_session(tmp_path
 
 @pytest.mark.retained_evidence("operations-review/current-official-market-universe-integration-v1-20260824/current_official_market_universe_artifact.json")
 def test_materialize_writes_to_the_directory_the_latest_pointer_resolver_scans_for(tmp_path, monkeypatch):
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
 
     _acquire(tmp_path, monkeypatch, session="2026-09-05")
     official_universe_path = (
@@ -387,8 +387,8 @@ def _materialization_fixture(tmp_path, monkeypatch):
     universe = tmp_path / "universe.json"
     universe.write_text("{}", encoding="utf-8")
     context = {"artifact_identity": "fixture:context", "coverage": {}, "research_session": "2026-09-05"}
-    monkeypatch.setattr("current_official_event_context.build_artifact", lambda **kwargs: context)
-    monkeypatch.setattr("current_official_event_context.replay", lambda artifact: None)
+    monkeypatch.setattr("stocklookup_core.evidence.current_official_event_context.build_artifact", lambda **kwargs: context)
+    monkeypatch.setattr("stocklookup_core.evidence.current_official_event_context.replay", lambda artifact: None)
     def network_forbidden(*args, **kwargs):
         raise AssertionError("materialization must never fetch")
     monkeypatch.setattr(hnx_module, "fetch", network_forbidden)

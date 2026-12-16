@@ -16,7 +16,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-import daily_session_level2_package as level2
+import stocklookup_core.decision.daily_session_level2_package as level2
 import stocklookup_core.valuation.liquidity_authority_contract as contract
 from stocklookup_core.evidence import official_exchange_trading_statistics as official
 import stocklookup_core.valuation.official_liquidity_market_wide as wide

@@ -21,7 +21,7 @@ import hashlib
 import json
 from typing import Any, Mapping
 
-import session_bar_integrity
+from stocklookup_core.evidence import session_bar_integrity
 import stocklookup_core.tactical.tactical_reference_window as reference_window
 from technical_structure_context import (
     MAX_LOOKBACK_SESSIONS,

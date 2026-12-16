@@ -20,8 +20,8 @@ from typing import Any, Iterable
 
 from tools.replay.pilots.evidence_registry import EvidenceRegistry
 from stocklookup_core.financial.financial_observations import canonical_records, store_path
-from semantic_evidence_bridge import enrich_canonical_records, reconcile_metric_identities
-from semantic_evidence_bridge import load_verified_share_basis
+from stocklookup_core.financial.semantic_evidence_bridge import enrich_canonical_records, reconcile_metric_identities
+from stocklookup_core.financial.semantic_evidence_bridge import load_verified_share_basis
 
 TICKERS = ("HPG", "VNM", "VCB")
 ENTITY_TYPES = {"HPG": "corporate", "VNM": "corporate", "VCB": "bank"}

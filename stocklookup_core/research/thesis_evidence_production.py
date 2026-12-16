@@ -17,8 +17,8 @@ import time
 import stocklookup_core.research.thesis_evidence_contract as c
 import stocklookup_core.research.thesis_evidence_adapters as adapters
 import stocklookup_core.research.thesis_evidence_matrix as matrix
-import prospective_t0_seal_index as seals
-import prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_t0_seal_index as seals
+import stocklookup_core.evidence.prospective_decision_retention as retention
 from stocklookup_core.evidence.artifact_stream import stream_artifact, source_hash
 from stocklookup_core.acquisition.artifact_io import atomic_write_json, retain_immutable_bytes
 
@@ -430,7 +430,7 @@ def build(*,root,output_root,session,stage,decision_path=None,technical_path=Non
             {"kind":"CONFLICT_EXPLOSION","total":sum(conflicts.values()),"kinds":dict(conflicts),"comparison":"NOT_EVALUABLE_WITHOUT_EXPLICIT_PRIOR_PRODUCT"},
             {"kind":"STATE_CHURN_ACROSS_SESSIONS","status":"NOT_EVALUABLE_WITHOUT_EXPLICIT_PRIOR_PRODUCT"},
             {"kind":"AVAILABILITY_EPOCH_TRANSITIONS","current":{"t0":bool(bound),"flow":bool(flow_path)},"comparison":"NOT_EVALUABLE_WITHOUT_EXPLICIT_PRIOR_PRODUCT"}])
-        from prospective_pit_capture_retention import io_known_at
+        from stocklookup_core.evidence.prospective_pit_capture_retention import io_known_at
         rss,peak_rss=process_memory()
         status="UNAVAILABLE" if not counts["built_count"]+counts["partial_count"] else "PARTIAL" if counts["unavailable_count"] or counts["partial_count"] else "BUILT"
         manifest=c.seal({"contract_version":"thesis_product_manifest/v1","session":session,"stage":stage,"input_digest":digest,"inputs":inputs,

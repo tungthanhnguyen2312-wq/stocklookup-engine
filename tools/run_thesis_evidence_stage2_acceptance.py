@@ -13,13 +13,13 @@ import psutil
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/"tests"))
-from bounded_artifact_stream import source_hash
+from stocklookup_core.evidence.bounded_artifact_stream import source_hash
 import stocklookup_core.research.thesis_evidence_contract as c
 import stocklookup_core.research.thesis_evidence_production as engine
 import stocklookup_core.research.thesis_production_runtime as runtime
 from tools.run_thesis_evidence_stage2 import retained_only_guard
 from tools.run_prospective_pit_capture_acceptance import _receipt_inventory
-import prospective_pit_capture_retention as captures
+import stocklookup_core.evidence.prospective_pit_capture_retention as captures
 from daily_execution_environment import resolve_roots
 from stocklookup_core.evidence.dnse_foreign_flow_store import observations_root
 

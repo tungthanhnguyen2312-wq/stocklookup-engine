@@ -91,7 +91,7 @@ from stocklookup_core.evidence.release_checkout_identity import CANONICAL_WEB_RO
 # Publication imports pull in pandas/NumPy and the full analytical graph. Admission
 # needs none of that graph; resolve it only when its existing consumer runs.
 def materialize_release_ready_runtime(*args, **kwargs):
-    from canonical_dashboard_runtime_release import materialize_release_ready_runtime as materialize
+    from stocklookup_core.decision.canonical_dashboard_runtime_release import materialize_release_ready_runtime as materialize
     return materialize(*args, **kwargs)
 
 
@@ -103,7 +103,7 @@ def materialize_canonical_trusted_subset(*args, **kwargs):
 def __getattr__(name):
     # Preserve the existing exception exports for callers without eager imports.
     if name == "CanonicalRuntimeReleaseError":
-        from canonical_dashboard_runtime_release import CanonicalRuntimeReleaseError
+        from stocklookup_core.decision.canonical_dashboard_runtime_release import CanonicalRuntimeReleaseError
         return CanonicalRuntimeReleaseError
     if name == "CanonicalTrustedSubsetError":
         from canonical_trusted_subset_release import CanonicalTrustedSubsetError
@@ -577,7 +577,7 @@ def publish_dashboard_release(root: Path, runtime_root: Path, session: str, *, w
     # release. Normal Daily reaches this same boundary after its canonical completion record is
     # verified, so neither route can send an unproven bundle_manifest downstream, and neither can
     # leave same-session Signal Velocity/Flow-Price erased by a second sealed-baseline copy.
-    from canonical_dashboard_runtime_release import CanonicalRuntimeReleaseError
+    from stocklookup_core.decision.canonical_dashboard_runtime_release import CanonicalRuntimeReleaseError
     from canonical_trusted_subset_release import CanonicalTrustedSubsetError
     try:
         materialize_release_ready_runtime(
@@ -1540,7 +1540,7 @@ def _refresh_private_owner_surface(
     if os.environ.get("STOCKLOOKUP_PRIVATE_OWNER_SURFACE", "1") == "0":
         return {"status": _NOT_REQUESTED, "session": session, "publication_surface": "LOCAL", "reason_code": "DISABLED"}
     try:
-        import release_session_contract
+        from stocklookup_core.evidence import release_session_contract
         from stocklookup_core.decision.private_owner_surface import materialize_private_owner_surface
         record = completion.get("record") if isinstance(completion.get("record"), Mapping) else {}
         source = completion.get("source")

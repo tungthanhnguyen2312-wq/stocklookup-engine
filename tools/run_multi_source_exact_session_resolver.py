@@ -24,7 +24,7 @@ if str(ROOT) not in sys.path:
 
 from stocklookup_core.acquisition.dnse_access import credentials_for_request  # noqa: E402
 from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded  # noqa: E402
-from multi_source_exact_session_resolver import (  # noqa: E402
+from stocklookup_core.evidence.multi_source_exact_session_resolver import (  # noqa: E402
     WATCHLIST_11,
     DnseProviderWideQualityDegraded,
     assert_dnse_quality_acceptable,

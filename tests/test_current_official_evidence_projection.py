@@ -274,7 +274,7 @@ def test_event_session_projection_keeps_parent_bytes_dates_and_known_time():
 
 
 def test_session_projection_is_registered_and_completed_locks_reject_replacement(tmp_path):
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     import canonical_post_close_pipeline as canonical
     registry_path = tmp_path / "config/daily_research_session_input_registry.json"
     registry_path.parent.mkdir()

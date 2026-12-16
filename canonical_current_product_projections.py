@@ -804,7 +804,7 @@ def resolve_current_screen_snapshot_rows(
     if runtime_rows and runtime_session == session and not invalid_or_future:
         return runtime_rows, runtime_identity, {"status": SCREEN_SNAPSHOT_RUNTIME_CURRENT, "snapshot_session": runtime_session}
     try:
-        import canonical_dashboard_runtime_release as runtime_release
+        import stocklookup_core.decision.canonical_dashboard_runtime_release as runtime_release
         from stocklookup_core.evidence.session_registry import load_registry
 
         entries = ((load_registry(root).get("sessions") or {}).get(session) or {})

@@ -160,7 +160,7 @@ from stocklookup_core.evidence.dnse_current_state_price_analytics import (
     build_current_state_price_analytics_from_evidence_store,
 )
 from stocklookup_core.valuation.relative_valuation import _number as _rv_number, _qualified as _rv_qualified
-from semantic_evidence_bridge import load_verified_share_basis
+from stocklookup_core.financial.semantic_evidence_bridge import load_verified_share_basis
 from stocklookup_core.evidence.share_transition_bridge import resolve_share_transition
 
 VERSION = "1.0.0"

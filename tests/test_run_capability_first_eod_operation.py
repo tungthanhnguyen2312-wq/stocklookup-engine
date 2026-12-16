@@ -10,7 +10,7 @@ import socket
 
 import pytest
 
-import completed_market_session_gate as gate
+import stocklookup_core.evidence.completed_market_session_gate as gate
 from tools import collect_market_evidence as collector
 from tools import run_capability_first_eod_operation as op
 from stocklookup_core.acquisition.vn_time import VN_TZ

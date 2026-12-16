@@ -730,7 +730,3 @@ def forward_driver_coverage(contexts: Sequence[Mapping[str, Any]]) -> dict[str, 
     coverage["blocker_prevalence"] = dict(sorted(Counter(
         reason for context in contexts for reason in set(context.get("blocker_reason_codes") or [])).items()))
     return coverage
-
-
-# Preserve historical pickle and reflection identities.
-CorporateIntelligenceAxisError.__module__ = "current_corporate_intelligence_axis"

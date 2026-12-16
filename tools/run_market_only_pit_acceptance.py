@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.run_portfolio_pit_execution_acceptance import Inputs
 import stocklookup_core.evidence.market_only_pit_eligibility as eligibility
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
-from completed_market_session_gate import pit_calendar_at_cutoff, build_working_dates_calendar_receipt
+from stocklookup_core.evidence.completed_market_session_gate import pit_calendar_at_cutoff, build_working_dates_calendar_receipt
 
 INPUT_IDS = {"dnse_snapshots", "hose_snapshots", "raw_pit_authority", "current_universe", "real_ca_outcome",
              "prospective_20260929", "prospective_20260930", "prospective_20261001"}
@@ -19,7 +19,7 @@ INPUT_IDS = {"dnse_snapshots", "hose_snapshots", "raw_pit_authority", "current_u
 
 def listing_continuity_acceptance(*, source_root: Path, acquisition_session: str, expected_attempt_identity: str, output_root: Path) -> dict:
     from official_corporate_event_incremental_acquisition import verify_successful_acquisition, RAW_STORE_RELATIVE
-    from prospective_market_evidence_retention import retain_selected_listing_sources
+    from stocklookup_core.evidence.prospective_market_evidence_retention import retain_selected_listing_sources
     verified = verify_successful_acquisition(source_root,acquisition_session)
     if verified["attempt_identity"] != expected_attempt_identity:
         raise ValueError("SELECTED_LISTING_ATTEMPT_IDENTITY_MISMATCH")

@@ -205,7 +205,7 @@ for function in (roll.context_known_by,time.context_known_by):
 def test_foundations_load_without_orchestration_or_freshness_side_effects():
     script = '''import sys
 from stocklookup_core.evidence import field_identity,corporate_event_temporality,financial_document_text,research_output_fields
-assert not {'corporate_currency_rollforward','current_official_event_context','stocklookup_core.evidence.field_temporal_contract','freshness_history','stocklookup_core.evidence.freshness_history','stocklookup_core.financial.official_financial_ocr_table_evidence','stocklookup_core.evidence.official_financial_assurance_evidence','stocklookup_core.decision.human_ai_decision_evidence_packet'} & set(sys.modules)
+assert not {'corporate_currency_rollforward','stocklookup_core.evidence.current_official_event_context','stocklookup_core.evidence.field_temporal_contract','freshness_history','stocklookup_core.evidence.freshness_history','stocklookup_core.financial.official_financial_ocr_table_evidence','stocklookup_core.evidence.official_financial_assurance_evidence','stocklookup_core.decision.human_ai_decision_evidence_packet'} & set(sys.modules)
 '''
     subprocess.run([sys.executable,'-c',script],cwd=ROOT,check=True,capture_output=True)
     for filename in ('field_identity.py','corporate_event_temporality.py','financial_document_text.py','research_output_fields.py'):
@@ -236,7 +236,13 @@ def test_cycle_cuts_remain_real_and_restoring_them_restores_coupling():
              for left, right, *rest in graph["edges"] if historical.get(right) != left]
     assert not any(tuple(edge[:2]) in cuts for edge in edges)
     restored = edges+[(left,right,'lazy','static','from') for left,right in cuts]
-    assert max(map(len,guard.cyclic_components(restored,eager=False)[1]))==26
+    # The B3 stream writer cut also removes one member of this counterfactual.
+    assert max(map(len,guard.cyclic_components(restored,eager=False)[1])) == 25
+    stream = "stocklookup_core.evidence.bounded_artifact_stream"
+    retention = "stocklookup_core.evidence.prospective_decision_retention"
+    assert not any(tuple(edge[:2]) == (stream, retention) for edge in edges)
+    restored_b2 = restored + [(stream, retention, "module_load", "static", "import")]
+    assert max(map(len, guard.cyclic_components(restored_b2, eager=False)[1])) == 26
     assert sum(map(len,guard.cyclic_components(restored,eager=False)[1])) > sum(map(len,groups))
     # E6 legitimately reduces the separate financial component. Preserve the
     # exact E5 negative control against immutable E5 source, rather than require

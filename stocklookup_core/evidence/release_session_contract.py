@@ -246,8 +246,3 @@ def resolve_release_session(
 
     ready = session is not None and not problems and all(r.status in ("ok", "neutral") for r in results)
     return ReleaseSessionReport(session=session, authority=authority, ready=ready, results=results, problems=problems)
-
-
-# Preserve historical pickle and reflection identities.
-ArtifactSessionResult.__module__ = "release_session_contract"
-ReleaseSessionReport.__module__ = "release_session_contract"

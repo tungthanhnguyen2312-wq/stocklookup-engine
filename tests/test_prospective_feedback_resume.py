@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-import prospective_feedback_streaming as streaming
+import stocklookup_core.decision.prospective_feedback_streaming as streaming
 from tests.test_prospective_feedback_streaming import _add_modern, _build, _corpus, _legacy_artifact, TICKERS
 
 

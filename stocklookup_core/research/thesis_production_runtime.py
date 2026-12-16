@@ -69,7 +69,7 @@ def focus_cards(root,reference,*,tickers=(),limit=12):
         manifest=json.loads((folder/"manifest.json").read_bytes())
         if any(manifest.get(k)!=v for k,v in _identity(manifest,kind="thesis_product_manifest/v1").items()):raise ValueError("THESIS_MANIFEST_IDENTITY_INVALID")
         if manifest["artifact_identity"]!=reference["artifact_identity"]:raise ValueError("THESIS_PRESENTATION_BINDING_INVALID")
-        from bounded_artifact_stream import source_hash
+        from stocklookup_core.evidence.bounded_artifact_stream import source_hash
         path=folder/"cards.ndjson"
         if source_hash(path)!=manifest["files"]["cards.ndjson"]["sha256"]:raise ValueError("THESIS_PRESENTATION_CARDS_INVALID")
         selected=set(list(tickers)[:limit]);cards=[]
@@ -89,7 +89,7 @@ def focus_cards(root,reference,*,tickers=(),limit=12):
 def read_product_report(manifest_path,*,expected_identity=None):
     """Bounded, read-only accounting for post-Daily acceptance and presentation."""
     import stocklookup_core.evidence.prospective_market_snapshot_contract as market
-    from bounded_artifact_stream import source_hash
+    from stocklookup_core.evidence.bounded_artifact_stream import source_hash
     manifest_path=Path(manifest_path);folder=manifest_path.parent
     manifest=json.loads(manifest_path.read_bytes())
     if any(manifest.get(k)!=v for k,v in _identity(manifest,kind="thesis_product_manifest/v1").items()):raise ValueError("THESIS_MANIFEST_IDENTITY_INVALID")

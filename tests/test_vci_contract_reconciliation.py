@@ -57,7 +57,7 @@ class NoLocalAdjustmentIsNotProviderRaw(unittest.TestCase):
         )
 
     def test_a_citation_that_passes_every_local_check_is_still_rejected(self):
-        import semantic_evidence_bridge as bridge
+        import stocklookup_core.financial.semantic_evidence_bridge as bridge
         import inspect
 
         source = inspect.getsource(bridge.load_verified_market_price)

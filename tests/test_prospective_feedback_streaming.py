@@ -13,10 +13,10 @@ from pathlib import Path
 
 import pytest
 
-import bounded_artifact_stream as bas
-import prospective_decision_outcome_feedback as feedback
-import prospective_decision_retention as retention
-import prospective_feedback_streaming as streaming
+import stocklookup_core.evidence.bounded_artifact_stream as bas
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
+import stocklookup_core.evidence.prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_feedback_streaming as streaming
 
 TICKERS = ("FPT", "HPG", "VNM", "QNS")
 POSTURES = ("INITIATE_ON_BREAKOUT", "WAIT_FOR_CONFIRMATION", "ACCUMULATE_ON_RETEST", "EARLY_WATCH")
@@ -461,7 +461,7 @@ def test_price_index_keeps_only_same_session_observations_and_matches_the_full_s
     path.write_text(json.dumps(full, sort_keys=True), encoding="utf-8")
     index = streaming.PriceIndex(tmp_path / "state")
     compact = index.load(path, "2026-04-01")
-    import integrated_decision_prospective_feedback as bridge
+    import stocklookup_core.decision.integrated_decision_prospective_feedback as bridge
     for ticker in ("FPT", "HPG"):
         assert bridge.retained_session_price_observations({"2026-04-01": compact}, ticker) == bridge.retained_session_price_observations({"2026-04-01": full}, ticker)
     assert index.load(path, "2026-04-02") is None  # session mismatch is rejected like the original loader
@@ -502,7 +502,7 @@ class _FutureChain(list):
 
 
 def test_post_marker_sessions_use_the_future_chain_exactly_as_the_original_builder_does(corpus, monkeypatch):
-    import prospective_pit_capture_retention as store
+    import stocklookup_core.evidence.prospective_pit_capture_retention as store
     root, sessions, state, output = corpus
     marker_session = sessions[3]
     future = _FutureChain(s for s in sessions if s >= marker_session)

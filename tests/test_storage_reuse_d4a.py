@@ -10,7 +10,7 @@ import os
 import pytest
 
 import canonical_post_close_pipeline as pipeline
-import prospective_decision_outcome_feedback as feedback
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
 from _integrated_decision_fixture import integrated_decision
 from test_canonical_post_close_pipeline import _patch_full_pipeline_stages
 
