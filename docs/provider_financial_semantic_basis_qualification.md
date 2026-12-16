@@ -1,8 +1,8 @@
 # Provider Financial Semantic Basis Qualification — contract
 
 Status: **evaluated 2026-08-27, `OUTCOME_C_RETAINED_PROVIDER_ABSOLUTE_SEMANTICS_REMAIN_UNQUALIFIED`**.
-Module: [`provider_financial_semantic_basis.py`](../provider_financial_semantic_basis.py). Tool:
-[`tools/derive_provider_financial_semantic_basis_v1.py`](../tools/derive_provider_financial_semantic_basis_v1.py).
+Module: [`provider_financial_semantic_basis.py`](../stocklookup_core/financial/provider_financial_semantic_basis.py). Tool:
+`tools/derive_provider_financial_semantic_basis_v1.py` (retired; no longer in the repository).
 Tests: [`tests/test_provider_financial_semantic_basis.py`](../tests/test_provider_financial_semantic_basis.py).
 
 This is a follow-on inside the existing Layer-3 canonical-financial-facts lane
