@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 658,
+    "revision": 659,
     "history": [
       {
         "operation": "INIT",
@@ -19032,6 +19032,18 @@
         "agent": "Claude",
         "observed_head": "886aecd491fbed65be9a39cd065c47c34ad4e364",
         "revision": 658
+      },
+      {
+        "operation": "INTEGRATION_OWNER_TRANSFER",
+        "from_agent": "Claude",
+        "to_agent": "Codex",
+        "expected_revision": 658,
+        "coordinator_head": "5359ee1b0f83fe4560fa2148dbc07de4a6e37635",
+        "successor_lanes": [],
+        "owner_note": "Owner 2026-12-16 appoints Codex to succeed stopped Claude as Head Leader and Integration Owner through Final Package Consolidation under standing safeguards. Daily and PIT launches remain Owner-only.",
+        "agent": "Codex",
+        "observed_head": "5359ee1b0f83fe4560fa2148dbc07de4a6e37635",
+        "revision": 659
       }
     ],
     "lanes": [
@@ -38076,7 +38088,7 @@
         "release_sha": "14254b4c318b8ceb36640056f3872e1490a675f5"
       }
     ],
-    "integration_agent": "Claude",
+    "integration_agent": "Codex",
     "integration_branch": "ops/integration-coordinator-20261013",
     "integration_worktree": "C:\\Projects\\StockLookup\\integration-coordinator-20261013",
     "integration_owner_succession": [
@@ -38241,6 +38253,12 @@
         "to_agent": "Claude",
         "revision": 643,
         "owner_note": "Owner 2026-12-15 17:44 ICT FINAL PACKAGE CONSOLIDATION MACRO A/B/C directive under PRODUCT_COMPLETION_AND_EXECUTION_AUTONOMY: successor Head Leader and Integration Owner Claude Code; Antigravity has no in-flight lanes (rev 642, README_FRONTAGE released 09c82d8f). One writer, isolated venv, guarded release; no PIT/Daily launch."
+      },
+      {
+        "from_agent": "Claude",
+        "to_agent": "Codex",
+        "revision": 659,
+        "owner_note": "Owner 2026-12-16 appoints Codex to succeed stopped Claude as Head Leader and Integration Owner through Final Package Consolidation under standing safeguards. Daily and PIT launches remain Owner-only."
       }
     ]
   }
