@@ -26,7 +26,7 @@ ENGINE_SOURCES = (
     "stocklookup_core/financial/statement_line_observations.py",
     "stocklookup_core/financial/statement_note_observations.py",
     "tools/golden_benchmark_engine_runner.py",
-    "stocklookup_core/financial/official_financial_ocr_table_evidence.py",
+    "official_financial_ocr_table_evidence.py",
 )
 
 
