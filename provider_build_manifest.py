@@ -152,8 +152,8 @@ WORKER_ADAPTER_MODULE = "vn_stock_pipeline"
 # modules remain so a later explicitly authorized family can reuse the launch contract.
 WORKER_SOURCE_FILES = (
     "provider_build_manifest.py", "provider_worker_containment.py", "provider_execution_guard.py",
-    "provider_runtime_state.py", "market_data_lineage.py", "runtime_paths.py",
-    "vn_time.py", "provider_egress_gateway.py",
+    "provider_runtime_state.py", "market_data_lineage.py", "stocklookup_core/evidence/runtime_paths.py",
+    "stocklookup_core/acquisition/vn_time.py", "provider_egress_gateway.py",
 )
 # Import-cache stubs the worker installs before vnstock is first imported (see
 # vnstock_worker_process._install_startup_stubs); the manifest must name exactly these.

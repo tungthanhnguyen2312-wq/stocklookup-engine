@@ -6,8 +6,8 @@ import random
 import argparse
 from datetime import datetime
 import pandas as pd
-from runtime_paths import runtime_root
-from vn_time import vn_now_iso
+from stocklookup_core.evidence.runtime_paths import runtime_root
+from stocklookup_core.acquisition.vn_time import vn_now_iso
 from provider_execution_guard import require_governed_provider_execution
 
 # Console Windows mặc định cp1252 -> vỡ khi in tên ngành/cổ đông tiếng Việt

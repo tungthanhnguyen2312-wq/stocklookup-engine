@@ -76,7 +76,7 @@ def test_as_of_date_defaults_to_today_and_accepts_explicit_override(tmp_path: Pa
     assert any("endDate=2026-01-15" in url for url in seen_urls)
 
     default = build(destination=tmp_path / "default", stocklookup_universe=universe, hnx_universe=hnx, fetcher=_response)
-    from vn_time import vn_today
+    from stocklookup_core.acquisition.vn_time import vn_today
     assert default["as_of_date"] == vn_today()
 
 

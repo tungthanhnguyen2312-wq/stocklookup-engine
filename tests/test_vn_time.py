@@ -17,7 +17,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-import vn_time  # noqa: E402
+from stocklookup_core.acquisition import vn_time  # noqa: E402
 
 VN_OFFSET = timedelta(hours=7)
 

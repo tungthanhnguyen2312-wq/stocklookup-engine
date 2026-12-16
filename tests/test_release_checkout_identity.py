@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 import sys
 sys.path.insert(0, str(ROOT))
 
-from release_checkout_identity import (
+from stocklookup_core.evidence.release_checkout_identity import (
     CANONICAL_BACKEND_ROOT,
     CANONICAL_PRODUCER_ORCHESTRATOR,
     CANONICAL_PRODUCER_PUBLISH_DASHBOARD,

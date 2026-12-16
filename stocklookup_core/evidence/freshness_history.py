@@ -200,15 +200,3 @@ def evaluate_analysis_readiness(*, freshness: dict[str, Any] | None, corporate_i
     elif all(state == "ready" for state in states): combined = _readiness("ready", "all_analysis_domains_ready", names)
     else: combined = _readiness("degraded", "one_or_more_analysis_domains_degraded", names)
     return {"reference_at": parse_timestamp(reference_at).isoformat(), "domains": {"market_technical": market, "fundamental": fundamental, "corporate_intelligence": intelligence, "corporate_events": events, "combined_ai_analysis": combined}}
-
-
-# Historical import and pickle names stay on the root module 'freshness_history', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "freshness_history"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

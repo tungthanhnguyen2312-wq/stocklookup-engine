@@ -10,7 +10,7 @@ from threading import Barrier
 
 import pytest
 
-from atomic_io import AtomicWriteError
+from stocklookup_core.acquisition.artifact_io import AtomicWriteError
 import stocklookup_core.acquisition.immutable_delivery as publication
 import daily_research_session_operations as dro
 import daily_producer_pipeline as producer

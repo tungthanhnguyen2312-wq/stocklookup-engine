@@ -133,7 +133,7 @@ class BuildCurrentStateCallPlanTests(unittest.TestCase):
         exact window, not just that the dates look "modest"."""
         import sqlite3
 
-        from runtime_paths import runtime_root
+        from stocklookup_core.evidence.runtime_paths import runtime_root
 
         db_path = runtime_root() / "vn_stock.db"
         if not db_path.exists():

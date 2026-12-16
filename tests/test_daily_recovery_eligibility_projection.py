@@ -196,7 +196,7 @@ def _place_static_inputs(root: Path, qualification: dict, vci_snapshot: dict) ->
 
 
 def test_default_static_inputs_come_from_profile_retained_role_not_checkout(tmp_path, monkeypatch):
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     retained = tmp_path / "retained"
     monkeypatch.delenv("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", raising=False)
     monkeypatch.setattr(runtime_paths, "workspace_profile", lambda **_k: {"paths": {"retained": retained}})
@@ -206,21 +206,21 @@ def test_default_static_inputs_come_from_profile_retained_role_not_checkout(tmp_
 
 
 def test_default_static_inputs_use_configured_retained_root_without_profile(tmp_path, monkeypatch):
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     monkeypatch.setattr(runtime_paths, "workspace_profile", lambda **_k: None)
     monkeypatch.setenv("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", str(tmp_path))
     assert project.default_vci_exchange_snapshot_path() == tmp_path.resolve() / project.VCI_EXCHANGE_SNAPSHOT_RELATIVE_PATH
 
 
 def test_legacy_single_root_default_is_unchanged(monkeypatch):
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     monkeypatch.setattr(runtime_paths, "workspace_profile", lambda **_k: None)
     monkeypatch.delenv("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", raising=False)
     assert project.default_vci_exchange_snapshot_path() == project.DEFAULT_VCI_EXCHANGE_SNAPSHOT_PATH
 
 
 def test_projection_without_explicit_paths_reads_split_retained_root(tmp_path, monkeypatch):
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     tickers = ["AAA", "BBB"]
     dnse_snapshot, qual_path, vci_path = _build(
         tmp_path, tickers=tickers,
@@ -237,7 +237,7 @@ def test_projection_without_explicit_paths_reads_split_retained_root(tmp_path, m
 
 
 def test_unqualified_profile_degrades_instead_of_blocking_daily(monkeypatch):
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
 
     def refuse(**_k):
         raise RuntimeError("workspace volume wrong/unavailable")

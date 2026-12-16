@@ -10,7 +10,7 @@ from stocklookup_core.evidence.dnse_foreign_flow_capability import normalize_rec
 from datetime import datetime, timezone
 from unittest import mock
 
-from dnse_foreign_flow_store import (
+from stocklookup_core.evidence.dnse_foreign_flow_store import (
     STATUS_AVAILABLE,
     STATUS_MISSING,
     VALUE_QUALIFICATION_STATUS,

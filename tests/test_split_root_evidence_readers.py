@@ -20,7 +20,7 @@ SESSION = "2026-10-19"
 
 @pytest.fixture
 def split(tmp_path, monkeypatch):
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     producer, retained = tmp_path / "producer", tmp_path / "retained"
     producer.mkdir()
     retained.mkdir()
@@ -79,7 +79,7 @@ def test_governed_roots_order_and_dedupe(split, monkeypatch):
 
 
 def test_single_root_is_unchanged(tmp_path, monkeypatch):
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     monkeypatch.delenv(evidence_roots.OPERATION_OUTPUT_ROOT_ENV, raising=False)
     monkeypatch.delenv(evidence_roots.RETAINED_EVIDENCE_ROOT_ENV, raising=False)
     monkeypatch.setattr(runtime_paths, "workspace_profile", lambda **_k: None)
@@ -146,7 +146,7 @@ def test_publisher_pointer_resolves_under_retained_root(split, monkeypatch):
 
 
 def test_publisher_single_root_relative_directory_still_matches(tmp_path, monkeypatch):
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     monkeypatch.delenv(evidence_roots.OPERATION_OUTPUT_ROOT_ENV, raising=False)
     monkeypatch.delenv(evidence_roots.RETAINED_EVIDENCE_ROOT_ENV, raising=False)
     monkeypatch.setattr(runtime_paths, "workspace_profile", lambda **_k: None)

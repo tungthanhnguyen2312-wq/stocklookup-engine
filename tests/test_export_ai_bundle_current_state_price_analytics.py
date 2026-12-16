@@ -23,7 +23,7 @@ from typing import Any
 import export_ai_bundle as bundle
 import stocklookup_core.evidence.dnse_current_state_price_analytics as price_analytics
 from stocklookup_core.evidence import dnse_market_risk_evidence_store as evidence_store
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 _SESSION_DATES = [
     "2026-07-14", "2026-07-15", "2026-07-16", "2026-07-17", "2026-07-20",

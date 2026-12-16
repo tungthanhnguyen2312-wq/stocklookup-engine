@@ -13,16 +13,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Sequence
 
-from freshness_history import freshness_envelope
-from runtime_paths import RUNTIME_ROOT_ENV
+from stocklookup_core.evidence.freshness_history import freshness_envelope
+from stocklookup_core.evidence.runtime_paths import RUNTIME_ROOT_ENV
 
 try:
-    from atomic_io import atomic_write_json
+    from stocklookup_core.acquisition.artifact_io import atomic_write_json
 except ImportError:
     from stock_core_private.atomic_io import atomic_write_json
 
 try:
-    from observability_events import (
+    from stocklookup_core.acquisition.artifact_io import (
         EventOutcome,
         EventStage,
         build_observability_event,
@@ -250,7 +250,7 @@ def parse(argv=None):
 
 def main(argv=None, runner=subprocess.run) -> int:
     args = parse(argv)
-    from runtime_paths import RUNTIME_ROOT_ENV, runtime_root as resolve_runtime_root
+    from stocklookup_core.evidence.runtime_paths import RUNTIME_ROOT_ENV, runtime_root as resolve_runtime_root
     if args.complete_publication and not args.canonical_post_close:
         print("[daily_analysis] --complete-publication requires --canonical-post-close", file=sys.stderr)
         return 2
@@ -297,7 +297,7 @@ def main(argv=None, runner=subprocess.run) -> int:
             run_canonical_daily_operation,
         )
         from completed_market_session_gate import load_json_mapping, parse_requested_at
-        from vn_time import vn_now
+        from stocklookup_core.acquisition.vn_time import vn_now
         probe = bool(args.allow_provider_probe) and not args.offline
         if not args.offline and args.working_dates_path is None and not args.allow_provider_probe:
             probe = True
@@ -311,7 +311,7 @@ def main(argv=None, runner=subprocess.run) -> int:
         # The Owner launcher supplies this explicit sidecar path through its foreground child
         # environment.  The callback is optional and operational only; no CLI/prod result
         # contract changes when no owner progress path was supplied.
-        from owner_daily_progress import progress_from_environment
+        from stocklookup_core.acquisition.owner_daily_progress import progress_from_environment
         owner_progress = progress_from_environment(session=intended_session)
         progress_callback = owner_progress.callback(phase_index=2, phase_name="Canonical Daily") if owner_progress else None
         try:

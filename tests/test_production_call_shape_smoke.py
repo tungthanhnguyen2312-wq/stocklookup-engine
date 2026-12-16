@@ -26,7 +26,7 @@ import requests
 
 import canonical_daily_operation as cdo
 import canonical_post_close_pipeline as cpc
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 
 SESSION = "2026-08-26"

@@ -356,7 +356,7 @@ def test_telemetry_windows_native_job_object_real_measurement(tmp_path):
     env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1])
 
     child_script = (
-        "import owner_daily_progress as p; "
+        "import stocklookup_core.acquisition.owner_daily_progress as p; "
         "buf = bytearray(32 * 1024 * 1024); "
         "buf[0] = 1; buf[-1] = 2; "
         "em = p.progress_from_environment(session='2026-12-04'); "

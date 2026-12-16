@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-import runtime_paths
+from stocklookup_core.evidence import runtime_paths
 from stocklookup_core.evidence import official_document_qualification as odq_mod
 from stocklookup_core.evidence.financial_filings_replay_adapter import DOMAIN as LANDING_DOMAIN
 from tests.test_official_financial_source_integrity import proved_fixture

@@ -15,10 +15,10 @@ try:
 except ImportError:
     fcntl = None
 
-from runtime_paths import RUNTIME_ROOT_ENV, runtime_root
+from stocklookup_core.evidence.runtime_paths import RUNTIME_ROOT_ENV, runtime_root
 
 try:
-    from observability_events import (
+    from stocklookup_core.acquisition.artifact_io import (
         EventOutcome,
         EventStage,
         build_observability_event,

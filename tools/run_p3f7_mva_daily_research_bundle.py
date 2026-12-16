@@ -6,7 +6,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path: sys.path.insert(0, str(ROOT))
 from stocklookup_core.research.mva_daily_research_bundle import build_mva_daily_research_bundle
-from runtime_paths import runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root
 DEFAULT_OUTPUT_DIR = ROOT / "operations-review" / "p3f7-mva-daily-research-bundle-20260820"
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__); parser.add_argument("--runtime-root", default=None); parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR)); parser.add_argument("--snapshot-path", default=None); args = parser.parse_args(argv)

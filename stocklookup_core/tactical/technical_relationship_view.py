@@ -5,7 +5,7 @@ from datetime import date, timedelta
 from collections import Counter
 
 import canonical_market_bars as bars
-import prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import technical_structure_context as owner
 from stocklookup_core.tactical.contextual_technical_primitives import USABLE, finite_number
 

@@ -8,12 +8,12 @@ import argparse
 import os
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
-from vn_time import vn_now
+from stocklookup_core.acquisition.vn_time import vn_now
 import xml.etree.ElementTree as ET
 import requests
 import pandas as pd
 
-from runtime_paths import runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root
 from stocklookup_core.acquisition.vietstock_policy import (
     collection_disabled_reason, filter_news_frame,
 )

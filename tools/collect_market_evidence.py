@@ -56,10 +56,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import dnse_access as dnse_acc
-from dnse_access import BASE_URL as DNSE_BASE_URL, auth_headers, credential_status, credentials_for_request
+import stocklookup_core.acquisition.dnse_access as dnse_acc
+from stocklookup_core.acquisition.dnse_access import BASE_URL as DNSE_BASE_URL, auth_headers, credential_status, credentials_for_request
 from stocklookup_core.acquisition.dnse_market_data import resolve_endpoint
-from dnse_secrets_env import ensure_credentials_loaded
+from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded
 from stocklookup_core.evidence.fhsc_retained_live_reconciliation import (
     FHSC_BASE_URL,
     PRICE_HISTORY_PATH,
@@ -69,7 +69,7 @@ from stocklookup_core.evidence.fhsc_retained_live_reconciliation import (
 )
 from stocklookup_core.evidence import market_capability_taxonomy as taxonomy
 from stocklookup_core.evidence import price_representation_contract as price_contract
-from vn_time import VN_TZ, vn_now
+from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
 
 COLLECTOR_VERSION = "1.0.0"
 CONTRACT_VERSION = "capability_first_eod_collector/v1"

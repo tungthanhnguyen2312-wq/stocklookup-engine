@@ -46,7 +46,7 @@ from governed_publication_completion import (  # noqa: E402
     format_handoff,
     gh_preflight,
 )
-from release_checkout_identity import (  # noqa: E402
+from stocklookup_core.evidence.release_checkout_identity import (  # noqa: E402
     CANONICAL_WEB_ROOT,
     GITHUB_SOURCE_UPDATED,
     PUBLISHED,

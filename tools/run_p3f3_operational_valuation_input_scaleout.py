@@ -20,14 +20,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import stocklookup_core.valuation.current_valuation_input_authority as authority
-from dnse_access import credentials_for_request
+from stocklookup_core.acquisition.dnse_access import credentials_for_request
 from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw
 from stocklookup_core.evidence import dnse_market_risk_evidence_store as evidence_store
-from dnse_secrets_env import ensure_credentials_loaded
+from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded
 from stocklookup_core.evidence.field_temporal_contract import stable_id
-from freshness_history import latest_completed_market_day
+from stocklookup_core.evidence.freshness_history import latest_completed_market_day
 import stocklookup_core.valuation.p3f_current_market_valuation as p3f_val
-from runtime_paths import runtime_root as resolve_runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root
 
 VERSION = "1.0.0"
 CONTRACT_VERSION = "p3f3_operational_valuation_input_scaleout/v1"

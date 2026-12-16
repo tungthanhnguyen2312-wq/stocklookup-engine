@@ -89,7 +89,7 @@ class ActionCenterError(ValueError):
 def default_action_center_root() -> Path:
     """The sole default local storage root; deliberately outside Git, a sibling of the private
     portfolio root but independent of it -- this product does not require a private portfolio."""
-    from runtime_paths import workspace_profile
+    from stocklookup_core.evidence.runtime_paths import workspace_profile
     profile = workspace_profile()
     if profile:
         destination = profile["paths"]["logs"].parent / "private-action-center"
@@ -1320,7 +1320,7 @@ def retained_evidence_root(repo_root: Path) -> Path:
     no fallback to another volume or to the checkout. Without a profile the legacy contract of
     ``daily_execution_environment.resolve_roots`` is unchanged (configured root, else checkout).
     """
-    from runtime_paths import workspace_profile
+    from stocklookup_core.evidence.runtime_paths import workspace_profile
     profile = workspace_profile()
     configured = os.environ.get(RETAINED_EVIDENCE_ROOT_ENV, "").strip()
     if not profile:

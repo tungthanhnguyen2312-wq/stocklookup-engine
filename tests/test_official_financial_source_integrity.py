@@ -580,7 +580,7 @@ def test_metadata_blocked_row_cannot_reach_fundamental_or_valuation():
 
 @pytest.mark.parametrize("fail_at",[2,3])
 def test_publication_promotion_failure_restores_all_original_artifacts(tmp_path,fail_at):
-    from atomic_io import atomic_write_file
+    from stocklookup_core.acquisition.artifact_io import atomic_write_file
     from official_financial_filing_evidence import admit_official_financial_fact, prepare_official_overlay_publication
     from stocklookup_core.evidence.official_document_qualification import _publish_official_artifacts
     row,context=proved_fixture()

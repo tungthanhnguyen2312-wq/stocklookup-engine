@@ -4,7 +4,7 @@ import sqlite3
 import argparse
 from datetime import datetime
 import pandas as pd
-from vn_time import vn_now
+from stocklookup_core.acquisition.vn_time import vn_now
 from provider_execution_guard import require_governed_provider_execution
 
 # Console Windows mặc định cp1252 -> vỡ khi in tiếng Việt

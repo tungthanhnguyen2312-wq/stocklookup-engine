@@ -40,7 +40,7 @@ def completed(tmp_path, request):
     input_id = "input:" + digest
     input_path = write(repo / f"operations-review/frozen/{SESSION}/input.json",
                        dict(input_doc, artifact_identity=input_id, artifact_sha256=digest))
-    from pending_session_input_freeze import REQUIRED_INPUT_KEYS
+    from stocklookup_core.evidence.pending_session_input_freeze import REQUIRED_INPUT_KEYS
     input_ref = input_path.relative_to(repo).as_posix()
     selection = {key: dict(path=input_ref, artifact_identity=input_id) for key in REQUIRED_INPUT_KEYS}
     registry = dict(sessions={SESSION: selection}, completed_sessions={SESSION: dict(

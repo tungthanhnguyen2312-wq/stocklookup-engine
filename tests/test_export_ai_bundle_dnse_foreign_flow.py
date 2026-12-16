@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from stocklookup_core.evidence.dnse_foreign_flow_capability import normalize_record  # noqa: E402
-from dnse_foreign_flow_store import observation_path, write_observations  # noqa: E402
+from stocklookup_core.evidence.dnse_foreign_flow_store import observation_path, write_observations  # noqa: E402
 from export_ai_bundle import (  # noqa: E402
     attach_dnse_foreign_flow,
     build_dnse_foreign_flow_for_ticker_safe,
@@ -197,7 +197,7 @@ class AttachDnseForeignFlowTests(unittest.TestCase):
         """Static proof that generating a release with this flag enabled cannot reach the
         network or read secrets.env: the modules on the attach code path import neither a
         DNSE network client nor a generic HTTP library."""
-        import dnse_foreign_flow_store
+        from stocklookup_core.evidence import dnse_foreign_flow_store
         source_paths = [Path(dnse_foreign_flow_store.__file__)]
         forbidden_imports = ("dnse_access", "dnse_market_data", "requests", "urllib.request", "httpx", "socket")
         for path in source_paths:

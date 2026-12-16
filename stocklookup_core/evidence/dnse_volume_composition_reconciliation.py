@@ -35,7 +35,7 @@ import pandas as pd
 
 from stocklookup_core.evidence.market_phase2_foundation import DNSE_BOARD_SEMANTICS
 
-import vn_time
+from stocklookup_core.acquisition import vn_time
 
 
 # ---------------------------------------------------------------------------

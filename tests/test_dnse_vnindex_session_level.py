@@ -1,8 +1,8 @@
 from datetime import datetime
 
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
-import dnse_vnindex_session_level as level
+import stocklookup_core.evidence.dnse_vnindex_session_level as level
 
 
 def _epoch(day: str) -> int:

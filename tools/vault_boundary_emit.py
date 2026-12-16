@@ -108,7 +108,7 @@ def emit(source: Path, repo: Path, retained: Path, session: str, out: Path, *,
               and row.get("trading_day_valid") is True and isinstance(selection, dict)
               and bool(selection), "session absent from committed completed registry")
     frozen = row.get("frozen_input_identities") or {}
-    from pending_session_input_freeze import REQUIRED_INPUT_KEYS
+    from stocklookup_core.evidence.pending_session_input_freeze import REQUIRED_INPUT_KEYS
     v.require(set(REQUIRED_INPUT_KEYS) <= set(selection) and set(frozen) == set(selection) and all(
         isinstance(x, dict) and x.get("artifact_identity") == frozen[k]
         for k, x in selection.items()), "committed frozen selection mismatch")

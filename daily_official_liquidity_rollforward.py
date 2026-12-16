@@ -20,7 +20,7 @@ import daily_session_level2_package as level2
 import stocklookup_core.valuation.liquidity_authority_contract as contract
 from stocklookup_core.evidence import official_exchange_trading_statistics as official
 import stocklookup_core.valuation.official_liquidity_market_wide as wide
-from atomic_io import atomic_write_json
+from stocklookup_core.acquisition.artifact_io import atomic_write_json
 
 MILESTONE = "DAILY_OFFICIAL_LIQUIDITY_ROLLFORWARD_V1"
 STATUS_CONTRACT = "daily_official_liquidity_rollforward/v1"

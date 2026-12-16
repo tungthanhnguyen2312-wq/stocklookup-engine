@@ -435,23 +435,119 @@ def _verify_lean_daily_live_sources(root: Path, spec: dict) -> None:
         _lean_daily_prior_bytes(root, relative, live)
 
 
-def _live_source_bytes(root: Path, relative: str) -> bytes:
-    """Raw live bytes of one historically pinned source path.
+#: Successors that follow the standard schema, oldest first. Append new successors here.
+STANDARD_SUCCESSORS = (
+    "phase0d_valuation_context_dedup_corrective",
+    "phase1a1_lean_daily_corrective",
+    "phase1c_financial_parse_cache_corrective",
+    "phase1b_private_surface_corrective",
+    "compaction_location_fingerprint_corrective",
+    "phase2b_engine_observations_corrective",
+    "l1_private_local_valuation_corrective",
+    "l2_current_share_basis_corrective",
+    "l3_vowner_data_refresh_corrective",
+    "l4_vowner_fundamental_trends_corrective",
+    "l5_vowner_research_screen_corrective",
+    "phase1a2_calendar_identity_corrective",
+    "l9_price_freshness_corrective",
+    "l6_decision_communication_corrective",
+    "l7_valuation_basis_integrity_corrective",
+    "l8_structure_base_setup_watch_corrective",
+    "w2_bounded_release_snapshot_corrective",
+    "w2_registered_share_conflict_corrective",
+    "w2_l6_degenerate_invalidation_corrective",
+    "phase2_b1b2_d1_workbench_corrective",
+    "lean_daily_phase2b_corrective",
+    "private_dashboard_independence_corrective",
+    "root_consolidation_v7_v8_corrective",
+    "private_dashboard_research_corrective",
+    "research_suite_valuation_integration_corrective",
+    "wave_20261215_consolidation_research_corrective",
+    "major_consolidation_20261215_corrective",
+    "major_consolidation_v11_20261215_corrective",
+    "major_consolidation_v12_20261215_corrective",
+    "major_consolidation_v13_pit_ca_20261215_corrective",
+    "macro_a_historical_name_resolution_corrective",
+    "macro_b_domain_package_consolidation_corrective",
+    "macro_b2_foundation_corrective",
+)
 
-    The test suite binds this to the standard-successor ledger
-    (``tests/_capacity_receipt_chain``) so a path a later successor relocated reads its
-    digest-verified last pinned bytes; historical links never adopt the new location.
+
+def _sha_lf(data: bytes) -> str:
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+_RECEIPTS: dict = {}
+
+
+def _receipt(path):
+    try:
+        stat = path.stat()
+    except FileNotFoundError:
+        return None
+    key = (str(path), stat.st_mtime_ns, stat.st_size)
+    if key not in _RECEIPTS:
+        _RECEIPTS.clear()
+        _RECEIPTS[key] = json.loads(path.read_bytes())
+    return _RECEIPTS[key]
+
+
+def peel_standard_source(root, relative, data: bytes, *, after: str | None = None) -> bytes:
+    """Map live source bytes back to the bytes before every standard successor that changed them.
+
+    Uses the successor's own active/prior pins and its archived prior source; any mismatch leaves
+    the bytes unchanged, so a tampered or unrelated file is never silently substituted.
     """
-    return (root / relative).read_bytes()
+    root = Path(root)
+    receipt = _receipt(root / "config/owner_daily_capacity_qualification.json")
+    if receipt is None:
+        return data
+    names = STANDARD_SUCCESSORS[STANDARD_SUCCESSORS.index(after) + 1:] if after else STANDARD_SUCCESSORS
+    for name in reversed(names):
+        corrective = receipt.get(name)
+        if not corrective or relative not in corrective.get("prior_source_sha256_lf", {}):
+            continue
+        if _sha_lf(data) != corrective["active_source_sha256_lf"][relative]:
+            continue
+        archive = root / corrective["source_archive"] / (relative.replace("/", "__") + ".txt")
+        prior = archive.read_bytes().replace(b"\r\n", b"\n")
+        if _sha_lf(prior) != corrective["prior_source_sha256_lf"][relative]:
+            raise AssertionError(f"CAPACITY_SUCCESSOR_ARCHIVE_INVALID:{name}:{relative}")
+        data = prior
+    return data
+
+
+#: Standard successor whose sources are the E4 transition chain head (lean-daily link).
+E4_CHAIN_HEAD_SUCCESSOR = "lean_daily_phase2b_corrective"
+
+
+def removed_source_bytes(root, relative: str) -> bytes:
+    """Digest-verified last pinned bytes of a path a standard successor removed."""
+    root = Path(root)
+    receipt = _receipt(root / "config/owner_daily_capacity_qualification.json") or {}
+    corrective = next((receipt[name] for name in reversed(STANDARD_SUCCESSORS)
+                       if relative in (receipt.get(name) or {}).get("removed_source_sha256_lf", {})), None)
+    if corrective is None:
+        raise FileNotFoundError(root / relative)
+    archive = root / corrective["source_archive"] / (relative.replace("/", "__") + ".txt")
+    prior = archive.read_bytes()
+    if _sha_lf(prior) != corrective["removed_source_sha256_lf"][relative]:
+        raise AssertionError(f"CAPACITY_RELOCATION_ARCHIVE_INVALID:{relative}")
+    return prior
+
+
+def _live_source_bytes(root: Path, relative: str) -> bytes:
+    """A relocated historical path starts at its digest-verified final flat source."""
+    path = root / relative
+    if path.is_file():
+        return path.read_bytes()
+    return removed_source_bytes(root, relative)
 
 
 def _e4_tail_source_bytes(root: Path, relative: str) -> bytes:
-    """LF source bytes as of the E4 chain head (the lean-daily link).
-
-    Identity here; the test suite peels standard successors recorded after that link,
-    each bound to its own archived prior bytes.
-    """
-    return _live_source_bytes(root, relative).replace(b"\r\n", b"\n")
+    """Reproduce the E4 chain head through later standard source transitions."""
+    live = _live_source_bytes(root, relative).replace(b"\r\n", b"\n")
+    return peel_standard_source(root, relative, live, after=E4_CHAIN_HEAD_SUCCESSOR)
 
 
 def _e4_tail_digest(root: Path, version: str) -> str:
@@ -473,17 +569,8 @@ def _lean_daily_predecessor_digest(root: Path, version: str) -> str:
     return digest.hexdigest()
 
 
-def _standard_successor_live_bytes(root: Path, relative: str, live: bytes) -> bytes:
-    """Live bytes before the exact L8 offline transition.
-
-    The test suite replaces this with the digest-verified standard-successor peel
-    (``tests/_capacity_receipt_chain.peel_standard_source``) so later standard capacity
-    successors need no bespoke block in this module.
-    """
-    return _l8_structure_setup_prior_bytes(root, relative, live)
-
-
 def _phase0c_feedback_publication_prior_bytes(root: Path, relative: str, active: bytes) -> bytes:
+    active = peel_standard_source(root, relative, active)
     active = _lean_daily_prior_bytes(root, relative, active)
     active = _l8_structure_setup_prior_bytes(root, relative, active)
     if relative not in PHASE0C_FEEDBACK_PUBLICATION_SOURCES:
@@ -2223,6 +2310,7 @@ def _thesis_root_spec(root: Path) -> dict | None:
 
 
 def _thesis_root_prior_bytes(root: Path, active: bytes) -> bytes:
+    active = peel_standard_source(root, THESIS_SOURCE, active, after=E4_CHAIN_HEAD_SUCCESSOR)
     active = _lean_daily_prior_bytes(root, THESIS_SOURCE, active)
     spec = _thesis_root_spec(root)
     if spec is None:
@@ -2727,6 +2815,14 @@ def evf_registry_prior_manifest_bytes(root: Path, relative: str, active: bytes) 
                                      "EVF_REGISTRY_MANIFEST_")
     if spec != EVF_REGISTRY_MANIFEST_TRANSITION:
         raise ValueError("EVF_REGISTRY_MANIFEST_SCOPE_INVALID")
+    # B2 only appends these two owners. Reconstruct the exact EVF head before
+    # validating its digest and the original single-pin substitution below.
+    if hashlib.sha256(active).hexdigest() != spec["active_sha256_lf"]:
+        suffix = (b',\n    "vn_time.py": "stocklookup_core/acquisition/vn_time.py",'
+                  b'\n    "runtime_paths.py": "stocklookup_core/evidence/runtime_paths.py"\n  }\n}')
+        if not active.endswith(suffix):
+            raise ValueError("EVF_REGISTRY_MANIFEST_BINDING_INVALID")
+        active = active[:-len(suffix)] + b"\n  }\n}"
     prior = (root / spec["archive"]).read_bytes().replace(b"\r\n", b"\n")
     old = ('"' + spec["changed_source_path"] + '": "' + spec["prior_source_sha256_lf"] + '"').encode()
     new = ('"' + spec["changed_source_path"] + '": "' + spec["active_source_sha256_lf"] + '"').encode()
@@ -3218,7 +3314,7 @@ def active_thesis_evidence_identity(root: Path) -> dict:
     feedback_publication = _phase0c_feedback_publication_spec(root)
     if feedback_publication is not None:
         for relative in PHASE0C_FEEDBACK_PUBLICATION_SOURCES:
-            live = _standard_successor_live_bytes(
+            live = peel_standard_source(
                 root, relative, _live_source_bytes(root, relative).replace(b"\r\n", b"\n"))
             if hashlib.sha256(live).hexdigest() != feedback_publication["sources"][relative]["active_sha256_lf"]:
                 raise ValueError("PHASE0C_FEEDBACK_PUBLICATION_SOURCE_TRANSITION_BINDING_INVALID")

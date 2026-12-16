@@ -89,7 +89,7 @@ class RealRetainedVcbEvidenceTests(unittest.TestCase):
             self.assertIsNotNone(ohlc, "expected a VCB ohlc result in the retained evidence")
             dates = set()
             import datetime as _dt
-            from vn_time import VN_TZ
+            from stocklookup_core.acquisition.vn_time import VN_TZ
             for t in ohlc["body_redacted"]["t"]:
                 dates.add(_dt.datetime.fromtimestamp(t, tz=VN_TZ).date().isoformat())
             root = _make_runtime_with_ohlcv(tmp, "VCB", sorted(dates))

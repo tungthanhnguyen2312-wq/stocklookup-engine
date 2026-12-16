@@ -18,9 +18,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from stocklookup_core.evidence.field_temporal_contract import stable_id
-from freshness_history import latest_completed_market_day
+from stocklookup_core.evidence.freshness_history import latest_completed_market_day
 import stocklookup_core.research.mva_daily_research_bundle as mva_bundle
-from runtime_paths import runtime_root as resolve_runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root
 
 VERSION = "1.0.0"
 CONTRACT_VERSION = "p3f8_mva_operational_run/v1"

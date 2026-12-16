@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
-from runtime_paths import runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root
 
 try:
     import requests

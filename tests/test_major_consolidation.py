@@ -39,7 +39,7 @@ def test_six_retired_names_share_the_capacity_archive():
 
 def test_flow_projects_the_verified_snapshot_once(tmp_path, monkeypatch):
     import canonical_current_product_projections as projections
-    import dnse_foreign_flow_store as store
+    import stocklookup_core.evidence.dnse_foreign_flow_store as store
 
     session = "2026-09-23"
     observation = dict(ticker="HPG", session_date=session, observed_at=session + " 15:00:00.000",

@@ -12,7 +12,7 @@ import canonical_post_close_pipeline as cpc
 import daily_research_session_operations as dros
 import daily_session_level2_package as level2
 from daily_research_session_operations import load_registry
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 from _retained_scratch import enrichment_roots
 
@@ -916,8 +916,8 @@ def test_past_session_is_never_gated_by_same_day_cutoff():
 def test_gate_is_a_pure_function_of_session_and_clock_not_credentials(monkeypatch):
     # Simulate credentials being fully configured/reachable; the gate must still fire, because it
     # never inspects credential or API state at all -- only session identity and the injected clock.
-    monkeypatch.setattr("dnse_secrets_env.ensure_credentials_loaded", lambda: {"configured": True})
-    monkeypatch.setattr("dnse_access.credentials_for_request", lambda: ("fake-key", "fake-secret"))
+    monkeypatch.setattr("stocklookup_core.acquisition.dnse_secrets_env.ensure_credentials_loaded", lambda: {"configured": True})
+    monkeypatch.setattr("stocklookup_core.acquisition.dnse_access.credentials_for_request", lambda: ("fake-key", "fake-secret"))
     now = datetime(2026, 8, 26, 12, 0, tzinfo=VN_TZ)
     with pytest.raises(cpc.CanonicalPostCloseError, match="COMPLETED_SESSION_EVIDENCE_NOT_YET_ELIGIBLE"):
         cpc.assert_same_day_post_close_eligible("2026-08-26", now=now)

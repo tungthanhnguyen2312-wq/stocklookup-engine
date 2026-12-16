@@ -23,13 +23,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from stocklookup_core.acquisition.artifact_io import atomic_write_json  # noqa: E402
-from dnse_access import credential_status, credentials_for_request  # noqa: E402
+from stocklookup_core.acquisition.dnse_access import credential_status, credentials_for_request  # noqa: E402
 from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw, is_retryable  # noqa: E402
-from dnse_secrets_env import ensure_credentials_loaded  # noqa: E402
+from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded  # noqa: E402
 import stocklookup_core.evidence.dnse_foreign_trading_raw as contract  # noqa: E402
 import stocklookup_core.evidence.market_raw_lake as lake  # noqa: E402
-from runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402
-import vn_time  # noqa: E402
+from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402
+from stocklookup_core.acquisition import vn_time  # noqa: E402
 
 PROVIDER = contract.PROVIDER
 DATASET = contract.DATASET

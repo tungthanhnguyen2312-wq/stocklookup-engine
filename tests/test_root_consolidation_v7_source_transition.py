@@ -16,6 +16,8 @@ _LAYOUT = json.loads((ROOT / "config/repository_layout.json").read_bytes())
 MACRO_B = _LAYOUT.get("root_consolidation_macro_b", {})
 MACRO_A_IMPORTS = {old[:-3]: new[:-3].replace("/", ".") for old, new in [
     *_LAYOUT["root_consolidation_macro_a"]["retired_historical_interfaces"].items(),
+    *_LAYOUT["root_consolidation_macro_b2"]["relocations"].items(),
+    *_LAYOUT["root_consolidation_macro_b2"]["retired_historical_interfaces"].items(),
     *MACRO_B.get("relocations", {}).items(), *MACRO_B.get("retired_historical_interfaces", {}).items()]}
 from tools.migrate_root_imports import migrate_source  # noqa: E402
 

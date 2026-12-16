@@ -8,7 +8,7 @@ from pathlib import Path
 import canonical_daily_operation as cdo
 import daily_execution_environment as environment
 import governed_previous_operation as selector
-import pending_session_input_freeze as freeze
+import stocklookup_core.evidence.pending_session_input_freeze as freeze
 import stocklookup
 
 
@@ -302,7 +302,7 @@ def test_bound_workspace_producer_excludes_the_unsealed_freeze(tmp_path, monkeyp
     registry = _admit_unsealed_freeze(tmp_path)
     sealed, identity = _operation(tmp_path, "sealed", session=SEALED)
     monkeypatch.setattr(
-        "runtime_paths.workspace_profile",
+        "stocklookup_core.evidence.runtime_paths.workspace_profile",
         lambda observer=None: {"paths": {"producer": tmp_path}},
     )
     resolved = selector.resolve_governed_previous_operation(LATER, registry, tmp_path)

@@ -14,7 +14,7 @@ from typing import Any, Iterable, Mapping, Sequence
 
 from stocklookup_core.evidence.dnse_market_risk_evidence_store import read_stock_ohlc
 from stocklookup_core.evidence.field_identity import stable_id
-from freshness_history import latest_completed_market_day
+from stocklookup_core.evidence.freshness_history import latest_completed_market_day
 from stocklookup_core.valuation.current_state_relative_valuation import resolve_current_shares
 from stocklookup_core.evidence.current_share_authority import build_current_share_timeline
 

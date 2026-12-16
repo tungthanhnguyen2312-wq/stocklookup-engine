@@ -12,7 +12,7 @@ from pathlib import Path
 
 import canonical_market_bars as bars
 import daily_session_level2_package as level2
-import dnse_foreign_flow_store as store
+import stocklookup_core.evidence.dnse_foreign_flow_store as store
 import market_wide_historical_research_context as history
 import stocklookup_core.tactical.volume_and_flow_context as context
 from bounded_artifact_stream import header, source_hash, stream_artifact

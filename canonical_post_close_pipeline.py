@@ -33,7 +33,7 @@ import os
 import subprocess
 import gc
 import tempfile
-from owner_daily_progress import run_observed_subprocess
+from stocklookup_core.acquisition.owner_daily_progress import run_observed_subprocess
 import sys
 from datetime import datetime
 from dataclasses import dataclass
@@ -56,7 +56,7 @@ from daily_research_session_operations import (
 )
 from multi_source_exact_session_resolver import DEGRADED_RECOVERY_COMPLETED
 from multi_source_market_evidence_contract import DNSE_HEALTH_BROAD_STALE_OR_INCOMPLETE_EOD
-from vn_time import VN_TZ, vn_now
+from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
 
 ROOT = Path(__file__).resolve().parent
 CONTRACT_VERSION = "canonical_post_close_pipeline/v1"
@@ -1462,7 +1462,7 @@ def build_enrichment_components(
         retain_iid_classification_summary(output_root, paths["integrated_investment_decision_product"], res)
         return res
 
-    from owner_daily_progress import safe_callback
+    from stocklookup_core.acquisition.owner_daily_progress import safe_callback
     def report_enrichment(name, label, status):
         safe_callback(progress_callback, {"component": "Canonical Daily", "subtask": "enrichment:" + name,
             "task_label": label, "progress_kind": "PIPELINE", "status": status,
@@ -1796,7 +1796,7 @@ def run_post_handoff_presentation_projection(
     try:
         from daily_research_session_operations import load_registry, resolve_inputs
         from canonical_current_product_projections import materialize_and_write_current_product_projections
-        from vn_time import vn_now
+        from stocklookup_core.acquisition.vn_time import vn_now
 
         registry = load_registry(root)
         registry_inputs, _metadata = resolve_inputs(root, session, registry)
@@ -1891,7 +1891,7 @@ def run_post_handoff_observers(
     (CURRENT_FOREIGN_FLOW_DAILY_ACTIVATION_V1). This helper still defaults False so a
     diagnostic caller that omits the flag cannot silently reach DNSE.
     """
-    from owner_daily_progress import safe_callback
+    from stocklookup_core.acquisition.owner_daily_progress import safe_callback
     def task(label):
         safe_callback(progress_callback, {"component": "Canonical Daily", "subtask": "post_handoff_observer",
                                          "progress_kind": "PIPELINE", "task_label": label, "status": "BEGIN"})
@@ -2330,7 +2330,7 @@ def run_bounded_prospective_feedback(
         """The latest attempt is always inspectable: a killed or refused child cannot write its own status."""
         try:
             import prospective_feedback_streaming as streaming
-            from feedback_publication_lock import publication_locks
+            from stocklookup_core.acquisition.feedback_publication_lock import publication_locks
             # Never wait outside the child's total deadline. A live writer owns
             # the pointer; this attempt's returned result still exposes failure.
             with publication_locks(output, status_path, blocking=False):
@@ -2366,7 +2366,7 @@ def run_bounded_prospective_feedback(
         command += ["--pre-handoff-session", session]
     telemetry = None
     try:
-        from owner_daily_progress import progress_from_environment
+        from stocklookup_core.acquisition.owner_daily_progress import progress_from_environment
         telemetry = progress_from_environment(session=session)
     except Exception:  # noqa: BLE001
         telemetry = None

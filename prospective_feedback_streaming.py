@@ -342,7 +342,7 @@ def scrub_sources(root: str | Path, state_root: str | Path) -> dict[str, Any]:
             return
         refresh(kind, path, receipt_file, receipt, raw, fingerprint)
 
-    from retained_evidence_catalog import historical_paths
+    from stocklookup_core.evidence.retained_evidence_catalog import historical_paths
     wide_t0 = list(historical_paths(root, "operations-review/prospective-decision-retention-v1", "*/*/prospective_decision_snapshot.json"))
     wide_legacy = list(fb._artifact_paths(root))
     reparse = {path.resolve() for path in [*wide_t0, *wide_legacy] if path_has_reparse_point(path)}
@@ -1390,7 +1390,7 @@ FUTURE_CHAIN_IDENTITY_CONTRACT = "governed_future_chain_semantics/v1"
 
 
 def _vn_civil_date(as_of: str) -> str:
-    import prospective_market_snapshot_contract as market
+    import stocklookup_core.evidence.prospective_market_snapshot_contract as market
     return market._utc(as_of, "as_of").astimezone(market.VN_TZ).date().isoformat()
 
 
@@ -1481,7 +1481,7 @@ def seed_feedback_state(root: str | Path, state_root: str | Path) -> dict[str, A
 
 def build_streaming_feedback(root: str | Path, output: str | Path, **kwargs) -> dict[str, Any]:
     """Serialize the complete build/reuse transaction, including crash recovery."""
-    from feedback_publication_lock import publication_lock
+    from stocklookup_core.acquisition.feedback_publication_lock import publication_lock
     # Different output paths share derived checkpoints. Hold their own lease through pruning/assembly.
     with publication_lock(output), publication_lock(Path(kwargs.get("state_root") or root) / PARTITION_DIR), \
             retention.pre_handoff_boundary(kwargs.get("pre_handoff_session")):
@@ -1596,7 +1596,7 @@ def _build_streaming_feedback(root: str | Path, output: str | Path, *, state_roo
                 Path(feedback_publication.__file__).read_bytes().replace(b"\r\n", b"\n"))}))
     # Preserve E4's frozen V1 digest construction. Only explicitly registered
     # storage inputs use the additional reuse domain; historical evidence IDs stay intact.
-    from retained_evidence_catalog import load as load_storage_catalog
+    from stocklookup_core.evidence.retained_evidence_catalog import load as load_storage_catalog
     if load_storage_catalog(root):
         code = _sha256_bytes(_canon_bytes({"domain": "storage_qualified_feedback_reuse/v1",
             "legacy_code_digest": code, "storage_verifier_digest": _verification_code_digest()}))

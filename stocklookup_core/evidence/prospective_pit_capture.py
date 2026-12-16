@@ -389,15 +389,3 @@ def raw_use_state(effective, verifications=(), *, cutoff, ca_comparability="UNKN
             "representation_tier": binding.get("representation_tier", UNKNOWN), "allowed_uses": uses,
             "global_raw_authority": "NOT_PROMOTED", "pit_backtest": "BLOCKED", "execution": "BLOCKED",
             "authority_effect": "NONE"}
-
-
-# Historical import and pickle names stay on the root module 'prospective_pit_capture', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "prospective_pit_capture"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

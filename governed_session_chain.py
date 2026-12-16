@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from datetime import date
 from typing import Any, Mapping
 
-import prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 
 CONTRACT_VERSION = "governed_session_chain/v1"
 CALENDAR_KIND = "dnse_working_dates_calendar_receipt"

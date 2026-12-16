@@ -21,7 +21,7 @@ from tools.run_thesis_evidence_stage2 import retained_only_guard
 from tools.run_prospective_pit_capture_acceptance import _receipt_inventory
 import prospective_pit_capture_retention as captures
 from daily_execution_environment import resolve_roots
-from dnse_foreign_flow_store import observations_root
+from stocklookup_core.evidence.dnse_foreign_flow_store import observations_root
 
 START="d610db689c1f512b3363e86cdf005c248343f422"
 

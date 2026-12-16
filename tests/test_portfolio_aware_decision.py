@@ -520,7 +520,7 @@ def test_21_empirical_reward_context_defaults_to_not_applicable():
 
 
 def test_21b_empirical_reward_context_attaches_without_changing_execution_or_margin_authority():
-    import empirical_setup_outcome_calibration as calib
+    import stocklookup_core.decision.empirical_setup_outcome_calibration as calib
 
     observations = [
         {

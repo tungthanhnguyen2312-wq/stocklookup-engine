@@ -10,7 +10,7 @@
       ]
     },
     "canonical_daily_operation.py": {
-      "ast_sha256": "e38c2fcb10660c3d65e19c46decc806769aa733e4cb97f4ba4eadb830aa68f4e",
+      "ast_sha256": "afc231768ef0a3cf1a5101258c544f959a5bb5e5da2bf385b74b06582c2ecf4d",
       "reason": "Macro argv resolved; release_orchestrator called in-process via import/parse_args, injected runner is bounded. 2026-10-21 review: AST refresh is the approved evaluated-valuation read only; resolved subprocess argv is unchanged from origin/main. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. Resident-IID and post-seal allocation bounds only; subprocess argv remains macro_sync.py. CORE + AI defers the retained tactical shadow child. 2026-11-19 observer-window record release: AST refresh drops the sealed Integrated Decision record map during observers and restores it through the bounded record reader only at presentation; resolved subprocess argv is unchanged. 2026-11-19 sealed-lineage reuse: a verified same-session Producer seal supplies its existing heads before a new identity is hashed; resolved subprocess argv is unchanged. 2026-11-19 sealed-producer resume: one verified same-session seal is returned without a new macro acquisition or cutoff; resolved subprocess argv is unchanged. 2026-11-20 late-stage capacity corrective: release already-sealed post-handoff producer/packet/enrichment graphs and drop restored Integrated Decision records immediately after presentation before runtime restage; resolved subprocess argv is unchanged.",
       "targets": [
         "macro_sync.py",
@@ -18,7 +18,7 @@
       ]
     },
     "canonical_post_close_pipeline.py": {
-      "ast_sha256": "c15b9e17bfb39f82f8e6b01490819102bf502d35eece0d560b904a2c7f8866d5",
+      "ast_sha256": "54000a76ad10e6854b4770da854945efd7acbdb77e5b004bf4f26020ca15b53d",
       "reason": "Child argv passed to imported run_observed_subprocess and progress wrapper; exact source contract covers delegation. 2026-10-21 review: AST refresh is the approved evaluated-valuation join only; resolved subprocess argv is unchanged from origin/main. Shareholder research join only; invocation paths and unresolved argv sites match e86b5f96 exactly. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. IID runtime-memory corrective: resolved subprocess argv and unresolved sites are unchanged; AST refresh is graph lifetime only. T+ real-corpus corrective: the feedback child's --root is the operation evidence root (output_root); child argv shape and targets unchanged. 2026-11-06 D4a storage reuse: AST refresh adds the Owner storage-reuse switch loader, an IID working-view hardlink branch and one run_daily_producer keyword; resolved and unresolved subprocess argv are identical to 0258f391. 2026-11-20 late-stage capacity corrective: bounded streaming Workspace metadata reads in _sealed_workspace_lineage and run_post_handoff_presentation_projection without full-file reload; resolved subprocess argv is unchanged. 2026-11-21 T+ retry integrity: the Pre-handoff feedback child additionally receives --pre-handoff-session <session> (accepted by the same target, tools/run_prospective_decision_outcome_feedback.py) and an IMMUTABLE_CONFLICT result names the retained COMPLETE artifact; child targets, interpreter and every other argv element are unchanged. 2026-11-29 V-OWNER wiring: passes the existing retained-evidence root to the valuation materializer; resolved subprocess paths and unresolved argv sites are identical to 5eca21bd. 2026-11-30 Valuation B PDF runtime: logs K6 evaluated-method coverage. Invocation paths and unresolved argv sites match 64035b59. Phase 0-C adds --incremental-publication for future post-handoff sessions; target and containment unchanged.",
       "targets": [
         "tools/run_prospective_decision_outcome_feedback.py",
@@ -27,7 +27,7 @@
       ]
     },
     "daily_analysis_pipeline.py": {
-      "ast_sha256": "1ccc1164864359b3dbaf20414c7718552ea022b1a1805ee45af8d706055ffc66",
+      "ast_sha256": "7ed27c48b079aef45f5ee30c889cf8581d8665d2f228dbf19d6a84d832180a24",
       "reason": "Producer step matrix and injected runner; loops and producer_script helper are bounded by reviewed caller AST. CORE + AI passes the tactical shadow deferral to the canonical kernel.",
       "targets": [
         "candle_scan.py",
@@ -62,14 +62,14 @@
       ]
     },
     "stocklookup_core/research/thesis_production_runtime.py": {
-      "ast_sha256": "e38b984bf932cd2c3b6b1b9505ef8dbca6c9079490db2f0cd6f465eb36cd9548",
+      "ast_sha256": "ec45fdde96affbd4eeabdb90dfce01f690da18621530b51f7943706f315e998e",
       "reason": "Mutated stage2 argv to subprocess.run; exact source covers construction.",
       "targets": [
         "tools/run_thesis_evidence_stage2.py"
       ]
     },
     "tools/operate_stocklookup.py": {
-      "ast_sha256": "055fddbcc8e98f031fb1524db483c1cb49543316f87d51a67e52ce498f94c138",
+      "ast_sha256": "9d7c4b5182a4aa9acc7ae62e36889f4add86b78d5141000979a22435fb58386b",
       "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof.",
       "targets": [
         "candle_scan.py",
@@ -82,7 +82,7 @@
       ]
     },
     "tools/release_orchestrator.py": {
-      "ast_sha256": "1942ec4a87b57daa3657148090690407f7535803a4c26b214889904916432635",
+      "ast_sha256": "f282b43ddb0117c54a5ac3deed39a60b1e784dd061b47c47cc639e9250ac001c",
       "reason": "Command plans to subprocess.run with cwd; loop dataflow is bounded.",
       "targets": [
         "publish_dashboard.py",
@@ -92,7 +92,7 @@
       ]
     },
     "tools/run_owner_daily.py": {
-      "ast_sha256": "09981e9fef7f061d87588d16bc5bda8856961bae68089c5a7a9ae70db208027d",
+      "ast_sha256": "b8f54dd7de8d6ecd7dcc0c06bcf39d6429dad1172855b0f02410cdcbac32e999",
       "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. October-27 capacity corrective: same canonical argv, strict contained child for the qualified physical admission band; session/publication code unchanged. Launcher corrective: same canonical argv and guards; sequential supervisor handoff and deferred publication imports only. IID runtime-memory corrective: same canonical argv; capacity diagnostics only. Capture-only corrective: shared exclusive writer lease only; existing Daily argv and workflow body unchanged. Multi-freeze recovery corrective: commit_daily_state commits only the sealed session's registry rows via git hash-object/update-index; Daily argv unchanged. November-4 publication recovery: exact completed-session pending commit admission and non-force push retry with remote SHA verification; canonical Daily argv unchanged. November-9 publication conclusion: phase 5 emits FAILED unless Dashboard publication is READY, SKIPPED, or disabled; canonical Daily argv unchanged. November-13 CORE + AI default: run_workflow takes the Owner workflow mode; Dashboard publication, Action Center and Owner view run only on --full-publish; remote handoff attestation is checked in the handoff phase; _run_daily and the host gate were preserved there. Tactical shadow deferral adds only a CORE + AI argument to the same canonical child. 2026-11-16 subtree codec: the M1 full-universe verifier decodes record_subtree_refs/v1 rows; argv references unchanged. 2026-12-04 P0 streaming handoff verify: resolve_m1_handoff_authority streams IID records into compact _ProjectionDigest hashes; argv references unchanged. Phase 1-B adds a fail-soft parent-process refresh of the LOCAL private Owner surface after the verified AI handoff (in-process call, no subprocess); child targets, interpreter and every argv element are unchanged. 2026-12-07 finalization visibility: the parent emits owner-visible post-handoff finalization events around the existing private-surface refresh and retained-session compaction; child targets, interpreter and every argv element are unchanged. 2026-12-12 private dashboard independence: after the mandatory local gates and the handoff local-evidence checks the exact-session LOCAL surface is refreshed in-process before the remote AI handoff; a remote failure re-raises the same failure; additive local_readiness reporting only; child targets, interpreter and every argv element are unchanged.",
       "targets": [
         "daily_analysis_pipeline.py",
@@ -101,14 +101,14 @@
       ]
     },
     "tools/run_provider_os_containment_qualification.py": {
-      "ast_sha256": "08c14bf403adf71d9cfe4990c593d3b4ac10f97a7f1d0abbc8173af42a76c963",
+      "ast_sha256": "f0ebf258c0e3dc6bbeab7e5179b481410433d4257a84546846ab25ad7c57efba",
       "reason": "Reviewed flat provider bundle copy then backend.spawn_suspended_in_job(argv=...); bundle path is not repository-relative at runtime.",
       "targets": [
         "tools/provider_containment_probe.py"
       ]
     },
     "tools/run_thesis_evidence_stage2_acceptance.py": {
-      "ast_sha256": "ce314a965f13604faaec0136b16b87a35487d081476427e383ecb6afa6a39200",
+      "ast_sha256": "9ba33a4fab952b3f679f2fbad98b9d1ca5207845b8366abad891a44e037c1b4b",
       "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof.",
       "targets": [
         "tools/run_thesis_evidence_stage2.py"

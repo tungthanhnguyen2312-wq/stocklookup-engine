@@ -53,7 +53,7 @@ def register(*, manifest_path, manifest_sha, boundary_path, boundary_sha, vault_
              expected_volume, observer=None, max_bytes) -> dict:
     """Register the archived T0 object against its still-observable original native seal."""
     from prospective_t0_seal_index import register_portable_copy
-    import retained_evidence_catalog as catalog
+    import stocklookup_core.evidence.retained_evidence_catalog as catalog
     vault_root = Path(vault_root)
     manifest = v.read_manifest(Path(manifest_path), manifest_sha)
     raw = Path(boundary_path).read_bytes()
@@ -103,7 +103,7 @@ def register(*, manifest_path, manifest_sha, boundary_path, boundary_sha, vault_
 def drill(*, entry, vault_root, stage_root, restore_proof_out, expected_archive_volume, expected_stage_volume,
           observer=None, max_bytes) -> dict:
     """Registered restore into an explicit stage; T0 qualifies only through the pinned proofs."""
-    import retained_evidence_catalog as catalog
+    import stocklookup_core.evidence.retained_evidence_catalog as catalog
     from prospective_t0_seal_index import load_verified
     vault_root, stage_root = Path(vault_root), Path(stage_root)
     proof = catalog.restore_registered(entry, vault_root, stage_root, Path(restore_proof_out),

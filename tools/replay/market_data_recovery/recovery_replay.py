@@ -49,7 +49,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
-from vn_time import VN_TZ, vn_now
+from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -1415,7 +1415,7 @@ def normalize_foreign_flow(
 ) -> dict[str, Any]:
     """VALUE-only normalization of every verified COMPLETE chain into the isolated recovery store."""
     from current_foreign_flow_retention import normalize_exact_raw_sequence, write_exact_value_observation
-    from dnse_foreign_flow_store import observation_path
+    from stocklookup_core.evidence.dnse_foreign_flow_store import observation_path
 
     target = plan["target_session"]
     records: dict[str, Any] = {}

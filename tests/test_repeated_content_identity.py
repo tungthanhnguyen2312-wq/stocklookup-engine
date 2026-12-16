@@ -128,7 +128,7 @@ def _governed_calendar():
 
 
 def test_flow_store_pair_proof_memo_equals_direct_proof_and_refuses_tampering(monkeypatch):
-    import dnse_foreign_flow_store as store
+    import stocklookup_core.evidence.dnse_foreign_flow_store as store
     import governed_session_chain as chain
     store._PAIR_PROOF_MEMO.clear()
 
@@ -163,7 +163,7 @@ def test_flow_store_pair_proof_memo_equals_direct_proof_and_refuses_tampering(mo
 @pytest.mark.parametrize("header", ["artifact_sha256", "artifact_identity"])
 @pytest.mark.parametrize("mutation", ["corrupt", "missing"])
 def test_warm_pair_proof_rejects_corrupt_or_missing_identity_header(header, mutation):
-    import dnse_foreign_flow_store as store
+    import stocklookup_core.evidence.dnse_foreign_flow_store as store
     store._PAIR_PROOF_MEMO.clear()
     cal = _governed_calendar()
     args = ("2026-12-01", "2026-12-02", "2026-12-04T10:00:00+00:00")
@@ -178,7 +178,7 @@ def test_warm_pair_proof_rejects_corrupt_or_missing_identity_header(header, muta
 
 
 def test_pair_memo_does_not_share_provenance_across_equal_calendars():
-    import dnse_foreign_flow_store as store
+    import stocklookup_core.evidence.dnse_foreign_flow_store as store
     import governed_session_chain as chain
     store._PAIR_PROOF_MEMO.clear()
     first = _governed_calendar()
@@ -195,7 +195,7 @@ def test_pair_memo_does_not_share_provenance_across_equal_calendars():
 @pytest.mark.parametrize("calendar,cutoff", [(None, "invalid"), ({"contract_version": "other"}, []),
                                            (_governed_calendar(), [])])
 def test_pair_memo_preserves_direct_input_validation(calendar, cutoff):
-    import dnse_foreign_flow_store as store
+    import stocklookup_core.evidence.dnse_foreign_flow_store as store
     import governed_session_chain as chain
     args = ("2026-12-01", "2026-12-02", cutoff, calendar)
     try:

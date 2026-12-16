@@ -74,7 +74,7 @@ import pandas as pd
 
 from stocklookup_core.evidence import dnse_ohlc_price_basis_capability as price_basis
 import vn_indicators
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 VERSION = "1.0.0"
 PROVIDER = "DNSE"

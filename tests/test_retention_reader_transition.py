@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import shutil
 import types
+import _historical_names as historical_names
 import builtins
 import importlib
 import ast
@@ -98,7 +99,7 @@ def test_tampered_boundary_fails_closed(tmp_path, target):
 
 def test_original_reader_remains_executable_and_excludes_only_new_reuse_route(reuse):
     old = types.ModuleType("frozen_retention_reader")
-    exec(compile(historical_bytes(ROOT, "prospective_decision_retention.py"), ARCHIVE, "exec"), old.__dict__)
+    historical_names.execute_source(historical_bytes(ROOT, "prospective_decision_retention.py"), ARCHIVE, old)
     result = old.discover_snapshots(reuse["root"])
     reasons = result["inventory"][0]["proof_reason_codes"]
     assert "HANDOFF_OPERATION_IDENTITY_MISMATCH" in reasons
@@ -143,8 +144,7 @@ def test_actual_historical_verifier_rejects_new_receipt_and_reverse(reuse):
             path.parent.mkdir(parents=True, exist_ok=True); path.write_bytes(content)
             module = modules[name] = types.ModuleType("isolated_historical_" + name)
             module.__file__ = str(path)
-            module.__dict__["__builtins__"] = {**vars(builtins), "__import__": old_import}
-            exec(compile(content, str(path), "exec"), module.__dict__)
+            historical_names.execute_source(content, str(path), module, base_import=old_import)
             if "import_module" in module.__dict__:
                 module.import_module = lambda n: load(n) if n in historical else importlib.import_module(n)
         return modules[name]
@@ -178,7 +178,14 @@ def test_actual_historical_verifier_rejects_new_receipt_and_reverse(reuse):
 
 
 def test_snapshot_validator_writer_and_identity_algorithms_are_verbatim():
-    old = ast.parse(historical_bytes(ROOT, "prospective_decision_retention.py"))
+    from tools.migrate_root_imports import migrate_source
+    # Only the reviewed imports may differ inside these original algorithms.
+    original = historical_bytes(ROOT, "prospective_decision_retention.py").decode("utf-8")
+    old = ast.parse(migrate_source(original, {
+        "owner_daily_progress": "stocklookup_core.acquisition.owner_daily_progress",
+        "prospective_market_snapshot_contract": "stocklookup_core.evidence.prospective_market_snapshot_contract",
+        "retained_evidence_catalog": "stocklookup_core.evidence.retained_evidence_catalog",
+    }))
     new = ast.parse((ROOT / "prospective_decision_retention.py").read_text(encoding="utf-8"))
     functions = lambda tree: {node.name: ast.dump(node, include_attributes=False) for node in tree.body if isinstance(node, ast.FunctionDef)}
     before, after = functions(old), functions(new)

@@ -53,8 +53,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from atomic_io import atomic_write_json  # noqa: E402
-from release_checkout_identity import (  # noqa: E402
+from stocklookup_core.acquisition.artifact_io import atomic_write_json  # noqa: E402
+from stocklookup_core.evidence.release_checkout_identity import (  # noqa: E402
     GITHUB_SOURCE_UPDATED,
     ReleaseIdentityError,
     assert_producer_publisher_file,

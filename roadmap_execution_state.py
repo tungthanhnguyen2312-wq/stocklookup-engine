@@ -24,7 +24,7 @@ from typing import Any, Mapping, Sequence
 from stocklookup_core.acquisition.subprocess_capture import run_utf8
 
 try:
-    from field_temporal_contract import stable_id
+    from stocklookup_core.evidence.field_temporal_contract import stable_id
 except ImportError:  # pragma: no cover - field_temporal_contract has no third-party deps
     import hashlib
 

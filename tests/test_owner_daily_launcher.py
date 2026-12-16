@@ -115,7 +115,7 @@ if mode in {"presentation", "phase2", "detached"}:
                 "owner_line": "POSITION_COUPLED_STRING_MUST_NOT_BE_USED"}, ensure_ascii=False), flush=True)
     if mode in {"phase2", "detached"}:
         sys.path.insert(0, REPO_ROOT)
-        from owner_daily_progress import OwnerDailyProgress, CanonicalCheckpointProgress
+        from stocklookup_core.acquisition.owner_daily_progress import OwnerDailyProgress, CanonicalCheckpointProgress
         emitter = OwnerDailyProgress(None)
         checkpoints = CanonicalCheckpointProgress(emitter.callback())
         checkpoints.begin()
@@ -413,7 +413,7 @@ def test_owner_view_launch_failure_is_fail_soft(monkeypatch, error):
 
 
 # Production writer/private-output regressions stay in the existing mandatory CI selection.
-import runtime_paths as runtime
+import stocklookup_core.evidence.runtime_paths as runtime
 from test_storage_portability import profile_fixture, volumes
 
 @pytest.mark.parametrize("fault", [None, "old_checkout", "stale_environment", "changed_profile", "bad_schema",

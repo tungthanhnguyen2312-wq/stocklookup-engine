@@ -9,7 +9,7 @@ import pytest
 
 import canonical_post_close_pipeline as pipeline
 import daily_execution_environment as env
-import pending_session_input_freeze as freeze
+import stocklookup_core.evidence.pending_session_input_freeze as freeze
 from tools import run_owner_daily as workflow
 
 
@@ -379,14 +379,14 @@ def test_release_sync_requires_active_profile(tmp_path, monkeypatch):
         sync_producer_release(tmp_path, "0" * 40, {})
     monkeypatch.setenv("STOCK_LOOKUP_WORKSPACE_PROFILE", str(tmp_path / "wrong.json"))
     monkeypatch.setattr(workflow, "bind_active_workspace", lambda _: None)
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     monkeypatch.setattr(runtime_paths, "workspace_profile", lambda: {"paths": {"producer": tmp_path / "other"}})
     with pytest.raises(ValueError, match="FREEZE_SYNC_WRONG_PROFILE_ROOT"):
         sync_producer_release(tmp_path, "0" * 40, {})
 @pytest.mark.parametrize("case", ["valid", "mutated_source", "wrong_pin", "registry_rewrite", "wrong_commit", "missing_seal", "seal_conflict"])
 def test_rebaseline_follows_only_released_daily_additions(tmp_path, monkeypatch, case):
     from tools.sync_producer_release import rebaseline_freeze_inventory
-    import release_checkout_identity
+    from stocklookup_core.evidence import release_checkout_identity
 
     root, origin = _clone(tmp_path)
     monkeypatch.setattr(release_checkout_identity, "origin_matches_checkout",

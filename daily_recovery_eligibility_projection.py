@@ -75,7 +75,7 @@ def governed_retained_evidence_root() -> Path:
     else ``STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT``, else this checkout (legacy single root). The
     2026-10-19 T: Daily failed because these were resolved from the checkout after the split.
     """
-    from runtime_paths import workspace_path
+    from stocklookup_core.evidence.runtime_paths import workspace_path
     configured = os.environ.get("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", "").strip()
     return workspace_path("retained", configured or REPO_ROOT)
 

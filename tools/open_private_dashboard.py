@@ -35,7 +35,7 @@ def composition_dependencies() -> dict[str, Any]:
         return materialize_release_ready_runtime(*args, **kwargs)
 
     try:
-        from runtime_paths import workspace_profile
+        from stocklookup_core.evidence.runtime_paths import workspace_profile
         profile = workspace_profile()
     except Exception:  # noqa: BLE001 -- no qualified profile: fall back to the runtime sibling
         profile = None

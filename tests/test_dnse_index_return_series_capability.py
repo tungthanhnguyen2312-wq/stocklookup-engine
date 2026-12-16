@@ -7,7 +7,7 @@ from datetime import datetime
 from pathlib import Path
 
 import stocklookup_core.evidence.dnse_index_return_series_capability as m
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 # Real, shape-matched VNINDEX-like closes over 19 consecutive sessions (values
 # chosen only to exercise the math; the real live-fetched evidence is used
@@ -344,7 +344,7 @@ class EvidenceTruncationCapAvoidedTests(unittest.TestCase):
     def test_window_session_count_stays_at_or_under_20(self):
         import sqlite3
 
-        from runtime_paths import runtime_root
+        from stocklookup_core.evidence.runtime_paths import runtime_root
         from tools.dnse_market_data_probe import INDEX_RETURN_SERIES_BENCHMARK, INDEX_RETURN_SERIES_WINDOW
 
         self.assertEqual("VNINDEX", INDEX_RETURN_SERIES_BENCHMARK)

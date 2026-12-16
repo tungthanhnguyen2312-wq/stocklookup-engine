@@ -2573,6 +2573,8 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
     assert hnx["changed_source_paths"] == [capture_path]
     assert hnx["prior_source_sha256_lf"] == prior_receipt["source_sha256"][capture_path]
     current = (root / capture_path).read_bytes().replace(b"\r\n", b"\n")
+    from _capacity_receipt_chain import peel_standard_source
+    current = peel_standard_source(root, capture_path, current)
     token_mapping = b'    if exchange == "HNX_LISTED":\n        exchange = "HNX"\n'
     assert current.count(token_mapping) == 1
     previous = current.replace(token_mapping, b"")
@@ -2594,7 +2596,14 @@ def test_offline_financial_capacity_transition_preserves_the_qualified_daily_sou
     assert rebaseline["new_capacity_measurement"] is False
     assert rebaseline["prior_source_sha256_lf"] == prior_receipt["source_sha256"][sync_path]
     old_sync = subprocess.check_output(["git", "show", f"7d2c6915a84a9576c5783336ddca13995aaeb13f:{sync_path}"], cwd=root)
-    new_sync = (root / sync_path).read_bytes().replace(b"\r\n", b"\n")
+    live_sync = (root / sync_path).read_bytes().replace(b"\r\n", b"\n")
+    new_sync = peel_standard_source(root, sync_path, live_sync)
+    from tools.migrate_root_imports import migrate_source
+    assert migrate_source(new_sync.decode(), {
+        "pending_session_input_freeze": "stocklookup_core.evidence.pending_session_input_freeze",
+        "runtime_paths": "stocklookup_core.evidence.runtime_paths",
+        "release_checkout_identity": "stocklookup_core.evidence.release_checkout_identity",
+    }).encode() == live_sync
     assert hashlib.sha256(old_sync).hexdigest() == rebaseline["prior_source_sha256_lf"]
 
     def sync_body(raw):
@@ -3549,8 +3558,17 @@ def test_evf_manifest_successor_peels_only_exact_pin_change(tmp_path):
     baseline = subprocess.check_output(["git", "show", f"{spec['base_commit']}:{relative}"], cwd=root)
     assert prior == baseline.replace(b"\r\n", b"\n")
     assert hashlib.sha256(prior).hexdigest() == spec["prior_sha256_lf"]
-    assert hashlib.sha256(active).hexdigest() == spec["active_sha256_lf"]
-    pins = json.loads(active)
+    # Verify the EVF head separately from the two append-only B2 relocations.
+    b2 = json.loads((root / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b2"]
+    evf = subprocess.check_output(["git", "show", f"{b2['base_commit']}:{relative}"], cwd=root).replace(b"\r\n", b"\n")
+    assert hashlib.sha256(evf).hexdigest() == spec["active_sha256_lf"]
+    assert vrt.evf_registry_prior_manifest_bytes(root, relative, evf) == prior
+    pins = json.loads(evf)
+    expected = json.loads(evf)
+    for name in ("vn_time.py", "runtime_paths.py"):
+        assert name not in expected["relocations"]
+        expected["relocations"][name] = b2["relocations"][name]
+    assert json.loads(active) == expected
     pins["source_sha256_lf"][spec["changed_source_path"]] = spec["prior_source_sha256_lf"]
     assert pins == json.loads(prior)
     assert vrt.evf_registry_prior_manifest_bytes(root, "other.json", active) == active

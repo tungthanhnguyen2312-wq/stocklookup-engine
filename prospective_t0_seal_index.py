@@ -8,7 +8,8 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-import prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_market_snapshot_contract as market
+from stocklookup_core.evidence.prospective_market_snapshot_contract import verify_t0_seal as verify
 import prospective_decision_retention as retention
 import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
 from stocklookup_core.acquisition.artifact_io import retain_immutable_bytes
@@ -20,12 +21,6 @@ WRITE_RECEIPT_VERSION = "prospective_t0_snapshot_write_receipt/v1"
 def identified(body, kind):
     body.update(market.content_identity(body, kind=kind))
     return body
-
-
-def verify(value, kind):
-    if value.get("contract_version") != kind+"/v1" or any(value.get(k) != v for k,v in market.content_identity(value,kind=kind).items()):
-        raise ValueError("T0_SEAL_INDEX_IDENTITY_INVALID:"+kind)
-    return value
 
 
 def fingerprint(path):
@@ -130,7 +125,7 @@ class SealedBindings:
 def load_verified(ref, *, expected_snapshot_identity, session):
     catalog_root = os.environ.get("STOCK_LOOKUP_EVIDENCE_CATALOG_ROOT")
     if catalog_root and not ref.get("storage_location"):
-        from retained_evidence_catalog import original_path, t0_reference
+        from stocklookup_core.evidence.retained_evidence_catalog import original_path, t0_reference
         resolved_index = original_path(Path(ref["path"]), root=Path(catalog_root))
         ref = t0_reference(Path(catalog_root), resolved_index.parent / "prospective_decision_snapshot.json", ref)
     path = Path(ref["path"])
@@ -156,14 +151,14 @@ def _snapshot_location_valid(ref, path, index, receipt):
     snapshot = path.parent / index["snapshot_file"]
     if not ref.get("storage_location"):
         return fingerprint(snapshot) == receipt["snapshot_fingerprint"]
-    from retained_evidence_catalog import t0_location_valid
+    from stocklookup_core.evidence.retained_evidence_catalog import t0_location_valid
     return t0_location_valid(ref, path, index, receipt)
 
 
 def register_portable_copy(original, location, receipt_path, *, t0_reference,
                            artifact_identity, session, **kwargs):
     """Compose original T0 qualification with the storage-only registration owner."""
-    from retained_evidence_catalog import register_copy, sha, require
+    from stocklookup_core.evidence.retained_evidence_catalog import register_copy, sha, require
 
     def qualify(path, identity, day):
         require(not t0_reference.get("storage_location"), "original native T0 reference required")

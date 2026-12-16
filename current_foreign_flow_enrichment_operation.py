@@ -46,11 +46,11 @@ from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
 import current_foreign_flow_retention as retention
-import dnse_foreign_flow_store as store
+import stocklookup_core.evidence.dnse_foreign_flow_store as store
 import stocklookup_core.evidence.dnse_foreign_trading_raw as raw_contract
 import stocklookup_core.evidence.market_raw_lake as lake
 from stocklookup_core.evidence.dnse_foreign_flow_capability import DnseForeignFlowError
-from vn_time import vn_now_iso
+from stocklookup_core.acquisition.vn_time import vn_now_iso
 
 import sys as _sys
 from pathlib import Path as _Path
@@ -328,8 +328,8 @@ def acquire_foreign_flow_for_manifest(
         if api_key is not None and api_secret is not None:
             credentials_available = True
         else:
-            from dnse_access import credential_status, credentials_for_request
-            from dnse_secrets_env import ensure_credentials_loaded
+            from stocklookup_core.acquisition.dnse_access import credential_status, credentials_for_request
+            from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded
 
             ensure_credentials_loaded(secrets_file)
             status = credential_status()

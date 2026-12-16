@@ -23,8 +23,8 @@ import pytest
 
 from tools import run_owner_daily as workflow
 import stocklookup_core.acquisition.owner_daily_journal as journal
-import owner_daily_progress as progress
-from release_checkout_identity import PUBLISHED
+import stocklookup_core.acquisition.owner_daily_progress as progress
+from stocklookup_core.evidence.release_checkout_identity import PUBLISHED
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY = ROOT / "tools" / "run_owner_daily.py"

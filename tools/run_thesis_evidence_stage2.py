@@ -55,7 +55,7 @@ def main():
     if any(calls.values()):raise RuntimeError("THESIS_OFFLINE_GUARD_VIOLATION")
     result["network_provider_calls"]=calls
     if args.result:
-        from atomic_io import atomic_write_json
+        from stocklookup_core.acquisition.artifact_io import atomic_write_json
         atomic_write_json(args.result,result)
     print(json.dumps(result,sort_keys=True))
 

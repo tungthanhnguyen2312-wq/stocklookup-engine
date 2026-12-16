@@ -17,7 +17,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Literal
-from vn_time import vn_now, vn_now_iso
+from stocklookup_core.acquisition.vn_time import vn_now, vn_now_iso
 
 import pandas as pd
 from provider_execution_guard import require_governed_provider_execution

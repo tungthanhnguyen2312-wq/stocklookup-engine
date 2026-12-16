@@ -17,13 +17,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from dnse_access import credential_status, credentials_for_request  # noqa: E402
+from stocklookup_core.acquisition.dnse_access import credential_status, credentials_for_request  # noqa: E402
 from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw  # noqa: E402
-from dnse_secrets_env import ensure_credentials_loaded  # noqa: E402
+from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded  # noqa: E402
 import stocklookup_core.evidence.market_raw_lake as lake  # noqa: E402
 from stocklookup_core.evidence.market_data_contracts import RawObservation  # noqa: E402
-from runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402
-import vn_time  # noqa: E402
+from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402
+from stocklookup_core.acquisition import vn_time  # noqa: E402
 
 PROVIDER = "DNSE"
 DATASET = "working_dates"

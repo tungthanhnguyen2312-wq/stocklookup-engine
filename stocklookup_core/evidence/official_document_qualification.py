@@ -338,7 +338,7 @@ def official_landing_root(legacy: str | os.PathLike[str] | None = None) -> Path:
     on another volume. Without a profile the legacy default is kept. The runtime root is never
     a landing location (landing evidence was never stored there).
     """
-    from runtime_paths import workspace_profile
+    from stocklookup_core.evidence.runtime_paths import workspace_profile
     from stocklookup_core.evidence.financial_filings_replay_adapter import DOMAIN
     profile = workspace_profile()
     if profile:

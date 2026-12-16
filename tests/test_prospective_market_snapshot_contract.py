@@ -2,7 +2,7 @@ from datetime import datetime
 
 import pytest
 
-import prospective_market_snapshot_contract as c
+import stocklookup_core.evidence.prospective_market_snapshot_contract as c
 
 H = "a" * 64
 OHLC = {"open": 10.0, "high": 10.5, "low": 9.9, "close": 10.2}

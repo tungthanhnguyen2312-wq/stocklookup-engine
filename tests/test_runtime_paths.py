@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from runtime_paths import RUNTIME_ROOT_ENV, runtime_root
+from stocklookup_core.evidence.runtime_paths import RUNTIME_ROOT_ENV, runtime_root
 
 
 class RuntimeRootTests(unittest.TestCase):

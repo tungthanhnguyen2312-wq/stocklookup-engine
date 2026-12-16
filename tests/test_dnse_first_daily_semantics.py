@@ -21,7 +21,7 @@ import daily_session_level2_package as level2
 import stocklookup_core.evidence.multi_source_market_evidence_contract as contract
 import provider_runtime_state as rt
 from _retained_source_fixtures import healthy_sentinel_evidence
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 TARGET = "2026-09-10"
 
@@ -130,8 +130,8 @@ def _dnse_snapshot(records: dict) -> dict:
 
 
 def _patch_pass1(monkeypatch, snapshot: dict, *, handle=None) -> list:
-    import dnse_access
-    import dnse_secrets_env
+    from stocklookup_core.acquisition import dnse_access
+    from stocklookup_core.acquisition import dnse_secrets_env
     # Patch the historical name resolved by the root caller.
 
     monkeypatch.setattr("mva_exact_session_snapshot.canonical_candidates", lambda _root: list(snapshot["records"]))

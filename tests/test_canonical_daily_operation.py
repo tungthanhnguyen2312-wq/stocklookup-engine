@@ -17,7 +17,7 @@ from stocklookup_core.decision.canonical_dashboard_runtime_release import Canoni
 from canonical_trusted_subset_release import CanonicalTrustedSubsetError
 from daily_producer_pipeline import DailyProducerError
 from governed_publication_completion import PublicationCompletionError
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 ROOT = Path(__file__).resolve().parents[1]
 SESSION = "2026-08-26"

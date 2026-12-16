@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from atomic_io import atomic_write_json, validate_json_file
+from stocklookup_core.acquisition.artifact_io import atomic_write_json, validate_json_file
 from completed_market_session_gate import (
     AUTHORITY_BOUNDARIES,
     DEFAULT_SAFETY_FLOOR,
@@ -52,7 +52,7 @@ from tools.materialize_daily_market_research import (
     materialize_daily_market_research,
     validate_completed_bundle,
 )
-from vn_time import vn_now
+from stocklookup_core.acquisition.vn_time import vn_now
 
 CONTRACT_VERSION = "capability_first_eod_operation/v1"
 DEFAULT_CONFIG_PATH = ROOT / "config" / "capability_first_eod_operation.json"
@@ -144,9 +144,9 @@ def _write_immutable_json(path: Path, payload: Mapping[str, Any]) -> None:
 
 def _working_dates_probe() -> dict[str, Any]:
     """Exactly one DNSE working_dates GET through the approved secret-loading path."""
-    from dnse_access import credential_status, credentials_for_request
+    from stocklookup_core.acquisition.dnse_access import credential_status, credentials_for_request
     from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw
-    from dnse_secrets_env import ensure_credentials_loaded
+    from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded
 
     ensure_credentials_loaded()
     status = credential_status()

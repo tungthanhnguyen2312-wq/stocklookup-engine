@@ -4,7 +4,7 @@ from datetime import datetime
 
 import pytest
 
-import prospective_market_snapshot_contract as contract
+import stocklookup_core.evidence.prospective_market_snapshot_contract as contract
 import prospective_market_evidence_retention as retention
 
 SESSION = "2026-10-01"

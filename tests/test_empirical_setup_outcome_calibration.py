@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 
-import empirical_setup_outcome_calibration as calib
+import stocklookup_core.decision.empirical_setup_outcome_calibration as calib
 import integrated_decision_prospective_feedback as feedback_bridge
 import prospective_decision_outcome_feedback as outcome_feedback
 import prospective_decision_retention as retention
