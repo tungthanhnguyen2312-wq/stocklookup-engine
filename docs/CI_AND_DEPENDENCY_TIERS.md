@@ -210,7 +210,7 @@ selection because each rebuilds a full Integrated Decision (about 2 minutes).
   The focused job also verifies financial parity and the V7–V10 source transitions.
   Business-update observations and quarterly financial intake run in this mandatory focused
   job as complete test files, alongside their source and accounting integrity regressions.
-- `extended-hermetic` runs the 370 core-compatible files listed in
+- `extended-hermetic` runs the 485 core-compatible files listed in
   `tests/extended_hermetic_selection.txt` as a separate parallel hermetic job, using the same
   constrained dependencies and provider-import guard. It starts with `continue-on-error: true`;
   a later reviewed CI change may make it blocking after at least ten successful hosted runs
