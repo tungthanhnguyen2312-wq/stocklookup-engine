@@ -48,6 +48,9 @@ def _copy_domain(tmp_path: Path) -> None:
     storage = json.loads((ROOT / "tests/fixtures/storage_portability_source_transition_v1.json").read_bytes())
     relatives = [path for _, path in e4.V1_SOURCES]
     relatives.extend(e4.V2_SOURCES)
+    # The E4 identity reads the feedback modules at their current package paths.
+    from stocklookup_core.evidence.source_verifier import FEEDBACK_MODULES
+    relatives.extend(name.replace(".", "/") + ".py" for name in FEEDBACK_MODULES)
     relatives.extend([
         THESIS_MANIFEST, THESIS_ARCHIVE, VALUATION_MANIFEST,
         "tests/fixtures/e2e3_frozen_sources.json",

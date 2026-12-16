@@ -1,5 +1,5 @@
 """Resident preseal changes preserve historical bytes and the deployed T+ reuse domain."""
-from _capacity_receipt_chain import copy_pinned  # noqa: E402
+from _capacity_receipt_chain import copy_pinned, pinned_bytes  # noqa: E402
 import hashlib
 import json
 import shutil
@@ -133,13 +133,14 @@ def test_exact_merged_archives_and_feedback_dependencies():
     for _, relative in V1_SOURCES:
         deployed = subprocess.check_output(["git", "show", BASE + ":" + relative], cwd=ROOT).replace(b"\r\n", b"\n")
         # Newest successor peels first: summary fingerprint, M1b, incremental cost, then the evidence-root pin.
-        live = (ROOT / relative).read_bytes().replace(b"\r\n", b"\n")
+        # Relocated v1 sources resolve to their digest-verified archive (standard successor peel).
+        live = pinned_bytes(ROOT / relative).replace(b"\r\n", b"\n")
         current = _legacy_summary_fingerprint_prior_bytes(ROOT, relative, live)
         current = _tplus_incremental_cost_prior_bytes(ROOT, relative, _tplus_m1b_prior_bytes(ROOT, relative, current))
         assert _tplus_real_corpus_prior_bytes(ROOT, relative, current) == deployed
     for relative in ("retained_evidence_catalog.py", "stocklookup_core/evidence/storage_portability.py"):
         deployed = subprocess.check_output(["git", "show", BASE + ":" + relative], cwd=ROOT).replace(b"\r\n", b"\n")
-        from _capacity_receipt_chain import pinned_bytes, peel_standard_source
+        from _capacity_receipt_chain import peel_standard_source
         assert peel_standard_source(ROOT, relative, pinned_bytes(ROOT / relative).replace(b"\r\n", b"\n")) == deployed
     assert legacy_source_identity(ROOT, version="v1")["code_digest"] == "fa79baadcca197493b9ca70067fbd153f5e8bb7f50dfb6dbc6da53f253483d46"
     successor = json.loads((ROOT / "tests/fixtures/owner_daily_brief_inputs_source_transition_v1.json").read_bytes())

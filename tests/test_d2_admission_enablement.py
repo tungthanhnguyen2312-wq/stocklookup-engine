@@ -10,6 +10,7 @@ from stocklookup_core.evidence import dual_reader_transcription as dual
 from stocklookup_core.evidence import dual_reader_form_contract as form
 from stocklookup_core.evidence import official_ocr_layout_proof as registry
 from tools import verify_retention_reader_transition as transition
+from _capacity_receipt_chain import pinned_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -169,7 +170,8 @@ def test_evf_scope_requires_same_document_independent_explicit_provenance(case):
     ("stocklookup_core/evidence/official_ocr_layout_proof.py", transition.REGISTRY_LAYOUT_TRANSITION)])
 def test_exact_e6_successor_peels_and_refuses_tampering(source, manifest):
     spec = json.loads((ROOT / manifest).read_bytes())
-    active = (ROOT / source).read_bytes().replace(b"\r\n", b"\n")
+    # A relocated sealed source resolves to its digest-verified archive.
+    active = pinned_bytes(ROOT / source).replace(b"\r\n", b"\n")
     prior = transition._d2_admission_enablement_prior_bytes(source, active, deepcopy(spec))
     assert prior == spec["admission_enablement_transition"]["prior_source_lf"].encode()
     with pytest.raises(ValueError, match="D2_ADMISSION_ENABLEMENT_TRANSITION_BINDING_INVALID"):

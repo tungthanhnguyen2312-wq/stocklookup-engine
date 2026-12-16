@@ -101,12 +101,20 @@ def test_l8_keeps_actual_runtime_feedback_verifier_and_projection_digests():
     assert transition._e4_tail_digest(ROOT, "v1") == lean["active_e4_v1_digest"]
     assert feedback.code_digest() == e4.source_identity(ROOT, version="v1")["code_digest"]
     assert feedback.code_digest() != lean["active_e4_v1_digest"]
-    moves = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b2"]["relocations"]
-    origins = {new: old for old, new in moves.items()}
+    # A verification unit relocated by any later wave (Macro B2..B5) is read at its base-commit path.
+    layout = json.loads((ROOT / "config/repository_layout.json").read_bytes())
+    origins = {new: old for section in layout.values() if isinstance(section, dict)
+               for old, new in (section.get("relocations") or {}).items()}
+
+    def at_base(path):
+        present = subprocess.run(["git", "cat-file", "-e", spec["base_commit"] + ":" + path], cwd=ROOT,
+                                 capture_output=True).returncode == 0
+        return path if present else origins[path]
+
     verifier = hashlib.sha256()
     for name in source_verifier.verification_units():
         path = name.replace(".", "/") + ".py"
-        verifier.update(hashlib.sha256(prior(origins.get(path, path))).digest())
+        verifier.update(hashlib.sha256(prior(at_base(path))).digest())
     prior_verifier = verifier.hexdigest()
     current_verifier = hashlib.sha256()
     for name in source_verifier.verification_units():
@@ -117,7 +125,8 @@ def test_l8_keeps_actual_runtime_feedback_verifier_and_projection_digests():
     for name in ("prospective_decision_outcome_feedback", "integrated_decision_prospective_feedback", "prospective_feedback_streaming"):
         path = name + ".py"
         assert transition._e4_tail_source_bytes(ROOT, path) == prior(path)
-        projection.update(hashlib.sha256((ROOT / path).read_bytes().replace(b"\r\n", b"\n")).digest())
+        live = source_verifier.unit_path("stocklookup_core.decision." + name)  # current package path
+        projection.update(hashlib.sha256(live.read_bytes().replace(b"\r\n", b"\n")).digest())
     assert feedback._projection_code_digest() == projection.hexdigest()
 
 

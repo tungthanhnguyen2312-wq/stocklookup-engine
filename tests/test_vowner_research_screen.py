@@ -1,6 +1,8 @@
 """Unit and integration tests for L5 V-OWNER research screener (joins L1 valuation + L4 trends, LOCAL)."""
 from __future__ import annotations
 
+import re
+
 import json
 from pathlib import Path
 from typing import Any
@@ -625,4 +627,6 @@ def test_screen_module_stays_out_of_public_publication_paths():
         if rel.startswith(("tests/", ".")) or "/." in rel or rel in allowed:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
-        assert "vowner_research_screen" not in text, rel
+        # Whole-identifier match: a longer name such as a capacity-successor label
+        # ("l5_vowner_research_screen_corrective") is not an import of the module.
+        assert not re.search(r"(?<![A-Za-z0-9_])vowner_research_screen(?![A-Za-z0-9_])", text), rel

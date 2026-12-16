@@ -1,6 +1,8 @@
 """Unit and integration tests for L4 V-OWNER multi-period fundamental trends and value-trap warnings."""
 from __future__ import annotations
 
+import re
+
 import hashlib
 import json
 from pathlib import Path
@@ -596,7 +598,9 @@ def test_trends_module_stays_out_of_public_publication_paths():
         if rel.startswith(("tests/", ".")) or "/." in rel or rel in allowed:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
-        assert "vowner_fundamental_trends" not in text, rel
+        # Whole-identifier match: a longer name such as a capacity-successor label
+        # ("l5_vowner_fundamental_trends_corrective") is not an import of the module.
+        assert not re.search(r"(?<![A-Za-z0-9_])vowner_fundamental_trends(?![A-Za-z0-9_])", text), rel
 
 
 def test_private_owner_surface_stays_ready_when_trends_computation_fails(tmp_path, monkeypatch):

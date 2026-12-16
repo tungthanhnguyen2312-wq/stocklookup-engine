@@ -16,6 +16,7 @@ from test_share_basis_official_event_staleness import _runtime, CUTOFF
 from test_market_wide_current_valuation_input_scaleout import _corporate_facts
 from stocklookup_core.evidence.official_source_registry import load_registry
 import stocklookup_core.valuation.market_wide_current_valuation_input_scaleout as valuation
+import _historical_names as historical_names
 
 
 def spec(ticker="ZZZ", **overrides):
@@ -330,7 +331,7 @@ def test_four_retained_registration_fixtures_through_real_resolver_and_valuation
     # Extend flag-OFF byte parity through the builder against pre-#284 main (e31e560b).
     legacy = types.ModuleType("hol07_head_valuation")
     source = subprocess.check_output(["git", "show", "e31e560b12612ae4898f9f6ab3e1cb4a620bc3bc:stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py"])
-    exec(compile(source, "hol07_head_valuation.py", "exec"), legacy.__dict__)
+    historical_names.execute_source(source, "hol07_head_valuation.py", legacy)
     old = legacy.build_current_valuation_artifact(**captured[0][0])
     assert json.dumps(old, sort_keys=True).encode() == json.dumps(captured[0][1], sort_keys=True).encode()
     before_publication = datetime.fromisoformat(published).replace(year=2025)
@@ -347,7 +348,7 @@ def test_every_other_resolver_authority_has_byte_identical_valuation(authority):
     price, fundamental, shares, p3e = _inputs()
     legacy = types.ModuleType("hol07_head_valuation")
     source = subprocess.check_output(["git", "show", "e31e560b12612ae4898f9f6ab3e1cb4a620bc3bc:stocklookup_core/valuation/market_wide_current_valuation_input_scaleout.py"])
-    exec(compile(source, "hol07_head_valuation.py", "exec"), legacy.__dict__)
+    historical_names.execute_source(source, "hol07_head_valuation.py", legacy)
     inputs = dict(price_snapshot=price, fundamental_artifact=fundamental,
                   share_promotion_artifact=shares, p3e_artifact=p3e,
                   share_resolution={"tickers": {"HPG": {"authority": authority, "value": 200}}})
