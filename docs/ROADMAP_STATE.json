@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 675,
+    "revision": 676,
     "history": [
       {
         "operation": "INIT",
@@ -21028,6 +21028,17 @@
         "agent": "Codex",
         "observed_head": "65937e646745824d2f8e679a8bd10df0334350df",
         "revision": 675
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B5_20261216",
+        "from": "ACTIVE",
+        "to": "REVIEW_READY",
+        "checkpoint": "22b363e84fb0b46b7e570c6676d7baf084a674da",
+        "owner_note": "B5 moves nine session and input projections. All local tiers run, corrective checks and B4 failure comparison recorded. Require exact Producer CI.",
+        "agent": "Codex",
+        "observed_head": "c2a07fa80c4957de99d86205dbd3a8d61dc964f3",
+        "revision": 676
       }
     ],
     "lanes": [
@@ -43651,8 +43662,8 @@
           "tests/test_session_registry_gap_reconciliation.py",
           "tools/run_owner_daily.py"
         ],
-        "state": "ACTIVE",
-        "checkpoint": null,
+        "state": "REVIEW_READY",
+        "checkpoint": "22b363e84fb0b46b7e570c6676d7baf084a674da",
         "authority_effect": "NONE",
         "admission_authority": {
           "kind": "EXPLICIT_OWNER_DIRECTIVE",
@@ -43667,6 +43678,14 @@
             "to": "ACTIVE",
             "checkpoint": null,
             "owner_note": "Canonicalize session delivery, decision surfaces, retained flow and provider inputs without changing the runtime entrypoints."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B5_20261216",
+            "from": "ACTIVE",
+            "to": "REVIEW_READY",
+            "checkpoint": "22b363e84fb0b46b7e570c6676d7baf084a674da",
+            "owner_note": "B5 moves nine session and input projections. All local tiers run, corrective checks and B4 failure comparison recorded. Require exact Producer CI."
           }
         ]
       }
