@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 668,
+    "revision": 669,
     "history": [
       {
         "operation": "INIT",
@@ -20957,6 +20957,17 @@
         "agent": "Codex",
         "observed_head": "116944c7d9e205c8ab816978466240b44de7e6ae",
         "revision": 668
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B3_20261216",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "0aed612ab6c275575b6cca9f7ba5d7602badc7d6",
+        "owner_note": "Owner-delegated PR #363, both CI runs 6/6, guarded Production fast-forward to a478f968, 36 imports and 34 pins verified, capacity source matches and protected freeze unchanged. Genuine Owner Daily acceptance pending.",
+        "agent": "Codex",
+        "observed_head": "a7610c4946510b9c524dd89d170e60b99dd6287c",
+        "revision": 669
       }
     ],
     "lanes": [
@@ -41846,7 +41857,7 @@
           "tools/run_owner_daily.py",
           "tools/run_thesis_evidence_stage2_acceptance.py"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "0aed612ab6c275575b6cca9f7ba5d7602badc7d6",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -42836,8 +42847,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "0aed612ab6c275575b6cca9f7ba5d7602badc7d6",
             "owner_note": "Macro B3 17 moves, 11 interface retirements, root 93 to 65. CI tiers run locally with corrective reruns and three prior fixture failures. Frozen replay, architecture, capacity and runtime checks pass. Hosted CI required."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B3_20261216",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "0aed612ab6c275575b6cca9f7ba5d7602badc7d6",
+            "owner_note": "Owner-delegated PR #363, both CI runs 6/6, guarded Production fast-forward to a478f968, 36 imports and 34 pins verified, capacity source matches and protected freeze unchanged. Genuine Owner Daily acceptance pending."
           }
-        ]
+        ],
+        "release_sha": "a478f968bd5f1d2e620a6c857b84508df1620703"
       }
     ],
     "integration_agent": "Codex",
