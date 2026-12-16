@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 672,
+    "revision": 673,
     "history": [
       {
         "operation": "INIT",
@@ -20998,6 +20998,17 @@
         "agent": "Codex",
         "observed_head": "7a77c0ad8b3084b6ff0d87b4ef00ff55f3209e06",
         "revision": 672
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B4_20261216",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "feb6aa5da93c378ad4b69cd08690a9d021072553",
+        "owner_note": "Owner delegated #364 both CI 6/6, guarded fast-forward, inventory preserved after Dec 16 native rebaseline, live acceptance through B3, B4 pending.",
+        "agent": "Codex",
+        "observed_head": "8d5afaf6650e81175267dc828bbc43171f8a72ae",
+        "revision": 673
       }
     ],
     "lanes": [
@@ -43321,7 +43332,7 @@
           "tools/operate_stocklookup.py",
           "tools/run_owner_daily.py"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "feb6aa5da93c378ad4b69cd08690a9d021072553",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -43345,8 +43356,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "feb6aa5da93c378ad4b69cd08690a9d021072553",
             "owner_note": "B4 relocates 22 domain modules. Local hosted tiers, baseline comparisons and native Windows reruns recorded. Exact hosted CI required."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B4_20261216",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "feb6aa5da93c378ad4b69cd08690a9d021072553",
+            "owner_note": "Owner delegated #364 both CI 6/6, guarded fast-forward, inventory preserved after Dec 16 native rebaseline, live acceptance through B3, B4 pending."
           }
-        ]
+        ],
+        "release_sha": "0f3522aaabb28162e0f8ff940060a0c679003040"
       }
     ],
     "integration_agent": "Codex",
