@@ -4386,7 +4386,7 @@
   "successor_disposition": "OWNER_SELECTED_OFFLINE_EVIDENCE_NO_AUTOMATIC_SUCCESSOR",
   "development_control": {
     "schema": "stocklookup_development_lanes/1",
-    "revision": 676,
+    "revision": 677,
     "history": [
       {
         "operation": "INIT",
@@ -21039,6 +21039,17 @@
         "agent": "Codex",
         "observed_head": "c2a07fa80c4957de99d86205dbd3a8d61dc964f3",
         "revision": 676
+      },
+      {
+        "operation": "TRANSITION",
+        "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B5_20261216",
+        "from": "REVIEW_READY",
+        "to": "MERGED_RELEASED",
+        "checkpoint": "22b363e84fb0b46b7e570c6676d7baf084a674da",
+        "owner_note": "Owner delegated #365 both CI 6/6, guarded fast-forward, inventory preserved after Dec 16 native rebaseline, live acceptance through B3, B5 pending.",
+        "agent": "Codex",
+        "observed_head": "45c775beabd2f383cdcfae0a30ed40dff4c43e28",
+        "revision": 677
       }
     ],
     "lanes": [
@@ -43662,7 +43673,7 @@
           "tests/test_session_registry_gap_reconciliation.py",
           "tools/run_owner_daily.py"
         ],
-        "state": "REVIEW_READY",
+        "state": "MERGED_RELEASED",
         "checkpoint": "22b363e84fb0b46b7e570c6676d7baf084a674da",
         "authority_effect": "NONE",
         "admission_authority": {
@@ -43686,8 +43697,17 @@
             "to": "REVIEW_READY",
             "checkpoint": "22b363e84fb0b46b7e570c6676d7baf084a674da",
             "owner_note": "B5 moves nine session and input projections. All local tiers run, corrective checks and B4 failure comparison recorded. Require exact Producer CI."
+          },
+          {
+            "operation": "TRANSITION",
+            "milestone_id": "FINAL_PACKAGE_CONSOLIDATION_MACRO_B5_20261216",
+            "from": "REVIEW_READY",
+            "to": "MERGED_RELEASED",
+            "checkpoint": "22b363e84fb0b46b7e570c6676d7baf084a674da",
+            "owner_note": "Owner delegated #365 both CI 6/6, guarded fast-forward, inventory preserved after Dec 16 native rebaseline, live acceptance through B3, B5 pending."
           }
-        ]
+        ],
+        "release_sha": "92073743db7314a174491e88f44c9d139daa8533"
       }
     ],
     "integration_agent": "Codex",
