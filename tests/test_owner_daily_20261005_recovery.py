@@ -15,10 +15,10 @@ from pathlib import Path
 import pytest
 
 import canonical_post_close_pipeline as cpc
-import daily_session_level2_package as level2
+import stocklookup_core.decision.daily_session_level2_package as level2
 import stocklookup_core.decision.integrated_investment_decision_product as product
-import prospective_decision_retention as retention
-import prospective_t0_seal_index as seals
+import stocklookup_core.evidence.prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_t0_seal_index as seals
 from stocklookup_core.tactical.contextual_technical_dispatch import PRODUCTION_V2_START_SESSION
 from test_thesis_evidence_matrix import integrated_row
 
@@ -252,7 +252,7 @@ def test_original_t0_reuse_respects_operation_output_root(tmp_path):
 # --- 4. capture / first-marker idempotency with the reused original T0 ---
 
 def test_reused_original_t0_keeps_capture_record_and_first_marker_idempotent(tmp_path):
-    import prospective_pit_capture_retention as store
+    import stocklookup_core.evidence.prospective_pit_capture_retention as store
     from test_prospective_pit_capture import DAY, capture_session
     assert DAY == SESSION
     first = _retain(tmp_path)

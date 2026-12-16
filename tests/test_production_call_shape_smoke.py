@@ -185,7 +185,7 @@ def _run_offline_production_shape(
             # A real retained snapshot always has its companion multi-source evidence; ordinary
             # post-close reuse refuses a companion-less one (PR #8 corrective).
             # (Inline: tests/_provider_runtime_fixtures imports the worker client this smoke forbids.)
-            import daily_session_level2_package as level2
+            import stocklookup_core.decision.daily_session_level2_package as level2
 
             evidence_path = level2.session_artifact_paths(retained_root, session)["multi_source_market_evidence"]
             evidence_path.parent.mkdir(parents=True, exist_ok=True)

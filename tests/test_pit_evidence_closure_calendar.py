@@ -3,10 +3,10 @@ from pathlib import Path
 
 import pytest
 
-import completed_market_session_gate as gate
+import stocklookup_core.evidence.completed_market_session_gate as gate
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import stocklookup_core.evidence.market_only_pit_eligibility as eligibility
-from prospective_market_evidence_retention import retain_working_dates_calendar
+from stocklookup_core.evidence.prospective_market_evidence_retention import retain_working_dates_calendar
 
 RAW = json.dumps({"workingDates":["2026-10-02","2026-10-05","2026-10-07"]}).encode()
 ARGS = dict(retrieved_at="2026-10-02T03:36:00Z", documentation_sha256="a"*64,

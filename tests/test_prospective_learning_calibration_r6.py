@@ -4,9 +4,9 @@ import json
 
 import pytest
 import stocklookup_core.decision.empirical_setup_outcome_calibration as cal
-import prospective_decision_outcome_feedback as feedback
-import prospective_decision_retention as retention
-import prospective_decision_outcome_measurement as measurement
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
+import stocklookup_core.evidence.prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_decision_outcome_measurement as measurement
 from test_empirical_setup_outcome_calibration import make_chain, make_snapshots, make_feedback_record, make_condition, _mature_observation
 from test_prospective_decision_retention import _integrated, _price_snapshot, _bind
 from tools.run_empirical_setup_outcome_calibration import retained_acceptance, _write_immutable
@@ -255,7 +255,7 @@ def test_acceptance_output_is_immutable(tmp_path):
 
 def test_completed_daily_market_session_does_not_require_another_t0_case(tmp_path):
     chain = ["2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09"]
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     from test_prospective_decision_retention import _snapshot, _write
     first = _snapshot(chain[0], 100)
     retention.write_immutable_snapshot(tmp_path, first); _bind(tmp_path, first)

@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from stocklookup_core.evidence import point_in_time_market_risk as pit_risk
-import semantic_evidence_bridge as bridge
+import stocklookup_core.financial.semantic_evidence_bridge as bridge
 
 
 def _hash(value):

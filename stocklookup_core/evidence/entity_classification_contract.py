@@ -677,15 +677,3 @@ def load_layered_entity_profiles(
             merged[sym] = res.resolved_entity_class.value
 
     return merged
-
-
-# Historical import and pickle names stay on the root module 'entity_classification_contract', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "entity_classification_contract"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

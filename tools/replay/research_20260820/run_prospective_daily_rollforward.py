@@ -2,7 +2,7 @@
 from __future__ import annotations
 import json
 from pathlib import Path
-from prospective_daily_rollforward import build_learning_ledger, latest_exact_session, seal_daily_snapshot
+from stocklookup_core.decision.prospective_daily_rollforward import build_learning_ledger, latest_exact_session, seal_daily_snapshot
 from stocklookup_core.research.prospective_research_learning import write_immutable
 
 ROOT = Path(__file__).resolve().parents[3]

@@ -13,7 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-import semantic_evidence_bridge as bridge
+import stocklookup_core.financial.semantic_evidence_bridge as bridge
 from stocklookup_core.evidence.corporate_action_ledger import build_corporate_action_ledger
 
 DISTRIBUTION_EVIDENCE_SCHEMA_VERSION = "1.0.0"

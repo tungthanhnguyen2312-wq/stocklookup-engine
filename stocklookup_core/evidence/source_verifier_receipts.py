@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from typing import Any, Mapping
 
-import bounded_artifact_stream as bas
+import stocklookup_core.evidence.bounded_artifact_stream as bas
 from stocklookup_core.evidence.source_file_fingerprint import path_has_reparse_point
 
 # The streaming module binds these after it imports this file. This module does not

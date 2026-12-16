@@ -15,11 +15,11 @@ import stocklookup_core.decision.integrated_investment_decision_product as produ
 import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
 import stocklookup_core.tactical.technical_relationship_view as bridge
 import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
-import prospective_pit_capture_retention as capture
+import stocklookup_core.evidence.prospective_pit_capture_retention as capture
 import stocklookup_core.research.thesis_evidence_contract as c
 import stocklookup_core.research.thesis_evidence_adapters as adapters
 import stocklookup_core.research.thesis_evidence_matrix as matrix
-from bounded_artifact_stream import source_hash,stream_artifact
+from stocklookup_core.evidence.bounded_artifact_stream import source_hash,stream_artifact
 from test_production_call_shape_smoke import _offline_smoke_guard
 
 START="ac50ef09cc2c42b4aa6cd83cc114696269cf2f5d"

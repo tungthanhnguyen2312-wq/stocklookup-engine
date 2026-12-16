@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import stocklookup_core.evidence.retained_evidence_catalog as catalog
-import daily_session_level2_package as level2
+import stocklookup_core.decision.daily_session_level2_package as level2
 from tools import storage_capacity_plan as capacity, vault_snapshot as v, vault_post_daily_adapter as adapter
 
 SESSION = "2026-10-07"
@@ -214,8 +214,8 @@ def test_cold_blocks_before_any_provider_or_credential_work(tmp_path, monkeypatc
     # Patch the historical name resolved by the root caller.
     from stocklookup_core.acquisition import dnse_secrets_env
     install(tmp_path, [entry(tmp_path, role=role)])
-    monkeypatch.setattr("mva_exact_session_snapshot.canonical_candidates", lambda *a: pytest.fail("provider preparation"))
-    monkeypatch.setattr("mva_exact_session_snapshot.materialize_snapshot", lambda **k: pytest.fail("network"))
+    monkeypatch.setattr("stocklookup_core.evidence.mva_exact_session_snapshot.canonical_candidates", lambda *a: pytest.fail("provider preparation"))
+    monkeypatch.setattr("stocklookup_core.evidence.mva_exact_session_snapshot.materialize_snapshot", lambda **k: pytest.fail("network"))
     monkeypatch.setattr(dnse_secrets_env, "ensure_credentials_loaded", lambda: pytest.fail("credentials"))
     with pytest.raises(catalog.ArchiveRestoreRequired, match="RESTORE_REQUIRED") as caught:
         level2.ensure_exact_session_snapshot(tmp_path, SESSION, tmp_path / "runtime")
@@ -276,7 +276,7 @@ def test_never_retained_keeps_governed_acquisition_boundary(tmp_path, monkeypatc
     install(tmp_path, [])
     class ReachedEligibleAcquisition(Exception): pass
     def reached(*args): raise ReachedEligibleAcquisition()
-    monkeypatch.setattr("mva_exact_session_snapshot.canonical_candidates", reached)
+    monkeypatch.setattr("stocklookup_core.evidence.mva_exact_session_snapshot.canonical_candidates", reached)
     with pytest.raises(ReachedEligibleAcquisition):
         level2.ensure_exact_session_snapshot(tmp_path, SESSION, tmp_path / "runtime")
 
@@ -292,7 +292,7 @@ def test_local_present_reuses_normal_snapshot_and_does_not_read_cold_fallback(tm
 
 
 def test_feedback_cold_fails_and_original_t0_is_untouched(tmp_path):
-    import prospective_decision_outcome_feedback as feedback
+    import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
     t0 = tmp_path / "operations-review/prospective-decision-retention-v1/original/t0.json"
     t0.parent.mkdir(parents=True)
     t0.write_bytes(b"original sealed T0")
@@ -526,7 +526,7 @@ def test_adapter_interrupted_copy_and_resume(vault_fixture):
 
 
 def test_adapter_original_t0_closure_and_fingerprints_never_resealed(vault_fixture):
-    from prospective_t0_seal_index import publish
+    from stocklookup_core.decision.prospective_t0_seal_index import publish
     source, vault, expected, observer = vault_fixture
     path, _ = boundary_fixture(vault_fixture, qualified=True)
     b = json.loads(path.read_bytes())
@@ -534,7 +534,7 @@ def test_adapter_original_t0_closure_and_fingerprints_never_resealed(vault_fixtu
     t0_path.parent.mkdir()
     t0_path.write_bytes(b"synthetic original T0 bytes")
     snapshot_id = "prospective_decision_snapshot:synthetic-original"
-    import prospective_decision_retention as retention
+    import stocklookup_core.evidence.prospective_decision_retention as retention
     metadata = dict(contract_version=retention.CONTRACT_VERSION, decision_count=1,
                     snapshot_identity=snapshot_id, session=SESSION,
                     source_integrated_decision_artifact=dict(artifact_identity="iid:original"),

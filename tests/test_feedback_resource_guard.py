@@ -35,7 +35,7 @@ def _policy(**changes):
 
 
 def _pid_alive(pid: int) -> bool:
-    import prospective_feedback_streaming as streaming
+    import stocklookup_core.decision.prospective_feedback_streaming as streaming
     return streaming._pid_alive(pid)
 
 

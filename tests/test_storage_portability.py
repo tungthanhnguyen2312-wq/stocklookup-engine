@@ -13,7 +13,7 @@ import pytest
 
 import stocklookup_core.evidence.runtime_paths as runtime
 import stocklookup_core.evidence.retained_evidence_catalog as catalog
-import prospective_t0_seal_index as seals
+import stocklookup_core.decision.prospective_t0_seal_index as seals
 import stocklookup_core.evidence.retained_evidence_catalog as storage
 from tools import vault_snapshot as vault
 from stocklookup_core.evidence import storage_portability as portability
@@ -277,7 +277,7 @@ def test_archive_errors_never_acquire_or_shorten_history(volumes, fault):
                                     expected_hot_volume=ids["T"], observer=observer)
     assert not (hot / entry["relative_path"]).exists()
     write_catalog(hot, [entry])
-    import prospective_decision_retention as retention
+    import stocklookup_core.evidence.prospective_decision_retention as retention
     with pytest.raises(catalog.ArchiveRestoreRequired):
         retention.discover_snapshots(hot)
 
@@ -349,7 +349,7 @@ def register_fixture_tree(source, hot, ids, *, snapshot=None, reference=None):
 
 def test_real_snapshot_origination_and_cohort_survive_copy(volumes, monkeypatch):
     from test_prospective_t0_reuse_lineage import reuse, inventory
-    import prospective_decision_retention as retention
+    import stocklookup_core.evidence.prospective_decision_retention as retention
     source, hot, cold, ids, observer = volumes
     case = reuse.__wrapped__(source)
     before = inventory(case)
@@ -366,7 +366,7 @@ def test_real_snapshot_origination_and_cohort_survive_copy(volumes, monkeypatch)
 
 def test_capture_depth_and_maturity_survive_copy(volumes, monkeypatch):
     from test_prospective_pit_capture import capture_session
-    import prospective_pit_capture_retention as capture
+    import stocklookup_core.evidence.prospective_pit_capture_retention as capture
     source, hot, cold, ids, observer = volumes
     capture_session(source)
     cutoff = "2026-10-06T12:00:00Z"
@@ -383,7 +383,7 @@ def test_capture_depth_and_maturity_survive_copy(volumes, monkeypatch):
 
 
 def test_feedback_missing_archived_iid_blocks_before_discovery(volumes):
-    import prospective_decision_outcome_feedback as feedback
+    import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
     source, hot, cold, ids, observer = volumes
     entry, manifest, ref = archive_fixture(volumes)
     rel = "operations-review/canonical-post-close-v1/2026-10-05/enrichment/integrated_investment_decision_product.json"

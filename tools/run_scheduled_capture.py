@@ -176,7 +176,7 @@ def retain_readiness(root: Path, retained: Path, session: str) -> dict:
     never raised, and never touches the capture record.
     """
     try:
-        import prospective_pit_capture_retention as store
+        import stocklookup_core.evidence.prospective_pit_capture_retention as store
         from tools.capture_writer_lease import writer_lease
         with writer_lease(root):
             result = store.daily_boundary(retained, session=session, gate={}, evidence={},

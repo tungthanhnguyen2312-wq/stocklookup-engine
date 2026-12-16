@@ -10,14 +10,14 @@ import sqlite3
 from collections import defaultdict
 from pathlib import Path
 
-import canonical_market_bars as bars
-import daily_session_level2_package as level2
+import stocklookup_core.evidence.canonical_market_bars as bars
+import stocklookup_core.decision.daily_session_level2_package as level2
 import stocklookup_core.evidence.dnse_foreign_flow_store as store
 import market_wide_historical_research_context as history
 import stocklookup_core.tactical.volume_and_flow_context_v2 as context
 import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
 import stocklookup_core.tactical.technical_relationship_view as bridge
-from bounded_artifact_stream import header, source_hash, stream_artifact
+from stocklookup_core.evidence.bounded_artifact_stream import header, source_hash, stream_artifact
 from stocklookup_core.evidence.daily_session_completion_reference import load_qualified_completed_sessions
 
 
@@ -31,7 +31,7 @@ def calendar_for_sealed_features(producer_root, feature_path, cutoff):
     binding guard refuses the series. A feature file inside the producer root
     keeps the single-root lookup.
     """
-    from prospective_pit_capture_retention import calendar_evidence_at_cutoff
+    from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
     from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
     producer = Path(producer_root).resolve()
     feature = Path(feature_path).resolve()
@@ -118,7 +118,7 @@ def collect(*, source_root, runtime_root, session, feature_batch=None, feature_b
         raise ValueError("VOLUME_RETAINED_SOURCE_SESSION_MISMATCH")
     calendar = bars.governed_calendar_projection(json.loads(paths["calendar"].read_text(encoding="utf-8")))
     events_artifact = json.loads(paths["events"].read_text(encoding="utf-8"))
-    import current_official_event_context as event_module
+    import stocklookup_core.evidence.current_official_event_context as event_module
     if (any(events_artifact.get(k) != v for k,v in event_module._identity(events_artifact).items()) or
             events_artifact["artifact_identity"] != binding["event_context"]["artifact_identity"]):
         raise ValueError("VOLUME_EVENT_BINDING_INVALID")

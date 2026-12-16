@@ -194,7 +194,7 @@ def _semantic(b, mapping, rows, folded):
             must(value)
 
     # Original T0 bindings, minus the inode-bound fingerprint a copy cannot carry.
-    from prospective_t0_seal_index import verify
+    from stocklookup_core.decision.prospective_t0_seal_index import verify
     t0 = handoff.get("prospective_decision_snapshot") or {}
     seal = t0.get("seal_index") or {}
     v.require(t0.get("status") == "RETAINED" and seal.get("status") == "RETAINED", "original sealed T0 required")

@@ -88,8 +88,8 @@ def test_cache_is_bounded_and_private():
 
 
 def test_governed_chain_and_bars_still_refuse_tampered_calendar():
-    import canonical_market_bars as bars
-    import governed_session_chain as chain
+    import stocklookup_core.evidence.canonical_market_bars as bars
+    import stocklookup_core.evidence.governed_session_chain as chain
     cal = _calendar()
     cal["knowledge_cutoff"] = "2026-12-04T09:00:00+00:00"
     cal.update(market.content_identity(cal, kind="governed_calendar_evidence_at_cutoff"))
@@ -129,7 +129,7 @@ def _governed_calendar():
 
 def test_flow_store_pair_proof_memo_equals_direct_proof_and_refuses_tampering(monkeypatch):
     import stocklookup_core.evidence.dnse_foreign_flow_store as store
-    import governed_session_chain as chain
+    import stocklookup_core.evidence.governed_session_chain as chain
     store._PAIR_PROOF_MEMO.clear()
 
     cal = _governed_calendar()
@@ -179,7 +179,7 @@ def test_warm_pair_proof_rejects_corrupt_or_missing_identity_header(header, muta
 
 def test_pair_memo_does_not_share_provenance_across_equal_calendars():
     import stocklookup_core.evidence.dnse_foreign_flow_store as store
-    import governed_session_chain as chain
+    import stocklookup_core.evidence.governed_session_chain as chain
     store._PAIR_PROOF_MEMO.clear()
     first = _governed_calendar()
     second = copy.deepcopy(first)
@@ -196,7 +196,7 @@ def test_pair_memo_does_not_share_provenance_across_equal_calendars():
                                            (_governed_calendar(), [])])
 def test_pair_memo_preserves_direct_input_validation(calendar, cutoff):
     import stocklookup_core.evidence.dnse_foreign_flow_store as store
-    import governed_session_chain as chain
+    import stocklookup_core.evidence.governed_session_chain as chain
     args = ("2026-12-01", "2026-12-02", cutoff, calendar)
     try:
         expected = chain.are_consecutive_governed_sessions(*args)

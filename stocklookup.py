@@ -121,7 +121,7 @@ def _daily_integrated_decision_brief(
         # never scans operations-review for a newer or similar-looking result.
         try:
             from daily_research_session_operations import load_registry, retain_integrated_decision_brief
-            from daily_session_level2_package import session_artifact_paths
+            from stocklookup_core.decision.daily_session_level2_package import session_artifact_paths
             integrated_path = session_artifact_paths(root, session)["integrated_investment_decision_product"]
             integrated = json.loads(integrated_path.read_text(encoding="utf-8"))
             operation_manifest = json.loads((operation / "run_manifest.json").read_text(encoding="utf-8"))
@@ -445,7 +445,7 @@ def main(argv=None) -> int:
         ]):
             return _run_owner_daily_workflow()
         from daily_execution_environment import format_preflight, preflight_canonical_daily
-        from daily_session_level2_package import resolve_level2_session
+        from stocklookup_core.decision.daily_session_level2_package import resolve_level2_session
         intended_session = resolve_level2_session(a.session)["session"]
         environment = preflight_canonical_daily(
             ROOT,
@@ -535,7 +535,7 @@ def main(argv=None) -> int:
             # The retired publisher remains a bounded no-Git local validation helper for
             # explicitly offline/replay diagnostics only.  It cannot push; normal Daily and
             # owner replay below share the governed remote-completion contract.
-            from dashboard_release_publisher import publish_dashboard_release as validate_dashboard_release_locally
+            from stocklookup_core.decision.dashboard_release_publisher import publish_dashboard_release as validate_dashboard_release_locally
             dash_res = validate_dashboard_release_locally(
                 session=session,
                 operation_dir=operation,

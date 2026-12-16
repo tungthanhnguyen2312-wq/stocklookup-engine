@@ -276,7 +276,7 @@ def test_future_unmapped_source_vocabulary_rejected():
 
 
 def test_exact_future_integrated_seal_is_readable_and_missing_seal_demotes():
-    import prospective_decision_retention as retention
+    import stocklookup_core.evidence.prospective_decision_retention as retention
     from test_prospective_decision_retention import _price_snapshot
     row=integrated_row()
     package={"contract_version":product.CONTRACT_VERSION,"session":"2026-10-02","records":{"FPT":row},"artifact_identity":"fixture:integrated"}

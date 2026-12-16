@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-import bounded_artifact_stream as bas
-import prospective_feedback_streaming as streaming
+import stocklookup_core.evidence.bounded_artifact_stream as bas
+import stocklookup_core.decision.prospective_feedback_streaming as streaming
 from stocklookup_core.evidence import source_verifier
 from tests.test_prospective_feedback_streaming import _add_modern, _build, _corpus, _legacy_artifact
 from tests.test_tplus_incremental_cost_v2 import _snapshot_path

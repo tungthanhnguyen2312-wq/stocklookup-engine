@@ -15,9 +15,10 @@ DOTTED = {old[:-3]: new[:-3].replace("/", ".") for old, new in WAVE["relocations
 # and retirements); V9's own mapping keeps precedence.
 _LAYOUT = json.loads((ROOT / "config/repository_layout.json").read_bytes())
 _MACRO_B = _LAYOUT["root_consolidation_macro_b"]
+_B3 = _LAYOUT["root_consolidation_macro_b3"]
 _B2 = _LAYOUT["root_consolidation_macro_b2"]
 DOTTED = {**{old[:-3]: new[:-3].replace("/", ".") for old, new in
-             {**_B2["relocations"], **_B2["retired_historical_interfaces"], **_MACRO_B.get("relocations", {}), **_MACRO_B.get("retired_historical_interfaces", {})}.items()},
+             {**_B3["relocations"], **_B3["retired_historical_interfaces"], **_B2["relocations"], **_B2["retired_historical_interfaces"], **_MACRO_B.get("relocations", {}), **_MACRO_B.get("retired_historical_interfaces", {})}.items()},
           **DOTTED}
 # The two replay-surface modules that resolve the checkout from their own path.
 CHECKOUT_ROOT_IDIOM = {"bctc_sync.py", "shareholders_sync.py"}
@@ -41,6 +42,9 @@ def _retarget(tree: ast.Module) -> ast.Module:
                 if isinstance(node, ast.Import) and len(node.names) == 1 and node.names[0].name in DOTTED:
                     alias = node.names[0]
                     package, leaf = DOTTED[alias.name].rsplit(".", 1)
+                    if alias.asname and alias.name + ".py" in (_B3["relocations"] | _B3["retired_historical_interfaces"]):
+                        alias.name = DOTTED[alias.name]
+                        continue
                     statements[index] = ast.copy_location(
                         ast.ImportFrom(module=package, names=[ast.alias(leaf, alias.asname)], level=0), node)
     return tree

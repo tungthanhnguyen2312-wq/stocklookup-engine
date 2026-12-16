@@ -11,9 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 CANONICAL_BASE_SHA = "3137441656019e4b7974978f034915d361b5c307"
 ENTRYPOINTS = (
     "stocklookup", "tools.run_owner_daily", "canonical_daily_operation",
-    "canonical_post_close_pipeline", "daily_session_level2_package",
+    "canonical_post_close_pipeline", "stocklookup_core.decision.daily_session_level2_package",
     "canonical_daily_financial_v2_materialization", "stocklookup_core.decision.current_research_decision_input",
-    "stocklookup_core.valuation.current_research_valuation_context", "current_corporate_event_context",
+    "stocklookup_core.valuation.current_research_valuation_context", "stocklookup_core.research.current_corporate_event_context",
     "stocklookup_core.valuation.official_liquidity_market_wide", "stocklookup_core.evidence.prospective_pit_evidence_analysis",
     "stocklookup_core.evidence.dnse_prospective_pit_shadow", 'stocklookup_core.portfolio.execution_capacity_research', 'stocklookup_core.portfolio.portfolio_aware_decision',
     "tools.run_market_wide_current_technical_coverage_scaleout",
@@ -85,7 +85,7 @@ def build_audit(root: Path = ROOT) -> dict:
     for filename in RETIRED_MODULES:
         if (root / filename).exists():
             findings.append(f"RETIRED_WORKER_OR_PIPELINE_PRESENT:{filename}")
-    from_source = root / "multi_source_exact_session_resolver.py"
+    from_source = root / "stocklookup_core/evidence/multi_source_exact_session_resolver.py"
     resolver_tree = ast.parse(from_source.read_text(encoding="utf-8"))
     active_sources = None
     for node in resolver_tree.body:

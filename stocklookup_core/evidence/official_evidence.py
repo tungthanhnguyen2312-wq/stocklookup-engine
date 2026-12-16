@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from semantic_evidence_bridge import load_verified_financial_identities
+from stocklookup_core.financial.semantic_evidence_bridge import load_verified_financial_identities
 
 
 def _canonical_record(identity: dict[str, Any]) -> dict[str, Any]:

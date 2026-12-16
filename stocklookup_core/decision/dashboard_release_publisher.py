@@ -620,7 +620,3 @@ def publish_dashboard_release(
         result["local_only_staging_root"] = str(local_only_staging)
         shutil.rmtree(local_only_staging, ignore_errors=True)
     return result
-
-
-# Preserve historical pickle and reflection identities.
-DashboardReleaseError.__module__ = "dashboard_release_publisher"

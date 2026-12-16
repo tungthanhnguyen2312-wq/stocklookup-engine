@@ -80,7 +80,7 @@ class FlowKnownAtTests(unittest.TestCase):
                 seen["cutoff"] = cutoff
                 return None
 
-            with mock.patch("prospective_pit_capture_retention.calendar_evidence_at_cutoff", fake):
+            with mock.patch("stocklookup_core.evidence.prospective_pit_capture_retention.calendar_evidence_at_cutoff", fake):
                 series = build_series(root, "HPG", reference_session_date="2026-10-20",
                                        qualified_session_registry_path=registry)
             self.assertEqual("current", series["freshness"]["status"])

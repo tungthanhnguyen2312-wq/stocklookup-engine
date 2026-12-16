@@ -145,7 +145,7 @@ def verify_item(item):
 class SealedEvidenceBindings:
     """Only the full verified snapshot establishes knowledge stage; labels never do."""
     def __init__(self, snapshot):
-        import prospective_decision_retention as retention
+        import stocklookup_core.evidence.prospective_decision_retention as retention
         if not retention.validate_snapshot(snapshot): raise ValueError("THESIS_SEALED_SNAPSHOT_INVALID")
         self.identity = snapshot["snapshot_identity"]
         self.sources = set()

@@ -43,7 +43,7 @@ import math
 import statistics
 from typing import Any, Mapping, Sequence
 
-import session_bar_integrity
+from stocklookup_core.evidence import session_bar_integrity
 
 REFERENCE_WINDOW_OBSERVATIONS = 20
 WINDOW_CONVENTION = "LATEST_20_QUALIFIED_RETAINED_OBSERVATIONS_THROUGH_FEATURE_SESSION"

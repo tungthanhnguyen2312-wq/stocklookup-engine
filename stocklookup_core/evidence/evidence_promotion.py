@@ -27,7 +27,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-import semantic_evidence_bridge as bridge
+import stocklookup_core.financial.semantic_evidence_bridge as bridge
 
 MANIFEST_RELATIVE = bridge.MANIFEST_RELATIVE
 CASH_DIVIDEND_RELATIVE = bridge.CASH_DIVIDEND_RELATIVE

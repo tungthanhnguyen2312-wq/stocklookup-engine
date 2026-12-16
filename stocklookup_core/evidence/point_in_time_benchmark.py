@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from stocklookup_core.evidence.point_in_time_adjusted_returns import build_point_in_time_adjusted_returns
-from semantic_evidence_bridge import DB_RELATIVE
+from stocklookup_core.financial.semantic_evidence_bridge import DB_RELATIVE
 
 BENCHMARK_CONTRACT_VERSION = "1.0.0"
 ALIGNMENT_CONTRACT_VERSION = "1.0.0"

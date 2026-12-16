@@ -46,7 +46,7 @@ from typing import Any, Mapping, Sequence
 
 import stocklookup_core.financial.financial_entity_applicability as financial_entity_applicability
 from stocklookup_core.financial import monetary_basis_contract
-import multi_source_market_evidence_contract
+from stocklookup_core.evidence import multi_source_market_evidence_contract
 from stocklookup_core.evidence import price_basis_feature_fitness
 import technical_structure_context as technical_structure_context
 

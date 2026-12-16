@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from semantic_evidence_bridge import (
+from stocklookup_core.financial.semantic_evidence_bridge import (
     load_verified_cash_dividends,
     load_verified_non_cash_events,
     load_verified_share_basis,

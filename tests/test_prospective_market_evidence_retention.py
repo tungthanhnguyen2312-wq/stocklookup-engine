@@ -5,7 +5,7 @@ from datetime import datetime
 import pytest
 
 import stocklookup_core.evidence.prospective_market_snapshot_contract as contract
-import prospective_market_evidence_retention as retention
+import stocklookup_core.evidence.prospective_market_evidence_retention as retention
 
 SESSION = "2026-10-01"
 
@@ -137,7 +137,7 @@ def test_selected_listing_sources_reuse_existing_bridge_and_never_backdate_stati
 
 def test_daily_automatically_retains_exact_selected_listing_receipts(tmp_path,monkeypatch):
     import canonical_post_close_pipeline as pipeline
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     import corporate_currency_rollforward as corporate
     from test_canonical_post_close_pipeline import _write_snapshot, _write_triage
     paths = level2.session_artifact_paths(tmp_path,SESSION)
@@ -177,7 +177,7 @@ def test_missing_terms_and_later_calendar_correction_never_qualify_factor(tmp_pa
 @pytest.mark.parametrize("failure", ["corporate", "fundamental_valuation"])
 def test_actual_acquisition_retains_before_optional_outage(tmp_path, monkeypatch, failure):
     import canonical_post_close_pipeline as pipeline
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     import corporate_currency_rollforward as corporate
     from test_canonical_post_close_pipeline import _write_snapshot
     from test_production_call_shape_smoke import _offline_smoke_guard

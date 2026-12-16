@@ -58,7 +58,7 @@ def seams(tmp_path, monkeypatch, *, retained=True, failure=None, prior=None, mat
                                        all_current_universe_event_records=[])), encoding="utf-8")
         return dict(output_path=path.name, artifact_identity="context:"+acquisition_session, materialization_reused=materialized)
     # Patch the historical name resolved by the root caller.
-    monkeypatch.setattr("current_official_event_context.replay", lambda value: None)
+    monkeypatch.setattr("stocklookup_core.evidence.current_official_event_context.replay", lambda value: None)
     return dict(acquire_fn=acquire, materialize_fn=materialize, verify_fn=verify), calls
 
 
@@ -146,7 +146,7 @@ def test_naive_knowledge_time_rejected(tmp_path):
 
 
 def test_historical_discovery_never_selects_later_context(tmp_path):
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     ops = tmp_path / "operations-review"
     for day in ("20261001", "20261002"):
         path = ops / ("current-official-event-context-integration-v1-"+day)

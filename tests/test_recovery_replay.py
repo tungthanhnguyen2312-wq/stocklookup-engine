@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 
 import canonical_daily_operation as cdo
-import daily_session_level2_package as level2
+import stocklookup_core.decision.daily_session_level2_package as level2
 from tools.replay.market_data_recovery import recovery_replay as rr
 from stocklookup_core.acquisition.vn_time import VN_TZ
 
@@ -1104,7 +1104,7 @@ def test_recovery_modules_never_import_a_vnstock_provider_package():
     imported = set(re.findall(r"^\s*(?:from|import)\s+([A-Za-z_][\w.]*)", source, flags=re.M))
     assert not imported & {"vnstock", "vnai", "vn_stock_pipeline", "vnstock_worker_client", "publish_dashboard",
                            "ai_handoff_publication", "stocklookup_core.research.ai_handoff_publication",
-                           "dashboard_release_publisher",
+                           "dashboard_release_publisher", "stocklookup_core.decision.dashboard_release_publisher",
                            "integrated_investment_decision_product", "daily_integrated_decision_brief",
                            "canonical_daily_operation", "next_session_decision_brief"}
 

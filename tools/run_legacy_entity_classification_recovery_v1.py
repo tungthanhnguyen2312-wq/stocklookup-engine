@@ -43,7 +43,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from entity_classification_contract import (  # noqa: E402
+from stocklookup_core.evidence.entity_classification_contract import (  # noqa: E402
     ClassificationStatus,
     ConfidenceSemantics,
     DEFAULT_LEGACY_RECOVERY_CLASSIFICATIONS_PATH,

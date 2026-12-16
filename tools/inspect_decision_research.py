@@ -296,7 +296,7 @@ def inspect(args):
         result = _financial_quality(args, paths)
     else:
         import stocklookup_core.decision.decision_outcome_calibration_review as calibration
-        import prospective_decision_outcome_feedback as feedback
+        import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
         from stocklookup_core.evidence.feedback_publication import open_feedback
         feedback_reader = open_feedback(paths["feedback"])
         feedback_closure = feedback_reader.verify("full")["closure"]

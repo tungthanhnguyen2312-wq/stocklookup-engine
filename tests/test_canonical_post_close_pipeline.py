@@ -10,7 +10,7 @@ import pytest
 import canonical_current_product_projections as ccpp
 import canonical_post_close_pipeline as cpc
 import daily_research_session_operations as dros
-import daily_session_level2_package as level2
+import stocklookup_core.decision.daily_session_level2_package as level2
 from daily_research_session_operations import load_registry
 from stocklookup_core.acquisition.vn_time import VN_TZ
 
@@ -530,7 +530,7 @@ def test_corporate_intelligence_axis_wired_into_integrated_decision_with_local_i
     start = source.index("def _integrated_investment_decision_product")
     end = source.index("\n    _attempt(", start)
     body = source[start:end]
-    assert "from current_corporate_intelligence_axis import build_artifact as build_corporate_intelligence_axis" in body
+    assert "from stocklookup_core.research.current_corporate_intelligence_axis import build_artifact as build_corporate_intelligence_axis" in body
     assert "corporate_intelligence_artifact = None" in body
     assert "except Exception:\n            corporate_intelligence_artifact = None" in body
     assert "corporate_intelligence_artifact=corporate_intelligence_artifact" in body
@@ -554,7 +554,7 @@ def test_corporate_intelligence_axis_failure_does_not_break_the_integrated_decis
     def boom(**kwargs):
         raise RuntimeError("SIMULATED_CORPORATE_INTELLIGENCE_FAILURE")
 
-    monkeypatch.setattr("current_corporate_intelligence_axis.build_artifact", boom)
+    monkeypatch.setattr("stocklookup_core.research.current_corporate_intelligence_axis.build_artifact", boom)
     roots = enrichment_roots("2026-08-25", tmp_path)
     results = cpc.build_enrichment_components(roots["retained_evidence_root"], "2026-08-25", **roots)
     idp = results["integrated_investment_decision_product"]
@@ -601,7 +601,7 @@ def test_component_local_failure_does_not_block_unrelated_components(tmp_path, m
     def boom(**kwargs):
         raise RuntimeError("SIMULATED_COMPONENT_FAILURE")
 
-    monkeypatch.setattr("current_corporate_event_context.build_artifact", boom)
+    monkeypatch.setattr("stocklookup_core.research.current_corporate_event_context.build_artifact", boom)
     roots = enrichment_roots("2026-08-25", tmp_path)
     results = cpc.build_enrichment_components(roots["retained_evidence_root"], "2026-08-25", **roots)
     assert "SIMULATED_COMPONENT_FAILURE" in (results["corporate_event_context"].get("reason") or "")
@@ -900,7 +900,7 @@ def test_same_day_run_at_or_after_cutoff_is_allowed():
 
 
 def test_cutoff_is_single_sourced_from_completed_market_session_gate():
-    import completed_market_session_gate as gate
+    import stocklookup_core.evidence.completed_market_session_gate as gate
     assert cpc.POST_CLOSE_COLLECTION_CUTOFF_LOCAL_TIME == gate.DEFAULT_POST_CLOSE_ATTEMPT_FLOOR
     assert cpc.POST_CLOSE_COLLECTION_CUTOFF_LOCAL_TIME == gate.time(15, 30)
 
@@ -1251,7 +1251,7 @@ def test_level2_p3f9b_acquisition_no_longer_shells_out_and_uses_the_resolver():
     test_ensure_exact_session_snapshot_runs_dnse_then_resolver_and_returns_the_path for the behavioral
     (not source-pattern) equivalent of what the old test checked.
     """
-    source = (ROOT / "daily_session_level2_package.py").read_text(encoding="utf-8")
+    source = (ROOT / "stocklookup_core/decision/daily_session_level2_package.py").read_text(encoding="utf-8")
     func = re.search(r"def ensure_exact_session_snapshot\(.*?\n\ndef ", source, re.S).group(0)
     assert "run_p3f9b_market_wide_exact_session_scaleout.py" not in func
     assert "run_cmd(" not in func
@@ -1260,7 +1260,7 @@ def test_level2_p3f9b_acquisition_no_longer_shells_out_and_uses_the_resolver():
 
 
 def test_level2_universe_resolution_uses_real_cli_flags():
-    source = (ROOT / "daily_session_level2_package.py").read_text(encoding="utf-8")
+    source = (ROOT / "stocklookup_core/decision/daily_session_level2_package.py").read_text(encoding="utf-8")
     block = re.search(r"run_current_universe_status_and_session_coverage_resolution\.py.*?\]\)", source, re.S).group(0)
     assert "--p3f9b-snapshot" in block
     assert "--breadth-foundation-artifact" in block

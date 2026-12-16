@@ -8,7 +8,7 @@ import pytest
 
 import canonical_post_close_pipeline as cpp
 import daily_execution_environment as env
-from daily_session_level2_package import session_artifact_paths
+from stocklookup_core.decision.daily_session_level2_package import session_artifact_paths
 from stocklookup_core.evidence.field_temporal_contract import stable_id
 
 
@@ -106,7 +106,7 @@ def test_missing_static_contract_is_explicitly_classified_as_governed_input_bloc
 def test_missing_static_dependency_blocks_acquire_before_snapshotter(tmp_path, monkeypatch):
     missing = [{"contract": "research_universe_qualification", "status": "UNAVAILABLE"}]
     monkeypatch.setattr(env, "missing_retained_inputs", lambda *_a, **_k: missing)
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     monkeypatch.setattr(level2, "ensure_exact_session_snapshot", lambda *_a, **_k: pytest.fail("provider boundary reached"))
     with pytest.raises(cpp.CanonicalPostCloseError, match="STATIC_DEPENDENCY_UNAVAILABLE:research_universe_qualification"):
         cpp.acquire_and_materialize(
@@ -158,7 +158,7 @@ def test_valid_snapshot_is_reused_and_liquidity_is_planned_separately(tmp_path):
 def test_no_new_provider_mode_refuses_before_snapshot_boundary(tmp_path, monkeypatch):
     _snapshot(tmp_path, records=3)
     monkeypatch.setattr(env, "missing_retained_inputs", lambda *_a, **_k: [])
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     monkeypatch.setattr(level2, "ensure_exact_session_snapshot", lambda *_a, **_k: pytest.fail("provider boundary reached"))
     with pytest.raises(cpp.CanonicalPostCloseError, match="NO_NEW_PROVIDER_ACQUISITION_COMPONENTS_REQUIRED:LIQUIDITY_RESEARCH,TECHNICAL_RECOVERY"):
         cpp.acquire_and_materialize(

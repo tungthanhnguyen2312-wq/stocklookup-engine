@@ -33,10 +33,10 @@ import statistics
 from collections import Counter, defaultdict
 from typing import Any, Mapping, Sequence
 
-import integrated_decision_prospective_feedback as feedback_bridge
+import stocklookup_core.decision.integrated_decision_prospective_feedback as feedback_bridge
 import stocklookup_core.decision.integrated_investment_decision_product as decision_product
-import prospective_decision_outcome_feedback as outcome_feedback
-import prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_decision_outcome_feedback as outcome_feedback
+import stocklookup_core.evidence.prospective_decision_retention as retention
 
 CONTRACT_VERSION = "empirical_setup_outcome_calibration/v2"
 METHOD_VERSION = "empirical_setup_outcome_calibration/v2"

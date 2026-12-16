@@ -11,7 +11,7 @@ import pytest
 
 import canonical_post_close_pipeline as pipeline
 import stocklookup_core.decision.integrated_investment_decision_product as iid
-import prospective_decision_outcome_feedback as feedback
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback
 from _integrated_decision_fixture import integrated_decision
 
 SESSION = "2026-10-02"
@@ -147,7 +147,7 @@ def _pipeline_fixture(tmp_path, monkeypatch, artifact):
         monkeypatch.setattr(fin, name, lambda **k: {})
     monkeypatch.setattr(fin, "build_session_artifact", lambda **k: {"financial_analysis_product": {"records": {}}})
     monkeypatch.setattr(importlib.import_module('stocklookup_core.financial.financial_v2_current_input_authority'), "resolve", lambda *a: {})
-    monkeypatch.setattr(importlib.import_module("entity_classification_contract"), "resolve_current_research_entity_applicability", lambda *a: {})
+    monkeypatch.setattr(importlib.import_module("stocklookup_core.evidence.entity_classification_contract"), "resolve_current_research_entity_applicability", lambda *a: {})
     monkeypatch.setattr(importlib.import_module("canonical_current_product_projections"), "materialize_current_fundamental_feature_store_context", lambda **k: {"status": "UNAVAILABLE"})
     monkeypatch.setattr(pipeline, "resolve_current_session_priority_queue", lambda *a, **k: (None, {"status": "UNAVAILABLE"}))
     monkeypatch.setattr(iid, "build_artifact", lambda **k: copy.deepcopy(artifact))

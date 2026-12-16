@@ -16,7 +16,7 @@ import json
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
-from entity_classification_contract import load_layered_entity_profiles
+from stocklookup_core.evidence.entity_classification_contract import load_layered_entity_profiles
 from stocklookup_core.financial.fundamental_research_readiness import build_fundamental_research_artifact
 from official_financial_filing_evidence import qualify_document_metadata
 from stocklookup_core.evidence.official_financial_source_discovery import discover_routes

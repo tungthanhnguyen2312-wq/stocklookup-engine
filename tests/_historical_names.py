@@ -90,13 +90,18 @@ def resolve(name: str, root: Path | str = ROOT) -> str:
     return target
 
 
-def scoped_builtins(root: Path | str = ROOT, *, base_import=None) -> dict:
+def scoped_builtins(root: Path | str = ROOT, *, base_import=None, isolated_names=()) -> dict:
     """A private builtins mapping whose ``__import__`` resolves retired root names."""
     mapping = historical_name_map(root)
+    # An isolated replay may provide the original implementations of a
+    # closed source set. Only those explicit names precede relocation.
+    isolated = frozenset(isolated_names)
+    if isolated and base_import is None:
+        raise ValueError("HISTORICAL_ISOLATED_IMPORT_REQUIRED")
     real_import = base_import or builtins.__import__
 
     def historical_import(name, globals=None, locals=None, fromlist=(), level=0):
-        if level == 0:
+        if level == 0 and name not in isolated:
             head, dot, _ = name.partition(".")
             target = mapping.get(head)
             if target is not None:
@@ -112,18 +117,18 @@ def scoped_builtins(root: Path | str = ROOT, *, base_import=None) -> dict:
     return scoped
 
 
-def prepare_module(module: types.ModuleType, root: Path | str = ROOT, *, base_import=None) -> types.ModuleType:
+def prepare_module(module: types.ModuleType, root: Path | str = ROOT, *, base_import=None, isolated_names=()) -> types.ModuleType:
     """Install scoped resolution on a module namespace before its historical code runs."""
-    module.__dict__["__builtins__"] = scoped_builtins(root, base_import=base_import)
+    module.__dict__["__builtins__"] = scoped_builtins(root, base_import=base_import, isolated_names=isolated_names)
     return module
 
 
 def execute_source(source: bytes | str, filename: str, module: types.ModuleType | None = None, *,
-                   name: str = "_historical_source", root: Path | str = ROOT, base_import=None) -> types.ModuleType:
+                   name: str = "_historical_source", root: Path | str = ROOT, base_import=None, isolated_names=()) -> types.ModuleType:
     """Execute exact historical ``source`` in ``module`` with scoped retired-name resolution."""
     if module is None:
         module = types.ModuleType(name)
-    prepare_module(module, root, base_import=base_import)
+    prepare_module(module, root, base_import=base_import, isolated_names=isolated_names)
     exec(compile(source, filename, "exec"), module.__dict__)
     return module
 

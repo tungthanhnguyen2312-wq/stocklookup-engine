@@ -19,17 +19,17 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import canonical_market_bars as bars
+import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.tactical.contextual_technical_features as features
-import daily_session_level2_package as level2
+import stocklookup_core.decision.daily_session_level2_package as level2
 import stocklookup_core.decision.integrated_investment_decision_product as product
 import market_wide_historical_research_context as history
-import prospective_decision_retention as retention
+import stocklookup_core.evidence.prospective_decision_retention as retention
 from stocklookup_core.evidence.field_temporal_contract import _sanitize_for_json
 from test_production_call_shape_smoke import _offline_smoke_guard
 
 
-from bounded_artifact_stream import ObjectStream, source_hash, header, stream_artifact
+from stocklookup_core.evidence.bounded_artifact_stream import ObjectStream, source_hash, header, stream_artifact
 
 
 def summarize(records, denominator):

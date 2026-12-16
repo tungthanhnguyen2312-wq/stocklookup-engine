@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-import prospective_decision_retention as retention
-import prospective_feedback_streaming as streaming
-from governed_session_chain import CalendarCoverage, GovernedSessionChain
+import stocklookup_core.evidence.prospective_decision_retention as retention
+import stocklookup_core.decision.prospective_feedback_streaming as streaming
+from stocklookup_core.evidence.governed_session_chain import CalendarCoverage, GovernedSessionChain
 from tests.test_prospective_feedback_streaming import (
     TICKERS, _FutureChain, _add_modern, _bind, _build, _corpus, _legacy_artifact, _write,
 )
@@ -32,7 +32,7 @@ def retained(tmp_path):
 
 
 def _future(monkeypatch, sessions, marker_index=3, extra=()):
-    import prospective_pit_capture_retention as store
+    import stocklookup_core.evidence.prospective_pit_capture_retention as store
     marker = sessions[marker_index]
     chain = _FutureChain([s for s in sessions if s >= marker] + list(extra))
     monkeypatch.setattr(store, "load_marker", lambda r: {"session": marker})
@@ -53,7 +53,7 @@ def test_same_session_retry_reuses_the_completed_output_without_touching_bytes_o
 
 def test_retry_with_a_new_calendar_revision_log_entry_is_terminal_reuse(tmp_path, monkeypatch):
     """Every Daily attempt writes calendar-revisions/<sha>.json; the chain never reads it."""
-    import prospective_pit_capture_retention as store
+    import stocklookup_core.evidence.prospective_pit_capture_retention as store
     root, state = tmp_path / "evidence", tmp_path / "state"
     sessions = _corpus(root)
     _future(monkeypatch, sessions)

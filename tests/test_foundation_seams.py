@@ -118,7 +118,7 @@ from stocklookup_core.evidence import session_registry, temporal_freshness
 assert not any(name.startswith(('stocklookup_core.decision.', 'stocklookup_core.financial.',
                                 'stocklookup_core.valuation.')) for name in sys.modules)
 assert 'daily_research_session_operations' not in sys.modules
-assert 'prospective_decision_retention' not in sys.modules
+assert 'stocklookup_core.evidence.prospective_decision_retention' not in sys.modules
 '''
     subprocess.run([sys.executable, "-c", script], cwd=ROOT, check=True, capture_output=True, text=True)
     for filename in ("session_registry.py", "temporal_freshness.py"):
@@ -178,6 +178,15 @@ def test_frozen_source_and_relocation_contracts_remain_exact():
     assert pairs.keys() & manifest["relocations"].keys() == sealed
     assert all(pairs[p] == manifest["relocations"][p] for p in sealed)
     groups.append({p: target for p, target in pairs.items() if p not in sealed})
+    b3 = layout["root_consolidation_macro_b3"]
+    change_b3 = receipt["macro_b3_feedback_corrective"]
+    pairs = {Path(path).name: path for path in change_b3["added_source_paths"]}
+    assert pairs == b3["relocations"]
+    assert pairs.keys() == set(change_b3["removed_source_sha256_lf"]) - set(b3["retired_historical_interfaces"])
+    sealed = pairs.keys() & manifest["source_sha256_lf"].keys()
+    assert len(sealed) == 10
+    assert all(pairs[p] == manifest["relocations"][p] for p in sealed)
+    groups.append({p: target for p, target in pairs.items() if p not in sealed})
     assert sum(map(len, groups)) == len(set().union(*groups))  # pairwise disjoint accepted maps
     assert layout["relocations"] == {k: v for group in groups for k, v in group.items()}
 
@@ -201,27 +210,36 @@ B2_MANIFEST = "tests/fixtures/e2e3_frozen_sources.json"
 B2_WAVE = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b2"]
 
 
-def test_b2_originals_match_the_successor_and_scoped_imports_share_one_owner():
+B3_WAVE = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b3"]
+
+
+@pytest.mark.parametrize("wave, successor", [
+    (B2_WAVE, "macro_b2_foundation_corrective"),
+    (B3_WAVE, "macro_b3_feedback_corrective"),
+])
+def test_originals_match_the_successor_and_scoped_imports_share_one_owner(wave, successor):
     ledger = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())
-    step = ledger["macro_b2_foundation_corrective"]
-    assert step["base_commit"] == B2_WAVE["base_commit"]
-    assert step["removed_source_sha256_lf"] == B2_WAVE["source_sha256_lf"]
-    paths = {**B2_WAVE["relocations"], **B2_WAVE["retired_historical_interfaces"]}
-    assert paths.keys() == B2_WAVE["source_sha256_lf"].keys()
+    step = ledger[successor]
+    assert step["base_commit"] == wave["base_commit"]
+    assert step["removed_source_sha256_lf"] == wave["source_sha256_lf"]
+    paths = {**wave["relocations"], **wave["retired_historical_interfaces"]}
+    assert paths.keys() == wave["source_sha256_lf"].keys()
     for old, new in paths.items():
         assert not (ROOT / old).exists()
         original = (ROOT / step["source_archive"] / (old + ".txt")).read_bytes()
-        assert hashlib.sha256(original.replace(b"\r\n", b"\n")).hexdigest() == B2_WAVE["source_sha256_lf"][old]
+        assert hashlib.sha256(original.replace(b"\r\n", b"\n")).hexdigest() == wave["source_sha256_lf"][old]
         owner = importlib.import_module(new[:-3].replace("/", "."))
-        assert execute_source(f"import {old[:-3]} as bound", "<b2>").bound is owner
+        assert execute_source(f"import {old[:-3]} as bound", successor).bound is owner
         assert old[:-3] not in sys.modules
 
 
-@pytest.mark.parametrize("name", ["runtime_paths.py", "vn_time.py"])
+@pytest.mark.parametrize("name", ["runtime_paths.py", "vn_time.py", *sorted(
+    B3_WAVE["relocations"].keys() & json.loads((ROOT / B2_MANIFEST).read_bytes())["source_sha256_lf"].keys()
+)])
 def test_frozen_relocations_are_exact_and_cannot_change_a_pin(name):
     active = (ROOT / B2_MANIFEST).read_bytes().replace(b"\r\n", b"\n")
     current = json.loads(active)
-    assert current["relocations"][name] == B2_WAVE["relocations"][name]
+    assert current["relocations"][name] == (B2_WAVE["relocations"] | B3_WAVE["relocations"])[name]
     prior = json.loads(evf_registry_prior_manifest_bytes(ROOT, B2_MANIFEST, active))
     assert prior["source_sha256_lf"][name] == current["source_sha256_lf"][name]
     for old in (current["relocations"][name], current["source_sha256_lf"][name]):

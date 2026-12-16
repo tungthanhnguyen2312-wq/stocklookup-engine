@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-import completed_market_session_gate as gate
+import stocklookup_core.evidence.completed_market_session_gate as gate
 import stocklookup_core.decision.empirical_setup_outcome_calibration as calibration
-import governed_session_chain as chains
-import integrated_decision_prospective_feedback as feedback_bridge
+import stocklookup_core.evidence.governed_session_chain as chains
+import stocklookup_core.decision.integrated_decision_prospective_feedback as feedback_bridge
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import stocklookup_core.evidence.prospective_pit_capture as capture
 from stocklookup_core.decision import daily_integrated_decision_brief as brief_module

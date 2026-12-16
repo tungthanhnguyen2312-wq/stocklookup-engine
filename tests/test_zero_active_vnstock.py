@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-import multi_source_exact_session_resolver as resolver
+import stocklookup_core.evidence.multi_source_exact_session_resolver as resolver
 import provider_execution_guard as guard
 import provider_runtime_state as runtime
 from tools.audit_zero_active_vnstock import RETAINED_SUMMARY, build_audit

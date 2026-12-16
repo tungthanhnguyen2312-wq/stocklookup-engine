@@ -89,7 +89,7 @@ from stocklookup_core.evidence.official_evidence import load_cited_financial_rec
 from stocklookup_core.evidence.financial_identity import empty_identity_export
 from stocklookup_core.evidence.corporate_actions_export import build_corporate_actions_section
 from stocklookup_core.financial.financial_observations import canonical_records, read_observations, store_path
-from semantic_evidence_bridge import enrich_canonical_records, reconcile_metric_identities, load_verified_share_basis, latest_share_basis, load_verified_market_price, load_verified_ebitda_components, latest_ebitda_component, derive_ebitda, load_verified_citations, load_verified_financial_identities, latest_financial_identity
+from stocklookup_core.financial.semantic_evidence_bridge import enrich_canonical_records, reconcile_metric_identities, load_verified_share_basis, latest_share_basis, load_verified_market_price, load_verified_ebitda_components, latest_ebitda_component, derive_ebitda, load_verified_citations, load_verified_financial_identities, latest_financial_identity
 from stocklookup_core.financial.altman_z_score import evaluate_altman_z_score
 from financial_mapping import get_default_registry
 from stocklookup_core.evidence.fundamental_quality import evaluate_fundamental_quality, reconcile_legacy_fundamental_quality_with_qualified_evidence
@@ -163,10 +163,10 @@ from stocklookup_core.portfolio.correlation_concentration_guard import (
 from current_financial_momentum_context import (
     content_identity as current_financial_momentum_context_content_identity,
 )
-from current_corporate_event_context import (
+from stocklookup_core.research.current_corporate_event_context import (
     content_identity as current_corporate_event_context_content_identity,
 )
-from current_corporate_intelligence_axis import (
+from stocklookup_core.research.current_corporate_intelligence_axis import (
     content_identity as current_corporate_intelligence_axis_content_identity,
 )
 from stocklookup_core.decision.integrated_investment_decision_product import (

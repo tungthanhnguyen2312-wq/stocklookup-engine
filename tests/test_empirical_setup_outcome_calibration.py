@@ -11,9 +11,9 @@ from __future__ import annotations
 import datetime as dt
 
 import stocklookup_core.decision.empirical_setup_outcome_calibration as calib
-import integrated_decision_prospective_feedback as feedback_bridge
-import prospective_decision_outcome_feedback as outcome_feedback
-import prospective_decision_retention as retention
+import stocklookup_core.decision.integrated_decision_prospective_feedback as feedback_bridge
+import stocklookup_core.decision.prospective_decision_outcome_feedback as outcome_feedback
+import stocklookup_core.evidence.prospective_decision_retention as retention
 
 
 def make_chain(length: int) -> list[str]:

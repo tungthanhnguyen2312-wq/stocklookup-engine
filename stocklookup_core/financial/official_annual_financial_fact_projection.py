@@ -11,7 +11,7 @@ import hashlib
 import json
 from typing import Any, Mapping
 
-from semantic_evidence_bridge import load_verified_financial_identities
+from stocklookup_core.financial.semantic_evidence_bridge import load_verified_financial_identities
 
 
 VERSION = "1.0.0"

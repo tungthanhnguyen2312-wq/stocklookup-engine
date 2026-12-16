@@ -504,7 +504,7 @@ class TestMultiPeriodFinancialPanel(unittest.TestCase):
 
     def test_unpromoted_issuer_and_sector_remain_unpromoted(self):
         """Unpromoted issuers (XYZ_UNPROMOTED) and unpromoted sector extraction facts fail closed."""
-        from entity_classification_contract import resolve_layered_entity_classification
+        from stocklookup_core.evidence.entity_classification_contract import resolve_layered_entity_classification
         # Unpromoted entity classification fails closed as UNKNOWN
         res_unpromoted = resolve_layered_entity_classification("XYZ_UNPROMOTED")
         self.assertFalse(res_unpromoted.is_positive_authority)

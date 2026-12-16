@@ -5,7 +5,7 @@ import pytest
 from pathlib import Path
 
 import multi_session_signal_velocity as velocity
-import prospective_decision_retention as retention
+import stocklookup_core.evidence.prospective_decision_retention as retention
 from canonical_post_close_pipeline import run_multi_session_signal_velocity_shadow
 from tools.run_multi_session_signal_velocity import run
 

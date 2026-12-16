@@ -157,6 +157,16 @@
     "official_listing_page_parser.py": "stocklookup_core/evidence/official_listing_page_parser.py",
     "real_official_corporate_action_factor_evidence.py": "stocklookup_core/evidence/real_official_corporate_action_factor_evidence.py",
     "vn_time.py": "stocklookup_core/acquisition/vn_time.py",
-    "runtime_paths.py": "stocklookup_core/evidence/runtime_paths.py"
+    "runtime_paths.py": "stocklookup_core/evidence/runtime_paths.py",
+    "bounded_artifact_stream.py": "stocklookup_core/evidence/bounded_artifact_stream.py",
+    "session_bar_integrity.py": "stocklookup_core/evidence/session_bar_integrity.py",
+    "governed_session_chain.py": "stocklookup_core/evidence/governed_session_chain.py",
+    "prospective_pit_capture_retention.py": "stocklookup_core/evidence/prospective_pit_capture_retention.py",
+    "prospective_decision_retention.py": "stocklookup_core/evidence/prospective_decision_retention.py",
+    "daily_session_level2_package.py": "stocklookup_core/decision/daily_session_level2_package.py",
+    "prospective_feedback_streaming.py": "stocklookup_core/decision/prospective_feedback_streaming.py",
+    "prospective_decision_outcome_feedback.py": "stocklookup_core/decision/prospective_decision_outcome_feedback.py",
+    "integrated_decision_prospective_feedback.py": "stocklookup_core/decision/integrated_decision_prospective_feedback.py",
+    "prospective_decision_outcome_measurement.py": "stocklookup_core/decision/prospective_decision_outcome_measurement.py"
   }
 }

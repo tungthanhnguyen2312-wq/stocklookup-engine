@@ -5,7 +5,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from prospective_decision_outcome_measurement import (
+from stocklookup_core.decision.prospective_decision_outcome_measurement import (
     FIELD_NOT_RETAINED,
     HORIZONS,
     PENDING,

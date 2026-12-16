@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-import prospective_t0_seal_index as seals
+import stocklookup_core.decision.prospective_t0_seal_index as seals
 from tools import vault_snapshot as vault
 from tools import vault_t0_archive_location as t0loc
 from test_storage_portability import t0_fixture, volumes  # noqa: F401  (shared fixtures)

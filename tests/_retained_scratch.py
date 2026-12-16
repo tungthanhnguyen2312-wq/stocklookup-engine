@@ -13,7 +13,7 @@ import os
 import shutil
 from pathlib import Path
 
-import daily_session_level2_package as level2
+import stocklookup_core.decision.daily_session_level2_package as level2
 
 import _canonical_evidence_write_guard as write_guard
 from _test_tiers import retained_evidence_root

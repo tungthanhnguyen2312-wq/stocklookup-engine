@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import prospective_decision_outcome_feedback as feedback  # noqa: E402
-import prospective_decision_retention as retention  # noqa: E402
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback  # noqa: E402
+import stocklookup_core.evidence.prospective_decision_retention as retention  # noqa: E402
 
 
 MILESTONE = "PROSPECTIVE_DECISION_RETENTION_AND_OUTCOME_MATURATION_V1"

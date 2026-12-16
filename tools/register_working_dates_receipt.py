@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
-import prospective_market_evidence_retention as retention
+import stocklookup_core.evidence.prospective_market_evidence_retention as retention
 from stocklookup_core.acquisition.artifact_io import retain_immutable_bytes
 
 

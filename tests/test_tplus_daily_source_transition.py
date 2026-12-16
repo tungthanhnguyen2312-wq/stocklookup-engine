@@ -1,5 +1,5 @@
 """Exact daily successor preserves the merged resume boundary and every older source receipt."""
-from _capacity_receipt_chain import copy_pinned  # noqa: E402
+from _capacity_receipt_chain import pinned_bytes  # noqa: E402
 import hashlib
 import json
 import shutil
@@ -26,7 +26,7 @@ def test_exact_merged_boundary_and_live_source_are_separately_bound():
     assert row["prior_sha256_lf"] == hashlib.sha256(prior).hexdigest()
     assert row["prior_sha256_lf"] == json.loads((ROOT / TPLUS_RESUME_MANIFEST).read_bytes())["sources"][TPLUS_RESUME_SOURCE]["active_sha256_lf"]
     # The 2026-11-03 real-corpus successor is peeled first; its archived prior is this layer's active source.
-    live = (ROOT / TPLUS_RESUME_SOURCE).read_bytes().replace(b"\r\n", b"\n")
+    live = pinned_bytes(ROOT / TPLUS_RESUME_SOURCE).replace(b"\r\n", b"\n")
     current = _tplus_incremental_cost_prior_bytes(ROOT, TPLUS_RESUME_SOURCE, _tplus_m1b_prior_bytes(ROOT, TPLUS_RESUME_SOURCE, live))
     live = _tplus_real_corpus_prior_bytes(ROOT, TPLUS_RESUME_SOURCE, current)
     assert _tplus_daily_prior_bytes(ROOT, TPLUS_RESUME_SOURCE, live) == prior
@@ -39,7 +39,7 @@ def test_daily_successor_rejects_tamper(tmp_path, tamper):
     for relative in (TPLUS_RESUME_SOURCE, TPLUS_DAILY_ARCHIVE, TPLUS_DAILY_MANIFEST):
         target = tmp_path / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        copy_pinned(ROOT / relative, target)
+        target.write_bytes(pinned_bytes(ROOT / relative))
     if tamper == "live":
         (tmp_path / TPLUS_RESUME_SOURCE).write_bytes(b"changed")
     elif tamper == "archive":

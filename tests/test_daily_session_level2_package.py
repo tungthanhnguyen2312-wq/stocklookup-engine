@@ -7,9 +7,9 @@ from unittest.mock import patch
 
 import pytest
 
-import daily_session_level2_package as level2
+import stocklookup_core.decision.daily_session_level2_package as level2
 from daily_research_session_operations import load_registry
-from daily_session_level2_package import (
+from stocklookup_core.decision.daily_session_level2_package import (
     BLOCKED_BY_STALE_TRIAGE_DEPENDENCY,
     EXACT_SESSION_CLEAN,
     UNAVAILABLE_REQUIRED_INPUT,
@@ -97,7 +97,7 @@ def _patch_resolved_acquisition(session: str, *, resolved_session: str | None = 
     """
     from stocklookup_core.acquisition import dnse_access
     from stocklookup_core.acquisition import dnse_secrets_env
-    import multi_source_exact_session_resolver as resolver
+    import stocklookup_core.evidence.multi_source_exact_session_resolver as resolver
     # Patch the historical name resolved by the root caller.
 
     calls: list[dict] = []
@@ -141,14 +141,14 @@ def _patch_resolved_acquisition(session: str, *, resolved_session: str | None = 
 
     @contextmanager
     def _candidates_and_available_runtime():
-        with patch("mva_exact_session_snapshot.canonical_candidates", fake_canonical_candidates):
+        with patch("stocklookup_core.evidence.mva_exact_session_snapshot.canonical_candidates", fake_canonical_candidates):
             yield
 
     patches = [
         _candidates_and_available_runtime(),
         patch.object(dnse_secrets_env, "ensure_credentials_loaded", fake_ensure_credentials_loaded),
         patch.object(dnse_access, "credentials_for_request", fake_credentials_for_request),
-        patch("mva_exact_session_snapshot.materialize_snapshot", fake_materialize_snapshot),
+        patch("stocklookup_core.evidence.mva_exact_session_snapshot.materialize_snapshot", fake_materialize_snapshot),
         patch.object(resolver, "resolve_exact_session_with_autorecovery", fake_resolve),
     ]
     return patches, calls
@@ -201,7 +201,7 @@ def test_ensure_exact_session_snapshot_stamps_recovery_eligibility_and_stays_sel
 
 def test_ensure_exact_session_snapshot_retains_runtime_budget_abort_not_partial_projection(tmp_path):
     """A forecast abort is immutable diagnostic evidence, never a plausibly reusable snapshot."""
-    import multi_source_exact_session_resolver as resolver
+    import stocklookup_core.evidence.multi_source_exact_session_resolver as resolver
 
     session = "2026-08-26"
     paths = level2.session_artifact_paths(tmp_path, session)

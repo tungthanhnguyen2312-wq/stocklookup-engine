@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import unittest
 
-from entity_classification_contract import (
+from stocklookup_core.evidence.entity_classification_contract import (
     EntityClass,
     load_promoted_entity_classifications,
     load_seed_profiles,

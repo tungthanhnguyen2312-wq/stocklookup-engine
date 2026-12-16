@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-import semantic_evidence_bridge as bridge
+import stocklookup_core.financial.semantic_evidence_bridge as bridge
 from stocklookup_core.valuation.relative_valuation import evaluate_relative_valuation
 
 

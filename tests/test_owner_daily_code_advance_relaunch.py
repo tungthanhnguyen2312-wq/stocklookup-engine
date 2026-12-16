@@ -272,14 +272,14 @@ def test_supervisor_failure_paths_are_bounded_and_write_result(monkeypatch, tmp_
 def test_cold_admission_imports_exclude_publication_analytics(tmp_path):
     script = (f"import sys;sys.path.insert(0,{str(ROOT)!r});from tools import run_owner_daily;run_owner_daily._resolve_intended_session();"
               "assert not ({'pandas','numpy','export_ai_bundle','canonical_trusted_subset_release',"
-              "'canonical_dashboard_runtime_release'} & set(sys.modules))")
+              "'stocklookup_core.decision.canonical_dashboard_runtime_release'} & set(sys.modules))")
     done = subprocess.run([sys.executable, "-B", "-c", script], capture_output=True, text=True, timeout=60)
     assert done.returncode == 0, done.stderr
 
 
 def test_lightweight_intended_session_uses_the_identical_calendar_leaf():
     from datetime import datetime, timedelta, timezone
-    from daily_session_level2_package import resolve_level2_session
+    from stocklookup_core.decision.daily_session_level2_package import resolve_level2_session
     for day in range(14):
         for hour, minute in ((0, 0), (14, 59), (15, 0), (23, 59)):
             naive = datetime(2026, 10, 19, hour, minute) + timedelta(days=day)

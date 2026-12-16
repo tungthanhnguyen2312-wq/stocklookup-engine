@@ -196,7 +196,7 @@ def derive_cash_dividend_adjustment_factors(runtime_root: Path, ticker: str = "V
         }
     """
     from stocklookup_core.evidence.provider_price_basis_registry import ineligibility_reason, raw_as_traded_eligible
-    from semantic_evidence_bridge import load_verified_market_price
+    from stocklookup_core.financial.semantic_evidence_bridge import load_verified_market_price
 
     ledger_res = build_corporate_action_ledger(runtime_root, ticker=ticker)
     price_res = load_verified_market_price(runtime_root)

@@ -87,7 +87,7 @@ from stocklookup_core.financial.financial_fact_coverage_recovery import CORPORAT
 from provider_financial_semantic_basis import (
     classify_provider_exact_research_usable,
 )
-from semantic_evidence_bridge import financial_identity_is_stock_metric
+from stocklookup_core.financial.semantic_evidence_bridge import financial_identity_is_stock_metric
 
 SCHEMA_VERSION = "1.0.0"
 CONTRACT_VERSION = "financial_operational_proxy/v1"

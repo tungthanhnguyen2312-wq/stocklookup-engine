@@ -62,7 +62,7 @@ def _entity_families(runtime_root: Path, tickers: list[str]) -> dict[str, str]:
     descriptive `sector_model_applicability` context only. A resolution failure for any
     ticker never blocks classification -- it degrades to 'unknown' for that ticker."""
     try:
-        import entity_classification_contract as entity
+        import stocklookup_core.evidence.entity_classification_contract as entity
     except Exception:
         return {}
     families: dict[str, str] = {}

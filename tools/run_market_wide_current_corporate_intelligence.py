@@ -26,7 +26,7 @@ def main() -> None:
     fund_path = args.fundamental or (operations / "market-wide-current-fundamental-research-v1-20260823/market_wide_current_fundamental_research_artifact.json")
     descriptive = json.loads(desc_path.read_text(encoding="utf-8"))
     fundamental = json.loads(fund_path.read_text(encoding="utf-8"))
-    from daily_session_level2_package import registered_official_event_context
+    from stocklookup_core.decision.daily_session_level2_package import registered_official_event_context
     event = (json.loads(args.official_event_context.read_text(encoding="utf-8"))
              if args.official_event_context else registered_official_event_context(args.evidence_root, args.session))
     if args.official_event_context and not args.expected_event_identity:

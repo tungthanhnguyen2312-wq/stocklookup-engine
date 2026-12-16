@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-import canonical_market_bars as bars
+import stocklookup_core.evidence.canonical_market_bars as bars
 import flow_price_divergence_shadow as flow
 import stocklookup_core.tactical.market_structure_breakout_product_projection as projection
 import stocklookup_core.research.market_wide_current_descriptive_research as descriptive
@@ -270,7 +270,7 @@ def test_current_equal_swing_golden_has_consistent_bearish_range_break():
 @pytest.mark.parametrize("epoch_break", [False, True])
 def test_retained_adapters_share_gate_and_preserve_source_bytes(tmp_path, monkeypatch, adapter_version, epoch_break):
     from test_volume_and_flow_retained import fixture, ASOF
-    from bounded_artifact_stream import source_hash
+    from stocklookup_core.evidence.bounded_artifact_stream import source_hash
     import volume_and_flow_retained as v1
     import volume_and_flow_retained_v2 as v2
     import stocklookup_core.tactical.volume_and_flow_context as context

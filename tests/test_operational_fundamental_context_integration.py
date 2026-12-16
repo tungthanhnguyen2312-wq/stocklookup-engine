@@ -3,7 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 
 import stocklookup_core.decision.integrated_investment_decision_product as integrated
-import operational_fundamental_context_integration as bridge
+import stocklookup_core.financial.operational_fundamental_context_integration as bridge
 
 
 def feature(feature_id: str, *, state: str | None = None, periods: tuple[str, ...] = ("2026-Q1",),

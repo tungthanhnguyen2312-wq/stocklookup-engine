@@ -17,7 +17,7 @@ import json
 from collections import Counter
 from typing import Any, Mapping, Sequence
 
-import session_bar_integrity
+from stocklookup_core.evidence import session_bar_integrity
 from stocklookup_core.evidence.field_identity import stable_id as _p3f9b_stable_id
 from market_wide_current_technical_coverage_scaleout import (
     content_identity as recovery_content_identity,
@@ -700,7 +700,7 @@ def build_artifact(
         recovery_identity = technical_history_recovery_artifact.get("artifact_identity")
 
     if strategy_artifact is not None:
-        from polymorphic_current_strategy_classification import content_identity as strategy_content_identity
+        from stocklookup_core.evidence.polymorphic_current_strategy_classification import content_identity as strategy_content_identity
         recomputed = strategy_content_identity(strategy_artifact)
         if strategy_artifact.get("artifact_sha256") != recomputed["artifact_sha256"]:
             raise MarketWideHistoricalResearchContextError("STRATEGY_ARTIFACT_IDENTITY_MISMATCH")

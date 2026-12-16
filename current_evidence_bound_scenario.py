@@ -223,7 +223,7 @@ def validate_integrated_source(*, session: str, integrated_decision: Mapping[str
 
 def _qualified_condition(record: Mapping[str, Any], role: str, session: str) -> bool:
     import math
-    from bounded_artifact_stream import record_mapping_digest
+    from stocklookup_core.evidence.bounded_artifact_stream import record_mapping_digest
     raw = record.get(role) or {}
     condition = raw.get("condition") or {}
     level = raw.get(role + "_level")

@@ -59,8 +59,13 @@ def _e4_before_phase0b(root):
     from tools import verify_retention_reader_transition as transition
     identity = source_identity(root, version="v2")
     digest = hashlib.sha256(b"e4_infrastructure_source/v2\0")
+    # Bind the pre-relocation inventory before peeling its historical successors.
+    from tools.qualify_e4_infrastructure import V1_SOURCES
+    from _capacity_receipt_chain import pinned_bytes
+    paths = dict(V1_SOURCES)
     for label, row in identity["sources"].items():
-        content = (root / row["path"]).read_bytes().replace(b"\r\n", b"\n")
+        row["path"] = paths.get(label, row["path"])
+        content = pinned_bytes(root / row["path"]).replace(b"\r\n", b"\n")
         content = transition._phase0b_sparse_iid_prior_bytes(root, row["path"], content)
         digest.update(label.encode() + b"\0" + hashlib.sha256(content).digest())
     return digest.hexdigest()
@@ -869,8 +874,13 @@ def _e4_identity_before_d3(root, peel_d3=True):
 
     identity = source_identity(root, version="v2")
     digest = hashlib.sha256(b"e4_infrastructure_source/v2\0")
+    # Bind the pre-relocation inventory before peeling its historical successors.
+    from tools.qualify_e4_infrastructure import V1_SOURCES
+    from _capacity_receipt_chain import pinned_bytes
+    paths = dict(V1_SOURCES)
     for label, row in identity["sources"].items():
-        content = (root / row["path"]).read_bytes().replace(b"\r\n", b"\n")
+        row["path"] = paths.get(label, row["path"])
+        content = pinned_bytes(root / row["path"]).replace(b"\r\n", b"\n")
         content = transition._vowner_d3_wiring_prior_bytes(root, row["path"], content)
         content = transition._vietstock_collection_stop_prior_bytes(root, row["path"], content)
         content = transition._pe_unblock_provider_ttm_prior_bytes(root, row["path"], content)
@@ -3568,6 +3578,11 @@ def test_evf_manifest_successor_peels_only_exact_pin_change(tmp_path):
     for name in ("vn_time.py", "runtime_paths.py"):
         assert name not in expected["relocations"]
         expected["relocations"][name] = b2["relocations"][name]
+    b3 = json.loads((root / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b3"]
+    for name, target in b3["relocations"].items():
+        if name in pins["source_sha256_lf"]:
+            assert name not in expected["relocations"]
+            expected["relocations"][name] = target
     assert json.loads(active) == expected
     pins["source_sha256_lf"][spec["changed_source_path"]] = spec["prior_source_sha256_lf"]
     assert pins == json.loads(prior)

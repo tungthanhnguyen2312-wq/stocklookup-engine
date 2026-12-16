@@ -33,7 +33,7 @@ from typing import Any, Mapping, Sequence
 import stocklookup_core.decision.current_research_decision_input as decision_input
 import stocklookup_core.financial.financial_analysis_product_projection as fa_product_projection
 import stocklookup_core.financial.fundamental_signal_consumption_contract as fundamental_signals
-import operational_fundamental_context_integration as operational_fundamental
+import stocklookup_core.financial.operational_fundamental_context_integration as operational_fundamental
 
 CONTRACT_VERSION = "integrated_investment_decision_product/v1"
 MILESTONE = "INTEGRATED_INVESTMENT_DECISION_PRODUCT_V1"
@@ -556,7 +556,7 @@ def evaluate_corporate_intelligence_context(
     from an earlier session than today's decision (mission Section 10: freshness must be
     explicit, never silently re-labelled current).
     """
-    from current_corporate_intelligence_axis import build_forward_driver_context
+    from stocklookup_core.research.current_corporate_intelligence_axis import build_forward_driver_context
     record = corporate_intelligence_record or {}
     forward = build_forward_driver_context(record, as_of_session=as_of_session, ticker=ticker)
     if not record:
@@ -1989,7 +1989,7 @@ def build_ticker_integrated_decision(
     # 8. Trigger & Invalidation. V3 levels and their conditions share the same
     # source. Preserve the separate watchlist strategy verbatim without attaching
     # its potentially different level/direction to a V3 structural measurement.
-    from prospective_decision_retention import serialize_boundary_condition, serialize_structural_condition
+    from stocklookup_core.evidence.prospective_decision_retention import serialize_boundary_condition, serialize_structural_condition
     boundaries = tactical_boundaries_record or {}
     structural_identity = structural_condition_source_identity
     trigger = {
@@ -2191,7 +2191,7 @@ def market_bar_context_records(artifact, *, session, requested_at):
     """Verify once per product; this optional context never enters decision policy."""
     import market_wide_historical_research_context as history
     import stocklookup_core.evidence.prospective_market_snapshot_contract as market
-    from canonical_market_bars import CONTRACT_VERSION as bar_contract
+    from stocklookup_core.evidence.canonical_market_bars import CONTRACT_VERSION as bar_contract
     if artifact is None:
         return {}
     try:
@@ -2360,7 +2360,7 @@ def build_artifact(
         liquidity_records = liquidity_research_artifact.get("records") or {}
     applicability_records: Mapping[str, Any] = {}
     if entity_applicability_artifact is not None:
-        import entity_classification_contract as entity_contract
+        import stocklookup_core.evidence.entity_classification_contract as entity_contract
         if (entity_applicability_artifact.get("contract_version") != entity_contract.CURRENT_RESEARCH_ENTITY_APPLICABILITY_CONTRACT
                 or entity_contract.entity_applicability_content_identity(entity_applicability_artifact)
                 != entity_applicability_artifact.get("artifact_identity")
@@ -2595,7 +2595,7 @@ def build_artifact(
         "opportunity_priority_available_count": priority_available,
         "position_context_distribution": dict(sorted(position_counts.items())),
     }
-    from current_corporate_intelligence_axis import forward_driver_coverage
+    from stocklookup_core.research.current_corporate_intelligence_axis import forward_driver_coverage
     coverage["forward_driver_context"] = forward_driver_coverage([
         rec["corporate_intelligence_context"]["forward_driver_context"] for rec in records.values()
     ])

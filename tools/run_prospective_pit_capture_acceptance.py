@@ -19,10 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-import prospective_market_evidence_retention as old_retention
+import stocklookup_core.evidence.prospective_market_evidence_retention as old_retention
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import stocklookup_core.evidence.prospective_pit_capture as capture
-import prospective_pit_capture_retention as store
+import stocklookup_core.evidence.prospective_pit_capture_retention as store
 from tools.run_market_only_pit_acceptance import run as legacy_acceptance
 from test_production_call_shape_smoke import _offline_smoke_guard
 
@@ -38,7 +38,7 @@ def file_hash(path):
 def load_benchmark(scratch, *, ticker_count=256, session_count=260):
     """Synthetic load fixture only; never written to a real evidence root."""
     from test_prospective_pit_capture import snapshot, receipt_for, presence, calendar
-    from governed_session_chain import registered_outcome_horizons
+    from stocklookup_core.evidence.governed_session_chain import registered_outcome_horizons
     root = Path(scratch)
     root.mkdir(parents=True, exist_ok=True)
     if store.load_marker(root):

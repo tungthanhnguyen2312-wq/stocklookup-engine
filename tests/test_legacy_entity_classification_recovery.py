@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pytest
 
-from entity_classification_contract import (
+from stocklookup_core.evidence.entity_classification_contract import (
     ClassificationStatus,
     ConfidenceSemantics,
     DEFAULT_LEGACY_RECOVERY_CLASSIFICATIONS_PATH,

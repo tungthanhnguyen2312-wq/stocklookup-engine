@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
-import canonical_market_bars as bars
+import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import stocklookup_core.evidence.market_only_pit_eligibility as pit
 import stocklookup_core.decision.integrated_investment_decision_product as product

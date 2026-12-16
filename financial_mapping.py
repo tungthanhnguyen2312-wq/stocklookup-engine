@@ -190,7 +190,7 @@ class FinancialMappingRegistry:
     def _load_profiles(self) -> dict[str, str]:
         if not self.profiles_path or not self.profiles_path.exists():
             return {}
-        from entity_classification_contract import load_layered_entity_profiles
+        from stocklookup_core.evidence.entity_classification_contract import load_layered_entity_profiles
         profiles = load_layered_entity_profiles(seed_path=self.profiles_path)
         for ticker, entity_type in profiles.items():
             if not ticker or entity_type not in ENTITY_TYPES - {"*", "unknown"}:

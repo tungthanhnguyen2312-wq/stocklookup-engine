@@ -67,8 +67,8 @@ def test_late_listing_cannot_complete(monkeypatch):
 
 def test_genuine_retention_and_completion_without_t0(tmp_path):
     from tests.test_prospective_pit_capture import snapshot
-    import prospective_market_evidence_retention as retained
-    import prospective_pit_capture_retention as store
+    import stocklookup_core.evidence.prospective_market_evidence_retention as retained
+    import stocklookup_core.evidence.prospective_pit_capture_retention as store
     import stocklookup_core.evidence.prospective_market_snapshot_contract as market
     import stocklookup_core.evidence.prospective_pit_capture as core
     class Fixtures(NativeCapture):
@@ -195,7 +195,7 @@ def test_snapshot_bytes_and_immutable_atomic_publication(tmp_path,monkeypatch):
 
 
 def test_native_acquisition_uses_the_qualified_snapshot_boundary_only(tmp_path,monkeypatch):
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     import canonical_post_close_pipeline as pipeline
     calls=[]
     target=tmp_path/'snapshot.json'
@@ -227,7 +227,7 @@ def test_describe_does_not_execute_or_require_live_credentials(monkeypatch, caps
 
 def test_overnight_listing_requires_original_session_receipts(tmp_path,monkeypatch):
     import official_corporate_event_incremental_acquisition as acquisition
-    import prospective_market_evidence_retention as retained
+    import stocklookup_core.evidence.prospective_market_evidence_retention as retained
     import corporate_currency_rollforward as rollforward
     seen=[]
     class Overnight(NativeCapture):
@@ -243,7 +243,7 @@ def test_overnight_listing_requires_original_session_receipts(tmp_path,monkeypat
 def test_candidate_database_reads_leave_original_bytes_unchanged(tmp_path):
     import sqlite3
     from stocklookup_core.evidence.mva_exact_session_snapshot import canonical_candidates
-    from multi_source_exact_session_resolver import read_candidate_metadata
+    from stocklookup_core.evidence.multi_source_exact_session_resolver import read_candidate_metadata
     database=tmp_path/'vn_stock.db'
     with sqlite3.connect(database) as connection:
         connection.execute('CREATE TABLE metadata(ticker TEXT, exchange TEXT, market_cap REAL)')
@@ -282,7 +282,7 @@ assert protected.read_bytes()==b'original'
 @pytest.mark.parametrize('disk_ok',[True,False])
 def test_source_backup_is_bounded_and_hash_verified(tmp_path,monkeypatch,disk_ok):
     from tools.run_capture_only import backup_sources,sha
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     retained=tmp_path/'retained'; current=retained/'current-session'; current.mkdir(parents=True)
     original=current/'snapshot.json'; original.write_bytes(b'original-qualified-input')
     historical=retained/'older-session'; historical.mkdir(); (historical/'original').write_bytes(b'untouched')

@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-import completed_market_session_gate as gate
-import governed_session_chain as chains
+import stocklookup_core.evidence.completed_market_session_gate as gate
+import stocklookup_core.evidence.governed_session_chain as chains
 import stocklookup_core.evidence.market_only_pit_eligibility as eligibility
-import prospective_market_evidence_retention as old_retention
+import stocklookup_core.evidence.prospective_market_evidence_retention as old_retention
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import stocklookup_core.evidence.prospective_pit_capture as capture
-import prospective_pit_capture_retention as store
+import stocklookup_core.evidence.prospective_pit_capture_retention as store
 
 DAY = "2026-10-05"
 TIME = DAY + "T12:00:00Z"
@@ -351,7 +351,7 @@ def test_chain_missed_session_and_projection_never_completed_evidence():
 
 
 def test_shared_feedback_chain_missing_session_cannot_mature_returns():
-    import integrated_decision_prospective_feedback as forward
+    import stocklookup_core.decision.integrated_decision_prospective_feedback as forward
     days = [DAY, "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13"]
     actual = chain(days, [d for d in days if d != "2026-10-06"])
     observations = {d: {"close": 11, "price_basis": "native"} for d in days}
@@ -579,7 +579,7 @@ def test_version_index_equivalent_and_legacy_outcomes_unchanged_before_marker():
     args["market_versions"] = eligibility.MarketVersionIndex(args["market_versions"])
     assert eligibility.evaluate(**args) == before
     from test_prospective_decision_outcome_measurement import _case, _sessions
-    from prospective_decision_outcome_measurement import evaluate_case
+    from stocklookup_core.decision.prospective_decision_outcome_measurement import evaluate_case
     sessions = _sessions()
     old = evaluate_case(_case(), sessions)
     assert evaluate_case(_case(), sessions, governed_chain=chain([DAY, "2026-10-06"])) == old
@@ -587,7 +587,7 @@ def test_version_index_equivalent_and_legacy_outcomes_unchanged_before_marker():
 
 def test_future_outcome_measurement_and_learning_use_same_strict_prefix():
     from test_prospective_decision_outcome_measurement import _case, _t0
-    from prospective_decision_outcome_measurement import evaluate_case
+    from stocklookup_core.decision.prospective_decision_outcome_measurement import evaluate_case
     days = [DAY, "2026-10-06", "2026-10-07", "2026-10-08", "2026-10-09", "2026-10-12", "2026-10-13"]
     actual = chain(days, [d for d in days if d != "2026-10-06"])
     t0 = _t0(); t0["completed_session"] = DAY
@@ -595,7 +595,7 @@ def test_future_outcome_measurement_and_learning_use_same_strict_prefix():
                  "prices": {"AAA": {"close": 100., "price_basis_identity": "basis:adjusted-research"}}} for d in list(actual)[1:]]
     assert evaluate_case(_case(t0=t0), sessions, governed_chain=actual)["horizons"]["T5"]["status"] != "MATURE"
     assert actual.realized_prefix_after(DAY, 5) == []
-    from prospective_daily_rollforward import build_learning_ledger, _with_identity
+    from stocklookup_core.decision.prospective_daily_rollforward import build_learning_ledger, _with_identity
     attribution = _with_identity({"precondition": {"t_session": DAY, "future_session": "2026-10-07"}, "outcomes": []},
                                  "first_real_prospective_attribution:", "artifact_identity")
     snapshots = [{"research_session": DAY, "snapshot_identity": "synthetic:t0", "cohort": {"members": ["AAA"]}}]

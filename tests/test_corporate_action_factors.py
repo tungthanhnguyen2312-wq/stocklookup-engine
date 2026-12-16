@@ -7,7 +7,7 @@ from pathlib import Path
 
 from stocklookup_core.evidence import corporate_action_factors as factors
 from stocklookup_core.evidence import corporate_action_ledger as ledger
-import semantic_evidence_bridge as bridge
+import stocklookup_core.financial.semantic_evidence_bridge as bridge
 
 
 def _hash(value):

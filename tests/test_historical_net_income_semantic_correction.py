@@ -52,7 +52,7 @@ from stocklookup_core.financial.historical_net_income_semantic_correction import
     render_jsonl,
     unresolved_consumer_fail_closed,
 )
-from semantic_evidence_bridge import load_verified_financial_identities
+from stocklookup_core.financial.semantic_evidence_bridge import load_verified_financial_identities
 from stocklookup_core.financial.official_financial_ocr_table_evidence import STANDARD_FACT_RULES, row_label_supports_metric
 from stocklookup_core.financial.official_legacy_precedence import NOT_COMPARABLE
 from financial_evidence_currency_refresh import financial_v2_pin_decision
@@ -265,7 +265,7 @@ def test_zero_active_vnstock_in_correction_modules():
         "stocklookup_core.financial.historical_net_income_semantic_correction",
         "canonical_fact_store",
         "p3f13_official_financial_evidence_scaleout",
-        "semantic_evidence_bridge",
+        "stocklookup_core.financial.semantic_evidence_bridge",
     ):
         source = inspect.getsource(__import__("importlib").import_module(module))
         assert "import vnstock" not in source

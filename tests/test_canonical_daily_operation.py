@@ -12,7 +12,7 @@ import pytest
 from _test_tiers import retained_evidence_root
 
 import canonical_daily_operation as cdo
-import completed_market_session_gate as gate
+import stocklookup_core.evidence.completed_market_session_gate as gate
 from stocklookup_core.decision.canonical_dashboard_runtime_release import CanonicalRuntimeReleaseError
 from canonical_trusted_subset_release import CanonicalTrustedSubsetError
 from daily_producer_pipeline import DailyProducerError
@@ -53,7 +53,7 @@ def _acquired(tmp_path: Path, session: str = SESSION, *, reused: bool = False, c
     if companion:
         # Every real acquisition retains its companion multi-source evidence; ordinary post-close
         # reuse refuses a companion-less snapshot (PR8 corrective).
-        import daily_session_level2_package as level2
+        import stocklookup_core.decision.daily_session_level2_package as level2
         from _retained_source_fixtures import healthy_sentinel_evidence
 
         evidence_path = level2.session_artifact_paths(tmp_path, session)["multi_source_market_evidence"]
@@ -328,7 +328,7 @@ def test_production_call_shape_resolves_load_registry_without_nameerror(monkeypa
 
 
 def test_production_evaluated_valuation_avoids_whole_file_unicode(monkeypatch, tmp_path):
-    from daily_session_level2_package import session_artifact_paths
+    from stocklookup_core.decision.daily_session_level2_package import session_artifact_paths
     from stocklookup_core.valuation import current_valuation_opportunity_integration as valuation
     _patch_downstream(monkeypatch, tmp_path)
     runtime = tmp_path / "runtime"
@@ -366,7 +366,7 @@ def test_production_evaluated_valuation_avoids_whole_file_unicode(monkeypatch, t
 @pytest.mark.parametrize("producer_retains", [False, True])
 def test_evaluated_arguments_end_at_producer_without_changing_returned_graph_ownership(monkeypatch, tmp_path, producer_retains):
     import weakref
-    from daily_session_level2_package import session_artifact_paths
+    from stocklookup_core.decision.daily_session_level2_package import session_artifact_paths
     from stocklookup_core.valuation import current_valuation_opportunity_integration as valuation
     _patch_downstream(monkeypatch, tmp_path)
     runtime = tmp_path / "runtime"

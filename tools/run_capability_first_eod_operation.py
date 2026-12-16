@@ -31,7 +31,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from stocklookup_core.acquisition.artifact_io import atomic_write_json, validate_json_file
-from completed_market_session_gate import (
+from stocklookup_core.evidence.completed_market_session_gate import (
     AUTHORITY_BOUNDARIES,
     DEFAULT_SAFETY_FLOOR,
     OPERATING_TIMEZONE,

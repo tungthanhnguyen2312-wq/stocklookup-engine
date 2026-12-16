@@ -659,7 +659,7 @@ _REAL_OP_DIR = (
 
 
 def _load_real_technical_axes(root: Path, session: str):
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
 
     paths = level2.session_artifact_paths(root, session)
 
@@ -733,7 +733,7 @@ def test_real_20260915_hpg_ssi_pan_technical_field_availability():
     producers (verified: 855/855/855 eligible market-wide, matching each producer's own
     ``coverage`` block exactly), so this proves real RSI/MA/MACD/structure pass-through for
     HPG/SSI/PAN specifically -- not merely that the packet builds without error."""
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     from stocklookup_core.evidence import price_basis_feature_fitness
 
     root = REPO_ROOT

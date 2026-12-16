@@ -65,7 +65,7 @@ from stocklookup_core.financial.financial_entity_applicability import (
     evaluate_ticker,
     load_entity_profiles,
 )
-from semantic_evidence_bridge import financial_identity_is_stock_metric
+from stocklookup_core.financial.semantic_evidence_bridge import financial_identity_is_stock_metric
 from stocklookup_core.financial.raw_financial_observations import (
     STATE_STATUS_CORRUPT as RAW_STATE_STATUS_CORRUPT,
     STATE_STATUS_MISSING as RAW_STATE_STATUS_MISSING,

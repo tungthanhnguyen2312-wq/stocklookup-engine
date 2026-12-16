@@ -4,7 +4,7 @@ import argparse, hashlib, json
 from pathlib import Path
 from typing import Any, Iterable
 from stocklookup_core.financial.financial_observations import read_observations, store_path, canonical_records
-import semantic_evidence_bridge as bridge
+import stocklookup_core.financial.semantic_evidence_bridge as bridge
 
 EVIDENCE=Path("data")/"official-evidence"
 FILES={"qualification":"qualification_citations.jsonl","share_basis":"share_basis_citations.jsonl","market_price":"market_price_citations.jsonl","ebitda":"ebitda_component_citations.jsonl"}

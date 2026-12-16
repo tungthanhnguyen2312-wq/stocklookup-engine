@@ -25,7 +25,7 @@ class NativeCapture:
         return datetime.now(VN)
 
     def existing(self, session):
-        import prospective_pit_capture_retention as store
+        import stocklookup_core.evidence.prospective_pit_capture_retention as store
         path = self.retained / store.STORE / "sessions" / (session + ".json")
         if path.exists():
             return store.verify_complete_session(self.retained, store._read(path))
@@ -37,13 +37,13 @@ class NativeCapture:
 
     @staticmethod
     def attempt(session, calendar, instant):
-        from completed_market_session_gate import evaluate_attempt_eligibility
+        from stocklookup_core.evidence.completed_market_session_gate import evaluate_attempt_eligibility
         return evaluate_attempt_eligibility(requested_at=instant, requested_session=session,
             safety_floor=wall_time(15, 30), working_dates_evidence=calendar, allow_provider_probe=False,
             allow_historical_target_session_acquisition=True)
 
     def acquire(self, session):
-        import daily_session_level2_package as level2
+        import stocklookup_core.decision.daily_session_level2_package as level2
         from canonical_post_close_pipeline import resolve_acquisition_root, assert_post_close_eligible
         import json
         artifact_root, _ = resolve_acquisition_root(self.retained, session, now=self.clock())
@@ -56,18 +56,18 @@ class NativeCapture:
 
     @staticmethod
     def gate(session, calendar, snapshot, instant):
-        from completed_market_session_gate import evaluate_completed_market_session_gate
+        from stocklookup_core.evidence.completed_market_session_gate import evaluate_completed_market_session_gate
         return evaluate_completed_market_session_gate(requested_at=instant, requested_session=session,
             safety_floor=wall_time(15, 30), working_dates_evidence=calendar, exact_session_evidence=snapshot,
             allow_provider_probe=False)
 
     def retain_calendar(self, calendar):
-        from prospective_pit_capture_retention import retain_existing_calendar_probe
+        from stocklookup_core.evidence.prospective_pit_capture_retention import retain_existing_calendar_probe
         return retain_existing_calendar_probe(calendar, root=self.retained)
 
     def listing(self, session):
         from corporate_currency_rollforward import rollforward
-        from prospective_market_evidence_retention import retain_selected_listing_sources
+        from stocklookup_core.evidence.prospective_market_evidence_retention import retain_selected_listing_sources
         if self.clock().date().isoformat() != session:
             # The outer window extends overnight, but positive listing presence
             # must have genuine same-session knowledge. Never relabel today's rows.
@@ -81,16 +81,16 @@ class NativeCapture:
         return retain_selected_listing_sources(self.retained, acquisition_session=selected, root=self.retained)
 
     def market(self, snapshot, session):
-        from prospective_market_evidence_retention import retain_market
+        from stocklookup_core.evidence.prospective_market_evidence_retention import retain_market
         return retain_market(snapshot, session=session, root=self.retained)
 
     def bind(self, snapshot, session, evidence, instant):
-        from prospective_pit_capture_retention import retain_capture_bindings
+        from stocklookup_core.evidence.prospective_pit_capture_retention import retain_capture_bindings
         return retain_capture_bindings(snapshot, session=session, evidence=evidence,
             root=self.retained, created_at=instant.isoformat())
 
     def complete(self, session, gate, evidence, instant):
-        import prospective_pit_capture_retention as store
+        import stocklookup_core.evidence.prospective_pit_capture_retention as store
         result = store.complete_capture_session(self.retained, session=session, gate=gate,
             evidence=evidence, completion_known_at=instant.isoformat(), t0_snapshot_identity=None)
         if result.get("status") in {"RETAINED", "ALREADY_CAPTURED"}:
@@ -149,7 +149,7 @@ def binding():
 
 def backup_sources(paths, session, destination):
     """Copy bounded current source families only; immutable history is never rolled back."""
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     import official_corporate_event_incremental_acquisition as official
     root = paths['retained']
     targets = level2.session_artifact_paths(root, session)

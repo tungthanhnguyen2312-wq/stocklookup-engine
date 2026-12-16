@@ -196,7 +196,7 @@ class CanonicalPostCloseOwnerStatusTests(unittest.TestCase):
                     "resume_plan": {"provider_required_components": []},
                 }
             buf = io.StringIO()
-            with mock.patch("daily_session_level2_package.resolve_level2_session", return_value={"session": "2026-08-26"}), \
+            with mock.patch("stocklookup_core.decision.daily_session_level2_package.resolve_level2_session", return_value={"session": "2026-08-26"}), \
                  mock.patch("daily_execution_environment.preflight_canonical_daily", fake_preflight), \
                  mock.patch.object(cdo, "run_canonical_daily_operation", fake_run), \
                  contextlib.redirect_stdout(buf):

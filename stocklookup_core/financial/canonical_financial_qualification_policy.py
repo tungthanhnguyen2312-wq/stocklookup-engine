@@ -69,7 +69,7 @@ def build_evidence_index(verified_entries: Mapping[tuple, Mapping[str, Any]] | N
 
 def load_evidence_index(runtime_root: Path | str) -> dict[tuple, dict[str, Any]]:
     """Read the existing hash-verified financial-identity contract; no writes occur."""
-    from semantic_evidence_bridge import load_verified_financial_identities
+    from stocklookup_core.financial.semantic_evidence_bridge import load_verified_financial_identities
 
     loaded = load_verified_financial_identities(Path(runtime_root))
     entries = loaded.get("by_key") if isinstance(loaded, Mapping) else None

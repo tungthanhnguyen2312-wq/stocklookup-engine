@@ -5,7 +5,7 @@ from datetime import date, timedelta
 
 import pytest
 
-import canonical_market_bars as bars
+import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.tactical.contextual_technical_features as features
 import stocklookup_core.decision.integrated_investment_decision_product as product
 import market_wide_historical_research_context as history
@@ -395,7 +395,7 @@ def test_all_blocked_source_diagnostic_can_be_verified_without_inventing_a_bar()
 
 
 def test_new_t0_snapshot_retains_complete_context_without_mutating_product(tmp_path):
-    import prospective_decision_retention as retention
+    import stocklookup_core.evidence.prospective_decision_retention as retention
     value=product.build_artifact(session=ASOF,requested_at=CUTOFF,
         technical_structure_artifact={"records":{"VNM":{"eligible":False}}},historical_context_artifact=research_artifact())
     before=copy.deepcopy(value)

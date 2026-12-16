@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-import canonical_market_bars as bars
+import stocklookup_core.evidence.canonical_market_bars as bars
 import canonical_post_close_pipeline as pipeline
 import stocklookup_core.tactical.contextual_technical_features as technical
 import stocklookup_core.tactical.volume_and_flow_context as context
 import volume_and_flow_retained as adapter
-from bounded_artifact_stream import source_hash
+from stocklookup_core.evidence.bounded_artifact_stream import source_hash
 from test_canonical_market_bars import daily
 from test_volume_and_flow_context import ASOF,CUTOFF
 

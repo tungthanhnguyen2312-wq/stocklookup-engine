@@ -28,7 +28,7 @@ from collections import Counter
 from statistics import pstdev
 from typing import Any, Mapping, Sequence
 
-import session_bar_integrity
+from stocklookup_core.evidence import session_bar_integrity
 from stocklookup_core.evidence.field_temporal_contract import stable_id as _p3f9b_stable_id
 from stocklookup_core.tactical.price_structure_breakout_context import NEAR
 

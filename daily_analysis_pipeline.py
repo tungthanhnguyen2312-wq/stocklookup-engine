@@ -259,7 +259,7 @@ def main(argv=None, runner=subprocess.run) -> int:
         return 2
     if args.canonical_post_close:
         from daily_execution_environment import format_preflight, preflight_canonical_daily
-        from daily_session_level2_package import resolve_level2_session
+        from stocklookup_core.decision.daily_session_level2_package import resolve_level2_session
         intended_session = resolve_level2_session(args.session)["session"]
         preflight = preflight_canonical_daily(
             SCRIPT_DIR,
@@ -296,7 +296,7 @@ def main(argv=None, runner=subprocess.run) -> int:
             print_daily_operation_handoff,
             run_canonical_daily_operation,
         )
-        from completed_market_session_gate import load_json_mapping, parse_requested_at
+        from stocklookup_core.evidence.completed_market_session_gate import load_json_mapping, parse_requested_at
         from stocklookup_core.acquisition.vn_time import vn_now
         probe = bool(args.allow_provider_probe) and not args.offline
         if not args.offline and args.working_dates_path is None and not args.allow_provider_probe:

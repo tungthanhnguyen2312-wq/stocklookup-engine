@@ -265,7 +265,7 @@ def test_s20_original_scenario_build_and_daily_entrypoint_unchanged():
     old = scenario.build(**originals)
     assert old["contract_version"] == "current_evidence_bound_scenario/v1"
     assert old == scenario.build(**originals)
-    path = Path(__file__).resolve().parents[1] / "daily_session_level2_package.py"
+    path = Path(__file__).resolve().parents[1] / "stocklookup_core/decision/daily_session_level2_package.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
     assert any(isinstance(n, ast.ImportFrom) and n.module == "current_evidence_bound_scenario" and any(a.name == "build" for a in n.names) for n in ast.walk(tree))
     assert "bind_integrated_scenarios" not in path.read_text(encoding="utf-8")

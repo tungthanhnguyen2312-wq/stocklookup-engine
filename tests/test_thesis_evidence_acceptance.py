@@ -51,7 +51,7 @@ def test_portable_october_2_acceptance_identity_and_accounting():
 
 @pytest.mark.retained_evidence(".stocklookup/scratch/thesis-evidence-matrix-20261002.ndjson")
 def test_exact_local_matrix_retained_samples_and_file_binding():
-    from bounded_artifact_stream import source_hash
+    from stocklookup_core.evidence.bounded_artifact_stream import source_hash
     path=ROOT/".stocklookup/scratch/thesis-evidence-matrix-20261002.ndjson"
     if not path.exists():pytest.skip("Offline Stage 1 session matrix is private retained evidence, absent in clean clone")
     report=json.loads(REPORT.read_text(encoding="utf-8"))

@@ -46,7 +46,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from canonical_dashboard_runtime_release import (
+from stocklookup_core.decision.canonical_dashboard_runtime_release import (
     CanonicalRuntimeReleaseError,
     materialize_canonical_runtime_release,
     restage_runtime_with_presentation_projection,
@@ -78,7 +78,7 @@ from canonical_trusted_subset_release import (
     CanonicalTrustedSubsetError,
     materialize_canonical_trusted_subset,
 )
-from completed_market_session_gate import (
+from stocklookup_core.evidence.completed_market_session_gate import (
     AUTHORITY_BOUNDARIES,
     DEFAULT_POST_CLOSE_ATTEMPT_FLOOR,
     OPERATING_TIMEZONE,
@@ -203,7 +203,7 @@ def m1_live_acceptance_eligible(record_or_stage: Mapping[str, Any] | str) -> boo
     if not isinstance(runtime_state, str) or not runtime_state:
         return False
     license_ = acquisition.get("dnse_quality_license") if isinstance(acquisition.get("dnse_quality_license"), Mapping) else {}
-    from multi_source_market_evidence_contract import (
+    from stocklookup_core.evidence.multi_source_market_evidence_contract import (
         LICENSE_UNASSESSED_SUPPLEMENTAL_RUNTIME_UNAVAILABLE, license_qualifies_for_core_daily,
     )
     name = license_.get("license")
@@ -360,9 +360,9 @@ def prepare_macro_delivery(root: Path, session: str, *, artifact_root: Path, enr
     if cutoff_fn is None and datetime.now(VN_TZ).date().isoformat() != session:
         return {}  # Retained historical replay performs no fresh macro I/O.
     from stocklookup_core.evidence.current_macro_regime import acquire
-    import daily_session_level2_package as level2
+    import stocklookup_core.decision.daily_session_level2_package as level2
     from canonical_post_close_pipeline import _load
-    from prospective_pit_capture_retention import io_known_at
+    from stocklookup_core.evidence.prospective_pit_capture_retention import io_known_at
     try:
         macro = (acquire_fn or acquire)()
     except Exception:
@@ -413,7 +413,7 @@ def _working_dates_probe() -> dict[str, Any]:
     api_key, api_secret = credentials_for_request()
     response = fetch_capability_raw("working_dates", api_key=api_key, api_secret=api_secret, query={}, retain_raw_bytes=True)
     # Timestamp the actual completed I/O, never the earlier operation request.
-    from prospective_pit_capture_retention import io_known_at
+    from stocklookup_core.evidence.prospective_pit_capture_retention import io_known_at
     received_at = io_known_at()
     if not response.get("ok"):
         raise CanonicalDailyOperationError(
@@ -948,8 +948,8 @@ def run_canonical_daily_operation(
         probe = None
     elif retained_resume_eligible:
         probe = None
-    import prospective_pit_capture_retention as capture_retention
-    import prospective_market_evidence_retention as pit_retention
+    import stocklookup_core.evidence.prospective_pit_capture_retention as capture_retention
+    import stocklookup_core.evidence.prospective_market_evidence_retention as pit_retention
     retained_calendar = pit_retention.attempt(
         capture_retention.retain_existing_calendar_probe, phase_working_dates, root=operation_output_root)
     phase_session = explicit_session
@@ -1219,7 +1219,7 @@ def run_canonical_daily_operation(
                 producer_kwargs["runtime_root_override"] = runtime_root
                 if progress_callback is not None:
                     producer_kwargs["progress_callback"] = progress_callback
-                from daily_session_level2_package import session_artifact_paths
+                from stocklookup_core.decision.daily_session_level2_package import session_artifact_paths
                 from stocklookup_core.valuation.current_valuation_opportunity_integration import accept_evaluated_valuation
                 evaluated_path = session_artifact_paths(artifact_root, resolved_session)["current_valuation_evaluated"]
                 if evaluated_path.is_file():

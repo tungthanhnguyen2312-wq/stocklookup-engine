@@ -116,13 +116,6 @@
     ],
     [
       "stocklookup_core.decision.current_research_scenario_context",
-      "current_corporate_event_context",
-      "module_load",
-      "static",
-      "from"
-    ],
-    [
-      "stocklookup_core.decision.current_research_scenario_context",
       "current_financial_momentum_context",
       "module_load",
       "static",
@@ -143,43 +136,113 @@
       "from"
     ],
     [
-      "stocklookup_core.decision.empirical_setup_outcome_calibration",
-      "integrated_decision_prospective_feedback",
-      "module_load",
+      "stocklookup_core.decision.daily_session_level2_package",
+      "canonical_post_close_pipeline",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.decision.daily_session_level2_package",
+      "current_evidence_bound_scenario",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.decision.daily_session_level2_package",
+      "daily_official_liquidity_rollforward",
+      "lazy",
       "static",
       "import"
     ],
     [
-      "stocklookup_core.decision.empirical_setup_outcome_calibration",
-      "prospective_decision_outcome_feedback",
+      "stocklookup_core.decision.daily_session_level2_package",
+      "daily_producer_pipeline",
       "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.decision.daily_session_level2_package",
+      "daily_recovery_eligibility_projection",
+      "lazy",
       "static",
       "import"
     ],
     [
-      "stocklookup_core.decision.empirical_setup_outcome_calibration",
-      "prospective_decision_retention",
+      "stocklookup_core.decision.daily_session_level2_package",
+      "daily_research_session_operations",
       "module_load",
       "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.decision.daily_session_level2_package",
+      "financial_evidence_currency_contract",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.decision.daily_session_level2_package",
+      "financial_evidence_currency_refresh",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.decision.daily_session_level2_package",
+      "full_universe_entry_candidate_triage",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.decision.daily_session_level2_package",
+      "market_wide_current_fundamental_research",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.decision.daily_session_level2_package",
+      "market_wide_current_technical_coverage_scaleout",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.decision.daily_session_level2_package",
+      "provider_runtime_state",
+      "lazy",
+      "static",
       "import"
+    ],
+    [
+      "stocklookup_core.decision.daily_session_level2_package",
+      "same_session_technical_coverage_disposition",
+      "lazy",
+      "static",
+      "from"
     ],
     [
       "stocklookup_core.evidence.corporate_action_factors",
-      "semantic_evidence_bridge",
+      "stocklookup_core.financial.semantic_evidence_bridge",
       "lazy",
       "static",
       "from"
     ],
     [
       "stocklookup_core.evidence.corporate_action_ledger",
-      "semantic_evidence_bridge",
+      "stocklookup_core.financial.semantic_evidence_bridge",
       "module_load",
       "static",
       "from"
     ],
     [
       "stocklookup_core.evidence.distribution_evidence",
-      "semantic_evidence_bridge",
+      "stocklookup_core.financial.semantic_evidence_bridge",
       "module_load",
       "static",
       "import"
@@ -192,44 +255,100 @@
       "import"
     ],
     [
-      "stocklookup_core.evidence.dnse_foreign_flow_store",
-      "governed_session_chain",
-      "lazy",
-      "static",
-      "from"
-    ],
-    [
-      "stocklookup_core.evidence.dnse_foreign_flow_store",
-      "prospective_pit_capture_retention",
-      "lazy",
-      "static",
-      "from"
-    ],
-    [
       "stocklookup_core.evidence.evidence_promotion",
-      "semantic_evidence_bridge",
+      "stocklookup_core.financial.semantic_evidence_bridge",
       "module_load",
       "static",
       "import"
     ],
     [
+      "stocklookup_core.evidence.governed_session_chain",
+      "stocklookup_core.decision.integrated_decision_prospective_feedback",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.governed_session_chain",
+      "stocklookup_core.decision.prospective_daily_rollforward",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.governed_session_chain",
+      "stocklookup_core.decision.prospective_decision_outcome_measurement",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.hnx_disclosure_feed_parser",
+      "official_source_registry",
+      "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.hnx_financial_filing_scaleout",
+      "official_source_registry",
+      "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.multi_source_exact_session_resolver",
+      "provider_runtime_state",
+      "lazy",
+      "static",
+      "import"
+    ],
+    [
+      "stocklookup_core.evidence.official_authority_candidates",
+      "official_source_registry",
+      "lazy",
+      "static",
+      "import"
+    ],
+    [
       "stocklookup_core.evidence.official_evidence",
-      "semantic_evidence_bridge",
+      "stocklookup_core.financial.semantic_evidence_bridge",
+      "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.official_listing_page_parser",
+      "official_source_registry",
       "module_load",
       "static",
       "from"
     ],
     [
       "stocklookup_core.evidence.point_in_time_adjusted_prices",
-      "semantic_evidence_bridge",
+      "stocklookup_core.financial.semantic_evidence_bridge",
       "module_load",
       "static",
       "from"
     ],
     [
       "stocklookup_core.evidence.point_in_time_benchmark",
-      "semantic_evidence_bridge",
+      "stocklookup_core.financial.semantic_evidence_bridge",
       "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.prospective_decision_retention",
+      "stocklookup_core.decision.integrated_decision_prospective_feedback",
+      "lazy",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.prospective_market_evidence_retention",
+      "official_corporate_event_incremental_acquisition",
+      "lazy",
       "static",
       "from"
     ],
@@ -246,20 +365,6 @@
       "lazy",
       "static",
       "from"
-    ],
-    [
-      "stocklookup_core.financial.canonical_financial_qualification_policy",
-      "semantic_evidence_bridge",
-      "lazy",
-      "static",
-      "from"
-    ],
-    [
-      "stocklookup_core.financial.feature_input_fitness_contract",
-      "multi_source_market_evidence_contract",
-      "module_load",
-      "static",
-      "import"
     ],
     [
       "stocklookup_core.financial.feature_input_fitness_contract",
@@ -285,13 +390,6 @@
     [
       "stocklookup_core.financial.financial_observations",
       "provider_execution_guard",
-      "module_load",
-      "static",
-      "from"
-    ],
-    [
-      "stocklookup_core.financial.official_annual_financial_fact_projection",
-      "semantic_evidence_bridge",
       "module_load",
       "static",
       "from"
@@ -361,28 +459,14 @@
     ],
     [
       "stocklookup_core.research.market_wide_current_descriptive_research",
-      "session_bar_integrity",
-      "module_load",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.research.market_wide_current_descriptive_research",
       "technical_structure_context",
       "module_load",
       "static",
       "from"
     ],
     [
-      "stocklookup_core.research.mva_daily_research_bundle",
-      "session_bar_integrity",
-      "module_load",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.tactical.contextual_technical_features",
-      "canonical_market_bars",
+      "stocklookup_core.research.thesis_evidence_production",
+      "stocklookup_core.decision.prospective_t0_seal_index",
       "module_load",
       "static",
       "import"
@@ -410,13 +494,6 @@
     ],
     [
       "stocklookup_core.tactical.technical_relationship_view",
-      "canonical_market_bars",
-      "module_load",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.tactical.technical_relationship_view",
       "technical_structure_context",
       "module_load",
       "static",
@@ -431,21 +508,7 @@
     ],
     [
       "stocklookup_core.tactical.volume_and_flow_context",
-      "prospective_decision_retention",
-      "lazy",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.tactical.volume_and_flow_context",
       "technical_structure_context",
-      "module_load",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.tactical.volume_and_flow_context_v2",
-      "canonical_market_bars",
       "module_load",
       "static",
       "import"
@@ -459,14 +522,7 @@
     ],
     [
       "stocklookup_core.tactical.volume_and_flow_context_v2",
-      "prospective_decision_retention",
-      "lazy",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.tactical.volume_and_flow_context_v2",
-      "prospective_t0_seal_index",
+      "stocklookup_core.decision.prospective_t0_seal_index",
       "lazy",
       "static",
       "from"
@@ -484,13 +540,6 @@
       "module_load",
       "static",
       "import"
-    ],
-    [
-      "stocklookup_core.valuation.current_state_relative_valuation",
-      "semantic_evidence_bridge",
-      "module_load",
-      "static",
-      "from"
     ]
   ]
 }

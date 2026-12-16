@@ -17,11 +17,11 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import daily_session_level2_package as level2  # noqa: E402
+import stocklookup_core.decision.daily_session_level2_package as level2  # noqa: E402
 import stocklookup_core.decision.empirical_setup_outcome_calibration as calibration  # noqa: E402
-import integrated_decision_prospective_feedback as feedback_bridge  # noqa: E402
-import prospective_decision_outcome_feedback as feedback  # noqa: E402
-import prospective_t0_seal_index as seal  # noqa: E402
+import stocklookup_core.decision.integrated_decision_prospective_feedback as feedback_bridge  # noqa: E402
+import stocklookup_core.decision.prospective_decision_outcome_feedback as feedback  # noqa: E402
+import stocklookup_core.decision.prospective_t0_seal_index as seal  # noqa: E402
 from stocklookup_core.evidence.retained_evidence_catalog import guard_path  # noqa: E402
 from stocklookup_core.evidence.record_subtree_codec import decode_record  # noqa: E402
 

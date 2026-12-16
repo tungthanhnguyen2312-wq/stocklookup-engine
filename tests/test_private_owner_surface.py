@@ -21,8 +21,8 @@ PREV_SESSION = "2026-12-03"
 
 def _materialize(**kwargs):
     """Inject the composition-root dependencies the Daily tail and the CLI inject."""
-    import release_session_contract
-    import canonical_dashboard_runtime_release as cdrr
+    from stocklookup_core.evidence import release_session_contract
+    import stocklookup_core.decision.canonical_dashboard_runtime_release as cdrr
 
     kwargs.setdefault("resolve_release_session", release_session_contract.resolve_release_session)
     kwargs.setdefault("materialize_runtime",
@@ -455,7 +455,7 @@ def test_ensure_runtime_invokes_canonical_release_when_runtime_stale(monkeypatch
         ck_path.write_text(json.dumps(ck), encoding="utf-8")
         return {"status": "READY"}
 
-    import canonical_dashboard_runtime_release as cdrr
+    import stocklookup_core.decision.canonical_dashboard_runtime_release as cdrr
     monkeypatch.setattr(cdrr, "materialize_release_ready_runtime", fake_materialize)
 
     result = _materialize(

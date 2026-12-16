@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 
 import pytest
 
-import canonical_market_bars
+from stocklookup_core.evidence import canonical_market_bars
 from stocklookup_core.evidence import pit_price_reconstruction_contract as pit
 
 # PR #191 moves the market-only gate from the root into `stocklookup_core.evidence`, and the

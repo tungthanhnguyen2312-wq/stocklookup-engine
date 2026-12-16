@@ -27,7 +27,7 @@ def accept_velocity_for_flow(artifact: Mapping[str, Any], *, reference_session: 
     Withhold incompatible records individually; never recompute overall state.
     Content binding does not confer price, liquidity or decision authority.
     """
-    from bounded_artifact_stream import record_mapping_digest
+    from stocklookup_core.evidence.bounded_artifact_stream import record_mapping_digest
     from multi_session_signal_velocity import RANK
     if artifact.get("schema_version") != "1.2.0":
         raise ValueError("VELOCITY_SCHEMA_INCOMPATIBLE")

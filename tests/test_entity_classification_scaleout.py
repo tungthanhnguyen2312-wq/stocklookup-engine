@@ -24,7 +24,7 @@ from pathlib import Path
 
 import pytest
 
-from entity_classification_contract import ClassificationStatus, EntityClass, EvidenceTier
+from stocklookup_core.evidence.entity_classification_contract import ClassificationStatus, EntityClass, EvidenceTier
 from stocklookup_core.financial.entity_classification_scaleout import (
     REASON_AMBIGUOUS_NO_SUBTYPE,
     REASON_ENTITY_TYPE_MISSING,
