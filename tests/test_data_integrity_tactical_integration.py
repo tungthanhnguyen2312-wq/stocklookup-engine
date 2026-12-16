@@ -12,10 +12,10 @@ import copy
 import unittest
 from pathlib import Path
 
-import market_wide_current_technical_coverage_scaleout as recovery_module
+import stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout as recovery_module
 import stocklookup_core.evidence.session_bar_integrity as integrity
 import stocklookup_core.tactical.tactical_reference_window as window
-import technical_structure_context as structure_module
+import stocklookup_core.tactical.technical_structure_context as structure_module
 from test_session_bar_integrity import PRIOR, TARGET, _pipeline, _series, _with_copy_after
 
 REPO = Path(__file__).resolve().parents[1]

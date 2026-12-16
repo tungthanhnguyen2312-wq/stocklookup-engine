@@ -108,7 +108,7 @@ def test_body_read_refreshes_remaining_deadline_after_slow_headers():
 
 
 def test_recovered_acquisition_passes_native_retained_integrity(tmp_path, monkeypatch):
-    import official_corporate_event_incremental_acquisition as acquisition
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as acquisition
     import stocklookup_core.evidence.hnx_enumerable_universe_kllh_event_disclosure_scaleout as hnx
     from test_official_corporate_event_incremental_acquisition import _stocklookup_universe, _make_hnx_fetch, _hose_response
     _stocklookup_universe(tmp_path)

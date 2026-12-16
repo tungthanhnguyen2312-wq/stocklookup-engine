@@ -23,7 +23,7 @@ from typing import Any, Mapping
 
 from stocklookup_core.evidence import session_bar_integrity
 import stocklookup_core.tactical.tactical_reference_window as reference_window
-from technical_structure_context import (
+from stocklookup_core.tactical.technical_structure_context import (
     MAX_LOOKBACK_SESSIONS,
     SWING_N,
     _closes,

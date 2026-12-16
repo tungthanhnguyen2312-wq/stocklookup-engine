@@ -121,7 +121,7 @@ from stocklookup_core.financial.canonical_financial_qualification_policy import 
 from stocklookup_core.financial.canonical_conflict_decomposition import coverage_summary as canonical_conflict_coverage_summary
 from stocklookup_core.evidence.distribution_evidence import build_distribution_evidence_for_ticker
 from stocklookup_core.evidence.dnse_foreign_flow_store import build_series as build_dnse_foreign_flow_series
-from dnse_current_state_market_risk import build_current_state_market_risk_from_evidence_store
+from stocklookup_core.tactical.dnse_current_state_market_risk import build_current_state_market_risk_from_evidence_store
 from stocklookup_core.evidence.dnse_current_state_price_analytics import build_current_state_price_analytics_from_evidence_store
 from stocklookup_core.research.market_wide_current_liquidity_research import (
     content_identity as market_wide_current_liquidity_content_identity,
@@ -139,7 +139,7 @@ from stocklookup_core.financial.financial_analysis_product_projection import (
 from stocklookup_core.research.market_wide_current_descriptive_research import (
     content_identity as market_wide_current_descriptive_research_content_identity,
 )
-from current_market_sector_leadership_context import (
+from stocklookup_core.decision.current_market_sector_leadership_context import (
     content_identity as current_market_sector_leadership_context_content_identity,
 )
 from stocklookup_core.decision.current_research_risk_register import (
@@ -160,7 +160,7 @@ from stocklookup_core.portfolio.correlation_concentration_guard import (
     SUPPORTED_LOOKBACKS as CORRELATION_CONCENTRATION_GUARD_SUPPORTED_LOOKBACKS,
     content_identity as correlation_concentration_guard_content_identity,
 )
-from current_financial_momentum_context import (
+from stocklookup_core.research.current_financial_momentum_context import (
     content_identity as current_financial_momentum_context_content_identity,
 )
 from stocklookup_core.research.current_corporate_event_context import (
@@ -172,7 +172,7 @@ from stocklookup_core.research.current_corporate_intelligence_axis import (
 from stocklookup_core.decision.integrated_investment_decision_product import (
     content_identity as integrated_investment_decision_product_content_identity,
 )
-from market_wide_historical_research_context import (
+from stocklookup_core.research.market_wide_historical_research_context import (
     content_identity as market_wide_historical_research_context_content_identity,
 )
 from stocklookup_core.valuation.historical_matched_trading_value_authority import (
@@ -181,7 +181,7 @@ from stocklookup_core.valuation.historical_matched_trading_value_authority impor
 from stocklookup_core.decision.current_market_screening_opportunity_comparison_foundation import (
     content_identity as current_market_screening_comparison_content_identity,
 )
-from market_wide_current_fundamental_research import (
+from stocklookup_core.financial.market_wide_current_fundamental_research import (
     content_identity as market_wide_current_fundamental_research_content_identity,
 )
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import (
@@ -190,7 +190,7 @@ from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout imp
 from stocklookup_core.research.sector_aware_relative_research import (
     content_identity as sector_aware_relative_research_content_identity,
 )
-from current_evidence_bound_scenario import (
+from stocklookup_core.decision.current_evidence_bound_scenario import (
     content_identity as current_evidence_bound_scenario_content_identity,
 )
 from stocklookup_core.decision.current_daily_decision_research_product import (
@@ -4653,7 +4653,7 @@ def attach_pillar_a_research_projection(bundle_entries: dict[str, dict], root: P
     """
     if not include:
         return None
-    from canonical_fact_store import _load_state, read_facts
+    from stocklookup_core.financial.canonical_fact_store import _load_state, read_facts
     from stocklookup_core.financial.official_annual_financial_fact_projection import facts_by_ticker
     from stocklookup_core.financial.financial_entity_applicability import load_entity_profiles
 

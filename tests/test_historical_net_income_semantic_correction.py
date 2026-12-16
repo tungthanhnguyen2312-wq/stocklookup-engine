@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from canonical_fact_store import load_official_citations
+from stocklookup_core.financial.canonical_fact_store import load_official_citations
 from stocklookup_core.financial.canonical_financial_facts import METRIC_REGISTRY
 from stocklookup_core.financial.financial_statement_template_recognizer import (
     CANONICAL_ATTRIBUTABLE_NET_INCOME_SEMANTIC,
@@ -55,7 +55,7 @@ from stocklookup_core.financial.historical_net_income_semantic_correction import
 from stocklookup_core.financial.semantic_evidence_bridge import load_verified_financial_identities
 from stocklookup_core.financial.official_financial_ocr_table_evidence import STANDARD_FACT_RULES, row_label_supports_metric
 from stocklookup_core.financial.official_legacy_precedence import NOT_COMPARABLE
-from financial_evidence_currency_refresh import financial_v2_pin_decision
+from stocklookup_core.financial.financial_evidence_currency_refresh import financial_v2_pin_decision
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -263,8 +263,8 @@ def test_financial_v2_pin_unchanged():
 def test_zero_active_vnstock_in_correction_modules():
     for module in (
         "stocklookup_core.financial.historical_net_income_semantic_correction",
-        "canonical_fact_store",
-        "p3f13_official_financial_evidence_scaleout",
+        "stocklookup_core.financial.canonical_fact_store",
+        "stocklookup_core.financial.p3f13_official_financial_evidence_scaleout",
         "stocklookup_core.financial.semantic_evidence_bridge",
     ):
         source = inspect.getsource(__import__("importlib").import_module(module))
@@ -461,7 +461,7 @@ def test_no_line61_remains_current_net_income_for_class_a():
 
 
 def test_governed_fact_corrections_no_longer_replace_line60_with_line61_as_net_income():
-    source = __import__("p3f13_official_financial_evidence_scaleout")
+    from stocklookup_core.financial import p3f13_official_financial_evidence_scaleout as source
     text = inspect.getsource(source.apply_canonical_identity_corrections)
     assert "fact[\"value\"] = correction[\"correct_value\"]" not in text
     assert "SUPERSEDED_BY_SEMANTIC_METRIC_RELABEL" in text

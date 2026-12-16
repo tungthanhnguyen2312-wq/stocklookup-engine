@@ -8,7 +8,7 @@ import pytest
 from tests.test_reviewed_interim_canonical_ingress import _materialization, REVIEW_PAGE
 from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_document_assurance_evidence, validate_assurance_claim
 from tools.run_reviewed_interim_canonical_ingress import write_outputs
-from financial_evidence_currency_refresh import PUBLIC_FACTS, PUBLIC_PRECEDENCE
+from stocklookup_core.financial.financial_evidence_currency_refresh import PUBLIC_FACTS, PUBLIC_PRECEDENCE
 
 TITLE = "BÁO CÁO KIỂM TOÁN ĐỘC LẬP báo cáo tài chính hợp nhất"
 OPINION = "Ý kiến của Kiểm toán viên báo cáo tài chính hợp nhất đã phản ánh trung thực trên các khía cạnh trọng yếu theo chuẩn mực Việt Nam"
@@ -129,7 +129,7 @@ def test_subset_refresh_preserves_other_issuers_same_year_and_all_other_periods(
 
 def test_retained_source_anchor_spans_and_new_facts_stay_historical_context():
     from tests.test_current_official_evidence_projection import baseline
-    import market_wide_current_fundamental_research as fundamental
+    import stocklookup_core.financial.market_wide_current_fundamental_research as fundamental
     from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import _financial_input
     from stocklookup_core.decision.current_research_decision_packet import _valuation
     from ai_research_session_delivery import _compact_context

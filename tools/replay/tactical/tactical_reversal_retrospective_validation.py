@@ -19,7 +19,7 @@ from typing import Any, Mapping, Sequence
 
 import stocklookup_core.financial.feature_input_fitness_contract as fitness_contract
 import stocklookup_core.evidence.price_basis_feature_fitness as basis
-import technical_structure_context as technical_structure_context
+import stocklookup_core.tactical.technical_structure_context as technical_structure_context
 import stocklookup_core.tactical.watchlist_tactical_entry_classifier as classifier
 
 

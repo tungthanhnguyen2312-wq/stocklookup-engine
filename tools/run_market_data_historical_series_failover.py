@@ -28,7 +28,7 @@ from stocklookup_core.acquisition.historical_series_failover import (
     CONTRACT_VERSION, PROVIDER_ENDPOINT, PROVIDER_INTERFACE, build_provider_series,
     provider_fitness_matrix, select_feature_safe_series,
 )
-from market_wide_current_technical_coverage_scaleout import content_identity as recovery_identity
+from stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout import content_identity as recovery_identity
 from stocklookup_core.evidence.mva_exact_session_snapshot import EXACT_SESSION_OHLC_LOOKBACK_CALENDAR_DAYS, _observation_rows
 # Historical KBS/VCI records remain readable, but the current runner never calls them.
 
@@ -111,7 +111,7 @@ def _feature_counts(records: Mapping[str, Mapping[str, Any]], *, feature: str) -
 def _retained_replay(*, root: Path, session: str) -> tuple[dict[str, Any], dict[str, Any]]:
     """Replay structure/momentum against retained source artifacts without new network access."""
     import stocklookup_core.tactical.tactical_momentum_context as tactical_momentum_context
-    import technical_structure_context as technical_structure_context
+    import stocklookup_core.tactical.technical_structure_context as technical_structure_context
 
     snapshot = _session_snapshot(root, session)
     descriptive = _load(root / f"operations-review/market-wide-current-descriptive-research-v1-{session.replace('-', '')}/market_wide_current_descriptive_research_artifact.json")

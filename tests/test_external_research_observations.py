@@ -150,7 +150,7 @@ def test_cited_w1_parent_earnings_match_importer_and_equity_disagreement_is_repo
 
 
 def test_compact_bank_context_and_private_valuation_axis_keep_research_separate(monkeypatch):
-    import canonical_daily_financial_v2_materialization as daily
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as daily
     from stocklookup_core.valuation.current_research_valuation_context import valuation_axis
     compact = {"contract_version": "financial_analysis_product_integration/v1", "records": {
         "ACB": {"feature_fitness": {"nim": {"value": .02}}, "methods": {}}}}

@@ -5,7 +5,7 @@ import stocklookup_core.financial.financial_analysis_engine_v2 as engine
 import stocklookup_core.financial.financial_flow_semantics_ttm_bridge as bridge
 import stocklookup_core.financial.market_wide_financial_analysis_v2_scaleout as scaleout
 import stocklookup_core.financial.market_wide_fundamental_feature_store as feature_store
-from market_wide_current_fundamental_research import provider_series_trends_for_ticker
+from stocklookup_core.financial.market_wide_current_fundamental_research import provider_series_trends_for_ticker
 
 
 def _income(ticker: str, period: str, value: float, *, metric: str = "revenue",

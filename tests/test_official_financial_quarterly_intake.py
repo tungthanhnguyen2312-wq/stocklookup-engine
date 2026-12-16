@@ -224,7 +224,7 @@ def test_quarter_and_scope_conflicts_use_existing_conflict_owner():
 
 
 def test_source_candidate_is_blocked_by_existing_common_admission():
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     result = prepared()
     admitted = admit_official_financial_fact(result["candidate"], cutoff="2026-10-13T15:00:00+07:00")
     assert admitted["state"] != "ADMITTED"

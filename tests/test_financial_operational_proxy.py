@@ -65,7 +65,7 @@ def test_three_evidence_tiers_are_distinct_string_values():
 
 def test_tier_names_do_not_collide_with_any_existing_tier_or_status_vocabulary():
     from stocklookup_core.financial import canonical_financial_facts as cff
-    import market_wide_current_fundamental_research as mwcfr
+    import stocklookup_core.financial.market_wide_current_fundamental_research as mwcfr
     import provider_financial_semantic_basis as pfsb
 
     existing = {
@@ -390,7 +390,7 @@ def test_bank_ticker_produces_zero_operational_proxy_facts_and_zero_derived_metr
 
 
 def test_bank_ticker_on_real_retained_data_produces_zero_operational_proxy_facts():
-    store = pytest.importorskip("canonical_fact_store")
+    store = pytest.importorskip("stocklookup_core.financial.canonical_fact_store")
     profiles = store.load_entity_profiles(ROOT / "config" / "ticker_entity_profiles.csv")
     citations = store.load_official_citations(RUNTIME_ROOT)
     built = store.build_ticker_facts(RUNTIME_ROOT, "VCB", profiles=profiles, official_citations=citations)
@@ -415,8 +415,8 @@ def test_bank_ticker_on_real_retained_data_produces_zero_operational_proxy_facts
     'operations-review/p1f-milestone-20260803/shadow-build-b/data/market-wide-financials/observations',
 )
 def test_real_retained_hpg_data_produces_operational_proxy_and_verified_research_evidence_facts():
-    store = pytest.importorskip("canonical_fact_store")
-    import p3f13_official_financial_evidence_scaleout as p3f13mod
+    store = pytest.importorskip("stocklookup_core.financial.canonical_fact_store")
+    import stocklookup_core.financial.p3f13_official_financial_evidence_scaleout as p3f13mod
 
     profiles = store.load_entity_profiles(ROOT / "config" / "ticker_entity_profiles.csv")
     citations = store.load_official_citations(RUNTIME_ROOT)
@@ -434,7 +434,7 @@ def test_real_retained_hpg_data_produces_operational_proxy_and_verified_research
 # 16. Authoritative fact counts do not falsely increase.
 # ---------------------------------------------------------------------------
 def test_attaching_operational_proxy_never_changes_authority_tier_of_any_ticker(monkeypatch):
-    import market_wide_current_fundamental_research as mwcfr
+    import stocklookup_core.financial.market_wide_current_fundamental_research as mwcfr
 
     # This zero-issuer fixture has no retained classification evidence.
     monkeypatch.setattr(mwcfr, "load_entity_classification_evidence", lambda: {})
@@ -457,7 +457,7 @@ def test_attaching_operational_proxy_never_changes_authority_tier_of_any_ticker(
 
 
 def test_default_call_shape_is_byte_identical_to_before_the_new_parameter_existed():
-    import market_wide_current_fundamental_research as mwcfr
+    import stocklookup_core.financial.market_wide_current_fundamental_research as mwcfr
     import inspect
 
     signature = inspect.signature(mwcfr.build_artifact)

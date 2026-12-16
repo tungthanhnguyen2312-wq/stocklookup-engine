@@ -15,7 +15,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from stocklookup_core.evidence.field_temporal_contract import stable_id
-from market_wide_current_fundamental_research import content_identity as fundamental_content_identity
+from stocklookup_core.financial.market_wide_current_fundamental_research import content_identity as fundamental_content_identity
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import (
     attach_shadow_proxy_valuation,
     build_current_valuation_artifact,

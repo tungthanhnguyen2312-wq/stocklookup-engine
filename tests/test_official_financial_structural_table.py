@@ -139,7 +139,7 @@ class RealCorpusRegressionTests(unittest.TestCase):
             self.assertEqual(blocked, [{"state": "NOT_APPLICABLE", "reason": "ENTITY_LAYOUT_NOT_SUPPORTED_BY_CORPORATE_TEMPLATE", "entity_type": document["entity_type"]}])
 
     def test_reconciliation_never_marks_a_colliding_key_eligible_for_ingress(self):
-        import p3f13_official_financial_evidence_scaleout as p3f13
+        import stocklookup_core.financial.p3f13_official_financial_evidence_scaleout as p3f13
         all_candidates = []
         for label in ("VNM", "PAN"):
             candidates, _ = structural.build_structural_candidates(document=_document_for(REPLAYS[label]), pages=REPLAYS[label]["artifact"]["page_evidence"])

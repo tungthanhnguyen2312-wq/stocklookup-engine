@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-import market_wide_current_fundamental_research as fundamental
+import stocklookup_core.financial.market_wide_current_fundamental_research as fundamental
 from stocklookup_core.financial.fundamental_signal_consumption_contract import official_income_research_context
 from stocklookup_core.financial.official_income_prior_period_pairing import (
     COMPARATIVE_GATE, OWNER_GATES, UNREVIEWED_GATE, attach_prior_period_pairing, literal_row_identity,

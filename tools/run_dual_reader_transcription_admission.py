@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from financial_evidence_currency_contract import DEFAULT_LANDING_ROOT  # noqa: E402
+from stocklookup_core.evidence.financial_evidence_currency_contract import DEFAULT_LANDING_ROOT  # noqa: E402
 from stocklookup_core.evidence import dual_reader_transcription as dual  # noqa: E402
 
 TOOL_VERSION = "run_dual_reader_transcription_admission/v1"
@@ -508,7 +508,7 @@ def replay_ttm(config_path: Path, decision_session: str, tickers, *, evidence_ro
             approvals.append(selected["review"]["recorded_at"])
         if any(dual.research_timestamp(stamp) > cutoff for stamp in approvals):
             return {"state": "PRE_APPROVAL_CUTOFF", "reason": "REGISTRY_APPROVAL_AFTER_KNOWLEDGE_CUTOFF", "records": {}, "network_used": False}
-    from canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay
+    from stocklookup_core.research.canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay
     from stocklookup_core.valuation import current_research_valuation_context as valuation
     from ai_research_session_delivery import _valuation_methods_for_delivery
     overlay = _load_dual_reader_ttm_research_overlay(repo_root=root, decision_session=decision_session,

@@ -9,7 +9,7 @@ from stocklookup_core.evidence.financial_row_identity import (
     resolve_reported_row_identity as identity, row_label_supports_metric,
     LINE_CODE_IDENTITY_CONFLICTS,
 )
-from official_financial_filing_evidence import admit_official_financial_fact
+from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
 from tests.test_official_financial_source_integrity import proved_fixture
 
 

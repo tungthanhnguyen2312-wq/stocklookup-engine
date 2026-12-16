@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
-import current_evidence_bound_scenario as scenario
+import stocklookup_core.decision.current_evidence_bound_scenario as scenario
 import stocklookup_core.portfolio.portfolio_opportunity_cost_research as opportunity
 import stocklookup_core.decision.integrated_investment_decision_product as owner
 import stocklookup_core.tactical.market_structure_breakout_product_projection as structural
@@ -267,7 +267,7 @@ def test_s20_original_scenario_build_and_daily_entrypoint_unchanged():
     assert old == scenario.build(**originals)
     path = Path(__file__).resolve().parents[1] / "stocklookup_core/decision/daily_session_level2_package.py"
     tree = ast.parse(path.read_text(encoding="utf-8"))
-    assert any(isinstance(n, ast.ImportFrom) and n.module == "current_evidence_bound_scenario" and any(a.name == "build" for a in n.names) for n in ast.walk(tree))
+    assert any(isinstance(n, ast.ImportFrom) and n.module == "stocklookup_core.decision.current_evidence_bound_scenario" and any(a.name == "build" for a in n.names) for n in ast.walk(tree))
     assert "bind_integrated_scenarios" not in path.read_text(encoding="utf-8")
 
 

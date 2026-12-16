@@ -7,7 +7,7 @@ import pytest
 
 
 def test_financial_materialization_identity_streams_exact_stdlib_bytes(monkeypatch):
-    import canonical_daily_financial_v2_materialization as materialization
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as materialization
     payload = {'records': {'Z': {'text': 'Việt Nam', 'values': [None, False, -0.0, 1e-9]}, 'A': {}},
                'valuation_balance_sheet_divergence_context': {'records': {'Z': {'value': 123}}},
                'metadata': {'z': 1, 'a': 2}}
@@ -24,7 +24,7 @@ def test_financial_materialization_identity_streams_exact_stdlib_bytes(monkeypat
 
 @pytest.mark.parametrize("records", [{}, {"Z": {"text": "Việt Nam", "n": -0.0}, "A": [None, False, 1e-9]}])
 def test_history_identity_preserves_original_bytes_and_exclusions(records):
-    import market_wide_historical_research_context as history
+    import stocklookup_core.research.market_wide_historical_research_context as history
     payload = {"records": records, "requested_at": "included-in-history-identity", "z": {"unknown": None}}
     expected = hashlib.sha256(json.dumps(payload, ensure_ascii=False, sort_keys=True,
         separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
@@ -33,7 +33,7 @@ def test_history_identity_preserves_original_bytes_and_exclusions(records):
 
 
 def test_history_identity_retains_nonfinite_refusal():
-    import market_wide_historical_research_context as history
+    import stocklookup_core.research.market_wide_historical_research_context as history
     with pytest.raises(ValueError):
         history.content_identity({"records": {"A": {"value": float("nan")}}})
 

@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 import current_foreign_flow_enrichment_operation as op
-import current_foreign_flow_retention as retention
+import stocklookup_core.research.current_foreign_flow_retention as retention
 import stocklookup_core.evidence.dnse_foreign_flow_store as store
 from stocklookup_core.evidence.dnse_foreign_flow_capability import normalize_record
 
@@ -274,7 +274,7 @@ def test_case_j_credential_unavailable_under_live_flag(tmp_path):
 # ---------------------------------------------------------------------------
 def test_case_k_flow_price_stays_honest_when_velocity_record_absent(tmp_path):
     from _flow_velocity import velocity
-    from flow_price_divergence_shadow import collect_from_retained_runtime
+    from stocklookup_core.research.flow_price_divergence_shadow import collect_from_retained_runtime
 
     def get(url, *, params, headers, timeout):
         return _Response({"foreigners": [_record(_symbol_from_url(url))]})

@@ -16,7 +16,7 @@ from stocklookup_core.research.market_wide_current_descriptive_research import (
     build_artifact,
 )
 from stocklookup_core.research.market_wide_current_liquidity_research import content_identity as liquidity_content_identity
-from market_wide_current_technical_coverage_scaleout import content_identity
+from stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout import content_identity
 from tools import run_market_wide_current_technical_coverage_scaleout as runner
 
 TARGET = "2026-09-03"

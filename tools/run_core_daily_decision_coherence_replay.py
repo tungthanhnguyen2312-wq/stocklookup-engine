@@ -90,7 +90,7 @@ def _regression_projection_check() -> dict[str, Any]:
     """Assert the recovered-history consumer produces the already-retained 2026-08-25 projection."""
     import stocklookup_core.tactical.market_structure_breakout_product_projection as projection
     from stocklookup_core.evidence import retained_evidence_quarantine as quarantine
-    import technical_structure_context as structure
+    import stocklookup_core.tactical.technical_structure_context as structure
 
     session = "2026-08-25"
     token = session.replace("-", "")
@@ -140,12 +140,12 @@ def _regression_projection_check() -> dict[str, Any]:
 def run(*, runtime_root: Path, output_dir: Path, session: str = PRIMARY_SESSION) -> dict[str, Any]:
     if session != PRIMARY_SESSION:
         raise ValueError("THIS_RETAINED_REPLAY_IS_PINNED_TO_2026-09-04")
-    import canonical_daily_financial_v2_materialization as financial_materialization
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as financial_materialization
     import stocklookup_core.financial.financial_v2_current_input_authority as financial_authority
     import stocklookup_core.decision.integrated_investment_decision_product as integrated_product
     import stocklookup_core.tactical.market_structure_breakout_product_projection as projection
     import stocklookup_core.tactical.market_wide_relative_volume_research as relative_volume
-    import technical_structure_context as structure
+    import stocklookup_core.tactical.technical_structure_context as structure
     from tools.derive_market_wide_current_valuation_input_scaleout import materialize
 
     output_dir.mkdir(parents=True, exist_ok=True)

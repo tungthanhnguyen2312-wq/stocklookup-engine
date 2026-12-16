@@ -9,7 +9,7 @@ import pytest
 from stocklookup_core.financial.financial_statement_template_recognizer import net_income_line_codes_for_scope
 from stocklookup_core.financial.official_financial_pdf_page_evidence import build_artifact
 from stocklookup_core.financial.official_financial_structural_table import reconcile_against_existing_panel
-import p3f13_official_financial_evidence_scaleout as p3f13
+import stocklookup_core.financial.p3f13_official_financial_evidence_scaleout as p3f13
 
 
 ROOT = Path(__file__).resolve().parents[1]

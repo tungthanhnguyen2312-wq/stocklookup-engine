@@ -117,7 +117,7 @@ def test_cached_pages_never_cache_session_cutoff_or_common_admission(monkeypatch
         calls.append(kwargs)
         return {"state": "ADMITTED", "cutoff": kwargs["cutoff"]}
 
-    import official_financial_filing_evidence as filing
+    import stocklookup_core.financial.official_financial_filing_evidence as filing
     monkeypatch.setattr(filing, "admit_official_financial_fact", admit)
     first = qualification.admit_retained_financial_fact(
         row, evidence_root=tmp_path / "evidence", registry={},

@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Any, Iterable, Mapping
 
 import stocklookup_core.decision.integrated_investment_decision_product as iidp
-import same_session_technical_coverage_disposition as disposition_module
+import stocklookup_core.evidence.same_session_technical_coverage_disposition as disposition_module
 
 
 def disposition_record(ticker: str, *, session: str, currency: str) -> dict[str, Any]:

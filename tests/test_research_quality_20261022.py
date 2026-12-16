@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 
 import pytest
-import technical_structure_context as technical
+import stocklookup_core.tactical.technical_structure_context as technical
 import ai_research_session_delivery as delivery
 from stocklookup_core.tactical.market_structure_breakout_product_projection import _project_ticker
 from stocklookup_core.decision import integrated_investment_decision_product as owner
@@ -87,7 +87,7 @@ def test_actual_close_series_through_structure_policy_and_delivery(ticker):
     assert projected["invalidation"]["thesis_scope"] == current["invalidation_thesis_scope"]
     assert built["authority_boundary"]["is_actionable"] is False
     if ticker == "NVL":
-        from current_evidence_bound_scenario import _bound_record
+        from stocklookup_core.decision.current_evidence_bound_scenario import _bound_record
         bound = _bound_record(built, "diagnostic:oct22-integrated", session, None)
         assert bound["bull_case"]["case_status"] == "CONDITIONAL"
         assert bound["invalidation"] == built["invalidation"]

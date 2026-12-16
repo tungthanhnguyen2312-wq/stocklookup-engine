@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from current_market_sector_leadership_context import build_artifact, replay
+from stocklookup_core.decision.current_market_sector_leadership_context import build_artifact, replay
 
 
 DEFAULT_DESCRIPTIVE = ROOT / "operations-review/market-wide-current-descriptive-research-v1-20260824/market_wide_current_descriptive_research_artifact.json"

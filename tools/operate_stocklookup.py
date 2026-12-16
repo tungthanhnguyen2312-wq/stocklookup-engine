@@ -544,7 +544,7 @@ class Operator:
 
     def verify_canonical_fact_store(self) -> None:
         """Verify the market-wide canonical fact store integrity."""
-        from canonical_fact_store import verify as verify_fact_store
+        from stocklookup_core.financial.canonical_fact_store import verify as verify_fact_store
         res = verify_fact_store(self.root)
         if not res.get("ok"):
             raise GateFailure("verify_canonical_fact_store", str(res.get("reason") or "fact store check failed"))

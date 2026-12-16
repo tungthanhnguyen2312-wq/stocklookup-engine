@@ -11,7 +11,7 @@ import sys
 import unicodedata
 
 import pytest
-from official_financial_filing_evidence import admit_official_financial_fact, qualify_document_metadata
+from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact, qualify_document_metadata
 from stocklookup_core.evidence import dual_reader_transcription as dual
 from stocklookup_core.evidence.official_document_qualification import admit_retained_financial_fact
 
@@ -22,7 +22,7 @@ OFFICIAL_LANDING = "data-landing/official-financial-filings-v1"
 @pytest.mark.retained_evidence(f"{OFFICIAL_LANDING}/{POW_H1_2025}")
 def test_pow_retained_pdf_replay_uses_runtime_parser_and_fails_closed_without_it(tmp_path, monkeypatch):
     from _test_tiers import retained_evidence_root
-    from canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay
+    from stocklookup_core.research.canonical_daily_financial_v2_materialization import _load_dual_reader_ttm_research_overlay
     from stocklookup_core.financial import official_financial_ocr_table_evidence  # noqa: F401 - registers the native artifact builder
 
     repo = Path(__file__).resolve().parents[1]
@@ -277,7 +277,7 @@ def _fixture(tmp_path, period="2026-H1", value=123, metric="attributable_net_inc
     from stocklookup_core.evidence.official_financial_period_identity import period_bounds
     from official_source_registry import load_registry
     from stocklookup_core.financial.financial_statement_template_recognizer import GENERIC_METRIC_RULES
-    from financial_evidence_currency_contract import ISSUER_IR_INDEX_SEEDS, ENTITY_FAMILY
+    from stocklookup_core.evidence.financial_evidence_currency_contract import ISSUER_IR_INDEX_SEEDS, ENTITY_FAMILY
     from urllib.parse import urlsplit
 
     directory = tmp_path / (period + '-' + metric)

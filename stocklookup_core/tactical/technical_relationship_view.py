@@ -6,7 +6,7 @@ from collections import Counter
 
 import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
-import technical_structure_context as owner
+import stocklookup_core.tactical.technical_structure_context as owner
 from stocklookup_core.tactical.contextual_technical_primitives import USABLE, finite_number
 
 CONTRACT_VERSION = "technical_participation_relationship_view/v1"

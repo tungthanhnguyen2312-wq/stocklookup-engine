@@ -14,7 +14,7 @@ import pytest
 
 import _historical_names as historical_names
 
-import corporate_currency_rollforward as rollforward
+import stocklookup_core.decision.corporate_currency_rollforward as rollforward
 import stocklookup_core.evidence.field_temporal_contract as legacy_field
 import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from stocklookup_core.evidence import corporate_event_temporality as event_time
@@ -185,10 +185,10 @@ def test_import_orders_shared_exceptions_and_no_freshness_relocation(first):
 from datetime import datetime
 if FIRST == 'legacy':
  import stocklookup_core.evidence.field_temporal_contract as old
- import corporate_currency_rollforward as roll
+ import stocklookup_core.decision.corporate_currency_rollforward as roll
  import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from stocklookup_core.evidence import field_identity as new, corporate_event_temporality as time, financial_document_text as text
-import stocklookup_core.evidence.field_temporal_contract as old, corporate_currency_rollforward as roll
+import stocklookup_core.evidence.field_temporal_contract as old, stocklookup_core.decision.corporate_currency_rollforward as roll
 import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from stocklookup_core.evidence.freshness_history import RULES
 assert old.stable_id is new.stable_id and old.canonical_json is new.canonical_json
@@ -205,7 +205,7 @@ for function in (roll.context_known_by,time.context_known_by):
 def test_foundations_load_without_orchestration_or_freshness_side_effects():
     script = '''import sys
 from stocklookup_core.evidence import field_identity,corporate_event_temporality,financial_document_text,research_output_fields
-assert not {'corporate_currency_rollforward','stocklookup_core.evidence.current_official_event_context','stocklookup_core.evidence.field_temporal_contract','freshness_history','stocklookup_core.evidence.freshness_history','stocklookup_core.financial.official_financial_ocr_table_evidence','stocklookup_core.evidence.official_financial_assurance_evidence','stocklookup_core.decision.human_ai_decision_evidence_packet'} & set(sys.modules)
+assert not {'stocklookup_core.decision.corporate_currency_rollforward','stocklookup_core.evidence.current_official_event_context','stocklookup_core.evidence.field_temporal_contract','freshness_history','stocklookup_core.evidence.freshness_history','stocklookup_core.financial.official_financial_ocr_table_evidence','stocklookup_core.evidence.official_financial_assurance_evidence','stocklookup_core.decision.human_ai_decision_evidence_packet'} & set(sys.modules)
 '''
     subprocess.run([sys.executable,'-c',script],cwd=ROOT,check=True,capture_output=True)
     for filename in ('field_identity.py','corporate_event_temporality.py','financial_document_text.py','research_output_fields.py'):
@@ -232,6 +232,8 @@ def test_cycle_cuts_remain_real_and_restoring_them_restores_coupling():
     # The live graph above still includes every real interface edge.
     wave = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_v8"]
     historical = {path[:-3].replace("/", "."): name for name, path in wave["consolidations"].items()}
+    b4 = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b4"]
+    historical.update({path[:-3].replace("/", "."): name[:-3] for name, path in b4["relocations"].items()})
     edges = [(historical.get(left, left), historical.get(right, right), *rest)
              for left, right, *rest in graph["edges"] if historical.get(right) != left]
     assert not any(tuple(edge[:2]) in cuts for edge in edges)

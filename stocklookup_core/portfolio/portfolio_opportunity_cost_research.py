@@ -778,7 +778,7 @@ def build_integrated_comparison(*, session: str, integrated_decision: Mapping[st
                                 market_context: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """Distinct v2 path; legacy callers and historical phase-only research stay v1."""
     import copy
-    from current_evidence_bound_scenario import bind_integrated_scenarios, validate_integrated_binding
+    from stocklookup_core.decision.current_evidence_bound_scenario import bind_integrated_scenarios, validate_integrated_binding
     tickers = [row.get("ticker") for row in candidates]
     binding = integrated_scenario_binding if integrated_scenario_binding is not None else bind_integrated_scenarios(
         session=session, integrated_decision=integrated_decision, tickers=tickers)

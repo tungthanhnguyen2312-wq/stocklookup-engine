@@ -1414,7 +1414,7 @@ def normalize_foreign_flow(
     *, plan: Mapping[str, Any], layout: RecoveryLayout, writer: RecoveryWriter,
 ) -> dict[str, Any]:
     """VALUE-only normalization of every verified COMPLETE chain into the isolated recovery store."""
-    from current_foreign_flow_retention import normalize_exact_raw_sequence, write_exact_value_observation
+    from stocklookup_core.research.current_foreign_flow_retention import normalize_exact_raw_sequence, write_exact_value_observation
     from stocklookup_core.evidence.dnse_foreign_flow_store import observation_path
 
     target = plan["target_session"]

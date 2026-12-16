@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from financial_evidence_currency_contract import PUBLIC_ARTIFACT_DIR
+from stocklookup_core.evidence.financial_evidence_currency_contract import PUBLIC_ARTIFACT_DIR
 from tools.run_reviewed_interim_canonical_ingress import DOCUMENTS, DEFAULT_LANDING_ROOT, run, write_outputs
 
 REPORT_NAME = "retained_h1_component_context_report.json"

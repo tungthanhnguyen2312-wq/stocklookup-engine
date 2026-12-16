@@ -12,7 +12,7 @@ import inspect
 import unittest
 from copy import deepcopy
 
-from market_wide_current_fundamental_research import (
+from stocklookup_core.financial.market_wide_current_fundamental_research import (
     BLOCKED_TIER,
     OFFICIAL_TIER,
     PROVIDER_TIER,
@@ -314,7 +314,7 @@ class BuildArtifactJoinLogic(unittest.TestCase):
         self.assertEqual(first, second)
 
     def test_no_ticker_specific_branch_in_source(self) -> None:
-        import market_wide_current_fundamental_research as module
+        import stocklookup_core.financial.market_wide_current_fundamental_research as module
         source = inspect.getsource(module)
         self.assertNotIn("if ticker ==", source)
         artifact = build_artifact(p3f10_frozen=self.p3f10_frozen, p3f13_current=self.p3f13_current, requested_at="t")

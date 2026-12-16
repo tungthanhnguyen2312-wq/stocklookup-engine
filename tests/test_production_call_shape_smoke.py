@@ -329,7 +329,7 @@ def _run_offline_production_shape(
         def presentation(*_args: Any, **kwargs: Any) -> dict[str, Any]:
             if corporate_rollforward_fn is None:
                 return {"status": "UNAVAILABLE"}
-            from corporate_currency_rollforward import current_product_projection
+            from stocklookup_core.decision.corporate_currency_rollforward import current_product_projection
             import stocklookup_core.decision.investment_decision_workspace_projection as workspace
             overlay = kwargs["current_corporate_knowledge_overlay"]
             frozen = {"contract_version": workspace.CONTRACT_VERSION, "as_of_session": SESSION,
@@ -375,7 +375,7 @@ def test_production_default_call_shape_is_offline_and_nonblocking(tmp_path: Path
 
 @pytest.mark.parametrize("retained", [True, False])
 def test_offline_daily_carries_one_corporate_selection_to_current_dashboard(tmp_path, monkeypatch, retained):
-    import corporate_currency_rollforward as corporate
+    import stocklookup_core.decision.corporate_currency_rollforward as corporate
     from test_corporate_currency_rollforward import seams, NOW
     kwargs, acquisition_calls = seams(tmp_path, monkeypatch, retained=retained)
     calls = []

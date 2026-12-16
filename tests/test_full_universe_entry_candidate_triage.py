@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from full_universe_entry_candidate_triage import (
+from stocklookup_core.decision.full_universe_entry_candidate_triage import (
     ENTRY_RELEVANT_STATES,
     FullUniverseEntryCandidateTriageError,
     build,

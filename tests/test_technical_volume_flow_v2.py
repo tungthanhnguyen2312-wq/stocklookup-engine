@@ -14,7 +14,7 @@ import stocklookup_core.tactical.volume_and_flow_context as f1
 import stocklookup_core.tactical.volume_and_flow_context_v2 as f2
 import stocklookup_core.evidence.prospective_decision_retention as retention
 import stocklookup_core.decision.integrated_investment_decision_product as product
-import market_wide_historical_research_context as history
+import stocklookup_core.research.market_wide_historical_research_context as history
 from test_contextual_technical_features import series, seal, ASOF, CUTOFF
 from test_volume_and_flow_context import foreign, snapshot
 
@@ -312,10 +312,9 @@ def test_future_normal_product_then_full_retention_preserves_exact_v2():
 def test_frozen_producer_and_tactical_owner_bytes(name,digest):
     # Later import-only standard successors (relocation, import migration) are peeled
     # through their digest-verified archives; the sealed producer bytes stay exact.
-    from _capacity_receipt_chain import peel_standard_source, removed_source_bytes
+    from _capacity_receipt_chain import peel_standard_source, pinned_bytes
     root=Path(__file__).resolve().parents[1]
-    data=(peel_standard_source(root,name,(root/name).read_bytes().replace(b"\r\n",b"\n")) if (root/name).is_file()
-          else removed_source_bytes(root,name))
+    data = peel_standard_source(root, name, pinned_bytes(root / name).replace(b"\r\n", b"\n"))
     assert hashlib.sha256(data).hexdigest()==digest
 
 

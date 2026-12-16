@@ -439,8 +439,8 @@ def test_existing_research_stance_byte_identical_with_diagnostic_passthrough():
 # indicator_metric_availability.evaluate_ticker).
 # ---------------------------------------------------------------------------
 
-import same_session_technical_coverage_disposition as _disposition_module
-import market_wide_current_technical_coverage_scaleout as _scaleout_module
+import stocklookup_core.evidence.same_session_technical_coverage_disposition as _disposition_module
+import stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout as _scaleout_module
 from stocklookup_core.decision.investment_decision_workspace_projection import _coherent_technical_evidence
 
 

@@ -795,7 +795,7 @@ def acquire_and_materialize(
     corporate_rollforward = None
     corporate_frozen_inputs = None
     if enable_corporate_currency_rollforward:
-        from corporate_currency_rollforward import rollforward
+        from stocklookup_core.decision.corporate_currency_rollforward import rollforward
         corporate_frozen_inputs = capture_corporate_session_inputs(root, retained_evidence_root, session)
         frozen = corporate_frozen_inputs.get("event_context")
         try:
@@ -817,8 +817,8 @@ def acquire_and_materialize(
         completed = (registry.get("completed_sessions") or {}).get(session) or {}
         frozen_selection_failure = None
         if completed.get("status") != "COMPLETED_RETAINED_EVIDENCE":
-            from corporate_currency_rollforward import context_known_by
-            from official_corporate_event_incremental_acquisition import _retain_context
+            from stocklookup_core.decision.corporate_currency_rollforward import context_known_by
+            from stocklookup_core.evidence.official_corporate_event_incremental_acquisition import _retain_context
             current = corporate_rollforward.current_context()
             acquired_at = corporate_rollforward.receipt().get("acquired_at")
             cutoff = datetime.fromisoformat(f"{session}T15:00:00+07:00")
@@ -960,7 +960,7 @@ def resolve_current_session_priority_queue(
     """
     import stocklookup_core.decision.current_opportunity_prioritization as opportunity_module
     import stocklookup_core.decision.daily_opportunity_decision_queue as queue_module
-    import full_universe_entry_candidate_triage as triage_module
+    import stocklookup_core.decision.full_universe_entry_candidate_triage as triage_module
 
     def unavailable(reason: str) -> tuple[None, dict[str, Any]]:
         return None, {"status": "UNAVAILABLE", "reason": reason}
@@ -1047,10 +1047,11 @@ def build_enrichment_components(
                            forward_driver_coverage=forward_driver_coverage(list(drivers.values())))
         except Exception as exc:
             overlay["corporate_intelligence_unavailable_reason"] = f"{type(exc).__name__}:{exc}"
-        overlay = __import__("official_corporate_event_incremental_acquisition")._self_verified(
+        from stocklookup_core.evidence import official_corporate_event_incremental_acquisition as event_store
+        overlay = event_store._self_verified(
             overlay, "current_corporate_knowledge_overlay")
         out = output_root / "operations-review" / "current-corporate-knowledge-overlay-v1" / receipt["acquisition_civil_date"] / (overlay["artifact_sha256"] + ".json")
-        __import__("official_corporate_event_incremental_acquisition")._retain_context(out, overlay)
+        event_store._retain_context(out, overlay)
         results["current_corporate_knowledge_overlay"] = {"status": "AVAILABLE" if overlay["official_event_context"] else "UNAVAILABLE", "artifact": overlay, "path": out}
 
     iid_write_receipt: _IIDWriteReceipt | None = None
@@ -1084,7 +1085,7 @@ def build_enrichment_components(
             results[name] = {"status": "UNAVAILABLE", "artifact": None, "reason": reason}
 
     def _financial_momentum():
-        from current_financial_momentum_context import build_artifact as build
+        from stocklookup_core.research.current_financial_momentum_context import build_artifact as build
         official_universe = _load(retained_paths["official_universe"])
         fundamental = _load(retained_paths["fundamental"])
         descriptive = _load(paths["descriptive_research"])
@@ -1120,7 +1121,7 @@ def build_enrichment_components(
         )
 
     def _historical_context():
-        from market_wide_historical_research_context import build_artifact as build
+        from stocklookup_core.research.market_wide_historical_research_context import build_artifact as build
         from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
         universe_resolution = _load(paths["universe_resolution"])
         p3f9b_snapshot = _load(paths["exact_session_snapshot"])
@@ -1141,7 +1142,7 @@ def build_enrichment_components(
         nonlocal iid_write_receipt
         from stocklookup_core.decision.integrated_investment_decision_product import build_artifact as build
         import canonical_current_product_projections as product_projections
-        import canonical_daily_financial_v2_materialization as fin_v2_material
+        import stocklookup_core.research.canonical_daily_financial_v2_materialization as fin_v2_material
         import stocklookup_core.evidence.entity_classification_contract as entity_contract
         import stocklookup_core.financial.financial_v2_current_input_authority as fin_v2_authority
         import stocklookup_core.decision.integrated_investment_decision_product as integrated_contract
@@ -1152,7 +1153,7 @@ def build_enrichment_components(
         import stocklookup_core.tactical.tactical_confirmation_invalidation_boundaries as boundary_context
         import stocklookup_core.tactical.tactical_momentum_context as momentum_context
         import stocklookup_core.tactical.tactical_setup_tags as setup_tags_context
-        import technical_structure_context as tsc
+        import stocklookup_core.tactical.technical_structure_context as tsc
         # integrated_investment_decision_product.evaluate_tactical_phase/evaluate_participation read
         # a FLAT compact shape (eligible, market_structure_state, breakout_state_v3, bos_state,
         # choch_state, relative_volume_percentile, volume_acceleration_ratio, ...) -- the
@@ -1587,7 +1588,7 @@ def run_multi_session_signal_velocity_shadow(root: Path, session: str, *, progre
     diagnostic problem is visible but cannot revise a completed Daily result,
     block the AI handoff, or trigger data acquisition.
     """
-    from multi_session_signal_velocity import build_from_retained_root, write_immutable
+    from stocklookup_core.research.multi_session_signal_velocity import build_from_retained_root, write_immutable
 
     output = root / "operations-review" / "multi-session-signal-velocity-v1.2" / session / "multi_session_signal_velocity_artifact.json"
     try:
@@ -1620,7 +1621,7 @@ def run_flow_price_divergence_shadow(root: Path, runtime_root: Path, session: st
     collector.  Any retained-store or artifact issue is visible here but cannot
     alter a completed Daily, decision policy, or AI handoff.
     """
-    from flow_price_divergence_shadow import (
+    from stocklookup_core.research.flow_price_divergence_shadow import (
         accept_velocity_for_flow, collect_from_retained_runtime, write_immutable,
     )
 
@@ -1682,7 +1683,7 @@ def run_current_foreign_flow_enrichment(root: Path, runtime_root: Path, session:
     AI handoff.
     """
     from current_foreign_flow_enrichment_operation import acquire_foreign_flow_for_manifest, CONTRACT_VERSION
-    from current_foreign_flow_retention import build_manifest_from_root
+    from stocklookup_core.research.current_foreign_flow_retention import build_manifest_from_root
 
     output = (root / "operations-review" / "current-foreign-flow-enrichment-v1" / session
              / "current_foreign_flow_enrichment_operation.json")
@@ -1849,7 +1850,7 @@ def run_post_handoff_presentation_projection(
     current_brief = None
     if current_corporate_knowledge_overlay is not None and lineage is not None:
         try:
-            from corporate_currency_rollforward import current_product_projection
+            from stocklookup_core.decision.corporate_currency_rollforward import current_product_projection
             frozen_brief = _load(lineage["operation_dir"] / "daily_integrated_decision_brief_artifact.json")
             if frozen_brief is not None:
                 projected_brief = current_product_projection(frozen_brief, current_corporate_knowledge_overlay)
@@ -1967,7 +1968,7 @@ def run_volume_and_flow_context(root: Path, runtime_root: Path, session: str,
         from volume_and_flow_retained_v2 import collect
     else:
         from volume_and_flow_retained import collect
-    from flow_price_divergence_shadow import write_immutable
+    from stocklookup_core.research.flow_price_divergence_shadow import write_immutable
     try:
         velocity = _load(root / signal_velocity["path"]) if signal_velocity.get("status") == "COLLECTED" else None
         sealed = None
@@ -2082,8 +2083,8 @@ def capture_corporate_session_inputs(root: Path, retained_root: Path, session: s
     completed = (registry.get("completed_sessions") or {}).get(session) or {}
     if completed.get("status") == "COMPLETED_RETAINED_EVIDENCE":
         return frozen_optional_session_inputs(root, session)
-    from corporate_currency_rollforward import context_known_by
-    from official_corporate_event_incremental_acquisition import _retain_context
+    from stocklookup_core.decision.corporate_currency_rollforward import context_known_by
+    from stocklookup_core.evidence.official_corporate_event_incremental_acquisition import _retain_context
     from stocklookup_core.evidence.current_official_event_context import _verify
     cutoff = datetime.fromisoformat(f"{session}T15:00:00+07:00")
     paths = level2.session_artifact_paths(retained_root, session)

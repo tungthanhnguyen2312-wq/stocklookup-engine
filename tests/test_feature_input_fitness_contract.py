@@ -27,7 +27,7 @@ import stocklookup_core.financial.feature_input_fitness_contract as fitness
 import stocklookup_core.financial.financial_entity_applicability as financial_entity_applicability
 from stocklookup_core.financial import monetary_basis_contract
 import stocklookup_core.evidence.multi_source_market_evidence_contract as multi_source_market_evidence_contract
-import technical_structure_context as technical_structure_context
+import stocklookup_core.tactical.technical_structure_context as technical_structure_context
 
 
 class RegistryShapeTests(unittest.TestCase):

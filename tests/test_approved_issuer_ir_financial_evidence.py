@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from stocklookup_core.evidence import approved_issuer_ir_financial_evidence as subject
-from p3f13_official_financial_evidence_scaleout import merge_document_qualified_facts_into_panel
+from stocklookup_core.financial.p3f13_official_financial_evidence_scaleout import merge_document_qualified_facts_into_panel
 
 
 def test_approved_cohort_is_exact_and_abt_is_excluded() -> None:

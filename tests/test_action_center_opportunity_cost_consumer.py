@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 import personal_investment_decision_action_center as ac
-from canonical_daily_financial_v2_materialization import _identity as valuation_identity
+from stocklookup_core.research.canonical_daily_financial_v2_materialization import _identity as valuation_identity
 from stocklookup_core.portfolio import action_center_opportunity_cost as consumer
 from stocklookup_core.portfolio import portfolio_opportunity_cost_research as engine
 from stocklookup_core.decision import integrated_investment_decision_product as iid

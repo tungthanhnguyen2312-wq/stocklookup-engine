@@ -17,7 +17,7 @@ import json
 from typing import Any, Mapping, Sequence
 
 from stocklookup_core.financial.canonical_financial_qualification_policy import evaluate_fact
-from financial_evidence_currency_contract import CONTRACT_VERSION as OVERLAY_CONTRACT
+from stocklookup_core.evidence.financial_evidence_currency_contract import CONTRACT_VERSION as OVERLAY_CONTRACT
 from stocklookup_core.evidence.official_financial_assurance_evidence import REVIEWED, assurance_status_is_qualified
 from stocklookup_core.financial.official_legacy_precedence import compare_official_and_legacy
 

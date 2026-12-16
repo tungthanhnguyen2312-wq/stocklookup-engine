@@ -123,7 +123,7 @@ def retain_selected_listing_sources(source_root: Path, *, acquisition_session: s
     rows a new time: preserve the separately acquired HNX/HOSE source observations.
     Existing source bridge and universe row semantics own normalization.
     """
-    from official_corporate_event_incremental_acquisition import verify_successful_acquisition, _hnx_bridge
+    from stocklookup_core.evidence.official_corporate_event_incremental_acquisition import verify_successful_acquisition, _hnx_bridge
     from stocklookup_core.evidence.current_official_market_universe import _source_row, _observed_by_source
     verified = verify_successful_acquisition(source_root, acquisition_session)
     sources = {"hnx":_hnx_bridge(verified["hnx"]),"hose":verified["hose"]}

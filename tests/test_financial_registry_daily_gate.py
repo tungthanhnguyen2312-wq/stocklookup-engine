@@ -190,7 +190,7 @@ def test_verified_consumers_use_detached_cached_snapshot(registry_root, monkeypa
     monkeypatch.setattr(registry, "_BOUND_REGISTRIES", None)
     for name in ("LAYOUT_PROOFS", "EXACT_REGISTERED_ISSUER_NAMES", "REGISTERED_ISSUER_FOLD", "_ENTITY_FAMILIES"):
         monkeypatch.setattr(registry, name, deepcopy(getattr(registry, name)))
-    currency = sys.modules.get("financial_evidence_currency_contract")
+    currency = sys.modules.get("stocklookup_core.evidence.financial_evidence_currency_contract")
     if currency is not None:
         monkeypatch.setattr(currency, "ENTITY_FAMILY", deepcopy(currency.ENTITY_FAMILY))
     bindings = registry.bind_financial_registry_inputs(registry_root)

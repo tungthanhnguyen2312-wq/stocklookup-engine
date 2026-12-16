@@ -136,8 +136,8 @@ def _assurance_bound(row: Mapping[str, Any]) -> bool:
 
 
 def _official(tickers: Sequence[str], rows: Sequence[Mapping[str, Any]], session: str, cutoff: str):
-    import market_wide_current_fundamental_research as owner
-    from financial_evidence_currency_contract import TARGET_PERIODS
+    import stocklookup_core.financial.market_wide_current_fundamental_research as owner
+    from stocklookup_core.evidence.financial_evidence_currency_contract import TARGET_PERIODS
 
     boundary = _time(cutoff)
     inputs, excluded = {}, {t: [] for t in tickers}
@@ -498,7 +498,7 @@ def packet_context(projection: Mapping[str, Any], *, ticker: str, decision_sessi
             eligibility["state"] = "EXCLUDED_OR_UNPROVEN_AT_CUTOFF"
         if observation["eligibility"] != eligibility or (eligibility["reason_codes"] and "reported_value" in observation):
             raise ValueError("FINANCIAL_CURRENCY_PROVIDER_OBSERVATION_CUTOFF_INVALID")
-    from financial_evidence_currency_contract import TARGET_INTERIM_PERIODS, TARGET_PERIODS
+    from stocklookup_core.evidence.financial_evidence_currency_contract import TARGET_INTERIM_PERIODS, TARGET_PERIODS
 
     for q in record["qualified_official_fields"]:
         if not _assurance_bound({**q["source"], "assurance_evidence": q.get("assurance_evidence"),

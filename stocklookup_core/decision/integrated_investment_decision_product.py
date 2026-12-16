@@ -274,7 +274,7 @@ def coherent_technical_coverage_disposition_records(
     """
     if artifact is None:
         return None
-    import same_session_technical_coverage_disposition as disposition_module
+    import stocklookup_core.evidence.same_session_technical_coverage_disposition as disposition_module
     if artifact.get("contract_version") != EVIDENCE_CURRENCY_SOURCE_CONTRACT:
         raise IntegratedDecisionProductError("TECHNICAL_COVERAGE_DISPOSITION_CONTRACT_MISMATCH")
     if artifact.get("session") != session:
@@ -2189,7 +2189,7 @@ def build_ticker_integrated_decision(
 
 def market_bar_context_records(artifact, *, session, requested_at):
     """Verify once per product; this optional context never enters decision policy."""
-    import market_wide_historical_research_context as history
+    import stocklookup_core.research.market_wide_historical_research_context as history
     import stocklookup_core.evidence.prospective_market_snapshot_contract as market
     from stocklookup_core.evidence.canonical_market_bars import CONTRACT_VERSION as bar_contract
     if artifact is None:

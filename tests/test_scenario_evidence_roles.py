@@ -1,6 +1,6 @@
 import copy
 import pytest
-import current_evidence_bound_scenario as scenario
+import stocklookup_core.decision.current_evidence_bound_scenario as scenario
 from ai_research_session_delivery import _compact_context, project_current_scenario_for_ai_delivery
 
 

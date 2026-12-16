@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-import canonical_daily_financial_v2_materialization as material
+import stocklookup_core.research.canonical_daily_financial_v2_materialization as material
 from stocklookup_core.financial import financial_analysis_product_projection as projection
 from stocklookup_core.valuation import current_research_valuation_context as valuation
 from stocklookup_core.decision import integrated_investment_decision_product as decision

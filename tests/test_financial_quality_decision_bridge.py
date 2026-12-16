@@ -9,7 +9,7 @@ import sys
 
 import pytest
 
-import market_wide_current_fundamental_research as owner
+import stocklookup_core.financial.market_wide_current_fundamental_research as owner
 from stocklookup_core.financial.interim_earnings_cash_research import financial_quality_decision_bridge as build, render_financial_quality
 from tests.test_interim_earnings_cash_research import fact
 from tools import inspect_decision_research as cli

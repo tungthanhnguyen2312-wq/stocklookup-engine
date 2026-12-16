@@ -2,7 +2,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import pytest
-import current_foreign_flow_retention as retention
+import stocklookup_core.research.current_foreign_flow_retention as retention
 
 ROOT = Path(__file__).resolve().parents[1]
 SESSION = "2026-09-18"

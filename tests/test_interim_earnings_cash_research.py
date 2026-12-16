@@ -283,7 +283,7 @@ def test_real_sessions_add_context_without_changing_any_retained_decision_field(
 def test_actual_qualified_overlay_measures_vre_conversion_through_source_projection():
     from tests.test_current_official_evidence_projection import baseline
     from tests.test_official_financial_source_integrity import _retained_rows
-    from market_wide_current_fundamental_research import project_session, content_identity
+    from stocklookup_core.financial.market_wide_current_fundamental_research import project_session, content_identity
     from stocklookup_core.decision.current_daily_decision_research_product import _fundamental_summary
     prior = baseline()
     for record in prior["records"].values():

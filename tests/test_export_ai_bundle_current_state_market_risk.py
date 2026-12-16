@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import dnse_current_state_market_risk as market_risk_module  # noqa: E402
+import stocklookup_core.tactical.dnse_current_state_market_risk as market_risk_module  # noqa: E402
 import stocklookup_core.evidence.dnse_current_state_price_analytics as price_analytics_module  # noqa: E402
 import stocklookup_core.evidence.dnse_index_return_series_capability as index_capability_module  # noqa: E402
 from export_ai_bundle import (  # noqa: E402

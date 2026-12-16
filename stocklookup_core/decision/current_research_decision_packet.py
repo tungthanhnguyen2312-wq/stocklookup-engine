@@ -5,13 +5,13 @@ from collections import Counter
 from typing import Any, Mapping
 
 from stocklookup_core.decision.current_opportunity_prioritization import content_identity as opportunity_identity
-from current_evidence_bound_scenario import content_identity as scenario_identity
+from stocklookup_core.decision.current_evidence_bound_scenario import content_identity as scenario_identity
 from stocklookup_core.decision.current_research_risk_register import content_identity as risk_identity
-from current_market_sector_leadership_context import content_identity as leadership_identity
-from current_financial_momentum_context import content_identity as financial_identity
+from stocklookup_core.decision.current_market_sector_leadership_context import content_identity as leadership_identity
+from stocklookup_core.research.current_financial_momentum_context import content_identity as financial_identity
 from stocklookup_core.research.current_corporate_event_context import content_identity as event_identity
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import content_identity as valuation_identity
-from market_wide_historical_research_context import content_identity as historical_identity
+from stocklookup_core.research.market_wide_historical_research_context import content_identity as historical_identity
 
 CONTRACT_VERSION = "current_research_decision_packet/v1"
 FORBIDDEN = ("recommendation", "probability", "expected_return", "target_price", "position_size", "sizing")
@@ -92,7 +92,7 @@ def build_artifact(*, opportunity: Mapping[str,Any], scenario: Mapping[str,Any]|
    if security.get("decision_identity") != owner.decision_identity(security):
     raise CurrentResearchDecisionPacketError("INTEGRATED_DECISION_RECORD_IDENTITY_INVALID")
  if integrated_scenario_binding is not None:
-  from current_evidence_bound_scenario import validate_integrated_binding
+  from stocklookup_core.decision.current_evidence_bound_scenario import validate_integrated_binding
   validate_integrated_binding(integrated_scenario_binding, session=opportunity.get("research_session"),
                               integrated_decision=integrated_decision, tickers=opportunity["records"])
  records={}
@@ -143,7 +143,7 @@ def build_artifact(*, opportunity: Mapping[str,Any], scenario: Mapping[str,Any]|
   artifact["macro_market_regime_context"]=copy.deepcopy(regime_context)
   artifact["source_artifact_identities"]["macro_market_regime_context"]=regime_context["artifact_identity"]
  if opportunity_comparison_request is not None:
-  from current_evidence_bound_scenario import bind_integrated_scenarios
+  from stocklookup_core.decision.current_evidence_bound_scenario import bind_integrated_scenarios
   from stocklookup_core.research.evidence_aware_candidate_comparison import build_integrated_comparison
   if not set(opportunity_comparison_request.get("tickers") or []) <= set(records):raise CurrentResearchDecisionPacketError("SELECTED_COMPARISON_OUTSIDE_PACKET_SCOPE")
   artifact["selected_opportunity_comparison"]=build_integrated_comparison(opportunity_comparison_request,integrated_decision=integrated_decision,bind_scenarios=bind_integrated_scenarios)
@@ -155,7 +155,7 @@ def replay(a:Mapping[str,Any])->None:
  if a.get("contract_version")!=CONTRACT_VERSION or a.get("artifact_sha256")!=content_identity(a).get("artifact_sha256"):raise CurrentResearchDecisionPacketError("PACKET_IDENTITY_MISMATCH")
  records=a.get("records") or {}
  if a.get("integrated_scenario_binding_header") is not None:
-  from current_evidence_bound_scenario import binding_content_identity, INTEGRATED_BINDING_CONTRACT, validate_binding_context
+  from stocklookup_core.decision.current_evidence_bound_scenario import binding_content_identity, INTEGRATED_BINDING_CONTRACT, validate_binding_context
   binding=dict(a["integrated_scenario_binding_header"])
   binding["records"]={t:r.get("integrated_scenario_binding") for t,r in records.items()}
   sources=a.get("source_artifact_identities") or {}

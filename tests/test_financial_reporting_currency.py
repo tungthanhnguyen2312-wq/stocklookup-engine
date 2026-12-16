@@ -355,7 +355,7 @@ def test_existing_entrypoint_routes_opt_in(tmp_path):
 
 
 def test_public_overlay_real_counts_and_unverified_retention_claims():
-    from financial_evidence_currency_contract import COHORT
+    from stocklookup_core.evidence.financial_evidence_currency_contract import COHORT
 
     rows = [json.loads(x) for x in FACTS.read_text(encoding="utf8").splitlines()]
     view = build(rows, financial_product=financial(names=COHORT), tickers=COHORT,
@@ -429,7 +429,7 @@ def test_selected_absent_subject_preserved_and_packet_session_subject_guard():
 
 
 def test_no_currency_import_or_default_activation_in_production_owners():
-    for name in ("canonical_daily_financial_v2_materialization.py", "daily_analysis_pipeline.py",
+    for name in ("stocklookup_core/research/canonical_daily_financial_v2_materialization.py", "daily_analysis_pipeline.py",
                  "daily_producer_pipeline.py", "current_research_ai_handoff_packet.py"):
         path = ROOT / name
         if not path.exists():

@@ -152,12 +152,12 @@ def build_artifact(*, tactical: Mapping[str, Any], technical_structure: Mapping[
                    confirmation_invalidation_boundaries: Mapping[str, Any] | None, current_leadership: Mapping[str, Any] | None,
                    requested_at: str) -> dict[str, Any]:
     _verify(tactical, 'stocklookup_core.tactical.watchlist_tactical_entry_classifier', "TACTICAL")
-    _verify(technical_structure, 'technical_structure_context', "TECHNICAL_STRUCTURE")
+    _verify(technical_structure, 'stocklookup_core.tactical.technical_structure_context', "TECHNICAL_STRUCTURE")
     _verify(tactical_setup_tags, 'stocklookup_core.tactical.tactical_setup_tags', "SETUP_TAGS")
     if confirmation_invalidation_boundaries is not None:
         _verify(confirmation_invalidation_boundaries, 'stocklookup_core.tactical.tactical_confirmation_invalidation_boundaries', "BOUNDARIES")
     if current_leadership is not None:
-        _verify(current_leadership, "current_market_sector_leadership_context", "LEADERSHIP")
+        _verify(current_leadership, "stocklookup_core.decision.current_market_sector_leadership_context", "LEADERSHIP")
 
     session = tactical.get("session")
     for label, artifact in (("technical_structure", technical_structure), ("tactical_setup_tags", tactical_setup_tags)):

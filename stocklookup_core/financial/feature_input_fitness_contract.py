@@ -48,7 +48,7 @@ import stocklookup_core.financial.financial_entity_applicability as financial_en
 from stocklookup_core.financial import monetary_basis_contract
 from stocklookup_core.evidence import multi_source_market_evidence_contract
 from stocklookup_core.evidence import price_basis_feature_fitness
-import technical_structure_context as technical_structure_context
+import stocklookup_core.tactical.technical_structure_context as technical_structure_context
 
 CONTRACT_VERSION = "feature_input_fitness_contract/v1"
 

@@ -22,9 +22,9 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-import current_foreign_flow_retention as retention
+import stocklookup_core.research.current_foreign_flow_retention as retention
 import stocklookup_core.evidence.dnse_foreign_flow_store as store
-import flow_price_divergence_shadow as shadow
+import stocklookup_core.research.flow_price_divergence_shadow as shadow
 from stocklookup_core.research.owner_research_focus import load_owner_research_focus
 
 GOVERNED_COHORT = ["EVF", "FPT", "HPG", "NVL", "PAN", "PNJ", "POW", "PVD", "QNS", "SSI", "VNM"]

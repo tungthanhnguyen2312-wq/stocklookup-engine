@@ -745,7 +745,7 @@ def test_registration_and_freeze_idempotent_on_rerun(tmp_path):
 
 
 def test_new_corporate_selection_is_captured_before_latest_changes(tmp_path, monkeypatch):
-    import official_corporate_event_incremental_acquisition as incremental
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as incremental
     session = "2026-10-01"
     paths = {value: tmp_path / (key + ".json") for key, value in cpc.REGISTRY_KEY_TO_LEVEL2_KEY.items()}
     monkeypatch.setattr(cpc.level2, "session_artifact_paths", lambda *_: paths)
@@ -773,7 +773,7 @@ def test_completed_optional_selection_cannot_advance_or_ignore_corrupt_lock(tmp_
     session = "2026-10-01"
     path = tmp_path / "config" / "daily_research_session_input_registry.json"
     path.parent.mkdir()
-    import official_corporate_event_incremental_acquisition as incremental
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as incremental
     old_artifact = incremental._self_verified({"research_session": "2026-10-01"}, "historical-context")
     old = {"path": "old-context.json", "artifact_identity": old_artifact["artifact_identity"]}
     (tmp_path / old["path"]).write_text(json.dumps(old_artifact), encoding="utf-8")
@@ -1732,7 +1732,7 @@ def test_run_post_handoff_presentation_projection_diverged_integrated_identity_i
 
 
 def test_corporate_rollforward_runs_once_after_snapshot_before_materialization(tmp_path, monkeypatch):
-    import corporate_currency_rollforward as corporate
+    import stocklookup_core.decision.corporate_currency_rollforward as corporate
     session = "2026-10-01"
     paths = level2.session_artifact_paths(tmp_path, session)
     order = []
@@ -1765,8 +1765,8 @@ def test_corporate_rollforward_runs_once_after_snapshot_before_materialization(t
     ("2026-10-01T15:00:00.000001+07:00", False),
 ])
 def test_new_daily_binds_exact_current_context_only_before_decision_cutoff(tmp_path, monkeypatch, observed, eligible):
-    import corporate_currency_rollforward as corporate
-    import official_corporate_event_incremental_acquisition as incremental
+    import stocklookup_core.decision.corporate_currency_rollforward as corporate
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as incremental
     session = "2026-10-01"
     paths = level2.session_artifact_paths(tmp_path, session)
     context = incremental._self_verified({"research_session": session,
@@ -1796,8 +1796,8 @@ def test_current_post_handoff_brief_consumes_overlay_without_rewriting_frozen_br
     import canonical_current_product_projections as ccpp
     import daily_research_session_operations as operations
     import stocklookup_core.decision.daily_integrated_decision_brief as brief_module
-    import official_corporate_event_incremental_acquisition as incremental
-    import corporate_currency_rollforward as corporate
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as incremental
+    import stocklookup_core.decision.corporate_currency_rollforward as corporate
     session = "2026-10-01"
     sealed = tmp_path / "sealed"
     sealed.mkdir()
@@ -1839,7 +1839,7 @@ def test_current_post_handoff_brief_consumes_overlay_without_rewriting_frozen_br
 
 
 def test_knowledge_overlay_has_separate_namespace_and_preserves_market_packet(tmp_path):
-    import corporate_currency_rollforward as corporate
+    import stocklookup_core.decision.corporate_currency_rollforward as corporate
     session = "2026-10-01"
     packet = tmp_path / "frozen-packet.json"
     packet.write_bytes(b'{"research_action_posture":"WAIT","identity":"original"}')

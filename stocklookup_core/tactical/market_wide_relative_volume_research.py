@@ -175,7 +175,7 @@ def resolve_records_with_recovery(
     series was already retained and validated for the same tickers.  On a plain P3F9B session with
     no recovery, this is equivalent to reading ``p3f9b_snapshot["records"]`` directly.
     """
-    import technical_structure_context as structure
+    import stocklookup_core.tactical.technical_structure_context as structure
 
     pf_records = p3f9b_snapshot.get("records") or {}
     recovery_overrides: Mapping[str, Any] = {}

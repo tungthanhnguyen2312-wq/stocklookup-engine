@@ -53,7 +53,7 @@ def test_profiled_admission_replays_from_retained_landing_only(monkeypatch, tmp_
 
 def test_profiled_admission_does_not_fall_back_to_legacy_or_runtime(monkeypatch, tmp_path):
     """Evidence present only at the legacy or runtime location stays unproved under a profile."""
-    import financial_evidence_currency_contract as contract
+    import stocklookup_core.evidence.financial_evidence_currency_contract as contract
     from stocklookup_core.evidence import official_document_qualification as odq
     row, context = proved_fixture("2026-H1", native_pdf=True)
     legacy = tmp_path / "legacy" / LANDING_DOMAIN

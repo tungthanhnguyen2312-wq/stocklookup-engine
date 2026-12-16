@@ -135,7 +135,7 @@ def _economics(args, paths):
 
 
 def _financial_quality(args, paths):
-    import market_wide_current_fundamental_research as owner
+    import stocklookup_core.financial.market_wide_current_fundamental_research as owner
     from stocklookup_core.portfolio.long_term_company_economics_evidence import _time
     from stocklookup_core.financial.interim_earnings_cash_research import financial_quality_decision_bridge, render_financial_quality
     from stocklookup_core.decision.human_ai_decision_evidence_packet import build_packet

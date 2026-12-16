@@ -11,7 +11,7 @@ from pathlib import Path
 
 import pytest
 
-import financial_evidence_currency_refresh as refresh
+import stocklookup_core.financial.financial_evidence_currency_refresh as refresh
 import stocklookup_core.evidence.official_financial_assurance_evidence as assurance
 from stocklookup_core.evidence.official_financial_period_identity import recognize_audit_or_review, recognize_statement_period
 from tools.run_reviewed_interim_canonical_ingress import write_outputs
@@ -113,7 +113,7 @@ def test_retained_overlay_inventory_is_read_only():
     rows=[json.loads(line) for line in before.splitlines()]
     assert len(rows)==27 and len({r['document_sha256'] for r in rows})==9
     assert all(r['assurance_evidence']['document_sha256']==r['document_sha256'] for r in rows)
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     results=[admit_official_financial_fact(row) for row in rows]
     # Exact pinned v2 rows: proof-bound and byte-verified offline, original semantics NOT re-verified.
     assert all(r["state"]=="ADMITTED" and r["admission_basis"]=="PINNED_LEGACY_GOVERNED_INGRESS_V2" for r in results)
@@ -133,7 +133,7 @@ def _retained_rows():
 
 @pytest.mark.parametrize("mutation",["value","status","assurance","citation","contract","metadata","period","new_row"])
 def test_pinned_legacy_rows_cannot_be_reused_or_edited(mutation):
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row=deepcopy(next(r for r in _retained_rows() if r["ticker"]=="VNM"))
     if mutation=="value": row["normalized_value"]+=1; row["value"]=row["normalized_value"]
     if mutation=="status": row["audit_or_review_status"]="audited"
@@ -148,7 +148,7 @@ def test_pinned_legacy_rows_cannot_be_reused_or_edited(mutation):
 
 
 def test_pinned_legacy_rows_still_respect_cutoff_and_intended_use():
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     rows=_retained_rows()
     early=[admit_official_financial_fact(r,cutoff="2026-09-01T00:00:00+07:00") for r in rows]
     assert all(r["state"]=="BLOCKED" and "AFTER_KNOWLEDGE_CUTOFF" in r["reason_codes"] for r in early)
@@ -160,10 +160,10 @@ def proved_fixture(period="2026-H1", *, ticker="PNJ", metric="revenue", value=12
                    currency="VND", scale=1, observed="2026-10-07T00:00:00Z", native_pdf=False):
     """Entirely synthetic document/source; no real issuer disclosure is fabricated."""
     from official_source_registry import load_registry
-    from official_financial_filing_evidence import qualify_document_metadata
+    from stocklookup_core.financial.official_financial_filing_evidence import qualify_document_metadata
     from stocklookup_core.evidence.official_financial_period_identity import period_bounds
     from stocklookup_core.financial.financial_statement_template_recognizer import GENERIC_METRIC_RULES
-    from financial_evidence_currency_contract import ISSUER_IR_INDEX_SEEDS
+    from stocklookup_core.evidence.financial_evidence_currency_contract import ISSUER_IR_INDEX_SEEDS
     annual=period=="2025"
     status="audited" if annual else "reviewed"
     title=("BAO CAO KIEM TOAN DOC LAP chung toi da kiem toan hop nhat" if annual else
@@ -263,7 +263,7 @@ def test_native_retained_pdf_reader_replays_owned_source_and_fails_closed_withou
 
 @pytest.mark.parametrize("period",["2025","2026-H1","2026-Q2"])
 def test_shared_admission_positive_controls(period):
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row,context=proved_fixture(period)
     result=admit_official_financial_fact(row,**context)
     assert result["state"]=="ADMITTED",result
@@ -299,14 +299,14 @@ def test_actual_extracted_fact_owner_requires_whole_bound_source():
 
 
 def test_unregistered_intended_use_has_no_authority():
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row,context=proved_fixture()
     result=admit_official_financial_fact(row,**context,intended_use='Q3_VALUE_AUTHORITY')
     assert result['state']=='INAPPLICABLE' and result['reason_codes']==['INTENDED_USE_OUTSIDE_CONTRACT']
 
 
 def test_refresh_shaped_row_cannot_bypass_through_legacy_citation_filename(tmp_path):
-    from canonical_fact_store import load_official_citations
+    from stocklookup_core.financial.canonical_fact_store import load_official_citations
     row,_=proved_fixture()
     row.pop('document_metadata')
     row.update(metric='revenue',value=row['normalized_value'])
@@ -316,7 +316,7 @@ def test_refresh_shaped_row_cannot_bypass_through_legacy_citation_filename(tmp_p
 
 
 def test_legacy_citation_files_never_resolve_conflicts_by_line_order(tmp_path):
-    from canonical_fact_store import load_official_citations
+    from stocklookup_core.financial.canonical_fact_store import load_official_citations
     folder=tmp_path/'data/official-evidence';folder.mkdir(parents=True)
     path=folder/'financial_identity_citations.jsonl'
     base={'ticker':'AAA','metric':'revenue','reporting_period':'2024','currency':'VND','scale':'units'}
@@ -337,7 +337,7 @@ def test_legacy_citation_files_never_resolve_conflicts_by_line_order(tmp_path):
     {'document_metadata':{'document':'bad'}},{'assurance_evidence':'bad'},
     {'value':999},{'source_locator':'https://unrelated.invalid/fixture.pdf'}])
 def test_malformed_or_contradictory_proof_cannot_promote(change):
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row,context=proved_fixture()
     row.update(change)
     assert admit_official_financial_fact(row,**context)['state']=='BLOCKED'
@@ -374,7 +374,7 @@ def test_expanded_negation_blocks_both_actual_recognizers(negative):
 
 
 def test_registry_admitted_cross_issuer_redirect_does_not_bind_issuer():
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row,context=proved_fixture()
     context['source_record']['final_url']='https://www.hoaphat.com.vn/test-only-synthetic-fixture.pdf'
     result=admit_official_financial_fact(row,**context)
@@ -400,7 +400,7 @@ def _attachment_fixture(*, ticker="HPG", period="2026-H1", origin="file.hoaphat.
     ("file.hoaphat.com.vn", "www.hoaphat.com.vn"),
 ])
 def test_existing_hpg_attachment_binding_runs_whole_common_admission(period, origin, final):
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row, context = _attachment_fixture(period=period, origin=origin, final=final)
     before = deepcopy((row, context))
     result = admit_official_financial_fact(row, **context)
@@ -412,7 +412,7 @@ def test_existing_hpg_attachment_binding_runs_whole_common_admission(period, ori
 
 @pytest.mark.parametrize("ticker", ["PNJ", "FPT", "VNM"])
 def test_registered_hpg_attachment_host_cannot_bind_another_issuer(ticker):
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row, context = _attachment_fixture(ticker=ticker)
     result = admit_official_financial_fact(row, **context)
     assert result["state"] == "BLOCKED"
@@ -424,7 +424,7 @@ def test_registered_hpg_attachment_host_cannot_bind_another_issuer(ticker):
     "file.hoaphat.com.vn.evil.invalid",
 ])
 def test_registry_host_alone_cannot_create_an_hpg_attachment_binding(host):
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row, context = _attachment_fixture(origin=host)
     issuer_source = next(s for s in context["registry"]["sources"] if s["source_id"] == "issuer_ir")
     issuer_source["allowed_hosts"].append(host)  # Synthetic approval cannot supply issuer linkage.
@@ -438,7 +438,7 @@ def test_registry_host_alone_cannot_create_an_hpg_attachment_binding(host):
     ("www.pnj.com.vn", "file.hoaphat.com.vn"),
 ])
 def test_hpg_attachment_binding_rejects_cross_issuer_redirect_in_both_directions(origin, final):
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row, context = _attachment_fixture(origin=origin, final=final)
     result = admit_official_financial_fact(row, **context)
     assert result["state"] == "BLOCKED"
@@ -453,7 +453,7 @@ def test_hpg_attachment_binding_rejects_cross_issuer_redirect_in_both_directions
 @pytest.mark.parametrize("restricted_url", ["origin", "final"])
 @pytest.mark.parametrize("restriction", ["host_removed", "class_removed", "activation_removed"])
 def test_existing_hpg_attachment_relationship_cannot_bypass_current_registry(origin, final, restricted_url, restriction):
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row, context = _attachment_fixture(origin=origin, final=final)
     issuer_source = next(s for s in context["registry"]["sources"] if s["source_id"] == "issuer_ir")
     restricted_host = origin if restricted_url == "origin" else final
@@ -478,7 +478,7 @@ def test_existing_hpg_attachment_relationship_cannot_bypass_current_registry(ori
     ("cutoff", "AFTER_KNOWLEDGE_CUTOFF"),
 ])
 def test_hpg_attachment_host_does_not_replace_independent_document_proofs(mutation, reason):
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row, context = _attachment_fixture()
     if mutation == "source_ticker":
         context["source_record"]["ticker"] = "PNJ"
@@ -500,7 +500,7 @@ def test_hpg_attachment_host_does_not_replace_independent_document_proofs(mutati
 
 
 def test_common_rule_rejects_crossed_line_identity_without_relying_on_adapter():
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row,context=proved_fixture(metric='net_income')
     row['line_code']='61'
     result=admit_official_financial_fact(row,**context)
@@ -509,7 +509,7 @@ def test_common_rule_rejects_crossed_line_identity_without_relying_on_adapter():
 
 @pytest.mark.parametrize("mutation",["bytes","source","ticker","assurance","metadata","period","units","cutoff"])
 def test_shared_admission_refuses_broken_bindings(mutation):
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     row,context=proved_fixture()
     if mutation=="bytes": context["retained_bytes"]=b"wrong original bytes"
     if mutation=="source": context["source_record"]["final_url"]="https://unregistered.invalid/wrong.pdf"
@@ -523,7 +523,7 @@ def test_shared_admission_refuses_broken_bindings(mutation):
 
 
 def test_publication_validates_whole_batch_and_retains_history():
-    from official_financial_filing_evidence import admit_official_financial_fact, prepare_official_overlay_publication
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact, prepare_official_overlay_publication
     row,context=proved_fixture()
     admission=lambda r:admit_official_financial_fact(r,**context)
     history='{"historical_marker":true}\n'
@@ -569,7 +569,7 @@ def test_canonical_policy_does_not_admit_direct_citation_labels():
 
 def test_metadata_blocked_row_cannot_reach_fundamental_or_valuation():
     from tests.test_current_official_evidence_projection import baseline
-    from market_wide_current_fundamental_research import project_session
+    from stocklookup_core.financial.market_wide_current_fundamental_research import project_session
     from stocklookup_core.financial.official_legacy_precedence import official_is_value_qualified
     row,_=proved_fixture()
     row["document_metadata"]["qualification_status"]="DOCUMENT_METADATA_BLOCKED"
@@ -581,7 +581,7 @@ def test_metadata_blocked_row_cannot_reach_fundamental_or_valuation():
 @pytest.mark.parametrize("fail_at",[2,3])
 def test_publication_promotion_failure_restores_all_original_artifacts(tmp_path,fail_at):
     from stocklookup_core.acquisition.artifact_io import atomic_write_file
-    from official_financial_filing_evidence import admit_official_financial_fact, prepare_official_overlay_publication
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact, prepare_official_overlay_publication
     from stocklookup_core.evidence.official_document_qualification import _publish_official_artifacts
     row,context=proved_fixture()
     facts=tmp_path/refresh.PUBLIC_FACTS
@@ -630,7 +630,7 @@ def test_financial_v2_equal_time_conflicting_official_equity_fails_closed(monkey
 
 def test_stale_projected_copy_of_a_qualified_row_cannot_requalify():
     from tests.test_current_official_evidence_projection import baseline
-    from market_wide_current_fundamental_research import project_session
+    from stocklookup_core.financial.market_wide_current_fundamental_research import project_session
     rows=_retained_rows()
     session=dict(session="2026-10-08",cutoff="2026-10-08T15:00:00+07:00")
     first=project_session(baseline=baseline(),official_rows=rows,**session)

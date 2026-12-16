@@ -240,7 +240,7 @@ def attach(bundle_entries: Mapping[str, dict], runtime_root: Path | str,
         # up inside another session's bundle.
         return bundle_entries
 
-    from canonical_fact_store import _load_state, read_facts
+    from stocklookup_core.financial.canonical_fact_store import _load_state, read_facts
     from stocklookup_core.financial.financial_entity_applicability import metric_applicability
     from stocklookup_core.financial.market_wide_calculation_readiness import evaluate_ticker
 

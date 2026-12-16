@@ -9,7 +9,7 @@ from contextlib import redirect_stdout
 from datetime import datetime
 from pathlib import Path
 
-import dnse_current_state_market_risk as market_risk
+import stocklookup_core.tactical.dnse_current_state_market_risk as market_risk
 from tools.dnse_current_state_market_risk_shadow import build_report, find_ohlc_result, main
 from stocklookup_core.acquisition.vn_time import VN_TZ
 

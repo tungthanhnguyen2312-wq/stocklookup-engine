@@ -10,7 +10,7 @@
       ]
     },
     "canonical_daily_operation.py": {
-      "ast_sha256": "499395703d3da2710063dd9133bd9901bd3a7d4986c619cdb0710d521a7b6aef",
+      "ast_sha256": "1d24c0e7191603b33a8527922ace02efc4a5807433fc60ed83f5a8162e1e52dd",
       "reason": "Macro argv resolved; release_orchestrator called in-process via import/parse_args, injected runner is bounded. 2026-10-21 review: AST refresh is the approved evaluated-valuation read only; resolved subprocess argv is unchanged from origin/main. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. Resident-IID and post-seal allocation bounds only; subprocess argv remains macro_sync.py. CORE + AI defers the retained tactical shadow child. 2026-11-19 observer-window record release: AST refresh drops the sealed Integrated Decision record map during observers and restores it through the bounded record reader only at presentation; resolved subprocess argv is unchanged. 2026-11-19 sealed-lineage reuse: a verified same-session Producer seal supplies its existing heads before a new identity is hashed; resolved subprocess argv is unchanged. 2026-11-19 sealed-producer resume: one verified same-session seal is returned without a new macro acquisition or cutoff; resolved subprocess argv is unchanged. 2026-11-20 late-stage capacity corrective: release already-sealed post-handoff producer/packet/enrichment graphs and drop restored Integrated Decision records immediately after presentation before runtime restage; resolved subprocess argv is unchanged.",
       "targets": [
         "macro_sync.py",
@@ -18,7 +18,7 @@
       ]
     },
     "canonical_post_close_pipeline.py": {
-      "ast_sha256": "83980d0f6d1fe898a086aff0463cc5f3409c9df63d13739a14e80c944f85dccf",
+      "ast_sha256": "175cc9a9e516d978c98f81ef5b6166b0f7a657c9250cbcf5f4ea436ca8565507",
       "reason": "Child argv passed to imported run_observed_subprocess and progress wrapper; exact source contract covers delegation. 2026-10-21 review: AST refresh is the approved evaluated-valuation join only; resolved subprocess argv is unchanged from origin/main. Shareholder research join only; invocation paths and unresolved argv sites match e86b5f96 exactly. 2026-10-25 repository layout transition: import lines retargeted to package owners only; invocation paths and argv references are identical to 92fe7612. IID runtime-memory corrective: resolved subprocess argv and unresolved sites are unchanged; AST refresh is graph lifetime only. T+ real-corpus corrective: the feedback child's --root is the operation evidence root (output_root); child argv shape and targets unchanged. 2026-11-06 D4a storage reuse: AST refresh adds the Owner storage-reuse switch loader, an IID working-view hardlink branch and one run_daily_producer keyword; resolved and unresolved subprocess argv are identical to 0258f391. 2026-11-20 late-stage capacity corrective: bounded streaming Workspace metadata reads in _sealed_workspace_lineage and run_post_handoff_presentation_projection without full-file reload; resolved subprocess argv is unchanged. 2026-11-21 T+ retry integrity: the Pre-handoff feedback child additionally receives --pre-handoff-session <session> (accepted by the same target, tools/run_prospective_decision_outcome_feedback.py) and an IMMUTABLE_CONFLICT result names the retained COMPLETE artifact; child targets, interpreter and every other argv element are unchanged. 2026-11-29 V-OWNER wiring: passes the existing retained-evidence root to the valuation materializer; resolved subprocess paths and unresolved argv sites are identical to 5eca21bd. 2026-11-30 Valuation B PDF runtime: logs K6 evaluated-method coverage. Invocation paths and unresolved argv sites match 64035b59. Phase 0-C adds --incremental-publication for future post-handoff sessions; target and containment unchanged.",
       "targets": [
         "tools/run_prospective_decision_outcome_feedback.py",
@@ -69,7 +69,7 @@
       ]
     },
     "tools/operate_stocklookup.py": {
-      "ast_sha256": "9d7c4b5182a4aa9acc7ae62e36889f4add86b78d5141000979a22435fb58386b",
+      "ast_sha256": "61a1e734e92b983cc7f352dad8a28ce1d7a870c321777ad4af2b35f49ac879c2",
       "reason": "Resolved dispatch plus exact caller AST; injected/unknown paths are not claimed as runtime proof.",
       "targets": [
         "candle_scan.py",

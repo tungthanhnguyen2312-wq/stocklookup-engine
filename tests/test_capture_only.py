@@ -226,9 +226,9 @@ def test_describe_does_not_execute_or_require_live_credentials(monkeypatch, caps
 
 
 def test_overnight_listing_requires_original_session_receipts(tmp_path,monkeypatch):
-    import official_corporate_event_incremental_acquisition as acquisition
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as acquisition
     import stocklookup_core.evidence.prospective_market_evidence_retention as retained
-    import corporate_currency_rollforward as rollforward
+    import stocklookup_core.decision.corporate_currency_rollforward as rollforward
     seen=[]
     class Overnight(NativeCapture):
         @staticmethod

@@ -15,7 +15,7 @@ from stocklookup_core.decision import investment_decision_workspace_projection a
 from stocklookup_core.decision import current_research_decision_packet as packet
 from ai_research_session_delivery import project_opportunity_comparison_for_ai_delivery
 import personal_investment_decision_action_center as action_center
-from current_evidence_bound_scenario import bind_integrated_scenarios as BIND
+from stocklookup_core.decision.current_evidence_bound_scenario import bind_integrated_scenarios as BIND
 
 
 def source():

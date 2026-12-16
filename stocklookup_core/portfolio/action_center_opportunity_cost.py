@@ -84,7 +84,7 @@ def _owner_state(raw: Any, session: str) -> tuple[dict | None, str]:
 def _valuation(source: Any, iid: Mapping, session: str) -> Mapping | None:
     if source is None:
         return None
-    from canonical_daily_financial_v2_materialization import _identity
+    from stocklookup_core.research.canonical_daily_financial_v2_materialization import _identity
     _require(isinstance(source, Mapping) and source.get("contract_version") == "current_research_valuation_context/v1",
              "VALUATION_CONTRACT_MISMATCH")
     expected = (iid.get("source_artifacts") or {}).get("current_valuation")
@@ -105,7 +105,7 @@ def _valuation(source: Any, iid: Mapping, session: str) -> Mapping | None:
 
 def build_view(*, session: str, integrated_decision: Mapping[str, Any], request: Mapping[str, Any]) -> dict:
     """Compose, validate and present; never infer positions, thesis or method fitness."""
-    from current_evidence_bound_scenario import bind_integrated_scenarios
+    from stocklookup_core.decision.current_evidence_bound_scenario import bind_integrated_scenarios
     _date(session, "SESSION_INVALID")
     _require(isinstance(request, Mapping) and request.get("contract_version") == INPUT_CONTRACT, "OPPORTUNITY_INPUT_CONTRACT_MISMATCH")
     _require(request.get("session") == session, "OPPORTUNITY_INPUT_SESSION_MISMATCH")

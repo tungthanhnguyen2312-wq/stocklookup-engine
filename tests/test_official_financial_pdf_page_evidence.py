@@ -12,7 +12,7 @@ from stocklookup_core.financial.official_financial_pdf_page_evidence import (
     build_artifact,
     extract_candidates,
 )
-from p3f13_official_financial_evidence_scaleout import merge_document_qualified_facts_into_panel
+from stocklookup_core.financial.p3f13_official_financial_evidence_scaleout import merge_document_qualified_facts_into_panel
 
 
 ROOT = Path(__file__).resolve().parents[1]

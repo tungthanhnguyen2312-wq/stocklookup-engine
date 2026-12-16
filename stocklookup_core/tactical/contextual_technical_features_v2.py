@@ -4,7 +4,7 @@ import statistics
 from collections import Counter
 import stocklookup_core.evidence.canonical_market_bars as bars
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
-import technical_structure_context as structure
+import stocklookup_core.tactical.technical_structure_context as structure
 import stocklookup_core.tactical.technical_relationship_view as bridge
 from stocklookup_core.tactical.contextual_technical_primitives import (USABLE, morphology, finite_number as _number,
     valid_ohlc as _ohlc_valid, series_signature as _signature, canonical_window_fitness as _gate,

@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Callable, Iterable, Mapping, Sequence
 
 from stocklookup_core.financial.financial_analysis_engine_v2 import sign_transition
-from market_wide_current_fundamental_research import (
+from stocklookup_core.financial.market_wide_current_fundamental_research import (
     INCOME_STATEMENT_PERIOD_SEMANTICS_VERSION,
     KBS_KQKD_QUARTER_SEMANTICS,
 )

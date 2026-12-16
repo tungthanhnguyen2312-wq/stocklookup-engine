@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from tests.financial_source_fixture import bind_fixture_source, synthetic_retained_source_io
 
-import market_wide_current_fundamental_research as fundamental
+import stocklookup_core.financial.market_wide_current_fundamental_research as fundamental
 import stocklookup_core.research.market_wide_current_corporate_intelligence as ci
 import stocklookup_core.decision.current_research_decision_packet as packet
 import stocklookup_core.research.current_corporate_event_context as corporate
@@ -68,7 +68,7 @@ def test_reported_component_survives_consumers_with_unknown_recurrence_and_no_no
     from ai_research_session_delivery import _compact_context
     assert _compact_context('VRE',{'product':{}},{'fundamental':value})['fundamental_context']['earnings_quality_context']==quality
     assert value['records']['PNJ']['earnings_quality_context']['status']=='UNKNOWN'
-    from financial_evidence_currency_refresh import load_public_official_citations
+    from stocklookup_core.financial.financial_evidence_currency_refresh import load_public_official_citations
     assert not any(k[1]=='investment_property_disposal_result' for k in load_public_official_citations(ROOT))
 
 
@@ -110,7 +110,7 @@ def test_usd_income_survives_consumers_without_fx_or_annual_input_promotion():
                and f['research_reason_codes']==['RESEARCH_PERIOD_NOT_ANNUAL'] for f in fields)
     assert _financial_input(value['records']['PVD'],value)['official_field_context'] == fields
     assert value['records']['PVD']['authority_tier'] == before['records']['PVD']['authority_tier']
-    from financial_evidence_currency_refresh import load_public_official_citations
+    from stocklookup_core.financial.financial_evidence_currency_refresh import load_public_official_citations
     assert not any(key[0]=='PVD' for key in load_public_official_citations(ROOT))
     from ai_research_session_delivery import _compact_context
     compact = _compact_context('PVD',{'product':{}},{'fundamental':value})

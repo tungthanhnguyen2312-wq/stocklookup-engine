@@ -3,7 +3,7 @@ from pathlib import Path
 
 from stocklookup_core.financial import canonical_financial_facts as facts
 import stocklookup_core.financial.financial_fact_coverage_recovery as ffcr
-import market_wide_current_fundamental_research as mwcfr
+import stocklookup_core.financial.market_wide_current_fundamental_research as mwcfr
 import provider_financial_semantic_basis as pfsb
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -311,7 +311,7 @@ def test_classification_is_independent_per_ticker():
 def test_reconciliation_evidence_bounded_to_tickers_with_a_citation_never_touches_others(monkeypatch):
     """load_provider_exact_research_evidence must only ever call build_ticker_facts for tickers
     that appear as an official-citation key -- a ticker with none is structurally unreachable."""
-    import canonical_fact_store as store
+    import stocklookup_core.financial.canonical_fact_store as store
     calls = []
     original = store.build_ticker_facts
 

@@ -232,7 +232,7 @@ def qualify_retained_document(
     try:
         import io
         from pypdf import PdfReader
-        from financial_evidence_currency_refresh import _metadata_from_pages
+        from stocklookup_core.financial.financial_evidence_currency_refresh import _metadata_from_pages
         from stocklookup_core.evidence.official_financial_assurance_evidence import resolve_native_document_assurance, assurance_proof_is_bound
         from stocklookup_core.evidence.financial_metadata_envelope import METADATA_QUALIFIED
         reader = PdfReader(io.BytesIO(doc_path.read_bytes())) if doc_path is not None else None
@@ -344,7 +344,7 @@ def official_landing_root(legacy: str | os.PathLike[str] | None = None) -> Path:
     if profile:
         return (Path(profile["paths"]["retained"]) / "data-landing" / DOMAIN).resolve()
     if legacy is None:
-        from financial_evidence_currency_contract import DEFAULT_LANDING_ROOT as legacy
+        from stocklookup_core.evidence.financial_evidence_currency_contract import DEFAULT_LANDING_ROOT as legacy
     return Path(legacy).expanduser().resolve()
 
 
@@ -429,16 +429,16 @@ def load_retained_native_verification_projections(rows: Sequence[Mapping[str, An
     repo_root = Path(__file__).resolve().parents[2]
     identity_hasher = hashlib.sha256()
     for source in (
-            Path(__file__), repo_root / "official_financial_pdf_page_evidence.py",
-            repo_root / "official_financial_ocr_table_evidence.py",
-            repo_root / "annual_financial_ocr_materialization.py",
-            repo_root / "financial_statement_template_recognizer.py",
-            repo_root / "official_financial_structural_table.py",
-            repo_root / "financial_evidence_currency_refresh.py",
-            repo_root / "official_financial_assurance_evidence.py",
-            repo_root / "official_financial_period_identity.py",
+            Path(__file__), repo_root / "stocklookup_core/financial/official_financial_pdf_page_evidence.py",
+            repo_root / "stocklookup_core/financial/official_financial_ocr_table_evidence.py",
+            repo_root / "stocklookup_core/evidence/annual_financial_ocr_materialization.py",
+            repo_root / "stocklookup_core/financial/financial_statement_template_recognizer.py",
+            repo_root / "stocklookup_core/financial/official_financial_structural_table.py",
+            repo_root / "stocklookup_core/financial/financial_evidence_currency_refresh.py",
+            repo_root / "stocklookup_core/evidence/official_financial_assurance_evidence.py",
+            repo_root / "stocklookup_core/evidence/official_financial_period_identity.py",
             repo_root / "official_source_registry.py",
-            repo_root / "financial_evidence_currency_contract.py",
+            repo_root / "stocklookup_core/evidence/financial_evidence_currency_contract.py",
             repo_root / "config" / "official_source_registry.json"):
         identity_hasher.update(source.name.encode("utf-8") + b"\0" + source.read_bytes())
     extraction_identity = identity_hasher.hexdigest()
@@ -496,7 +496,7 @@ def admit_retained_financial_fact(row: Mapping[str, Any], *, evidence_root: Path
     The source record comes from the retained manifest, never from an overlay's
     caller-selected source flags. Historical rows without metadata remain unproved.
     """
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     kwargs = {"cutoff": cutoff, "intended_use": intended_use}
     if not isinstance(row.get("document_metadata"), Mapping):
         return admit_official_financial_fact(row, **kwargs)

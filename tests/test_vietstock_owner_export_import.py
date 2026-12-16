@@ -300,7 +300,7 @@ def test_owner_nonpositive_ttm_does_not_reveal_older_provider_pe(tmp_path):
 
 
 def test_owner_materialization_joins_only_valuation_local_rows(tmp_path, monkeypatch):
-    import canonical_daily_financial_v2_materialization as materialization
+    import stocklookup_core.research.canonical_daily_financial_v2_materialization as materialization
     from stocklookup_core.valuation import provider_research_valuation as d3
     folder, pin = owner_snapshot(tmp_path)
     rows = d3.load_owner_rows(snapshot_dir=folder, pin=pin)

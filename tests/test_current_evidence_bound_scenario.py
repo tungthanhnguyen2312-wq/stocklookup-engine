@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import pytest
 
-from current_evidence_bound_scenario import build, content_identity
+from stocklookup_core.decision.current_evidence_bound_scenario import build, content_identity
 from export_ai_bundle import attach_current_evidence_bound_scenario
 
 

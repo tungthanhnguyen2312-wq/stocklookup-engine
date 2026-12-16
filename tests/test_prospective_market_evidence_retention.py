@@ -113,7 +113,7 @@ def test_current_universe_retained_without_historical_active_membership(tmp_path
 
 
 def test_selected_listing_sources_reuse_existing_bridge_and_never_backdate_static_rows(tmp_path, monkeypatch):
-    import official_corporate_event_incremental_acquisition as acquisition
+    import stocklookup_core.evidence.official_corporate_event_incremental_acquisition as acquisition
     hnx = {"artifact_identity":"hnx:fixture","captures":[{"sha256":"a"*64,"retrieved_at":"2026-10-02T02:00:00Z"}],
            "hnx_official_equity_universe":{"records":[{"ticker":"AAA","market":"UPCOM","source_identity":"a"*64}]},
            "rights_event_index":{"records":[]}}
@@ -138,7 +138,7 @@ def test_selected_listing_sources_reuse_existing_bridge_and_never_backdate_stati
 def test_daily_automatically_retains_exact_selected_listing_receipts(tmp_path,monkeypatch):
     import canonical_post_close_pipeline as pipeline
     import stocklookup_core.decision.daily_session_level2_package as level2
-    import corporate_currency_rollforward as corporate
+    import stocklookup_core.decision.corporate_currency_rollforward as corporate
     from test_canonical_post_close_pipeline import _write_snapshot, _write_triage
     paths = level2.session_artifact_paths(tmp_path,SESSION)
     order = []
@@ -178,7 +178,7 @@ def test_missing_terms_and_later_calendar_correction_never_qualify_factor(tmp_pa
 def test_actual_acquisition_retains_before_optional_outage(tmp_path, monkeypatch, failure):
     import canonical_post_close_pipeline as pipeline
     import stocklookup_core.decision.daily_session_level2_package as level2
-    import corporate_currency_rollforward as corporate
+    import stocklookup_core.decision.corporate_currency_rollforward as corporate
     from test_canonical_post_close_pipeline import _write_snapshot
     from test_production_call_shape_smoke import _offline_smoke_guard
     paths = level2.session_artifact_paths(tmp_path, SESSION)

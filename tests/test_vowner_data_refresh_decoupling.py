@@ -12,7 +12,7 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-import canonical_daily_financial_v2_materialization as materialization
+import stocklookup_core.research.canonical_daily_financial_v2_materialization as materialization
 import stocklookup_core.financial.financial_v2_current_input_authority as fin_auth
 from stocklookup_core.acquisition.feedback_publication_lock import publication_lock
 from stocklookup_core.acquisition.vietstock_policy import OWNER_GRANT

@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import current_market_sector_leadership_context as sector_context
+import stocklookup_core.decision.current_market_sector_leadership_context as sector_context
 import stocklookup_core.valuation.current_research_valuation_context as valuation_context
 import stocklookup_core.evidence.entity_classification_contract as entity_classification
 from stocklookup_core.evidence import exchange_industry_classification as industry_classification
@@ -40,7 +40,7 @@ import stocklookup_core.research.market_wide_current_descriptive_research as des
 import stocklookup_core.financial.market_wide_financial_analysis_v2_scaleout as fa_scaleout
 import stocklookup_core.tactical.market_wide_relative_volume_research as rvol_research
 from stocklookup_core.research import owner_research_focus
-import technical_structure_context as tsc
+import stocklookup_core.tactical.technical_structure_context as tsc
 
 DEFAULT_OUT_DIR = ROOT / "operations-review" / "integrated-investment-decision-terminal-correction-20260902"
 

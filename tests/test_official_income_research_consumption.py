@@ -172,7 +172,7 @@ def test_product_summary_preserves_source_owned_context():
 def test_actual_source_qualification_to_product_summary_boundary():
     from tests.test_current_official_evidence_projection import baseline
     from tests.test_official_financial_source_integrity import _retained_rows
-    from market_wide_current_fundamental_research import project_session, content_identity
+    from stocklookup_core.financial.market_wide_current_fundamental_research import project_session, content_identity
     from stocklookup_core.decision.current_daily_decision_research_product import _fundamental_summary
     prior = baseline()
     for record in prior["records"].values():

@@ -1,4 +1,4 @@
-from financial_evidence_currency_contract import OUT_OF_SCOPE_PERIODS
+from stocklookup_core.evidence.financial_evidence_currency_contract import OUT_OF_SCOPE_PERIODS
 from stocklookup_core.financial.q3_2026_research_freshness import (
     CURRENCY_REFRESH_OUT_OF_SCOPE, classify_document, shadow_candidate,
 )

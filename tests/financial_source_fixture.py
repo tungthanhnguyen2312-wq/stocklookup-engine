@@ -48,7 +48,7 @@ def bind_fixture_source(template):
 
 def install_synthetic_admission(monkeypatch):
     """Route retained-source IO to the registered synthetic contexts; admission itself is unchanged."""
-    from official_financial_filing_evidence import admit_official_financial_fact
+    from stocklookup_core.financial.official_financial_filing_evidence import admit_official_financial_fact
     from stocklookup_core.evidence import official_document_qualification as owner
     def replay(row, *, cutoff=None, intended_use="CURRENT_RESEARCH_FACTUAL_AUTHORITY", **_):
         context = deepcopy(_CONTEXTS.get(row.get("document_sha256"), {}))

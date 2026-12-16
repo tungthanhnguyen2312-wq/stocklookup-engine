@@ -156,7 +156,7 @@ def test_non_year_numeric_glyphs_and_non_loss_identity_qualifiers_are_not_repair
 
 
 def test_six_retained_research_facts_never_enter_the_reviewed_overlay():
-    from financial_evidence_currency_refresh import load_public_official_fact_rows
+    from stocklookup_core.financial.financial_evidence_currency_refresh import load_public_official_fact_rows
     research = intake.load_unreviewed_quarterly_facts(intake.ROOT / intake.PUBLIC_ARTIFACT_DIR)
     reviewed = load_public_official_fact_rows(intake.ROOT)
     assert len(research) == 6
