@@ -69,7 +69,7 @@ def _ohlc_volume(body: Mapping[str, Any], session: str) -> float | None:
     if not isinstance(times, list) or not isinstance(volumes, list) or len(times) != len(volumes):
         return None
     from datetime import datetime, timezone
-    from vn_time import VN_TZ
+    from stocklookup_core.acquisition.vn_time import VN_TZ
     found: list[float] = []
     for epoch, volume in zip(times, volumes):
         if isinstance(epoch, (int, float)) and not isinstance(epoch, bool) and isinstance(volume, (int, float)) and not isinstance(volume, bool):

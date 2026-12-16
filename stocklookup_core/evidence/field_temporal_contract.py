@@ -98,12 +98,7 @@ class TemporalField:
     @property
     def field_id(self) -> str:
         # E5 callers can override either the owner or the historical import slot.
-        import sys
-        historical = sys.modules.get("field_temporal_contract")
-        digest = getattr(historical, "stable_id", _original_stable_id)
-        if digest is _original_stable_id:
-            digest = stable_id
-        return digest({
+        return stable_id({
             "contract_version": self.contract_version,
             "field_name": self.field_name,
             "value": self.value,
@@ -448,12 +443,3 @@ def evaluate_record_freshness(temporal_fields: Mapping[str, TemporalField | Mapp
         "all_actionable": total_count > 0 and actionable_count == total_count,
         "field_summaries": field_summaries,
     }
-
-
-_original_stable_id = stable_id
-
-
-# Preserve historical pickle and reflection identities.
-FreshnessState.__module__ = "field_temporal_contract"
-PitStatus.__module__ = "field_temporal_contract"
-TemporalField.__module__ = "field_temporal_contract"

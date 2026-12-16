@@ -71,13 +71,14 @@ def test_e1_official_exchange_evidence_has_no_root_path_or_shim():
         assert name + ".py" not in LAYOUT["grandfathered_root_python"]
         assert name + ".py" not in LAYOUT["compatibility_entrypoints"]
         assert importlib.util.find_spec(name) is None, name
-    macro_b_targets = {Path(p).stem for p in LAYOUT.get("root_consolidation_macro_b", {}).get("relocations", {}).values()}
+    targets = [v for name in ("root_consolidation_macro_b", "root_consolidation_macro_b2")
+               for v in LAYOUT[name]["relocations"].values()]
+    macro_b_targets = {Path(p).stem for p in targets}
     # A sealed edge renamed only because its *target* moved in Macro B is carried debt of that relocation.
     carried = {row[0].rsplit(".", 1)[1] for row in policy["relocated_debt_edges"]
                if row[1].rsplit(".", 1)[-1] not in macro_b_targets}
     v13_relocated = {Path(p).stem for p in LAYOUT.get("root_consolidation_v13", {}).get("relocations", {}).values()}
-    macro_b_relocated = {Path(p).stem for p in LAYOUT.get("root_consolidation_macro_b", {}).get("relocations", {}).values()}
-    assert carried <= set(E1_OFFICIAL_EXCHANGE_EVIDENCE) | v13_relocated | macro_b_relocated
+    assert carried <= set(E1_OFFICIAL_EXCHANGE_EVIDENCE) | v13_relocated | macro_b_targets
 
 
 BULK = json.loads((ROOT / "tests/fixtures/bulk_root_package_consolidation_relocations.json").read_text(encoding="utf-8"))
@@ -154,10 +155,11 @@ def test_v4_pilot_module_clis_preserve_baseline_result_identity(module, flag, ex
     assert hashlib.sha256(encoded).hexdigest() == expected_sha256
 
 
-RETIRED = {**LAYOUT["root_consolidation_macro_a"]["retired_historical_interfaces"],
-           **LAYOUT.get("root_consolidation_macro_b", {}).get("retired_historical_interfaces", {})}
+RETIRED = {old: owner for wave in ("root_consolidation_macro_a", "root_consolidation_macro_b",
+                                   "root_consolidation_macro_b2")
+           for old, owner in LAYOUT[wave]["retired_historical_interfaces"].items()}
 HISTORICAL_HARNESSES = ("tests/test_e4_infrastructure.py", "tests/test_e5_runtime_seams.py", "tests/test_e6_financial_boundary.py",
-                        "tests/test_producer_financial_computation.py")
+                        "tests/test_producer_financial_computation.py", "tests/test_retention_reader_transition.py")
 
 
 def test_root_names_imported_by_executed_historical_sources_are_not_relocated():
@@ -252,7 +254,8 @@ def _root_identity_only_hub_importers(seam):
 def test_field_identity_primitives_have_one_owner_and_hub_reexport_is_identical():
     """V3: the temporal hub re-exports, never re-implements, the field-identity primitives."""
     import importlib
-    seam = HUB_V3["identity_seam"]
+    from _historical_names import resolve
+    seam = dict(HUB_V3["identity_seam"], hub=resolve(HUB_V3["identity_seam"]["hub"]))
     owner = importlib.import_module(seam["owner"])
     hub = importlib.import_module(seam["hub"])
     for name in seam["primitives"]:
@@ -704,7 +707,9 @@ assert recovery_replay.ROOT == owner_focus_core_financial_panel_coverage.ROOT ==
 assert recovery_replay.RecoveryWriter.__module__ == recovery_replay.__name__
 from stocklookup_core.decision import dashboard_session_companions as companions
 from stocklookup_core.acquisition import feedback_publication_lock as locks
-import feedback_publication_lock as historical
+sys.path.insert(0, str(root / "tests"))
+from _historical_names import execute_source
+historical = execute_source("import feedback_publication_lock", "<v7>").feedback_publication_lock
 # dashboard_session_companions was retired by Macro B: no root module, owner-named classes.
 import importlib.util
 assert importlib.util.find_spec("dashboard_session_companions") is None
@@ -748,8 +753,9 @@ def test_v8_owners_and_required_historical_interfaces():
             owner = row["owner"][:-3].replace("/", ".")
             for path in row["required_by"]:
                 nodes = list(ast.walk(ast.parse((ROOT / LAYOUT["relocations"].get(path, path)).read_bytes())))
-                assert any(isinstance(n, ast.ImportFrom) and n.module == owner for n in nodes), path
-                assert not any(isinstance(n, ast.ImportFrom) and n.module == old[:-3] for n in nodes), path
+                imports = {a.name for n in nodes if isinstance(n, ast.Import) for a in n.names}
+                imports.update(n.module for n in nodes if isinstance(n, ast.ImportFrom))
+                assert owner in imports and old[:-3] not in imports, path
             continue
         assert old in LAYOUT["grandfathered_root_python"] and old not in LAYOUT["relocations"]
         statement, = ast.parse((ROOT / old).read_bytes()).body
@@ -776,7 +782,9 @@ import importlib, json, sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[1])
 rows = json.loads(Path(sys.argv[2]).read_bytes())["interfaces"]
-retired = json.loads((Path(sys.argv[1]) / "config/repository_layout.json").read_bytes())["root_consolidation_macro_a"]["retired_historical_interfaces"]
+sys.path.insert(0, sys.argv[1] + "/tests")
+from _historical_names import historical_name_map
+retired = {name + ".py" for name in historical_name_map()}
 for old, row in rows.items():
     if old in retired:
         continue  # covered by test_historical_resolver_is_scoped_and_binds_current_objects

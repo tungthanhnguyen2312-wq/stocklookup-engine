@@ -132,7 +132,7 @@ def test_failed_delivery_projection_does_not_publish_the_spooled_companion(tmp_p
 def test_file_delivery_publication_is_bounded_independent_and_write_once(tmp_path, monkeypatch):
     import hashlib
     from stocklookup_core.acquisition.immutable_delivery import publish_file, protected
-    from atomic_io import AtomicWriteError
+    from stocklookup_core.acquisition.artifact_io import AtomicWriteError
     source, target = tmp_path/'prepared', tmp_path/'ai_research_full_universe.ndjson'
     payload = b'row\n'*(1024**2)+b'end\n'
     source.write_bytes(payload)
@@ -153,7 +153,7 @@ def test_file_delivery_publication_is_bounded_independent_and_write_once(tmp_pat
 def test_file_delivery_publication_refuses_races_and_changed_sources(tmp_path, race):
     import hashlib
     from stocklookup_core.acquisition.immutable_delivery import publish_file
-    from atomic_io import AtomicWriteError
+    from stocklookup_core.acquisition.artifact_io import AtomicWriteError
     source, target = tmp_path/'prepared', tmp_path/'ai_research_full_universe.ndjson'
     source.write_bytes(b'original')
     def intervene(stage):

@@ -11,7 +11,7 @@ import argparse
 import json
 import math
 import subprocess
-from owner_daily_progress import run_observed_subprocess
+from stocklookup_core.acquisition.owner_daily_progress import run_observed_subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -19,9 +19,9 @@ from typing import Any, Callable, Mapping
 
 from daily_producer_pipeline import DailyProducerError, completed_session_gate
 from daily_research_session_operations import load_registry
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from mva_exact_session_snapshot import resolved_completed_session
-from vn_time import VN_TZ, vn_now
+from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
 
 CONTRACT_VERSION = "daily_session_level2_package/v2"
 PACKAGE_CLASSIFICATION = "LEVEL_2_GOVERNED_COMPONENT_PACKAGE"
@@ -1472,7 +1472,7 @@ def ensure_exact_session_snapshot(
     """
     execution_root = execution_root or artifact_root
     paths = session_artifact_paths(artifact_root, session)
-    from retained_evidence_catalog import guard_path, guard_acquisition, guard_registered_snapshots
+    from stocklookup_core.evidence.retained_evidence_catalog import guard_path, guard_acquisition, guard_registered_snapshots
     guard_registered_snapshots(execution_root, session, {"exact_session_snapshot"})
     guard_path(artifact_root, paths["exact_session_snapshot"], session_identity=session)
     p3f9b_snapshot = paths["exact_session_snapshot"]
@@ -1503,8 +1503,8 @@ def ensure_exact_session_snapshot(
         return p3f9b_snapshot
     import mva_exact_session_snapshot as snapshotter
     import multi_source_exact_session_resolver as resolver
-    from dnse_access import credentials_for_request
-    from dnse_secrets_env import ensure_credentials_loaded
+    from stocklookup_core.acquisition.dnse_access import credentials_for_request
+    from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded
 
     instant = now or vn_now()
     dnse_only_path = paths["dnse_only_exact_session_snapshot"]

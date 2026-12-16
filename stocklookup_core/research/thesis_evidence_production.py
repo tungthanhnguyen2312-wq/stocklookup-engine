@@ -20,7 +20,7 @@ import stocklookup_core.research.thesis_evidence_matrix as matrix
 import prospective_t0_seal_index as seals
 import prospective_decision_retention as retention
 from stocklookup_core.evidence.artifact_stream import stream_artifact, source_hash
-from atomic_io import atomic_write_json, retain_immutable_bytes
+from stocklookup_core.acquisition.artifact_io import atomic_write_json, retain_immutable_bytes
 
 CONTRACT_VERSION="thesis_production_projection/v1"
 AUTHORITY="NONE / NON_VOTING_THESIS_PRODUCTION_PROJECTION_ONLY"

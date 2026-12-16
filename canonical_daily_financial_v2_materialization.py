@@ -48,7 +48,7 @@ class CanonicalFinancialV2MaterializationError(ValueError):
 def _document_parse_cache_root() -> Path | None:
     """Parse cache under the existing mutable runtime role, never a sealed session."""
     import os
-    from runtime_paths import RUNTIME_ROOT_ENV, workspace_profile
+    from stocklookup_core.evidence.runtime_paths import RUNTIME_ROOT_ENV, workspace_profile
     from stocklookup_core.evidence.document_parse_cache import CACHE_DIRECTORY
 
     profile = workspace_profile()
@@ -99,7 +99,7 @@ def _load_dual_reader_ttm_research_overlay(*, repo_root: Path, decision_session:
         if evidence_root is None:
             if not os.environ.get("STOCK_LOOKUP_RUNTIME_ROOT", "").strip():
                 raise dual.DualReaderTtmIntegrityError("RUNTIME_ROOT_UNSET")
-            from runtime_paths import workspace_profile
+            from stocklookup_core.evidence.runtime_paths import workspace_profile
             if workspace_profile() is None:
                 raise dual.DualReaderTtmIntegrityError("RETAINED_WORKSPACE_PROFILE_UNSET")
             from stocklookup_core.evidence.official_document_qualification import official_landing_root

@@ -21,7 +21,7 @@ def dry_run(*, session, cutoff):
         report.pop("artifact_identity");report.pop("artifact_sha256")
         report["evaluation_scope"]="SYNTHETIC_FIXTURE_DIAGNOSTIC"
         report["network_provider_calls"]=dict(counters)
-        from prospective_market_snapshot_contract import content_identity
+        from stocklookup_core.evidence.prospective_market_snapshot_contract import content_identity
         report.update(content_identity(report,kind="first_real_session_acceptance"))
         return report
 

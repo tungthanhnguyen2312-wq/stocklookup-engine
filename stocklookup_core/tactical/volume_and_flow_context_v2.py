@@ -7,13 +7,13 @@ from __future__ import annotations
 import statistics
 from collections import Counter, defaultdict
 from datetime import date, timedelta
-import prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import canonical_market_bars as bars
 import stocklookup_core.tactical.technical_relationship_view as bridge
 import stocklookup_core.tactical.contextual_technical_dispatch as dispatch
 from stocklookup_core.tactical.contextual_technical_primitives import USABLE, canonical_window_fitness, finite_number
 import stocklookup_core.tactical.volume_and_flow_context as frozen
-import dnse_foreign_flow_store as flow_store
+import stocklookup_core.evidence.dnse_foreign_flow_store as flow_store
 import flow_price_divergence_shadow as divergence
 import technical_structure_context as conventions
 

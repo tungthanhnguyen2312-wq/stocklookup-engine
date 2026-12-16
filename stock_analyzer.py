@@ -7,7 +7,7 @@ from datetime import datetime
 
 import numpy as np
 import pandas as pd
-from runtime_paths import runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root
 
 import vn_indicators as vi   # thư viện chỉ báo chính thức (Phase 1) — analyzer CHỈ TIÊU THỤ, không tự tính lại
 

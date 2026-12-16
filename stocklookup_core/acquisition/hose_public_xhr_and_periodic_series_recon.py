@@ -17,7 +17,7 @@ from urllib.request import Request
 
 from stocklookup_core.acquisition.official_acquisition_budget import AcquisitionBudget, AcquisitionBudgetExceeded
 
-from vn_time import vn_today
+from stocklookup_core.acquisition.vn_time import vn_today
 
 CONTRACT_VERSION = "hose_public_xhr_and_periodic_series_recon/v1"
 LANGUAGE = "1"

@@ -49,7 +49,7 @@ from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout imp
     build_current_valuation_artifact,
     content_identity,
 )
-from runtime_paths import runtime_root as resolve_runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root
 from tools.derive_current_common_shares_authority import (
     DEFAULT_EVENTS,
     DEFAULT_OFFICIAL_UNIVERSE,

@@ -8,8 +8,8 @@ from collections import Counter
 from pathlib import Path
 import json
 import time
-import prospective_market_snapshot_contract as market
-import prospective_pit_capture as capture
+import stocklookup_core.evidence.prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_pit_capture as capture
 import prospective_pit_capture_retention as capture_store
 import stocklookup_core.tactical.contextual_technical_dispatch as technical
 import stocklookup_core.tactical.volume_and_flow_context_v2 as flow

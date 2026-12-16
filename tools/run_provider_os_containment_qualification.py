@@ -219,7 +219,7 @@ def _base_python() -> str:
 
 
 def denied_paths(owner_profile: str) -> dict[str, list[str]]:
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
 
     profile = Path(owner_profile)
     main_checkout = Path(r"C:\Projects\StockLookup\stock-core-private")

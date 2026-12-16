@@ -98,10 +98,15 @@ def test_l8_keeps_actual_runtime_feedback_verifier_and_projection_digests():
         return subprocess.check_output(["git", "show", spec["base_commit"] + ":" + name], cwd=ROOT).replace(b"\r\n", b"\n")
     lean = transition._lean_daily_spec(ROOT)
     assert transition._lean_daily_predecessor_digest(ROOT, "v1") == spec["unchanged_e4_v1_digest"] == lean["previous_e4_v1_digest"]
-    assert feedback.code_digest() == e4.source_identity(ROOT, version="v1")["code_digest"] == lean["active_e4_v1_digest"]
+    assert transition._e4_tail_digest(ROOT, "v1") == lean["active_e4_v1_digest"]
+    assert feedback.code_digest() == e4.source_identity(ROOT, version="v1")["code_digest"]
+    assert feedback.code_digest() != lean["active_e4_v1_digest"]
+    moves = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b2"]["relocations"]
+    origins = {new: old for old, new in moves.items()}
     verifier = hashlib.sha256()
     for name in source_verifier.verification_units():
-        verifier.update(hashlib.sha256(prior(name.replace(".", "/") + ".py")).digest())
+        path = name.replace(".", "/") + ".py"
+        verifier.update(hashlib.sha256(prior(origins.get(path, path))).digest())
     prior_verifier = verifier.hexdigest()
     current_verifier = hashlib.sha256()
     for name in source_verifier.verification_units():
@@ -110,7 +115,9 @@ def test_l8_keeps_actual_runtime_feedback_verifier_and_projection_digests():
     assert current_verifier.hexdigest() != prior_verifier
     projection = hashlib.sha256()
     for name in ("prospective_decision_outcome_feedback", "integrated_decision_prospective_feedback", "prospective_feedback_streaming"):
-        projection.update(hashlib.sha256(prior(name + ".py")).digest())
+        path = name + ".py"
+        assert transition._e4_tail_source_bytes(ROOT, path) == prior(path)
+        projection.update(hashlib.sha256((ROOT / path).read_bytes().replace(b"\r\n", b"\n")).digest())
     assert feedback._projection_code_digest() == projection.hexdigest()
 
 

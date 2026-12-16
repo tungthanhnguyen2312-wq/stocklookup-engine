@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from dnse_secrets_env import (
+from stocklookup_core.acquisition.dnse_secrets_env import (
     DEFAULT_SECRETS_PATH,
     ensure_credentials_loaded,
     load_secrets_env,

@@ -15,7 +15,7 @@ from typing import Any, Mapping, Sequence
 
 import stocklookup_core.evidence.market_raw_lake as lake
 from stocklookup_core.evidence.market_data_contracts import RawObservation
-import vn_time
+from stocklookup_core.acquisition import vn_time
 
 PROVIDER = "DNSE"
 DATASET = "foreign_trading"

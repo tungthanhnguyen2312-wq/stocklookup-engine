@@ -152,7 +152,7 @@ def _bound_producer_root(explicit: Path | None) -> Path | None:
     if explicit is not None:
         return Path(explicit)
     try:
-        from runtime_paths import workspace_profile
+        from stocklookup_core.evidence.runtime_paths import workspace_profile
         profile = workspace_profile()
     except Exception:
         return None
@@ -178,7 +178,7 @@ def _unsealed_pending_input_freeze_sessions(
     """
     if producer_root is None:
         return ()
-    from pending_session_input_freeze import classify_pending_input_freeze
+    from stocklookup_core.evidence.pending_session_input_freeze import classify_pending_input_freeze
 
     freeze = classify_pending_input_freeze(Path(producer_root))
     if not freeze.admitted:

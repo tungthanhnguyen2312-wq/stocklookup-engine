@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 
 from tools.dnse_index_return_series_shadow import build_report, find_ohlc_result, main
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 REAL_INDEX_EVIDENCE = (
     Path(__file__).resolve().parents[2] / "operations-review"
@@ -101,7 +101,7 @@ class RealRetainedEvidenceCliTests(unittest.TestCase):
         self.assertIsNotNone(ohlc)
         import datetime as _dt
 
-        from vn_time import VN_TZ
+        from stocklookup_core.acquisition.vn_time import VN_TZ
         rows = [
             (_dt.datetime.fromtimestamp(t, tz=VN_TZ).date().isoformat(), c)
             for t, c in zip(ohlc["body_redacted"]["t"], ohlc["body_redacted"]["c"])

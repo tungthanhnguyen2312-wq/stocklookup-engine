@@ -4,7 +4,7 @@ from __future__ import annotations
 import hashlib
 from pathlib import Path
 
-import prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import volume_and_flow_retained_v2 as adapter
 from prospective_pit_capture_retention import calendar_evidence_at_cutoff
 from stocklookup_core.evidence.evidence_roots import (

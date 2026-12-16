@@ -24,7 +24,7 @@ import argparse
 
 import numpy as np
 import pandas as pd
-from runtime_paths import runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root
 from stocklookup_core.evidence.live_universe import evaluate as evaluate_live_universe
 from stocklookup_core.evidence.source_timestamp import source_timestamp
 

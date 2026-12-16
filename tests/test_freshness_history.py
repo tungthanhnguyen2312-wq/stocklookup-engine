@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 import unittest
 
-from freshness_history import RULES, freshness_envelope
+from stocklookup_core.evidence.freshness_history import RULES, freshness_envelope
 
 
 REF = datetime(2026, 7, 26, 12, tzinfo=timezone.utc)

@@ -47,8 +47,8 @@ import stocklookup_core.financial.market_wide_current_shares_resolver as shares_
 import meta_sync  # noqa: E402
 import news_sync  # noqa: E402
 from tools.replay.legacy_provider_sync import shareholders_sync  # noqa: E402
-import vn_time  # noqa: E402
-from freshness_history import RULES, freshness_envelope, parse_timestamp  # noqa: E402
+from stocklookup_core.acquisition import vn_time  # noqa: E402
+from stocklookup_core.evidence.freshness_history import RULES, freshness_envelope, parse_timestamp  # noqa: E402
 
 FIXED_UTC = datetime(2026, 8, 8, 3, 0, 0, tzinfo=timezone.utc)
 FIXED_VN = FIXED_UTC.astimezone(vn_time.VN_TZ)          # 2026-08-08 10:00:00+07:00

@@ -112,18 +112,18 @@ def scoped_builtins(root: Path | str = ROOT, *, base_import=None) -> dict:
     return scoped
 
 
-def prepare_module(module: types.ModuleType, root: Path | str = ROOT) -> types.ModuleType:
+def prepare_module(module: types.ModuleType, root: Path | str = ROOT, *, base_import=None) -> types.ModuleType:
     """Install scoped resolution on a module namespace before its historical code runs."""
-    module.__dict__["__builtins__"] = scoped_builtins(root)
+    module.__dict__["__builtins__"] = scoped_builtins(root, base_import=base_import)
     return module
 
 
 def execute_source(source: bytes | str, filename: str, module: types.ModuleType | None = None, *,
-                   name: str = "_historical_source", root: Path | str = ROOT) -> types.ModuleType:
+                   name: str = "_historical_source", root: Path | str = ROOT, base_import=None) -> types.ModuleType:
     """Execute exact historical ``source`` in ``module`` with scoped retired-name resolution."""
     if module is None:
         module = types.ModuleType(name)
-    prepare_module(module, root)
+    prepare_module(module, root, base_import=base_import)
     exec(compile(source, filename, "exec"), module.__dict__)
     return module
 

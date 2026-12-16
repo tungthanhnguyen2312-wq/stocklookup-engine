@@ -315,8 +315,8 @@
    },
    {
     "relative_path": "provider_build_manifest.py",
-    "sha256": "27e8a03fff575aa9b07836091a020303c1e5ca1ed7cb408796d587bb94102900",
-    "size": 122031
+    "sha256": "63498a97421fdaee4db8e5dd8c8121a544084bdadf362291bb7743526c3f4d94",
+    "size": 122086
    },
    {
     "relative_path": "provider_worker_containment.py",
@@ -339,12 +339,12 @@
     "size": 3931
    },
    {
-    "relative_path": "runtime_paths.py",
-    "sha256": "9063580b26becacadaf9b2e89ef58457311dc191b0a11df9b64e48a92d916b4f",
-    "size": 4599
+    "relative_path": "stocklookup_core/evidence/runtime_paths.py",
+    "sha256": "ebf72be21deb7e8ec0ef0e9de8cf16c6030514deaace38fdefb6b87b6b906581",
+    "size": 4625
    },
    {
-    "relative_path": "vn_time.py",
+    "relative_path": "stocklookup_core/acquisition/vn_time.py",
     "sha256": "5fa57ef0b366bb462d9a0ad578d0b5a2d3b549a11545c61567d6e1a617d9a17c",
     "size": 1514
    },

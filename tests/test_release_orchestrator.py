@@ -659,7 +659,7 @@ class ReleaseOrchestratorUnitTests(unittest.TestCase):
         self.assertIn("BLOCKED_COMPLETE_PUBLICATION_REQUIRES_ALL", res.stderr)
 
     def test_live_success_is_github_source_updated_not_published(self):
-        from release_checkout_identity import GITHUB_SOURCE_UPDATED, PUBLISHED, publication_state_after_push
+        from stocklookup_core.evidence.release_checkout_identity import GITHUB_SOURCE_UPDATED, PUBLISHED, publication_state_after_push
         self.assertEqual(
             publication_state_after_push(local_validation_pass=True),
             GITHUB_SOURCE_UPDATED,

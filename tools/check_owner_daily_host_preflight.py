@@ -302,8 +302,8 @@ def observe(root: Path, retained_root: Path | None = None) -> dict:
     storage = None
     if os.environ.get("STOCK_LOOKUP_WORKSPACE_PROFILE"):
         try:
-            from runtime_paths import workspace_profile
-            from retained_evidence_catalog import capacity_admission
+            from stocklookup_core.evidence.runtime_paths import workspace_profile
+            from stocklookup_core.evidence.retained_evidence_catalog import capacity_admission
             profile = workspace_profile()
             storage = {"classification": "READY", "capacity": capacity_admission(
                 profile["capacity"], staging_bytes=profile["staging_bytes"], writer_bytes=profile["writer_bytes"])}

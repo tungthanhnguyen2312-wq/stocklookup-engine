@@ -16,7 +16,7 @@ from daily_producer_pipeline import (
     run_daily_producer,
 )
 from daily_research_session_operations import load_registry, resolve_inputs, validate_coherence
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 
 ROOT = Path(__file__).resolve().parents[1]

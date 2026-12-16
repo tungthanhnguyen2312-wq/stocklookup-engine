@@ -190,8 +190,8 @@ def main(
             # The existing governed DNSE boundary, asked to return the exact response bytes.
             fetcher = rr.governed_recovery_fetcher()
         if credentials is None:
-            from dnse_access import credentials_for_request
-            from dnse_secrets_env import ensure_credentials_loaded
+            from stocklookup_core.acquisition.dnse_access import credentials_for_request
+            from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded
 
             ensure_credentials_loaded()
             credentials = credentials_for_request()

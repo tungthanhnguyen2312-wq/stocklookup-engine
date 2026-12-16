@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 import governed_session_chain as calendar
 import prospective_pit_capture_retention as store
-import prospective_pit_capture as capture
+import stocklookup_core.evidence.prospective_pit_capture as capture
 import prospective_decision_retention as retention
 import prospective_t0_seal_index as index
 import canonical_market_bars as bars
-import dnse_foreign_flow_store as foreign
+import stocklookup_core.evidence.dnse_foreign_flow_store as foreign
 import stocklookup_core.tactical.volume_and_flow_context_v2 as flow
 import stocklookup_core.tactical.technical_relationship_view as bridge
 import tools.replay.market_data_recovery.first_real_session_acceptance as harness
@@ -86,7 +86,7 @@ def test_atomic_failure_injection_and_normal_rerun_recovers(tmp_path,monkeypatch
         if selected and not fired:
             fired=True
             if point.endswith("fsync"):
-                import atomic_io
+                from stocklookup_core.acquisition import artifact_io as atomic_io
                 with monkeypatch.context() as m:
                     m.setattr(atomic_io.os,"fsync",lambda *_: (_ for _ in ()).throw(OSError("INJECTED_TEMP_FSYNC")))
                     return original(path,value)

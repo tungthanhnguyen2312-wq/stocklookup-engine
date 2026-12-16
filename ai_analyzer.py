@@ -6,8 +6,8 @@ import argparse
 from datetime import datetime
 import pandas as pd
 
-from runtime_paths import runtime_root
-from vn_time import vn_now
+from stocklookup_core.evidence.runtime_paths import runtime_root
+from stocklookup_core.acquisition.vn_time import vn_now
 
 # Console Windows mặc định cp1252 -> vỡ khi in tiếng Việt
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")

@@ -28,7 +28,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import stocklookup_core.research.asymmetric_dislocation_research as adr  # noqa: E402
-import runtime_paths  # noqa: E402
+from stocklookup_core.evidence import runtime_paths  # noqa: E402
 
 
 def _load(path: Path) -> dict[str, Any]:

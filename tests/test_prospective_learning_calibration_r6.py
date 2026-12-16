@@ -3,7 +3,7 @@ import copy
 import json
 
 import pytest
-import empirical_setup_outcome_calibration as cal
+import stocklookup_core.decision.empirical_setup_outcome_calibration as cal
 import prospective_decision_outcome_feedback as feedback
 import prospective_decision_retention as retention
 import prospective_decision_outcome_measurement as measurement

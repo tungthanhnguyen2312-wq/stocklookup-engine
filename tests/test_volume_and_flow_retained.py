@@ -75,14 +75,14 @@ def test_batch_digest_source_binding_fail_closed(tmp_path,monkeypatch):
 
 
 def test_foreign_raw_shares_cannot_be_substituted_for_vnd(tmp_path):
-    from dnse_foreign_flow_store import observations_root,SOURCE_CONTRACT_VERSION
+    from stocklookup_core.evidence.dnse_foreign_flow_store import observations_root,SOURCE_CONTRACT_VERSION
     write(observations_root(tmp_path)/"VNM.json",{"observations":[{"ticker":"VNM","session_date":ASOF,"value_unit":"shares","source":"DNSE","source_contract_version":SOURCE_CONTRACT_VERSION}]})
     with pytest.raises(ValueError,match="SOURCE_SEMANTICS"):
         adapter.flow_index(tmp_path,ASOF,{},frozenset())
 
 
 def test_foreign_adapter_sorts_and_does_not_retain_volume_fields(tmp_path):
-    from dnse_foreign_flow_store import observations_root,SOURCE_CONTRACT_VERSION
+    from stocklookup_core.evidence.dnse_foreign_flow_store import observations_root,SOURCE_CONTRACT_VERSION
     raw=[{"ticker":"VNM","session_date":day,"value_unit":"vnd","source":"DNSE","source_contract_version":SOURCE_CONTRACT_VERSION,
         "foreign_buy_value":100,"foreign_sell_value":20,"foreign_buy_volume":999} for day in (ASOF,"2026-10-01")]
     write(observations_root(tmp_path)/"VNM.json",{"observations":raw})

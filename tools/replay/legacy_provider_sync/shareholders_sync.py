@@ -8,7 +8,7 @@ import hashlib
 import json
 from datetime import datetime
 from pathlib import Path
-from vn_time import vn_now
+from stocklookup_core.acquisition.vn_time import vn_now
 import pandas as pd
 
 from stocklookup_core.evidence.shareholder_pipeline import (
@@ -29,7 +29,7 @@ from stocklookup_core.evidence.shareholder_pipeline import (
     provider_parser,
     run_source_chain,
 )
-from runtime_paths import runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root
 from provider_execution_guard import require_governed_provider_execution
 
 # Console Windows mặc định cp1252 -> vỡ khi in tên cổ đông tiếng Việt

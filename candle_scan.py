@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 from stocklookup_core.tactical.candlestick_patterns import atomic_write_snapshot, build_snapshot
-from runtime_paths import runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root
 from stocklookup_core.evidence.source_timestamp import resolve_source_datetime, source_timestamp
 
 # Console Windows mặc định cp1252 -> vỡ khi in tiếng Việt

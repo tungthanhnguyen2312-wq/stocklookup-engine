@@ -16,7 +16,6 @@ from pathlib import Path
 import shutil
 import statistics
 import subprocess
-import sys
 import time
 from typing import Any, Callable, Mapping
 import uuid
@@ -491,9 +490,7 @@ class ResourceSampler:
     def sample_output_size(self) -> None:
         """Explicit diagnostic/phase-boundary sizing, never periodic sampling."""
         # Preserve the lookup slot used by historical telemetry callers.
-        historical = sys.modules.get("owner_daily_progress")
-        size = getattr(historical, "_path_size", _path_size)
-        self.run_output_bytes = size(self.run_output_paths)
+        self.run_output_bytes = _path_size(self.run_output_paths)
 
     def sample(self) -> dict[str, int | None]:
         disk_free = None
@@ -1097,9 +1094,7 @@ def run_observed_subprocess(command: list[str], *, component: str | None = None,
             session = command[index + 1]
     try:
         # Preserve the lookup slot used by historical telemetry callers.
-        historical = sys.modules.get("owner_daily_progress")
-        factory = getattr(historical, "progress_from_environment", progress_from_environment)
-        telemetry = factory(session=session)
+        telemetry = progress_from_environment(session=session)
     except Exception:
         telemetry = None
     if telemetry is None:
@@ -1129,13 +1124,3 @@ def run_observed_subprocess(command: list[str], *, component: str | None = None,
     if check:
         result.check_returncode()
     return result
-
-
-# Preserve historical pickle and reflection identities.
-CanonicalCheckpointProgress.__module__ = "owner_daily_progress"
-PROCESS_MEMORY_COUNTERS_EX.__module__ = "owner_daily_progress"
-_JOBOBJECT_IO_COUNTERS.__module__ = "owner_daily_progress"
-_JOBOBJECT_BASIC_LIMIT_INFORMATION.__module__ = "owner_daily_progress"
-_JOBOBJECT_EXTENDED_LIMIT_INFORMATION.__module__ = "owner_daily_progress"
-ResourceSampler.__module__ = "owner_daily_progress"
-OwnerDailyProgress.__module__ = "owner_daily_progress"

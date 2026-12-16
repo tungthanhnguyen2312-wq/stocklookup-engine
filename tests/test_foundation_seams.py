@@ -1,12 +1,16 @@
 """Frozen baseline behavior, policy ownership and lightweight foundation boundaries."""
 import ast
 import hashlib
+import importlib
 import json
 from pathlib import Path
 import subprocess
 import sys
 
 import pytest
+
+from _historical_names import execute_source
+from tools.verify_retention_reader_transition import evf_registry_prior_manifest_bytes
 
 from stocklookup_core.evidence import session_registry as registry
 from stocklookup_core.evidence import temporal_freshness as temporal
@@ -164,6 +168,16 @@ def test_frozen_source_and_relocation_contracts_remain_exact():
         pairs_b = {Path(path).name: path for path in change_b["added_source_paths"] if Path(path).name in moved_b}
         assert pairs_b.keys() == moved_b and pairs_b == macro_b["relocations"]
         groups.append(pairs_b)
+    # The two sealed B2 moves are also recorded in the append-only frozen map.
+    b2 = layout["root_consolidation_macro_b2"]
+    change_b2 = receipt["macro_b2_foundation_corrective"]
+    removed = set(change_b2["removed_source_sha256_lf"]) - set(b2["retired_historical_interfaces"])
+    pairs = {Path(path).name: path for path in change_b2["added_source_paths"]}
+    assert pairs.keys() == removed and pairs == b2["relocations"]
+    sealed = {"runtime_paths.py", "vn_time.py"}
+    assert pairs.keys() & manifest["relocations"].keys() == sealed
+    assert all(pairs[p] == manifest["relocations"][p] for p in sealed)
+    groups.append({p: target for p, target in pairs.items() if p not in sealed})
     assert sum(map(len, groups)) == len(set().union(*groups))  # pairwise disjoint accepted maps
     assert layout["relocations"] == {k: v for group in groups for k, v in group.items()}
 
@@ -181,3 +195,50 @@ def test_new_upward_dependencies_from_foundation_fail_closed(tmp_path, target):
     path.write_text("import " + target + "\n", encoding="utf-8")
     assert any("NEW_BACKWARD_DEPENDENCY" in error for error in
                guard.regressions(guard.snapshot(tmp_path, policy), baseline, policy))
+
+
+B2_MANIFEST = "tests/fixtures/e2e3_frozen_sources.json"
+B2_WAVE = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_consolidation_macro_b2"]
+
+
+def test_b2_originals_match_the_successor_and_scoped_imports_share_one_owner():
+    ledger = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())
+    step = ledger["macro_b2_foundation_corrective"]
+    assert step["base_commit"] == B2_WAVE["base_commit"]
+    assert step["removed_source_sha256_lf"] == B2_WAVE["source_sha256_lf"]
+    paths = {**B2_WAVE["relocations"], **B2_WAVE["retired_historical_interfaces"]}
+    assert paths.keys() == B2_WAVE["source_sha256_lf"].keys()
+    for old, new in paths.items():
+        assert not (ROOT / old).exists()
+        original = (ROOT / step["source_archive"] / (old + ".txt")).read_bytes()
+        assert hashlib.sha256(original.replace(b"\r\n", b"\n")).hexdigest() == B2_WAVE["source_sha256_lf"][old]
+        owner = importlib.import_module(new[:-3].replace("/", "."))
+        assert execute_source(f"import {old[:-3]} as bound", "<b2>").bound is owner
+        assert old[:-3] not in sys.modules
+
+
+@pytest.mark.parametrize("name", ["runtime_paths.py", "vn_time.py"])
+def test_frozen_relocations_are_exact_and_cannot_change_a_pin(name):
+    active = (ROOT / B2_MANIFEST).read_bytes().replace(b"\r\n", b"\n")
+    current = json.loads(active)
+    assert current["relocations"][name] == B2_WAVE["relocations"][name]
+    prior = json.loads(evf_registry_prior_manifest_bytes(ROOT, B2_MANIFEST, active))
+    assert prior["source_sha256_lf"][name] == current["source_sha256_lf"][name]
+    for old in (current["relocations"][name], current["source_sha256_lf"][name]):
+        with pytest.raises(ValueError, match="EVF_REGISTRY_MANIFEST_BINDING_INVALID"):
+            evf_registry_prior_manifest_bytes(ROOT, B2_MANIFEST, active.replace(old.encode(), b"changed"))
+
+
+def test_frozen_replay_needs_no_pytest_import_hooks(tmp_path):
+    script = """
+import hashlib, json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root))
+from tools.verify_retention_reader_transition import historical_bytes
+pins = json.loads((root / sys.argv[2]).read_bytes())["source_sha256_lf"]
+for name, expected in pins.items():
+    assert hashlib.sha256(historical_bytes(root, name)).hexdigest() == expected, name
+"""
+    subprocess.run([sys.executable, "-I", "-B", "-c", script, str(ROOT), B2_MANIFEST],
+                   cwd=tmp_path, check=True, timeout=120)

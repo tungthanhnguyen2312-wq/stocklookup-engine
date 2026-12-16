@@ -10,7 +10,7 @@ from pathlib import Path
 import dnse_current_state_market_risk as m
 import stocklookup_core.evidence.dnse_current_state_price_analytics as price_analytics
 import stocklookup_core.evidence.dnse_index_return_series_capability as index_capability
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 # Real, shape-matched HPG/VNINDEX-like values over 10 consecutive trading
 # sessions (no corporate action in this window -- values chosen only to

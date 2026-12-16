@@ -26,7 +26,7 @@ if str(ROOT) not in sys.path:
 
 import stocklookup_core.evidence.dnse_current_state_price_analytics as price_analytics  # noqa: E402
 import stocklookup_core.evidence.dnse_index_return_series_capability as index_capability  # noqa: E402
-from runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402
+from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402
 
 DEFAULT_EVIDENCE = (
     ROOT.parent / "operations-review" / "dnse-index-return-series-qualification-20260810"

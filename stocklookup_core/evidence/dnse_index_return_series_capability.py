@@ -70,7 +70,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 import stocklookup_core.evidence.dnse_current_state_price_analytics as price_analytics
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 VERSION = "1.0.0"
 PROVIDER = "DNSE"

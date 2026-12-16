@@ -33,7 +33,7 @@ Authority effect remains NONE. No OS scheduler, poll, sleep, or background loop.
 """
 from __future__ import annotations
 
-from owner_daily_progress import CanonicalCheckpointProgress, observe_canonical_failure, safe_callback
+from stocklookup_core.acquisition.owner_daily_progress import CanonicalCheckpointProgress, observe_canonical_failure, safe_callback
 
 import argparse
 import gc
@@ -105,10 +105,10 @@ from daily_producer_pipeline import DailyProducerError, load_verified_sealed_pro
 from daily_research_session_operations import load_registry
 from governed_previous_operation import AVAILABLE as PREVIOUS_OPERATION_AVAILABLE
 from governed_previous_operation import resolve_governed_previous_operation
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 import stocklookup_core.research.macro_presentation_context as macro_presentation_context_module
 from governed_publication_completion import PublicationCompletionError
-from vn_time import VN_TZ, vn_now
+from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
 
 ROOT = Path(__file__).resolve().parent
 CONTRACT_VERSION = "canonical_daily_operation/v1"
@@ -370,7 +370,7 @@ def prepare_macro_delivery(root: Path, session: str, *, artifact_root: Path, enr
     if not isinstance(macro, Mapping):
         macro = None
     cutoff = (cutoff_fn or io_known_at)()
-    from freshness_history import parse_timestamp
+    from stocklookup_core.evidence.freshness_history import parse_timestamp
     reference = parse_timestamp(cutoff)
     if reference is None or reference.astimezone(VN_TZ).date().isoformat() != session:
         return {}  # A later replay cannot attach newly acquired evidence to a past session.
@@ -402,9 +402,9 @@ def build_macro_presentation_context(
 
 def _working_dates_probe() -> dict[str, Any]:
     """Exactly one DNSE working_dates GET. Not a market-wide acquisition."""
-    from dnse_access import credential_status, credentials_for_request
+    from stocklookup_core.acquisition.dnse_access import credential_status, credentials_for_request
     from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw
-    from dnse_secrets_env import ensure_credentials_loaded
+    from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded
 
     ensure_credentials_loaded()
     status = credential_status()
@@ -1704,7 +1704,7 @@ def parse_cli_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_cli_args(argv)
-    from runtime_paths import RUNTIME_ROOT_ENV, runtime_root as resolve_runtime_root
+    from stocklookup_core.evidence.runtime_paths import RUNTIME_ROOT_ENV, runtime_root as resolve_runtime_root
 
     configured = args.runtime_root or None
     root_path = resolve_runtime_root(configured) if configured or __import__("os").environ.get(RUNTIME_ROOT_ENV) else None

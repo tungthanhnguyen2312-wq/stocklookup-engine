@@ -83,11 +83,11 @@ def bind_active_workspace(root: Path, binding_path: Path | None = None) -> None:
 
 bind_active_workspace(ROOT)
 
-from runtime_paths import workspace_path, workspace_profile, workspace_environment, runtime_root as configured_runtime_root
+from stocklookup_core.evidence.runtime_paths import workspace_path, workspace_profile, workspace_environment, runtime_root as configured_runtime_root
 DEFAULT_RUNTIME = configured_runtime_root(DEFAULT_RUNTIME)
 DEFAULT_HANDOFF_REPO = workspace_path("handoff", DEFAULT_HANDOFF_REPO)
 DEFAULT_RESULT_LOG_ROOT = workspace_path("logs", DEFAULT_RESULT_LOG_ROOT)
-from release_checkout_identity import CANONICAL_WEB_ROOT, origin_matches_checkout, origin_repository  # noqa: E402
+from stocklookup_core.evidence.release_checkout_identity import CANONICAL_WEB_ROOT, origin_matches_checkout, origin_repository  # noqa: E402
 # Publication imports pull in pandas/NumPy and the full analytical graph. Admission
 # needs none of that graph; resolve it only when its existing consumer runs.
 def materialize_release_ready_runtime(*args, **kwargs):
@@ -112,7 +112,7 @@ def __getattr__(name):
 from stocklookup_core.acquisition.checkout_cleanliness_contract import (  # noqa: E402
     CONSUMER_APPROVED_UNTRACKED_PREFIXES, classify_checkout_cleanliness,
 )
-from pending_session_input_freeze import (  # noqa: E402
+from stocklookup_core.evidence.pending_session_input_freeze import (  # noqa: E402
     classify_pending_input_freeze, pending_registry_sessions, registry_text_committing_session,
 )
 from governed_publication_completion import (  # noqa: E402
@@ -121,9 +121,9 @@ from governed_publication_completion import (  # noqa: E402
 )
 import stocklookup_core.acquisition.owner_daily_journal as journal  # noqa: E402
 from stocklookup_core.evidence.record_subtree_codec import RecordSubtreeCodecError, decode_record  # noqa: E402
-from owner_daily_progress import OwnerDailyProgress, PHASES, PROGRESS_PATH_ENV, safe_progress_path, recent_phase_estimates  # noqa: E402
-from owner_daily_progress import WORKFLOW_CORE_AI, WORKFLOW_FULL_PUBLISH  # noqa: E402
-from owner_daily_progress import RUN_ID_ENV, RUN_STARTED_AT_ENV, RUN_STARTED_MONOTONIC_ENV  # noqa: E402
+from stocklookup_core.acquisition.owner_daily_progress import OwnerDailyProgress, PHASES, PROGRESS_PATH_ENV, safe_progress_path, recent_phase_estimates  # noqa: E402
+from stocklookup_core.acquisition.owner_daily_progress import WORKFLOW_CORE_AI, WORKFLOW_FULL_PUBLISH  # noqa: E402
+from stocklookup_core.acquisition.owner_daily_progress import RUN_ID_ENV, RUN_STARTED_AT_ENV, RUN_STARTED_MONOTONIC_ENV  # noqa: E402
 
 DEFAULT_WEB_DIR = CANONICAL_WEB_ROOT
 
@@ -1441,7 +1441,7 @@ def _resolve_intended_session(now: datetime | None = None) -> str | None:
         # Follow the very same calendar leaf used by resolve_level2_session /
         # resolved_completed_session, without importing their producer graph.
         from stocklookup_core.evidence.freshness_history import latest_completed_market_day
-        from vn_time import VN_TZ, vn_now
+        from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
         observed = now or vn_now()
         local = observed.astimezone(VN_TZ) if observed.tzinfo else observed.replace(tzinfo=VN_TZ)
         return latest_completed_market_day(local).isoformat()

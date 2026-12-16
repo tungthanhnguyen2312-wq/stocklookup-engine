@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import prospective_market_snapshot_contract as contract  # noqa: E402
+import stocklookup_core.evidence.prospective_market_snapshot_contract as contract  # noqa: E402
 from stocklookup_core.evidence import prospective_pit_evidence_analysis as analysis  # noqa: E402
 import stocklookup_core.evidence.raw_pit_authority_matrix as matrix  # noqa: E402
 from stocklookup_core.acquisition.artifact_io import atomic_write_file, atomic_write_json  # noqa: E402

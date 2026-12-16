@@ -442,13 +442,7 @@ def official_agreement(bar: Mapping[str, Any], official: Any, *, ticker: str, se
                for x,k in zip(values, ("open", "high", "low", "close")))
 
 
-# Historical import and pickle names stay on the root module 'prospective_market_snapshot_contract', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "prospective_market_snapshot_contract"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE
+def verify_t0_seal(value, kind):
+    if value.get("contract_version") != kind+"/v1" or any(value.get(k) != v for k,v in content_identity(value,kind=kind).items()):
+        raise ValueError("T0_SEAL_INDEX_IDENTITY_INVALID:"+kind)
+    return value

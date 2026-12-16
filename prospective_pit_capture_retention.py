@@ -10,13 +10,13 @@ import json
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from retained_evidence_catalog import historical_paths, original_path
+from stocklookup_core.evidence.retained_evidence_catalog import historical_paths, original_path
 
-from atomic_io import retain_immutable_bytes
+from stocklookup_core.acquisition.artifact_io import retain_immutable_bytes
 from governed_session_chain import CalendarCoverage, GovernedSessionChain, registered_outcome_horizons
 import prospective_market_evidence_retention as retention
-import prospective_market_snapshot_contract as market
-import prospective_pit_capture as capture
+import stocklookup_core.evidence.prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_pit_capture as capture
 
 STORE = "operations-review/prospective-pit-capture-v1"
 DEPTHS = (20, 21, 50, 60, 120, 250)
@@ -92,7 +92,7 @@ def calendar_evidence_at_cutoff(root, *, cutoff, static_path=None):
 
 def load_marker(root):
     path = Path(root) / STORE / "first_complete_capture_session.json"
-    from retained_evidence_catalog import guard_path
+    from stocklookup_core.evidence.retained_evidence_catalog import guard_path
     guard_path(Path(root), path)
     if not path.exists():
         return None

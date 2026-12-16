@@ -48,8 +48,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from runtime_paths import runtime_root
-from vn_time import vn_now_iso
+from stocklookup_core.evidence.runtime_paths import runtime_root
+from stocklookup_core.acquisition.vn_time import vn_now_iso
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

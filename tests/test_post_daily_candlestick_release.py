@@ -275,7 +275,7 @@ def test_governed_publisher_binds_workspace_environment_and_run(monkeypatch, tmp
         return {"status": "PUBLISHED"}
     fake.publish_dashboard_release = publish_dashboard_release
     monkeypatch.setitem(sys.modules, "tools.run_owner_daily", fake)
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     monkeypatch.setattr(runtime_paths, "workspace_environment",
                         lambda: {"STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT": str(tmp_path)})
     monkeypatch.delenv("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", raising=False)

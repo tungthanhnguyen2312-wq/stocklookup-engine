@@ -2190,7 +2190,7 @@ def build_ticker_integrated_decision(
 def market_bar_context_records(artifact, *, session, requested_at):
     """Verify once per product; this optional context never enters decision policy."""
     import market_wide_historical_research_context as history
-    import prospective_market_snapshot_contract as market
+    import stocklookup_core.evidence.prospective_market_snapshot_contract as market
     from canonical_market_bars import CONTRACT_VERSION as bar_contract
     if artifact is None:
         return {}

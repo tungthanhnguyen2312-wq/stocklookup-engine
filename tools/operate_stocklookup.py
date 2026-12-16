@@ -103,9 +103,9 @@ from typing import Any, Callable
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from atomic_io import atomic_write_json  # noqa: E402
+from stocklookup_core.acquisition.artifact_io import atomic_write_json  # noqa: E402
 from tools.replay.legacy_entrypoints.pipeline_scheduler import FileLockError, PipelineLock  # noqa: E402
-from runtime_paths import RUNTIME_ROOT_ENV  # noqa: E402
+from stocklookup_core.evidence.runtime_paths import RUNTIME_ROOT_ENV  # noqa: E402
 from stocklookup_core.financial.statement_taxonomy_sidecar import SIDECAR_FILENAME  # noqa: E402
 
 WORKSPACE = ROOT.parent

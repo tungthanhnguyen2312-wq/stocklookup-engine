@@ -12,7 +12,7 @@ from tools import run_owner_daily as workflow
 import stocklookup_core.acquisition.owner_daily_journal as journal
 import stocklookup_core.decision.post_handoff_presentation_attestation as presentation_attestation
 import governed_publication_completion as gpc
-from release_checkout_identity import PUBLISHED
+from stocklookup_core.evidence.release_checkout_identity import PUBLISHED
 
 
 SESSION = "2026-09-16"
@@ -1870,7 +1870,7 @@ def test_pending_commit_preserves_other_session_freeze_and_refuses_edited_regist
     pending = _git_out(root, 'rev-parse', 'HEAD')
     payload = json.loads((root / REGISTRY_PATH).read_text())
     if valid_freeze:
-        from pending_session_input_freeze import REQUIRED_INPUT_KEYS
+        from stocklookup_core.evidence.pending_session_input_freeze import REQUIRED_INPUT_KEYS
         selection = {}
         for key in REQUIRED_INPUT_KEYS:
             relative = 'operations-review/freeze/' + key + '.json'
@@ -2174,7 +2174,7 @@ def test_launcher_default_is_core_ai_and_full_publish_is_explicit(monkeypatch, t
 
 
 def test_core_ai_telemetry_names_five_requested_phases_and_keeps_remote_verification(monkeypatch, tmp_path):
-    from owner_daily_progress import OwnerDailyProgress, PHASES, workflow_phases
+    from stocklookup_core.acquisition.owner_daily_progress import OwnerDailyProgress, PHASES, workflow_phases
     _write_completion(tmp_path)
     _core_ai_mocks(monkeypatch)
     sidecar = tmp_path / "logs" / "run.progress.jsonl"

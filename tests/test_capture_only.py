@@ -69,8 +69,8 @@ def test_genuine_retention_and_completion_without_t0(tmp_path):
     from tests.test_prospective_pit_capture import snapshot
     import prospective_market_evidence_retention as retained
     import prospective_pit_capture_retention as store
-    import prospective_market_snapshot_contract as market
-    import prospective_pit_capture as core
+    import stocklookup_core.evidence.prospective_market_snapshot_contract as market
+    import stocklookup_core.evidence.prospective_pit_capture as core
     class Fixtures(NativeCapture):
         @staticmethod
         def clock(): return NOW

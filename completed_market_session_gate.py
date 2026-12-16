@@ -46,7 +46,7 @@ import json
 import hashlib
 
 from stocklookup_core.evidence.field_identity import canonical_json, stable_id
-from vn_time import VN_TZ, vn_now
+from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
 
 SCHEMA_VERSION = "completed_market_session_gate/v1"
 CONTRACT_VERSION = SCHEMA_VERSION
@@ -106,7 +106,7 @@ def build_working_dates_calendar_receipt(raw_bytes: bytes, *, retrieved_at: str,
     Neither a later receipt nor this source's unspecified exchange scope repairs
     historical calendar gaps. Raw dates are preserved; no weekday/holiday rule.
     """
-    import prospective_market_snapshot_contract as market
+    import stocklookup_core.evidence.prospective_market_snapshot_contract as market
     payload = json.loads(raw_bytes)
     dates = payload.get("workingDates") if isinstance(payload, dict) else None
     if not isinstance(dates, list) or not dates or dates != sorted(set(dates)):
@@ -139,7 +139,7 @@ def build_working_dates_calendar_receipt(raw_bytes: bytes, *, retrieved_at: str,
 
 def _legacy_pit_calendar_at_cutoff(base_sessions, receipts, *, session: str, knowledge_cutoff: str):
     """Use one known, exact source window; never stitch across an uncovered interval."""
-    import prospective_market_snapshot_contract as market
+    import stocklookup_core.evidence.prospective_market_snapshot_contract as market
     cutoff = market._utc(knowledge_cutoff, "knowledge_cutoff")
     available = []
     for receipt in receipts:
@@ -174,7 +174,7 @@ def _legacy_pit_calendar_at_cutoff(base_sessions, receipts, *, session: str, kno
 def pit_calendar_at_cutoff(base_sessions, receipts, *, session: str, knowledge_cutoff: str,
                            mode="COHORT_COMPATIBLE"):
     """Future union coverage; explicit legacy chooser for pre-release cohorts."""
-    from prospective_pit_capture import CAPTURE_START_NOT_BEFORE
+    from stocklookup_core.evidence.prospective_pit_capture import CAPTURE_START_NOT_BEFORE
     if mode not in {"COHORT_COMPATIBLE", "LEGACY_RETAINED_SESSION_MODE", "GOVERNED_CAPTURE_CHAIN"}:
         raise ValueError("CALENDAR_RESOLUTION_MODE_INVALID")
     if mode == "LEGACY_RETAINED_SESSION_MODE" or (mode == "COHORT_COMPATIBLE" and session < CAPTURE_START_NOT_BEFORE):

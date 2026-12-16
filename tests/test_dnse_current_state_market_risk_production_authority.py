@@ -21,7 +21,7 @@ import dnse_current_state_market_risk as m
 import stocklookup_core.evidence.dnse_current_state_price_analytics as price_analytics
 import stocklookup_core.evidence.dnse_index_return_series_capability as index_capability
 from stocklookup_core.evidence import dnse_market_risk_evidence_store as evidence_store
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 _SESSION_DATES = [
     "2026-06-18", "2026-06-19", "2026-06-22", "2026-06-23", "2026-06-24",

@@ -16,7 +16,7 @@ from stocklookup_core.evidence.dnse_ohlc_price_basis_capability import (
     RAW_PATTERN,
     classify_internal_transition,
 )
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 CURRENT_REGIME_START = "2026-01-01"
 CURRENT_REGIME_END = "2026-08-11"

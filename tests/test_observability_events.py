@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from observability_events import (
+from stocklookup_core.acquisition.artifact_io import (
     SCHEMA_VERSION,
     EventOutcome,
     EventStage,

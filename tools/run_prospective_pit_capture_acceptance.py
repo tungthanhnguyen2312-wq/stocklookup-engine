@@ -20,8 +20,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
 import prospective_market_evidence_retention as old_retention
-import prospective_market_snapshot_contract as market
-import prospective_pit_capture as capture
+import stocklookup_core.evidence.prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_pit_capture as capture
 import prospective_pit_capture_retention as store
 from tools.run_market_only_pit_acceptance import run as legacy_acceptance
 from test_production_call_shape_smoke import _offline_smoke_guard

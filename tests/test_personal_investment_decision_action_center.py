@@ -467,7 +467,7 @@ def test_portfolio_quant_risk_never_alters_holding_actions_or_attention_queue():
 import json as _json_rr
 
 import pytest as _pytest_rr
-import runtime_paths as _runtime_paths
+import stocklookup_core.evidence.runtime_paths as _runtime_paths
 
 
 def _rr_profile(tmp_path):

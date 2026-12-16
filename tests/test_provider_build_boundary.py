@@ -65,7 +65,7 @@ def test_tracked_lock_is_a_candidate_not_an_approval():
 def test_tracked_lock_carries_the_tzdata_the_worker_timezone_needs():
     # The worker bundles vn_time, which builds ZoneInfo("Asia/Ho_Chi_Minh") at import; Windows has
     # no system tz database, so the governed closure must carry tzdata (pandas Requires-Dist too).
-    assert "vn_time.py" in build_manifest.WORKER_SOURCE_FILES
+    assert "stocklookup_core/acquisition/vn_time.py" in build_manifest.WORKER_SOURCE_FILES
     lock, _digest = build_manifest.load_dependency_lock()
     [tzdata] = [item for item in lock["candidate_closure"]["packages"] if item["name"] == "tzdata"]
     assert tzdata["version"] == "2025.3"

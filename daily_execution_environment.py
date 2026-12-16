@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from stocklookup_core.acquisition.checkout_cleanliness_contract import classify_checkout_cleanliness
-from pending_session_input_freeze import classify_pending_input_freeze
+from stocklookup_core.evidence.pending_session_input_freeze import classify_pending_input_freeze
 
 
 RUNTIME_ROOT_ENV = "STOCK_LOOKUP_RUNTIME_ROOT"

@@ -20,7 +20,7 @@ _UNITS = (
     "stocklookup_core.evidence.storage_portability",
     "bounded_artifact_stream",
     "prospective_decision_retention",
-    "retained_evidence_catalog",
+    "stocklookup_core.evidence.retained_evidence_catalog",
 )
 
 

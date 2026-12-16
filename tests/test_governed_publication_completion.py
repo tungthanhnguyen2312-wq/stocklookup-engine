@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import governed_publication_completion as gpc  # noqa: E402
 import release_orchestrator  # noqa: E402
-from release_checkout_identity import PUBLISHED
+from stocklookup_core.evidence.release_checkout_identity import PUBLISHED
 
 SOURCE_SHA = "534e4971edf2b9be62467ce89758b6625544558d"
 WORKFLOW_HEAD = "691b63dedec8625bfab7f6b126d8928a2184abf4"

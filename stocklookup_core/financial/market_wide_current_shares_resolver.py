@@ -60,7 +60,7 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from vn_time import vn_now_iso
+from stocklookup_core.acquisition.vn_time import vn_now_iso
 
 RESOLVER_VERSION = "2.0.0"
 

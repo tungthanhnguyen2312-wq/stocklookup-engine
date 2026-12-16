@@ -28,7 +28,10 @@ Measurement basis: the 2026-11-27 Daily and the 2026-11-29 rights review (host-l
 
 ## NOW — finish the analytical product
 
-Main is `373ce17c` (Wave 1 `93ce5a92` -> #353 `be249612` -> #351 `373ce17c`; live acceptance pending). Valuation B is ON for POW/NVL/HAH research P/E TTM (D4).
+The 2026-12-15 Daily accepted the chain through V13. Macro A (#360) and the first Macro B
+closure (#361) were released afterward. Foundation consolidation continues under the same
+[release gates](ACTIVE_STATE.md). Macro C awaits live acceptance on the deployed Macro B chain.
+Valuation B is ON for POW/NVL/HAH research P/E TTM (D4).
 Rights are per surface: VCI/KBS derived metrics and V-OWNER imports serve local/private research,
 private Consumer and private AI Handoff; the **public Dashboard is status-only**. Vietstock V-AUTO
 stays OFF; Vnstock runtime retired; DNSE primary.

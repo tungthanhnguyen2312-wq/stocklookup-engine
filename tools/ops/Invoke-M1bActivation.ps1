@@ -104,7 +104,7 @@ function Get-Preflight {
         # A failed Producer leaves governed pre-Producer input freezes in the working registry
         # (pending_session_input_freeze.py). Admit only what the repo's own classifier admits,
         # bound to the governed retained-evidence root exactly as Owner Daily binds it.
-        $classify = "import json,sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; import pending_session_input_freeze as p; r = p.classify_pending_input_freeze(Path(sys.argv[1])); print(json.dumps({'admitted': r.admitted, 'reason_code': r.reason_code, 'sessions': list(r.sessions)}))"
+        $classify = "import json,sys; sys.path.insert(0, sys.argv[1]); from pathlib import Path; import stocklookup_core.evidence.pending_session_input_freeze as p; r = p.classify_pending_input_freeze(Path(sys.argv[1])); print(json.dumps({'admitted': r.admitted, 'reason_code': r.reason_code, 'sessions': list(r.sessions)}))"
         $priorRetained = $env:STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT
         $priorBytecode = $env:PYTHONDONTWRITEBYTECODE
         try {

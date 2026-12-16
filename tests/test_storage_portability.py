@@ -11,10 +11,10 @@ from types import SimpleNamespace
 
 import pytest
 
-import runtime_paths as runtime
-import retained_evidence_catalog as catalog
+import stocklookup_core.evidence.runtime_paths as runtime
+import stocklookup_core.evidence.retained_evidence_catalog as catalog
 import prospective_t0_seal_index as seals
-import retained_evidence_catalog as storage
+import stocklookup_core.evidence.retained_evidence_catalog as storage
 from tools import vault_snapshot as vault
 from stocklookup_core.evidence import storage_portability as portability
 
@@ -72,7 +72,7 @@ def test_workspace_all_roles_release_identity_and_db(volumes, monkeypatch):
     assert {str(p) for p in qualified["paths"].values()} == set(profile["roles"].values())
     assert runtime.runtime_root() == qualified["paths"]["runtime"]
     # Existing release guards still enforce main/origin/exact publisher authority.
-    spec = importlib.util.spec_from_file_location("portable_release_fixture", Path(__file__).parents[1] / "release_checkout_identity.py")
+    spec = importlib.util.spec_from_file_location("portable_release_fixture", Path(__file__).parents[1] / "stocklookup_core/evidence/release_checkout_identity.py")
     release = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(release)
     try:
@@ -317,7 +317,8 @@ def test_frozen_source_transition_preserves_pins_and_rejects_tampering(tmp_path)
                  spec["sources"][relative]["archive"]):
         target = tmp_path / path
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(root / path, target)
+        from _capacity_receipt_chain import pinned_bytes
+        target.write_bytes(pinned_bytes(root / path))
     (tmp_path / relative).write_bytes(b"tampered source")
     with pytest.raises(ValueError, match="BINDING_INVALID"):
         historical_bytes(tmp_path, relative)
@@ -500,18 +501,20 @@ def test_draft_provider_worker_bundle_pins_portable_runtime_paths_without_profil
     root = Path(__file__).resolve().parents[1]
     manifest = json.loads((root / "config" / "provider_build_manifest.json").read_text(encoding="utf-8"))
     bound = {item["relative_path"]: item for item in manifest["worker"]["source_files"]}
-    assert bound["runtime_paths.py"] == build_manifest.file_identity(root / "runtime_paths.py", "runtime_paths.py")
-    assert "retained_evidence_catalog.py" not in bound
+    relative = "stocklookup_core/evidence/runtime_paths.py"
+    assert bound[relative] == build_manifest.file_identity(root / relative, relative)
+    assert all(Path(path).name != "retained_evidence_catalog.py" for path in bound)
     assert manifest["status"] == build_manifest.STATUS_DRAFT and manifest["launch_authorized"] is False
     assert runtime.WORKSPACE_PROFILE_ENV not in manifest["environment"]["allowed_names"]
     bundle = tmp_path / "bundle"
     bundle.mkdir()
-    shutil.copyfile(root / "runtime_paths.py", bundle / "runtime_paths.py")
+    (bundle / relative).parent.mkdir(parents=True)
+    shutil.copyfile(root / relative, bundle / relative)
     environment = {k: v for k, v in os.environ.items()
                    if k not in {runtime.WORKSPACE_PROFILE_ENV, runtime.RUNTIME_ROOT_ENV}}
-    code = ("import sys; sys.path.insert(0, sys.argv[1]); import runtime_paths as r; "
+    code = ("import sys; sys.path.insert(0, sys.argv[1]); import stocklookup_core.evidence.runtime_paths as r; "
             "assert r.workspace_environment() == {}; r.runtime_root(sys.argv[1]); "
-            "assert 'retained_evidence_catalog' not in sys.modules")
+            "assert 'stocklookup_core.evidence.retained_evidence_catalog' not in sys.modules")
     result = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", code, str(bundle)], cwd=bundle,
                             env=environment, capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stdout + result.stderr

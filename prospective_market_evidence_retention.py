@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from stocklookup_core.acquisition.artifact_io import retain_immutable_bytes
-import prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 
 CONTRACT_VERSION = "prospective_market_evidence_retention/v1"
 

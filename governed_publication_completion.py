@@ -23,9 +23,9 @@ import subprocess
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
-from atomic_io import atomic_write_json, validate_json_file
+from stocklookup_core.acquisition.artifact_io import atomic_write_json, validate_json_file
 from stocklookup_core.evidence.field_identity import stable_id
-from release_checkout_identity import (
+from stocklookup_core.evidence.release_checkout_identity import (
     CANONICAL_BRANCH,
     CANONICAL_ORIGIN_REPO,
     PUBLISHED,

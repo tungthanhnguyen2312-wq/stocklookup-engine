@@ -169,7 +169,7 @@ def test_lazy_consumer_monkeypatches_and_existing_mutable_contract_are_live(monk
     assert ocr.ROW_LABEL_CONTRACT is policy
     monkeypatch.setattr(ocr,'_normalize',lambda text:'synthetic')
     assert ocr.row_label_supports_metric('synthetic_metric','anything') is True
-    historical = importlib.import_module("field_temporal_contract")
+    historical = importlib.import_module("stocklookup_core.evidence.field_temporal_contract")
     assert historical.RULES is legacy_field.RULES
     monkeypatch.setattr(historical,'stable_id',lambda value:'patched-existing-field-slot')
     field = legacy_field.TemporalField('close',25.5,None,None,'missing',False,'TIMESTAMP_MISSING_OR_INVALID')
@@ -184,13 +184,13 @@ def test_import_orders_shared_exceptions_and_no_freshness_relocation(first):
     script = '''import sys
 from datetime import datetime
 if FIRST == 'legacy':
- import field_temporal_contract as old
+ import stocklookup_core.evidence.field_temporal_contract as old
  import corporate_currency_rollforward as roll
  import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
 from stocklookup_core.evidence import field_identity as new, corporate_event_temporality as time, financial_document_text as text
-import field_temporal_contract as old, corporate_currency_rollforward as roll
+import stocklookup_core.evidence.field_temporal_contract as old, corporate_currency_rollforward as roll
 import stocklookup_core.financial.official_financial_ocr_table_evidence as ocr
-from freshness_history import RULES
+from stocklookup_core.evidence.freshness_history import RULES
 assert old.stable_id is new.stable_id and old.canonical_json is new.canonical_json
 assert roll.context_known_by is time.context_known_by and ocr._normalize is text._normalize
 assert old.RULES is RULES
@@ -205,7 +205,7 @@ for function in (roll.context_known_by,time.context_known_by):
 def test_foundations_load_without_orchestration_or_freshness_side_effects():
     script = '''import sys
 from stocklookup_core.evidence import field_identity,corporate_event_temporality,financial_document_text,research_output_fields
-assert not {'corporate_currency_rollforward','current_official_event_context','field_temporal_contract','freshness_history','stocklookup_core.evidence.freshness_history','stocklookup_core.financial.official_financial_ocr_table_evidence','stocklookup_core.evidence.official_financial_assurance_evidence','stocklookup_core.decision.human_ai_decision_evidence_packet'} & set(sys.modules)
+assert not {'corporate_currency_rollforward','current_official_event_context','stocklookup_core.evidence.field_temporal_contract','freshness_history','stocklookup_core.evidence.freshness_history','stocklookup_core.financial.official_financial_ocr_table_evidence','stocklookup_core.evidence.official_financial_assurance_evidence','stocklookup_core.decision.human_ai_decision_evidence_packet'} & set(sys.modules)
 '''
     subprocess.run([sys.executable,'-c',script],cwd=ROOT,check=True,capture_output=True)
     for filename in ('field_identity.py','corporate_event_temporality.py','financial_document_text.py','research_output_fields.py'):
@@ -257,7 +257,9 @@ def test_v1_v2_inputs_provider_bundle_and_tactical_frozen_sources_are_untouched(
     source = (ROOT/'provider_build_manifest.py').read_text(encoding='utf-8')
     tree = ast.parse(source)
     bundle = next(node for node in tree.body if isinstance(node,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='WORKER_SOURCE_FILES' for t in node.targets))
-    protected |= set(ast.literal_eval(bundle.value))
+    # Bind worker inputs to their original E5 paths for the historical comparison.
+    origins = {new: old for old, new in manifest["relocations"].items()}
+    protected |= {origins.get(path, path) for path in ast.literal_eval(bundle.value)}
     protected |= {'contextual_technical_features.py','volume_and_flow_context.py','technical_structure_context.py'}
     # Owner-reviewed exceptions keep an exact pin, re-anchored from the historical base bytes.
     amended = json.loads((ROOT/'tests/fixtures/frozen_source_reviewed_amendments.json').read_text(encoding='utf-8'))['amendments']

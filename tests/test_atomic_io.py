@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from atomic_io import (
+from stocklookup_core.acquisition.artifact_io import (
     AtomicWriteError,
     atomic_copy_file,
     atomic_write_file,
@@ -25,8 +25,9 @@ from atomic_io import (
 
 def test_v5_historical_interfaces_share_the_canonical_objects():
     """Frozen import names survive without duplicated functions or exceptions."""
-    import atomic_io as old
-    import observability_events as events
+    from _historical_names import execute_source
+    legacy = execute_source("import atomic_io, observability_events", "<v5>")
+    old, events = legacy.atomic_io, legacy.observability_events
     from stocklookup_core.acquisition import artifact_io as owner
     import pickle
 
@@ -48,12 +49,12 @@ def test_v5_both_import_orders_preserve_frozen_bindings():
 
     for first in ("atomic_io", "stocklookup_core.acquisition.artifact_io", "observability_events"):
         subprocess.run([sys.executable, "-c", f"""
-import {first}
 import sys
-if {first!r} == 'atomic_io':
-    assert 'observability_events' in sys.modules
-import atomic_io as old
-import observability_events as events
+sys.path.insert(0, "tests")
+from _historical_names import execute_source
+probe = execute_source("import {first}; import atomic_io, observability_events", "<v5>")
+old, events = probe.atomic_io, probe.observability_events
+assert "atomic_io" not in sys.modules and "observability_events" not in sys.modules
 from stocklookup_core.acquisition import artifact_io as owner
 assert old.atomic_write_file is owner.atomic_write_file
 assert old.AtomicWriteError is owner.AtomicWriteError
@@ -64,7 +65,7 @@ assert old.tempfile is owner.tempfile
 
 
 def test_v5_existing_fsync_patch_slot_fails_without_changing_old_bytes(tmp_path, monkeypatch):
-    import atomic_io as old
+    import stocklookup_core.acquisition.artifact_io as old
     import pytest
     from stocklookup_core.acquisition import artifact_io as owner
 

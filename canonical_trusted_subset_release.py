@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from stocklookup_core.financial.altman_applicability import evaluate_altman_applicability
-from atomic_io import atomic_copy_file, atomic_write_json
+from stocklookup_core.acquisition.artifact_io import atomic_copy_file, atomic_write_json
 from canonical_dashboard_runtime_release import (
     CanonicalRuntimeReleaseError,
     _source_paths,

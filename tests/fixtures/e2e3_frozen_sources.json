@@ -155,6 +155,8 @@
     "official_authority_candidates.py": "stocklookup_core/evidence/official_authority_candidates.py",
     "official_issuer_disclosure_registry.py": "stocklookup_core/evidence/official_issuer_disclosure_registry.py",
     "official_listing_page_parser.py": "stocklookup_core/evidence/official_listing_page_parser.py",
-    "real_official_corporate_action_factor_evidence.py": "stocklookup_core/evidence/real_official_corporate_action_factor_evidence.py"
+    "real_official_corporate_action_factor_evidence.py": "stocklookup_core/evidence/real_official_corporate_action_factor_evidence.py",
+    "vn_time.py": "stocklookup_core/acquisition/vn_time.py",
+    "runtime_paths.py": "stocklookup_core/evidence/runtime_paths.py"
   }
 }

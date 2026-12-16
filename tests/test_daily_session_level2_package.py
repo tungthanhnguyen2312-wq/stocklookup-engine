@@ -20,7 +20,7 @@ from daily_session_level2_package import (
     session_triage_status,
     write_level2_package,
 )
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 from _retained_source_fixtures import healthy_sentinel_evidence
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,8 +95,8 @@ def _patch_resolved_acquisition(session: str, *, resolved_session: str | None = 
     can assert on what was actually invoked, mirroring the old fake_run() pattern this
     replaces.
     """
-    import dnse_access
-    import dnse_secrets_env
+    from stocklookup_core.acquisition import dnse_access
+    from stocklookup_core.acquisition import dnse_secrets_env
     import multi_source_exact_session_resolver as resolver
     # Patch the historical name resolved by the root caller.
 

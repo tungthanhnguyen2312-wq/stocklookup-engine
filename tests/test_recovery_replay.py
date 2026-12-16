@@ -17,7 +17,7 @@ import pytest
 import canonical_daily_operation as cdo
 import daily_session_level2_package as level2
 from tools.replay.market_data_recovery import recovery_replay as rr
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))

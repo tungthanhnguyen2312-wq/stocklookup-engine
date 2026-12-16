@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 import completed_market_session_gate as gate
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 SESSION = "2026-08-26"
 BEFORE = datetime(2026, 8, 26, 15, 29, tzinfo=VN_TZ)

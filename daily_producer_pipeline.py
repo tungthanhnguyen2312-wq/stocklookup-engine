@@ -17,9 +17,9 @@ from typing import Any, Callable, Mapping
 from stocklookup_core.decision.daily_session_shadow_recommendation import DailySessionShadowRecommendationError, resolve_or_build as resolve_or_build_daily_session_shadow_recommendation
 from daily_research_session_operations import load_registry, resolve_inputs, run_session_operation, validate_coherence
 from canonical_current_product_projections import materialize_and_write_current_product_projections
-from field_temporal_contract import stable_id
-from owner_daily_progress import observe_canonical_failure, safe_callback
-from vn_time import VN_TZ, vn_now
+from stocklookup_core.evidence.field_temporal_contract import stable_id
+from stocklookup_core.acquisition.owner_daily_progress import observe_canonical_failure, safe_callback
+from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
 
 
 CONTRACT_VERSION = "daily_producer_run/v1"
@@ -321,7 +321,7 @@ def _write_immutable(path: Path, value: bytes) -> None:
 def _retain_owner_delivery(operation_dir: Path, run_dir: Path, *, reuse_delivery: bool = False) -> dict:
     """The real Producer owner-file publication path, with unchanged manifest records."""
     from stocklookup_core.acquisition.immutable_delivery import DELIVERIES, retain_alias, publish_file
-    from atomic_io import AtomicWriteError
+    from stocklookup_core.acquisition.artifact_io import AtomicWriteError
     native_manifest = json.loads((operation_dir / "ai_research_bundle_manifest.json").read_bytes())
     copied = {}
     for filename in OWNER_FILENAMES:
@@ -499,7 +499,7 @@ def run_daily_producer(
     # Vietnam date and the retained root is configured. A miss does not block Daily.
     # The post-close pipeline stays byte-pinned, so the hook lives here.
     try:
-        from dnse_vnindex_session_level import capture_current_session
+        from stocklookup_core.evidence.dnse_vnindex_session_level import capture_current_session
         capture_current_session(session=selected, now=now or vn_now())
     except Exception:
         pass

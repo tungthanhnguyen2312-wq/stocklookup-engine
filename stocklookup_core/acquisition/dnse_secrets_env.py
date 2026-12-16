@@ -123,15 +123,3 @@ def ensure_credentials_loaded(path: str | os.PathLike[str] | None = None) -> dic
         "secrets_file_found": load_result["file_found"],
         "secrets_file_path": load_result["path"],
     }
-
-
-# Historical import and pickle names stay on the root module 'dnse_secrets_env', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "dnse_secrets_env"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

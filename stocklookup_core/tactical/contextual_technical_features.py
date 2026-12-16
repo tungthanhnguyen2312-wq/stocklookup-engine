@@ -10,7 +10,7 @@ import statistics
 from collections import Counter
 
 import canonical_market_bars as bars
-import prospective_market_snapshot_contract as market
+import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import technical_structure_context as structure
 
 CONTRACT_VERSION = "contextual_technical_feature_set/v1"

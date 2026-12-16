@@ -22,8 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from dnse_access import credentials_for_request  # noqa: E402
-from dnse_secrets_env import ensure_credentials_loaded  # noqa: E402
+from stocklookup_core.acquisition.dnse_access import credentials_for_request  # noqa: E402
+from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded  # noqa: E402
 from multi_source_exact_session_resolver import (  # noqa: E402
     WATCHLIST_11,
     DnseProviderWideQualityDegraded,
@@ -34,7 +34,7 @@ from multi_source_exact_session_resolver import (  # noqa: E402
 )
 import stocklookup_core.evidence.mva_exact_session_snapshot as snapshotter  # noqa: E402
 import provider_runtime_state as runtime_contract  # noqa: E402
-from runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402
+from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402
 
 VN_TZ = timezone(timedelta(hours=7))
 DEFAULT_OUTPUT_DIR = ROOT / "operations-review" / "multi-source-exact-session-resolver"

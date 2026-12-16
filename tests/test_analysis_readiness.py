@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 import unittest
-from freshness_history import evaluate_analysis_readiness
+from stocklookup_core.evidence.freshness_history import evaluate_analysis_readiness
 REF = datetime(2026, 7, 26, 12, tzinfo=timezone.utc)
 def envelope(status="current", actionable=True): return {"freshness_status": status, "is_actionable": actionable, "as_of_date": "2026-07-25", "generated_at": "2026-07-25T00:00:00+00:00"}
 def corporate(status="available", actionable=True, event_cap=False):

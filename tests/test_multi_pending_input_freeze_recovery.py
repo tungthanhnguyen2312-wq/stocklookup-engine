@@ -17,7 +17,7 @@ import pytest
 import canonical_daily_operation as cdo
 import daily_execution_environment as env
 import governed_previous_operation as selector
-import pending_session_input_freeze as freeze
+import stocklookup_core.evidence.pending_session_input_freeze as freeze
 import stocklookup
 from tools import run_owner_daily as workflow
 
@@ -157,7 +157,7 @@ def test_every_consumer_selects_the_last_sealed_operation_after_the_current_free
     root, _origin, sealed_dir, sealed_identity, _ = november
     registry = _registry(root)
     # Canonical Daily passes only the retained root; the Daily child's bound profile names the Producer.
-    monkeypatch.setattr("runtime_paths.workspace_profile", lambda observer=None: {"paths": {"producer": root}})
+    monkeypatch.setattr("stocklookup_core.evidence.runtime_paths.workspace_profile", lambda observer=None: {"paths": {"producer": root}})
 
     resolved = selector.resolve_governed_previous_operation(CURRENT, registry, root, producer_root=root)
     preflight = next(row for row in env.required_retained_inputs(root, CURRENT)
@@ -175,7 +175,7 @@ def test_every_consumer_selects_the_last_sealed_operation_after_the_current_free
 
 def test_public_bundle_consumer_uses_the_bound_producer(november, monkeypatch):
     root, _origin, sealed_dir, *_ = november
-    monkeypatch.setattr("runtime_paths.workspace_profile", lambda observer=None: {"paths": {"producer": root}})
+    monkeypatch.setattr("stocklookup_core.evidence.runtime_paths.workspace_profile", lambda observer=None: {"paths": {"producer": root}})
     assert stocklookup._previous(CURRENT, root) == sealed_dir / "ai_research_session_bundle.json"
 
 

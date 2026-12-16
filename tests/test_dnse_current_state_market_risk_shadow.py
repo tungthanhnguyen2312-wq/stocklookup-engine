@@ -11,7 +11,7 @@ from pathlib import Path
 
 import dnse_current_state_market_risk as market_risk
 from tools.dnse_current_state_market_risk_shadow import build_report, find_ohlc_result, main
-from vn_time import VN_TZ
+from stocklookup_core.acquisition.vn_time import VN_TZ
 
 REAL_STOCK_EVIDENCE = (
     Path(__file__).resolve().parents[2] / "operations-review"

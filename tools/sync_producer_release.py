@@ -12,8 +12,8 @@ if str(ROOT) not in sys.path:
 
 def sync_producer_release(root: Path, approved_head: str, inventory: dict) -> dict:
     """Explicit operator release sync. Call with the active Production Python/profile."""
-    from pending_session_input_freeze import _git, _sync_frozen_checkout
-    from runtime_paths import workspace_profile
+    from stocklookup_core.evidence.pending_session_input_freeze import _git, _sync_frozen_checkout
+    from stocklookup_core.evidence.runtime_paths import workspace_profile
 
     root = root.resolve()
     if not os.environ.get("STOCK_LOOKUP_WORKSPACE_PROFILE", "").strip():
@@ -28,7 +28,7 @@ def sync_producer_release(root: Path, approved_head: str, inventory: dict) -> di
         raise ValueError("FREEZE_SYNC_WRONG_PROFILE_ROOT")
     if not (Path.home() / ".stocklookup" / "active_workspace.json").is_file():
         raise ValueError("FREEZE_SYNC_ACTIVE_BINDING_REQUIRED")
-    from release_checkout_identity import origin_matches_checkout
+    from stocklookup_core.evidence.release_checkout_identity import origin_matches_checkout
     from tools.capture_writer_lease import writer_lease
     from tools.post_daily_candlestick_release import observe_command_lines, recheck_writers, target_lock
     from tools.release_orchestrator import SingleInstanceLock
@@ -50,10 +50,10 @@ def rebaseline_freeze_inventory(root: Path, original: dict, original_head: str, 
     from hashlib import sha256
     import re
 
-    from pending_session_input_freeze import (REGISTRY_RELATIVE, _git, _pending_sessions,
+    from stocklookup_core.evidence.pending_session_input_freeze import (REGISTRY_RELATIVE, _git, _pending_sessions,
                                               classify_pending_input_freeze, freeze_byte_inventory)
-    from release_checkout_identity import origin_matches_checkout
-    from runtime_paths import workspace_path
+    from stocklookup_core.evidence.release_checkout_identity import origin_matches_checkout
+    from stocklookup_core.evidence.runtime_paths import workspace_path
 
     def git(repo, *args):
         code, output = _git(repo, *args)

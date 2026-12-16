@@ -4,7 +4,7 @@ import json
 import re
 import os
 import prospective_decision_retention as retention
-from field_temporal_contract import _sanitize_for_json
+from stocklookup_core.evidence.field_temporal_contract import _sanitize_for_json
 
 class ObjectStream:
     """Bounded stdlib JSON object reader; never materialize the records container."""

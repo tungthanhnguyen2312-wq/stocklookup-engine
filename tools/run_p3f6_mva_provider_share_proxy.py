@@ -21,7 +21,7 @@ if str(ROOT) not in sys.path:
 from stocklookup_core.evidence.field_temporal_contract import stable_id
 import stocklookup_core.financial.market_wide_current_shares_resolver as shares_resolver
 from stocklookup_core.valuation import mva_provider_share_proxy as proxy
-from runtime_paths import runtime_root as resolve_runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root
 
 VERSION = "1.0.0"
 ARTIFACT_TYPE = "P3F6_MVA_PROVIDER_SHARE_PROXY_SHADOW_VALUATION"

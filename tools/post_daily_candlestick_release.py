@@ -532,7 +532,7 @@ def governed_publisher(producer_root: Path, runtime_root: Path, web_dir: Path, s
     identity, so the runtime is re-materialized from that one sealed run only."""
     if not run_identity:
         return {"status": "FAILED", "reason": "PRODUCER_RUN_IDENTITY_REQUIRED"}
-    from runtime_paths import workspace_environment
+    from stocklookup_core.evidence.runtime_paths import workspace_environment
     os.environ.update(workspace_environment())
     from tools.run_owner_daily import publish_dashboard_release
     return publish_dashboard_release(producer_root, runtime_root, session, web_dir=web_dir,

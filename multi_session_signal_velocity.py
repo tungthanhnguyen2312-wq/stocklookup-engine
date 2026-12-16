@@ -340,7 +340,7 @@ def discover_retained_snapshots(root:str|Path, *, project_axes: bool = False, pr
     """Completed-session ledger -> exact handoff -> exact immutable snapshot only."""
     repo=Path(root); registry=_load(repo/"config"/"daily_research_session_input_registry.json") or {}; completed=registry.get("completed_sessions") or {}
     inventory=[]; qualified=[]
-    from owner_daily_progress import safe_callback
+    from stocklookup_core.acquisition.owner_daily_progress import safe_callback
     sessions = sorted(str(s) for s,e in completed.items() if isinstance(s,str) and isinstance(e,Mapping) and e.get("status")=="COMPLETED_RETAINED_EVIDENCE")
     def report(status):
         safe_callback(progress_callback, {"component": "Canonical Daily", "subtask": "retained_t0_sessions",

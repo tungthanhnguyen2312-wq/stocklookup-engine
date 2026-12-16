@@ -30,13 +30,13 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Mapping
 
-from atomic_io import atomic_copy_file, atomic_write_file, validate_json_file
+from stocklookup_core.acquisition.artifact_io import atomic_copy_file, atomic_write_file, validate_json_file
 from stocklookup_core.decision import dashboard_session_companions
 import release_session_contract
 import stocklookup_core.evidence.trusted_subset_contract as trusted_subset_contract
 from stocklookup_core.decision import workspace_public_read_model
 from stocklookup_core.valuation.provider_research_valuation import project_surface
-from release_checkout_identity import (
+from stocklookup_core.evidence.release_checkout_identity import (
     CANONICAL_BACKEND_ROOT,
     CANONICAL_WEB_ROOT,
     ReleaseIdentityError,
@@ -45,7 +45,7 @@ from release_checkout_identity import (
     assert_web_checkout_identity,
 )
 try:
-    from observability_events import (
+    from stocklookup_core.acquisition.artifact_io import (
         EventOutcome,
         EventStage,
         build_observability_event,

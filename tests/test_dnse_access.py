@@ -5,7 +5,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from dnse_access import (
+from stocklookup_core.acquisition.dnse_access import (
     auth_headers,
     build_signature,
     credential_status,

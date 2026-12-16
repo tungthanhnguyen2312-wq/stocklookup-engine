@@ -11,7 +11,7 @@ from collections import Counter, defaultdict
 from datetime import date, timedelta
 
 import stocklookup_core.tactical.contextual_technical_features as technical
-import dnse_foreign_flow_store as flow_store
+import stocklookup_core.evidence.dnse_foreign_flow_store as flow_store
 import flow_price_divergence_shadow as divergence
 import technical_structure_context as conventions
 

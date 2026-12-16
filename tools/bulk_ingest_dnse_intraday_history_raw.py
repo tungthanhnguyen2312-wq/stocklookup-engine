@@ -22,10 +22,10 @@ if str(ROOT) not in sys.path:
 from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw, is_retryable
 import tools.replay.market_data_recovery.dnse_intraday_history_raw as contract
 import stocklookup_core.evidence.market_raw_lake as lake
-from runtime_paths import runtime_root as resolve_runtime_root
-import vn_time
-from dnse_access import credential_status, credentials_for_request
-from dnse_secrets_env import ensure_credentials_loaded
+from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root
+from stocklookup_core.acquisition import vn_time
+from stocklookup_core.acquisition.dnse_access import credential_status, credentials_for_request
+from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded
 
 PAGINATION_READINESS = {"trades_history": "MARKET_WIDE_ACQUISITION_READY", "quotes_history": "PARTIAL"}
 DEFAULT_MAX_PAGES_PER_WORK = 1000

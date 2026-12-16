@@ -86,7 +86,7 @@ def resolve_paths(python: str, environ: dict) -> tuple[str, str]:
     if environ.get("STOCK_LOOKUP_WORKSPACE_PROFILE"):
         # Qualify through the same Python path owner BEFORE creating any operational log;
         # the short-lived child exits before this host starts the Owner.
-        code = ("import json; from runtime_paths import workspace_profile; "
+        code = ("import json; from stocklookup_core.evidence.runtime_paths import workspace_profile; "
                 "print(json.dumps({k:str(v) for k,v in workspace_profile()['paths'].items()}))")
         completed = subprocess.run([python, "-B", "-c", code], env={**environ, "PYTHONPATH": ROOT},
                                    stdout=subprocess.PIPE, encoding="utf-8")

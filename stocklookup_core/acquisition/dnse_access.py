@@ -178,15 +178,3 @@ def redact_headers(headers: Mapping[str, str]) -> dict[str, str]:
         key: (_REDACTED if any(tag in key.lower() for tag in _SENSITIVE_KEY_SUBSTRINGS) else value)
         for key, value in headers.items()
     }
-
-
-# Historical import and pickle names stay on the root module 'dnse_access', which
-# re-exports these same objects. The code filename is this package file; there is
-# no second implementation.
-_HISTORICAL_MODULE = "dnse_access"
-for _name, _value in list(globals().items()):
-    if isinstance(_value, type) and _value.__module__ == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-    elif callable(_value) and getattr(_value, "__module__", None) == __name__:
-        _value.__module__ = _HISTORICAL_MODULE
-del _name, _value, _HISTORICAL_MODULE

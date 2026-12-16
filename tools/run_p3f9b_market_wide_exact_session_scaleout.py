@@ -16,12 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from dnse_access import credentials_for_request
-from dnse_secrets_env import ensure_credentials_loaded
+from stocklookup_core.acquisition.dnse_access import credentials_for_request
+from stocklookup_core.acquisition.dnse_secrets_env import ensure_credentials_loaded
 from stocklookup_core.evidence.field_temporal_contract import stable_id
 import stocklookup_core.evidence.mva_exact_session_snapshot as snapshotter
 from stocklookup_core.research.mva_daily_research_bundle import build_mva_daily_research_bundle
-from runtime_paths import runtime_root as resolve_runtime_root
+from stocklookup_core.evidence.runtime_paths import runtime_root as resolve_runtime_root
 from tools.run_p3f8_mva_operational_run import evaluate_mva_operational_run
 
 VN_TZ = timezone(timedelta(hours=7))

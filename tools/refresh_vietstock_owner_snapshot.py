@@ -25,7 +25,7 @@ def resolve_retained_root(explicit: Path | None, repo_root: Path = ROOT) -> Path
     if env_root:
         return Path(env_root).expanduser().resolve()
     if os.environ.get("STOCK_LOOKUP_WORKSPACE_PROFILE", "").strip():
-        from runtime_paths import workspace_profile
+        from stocklookup_core.evidence.runtime_paths import workspace_profile
         profile = workspace_profile()
         if profile and profile.get("paths", {}).get("retained"):
             return Path(profile["paths"]["retained"]).resolve()

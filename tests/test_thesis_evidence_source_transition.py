@@ -151,10 +151,10 @@ def test_exact_thesis_transition_keeps_historical_v2_and_hashes_active_bytes():
     assert THESIS_SOURCE not in valuation["sources"]
     assert valuation["admitted_sources"] == list(VALUATION_SOURCES)
     archive = _lf(ROOT / THESIS_ARCHIVE)
-    active = _lf(ROOT / THESIS_SOURCE)
+    from tools import verify_retention_reader_transition as transition
+    active = transition._e4_tail_source_bytes(ROOT, THESIS_SOURCE)
     assert historical_bytes(ROOT, THESIS_SOURCE) == archive
     assert hashlib.sha256(archive).hexdigest() == PRIOR
-    from tools import verify_retention_reader_transition as transition
     assert hashlib.sha256(transition._lean_daily_prior_bytes(ROOT, THESIS_SOURCE, active)).hexdigest() == ROOT_FIX
     assert hashlib.sha256(active).hexdigest() == transition._lean_daily_spec(ROOT)["sources"][THESIS_SOURCE]["active_sha256_lf"]
     root_fix = json.loads((ROOT / THESIS_ROOT).read_bytes())

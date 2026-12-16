@@ -138,7 +138,7 @@ def admission(host):
 def binding():
     # Active-binding validation explicitly refuses an undeployed worktree and wrong Python.
     from tools.run_owner_daily import bind_active_workspace
-    from runtime_paths import workspace_profile, workspace_environment
+    from stocklookup_core.evidence.runtime_paths import workspace_profile, workspace_environment
     bind_active_workspace(ROOT)
     profile = workspace_profile()
     if not profile or profile['paths']['producer'] != ROOT.resolve():

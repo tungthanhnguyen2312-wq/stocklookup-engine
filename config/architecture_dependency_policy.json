@@ -87,13 +87,6 @@
       "from"
     ],
     [
-      "stocklookup_core.acquisition.hose_public_xhr_and_periodic_series_recon",
-      "vn_time",
-      "module_load",
-      "static",
-      "from"
-    ],
-    [
       "stocklookup_core.acquisition.provider_windows_os_backend",
       "provider_build_manifest",
       "module_load",
@@ -150,6 +143,27 @@
       "from"
     ],
     [
+      "stocklookup_core.decision.empirical_setup_outcome_calibration",
+      "integrated_decision_prospective_feedback",
+      "module_load",
+      "static",
+      "import"
+    ],
+    [
+      "stocklookup_core.decision.empirical_setup_outcome_calibration",
+      "prospective_decision_outcome_feedback",
+      "module_load",
+      "static",
+      "import"
+    ],
+    [
+      "stocklookup_core.decision.empirical_setup_outcome_calibration",
+      "prospective_decision_retention",
+      "module_load",
+      "static",
+      "import"
+    ],
+    [
       "stocklookup_core.evidence.corporate_action_factors",
       "semantic_evidence_bridge",
       "lazy",
@@ -178,32 +192,18 @@
       "import"
     ],
     [
-      "stocklookup_core.evidence.dnse_current_state_price_analytics",
-      "vn_time",
-      "module_load",
+      "stocklookup_core.evidence.dnse_foreign_flow_store",
+      "governed_session_chain",
+      "lazy",
       "static",
       "from"
     ],
     [
-      "stocklookup_core.evidence.dnse_foreign_trading_raw",
-      "vn_time",
-      "module_load",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.evidence.dnse_index_return_series_capability",
-      "vn_time",
-      "module_load",
+      "stocklookup_core.evidence.dnse_foreign_flow_store",
+      "prospective_pit_capture_retention",
+      "lazy",
       "static",
       "from"
-    ],
-    [
-      "stocklookup_core.evidence.dnse_volume_composition_reconciliation",
-      "vn_time",
-      "module_load",
-      "static",
-      "import"
     ],
     [
       "stocklookup_core.evidence.evidence_promotion",
@@ -211,13 +211,6 @@
       "module_load",
       "static",
       "import"
-    ],
-    [
-      "stocklookup_core.evidence.market_raw_lake",
-      "vn_time",
-      "module_load",
-      "static",
-      "from"
     ],
     [
       "stocklookup_core.evidence.official_evidence",
@@ -236,6 +229,13 @@
     [
       "stocklookup_core.evidence.point_in_time_benchmark",
       "semantic_evidence_bridge",
+      "module_load",
+      "static",
+      "from"
+    ],
+    [
+      "stocklookup_core.evidence.retained_evidence_catalog",
+      "tools.vault_snapshot",
       "module_load",
       "static",
       "from"
@@ -285,13 +285,6 @@
     [
       "stocklookup_core.financial.financial_observations",
       "provider_execution_guard",
-      "module_load",
-      "static",
-      "from"
-    ],
-    [
-      "stocklookup_core.financial.market_wide_current_shares_resolver",
-      "vn_time",
       "module_load",
       "static",
       "from"
@@ -360,6 +353,13 @@
       "import"
     ],
     [
+      "stocklookup_core.portfolio.portfolio_aware_decision",
+      "stocklookup_core.decision.empirical_setup_outcome_calibration",
+      "module_load",
+      "static",
+      "import"
+    ],
+    [
       "stocklookup_core.research.market_wide_current_descriptive_research",
       "session_bar_integrity",
       "module_load",
@@ -374,13 +374,6 @@
       "from"
     ],
     [
-      "stocklookup_core.research.market_wide_current_liquidity_research",
-      "vn_time",
-      "lazy",
-      "static",
-      "from"
-    ],
-    [
       "stocklookup_core.research.mva_daily_research_bundle",
       "session_bar_integrity",
       "module_load",
@@ -390,13 +383,6 @@
     [
       "stocklookup_core.tactical.contextual_technical_features",
       "canonical_market_bars",
-      "module_load",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.tactical.contextual_technical_features",
-      "prospective_market_snapshot_contract",
       "module_load",
       "static",
       "import"
@@ -431,21 +417,7 @@
     ],
     [
       "stocklookup_core.tactical.technical_relationship_view",
-      "prospective_market_snapshot_contract",
-      "module_load",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.tactical.technical_relationship_view",
       "technical_structure_context",
-      "module_load",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.tactical.volume_and_flow_context",
-      "dnse_foreign_flow_store",
       "module_load",
       "static",
       "import"
@@ -480,13 +452,6 @@
     ],
     [
       "stocklookup_core.tactical.volume_and_flow_context_v2",
-      "dnse_foreign_flow_store",
-      "module_load",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.tactical.volume_and_flow_context_v2",
       "flow_price_divergence_shadow",
       "module_load",
       "static",
@@ -496,13 +461,6 @@
       "stocklookup_core.tactical.volume_and_flow_context_v2",
       "prospective_decision_retention",
       "lazy",
-      "static",
-      "import"
-    ],
-    [
-      "stocklookup_core.tactical.volume_and_flow_context_v2",
-      "prospective_market_snapshot_contract",
-      "module_load",
       "static",
       "import"
     ],
@@ -530,13 +488,6 @@
     [
       "stocklookup_core.valuation.current_state_relative_valuation",
       "semantic_evidence_bridge",
-      "module_load",
-      "static",
-      "from"
-    ],
-    [
-      "stocklookup_core.valuation.current_valuation_input_authority",
-      "freshness_history",
       "module_load",
       "static",
       "from"

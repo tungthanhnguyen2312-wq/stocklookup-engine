@@ -16,7 +16,7 @@ from typing import Any, Callable, Mapping
 
 from stocklookup_core.decision.current_daily_decision_research_product import build as build_product, content_identity as product_identity, markdown
 from current_evidence_bound_scenario import build as build_scenario, content_identity as scenario_identity
-from field_temporal_contract import stable_id
+from stocklookup_core.evidence.field_temporal_contract import stable_id
 from stocklookup_core.research.market_wide_current_corporate_intelligence import prospective_context
 from polymorphic_current_strategy_classification import build as build_strategy, content_identity as strategy_identity, prospective_context as strategy_prospective_context
 from stocklookup_core.portfolio.current_portfolio_risk_envelope import build as build_portfolio_risk
@@ -409,7 +409,7 @@ def build_operation(inputs: Mapping[str, Any], session: str, *, producer_head: s
         # Market Close Intelligence binds the same explicit market inputs; it computes no
         # new measurement and owns no threshold (market_close_intelligence/v1).
         from stocklookup_core.decision.market_close_intelligence import build as build_market_close
-        from dnse_vnindex_session_level import load_session_benchmark
+        from stocklookup_core.evidence.dnse_vnindex_session_level import load_session_benchmark
         benchmark = packet_inputs.get("market_benchmark")
         if benchmark is None:
             benchmark = load_session_benchmark(session)

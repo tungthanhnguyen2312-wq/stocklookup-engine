@@ -290,7 +290,7 @@ def _write_value_observation(runtime_root, ticker, session, *, buy=100, sell=40)
     # Raw store shape (current_foreign_flow_retention.write_exact_value_observation): keys are
     # NOT _vnd-suffixed on disk -- dnse_foreign_flow_store.build_series re-projects them through
     # _value_observation() to the _vnd-suffixed shape on read.
-    import dnse_foreign_flow_store as store
+    import stocklookup_core.evidence.dnse_foreign_flow_store as store
     store.write_observations(runtime_root, ticker, [{
         "ticker": ticker, "session_date": session, "observed_at": f"{session} 15:00:00.000",
         "foreign_buy_value": buy, "foreign_sell_value": sell, "foreign_net_value": buy - sell,

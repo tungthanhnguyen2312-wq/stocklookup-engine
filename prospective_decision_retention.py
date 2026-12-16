@@ -18,7 +18,7 @@ import json
 import math
 import os
 import tempfile
-from retained_evidence_catalog import historical_paths, original_path
+from stocklookup_core.evidence.retained_evidence_catalog import historical_paths, original_path
 from collections import Counter
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
@@ -276,7 +276,7 @@ def build_snapshot(
     records = integrated_artifact.get("records")
     if not isinstance(records, Mapping) or not records:
         raise ProspectiveDecisionRetentionError("INTEGRATED_DECISION_RECORDS_MISSING")
-    from owner_daily_progress import safe_callback
+    from stocklookup_core.acquisition.owner_daily_progress import safe_callback
     def report(status):
         safe_callback(progress_callback, {"component": "Canonical Daily", "subtask": "t0_records",
             "task_label": "Tạo bản ghi T0", "progress_kind": "RECORDS",
@@ -542,10 +542,10 @@ def _original_reuse_reasons(root, path, snapshot, handoff, operations, proof_cac
     if reasons:
         return sorted(set(reasons))
     try:
-        import prospective_market_snapshot_contract as market
+        import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 
         ref = dict(bound.get("seal_index") or {})
-        from retained_evidence_catalog import t0_reference
+        from stocklookup_core.evidence.retained_evidence_catalog import t0_reference
         ref = t0_reference(root, path, ref)
         ref_path = root / ref["path"]
         if ref.get("status") != "RETAINED" or ref_path.resolve() != (path.parent / "prospective_t0_seal_index.json").resolve():
@@ -565,7 +565,7 @@ def _original_reuse_reasons(root, path, snapshot, handoff, operations, proof_cac
                        "device": stat.st_dev, "inode": stat.st_ino}
         fingerprint_valid = receipt.get("snapshot_fingerprint") == fingerprint
         if ref.get("storage_location"):
-            from retained_evidence_catalog import t0_location_valid
+            from stocklookup_core.evidence.retained_evidence_catalog import t0_location_valid
             fingerprint_valid = t0_location_valid(ref, ref_path, index, receipt)
         if (ref.get("artifact_identity") != index["artifact_identity"] or
             ref.get("write_receipt_identity") != receipt["artifact_identity"] or

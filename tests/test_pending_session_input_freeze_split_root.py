@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-import pending_session_input_freeze as freeze
+import stocklookup_core.evidence.pending_session_input_freeze as freeze
 
 
 def _artifact(path: Path, identity: str) -> None:
@@ -13,7 +13,7 @@ def _artifact(path: Path, identity: str) -> None:
 
 
 def _bind_retained(monkeypatch, retained: Path | None) -> None:
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     monkeypatch.delenv("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", raising=False)
     monkeypatch.setattr(
         runtime_paths, "workspace_profile",
@@ -60,7 +60,7 @@ def test_absolute_path_without_split_roots_is_refused(tmp_path, monkeypatch):
 
 
 def test_unqualified_profile_admits_nothing_extra(tmp_path, monkeypatch):
-    import runtime_paths
+    from stocklookup_core.evidence import runtime_paths
     producer, retained = tmp_path / "producer", tmp_path / "retained"
     producer.mkdir()
     target = retained / "operations-review/x/a.json"

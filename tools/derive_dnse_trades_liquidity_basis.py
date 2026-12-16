@@ -38,10 +38,10 @@ if str(ROOT) not in sys.path:
 
 import requests  # noqa: E402
 
-import dnse_secrets_env  # noqa: E402
+from stocklookup_core.acquisition import dnse_secrets_env  # noqa: E402
 import stocklookup_core.valuation.dnse_trades_liquidity_basis as basis  # noqa: E402
-import vn_time  # noqa: E402
-from dnse_access import BASE_URL, CREDENTIAL_ENV_PAIRS, auth_headers, credentials_for_request  # noqa: E402
+from stocklookup_core.acquisition import vn_time  # noqa: E402
+from stocklookup_core.acquisition.dnse_access import BASE_URL, CREDENTIAL_ENV_PAIRS, auth_headers, credentials_for_request  # noqa: E402
 from stocklookup_core.acquisition.dnse_market_data import resolve_endpoint  # noqa: E402
 
 CREDENTIAL_INJECTION_REQUIRED = "DNSE_CREDENTIAL_INJECTION_REQUIRED"

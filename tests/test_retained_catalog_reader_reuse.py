@@ -3,7 +3,7 @@ import shutil
 
 import pytest
 
-import retained_evidence_catalog as catalog
+import stocklookup_core.evidence.retained_evidence_catalog as catalog
 from tools import vault_snapshot as vault
 from tests.test_storage_portability import volumes, write_catalog  # noqa: F401 -- shared fixture
 

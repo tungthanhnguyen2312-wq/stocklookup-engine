@@ -13,7 +13,7 @@ import news_sync
 import ai_analyzer
 from tools.replay.legacy_entrypoints import watchlist_eval
 from tools.replay.legacy_provider_sync import shareholders_sync
-from runtime_paths import RUNTIME_ROOT_ENV
+from stocklookup_core.evidence.runtime_paths import RUNTIME_ROOT_ENV
 
 class RuntimeOutputPathTests(unittest.TestCase):
     def test_configured_runtime_root_routes_all_script_paths(self):

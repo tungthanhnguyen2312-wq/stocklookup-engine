@@ -265,7 +265,28 @@ were migrated with [`tools/migrate_root_imports.py`](../tools/migrate_root_impor
 statements only); frozen importers are carried by the standard capacity successor
 `macro_a_historical_name_resolution_corrective` (no new measurement).
 
-`owner_research_focus.py` and `raw_pit_authority_matrix.py` stay: their importers
-(`daily_integrated_decision_brief.py`, `integrated_investment_decision_product.py`) are E4 V2
-code-digest inputs, which the capacity successor does not peel. Retiring them needs an E4 V2
-digest successor first.
+## Macro B — domain packages and foundations
+
+PR #361 moved 46 implementations and retired six flat interfaces (163 → 111). The E4
+tail now replays the verified standard successors after the lean-daily head. This allowed
+the retirement of both `owner_research_focus` and `raw_pit_authority_matrix`.
+The V6 sealed text contract still needs `official_source_registry` at root.
+
+B2 moves eight implementations and retires ten more interfaces (111 → 93).
+The exact inventory and predecessor digests are in `root_consolidation_macro_b2` in the
+[layout registry](../config/repository_layout.json).
+
+- Acquisition owns Vietnam time, atomic writes and events, DNSE access and secrets,
+  progress and feedback locks. The event and write APIs share one `artifact_io` module.
+- Evidence owns workspace paths, the retained catalog, checkout and input-freeze checks,
+  DNSE index and flow stores, temporal and freshness contracts, and prospective evidence.
+  T0 seal verification lives with the content identity it checks. Both the seal index
+  and the calibration reader use that function.
+- Decision owns empirical setup outcome calibration. Remaining calls into the older
+  feedback, session and vault code are checked against the sealed dependency graph.
+
+The B2 additions to the frozen relocation map preserve all 34 E2/E3 pins. Historical
+verification reads the digest-checked predecessor archives through the offline verifier.
+Current code imports only the package owners. The isolated provider draft stays disabled.
+The `macro_b2_foundation_corrective` successor records source changes only. Live
+acceptance requires a genuine Owner Daily.

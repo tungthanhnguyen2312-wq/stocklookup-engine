@@ -331,14 +331,3 @@ def atomic_copy_file_bounded(source_path: Path, target_path: Path,
         if isinstance(exc, (ValueError, AtomicWriteError)):
             raise
         raise AtomicWriteError(f"Failed atomic copy to {target_path}: {exc}") from exc
-
-
-# These public objects have historical import/pickle names. Re-exporting the
-# same objects retains those identities without a second implementation.
-for _name in ("EventStage", "EventOutcome", "build_observability_event", "emit_observability_event"):
-    globals()[_name].__module__ = "observability_events"
-for _name in ("AtomicWriteError", "retain_immutable_bytes", "retain_immutable_file",
-              "validate_json_file", "validate_csv_file", "atomic_write_file",
-              "atomic_write_json", "atomic_copy_file"):
-    globals()[_name].__module__ = "atomic_io"
-del _name

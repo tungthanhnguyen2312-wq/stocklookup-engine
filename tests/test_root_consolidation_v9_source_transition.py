@@ -13,9 +13,11 @@ WAVE = json.loads((ROOT / "config/repository_layout.json").read_bytes())["root_c
 DOTTED = {old[:-3]: new[:-3].replace("/", ".") for old, new in WAVE["relocations"].items()}
 # Later reviewed waves rewrite the same import lines to their own owners (Macro B relocations
 # and retirements); V9's own mapping keeps precedence.
-_MACRO_B = json.loads((ROOT / "config/repository_layout.json").read_bytes()).get("root_consolidation_macro_b", {})
+_LAYOUT = json.loads((ROOT / "config/repository_layout.json").read_bytes())
+_MACRO_B = _LAYOUT["root_consolidation_macro_b"]
+_B2 = _LAYOUT["root_consolidation_macro_b2"]
 DOTTED = {**{old[:-3]: new[:-3].replace("/", ".") for old, new in
-             {**_MACRO_B.get("relocations", {}), **_MACRO_B.get("retired_historical_interfaces", {})}.items()},
+             {**_B2["relocations"], **_B2["retired_historical_interfaces"], **_MACRO_B.get("relocations", {}), **_MACRO_B.get("retired_historical_interfaces", {})}.items()},
           **DOTTED}
 # The two replay-surface modules that resolve the checkout from their own path.
 CHECKOUT_ROOT_IDIOM = {"bctc_sync.py", "shareholders_sync.py"}

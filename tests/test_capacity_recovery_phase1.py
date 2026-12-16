@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-import retained_evidence_catalog as catalog
+import stocklookup_core.evidence.retained_evidence_catalog as catalog
 import daily_session_level2_package as level2
 from tools import storage_capacity_plan as capacity, vault_snapshot as v, vault_post_daily_adapter as adapter
 
@@ -212,7 +212,7 @@ def install(root, entries):
 @pytest.mark.parametrize("role", ["exact_session_snapshot", "dnse_only_exact_session_snapshot"])
 def test_cold_blocks_before_any_provider_or_credential_work(tmp_path, monkeypatch, role):
     # Patch the historical name resolved by the root caller.
-    import dnse_secrets_env
+    from stocklookup_core.acquisition import dnse_secrets_env
     install(tmp_path, [entry(tmp_path, role=role)])
     monkeypatch.setattr("mva_exact_session_snapshot.canonical_candidates", lambda *a: pytest.fail("provider preparation"))
     monkeypatch.setattr("mva_exact_session_snapshot.materialize_snapshot", lambda **k: pytest.fail("network"))
