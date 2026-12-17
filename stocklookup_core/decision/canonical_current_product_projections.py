@@ -314,7 +314,11 @@ def resolve_velocity_and_flow_price_inputs(root: Path, session: str) -> dict[str
     resolved: dict[str, dict[str, Any] | None] = {}
     for name, (dir_slug, filename) in VELOCITY_FLOW_PRICE_INPUT_PATHS.items():
         path = _first_governed_path(root, Path("operations-review") / dir_slug / session / filename)
-        resolved[name] = _load_json(path) if path.is_file() else None
+        if name == "signal_velocity" and path.is_file():
+            from stocklookup_core.research.observer_stream import read_velocity
+            resolved[name] = read_velocity(path, session)
+        else:
+            resolved[name] = _load_json(path) if path.is_file() else None
     return resolved
 
 

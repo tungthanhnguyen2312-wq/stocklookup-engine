@@ -1588,22 +1588,25 @@ def run_multi_session_signal_velocity_shadow(root: Path, session: str, *, progre
     diagnostic problem is visible but cannot revise a completed Daily result,
     block the AI handoff, or trigger data acquisition.
     """
-    from stocklookup_core.research.multi_session_signal_velocity import build_from_retained_root, write_immutable
+    from stocklookup_core.research.multi_session_signal_velocity import discover_retained_snapshots
+    from stocklookup_core.research.observer_stream import write_velocity
 
     output = root / "operations-review" / "multi-session-signal-velocity-v1.2" / session / "multi_session_signal_velocity_artifact.json"
     try:
         from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
 
         operation_root = governed_evidence_roots(root)[-1]
-        artifact = build_from_retained_root(
-            root, progress_callback=progress_callback,
-            projection_receipt_root=(operation_root / "operations-review"
-                                     / "multi-session-signal-velocity-v1.2" / "_projection_receipts"),
-        )
-        if session not in artifact["validation"]["retained_sessions"]:
-            return {"status": "UNAVAILABLE", "session": session, "reason": "CURRENT_SESSION_SNAPSHOT_NOT_QUALIFIED_AFTER_HANDOFF"}
-        write_immutable(output, artifact)
+        def discover(consume):
+            return discover_retained_snapshots(
+                root, project_axes=True, progress_callback=progress_callback, on_qualified=consume,
+                projection_receipt_root=(operation_root / "operations-review"
+                                         / "multi-session-signal-velocity-v1.2" / "_projection_receipts"),
+            )
+
+        artifact = write_velocity(output, session, discover)
     except Exception as exc:
+        if str(exc) == "CURRENT_SESSION_SNAPSHOT_NOT_QUALIFIED_AFTER_HANDOFF":
+            return {"status": "UNAVAILABLE", "session": session, "reason": str(exc)}
         return {"status": "UNAVAILABLE", "session": session, "reason": f"RETAINED_SIGNAL_VELOCITY_FAILED:{type(exc).__name__}:{exc}"}
     return {
         "status": "COLLECTED", "session": session, "path": _rel(root, output),
@@ -1629,19 +1632,21 @@ def run_flow_price_divergence_shadow(root: Path, runtime_root: Path, session: st
         return {"status": "UNAVAILABLE", "session": session,
                 "reason": "SIGNAL_VELOCITY_V1_2_NOT_COLLECTED"}
     velocity_path = root / str(signal_velocity.get("path") or "")
-    velocity = _load(velocity_path)
+    from stocklookup_core.research.observer_stream import read_velocity, check_velocity_identity
+    try:
+        velocity = read_velocity(velocity_path, session) if velocity_path.is_file() else None
+    except (OSError, ValueError):
+        return {"status": "UNAVAILABLE", "session": session,
+                "reason": "SIGNAL_VELOCITY_CONTENT_IDENTITY_INVALID"}
     if not isinstance(velocity, Mapping):
         return {"status": "UNAVAILABLE", "session": session,
                 "reason": "EXACT_SIGNAL_VELOCITY_V1_2_ARTIFACT_UNAVAILABLE"}
     if velocity.get("artifact_identity") != signal_velocity.get("artifact_identity"):
         return {"status": "UNAVAILABLE", "session": session,
                 "reason": "SIGNAL_VELOCITY_IDENTITY_MISMATCH"}
-    velocity_body = {key: value for key, value in velocity.items()
-                     if key not in {"artifact_identity", "artifact_sha256"}}
-    from stocklookup_core.evidence.bounded_artifact_stream import record_mapping_digest
-    velocity_digest = record_mapping_digest(velocity_body)
-    if (velocity.get("artifact_sha256") != velocity_digest or
-            velocity.get("artifact_identity") != "multi_session_signal_velocity:" + velocity_digest):
+    try:
+        check_velocity_identity(velocity, session)
+    except ValueError:
         return {"status": "UNAVAILABLE", "session": session,
                 "reason": "SIGNAL_VELOCITY_CONTENT_IDENTITY_INVALID"}
     if (velocity.get("validation") or {}).get("latest_session") != session:
@@ -1970,7 +1975,10 @@ def run_volume_and_flow_context(root: Path, runtime_root: Path, session: str,
         from stocklookup_core.decision.volume_and_flow_retained import collect
     from stocklookup_core.research.flow_price_divergence_shadow import write_immutable
     try:
-        velocity = _load(root / signal_velocity["path"]) if signal_velocity.get("status") == "COLLECTED" else None
+        from stocklookup_core.research.observer_stream import read_velocity, write_volume
+        velocity = read_velocity(root / signal_velocity["path"], session) if signal_velocity.get("status") == "COLLECTED" else None
+        if velocity and velocity.get("artifact_identity") != signal_velocity.get("artifact_identity"):
+            raise ValueError("SIGNAL_VELOCITY_IDENTITY_MISMATCH")
         sealed = None
         if snapshot_binding and snapshot_binding.get("status") == "RETAINED":
             if production_version(session) == V2:
@@ -1987,12 +1995,16 @@ def run_volume_and_flow_context(root: Path, runtime_root: Path, session: str,
                 if not sealed or sealed.get("snapshot_identity") != snapshot_binding.get("identity"):
                     raise ValueError("VOLUME_FLOW_T0_HANDOFF_BINDING_INVALID")
         artifact, _ = collect(source_root=root,runtime_root=runtime_root,session=session,
-                              velocity_artifact=velocity,sealed_snapshot=sealed)
+                              velocity_artifact=velocity,sealed_snapshot=sealed,
+                              **({"include_diagnostics": False} if production_version(session) == V2 else {}))
         version = artifact["contract_version"].rsplit("/", 1)[1]
         if version not in {"v1", "v2"}:
             raise ValueError("VOLUME_FLOW_VERSION_UNKNOWN")
         output = root / "operations-review" / ("volume-and-flow-context-" + version) / session / "volume_and_flow_context.json"
-        write_immutable(output,artifact)
+        if version == "v2":
+            write_volume(output, artifact)
+        else:
+            write_immutable(output, artifact)
         return {"status": "COLLECTED", "session": session, "path": _rel(root,output),
                 "contract_version": artifact["contract_version"], "artifact_identity": artifact["artifact_identity"],
                 "universe_denominator": artifact["universe_denominator"], "build_stage": "POST_T0_ENRICHED",

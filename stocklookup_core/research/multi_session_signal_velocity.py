@@ -1,6 +1,6 @@
 """Retained-only multi-session velocity research; semantic corrective V1.1."""
 from __future__ import annotations
-from collections import Counter
+from collections import Counter, deque
 from functools import lru_cache
 import hashlib, io, json
 import os
@@ -336,6 +336,7 @@ def _cached_projection(path: Path, identity: str | None, session: str,
 
 
 def discover_retained_snapshots(root:str|Path, *, project_axes: bool = False, progress_callback=None,
+                                on_qualified=None,
                                 projection_receipt_root: Path | None = None)->dict[str,Any]:
     """Completed-session ledger -> exact handoff -> exact immutable snapshot only."""
     repo=Path(root); registry=_load(repo/"config"/"daily_research_session_input_registry.json") or {}; completed=registry.get("completed_sessions") or {}
@@ -344,7 +345,7 @@ def discover_retained_snapshots(root:str|Path, *, project_axes: bool = False, pr
     sessions = sorted(str(s) for s,e in completed.items() if isinstance(s,str) and isinstance(e,Mapping) and e.get("status")=="COMPLETED_RETAINED_EVIDENCE")
     def report(status):
         safe_callback(progress_callback, {"component": "Canonical Daily", "subtask": "retained_t0_sessions",
-            "task_label": "Xác minh các phiên T0 đã lưu", "progress_kind": "SESSIONS",
+            "task_label": "XÃ¡c minh cÃ¡c phiÃªn T0 Ä‘Ã£ lÆ°u", "progress_kind": "SESSIONS",
             "completed": len(inventory), "total": len(sessions), "status": status})
     report("BEGIN")
     for session in sessions:
@@ -367,10 +368,14 @@ def discover_retained_snapshots(root:str|Path, *, project_axes: bool = False, pr
         row={"session":session,"snapshot_path":_rel(repo,path),"snapshot_identity":(snap or {}).get("snapshot_identity") or ident,"classification":"QUALIFIED" if not reasons else "EXCLUDED","reason_codes":reasons or ["EXACT_T0_SNAPSHOT_AND_HANDOFF_BOUND"],"canonical_handoff_path":_rel(repo,handoff_path) if handoff else None,"operation_manifest_path":operation.get("path") if operation else None}
         inventory.append(row)
         report("RUNNING")
-        if snap and not reasons:qualified.append({"snapshot":snap,"inventory":row,
-                                                 **({"axis_projection":True} if project_axes else {})})
+        if snap and not reasons:
+            item = {"snapshot": snap, "inventory": row, **({"axis_projection": True} if project_axes else {})}
+            if on_qualified is None:
+                qualified.append(item)
+            else:
+                on_qualified(item)
     report("END")
-    return {"contract_version":CONTRACT_VERSION,"inventory":inventory,"qualified_snapshots":qualified,"qualified_session_chain":[x["snapshot"]["session"] for x in qualified],"classification_counts":dict(sorted(Counter(x["classification"] for x in inventory).items()))}
+    return {"contract_version":CONTRACT_VERSION,"inventory":inventory,"qualified_snapshots":qualified,"qualified_session_chain":[x["session"] for x in inventory if x["classification"]=="QUALIFIED"],"classification_counts":dict(sorted(Counter(x["classification"] for x in inventory).items()))}
 
 def _state(value:Any,table:Mapping[str,str])->str:
     text=str(value or "").upper()
@@ -431,21 +436,77 @@ def _overall(axes:Mapping[str,Any],quality:str)->tuple[str,list[str],list[str]]:
     if negative:return "DETERIORATING",[],negative
     return "STABLE",[],[]
 
+class _Epoch:
+    """Five observations cover all recent windows. Totals and span cover all history."""
+    def __init__(self):
+        self.recent = deque(maxlen=5)
+        self.count = self.up = self.down = 0
+        self.first = None
+
+    def add(self, session, state, ranks):
+        if self.recent:
+            change = ranks[state] - ranks[self.recent[-1]["state"]]
+            self.up += change > 0
+            self.down += change < 0
+        else:
+            self.first = session
+        self.count += 1
+        self.recent.append({"session": session, "state": state})
+
+
+class _History:
+    """Per ticker and axis. Unavailable rows neither reset nor advance the policy epoch."""
+    def __init__(self):
+        self.total = self.valid = 0
+        self.epochs = {}
+        self.latest = self.previous = None
+
+    def observe(self, name, axis):
+        self.total += 1
+        if axis["state"] != "UNAVAILABLE":
+            self.previous, self.latest = self.latest, axis.get("policy_epoch")
+            self.valid += 1
+            if self.latest not in self.epochs:
+                self.epochs[self.latest] = _Epoch()
+            self.epochs[self.latest].add(axis["session"], axis["state"], RANK[name])
+        epoch = self.epochs.get(self.latest) or _Epoch()
+        result = _trajectory(name, epoch.recent)
+        if self.latest and self.valid > 1 and self.latest != self.previous:
+            result["latest_transition"] = result["recent_direction"] = (
+                fundamental_signals.NOT_COMPARABLE_POLICY_CHANGE)
+        result.update(
+            valid_observation_count=epoch.count,
+            policy_epoch_excluded_observation_count=self.valid - epoch.count,
+            unavailable_observation_count=self.total - epoch.count,
+            continuity_state=("CONTIGUOUS_RETAINED_OBSERVATIONS" if self.total == epoch.count
+                              else "GAPS_OR_UNAVAILABLE_OBSERVATIONS"),
+            improving_transitions=epoch.up, deteriorating_transitions=epoch.down,
+            unchanged_transitions=max(0, epoch.count - 1) - epoch.up - epoch.down,
+        )
+        result["retained_session_span"]["first"] = epoch.first
+        return result
+
+
+def _session_records(item, histories):
+    snapshot=item["snapshot"]; inv=item["inventory"]; session=snapshot["session"]
+    for ticker,sealed in sorted((snapshot.get("records") or {}).items()):
+        decision=(sealed or {}).get("integrated_decision_at_t0") if isinstance(sealed,Mapping) else None
+        projected = sealed.get("velocity_axes") if item.get("axis_projection") is True and isinstance(sealed, Mapping) else None
+        if projected is None and (not isinstance(decision,Mapping) or decision.get("ticker")!=ticker):continue
+        if ticker not in histories:
+            histories[ticker] = {n: _History() for n in AXES}
+        prior = histories[ticker]
+        axes={n:dict(projected[n]) if projected is not None else _axis(decision,n) for n in AXES}
+        for n in AXES:
+            axes[n]["session"]=session
+            axes[n]["trajectory"]=prior[n].observe(n, axes[n])
+        unavailable=[n for n,x in axes.items() if x["state"]=="UNAVAILABLE"]; quality="COMPLETE_RETAINED_EVIDENCE" if not unavailable else "PARTIAL_RETAINED_EVIDENCE" if len(unavailable)<len(AXES) else "INSUFFICIENT_RETAINED_EVIDENCE"; overall,support,contradict=_overall(axes,quality)
+        yield {"ticker":ticker,"session":session,"source_sequence_index":prior[AXES[0]].total,"source_snapshot_identity":snapshot.get("snapshot_identity"),"source_integrated_decision_identity":sealed.get("integrated_decision_identity"),"source_operation_identity":snapshot.get("daily_session_operation_identity"),"source_paths":{"snapshot":inv.get("snapshot_path"),"canonical_handoff":inv.get("canonical_handoff_path"),"operation_manifest":inv.get("operation_manifest_path")},"axes":axes,"evidence_quality":{"state":quality,"unavailable_axes":unavailable},"overall_transition_state":overall,"independent_supporting_axes":support,"contradicting_axes":contradict,"research_tier":RESEARCH_TIER,"is_actionable":False}
+
 def build_artifact(*,qualified_snapshots:Sequence[Mapping[str,Any]],source_inventory:Sequence[Mapping[str,Any]]|None=None)->dict[str,Any]:
     histories={}; records=[]
     for item in sorted(qualified_snapshots,key=lambda x:str(x["snapshot"].get("session"))):
-        snapshot=item["snapshot"]; inv=item["inventory"]; session=snapshot["session"]
-        for ticker,sealed in sorted((snapshot.get("records") or {}).items()):
-            decision=(sealed or {}).get("integrated_decision_at_t0") if isinstance(sealed,Mapping) else None
-            projected = sealed.get("velocity_axes") if item.get("axis_projection") is True and isinstance(sealed, Mapping) else None
-            if projected is None and (not isinstance(decision,Mapping) or decision.get("ticker")!=ticker):continue
-            prior=histories.setdefault(ticker,{n:[] for n in AXES}); axes={n:dict(projected[n]) if projected is not None else _axis(decision,n) for n in AXES}
-            for n in AXES:
-                axes[n]["session"]=session
-                axes[n]["trajectory"]=_trajectory(n,prior[n]+[axes[n]])
-            unavailable=[n for n,x in axes.items() if x["state"]=="UNAVAILABLE"]; quality="COMPLETE_RETAINED_EVIDENCE" if not unavailable else "PARTIAL_RETAINED_EVIDENCE" if len(unavailable)<len(AXES) else "INSUFFICIENT_RETAINED_EVIDENCE"; overall,support,contradict=_overall(axes,quality)
-            records.append({"ticker":ticker,"session":session,"source_sequence_index":len(prior[AXES[0]])+1,"source_snapshot_identity":snapshot.get("snapshot_identity"),"source_integrated_decision_identity":sealed.get("integrated_decision_identity"),"source_operation_identity":snapshot.get("daily_session_operation_identity"),"source_paths":{"snapshot":inv.get("snapshot_path"),"canonical_handoff":inv.get("canonical_handoff_path"),"operation_manifest":inv.get("operation_manifest_path")},"axes":axes,"evidence_quality":{"state":quality,"unavailable_axes":unavailable},"overall_transition_state":overall,"independent_supporting_axes":support,"contradicting_axes":contradict,"research_tier":RESEARCH_TIER,"is_actionable":False})
-            for n in AXES:prior[n].append(axes[n])
+        records.extend(_session_records(item, histories))
     latest=records[-1]["session"] if records else None; cohort=[r for r in records if r["session"]==latest]
     artifact={"schema_version":"1.2.0","contract_version":CONTRACT_VERSION,"supersedes":{"contract_version":"multi_session_signal_velocity/v1.1","status":"SUPERSEDED_FOR_CATEGORICAL_ACCELERATION_TERMINOLOGY","old_artifacts_immutable":True},"research_tier":RESEARCH_TIER,"source_inventory":list(source_inventory or []),"records":records,"validation":{"retained_session_count":len(qualified_snapshots),"retained_sessions":[x["snapshot"]["session"] for x in qualified_snapshots],"record_count":len(records),"latest_session":latest,"latest_session_cohort_counts":dict(sorted(Counter(r["overall_transition_state"] for r in cohort).items())),"lead_time_diagnostic":{"status":"NOT_EVALUABLE_NO_FORWARD_OUTCOME_CONTRACT"},"false_transition_diagnostic":{"status":"NOT_EVALUABLE_NO_FORWARD_OUTCOME_CONTRACT"},"limits":["NO_FUTURE_PRICE_OR_OUTCOME_DATA","NO_SCORE_OR_PROBABILITY","MISSING_OBSERVATIONS_NOT_INTERPOLATED","CATEGORICAL_ORDINAL_RANKS_NOT_CARDINAL_ACCELERATION"]},"authority_boundary":{"retained_t0_only":True,"no_provider_or_network":True,"no_historical_reconstruction":True,"no_score_probability_or_recommendation":True,"no_execution_or_sizing":True,"is_actionable":False}}
     return _identity(artifact)

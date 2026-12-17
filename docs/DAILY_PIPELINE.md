@@ -101,6 +101,11 @@ ACTIVE_STATE §3).
 
 Heavy children (Thesis, feedback) block until reaped (no overlap) and run **after** capture, marker, T0 and seal (never revise them).
 
+The [local Phase 0/1 correction](observer_bounds_contract.md) bounds K18
+history processing, compresses only newly prepared observer files on NTFS
+and reuses verified K19 projection inputs. Stage order and limits are unchanged.
+This candidate has no launch or release authority.
+
 ## C. Resume and replay
 
 - Completed-session replay: `tools/run_owner_daily.py --replay-completed-session SESSION` (`tools/run_owner_daily.ps1 -ReplayCompletedSession SESSION`); publishes from retained evidence, zero analytical Daily calls, cannot rebuild T0.

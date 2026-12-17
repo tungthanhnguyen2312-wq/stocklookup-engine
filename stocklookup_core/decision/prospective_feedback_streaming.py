@@ -1168,6 +1168,8 @@ class _Aggregator:
         self.horizon_coverage: dict[str, Counter] = {name: Counter() for name in forward_bridge.FORWARD_HORIZONS}
         self.required: dict[str, list] = {ticker: [] for ticker in fb.REQUIRED_TICKERS}
         self.health_rows: list = []
+        self._health_session = None
+        self._health_views = {}
         self.tickers: set[str] = set()
         self.count = 0
         self.t5_mature = 0
@@ -1203,15 +1205,24 @@ class _Aggregator:
         self.tickers.add(row["ticker"])
         trigger_condition = ((row.get("trigger") or {}).get("condition") or {})
         invalidation_condition = ((row.get("invalidation") or {}).get("condition") or {})
-        self.health_rows.append({
+        # The health reader is read-only. Share identical diagnostics within
+        # one session, keeping every decision and its complete binding separate.
+        session = row.get("decision_session")
+        if session != self._health_session:
+            self._health_views.clear()
+            self._health_session = session
+        health = {
             "temporal_qualification": {"status": (row.get("temporal_qualification") or {}).get("status")},
-            "ticker": row.get("ticker"), "decision_session": row.get("decision_session"),
-            "decision_identity": row.get("decision_identity"), "t0_snapshot_identity": row.get("t0_snapshot_identity"),
             "forward_outcomes": {"horizons": {name: {k: h.get(k) for k in ("series_fitness", "status", "maturation_state", "future_session")}
                                               for name, h in horizons.items() if isinstance(h, Mapping)}},
             "evidence_axes": {"status": (row.get("evidence_axes") or {}).get("status", fb.FIELD_NOT_RETAINED)},
             "trigger": {"condition": {"status": trigger_condition["status"]} if "status" in trigger_condition else {}},
             "invalidation": {"condition": {"status": invalidation_condition["status"]} if "status" in invalidation_condition else {}},
+        }
+        self.health_rows.append({
+            **self._health_views.setdefault(_canon_bytes(health), health),
+            "ticker": row.get("ticker"), "decision_session": session,
+            "decision_identity": row.get("decision_identity"), "t0_snapshot_identity": row.get("t0_snapshot_identity"),
         })
 
 
@@ -1420,11 +1431,25 @@ class _ReuseProofCache:
     def __init__(self, state_root: Path, metrics: dict[str, Any] | None = None):
         self.directory, self.metrics = state_root / STATE_DIR / "t0_reuse_proofs", metrics
 
-    def _path(self, key: Mapping[str, Any]) -> Path:
-        return self.directory / (_sha256_bytes(_canon_bytes({"code": code_digest(), "key": dict(key)})) + ".json")
+    def _path(self, key: Mapping[str, Any], *, code=None) -> Path:
+        payload = {"code": code or code_digest(), "key": dict(key)}
+        return self.directory / (_sha256_bytes(_canon_bytes(payload)) + ".json")
 
     def get(self, key):
-        value = _read_state_json(self._path(key))
+        code = code_digest()
+        value = _read_state_json(self._path(key, code=code))
+        # The origination verifier and memo key are byte-for-byte unchanged.
+        # Only the exact B5 -> observer transition can consume these positive proofs.
+        if (value is None and key.get("contract") == "original_t0_reuse_record_proof/v1"
+                and _observer_receipt().get("feedback_code_sha256_lf") == code):
+            prior = self._path(key, code=_B5_FEEDBACK_CODE)
+            if not path_has_reparse_point(prior):
+                value = _read_state_json(prior)
+                if (value and value.get("key") == dict(key)
+                        and value.get("result") == {"verified_record_count": key["decision_count"]}):
+                    _metric(self.metrics, "t0_compatible_proof_hits")
+                else:
+                    value = None
         hit = isinstance(value, dict) and value.get("key") == dict(key)
         _metric(self.metrics, "t0_reuse_proof_hits" if hit else "t0_reuse_proof_misses")
         return value.get("result") if hit else None
@@ -1668,6 +1693,11 @@ def _build_streaming_feedback(root: str | Path, output: str | Path, *, state_roo
                            max_entries=SETTLED_STORE_MAX_ENTRIES)
         phases["evaluate_s"] = clock() - t
         settled.finish()
+        # The selected spool paths and manifests are now sufficient. Neither
+        # verification nor publication needs the evaluator or its price graph.
+        price_sessions = sorted({k for k in snapshots if k in legacy_chain} | set(modern_prices))
+        partitions.dependencies = None
+        del dependencies, sources_by_session, settled, future_settled, prices, snapshots, input_manifest
         t = clock()
         aggregate = _Aggregator()
         for position, (session, manifest) in enumerate(zip(sessions, manifests)):
@@ -1676,8 +1706,12 @@ def _build_streaming_feedback(root: str | Path, output: str | Path, *, state_roo
         phases["aggregate_s"] = clock() - t
         t = clock()
         sections = _sections(corpus, modern_discovery, modern_genuine, legacy_chain, modern_chain, chain,
-                             snapshots_sessions=sorted(set(k for k in snapshots if k in legacy_chain) | set(modern_prices)),
+                             snapshots_sessions=price_sessions,
                              aggregate=aggregate)
+        # Summary sections own the retained cases. Release per-row aggregation
+        # and discovery state before allocating the publication index and delta.
+        aggregated_count = aggregate.count
+        del aggregate, corpus, modern_genuine, modern_discovery, modern_prices
         segments = {kind: _Segments([partitions.segment(p, s, kind) for p, s in enumerate(sessions)],
                                     sum(m["row_count"] for m in manifests)) for kind in ("rows", "trigger")}
         if incremental_publication and not pre_handoff_session:
@@ -1700,10 +1734,15 @@ def _build_streaming_feedback(root: str | Path, output: str | Path, *, state_roo
                               for session, selected in zip(sessions, manifests)]
             row_partitions = [(proof, lambda p=position, s=session, m=selected: partitions.rows(p, s, m))
                               for position, (session, selected, proof) in enumerate(zip(sessions, manifests, segment_proofs))]
+            # Packs belong to the output family, independent of the input
+            # evidence root and any disposable cache used by this run.
+            publication_root = output.parent.parent.parent
+            if publication_root.name != "operations-review":
+                publication_root = output.parent.parent
             already_exists = output.exists()
             try:
                 completed = publish_feedback(output, rows=selected_rows, sections=sections,
-                    store_root=root / "operations-review" / STORE, parent=parent,
+                    store_root=publication_root / STORE, parent=parent,
                     session=output.parent.name, input_digest=input_digest, code_digest=code,
                     inputs_summary=inputs_summary,
                     segment_proofs=segment_proofs, row_partitions=row_partitions)
@@ -1716,7 +1755,7 @@ def _build_streaming_feedback(root: str | Path, output: str | Path, *, state_roo
             outcome = OUTCOME_ALREADY_RETAINED_EQUAL if already_exists else OUTCOME_BUILT
         else:
             identity, size, raw_sha, record_count = _assemble(final_tmp, sections, segments["rows"], segments["trigger"], metrics)
-            outcome = _publish(final_tmp, output, identity, size, raw_sha, aggregate.count, input_digest, code, inputs_summary)
+            outcome = _publish(final_tmp, output, identity, size, raw_sha, aggregated_count, input_digest, code, inputs_summary)
         phases["assemble_s"] = clock() - t
     finally:
         try:
@@ -1727,7 +1766,7 @@ def _build_streaming_feedback(root: str | Path, output: str | Path, *, state_roo
     manifest = read_completion(output)
     if manifest is None:
         # An equal-identity artifact written by the original builder has no manifest; adopt it after proof.
-        manifest = _adopt_existing(output, identity, size, raw_sha, aggregate.count, input_digest, code, inputs_summary)
+        manifest = _adopt_existing(output, identity, size, raw_sha, aggregated_count, input_digest, code, inputs_summary)
     return _result(outcome, output, manifest, inputs_summary, relation, metrics, phases)
 
 
@@ -1984,6 +2023,29 @@ def _evaluator_store_occupied(state_root: Path, *excluded: Path) -> int:
     return total
 
 
+# V3 evaluator inputs and the B5 origination check have separate pins.
+# Outcome partitions and publication require the current evaluator and chain.
+_PRE_MOVE = "b3c824a0b66ae18ea6743491d19a656caa96e6a761fd060633bf751caea80470"
+_POST_MOVE = "2c7cda33b0b675e32164d127d9624e1110822a4c759d8b3b5904516f5c7d2ec8"
+
+
+_B5_FEEDBACK_CODE = "78f880abc7c6c73e7a0eec4585d9d30bb0a6e07c7175b8429e531be3d60fbe56"
+
+
+def _observer_receipt():
+    # The capacity successor pins the reviewed new hashes outside their own source.
+    path = Path(__file__).resolve().parents[2] / "config/owner_daily_capacity_qualification.json"
+    change = (_read_state_json(path) or {}).get("observer_bounds_corrective")
+    return change if isinstance(change, dict) else {}
+
+
+def _compatible_projections(projection: str) -> tuple[str, ...]:
+    # A subsequent source edit, even without a schema bump, forces a rebuild.
+    if _observer_receipt().get("evaluator_projection_sha256_lf") == projection:
+        return (_POST_MOVE, _PRE_MOVE)
+    return ()
+
+
 def _evaluator_inputs(handle: SourceHandle, inventory: Mapping[str, Any], state_root: Path | None,
                       metrics: dict[str, Any] | None, protected_inputs: list[Path] | None) -> Iterator[dict[str, Any]]:
     raw = handle.raw_sha256
@@ -1995,6 +2057,17 @@ def _evaluator_inputs(handle: SourceHandle, inventory: Mapping[str, Any], state_
     index = _read_state_json(index_path)
     valid = (index and index.get("contract_version") == EVALUATOR_INPUT_CONTRACT and index.get("source_sha256") == raw
              and index.get("projection_digest") == projection and _sidecar_is_valid(data_path, index))
+    if not valid and index is None:
+        for previous in _compatible_projections(projection):
+            data, pin = _evaluator_input_paths(Path(state_root), raw, previous)
+            prior = _read_state_json(pin)
+            if (prior and prior.get("contract_version") == EVALUATOR_INPUT_CONTRACT
+                    and prior.get("source_sha256") == raw and prior.get("projection_digest") == previous
+                    and prior.get("row_count") == len(handle["records"])
+                    and not path_has_reparse_point(pin) and _sidecar_is_valid(data, prior)):
+                data_path, index_path, index, valid = data, pin, prior, True
+                _metric(metrics, "sidecar_compatible_hits")
+                break
     if not valid:
         if index:
             _metric(metrics, "sidecar_corrupt")
@@ -2032,7 +2105,16 @@ def _evaluator_inputs(handle: SourceHandle, inventory: Mapping[str, Any], state_
     _metric(metrics, "sidecar_bytes", index["bytes"])
     if protected_inputs is not None:
         protected_inputs.extend((data_path, index_path))
-    yield from _iter_sidecar_rows(data_path, handle, inventory, metrics)
+    previous, count = None, 0
+    for item in _iter_sidecar_rows(data_path, handle, inventory, metrics):
+        ticker = item["ticker"]
+        if not isinstance(ticker, str) or (previous is not None and ticker <= previous):
+            raise FeedbackStreamError("FEEDBACK_EVALUATOR_INPUT_INTEGRITY")
+        previous = ticker
+        count += 1
+        yield item
+    if count != index["row_count"]:
+        raise FeedbackStreamError("FEEDBACK_EVALUATOR_INPUT_INTEGRITY")
 
 
 def _prune_evaluator_inputs(state_root: Path, protected: list[Path]) -> None:

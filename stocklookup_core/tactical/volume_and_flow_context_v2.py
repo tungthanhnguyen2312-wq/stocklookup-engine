@@ -33,11 +33,21 @@ VOCABULARY_MANIFEST = {**bridge.VOCABULARY_MANIFEST, **PARTICIPATION_MEASURES,
 FRESH_TEMPORAL = {"CURRENT_SESSION", "CURRENT_PERIOD_COMPLETED", "IMMEDIATELY_PREVIOUS_COMPLETED_PERIOD"}
 
 def seal(value, kind=CONTRACT_VERSION):
-    value.update(market.content_identity(value, kind=kind))
+    value.update(_identity(value, kind))
     return value
 
+def _identity(value, kind):
+    if kind != CONTRACT_VERSION or not isinstance(value.get("records"), dict):
+        return market.content_identity(value, kind=kind)
+    from stocklookup_core.evidence.bounded_artifact_stream import record_mapping_digest
+    body = {k: v for k, v in value.items()
+            if k not in {"artifact_sha256", "artifact_identity", "snapshot_identity"}}
+    digest = record_mapping_digest(body)
+    return {"artifact_sha256": digest, "artifact_identity": f"{kind}:{digest}"}
+
+
 def verify(value, kind):
-    if any(value.get(k) != v for k, v in market.content_identity(value, kind=kind).items()):
+    if any(value.get(k) != v for k, v in _identity(value, kind).items()):
         raise ValueError("VOLUME_FLOW_V2_CONTENT_IDENTITY_INVALID:" + kind)
 
 def relative_state(ratio):
@@ -269,7 +279,8 @@ def verify_views(views, ticker, session):
 
 def build_artifact(*, session, tickers, relationship_views, flow_series, canonical_series=None,
     exhaustive_dates=None, registry_dates=(), sectors=None, velocity_records=None, sealed_snapshot=None,
-    source_artifact_identities=(), prepared_volume_items=None, allow_legacy_bridge=False, calendar_evidence=None):
+    source_artifact_identities=(), prepared_volume_items=None, allow_legacy_bridge=False, calendar_evidence=None,
+    flow_loader=None):
     universe, records = sorted(set(tickers)), {}
     if not set(relationship_views) <= set(universe) or not set(flow_series) <= set(universe): raise ValueError("VOLUME_FLOW_INPUT_OUTSIDE_DECLARED_UNIVERSE")
     versions = {verify_views(v, t, session) for t, v in relationship_views.items()}
@@ -295,7 +306,8 @@ def build_artifact(*, session, tickers, relationship_views, flow_series, canonic
                 stage, snapshot_id, _ = _stage(views[tf], sealed_snapshot)
                 if stage != T0 or item["sub_domain"] != "NATIVE_VOLUME_REFERENCE" or snapshot_id not in item["source_artifact_identities"]:
                     raise ValueError("VOLUME_PREPARED_ITEM_NOT_SEALED_T0")
-        items += foreign_items(ticker, session, flow_series.get(ticker), in_cohort=ticker in flow_series,
+        series = flow_loader(ticker) if flow_loader else flow_series.get(ticker)
+        items += foreign_items(ticker, session, series, in_cohort=series is not None if flow_loader else ticker in flow_series,
             exhaustive_dates=(exhaustive_dates or {}).get(ticker, ()), registry_dates=registry_dates, velocity_record=(velocity_records or {}).get(ticker), calendar_evidence=calendar_evidence)
         items += [unavailable_participant(ticker, session, p) for p in PARTICIPANTS[1:]]
         records[ticker] = seal({"ticker": ticker, "session": session, "instrument": {"ticker": ticker}, "build_stage": POST,

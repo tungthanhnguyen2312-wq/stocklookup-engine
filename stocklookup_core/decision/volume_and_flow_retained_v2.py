@@ -49,20 +49,24 @@ def calendar_for_sealed_features(producer_root, feature_path, cutoff):
     return calendar_evidence_at_cutoff(receipt_root, cutoff=cutoff, static_path=static_path)
 
 
-def trading_date_index(runtime_root):
-    path = Path(runtime_root) / "vn_stock.db"
-    dates = defaultdict(set)
-    if path.exists():
-        with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as conn:
-            conn.execute("PRAGMA query_only=1")
-            for ticker, day in conn.execute("SELECT DISTINCT ticker, date FROM ohlcv"):
-                dates[ticker].add(day)
-    return dates
+class _TradingDates:
+    """Use the same read transaction throughout. Retain only one instrument's dates."""
+    def __init__(self, connection):
+        self.connection = connection
+        self.ticker = None
+        self.days = set()
+
+    def get(self, ticker, default=None):
+        if ticker != self.ticker:
+            self.days = {day for day, in self.connection.execute(
+                "SELECT DISTINCT date FROM ohlcv WHERE ticker = ? COLLATE BINARY", (ticker,))}
+            self.ticker = ticker
+        return self.days or default
 
 
-def flow_index(runtime_root, session, dates, registry_dates, calendar_evidence=None):
+def flow_index(runtime_root, session, dates, registry_dates, calendar_evidence=None, *, files=None):
     result = {}
-    for path in sorted(store.observations_root(runtime_root).glob("*.json")):
+    for path in sorted(store.observations_root(runtime_root).glob("*.json")) if files is None else files:
         payload = json.loads(path.read_text(encoding="utf-8"))
         ticker = path.stem.upper()
         raw = payload.get("observations", [])
@@ -85,7 +89,23 @@ def flow_index(runtime_root, session, dates, registry_dates, calendar_evidence=N
 
 
 def collect(*, source_root, runtime_root, session, feature_batch=None, feature_batch_sha256=None,
-            velocity_artifact=None, sealed_snapshot=None, allow_legacy_bridge=False):
+            velocity_artifact=None, sealed_snapshot=None, allow_legacy_bridge=False, include_diagnostics=True):
+    from contextlib import ExitStack, closing
+
+    with ExitStack() as stack:
+        db = Path(runtime_root) / "vn_stock.db"
+        dates = {}
+        if db.exists():
+            conn = stack.enter_context(closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True)))
+            conn.execute("PRAGMA query_only=1")
+            conn.execute("BEGIN")
+            dates = _TradingDates(conn)
+        return _collect(source_root, runtime_root, session, feature_batch, feature_batch_sha256,
+                        velocity_artifact, sealed_snapshot, allow_legacy_bridge, dates, include_diagnostics)
+
+
+def _collect(source_root, runtime_root, session, feature_batch, feature_batch_sha256,
+             velocity_artifact, sealed_snapshot, allow_legacy_bridge, dates, include_diagnostics):
     root = Path(source_root)
     from stocklookup_core.evidence.evidence_roots import resolve_existing_evidence_file
     def bind(path):
@@ -152,13 +172,15 @@ def collect(*, source_root, runtime_root, session, feature_batch=None, feature_b
     if sealed_snapshot is not None and not (producer._is_sealed_bindings(sealed_snapshot) if v2_consumer else isinstance(sealed_snapshot, producer.SealedTechnicalBindings)):
         sealed_snapshot = producer.SealedTechnicalBindings(sealed_snapshot)
     views = {t: bridge.build_views(c) for t,c in technical.items()} if v2_consumer else technical
-    dates = trading_date_index(runtime_root)
+    technical_identities = {t: c["artifact_identity"] for t, c in technical.items()}
+    del technical
     registry_dates = load_qualified_completed_sessions(paths["input_registry"])
-    flow = flow_index(runtime_root, session, dates, registry_dates, calendar if v2_consumer else None)
+    # V2 consumes each instrument once. Keep the historical adapter unchanged for V1.
+    flow = {} if v2_consumer else flow_index(runtime_root, session, dates, registry_dates)
     prepared, tickers = {}, set()
     def price_record(ticker, row):
         tickers.add(ticker)
-        if ticker not in technical: return
+        if ticker not in views: return
         override = recovery.get("recovered_history_overrides", {}).get(ticker,{})
         recovered = override.get("state") == "RECOVERED_COMPLETE_TECHNICAL_HISTORY"
         observations = override.get("observations",[]) if recovered else row.get("observations",[])
@@ -185,7 +207,27 @@ def collect(*, source_root, runtime_root, session, feature_batch=None, feature_b
     velocity = context.divergence.accept_velocity_for_flow(velocity_artifact, reference_session=session,
         exclusions=exclusions) if velocity_artifact else {}
 
-    paired_inputs = {"relationship_views": views, "allow_legacy_bridge": allow_legacy_bridge, "calendar_evidence": calendar} if v2_consumer else {"technical_contexts": technical}
+    paired_inputs = {"relationship_views": views, "allow_legacy_bridge": allow_legacy_bridge, "calendar_evidence": calendar} if v2_consumer else {"technical_contexts": views}
+    foreign_sessions = {}
+    if v2_consumer:
+        by_ticker = defaultdict(list)
+        for key, path in paths.items():
+            if key.startswith("flow_"):
+                by_ticker[path.stem.upper()].append(path)
+
+        def load_flow(ticker):
+            if ticker not in by_ticker:
+                return None
+            series = flow_index(runtime_root, session, dates, registry_dates, calendar,
+                                files=by_ticker[ticker]).get(ticker)
+            if series and include_diagnostics:
+                foreign_sessions[ticker] = [o["session_date"] for o in series["observations"]]
+            return series
+
+        for ticker in sorted(by_ticker.keys() - tickers):
+            if load_flow(ticker) is not None:
+                raise ValueError("VOLUME_FLOW_INPUT_OUTSIDE_DECLARED_UNIVERSE")
+        paired_inputs["flow_loader"] = load_flow
     artifact = producer.build_artifact(session=session,tickers=tickers,**paired_inputs,flow_series=flow,
         exhaustive_dates=dates,registry_dates=registry_dates,sectors=sectors,velocity_records=velocity,
         source_artifact_identities=[source_header["snapshot_identity"], recovery["artifact_identity"],
@@ -195,10 +237,11 @@ def collect(*, source_root, runtime_root, session, feature_batch=None, feature_b
         artifact["velocity_compatibility"] = {"source_artifact_identity": velocity_artifact.get("artifact_identity"),
             "record_exclusions": exclusions, "non_voting": True}
         producer.seal(artifact)
+    del prepared, views
     if before != {k:source_hash(p) for k,p in paths.items()}: raise ValueError("VOLUME_RETAINED_SOURCE_BYTES_CHANGED")
     return artifact, {"source_hashes": before, "source_bytes_unchanged": True, "velocity_record_exclusions": exclusions,
         "input_bytes_parsed": sum(p.stat().st_size for k,p in paths.items() if k != "trading_date_reference"),
         "price_corpora_parsed": 1, "technical_batches_parsed": 1,
-        "foreign_sessions": {t:[o["session_date"] for o in s["observations"]] for t,s in flow.items()},
-        "technical_identities": {t:c["artifact_identity"] for t,c in technical.items()},
+        "foreign_sessions": foreign_sessions if v2_consumer else {t:[o["session_date"] for o in s["observations"]] for t,s in flow.items()},
+        "technical_identities": technical_identities,
         "canonical_series_peak_scope": "ONE_INSTRUMENT", "universe_denominator": count}

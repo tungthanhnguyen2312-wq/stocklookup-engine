@@ -27,7 +27,7 @@ def accept_velocity_for_flow(artifact: Mapping[str, Any], *, reference_session: 
     Withhold incompatible records individually; never recompute overall state.
     Content binding does not confer price, liquidity or decision authority.
     """
-    from stocklookup_core.evidence.bounded_artifact_stream import record_mapping_digest
+    from stocklookup_core.research.observer_stream import check_velocity_identity
     from stocklookup_core.research.multi_session_signal_velocity import RANK
     if artifact.get("schema_version") != "1.2.0":
         raise ValueError("VELOCITY_SCHEMA_INCOMPATIBLE")
@@ -40,10 +40,7 @@ def accept_velocity_for_flow(artifact: Mapping[str, Any], *, reference_session: 
              or supersedes.get("old_artifacts_immutable") is not True
              or supersedes.get("status") != "SUPERSEDED_FOR_CATEGORICAL_ACCELERATION_TERMINOLOGY")):
         raise ValueError("VELOCITY_CONTRACT_INCOMPATIBLE")
-    body = {k: v for k, v in artifact.items() if k not in {"artifact_identity", "artifact_sha256"}}
-    digest = record_mapping_digest(body)
-    if artifact.get("artifact_sha256") != digest or artifact.get("artifact_identity") != "multi_session_signal_velocity:" + digest:
-        raise ValueError("VOLUME_FLOW_VELOCITY_IDENTITY_INVALID")
+    check_velocity_identity(artifact, reference_session)
     records = artifact.get("records")
     if not isinstance(records, list): raise ValueError("VELOCITY_CONSUMED_SEMANTICS_INCOMPATIBLE")
     inventory = artifact.get("source_inventory") or []
