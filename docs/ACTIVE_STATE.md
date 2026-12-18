@@ -5,7 +5,10 @@
 The 2026-12-15 Daily accepted the chain through V13. The Owner Daily on 2026-12-16 passed on the Macro A through B3 chain
 (a478f968). Wall time grew from 5,480 to 8,093 seconds. Retained T0 verification
 accounted for 2,559 seconds versus 39 the day before. Peak private memory rose
-from 7.35 to 7.46 GB. B4 and B5 require a subsequent genuine Daily on the deployed chain. The chain through PR #354 is `93ce5a92` (Lean Daily 2B, private
+from 7.35 to 7.46 GB. The December 17 Owner Daily accepted B4/B5 on 099f85e8
+(session f65d72a3, CORE_AI PASS, 5,246.844 s). Feedback timed out and the Volume
+V2 interval set the new commit peak. The [local observer correction](observer_bounds_contract.md)
+requires independent release review and subsequent live acceptance. The chain through PR #354 is `93ce5a92` (Lean Daily 2B, private
 Dashboard, root V7–V8 and FY cash quality) → `be249612` (Research Suite R2) → `373ce17c`
 (docs) → `0ea3988f` (V9, succession and dependency corrections, per-share, EV and reverse DCF).
 [Root V10](REPOSITORY_LAYOUT_MIGRATION.md#root-consolidation-v10) separates tactical replay

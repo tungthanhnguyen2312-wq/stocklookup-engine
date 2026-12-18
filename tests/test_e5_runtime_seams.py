@@ -239,12 +239,23 @@ def test_cycle_cuts_remain_real_and_restoring_them_restores_coupling():
     assert not any(tuple(edge[:2]) in cuts for edge in edges)
     restored = edges+[(left,right,'lazy','static','from') for left,right in cuts]
     # The B3 stream writer cut also removes one member of this counterfactual.
-    assert max(map(len,guard.cyclic_components(restored,eager=False)[1])) == 25
+    # The observer writer joins only the restored cycles. Keep the live
+    # ceilings above and account for exactly this extra module vs f65d72a3.
+    observer = "stocklookup_core.research.observer_stream"
+    assert all(observer not in group for group in groups)
+
+    def assert_restored_size(graph_edges, historical_size):
+        components = guard.cyclic_components(graph_edges, eager=False)[1]
+        largest = max(components, key=len)
+        assert observer in largest
+        assert len(set(largest) - {observer}) == historical_size
+
+    assert_restored_size(restored, 25)
     stream = "stocklookup_core.evidence.bounded_artifact_stream"
     retention = "stocklookup_core.evidence.prospective_decision_retention"
     assert not any(tuple(edge[:2]) == (stream, retention) for edge in edges)
     restored_b2 = restored + [(stream, retention, "module_load", "static", "import")]
-    assert max(map(len, guard.cyclic_components(restored_b2, eager=False)[1])) == 26
+    assert_restored_size(restored_b2, 26)
     assert sum(map(len,guard.cyclic_components(restored,eager=False)[1])) > sum(map(len,groups))
     # E6 legitimately reduces the separate financial component. Preserve the
     # exact E5 negative control against immutable E5 source, rather than require

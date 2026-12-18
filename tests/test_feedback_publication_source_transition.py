@@ -21,11 +21,15 @@ def test_transition_exact_and_all_prior_chains_peel_first(tmp_path):
     spec = transition._phase0c_feedback_publication_spec(ROOT)
     structure_setup = transition._l8_structure_setup_spec(ROOT)
     assert structure_setup['previous_e4_v2_digest'] == spec['active_e4_v2_digest']
-    assert structure_setup['active_e4_v2_digest'] == e4.source_identity(ROOT, version='v2')['code_digest']
+    # L8 predates Lean Daily and the package relocations. Check both the
+    # frozen predecessor and the entire transition through today's live bytes.
+    assert structure_setup['active_e4_v2_digest'] == transition._lean_daily_predecessor_digest(ROOT, 'v2')
+    live = transition.active_thesis_evidence_identity(ROOT)
+    assert live['active_e4_v2_digest'] == e4.source_identity(ROOT, version='v2')['code_digest']
     digest = hashlib.sha256(b'e4_infrastructure_source/v2\0')
-    for label, row in e4.source_identity(ROOT, version='v2')['sources'].items():
-        active = (ROOT / row['path']).read_bytes().replace(b'\r\n', b'\n')
-        prior = transition._phase0c_feedback_publication_prior_bytes(ROOT, row['path'], active)
+    for label, relative in [*e4.V1_SOURCES, *((p, p) for p in e4.V2_SOURCES)]:
+        active = transition._live_source_bytes(ROOT, relative).replace(b'\r\n', b'\n')
+        prior = transition._phase0c_feedback_publication_prior_bytes(ROOT, relative, active)
         digest.update(label.encode() + b'\0' + hashlib.sha256(prior).digest())
     assert digest.hexdigest() == spec['previous_e4_v2_digest']
     manifest = tmp_path / transition.PHASE0C_FEEDBACK_PUBLICATION_MANIFEST

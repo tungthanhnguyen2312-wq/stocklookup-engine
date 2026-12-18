@@ -171,8 +171,8 @@ def test_daily_collector_failure_is_nonblocking(tmp_path, monkeypatch):
     body = {key: value for key, value in velocity.items() if key not in {"artifact_identity", "artifact_sha256"}}
     digest = hashlib.sha256(json.dumps(body, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     velocity.update(artifact_sha256=digest, artifact_identity="multi_session_signal_velocity:" + digest)
-    monkeypatch.setattr(cpc, "_load", lambda _: velocity)
+    (tmp_path / "velocity.json").write_text(json.dumps(velocity), encoding="utf-8")
     monkeypatch.setattr(shadow, "collect_from_retained_runtime", lambda **_: (_ for _ in ()).throw(RuntimeError("retained failure")))
     result = cpc.run_flow_price_divergence_shadow(tmp_path, tmp_path / "runtime", SESSION, {"status": "COLLECTED", "path": "velocity.json", "artifact_identity": velocity["artifact_identity"]})
     assert result["status"] == "UNAVAILABLE"
-    assert "RETAINED_FLOW_PRICE_DIVERGENCE_FAILED" in result["reason"]
+    assert result["reason"] == "RETAINED_FLOW_PRICE_DIVERGENCE_FAILED:RuntimeError:retained failure"
