@@ -24,6 +24,7 @@ from stocklookup_core.decision import dashboard_home_summary
 from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
 import stocklookup_core.decision.investment_decision_workspace_projection as workspace_contract
 from stocklookup_core.decision import screener_master_projection as screener_contract
+from stocklookup_core.evidence import scheduled_venue_transfer as venue_transfer
 
 CONTRACT_VERSION = "canonical_dashboard_runtime_release/v1"
 REQUIRED_INPUTS = ("descriptive", "screening", "tactical", "triage", "official_universe")
@@ -73,9 +74,19 @@ def _load(path: Path) -> dict[str, Any]:
     return value
 
 
-def _exchange(value: object) -> str:
-    normalized = str(value or "").strip().upper()
-    return {"HOSE": "HSX", "HCM": "HSX", "HNX": "HNX", "UPCOM": "UPCOM", "UPX": "UPCOM"}.get(normalized, "DELISTED")
+_DISPLAY_EXCHANGE = {"HOSE": "HSX", "HNX": "HNX", "UPCOM": "UPCOM"}
+
+
+def _exchange(value: object, *, ticker: object = None, session: str | None = None) -> str:
+    """Display venue for one session. HNX_LISTED is the HNX listed board, never DELISTED.
+
+    With ``ticker``/``session`` the official venue-transfer schedule decides which venue the
+    session belongs to; ``listing_exchange`` keeps the evidence value unchanged.
+    """
+    normalized = venue_transfer.normalize_exchange(value)
+    if normalized and ticker is not None and session:
+        normalized = venue_transfer.effective_exchange(ticker, session, normalized)
+    return _DISPLAY_EXCHANGE.get(normalized or "", "DELISTED")
 
 
 def _source_paths(root: Path, session: str) -> tuple[dict[str, tuple[Path, dict[str, Any]]], dict[str, Any]]:
@@ -533,7 +544,7 @@ def exact_session_snapshot_rows(
         tactical_record = tactical_records.get(ticker) or {}
         row: dict[str, Any] = {field: "" for field in SNAPSHOT_FIELDS}
         row.update({
-            "ticker": ticker, "exchange": _exchange(official.get("exchange_or_market")),
+            "ticker": ticker, "exchange": _exchange(official.get("exchange_or_market"), ticker=ticker, session=session),
             "industry": (descriptive["records"][ticker].get("sector_classification") or {}).get("entity_class") or "",
             "listing_exchange": official.get("exchange_or_market") or "",
             "listing_source": official.get("official_source") or "",

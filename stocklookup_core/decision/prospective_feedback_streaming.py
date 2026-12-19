@@ -1439,17 +1439,19 @@ class _ReuseProofCache:
         code = code_digest()
         value = _read_state_json(self._path(key, code=code))
         # The origination verifier and memo key are byte-for-byte unchanged.
-        # Only the exact B5 -> observer transition can consume these positive proofs.
-        if (value is None and key.get("contract") == "original_t0_reuse_record_proof/v1"
-                and _observer_receipt().get("feedback_code_sha256_lf") == code):
-            prior = self._path(key, code=_B5_FEEDBACK_CODE)
-            if not path_has_reparse_point(prior):
+        # Only an exact pinned successor transition (B5 -> observer -> later reviewed
+        # successors) can consume these positive proofs.
+        if value is None and key.get("contract") == "original_t0_reuse_record_proof/v1":
+            for prior_code in _compatible_proof_codes(code):
+                prior = self._path(key, code=prior_code)
+                if path_has_reparse_point(prior):
+                    continue
                 value = _read_state_json(prior)
                 if (value and value.get("key") == dict(key)
                         and value.get("result") == {"verified_record_count": key["decision_count"]}):
                     _metric(self.metrics, "t0_compatible_proof_hits")
-                else:
-                    value = None
+                    break
+                value = None
         hit = isinstance(value, dict) and value.get("key") == dict(key)
         _metric(self.metrics, "t0_reuse_proof_hits" if hit else "t0_reuse_proof_misses")
         return value.get("result") if hit else None
@@ -2032,18 +2034,39 @@ _POST_MOVE = "2c7cda33b0b675e32164d127d9624e1110822a4c759d8b3b5904516f5c7d2ec8"
 _B5_FEEDBACK_CODE = "78f880abc7c6c73e7a0eec4585d9d30bb0a6e07c7175b8429e531be3d60fbe56"
 
 
+# Capacity successors that pin reviewed feedback-code and evaluator-projection hashes outside
+# their own sources, newest first. A pinned step may reuse what any older pinned step wrote; a
+# change that is not pinned by a reviewed successor still forces a rebuild.
+_COMPATIBLE_SUCCESSORS = ("venue_transfer_corrective", "observer_bounds_corrective")
+
+
+def _successor_receipts() -> list[dict[str, Any]]:
+    path = Path(__file__).resolve().parents[2] / "config/owner_daily_capacity_qualification.json"
+    receipt = _read_state_json(path) or {}
+    return [change if isinstance(change := receipt.get(name), dict) else {} for name in _COMPATIBLE_SUCCESSORS]
+
+
 def _observer_receipt():
     # The capacity successor pins the reviewed new hashes outside their own source.
-    path = Path(__file__).resolve().parents[2] / "config/owner_daily_capacity_qualification.json"
-    change = (_read_state_json(path) or {}).get("observer_bounds_corrective")
-    return change if isinstance(change, dict) else {}
+    return _successor_receipts()[_COMPATIBLE_SUCCESSORS.index("observer_bounds_corrective")]
+
+
+def _older_pins(field: str, current: str, base: tuple[str, ...]) -> tuple[str, ...]:
+    steps = _successor_receipts()
+    for index, step in enumerate(steps):
+        if step.get(field) == current:
+            older = [pin for later in steps[index + 1:] if isinstance(pin := later.get(field), str) and pin]
+            return tuple(dict.fromkeys([*older, *base]))
+    return ()
 
 
 def _compatible_projections(projection: str) -> tuple[str, ...]:
     # A subsequent source edit, even without a schema bump, forces a rebuild.
-    if _observer_receipt().get("evaluator_projection_sha256_lf") == projection:
-        return (_POST_MOVE, _PRE_MOVE)
-    return ()
+    return _older_pins("evaluator_projection_sha256_lf", projection, (_POST_MOVE, _PRE_MOVE))
+
+
+def _compatible_proof_codes(code: str) -> tuple[str, ...]:
+    return _older_pins("feedback_code_sha256_lf", code, (_B5_FEEDBACK_CODE,))
 
 
 def _evaluator_inputs(handle: SourceHandle, inventory: Mapping[str, Any], state_root: Path | None,
