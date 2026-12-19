@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "2da77f56f89355a34050eda48af458f510e8155fa21dc2c194e4a505e6e0a31a",
+    "tools/verify_retention_reader_transition.py": "edf57d4a2f99859a8900e37fcd4ac2bc276617e8d6e295f308ce6b7b3d88ff3e",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1177,9 +1177,9 @@
     "stocklookup_core/tactical/structure_base_setup_watch.py": "10ab2c85f6bf97667bef8bda325c0d4f43d26a5b4abb9019347a709aef5addb5",
     "stocklookup_core/acquisition/feedback_publication_lock.py": "6d07c708eb95f6f87555cb14ee1dac33f6b787f407a2d7be88b5d1edb50ce427",
     "stocklookup_core/acquisition/owner_daily_progress.py": "b6e0572a74cd565f513c7a6c22ccdaa3b319f88c32db04e1aa4150204038cf8e",
-    "stocklookup_core/decision/canonical_dashboard_runtime_release.py": "70deca42d7f0c3529c1562c2499bade13bb50c81ca559c7b91d753c129846fd4",
+    "stocklookup_core/decision/canonical_dashboard_runtime_release.py": "93c4cc476b29cf22d5674d3bfda8d8c4794842ccd4133db3fcf9b3e379244f71",
     "stocklookup_core/decision/dashboard_release_publisher.py": "4a39c2a76abfc5dfee08e1ab2f95c7e6912c291d23cb27dcc852899b8ec99c06",
-    "stocklookup_core/decision/dashboard_session_companions.py": "ffeca239ba1420e82a098beb789daeb4d459bd9b389b86524329d8ea29a48236",
+    "stocklookup_core/decision/dashboard_session_companions.py": "8ec1f96e22b1c1c99eda930664e0740e231a501b959e110a2e40356bc7535db4",
     "stocklookup_core/decision/fy_opportunity_discovery.py": "0b43b7a5ee2f5bcc551601951beeede6781298c118397ffcaed9b7690a569917",
     "stocklookup_core/decision/opportunity_thesis_delta.py": "c44c8a9c19948ad7dd0b6130108b06ff13d79dd45fdf21b3ad780ea034b0a288",
     "stocklookup_core/decision/vowner_fy_cash_quality.py": "6d8478dd19a65e9fc5f9f398b29f31077190da2aec17e82d9f7e47cd4a8e1203",
@@ -1370,7 +1370,8 @@
     "stocklookup_core/tactical/daily_recovery_eligibility_projection.py": "c344e2b2a8188c3fc2af32928941500ba32c695790b51b84aca3304a344cca87",
     "stocklookup_core/research/observer_stream.py": "0c233337446b23b1e9e8ea5c83c82e7d5866b4448bb11737b145bf9777a3eb70",
     "stocklookup_core/evidence/scheduled_venue_transfer.py": "ec9d153239551ee8ff03bc86b1ef3b201bf01b7b4b00214545bbf92becc520f3",
-    "config/scheduled_venue_transfers/hnx_listed_shares_to_hose_20261228.json": "dfb239d567ff1d8a8eb9b786326e906a4f840f81d4f00670b2c578c68ae1f792"
+    "config/scheduled_venue_transfers/hnx_listed_shares_to_hose_20261228.json": "dfb239d567ff1d8a8eb9b786326e906a4f840f81d4f00670b2c578c68ae1f792",
+    "stocklookup_core/evidence/public_path_projection.py": "3149cc211d6e4843b2c9a7debe1fa448b26d96a736bb1927e8ea572f5d8f55bc"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -7546,5 +7547,31 @@
     "evaluator_projection_sha256_lf": "23bbc871489877f0166da270f82ea55bbaa5346518baa350978bcecb9661225f",
     "feedback_code_sha256_lf": "c5c16b6a025cee7ada3af44b7d05a52fe24c2661a7bbbbedf7b8e5b07ac6cfd9",
     "feedback_reuse_rationale": "Evaluator-input sidecars and origination proofs bind input bytes and decision counts only; this change alters forward-outcome labelling, never the projected inputs or the verifier, so the observer step's sidecars and proofs stay exactly reusable."
+  },
+  "public_path_hygiene_corrective": {
+    "predecessor_corrective": "venue_transfer_corrective",
+    "predecessor_receipt_sha256_lf": "dff74875ef08dfc90535b145d81f27f893fd39239264a8487cbf4b9b859917f8",
+    "scope": "PUBLIC_DASHBOARD_PUBLISHER_PATH_HYGIENE_ONLY",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "2da77f56f89355a34050eda48af458f510e8155fa21dc2c194e4a505e6e0a31a",
+      "stocklookup_core/decision/canonical_dashboard_runtime_release.py": "70deca42d7f0c3529c1562c2499bade13bb50c81ca559c7b91d753c129846fd4",
+      "stocklookup_core/decision/dashboard_session_companions.py": "ffeca239ba1420e82a098beb789daeb4d459bd9b389b86524329d8ea29a48236"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "edf57d4a2f99859a8900e37fcd4ac2bc276617e8d6e295f308ce6b7b3d88ff3e",
+      "stocklookup_core/decision/canonical_dashboard_runtime_release.py": "93c4cc476b29cf22d5674d3bfda8d8c4794842ccd4133db3fcf9b3e379244f71",
+      "stocklookup_core/decision/dashboard_session_companions.py": "8ec1f96e22b1c1c99eda930664e0740e231a501b959e110a2e40356bc7535db4"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/evidence/public_path_projection.py": "3149cc211d6e4843b2c9a7debe1fa448b26d96a736bb1927e8ea572f5d8f55bc"
+    },
+    "added_source_paths": [
+      "stocklookup_core/evidence/public_path_projection.py"
+    ],
+    "source_archive": "tests/fixtures/public_path_hygiene_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "String-level projection of already-built PUBLIC companion and runtime-release payloads: absolute local paths are replaced by neutral locators before bytes are written. Linear in the payload already held for writing, no new reads of retained evidence, no acquisition and no resident structure proportional to history. LOCAL/private surfaces and every Daily session without dashboard publication are byte-identical.",
+    "release_authority": "NOT_GRANTED"
   }
 }
