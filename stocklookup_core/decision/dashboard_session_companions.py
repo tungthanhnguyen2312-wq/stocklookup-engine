@@ -27,6 +27,23 @@ from stocklookup_core.evidence.session_registry import load_registry
 CONTRACT_VERSION = "dashboard_session_companions/v1"
 SCHEMA_VERSION = "1.0.0"
 SESSION_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+_ABSOLUTE_LOCAL_PATH_RE = re.compile(
+    r"(?<![A-Za-z0-9_./-])(?:"
+    r"[A-Za-z]:[\\/](?:[^\\/\s\"'<>|?*]+[\\/])*[^\\/\s\"'<>|?*]*"
+    r"|\\\\[^\\/\s\"'<>|?*]+\\[^\\/\s\"'<>|?*]+(?:\\[^\\/\s\"'<>|?*]+)*"
+    r"|/(?!/)[^/\s\"'<>|?*]+(?:/[^/\s\"'<>|?*]+)*"
+    r")"
+)
+_TRACEBACK_FRAME_RE = re.compile(
+    r"(?m)(?:^\s*File [\"'].*?[\"'], line \d+|Traceback \(|"
+    r"^\s*During handling of the above exception|"
+    r"^\s*The above exception was the direct cause)"
+)
+_PRIVATE_TRACEBACK_KEYS = frozenset({
+    "exception_traceback", "stack_trace", "stacktrace", "traceback", "traceback_details",
+})
+_PUBLIC_VALUE_OMITTED = object()
+_PUBLIC_PATH_ROOTS = ("retained-evidence", "stock-core-private", "market-dashboard", "private-dashboard")
 PROHIBITED_CLAIMS = (
     "No price targets or expected returns.",
     "No buy/sell/hold recommendations.",
@@ -326,9 +343,53 @@ def _optional_registry_artifact(
 
 
 def _rel(root: Path, path: Path) -> str:
-    # Split roots: retained evidence outside the checkout is recorded absolute (registry contract).
     resolved, base = path.resolve(), root.resolve()
-    return resolved.relative_to(base).as_posix() if resolved.is_relative_to(base) else str(resolved)
+    if resolved.is_relative_to(base):
+        return resolved.relative_to(base).as_posix()
+    return _public_path_locator(str(resolved))
+
+
+def _public_path_locator(value: str) -> str:
+    parts = [part for part in re.split(r"[\\/]+", value) if part]
+    if parts and re.fullmatch(r"[A-Za-z]:", parts[0]):
+        parts = parts[1:]
+    lowered = [part.lower() for part in parts]
+    for root in _PUBLIC_PATH_ROOTS:
+        if root in lowered:
+            return "/".join(parts[lowered.index(root):])
+    return parts[-1] if parts else "private-path"
+
+
+def _public_text(value: str) -> Any:
+    frame = _TRACEBACK_FRAME_RE.search(value)
+    if frame:
+        value = value[:frame.start()].rstrip()
+    if not value:
+        return _PUBLIC_VALUE_OMITTED
+    return _ABSOLUTE_LOCAL_PATH_RE.sub(
+        lambda match: _public_path_locator(match.group(0)), value,
+    )
+
+
+def _public_value(value: Any) -> Any:
+    """Keep PUBLIC companion values while dropping machine-local paths and tracebacks."""
+    if isinstance(value, Mapping):
+        result: dict[str, Any] = {}
+        for key, item in value.items():
+            if isinstance(key, str) and key.lower().replace("-", "_") in _PRIVATE_TRACEBACK_KEYS:
+                continue
+            public_key = _public_text(key) if isinstance(key, str) else key
+            public_item = _public_value(item)
+            if public_key is _PUBLIC_VALUE_OMITTED or public_item is _PUBLIC_VALUE_OMITTED:
+                continue
+            result[public_key] = public_item
+        return result
+    if isinstance(value, list):
+        return [item for item in (_public_value(item) for item in value)
+                if item is not _PUBLIC_VALUE_OMITTED]
+    if isinstance(value, str):
+        return _public_text(value)
+    return value
 
 
 def _descriptor(value: Any) -> str | None:
@@ -451,7 +512,7 @@ def _build_manifest(
     blocked = list(handoff.get("blocked_dimensions") or run_manifest.get("blocked_dimensions") or [])
     authority = dict(handoff.get("authority_boundary") or run_manifest.get("authority_boundary") or {})
 
-    return {
+    manifest = {
         "schema_version": SCHEMA_VERSION,
         "contract_version": CONTRACT_VERSION,
         "dashboard_session": session,
@@ -508,6 +569,7 @@ def _build_manifest(
         "warnings": list(handoff.get("warnings") or run_manifest.get("warnings") or []),
         **({"thesis_evidence":handoff["thesis_evidence"]} if "thesis_evidence" in handoff else {}),
     }
+    return _public_value(manifest)
 
 
 def _esc(value: Any) -> str:
