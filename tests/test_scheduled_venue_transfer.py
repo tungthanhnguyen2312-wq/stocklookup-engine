@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
+from datetime import datetime
 from collections import Counter
 
 import pytest
@@ -212,6 +214,70 @@ def test_horizon_without_ticker_keeps_prior_behavior():
 ])
 def test_dashboard_display_exchange(value, ticker, session, expected):
     assert runtime_release._exchange(value, ticker=ticker, session=session) == expected
+
+
+def _snapshot_rows(session, destination_listing):
+    tickers = (COHORT, UNAFFECTED_UPCOM, UNAFFECTED_HOSE)
+    listing = {COHORT: "HNX_LISTED", UNAFFECTED_UPCOM: "UPCOM", UNAFFECTED_HOSE: "HOSE"}
+    rows, _live = runtime_release.exact_session_snapshot_rows(
+        session,
+        descriptive={"records": {t: {} for t in tickers}}, tactical={"records": {}},
+        official_universe={"records": {t: {"exchange_or_market": listing[t]} for t in tickers}},
+        exact_snapshot={"records": {t: {"observations": [{"session": session, "close": 10.0}]} for t in tickers}},
+        destination_listing=destination_listing)
+    return {row["ticker"]: row for row in rows}
+
+
+def test_dashboard_label_when_destination_master_does_not_list_the_security():
+    rows = _snapshot_rows("2026-12-28", frozenset({UNAFFECTED_HOSE}))
+    assert rows[COHORT]["exchange"] == "HSX"
+    assert rows[COHORT]["live_universe_reason"] == vt.PENDING_DESTINATION_CONFIRMATION
+    assert rows[COHORT]["listing_exchange"] == "HNX_LISTED"  # evidence is never rewritten
+    assert _snapshot_rows("2026-12-28", None)[COHORT]["live_universe_reason"] == vt.PENDING_DESTINATION_CONFIRMATION
+
+
+def test_dashboard_plain_hose_once_destination_master_lists_the_security():
+    rows = _snapshot_rows("2026-12-28", frozenset({COHORT, UNAFFECTED_HOSE}))
+    assert rows[COHORT]["exchange"] == "HSX" and rows[COHORT]["live_universe_reason"] == ""
+
+
+@pytest.mark.parametrize("session", ["2026-12-23", "2026-12-24", "2026-12-28"])
+def test_dashboard_upcom_hose_and_pre_transfer_rows_are_unchanged(session):
+    rows = _snapshot_rows(session, None)
+    assert rows[UNAFFECTED_UPCOM]["exchange"] == "UPCOM" and rows[UNAFFECTED_UPCOM]["live_universe_reason"] == ""
+    assert rows[UNAFFECTED_HOSE]["exchange"] == "HSX" and rows[UNAFFECTED_HOSE]["live_universe_reason"] == ""
+    if session < "2026-12-28":
+        assert rows[COHORT]["exchange"] == "HNX" and rows[COHORT]["live_universe_reason"] == ""
+
+
+def _listing_source(base, name, known_at, rows, written=None):
+    path = base / runtime_release._LISTING_SOURCE_GLOB.replace("*.json", name + ".json")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({
+        "artifact_identity": runtime_release._LISTING_SOURCE_KIND + ":" + name,
+        "records": [{"knowledge_available_at": known_at,
+                     "current_universe_projection": {"ticker": t, "exchange_or_market": e}} for t, e in rows]}),
+        encoding="utf-8")
+    stamp = datetime.fromisoformat((written or known_at).replace("Z", "+00:00")).timestamp()
+    os.utime(path, (stamp, stamp))
+
+
+def test_destination_listing_reads_only_the_sessions_own_master(tmp_path, monkeypatch):
+    monkeypatch.delenv("STOCK_LOOKUP_OPERATION_OUTPUT_ROOT", raising=False)
+    monkeypatch.delenv("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", raising=False)
+    _listing_source(tmp_path, "a", "2026-12-28T08:42:00Z", [(COHORT, "HNX_LISTED"), (UNAFFECTED_HOSE, "HOSE")])
+    _listing_source(tmp_path, "b", "2026-12-29T08:42:00Z", [(COHORT, "HOSE")])  # a later session's master
+    assert runtime_release.scheduled_destination_listing(tmp_path, "2026-12-28") == frozenset({UNAFFECTED_HOSE})
+    assert runtime_release.scheduled_destination_listing(tmp_path, "2026-12-29") == frozenset({COHORT})
+    assert runtime_release.scheduled_destination_listing(tmp_path, "2026-12-30") is None
+    assert runtime_release.scheduled_destination_listing(tmp_path, "2026-12-23") is None  # never read before the move
+
+
+def test_destination_listing_skips_artifacts_written_before_the_session(tmp_path, monkeypatch):
+    monkeypatch.delenv("STOCK_LOOKUP_OPERATION_OUTPUT_ROOT", raising=False)
+    monkeypatch.delenv("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT", raising=False)
+    _listing_source(tmp_path, "old", "2026-12-28T08:42:00Z", [(COHORT, "HOSE")], written="2026-12-18T08:42:00Z")
+    assert runtime_release.scheduled_destination_listing(tmp_path, "2026-12-28") is None
 
 
 # --- PIT readiness: depth survives scheduled days, genuine gaps still break it -----------------

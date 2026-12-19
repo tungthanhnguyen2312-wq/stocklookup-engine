@@ -13,6 +13,7 @@ import json
 import re
 import shutil
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -75,6 +76,56 @@ def _load(path: Path) -> dict[str, Any]:
 
 
 _DISPLAY_EXCHANGE = {"HOSE": "HSX", "HNX": "HNX", "UPCOM": "UPCOM"}
+
+# Display-only: the session's own retained exchange master lists the transferred security on
+# its scheduled venue. Never routes a source, enters breadth or counts a security as confirmed.
+_LISTING_SOURCE_GLOB = "operations-review/prospective-universe-evidence-v1/listing-sources/*.json"
+_LISTING_SOURCE_KIND = "prospective_listing_source_observations"
+_VIETNAM = timezone(timedelta(hours=7))
+
+
+def scheduled_destination_listing(root: Path, session: str) -> frozenset[str] | None:
+    """Tickers the session's own retained destination-venue master lists, for display only.
+
+    Read only when a scheduled venue transfer is past its first destination session; ``None``
+    when no listing source observed on ``session`` is retained (nothing confirms the venue).
+    """
+    destinations = {t.to_exchange for t in venue_transfer.active_transfers()
+                    if t.state(session) == venue_transfer.POST_TRANSFER_EXPECTED}
+    if not destinations:
+        return None
+    best: tuple[datetime, str, Mapping[str, Any]] | None = None
+    for base in governed_evidence_roots(root):
+        for path in sorted(Path(base).glob(_LISTING_SOURCE_GLOB)):
+            try:
+                # An observation made on ``session`` cannot be written before it: bounded to
+                # the session's own artifacts, never a scan of retained history.
+                if datetime.fromtimestamp(path.stat().st_mtime, _VIETNAM).date().isoformat() < session:
+                    continue
+                artifact = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            identity = str(artifact.get("artifact_identity") or "") if isinstance(artifact, Mapping) else ""
+            if not identity.startswith(_LISTING_SOURCE_KIND + ":"):
+                continue
+            try:
+                times = [datetime.fromisoformat(str(r["knowledge_available_at"]).replace("Z", "+00:00"))
+                         for r in artifact.get("records") or []]
+            except (KeyError, TypeError, ValueError):
+                continue
+            if not times or any(t.tzinfo is None for t in times) or {
+                    t.astimezone(_VIETNAM).date().isoformat() for t in times} != {session}:
+                continue
+            if best is None or (max(times), identity) > (best[0], best[1]):
+                best = (max(times), identity, artifact)
+    if best is None:
+        return None
+    listed = set()
+    for record in best[2].get("records") or []:
+        projection = record.get("current_universe_projection") or {}
+        if venue_transfer.normalize_exchange(projection.get("exchange_or_market")) in destinations:
+            listed.add(str(projection.get("ticker") or "").strip().upper())
+    return frozenset(listed - {""})
 
 
 def _exchange(value: object, *, ticker: object = None, session: str | None = None) -> str:
@@ -519,12 +570,16 @@ def _stage_current_decision_cockpit(
 def exact_session_snapshot_rows(
     session: str, *, descriptive: Mapping[str, Any], tactical: Mapping[str, Any],
     official_universe: Mapping[str, Any], exact_snapshot: Mapping[str, Any],
+    destination_listing: frozenset[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """The session's ``screen_snapshot.csv`` rows (all, live) from retained canonical inputs only.
 
     Pure: no file, network or runtime read.  This is the single derivation of the runtime
     screen snapshot; Daily Producer reuses it (L9) so its sealed Screener prices the session
     being produced instead of the previous release's ``screen_snapshot.csv``.
+
+    ``destination_listing`` (``scheduled_destination_listing``) only labels a transferred
+    security whose scheduled venue the session's own exchange master does not yet list.
     """
     tactical_records = tactical.get("records") or {}
     official_records = official_universe.get("records") or {}
@@ -555,6 +610,9 @@ def exact_session_snapshot_rows(
             "canonical_field_availability": "DIRECT_CANONICAL_MAPPING" if observation else "UNAVAILABLE",
             "structure": tactical_record.get("ticker_structure_state") or "",
         })
+        venue = venue_transfer.venue_state(ticker, session, official.get("exchange_or_market"))
+        if venue["state"] == venue_transfer.POST_TRANSFER_EXPECTED and ticker not in (destination_listing or ()):
+            row["live_universe_reason"] = venue_transfer.PENDING_DESTINATION_CONFIRMATION
         if observation:
             row.update({
                 "date": session, "latest_price_date": session, "reference_market_date": session,
@@ -591,6 +649,7 @@ def _build_release(root: Path, session: str, staging: Path, *, producer_run_iden
     rows, live_rows = exact_session_snapshot_rows(
         session, descriptive=descriptive, tactical=sources["tactical"][1],
         official_universe=sources["official_universe"][1], exact_snapshot=snapshot,
+        destination_listing=scheduled_destination_listing(root, session),
     )
     if not live_rows:
         raise CanonicalRuntimeReleaseError("NO_EXACT_SESSION_RUNTIME_ROWS")

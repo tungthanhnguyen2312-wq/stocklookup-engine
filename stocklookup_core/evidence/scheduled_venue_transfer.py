@@ -27,6 +27,9 @@ from typing import Any, Mapping
 
 CONTRACT_VERSION = "scheduled_venue_transfer/v1"
 SCHEDULED_VENUE_TRANSFER_NO_TRADING = "SCHEDULED_VENUE_TRANSFER_NO_TRADING"
+# Display-only label code: on/after the first destination session the security is shown on its
+# scheduled venue, but the session's own destination master does not list it yet.
+PENDING_DESTINATION_CONFIRMATION = "SCHEDULED_VENUE_TRANSFER_PENDING_DESTINATION_CONFIRMATION"
 
 NOT_IN_SCOPE = "NOT_IN_SCOPE"
 PRE_TRANSFER = "PRE_TRANSFER"
