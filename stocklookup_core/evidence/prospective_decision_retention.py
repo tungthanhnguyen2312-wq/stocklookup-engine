@@ -804,6 +804,9 @@ def _maturity_diagnosis(horizon: Mapping[str, Any]) -> str:
     status = horizon.get("status")
     if status == "T0_SESSION_NOT_IN_GOVERNED_CHAIN":
         return "T0_SESSION_NOT_QUALIFIED"
+    if fitness == "SCHEDULED_VENUE_TRANSFER_NO_TRADING":
+        # An announced security-level no-trading day at T0 or the target: explained, not a gap.
+        return "SCHEDULED_VENUE_TRANSFER_NO_TRADING"
     if fitness in {"T0_CLOSE_NOT_RETAINED", "START_CLOSE_NOT_RETAINED"}:
         return "T0_CLOSE_NOT_RETAINED"
     if fitness == "T0_CLOSE_VALUE_INVALID":

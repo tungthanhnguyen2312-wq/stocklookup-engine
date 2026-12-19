@@ -24,6 +24,7 @@ MACRO_A_IMPORTS = {old[:-3]: new[:-3].replace("/", ".") for old, new in [
     *_LAYOUT["root_consolidation_macro_b2"]["retired_historical_interfaces"].items(),
     *MACRO_B.get("relocations", {}).items(), *MACRO_B.get("retired_historical_interfaces", {}).items()]}
 from tools.migrate_root_imports import migrate_source  # noqa: E402
+from tools.verify_retention_reader_transition import peel_standard_source  # noqa: E402
 
 
 def _prior(path):
@@ -106,4 +107,7 @@ def test_v7_implementation_parity():
                 expected += '\nSessionCompanionPlan.__module__ = "dashboard_session_companions"'
         # Later waves' import-only migrations (tools/migrate_root_imports.py) apply on top.
         expected = migrate_source(expected, MACRO_A_IMPORTS)
-        assert ast.dump(ast.parse(expected)) == ast.dump(ast.parse((ROOT / new).read_bytes())), old
+        # A later standard capacity successor that changed the file is peeled with its own
+        # digest-verified archive, so parity still binds V7 to the exact live bytes.
+        live = peel_standard_source(ROOT, new, (ROOT / new).read_bytes(), after="venue_transfer_corrective")
+        assert ast.dump(ast.parse(expected)) == ast.dump(ast.parse(live)), old

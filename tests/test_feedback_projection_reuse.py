@@ -7,25 +7,31 @@ import pytest
 
 from stocklookup_core.decision import prospective_feedback_streaming as streaming
 from stocklookup_core.evidence.feedback_publication import open_feedback
+from tools.verify_retention_reader_transition import peel_standard_source
 from test_prospective_feedback_streaming import _build, _corpus, _legacy_artifact, TICKERS
 
 
 def test_projection_pin_matches_only_the_qualified_sources():
     current = streaming._projection_code_digest()
-    assert streaming._compatible_projections(current) == (streaming._POST_MOVE, streaming._PRE_MOVE)
-    assert not streaming._compatible_projections("0" * 64)
     root = Path(__file__).resolve().parents[1]
     receipt = json.loads((root / "config/owner_daily_capacity_qualification.json").read_bytes())
-    successor = receipt["observer_bounds_corrective"]
-    before = hashlib.sha256()
-    for name in ("prospective_decision_outcome_feedback", "integrated_decision_prospective_feedback",
-                 "prospective_feedback_streaming"):
-        source = f"stocklookup_core/decision/{name}.py"
-        path = root / source
-        if source in successor["prior_source_sha256_lf"]:
-            path = root / successor["source_archive"] / (source.replace("/", "__") + ".txt")
-        before.update(hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).digest())
-    assert before.hexdigest() == streaming._POST_MOVE
+    observer, venue = receipt["observer_bounds_corrective"], receipt["venue_transfer_corrective"]
+    assert current == venue["evaluator_projection_sha256_lf"]
+    assert streaming._compatible_projections(current) == (
+        observer["evaluator_projection_sha256_lf"], streaming._POST_MOVE, streaming._PRE_MOVE)
+    assert streaming._compatible_projections(observer["evaluator_projection_sha256_lf"]) == (
+        streaming._POST_MOVE, streaming._PRE_MOVE)
+    assert not streaming._compatible_projections("0" * 64)
+    names = ("prospective_decision_outcome_feedback", "integrated_decision_prospective_feedback", "prospective_feedback_streaming")
+    for after, expected in (("observer_bounds_corrective", observer["evaluator_projection_sha256_lf"]),
+                            ("macro_b5_session_corrective", streaming._POST_MOVE)):
+        # Each pinned step's projection digest is reproduced from the exact archived bytes.
+        before = hashlib.sha256()
+        for name in names:
+            source = f"stocklookup_core/decision/{name}.py"
+            data = peel_standard_source(root, source, (root / source).read_bytes(), after=after)
+            before.update(hashlib.sha256(data.replace(b"\r\n", b"\n")).digest())
+        assert before.hexdigest() == expected
 
 
 @pytest.mark.parametrize("prior", [streaming._POST_MOVE, streaming._PRE_MOVE])
@@ -84,18 +90,23 @@ def test_origination_cache_requires_exact_positive_key_and_code(tmp_path, monkey
 def test_b5_proof_source_transition_preserves_the_entire_verifier():
     root = Path(__file__).resolve().parents[1]
     receipt = json.loads((root / "config/owner_daily_capacity_qualification.json").read_bytes())
-    step = receipt["observer_bounds_corrective"]
-    assert streaming.code_digest() == step["feedback_code_sha256_lf"]
-    before = hashlib.sha256()
-    for module in streaming.source_verifier.FEEDBACK_MODULES:
-        name = module.rsplit(".", 1)[-1]
-        source = module.replace(".", "/") + ".py"
-        data = (root / source).read_bytes()
-        if source in step["prior_source_sha256_lf"]:
-            assert name == "prospective_feedback_streaming"
-            data = (root / step["source_archive"] / (source.replace("/", "__") + ".txt")).read_bytes()
-        before.update(name.encode() + b"\0" + hashlib.sha256(data.replace(b"\r\n", b"\n")).digest())
-    assert before.hexdigest() == streaming._B5_FEEDBACK_CODE
+    step, venue = receipt["observer_bounds_corrective"], receipt["venue_transfer_corrective"]
+    assert streaming.code_digest() == venue["feedback_code_sha256_lf"]
+    assert streaming._compatible_proof_codes(venue["feedback_code_sha256_lf"]) == (
+        step["feedback_code_sha256_lf"], streaming._B5_FEEDBACK_CODE)
+    assert streaming._compatible_proof_codes(step["feedback_code_sha256_lf"]) == (streaming._B5_FEEDBACK_CODE,)
+    for after, expected in (("observer_bounds_corrective", step["feedback_code_sha256_lf"]),
+                            ("macro_b5_session_corrective", streaming._B5_FEEDBACK_CODE)):
+        before = hashlib.sha256()
+        for module in streaming.source_verifier.FEEDBACK_MODULES:
+            name = module.rsplit(".", 1)[-1]
+            source = module.replace(".", "/") + ".py"
+            data = peel_standard_source(root, source, (root / source).read_bytes(), after=after)
+            before.update(name.encode() + b"\0" + hashlib.sha256(data.replace(b"\r\n", b"\n")).digest())
+        assert before.hexdigest() == expected
+    # Observer changed only the streaming module among the feedback code units.
+    assert {m.replace(".", "/") + ".py" for m in streaming.source_verifier.FEEDBACK_MODULES} & set(step["prior_source_sha256_lf"]) == {
+        "stocklookup_core/decision/prospective_feedback_streaming.py"}
 
 
 def test_compatible_projection_cannot_repeat_a_ticker_even_with_matching_file_hash(tmp_path, monkeypatch):

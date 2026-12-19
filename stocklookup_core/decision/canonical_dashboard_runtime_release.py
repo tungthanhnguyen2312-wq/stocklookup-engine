@@ -13,6 +13,7 @@ import json
 import re
 import shutil
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -24,6 +25,7 @@ from stocklookup_core.decision import dashboard_home_summary
 from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
 import stocklookup_core.decision.investment_decision_workspace_projection as workspace_contract
 from stocklookup_core.decision import screener_master_projection as screener_contract
+from stocklookup_core.evidence import scheduled_venue_transfer as venue_transfer
 
 CONTRACT_VERSION = "canonical_dashboard_runtime_release/v1"
 REQUIRED_INPUTS = ("descriptive", "screening", "tactical", "triage", "official_universe")
@@ -73,9 +75,69 @@ def _load(path: Path) -> dict[str, Any]:
     return value
 
 
-def _exchange(value: object) -> str:
-    normalized = str(value or "").strip().upper()
-    return {"HOSE": "HSX", "HCM": "HSX", "HNX": "HNX", "UPCOM": "UPCOM", "UPX": "UPCOM"}.get(normalized, "DELISTED")
+_DISPLAY_EXCHANGE = {"HOSE": "HSX", "HNX": "HNX", "UPCOM": "UPCOM"}
+
+# Display-only: the session's own retained exchange master lists the transferred security on
+# its scheduled venue. Never routes a source, enters breadth or counts a security as confirmed.
+_LISTING_SOURCE_GLOB = "operations-review/prospective-universe-evidence-v1/listing-sources/*.json"
+_LISTING_SOURCE_KIND = "prospective_listing_source_observations"
+_VIETNAM = timezone(timedelta(hours=7))
+
+
+def scheduled_destination_listing(root: Path, session: str) -> frozenset[str] | None:
+    """Tickers the session's own retained destination-venue master lists, for display only.
+
+    Read only when a scheduled venue transfer is past its first destination session; ``None``
+    when no listing source observed on ``session`` is retained (nothing confirms the venue).
+    """
+    destinations = {t.to_exchange for t in venue_transfer.active_transfers()
+                    if t.state(session) == venue_transfer.POST_TRANSFER_EXPECTED}
+    if not destinations:
+        return None
+    best: tuple[datetime, str, Mapping[str, Any]] | None = None
+    for base in governed_evidence_roots(root):
+        for path in sorted(Path(base).glob(_LISTING_SOURCE_GLOB)):
+            try:
+                # An observation made on ``session`` cannot be written before it: bounded to
+                # the session's own artifacts, never a scan of retained history.
+                if datetime.fromtimestamp(path.stat().st_mtime, _VIETNAM).date().isoformat() < session:
+                    continue
+                artifact = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            identity = str(artifact.get("artifact_identity") or "") if isinstance(artifact, Mapping) else ""
+            if not identity.startswith(_LISTING_SOURCE_KIND + ":"):
+                continue
+            try:
+                times = [datetime.fromisoformat(str(r["knowledge_available_at"]).replace("Z", "+00:00"))
+                         for r in artifact.get("records") or []]
+            except (KeyError, TypeError, ValueError):
+                continue
+            if not times or any(t.tzinfo is None for t in times) or {
+                    t.astimezone(_VIETNAM).date().isoformat() for t in times} != {session}:
+                continue
+            if best is None or (max(times), identity) > (best[0], best[1]):
+                best = (max(times), identity, artifact)
+    if best is None:
+        return None
+    listed = set()
+    for record in best[2].get("records") or []:
+        projection = record.get("current_universe_projection") or {}
+        if venue_transfer.normalize_exchange(projection.get("exchange_or_market")) in destinations:
+            listed.add(str(projection.get("ticker") or "").strip().upper())
+    return frozenset(listed - {""})
+
+
+def _exchange(value: object, *, ticker: object = None, session: str | None = None) -> str:
+    """Display venue for one session. HNX_LISTED is the HNX listed board, never DELISTED.
+
+    With ``ticker``/``session`` the official venue-transfer schedule decides which venue the
+    session belongs to; ``listing_exchange`` keeps the evidence value unchanged.
+    """
+    normalized = venue_transfer.normalize_exchange(value)
+    if normalized and ticker is not None and session:
+        normalized = venue_transfer.effective_exchange(ticker, session, normalized)
+    return _DISPLAY_EXCHANGE.get(normalized or "", "DELISTED")
 
 
 def _source_paths(root: Path, session: str) -> tuple[dict[str, tuple[Path, dict[str, Any]]], dict[str, Any]]:
@@ -259,7 +321,7 @@ def _verify_retained_tier_lineage(root: Path, session: str, run_manifest: Mappin
         expected = (run_sources.get(name) or {}).get("artifact_identity")
         if not expected or observed != expected:
             raise CanonicalRuntimeReleaseError(f"TIER_HANDOFF_SOURCE_LINEAGE_MISMATCH:{name}")
-    return {"sha256": _sha256(path), "path": _root_relative_native(root, path),
+    return {"sha256": _sha256(path), **_public_lineage_path_fields(root, path),
             "retained_daily_producer_run_identity": (handoff.get("daily_producer") or {}).get("run_identity"),
             "runtime_daily_producer_run_identity": run_manifest.get("run_identity"),
             "source_lineage_status": "PASS",
@@ -323,7 +385,7 @@ def _stage_workspace(root: Path, session: str, staging: Path, run_manifest: Mapp
             or payload.get("artifact_sha256") != identity["artifact_sha256"]
             or declared.get("artifact_identity") != identity["artifact_identity"]):
         raise CanonicalRuntimeReleaseError("WORKSPACE_CONTENT_IDENTITY_MISMATCH")
-    return {"path": source.relative_to(root).as_posix() if source.is_relative_to(root) else str(source),
+    return {**_public_lineage_path_fields(root, source),
             "sha256": _sha256(target), **identity,
             "session": session, "operation_identity": operation_identity,
             "operation_manifest_sha256": _sha256(operation_manifest_path),
@@ -383,7 +445,7 @@ def _stage_screener_master_projection(
             or payload.get("artifact_sha256") != identity["artifact_sha256"]
             or declared.get("artifact_identity") != identity["artifact_identity"]):
         raise CanonicalRuntimeReleaseError("SCREENER_CONTENT_IDENTITY_MISMATCH")
-    return {"path": source.relative_to(root).as_posix() if source.is_relative_to(root) else str(source),
+    return {**_public_lineage_path_fields(root, source),
             "sha256": _sha256(target), **identity,
             "session": session, "operation_identity": operation_identity,
             "operation_manifest_sha256": _sha256(operation_manifest_path),
@@ -456,7 +518,7 @@ def _stage_dashboard_home_summary(
         .get("screener_master_projection", {}).get("artifact_identity")
     if payload.get("source_artifact_identity") != screener_lineage_identity:
         raise CanonicalRuntimeReleaseError("HOME_SUMMARY_SOURCE_SCREENER_IDENTITY_MISMATCH")
-    return {"path": source.relative_to(root).as_posix() if source.is_relative_to(root) else str(source),
+    return {**_public_lineage_path_fields(root, source),
             "sha256": _sha256(target), **identity,
             "session": session, "operation_identity": operation_identity,
             "operation_manifest_sha256": _sha256(operation_manifest_path),
@@ -500,7 +562,7 @@ def _stage_current_decision_cockpit(
         raise CanonicalRuntimeReleaseError("COCKPIT_PROJECTION_IDENTITY_MISMATCH")
     if (payload.get("authority_boundary") or {}).get("is_actionable") is not False:
         raise CanonicalRuntimeReleaseError("COCKPIT_AUTHORITY_BOUNDARY_INVALID")
-    return {"path": source.relative_to(root).as_posix() if source.is_relative_to(root) else str(source),
+    return {**_public_lineage_path_fields(root, source),
             "sha256": sha256, "projection_identity": projection_identity, "session": session,
             "operation_identity": operation_identity, "producer_run_identity": run_manifest.get("run_identity")}
 
@@ -508,12 +570,16 @@ def _stage_current_decision_cockpit(
 def exact_session_snapshot_rows(
     session: str, *, descriptive: Mapping[str, Any], tactical: Mapping[str, Any],
     official_universe: Mapping[str, Any], exact_snapshot: Mapping[str, Any],
+    destination_listing: frozenset[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """The session's ``screen_snapshot.csv`` rows (all, live) from retained canonical inputs only.
 
     Pure: no file, network or runtime read.  This is the single derivation of the runtime
     screen snapshot; Daily Producer reuses it (L9) so its sealed Screener prices the session
     being produced instead of the previous release's ``screen_snapshot.csv``.
+
+    ``destination_listing`` (``scheduled_destination_listing``) only labels a transferred
+    security whose scheduled venue the session's own exchange master does not yet list.
     """
     tactical_records = tactical.get("records") or {}
     official_records = official_universe.get("records") or {}
@@ -533,7 +599,7 @@ def exact_session_snapshot_rows(
         tactical_record = tactical_records.get(ticker) or {}
         row: dict[str, Any] = {field: "" for field in SNAPSHOT_FIELDS}
         row.update({
-            "ticker": ticker, "exchange": _exchange(official.get("exchange_or_market")),
+            "ticker": ticker, "exchange": _exchange(official.get("exchange_or_market"), ticker=ticker, session=session),
             "industry": (descriptive["records"][ticker].get("sector_classification") or {}).get("entity_class") or "",
             "listing_exchange": official.get("exchange_or_market") or "",
             "listing_source": official.get("official_source") or "",
@@ -544,6 +610,9 @@ def exact_session_snapshot_rows(
             "canonical_field_availability": "DIRECT_CANONICAL_MAPPING" if observation else "UNAVAILABLE",
             "structure": tactical_record.get("ticker_structure_state") or "",
         })
+        venue = venue_transfer.venue_state(ticker, session, official.get("exchange_or_market"))
+        if venue["state"] == venue_transfer.POST_TRANSFER_EXPECTED and ticker not in (destination_listing or ()):
+            row["live_universe_reason"] = venue_transfer.PENDING_DESTINATION_CONFIRMATION
         if observation:
             row.update({
                 "date": session, "latest_price_date": session, "reference_market_date": session,
@@ -580,6 +649,7 @@ def _build_release(root: Path, session: str, staging: Path, *, producer_run_iden
     rows, live_rows = exact_session_snapshot_rows(
         session, descriptive=descriptive, tactical=sources["tactical"][1],
         official_universe=sources["official_universe"][1], exact_snapshot=snapshot,
+        destination_listing=scheduled_destination_listing(root, session),
     )
     if not live_rows:
         raise CanonicalRuntimeReleaseError("NO_EXACT_SESSION_RUNTIME_ROWS")
@@ -596,12 +666,14 @@ def _build_release(root: Path, session: str, staging: Path, *, producer_run_iden
         "advance_ratio": breadth.get("advance_ratio", ""), "availability": "DIRECT_CANONICAL_MAPPING",
     }])
 
-    # Split roots: retained evidence is outside the checkout, recorded absolute (same contract as
-    # _root_relative and the session registry); single-root paths stay checkout-relative.
-    lineage = {name: {"artifact_identity": data.get("artifact_identity"), "sha256": _sha256(path), "path": _root_relative_native(root, path)}
+    # Split roots remain resolvable through a governed-root tag without publishing local absolutes.
+    lineage = {name: {"artifact_identity": data.get("artifact_identity"), "sha256": _sha256(path),
+                      **_public_lineage_path_fields(root, path)}
                for name, (path, data) in sources.items()}
-    lineage["daily_producer_run"] = {"run_identity": run_manifest.get("run_identity"), "sha256": _sha256(run_path), "path": _root_relative_native(root, run_path)}
-    lineage["daily_producer_bundle"] = {"sha256": _sha256(bundle_path), "path": _root_relative_native(root, bundle_path)}
+    lineage["daily_producer_run"] = {"run_identity": run_manifest.get("run_identity"), "sha256": _sha256(run_path),
+                                     **_public_lineage_path_fields(root, run_path)}
+    lineage["daily_producer_bundle"] = {"sha256": _sha256(bundle_path),
+                                        **_public_lineage_path_fields(root, bundle_path)}
     lineage["investment_decision_workspace"] = workspace_lineage
     lineage["screener_master_projection"] = screener_lineage
     if home_summary_lineage is not None:
@@ -688,9 +760,10 @@ def materialize_canonical_runtime_release(
 
 HOME_SUMMARY_RESTAGE_DERIVATION = "dashboard_home_summary.build_home_summary(restaged_presentation_screener)"
 PRESENTATION_RESTAGE_DERIVATION = "post_handoff_presentation_projection/v1"
-#: A lineage ``path`` resolves against the Producer root unless ``path_root`` says otherwise. The
-#: only runtime-rooted entry is a Home summary derived during restage with no retained twin.
+#: A lineage ``path`` resolves against the Producer root unless ``path_root`` identifies a
+#: governed evidence root or the runtime root.
 RUNTIME_PATH_ROOT = "RUNTIME_ROOT"
+GOVERNED_EVIDENCE_PATH_ROOT = "GOVERNED_EVIDENCE_ROOT"
 #: Fields that describe ONE physical artifact. After a presentation restage they name the served
 #: replacement; the sealed artifact's own values move, unmerged, to ``sealed_source``.
 _PHYSICAL_ARTIFACT_KEYS = ("path", "path_root", "sha256", "artifact_identity", "artifact_sha256",
@@ -701,20 +774,25 @@ class _RestageRefused(Exception):
     """Internal: a proposed presentation replacement failed validation -- restage is SKIPPED."""
 
 
-def _root_relative_native(root: Path, path: Path) -> str:
-    """``str(path.relative_to(root))`` (native separators, as before) inside ``root``; absolute outside."""
+def _public_lineage_path_fields(root: Path, path: Path) -> dict[str, str]:
+    """Emit a relative path and explicit governed root, never an absolute local path."""
     resolved, base = Path(path).resolve(), Path(root).resolve()
-    return str(resolved.relative_to(base)) if resolved.is_relative_to(base) else str(resolved)
-
-
-def _root_relative(root: Path, path: Path) -> str:
-    resolved, base = Path(path).resolve(), Path(root).resolve()
-    return resolved.relative_to(base).as_posix() if resolved.is_relative_to(base) else str(resolved)
+    if resolved.is_relative_to(base):
+        return {"path": resolved.relative_to(base).as_posix()}
+    for evidence_root in governed_evidence_roots(base):
+        evidence_root = Path(evidence_root).resolve()
+        if evidence_root != base and resolved.is_relative_to(evidence_root):
+            return {
+                "path": resolved.relative_to(evidence_root).as_posix(),
+                "path_root": GOVERNED_EVIDENCE_PATH_ROOT,
+            }
+    raise CanonicalRuntimeReleaseError("PUBLIC_LINEAGE_PATH_OUTSIDE_GOVERNED_ROOT")
 
 
 def _restaged_lineage_entry(
     entry: Mapping[str, Any], *, identity: Mapping[str, Any], sha256: str, path: str,
-    derivation: str, path_root: str | None = None, extra: Mapping[str, Any] | None = None,
+    root: Path, derivation: str, path_root: str | None = None,
+    extra: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """M1_LIVE_ACCEPTANCE_CORRECTIVE_V1: one manifest entry whose ``path``, ``sha256`` and
     ``artifact_identity`` all name the SAME served replacement artifact. The sealed artifact it
@@ -723,6 +801,9 @@ def _restaged_lineage_entry(
     prior = entry.get("sealed_source")
     sealed_source = dict(prior) if isinstance(prior, Mapping) else {
         key: entry[key] for key in _PHYSICAL_ARTIFACT_KEYS if key in entry}
+    sealed_path = sealed_source.get("path")
+    if isinstance(sealed_path, str) and Path(sealed_path).is_absolute():
+        sealed_source.update(_public_lineage_path_fields(root, Path(sealed_path)))
     restaged = {key: value for key, value in entry.items()
                 if key not in _PHYSICAL_ARTIFACT_KEYS and key != "sealed_source"}
     restaged.update({"path": path, "sha256": sha256, "artifact_identity": identity["artifact_identity"],
@@ -735,9 +816,11 @@ def _restaged_lineage_entry(
 
 
 def _patch_runtime_manifest_after_restage(
-    manifest_path: Path, *, session: str,
+    manifest_path: Path, *, root: Path, session: str,
     workspace_identity: Mapping[str, Any], workspace_sha256: str, workspace_path: str,
-    screener_identity: Mapping[str, Any] | None, screener_sha256: str | None, screener_path: str | None = None,
+    workspace_path_root: str | None,
+    screener_identity: Mapping[str, Any] | None, screener_sha256: str | None,
+    screener_path: str | None = None, screener_path_root: str | None = None,
     home_summary: Mapping[str, Any] | None = None, home_summary_sha256: str | None = None,
     home_summary_path: str | None = None, home_summary_path_root: str | None = None,
 ) -> str:
@@ -748,8 +831,8 @@ def _patch_runtime_manifest_after_restage(
     a new ``lineage.presentation_projection`` block rather than silently discarded (and are
     carried forward, never overwritten by restaged ones, when the same session is restaged
     again). Each restaged entry's ``path`` is the physical replacement artifact itself (see
-    ``_restaged_lineage_entry``). Never raises; an unreadable/missing manifest degrades to a
-    reported status.
+    ``_restaged_lineage_entry``). Manifest I/O failures return a reported status; an absolute
+    path outside a governed root fails closed before the PUBLIC manifest is written.
     """
     if not manifest_path.is_file():
         return "MANIFEST_MISSING"
@@ -784,20 +867,31 @@ def _patch_runtime_manifest_after_restage(
     }
     lineage["investment_decision_workspace"] = _restaged_lineage_entry(
         sealed_workspace, identity=workspace_identity, sha256=workspace_sha256, path=workspace_path,
-        derivation=PRESENTATION_RESTAGE_DERIVATION,
+        path_root=workspace_path_root, root=root, derivation=PRESENTATION_RESTAGE_DERIVATION,
     )
     if screener_identity is not None and screener_sha256 is not None and screener_path is not None:
         lineage["screener_master_projection"] = _restaged_lineage_entry(
             sealed_screener, identity=screener_identity, sha256=screener_sha256, path=screener_path,
-            derivation=PRESENTATION_RESTAGE_DERIVATION,
+            path_root=screener_path_root, root=root, derivation=PRESENTATION_RESTAGE_DERIVATION,
         )
     if home_summary is not None and home_summary_sha256 is not None and home_summary_path is not None:
         lineage["dashboard_home_summary"] = _restaged_lineage_entry(
             sealed_home_summary, identity=home_summary, sha256=home_summary_sha256, path=home_summary_path,
-            path_root=home_summary_path_root, derivation=HOME_SUMMARY_RESTAGE_DERIVATION,
+            path_root=home_summary_path_root, root=root, derivation=HOME_SUMMARY_RESTAGE_DERIVATION,
             extra={"session": session, "denominator": home_summary["denominator"],
                    "source_artifact_identity": home_summary["source_artifact_identity"]},
         )
+    for entry in lineage.values():
+        if not isinstance(entry, dict):
+            continue
+        physical_sources = [entry]
+        sealed = entry.get("sealed_source")
+        if isinstance(sealed, dict):
+            physical_sources.append(sealed)
+        for physical in physical_sources:
+            path = physical.get("path")
+            if isinstance(path, str) and Path(path).is_absolute():
+                physical.update(_public_lineage_path_fields(root, Path(path)))
     manifest["lineage"] = lineage
     try:
         tmp = manifest_path.with_name(manifest_path.name + ".tmp")
@@ -1069,15 +1163,23 @@ def restage_runtime_with_presentation_projection(
                 if home_summary_twin is not None and home_summary_sha256 != _sha256(home_summary_twin):
                     raise _RestageRefused("RESTAGED_HOME_SUMMARY_BYTES_DIVERGE_FROM_RETAINED_TWIN")
                 if home_summary_twin is not None:
-                    home_summary_path, home_summary_path_root = _root_relative(root, home_summary_twin), None
+                    summary_path_fields = _public_lineage_path_fields(root, home_summary_twin)
+                    home_summary_path = summary_path_fields["path"]
+                    home_summary_path_root = summary_path_fields.get("path_root")
                 else:
                     home_summary_path, home_summary_path_root = "data/dashboard_home_summary.json", RUNTIME_PATH_ROOT
+                workspace_path_fields = _public_lineage_path_fields(root, source_workspace)
+                screener_path_fields = (
+                    _public_lineage_path_fields(root, source_screener) if screener_sha256 is not None else {}
+                )
                 manifest_status = _patch_runtime_manifest_after_restage(
-                    manifest_path, session=session,
+                    manifest_path, root=root, session=session,
                     workspace_identity=identity, workspace_sha256=workspace_sha256,
-                    workspace_path=_root_relative(root, source_workspace),
+                    workspace_path=workspace_path_fields["path"],
+                    workspace_path_root=workspace_path_fields.get("path_root"),
                     screener_identity=screener_identity, screener_sha256=screener_sha256,
-                    screener_path=_root_relative(root, source_screener) if screener_sha256 is not None else None,
+                    screener_path=screener_path_fields.get("path"),
+                    screener_path_root=screener_path_fields.get("path_root"),
                     home_summary=home_summary, home_summary_sha256=home_summary_sha256,
                     home_summary_path=home_summary_path if home_summary is not None else None,
                     home_summary_path_root=home_summary_path_root,
@@ -1120,8 +1222,24 @@ def _verify_declared_physical_artifact(
     relative = declared.get("path")
     if not isinstance(relative, str) or not relative:
         raise CanonicalRuntimeReleaseError(f"RUNTIME_MANIFEST_{label}_PATH_MISSING")
-    base = Path(runtime_root) if declared.get("path_root") == RUNTIME_PATH_ROOT else Path(root)
-    physical = base / relative
+    path_root = declared.get("path_root")
+    if path_root == RUNTIME_PATH_ROOT:
+        physical = Path(runtime_root) / relative
+    elif path_root == GOVERNED_EVIDENCE_PATH_ROOT:
+        candidates = [Path(base) / relative for base in governed_evidence_roots(root)]
+        physical = next(
+            (candidate for candidate in candidates
+             if candidate.is_file() and _sha256(candidate) == declared.get("sha256")),
+            None,
+        )
+        if physical is None:
+            if any(candidate.is_file() for candidate in candidates):
+                raise CanonicalRuntimeReleaseError(
+                    f"RUNTIME_MANIFEST_{label}_PATH_SHA256_MISMATCH:{relative}"
+                )
+            raise CanonicalRuntimeReleaseError(f"RUNTIME_MANIFEST_{label}_PATH_NOT_FOUND:{relative}")
+    else:
+        physical = Path(root) / relative
     if not physical.is_file():
         raise CanonicalRuntimeReleaseError(f"RUNTIME_MANIFEST_{label}_PATH_NOT_FOUND:{relative}")
     if _sha256(physical) != declared.get("sha256"):
