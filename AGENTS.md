@@ -144,6 +144,19 @@ continue independent work; report the exact blocker. No fabricated rights or evi
 - **No blanket scans:** use [`docs/SYSTEM_MAP.md`](docs/SYSTEM_MAP.md) rather than scanning all handoffs/decisions/tests.
 - **Edit over proliferate:** edit an existing capability module unless a distinct contract boundary exists.
 
+## AI commit attribution
+
+Add a `Co-authored-by:` trailer only to commits whose content an AI actually helped write. Never add one for review-only, research-only or relayed work. Never create empty or cosmetic commits for attribution, and never rewrite history or force-push to add or remove trailers.
+
+| AI | Trailer (exact form, one per line in the final trailer block) |
+| --- | --- |
+| Claude (Anthropic) | `Co-authored-by: Claude <noreply@anthropic.com>` → GitHub `claude`; a model name is fine, e.g. `Claude Opus 5.5` |
+| Codex (OpenAI) | `Co-authored-by: Codex <noreply@openai.com>` → GitHub `codex` |
+| GitHub Copilot | `Co-authored-by: Copilot <198982749+Copilot@users.noreply.github.com>` → GitHub `Copilot` (bot); omit it when Copilot itself is the commit author |
+| Google Antigravity / Gemini, Grok (xAI) | No trailer: no official GitHub identity. Record real contributions in the README section "Đóng góp của AI". |
+
+Never invent addresses (for example `grok@x.ai`, a Google address, or a name without an email): GitHub can attach an unrelated person's account to the commit.
+
 ## Repository boundaries
 
 ### First-party source-route qualification
