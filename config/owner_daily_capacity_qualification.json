@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "70cf55b05b7a1df1bae818aa7f99588bc643826489a267cb4595dfed89e7e271",
+    "tools/verify_retention_reader_transition.py": "2da77f56f89355a34050eda48af458f510e8155fa21dc2c194e4a505e6e0a31a",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1177,7 +1177,7 @@
     "stocklookup_core/tactical/structure_base_setup_watch.py": "10ab2c85f6bf97667bef8bda325c0d4f43d26a5b4abb9019347a709aef5addb5",
     "stocklookup_core/acquisition/feedback_publication_lock.py": "6d07c708eb95f6f87555cb14ee1dac33f6b787f407a2d7be88b5d1edb50ce427",
     "stocklookup_core/acquisition/owner_daily_progress.py": "b6e0572a74cd565f513c7a6c22ccdaa3b319f88c32db04e1aa4150204038cf8e",
-    "stocklookup_core/decision/canonical_dashboard_runtime_release.py": "c82c26d5e26fa655b120702e1683736dedce4628a69c865b60c9467fe8be3549",
+    "stocklookup_core/decision/canonical_dashboard_runtime_release.py": "70deca42d7f0c3529c1562c2499bade13bb50c81ca559c7b91d753c129846fd4",
     "stocklookup_core/decision/dashboard_release_publisher.py": "4a39c2a76abfc5dfee08e1ab2f95c7e6912c291d23cb27dcc852899b8ec99c06",
     "stocklookup_core/decision/dashboard_session_companions.py": "ffeca239ba1420e82a098beb789daeb4d459bd9b389b86524329d8ea29a48236",
     "stocklookup_core/decision/fy_opportunity_discovery.py": "0b43b7a5ee2f5bcc551601951beeede6781298c118397ffcaed9b7690a569917",
@@ -1321,20 +1321,20 @@
     "stocklookup_core/evidence/retained_evidence_catalog.py": "76a323fe1a14f60f5235be256fce889891deac3e6c9ae59c3e28b4942d5904c8",
     "stocklookup_core/evidence/runtime_paths.py": "ebf72be21deb7e8ec0ef0e9de8cf16c6030514deaace38fdefb6b87b6b906581",
     "stocklookup_core/decision/daily_session_level2_package.py": "7502a736fea2d212e44517977c620f87de745a46de3ae45578d2cbde8df275f4",
-    "stocklookup_core/decision/integrated_decision_prospective_feedback.py": "a37574b6a52cdde12b0cdbe0bc7d6847f837783e7012b4eae2ef2dd59c66e24b",
+    "stocklookup_core/decision/integrated_decision_prospective_feedback.py": "5150cbb0cde1ce2a4a971c6e902485c5d67ad22472bafc00c7273b0758203ba3",
     "stocklookup_core/decision/prospective_daily_rollforward.py": "898f9c50a7ef7248c2cab39c65b238fa6531f74112e2da694549d7614f693d2e",
     "stocklookup_core/decision/prospective_decision_outcome_feedback.py": "62bcad54621959142111a92cdb07ff139d5b4bdfe4a7f39c57ad4adf8a459f9f",
     "stocklookup_core/decision/prospective_decision_outcome_measurement.py": "2b9b4cbe585ceb3bb1e944fc772d4826316757fb30ded5ecf7a08b7dcf121582",
-    "stocklookup_core/decision/prospective_feedback_streaming.py": "bf2f70a7674f532cc4dcd4fb3da879020383e86e8c4010dddb10bdc0a171d49d",
+    "stocklookup_core/decision/prospective_feedback_streaming.py": "2729eaf29be9f1ecc33c5368449d4c340844ce634551825c326b050084683dc4",
     "stocklookup_core/decision/prospective_t0_seal_index.py": "7fb5b2762b1e112aa2d0d8c9f14d0156fdcd23a1124fdcb65f91f559e66d1fb1",
     "stocklookup_core/evidence/bounded_artifact_stream.py": "d0b05d8c2c9fec1222b8e99f3853ab0c0e407e0363573683280da4cdebdc59ea",
     "stocklookup_core/evidence/canonical_market_bars.py": "2aacdd54877c43051b2a9cfa6bd23237c81c19ded96a561a0d375dd9915fd403",
     "stocklookup_core/evidence/completed_market_session_gate.py": "13b4cf809371f7e2a10841ae66eb416bb28296ef4141e6ce91b0f1f30a009c47",
     "stocklookup_core/evidence/governed_session_chain.py": "2ef2762fd8e821066b53ad9f78c3408ab1894fdde9a056c605e7716459ab77a0",
     "stocklookup_core/evidence/multi_source_exact_session_resolver.py": "06419f5a9a40356e70b1abac5b6499539a76a1e2dbd8fdfbd447a77809466c93",
-    "stocklookup_core/evidence/prospective_decision_retention.py": "1a2160083a824d96ba0a5d235101dced2d22541c6b75704d36e2121f03c3363c",
+    "stocklookup_core/evidence/prospective_decision_retention.py": "653835bd09c8a66cc65f7d31fe6bc68eaf6f0acdaa21a9998a2a838e80c72a2d",
     "stocklookup_core/evidence/prospective_market_evidence_retention.py": "355068ff41c90757007381052182002b38c03261e4c7c56f76d73fc1c7ef3e82",
-    "stocklookup_core/evidence/prospective_pit_capture_retention.py": "6d5e71b0b5f84c7c2410c725e294af65a6ccb002b0434e7821eb591697580248",
+    "stocklookup_core/evidence/prospective_pit_capture_retention.py": "1b4f38d9f4e5c8374f294feb1364ad13de839d5754a9b43da8f732995decb83a",
     "stocklookup_core/evidence/session_bar_integrity.py": "a8e9218322209a23668588a8597c7db2b8e652c53f5f373f785eef96389ad4c6",
     "stocklookup_core/financial/semantic_evidence_bridge.py": "1dbc561c7ff22d68f86d136ef35b8c9f6081409fb2d45716e11edbb55bc62af1",
     "stocklookup_core/decision/corporate_currency_rollforward.py": "9ea7ba3adb50ca70845a46d3b5cead62b9f911093390785c95b2e867c5a6f0ce",
@@ -1360,7 +1360,7 @@
     "stocklookup_core/tactical/market_wide_current_technical_coverage_scaleout.py": "dd33d7bf9d0c5b4f9980a0a826d8a0ddd71ee63741ff8c8fc706208d5e7dbc64",
     "stocklookup_core/tactical/technical_structure_context.py": "f10981be8fb9c3c7fecb7eff4b565b43e00f3fa851788c86a05c61065907db5f",
     "stocklookup_core/decision/ai_research_session_delivery.py": "43e3e8d956fdcdf347c294a36bb4db03865096bc41bd127adba16beb1560e343",
-    "stocklookup_core/decision/canonical_current_product_projections.py": "07daa8be518064552516540075df19a87753fd05da607aac4179d846e3313c05",
+    "stocklookup_core/decision/canonical_current_product_projections.py": "a3b214aef2edc34ff60a60f7b55dc157d76b9361ce822b501a6c922b386eacb7",
     "stocklookup_core/decision/daily_research_session_operations.py": "8bb449aad5a9373d7d4ca72bd2bbd2a701a65551c8ec21f2f41f92f459de1e6b",
     "stocklookup_core/decision/next_session_decision_brief.py": "3a5851c3bb34bcf1dd04f85a361f9e7cf6fb589092f5ec222d0ea3a4f2e4674a",
     "stocklookup_core/decision/personal_investment_decision_action_center.py": "843c0fc1531f61bc27c0c5d806925890e1aaf7ae9da37227dc2647609397270d",
@@ -1368,7 +1368,9 @@
     "stocklookup_core/decision/volume_and_flow_retained_v2.py": "6c863ee4d8d44af12e1f8ba5138174b6aed54fdd3dd83b54b0935a8ed8cd1387",
     "stocklookup_core/financial/provider_financial_semantic_basis.py": "419d68c62fa0807ae07d915e59a001cdefa70178b3e980edcb97c774eb08761f",
     "stocklookup_core/tactical/daily_recovery_eligibility_projection.py": "c344e2b2a8188c3fc2af32928941500ba32c695790b51b84aca3304a344cca87",
-    "stocklookup_core/research/observer_stream.py": "0c233337446b23b1e9e8ea5c83c82e7d5866b4448bb11737b145bf9777a3eb70"
+    "stocklookup_core/research/observer_stream.py": "0c233337446b23b1e9e8ea5c83c82e7d5866b4448bb11737b145bf9777a3eb70",
+    "stocklookup_core/evidence/scheduled_venue_transfer.py": "ec9d153239551ee8ff03bc86b1ef3b201bf01b7b4b00214545bbf92becc520f3",
+    "config/scheduled_venue_transfers/hnx_listed_shares_to_hose_20261228.json": "dfb239d567ff1d8a8eb9b786326e906a4f840f81d4f00670b2c578c68ae1f792"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -7505,5 +7507,44 @@
     "release_authority": "NOT_GRANTED",
     "evaluator_projection_sha256_lf": "9ec73783525cdf4fa4ffd0be97bf2361f45c4ae8534faaefcb0315cb0030f45b",
     "feedback_code_sha256_lf": "f4bafda8c574e9fa61b7744f609c5f879085a47c46a0cac842b636689dafc515"
+  },
+  "venue_transfer_corrective": {
+    "predecessor_corrective": "observer_bounds_corrective",
+    "predecessor_receipt_sha256_lf": "973416d8aef44328b42e9e938b417ae3641bc64ab564aadb5d0a9fe8cc10ca53",
+    "scope": "HNX_LISTED_TO_HOSE_20261228_EFFECTIVE_DATED_VENUE_AND_SCHEDULED_NO_TRADING_ONLY",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/evidence/prospective_pit_capture_retention.py": "6d5e71b0b5f84c7c2410c725e294af65a6ccb002b0434e7821eb591697580248",
+      "stocklookup_core/decision/integrated_decision_prospective_feedback.py": "a37574b6a52cdde12b0cdbe0bc7d6847f837783e7012b4eae2ef2dd59c66e24b",
+      "stocklookup_core/evidence/prospective_decision_retention.py": "1a2160083a824d96ba0a5d235101dced2d22541c6b75704d36e2121f03c3363c",
+      "stocklookup_core/decision/canonical_dashboard_runtime_release.py": "c82c26d5e26fa655b120702e1683736dedce4628a69c865b60c9467fe8be3549",
+      "tools/verify_retention_reader_transition.py": "70cf55b05b7a1df1bae818aa7f99588bc643826489a267cb4595dfed89e7e271",
+      "stocklookup_core/decision/prospective_feedback_streaming.py": "bf2f70a7674f532cc4dcd4fb3da879020383e86e8c4010dddb10bdc0a171d49d",
+      "stocklookup_core/decision/canonical_current_product_projections.py": "07daa8be518064552516540075df19a87753fd05da607aac4179d846e3313c05"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/evidence/prospective_pit_capture_retention.py": "1b4f38d9f4e5c8374f294feb1364ad13de839d5754a9b43da8f732995decb83a",
+      "stocklookup_core/decision/integrated_decision_prospective_feedback.py": "5150cbb0cde1ce2a4a971c6e902485c5d67ad22472bafc00c7273b0758203ba3",
+      "stocklookup_core/evidence/prospective_decision_retention.py": "653835bd09c8a66cc65f7d31fe6bc68eaf6f0acdaa21a9998a2a838e80c72a2d",
+      "stocklookup_core/decision/canonical_dashboard_runtime_release.py": "70deca42d7f0c3529c1562c2499bade13bb50c81ca559c7b91d753c129846fd4",
+      "tools/verify_retention_reader_transition.py": "2da77f56f89355a34050eda48af458f510e8155fa21dc2c194e4a505e6e0a31a",
+      "stocklookup_core/decision/prospective_feedback_streaming.py": "2729eaf29be9f1ecc33c5368449d4c340844ce634551825c326b050084683dc4",
+      "stocklookup_core/decision/canonical_current_product_projections.py": "a3b214aef2edc34ff60a60f7b55dc157d76b9361ce822b501a6c922b386eacb7"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/evidence/scheduled_venue_transfer.py": "ec9d153239551ee8ff03bc86b1ef3b201bf01b7b4b00214545bbf92becc520f3",
+      "config/scheduled_venue_transfers/hnx_listed_shares_to_hose_20261228.json": "dfb239d567ff1d8a8eb9b786326e906a4f840f81d4f00670b2c578c68ae1f792"
+    },
+    "added_source_paths": [
+      "stocklookup_core/evidence/scheduled_venue_transfer.py",
+      "config/scheduled_venue_transfers/hnx_listed_shares_to_hose_20261228.json"
+    ],
+    "source_archive": "tests/fixtures/venue_transfer_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Per-ticker/session constant-time lookups against one cached 299-ticker frozenset loaded once per process. The display-only destination-venue label reads, only on sessions on or after a scheduled first destination session, the retained listing-source artifacts written on or after that session (mtime-bounded: one artifact per Daily, about 4 MiB, parsed one at a time); no new acquisition and no resident structure proportional to history. Output shape is unchanged on every session without a scheduled venue-transfer day.",
+    "release_authority": "NOT_GRANTED",
+    "evaluator_projection_sha256_lf": "23bbc871489877f0166da270f82ea55bbaa5346518baa350978bcecb9661225f",
+    "feedback_code_sha256_lf": "c5c16b6a025cee7ada3af44b7d05a52fe24c2661a7bbbbedf7b8e5b07ac6cfd9",
+    "feedback_reuse_rationale": "Evaluator-input sidecars and origination proofs bind input bytes and decision counts only; this change alters forward-outcome labelling, never the projected inputs or the verifier, so the observer step's sidecars and proofs stay exactly reusable."
   }
 }

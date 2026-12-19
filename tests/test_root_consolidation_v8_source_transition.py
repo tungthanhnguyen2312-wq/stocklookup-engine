@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from tools.verify_retention_reader_transition import peel_standard_source
+
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "tests/fixtures/root_consolidation_v7"
@@ -54,4 +56,7 @@ def _expected(old):
 def test_v8_exact_implementation_parity():
     assert set(OWNERS) == set(WAVE["source_sha256_lf"])
     for old, new in OWNERS.items():
-        assert ast.dump(_expected(old)) == ast.dump(ast.parse((ROOT / new).read_bytes())), old
+        # A later standard capacity successor that changed the file is peeled with its own
+        # digest-verified archive, so parity still binds V8 to the exact live bytes.
+        live = peel_standard_source(ROOT, new, (ROOT / new).read_bytes(), after="observer_bounds_corrective")
+        assert ast.dump(_expected(old)) == ast.dump(ast.parse(live)), old
