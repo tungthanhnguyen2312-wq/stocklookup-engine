@@ -175,12 +175,45 @@ def test_public_manifest_scrubs_private_paths_and_tracebacks_only():
     assert manifest["source_artifacts"]["daily_producer_run_manifest"]["path"] == (
         "stock-core-private/operations-review/run_manifest.json"
     )
-    assert manifest["warnings"] == ["OPTIONAL_AXIS_FAILED:"]
+    assert manifest["thesis_evidence"]["traceback"] == "PRIVATE_TRACEBACK_OMITTED"
+    assert manifest["warnings"] == ["PRIVATE_TRACEBACK_OMITTED"]
     assert json.dumps(handoff, sort_keys=True) == original_handoff
     assert json.dumps(run_manifest, sort_keys=True) == original_run_manifest
     report = companions._build_report_html(manifest, build_id="build")
     assert "Traceback (" not in report
     assert "T:\\StockLookup\\private" not in report
+
+
+def test_public_path_projection_is_field_aware_and_preserves_shape():
+    windows = r"T:\Users\private person\unindexed\source file.json"
+    posix = "/home/private person/unindexed/source file.json"
+    url = "https://data.example.test/file.json?source=C%3A%5CUsers%5Cprivate%20person"
+    payload = {
+        "first": {"artifact_path": windows, "relative_path": "retained-evidence/source file.json"},
+        "second": {"artifact_path": posix, "url": url},
+        "search_paths": [{"source_path": windows}, {"source_path": "retained-evidence/other file.json"}],
+        "empty_path": "",
+        "free_text": "A note with ordinary prose.",
+        "traceback": "File \"/home/private person/private.py\", line 8, in run",
+        "values": ["ordinary", "", 7],
+    }
+
+    projected = companions._public_value(payload)
+    assert list(projected) == list(payload)
+    assert list(projected["first"]) == list(payload["first"])
+    assert list(projected["second"]) == list(payload["second"])
+    assert projected["search_paths"] == [
+        {"source_path": "private-path/source file.json"},
+        {"source_path": "retained-evidence/other file.json"},
+    ]
+    assert projected["first"]["artifact_path"] == "private-path/source file.json"
+    assert projected["second"]["artifact_path"] == "private-path/source file.json"
+    assert projected["first"]["relative_path"] == "retained-evidence/source file.json"
+    assert projected["second"]["url"] == url
+    assert projected["empty_path"] == ""
+    assert projected["free_text"] == "A note with ordinary prose."
+    assert projected["traceback"] == "PRIVATE_TRACEBACK_OMITTED"
+    assert projected["values"] == payload["values"]
 
 
 def test_report_contains_2026_08_26_facts_not_prior_session():

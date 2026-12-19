@@ -22,28 +22,20 @@ from typing import Any, Mapping
 
 from stocklookup_core.acquisition.artifact_io import atomic_write_file, validate_json_file
 from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
+from stocklookup_core.evidence.public_path_projection import is_traceback_text, public_path_reference
 from stocklookup_core.evidence.session_registry import load_registry
 
 CONTRACT_VERSION = "dashboard_session_companions/v1"
 SCHEMA_VERSION = "1.0.0"
 SESSION_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-_ABSOLUTE_LOCAL_PATH_RE = re.compile(
-    r"(?<![A-Za-z0-9_./-])(?:"
-    r"[A-Za-z]:[\\/](?:[^\\/\s\"'<>|?*]+[\\/])*[^\\/\s\"'<>|?*]*"
-    r"|\\\\[^\\/\s\"'<>|?*]+\\[^\\/\s\"'<>|?*]+(?:\\[^\\/\s\"'<>|?*]+)*"
-    r"|/(?!/)[^/\s\"'<>|?*]+(?:/[^/\s\"'<>|?*]+)*"
-    r")"
-)
-_TRACEBACK_FRAME_RE = re.compile(
-    r"(?m)(?:^\s*File [\"'].*?[\"'], line \d+|Traceback \(|"
-    r"^\s*During handling of the above exception|"
-    r"^\s*The above exception was the direct cause)"
-)
 _PRIVATE_TRACEBACK_KEYS = frozenset({
     "exception_traceback", "stack_trace", "stacktrace", "traceback", "traceback_details",
 })
-_PUBLIC_VALUE_OMITTED = object()
-_PUBLIC_PATH_ROOTS = ("retained-evidence", "stock-core-private", "market-dashboard", "private-dashboard")
+_PUBLIC_PATH_KEYS = frozenset({
+    "path", "paths", "file", "files", "artifact_path", "source_path", "source_file",
+    "manifest_path", "evidence_path", "json_path", "js_path", "csv_path",
+})
+_TRACEBACK_OMITTED = "PRIVATE_TRACEBACK_OMITTED"
 PROHIBITED_CLAIMS = (
     "No price targets or expected returns.",
     "No buy/sell/hold recommendations.",
@@ -346,49 +338,36 @@ def _rel(root: Path, path: Path) -> str:
     resolved, base = path.resolve(), root.resolve()
     if resolved.is_relative_to(base):
         return resolved.relative_to(base).as_posix()
-    return _public_path_locator(str(resolved))
+    return public_path_reference(str(resolved))
 
 
-def _public_path_locator(value: str) -> str:
-    parts = [part for part in re.split(r"[\\/]+", value) if part]
-    if parts and re.fullmatch(r"[A-Za-z]:", parts[0]):
-        parts = parts[1:]
-    lowered = [part.lower() for part in parts]
-    for root in _PUBLIC_PATH_ROOTS:
-        if root in lowered:
-            return "/".join(parts[lowered.index(root):])
-    return parts[-1] if parts else "private-path"
-
-
-def _public_text(value: str) -> Any:
-    frame = _TRACEBACK_FRAME_RE.search(value)
-    if frame:
-        value = value[:frame.start()].rstrip()
-    if not value:
-        return _PUBLIC_VALUE_OMITTED
-    return _ABSOLUTE_LOCAL_PATH_RE.sub(
-        lambda match: _public_path_locator(match.group(0)), value,
+def _public_value(value: Any, *, field: str | None = None) -> Any:
+    """Project only schema-identified paths and traceback fields; leave other text untouched."""
+    normalized = field.lower().replace("-", "_") if isinstance(field, str) else ""
+    is_path_field = (
+        normalized in _PUBLIC_PATH_KEYS
+        or normalized.endswith("_path")
+        or normalized.endswith("_paths")
+        or normalized.endswith("_file")
+        or normalized.endswith("_files")
     )
-
-
-def _public_value(value: Any) -> Any:
-    """Keep PUBLIC companion values while dropping machine-local paths and tracebacks."""
+    if normalized in _PRIVATE_TRACEBACK_KEYS:
+        return _TRACEBACK_OMITTED
+    if isinstance(value, str):
+        if is_traceback_text(value):
+            return _TRACEBACK_OMITTED
+        return public_path_reference(value) if is_path_field else value
     if isinstance(value, Mapping):
         result: dict[str, Any] = {}
         for key, item in value.items():
-            if isinstance(key, str) and key.lower().replace("-", "_") in _PRIVATE_TRACEBACK_KEYS:
-                continue
-            public_key = _public_text(key) if isinstance(key, str) else key
-            public_item = _public_value(item)
-            if public_key is _PUBLIC_VALUE_OMITTED or public_item is _PUBLIC_VALUE_OMITTED:
-                continue
-            result[public_key] = public_item
+            result[key] = _public_value(item, field=key if isinstance(key, str) else None)
         return result
     if isinstance(value, list):
-        return [item for item in (_public_value(item) for item in value)
-                if item is not _PUBLIC_VALUE_OMITTED]
-    if isinstance(value, str):
-        return _public_text(value)
+        if is_path_field:
+            return [public_path_reference(item) if isinstance(item, str) else _public_value(item) for item in value]
+        if normalized == "warnings":
+            return [_public_value(item) for item in value]
+        return [_public_value(item) for item in value]
     return value
 
 

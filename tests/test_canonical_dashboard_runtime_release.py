@@ -1211,6 +1211,44 @@ def test_restaged_manifest_paths_hashes_and_identities_name_the_same_served_arti
     runtime_release._verify_runtime_manifest_coherence(runtime, root=root)
 
 
+def test_restage_manifest_projects_legacy_absolute_lineage_paths_without_losing_seals(tmp_path):
+    root = tmp_path / "producer"
+    root.mkdir()
+    manifest_path = tmp_path / "bundle_manifest.json"
+    legacy_workspace_path = root / "operation" / "workspace.json"
+    legacy_source_path = root / "retained-evidence" / "source.json"
+    workspace_identity = {"artifact_identity": "workspace:served", "artifact_sha256": "b" * 64}
+    sealed_workspace_identity = "workspace:sealed"
+    manifest_path.write_text(json.dumps({
+        "lineage": {
+            "investment_decision_workspace": {
+                "path": str(legacy_workspace_path), "sha256": "a" * 64,
+                "artifact_identity": sealed_workspace_identity, "artifact_sha256": "c" * 64,
+            },
+            "other_governed_source": {"path": str(legacy_source_path), "sha256": "d" * 64},
+        },
+    }), encoding="utf-8")
+
+    status = runtime_release._patch_runtime_manifest_after_restage(
+        manifest_path, root=root, session=RESTAGE_SESSION,
+        workspace_identity=workspace_identity, workspace_sha256="e" * 64,
+        workspace_path="presentation/workspace.json", workspace_path_root=None,
+        screener_identity=None, screener_sha256=None,
+    )
+
+    assert status == "PATCHED"
+    serialized = manifest_path.read_text(encoding="utf-8")
+    assert str(tmp_path) not in serialized
+    lineage = json.loads(serialized)["lineage"]
+    workspace_entry = lineage["investment_decision_workspace"]
+    assert workspace_entry["path"] == "presentation/workspace.json"
+    assert workspace_entry["artifact_identity"] == workspace_identity["artifact_identity"]
+    assert workspace_entry["sealed_source"]["path"] == "operation/workspace.json"
+    assert workspace_entry["sealed_source"]["sha256"] == "a" * 64
+    assert workspace_entry["sealed_source"]["artifact_identity"] == sealed_workspace_identity
+    assert lineage["other_governed_source"]["path"] == "retained-evidence/source.json"
+
+
 def test_home_summary_derived_without_a_retained_twin_is_declared_by_its_runtime_path(tmp_path, monkeypatch):
     root, source, workspace, _ = _workspace_release_fixture(tmp_path, monkeypatch)
     runtime = tmp_path / "runtime"
