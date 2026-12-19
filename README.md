@@ -69,6 +69,14 @@ Trong ví dụ, lợi nhuận tăng từ 80 lên 100 nhưng dòng tiền kinh do
 
 [Bản đồ tài liệu](docs/README.md) · [Quy trình Daily](docs/DAILY_PIPELINE.md) · [Mục tiêu dự án](docs/PRODUCT_NORTH_STAR.md) · [Đóng góp](CONTRIBUTING.md)
 
+## Đóng góp của AI
+
+Owner điều phối dự án với sự hỗ trợ của nhiều trợ lý AI. Commit nào có AI thực sự tham gia viết nội dung thì ghi `Co-authored-by` theo [quy tắc trong AGENTS.md](AGENTS.md#ai-commit-attribution).
+
+- **Claude (Anthropic), Codex (OpenAI), GitHub Copilot:** có định danh GitHub chính thức, được ghi nhận qua co-author trên commit.
+- **Google Antigravity / Gemini:** thực thi các lane được giao (ví dụ chuỗi capacity correctives và VSDC tháng 11/2026), nghiên cứu và đối chiếu nguồn công khai. Không có định danh GitHub chính thức để ghi co-author.
+- **Grok (xAI):** tham gia hai thay đổi về T+ evaluator-input cache và source receipt (11/2026). Không có định danh GitHub chính thức để ghi co-author.
+
 ## Phạm vi và dữ liệu
 
 Stock Lookup là dự án nghiên cứu cá nhân, tập trung vào thị trường HOSE, HNX và UPCoM. Độ phủ, độ mới và chất lượng dữ liệu khác nhau theo nguồn, mã, kỳ và chỉ tiêu. Nghiên cứu hiện tại, số liệu proxy và kiểm định lịch sử PIT là các phạm vi riêng biệt; không dùng giá trị thiếu thay bằng 0. Những giới hạn của từng phương pháp được ghi trong [tài liệu năng lực](docs/CAPABILITIES.md) và [quy tắc bằng chứng](docs/AUTHORITY.md).
