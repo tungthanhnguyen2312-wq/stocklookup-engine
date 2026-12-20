@@ -3,9 +3,9 @@
 Head Leader and Integration Owner are transferable Owner-appointed roles. Exactly one
 Integration Owner is bound by native state at a time; succession uses the existing
 `--transfer-integration-owner` mechanism, preserves prior lanes/checkpoints/leases/history,
-and binds the successor to the same authority and safety contracts. The Owner appointed
-Codex to succeed native predecessor Claude on 2026-12-04; this grants no release or Daily
-launch authority beyond the current bounded task.
+and binds the successor to the same authority and safety contracts. The current binding is
+read from the live coordinator, never from a dated note; past appointments (for example Codex on
+2026-12-04) are history. Role model: [ACTIVE_STATE](ACTIVE_STATE.md) section 1, "Role binding".
 
 ## Bootstrap and authority
 
