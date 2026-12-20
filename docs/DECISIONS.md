@@ -8791,6 +8791,11 @@ agent requires no governance redesign or mass document edits.
 Reconciliation recorded on 2026-12-20: the workstation checkpoint of 2026-12-14 ("Claude releases Head
 Leader role; Owner + ChatGPT coordinate") was superseded by native successions 599, 610, 643 and 659
 (2026-12-15/16). At coordinator revision 694 the bound Integration Owner is Codex (rev 659: "through Final
-Package Consolidation"). Where that Owner-note scope is unclear, only merge, release and Production ff
-fail closed until the Owner or the ACTIVE_HL confirms.
+Package Consolidation"). Final Package Consolidation is the Macro A/B/C programme of the rev 643 directive:
+Macro A and B through B5 are MERGED_RELEASED (last at rev 677) and Macro C awaits live acceptance, so the
+rev 659 term has not ended by its own wording; later Codex work (revs 678-694) ran under separate dated
+Owner directives. The binding therefore stands until an Owner-directed native transfer. A bound agent that
+cannot act (for example, quota exhausted) does not create a vacancy any other agent may fill by itself:
+coordination, analysis and local work continue, and merge, release and Production ff wait for the Owner
+or a natively bound successor.
 
