@@ -64,7 +64,7 @@
     "config/strategy_registry.json": "588d6c4c57a51ba9f7627ff080132355eee80b9b1a2eb4ab1440496391e3a285",
     "constraints.txt": "fe67189bae77f11d35697e0f6fa0accfa49fe3b43faa4ddde00f2e2df521107b",
     "contracts/issuer_domains.json": "d35755c40b5ba98d9e4bd36f2e7bbedca40c5d711727c3deaba1bbc29da71761",
-    "current_foreign_flow_enrichment_operation.py": "88089ca11d4bb042e89602edb902562102dae06c75e84f8c880f50e7724c8b57",
+    "current_foreign_flow_enrichment_operation.py": "0fa1052b86ae1eb913ab182af98463d85b535b383182186fe5cabb1785322ab3",
     "daily_analysis_pipeline.py": "04c15ddf3a3118133abe8f0ef92ab0f22b25edc7ba2b605deb552f25e7020f6c",
     "daily_execution_environment.py": "75e89b3ed0bdc6ef64a07c03807491c92a03b01879df284c17cd76f75ee8c38e",
     "daily_official_liquidity_rollforward.py": "1ea177de8581df2b255265a3c48b7c027fe9abcf2d9727f278a57c925c1efc45",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "a8befa3697bdb55f975d7b2a071f994225a42c7c8cd497fd53f05d236e8b439f",
+    "tools/verify_retention_reader_transition.py": "5a8c796737aeabb69d830a919cd8e5b92ed7005301f8e6cc63feb03cbc510316",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -7778,6 +7778,26 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private surface projection only: re-reads the 11 small per-ticker DNSE foreign-flow observation files already in the runtime store through dnse_foreign_flow_store.build_series/verify_current_series (the existing current-product pattern) and adds one table to private_owner_brief.json. No producer, artifact, publication or handoff change; no acquisition; negligible memory and time.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "foreign_flow_enrichment_keepalive_corrective": {
+    "predecessor_corrective": "foreign_flow_private_surface_corrective",
+    "predecessor_receipt_sha256_lf": "97b7dc29c6a0518a3a3b8244938e1289754c9cd4d3f91989ef04620d1c3108fb",
+    "scope": "DAILY_POST_HANDOFF_FOREIGN_FLOW_CONNECTION_REUSE",
+    "prior_source_sha256_lf": {
+      "current_foreign_flow_enrichment_operation.py": "88089ca11d4bb042e89602edb902562102dae06c75e84f8c880f50e7724c8b57",
+      "tools/verify_retention_reader_transition.py": "a8befa3697bdb55f975d7b2a071f994225a42c7c8cd497fd53f05d236e8b439f"
+    },
+    "active_source_sha256_lf": {
+      "current_foreign_flow_enrichment_operation.py": "0fa1052b86ae1eb913ab182af98463d85b535b383182186fe5cabb1785322ab3",
+      "tools/verify_retention_reader_transition.py": "5a8c796737aeabb69d830a919cd8e5b92ed7005301f8e6cc63feb03cbc510316"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/foreign_flow_enrichment_keepalive_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Transport-only change in the post-handoff foreign-flow enrichment: one keep-alive requests.Session pool per operation instead of one TCP/TLS handshake per GET. Same request count, order, pacing, retries and outputs; live A/B 18/12 177 s -> 61 s with identical payload hashes. Memory: one Session object; no new artifact, no disk growth.",
     "release_authority": "NOT_GRANTED"
   }
 }

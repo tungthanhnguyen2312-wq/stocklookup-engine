@@ -485,6 +485,7 @@ STANDARD_SUCCESSORS = (
     "event_calendar_private_surface_corrective",
     "dnse_connection_reuse_corrective",
     "foreign_flow_private_surface_corrective",
+    "foreign_flow_enrichment_keepalive_corrective",
 )
 
 
