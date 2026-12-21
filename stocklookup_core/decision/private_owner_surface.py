@@ -572,6 +572,13 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       var ff = rec.filings_and_fundamentals || {};
       var ce = rec.corporate_events || {};
       var vh = rec.valuation_and_own_history || {};
+      var liquidity = rec.liquidity_research || {};
+      var official = liquidity.official_adtv20 || {};
+      var raw = liquidity.dnse_turnover_raw || {};
+      var liquidityHtml = '<div class="cockpit-note">Official ADTV20 (VND): ' + esc(official.state || "UNAVAILABLE")
+        + (official.value_vnd != null ? ' · ' + esc(official.value_vnd) + ' · ' + esc(official.source) + ' · ' + esc(official.session) + ' · ' + esc((official.window_sessions || []).length) + ' sessions' : ' · ' + esc((official.reason_codes || []).join(', ')))
+        + '<br>DNSE trades_latest provider raw counters (unit unknown): ' + esc(raw.state || "UNAVAILABLE")
+        + (raw.state === "AVAILABLE" ? ' · ' + esc(raw.session) + ' · current session · ' + esc(JSON.stringify(raw.provider_raw_counters)) : '') + '</div>';
       var pos = rec.position_context;
       var curPosture = pt.research_action_posture;
       var transitionText = pt.posture_transition
@@ -607,7 +614,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         + '<div class="cockpit-note">' + esc(rec.sector || rec.exchange || "") + "</div>" + posNote + "</td>"
         + "<td><b>" + fmtNum(pt.close, 2) + "</b> (" + fmtPctFraction(pt.change_pct) + ")"
         + '<div class="cockpit-note">' + enumWithTitle(TACTICAL_ENTRY_STATE_LABEL, pt.tactical_entry_state) + " · " + enumWithTitle(BREAKOUT_STATE_LABEL, pt.breakout_state) + "</div>"
-        + '<div class="cockpit-note">' + transitionText + "</div></td>"
+        + '<div class="cockpit-note">' + transitionText + "</div>" + liquidityHtml + "</td>"
         + "<td>" + filingsHtml + "</td>"
         + "<td>" + eventsHtml + "</td>"
         + "<td>" + renderValuationSummary(vh) + "</td>"
@@ -1693,6 +1700,7 @@ def _build_ticker_delta_record(
         "position_context": dict(position_info) if isinstance(position_info, Mapping) else None,
         "why_now": iid.get("why_now") or bw.get("why_now"),
         "counter_thesis": list(iid.get("counter_thesis") or [])[:3],
+        "liquidity_research": (((iid.get("current_research_decision_input") or {}).get("dimensions") or {}).get("LIQUIDITY") or {}).get("display_research"),
         "price_and_technical": price_and_technical,
         "filings_and_fundamentals": filings_and_fundamentals,
         "corporate_events": corporate_events,

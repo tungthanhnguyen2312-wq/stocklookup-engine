@@ -35,6 +35,38 @@ def test_qualified_adtv_row_is_not_artifact_globally_blocked():
     assert envelope["days_to_liquidate_used"] is None
 
 
+def test_private_liquidity_display_states():
+    official_row = _record(_slot())
+    display = decision_input._liquidity({}, None, official_row)["display_research"]
+    current = display["official_adtv20"]
+    assert current["state"] == "AVAILABLE"
+    assert len(current["window_sessions"]) == 20
+    assert current["session"] == current["window_sessions"][-1]
+    assert current["value_vnd"] is not None
+    assert display["dnse_turnover_raw"]["state"] == "UNAVAILABLE"
+
+    resting = _record(None, row={**_frame_row("AAA", official.HOSE), "rotation_deferred": True})
+    display = decision_input._liquidity({}, None, resting)["display_research"]
+    assert display["official_adtv20"]["state"] == "RESTING_UNAVAILABLE"
+    resting["research_view"]["evidence_currency"]["state"] = "RETAINED_LAG_1_SESSION"
+    resting["adtv20_as_of_previous_session"] = official_row["features"]["ADTV20_MATCHED_ALL_VND"]
+    display = decision_input._liquidity({}, None, resting)["display_research"]
+    assert display["official_adtv20"]["state"] == "RESTING_WITH_PRIOR"
+    assert display["official_adtv20"]["session"] == current["session"]
+
+    descriptive_row = _descriptive()
+    descriptive_row["board_snapshot"] = {"target_session_date": SESSION, "boards": {
+        "G1": {"session_date": SESSION, "activity_state": "OBSERVED_ACTIVE_THIS_SESSION", "cumulative_gross_trade_amount_raw": 123},
+        "G4": {"session_date": SESSION, "activity_state": "OBSERVED_INACTIVE_STALE", "cumulative_gross_trade_amount_raw": 999},
+    }}
+    display = decision_input._liquidity({}, descriptive_row)["display_research"]
+    assert display["official_adtv20"]["state"] == "UNAVAILABLE"
+    assert display["dnse_turnover_raw"]["provider_raw_counters"] == {"G1": 123}
+    assert display["dnse_turnover_raw"]["unit"] == "PROVIDER_RAW_COUNTER_UNIT_UNKNOWN"
+    display = decision_input._liquidity({}, None)["display_research"]
+    assert display["official_adtv20"]["state"] == display["dnse_turnover_raw"]["state"] == "UNAVAILABLE"
+
+
 def test_non_qualified_and_unmatched_rows_remain_blocked():
     blocked = _record(None, row=_frame_row("BBB", official.HNX))
     liq = decision_input._liquidity({}, _descriptive(False), blocked)

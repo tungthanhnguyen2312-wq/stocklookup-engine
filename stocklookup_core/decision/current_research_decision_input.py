@@ -492,6 +492,7 @@ def _liquidity(record: Mapping[str, Any], liquidity_record: Mapping[str, Any] | 
     return {
         "state": dim_state,
         "authority": dim_authority,
+        "display_research": _liquidity_display(liquidity, official_record, qualified),
         **({"qualified_research": qualified} if qualified is not None else {}),
         "research": {"state": AVAILABLE if research_available else BLOCKED,
                      "disposition": disposition or "NOT_SUPPLIED",
@@ -503,6 +504,49 @@ def _liquidity(record: Mapping[str, Any], liquidity_record: Mapping[str, Any] | 
                       "authority": EXACT_QUALIFIED if execution_qualified else NO_AUTHORITY,
                       "reason_codes": [] if execution_qualified else _codes(
                           ["QUALIFIED_LIQUIDITY_INPUTS_ABSENT", f"EXECUTION_CAPACITY_{capacity}", f"POSITION_SIZING_{sizing}"])},
+    }
+
+
+def _liquidity_display(liquidity, official_record, qualified):
+    """Private descriptive evidence; leave all decision fitness and execution gates alone."""
+    official = official_record or {}
+    qualified = qualified or {}
+    feature = (official.get("features") or {}).get("ADTV20_MATCHED_ALL_VND") or {}
+    prior = official.get("adtv20_as_of_previous_session") or {}
+    currency = qualified.get("evidence_currency") or {}
+    coverage = qualified.get("window_coverage")
+    resting = coverage == "ROTATION_DEFERRED_THIS_SESSION" or currency.get("state") == "RETAINED_LAG_1_SESSION"
+    exact = qualified.get("fitness", {}).get("ADTV_RESEARCH") == "ELIGIBLE"
+    selected = feature if exact and feature.get("status") == "EXACT_WINDOW" else {}
+    if resting and prior.get("status") == "EXACT_WINDOW" and currency.get("state") == "RETAINED_LAG_1_SESSION":
+        selected = prior
+    snapshot = liquidity.get("board_snapshot") or {}
+    session = snapshot.get("target_session_date")
+    counters = {
+        board: row["cumulative_gross_trade_amount_raw"]
+        for board, row in (snapshot.get("boards") or {}).items()
+        if liquidity.get("disposition") == "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE"
+        and session and row.get("session_date") == session
+        and row.get("activity_state") == "OBSERVED_ACTIVE_THIS_SESSION"
+        and row.get("cumulative_gross_trade_amount_raw") is not None
+    }
+    return {
+        "official_adtv20": {
+            "state": "RESTING_WITH_PRIOR" if resting and selected else "RESTING_UNAVAILABLE" if resting else "AVAILABLE" if selected else "UNAVAILABLE",
+            "value_vnd": selected.get("value"),
+            "session": selected.get("target_session"),
+            "window_sessions": selected.get("window_sessions") or [],
+            "source": official.get("route_exchange"),
+            "reason_codes": [] if selected else qualified.get("reason_codes") or ["NO_QUALIFIED_OFFICIAL_WINDOW"],
+        },
+        "dnse_turnover_raw": {
+            "state": "AVAILABLE" if counters else "UNAVAILABLE",
+            "source": "DNSE trades_latest",
+            "session": session,
+            "window": "CURRENT_SESSION_CUMULATIVE_PER_ACTIVE_BOARD",
+            "provider_raw_counters": counters,
+            "unit": "PROVIDER_RAW_COUNTER_UNIT_UNKNOWN",
+        },
     }
 
 
