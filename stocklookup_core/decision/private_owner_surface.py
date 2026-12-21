@@ -190,6 +190,23 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     return '<span class="badge-soft ' + cls + '">' + esc(fmtVndTy(val, true)) + "</span>";
   }
 
+  function fmtRatioPct(val) {
+    if (typeof val !== "number" || !Number.isFinite(val)) return "—";
+    return (val * 100).toFixed(2) + "%";
+  }
+
+  function fmtRawCount(val) {
+    if (typeof val !== "number" || !Number.isFinite(val)) return "—";
+    return Number.isInteger(val) ? val.toLocaleString("vi-VN") : val.toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+  }
+
+  function renderBoardCatCell(cats, key) {
+    var c = cats && cats[key];
+    if (!c || typeof c !== "object") return "<td>—</td>";
+    return "<td><b>" + esc(fmtRatioPct(c.provider_raw_composition_ratio)) + "</b>"
+      + '<div class="cockpit-note">raw: ' + esc(fmtRawCount(c.active_volume_raw_total)) + "</div></td>";
+  }
+
   function ffReasonVi(row) {
     var status = String((row && row.status) || "");
     var reason = String((row && row.reason) || "");
@@ -533,7 +550,58 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         + winHeaders + "<th>Độ mới / Trạng thái</th></tr></thead>"
         + "<tbody>" + ffRowsHtml + "</tbody></table></div>";
     }
-    body.innerHTML = alertHtml + marketStrip + calendarHtml + foreignFlowHtml + holdingsBlock + footerNote;
+    var boardComp = (brief && brief.board_composition) || {};
+    var boardCompHtml = '<h3 class="h6 mb-2">Cơ cấu khớp lệnh / thỏa thuận · NON_VOTING</h3>'
+      + '<div class="cockpit-note">' + esc(boardComp.boundary || "Chỉ mô tả từ bộ đếm thô của nguồn DNSE trong riêng phiên này; không phải tỷ trọng cổ phiếu khớp lệnh hay giá trị giao dịch, không phải quy mô kinh tế, không phải năng lực khớp lệnh, định cỡ vị thế hay ADTV/ADV.") + "</div>";
+    if (mismatch || boardComp.session !== briefSession) {
+      var bcMismatchReason = boardComp.reason ? " — " + esc(boardComp.reason) : "";
+      boardCompHtml += '<div class="cockpit-note mb-3"><span class="badge-soft bs-amber">STALE</span> Chưa có dữ liệu cơ cấu khớp lệnh / thỏa thuận đúng phiên' + bcMismatchReason + ".</div>";
+    } else if (boardComp.status !== "AVAILABLE") {
+      var bcStatus = String(boardComp.status || "UNAVAILABLE");
+      var bcReason = boardComp.reason ? " — " + esc(boardComp.reason) : "";
+      boardCompHtml += '<div class="cockpit-note mb-3"><span class="badge-soft bs-amber">' + esc(bcStatus) + "</span> Chưa khả dụng" + bcReason + ".</div>";
+    } else {
+      var bcCov = (boardComp.coverage && typeof boardComp.coverage === "object") ? boardComp.coverage : {};
+      var bcElig = bcCov.eligible_current_session_count == null ? "—" : bcCov.eligible_current_session_count;
+      var bcRec = bcCov.reconciled_count == null ? "—" : bcCov.reconciled_count;
+      var bcDispMap = (bcCov.disposition_counts && typeof bcCov.disposition_counts === "object") ? bcCov.disposition_counts : {};
+      var bcDispParts = Object.keys(bcDispMap).sort().map(function (k) {
+        return esc(k) + ": " + esc(bcDispMap[k]);
+      });
+      boardCompHtml += '<div class="cockpit-note">Phiên ' + esc(boardComp.session || briefSession)
+        + " · Đủ điều kiện: <b>" + esc(bcElig) + "/" + esc(bcRec) + "</b>"
+        + (bcDispParts.length ? " · Phân loại: " + bcDispParts.join(" · ") : "")
+        + "</div>";
+      var bcRows = Array.isArray(boardComp.rows) ? boardComp.rows : [];
+      if (!bcRows.length) {
+        boardCompHtml += '<div class="cockpit-note mb-3">Chưa có mã nào trong nhóm nắm giữ / theo dõi.</div>';
+      } else {
+        var bcRowsHtml = bcRows.map(function (r) {
+          var isEligible = Boolean(r && r.disposition === "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE" && r.eligible !== false);
+          var cats = isEligible && r.categories && typeof r.categories === "object" ? r.categories : null;
+          var dispCell = isEligible
+            ? '<span class="badge-soft bs-green">' + esc(r.disposition) + "</span>"
+            : '<span class="badge-soft bs-amber">' + esc((r && r.disposition) || "UNAVAILABLE") + "</span>"
+              + (r && r.reason ? '<div class="cockpit-note">' + esc(r.reason) + "</div>" : "");
+          var tickerCell = "<b>" + esc(r && r.ticker) + "</b>"
+            + (r && r.badge ? '<br><span class="badge-soft bs-blue">' + esc(r.badge) + "</span>" : "");
+          return "<tr>"
+            + "<td>" + tickerCell + "</td>"
+            + "<td>" + dispCell + "</td>"
+            + (isEligible ? renderBoardCatCell(cats, "MATCHED_ROUND_LOT") : "<td>—</td>")
+            + (isEligible ? renderBoardCatCell(cats, "MATCHED_ODD_LOT") : "<td>—</td>")
+            + (isEligible ? renderBoardCatCell(cats, "PUT_THROUGH_ROUND_LOT") : "<td>—</td>")
+            + (isEligible ? renderBoardCatCell(cats, "PUT_THROUGH_ODD_LOT") : "<td>—</td>")
+            + "<td>" + (isEligible ? esc(r.latest_board_raw_time || "—") : "—") + "</td>"
+            + "<td>" + (isEligible && r.boards_not_counted_count != null ? esc(r.boards_not_counted_count) : "—") + "</td>"
+            + "</tr>";
+        }).join("");
+        boardCompHtml += '<div class="table-responsive mb-3"><table class="cockpit-table table-sm">'
+          + "<thead><tr><th>Mã</th><th>Phân loại</th><th>Khớp lô chẵn</th><th>Khớp lô lẻ</th><th>Thỏa thuận lô chẵn</th><th>Thỏa thuận lô lẻ</th><th>Giờ bảng gần nhất</th><th>Bảng không tính</th></tr></thead>"
+          + "<tbody>" + bcRowsHtml + "</tbody></table></div>";
+      }
+    }
+    body.innerHTML = alertHtml + marketStrip + calendarHtml + foreignFlowHtml + boardCompHtml + holdingsBlock + footerNote;
   }
 
   function boot() {
@@ -1777,6 +1845,294 @@ def _load_foreign_flow_focus(
         )
 
 
+LIQUIDITY_RESEARCH_CONTRACT_VERSION = "market_wide_current_liquidity_research/v1"
+BOARD_COMPOSITION_ELIGIBLE_DISPOSITION = "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE"
+BOARD_COMPOSITION_CATEGORIES = (
+    "MATCHED_ROUND_LOT",
+    "MATCHED_ODD_LOT",
+    "PUT_THROUGH_ROUND_LOT",
+    "PUT_THROUGH_ODD_LOT",
+)
+BOARD_COMPOSITION_BOUNDARY_NOTE = (
+    "Chỉ mô tả từ bộ đếm thô của nguồn DNSE trong riêng phiên này; "
+    "không phải tỷ trọng cổ phiếu khớp lệnh hay giá trị giao dịch, "
+    "không phải quy mô kinh tế, không phải năng lực khớp lệnh, định cỡ vị thế hay ADTV/ADV."
+)
+
+
+def _unavailable_board_composition(
+    session: str,
+    reason: str,
+    *,
+    status: str = "UNAVAILABLE",
+    artifact_session: str | None = None,
+    cohort: Sequence[str] = (),
+) -> dict[str, Any]:
+    return {
+        "authority": "NON_VOTING",
+        "status": status,
+        "session": session,
+        "artifact_session": artifact_session,
+        "reason": reason,
+        "boundary": BOARD_COMPOSITION_BOUNDARY_NOTE,
+        "source_contract_version": LIQUIDITY_RESEARCH_CONTRACT_VERSION,
+        "source_identity": None,
+        "coverage": None,
+        "cohort": list(cohort),
+        "cohort_count": len(cohort),
+        "eligible_count": 0,
+        "ineligible_count": 0,
+        "rows": [],
+    }
+
+
+def _latest_board_raw_time(board_snapshot: Any) -> str | None:
+    if not isinstance(board_snapshot, Mapping):
+        return None
+    boards = board_snapshot.get("boards")
+    if not isinstance(boards, Mapping):
+        return None
+    active_times: list[str] = []
+    any_times: list[str] = []
+    for board in boards.values():
+        if not isinstance(board, Mapping):
+            continue
+        raw_time = board.get("raw_time")
+        if not isinstance(raw_time, str) or not raw_time.strip():
+            continue
+        cleaned = raw_time.strip()
+        any_times.append(cleaned)
+        if board.get("activity_state") == "OBSERVED_ACTIVE_THIS_SESSION":
+            active_times.append(cleaned)
+    if active_times:
+        return max(active_times)
+    return max(any_times) if any_times else None
+
+
+def _ineligible_board_composition_row(
+    ticker: str,
+    *,
+    badge: str | None,
+    disposition: str,
+    reason: str,
+) -> dict[str, Any]:
+    return {
+        "ticker": ticker,
+        "badge": badge,
+        "eligible": False,
+        "disposition": disposition,
+        "reason": reason,
+        "categories": {},
+        "latest_board_raw_time": None,
+        "boards_not_counted_count": None,
+    }
+
+
+def build_board_composition(
+    artifact: Mapping[str, Any] | None,
+    *,
+    session: str,
+    held: Sequence[str] | set[str] = (),
+    watch: Sequence[str] | set[str] = (),
+) -> dict[str, Any]:
+    """Pure projection of current-session DNSE board composition for held and watched tickers.
+
+    Copies provider raw ratios, totals and coverage counts verbatim without recomputation.
+    Any absent or non-CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE ticker receives a reason and no numbers.
+    """
+    held_clean = sorted({str(t).strip().upper() for t in (held or ()) if str(t or "").strip()})
+    held_set = set(held_clean)
+    watch_clean = sorted({str(t).strip().upper() for t in (watch or ()) if str(t or "").strip()} - held_set)
+    cohort = held_clean + watch_clean
+
+    if not isinstance(artifact, Mapping):
+        return _unavailable_board_composition(
+            session, "LIQUIDITY_RESEARCH_ARTIFACT_UNAVAILABLE", cohort=cohort,
+        )
+    if artifact.get("contract_version") != LIQUIDITY_RESEARCH_CONTRACT_VERSION:
+        return _unavailable_board_composition(
+            session, "LIQUIDITY_RESEARCH_CONTRACT_MISMATCH", cohort=cohort,
+        )
+    artifact_session = artifact.get("resolved_completed_session") or artifact.get("session")
+    if not isinstance(artifact_session, str) or not artifact_session.strip():
+        return _unavailable_board_composition(
+            session, "LIQUIDITY_RESEARCH_SESSION_MISSING", cohort=cohort,
+        )
+    if artifact_session != session:
+        return _unavailable_board_composition(
+            session,
+            f"SESSION_MISMATCH:expected={session}:observed={artifact_session}",
+            status="STALE",
+            artifact_session=artifact_session,
+            cohort=cohort,
+        )
+    if not cohort:
+        return _unavailable_board_composition(
+            session, "NO_COHORT_TICKERS", artifact_session=artifact_session,
+        )
+
+    raw_coverage = artifact.get("coverage") if isinstance(artifact.get("coverage"), Mapping) else {}
+    raw_disp_counts = (
+        raw_coverage.get("disposition_counts")
+        if isinstance(raw_coverage.get("disposition_counts"), Mapping)
+        else {}
+    )
+    coverage = {
+        "eligible_current_session_count": raw_coverage.get("eligible_current_session_count"),
+        "reconciled_count": raw_coverage.get("reconciled_count"),
+        "disposition_counts": {str(k): raw_disp_counts[k] for k in sorted(raw_disp_counts)},
+        "unattempted_without_disposition": raw_coverage.get("unattempted_without_disposition"),
+    }
+
+    records = artifact.get("records") if isinstance(artifact.get("records"), Mapping) else {}
+    rows: list[dict[str, Any]] = []
+    eligible_count = 0
+    for ticker in cohort:
+        badge = "Đang nắm giữ" if ticker in held_set else "Theo dõi"
+        rec = records.get(ticker)
+        if not isinstance(rec, Mapping):
+            rows.append(_ineligible_board_composition_row(
+                ticker,
+                badge=badge,
+                disposition="ABSENT",
+                reason="TICKER_ABSENT_FROM_ARTIFACT",
+            ))
+            continue
+
+        disposition = str(rec.get("disposition") or "UNKNOWN")
+        if disposition != BOARD_COMPOSITION_ELIGIBLE_DISPOSITION:
+            rows.append(_ineligible_board_composition_row(
+                ticker,
+                badge=badge,
+                disposition=disposition,
+                reason=str(rec.get("reason") or f"INELIGIBLE_DISPOSITION:{disposition}"),
+            ))
+            continue
+
+        rec_session = rec.get("session")
+        if rec_session is not None and rec_session != session:
+            rows.append(_ineligible_board_composition_row(
+                ticker,
+                badge=badge,
+                disposition=disposition,
+                reason=f"RECORD_SESSION_MISMATCH:observed={rec_session}",
+            ))
+            continue
+
+        bc = rec.get("board_composition")
+        if not isinstance(bc, Mapping):
+            rows.append(_ineligible_board_composition_row(
+                ticker,
+                badge=badge,
+                disposition=disposition,
+                reason="BOARD_COMPOSITION_MISSING",
+            ))
+            continue
+
+        categories: dict[str, dict[str, Any]] = {}
+        total_not_counted = 0
+        for cat_key in BOARD_COMPOSITION_CATEGORIES:
+            cat_raw = bc.get(cat_key) if isinstance(bc.get(cat_key), Mapping) else {}
+            not_counted = cat_raw.get("boards_not_counted")
+            cat_not_counted = len(not_counted) if isinstance(not_counted, list) else 0
+            total_not_counted += cat_not_counted
+            categories[cat_key] = {
+                "provider_raw_composition_ratio": cat_raw.get("provider_raw_composition_ratio"),
+                "active_volume_raw_total": cat_raw.get("active_volume_raw_total"),
+                "boards_not_counted_count": cat_not_counted,
+                "ratio_basis": cat_raw.get("ratio_basis"),
+            }
+
+        eligible_count += 1
+        rows.append({
+            "ticker": ticker,
+            "badge": badge,
+            "eligible": True,
+            "disposition": disposition,
+            "reason": None,
+            "categories": categories,
+            "latest_board_raw_time": _latest_board_raw_time(rec.get("board_snapshot")),
+            "boards_not_counted_count": total_not_counted,
+        })
+
+    return {
+        "authority": "NON_VOTING",
+        "status": "AVAILABLE",
+        "session": session,
+        "artifact_session": artifact_session,
+        "reason": None,
+        "boundary": BOARD_COMPOSITION_BOUNDARY_NOTE,
+        "source_contract_version": LIQUIDITY_RESEARCH_CONTRACT_VERSION,
+        "source_identity": artifact.get("artifact_identity"),
+        "coverage": coverage,
+        "cohort": cohort,
+        "cohort_count": len(cohort),
+        "eligible_count": eligible_count,
+        "ineligible_count": len(rows) - eligible_count,
+        "rows": rows,
+    }
+
+
+def _resolve_liquidity_research_path(
+    repo_root: Path | None,
+    session: str,
+    *,
+    retained_evidence_root: Path | None = None,
+) -> Path | None:
+    from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
+
+    roots: list[Path] = []
+    for candidate in (retained_evidence_root, repo_root):
+        if candidate is not None:
+            path = Path(candidate)
+            if path not in roots:
+                roots.append(path)
+    if repo_root is not None:
+        try:
+            from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
+            for base in governed_evidence_roots(Path(repo_root)):
+                if base not in roots:
+                    roots.append(base)
+        except Exception:
+            pass
+    for base in roots:
+        candidate_path = fixed_session_artifact_paths(base, session)["liquidity_research"]
+        if candidate_path.is_file():
+            return candidate_path
+    return None
+
+
+def _load_board_composition(
+    repo_root: Path | None,
+    session: str,
+    *,
+    retained_evidence_root: Path | None = None,
+    held: Sequence[str] | set[str] = (),
+    watch: Sequence[str] | set[str] = (),
+) -> dict[str, Any]:
+    """Load market_wide_current_liquidity_research/v1 via session_paths; fail-soft on any error."""
+    try:
+        if not isinstance(session, str) or not session.strip():
+            return _unavailable_board_composition(
+                str(session or ""), "LIQUIDITY_RESEARCH_SESSION_MISSING",
+            )
+        path = _resolve_liquidity_research_path(
+            repo_root, session, retained_evidence_root=retained_evidence_root,
+        )
+        if path is None:
+            return build_board_composition(None, session=session, held=held, watch=watch)
+        artifact = _load_json(path)
+        if artifact is None:
+            return _unavailable_board_composition(
+                session, "LIQUIDITY_RESEARCH_ARTIFACT_UNREADABLE",
+            )
+        return build_board_composition(artifact, session=session, held=held, watch=watch)
+    except Exception as exc:  # noqa: BLE001 -- display-only panel must fail-soft
+        return _unavailable_board_composition(
+            str(session or ""), f"BOARD_COMPOSITION_LOAD_ERROR:{type(exc).__name__}",
+        )
+
+
 def _extract_leading_and_lagging_sectors(
     brief_inner: Mapping[str, Any] | None,
     cockpit: Mapping[str, Any] | None,
@@ -1964,6 +2320,7 @@ def build_private_owner_brief(
     sector_rotation: Mapping[str, Any] | None = None,
     event_calendar: Mapping[str, Any] | None = None,
     foreign_flow_focus: Mapping[str, Any] | None = None,
+    board_composition: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure projection building data/private_owner_brief.json (Question 1 + Question 2)."""
     rights = load_rights() if rights is None else rights
@@ -2169,6 +2526,7 @@ def build_private_owner_brief(
         "question_2_holdings": question_2_holdings,
         "event_calendar": event_calendar or build_event_calendar(None, session=session),
         "foreign_flow_focus": foreign_flow_focus or build_foreign_flow_focus(None, session=session, cohort=()),
+        "board_composition": board_composition or build_board_composition(None, session=session),
     }
     digest = _sha256_bytes(_canonical_json(body).encode("utf-8"))
     body["artifact_sha256"] = digest
@@ -2662,6 +3020,8 @@ def _materialize_private_owner_surface_into(
 
     # 5. Materialize Question 1 + Question 2 private_owner_brief.json & .js.
     generated_at = datetime.now(VN_TZ).isoformat(timespec="seconds")
+    held_tickers = {row["ticker"] for row in holdings_info.get("confirmed") or []}
+    watch_tickers = set(owner_focus_tickers) | set(broader_watchlist)
     private_brief = build_private_owner_brief(
         session=session,
         home_summary=local_home,
@@ -2677,12 +3037,17 @@ def _materialize_private_owner_surface_into(
         vowner_trends=vowner_trends,
         sector_rotation=_load_sector_rotation(retained_evidence_root, repo_root, session),
         event_calendar=_load_event_calendar(
-            repo_root, session, held={row["ticker"] for row in holdings_info.get("confirmed") or []},
-            watch=set(owner_focus_tickers) | set(broader_watchlist)),
+            repo_root, session, held=held_tickers, watch=watch_tickers),
         foreign_flow_focus=_load_foreign_flow_focus(
             runtime_root, session,
             repo_root=repo_root,
             retained_evidence_root=retained_evidence_root,
+        ),
+        board_composition=_load_board_composition(
+            repo_root, session,
+            retained_evidence_root=retained_evidence_root,
+            held=held_tickers,
+            watch=watch_tickers,
         ),
     )
     brief_json_str = json.dumps(private_brief, ensure_ascii=False, indent=2) + "\n"

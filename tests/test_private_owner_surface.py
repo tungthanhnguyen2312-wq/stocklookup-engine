@@ -518,6 +518,320 @@ def test_foreign_flow_focus_loader_cohort_and_failsoft(tmp_path, monkeypatch):
     assert "FOREIGN_FLOW_LOAD_ERROR:RuntimeError" in overall_err["reason"]
 
 
+def _synthetic_board_composition_artifact(
+    *,
+    session: str = SESSION,
+    contract_version: str = "market_wide_current_liquidity_research/v1",
+    records: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    ratio_basis = "CURRENT_SESSION_PROVIDER_RAW_COUNTERS_ONLY_NOT_EXECUTED_SHARE_OR_TURNOVER_RATIO"
+    default_records = {
+        "ALPHA": {
+            "ticker": "ALPHA",
+            "session": session,
+            "disposition": "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE",
+            "board_composition": {
+                "MATCHED_ROUND_LOT": {
+                    "active_volume_raw_total": 12000.0,
+                    "boards": ["G1", "G3"],
+                    "boards_not_counted": [{"activity_state": "NOT_OBSERVED", "board_id": "G3"}],
+                    "provider_raw_composition_ratio": 0.8,
+                    "ratio_basis": ratio_basis,
+                },
+                "MATCHED_ODD_LOT": {
+                    "active_volume_raw_total": 300.0,
+                    "boards": ["G4"],
+                    "boards_not_counted": [],
+                    "provider_raw_composition_ratio": 0.02,
+                    "ratio_basis": ratio_basis,
+                },
+                "PUT_THROUGH_ROUND_LOT": {
+                    "active_volume_raw_total": 2500.0,
+                    "boards": ["T1", "T3"],
+                    "boards_not_counted": [{"activity_state": "OBSERVED_INACTIVE_STALE", "board_id": "T3"}],
+                    "provider_raw_composition_ratio": 0.1666666667,
+                    "ratio_basis": ratio_basis,
+                },
+                "PUT_THROUGH_ODD_LOT": {
+                    "active_volume_raw_total": 200.0,
+                    "boards": ["T4", "T6"],
+                    "boards_not_counted": [{"activity_state": "NOT_OBSERVED", "board_id": "T6"}],
+                    "provider_raw_composition_ratio": 0.0133333333,
+                    "ratio_basis": ratio_basis,
+                },
+            },
+            "board_snapshot": {
+                "target_session_date": session,
+                "boards": {
+                    "G1": {"activity_state": "OBSERVED_ACTIVE_THIS_SESSION", "raw_time": f"{session} 14:40:05.123"},
+                    "G3": {"activity_state": "NOT_OBSERVED"},
+                    "G4": {"activity_state": "OBSERVED_ACTIVE_THIS_SESSION", "raw_time": f"{session} 14:15:00.000"},
+                    "T1": {"activity_state": "OBSERVED_ACTIVE_THIS_SESSION", "raw_time": f"{session} 14:42:11.900"},
+                    "T3": {"activity_state": "OBSERVED_INACTIVE_STALE", "raw_time": "2026-11-01 14:59:59.999"},
+                    "T4": {"activity_state": "OBSERVED_ACTIVE_THIS_SESSION", "raw_time": f"{session} 13:05:10.000"},
+                    "T6": {"activity_state": "NOT_OBSERVED"},
+                },
+            },
+        },
+        "BETA": {
+            "ticker": "BETA",
+            "disposition": "INCOMPLETE",
+            "reason": "NO_CURRENT_SESSION_ACTIVE_BOARD",
+            "board_snapshot": {"target_session_date": None, "boards": {}},
+        },
+        "GAMMA": {
+            "ticker": "GAMMA",
+            "disposition": "PROVIDER_REJECTED",
+            "reason": "TRADES_LATEST_UNAVAILABLE",
+        },
+        "STALEREC": {
+            "ticker": "STALEREC",
+            "session": PREV_SESSION,
+            "disposition": "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE",
+            "board_composition": {
+                "MATCHED_ROUND_LOT": {
+                    "active_volume_raw_total": 500.0,
+                    "boards": ["G1"],
+                    "boards_not_counted": [],
+                    "provider_raw_composition_ratio": 1.0,
+                    "ratio_basis": ratio_basis,
+                },
+            },
+        },
+    }
+    return {
+        "contract_version": contract_version,
+        "resolved_completed_session": session,
+        "artifact_identity": "market_wide_current_liquidity_research:synthetic-digest",
+        "coverage": {
+            "disposition_counts": {
+                "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE": 400,
+                "INCOMPLETE": 150,
+                "MISSING": 430,
+                "PROVIDER_REJECTED": 20,
+            },
+            "eligible_current_session_count": 400,
+            "reconciled_count": 1000,
+            "unattempted_without_disposition": 0,
+        },
+        "authority_boundary": {
+            "CURRENT_SESSION_LIQUIDITY_RESEARCH": {
+                "authority": "CURRENT_SESSION_DNSE_BOARD_COMPOSITION_ONLY",
+                "denominator": 1000,
+                "eligible_count": 400,
+                "scope": "SCOPED",
+                "state": "DESCRIPTIVE_ONLY",
+            },
+            "EXECUTION_CAPACITY": "BLOCKED",
+            "POSITION_SIZING": "BLOCKED",
+            "PIT_BACKTEST": "BLOCKED",
+        },
+        "records": default_records if records is None else records,
+    }
+
+
+def test_board_composition_builder_eligible_ineligible_missing_and_mismatch():
+    from copy import deepcopy
+
+    artifact = _synthetic_board_composition_artifact(session=SESSION)
+    before = deepcopy(artifact)
+    result = pos.build_board_composition(
+        artifact,
+        session=SESSION,
+        held={"ALPHA", "BETA"},
+        watch={"ALPHA", "GAMMA", "ABSENTX", "STALEREC"},
+    )
+    assert artifact == before
+    assert result == pos.build_board_composition(
+        artifact,
+        session=SESSION,
+        held={"ALPHA", "BETA"},
+        watch={"ALPHA", "GAMMA", "ABSENTX", "STALEREC"},
+    )
+
+    assert result["authority"] == "NON_VOTING"
+    assert result["status"] == "AVAILABLE"
+    assert result["session"] == SESSION
+    assert result["artifact_session"] == SESSION
+    assert result["reason"] is None
+    assert result["coverage"] == {
+        "eligible_current_session_count": 400,
+        "reconciled_count": 1000,
+        "disposition_counts": {
+            "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE": 400,
+            "INCOMPLETE": 150,
+            "MISSING": 430,
+            "PROVIDER_REJECTED": 20,
+        },
+        "unattempted_without_disposition": 0,
+    }
+    assert "DNSE" in result["boundary"]
+    assert "năng lực khớp lệnh" in result["boundary"]
+    assert "quy mô kinh tế" in result["boundary"]
+    # Held tickers first (sorted), then watch-only tickers (sorted), deduplicated.
+    assert result["cohort"] == ["ALPHA", "BETA", "ABSENTX", "GAMMA", "STALEREC"]
+    assert result["eligible_count"] == 1
+    assert result["ineligible_count"] == 4
+
+    by_ticker = {r["ticker"]: r for r in result["rows"]}
+
+    # Eligible row copies ratios/volumes verbatim and extracts latest active raw_time + boards_not_counted count.
+    alpha = by_ticker["ALPHA"]
+    assert alpha["badge"] == "Đang nắm giữ"
+    assert alpha["eligible"] is True
+    assert alpha["disposition"] == "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE"
+    assert alpha["reason"] is None
+    assert alpha["latest_board_raw_time"] == f"{SESSION} 14:42:11.900"
+    assert alpha["boards_not_counted_count"] == 3
+    assert alpha["categories"]["MATCHED_ROUND_LOT"]["provider_raw_composition_ratio"] == 0.8
+    assert alpha["categories"]["MATCHED_ROUND_LOT"]["active_volume_raw_total"] == 12000.0
+    assert alpha["categories"]["MATCHED_ODD_LOT"]["provider_raw_composition_ratio"] == 0.02
+    assert alpha["categories"]["MATCHED_ODD_LOT"]["active_volume_raw_total"] == 300.0
+    assert alpha["categories"]["PUT_THROUGH_ROUND_LOT"]["provider_raw_composition_ratio"] == 0.1666666667
+    assert alpha["categories"]["PUT_THROUGH_ROUND_LOT"]["active_volume_raw_total"] == 2500.0
+    assert alpha["categories"]["PUT_THROUGH_ODD_LOT"]["provider_raw_composition_ratio"] == 0.0133333333
+    assert alpha["categories"]["PUT_THROUGH_ODD_LOT"]["active_volume_raw_total"] == 200.0
+
+    # Ineligible, absent, and record-session-mismatch rows have reason and NO numbers.
+    for sym, expected_disp, expected_reason_part in (
+        ("BETA", "INCOMPLETE", "NO_CURRENT_SESSION_ACTIVE_BOARD"),
+        ("GAMMA", "PROVIDER_REJECTED", "TRADES_LATEST_UNAVAILABLE"),
+        ("ABSENTX", "ABSENT", "TICKER_ABSENT_FROM_ARTIFACT"),
+        ("STALEREC", "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE", "RECORD_SESSION_MISMATCH"),
+    ):
+        row = by_ticker[sym]
+        assert row["eligible"] is False
+        assert row["disposition"] == expected_disp
+        assert expected_reason_part in row["reason"]
+        assert row["categories"] == {}
+        assert row["latest_board_raw_time"] is None
+        assert row["boards_not_counted_count"] is None
+    assert by_ticker["GAMMA"]["badge"] == "Theo dõi"
+
+    # Missing artifact -> UNAVAILABLE + empty rows.
+    missing = pos.build_board_composition(None, session=SESSION, held=["ALPHA"])
+    assert missing["authority"] == "NON_VOTING"
+    assert missing["status"] == "UNAVAILABLE"
+    assert missing["reason"] == "LIQUIDITY_RESEARCH_ARTIFACT_UNAVAILABLE"
+    assert missing["rows"] == []
+    assert missing["coverage"] is None
+
+    # Session mismatch -> STALE + reason + empty rows.
+    stale_artifact = _synthetic_board_composition_artifact(session=PREV_SESSION)
+    stale = pos.build_board_composition(stale_artifact, session=SESSION, held=["ALPHA"])
+    assert stale["authority"] == "NON_VOTING"
+    assert stale["status"] == "STALE"
+    assert "SESSION_MISMATCH" in stale["reason"]
+    assert stale["artifact_session"] == PREV_SESSION
+    assert stale["rows"] == []
+    assert stale["coverage"] is None
+
+    # Contract version mismatch -> UNAVAILABLE + empty rows.
+    bad_contract = _synthetic_board_composition_artifact(session=SESSION, contract_version="other/v9")
+    bad = pos.build_board_composition(bad_contract, session=SESSION, held=["ALPHA"])
+    assert bad["status"] == "UNAVAILABLE"
+    assert bad["reason"] == "LIQUIDITY_RESEARCH_CONTRACT_MISMATCH"
+    assert bad["rows"] == []
+
+
+def test_board_composition_loader_path_resolution_and_failsoft(tmp_path, monkeypatch):
+    from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
+
+    repo = tmp_path / "repo"
+    retained = tmp_path / "retained"
+
+    # 1. Missing file -> fail-soft UNAVAILABLE.
+    missing = pos._load_board_composition(repo, SESSION, retained_evidence_root=retained, held=["ALPHA"])
+    assert missing["authority"] == "NON_VOTING"
+    assert missing["status"] == "UNAVAILABLE"
+    assert missing["rows"] == []
+
+    # 2. Resolves path through session_paths (key liquidity_research) under repo_root.
+    repo_path = fixed_session_artifact_paths(repo, SESSION)["liquidity_research"]
+    repo_path.parent.mkdir(parents=True, exist_ok=True)
+    repo_path.write_text(json.dumps(_synthetic_board_composition_artifact(session=SESSION)), encoding="utf-8")
+
+    from_repo = pos._load_board_composition(repo, SESSION, held=["ALPHA"], watch=["BETA"])
+    assert from_repo["status"] == "AVAILABLE"
+    assert [r["ticker"] for r in from_repo["rows"]] == ["ALPHA", "BETA"]
+    assert from_repo["rows"][0]["eligible"] is True
+    assert from_repo["rows"][1]["eligible"] is False
+
+    # 3. Retained-evidence root takes precedence when present.
+    ret_path = fixed_session_artifact_paths(retained, SESSION)["liquidity_research"]
+    ret_path.parent.mkdir(parents=True, exist_ok=True)
+    ret_artifact = _synthetic_board_composition_artifact(session=SESSION)
+    ret_artifact["coverage"]["eligible_current_session_count"] = 555
+    ret_path.write_text(json.dumps(ret_artifact), encoding="utf-8")
+
+    from_retained = pos._load_board_composition(repo, SESSION, retained_evidence_root=retained, held=["ALPHA"])
+    assert from_retained["status"] == "AVAILABLE"
+    assert from_retained["coverage"]["eligible_current_session_count"] == 555
+
+    # 4. Session mismatch in file on disk -> fail-soft STALE.
+    stale_ret = tmp_path / "stale_retained"
+    stale_path = fixed_session_artifact_paths(stale_ret, SESSION)["liquidity_research"]
+    stale_path.parent.mkdir(parents=True, exist_ok=True)
+    stale_path.write_text(json.dumps(_synthetic_board_composition_artifact(session=PREV_SESSION)), encoding="utf-8")
+    stale_loaded = pos._load_board_composition(None, SESSION, retained_evidence_root=stale_ret, held=["ALPHA"])
+    assert stale_loaded["status"] == "STALE"
+    assert "SESSION_MISMATCH" in stale_loaded["reason"]
+    assert stale_loaded["rows"] == []
+
+    # 5. Corrupt JSON -> fail-soft UNAVAILABLE.
+    corrupt_ret = tmp_path / "corrupt_retained"
+    corrupt_path = fixed_session_artifact_paths(corrupt_ret, SESSION)["liquidity_research"]
+    corrupt_path.parent.mkdir(parents=True, exist_ok=True)
+    corrupt_path.write_text("{corrupt json", encoding="utf-8")
+    corrupt_loaded = pos._load_board_composition(None, SESSION, retained_evidence_root=corrupt_ret, held=["ALPHA"])
+    assert corrupt_loaded["status"] == "UNAVAILABLE"
+    assert corrupt_loaded["reason"] == "LIQUIDITY_RESEARCH_ARTIFACT_UNREADABLE"
+    assert corrupt_loaded["rows"] == []
+
+    # 6. Top-level loader exception -> fail-soft UNAVAILABLE.
+    monkeypatch.setattr(pos, "_resolve_liquidity_research_path", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    err = pos._load_board_composition(repo, SESSION, held=["ALPHA"])
+    assert err["status"] == "UNAVAILABLE"
+    assert err["reason"] == "BOARD_COMPOSITION_LOAD_ERROR:RuntimeError"
+    assert err["rows"] == []
+
+
+def test_board_composition_brief_key_and_js_checks():
+    default_brief = pos.build_private_owner_brief(
+        session=SESSION, home_summary={}, cockpit={}, screener={},
+        brief_artifact=None, bundle_sections=None, holdings_info={}, owner_focus_tickers=[],
+    )
+    assert default_brief["board_composition"]["authority"] == "NON_VOTING"
+    assert default_brief["board_composition"]["status"] == "UNAVAILABLE"
+    assert default_brief["board_composition"]["session"] == SESSION
+    assert default_brief["board_composition"]["rows"] == []
+    assert "DNSE" in default_brief["board_composition"]["boundary"]
+
+    custom = pos.build_board_composition(
+        _synthetic_board_composition_artifact(session=SESSION),
+        session=SESSION,
+        held=["ALPHA"],
+        watch=["BETA"],
+    )
+    explicit_brief = pos.build_private_owner_brief(
+        session=SESSION, home_summary={}, cockpit={}, screener={},
+        brief_artifact=None, bundle_sections=None, holdings_info={}, owner_focus_tickers=[],
+        board_composition=custom,
+    )
+    assert explicit_brief["board_composition"] == custom
+
+    js = pos._PRIVATE_OWNER_HOLDINGS_JS
+    assert "Cơ cấu khớp lệnh / thỏa thuận · NON_VOTING" in js
+    assert "boardComp.session !== briefSession" in js
+    assert "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE" in js
+    assert "foreignFlowHtml + boardCompHtml" in js
+    for cat in ("MATCHED_ROUND_LOT", "MATCHED_ODD_LOT", "PUT_THROUGH_ROUND_LOT", "PUT_THROUGH_ODD_LOT"):
+        assert cat in js
+    bc_block = js.split("var boardComp = (brief && brief.board_composition) || {};", 1)[1].split("body.innerHTML =", 1)[0]
+    assert "<a " not in bc_block
+    assert "http://" not in bc_block and "https://" not in bc_block
+
+
 
 def _materialize(**kwargs):
     """Inject the composition-root dependencies the Daily tail and the CLI inject."""
@@ -830,6 +1144,53 @@ def test_materialize_wires_foreign_flow_focus_from_runtime_root(tmp_path):
     assert [r["ticker"] for r in ff_focus["rows"]] == ["HPG"]
     assert ff_focus["rows"][0]["status"] == "CURRENT"
     assert ff_focus["rows"][0]["foreign_net_value_vnd"] == 15_000_000_000
+
+
+def test_materialize_wires_board_composition_from_retained_root(tmp_path):
+    from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
+
+    runtime, web, output, op_dir = _make_runtime_fixture(tmp_path)
+    repo = tmp_path / "repo"
+    (repo / "config").mkdir(parents=True)
+    (repo / "config" / "owner_research_focus.json").write_text(
+        json.dumps({"owner_focus_tickers": ["BETA"], "broader_watchlist": ["GAMMA"]}),
+        encoding="utf-8",
+    )
+    retained = tmp_path / "retained"
+    liq_path = fixed_session_artifact_paths(retained, SESSION)["liquidity_research"]
+    liq_path.parent.mkdir(parents=True, exist_ok=True)
+    liq_path.write_text(
+        json.dumps(_synthetic_board_composition_artifact(session=SESSION)),
+        encoding="utf-8",
+    )
+    result = _materialize(
+        session=SESSION,
+        runtime_root=runtime,
+        web_dir=web,
+        output_dir=output,
+        repo_root=repo,
+        retained_evidence_root=retained,
+        operation_dir=op_dir,
+        explicit_held_tickers=["ALPHA"],
+        ensure_runtime=False,
+        run_dashboard_tools=False,
+    )
+    assert result["status"] == "READY"
+    brief = json.loads((output / "data/private_owner_brief.json").read_text(encoding="utf-8"))
+    bc = brief["board_composition"]
+    assert bc["authority"] == "NON_VOTING"
+    assert bc["status"] == "AVAILABLE"
+    assert bc["session"] == SESSION
+    assert bc["cohort"] == ["ALPHA", "BETA", "GAMMA"]
+    by_ticker = {r["ticker"]: r for r in bc["rows"]}
+    assert by_ticker["ALPHA"]["badge"] == "Đang nắm giữ"
+    assert by_ticker["ALPHA"]["eligible"] is True
+    assert by_ticker["ALPHA"]["categories"]["MATCHED_ROUND_LOT"]["provider_raw_composition_ratio"] == 0.8
+    assert by_ticker["BETA"]["badge"] == "Theo dõi"
+    assert by_ticker["BETA"]["eligible"] is False
+    assert by_ticker["BETA"]["categories"] == {}
+    assert by_ticker["GAMMA"]["eligible"] is False
+    assert by_ticker["GAMMA"]["disposition"] == "PROVIDER_REJECTED"
 
 
 def test_materialize_private_owner_surface_local_rights_and_exact_session(tmp_path):
