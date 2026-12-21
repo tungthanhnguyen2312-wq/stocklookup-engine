@@ -95,13 +95,15 @@ OK = (200, "application/json", _hose_page("AAA"), None)
 
 def test_probe_retries_transient_once_never_retries_permanent_and_reuses_prior_bytes(probe_env):
     args, install, plan, calls, out = probe_env
-    plan(["AAA", "BBB", "CCC"])
-    install({"AAA": [(503, "x", b"busy", "HTTP_503"), OK], "BBB": [(404, "x", b"", "HTTP_404")], "CCC": [OK]})
+    extra = [f"X{i:02}" for i in range(7)]
+    plan(["AAA", "BBB", "CCC", *extra])
+    install({"AAA": [(503, "x", b"busy", "HTTP_503"), OK], "BBB": [(404, "x", b"", "HTTP_404")], "CCC": [OK],
+             **{ticker: [OK] for ticker in extra}})
     summary = runner.probe_command(args)
-    assert calls == ["AAA", "AAA", "BBB", "CCC"] and summary["http_requests_made"] == 4 and summary["retries_used"] == 1
-    assert summary["final_outcomes"] == {"HTTP_404": 1, "OK": 2} and summary["carried_prior_entries"] == 1
+    assert calls == ["AAA", "AAA", "BBB", "CCC", *extra] and summary["http_requests_made"] == 11 and summary["retries_used"] == 1
+    assert summary["final_outcomes"] == {"HTTP_404": 1, "OK": 9} and summary["carried_prior_entries"] == 1
     ledger = [json.loads(line) for line in (out / "probe" / "request_ledger.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert len(ledger) == 4 and not (out / "probe" / "request_ledger.partial.jsonl").exists()
+    assert len(ledger) == 11 and not (out / "probe" / "request_ledger.partial.jsonl").exists()
     assert sum(1 for e in ledger if e["plan_index"] < 0) == 1
     with pytest.raises(SystemExit, match="refusing to overwrite"):
         runner.probe_command(args)
@@ -228,3 +230,84 @@ def test_official_artifact_is_consumed_by_the_integrated_product_and_guarded(tmp
     opened.update(contract.content_identity(opened, kind="official_exchange_liquidity_research"))
     with pytest.raises(iidp.IntegratedDecisionProductError, match="AUTHORITY_BOUNDARY_VIOLATED"):
         iidp.build_artifact(**base, official_liquidity_artifact=opened)
+
+
+def test_rotation_three_sessions_and_unresolved_route():
+    from stocklookup_core.evidence.governed_trading_session_calendar import calendar_from_sessions
+    calendar = calendar_from_sessions(SESSIONS, source={"kind": "EXPLICIT_GOVERNED_SESSION_EVIDENCE"})
+    frame = {f"X{i:03}": {"route_exchange": official.HOSE} for i in range(702)}
+    frame["UNKNOWN"] = {"route_exchange": None}
+    retained = {}
+    for session in SESSIONS[-3:]:
+        plan = wide.plan_acquisition(frame, retained, target_session=session, hard_request_budget=400, calendar=calendar)
+        assert plan["planned_requests"] == 351 and plan["retry_allowance"] == 35
+        assert plan["not_planned_route_unresolved"] == {"UNKNOWN": "NOT_PLANNED_ROUTE_UNRESOLVED"}
+        assert len(plan["reused"]) == (351 if retained else 0)
+        assert all(row["label"] == "RETAINED_LAG_1_SESSION" for row in plan["reused"])
+        for request in plan["requests"]:
+            retained[request["symbol"]] = {"newest": session, "exchange": official.HOSE}
+
+
+def test_retry_allowance_is_global(probe_env):
+    args, install, plan, calls, out = probe_env
+    names = [f"X{i:02}" for i in range(10)]
+    plan(names)
+    install({name: ([(503, "x", b"busy", "HTTP_503"), OK] if i < 2 else [OK]) for i, name in enumerate(names)})
+    summary = runner.probe_command(args)
+    assert summary["retries_used"] == 1 and summary["http_requests_made"] == 11
+    assert calls.count(names[1]) == 1
+
+
+def test_revision_conflict_quarantines_only_ticker(tmp_path):
+    raw = tmp_path / "probe" / "raw"
+    raw.mkdir(parents=True)
+    revised = json.loads(_hose_page("HPG"))
+    row = revised["data"]["list"][0]
+    row["mainValue"] += 1
+    row["totalValue"] += 1
+    ledger = []
+    for index, (ticker, body) in enumerate((("HPG", _hose_page("HPG")), ("HPG", json.dumps(revised).encode()), ("AAA", _hose_page("AAA")))):
+        digest, entry = _ledger_entry(index, official.hose_request(ticker), body)
+        (raw / f"{digest}.bin").write_bytes(body)
+        ledger.append(entry)
+    (raw.parent / "request_ledger.jsonl").write_text("".join(json.dumps(row) + "\n" for row in ledger), encoding="utf-8")
+    series, _ = closure._official_series(tmp_path)
+    assert series["HPG"]["parse_failures"][0]["outcome"] == "OFFICIAL_ROW_REVISION_CONFLICT"
+    assert not series["AAA"]["parse_failures"]
+
+
+def test_pit_receipt_calendar_uses_only_the_segment_that_covers_the_session(monkeypatch):
+    import pytest
+    from stocklookup_core.evidence import prospective_pit_capture_retention as pit
+    from stocklookup_core.evidence.governed_trading_session_calendar import GovernedTradingSessionCalendarError
+    runner = __import__("tools.run_liquidity_market_wide_operationalization", fromlist=["pit_receipt_calendar"])
+    evidence = {"artifact_identity": "governed_calendar_evidence_at_cutoff:x", "segments": [
+        {"start": "2026-09-03", "end": "2026-09-04", "sessions": ["2026-09-03", "2026-09-04"], "source_identities": ["a"]},
+        {"start": "2026-12-21", "end": "2026-12-24", "sessions": ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"],
+         "source_identities": ["b"]}]}
+    seen = {}
+    monkeypatch.setattr(pit, "calendar_evidence_at_cutoff", lambda root, cutoff, static_path: seen.update(cutoff=cutoff) or evidence)
+    calendar = runner.pit_receipt_calendar("2026-12-23", retained_root="unused")
+    assert calendar.sessions == ("2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24")
+    assert seen["cutoff"] == "2026-12-23T23:59:59+07:00"
+    assert calendar.source["segment_source_identities"] == ["b"]
+    with pytest.raises(GovernedTradingSessionCalendarError, match="NOT_COVERED"):
+        runner.pit_receipt_calendar("2026-12-27", retained_root="unused")
+
+
+def test_routing_session_selects_earlier_dnse_batches(tmp_path, monkeypatch):
+    import argparse
+    import tools.run_liquidity_market_wide_operationalization as runner
+    seen = {}
+
+    def fake_load(directory, *, target_session):
+        seen["dir"], seen["session"] = Path(directory), target_session
+        raise SystemExit("stop")
+
+    monkeypatch.setattr(runner.closure, "load_dnse_batches", fake_load)
+    monkeypatch.setattr(runner.closure, "_load", lambda path, **kw: {"records": {}})
+    args = argparse.Namespace(session="2026-12-22", retained_root=tmp_path / "operations-review", universe=tmp_path / "u.json",
+                              routing_session="2026-12-21")
+    with pytest.raises(SystemExit):
+        runner._frame_inputs(args)
+    assert seen["session"] == "2026-12-21" and seen["dir"].parent.name.endswith("20261221")

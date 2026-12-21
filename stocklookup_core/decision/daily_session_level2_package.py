@@ -1728,6 +1728,51 @@ def _prior_completed_official_liquidity(
     return None
 
 
+def build_from_retained_official_acquisition(
+    artifact_root: Path,
+    session: str,
+    *,
+    retained_evidence_root: Path,
+    execution_root: Path,
+) -> str | None:
+    """Build this session's official artifact offline from a retained pre-close acquisition.
+
+    The operator runner retained the raw HOSE responses (plan + probe ledger) before Daily in
+    ``official-exchange-liquidity-acquisition-v1-<S>``. Daily makes no HTTP request: it runs the same
+    runner's ``build`` with this attempt's own same-session DNSE batches and writes only the artifact
+    into the attempt. Binding (and fail-closed evaluation) stays with the rollforward below. Returns the
+    sidecar status, or None when nothing is retained for the session.
+    """
+    import daily_official_liquidity_rollforward as rollforward
+    acquisition = rollforward.acquisition_dir(retained_evidence_root, session)
+    paths = session_artifact_paths(artifact_root, session)
+    dest = paths["official_liquidity"]
+    batches = paths["liquidity_research"].parent / "batches"
+    probe = acquisition / "probe"
+    if dest.exists() or not ((probe / "request_ledger.jsonl").is_file() and (probe / "acquisition_plan.json").is_file()):
+        return None
+    status, error = "BUILT", None
+    if not batches.is_dir():
+        status, error = "NOT_BUILT", "SAME_SESSION_DNSE_BATCHES_MISSING"
+    else:
+        try:
+            run_cmd(execution_root, [
+                "tools/run_liquidity_market_wide_operationalization.py", "build", "--session", session,
+                "--retained-root", str(Path(retained_evidence_root) / "operations-review"),
+                "--output-dir", str(acquisition),
+                "--universe", str(session_artifact_paths(retained_evidence_root, session)["official_universe"]),
+                "--dnse-batches-dir", str(batches), "--artifact-dir", str(dest.parent),
+            ])
+        except Exception as exc:  # noqa: BLE001 -- the rollforward then records why nothing was bound
+            status, error = "NOT_BUILT", f"{type(exc).__name__}: {exc}"[:300]
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    (dest.parent / "acquisition_build_status.json").write_text(json.dumps({
+        "target_session": session, "status": status, "error": error, "acquisition_dir": acquisition.name,
+        "http_requests_made": 0,
+    }, ensure_ascii=False, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    return status
+
+
 def materialize_official_liquidity_component(
     artifact_root: Path,
     session: str,
@@ -1746,6 +1791,8 @@ def materialize_official_liquidity_component(
     prior = _prior_completed_official_liquidity(
         retained_evidence_root, session, registry_root=execution_root,
     )
+    build_from_retained_official_acquisition(artifact_root, session, retained_evidence_root=retained_evidence_root,
+                                             execution_root=execution_root)
     planning_universe = _load(session_artifact_paths(retained_evidence_root, session)["official_universe"])
     retained_series = rollforward.load_retained_series(None if prior is None else prior.parent)
     return rollforward.materialize_same_session_official_liquidity(

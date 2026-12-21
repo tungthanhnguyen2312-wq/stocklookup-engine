@@ -259,7 +259,8 @@ def plan_within_budget(plan: Mapping[str, Any]) -> bool:
     budget = int(plan.get("hard_request_budget") if plan.get("hard_request_budget") is not None else HARD_REQUEST_BUDGET)
     planned = int(plan.get("planned_requests") or 0)
     retry = int(plan.get("retry_allowance") or 0)
-    return planned + retry <= budget
+    inner = plan.get("plan") if isinstance(plan.get("plan"), Mapping) else plan
+    return planned + retry <= budget and ("active_shard" not in inner or planned <= wide.ROTATION_SHARD_REQUEST_CAP)
 
 
 def load_retained_series(prior_official_dir: Path | None) -> dict[str, dict[str, Any]]:
@@ -287,52 +288,18 @@ def plan_daily_rollforward(
     *,
     target_session: str,
     hard_request_budget: int = HARD_REQUEST_BUDGET,
+    calendar: Any = None,
 ) -> dict[str, Any]:
     """Freeze the HOSE-only request list. Over-budget plans are returned, never executed."""
     hard_request_budget = governed_request_budget(hard_request_budget)
-    requests: list[dict[str, Any]] = []
-    reused: list[dict[str, Any]] = []
-    blocked: dict[str, list[str]] = defaultdict(list)
-    for ticker, row in sorted(frame.items()):
-        route = row.get("route_exchange") if isinstance(row, Mapping) else None
-        if route is None:
-            continue
-        rights = wide.ACQUISITION_RIGHTS.get(route) or {}
-        if rights.get("decision") != wide.AUTHORIZED_BOUNDED_INTERNAL:
-            if not wide.retained_is_current(retained.get(ticker), target_session=target_session):
-                blocked[route].append(ticker)
-            else:
-                reused.append({"ticker": ticker, "exchange": route})
-            continue
-        if wide.retained_is_current(retained.get(ticker), target_session=target_session):
-            reused.append({"ticker": ticker, "exchange": route})
-            continue
-        requests.append(official.request_for(ticker, route, hose_page=1))
-    retry_allowance = len(requests) // 10
-    within = len(requests) + retry_allowance <= hard_request_budget
-    inner = {
-        "schema_version": "1.0.0",
-        "contract_version": "official_exchange_liquidity_acquisition_plan/v1",
-        "milestone": MILESTONE,
-        "target_session": target_session,
-        "rights": {exchange: {"decision": row["decision"]} for exchange, row in wide.ACQUISITION_RIGHTS.items()},
-        "selection_rule": (
-            "every route-resolved ticker whose exchange route is AUTHORIZED and whose "
-            "retained series does not already reach the target session"
-        ),
-        "depth": "HOSE tradingresult page 1 = the newest 20 sessions; no deeper pagination is planned",
-        "limits": dict(wide.ACQUISITION_MODE_LIMITS),
-        "planned_requests": len(requests),
-        "retry_allowance": retry_allowance,
-        "hard_request_budget": hard_request_budget,
-        "planned_by_exchange": dict(sorted(Counter(item["exchange"] for item in requests).items())),
-        "reused_retained_by_exchange": dict(sorted(Counter(item["exchange"] for item in reused).items())),
-        "not_authorized_not_planned": {exchange: len(tickers) for exchange, tickers in sorted(blocked.items())},
-        "requests": requests,
-        "reused": reused,
-        "not_authorized_tickers": {exchange: sorted(tickers) for exchange, tickers in sorted(blocked.items())},
-    }
+    inner = wide.plan_acquisition(frame, retained, target_session=target_session,
+                                  hard_request_budget=hard_request_budget, calendar=calendar,
+                                  refuse_over_budget=False)
+    inner["milestone"] = MILESTONE
     inner.update(contract.content_identity(inner, kind="official_exchange_liquidity_acquisition_plan"))
+    requests, reused = inner["requests"], inner["reused"]
+    retry_allowance = inner["retry_allowance"]
+    within = plan_within_budget(inner) and (calendar is None or len(requests) <= wide.ROTATION_SHARD_REQUEST_CAP)
     return {
         "status": "PLANNED" if within else UNAVAILABLE_REQUEST_BUDGET,
         "reason": None if within else BUDGET_CEILING,
@@ -359,6 +326,7 @@ def resolve_for_daily(
     candidates: Sequence[tuple[str, Any]],
     allow_network: bool = False,
     prior_artifact: Mapping[str, Any] | None = None,
+    calendar: Any = None,
 ) -> dict[str, Any]:
     """Bind a same-session candidate or fail the official component closed. Never HTTP."""
     last_status = UNAVAILABLE_SOURCE
@@ -393,7 +361,7 @@ def resolve_for_daily(
     if prior_artifact is not None:
         frame = frame_from_official_records(prior_artifact.get("records") or {})
         retained = retained_slots_from_artifact(prior_artifact)
-        plan = plan_daily_rollforward(frame, retained, target_session=session)
+        plan = plan_daily_rollforward(frame, retained, target_session=session, calendar=calendar)
         planned_hose = hose_planned_request_count(plan)
         planned_requests = int(plan.get("planned_requests") or 0)
         retry_allowance = int(plan.get("retry_allowance") or 0)
@@ -520,6 +488,14 @@ def _copy_if_needed(source: Path, dest: Path) -> None:
     dest.write_bytes(source.read_bytes())
 
 
+ACQUISITION_DIR_TEMPLATE = "official-exchange-liquidity-acquisition-v1-{nodash}"
+
+
+def acquisition_dir(retained_evidence_root: Path, session: str) -> Path:
+    """Pre-close operator acquisition (plan + probe ledger + raw bodies). Daily only reads it."""
+    return Path(retained_evidence_root) / "operations-review" / ACQUISITION_DIR_TEMPLATE.format(nodash=session.replace("-", ""))
+
+
 def materialize_same_session_official_liquidity(
     *,
     session: str,
@@ -532,6 +508,7 @@ def materialize_same_session_official_liquidity(
     retained_series: Mapping[str, Mapping[str, Any]] | None = None,
     execute_request: Any = None,  # noqa: ARG001 -- Daily never dispatches HTTP
     hard_request_budget: int = HARD_REQUEST_BUDGET,
+    calendar: Any = None,
 ) -> dict[str, Any]:
     """Bind or plan same-session official liquidity. Never raises into Core Daily.
 
@@ -600,7 +577,7 @@ def materialize_same_session_official_liquidity(
             frame = _frame_from_universe(universe)
             series = dict(retained_series or {})
             plan = plan_daily_rollforward(
-                frame, series, target_session=session, hard_request_budget=hard_request_budget,
+                frame, series, target_session=session, hard_request_budget=hard_request_budget, calendar=calendar,
             )
             planned = int(plan.get("planned_requests") or 0)
             reused_count = len(plan.get("reused") or [])
@@ -667,7 +644,7 @@ def materialize_same_session_official_liquidity(
             session=session,
             candidates=[("absent", None)],
             allow_network=allow_network,
-            prior_artifact=loaded_prior,
+            prior_artifact=loaded_prior, calendar=calendar,
         )
         return _write_component(artifact_root, session, resolved["component"])
     except Exception as exc:  # noqa: BLE001 -- component-local: Daily proceeds without official liquidity

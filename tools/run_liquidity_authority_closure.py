@@ -73,13 +73,13 @@ def _sha256_file(path: Path) -> str:
     return _sha256_bytes(Path(path).read_bytes())
 
 
-def load_dnse_batches(directory: Path) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, str]]]:
+def load_dnse_batches(directory: Path, *, target_session: str = TARGET_SESSION) -> tuple[dict[str, Any], dict[str, Any], list[dict[str, str]]]:
     trades: dict[str, Any] = {}
     ohlc: dict[str, Any] = {}
     identities = []
     for path in sorted(glob.glob(str(Path(directory) / "batch-*.json"))):
         payload = _load(Path(path), decimal=True)
-        if payload.get("session") != TARGET_SESSION:
+        if payload.get("session") != target_session:
             raise SystemExit(f"DNSE batch session mismatch: {path}")
         trades.update(payload["trades"])
         ohlc.update(payload["ohlc"])
@@ -225,7 +225,7 @@ def run_probe(plan_path: Path, output: Path) -> dict[str, Any]:
 # build
 # ---------------------------------------------------------------------------------
 
-def _official_series(output: Path) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+def _official_series(output: Path, *, target_session: str | None = None) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     """Merge every retained OK response into one per-ticker series (pages combined)."""
     ledger = [json.loads(line) for line in (output / "probe" / "request_ledger.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
     series: dict[str, dict[str, Any]] = {}
@@ -235,6 +235,13 @@ def _official_series(output: Path) -> tuple[dict[str, dict[str, Any]], list[dict
         slot = series.setdefault(ticker, {"ticker": ticker, "exchange": request["exchange"], "source": request["source"],
                                           "rows": {}, "responses": [], "parse_failures": [], "rejected_rows": 0,
                                           "exhausted": False, "oldest": None})
+        if target_session is not None and slot["exchange"] != request["exchange"]:
+            if entry.get("plan_index", 0) < 0:  # carried prior entry on another venue: never mixed in
+                continue
+            # A fresh destination route supersedes prior venue observations (venue transfer).
+            series[ticker] = slot = {"ticker": ticker, "exchange": request["exchange"], "source": request["source"],
+                                     "rows": {}, "responses": [], "parse_failures": [], "rejected_rows": 0,
+                                     "exhausted": False, "oldest": None}
         if entry["outcome"] != "OK":
             slot["parse_failures"].append({"index": entry["index"], "outcome": entry["outcome"]})
             continue
@@ -252,7 +259,8 @@ def _official_series(output: Path) -> tuple[dict[str, dict[str, Any]], list[dict
         for row in parsed["rows"]:
             existing = slot["rows"].get(row["session"])
             if existing is not None and existing["components"] != row["components"]:
-                raise SystemExit(f"official rows disagree across pages: {ticker} {row['session']}")
+                slot["parse_failures"].append({"index": entry["index"], "outcome": "OFFICIAL_ROW_REVISION_CONFLICT", "session": row["session"]})
+                continue
             slot["rows"][row["session"]] = {key: row[key] for key in ("session", "components", "row_integrity", "symbol_binding")}
         if len(parsed["rows"]) < request["rows_requested"]:
             slot["exhausted"] = True

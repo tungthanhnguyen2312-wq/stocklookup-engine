@@ -17,6 +17,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("major_consolidation_v13_pit_ca_20261215_corrective", "major_consolidation_v12_20261215_corrective"),
     ("macro_a_historical_name_resolution_corrective", "major_consolidation_v13_pit_ca_20261215_corrective"),
     ("macro_b_domain_package_consolidation_corrective", "macro_a_historical_name_resolution_corrective"),
+    ("liquidity_rotation_planner_corrective", "valuation_period_label_corrective"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
