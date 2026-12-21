@@ -477,6 +477,7 @@ STANDARD_SUCCESSORS = (
     "venue_transfer_corrective",
     "public_path_hygiene_corrective",
     "valuation_period_label_corrective",
+    "liquidity_rotation_planner_corrective",
 )
 
 
