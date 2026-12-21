@@ -476,6 +476,7 @@ STANDARD_SUCCESSORS = (
     "observer_bounds_corrective",
     "venue_transfer_corrective",
     "public_path_hygiene_corrective",
+    "valuation_period_label_corrective",
 )
 
 

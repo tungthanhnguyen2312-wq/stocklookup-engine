@@ -17,7 +17,7 @@
     "config/vietstock_collection.json": "3d2eccc54d5f74bfe84ec5290ec1b38483ec4b78eafac47a796a519afc5546a6",
     "stocklookup_core/acquisition/vietstock_policy.py": "06d92e3c1f030f8e1cb3f954185b690148e17a6d2257320b77fda89df15a044c",
     "config/provider_research_valuation_rights.json": "242259d3a85c34c2deec27ff28b73d8ce7858fb2a54df7ab708ab9d6942f4013",
-    "stocklookup_core/valuation/provider_research_valuation.py": "1cd92544a51e982edc4f54d73d8b65b04fc6ae1776771e824f1d0a140bb2b49c",
+    "stocklookup_core/valuation/provider_research_valuation.py": "32cb1cc5e4cd3f1f4964a1534c17658ac3e7fb4fa2e627d2629d1680b5b6eade",
     "tools/replay_provider_research_valuation.py": "23355d652818d94657026f7eed5e4721dcb12dd6861c7f8e5702b51778c8fe34",
     "ai_analyzer.py": "fa6e4cc4626e60ecc5cf51a406a5b88d979737c9b69f01c499136324c07fa8af",
     "bctc_processor.py": "8a751a104bcd35abdbfa5dfda100c9bfdc940e8ec57e3b6ee3dbfa2ad4338d88",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "edf57d4a2f99859a8900e37fcd4ac2bc276617e8d6e295f308ce6b7b3d88ff3e",
+    "tools/verify_retention_reader_transition.py": "878dcc586a83fdd4d0b34bab63d8b5faa3e9364921611a41962ef74f12ffb9ff",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -7572,6 +7572,26 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "String-level projection of already-built PUBLIC companion and runtime-release payloads: absolute local paths are replaced by neutral locators before bytes are written. Linear in the payload already held for writing, no new reads of retained evidence, no acquisition and no resident structure proportional to history. LOCAL/private surfaces and every Daily session without dashboard publication are byte-identical.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "valuation_period_label_corrective": {
+    "predecessor_corrective": "public_path_hygiene_corrective",
+    "predecessor_receipt_sha256_lf": "3b6b91908d9a222225ba869b0bacf8569076540fdeae9b215da6989052da4d2d",
+    "scope": "PROVIDER_RESEARCH_VALUATION_PERIOD_LABELS_ONLY",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "1cd92544a51e982edc4f54d73d8b65b04fc6ae1776771e824f1d0a140bb2b49c",
+      "tools/verify_retention_reader_transition.py": "edf57d4a2f99859a8900e37fcd4ac2bc276617e8d6e295f308ce6b7b3d88ff3e"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "32cb1cc5e4cd3f1f4964a1534c17658ac3e7fb4fa2e627d2629d1680b5b6eade",
+      "tools/verify_retention_reader_transition.py": "878dcc586a83fdd4d0b34bab63d8b5faa3e9364921611a41962ef74f12ffb9ff"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/valuation_period_label_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Label-only change inside the existing per-ticker provider valuation pass: EV ratios read period fields from their already-selected flow denominator, and P/S/EV formulas name the selected revenue period. Same inputs, same arithmetic, same values; no new reads, no acquisition, constant extra fields per method.",
     "release_authority": "NOT_GRANTED"
   }
 }
