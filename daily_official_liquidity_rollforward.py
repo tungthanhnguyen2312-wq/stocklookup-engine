@@ -259,7 +259,8 @@ def plan_within_budget(plan: Mapping[str, Any]) -> bool:
     budget = int(plan.get("hard_request_budget") if plan.get("hard_request_budget") is not None else HARD_REQUEST_BUDGET)
     planned = int(plan.get("planned_requests") or 0)
     retry = int(plan.get("retry_allowance") or 0)
-    return planned + retry <= budget and ("active_shard" not in plan.get("plan", plan) or planned <= wide.ROTATION_SHARD_REQUEST_CAP)
+    inner = plan.get("plan") if isinstance(plan.get("plan"), Mapping) else plan
+    return planned + retry <= budget and ("active_shard" not in inner or planned <= wide.ROTATION_SHARD_REQUEST_CAP)
 
 
 def load_retained_series(prior_official_dir: Path | None) -> dict[str, dict[str, Any]]:

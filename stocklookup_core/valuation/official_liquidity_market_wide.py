@@ -204,11 +204,11 @@ def plan_acquisition(frame: Mapping[str, Mapping[str, Any]], retained: Mapping[s
         eligible = sorted(t for t, row in frame.items() if row.get("route_exchange") == official.HOSE)
         active = set(eligible[ordinal % 2::2])
     for ticker, row in sorted(frame.items()):
-        route = row["route_exchange"]
+        route = row.get("route_exchange") if isinstance(row, Mapping) else None
         if route is None:
             unresolved[ticker] = "NOT_PLANNED_ROUTE_UNRESOLVED"
             continue
-        if rights[route]["decision"] != AUTHORIZED_BOUNDED_INTERNAL:
+        if (rights.get(route) or {}).get("decision") != AUTHORIZED_BOUNDED_INTERNAL:
             if not retained_is_current(retained.get(ticker), target_session=target_session):
                 blocked[route].append(ticker)
             else:

@@ -67,7 +67,7 @@
     "current_foreign_flow_enrichment_operation.py": "88089ca11d4bb042e89602edb902562102dae06c75e84f8c880f50e7724c8b57",
     "daily_analysis_pipeline.py": "04c15ddf3a3118133abe8f0ef92ab0f22b25edc7ba2b605deb552f25e7020f6c",
     "daily_execution_environment.py": "75e89b3ed0bdc6ef64a07c03807491c92a03b01879df284c17cd76f75ee8c38e",
-    "daily_official_liquidity_rollforward.py": "4b405265817b6ac57c1e3d283c71195890d0734c7d0363962c88fc2b266eb8c8",
+    "daily_official_liquidity_rollforward.py": "34b6e9cd1f7473da4ac3af37a01b9a0822194aed934be8caf34c795b22f8b9e8",
     "daily_producer_pipeline.py": "c891e0dce84d9a794c92b1b41aa843d15b77c0173d6310d8139de7a13cb5dbe6",
     "derived/annual_financial_ocr_materialization_v1/gas-fy2025.json": "16d38edfabee29eea104bf687c3813c88f17f5b871d1dab917850b20832c5846",
     "derived/annual_financial_ocr_materialization_v1/vre-fy2025.json": "3777d24d74304538fef39a5b1fdce70ca612833cb75373d00a7daf1e3782c710",
@@ -1067,7 +1067,7 @@
     "tools/run_investment_decision_workspace_projection.py": "d17ac90b24c0929ed0f548c66e5d9e70ccd4ff1c6848268721214b938c893e05",
     "tools/run_kbs_empirical_basis.py": "21fcc43dde0fedc97aa2e18bd0f10238bdf8e8038356d36b8a02b453760ad149",
     "tools/run_legacy_entity_classification_recovery_v1.py": "50b77c1ee22f30f4c347d0d4475f23c41352f466cd627a9b0bc693291604428a",
-    "tools/run_liquidity_authority_closure.py": "60a5cb3ae2c8fc89d829c2cffb60c77c40fc6a5d92297d95c98c43b1d1439353",
+    "tools/run_liquidity_authority_closure.py": "2954c74aa0ba722c55db0a6476697793d49940cf8081f32db7f4a224fa43450e",
     "tools/run_liquidity_market_wide_operationalization.py": "32e6f53b8c81b112556cb80175cf8d58fdd01cafe34e3f8eac409081212f6822",
     "tools/run_market_data_historical_series_failover.py": "f9a8518027e583ca94eeed4f0ff67af2901c18557363308b7a2bbeb141c45bf4",
     "tools/run_market_gate_decision_quality.py": "357f631642c9fa66bd88d69b1d02645a3eb4d79f26ab5278a3ead62bf3a0b901",
@@ -1311,7 +1311,7 @@
     "stocklookup_core/valuation/dnse_trades_liquidity_basis.py": "0aafd7b5e438c7725028dfd0f577e7dcbf0ddc1849fadc3cf86c71bad86c4c05",
     "stocklookup_core/valuation/liquidity_authority_contract.py": "23a5994cc0e5a88082c20cf6f6c68e1a8a8ff2abd32b1566126d1d16a2b5cec2",
     "stocklookup_core/valuation/market_price_volume_basis_authority.py": "527c6b22cafe0982b36b75feea58f6b4c41ba048e42e59b94e6a2dce46b1f0e7",
-    "stocklookup_core/valuation/official_liquidity_market_wide.py": "519695fba849f26b40ce5da3bfd69d803555febea557cf22ddfb1435c46cbb2c",
+    "stocklookup_core/valuation/official_liquidity_market_wide.py": "b6c9c403ae3cd735c7b714095ec498708d3c1708f00ced7eddb709df8f7f4091",
     "stocklookup_core/acquisition/vn_time.py": "5fa57ef0b366bb462d9a0ad578d0b5a2d3b549a11545c61567d6e1a617d9a17c",
     "stocklookup_core/decision/empirical_setup_outcome_calibration.py": "55e08e015f00be2347d9ad0f8968d9731c1633d77834ab2ba8b43588a7b33814",
     "stocklookup_core/evidence/dnse_foreign_flow_store.py": "0b5f1487c5adecb93dadd15b03c7b8feb26af7ac5b9eafdd8a35f57bc41310be",
@@ -7606,11 +7606,11 @@
       "stocklookup_core/valuation/official_liquidity_market_wide.py": "539b30d5914e692b459bafe1114128b28466bf0614fc1240d55e98d0033a2c3d"
     },
     "active_source_sha256_lf": {
-      "daily_official_liquidity_rollforward.py": "4b405265817b6ac57c1e3d283c71195890d0734c7d0363962c88fc2b266eb8c8",
-      "tools/run_liquidity_authority_closure.py": "60a5cb3ae2c8fc89d829c2cffb60c77c40fc6a5d92297d95c98c43b1d1439353",
+      "daily_official_liquidity_rollforward.py": "34b6e9cd1f7473da4ac3af37a01b9a0822194aed934be8caf34c795b22f8b9e8",
+      "tools/run_liquidity_authority_closure.py": "2954c74aa0ba722c55db0a6476697793d49940cf8081f32db7f4a224fa43450e",
       "tools/run_liquidity_market_wide_operationalization.py": "32e6f53b8c81b112556cb80175cf8d58fdd01cafe34e3f8eac409081212f6822",
       "tools/verify_retention_reader_transition.py": "cf321a5736d3f81afbb59b56353c7aae96a16eef98dc74a86dd4e8a96e315363",
-      "stocklookup_core/valuation/official_liquidity_market_wide.py": "519695fba849f26b40ce5da3bfd69d803555febea557cf22ddfb1435c46cbb2c"
+      "stocklookup_core/valuation/official_liquidity_market_wide.py": "b6c9c403ae3cd735c7b714095ec498708d3c1708f00ced7eddb709df8f7f4091"
     },
     "added_source_sha256_lf": {},
     "added_source_paths": [],

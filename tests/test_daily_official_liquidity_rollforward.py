@@ -351,3 +351,12 @@ def test_rehashed_same_session_artifact_cannot_promote_forbidden_authority(key, 
     opened.update(__import__("importlib").import_module("stocklookup_core.valuation.liquidity_authority_contract").content_identity(opened, kind="official_exchange_liquidity_research"))
     rejected, status = rollforward.accept_same_session_official_artifact(opened, TARGET)
     assert status == rollforward.MALFORMED_ARTIFACT and rejected is None
+
+
+def test_budget_check_and_planner_tolerate_missing_plan_and_unknown_route():
+    import daily_official_liquidity_rollforward as rf
+    from stocklookup_core.valuation import official_liquidity_market_wide as wide
+    assert rf.plan_within_budget({"plan": None, "planned_requests": 10, "retry_allowance": 1}) is True
+    plan = wide.plan_acquisition({"AAA": {"route_exchange": "UNKNOWN_VENUE"}, "BBB": {}}, {},
+                                 target_session="2026-12-22", hard_request_budget=400, refuse_over_budget=False)
+    assert plan["planned_requests"] == 0

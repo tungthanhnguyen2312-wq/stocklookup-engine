@@ -236,8 +236,12 @@ def _official_series(output: Path, *, target_session: str | None = None) -> tupl
                                           "rows": {}, "responses": [], "parse_failures": [], "rejected_rows": 0,
                                           "exhausted": False, "oldest": None})
         if target_session is not None and slot["exchange"] != request["exchange"]:
-            # A fresh destination route supersedes prior venue observations.
-            continue
+            if entry.get("plan_index", 0) < 0:  # carried prior entry on another venue: never mixed in
+                continue
+            # A fresh destination route supersedes prior venue observations (venue transfer).
+            series[ticker] = slot = {"ticker": ticker, "exchange": request["exchange"], "source": request["source"],
+                                     "rows": {}, "responses": [], "parse_failures": [], "rejected_rows": 0,
+                                     "exhausted": False, "oldest": None}
         if entry["outcome"] != "OK":
             slot["parse_failures"].append({"index": entry["index"], "outcome": entry["outcome"]})
             continue
