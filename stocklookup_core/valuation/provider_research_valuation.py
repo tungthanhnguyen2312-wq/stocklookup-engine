@@ -875,7 +875,8 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
               and cap_basis.get("multiplier_to_vnd") == 1)
     result = {}
 
-    def emit(name, parts, formula, calc, *, need_cap=False, need_shares=False, positive_denominator=False):
+    def emit(name, parts, formula, calc, *, need_cap=False, need_shares=False, positive_denominator=False,
+             period_from_denominator=False):
         values, errors = combination(parts, flow=True)
         applicability = "APPLICABLE"
         if entity not in {"corporate", *FINANCIAL}:
@@ -906,7 +907,8 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
                 "calculation_basis": formula, "historical_pit_eligible": False, "is_actionable": False,
                 "distribution_surface": surface}
         if status == "RESEARCH_USABLE":
-            first = values[0]
+            # A ratio's period is its flow denominator's period (EV is a point-in-time bridge).
+            first = values[-1] if period_from_denominator else values[0]
             item.update({k: first[k] for k in ("provider", "reporting_period", "period_start", "period_end", "period_semantics", "freshness", "statement_scope")})
             item.update({k: first[k] for k in ("rights_verification", "attribution", "distribution_surface")})
             item["freshness"] = {
@@ -970,8 +972,17 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
         }
     emit("P/E_REPORTED_PERIOD", [profit], "current_market_cap / reported_parent_profit_NOT_ANNUALIZED", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
     emit("P/B", [equity], "current_market_cap / reported_equity", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
-    for name, rev in (("P/S", pick({"revenue"}, {"ANNUAL"})), ("P/S_TTM", pick({"revenue"}, {"TTM"})), ("P/S_REPORTED_PERIOD", revenue)):
-        emit(name, [rev], "current_market_cap / reported_revenue_NOT_ANNUALIZED", lambda v: market_cap["value"] / v[0], need_cap=True, positive_denominator=True)
+    def revenue_basis(rev, default):
+        """Name the revenue denominator by the period actually selected; only interim periods are unannualized."""
+        semantics = rev[0]["period_semantics"] if rev[0] is not None else default
+        return {"ANNUAL": "reported_annual_revenue", "TTM": "TTM_revenue"}.get(semantics, "reported_revenue_NOT_ANNUALIZED")
+
+    for name, rev, default in (("P/S", pick({"revenue"}, {"ANNUAL"}), "ANNUAL"), ("P/S_TTM", pick({"revenue"}, {"TTM"}), "TTM"),
+                               ("P/S_REPORTED_PERIOD", revenue, None)):
+        ps = emit(name, [rev], "current_market_cap / " + revenue_basis(rev, default), lambda v: market_cap["value"] / v[0],
+                  need_cap=True, positive_denominator=True)
+        if ps["status"] == "RESEARCH_USABLE":
+            ps["denominator_period_semantics"] = rev[0]["period_semantics"]
     emit("EPS", [profit], "reported_parent_profit / current_share_count_NOT_WEIGHTED_AVERAGE", lambda v: v[0] / share["value"], need_shares=True)
     proxy = emit("EPS_TTM_PROXY_CURRENT_SHARES", [ttm], "TTM_parent_profit / current_share_count_NOT_WEIGHTED_AVERAGE", lambda v: v[0] / share["value"], need_shares=True)
     proxy.update(eps_basis="EPS_TTM_PROXY_CURRENT_SHARES", display_label="earnings per current share proxy")
@@ -1001,8 +1012,13 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
             ev["limitations"].append("ASSOCIATES_TREATMENT_UNRESOLVED")
     def derived_input(item):
         return (item, []) if item["status"] == "RESEARCH_USABLE" else (None, item["blocker_reason_codes"])
-    emit("EV/EBITDA", [derived_input(ev), derived_input(ebitda)], "research_EV / reported_operating_profit_plus_D&A", lambda v: v[0] / v[1], positive_denominator=True)
-    emit("EV/Sales", [derived_input(ev), revenue], "research_EV / reported_revenue_NOT_ANNUALIZED", lambda v: v[0] / v[1], positive_denominator=True)
+    ev_ebitda = emit("EV/EBITDA", [derived_input(ev), derived_input(ebitda)], "research_EV / reported_operating_profit_plus_D&A",
+                     lambda v: v[0] / v[1], positive_denominator=True, period_from_denominator=True)
+    ev_sales = emit("EV/Sales", [derived_input(ev), revenue], "research_EV / " + revenue_basis(revenue, None),
+                    lambda v: v[0] / v[1], positive_denominator=True, period_from_denominator=True)
+    for ratio in (ev_ebitda, ev_sales):
+        if ratio["status"] == "RESEARCH_USABLE":
+            ratio["denominator_period_semantics"] = ratio["period_semantics"]
     emit("earnings_yield", [profit], "reported_parent_profit / current_market_cap_NOT_ANNUALIZED", lambda v: v[0] / market_cap["value"], need_cap=True)
     emit("ROE", [profit, equity], "reported_parent_profit / ending_equity_PROXY_NOT_ANNUALIZED", lambda v: v[0] / v[1], positive_denominator=True)
     emit("ROA", [profit, assets], "reported_parent_profit / ending_assets_PROXY_NOT_ANNUALIZED", lambda v: v[0] / v[1], positive_denominator=True)
