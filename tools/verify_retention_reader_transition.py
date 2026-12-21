@@ -486,6 +486,7 @@ STANDARD_SUCCESSORS = (
     "dnse_connection_reuse_corrective",
     "foreign_flow_private_surface_corrective",
     "foreign_flow_enrichment_keepalive_corrective",
+    "board_composition_private_surface_corrective",
 )
 
 
