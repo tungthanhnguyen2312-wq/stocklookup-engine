@@ -601,7 +601,30 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
           + "<tbody>" + bcRowsHtml + "</tbody></table></div>";
       }
     }
-    body.innerHTML = alertHtml + marketStrip + calendarHtml + foreignFlowHtml + boardCompHtml + holdingsBlock + footerNote;
+    var track = (brief && brief.decision_track_record) || {};
+    var trackHtml = '<h3 class="h6 mb-2">Kết quả nghiên cứu trước đây · NON_VOTING</h3>'
+      + '<div class="cockpit-note">' + esc(track.boundary || "Thống kê mô tả ban đầu; chưa hiệu chuẩn.") + '</div>';
+    if (mismatch || track.session !== briefSession || track.status !== "AVAILABLE") {
+      trackHtml += '<div class="cockpit-note mb-3">' + esc(mismatch || track.session !== briefSession ? "STALE" : "UNAVAILABLE")
+        + ' · ' + esc(track.reason || "Chưa có dữ liệu đúng phiên") + '</div>';
+    } else {
+      trackHtml += '<div class="cockpit-note">Phiên ' + esc(track.session) + ' · Cửa sổ quyết định '
+        + esc(track.window_start) + ' – ' + esc(track.window_end) + '</div>';
+      trackHtml += '<div class="table-responsive mb-3"><table class="cockpit-table table-sm">'
+        + '<thead><tr><th>Kỳ hạn</th><th>Đủ điều kiện</th><th>Chờ thêm phiên</th><th>Trạng thái khác</th></tr></thead><tbody>'
+        + track.horizons.map(function (r) {
+          return '<tr><td>' + esc(r.horizon) + '</td><td>' + esc(r.mature) + '</td><td>' + esc(r.pending) + '</td><td>' + esc(r.other) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+      trackHtml += '<div class="table-responsive mb-3"><table class="cockpit-table table-sm">'
+        + '<thead><tr><th>Tư thế nghiên cứu T+5</th><th>Phiên bản chính sách</th><th>Mẫu đủ / tổng</th><th>Trung vị lợi suất đóng cửa</th><th>Tỷ lệ lợi suất dương</th><th>Trung vị CLOSE_MFE</th><th>Trung vị CLOSE_MAE</th></tr></thead><tbody>'
+        + track.rows.map(function (r) {
+          return '<tr><td>' + esc(r.value) + '</td><td>' + esc(r.fundamental_decision_policy_version)
+            + '</td><td>' + esc(r.mature_T5_sample_size) + '/' + esc(r.sample_size) + (r.small_sample ? ' · Mẫu nhỏ' : '')
+            + '</td><td>' + esc(fmtPctFraction(r.median_forward_return_T5)) + '</td><td>' + esc(fmtPctFraction((r.observed_positive_rate_T5 || {}).value))
+            + '</td><td>' + esc(fmtPctFraction(r.median_CLOSE_MFE_T5)) + '</td><td>' + esc(fmtPctFraction(r.median_CLOSE_MAE_T5)) + '</td></tr>';
+        }).join('') + '</tbody></table></div>';
+    }
+    body.innerHTML = alertHtml + marketStrip + calendarHtml + foreignFlowHtml + boardCompHtml + trackHtml + holdingsBlock + footerNote;
   }
 
   function boot() {
@@ -2133,6 +2156,91 @@ def _load_board_composition(
         )
 
 
+_TRACK_RECORD_BOUNDARY = (
+    "Bằng chứng mô tả ban đầu, NON_VOTING; chưa phải chiến lược đã hiệu chuẩn, "
+    "không khẳng định hiệu suất hay quan hệ nhân quả. Mẫu nhỏ: N < 30 (ngưỡng hiển thị). "
+    "Không so sánh giữa các phiên bản chính sách. Tỷ lệ dương là tỷ lệ lợi suất đóng cửa > 0."
+)
+
+
+def build_decision_track_record(sections, *, session: str, artifact_session: str | None = None) -> dict[str, Any]:
+    """Project only retained descriptive summaries; no row-derived statistics."""
+    result = {"session": session, "status": "UNAVAILABLE", "authority": "NON_VOTING",
+              "boundary": _TRACK_RECORD_BOUNDARY, "reason": "SUMMARY_MISSING"}
+    if sections is None:
+        return result
+    if artifact_session != session:
+        return dict(result, reason="SESSION_MISMATCH")
+    try:
+        summary = sections["posture_outcome_summary"]
+        corpus = sections["prospective_corpus"]
+        coverage = sections["forward_outcome_coverage"]["horizons"]
+        if (sections["contract_version"] != "prospective_decision_outcome_feedback/v3"
+                or summary["authority_boundary"] != "DESCRIPTIVE_SAMPLE_STATISTICS_NOT_CALIBRATION_OR_CAUSAL_RANKING"
+                or summary["cross_policy_epoch_comparison"] != "NOT_COMPARABLE_POLICY_CHANGE"
+                or not summary["groups"] or not corpus["unique_sessions"]):
+            return dict(result, reason="SUMMARY_CONTRACT_UNAVAILABLE")
+        rows = []
+        for group in summary["groups"]:
+            n = group["mature_T5_sample_size"]
+            total = group["sample_size"]
+            if type(n) is not int or type(total) is not int or not 0 <= n <= total:
+                raise ValueError("invalid sample count")
+            rows.append({key: group.get(key) for key in (
+                "value", "fundamental_decision_policy_version", "sample_size", "mature_T5_sample_size",
+                "median_forward_return_T5", "observed_positive_rate_T5", "median_CLOSE_MFE_T5",
+                "median_CLOSE_MAE_T5",
+            )} | {"small_sample": n < 30})
+        horizons = []
+        for horizon in (1, 3, 5, 10, 20):
+            counts = coverage[f"forward_close_return_{horizon}"]
+            if not counts or any(type(count) is not int or count < 0 for count in counts.values()):
+                raise ValueError("invalid horizon counts")
+            mature = counts.get("MATURE", 0)
+            pending = counts.get("PENDING_NOT_ENOUGH_FUTURE_SESSIONS", 0)
+            horizons.append({"horizon": f"T+{horizon}", "mature": mature, "pending": pending,
+                             "other": sum(counts.values()) - mature - pending, "status_counts": counts})
+        return dict(result, status="AVAILABLE", reason=None, rows=rows, horizons=horizons,
+                    window_start=min(corpus["unique_sessions"]), window_end=max(corpus["unique_sessions"]),
+                    summary_authority=summary["authority_boundary"],
+                    cross_policy_epoch_comparison=summary["cross_policy_epoch_comparison"])
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return dict(result, reason="SUMMARY_MISSING_OR_INVALID")
+
+
+def _load_decision_track_record(repo_root: Path | None, session: str, *,
+                                retained_evidence_root: Path | None = None) -> dict[str, Any]:
+    unavailable = build_decision_track_record(None, session=session)
+    try:
+        from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
+        from stocklookup_core.evidence.feedback_publication import PublishedFeedback, RECIPE, open_feedback
+
+        roots = [root for root in (retained_evidence_root, repo_root) if root is not None]
+        if repo_root is not None:
+            roots.extend(governed_evidence_roots(Path(repo_root)))
+        for root in roots:
+            path = (Path(root) / "operations-review" / "prospective-decision-outcome-feedback-post-handoff-v1"
+                    / session / "prospective_decision_feedback_artifact.json")
+            if not path.is_file():
+                continue
+            reader = open_feedback(path)
+            if not isinstance(reader, PublishedFeedback):
+                return dict(unavailable, reason="BOUNDED_PUBLICATION_REQUIRED")
+            # The manifest/completion and section digest are verified by the existing reader.
+            # metadata() also materializes required ticker cases; read the aggregate object directly.
+            reference = reader.manifest["sections"]
+            if reference["size"] > 16 * 1024 * 1024:
+                return dict(unavailable, reason="SUMMARY_SIZE_LIMIT")
+            stored = reader.store.get(reference)
+            if stored["recipe"] != RECIPE:
+                return dict(unavailable, reason="SUMMARY_RECIPE_INVALID")
+            return build_decision_track_record(stored["values"], session=session,
+                                               artifact_session=reader.manifest["session"])
+        return unavailable
+    except Exception as exc:  # noqa: BLE001 -- display-only panel must fail-soft
+        return dict(unavailable, reason=f"TRACK_RECORD_LOAD_ERROR:{type(exc).__name__}")
+
+
 def _extract_leading_and_lagging_sectors(
     brief_inner: Mapping[str, Any] | None,
     cockpit: Mapping[str, Any] | None,
@@ -2321,6 +2429,7 @@ def build_private_owner_brief(
     event_calendar: Mapping[str, Any] | None = None,
     foreign_flow_focus: Mapping[str, Any] | None = None,
     board_composition: Mapping[str, Any] | None = None,
+    decision_track_record: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure projection building data/private_owner_brief.json (Question 1 + Question 2)."""
     rights = load_rights() if rights is None else rights
@@ -2527,6 +2636,7 @@ def build_private_owner_brief(
         "event_calendar": event_calendar or build_event_calendar(None, session=session),
         "foreign_flow_focus": foreign_flow_focus or build_foreign_flow_focus(None, session=session, cohort=()),
         "board_composition": board_composition or build_board_composition(None, session=session),
+        "decision_track_record": decision_track_record or build_decision_track_record(None, session=session),
     }
     digest = _sha256_bytes(_canonical_json(body).encode("utf-8"))
     body["artifact_sha256"] = digest
@@ -3048,6 +3158,9 @@ def _materialize_private_owner_surface_into(
             retained_evidence_root=retained_evidence_root,
             held=held_tickers,
             watch=watch_tickers,
+        ),
+        decision_track_record=_load_decision_track_record(
+            repo_root, session, retained_evidence_root=retained_evidence_root,
         ),
     )
     brief_json_str = json.dumps(private_brief, ensure_ascii=False, indent=2) + "\n"

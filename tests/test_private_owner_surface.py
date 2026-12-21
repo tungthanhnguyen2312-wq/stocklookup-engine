@@ -17,6 +17,57 @@ SESSION = "2026-12-04"
 PREV_SESSION = "2026-12-03"
 
 
+def _track_record_sections():
+    return {
+        "contract_version": "prospective_decision_outcome_feedback/v3",
+        "prospective_corpus": {"unique_sessions": [PREV_SESSION, SESSION]},
+        "forward_outcome_coverage": {"horizons": {
+            f"forward_close_return_{h}": {"MATURE": 2, "PENDING_NOT_ENOUGH_FUTURE_SESSIONS": 3,
+                                           "CLOSE_PRICE_NOT_RETAINED": 1}
+            for h in (1, 3, 5, 10, 20)
+        }},
+        "posture_outcome_summary": {
+            "authority_boundary": "DESCRIPTIVE_SAMPLE_STATISTICS_NOT_CALIBRATION_OR_CAUSAL_RANKING",
+            "cross_policy_epoch_comparison": "NOT_COMPARABLE_POLICY_CHANGE",
+            "groups": [{"value": "AVOID", "fundamental_decision_policy_version": "v1",
+                        "sample_size": 6, "mature_T5_sample_size": 2,
+                        "median_forward_return_T5": 0.01, "observed_positive_rate_T5": {"N": 2, "value": .5}}],
+        },
+    }
+
+
+def test_track_record_builder():
+    sections = _track_record_sections()
+    result = pos.build_decision_track_record(sections, session=SESSION, artifact_session=SESSION)
+    assert result["status"] == "AVAILABLE"
+    assert result["authority"] == "NON_VOTING"
+    assert result["window_start"] == PREV_SESSION
+    assert result["rows"][0]["small_sample"] is True
+    assert result["rows"][0]["observed_positive_rate_T5"] == {"N": 2, "value": .5}
+    assert result["horizons"][2]["pending"] == 3
+    assert result["horizons"][2]["other"] == 1
+    assert pos.build_decision_track_record(sections, session=SESSION, artifact_session=PREV_SESSION)["reason"] == "SESSION_MISMATCH"
+    del sections["posture_outcome_summary"]
+    assert pos.build_decision_track_record(sections, session=SESSION, artifact_session=SESSION)["status"] == "UNAVAILABLE"
+
+
+def test_track_record_loader_failsoft(tmp_path):
+    assert pos._load_decision_track_record(tmp_path, SESSION)["status"] == "UNAVAILABLE"
+    path = tmp_path / "operations-review" / "prospective-decision-outcome-feedback-post-handoff-v1" / SESSION / "prospective_decision_feedback_artifact.json"
+    path.parent.mkdir(parents=True)
+    path.write_text("invalid", encoding="utf-8")
+    assert pos._load_decision_track_record(tmp_path, SESSION)["status"] == "UNAVAILABLE"
+
+
+def test_track_record_js():
+    js = pos._PRIVATE_OWNER_HOLDINGS_JS
+    assert "boardCompHtml + trackHtml + holdingsBlock" in js
+    assert "track.session !== briefSession" in js
+    assert "esc(r.value)" in js
+    assert "esc(r.fundamental_decision_policy_version)" in js
+    assert "r.small_sample" in js
+
+
 def _rotation_fixture(session):
     from stocklookup_core.decision.current_market_sector_leadership_context import content_identity
 
