@@ -42,10 +42,12 @@ per call, not retried invisibly underneath the orchestrator counting attempts.
 from __future__ import annotations
 
 import math
+import re
 import threading
 import time
 from collections.abc import Callable, Mapping
 from typing import Any
+from urllib.parse import urlsplit
 
 from stocklookup_core.acquisition.dnse_access import BASE_URL, auth_headers, safe_error_code
 from stocklookup_core.acquisition.dnse_market_data import MARKET_DATA_ENDPOINTS, DnseProbeError, resolve_endpoint
@@ -71,14 +73,146 @@ def _default_request_get(*args: Any, **kwargs: Any) -> Any:
     return requests.get(*args, **kwargs)
 
 
+def _request_origin(url: Any) -> tuple[str, str] | None:
+    if not isinstance(url, str) or not url:
+        return None
+    parts = urlsplit(url)
+    if not parts.scheme or not parts.netloc:
+        return None
+    return (parts.scheme.lower(), parts.netloc.lower())
+
+
+def _response_reusable_origin(response: Any, origin: tuple[str, str] | None) -> tuple[str, str] | None:
+    if origin is None:
+        return None
+    headers = getattr(response, "headers", None)
+    conn_header = ""
+    if headers is not None:
+        try:
+            raw_conn = headers.get("Connection")
+        except AttributeError:
+            raw_conn = None
+        if isinstance(raw_conn, str):
+            conn_header = raw_conn.lower()
+    if "close" in conn_header:
+        return None
+    raw_resp = getattr(response, "raw", None)
+    if getattr(raw_resp, "version", None) == 10 and "keep-alive" not in conn_header:
+        return None
+    return origin
+
+
+def _iter_exception_chain(exc: BaseException) -> list[BaseException]:
+    nodes: list[BaseException] = []
+    seen: set[int] = set()
+    stack: list[BaseException] = [exc]
+    while stack:
+        cur = stack.pop()
+        if id(cur) in seen:
+            continue
+        seen.add(id(cur))
+        nodes.append(cur)
+        reason = getattr(cur, "reason", None)
+        if isinstance(reason, BaseException):
+            stack.append(reason)
+        for arg in getattr(cur, "args", ()):
+            if isinstance(arg, BaseException):
+                stack.append(arg)
+        if cur.__cause__ is not None:
+            stack.append(cur.__cause__)
+        if cur.__context__ is not None:
+            stack.append(cur.__context__)
+    return nodes
+
+
+def _is_stale_keepalive_error(exc: BaseException) -> bool:
+    """Return True only for pre-response connection-drop errors typical of a
+    server closing an idle keep-alive socket.
+
+    Matches only:
+    - ``requests.exceptions.ConnectionError`` wrapping ``RemoteDisconnected``,
+      ``urllib3.exceptions.ProtocolError``, ``ConnectionResetError``, or
+      ``BrokenPipeError``;
+    - ``requests.exceptions.SSLError`` indicating an unexpected EOF.
+
+    Explicitly excludes timeouts (including ``ConnectTimeout``, which subclasses
+    ``ConnectionError``), proxy errors, HTTP status errors, ``ChunkedEncodingError``,
+    any exception carrying a ``response``, ``IncompleteRead``, new-connection /
+    DNS failures, and TLS certificate verification failures.
+    """
+    import http.client
+    import ssl
+    import requests.exceptions as req_exc
+
+    def u3(node, *names):
+        # urllib3 is reached only through requests (not a declared dependency):
+        # match its exception classes by module and name over the MRO.
+        return any(cls.__module__.startswith("urllib3") and cls.__name__ in names
+                   for cls in type(node).__mro__)
+
+    if isinstance(
+        exc,
+        (req_exc.Timeout, req_exc.ProxyError, req_exc.HTTPError, req_exc.ChunkedEncodingError),
+    ):
+        return False
+    if getattr(exc, "response", None) is not None:
+        return False
+
+    chain = _iter_exception_chain(exc)
+    for node in chain:
+        if isinstance(
+            node,
+            (TimeoutError, http.client.IncompleteRead, ssl.SSLCertVerificationError),
+        ) or u3(node, "TimeoutError", "NewConnectionError", "NameResolutionError", "IncompleteRead"):
+            return False
+
+    if isinstance(exc, req_exc.SSLError):
+        for node in chain:
+            if isinstance(node, ssl.SSLEOFError):
+                return True
+            if isinstance(node, ssl.SSLError):
+                if getattr(node, "errno", None) == ssl.SSL_ERROR_EOF:
+                    return True
+                reason = getattr(node, "reason", None)
+                if isinstance(reason, str) and "EOF" in reason.upper():
+                    return True
+                text = str(node).upper()
+                if "UNEXPECTED_EOF_WHILE_READING" in text or "EOF OCCURRED IN VIOLATION OF PROTOCOL" in text:
+                    return True
+        return bool(re.search(r"\bEOF\b|UNEXPECTED_EOF", str(exc), re.IGNORECASE))
+
+    if isinstance(exc, req_exc.ConnectionError):
+        return any(
+            isinstance(node, (http.client.RemoteDisconnected, ConnectionResetError, BrokenPipeError))
+            or u3(node, "ProtocolError")
+            for node in chain
+        )
+
+    return False
+
+
 class ThreadLocalSessionPool:
     """Thread-local ``requests.Session`` pool for bounded DNSE connection reuse.
 
     Each worker thread lazily initializes and reuses a single ``requests.Session``
-    mounted with ``HTTPAdapter(pool_connections=..., pool_maxsize=..., max_retries=0)``.
-    Zero urllib3 automatic retries are configured so transport failures and
-    keep-alive resets surface identically to per-call ``requests.get``.
-    Call ``close()`` (or use as a context manager) to close every created session.
+    mounted with ``HTTPAdapter(pool_connections=1, pool_maxsize=1, max_retries=0)``
+    by default (one thread-local session serves one request at a time).
+
+    Zero urllib3 automatic retries are configured. Because per-call
+    ``requests.get`` never reuses sockets, ``get()`` retries an idempotent GET
+    **at most once** on a fresh session only when a prior keep-alive response
+    for the same origin left a reusable connection candidate and the call
+    failed before any response with a stale-keep-alive error
+    (``ConnectionError`` wrapping ``RemoteDisconnected``/``ProtocolError``/
+    ``ConnectionResetError``/``BrokenPipeError``, or ``SSLError`` with EOF).
+    Trade-off: reuse is tracked per thread-local session by origin and response
+    ``Connection`` header rather than inspecting urllib3 private pool internals,
+    so if urllib3's own pre-send drop check already opened a fresh socket and
+    that socket immediately failed with one of those exact exceptions before any
+    response, ``get()`` may still perform that single fresh retry.
+
+    Call ``close()`` (or use as a context manager) only after all worker threads
+    using the pool have joined, as ``batch()`` and ``all_batches()`` do.
     """
 
     def __init__(
@@ -128,12 +262,13 @@ class ThreadLocalSessionPool:
         )
         return session
 
-    def session(self) -> Any:
-        if self._closed:
-            raise RuntimeError("SESSION_POOL_CLOSED")
-        sess = getattr(self._local, "session", None)
-        if sess is not None:
-            return sess
+    def _session_with_origin(self) -> tuple[Any, tuple[str, str] | None]:
+        with self._lock:
+            if self._closed:
+                raise RuntimeError("SESSION_POOL_CLOSED")
+            sess = getattr(self._local, "session", None)
+            if sess is not None:
+                return sess, getattr(self._local, "reusable_origin", None)
         sess = self._build_session()
         with self._lock:
             if self._closed:
@@ -144,15 +279,71 @@ class ThreadLocalSessionPool:
                 raise RuntimeError("SESSION_POOL_CLOSED")
             self._sessions.append(sess)
             self._local.session = sess
-            return sess
+            self._local.reusable_origin = None
+            return sess, None
+
+    def session(self) -> Any:
+        sess, _ = self._session_with_origin()
+        return sess
+
+    def _set_reusable_origin(self, origin: tuple[str, str] | None) -> None:
+        with self._lock:
+            if not self._closed:
+                self._local.reusable_origin = origin
+
+    def _replace_thread_session(self, old_sess: Any) -> Any:
+        fresh = self._build_session()
+        with self._lock:
+            if self._closed:
+                try:
+                    fresh.close()
+                except Exception:
+                    pass
+                raise RuntimeError("SESSION_POOL_CLOSED")
+            try:
+                self._sessions.remove(old_sess)
+            except ValueError:
+                pass
+            self._sessions.append(fresh)
+            self._local.session = fresh
+            self._local.reusable_origin = None
+        try:
+            old_sess.close()
+        except Exception:
+            pass
+        return fresh
 
     def get(self, *args: Any, **kwargs: Any) -> Any:
-        return self.session().get(*args, **kwargs)
+        url = args[0] if args else kwargs.get("url", "")
+        origin = _request_origin(url)
+        sess, prev_origin = self._session_with_origin()
+        may_be_reused = origin is not None and prev_origin == origin
+        try:
+            response = sess.get(*args, **kwargs)
+        except Exception as exc:
+            self._set_reusable_origin(None)
+            if not (may_be_reused and _is_stale_keepalive_error(exc)):
+                raise
+            fresh = self._replace_thread_session(sess)
+            response = fresh.get(*args, **kwargs)
+            self._set_reusable_origin(_response_reusable_origin(response, origin))
+            return response
+        self._set_reusable_origin(_response_reusable_origin(response, origin))
+        return response
 
     __call__ = get
 
     def close(self) -> None:
+        """Close every created session and mark the pool closed.
+
+        Must only be called after all worker threads using the pool have
+        joined (as ``batch()`` and ``all_batches()`` guarantee by shutting down
+        their ``ThreadPoolExecutor`` with ``wait=True`` before calling
+        ``close()``).
+        """
         with self._lock:
+            if self._closed and not self._sessions:
+                return
             self._closed = True
             sessions = list(self._sessions)
             self._sessions.clear()

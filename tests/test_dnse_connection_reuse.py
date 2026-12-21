@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
+import ssl
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,6 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 import requests
+from requests.packages.urllib3 import exceptions as u3_exc  # urllib3 via requests (not a declared dependency)
 
 from stocklookup_core.acquisition import dnse_bulk_market_data as bulk
 from stocklookup_core.research.market_wide_current_liquidity_research import content_identity
@@ -173,7 +176,20 @@ def test_pooled_and_plain_paths_produce_byte_identical_batches_and_artifact(tmp_
     "exc_factory",
     [
         lambda: requests.exceptions.ConnectionError("Remote end closed connection; secret=s3cr3t"),
+        lambda: requests.exceptions.ConnectionError(
+            u3_exc.ProtocolError("Connection aborted.", http.client.RemoteDisconnected("closed; secret=s3cr3t"))
+        ),
+        lambda: requests.exceptions.SSLError(
+            u3_exc.MaxRetryError(
+                None,
+                "/trades/latest",
+                reason=u3_exc.SSLError(ssl.SSLEOFError(8, "EOF occurred in violation of protocol; secret=s3cr3t")),
+            )
+        ),
+        lambda: requests.exceptions.SSLError("certificate verify failed; secret=s3cr3t"),
+        lambda: requests.exceptions.ChunkedEncodingError("IncompleteRead; secret=s3cr3t"),
         lambda: requests.exceptions.ReadTimeout("read timed out; secret=s3cr3t"),
+        lambda: requests.exceptions.ConnectTimeout("connect timed out; secret=s3cr3t"),
         lambda: ConnectionResetError("connection reset on reused idle socket; secret=s3cr3t"),
         lambda: TimeoutError("socket timed out; secret=s3cr3t"),
     ],
@@ -209,7 +225,7 @@ def test_session_exception_classified_identically_to_requests_get(monkeypatch, e
         created.append(sess)
         return sess
 
-    with bulk.ThreadLocalSessionPool(pool_connections=2, pool_maxsize=2, session_factory=factory) as pool:
+    with bulk.ThreadLocalSessionPool(pool_connections=1, pool_maxsize=1, session_factory=factory) as pool:
         new_result = bulk.fetch_capability_raw(
             "trades_latest",
             api_key="k",
@@ -219,6 +235,7 @@ def test_session_exception_classified_identically_to_requests_get(monkeypatch, e
             request_get=pool,
         )
 
+    # First call on a fresh session is never a reused socket, so zero retries happen.
     assert len(plain_attempts) == 1
     assert len(session_attempts) == 1
     assert old_result["ok"] is False
@@ -250,7 +267,7 @@ def test_sessions_closed_after_normal_and_failed_runs(tmp_path, monkeypatch):
         return sess
 
     # 1. Context manager closes all worker sessions and rejects post-close calls.
-    with bulk.ThreadLocalSessionPool(pool_connections=3, pool_maxsize=3, session_factory=factory) as pool:
+    with bulk.ThreadLocalSessionPool(pool_connections=1, pool_maxsize=1, session_factory=factory) as pool:
         with ThreadPoolExecutor(max_workers=3) as ex:
             list(ex.map(lambda _: pool.session(), range(12)))
     assert 1 <= len(created) <= 3
@@ -306,8 +323,8 @@ def test_sessions_closed_after_normal_and_failed_runs(tmp_path, monkeypatch):
     assert created == []
 
 
-def test_default_session_mounts_http_adapters_sized_to_workers_with_zero_retries():
-    with bulk.ThreadLocalSessionPool(pool_connections=12, pool_maxsize=12) as pool:
+def test_default_session_mounts_http_adapters_sized_one_by_one_with_zero_retries(tmp_path, monkeypatch):
+    with bulk.ThreadLocalSessionPool() as pool:
         sess = pool.session()
         assert isinstance(sess, requests.Session)
         assert sess.verify is True
@@ -315,13 +332,41 @@ def test_default_session_mounts_http_adapters_sized_to_workers_with_zero_retries
         http_adapter = sess.adapters["http://"]
         assert https_adapter is not http_adapter
         for adapter in (https_adapter, http_adapter):
-            assert adapter._pool_connections == 12
-            assert adapter._pool_maxsize == 12
+            assert adapter._pool_connections == 1
+            assert adapter._pool_maxsize == 1
             assert adapter.max_retries.total == 0
             assert adapter.max_retries.read is False
 
+    # Verify batch() and all_batches() mount 1/1 per thread-local session even with workers > 1.
+    _patch_creds(monkeypatch)
+    seen_pool_sizes: list[tuple[int, int]] = []
+    real_pool_cls = bulk.ThreadLocalSessionPool
 
-def test_local_http_server_reuses_tcp_connections_and_matches_baseline_bytes(tmp_path, monkeypatch):
+    def spy_pool(*, pool_connections=1, pool_maxsize=1, session_factory=None):
+        seen_pool_sizes.append((pool_connections, pool_maxsize))
+        return real_pool_cls(
+            pool_connections=pool_connections,
+            pool_maxsize=pool_maxsize,
+            session_factory=session_factory,
+        )
+
+    class _QuickSession:
+        def get(self, url, *, params, headers, timeout):
+            return _fixture_response(url, params)
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr(liquidity, "ThreadLocalSessionPool", spy_pool)
+    snapshot = _write_snapshot(tmp_path, ["AAA", "BBB", "CCC", "DDD"])
+    liquidity.batch(snapshot, tmp_path / "b1", 0, 2, "2026-12-21", 4, session_factory=_QuickSession)
+    liquidity.all_batches(snapshot, tmp_path / "b_all", 2, "2026-12-21", 4, session_factory=_QuickSession)
+    assert seen_pool_sizes == [(1, 1), (1, 1)]
+
+
+def test_local_http_server_reuses_tcp_connections_blocks_cookies_and_preserves_signed_headers(
+    tmp_path, monkeypatch
+):
     _patch_creds(monkeypatch)
     symbols = ["AAA", "BBB", "CCC", "DDD", "EEE", "FFF"]
     snapshot = _write_snapshot(tmp_path, symbols)
@@ -329,21 +374,34 @@ def test_local_http_server_reuses_tcp_connections_and_matches_baseline_bytes(tmp
     accepted_connections = 0
     conn_lock = threading.Lock()
     request_count = 0
+    set_cookie_sent = 0
+    received_cookies: list[str] = []
+    received_signed: list[tuple[str, dict[str, str | None]]] = []
 
     class _KeepAliveHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
         def do_GET(self):
-            nonlocal request_count
-            with conn_lock:
-                request_count += 1
+            nonlocal request_count, set_cookie_sent
             parsed = urlsplit(self.path)
             qs = {k: v[0] for k, v in parse_qs(parsed.query).items()}
+            cookie_hdr = self.headers.get("Cookie")
+            signed_hdrs = {
+                k: self.headers.get(k) for k in ("Date", "X-Signature", "x-api-key", "version")
+            }
+            with conn_lock:
+                request_count += 1
+                current = request_count
+                set_cookie_sent += 1
+                if cookie_hdr is not None or "cookie" in {k.lower() for k in self.headers.keys()}:
+                    received_cookies.append(str(cookie_hdr))
+                received_signed.append((parsed.path, signed_hdrs))
             fake = _fixture_response(f"http://127.0.0.1{parsed.path}", qs)
             body = json.dumps(fake.json()).encode("utf-8")
             self.send_response(fake.status_code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
+            self.send_header("Set-Cookie", f"dnse_sess=req-{current}; Path=/")
             self.end_headers()
             self.wfile.write(body)
 
@@ -380,6 +438,22 @@ def test_local_http_server_reuses_tcp_connections_and_matches_baseline_bytes(tmp
 
         accepted_connections = 0
         request_count = 0
+        set_cookie_sent = 0
+        received_cookies.clear()
+        received_signed.clear()
+
+        sent_signed: list[tuple[str, dict[str, str]]] = []
+        sent_lock = threading.Lock()
+        real_auth_headers = bulk.auth_headers
+
+        def spy_auth_headers(api_key: str, api_secret: str, method: str, path: str) -> dict[str, str]:
+            hdrs = real_auth_headers(api_key, api_secret, method, path)
+            with sent_lock:
+                sent_signed.append((path, dict(hdrs)))
+            return hdrs
+
+        monkeypatch.setattr(bulk, "auth_headers", spy_auth_headers)
+
         pooled_dir = tmp_path / "http_pooled"
         liquidity.all_batches(snapshot, pooled_dir, 3, "2026-12-21", 2)
         pooled_conns = accepted_connections
@@ -387,13 +461,117 @@ def test_local_http_server_reuses_tcp_connections_and_matches_baseline_bytes(tmp
         assert pooled_reqs == len(symbols) * 2
         assert 1 <= pooled_conns <= 2
         assert _read_tree_bytes(baseline_dir) == _read_tree_bytes(pooled_dir)
+
+        # Handler sent Set-Cookie on every response; zero Cookie headers ever came back.
+        assert set_cookie_sent == len(symbols) * 2
+        assert received_cookies == []
+
+        # Per-request signed headers received equal the exact values sent for each request (no bleed-over).
+        assert len(sent_signed) == len(symbols) * 2
+        assert len(received_signed) == len(symbols) * 2
+        sent_by_sig = {hdrs["X-Signature"]: (path, hdrs) for path, hdrs in sent_signed}
+        assert len(sent_by_sig) == len(symbols) * 2
+        received_by_sig = {hdrs["X-Signature"]: (path, hdrs) for path, hdrs in received_signed}
+        assert received_by_sig == sent_by_sig
     finally:
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
 
 
-def test_reused_keepalive_connection_drop_surfaces_without_extra_retries(monkeypatch):
+def test_local_http_server_stale_keepalive_drop_retries_once_and_matches_baseline_bytes(
+    tmp_path, monkeypatch
+):
+    _patch_creds(monkeypatch)
+    symbols = ["AAA", "BBB", "CCC", "DDD"]
+    snapshot = _write_snapshot(tmp_path, symbols)
+
+    conn_lock = threading.Lock()
+    accepted_connections = 0
+    total_requests = 0
+    dropped_reused: list[tuple[int, str]] = []
+    drop_armed = True
+
+    class _StaleKeepAliveHandler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+
+        def handle(self):
+            self._conn_requests = 0
+            super().handle()
+
+        def do_GET(self):
+            nonlocal total_requests, drop_armed
+            self._conn_requests += 1
+            parsed = urlsplit(self.path)
+            qs = {k: v[0] for k, v in parse_qs(parsed.query).items()}
+            with conn_lock:
+                total_requests += 1
+                should_drop = self._conn_requests == 2 and drop_armed
+                if should_drop:
+                    drop_armed = False
+                    dropped_reused.append((self.client_address[1], parsed.path))
+            if should_drop:
+                # Simulate server closing the kept-alive socket between two requests before any response.
+                self.close_connection = True
+                return
+            fake = _fixture_response(f"http://127.0.0.1{parsed.path}", qs)
+            body = json.dumps(fake.json()).encode("utf-8")
+            self.send_response(fake.status_code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format, *args):
+            pass
+
+    class _CountingServer(ThreadingHTTPServer):
+        def get_request(self):
+            nonlocal accepted_connections
+            conn, addr = super().get_request()
+            with conn_lock:
+                accepted_connections += 1
+            return conn, addr
+
+    server = _CountingServer(("127.0.0.1", 0), _StaleKeepAliveHandler)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        for var in ("HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"):
+            monkeypatch.delenv(var, raising=False)
+        monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
+        monkeypatch.setenv("no_proxy", "127.0.0.1,localhost")
+        monkeypatch.setattr(bulk, "BASE_URL", f"http://127.0.0.1:{port}")
+
+        baseline_dir = tmp_path / "stale_baseline"
+        liquidity.all_batches(
+            snapshot, baseline_dir, 2, "2026-12-21", 1, request_get=bulk._default_request_get
+        )
+        assert dropped_reused == []
+        assert accepted_connections == len(symbols) * 2
+
+        accepted_connections = 0
+        total_requests = 0
+        dropped_reused.clear()
+        drop_armed = True
+
+        pooled_dir = tmp_path / "stale_pooled"
+        liquidity.all_batches(snapshot, pooled_dir, 2, "2026-12-21", 1)
+
+        # Exactly one reused-socket drop happened, retried once on a fresh TCP connection,
+        # and the remaining requests reused that second connection.
+        assert len(dropped_reused) == 1
+        assert accepted_connections == 2
+        assert total_requests == len(symbols) * 2 + 1
+        assert _read_tree_bytes(baseline_dir) == _read_tree_bytes(pooled_dir)
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def test_reused_keepalive_double_drop_and_partial_body_retry_limits(monkeypatch):
     for var in ("HTTP_PROXY", "http_proxy", "HTTPS_PROXY", "https_proxy", "ALL_PROXY", "all_proxy"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("NO_PROXY", "127.0.0.1,localhost")
@@ -401,8 +579,9 @@ def test_reused_keepalive_connection_drop_surfaces_without_extra_retries(monkeyp
 
     seen = 0
     lock = threading.Lock()
+    mode = "double_drop"
 
-    class _DropSecondHandler(BaseHTTPRequestHandler):
+    class _FaultHandler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
 
         def do_GET(self):
@@ -410,8 +589,18 @@ def test_reused_keepalive_connection_drop_surfaces_without_extra_retries(monkeyp
             with lock:
                 seen += 1
                 current = seen
-            if current == 2:
-                # Simulate abrupt server drop on a reused keep-alive connection.
+            if mode == "double_drop" and current in (2, 3):
+                # Drop both the reused socket and the single fresh retry before any response.
+                self.close_connection = True
+                return
+            if mode == "partial_body" and current == 2:
+                # Start sending a 200 response then cut off mid-body: must NOT be retried.
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", "100")
+                self.end_headers()
+                self.wfile.write(b'{"trades":')
+                self.wfile.flush()
                 self.close_connection = True
                 return
             body = json.dumps({"trades": []}).encode("utf-8")
@@ -424,12 +613,14 @@ def test_reused_keepalive_connection_drop_surfaces_without_extra_retries(monkeyp
         def log_message(self, format, *args):
             pass
 
-    server = ThreadingHTTPServer(("127.0.0.1", 0), _DropSecondHandler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _FaultHandler)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
         monkeypatch.setattr(bulk, "BASE_URL", f"http://127.0.0.1:{port}")
+
+        # 1. Double drop: retries at most once on a fresh connection, then classifies like per-call.
         with bulk.ThreadLocalSessionPool(pool_connections=1, pool_maxsize=1) as pool:
             first = bulk.fetch_capability_raw(
                 "trades_latest", api_key="k", api_secret="s", symbol="AAA", query={}, request_get=pool
@@ -441,9 +632,234 @@ def test_reused_keepalive_connection_drop_surfaces_without_extra_retries(monkeyp
         assert second["ok"] is False
         assert second["error_code"] == "request_failed_ConnectionError"
         assert bulk.is_retryable(second) is True
-        # Exactly 2 attempts total (zero hidden retries on the dropped reused socket).
+        assert seen == 3
+
+        # 2. Mid-body drop after response headers started: zero retries, ChunkedEncodingError surfaced.
+        mode = "partial_body"
+        seen = 0
+        with bulk.ThreadLocalSessionPool(pool_connections=1, pool_maxsize=1) as pool:
+            first = bulk.fetch_capability_raw(
+                "trades_latest", api_key="k", api_secret="s", symbol="AAA", query={}, request_get=pool
+            )
+            second = bulk.fetch_capability_raw(
+                "trades_latest", api_key="k", api_secret="s", symbol="BBB", query={}, request_get=pool
+            )
+        assert first["ok"] is True
+        assert second["ok"] is False
+        assert second["error_code"] == "request_failed_ChunkedEncodingError"
+        assert bulk.is_retryable(second) is True
         assert seen == 2
     finally:
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
+
+
+@pytest.mark.parametrize(
+    ("exc_factory", "expected_error_code"),
+    [
+        (
+            lambda: requests.exceptions.ConnectionError(
+                u3_exc.ProtocolError("Connection aborted.", http.client.RemoteDisconnected("closed"))
+            ),
+            "request_failed_ConnectionError",
+        ),
+        (
+            lambda: requests.exceptions.ConnectionError(
+                u3_exc.ProtocolError("Connection aborted.", ConnectionResetError("reset"))
+            ),
+            "request_failed_ConnectionError",
+        ),
+        (
+            lambda: requests.exceptions.ConnectionError(
+                u3_exc.ProtocolError("Connection aborted.", BrokenPipeError("broken pipe"))
+            ),
+            "request_failed_ConnectionError",
+        ),
+        (
+            lambda: requests.exceptions.SSLError(
+                u3_exc.MaxRetryError(
+                    None,
+                    "/trades/latest",
+                    reason=u3_exc.SSLError(ssl.SSLEOFError(8, "EOF occurred in violation of protocol")),
+                )
+            ),
+            "request_failed_SSLError",
+        ),
+        (
+            lambda: requests.exceptions.SSLError("[SSL: UNEXPECTED_EOF_WHILE_READING] EOF"),
+            "request_failed_SSLError",
+        ),
+    ],
+)
+def test_stale_keepalive_error_types_retry_once_on_fresh_session(exc_factory, expected_error_code):
+    created: list[object] = []
+
+    class _ScriptedSession:
+        def __init__(self, idx: int) -> None:
+            self.idx = idx
+            self.closed = False
+            self.calls = 0
+
+        def get(self, url, *, params, headers, timeout):
+            self.calls += 1
+            if self.idx == 0 and self.calls == 2:
+                raise exc_factory()
+            return _fixture_response(url, params)
+
+        def close(self) -> None:
+            self.closed = True
+
+    def factory():
+        sess = _ScriptedSession(len(created))
+        created.append(sess)
+        return sess
+
+    with bulk.ThreadLocalSessionPool(pool_connections=1, pool_maxsize=1, session_factory=factory) as pool:
+        r1 = bulk.fetch_capability_raw("trades_latest", api_key="k", api_secret="s", symbol="AAA", request_get=pool)
+        r2 = bulk.fetch_capability_raw("trades_latest", api_key="k", api_secret="s", symbol="BBB", request_get=pool)
+
+    assert r1["ok"] is True
+    assert r2["ok"] is True
+    assert len(created) == 2
+    assert created[0].calls == 2 and created[0].closed is True
+    assert created[1].calls == 1 and created[1].closed is True
+
+    # If the fresh retry also raises the same error, fail after 1 retry with exact classification.
+    created.clear()
+
+    class _AlwaysFailAfterFirstSession:
+        def __init__(self, idx: int) -> None:
+            self.idx = idx
+            self.closed = False
+            self.calls = 0
+
+        def get(self, url, *, params, headers, timeout):
+            self.calls += 1
+            if self.idx == 0 and self.calls == 1:
+                return _fixture_response(url, params)
+            raise exc_factory()
+
+        def close(self) -> None:
+            self.closed = True
+
+    def failing_factory():
+        sess = _AlwaysFailAfterFirstSession(len(created))
+        created.append(sess)
+        return sess
+
+    with bulk.ThreadLocalSessionPool(pool_connections=1, pool_maxsize=1, session_factory=failing_factory) as pool:
+        ok1 = bulk.fetch_capability_raw("trades_latest", api_key="k", api_secret="s", symbol="AAA", request_get=pool)
+        fail2 = bulk.fetch_capability_raw("trades_latest", api_key="k", api_secret="s", symbol="BBB", request_get=pool)
+
+    assert ok1["ok"] is True
+    assert fail2["ok"] is False
+    assert fail2["error_code"] == expected_error_code
+    assert bulk.is_retryable(fail2) is True
+    assert len(created) == 2
+    assert created[0].calls == 2 and created[0].closed is True
+    assert created[1].calls == 1 and created[1].closed is True
+
+
+@pytest.mark.parametrize(
+    ("exc_factory", "expected_error_code"),
+    [
+        (lambda: requests.exceptions.ConnectTimeout("connect timeout"), "request_failed_ConnectTimeout"),
+        (lambda: requests.exceptions.ReadTimeout("read timeout"), "request_failed_ReadTimeout"),
+        (lambda: requests.exceptions.ChunkedEncodingError("truncated body"), "request_failed_ChunkedEncodingError"),
+        (
+            lambda: requests.exceptions.SSLError(
+                u3_exc.MaxRetryError(
+                    None,
+                    "/trades/latest",
+                    reason=u3_exc.SSLError(ssl.SSLCertVerificationError(1, "cert verify failed")),
+                )
+            ),
+            "request_failed_SSLError",
+        ),
+        (
+            lambda: requests.exceptions.ConnectionError(
+                u3_exc.MaxRetryError(None, "/trades/latest", reason=u3_exc.NewConnectionError(None, "refused"))
+            ),
+            "request_failed_ConnectionError",
+        ),
+        (
+            lambda: requests.exceptions.ConnectionError(
+                u3_exc.ProtocolError("Connection broken", u3_exc.IncompleteRead(5, 95))
+            ),
+            "request_failed_ConnectionError",
+        ),
+        (
+            lambda: requests.exceptions.HTTPError("500", response=_FakeResponse(500)),
+            "request_failed_HTTPError",
+        ),
+    ],
+)
+def test_non_stale_errors_are_never_retried_even_on_reused_session(exc_factory, expected_error_code):
+    created: list[object] = []
+
+    class _NoRetrySession:
+        def __init__(self) -> None:
+            self.closed = False
+            self.calls = 0
+
+        def get(self, url, *, params, headers, timeout):
+            self.calls += 1
+            if self.calls == 1:
+                return _fixture_response(url, params)
+            raise exc_factory()
+
+        def close(self) -> None:
+            self.closed = True
+
+    def factory():
+        sess = _NoRetrySession()
+        created.append(sess)
+        return sess
+
+    with bulk.ThreadLocalSessionPool(pool_connections=1, pool_maxsize=1, session_factory=factory) as pool:
+        r1 = bulk.fetch_capability_raw("trades_latest", api_key="k", api_secret="s", symbol="AAA", request_get=pool)
+        r2 = bulk.fetch_capability_raw("trades_latest", api_key="k", api_secret="s", symbol="BBB", request_get=pool)
+
+    assert r1["ok"] is True
+    assert r2["ok"] is False
+    assert r2["error_code"] == expected_error_code
+    assert len(created) == 1
+    assert created[0].calls == 2 and created[0].closed is True
+
+
+def test_connection_close_response_prevents_retry_on_next_request():
+    created: list[object] = []
+
+    class _ConnCloseSession:
+        def __init__(self) -> None:
+            self.closed = False
+            self.calls = 0
+
+        def get(self, url, *, params, headers, timeout):
+            self.calls += 1
+            if self.calls == 1:
+                resp = _fixture_response(url, params)
+                resp.headers = {"Connection": "close"}
+                return resp
+            raise requests.exceptions.ConnectionError(
+                u3_exc.ProtocolError("Connection aborted.", http.client.RemoteDisconnected("closed"))
+            )
+
+        def close(self) -> None:
+            self.closed = True
+
+    def factory():
+        sess = _ConnCloseSession()
+        created.append(sess)
+        return sess
+
+    with bulk.ThreadLocalSessionPool(pool_connections=1, pool_maxsize=1, session_factory=factory) as pool:
+        r1 = bulk.fetch_capability_raw("trades_latest", api_key="k", api_secret="s", symbol="AAA", request_get=pool)
+        r2 = bulk.fetch_capability_raw("trades_latest", api_key="k", api_secret="s", symbol="BBB", request_get=pool)
+
+    assert r1["ok"] is True
+    assert r2["ok"] is False
+    assert r2["error_code"] == "request_failed_ConnectionError"
+    assert len(created) == 1
+    assert created[0].calls == 2 and created[0].closed is True

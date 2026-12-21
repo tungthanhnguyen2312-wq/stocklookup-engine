@@ -34,7 +34,7 @@ def batch(snapshot,out,index,size,session,workers,*,loaded=None,credentials=None
     owned_session_pool=None
     active_request_get=request_get
     if active_request_get is None:
-        owned_session_pool=ThreadLocalSessionPool(pool_connections=workers,pool_maxsize=workers,session_factory=session_factory)
+        owned_session_pool=ThreadLocalSessionPool(pool_connections=1,pool_maxsize=1,session_factory=session_factory)
         active_request_get=owned_session_pool
     owned_executor=executor is None
     pool=ThreadPoolExecutor(max_workers=workers) if owned_executor else executor
@@ -87,7 +87,7 @@ def all_batches(snapshot,out,size,session,workers,*,request_get=None,session_fac
                 if pool is None:
                     pool=ThreadPoolExecutor(max_workers=workers)
                 if request_get is None and session_pool is None:
-                    session_pool=ThreadLocalSessionPool(pool_connections=workers,pool_maxsize=workers,session_factory=session_factory)
+                    session_pool=ThreadLocalSessionPool(pool_connections=1,pool_maxsize=1,session_factory=session_factory)
             batch(snapshot,out,index,size,session,workers,loaded=loaded,credentials=creds,request_get=request_get if request_get is not None else session_pool,executor=pool)
         if pool is not None:
             pool.shutdown(wait=True)
