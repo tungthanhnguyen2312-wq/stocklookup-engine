@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "fb240d015d419b114a9ac18675de70031b531aa1ccd283ea4a491a9e6ed05ffa",
+    "tools/verify_retention_reader_transition.py": "7f8b36839c416c19ee9f1bcf4eaab902dc31bef818586b19c2045fc8731d9072",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "a82df7ef7c79f962b19f7e3aa40037319b143abcb3a5af5ae170ceeabe87ffaf",
+    "stocklookup_core/decision/private_owner_surface.py": "bb2835066939e606fb614f5c7a040529bd5f8c998ab3efa283fb65c7b6859dbb",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -7716,6 +7716,26 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private surface projection only: reads two small retained sector-leadership artifacts (current and previous governed session, each a few hundred KB) and adds one nested rotation block to private_owner_brief.json. No producer, artifact, publication or handoff change; no new acquisition; memory and wall time increase is negligible.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "event_calendar_private_surface_corrective": {
+    "predecessor_corrective": "sector_rotation_private_surface_corrective",
+    "predecessor_receipt_sha256_lf": "83df28ff1c59ea978bc02916b24cf38b8636cf87724f4f39eeb0511d00ffb758",
+    "scope": "PRIVATE_SURFACE_EVENT_CALENDAR",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "fb240d015d419b114a9ac18675de70031b531aa1ccd283ea4a491a9e6ed05ffa",
+      "stocklookup_core/decision/private_owner_surface.py": "a82df7ef7c79f962b19f7e3aa40037319b143abcb3a5af5ae170ceeabe87ffaf"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "7f8b36839c416c19ee9f1bcf4eaab902dc31bef818586b19c2045fc8731d9072",
+      "stocklookup_core/decision/private_owner_surface.py": "bb2835066939e606fb614f5c7a040529bd5f8c998ab3efa283fb65c7b6859dbb"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/event_calendar_private_surface_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Private surface projection only: re-reads the session's already-registered official event context (about 0.6 MB) through the existing registered_official_event_context reader and adds one calendar block to private_owner_brief.json. No producer, artifact, publication or handoff change; no acquisition; negligible memory and time.",
     "release_authority": "NOT_GRANTED"
   }
 }
