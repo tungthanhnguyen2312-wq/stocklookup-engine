@@ -46,26 +46,43 @@ GITATTRIBUTES = "# Retained evidence: keep exact bytes (hashes are recorded in t
 
 def _frame_inputs(args: argparse.Namespace) -> dict[str, Any]:
     retained = Path(args.retained_root)
-    universe_path = retained / "current-official-market-universe-refresh-v1-20260913" / "current_official_market_universe_artifact.json"
+    session = getattr(args, "session", TARGET_SESSION)
+    stamp = "20260913" if session == TARGET_SESSION else session.replace("-", "")
+    universe_path = getattr(args, "universe", None) or retained / f"current-official-market-universe-refresh-v1-{stamp}" / "current_official_market_universe_artifact.json"
     universe = closure._load(universe_path)
-    batches = retained / "market-wide-current-liquidity-research-v1-20260928" / "batches"
-    trades, ohlc, batch_identities = closure.load_dnse_batches(batches)
+    batches = retained / f"market-wide-current-liquidity-research-v1-{session.replace('-', '')}" / "batches"
+    trades, ohlc, batch_identities = closure.load_dnse_batches(batches, target_session=session)
     resolved = closure._resolved(trades)
     frame = wide.frame_universe(universe["records"], resolved)
+    if session != TARGET_SESSION:
+        from stocklookup_core.evidence.scheduled_venue_transfer import transfer_for
+        for ticker, row in frame.items():
+            transfer = transfer_for(ticker)
+            if transfer and session >= transfer.first_to_exchange_session and row["official_exchange"] != transfer.to_exchange:
+                row.update(route_exchange=None, exchange_resolution="TRANSFER_EVIDENCE",
+                           eligibility_reason="NOT_PLANNED_ROUTE_UNRESOLVED")
     return {"universe": universe, "universe_sha256": closure._sha256_file(universe_path), "trades": trades, "ohlc": ohlc,
             "batch_identities": batch_identities, "resolved": resolved, "frame": frame}
 
 
 def _prior_series(args: argparse.Namespace) -> dict[str, dict[str, Any]]:
-    series, _ = closure._official_series(Path(args.prior_closure_dir))
+    series, _ = closure._official_series(Path(args.prior_closure_dir), target_session=getattr(args, "session", TARGET_SESSION))
     return series
+
+
+def _rotation_calendar(args: argparse.Namespace):
+    if getattr(args, "session", TARGET_SESSION) == TARGET_SESSION:
+        return None
+    path = getattr(args, "calendar", None) or closure.GOVERNED_CALENDAR
+    return load_governed_trading_session_calendar(path)
 
 
 def plan_command(args: argparse.Namespace) -> dict[str, Any]:
     inputs = _frame_inputs(args)
     retained = _prior_series(args)
     session = getattr(args, "session", TARGET_SESSION)
-    plan = wide.plan_acquisition(inputs["frame"], retained, target_session=session, hard_request_budget=HARD_REQUEST_BUDGET)
+    calendar = _rotation_calendar(args)
+    plan = wide.plan_acquisition(inputs["frame"], retained, target_session=session, hard_request_budget=HARD_REQUEST_BUDGET, calendar=calendar)
     plan = {**plan, "inputs": {"official_universe_identity": inputs["universe"].get("artifact_identity"), "official_universe_file_sha256": inputs["universe_sha256"],
                                "dnse_batch_files": inputs["batch_identities"]},
             "denominators": wide.universe_denominators(inputs["frame"], retained_tickers=retained)}
@@ -94,7 +111,7 @@ def _copy_prior_entries(prior_dir: Path, output: Path) -> list[dict[str, Any]]:
             target = raw_out / f"{entry['sha256']}.bin"
             if not target.exists():
                 shutil.copyfile(source, target)
-        carried.append({**entry, "carried_from": "AUTHORITY_CLOSURE_LIQUIDITY_FOUNDATION_V1_BOUNDED_PROBE"})
+            carried.append({**entry, "carried_from": "AUTHORITY_CLOSURE_LIQUIDITY_FOUNDATION_V1_BOUNDED_PROBE"})
     return carried
 
 
@@ -114,7 +131,10 @@ def _attempt(request: Mapping[str, Any], raw_dir: Path) -> dict[str, Any]:
 def probe_command(args: argparse.Namespace) -> dict[str, Any]:
     output = Path(args.output_dir)
     plan = closure._load(output / "probe" / "acquisition_plan.json")
-    if plan["planned_requests"] + plan["retry_allowance"] > HARD_REQUEST_BUDGET:
+    if (plan["planned_requests"] + plan["retry_allowance"] > HARD_REQUEST_BUDGET
+            or plan["retry_allowance"] > plan["planned_requests"] // 10
+            or plan["planned_requests"] != len(plan["requests"])
+            or ("active_shard" in plan and plan["planned_requests"] > 351)):
         raise SystemExit("plan exceeds hard request budget")
     final_path = output / "probe" / "request_ledger.jsonl"
     partial_path = output / "probe" / "request_ledger.partial.jsonl"
@@ -132,7 +152,10 @@ def probe_command(args: argparse.Namespace) -> dict[str, Any]:
         for index, entry in enumerate(_copy_prior_entries(Path(args.prior_closure_dir), output)):
             done[-1 - index] = {**entry, "plan_index": -1 - index}
         atomic_write_file(partial_path, "".join(json.dumps(done[k], ensure_ascii=False, sort_keys=True) + "\n" for k in sorted(done)))
-    requests_made, consecutive = sum(1 for item in done.values() if item.get("http_status") is not None and item["plan_index"] >= 0), 0
+    executed = [item for item in done.values() if item["plan_index"] >= 0]
+    retries_used = sum(len(item.get("attempts") or []) for item in executed)
+    requests_made = retries_used + sum(item["outcome"] != "NOT_ATTEMPTED_BREAKER_OPEN" for item in executed)
+    consecutive = 0
     with partial_path.open("a", encoding="utf-8", newline="\n") as handle:
         for index, request in enumerate(plan["requests"]):
             if index in done:
@@ -144,8 +167,9 @@ def probe_command(args: argparse.Namespace) -> dict[str, Any]:
                 result = _attempt(request, raw_dir)
                 requests_made += 1
                 time.sleep(REQUEST_SPACING_SECONDS)
-                if result["outcome"] in TRANSIENT_OUTCOMES and requests_made < HARD_REQUEST_BUDGET:
+                if result["outcome"] in TRANSIENT_OUTCOMES and retries_used < plan["retry_allowance"] and requests_made < HARD_REQUEST_BUDGET:
                     attempts.append(result)
+                    retries_used += 1
                     result = _attempt(request, raw_dir)
                     requests_made += 1
                     time.sleep(REQUEST_SPACING_SECONDS)
@@ -173,19 +197,60 @@ def build_artifact(args: argparse.Namespace) -> dict[str, Any]:
     output = Path(args.output_dir)
     inputs = _frame_inputs(args)
     frame, resolved = inputs["frame"], inputs["resolved"]
-    series, ledger = closure._official_series(output)
     session = getattr(args, "session", TARGET_SESSION)
+    rotation_calendar = _rotation_calendar(args)
+    series, ledger = closure._official_series(output, target_session=session if rotation_calendar else None)
+    if rotation_calendar:
+        from stocklookup_core.evidence.scheduled_venue_transfer import transfer_for
+        ordinal = rotation_calendar.sessions.index(session)
+        previous = rotation_calendar.sessions[ordinal - 1] if ordinal else None
+        for ticker, slot in list(series.items()):
+            if frame.get(ticker, {}).get("route_exchange") != slot["exchange"]:
+                del series[ticker]
+                continue
+            transfer = transfer_for(ticker)
+            if transfer and slot["exchange"] == transfer.to_exchange and session >= transfer.first_to_exchange_session:
+                slot["rows"] = {d: r for d, r in slot["rows"].items() if d >= transfer.first_to_exchange_session}
+                slot["oldest"] = min(slot["rows"], default=None)
+                slot["newest"] = max(slot["rows"], default=None)
+            if not slot["parse_failures"] and slot["newest"] not in (session, previous):
+                del series[ticker]
     hose_dates = {s for slot in series.values() if slot["exchange"] == official.HOSE for s in slot["rows"]}
     hnx_dates = {s for slot in series.values() if slot["exchange"] != official.HOSE for s in slot["rows"]}
     base = load_governed_trading_session_calendar(closure.GOVERNED_CALENDAR)
     ledger_identity = "probe_request_ledger:" + closure._sha256_file(output / "probe" / "request_ledger.jsonl")
     extension = contract.extend_governed_calendar(base, hose_sessions=hose_dates, hnx_sessions=hnx_dates, evidence_identity=ledger_identity)
-    calendar = extension["calendar"]
+    calendar = rotation_calendar or extension["calendar"]
     qualified = wide.reconcile_and_qualify(series, resolved, inputs["ohlc"], target_session=session)
     units, recon = qualified["units"], qualified["reconciliations"]
     records = {ticker: wide.build_record(row=row, slot=series.get(ticker), dnse_item=resolved.get(ticker), recon=recon.get(ticker), units=units,
                                          calendar=calendar, target_session=session) for ticker, row in sorted(frame.items())}
     tables = wide.coverage_tables(records)
+    if rotation_calendar:
+        ordinal = calendar.sessions.index(session)
+        previous = calendar.sessions[ordinal - 1] if ordinal else None
+        for record in records.values():
+            if record["route_exchange"] is None:
+                record["coverage"]["reason_codes"].append("NOT_PLANNED_ROUTE_UNRESOLVED")
+        for target, name in ((session, "adtv20_exact_as_of_S"), (previous, "adtv20_exact_as_of_S_minus_1")):
+            exact = 0
+            for ticker, record in records.items():
+                slot = series.get(ticker)
+                transfer = transfer_for(ticker)
+                restricted = transfer and target and target >= transfer.first_to_exchange_session and sum(transfer.first_to_exchange_session <= d <= target for d in calendar.sessions) < 20
+                if restricted and target == session:
+                    record["coverage"]["labels"].append(wide.COVERAGE_RESTRICTED_WINDOW)
+                if not target or not slot or slot["parse_failures"] or restricted:
+                    continue
+                feature = contract.official_trailing_feature(ticker=ticker, exchange=slot["exchange"], feature_id="ADTV20_MATCHED_ALL_VND", component=contract.MATCHED_ALL, metric="value", size=20, target_session=target, calendar=calendar, rows_by_session=slot["rows"], series_exhausted=slot["exhausted"], oldest_retained_session=slot["oldest"])
+                if slot["newest"] in (session, previous) and feature["status"] == wide.EXACT_WINDOW:
+                    exact += 1
+                if target == previous:
+                    record["adtv20_as_of_previous_session"] = feature
+                    if slot["newest"] == previous:
+                        record["research_view"]["evidence_currency"]["state"] = "RETAINED_LAG_1_SESSION"
+            tables[name] = {"session": target, "count": exact, "denominator": len(records)}
+        tables["labels"] = wide.coverage_tables(records)["labels"]
     plan = closure._load(output / "probe" / "acquisition_plan.json")
     summary = closure._load(output / "probe" / "probe_summary.json")
     readiness = wide.readiness_summary(records)
@@ -294,7 +359,9 @@ def manifest_command(args: argparse.Namespace) -> dict[str, Any]:
 def _args(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("plan", "probe", "build", "manifest"))
-    parser.add_argument("--session", default=TARGET_SESSION, help="target completed session YYYY-MM-DD")
+    parser.add_argument("--session", "--target-session", dest="session", default=TARGET_SESSION, help="target completed session YYYY-MM-DD")
+    parser.add_argument("--universe", type=Path)
+    parser.add_argument("--calendar", type=Path, help="governed session ledger covering the target")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--retained-root", type=Path, required=True, help="operations-review root holding the retained official universe and DNSE batches")
     parser.add_argument("--prior-closure-dir", type=Path, required=True, help="retained AUTHORITY_CLOSURE_LIQUIDITY_FOUNDATION_V1 evidence directory")

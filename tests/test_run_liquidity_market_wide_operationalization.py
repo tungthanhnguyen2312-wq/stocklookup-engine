@@ -95,13 +95,15 @@ OK = (200, "application/json", _hose_page("AAA"), None)
 
 def test_probe_retries_transient_once_never_retries_permanent_and_reuses_prior_bytes(probe_env):
     args, install, plan, calls, out = probe_env
-    plan(["AAA", "BBB", "CCC"])
-    install({"AAA": [(503, "x", b"busy", "HTTP_503"), OK], "BBB": [(404, "x", b"", "HTTP_404")], "CCC": [OK]})
+    extra = [f"X{i:02}" for i in range(7)]
+    plan(["AAA", "BBB", "CCC", *extra])
+    install({"AAA": [(503, "x", b"busy", "HTTP_503"), OK], "BBB": [(404, "x", b"", "HTTP_404")], "CCC": [OK],
+             **{ticker: [OK] for ticker in extra}})
     summary = runner.probe_command(args)
-    assert calls == ["AAA", "AAA", "BBB", "CCC"] and summary["http_requests_made"] == 4 and summary["retries_used"] == 1
-    assert summary["final_outcomes"] == {"HTTP_404": 1, "OK": 2} and summary["carried_prior_entries"] == 1
+    assert calls == ["AAA", "AAA", "BBB", "CCC", *extra] and summary["http_requests_made"] == 11 and summary["retries_used"] == 1
+    assert summary["final_outcomes"] == {"HTTP_404": 1, "OK": 9} and summary["carried_prior_entries"] == 1
     ledger = [json.loads(line) for line in (out / "probe" / "request_ledger.jsonl").read_text(encoding="utf-8").splitlines()]
-    assert len(ledger) == 4 and not (out / "probe" / "request_ledger.partial.jsonl").exists()
+    assert len(ledger) == 11 and not (out / "probe" / "request_ledger.partial.jsonl").exists()
     assert sum(1 for e in ledger if e["plan_index"] < 0) == 1
     with pytest.raises(SystemExit, match="refusing to overwrite"):
         runner.probe_command(args)
@@ -228,3 +230,47 @@ def test_official_artifact_is_consumed_by_the_integrated_product_and_guarded(tmp
     opened.update(contract.content_identity(opened, kind="official_exchange_liquidity_research"))
     with pytest.raises(iidp.IntegratedDecisionProductError, match="AUTHORITY_BOUNDARY_VIOLATED"):
         iidp.build_artifact(**base, official_liquidity_artifact=opened)
+
+
+def test_rotation_three_sessions_and_unresolved_route():
+    from stocklookup_core.evidence.governed_trading_session_calendar import calendar_from_sessions
+    calendar = calendar_from_sessions(SESSIONS, source={"kind": "EXPLICIT_GOVERNED_SESSION_EVIDENCE"})
+    frame = {f"X{i:03}": {"route_exchange": official.HOSE} for i in range(702)}
+    frame["UNKNOWN"] = {"route_exchange": None}
+    retained = {}
+    for session in SESSIONS[-3:]:
+        plan = wide.plan_acquisition(frame, retained, target_session=session, hard_request_budget=400, calendar=calendar)
+        assert plan["planned_requests"] == 351 and plan["retry_allowance"] == 35
+        assert plan["not_planned_route_unresolved"] == {"UNKNOWN": "NOT_PLANNED_ROUTE_UNRESOLVED"}
+        assert len(plan["reused"]) == (351 if retained else 0)
+        assert all(row["label"] == "RETAINED_LAG_1_SESSION" for row in plan["reused"])
+        for request in plan["requests"]:
+            retained[request["symbol"]] = {"newest": session, "exchange": official.HOSE}
+
+
+def test_retry_allowance_is_global(probe_env):
+    args, install, plan, calls, out = probe_env
+    names = [f"X{i:02}" for i in range(10)]
+    plan(names)
+    install({name: ([(503, "x", b"busy", "HTTP_503"), OK] if i < 2 else [OK]) for i, name in enumerate(names)})
+    summary = runner.probe_command(args)
+    assert summary["retries_used"] == 1 and summary["http_requests_made"] == 11
+    assert calls.count(names[1]) == 1
+
+
+def test_revision_conflict_quarantines_only_ticker(tmp_path):
+    raw = tmp_path / "probe" / "raw"
+    raw.mkdir(parents=True)
+    revised = json.loads(_hose_page("HPG"))
+    row = revised["data"]["list"][0]
+    row["mainValue"] += 1
+    row["totalValue"] += 1
+    ledger = []
+    for index, (ticker, body) in enumerate((("HPG", _hose_page("HPG")), ("HPG", json.dumps(revised).encode()), ("AAA", _hose_page("AAA")))):
+        digest, entry = _ledger_entry(index, official.hose_request(ticker), body)
+        (raw / f"{digest}.bin").write_bytes(body)
+        ledger.append(entry)
+    (raw.parent / "request_ledger.jsonl").write_text("".join(json.dumps(row) + "\n" for row in ledger), encoding="utf-8")
+    series, _ = closure._official_series(tmp_path)
+    assert series["HPG"]["parse_failures"][0]["outcome"] == "OFFICIAL_ROW_REVISION_CONFLICT"
+    assert not series["AAA"]["parse_failures"]

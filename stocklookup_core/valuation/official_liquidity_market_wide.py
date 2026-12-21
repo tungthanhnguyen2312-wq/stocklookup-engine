@@ -188,12 +188,21 @@ def retained_is_current(slot: Mapping[str, Any] | None, *, target_session: str) 
 
 
 def plan_acquisition(frame: Mapping[str, Mapping[str, Any]], retained: Mapping[str, Mapping[str, Any]], *, target_session: str,
-                     hard_request_budget: int, rights: Mapping[str, Mapping[str, Any]] = ACQUISITION_RIGHTS) -> dict[str, Any]:
+                     hard_request_budget: int, calendar: Any = None, refuse_over_budget: bool = True, rights: Mapping[str, Mapping[str, Any]] = ACQUISITION_RIGHTS) -> dict[str, Any]:
     """The frozen request list, made before any request. Only authorized exchanges get requests."""
     requests, reused, blocked = [], [], defaultdict(list)
+    unresolved, deferred = {}, []
+    previous = None
+    active = None
+    if calendar is not None:
+        ordinal = calendar.sessions.index(target_session)
+        previous = calendar.sessions[ordinal - 1] if ordinal else None
+        eligible = sorted(t for t, row in frame.items() if row.get("route_exchange") == official.HOSE)
+        active = set(eligible[ordinal % 2::2])
     for ticker, row in sorted(frame.items()):
         route = row["route_exchange"]
         if route is None:
+            unresolved[ticker] = "NOT_PLANNED_ROUTE_UNRESOLVED"
             continue
         if rights[route]["decision"] != AUTHORIZED_BOUNDED_INTERNAL:
             if not retained_is_current(retained.get(ticker), target_session=target_session):
@@ -201,12 +210,19 @@ def plan_acquisition(frame: Mapping[str, Mapping[str, Any]], retained: Mapping[s
             else:
                 reused.append({"ticker": ticker, "exchange": route})
             continue
-        if retained_is_current(retained.get(ticker), target_session=target_session):
+        if retained_is_current(retained.get(ticker), target_session=target_session) and (calendar is None or retained[ticker].get("exchange", route) == route):
             reused.append({"ticker": ticker, "exchange": route})
+            continue
+        if active is not None and route == official.HOSE and ticker not in active:
+            slot = retained.get(ticker)
+            if previous and retained_is_current(slot, target_session=previous) and slot.get("exchange", route) == route:
+                reused.append({"ticker": ticker, "exchange": route, "label": "RETAINED_LAG_1_SESSION"})
+            else:
+                deferred.append(ticker)
             continue
         requests.append(official.request_for(ticker, route, hose_page=1))
     retry_allowance = len(requests) // 10
-    if len(requests) + retry_allowance > hard_request_budget:
+    if refuse_over_budget and (len(requests) + retry_allowance > min(hard_request_budget, 400) or (active is not None and len(requests) > 351)):
         raise OfficialLiquidityMarketWideError(f"PLAN_EXCEEDS_HARD_REQUEST_BUDGET:{len(requests)}+{retry_allowance}>{hard_request_budget}")
     plan = {
         "schema_version": "1.0.0", "contract_version": "official_exchange_liquidity_acquisition_plan/v1", "milestone": MILESTONE,
@@ -220,6 +236,10 @@ def plan_acquisition(frame: Mapping[str, Mapping[str, Any]], retained: Mapping[s
         "not_authorized_not_planned": {ex: len(t) for ex, t in sorted(blocked.items())},
         "requests": requests, "reused": reused, "not_authorized_tickers": {ex: sorted(t) for ex, t in sorted(blocked.items())},
     }
+    if calendar is not None:
+        plan.update(selection_rule="sorted HOSE ticker index parity matches governed session ordinal parity",
+                    calendar_identity=calendar.identity, previous_session=previous, active_shard=ordinal % 2,
+                    deferred_tickers=deferred, not_planned_route_unresolved=unresolved)
     return {**plan, **contract.content_identity(plan, kind="official_exchange_liquidity_acquisition_plan")}
 
 
@@ -232,6 +252,8 @@ def reconcile_and_qualify(series: Mapping[str, Mapping[str, Any]], dnse_resolved
     """Reconcile every acquired ticker's DNSE board counters with its official row; requalify units."""
     reconciliations, evidence = {}, []
     for ticker, slot in sorted(series.items()):
+        if slot.get("parse_failures"):
+            continue
         item = dnse_resolved.get(ticker) or {}
         if item.get("exchange") != slot["exchange"]:
             reconciliations[ticker] = {"verdict": "EXCHANGE_BINDING_MISMATCH", "dnse_exchange": item.get("exchange"), "exchange": slot["exchange"]}
@@ -330,7 +352,7 @@ def _ratio(numerator: Mapping[str, Any] | None, feature: Mapping[str, Any] | Non
 
 def _current_numerators(slot: Mapping[str, Any] | None, dnse_components: Mapping[str, Any] | None, basis: str | None, target_session: str) -> tuple[dict | None, dict | None]:
     """Target-session matched value/volume: the exact official row first, else the qualified DNSE unit contract."""
-    official_row = (slot or {}).get("rows", {}).get(target_session)
+    official_row = (slot or {}).get("rows", {}).get(target_session) if not (slot or {}).get("parse_failures") else None
     if official_row and official_row["row_integrity"] == "COMPONENTS_SUM_TO_TOTAL":
         comp = official_row["components"][contract.MATCHED_ALL]
         source = "OFFICIAL_EXCHANGE_ROW"
@@ -358,6 +380,8 @@ def build_record(*, row: Mapping[str, Any], slot: Mapping[str, Any] | None, dnse
     ticker, route = row["ticker"], row["route_exchange"]
     features: dict[str, Any] = {}
     acquired = bool(slot) and bool(slot["rows"]) and not slot["parse_failures"]
+    if slot and (slot["exchange"] != route or slot.get("parse_failures")):
+        acquired = False
     if acquired and calendar is not None:
         for feature_id, component, metric, size in contract.TRAILING_FEATURES:
             features[feature_id] = contract.official_trailing_feature(
