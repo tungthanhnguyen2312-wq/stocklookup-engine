@@ -24,6 +24,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("sector_rotation_private_surface_corrective", "last_trade_research_price_corrective"),
     ("event_calendar_private_surface_corrective", "sector_rotation_private_surface_corrective"),
     ("dnse_connection_reuse_corrective", "event_calendar_private_surface_corrective"),
+    ("foreign_flow_private_surface_corrective", "dnse_connection_reuse_corrective"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),

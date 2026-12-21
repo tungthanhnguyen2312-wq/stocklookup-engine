@@ -175,6 +175,46 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     return val.toLocaleString("vi-VN");
   }
 
+  function fmtVndTy(val, signed) {
+    if (typeof val !== "number" || !Number.isFinite(val)) return "—";
+    var ty = val / 1e9;
+    var fixed = ty.toFixed(2);
+    if (fixed === "-0.00") fixed = "0.00";
+    var prefix = signed && ty > 0 && fixed !== "0.00" ? "+" : "";
+    return prefix + fixed + " tỷ";
+  }
+
+  function renderFlowNetBadge(val) {
+    if (typeof val !== "number" || !Number.isFinite(val)) return "—";
+    var cls = val > 0 ? "bs-green" : (val < 0 ? "bs-red" : "bs-blue");
+    return '<span class="badge-soft ' + cls + '">' + esc(fmtVndTy(val, true)) + "</span>";
+  }
+
+  function ffReasonVi(row) {
+    var status = String((row && row.status) || "");
+    var reason = String((row && row.reason) || "");
+    var checks = Array.isArray(row && row.failing_checks) ? row.failing_checks : [];
+    var CHECK_VI = {
+      ticker_present: "Thiếu mã trong chuỗi quan sát",
+      exact_session_observation_exists: "Chưa có quan sát đúng phiên",
+      qualification_status_value_only: "Chưa đạt chuẩn giá trị",
+      source_is_dnse: "Nguồn không phải DNSE",
+      buy_sell_net_arithmetic_consistent: "Sai lệch số học mua/bán/ròng",
+      no_conflicting_same_session_observation: "Trùng quan sát cùng phiên",
+      freshness_current: "Dữ liệu cũ hơn phiên hiện tại"
+    };
+    if (status === "MISSING" || reason === "SERIES_MISSING" || reason === "no_qualified_foreign_flow_session_retained" || reason === "NO_QUALIFIED_OBSERVATION_RETAINED") {
+      return "Chưa có dữ liệu quan sát DNSE";
+    }
+    if (reason.indexOf("LOAD_ERROR:") === 0) return "Lỗi đọc dữ liệu chuỗi (" + reason.slice(11) + ")";
+    if (reason.indexOf("VERIFY_ERROR:") === 0) return "Lỗi kiểm chứng chuỗi (" + reason.slice(13) + ")";
+    if (checks.length) {
+      return checks.map(function (c) { return CHECK_VI[c] || c; }).join("; ");
+    }
+    if (reason) return CHECK_VI[reason] || reason;
+    return "Chưa đúng phiên hoặc chưa khả dụng";
+  }
+
   function renderValuationSummary(vh) {
     if (!vh || typeof vh !== "object") return "Chưa có dữ liệu";
     var m = vh.methods || {};
@@ -418,7 +458,82 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       }).join('');
       calendarHtml += calendarRows ? '<div class="table-responsive mb-3"><table class="cockpit-table table-sm"><thead><tr><th>Ngày</th><th>Mã</th><th>Loại sự kiện</th><th>Điều khoản</th><th>Trạng thái nguồn</th><th>Nguồn chính thức</th></tr></thead><tbody>' + calendarRows + '</tbody></table></div>' : '<div class="cockpit-note mb-3">Chưa có sự kiện được ghi nhận trong khoảng ngày và phạm vi nguồn này.</div>';
     }
-    body.innerHTML = alertHtml + marketStrip + calendarHtml + holdingsBlock + footerNote;
+    var ffFocus = (brief && brief.foreign_flow_focus) || {};
+    var foreignFlowHtml = '<h3 class="h6 mb-2">Dòng tiền khối ngoại · nhóm theo dõi · NON_VOTING</h3>'
+      + '<div class="cockpit-note">' + esc(ffFocus.boundary || "Giá trị mua/bán ròng khối ngoại (DNSE), không phải tín hiệu; không suy ra room, khối lượng hay ý đồ.") + "</div>";
+    if (mismatch || ffFocus.session !== briefSession) {
+      foreignFlowHtml += '<div class="cockpit-note mb-3">Chưa có dữ liệu dòng tiền khối ngoại đúng phiên.</div>';
+    } else if (!Array.isArray(ffFocus.rows) || !ffFocus.rows.length) {
+      foreignFlowHtml += '<div class="cockpit-note mb-3">Chưa có dữ liệu dòng tiền khối ngoại cho nhóm theo dõi.</div>';
+    } else {
+      var winKeyMap = {};
+      var winKeys = [];
+      ffFocus.rows.forEach(function (r) {
+        if (r && r.status === "CURRENT" && r.windows && typeof r.windows === "object") {
+          Object.keys(r.windows).forEach(function (k) {
+            if (!winKeyMap[k]) {
+              winKeyMap[k] = true;
+              winKeys.push(k);
+            }
+          });
+        }
+      });
+      if (!winKeys.length) winKeys = ["5_session", "10_session"];
+      var winLabel = function (k) {
+        var m = String(k).match(/^(\d+)_session$/);
+        return m ? ("Ròng " + m[1] + " phiên") : k;
+      };
+      var ffRowsHtml = ffFocus.rows.map(function (r) {
+        var isCurrent = Boolean(r && r.status === "CURRENT");
+        var winCells = winKeys.map(function (k) {
+          if (!isCurrent) return "<td>—</td>";
+          var w = (r.windows && r.windows[k]) || null;
+          if (!w) return "<td>—</td>";
+          if (w.complete && typeof w.cumulative_net_value_vnd === "number") {
+            return "<td>" + renderFlowNetBadge(w.cumulative_net_value_vnd) + "</td>";
+          }
+          var covNote = w.coverage === "incomplete" ? "chưa đủ phiên"
+            : (w.coverage === "unverifiable" ? "chưa xác minh liên tục" : (w.coverage || "chưa đủ"));
+          return '<td>—<div class="cockpit-note">' + esc(covNote) + "</div></td>";
+        }).join("");
+        var statusCell;
+        if (isCurrent) {
+          var md = r.missing_days || {};
+          var noteParts = [];
+          if (md.has_window_gap) {
+            noteParts.push("Có phiên thiếu trong cửa sổ");
+          } else if (Array.isArray(md.incomplete_windows) && md.incomplete_windows.length) {
+            noteParts.push("Cửa sổ chưa đầy đủ/chưa xác minh liên tục");
+          }
+          statusCell = '<span class="badge-soft bs-green">Đúng phiên</span>'
+            + (noteParts.length ? '<div class="cockpit-note">' + esc(noteParts.join(" · ")) + "</div>" : "");
+        } else {
+          var stLabel = r && r.status === "MISSING" ? "Thiếu dữ liệu" : "Chưa đúng phiên";
+          var latestNote = r && r.latest_session_date ? " (gần nhất: " + r.latest_session_date + ")" : "";
+          statusCell = '<span class="badge-soft bs-amber">' + esc(stLabel) + "</span>"
+            + '<div class="cockpit-note">' + esc(ffReasonVi(r) + latestNote) + "</div>";
+        }
+        return "<tr>"
+          + "<td><b>" + esc(r && r.ticker) + "</b></td>"
+          + "<td>" + esc((r && r.latest_session_date) || "—") + "</td>"
+          + "<td>" + (isCurrent ? esc(fmtVndTy(r.foreign_buy_value_vnd, false)) : "—") + "</td>"
+          + "<td>" + (isCurrent ? esc(fmtVndTy(r.foreign_sell_value_vnd, false)) : "—") + "</td>"
+          + "<td>" + (isCurrent ? renderFlowNetBadge(r.foreign_net_value_vnd) : "—") + "</td>"
+          + winCells
+          + "<td>" + statusCell + "</td>"
+          + "</tr>";
+      }).join("");
+      var winHeaders = winKeys.map(function (k) { return "<th>" + esc(winLabel(k)) + "</th>"; }).join("");
+      foreignFlowHtml += '<div class="cockpit-note">Phiên ' + esc(ffFocus.session || briefSession)
+        + " · Đúng phiên: " + esc(ffFocus.current_count == null ? "—" : ffFocus.current_count)
+        + "/" + esc(ffFocus.cohort_count == null ? ffFocus.rows.length : ffFocus.cohort_count)
+        + " mã (đơn vị: tỷ đồng).</div>"
+        + '<div class="table-responsive mb-3"><table class="cockpit-table table-sm">'
+        + "<thead><tr><th>Mã</th><th>Phiên</th><th>Mua (tỷ)</th><th>Bán (tỷ)</th><th>Ròng phiên (tỷ)</th>"
+        + winHeaders + "<th>Độ mới / Trạng thái</th></tr></thead>"
+        + "<tbody>" + ffRowsHtml + "</tbody></table></div>";
+    }
+    body.innerHTML = alertHtml + marketStrip + calendarHtml + foreignFlowHtml + holdingsBlock + footerNote;
   }
 
   function boot() {
@@ -1302,6 +1417,366 @@ def _load_event_calendar(repo_root: Path | None, session: str, *, held=(), watch
         return build_event_calendar(None, session=session)
 
 
+FOREIGN_FLOW_BOUNDARY_NOTE = (
+    "Giá trị mua/bán ròng khối ngoại (DNSE), không phải tín hiệu; "
+    "không suy ra room, khối lượng hay ý đồ."
+)
+
+
+def _unavailable_foreign_flow_focus(session: str, reason: str) -> dict[str, Any]:
+    return {
+        "authority": "NON_VOTING",
+        "status": "UNAVAILABLE",
+        "session": session,
+        "reason": reason,
+        "boundary": FOREIGN_FLOW_BOUNDARY_NOTE,
+        "cohort": [],
+        "cohort_count": 0,
+        "current_count": 0,
+        "non_current_count": 0,
+        "rows": [],
+    }
+
+
+def _non_current_foreign_flow_row(
+    ticker: str,
+    *,
+    session: str,
+    status: str,
+    reason: str,
+    failing_checks: Sequence[str] = (),
+    latest_session_date: str | None = None,
+    freshness: Mapping[str, Any] | None = None,
+    source: str | None = None,
+    source_contract_version: str | None = None,
+) -> dict[str, Any]:
+    freshness_map = freshness if isinstance(freshness, Mapping) else {}
+    freshness_reason = freshness_map.get("reason")
+    notes = [str(freshness_reason)] if freshness_reason else ([reason] if reason else [])
+    return {
+        "ticker": ticker,
+        "status": status,
+        "reason": reason,
+        "failing_checks": list(failing_checks),
+        "latest_session_date": latest_session_date,
+        "foreign_buy_value_vnd": None,
+        "foreign_sell_value_vnd": None,
+        "foreign_net_value_vnd": None,
+        "windows": {},
+        "freshness": {
+            "status": freshness_map.get("status"),
+            "reference_session_date": freshness_map.get("reference_session_date") or session,
+            "latest_qualified_session_date": freshness_map.get("latest_qualified_session_date"),
+            "sessions_behind": None,
+            "reason": freshness_reason or reason,
+        },
+        "missing_days": {
+            "sessions_behind": None,
+            "has_window_gap": False,
+            "incomplete_windows": [],
+            "notes": notes,
+        },
+        "qualified_session_count": None,
+        "current_consecutive_net_buy_sessions": None,
+        "current_consecutive_net_sell_sessions": None,
+        "source": source,
+        "source_contract_version": source_contract_version,
+    }
+
+
+def build_foreign_flow_focus(
+    series_by_ticker: Mapping[str, Mapping[str, Any] | None] | None,
+    *,
+    session: str,
+    cohort: Sequence[str] | None = None,
+    errors_by_ticker: Mapping[str, str] | None = None,
+) -> dict[str, Any]:
+    """Pure projection of verified DNSE foreign-flow VALUE series for the focus cohort.
+
+    Copies numeric values verbatim from each CURRENT series without recomputing arithmetic.
+    Any missing or non-CURRENT ticker receives a row with status and reason and no numbers.
+    """
+    from stocklookup_core.evidence.dnse_foreign_flow_store import (
+        STATUS_MISSING,
+        verify_current_series,
+    )
+
+    cohort_list: list[str] = []
+    seen: set[str] = set()
+    for item in (cohort or ()):
+        sym = str(item or "").strip().upper()
+        if sym and sym not in seen:
+            seen.add(sym)
+            cohort_list.append(sym)
+    if not cohort_list:
+        return _unavailable_foreign_flow_focus(session, "NO_COHORT_TICKERS")
+
+    series_map: dict[str, Mapping[str, Any] | None] = {}
+    if isinstance(series_by_ticker, Mapping):
+        for k, v in series_by_ticker.items():
+            sym = str(k or "").strip().upper()
+            if sym:
+                series_map[sym] = v if isinstance(v, Mapping) else None
+
+    error_map: dict[str, str] = {}
+    if isinstance(errors_by_ticker, Mapping):
+        for k, v in errors_by_ticker.items():
+            sym = str(k or "").strip().upper()
+            if sym and v:
+                error_map[sym] = str(v)
+
+    rows: list[dict[str, Any]] = []
+    current_count = 0
+    for ticker in cohort_list:
+        if ticker in error_map:
+            rows.append(_non_current_foreign_flow_row(
+                ticker, session=session, status="UNAVAILABLE", reason=error_map[ticker],
+            ))
+            continue
+
+        series = series_map.get(ticker)
+        if series is None:
+            rows.append(_non_current_foreign_flow_row(
+                ticker,
+                session=session,
+                status="MISSING",
+                reason="SERIES_MISSING",
+                freshness={"status": "not_applicable", "reference_session_date": session, "reason": "SERIES_MISSING"},
+            ))
+            continue
+
+        freshness_raw = series.get("freshness") if isinstance(series.get("freshness"), Mapping) else {}
+        latest = series.get("latest_session") if isinstance(series.get("latest_session"), Mapping) else {}
+        source = series.get("source")
+        source_contract_version = series.get("source_contract_version")
+
+        try:
+            verification = verify_current_series(series, ticker, session)
+        except (KeyError, TypeError, ValueError, AttributeError) as exc:
+            rows.append(_non_current_foreign_flow_row(
+                ticker,
+                session=session,
+                status="NOT_CURRENT",
+                reason=f"VERIFY_ERROR:{type(exc).__name__}",
+                latest_session_date=latest.get("session_date"),
+                freshness=freshness_raw,
+                source=source,
+                source_contract_version=source_contract_version,
+            ))
+            continue
+
+        verify_status = str(verification.get("status") or "NOT_CURRENT")
+        failing_checks = list(verification.get("failing_checks") or [])
+
+        if verify_status != "CURRENT":
+            observations = series.get("observations")
+            if series.get("status") == STATUS_MISSING and not observations:
+                row_status = "MISSING"
+                reason = str(freshness_raw.get("reason") or "NO_QUALIFIED_OBSERVATION_RETAINED")
+            else:
+                row_status = verify_status
+                reason = ",".join(failing_checks) if failing_checks else str(
+                    freshness_raw.get("reason") or "VERIFICATION_FAILED"
+                )
+            rows.append(_non_current_foreign_flow_row(
+                ticker,
+                session=session,
+                status=row_status,
+                reason=reason,
+                failing_checks=failing_checks,
+                latest_session_date=latest.get("session_date"),
+                freshness=freshness_raw,
+                source=source,
+                source_contract_version=source_contract_version,
+            ))
+            continue
+
+        current_count += 1
+        windows: dict[str, dict[str, Any]] = {}
+        raw_windows = series.get("window_summaries")
+        if isinstance(raw_windows, Mapping):
+            for win_key, win in raw_windows.items():
+                if not isinstance(win, Mapping):
+                    continue
+                cont_ref = (
+                    win.get("continuity_reference")
+                    if isinstance(win.get("continuity_reference"), Mapping)
+                    else {}
+                )
+                coverage = win.get("coverage")
+                windows[str(win_key)] = {
+                    "window_size": win.get("window_size"),
+                    "coverage": coverage,
+                    "complete": coverage == "complete",
+                    "cumulative_net_value_vnd": win.get("cumulative_net_value_vnd"),
+                    "buy_value_vnd": win.get("buy_value_vnd"),
+                    "sell_value_vnd": win.get("sell_value_vnd"),
+                    "reason": win.get("reason"),
+                    "proof_state": cont_ref.get("proof_state"),
+                    "sessions": list(win.get("sessions") or []),
+                }
+
+        incomplete_windows = [k for k, w in windows.items() if not w["complete"]]
+        missing_notes: list[str] = []
+        if freshness_raw.get("reason"):
+            missing_notes.append(str(freshness_raw["reason"]))
+        for k in incomplete_windows:
+            if windows[k].get("reason"):
+                missing_notes.append(f"{k}: {windows[k]['reason']}")
+
+        rows.append({
+            "ticker": ticker,
+            "status": "CURRENT",
+            "reason": None,
+            "failing_checks": [],
+            "latest_session_date": latest.get("session_date"),
+            "foreign_buy_value_vnd": latest.get("foreign_buy_value_vnd"),
+            "foreign_sell_value_vnd": latest.get("foreign_sell_value_vnd"),
+            "foreign_net_value_vnd": latest.get("foreign_net_value_vnd"),
+            "windows": windows,
+            "freshness": {
+                "status": freshness_raw.get("status"),
+                "reference_session_date": freshness_raw.get("reference_session_date"),
+                "latest_qualified_session_date": freshness_raw.get("latest_qualified_session_date"),
+                "sessions_behind": freshness_raw.get("sessions_behind"),
+                "reason": freshness_raw.get("reason"),
+            },
+            "missing_days": {
+                "sessions_behind": freshness_raw.get("sessions_behind"),
+                "has_window_gap": any(w.get("proof_state") == "PROVEN_GAP" for w in windows.values()),
+                "incomplete_windows": incomplete_windows,
+                "notes": missing_notes,
+            },
+            "qualified_session_count": series.get("qualified_session_count"),
+            "current_consecutive_net_buy_sessions": series.get("current_consecutive_net_buy_sessions"),
+            "current_consecutive_net_sell_sessions": series.get("current_consecutive_net_sell_sessions"),
+            "source": source,
+            "source_contract_version": source_contract_version,
+        })
+
+    return {
+        "authority": "NON_VOTING",
+        "status": "AVAILABLE" if current_count > 0 else "UNAVAILABLE",
+        "session": session,
+        "reason": None if current_count > 0 else "NO_CURRENT_FOREIGN_FLOW_OBSERVATIONS",
+        "boundary": FOREIGN_FLOW_BOUNDARY_NOTE,
+        "cohort": cohort_list,
+        "cohort_count": len(cohort_list),
+        "current_count": current_count,
+        "non_current_count": len(rows) - current_count,
+        "rows": rows,
+    }
+
+
+def _resolve_foreign_flow_cohort(
+    runtime_root: Path | None,
+    session: str,
+    *,
+    repo_root: Path | None = None,
+    retained_evidence_root: Path | None = None,
+) -> list[str]:
+    """Resolve foreign-flow cohort from enrichment operation's requested_tickers, else sorted observation files."""
+    roots: list[Path] = []
+    for candidate in (repo_root, retained_evidence_root):
+        if candidate is not None:
+            path = Path(candidate)
+            if path not in roots:
+                roots.append(path)
+    if repo_root is not None:
+        try:
+            from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
+            for base in governed_evidence_roots(Path(repo_root)):
+                if base not in roots:
+                    roots.append(base)
+        except Exception:
+            pass
+    for base in roots:
+        op_path = (
+            base
+            / "operations-review"
+            / "current-foreign-flow-enrichment-v1"
+            / session
+            / "current_foreign_flow_enrichment_operation.json"
+        )
+        op_data = _load_json(op_path)
+        if isinstance(op_data, Mapping) and isinstance(op_data.get("requested_tickers"), list):
+            op_session = op_data.get("reference_session")
+            if op_session is not None and op_session != session:
+                continue
+            tickers = list(dict.fromkeys(
+                str(t).strip().upper()
+                for t in op_data["requested_tickers"]
+                if str(t).strip()
+            ))
+            if tickers:
+                return tickers
+    if runtime_root is not None:
+        from stocklookup_core.evidence import dnse_foreign_flow_store
+
+        obs_dir = dnse_foreign_flow_store.observations_root(runtime_root)
+        if obs_dir.is_dir():
+            return sorted({
+                p.stem.strip().upper()
+                for p in obs_dir.glob("*.json")
+                if p.is_file() and p.stem.strip()
+            })
+    return []
+
+
+def _load_foreign_flow_focus(
+    runtime_root: Path | None,
+    session: str,
+    cohort: Sequence[str] | None = None,
+    *,
+    repo_root: Path | None = None,
+    retained_evidence_root: Path | None = None,
+) -> dict[str, Any]:
+    """Load and verify DNSE foreign-flow VALUE series per cohort ticker; fail-soft per ticker and overall."""
+    try:
+        if runtime_root is None or not isinstance(session, str) or not session.strip():
+            return _unavailable_foreign_flow_focus(
+                str(session or ""), "FOREIGN_FLOW_RUNTIME_OR_SESSION_MISSING",
+            )
+        from stocklookup_core.evidence import dnse_foreign_flow_store
+
+        runtime_path = Path(runtime_root)
+        if cohort is None:
+            resolved_cohort = _resolve_foreign_flow_cohort(
+                runtime_path,
+                session,
+                repo_root=repo_root,
+                retained_evidence_root=retained_evidence_root,
+            )
+        else:
+            resolved_cohort = list(dict.fromkeys(
+                str(t).strip().upper() for t in cohort if str(t).strip()
+            ))
+        if not resolved_cohort:
+            return _unavailable_foreign_flow_focus(session, "NO_COHORT_TICKERS")
+
+        series_by_ticker: dict[str, Mapping[str, Any]] = {}
+        errors_by_ticker: dict[str, str] = {}
+        for ticker in resolved_cohort:
+            try:
+                series = dnse_foreign_flow_store.build_series(
+                    runtime_path, ticker, reference_session_date=session,
+                )
+                dnse_foreign_flow_store.verify_current_series(series, ticker, session)
+                series_by_ticker[ticker] = series
+            except Exception as exc:  # noqa: BLE001 - one ticker failure must not block the rest
+                errors_by_ticker[ticker] = f"LOAD_ERROR:{type(exc).__name__}"
+        return build_foreign_flow_focus(
+            series_by_ticker,
+            session=session,
+            cohort=resolved_cohort,
+            errors_by_ticker=errors_by_ticker,
+        )
+    except Exception as exc:  # noqa: BLE001 - overall loader failure must fail-soft
+        return _unavailable_foreign_flow_focus(
+            str(session or ""), f"FOREIGN_FLOW_LOAD_ERROR:{type(exc).__name__}",
+        )
+
+
 def _extract_leading_and_lagging_sectors(
     brief_inner: Mapping[str, Any] | None,
     cockpit: Mapping[str, Any] | None,
@@ -1488,6 +1963,7 @@ def build_private_owner_brief(
     vowner_trends: Mapping[str, Any] | None = None,
     sector_rotation: Mapping[str, Any] | None = None,
     event_calendar: Mapping[str, Any] | None = None,
+    foreign_flow_focus: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure projection building data/private_owner_brief.json (Question 1 + Question 2)."""
     rights = load_rights() if rights is None else rights
@@ -1692,6 +2168,7 @@ def build_private_owner_brief(
         "question_1_market_state": question_1_market_state,
         "question_2_holdings": question_2_holdings,
         "event_calendar": event_calendar or build_event_calendar(None, session=session),
+        "foreign_flow_focus": foreign_flow_focus or build_foreign_flow_focus(None, session=session, cohort=()),
     }
     digest = _sha256_bytes(_canonical_json(body).encode("utf-8"))
     body["artifact_sha256"] = digest
@@ -2202,6 +2679,11 @@ def _materialize_private_owner_surface_into(
         event_calendar=_load_event_calendar(
             repo_root, session, held={row["ticker"] for row in holdings_info.get("confirmed") or []},
             watch=set(owner_focus_tickers) | set(broader_watchlist)),
+        foreign_flow_focus=_load_foreign_flow_focus(
+            runtime_root, session,
+            repo_root=repo_root,
+            retained_evidence_root=retained_evidence_root,
+        ),
     )
     brief_json_str = json.dumps(private_brief, ensure_ascii=False, indent=2) + "\n"
     _write_if_changed(destination / "data/private_owner_brief.json", brief_json_str)
