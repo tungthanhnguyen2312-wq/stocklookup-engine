@@ -2,7 +2,8 @@
 
 This consumes retained current-session price, share-basis, and fundamental
 artifacts only. It emits a blocked metric rather than substitute provider
-trends, issued shares, or a historical price for a missing compatible input.
+trends or issued shares for a missing compatible input. The bounded research last-trade
+leg is governed by LAST_TRADE_AS_OF_RESEARCH_PRICE/v1.
 
 CURRENT RESEARCH valuation may use a lower share-authority tier only where an
 existing contract already permits that use (owner-approved issued-share MVA
@@ -14,6 +15,7 @@ price session.
 from __future__ import annotations
 
 import copy
+import math
 from collections import Counter, defaultdict
 from typing import Any, Mapping
 
@@ -22,7 +24,9 @@ from stocklookup_core.financial import monetary_basis_contract as basis_contract
 from stocklookup_core.valuation import mva_provider_share_proxy as issued_share_proxy
 import stocklookup_core.valuation.p3f_current_market_valuation as p3f
 from stocklookup_core.evidence.polymorphic_current_strategy_classification import _valuation_requirement
-from stocklookup_core.evidence.price_representation_contract import RepresentationContractError, to_canonical
+from stocklookup_core.evidence.price_representation_contract import (
+    RepresentationContractError, to_canonical, LAST_TRADE_CONTRACT, label_last_trade,
+)
 
 CONTRACT_VERSION = "market_wide_current_valuation/v1"
 ARTIFACT_TYPE = "MARKET_WIDE_CURRENT_VALUATION"
@@ -304,8 +308,97 @@ def _share_disposition(
     }
 
 
-def _price_input(record: Mapping[str, Any], snapshot: Mapping[str, Any]) -> dict[str, Any]:
-    """Use only the exact snapshot session close. Prior-session lookback never substitutes."""
+def _observed_sessions(snapshot):
+    return sorted({bar["session"] for row in (snapshot.get("records") or {}).values()
+                   for bar in row.get("observations", ()) if bar.get("provider") == "DNSE"
+                   and bar.get("session") < snapshot["resolved_completed_session"]})
+
+
+def _last_trade(record, snapshot, share, event_window, observed_sessions, calendar):
+    session = snapshot["resolved_completed_session"]
+    candidates = [bar for bar in record.get("observations", ())
+                  if bar.get("provider") == "DNSE" and bar.get("dataset") == "DNSE_OHLC_1D"
+                  and bar.get("session", "") < session
+                  and all(isinstance(bar.get(k), (int, float)) and not isinstance(bar[k], bool)
+                          and math.isfinite(bar[k]) and bar[k] > 0 for k in ("close", "volume"))]
+    if not candidates or not share or share.get("authority") in STALE_FAIL_CLOSED_AUTHORITIES:
+        return None
+    value = share.get("value")
+    if not isinstance(value, (int, float)) or isinstance(value, bool) or not math.isfinite(value) or value <= 0:
+        return None
+    if not (share.get("research_proxy_eligible") or share.get("authoritative_current_market_cap_eligible")):
+        return None
+    verdict = share.get("retained_evidence") or {}
+    if verdict.get("share_changing_after_observation") or verdict.get("undated_share_relevant_events"):
+        return None
+    last = max(bar["session"] for bar in candidates)
+    bars = [bar for bar in candidates if bar["session"] == last]
+    if len(bars) != 1:
+        return None
+    if not event_window or not event_window.get("source_identity") or not isinstance(event_window.get("events"), list):
+        return None
+    from datetime import date, timedelta
+    try:
+        first = date.fromisoformat(last) + timedelta(days=1)
+        target = date.fromisoformat(session)
+        if not (date.fromisoformat(event_window["coverage_start"]) <= first
+                and date.fromisoformat(event_window["coverage_end"]) >= target
+                and date.fromisoformat(event_window["source_session"]) <= target):
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    # Official context _type emits STOCK_DIVIDEND, BONUS, RIGHTS; CI preserves
+    # those plus its supplemental event types. Unknown applicability is unresolved.
+    share_changing = {"STOCK_DIVIDEND", "BONUS", "RIGHTS", "BONUS_ISSUE", "BONUS_SHARES",
+                      "RIGHTS_ISSUE", "STOCK_SPLIT", "SPLIT", "REVERSE_SPLIT", "ESOP",
+                      "CONVERSION", "MERGER", "SWAP", "TREASURY_CHANGE", "SHARE_REPURCHASE",
+                      "ADDITIONAL_LISTING", "BONUS_OR_STOCK_DIVIDEND"}
+    for event in event_window["events"]:
+        kind = str(event.get("event_type") or "UNKNOWN").upper()
+        if kind not in share_changing and kind not in {"UNKNOWN", "OTHER", "CORPORATE_ACTION"}:
+            continue
+        try:
+            dates = [date.fromisoformat(event[key]) for key in
+                     ("ex_date", "record_date", "new_listing_date", "exright_date") if event.get(key)]
+        except (TypeError, ValueError):
+            return None
+        if not dates or any(first <= day <= target for day in dates):
+            return None
+    days = observed_sessions if observed_sessions is not None else _observed_sessions(snapshot)
+    calendar_name = "OBSERVED_DNSE_MARKET_DATES"
+    if calendar and calendar.get("status") == "SUPPORTED_SEGMENTS":
+        segment = next((part for part in calendar.get("segments", ())
+                        if part["start"] <= last <= session <= part["end"]), None)
+        if (not segment or last not in segment["sessions"] or session not in segment["sessions"]
+                or any(last <= day <= session for conflict in calendar.get("overlap_disagreements", ())
+                       for day in conflict["sessions"])):
+            return None
+        days = segment["sessions"]
+        calendar_name = calendar["artifact_identity"]
+    if last not in days:
+        return None
+    age = len({day for day in days if last <= day < session})
+    if not 1 <= age <= 5:
+        return None
+    exact = _price_input({"disposition": "EXACT_SESSION_RETAINED", "observations": [bars[0]]},
+                         {**snapshot, "resolved_completed_session": last})
+    if exact["status"] != "PRICE_READY":
+        return None
+    exact.update(session=session, basis=LAST_TRADE_CONTRACT, price_basis="LAST_TRADE_AS_OF",
+                 last_trade_session=last, price_age_sessions=age, price_calendar=calendar_name,
+                 price_contract=LAST_TRADE_CONTRACT, price_freshness="STALE_PRICE_LAST_TRADE",
+                 freshness="STALE_PRICE_LAST_TRADE", event_window_identity=event_window["source_identity"],
+                 event_window_source_identities=event_window.get("source_identities", [event_window["source_identity"]]),
+                 event_window_source_session=event_window["source_session"],
+                 event_window_coverage_start=event_window["coverage_start"],
+                 event_window_coverage_end=event_window["coverage_end"],
+                 event_window_limitation="CASH_DIVIDEND_PRICE_ADJUSTMENT_NOT_ASSESSED")
+    return exact
+
+
+def _price_input(record: Mapping[str, Any], snapshot: Mapping[str, Any], *, share=None, event_window=None,
+                 observed_sessions=None, calendar=None) -> dict[str, Any]:
+    """Exact session first; bounded LAST_TRADE_AS_OF_RESEARCH_PRICE/v1 fallback."""
     session = snapshot.get("resolved_completed_session")
     if not isinstance(record, Mapping):
         record = {"disposition": "NOT_IN_PRICE_SNAPSHOT", "observations": []}
@@ -314,6 +407,11 @@ def _price_input(record: Mapping[str, Any], snapshot: Mapping[str, Any]) -> dict
         item for item in record.get("observations") or []
         if isinstance(item, Mapping) and item.get("session") == session
     ]
+    if (not matches and disposition in {"SESSION_MISSING", "EXACT_SESSION_MISSING"}
+            and record.get("reason") in {None, "EXACT_SESSION_MISSING"}):
+        fallback = _last_trade(record, snapshot, share, event_window, observed_sessions, calendar)
+        if fallback is not None:
+            return fallback
     blocked: list[str] = []
     close = None
     ready = False
@@ -372,7 +470,7 @@ def _price_input(record: Mapping[str, Any], snapshot: Mapping[str, Any]) -> dict
 
 def _price_coverage_state(price: Mapping[str, Any]) -> str:
     if price.get("status") == "PRICE_READY":
-        return "EXACT_SESSION_READY"
+        return "LAST_TRADE_READY" if price.get("price_basis") == "LAST_TRADE_AS_OF" else "EXACT_SESSION_READY"
     reasons = " ".join(price.get("blocked_reasons") or [])
     if "PRICE_CLOSE_INVALID" in reasons:
         return "INVALID"
@@ -681,8 +779,14 @@ def _build_metrics(*, entity: str, price: Mapping[str, Any], share: Mapping[str,
                    financial: Mapping[str, Any], issuer: Mapping[str, Any] | None) -> dict[str, Any]:
     metrics: dict[str, Any] = {}
     research = bool(share.get("research_proxy_eligible"))
-    authoritative = bool(share.get("authoritative_current_market_cap_eligible"))
+    # Share qualification remains valid for the formula operand even when the
+    # price restricts the resulting valuation to research use.
+    authoritative_shares = bool(share.get("authoritative_current_market_cap_eligible"))
+    authoritative = authoritative_shares
     price_ready = price.get("status") == "PRICE_READY"
+    if price.get("price_basis") == "LAST_TRADE_AS_OF":
+        research = research or authoritative
+        authoritative = False
     cap_value = None
     if price_ready and share.get("value") is not None and (research or authoritative):
         cap_value = price["value"] * share["value"]
@@ -742,7 +846,8 @@ def _build_metrics(*, entity: str, price: Mapping[str, Any], share: Mapping[str,
             extra = {
                 "input_identities": _input_identities(metric, entity, share),
                 "share_identity": share.get("share_concept"),
-                "formula": "current_session_close * share_basis_value",
+                "formula": ("last_trade_close * share_basis_value" if price.get("price_basis") == "LAST_TRADE_AS_OF"
+                            else "current_session_close * share_basis_value"),
                 "price_representation": price.get("price_representation"),
                 **cap_basis_fields,
             }
@@ -784,7 +889,7 @@ def _build_metrics(*, entity: str, price: Mapping[str, Any], share: Mapping[str,
     if remaining and issuer is not None and financial.get("calculation_grade"):
         formula_row = p3f._evaluate_issuer(
             issuer, price=_p3f_price(price),
-            shares=_p3f_shares(share, research=research, authoritative=authoritative),
+            shares=_p3f_shares(share, research=research, authoritative=authoritative_shares),
         )
         for metric in remaining:
             applicability = _applicability(entity, metric)
@@ -798,6 +903,8 @@ def _build_metrics(*, entity: str, price: Mapping[str, Any], share: Mapping[str,
             metrics["P/E_TOTAL_INCLUDING_NCI"] = _map_p3f_method(
                 "P/E_TOTAL_INCLUDING_NCI", supplementary, research=research, authoritative=authoritative,
                 applicability="APPLICABLE", price=price, share=share, entity=entity)
+    for method in metrics.values():
+        label_last_trade(method, price)
     return metrics
 
 
@@ -844,6 +951,8 @@ def build_current_valuation_artifact(
     p3e_artifact: Mapping[str, Any] | None = None,
     authoritative_share_states: Mapping[str, Mapping[str, Any]] | None = None,
     share_authority_artifact: Mapping[str, Any] | None = None,
+    event_windows: Mapping[str, Any] | None = None,
+    calendar_evidence: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Materialize one record per research-universe ticker without imputation."""
     records: dict[str, Any] = {}
@@ -857,16 +966,19 @@ def build_current_valuation_artifact(
     official_tickers = official_research_universe_tickers(official_universe)
     price_records = price_snapshot.get("records") or {}
     universe = official_tickers if official_tickers is not None else sorted(price_records)
+    observed_sessions = _observed_sessions(price_snapshot) if event_windows else None
     for ticker in universe:
         fundamental = fundamentals.get(ticker)
         entity = str((fundamental or {}).get("entity_class") or (issuers.get(ticker) or {}).get("issuer_identity", {}).get("entity_type") or "unknown")
-        price = _price_input(price_records.get(ticker, {"disposition": "NOT_IN_PRICE_SNAPSHOT"}), price_snapshot)
         share = _share_disposition(
             ticker, share_promotion_artifact,
             resolved=resolved_tickers.get(ticker),
             authoritative=(authoritative_share_states or {}).get(ticker),
             authority_record=authority_records.get(ticker),
         )
+        price = _price_input(price_records.get(ticker, {"disposition": "NOT_IN_PRICE_SNAPSHOT"}), price_snapshot, share=share,
+                             event_window=(event_windows or {}).get(ticker),
+                             observed_sessions=observed_sessions, calendar=calendar_evidence)
         financial = _financial_input(fundamental, fundamental_artifact)
         issuer = issuers.get(ticker)
         metric_rows = _build_metrics(entity=entity, price=price, share=share, financial=financial, issuer=issuer)
@@ -944,7 +1056,8 @@ def build_current_valuation_artifact(
             "share_ready": sum(r["share_basis_input"].get("authoritative_current_market_cap_eligible") is True for r in records.values()),
             "research_share_eligible": sum(r["share_basis_input"].get("research_proxy_eligible") is True for r in records.values()),
             "both_price_and_share_ready": sum(
-                r["price_input"]["status"] == "PRICE_READY" and r["share_basis_input"].get("authoritative_current_market_cap_eligible") is True
+                r["price_input"]["status"] == "PRICE_READY" and r["price_input"].get("price_basis") != "LAST_TRADE_AS_OF"
+                and r["share_basis_input"].get("authoritative_current_market_cap_eligible") is True
                 for r in records.values()
             ),
             "metric_ready_counts": metric_ready,

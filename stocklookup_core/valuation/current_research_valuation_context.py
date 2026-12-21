@@ -20,6 +20,7 @@ from stocklookup_core.financial import monetary_basis_contract as basis_contract
 from stocklookup_core.financial import financial_analysis_engine_v2 as financial_engine
 from stocklookup_core.evidence import dual_reader_transcription as dual
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import RESEARCH_SHARE_AUTHORITIES, _applicability, _market_cap_monetary_basis
+from stocklookup_core.evidence.price_representation_contract import label_last_trade, LAST_TRADE_FIELDS
 from stocklookup_core.financial.operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
 from stocklookup_core.evidence.temporal_freshness import UNAVAILABLE, completed_quarter_lag, separate_financial_clock
 from stocklookup_core.valuation.freshness import classify_valuation_freshness, axis_is_research_usable
@@ -921,6 +922,10 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
     metrics = (valuation_record or {}).get("metrics") or {}
     market_cap = dict(metrics.get(MARKET_CAP) or {})
     if valuation_record and market_cap and valuation_record.get("price_input") and valuation_record.get("share_basis_input"):
+        if valuation_record["price_input"].get("price_basis") == "LAST_TRADE_AS_OF":
+            from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import _build_metrics
+            market_cap = _build_metrics(entity=entity, price=valuation_record["price_input"], share=share,
+                                        financial={}, issuer=None)[MARKET_CAP]
         cap_basis = _market_cap_monetary_basis((valuation_record or {}).get("price_input") or {}, share)
         market_cap.update({"monetary_basis": cap_basis, "monetary_basis_status": cap_basis["basis_status"],
                            "monetary_basis_source": cap_basis["basis_source"],
@@ -1040,6 +1045,12 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
     if decision_session and decision_session >= "2026-12-02":
         bind_valuation_consistency(methods, candidates=pe_ttm_evidence, share=share,
             price=(valuation_record or {}).get("price_input") or {}, market_cap=market_cap, session=decision_session, ticker=ticker)
+    # D3 registry methods calculated solely from financials and/or shares.
+    price_independent = {"EPS", "EPS_TTM_PROXY_CURRENT_SHARES", "EPS_TTM_WEIGHTED_AVG",
+                         "BVPS", "EBITDA", "ROE", "ROA", "ROE_TTM", "ROA_TTM"}
+    for name, method in methods.items():
+        if name not in price_independent:
+            label_last_trade(method, market_cap)
     readiness_reconciliation = _calculation_readiness_reconciliation(methods, calculation_readiness_record)
     from stocklookup_core.valuation.current_valuation_denominator_integrity import diagnose_methods
     denominator_integrity = diagnose_methods(_denominator_integrity_observations(
@@ -1063,6 +1074,8 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
     # it) -- adding one would be new engine surface inside the regression-locked FA V2 core,
     # not a wiring/join task. Reported as a named, honest residual rather than fabricated.
     fcf_yield_ttm = {"status": "BLOCKED", "value": None, "blocker_reason_codes": ["FCF_TTM_NOT_RETAINED_STANDALONE_QUARTER_PROXY_ONLY"]}
+    label_last_trade(earnings_yield_ttm, market_cap)
+    label_last_trade(fcf_yield_ttm, market_cap)
     intrinsic_projection = {}
     if "intrinsic_scenario_valuation" in (valuation_record or {}):
         from stocklookup_core.valuation.intrinsic_valuation import consume_current_projection
@@ -1215,7 +1228,7 @@ def _apply_dual_reader_research_gates(methods, *, ticker, share, valuation_recor
 
 
 def _peer_key(row: Mapping[str, Any], method: Mapping[str, Any]) -> tuple[Any, ...] | None:
-    if _research_peer_isolated(method):
+    if method.get("screen_eligible") is False or _research_peer_isolated(method):
         return None
     if method.get("method_id") == "P/E_TOTAL_INCLUDING_NCI":
         return None
@@ -1607,9 +1620,14 @@ def valuation_axis(*, ticker: str, decision_session: str, valuation_artifact: Ma
     usable = axis_is_research_usable(freshness) and (
         row.get("has_usable_method") or row.get("relative_research_state") not in {None, "UNAVAILABLE"}
     )
+    last_trade_only = (row.get("methods") or {}).get(MARKET_CAP, {}).get("price_basis") == "LAST_TRADE_AS_OF"
+    if last_trade_only:
+        usable = False
     readiness = "UNAVAILABLE"
     if not axis_is_research_usable(freshness):
         readiness = freshness.get("freshness_status") or UNAVAILABLE
+    elif last_trade_only:
+        readiness = "OBSERVE_ONLY"
     elif row.get("usable_relative_method_count") or row.get("methods", {}).get(MARKET_CAP, {}).get("status") in {"RESEARCH_USABLE", "READY"}:
         readiness = "READY_RESEARCH_PROXY"
     elif row.get("pe_not_meaningful"):
@@ -1634,6 +1652,8 @@ def valuation_axis(*, ticker: str, decision_session: str, valuation_artifact: Ma
             "statement_scope": method.get("statement_scope"),
             "limitations": method.get("limitations"),
             **{key: copy.deepcopy(method[key]) for key in provider_valuation.METHOD_FIELDS if key in method},
+            **({key: copy.deepcopy(method[key]) for key in (*LAST_TRADE_FIELDS, "warnings", "screen_eligible") if key in method}
+               if method.get("price_basis") == "LAST_TRADE_AS_OF" else {}),
             **({key: method[key] for key in ("monetary_basis",) if key in method and method[key] is not None}),
             **({key: copy.deepcopy(method[key]) for key in dual.RESEARCH_METHOD_FIELDS if key in method}
                if "research_caveats" in method or _research_peer_isolated(method) else {}),
@@ -1701,6 +1721,8 @@ def _research_identity(payload, contract):
 
 def _divergence_pb_blockers(row, method, session):
     reasons = []
+    if method.get("screen_eligible") is False:
+        reasons.append("PRICE_LAST_TRADE_NOT_SESSION")
     if row.get("entity_class") != "corporate":
         reasons.append("CORPORATE_DIVERGENCE_NOT_APPLICABLE")
     if (method.get("status") not in {"RESEARCH_USABLE", "READY"}

@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from stocklookup_core.financial import monetary_basis_contract as basis
+from stocklookup_core.evidence.price_representation_contract import LAST_TRADE_CONTRACT, label_last_trade
 from stocklookup_core.evidence.temporal_freshness import completed_quarter_lag
 from stocklookup_core.financial.operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
 from stocklookup_core.acquisition.vietstock_policy import (
@@ -873,6 +874,10 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
     cap_ok = (market_cap.get("status") in {"READY", "RESEARCH_USABLE"} and numeric(market_cap.get("value")) and market_cap["value"] > 0
               and cap_basis.get("currency") == "VND" and cap_basis.get("basis_status") in {basis.QUALIFIED, basis.RESEARCH_CONTRACT_QUALIFIED}
               and cap_basis.get("multiplier_to_vnd") == 1)
+    if market_cap.get("price_basis") == "LAST_TRADE_AS_OF":
+        cap_ok = cap_ok and share_ok and market_cap.get("price_contract") == LAST_TRADE_CONTRACT
+        cap_ok = cap_ok and type(market_cap.get("price_age_sessions")) is int and 1 <= market_cap["price_age_sessions"] <= 5
+        cap_ok = cap_ok and bool(market_cap.get("event_window_identity") and market_cap.get("price_calendar"))
     result = {}
 
     def emit(name, parts, formula, calc, *, need_cap=False, need_shares=False, positive_denominator=False,
@@ -951,6 +956,8 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
             item.update(status="PE_NOT_MEANINGFUL", provider="VietstockOwner",
                         labels=[*LABELS, "PROVIDER_RESEARCH_V_OWNER"],
                         knowledge_clock="VENDOR_DATES_ONLY_NOT_PIT", rights_grant_ids=[OWNER_GRANT])
+        if need_cap or name in {"EV/EBITDA", "EV/Sales"}:
+            label_last_trade(item, market_cap)
         result[name] = item
         return item
 
@@ -1159,7 +1166,7 @@ def public_method(item: Mapping[str, Any], method_id: str = "", *, rights=None) 
         and g.get("terms_evidence_ref") and g.get("grant_id")
         and (g.get("surfaces") or {}).get(PUBLIC_SURFACE) == "ALLOWED"
         for g in rights.get("price_input_grants") or [])
-    if official and (not price_dependent or allowed_price):
+    if official and (not price_dependent or allowed_price) and item.get("price_basis") != "LAST_TRADE_AS_OF":
         result = dict(item)
         # A different provider lane cannot inherit this method's public grant.
         result.pop("basis_alternatives", None)

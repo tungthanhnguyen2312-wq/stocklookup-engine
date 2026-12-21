@@ -477,3 +477,162 @@ def test_frozen_session_identities_unchanged_and_output_refuse_path():
         raise AssertionError("frozen output must be refused")
     except ValueError as exc:
         assert "REFUSING_TO_OVERWRITE_FROZEN_VALUATION_ARTIFACT" in str(exc)
+
+
+def test_last_trade_research_price_policy():
+    from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import _price_input, label_last_trade, _build_metrics
+    from stocklookup_core.valuation.current_research_valuation_context import attach_peer_relative
+    from datetime import date, timedelta
+    days = [(date(2026, 12, 14) + timedelta(days=n)).isoformat() for n in range(7)]
+    target = days[-1]
+    snapshot = {"resolved_completed_session": target, "source": {"provider": "DNSE"}}
+    share = {"value": 100, "research_proxy_eligible": True}
+    event_window = {"source_identity": "synthetic-ledger", "source_session": target, "coverage_start": days[0], "coverage_end": target, "events": []}
+    bar = {"session": days[1], "close": 12, "volume": 2, "provider": "DNSE", "dataset": "DNSE_OHLC_1D"}
+    record = {"disposition": "SESSION_MISSING", "reason": "EXACT_SESSION_MISSING", "observations": [bar]}
+    def price(row=record, window=event_window):
+        return _price_input(row, snapshot, share=share, event_window=window, observed_sessions=days[:-1])
+    result = price()
+    assert result["status"] == "PRICE_READY"
+    assert result["price_basis"] == "LAST_TRADE_AS_OF"
+    assert result["price_age_sessions"] == 5
+    assert result["last_trade_session"] == days[1]
+    assert result["freshness"] == "STALE_PRICE_LAST_TRADE"
+    governed = {"status": "SUPPORTED_SEGMENTS", "artifact_identity": "synthetic-calendar",
+                "segments": [{"start": days[0], "end": target, "sessions": days}],
+                "overlap_disagreements": []}
+    governed_price = _price_input(record, snapshot, share=share, event_window=event_window,
+                                  observed_sessions=[], calendar=governed)
+    assert governed_price["price_calendar"] == "synthetic-calendar"
+    assert governed_price["price_age_sessions"] == 5
+    for change in ({"session": days[0]}, {"volume": 0}):
+        assert price({**record, "observations": [{**bar, **change}]})["status"] == "PRICE_UNAVAILABLE"
+    assert price(window=None)["status"] == "PRICE_UNAVAILABLE"
+    assert price({**record, "disposition": "PROVIDER_REJECTED"})["status"] == "PRICE_UNAVAILABLE"
+    assert price(window={**event_window, "events": [{"event_type": "STOCK_DIVIDEND", "ex_date": days[2]}]})["status"] == "PRICE_UNAVAILABLE"
+    exact = price({"disposition": "EXACT_SESSION_RETAINED", "observations": [{**bar, "session": target}]})
+    assert exact["status"] == "PRICE_READY" and "price_basis" not in exact
+    cap = _build_metrics(entity="corporate", price=result, share=share, financial={}, issuer=None)["market_cap"]
+    assert cap["value"] == 1_200_000 and cap["status"] == "RESEARCH_USABLE"
+    assert cap["screen_eligible"] is False
+    official_share = {"value": 100, "authoritative_current_market_cap_eligible": True,
+                      "authority": "qualified_current_common_shares"}
+    metrics = _build_metrics(entity="corporate", price=result, share=official_share,
+                             financial={"calculation_grade": True},
+                             issuer={"issuer_identity": {"ticker": "AAA", "entity_type": "corporate"},
+                                     "facts": _corporate_facts()})
+    assert metrics["P/B"]["status"] == "RESEARCH_USABLE"
+    for metric in metrics.values():
+        assert metric["status"] != "READY"
+        assert metric["screen_eligible"] is False
+        assert metric["is_actionable"] is False
+        assert "AUTHORITATIVE_CURRENT_RESEARCH" not in metric.get("labels", [])
+        assert "AUTHORITATIVE_CURRENT_VALUATION" not in metric.get("allowed_uses", [])
+        if metric["status"] == "RESEARCH_USABLE":
+            assert "AUTHORITATIVE_VALUATION" in metric["forbidden_uses"]
+    method = {"method_id": "P/B", "status": "READY", "value": 2, "applicability": "APPLICABLE"}
+    label_last_trade(method, result)
+    assert method["screen_eligible"] is False
+    assert "PRICE_LAST_TRADE_NOT_SESSION" in method["warnings"]
+    row = {"entity_class": "corporate", "methods": {"P/B": method}}
+    assert attach_peer_relative({"AAA": row})["AAA"]["peer_relative"]["P/B"]["peer_count"] == 0
+
+
+def test_official_event_window_coverage():
+    from datetime import datetime
+    from stocklookup_core.evidence.current_official_event_context import _identity
+    from tools.derive_market_wide_current_valuation_input_scaleout import official_event_windows
+    from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import _price_input
+
+    target = "2026-12-21"
+    snapshot = {"resolved_completed_session": target, "source": {"provider": "DNSE"}}
+    row = {"disposition": "SESSION_MISSING", "observations": [{"session": "2026-12-18",
+        "close": 12, "volume": 2, "provider": "DNSE", "dataset": "DNSE_OHLC_1D"}]}
+    universe = {"records": {"AAA": {"exchange_or_market": "HNX"}, "BBB": {"exchange_or_market": "HOSE"}}}
+
+    def result(start="2026-12-19", source_session=target, kind=None, ticker="AAA", date_field="ex_date"):
+        events = [] if kind is None else [{"ticker": "AAA", "event_id": "synthetic", "event_type": kind,
+            "ex_date": "2026-12-18", date_field: "2026-12-20", "authority_tier": "UNQUALIFIED",
+            "official_observed_at": "2026-12-18T12:00:00+07:00"}]
+        context = {"contract_version": "current_official_event_context/v1", "research_session": source_session,
+            "source_coverage_scopes": {"hnx_rights": {"scope": "EX_DATE_WINDOW",
+                "requested_ex_date_window": [start, target]}}, "all_current_universe_event_records": events}
+        context.update(_identity(context))
+        windows = official_event_windows(universe, context, target,
+            known_by=datetime.fromisoformat("2026-12-21T15:00:00+07:00"))
+        return _price_input(row, snapshot, share={"value": 100, "research_proxy_eligible": True},
+            event_window=windows.get(ticker), observed_sessions=["2026-12-18"])
+
+    assert result()["status"] == "PRICE_READY"
+    assert result(start="2026-12-20")["status"] == "PRICE_UNAVAILABLE"
+    assert result(kind="STOCK_DIVIDEND")["status"] == "PRICE_UNAVAILABLE"
+    assert result(kind="RIGHTS", date_field="record_date")["status"] == "PRICE_UNAVAILABLE"
+    assert result(kind="ADDITIONAL_LISTING", date_field="new_listing_date")["status"] == "PRICE_UNAVAILABLE"
+    assert result(source_session="2026-12-22")["status"] == "PRICE_UNAVAILABLE"
+    cash = result(kind="CASH_DIVIDEND")
+    assert cash["status"] == "PRICE_READY"
+    assert cash["event_window_limitation"] == "CASH_DIVIDEND_PRICE_ADJUSTMENT_NOT_ASSESSED"
+    assert result(source_session="2026-12-18")["status"] == "PRICE_READY"
+    assert result(ticker="BBB")["status"] == "PRICE_UNAVAILABLE"
+
+
+def test_official_event_window_venue_transfer(monkeypatch, tmp_path):
+    from datetime import datetime
+    from stocklookup_core.evidence import scheduled_venue_transfer as transfers
+    from stocklookup_core.evidence.current_official_event_context import _identity
+    from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import _price_input
+    from tools.derive_market_wide_current_valuation_input_scaleout import official_event_windows
+
+    transfer = transfers.VenueTransfer(
+        "synthetic-transfer", "HNX", "HOSE", frozenset({"HNX", "HNX_LISTED"}),
+        "2026-12-23", frozenset({"2026-12-24", "2026-12-25"}), "2026-12-28",
+        frozenset({"AAA"}), "VERIFIED",
+    )
+    load_transfers = transfers.load_transfers
+    monkeypatch.setattr(transfers, "load_transfers", lambda: (transfer,))
+    universe = {"records": {"AAA": {"exchange_or_market": "HNX_LISTED"},
+                            "BBB": {"exchange_or_market": "UPCOM"}}}
+    context = {"contract_version": "current_official_event_context/v1", "research_session": "2026-12-21",
+               "source_coverage_scopes": {"hnx_rights": {"scope": "EX_DATE_WINDOW",
+                   "requested_ex_date_window": ["2026-12-19", "2027-01-04"]}},
+               "all_current_universe_event_records": []}
+    context.update(_identity(context))
+
+    def windows(target):
+        return official_event_windows(universe, context, target,
+            known_by=datetime.fromisoformat(target + "T15:00:00+07:00"))
+
+    def price(target, last, window):
+        return _price_input({"disposition": "SESSION_MISSING", "observations": [
+            {"session": last, "close": 12, "volume": 2, "provider": "DNSE", "dataset": "DNSE_OHLC_1D"}]},
+            {"resolved_completed_session": target, "source": {"provider": "DNSE"}},
+            share={"value": 100, "research_proxy_eligible": True}, event_window=window,
+            observed_sessions=[last, "2026-12-24", "2026-12-25", target])
+
+    assert price("2026-12-22", "2026-12-21", windows("2026-12-22")["AAA"])["status"] == "PRICE_READY"
+    for target in ("2026-12-24", "2026-12-25", "2026-12-28"):
+        window = windows(target)["AAA"]
+        assert window["coverage_end"] == "2026-12-23"
+        assert window["coverage_end_reason"] == "VENUE_TRANSFER_LAST_FROM_EXCHANGE_SESSION"
+        assert window["transfer_id"] == transfer.transfer_id
+        assert price(target, "2026-12-23", window)["status"] == "PRICE_UNAVAILABLE"
+    assert price("2026-12-28", "2026-12-23", windows("2026-12-28")["BBB"])["status"] == "PRICE_READY"
+
+    # The real loader returns an empty tuple for a missing directory.
+    monkeypatch.setattr(transfers, "load_transfers", lambda: load_transfers(tmp_path / "missing"))
+    assert "AAA" not in windows("2026-12-28")
+    assert "BBB" in windows("2026-12-28")
+
+    def unreadable():
+        raise PermissionError("synthetic unreadable configuration")
+
+    monkeypatch.setattr(transfers, "load_transfers", unreadable)
+    assert "AAA" not in windows("2026-12-28")
+    assert "BBB" in windows("2026-12-28")
+
+
+def test_last_trade_materializer_requires_cutoff():
+    import pytest
+    from tools.derive_market_wide_current_valuation_input_scaleout import materialize
+    with pytest.raises(ValueError, match="^KNOWN_BY_REQUIRED_FOR_LAST_TRADE$"):
+        materialize(price=Path("unused"), event_windows={"AAA": {"coverage_start": "2026-12-20"}})

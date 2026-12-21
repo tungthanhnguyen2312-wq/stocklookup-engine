@@ -95,12 +95,82 @@ def _report(artifact: dict) -> dict:
     }
 
 
+def official_event_windows(official_universe, event_context, session, *, known_by, corporate_intelligence=None):
+    """Project the producer's bounded HNX-listed and UPCOM rights-index scope."""
+    from datetime import date
+    from stocklookup_core.evidence.current_official_event_context import replay, CONTRACT_VERSION
+    from stocklookup_core.evidence.corporate_event_temporality import context_known_by
+    from stocklookup_core.evidence.scheduled_venue_transfer import (
+        load_transfers, normalize_exchange, transfer_for,
+    )
+
+    if not event_context or event_context.get("contract_version") != CONTRACT_VERSION:
+        return {}
+    replay(event_context)
+    source_session = event_context.get("research_session")
+    try:
+        if date.fromisoformat(source_session) > date.fromisoformat(session):
+            return {}
+    except (ValueError, TypeError):
+        return {}
+    if not context_known_by(event_context, known_by):
+        return {}
+    scope = event_context.get("source_coverage_scopes", {}).get("hnx_rights", {})
+    if scope.get("scope") != "EX_DATE_WINDOW":
+        return {}
+    try:
+        start, end = map(date.fromisoformat, scope["requested_ex_date_window"])
+    except (KeyError, ValueError, TypeError):
+        return {}
+    if start > end:
+        return {}
+    events = {}
+    for key in ("all_current_universe_event_records", "excluded_noncurrent_or_official_only_event_records"):
+        for event in event_context.get(key, []):
+            events.setdefault(event["ticker"], []).append(event)
+    identities = [event_context["artifact_identity"]]
+    if corporate_intelligence and corporate_intelligence.get("session") == session:
+        from stocklookup_core.research.market_wide_current_corporate_intelligence import content_identity
+        if content_identity(corporate_intelligence)["artifact_sha256"] != corporate_intelligence.get("artifact_sha256"):
+            raise ValueError("CORPORATE_INTELLIGENCE_IDENTITY_MISMATCH")
+        identities.append(corporate_intelligence["artifact_identity"])
+        for event in corporate_intelligence.get("events", []):
+            events.setdefault(event["ticker"], []).append(event)
+    try:
+        transfers = load_transfers()
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        transfers = ()
+    windows = {}
+    for ticker, row in (official_universe or {}).get("records", {}).items():
+        if row.get("exchange_or_market") not in {"HNX", "HNX_LISTED", "UPCOM"}:
+            continue
+        exchange = normalize_exchange(row["exchange_or_market"])
+        # An empty schedule cannot establish continued HNX-listed coverage.
+        if exchange == "HNX" and not transfers:
+            continue
+        window = {"source_identity": identities[0], "source_identities": identities,
+                  "source_session": source_session, "coverage_start": start.isoformat(),
+                  "coverage_end": end.isoformat(), "events": events.get(ticker, [])}
+        transfer = transfer_for(ticker, transfers)
+        if transfer and transfer.from_exchange == exchange:
+            window.update(
+                coverage_end=min(end, date.fromisoformat(transfer.last_from_exchange_session)).isoformat(),
+                coverage_end_reason="VENUE_TRANSFER_LAST_FROM_EXCHANGE_SESSION",
+                transfer_id=transfer.transfer_id,
+            )
+        windows[ticker] = window
+    return windows
+
+
 def materialize(output: Path = DEFAULT_OUTPUT, *, price: Path,
                 fundamental: Path = DEFAULT_FUNDAMENTAL, shares: Path = DEFAULT_SHARES,
                 p3e: Path = DEFAULT_P3E, official_universe: Path | None = DEFAULT_OFFICIAL_UNIVERSE,
                 runtime_root: Path | None = None, report: Path = DEFAULT_REPORT,
                 expected_session: str | None = None, official_event_roots: list[Path] | None = None,
-                known_by=None) -> dict:
+                known_by=None, event_windows=None, official_event_context: Path | None = None,
+                corporate_intelligence: Path | None = None) -> dict:
+    if known_by is None and (event_windows or official_event_context is not None):
+        raise ValueError("KNOWN_BY_REQUIRED_FOR_LAST_TRADE")
     if runtime_root is None:
         raise ValueError("RUNTIME_ROOT_REQUIRED_FOR_RETAINED_PROVIDER_SHARE_INVENTORY")
     _refuse_frozen_output(output)
@@ -128,10 +198,25 @@ def materialize(output: Path = DEFAULT_OUTPUT, *, price: Path,
                                         exchange_observations=exchange["observations"], known_by=known_by)
     if safety.get("status") != "measured" or not safety.get("counts_reconcile"):
         raise ValueError("RETAINED_SHARE_INVENTORY_UNREADABLE_OR_NONRECONCILING")
+    if event_windows is None and official_event_context is not None and official_event_context.exists():
+        event_windows = official_event_windows(official_source, _load(official_event_context), session,
+            known_by=known_by, corporate_intelligence=_load(corporate_intelligence)
+            if corporate_intelligence is not None and corporate_intelligence.exists() else None)
+    last_trade_inputs = {}
+    if event_windows:
+        from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
+        resolved_price = price.resolve()
+        containing_roots = [root for root in governed_evidence_roots(ROOT) if resolved_price.is_relative_to(root.resolve())]
+        receipt_root = max(containing_roots, key=lambda root: len(root.parts)) if containing_roots else ROOT
+        last_trade_inputs = {"event_windows": event_windows,
+                             "calendar_evidence": calendar_evidence_at_cutoff(
+                                 receipt_root, cutoff=known_by.isoformat(),
+                                 static_path=ROOT / "config/governed_trading_session_calendar_v1.json")}
     artifact = build_current_valuation_artifact(
         price_snapshot=price_source, fundamental_artifact=fundamental_source,
         share_promotion_artifact=share_source, share_resolution=safety,
         official_universe=official_source, p3e_artifact=p3e_source,
+        **last_trade_inputs,
     )
     official_tickers = official_research_universe_tickers(official_source)
     if official_tickers is not None and len(official_tickers) != artifact["coverage"]["universe_denominator"]:
@@ -177,6 +262,8 @@ def main() -> None:
     parser.add_argument("--shares", type=Path, default=DEFAULT_SHARES)
     parser.add_argument("--p3e", type=Path, default=DEFAULT_P3E)
     parser.add_argument("--official-universe", type=Path, default=DEFAULT_OFFICIAL_UNIVERSE)
+    parser.add_argument("--official-event-context", type=Path)
+    parser.add_argument("--corporate-intelligence", type=Path)
     parser.add_argument("--known-by", help="Aware historical run cutoff; omitted only for a live run.")
     args = parser.parse_args()
     from datetime import datetime, timezone
@@ -185,6 +272,7 @@ def main() -> None:
         args.output, runtime_root=args.runtime_root, price=args.price, fundamental=args.fundamental,
         shares=args.shares, p3e=args.p3e, official_universe=args.official_universe, report=args.report,
         expected_session=args.expected_session, known_by=cutoff,
+        official_event_context=args.official_event_context, corporate_intelligence=args.corporate_intelligence,
     )
     print(json.dumps({
         "artifact_identity": artifact["artifact_identity"],

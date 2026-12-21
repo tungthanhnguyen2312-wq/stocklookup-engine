@@ -1997,6 +1997,9 @@ def materialize_independent_components(
             "tools/derive_market_wide_current_valuation_input_scaleout.py",
             "--runtime-root", str(runtime_root), "--price", str(p3f9b_snapshot),
             "--expected-session", session,
+            "--official-event-context", str(retained_paths["official_event_context"]),
+            "--corporate-intelligence", str(ci_out),
+            "--official-universe", str(retained_paths["official_universe"]),
             "--fundamental", str(fundamental_retained),
             "--output", str(val_out), "--report", str(val_dir / "market_wide_current_valuation_research_scaleout_report.json"),
         ])
