@@ -479,6 +479,7 @@ STANDARD_SUCCESSORS = (
     "valuation_period_label_corrective",
     "liquidity_rotation_planner_corrective",
     "local_valuation_reasons_presentation_corrective",
+    "canonical_json_c_stream_corrective",
 )
 
 

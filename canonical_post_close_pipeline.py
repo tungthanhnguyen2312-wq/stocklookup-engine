@@ -29,6 +29,11 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from json.encoder import (
+    INFINITY as _JSON_INFINITY,
+    c_make_encoder as _c_make_encoder,
+    encode_basestring as _json_encode_basestring,
+)
 import os
 import subprocess
 import gc
@@ -227,20 +232,195 @@ class _IIDWriteReceipt:
     serialized_sha256: str
 
 
+_STDLIB_JSON_DUMP = json.dump
+_JSON_WRITE_BUFFER_CHARS = 1024 * 1024  # ~1-2 MiB UTF-8 per flush
+
+
+def _json_default_raise(value: Any) -> Any:
+    raise TypeError(f"Object of type {value.__class__.__name__} is not JSON serializable")
+
+
+def _encode_json_key(key: Any) -> str:
+    if isinstance(key, str):
+        return _json_encode_basestring(key)
+    if key is True:
+        return '"true"'
+    if key is False:
+        return '"false"'
+    if key is None:
+        return '"null"'
+    if isinstance(key, int):
+        return f'"{int.__repr__(key)}"'
+    if isinstance(key, float):
+        if key != key:
+            return '"NaN"'
+        if key == _JSON_INFINITY:
+            return '"Infinity"'
+        if key == -_JSON_INFINITY:
+            return '"-Infinity"'
+        return f'"{float.__repr__(key)}"'
+    raise TypeError(f"keys must be str, int, float, bool or None, not {key.__class__.__name__}")
+
+
+def _stream_c_json(value: Any, writer: Any) -> None:
+    """Stream canonical JSON via CPython's C ``_json.make_encoder`` chunked across large containers.
+
+    Byte-identical to ``json.dump(value, writer, ensure_ascii=False, indent=2, sort_keys=True)``
+    while keeping peak string allocation bounded instead of falling back to pure-Python
+    ``json.encoder._make_iterencode`` or allocating a whole-file string.
+    """
+    markers: dict[int, Any] = {}
+    c_enc = _c_make_encoder(
+        markers,
+        _json_default_raise,
+        _json_encode_basestring,
+        "  ",
+        ": ",
+        ",",
+        True,   # sort_keys
+        False,  # skipkeys
+        True,   # allow_nan (matches stdlib json.dump default)
+    )
+    write = writer.write
+
+    def _emit_c(obj: Any, level: int) -> None:
+        for chunk in c_enc(obj, level):
+            write(chunk)
+
+    def _stream(obj: Any, level: int, already_split: bool) -> None:
+        if isinstance(obj, dict):
+            count = len(obj)
+            if not count:
+                write("{}")
+                return
+            if level > 0 and (level >= 5 or (already_split and count < 256)):
+                _emit_c(obj, level)
+                return
+            marker_id = id(obj)
+            if marker_id in markers:
+                raise ValueError("Circular reference detected")
+            markers[marker_id] = obj
+            try:
+                items = sorted(obj.items())
+                child_level = level + 1
+                child_split = already_split or count >= 64
+                newline_indent = "\n" + ("  " * child_level)
+                item_sep = "," + newline_indent
+                write("{" + newline_indent)
+                first = True
+                for key, child in items:
+                    if first:
+                        first = False
+                    else:
+                        write(item_sep)
+                    write(_encode_json_key(key) + ": ")
+                    if isinstance(child, (dict, list, tuple)) and len(child) > 0:
+                        _stream(child, child_level, child_split)
+                    else:
+                        _emit_c(child, child_level)
+                write("\n" + ("  " * level) + "}")
+            finally:
+                del markers[marker_id]
+        elif isinstance(obj, (list, tuple)):
+            count = len(obj)
+            if not count:
+                write("[]")
+                return
+            if level > 0 and (level >= 5 or (already_split and count < 256)):
+                _emit_c(obj, level)
+                return
+            marker_id = id(obj)
+            if marker_id in markers:
+                raise ValueError("Circular reference detected")
+            markers[marker_id] = obj
+            try:
+                child_level = level + 1
+                child_split = already_split or count >= 64
+                newline_indent = "\n" + ("  " * child_level)
+                item_sep = "," + newline_indent
+                write("[" + newline_indent)
+                first = True
+                for child in obj:
+                    if first:
+                        first = False
+                    else:
+                        write(item_sep)
+                    if isinstance(child, (dict, list, tuple)) and len(child) > 0:
+                        _stream(child, child_level, child_split)
+                    else:
+                        _emit_c(child, child_level)
+                write("\n" + ("  " * level) + "]")
+            finally:
+                del markers[marker_id]
+        else:
+            _emit_c(obj, level)
+
+    _stream(value, 0, False)
+
+
+_C_STREAM_SELF_CHECK: bool | None = None
+
+
+def _c_stream_json_verified() -> bool:
+    """Once per process: the chunked C path must reproduce stdlib bytes on a fixture covering every branch
+    (split/unsplit dicts and lists, depth > 5, non-str keys, Unicode, floats, empty containers).
+    Any mismatch or error (e.g. a different CPython whose private encoder differs) selects json.dump."""
+    global _C_STREAM_SELF_CHECK
+    if _C_STREAM_SELF_CHECK is None:
+        fixture = {
+            "records": {f"T{i:03d}": {"v": [i, -0.0, 1e-7, 1e22, 10 ** 24 + i, True, None, "Đ\"\\\t"],
+                                      "d": {"a": {"b": {"c": {"d": {"e": {"f": [1, {}]}}}}}}, "e": [], "o": {}}
+                        for i in range(300)},
+            "rows": [{"k": i, "m": {2: "int-key", 1.5: "float-key", True: "bool-key"}} for i in range(300)],
+            "small": [[1, 2], {"z": 1, "a": [{}]}], "s": "Việt Nam", "n": 0,
+        }
+        try:
+            chunks: list[str] = []
+
+            class _Sink:
+                def write(self, text: str) -> int:
+                    chunks.append(text)
+                    return len(text)
+
+            _stream_c_json(fixture, _Sink())
+            expected = json.dumps(fixture, ensure_ascii=False, indent=2, sort_keys=True)
+            _C_STREAM_SELF_CHECK = _c_make_encoder is not None and "".join(chunks) == expected
+        except Exception:  # noqa: BLE001 - any failure means "use the stdlib path"
+            _C_STREAM_SELF_CHECK = False
+    return _c_make_encoder is not None and _C_STREAM_SELF_CHECK
+
+
 class _ReceiptWriter:
-    """Hash exactly the UTF-8 chunks already sent to the canonical JSON writer."""
-    def __init__(self, handle):
+    """Buffer UTF-8 chunks, writing and (when hashing) updating SHA-256 once per flush."""
+    def __init__(self, handle, *, hash_bytes: bool = True, flush_chars: int = _JSON_WRITE_BUFFER_CHARS):
         self.handle = handle
-        self.digest = hashlib.sha256()
+        self.digest = hashlib.sha256() if hash_bytes else None
         self.size = 0
+        self._flush_chars = flush_chars
+        self._chunks: list[str] = []
+        self._buffered_chars = 0
 
     def write(self, text: str) -> int:
-        data = text.encode("utf-8")
+        length = len(text)
+        if not length:
+            return 0
+        self._chunks.append(text)
+        self._buffered_chars += length
+        if self._buffered_chars >= self._flush_chars:
+            self.flush()
+        return length
+
+    def flush(self) -> None:
+        if not self._chunks:
+            return
+        data = "".join(self._chunks).encode("utf-8")
+        self._chunks.clear()
+        self._buffered_chars = 0
         if self.handle.write(data) != len(data):
             raise OSError("INTEGRATED_DECISION_CANONICAL_SHORT_WRITE")
-        self.digest.update(data)
+        if self.digest is not None:
+            self.digest.update(data)
         self.size += len(data)
-        return len(text)
 
 
 def _write_json(path: Path, value: Mapping[str, Any], *, capture_iid_receipt: bool = False) -> _IIDWriteReceipt | None:
@@ -253,11 +433,14 @@ def _write_json(path: Path, value: Mapping[str, Any], *, capture_iid_receipt: bo
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_name(path.name + ".tmp")
     try:
-        with temp.open("wb" if capture_iid_receipt else "w",
-                       **({} if capture_iid_receipt else {"encoding": "utf-8", "newline": ""})) as handle:
-            writer = _ReceiptWriter(handle) if capture_iid_receipt else handle
-            json.dump(value, writer, ensure_ascii=False, indent=2, sort_keys=True)
+        with temp.open("wb", buffering=2 * 1024 * 1024) as handle:
+            writer = _ReceiptWriter(handle, hash_bytes=capture_iid_receipt)
+            if json.dump is not _STDLIB_JSON_DUMP or not _c_stream_json_verified():
+                json.dump(value, writer, ensure_ascii=False, indent=2, sort_keys=True)
+            else:
+                _stream_c_json(value, writer)
             writer.write("\n")
+            writer.flush()
             if capture_iid_receipt:
                 handle.flush()
                 os.fsync(handle.fileno())
