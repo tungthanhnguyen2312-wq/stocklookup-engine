@@ -483,6 +483,7 @@ STANDARD_SUCCESSORS = (
     "last_trade_research_price_corrective",
     "sector_rotation_private_surface_corrective",
     "event_calendar_private_surface_corrective",
+    "dnse_connection_reuse_corrective",
 )
 
 
