@@ -24,13 +24,13 @@
     "bounded_orchestration_pilot.py": "c2fddbc5ba290d154a9b5d0905b611fcf068911a4be7da1cc2f1dda26a90b0c9",
     "candle_scan.py": "d509b02678415f41efb5332bea96340312ea3a571f93dd85e5f18248697592d2",
     "canonical_daily_operation.py": "f46dabb65f51578353919258a729d64fddb9ced3343205fa9f26fc51c09764ce",
-    "canonical_post_close_pipeline.py": "c8670736516547ba633e5ab49cacf01786fd6099a7ed7a2c2a3ec24238801e20",
+    "canonical_post_close_pipeline.py": "c6febd4d83d4368d3a5ac61422adc26e87c103cc297f4f85d4841bbd7875c16d",
     "canonical_trusted_subset_release.py": "a91acda993b3dc8c03a843278f99a8f0522f0d7d291677b4feeb68be287bf325",
     "config/architecture_dependency_baseline.json": "2295c370cb6bc84a789913e5938d140eb8cfa3619116f7d188ee48f6d97704fe",
     "config/architecture_dependency_policy.json": "990f2ae6d9fe431f27fc8c6eae724cf084e7a5a8d40309a5ec703263e8b3989c",
     "config/capability_first_eod_operation.json": "a2a6806a3bf31f730acdafdea216cfb3960d71158c63576a99d3169bc02121c9",
     "config/current_research_valuation_assumptions.json": "db25b5fe333bbd08fd6b304b1f97ea42c5c2f6f801cfaaec485d623e84471ad8",
-    "config/daily_path_launchers.json": "166ad294ec030bf68f6002fe6b567a4f8c3c0163987084aea74514da13f6bb5d",
+    "config/daily_path_launchers.json": "f330a877746e83f2a59f30e92c6da630d83e59ee89fc072f08164e597a82a962",
     "config/daily_static_inputs.json": "81fab394f88cb6e705a16e8bf2f09da821b9dd837426510786cbc1af5c293895",
     "config/daily_storage_reuse.json": "4e6da55fc9cb55b6c0d5c8ee86dd72e134bc59b06ebb617d309dfef545c8cd68",
     "config/demonstration_portfolio_risk_input.json": "d0e262b237fb0a7f7ca298d72926a9212d6d0498b763f097259cb2339a79dc7f",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "8b10055759b94fd883478136c93c997cd4b95aa9e2376dfb4dfc0ce979b91111",
+    "tools/verify_retention_reader_transition.py": "520621bd45e713dd083d63f46c4f7b6b55fe20816b890acc942e7bb90aaa5991",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -7640,6 +7640,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Presentation only: the LOCAL view JavaScript string embedded in the module gains reason explanations and a coverage summary computed in the browser. Index building, record count and file writes in Daily are unchanged (one extra ~35 KB asset string written by mount_local_valuation_view).",
+    "release_authority": "NOT_GRANTED"
+  },
+  "canonical_json_c_stream_corrective": {
+    "predecessor_corrective": "local_valuation_reasons_presentation_corrective",
+    "predecessor_receipt_sha256_lf": "d4b30dc14683b610612f22e54f7fbbebf2e962fceaa7894c6221e12a1c4e2d5a",
+    "scope": "DAILY_CANONICAL_JSON_WRITE_SPEED",
+    "prior_source_sha256_lf": {
+      "canonical_post_close_pipeline.py": "c8670736516547ba633e5ab49cacf01786fd6099a7ed7a2c2a3ec24238801e20",
+      "config/daily_path_launchers.json": "166ad294ec030bf68f6002fe6b567a4f8c3c0163987084aea74514da13f6bb5d",
+      "tools/verify_retention_reader_transition.py": "8b10055759b94fd883478136c93c997cd4b95aa9e2376dfb4dfc0ce979b91111"
+    },
+    "active_source_sha256_lf": {
+      "canonical_post_close_pipeline.py": "c6febd4d83d4368d3a5ac61422adc26e87c103cc297f4f85d4841bbd7875c16d",
+      "config/daily_path_launchers.json": "f330a877746e83f2a59f30e92c6da630d83e59ee89fc072f08164e597a82a962",
+      "tools/verify_retention_reader_transition.py": "520621bd45e713dd083d63f46c4f7b6b55fe20816b890acc942e7bb90aaa5991"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/canonical_json_c_stream_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Write path only: _write_json emits the same bytes (self-checked against json.dumps, stdlib fallback) about 4-5x faster, with ~1 MiB buffered writes instead of millions of small ones. No artifact, identity, record count, launch path or file set changes (the launcher manifest only re-pins the reviewed module AST); extra memory is one ~1-2 MiB buffer. Daily wall time can only decrease.",
     "release_authority": "NOT_GRANTED"
   }
 }

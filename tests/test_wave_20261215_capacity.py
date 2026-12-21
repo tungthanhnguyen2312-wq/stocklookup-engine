@@ -19,6 +19,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("macro_b_domain_package_consolidation_corrective", "macro_a_historical_name_resolution_corrective"),
     ("liquidity_rotation_planner_corrective", "valuation_period_label_corrective"),
     ("local_valuation_reasons_presentation_corrective", "liquidity_rotation_planner_corrective"),
+    ("canonical_json_c_stream_corrective", "local_valuation_reasons_presentation_corrective"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
