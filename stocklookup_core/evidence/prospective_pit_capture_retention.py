@@ -17,6 +17,7 @@ from stocklookup_core.evidence.governed_session_chain import CalendarCoverage, G
 import stocklookup_core.evidence.prospective_market_evidence_retention as retention
 import stocklookup_core.evidence.prospective_market_snapshot_contract as market
 import stocklookup_core.evidence.prospective_pit_capture as capture
+import stocklookup_core.evidence.scheduled_venue_transfer as venue_transfer
 
 STORE = "operations-review/prospective-pit-capture-v1"
 DEPTHS = (20, 21, 50, 60, 120, 250)
@@ -188,6 +189,12 @@ def retain_capture_bindings(snapshot, *, session, evidence, root, created_at, ne
             raise ValueError("EXACT_CAPTURE_BAR_AMBIGUOUS")
         matches = [r for r in by_ticker[ticker] if capture.qualifying_presence(r, ticker=ticker, session=session, cutoff=created_at)]
         selected = matches[0] if len({(r["exchange"], r["board"]) for r in matches}) == 1 else None
+        if selected is None and matches:
+            # Scheduled venue transfer master overlap: the same security listed by both the
+            # from- and to-venue masters for one session binds once, to the scheduled venue.
+            preferred = venue_transfer.overlap_preferred_exchange(ticker, session, {r["exchange"] for r in matches})
+            scheduled = [r for r in matches if preferred and venue_transfer.normalize_exchange(r["exchange"]) == preferred]
+            selected = scheduled[0] if len({(r["exchange"], r["board"]) for r in scheduled}) == 1 else None
         rows.append(capture.capture_binding(receipt, bars[0], source_record, source_snapshot_identity=snapshot["snapshot_identity"],
             created_at=created_at, capture_window_close=close, presence=selected, previous=prior.get(ticker)))
     value = capture.batch(capture.CAPTURE_CONTRACT, rows, session=session, created_at=created_at,
@@ -463,17 +470,25 @@ class CaptureIndex:
         tickers, exclusions = {}, Counter()
         exchange_counts, tiers, verification_counts, uses = Counter(), Counter(), Counter(), Counter()
         depth_counts, listing_counts = Counter(), Counter()
+        scheduled_skip_total = 0
         scans = Counter(self.scans)
         for ticker, observations in sorted(self.rows.items()):
-            depth, listed_depth = 0, 0
+            depth, listed_depth, scheduled_skips = 0, 0, 0
             fingerprint = None
+            # An announced security-level no-trading day (scheduled venue transfer) neither breaks
+            # nor extends contiguity; any other missing capture still ends the chain.
             for day in reversed(expected):
                 row = observations.get(day)
+                if not row and venue_transfer.scheduled_no_trading(ticker, day):
+                    continue
                 if not row or row["listing_binding_class"] != "SAME_SESSION_POSITIVE":
                     break
                 listed_depth += 1
             for day in reversed(expected):
                 row = observations.get(day)
+                if not row and venue_transfer.scheduled_no_trading(ticker, day):
+                    scheduled_skips += 1
+                    continue
                 if not row:
                     exclusions["MISSING_EXACT_SESSION_CAPTURE"] += 1
                     break
@@ -505,6 +520,10 @@ class CaptureIndex:
                 "raw_use_state": raw, "ca_comparability": "UNKNOWN / QUALIFIED_FACTOR_CHAIN_OR_NO_APPLICABLE_CA_PROOF_REQUIRED",
                 "pit_component_readiness": {"observed_price_and_membership": depth >= min(DEPTHS),
                                            "continuous_price": False, "standing_vnm_signal": False}}
+            if scheduled_skips:
+                tickers[ticker]["scheduled_no_trading_sessions_skipped"] = scheduled_skips
+                tickers[ticker]["scheduled_no_trading_reason"] = venue_transfer.SCHEDULED_VENUE_TRANSFER_NO_TRADING
+                scheduled_skip_total += scheduled_skips
         horizons = registered_outcome_horizons()
         calendar_anchor = latest or session
         projected = self.chain.next_n_sessions(calendar_anchor, max(horizons)) if self.chain.calendar.supported(calendar_anchor) else None
@@ -541,6 +560,12 @@ class CaptureIndex:
             "legacy_missing_components": ["CAPTURE_COMPANION", "SAME_SESSION_EXCHANGE", "PRICE_REPRESENTATION", "LISTING_PRESENCE"],
             "evaluation_authorized": False, "new_signals_declared": 0, "authority_effect": "NONE / CAPTURE_COMPLETENESS_ONLY",
             "performance": {"run_scoped_index": True, "retained_depth_per_ticker_bound": max(DEPTHS), "scans": dict(scans)}}
+        if scheduled_skip_total:
+            # Present only when a scheduled venue-transfer day falls inside the depth window, so
+            # readiness for every other session keeps its exact prior shape and identity.
+            body["scheduled_no_trading_skips"] = {"reason": venue_transfer.SCHEDULED_VENUE_TRANSFER_NO_TRADING,
+                                                  "ticker_session_skips": scheduled_skip_total,
+                                                  "semantics": "NOT_A_CAPTURE_NOT_A_GAP_DEPTH_NOT_EXTENDED"}
         return capture.identified(body, "prospective_pit_readiness")
 
 

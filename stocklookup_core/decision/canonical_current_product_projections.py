@@ -826,6 +826,7 @@ def resolve_current_screen_snapshot_rows(
             raise ValueError("EXACT_SESSION_SNAPSHOT_IDENTITY_MISSING")
         rows, live_rows = runtime_release.exact_session_snapshot_rows(
             session, descriptive=descriptive, tactical=tactical, official_universe=official, exact_snapshot=exact,
+            destination_listing=runtime_release.scheduled_destination_listing(Path(root), session),
         )
         if not live_rows:
             raise ValueError("NO_EXACT_SESSION_RUNTIME_ROWS")

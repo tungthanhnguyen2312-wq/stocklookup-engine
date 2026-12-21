@@ -474,6 +474,7 @@ STANDARD_SUCCESSORS = (
     "macro_b4_domain_corrective",
     "macro_b5_session_corrective",
     "observer_bounds_corrective",
+    "venue_transfer_corrective",
 )
 
 

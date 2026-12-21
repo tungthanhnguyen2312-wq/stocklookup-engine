@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from stocklookup_core.evidence import session_bar_integrity
+from stocklookup_core.evidence import scheduled_venue_transfer as venue_transfer
 from stocklookup_core.decision.prospective_decision_outcome_measurement import FIELD_NOT_RETAINED, PENDING, classify_feedback_taxonomy
 
 CONTRACT_VERSION = "integrated_decision_prospective_feedback/v3"
@@ -171,7 +172,18 @@ def _qualified_close(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value > 0
 
 
-def _forward_horizon(*, as_of_session: str, horizon_sessions: int, chain: Sequence[str], observations: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
+def _scheduled_absence(ticker: str | None, session: str | None) -> str | None:
+    return venue_transfer.scheduled_no_trading(ticker, session) if ticker and session else None
+
+
+def _forward_horizon(*, as_of_session: str, horizon_sessions: int, chain: Sequence[str], observations: Mapping[str, Mapping[str, Any]],
+                     ticker: str | None = None) -> dict[str, Any]:
+    """T+N on the governed market chain. ``ticker`` only explains an expected absence.
+
+    A T0 or target session on which the security was announced not to trade (scheduled venue
+    transfer) keeps the same non-mature status and target -- the horizon is never shifted to the
+    next traded session -- but its fitness names the schedule instead of an acquisition gap.
+    """
     start = observations.get(as_of_session)
     base = {
         "required_completed_future_sessions": horizon_sessions, "status": None,
@@ -185,6 +197,9 @@ def _forward_horizon(*, as_of_session: str, horizon_sessions: int, chain: Sequen
     if as_of_session not in chain:
         return {**base, "status": SESSION_NOT_RETAINED}
     if start is None:
+        scheduled = _scheduled_absence(ticker, as_of_session)
+        if scheduled:
+            return {**base, "status": PRICE_NOT_RETAINED, "series_fitness": scheduled, "scheduled_absence_session": as_of_session}
         return {**base, "status": PRICE_NOT_RETAINED, "series_fitness": "T0_CLOSE_NOT_RETAINED"}
     if not _qualified_close(start.get("close")):
         return {**base, "status": PRICE_NOT_RETAINED, "series_fitness": "T0_CLOSE_VALUE_INVALID"}
@@ -205,10 +220,12 @@ def _forward_horizon(*, as_of_session: str, horizon_sessions: int, chain: Sequen
         future_session = chain[target_index]
     t0_row, future_row = start, observations.get(future_session)
     if t0_row is None or future_row is None:
+        scheduled = _scheduled_absence(ticker, future_session) if future_row is None else None
         return {
             **base, "status": PRICE_NOT_RETAINED, "future_session": future_session,
-            "end_session": future_session, "series_fitness": "EXACT_CLOSE_MISSING",
+            "end_session": future_session, "series_fitness": scheduled or "EXACT_CLOSE_MISSING",
             "series_lineage": _series_lineage(t0_row, future_row),
+            **({"scheduled_absence_session": future_session} if scheduled else {}),
         }
     t0_close, future_close = t0_row.get("close"), future_row.get("close")
     if not _qualified_close(t0_close) or not _qualified_close(future_close):
@@ -232,8 +249,13 @@ def _forward_horizon(*, as_of_session: str, horizon_sessions: int, chain: Sequen
     }
 
 
-def _close_excursion(*, as_of_session: str, horizon: Mapping[str, Any], chain: Sequence[str], observations: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
-    """Close-only excursion, explicitly not intraday MFE/MAE."""
+def _close_excursion(*, as_of_session: str, horizon: Mapping[str, Any], chain: Sequence[str], observations: Mapping[str, Mapping[str, Any]],
+                     ticker: str | None = None) -> dict[str, Any]:
+    """Close-only excursion, explicitly not intraday MFE/MAE.
+
+    Sessions on which the security was scheduled not to trade contribute no close; they are
+    counted, never filled.
+    """
     if horizon.get("status") != MATURE:
         return {
             "status": horizon.get("status"), "CLOSE_MFE": None, "CLOSE_MAE": None,
@@ -245,15 +267,25 @@ def _close_excursion(*, as_of_session: str, horizon: Mapping[str, Any], chain: S
         return {"status": PRICE_NOT_RETAINED, "CLOSE_MFE": None, "CLOSE_MAE": None, "semantics": "CLOSE_ONLY_NOT_INTRADAY_MFE_MAE"}
     index = chain.index(as_of_session)
     returns: list[float] = []
+    scheduled_days = 0
     days = (chain.realized_prefix_after(as_of_session, horizon["required_completed_future_sessions"])
             if hasattr(chain, "realized_prefix_after") else chain[index + 1:index + horizon["required_completed_future_sessions"] + 1])
     for session in days:
         row = observations.get(session)
+        if row is None and _scheduled_absence(ticker, session):
+            scheduled_days += 1
+            continue
         if row is None or not _compatible_close_series(start, row) or not _qualified_close(row.get("close")):
             return {"status": PRICE_BASIS_INCOMPATIBLE if row else PRICE_NOT_RETAINED, "CLOSE_MFE": None, "CLOSE_MAE": None, "semantics": "CLOSE_ONLY_NOT_INTRADAY_MFE_MAE"}
         returns.append(row["close"] / start["close"] - 1)
-    return {"status": MATURE, "CLOSE_MFE": max(returns), "CLOSE_MAE": min(returns), "semantics": "CLOSE_ONLY_NOT_INTRADAY_MFE_MAE",
-            "favorable_semantics": "CLOSE_ONLY_FAVORABLE_EXCURSION", "adverse_semantics": "CLOSE_ONLY_ADVERSE_EXCURSION"}
+    if not returns:
+        return {"status": PRICE_NOT_RETAINED, "CLOSE_MFE": None, "CLOSE_MAE": None, "semantics": "CLOSE_ONLY_NOT_INTRADAY_MFE_MAE"}
+    result = {"status": MATURE, "CLOSE_MFE": max(returns), "CLOSE_MAE": min(returns), "semantics": "CLOSE_ONLY_NOT_INTRADAY_MFE_MAE",
+              "favorable_semantics": "CLOSE_ONLY_FAVORABLE_EXCURSION", "adverse_semantics": "CLOSE_ONLY_ADVERSE_EXCURSION"}
+    if scheduled_days:
+        result.update(scheduled_no_trading_sessions=scheduled_days,
+                      scheduled_no_trading_reason=venue_transfer.SCHEDULED_VENUE_TRANSFER_NO_TRADING)
+    return result
 
 
 def evaluate_decision_forward_outcome(*, decision_record: Mapping[str, Any], p3f9b_snapshot: Mapping[str, Any] | None,
@@ -276,20 +308,25 @@ def evaluate_decision_forward_outcome(*, decision_record: Mapping[str, Any], p3f
         # equals filtering every retained session (same keys and values).
         days = [as_of_session] + governed_chain.realized_prefix_after(as_of_session, max(FORWARD_HORIZONS.values()))
         observations = {d: observations[d] for d in dict.fromkeys(days) if d in observations}
-    horizons = {name: _forward_horizon(as_of_session=as_of_session, horizon_sessions=n, chain=governed_chain, observations=observations) for name, n in FORWARD_HORIZONS.items()}
+    horizons = {name: _forward_horizon(as_of_session=as_of_session, horizon_sessions=n, chain=governed_chain, observations=observations,
+                                       ticker=ticker) for name, n in FORWARD_HORIZONS.items()}
     max_n = max(FORWARD_HORIZONS.values())
     index = governed_chain.index(as_of_session) if as_of_session in governed_chain else None
     t0_row = observations.get(as_of_session)
     close_path_returns: list[float] = []
+    scheduled_path_sessions = 0
     if index is not None and t0_row and isinstance(t0_row.get("close"), (int, float)) and t0_row["close"]:
         # The next max_n chain positions, truncated at the chain end (the former length bound).
         for step_session in governed_chain[index + 1:index + max_n + 1]:
             step_row = observations.get(step_session)
-            if step_row and _qualified_close(step_row.get("close")) and _compatible_close_series(t0_row, step_row):
+            if step_row is None and _scheduled_absence(ticker, step_session):
+                # Counted, never filled: the window keeps its max_n market positions.
+                scheduled_path_sessions += 1
+            elif step_row and _qualified_close(step_row.get("close")) and _compatible_close_series(t0_row, step_row):
                 close_path_returns.append(step_row["close"] / t0_row["close"] - 1)
     if index is None:
         close_path_status = SESSION_NOT_RETAINED
-    elif len(close_path_returns) >= max_n:
+    elif close_path_returns and len(close_path_returns) + scheduled_path_sessions >= max_n:
         close_path_status = MATURE
     elif close_path_returns:
         close_path_status = "PARTIAL_WINDOW_STILL_ACCUMULATING"
@@ -302,9 +339,12 @@ def evaluate_decision_forward_outcome(*, decision_record: Mapping[str, Any], p3f
         "max_adverse_close_excursion": min(close_path_returns) if close_path_returns else None,
         "semantics": "CLOSE_ONLY_PATH_STATISTIC_NOT_TRUE_INTRADAY_MFE_MAE",
     }
+    if scheduled_path_sessions:
+        close_path.update(scheduled_no_trading_sessions=scheduled_path_sessions,
+                          scheduled_no_trading_reason=venue_transfer.SCHEDULED_VENUE_TRANSFER_NO_TRADING)
     close_path_by_horizon = {
         name.replace("forward_close_return_", "close_excursion_"): _close_excursion(
-            as_of_session=as_of_session, horizon=horizon, chain=governed_chain, observations=observations,
+            as_of_session=as_of_session, horizon=horizon, chain=governed_chain, observations=observations, ticker=ticker,
         )
         for name, horizon in horizons.items() if horizon["required_completed_future_sessions"] in {5, 10, 20}
     }
