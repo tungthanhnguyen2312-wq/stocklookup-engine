@@ -29,11 +29,9 @@ def canonical(value):
 
 
 def _unique(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("FEEDBACK_DUPLICATE_KEY")
-        result[key] = value
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("FEEDBACK_DUPLICATE_KEY")
     return result
 
 
@@ -427,9 +425,13 @@ class PublishedFeedback:
             if self.store.external_verified.get(cache_key) != signature:
                 path = _check_reference(ref["base"], self.store.path)
                 self.store.external_verified[cache_key] = signature
+            source_size = stat.st_size
         else:
             path = self.store.check(ref["object"])
-        if ref["offset"] + ref["length"] > path.stat().st_size:
+            source_size = ref["object"]["size"]
+        # The checks above already established the source size. A subsequent
+        # short read or row digest mismatch still fails the integrity check.
+        if ref["offset"] + ref["length"] > source_size:
             raise ValueError("FEEDBACK_ROW_OFFSET_INVALID")
         raw = self.store.read_slice(path, ref["offset"], ref["length"])
         if len(raw) != ref["length"]:
@@ -770,7 +772,9 @@ def publish_feedback(output, *, rows, sections, store_root, parent=None, input_d
     spool_fd, spool = tempfile.mkstemp(prefix=".feedback-view-", dir=store.path)
     try:
         logical = hashlib.sha256()
-        with os.fdopen(spool_fd, "wb") as out:
+        # Feedback rows are often larger than the default file buffer. Batch
+        # sequential writes at the same granularity used for the hash replay.
+        with os.fdopen(spool_fd, "wb", buffering=1 << 22) as out:
             for block in _canonical_stream(metadata, entries, view._row_bytes, False):
                 logical.update(block)
                 out.write(block)

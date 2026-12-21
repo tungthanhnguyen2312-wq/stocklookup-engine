@@ -37,6 +37,11 @@ def test_parity_and_exact_retry(tmp_path, full):
     assert before == {p: p.stat().st_mtime_ns for p in tmp_path.rglob('*') if p.is_file()}
 
 
+def test_strict_decoder_rejects_duplicate_nested_member():
+    with pytest.raises(ValueError, match='FEEDBACK_DUPLICATE_KEY'):
+        pub._load(b'{"row":{"ticker":"AAA","ticker":"BBB"}}')
+
+
 @pytest.mark.parametrize('pretty', [False, True])
 def test_legacy_and_mixed_chain_old_changes_removals(tmp_path, full, pretty):
     legacy = tmp_path / 'old.json'
