@@ -122,3 +122,18 @@ def test_public_surface_never_carries_bridge_amounts_and_inputs_are_not_mutated(
     public = d3.project_surface(result)
     assert "ev_bridge" not in public["EV"] and public["EV"].get("value") is None
     assert "1210" not in repr(public) and "'value': 60" not in repr(public)
+
+
+def test_ev_ratios_take_their_period_from_the_flow_denominator():
+    result = d3.evaluate(**case(NCI))
+    ev, sales, ebitda = result["EV"], result["EV/Sales"], result["EV/EBITDA"]
+    assert ev["period_semantics"] == "POINT_IN_TIME_BALANCE_SHEET"
+    assert sales["status"] == ebitda["status"] == "RESEARCH_USABLE"
+    assert sales["period_semantics"] == sales["denominator_period_semantics"] == "ANNUAL"
+    assert ebitda["period_semantics"] == ebitda["denominator_period_semantics"] == "ANNUAL"
+    assert sales["formula"] == "research_EV / reported_annual_revenue"
+    for name in ("P/S", "P/S_REPORTED_PERIOD"):
+        assert result[name]["formula"] == "current_market_cap / reported_annual_revenue"
+        assert result[name]["denominator_period_semantics"] == "ANNUAL"
+    assert result["P/S_TTM"]["calculation_basis"] == "current_market_cap / TTM_revenue"  # blocked: no TTM row
+    assert "NOT_ANNUALIZED" not in sales["calculation_basis"]
