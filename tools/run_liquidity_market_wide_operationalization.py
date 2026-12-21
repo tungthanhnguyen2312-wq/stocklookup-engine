@@ -48,7 +48,14 @@ def _frame_inputs(args: argparse.Namespace) -> dict[str, Any]:
     retained = Path(args.retained_root)
     session = getattr(args, "session", TARGET_SESSION)
     stamp = "20260913" if session == TARGET_SESSION else session.replace("-", "")
-    universe_path = getattr(args, "universe", None) or retained / f"current-official-market-universe-refresh-v1-{stamp}" / "current_official_market_universe_artifact.json"
+    universe_path = getattr(args, "universe", None)
+    if not universe_path and session == TARGET_SESSION:
+        universe_path = retained / f"current-official-market-universe-refresh-v1-{stamp}" / "current_official_market_universe_artifact.json"
+    elif not universe_path:
+        # The same governed routing universe Daily plans with (transfer evidence is applied below).
+        from stocklookup_core.decision.daily_session_level2_package import session_artifact_paths
+        universe_path = session_artifact_paths(retained.parent if retained.name == "operations-review" else retained,
+                                               session)["official_universe"]
     universe = closure._load(universe_path)
     batches = retained / f"market-wide-current-liquidity-research-v1-{session.replace('-', '')}" / "batches"
     trades, ohlc, batch_identities = closure.load_dnse_batches(batches, target_session=session)
@@ -66,6 +73,8 @@ def _frame_inputs(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def _prior_series(args: argparse.Namespace) -> dict[str, dict[str, Any]]:
+    if getattr(args, "prior_closure_dir", None) is None:  # first rotation run: nothing retained yet
+        return {}
     series, _ = closure._official_series(Path(args.prior_closure_dir), target_session=getattr(args, "session", TARGET_SESSION))
     return series
 
@@ -94,6 +103,7 @@ def pit_receipt_calendar(session: str, *, retained_root: Path | str | None = Non
         CALENDAR_SOURCE_KIND, GovernedTradingSessionCalendar, GovernedTradingSessionCalendarError)
     from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
     root = Path(retained_root or os.environ.get("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT") or ROOT)
+    root = root.parent if root.name == "operations-review" else root
     evidence = calendar_evidence_at_cutoff(root, cutoff=f"{session}T23:59:59+07:00",
                                            static_path=closure.GOVERNED_CALENDAR)
     segment = next((s for s in evidence.get("segments") or () if session in s["sessions"]), None)
@@ -182,7 +192,8 @@ def probe_command(args: argparse.Namespace) -> dict[str, Any]:
                 item = json.loads(line)
                 done[item["plan_index"]] = item
     else:
-        for index, entry in enumerate(_copy_prior_entries(Path(args.prior_closure_dir), output)):
+        prior_entries = _copy_prior_entries(Path(args.prior_closure_dir), output) if args.prior_closure_dir else []
+        for index, entry in enumerate(prior_entries):
             done[-1 - index] = {**entry, "plan_index": -1 - index}
         atomic_write_file(partial_path, "".join(json.dumps(done[k], ensure_ascii=False, sort_keys=True) + "\n" for k in sorted(done)))
     executed = [item for item in done.values() if item["plan_index"] >= 0]
@@ -397,7 +408,8 @@ def _args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--calendar", type=Path, help="governed session ledger covering the target")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--retained-root", type=Path, required=True, help="operations-review root holding the retained official universe and DNSE batches")
-    parser.add_argument("--prior-closure-dir", type=Path, required=True, help="retained AUTHORITY_CLOSURE_LIQUIDITY_FOUNDATION_V1 evidence directory")
+    parser.add_argument("--prior-closure-dir", type=Path, default=None,
+                        help="retained prior closure evidence directory; omit only for the first rotation run (no retained series)")
     parser.add_argument("--verify-determinism", action="store_true")
     parser.add_argument("--manifest-path", type=Path, default=ROOT / "docs" / "liquidity_market_wide_publication_manifest.json")
     args = parser.parse_args(argv)
