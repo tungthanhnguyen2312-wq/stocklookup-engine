@@ -494,12 +494,13 @@ SECTION_HTML = (
     '<h5 class="mb-0" id="local-valuation-heading">Định giá &amp; hiệu quả theo từng chỉ tiêu (LOCAL)</h5>'
     '<span id="local-valuation-badge" class="badge-soft bs-blue">Đang tải…</span></div><div class="card-body">\n'
     '        <p class="cockpit-note" id="local-valuation-meta"></p>\n'
+    '        <div class="mb-2" id="local-valuation-summary" aria-label="Tóm tắt độ phủ định giá"></div>\n'
     '        <div class="d-flex flex-wrap gap-2 mb-2" id="local-valuation-toolbar" aria-label="Lọc theo chỉ tiêu"></div>\n'
     '        <div class="table-responsive ws-list-scroll"><table class="cockpit-table ws-compact-table" id="tblLocalValuation">'
     '<thead></thead><tbody></tbody></table></div>\n'
     '        <p class="cockpit-note mt-2">Chỉ hiển thị giá trị do engine tính (trạng thái RESEARCH_USABLE) sau phép chiếu quyền LOCAL. '
     'Không chấm điểm, không xếp hạng tổng hợp, không phải khuyến nghị giao dịch. “—” = chưa có dữ liệu (không phải 0). '
-    'Bấm tiêu đề cột để sắp xếp; rê chuột lên ô để xem nguồn, kỳ, cơ sở tính, ngày số cổ phiếu và cảnh báo.</p>\n'
+    'Bấm tiêu đề cột để sắp xếp; rê chuột lên ô để xem nguồn, kỳ, cơ sở tính, ngày số cổ phiếu và đầy đủ lý do/cảnh báo.</p>\n'
     '      </div></section>\n'
 )
 
@@ -526,10 +527,347 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
   ];
   var MAX_ROWS = 300;
 
+  // Blocker, ineligibility, warning, consistency and rights codes -> plain Vietnamese
+  // investor explanation ("viSao": what is missing; "canGi": evidence that unlocks it).
+  // Grounded in D3-COV-20261222b and engine gate semantics; unknown codes fall back to raw code.
+  var REASON_EXPLANATIONS = {
+    "PROVIDER_STATEMENT_SCOPE_UNRESOLVED": {
+      viSao: "Chưa xác định BCTC là hợp nhất hay công ty mẹ (nhiều dòng VCI/KBS để trống phạm vi khi lợi ích CĐTS bằng 0 hoặc vắng mặt).",
+      canGi: "Bằng chứng phạm vi BCTC (hợp nhất/riêng) đúng kỳ và cùng nguồn báo cáo."
+    },
+    "PROVIDER_FIELD_SEMANTIC_BLOCKED": {
+      viSao: "Chỉ tiêu tài chính giữ lại đang bị chặn ở lớp ngữ nghĩa do còn mã chặn đầu vào chưa gỡ.",
+      canGi: "Dữ liệu BCTC từ nguồn đã đạt chuẩn ngữ nghĩa và không còn mã chặn."
+    },
+    "PROVIDER_FIELD_PROVENANCE_OR_VALUE_UNQUALIFIED": {
+      viSao: "Thiếu chuỗi nguồn đầy đủ, có xung đột nguồn hoặc giá trị chỉ tiêu chưa đạt chuẩn kiểm chứng.",
+      canGi: "Dòng số liệu hợp lệ có đủ định danh nguồn (provider, tệp, mã băm, fact_id) và không xung đột."
+    },
+    "PROVIDER_MONETARY_BASIS_UNRESOLVED": {
+      viSao: "Chưa xác nhận được đơn vị tiền tệ gốc hoặc hệ số quy đổi về VND của chỉ tiêu BCTC.",
+      canGi: "Bằng chứng đơn vị tiền tệ gốc (VND) và hệ số quy đổi chuẩn từ nguồn dữ liệu."
+    },
+    "PROVIDER_FINANCIAL_PERIOD_STALE": {
+      viSao: "Kỳ báo cáo tài chính giữ lại đã quá cũ so với phiên định giá hiện tại.",
+      canGi: "BCTC của quý hoặc năm gần hơn trong ngưỡng độ trễ cho phép."
+    },
+    "PROVIDER_REPORTING_PERIOD_UNRESOLVED": {
+      viSao: "Không xác định được kỳ báo cáo chuẩn (năm/quý) khớp với ngày kết thúc kỳ.",
+      canGi: "Nhãn kỳ báo cáo và ngày kết thúc kỳ khớp chuẩn YYYY-Qn hoặc năm tài chính."
+    },
+    "PROVIDER_DERIVED_COMPONENT_LINEAGE_UNRESOLVED": {
+      viSao: "Tổng nợ vay chịu lãi chưa nối đủ chuỗi nguồn của hai thành phần vay ngắn hạn và dài hạn.",
+      canGi: "Dữ liệu vay ngắn hạn và vay dài hạn cùng nguồn, cùng kỳ, khớp tổng và đủ chuỗi nguồn."
+    },
+    "FINANCIAL_VALUE_SCALE_NOT_CANONICAL_FOR_CURRENT_VALUATION": {
+      viSao: "Thang đơn vị giá trị tài chính chưa được chuẩn hóa về đơn vị VND chuẩn cho định giá hiện tại.",
+      canGi: "Bằng chứng thang đơn vị chuẩn (VND gốc) đã kiểm chứng cho kỳ báo cáo."
+    },
+    "OFFICIAL_QUALIFIED_FINANCIAL_INPUT_UNAVAILABLE": {
+      viSao: "Chưa có dữ liệu BCTC chính thức đạt chuẩn cho phương pháp định giá này.",
+      canGi: "Dữ liệu BCTC chính thức (hoặc nguồn nghiên cứu đủ điều kiện) cho cùng kỳ và chỉ tiêu."
+    },
+    "MARKET_CAP_MONETARY_BASIS_UNAVAILABLE": {
+      viSao: "Chưa tính được vốn hóa hợp lệ bằng VND (thường do thiếu giá phiên, nguồn giá bị từ chối, hoặc số CP cũ/xung đột/ảnh hưởng sự kiện quyền).",
+      canGi: "Giá đóng cửa đạt chuẩn đúng phiên và số cổ phiếu lưu hành đã cập nhật/đối chiếu khớp."
+    },
+    "PRICE_SESSION_MISSING": {
+      viSao: "Thiếu giá giao dịch đạt chuẩn cho đúng phiên định giá.",
+      canGi: "Dữ liệu giá khớp phiên từ nguồn giá đạt chuẩn (ví dụ DNSE) cho phiên hiện tại."
+    },
+    "PROVIDER_SHARE_BASIS_UNAVAILABLE": {
+      viSao: "Chưa có cơ sở số lượng cổ phiếu đạt chuẩn (đơn vị cổ phiếu hợp lệ và đủ điều kiện nghiên cứu).",
+      canGi: "Số cổ phiếu lưu hành đạt chuẩn từ Sở giao dịch/VSDC hoặc nguồn được chấp nhận."
+    },
+    "PROVIDER_SHARE_BASIS_DATE_UNRESOLVED": {
+      viSao: "Thiếu ngày quan sát hợp lệ của số lượng cổ phiếu hoặc ngày quan sát muộn hơn phiên định giá.",
+      canGi: "Ngày quan sát số cổ phiếu hợp lệ, không muộn hơn phiên định giá."
+    },
+    "WEIGHTED_AVERAGE_SHARES_UNAVAILABLE": {
+      viSao: "Thiếu chuỗi số cổ phiếu bình quân gia quyền theo ngày của đủ 4 quý trên cùng cơ sở điều chỉnh.",
+      canGi: "Số cổ phiếu bình quân cơ bản từng quý (4 quý liên tiếp) khớp cơ sở điều chỉnh và lợi nhuận."
+    },
+    "CURRENT_COMMON_OUTSTANDING_COVERAGE_NOT_PROVEN_THROUGH_PRICE_SESSION": {
+      viSao: "Chưa chứng minh được số cổ phiếu phổ thông lưu hành còn hiệu lực đến đúng phiên giá.",
+      canGi: "Bằng chứng cập nhật số cổ phiếu lưu hành tới đúng ngày phiên giá từ Sở giao dịch/VSDC."
+    },
+    "STALE_SHARE_FAIL_CLOSED_CORPORATE_ACTION_OR_UNVERIFIABLE_FRESHNESS": {
+      viSao: "Số cổ phiếu đã cũ trong khi có sự kiện quyền hoặc chưa xác minh được độ mới, nên hệ thống chặn an toàn.",
+      canGi: "Số cổ phiếu lưu hành cập nhật mới sau sự kiện quyền/phát hành từ Sở giao dịch hoặc VSDC."
+    },
+    "contradicted_by_official_exchange_share_observation": {
+      viSao: "Số cổ phiếu từ nhà cung cấp mâu thuẫn với quan sát số cổ phiếu chính thức của Sở giao dịch.",
+      canGi: "Đối chiếu và cập nhật số cổ phiếu khớp với dữ liệu chính thức của Sở giao dịch/VSDC."
+    },
+    "invalidated_by_share_changing_event_after_observation": {
+      viSao: "Có sự kiện làm thay đổi số lượng cổ phiếu xảy ra sau ngày ghi nhận số cổ phiếu gần nhất.",
+      canGi: "Số cổ phiếu lưu hành mới sau ngày hoàn tất sự kiện phát hành/chia tách/thưởng."
+    },
+    "vsdc_entitlement_notice_after_provider_observation": {
+      viSao: "Có thông báo thực hiện quyền trên VSDC phát sinh sau ngày ghi nhận số cổ phiếu hiện có.",
+      canGi: "Số cổ phiếu lưu hành cập nhật sau ngày thực hiện quyền theo thông báo VSDC/Sở giao dịch."
+    },
+    "PARENT_PROFIT_NOT_QUALIFIED": {
+      viSao: "Lợi nhuận sau thuế cổ đông công ty mẹ chưa đạt chuẩn để dùng cho định giá.",
+      canGi: "Dữ liệu lợi nhuận công ty mẹ đủ nguồn, đúng phạm vi BCTC, rõ đơn vị VND và còn hạn."
+    },
+    "TTM_INPUT_UNAVAILABLE": {
+      viSao: "Chưa tổng hợp được dữ liệu lũy kế 4 quý gần nhất (TTM) đạt chuẩn.",
+      canGi: "Đủ 4 quý liên tiếp đạt chuẩn (hoặc nguồn TTM đã kiểm chứng như V-OWNER) cùng phạm vi."
+    },
+    "PROVIDER_TTM_FOUR_QUALIFIED_STANDALONE_QUARTERS_REQUIRED": {
+      viSao: "Chưa đủ 4 quý độc lập đạt chuẩn liên tiếp để cộng ra TTM (hệ thống không tự quy đổi năm hóa).",
+      canGi: "Đủ 4 quý liên tiếp đạt chuẩn nguồn, đơn vị, phạm vi và không bị chặn ngữ nghĩa."
+    },
+    "PROVIDER_TTM_QUARTER_GAP": {
+      viSao: "Chuỗi báo cáo quý bị đứt quãng, thiếu ít nhất một quý trong cửa sổ 4 quý liên tiếp.",
+      canGi: "Bổ sung đủ BCTC các quý còn thiếu để nối liền chuỗi 4 quý liên tiếp."
+    },
+    "PROVIDER_REQUIRED_PERIOD_NOT_AVAILABLE:ANNUAL": {
+      viSao: "Không có dữ liệu BCTC kỳ cả năm (ANNUAL) đạt chuẩn cho chỉ tiêu yêu cầu.",
+      canGi: "BCTC năm đạt chuẩn nguồn, phạm vi và đơn vị VND cho chỉ tiêu này."
+    },
+    "PROVIDER_REQUIRED_PERIOD_NOT_AVAILABLE:TTM": {
+      viSao: "Không có dữ liệu kỳ lũy kế 4 quý (TTM) đạt chuẩn cho chỉ tiêu yêu cầu.",
+      canGi: "Dữ liệu TTM đã kiểm chứng (hoặc đủ 4 quý độc lập đạt chuẩn) cho chỉ tiêu này."
+    },
+    "PROVIDER_REQUIRED_PERIOD_NOT_AVAILABLE:POINT_IN_TIME_BALANCE_SHEET": {
+      viSao: "Không có số liệu bảng cân đối kế toán tại thời điểm cuối kỳ đạt chuẩn.",
+      canGi: "Bảng cân đối kế toán kỳ gần nhất đạt chuẩn nguồn, phạm vi và đơn vị VND."
+    },
+    "PROVIDER_REQUIRED_PERIOD_NOT_AVAILABLE:ANNUAL/SINGLE_QUARTER/TTM/YEAR_TO_DATE": {
+      viSao: "Không có số liệu kỳ KQKD (năm, quý, lũy kế hoặc TTM) đạt chuẩn cho chỉ tiêu này.",
+      canGi: "Báo cáo KQKD kỳ hợp lệ (năm/quý/YTD/TTM) đạt chuẩn nguồn, phạm vi và đơn vị VND."
+    },
+    "VALUATION_INPUT_BLOCKED": {
+      viSao: "Thiếu bản ghi đầu vào định giá hợp lệ ở tầng dữ liệu thượng nguồn cho mã này.",
+      canGi: "Đủ dữ liệu giá phiên, số cổ phiếu và BCTC đạt chuẩn từ quy trình thu thập hằng ngày."
+    },
+    "NONPOSITIVE_DENOMINATOR_NOT_MEANINGFUL": {
+      viSao: "Mẫu số bằng 0 hoặc âm (ví dụ lợi nhuận TTM âm), nên hệ số P/E không có ý nghĩa định giá.",
+      canGi: "Doanh nghiệp có lợi nhuận/mẫu số dương ở kỳ báo cáo tiếp theo."
+    },
+    "EV_NCI_UNRESOLVED": {
+      viSao: "Thiếu dòng lợi ích CĐ không kiểm soát (NCI) hoặc cặp tổng vốn CSH + vốn CSH công ty mẹ cùng nguồn/kỳ để tính EV (vắng mặt không được coi là 0).",
+      canGi: "Dữ liệu NCI riêng biệt hoặc đồng thời tổng vốn CSH và vốn CSH công ty mẹ cùng nguồn, phạm vi, ngày chốt (kèm quyền sử dụng trường)."
+    },
+    "EXACT_EBITDA_COMPARABILITY_NOT_RETAINED": {
+      viSao: "Chưa giữ lại đủ cấu phần chuẩn hóa (lợi nhuận hoạt động và khấu hao cùng chuẩn so sánh) để tính EBITDA.",
+      canGi: "Dữ liệu lợi nhuận hoạt động và khấu hao tách biệt, đồng nhất chuẩn so sánh từ nguồn đạt chuẩn."
+    },
+    "PROVIDER_FIELD_NOT_AVAILABLE:attributable_net_income/net_income_attributable_to_parent/net_income_parent/net_profit_parent/profit_after_tax_parent": {
+      viSao: "Nguồn dữ liệu không có trường lợi nhuận sau thuế cổ đông công ty mẹ.",
+      canGi: "BCTC có tách riêng dòng lợi nhuận sau thuế của cổ đông công ty mẹ."
+    },
+    "PROVIDER_FIELD_NOT_AVAILABLE:borrowings_and_finance_leases/total_interest_bearing_debt": {
+      viSao: "Nguồn dữ liệu không có trường tổng nợ vay chịu lãi (gồm nợ thuê tài chính).",
+      canGi: "Bảng cân đối kế toán có đủ chỉ tiêu vay ngắn hạn và vay dài hạn/thuê tài chính."
+    },
+    "PROVIDER_FIELD_NOT_AVAILABLE:cash_and_cash_equivalents": {
+      viSao: "Nguồn dữ liệu không có trường tiền và các khoản tương đương tiền.",
+      canGi: "Bảng cân đối kế toán có chỉ tiêu tiền và tương đương tiền đạt chuẩn."
+    },
+    "PROVIDER_FIELD_NOT_AVAILABLE:depreciation_and_amortization": {
+      viSao: "Nguồn dữ liệu không có trường chi phí khấu hao tài sản cố định.",
+      canGi: "Báo cáo lưu chuyển tiền tệ hoặc thuyết minh có tách riêng chi phí khấu hao."
+    },
+    "PROVIDER_FIELD_NOT_AVAILABLE:operating_profit": {
+      viSao: "Nguồn dữ liệu không có trường lợi nhuận hoạt động.",
+      canGi: "Báo cáo KQKD có chỉ tiêu lợi nhuận hoạt động đạt chuẩn."
+    },
+    "PROVIDER_FIELD_NOT_AVAILABLE:revenue": {
+      viSao: "Nguồn dữ liệu không có trường doanh thu thuần cho mã này.",
+      canGi: "Báo cáo KQKD có chỉ tiêu doanh thu thuần đạt chuẩn."
+    },
+    "PROVIDER_FIELD_NOT_AVAILABLE:shareholders_equity/total_equity": {
+      viSao: "Nguồn dữ liệu không có trường vốn chủ sở hữu trên bảng cân đối kế toán.",
+      canGi: "Bảng cân đối kế toán có chỉ tiêu vốn chủ sở hữu (ưu tiên vốn CSH công ty mẹ)."
+    },
+    "PROVIDER_FIELD_NOT_AVAILABLE:total_assets": {
+      viSao: "Nguồn dữ liệu không có trường tổng tài sản trên bảng cân đối kế toán.",
+      canGi: "Bảng cân đối kế toán có chỉ tiêu tổng tài sản đạt chuẩn."
+    },
+    "ENTITY_CLASS_UNRESOLVED": {
+      viSao: "Chưa xác định được phân loại doanh nghiệp (phi tài chính, ngân hàng, chứng khoán, bảo hiểm...).",
+      canGi: "Bổ sung phân loại nhóm doanh nghiệp đã xác minh để áp dụng đúng mẫu BCTC và công thức."
+    },
+    "SECTOR_ENTITY_METHOD_NOT_SUPPORTED": {
+      viSao: "Phương pháp này (như EV/Sales, P/S, EBITDA) không áp dụng cho định chế tài chính (ngân hàng, chứng khoán, bảo hiểm).",
+      canGi: "Không cần mở khóa; hãy dùng các chỉ tiêu phù hợp ngành như P/B, P/E, ROE."
+    },
+    "PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED:insurance": {
+      viSao: "Chưa ánh xạ dòng lợi nhuận cổ đông công ty mẹ riêng cho mẫu BCTC ngành bảo hiểm.",
+      canGi: "Ánh xạ chính xác mã dòng lợi nhuận công ty mẹ trên mẫu BCTC doanh nghiệp bảo hiểm."
+    },
+    "EARNINGS_QUALITY:SINGLE_QUARTER_PROFIT_SPIKE": {
+      viSao: "Lợi nhuận TTM có một quý tăng đột biến bất thường nên chỉ hiển thị để quan sát, không đưa vào sàng lọc.",
+      canGi: "Đọc thuyết minh BCTC quý đột biến để tách lợi nhuận bất thường, hoặc tham khảo P/E chuẩn hóa bên cạnh."
+    },
+    "EARNINGS_QUALITY:EARNINGS_NOT_BACKED_BY_CASH": {
+      viSao: "Lợi nhuận TTM chưa được hậu thuẫn tương xứng bởi dòng tiền hoạt động kinh doanh (chỉ quan sát).",
+      canGi: "Kiểm tra dòng tiền hoạt động (OCF), phải thu và tồn kho trong các kỳ BCTC tiếp theo."
+    },
+    "WARNING:non_recurring_research_candidate": {
+      viSao: "Có dấu hiệu lợi nhuận có thể chứa khoản mục bất thường, tạm giữ ở mức chỉ quan sát.",
+      canGi: "Kiểm tra thu nhập khác/tài chính trong BCTC để xác nhận phần lợi nhuận cốt lõi."
+    },
+    "non_recurring_research_candidate": {
+      viSao: "Có dấu hiệu lợi nhuận có thể chứa khoản mục bất thường, tạm giữ ở mức chỉ quan sát.",
+      canGi: "Kiểm tra thu nhập khác/tài chính trong BCTC để xác nhận phần lợi nhuận cốt lõi."
+    },
+    "WARNING:LATEST_BALANCE_SHEET_PERIOD_UNUSABLE_EARLIER_PERIOD_USED": {
+      viSao: "Kỳ bảng cân đối kế toán mới nhất chưa đạt chuẩn nên tạm dùng kỳ gần nhất trước đó (chỉ quan sát).",
+      canGi: "Dữ liệu bảng cân đối kế toán kỳ mới nhất đạt chuẩn phạm vi, nguồn và đơn vị."
+    },
+    "LATEST_BALANCE_SHEET_PERIOD_UNUSABLE_EARLIER_PERIOD_USED": {
+      viSao: "Kỳ bảng cân đối kế toán mới nhất chưa đạt chuẩn nên tạm dùng kỳ gần nhất trước đó (chỉ quan sát).",
+      canGi: "Dữ liệu bảng cân đối kế toán kỳ mới nhất đạt chuẩn phạm vi, nguồn và đơn vị."
+    },
+    "PE_EPS_TTM_BASIS_INCONSISTENT_DO_NOT_PAIR": {
+      viSao: "P/E TTM và EPS TTM không đồng nhất cửa sổ kỳ hoặc cơ sở tính, không được ghép cặp sàng lọc.",
+      canGi: "Đồng bộ cùng cửa sổ TTM và cùng cơ sở số cổ phiếu giữa P/E TTM và EPS TTM."
+    },
+    "HEADLINE_TTM_WINDOW_OLDER_THAN_PROVIDER_CANDIDATE": {
+      viSao: "Cửa sổ TTM chính đang cũ hơn một ứng viên kỳ mới hơn từ nhà cung cấp.",
+      canGi: "Hoàn tất chuẩn hóa kỳ TTM mới hơn để đồng bộ cửa sổ hiển thị."
+    },
+    "PE_EPS_TTM_WINDOW_MISMATCH": {
+      viSao: "Cửa sổ 4 quý (TTM) của P/E và EPS không khớp nhau.",
+      canGi: "Dữ liệu P/E TTM và EPS TTM cùng dùng một cửa sổ 4 quý."
+    },
+    "PE_TIMES_EPS_PRICE_MISMATCH": {
+      viSao: "Tích P/E × EPS không khớp với giá phiên hiện tại do khác cơ sở tính.",
+      canGi: "Đồng bộ cơ sở số cổ phiếu và lợi nhuận giữa P/E và EPS trên cùng phiên giá."
+    },
+    "PRICE_BASIS_UNPROVEN_OBSERVE_ONLY": {
+      viSao: "Chưa có bằng chứng độc lập xác thực mức giá phiên của mã này, nên chỉ tiêu dùng giá chỉ để quan sát.",
+      canGi: "Đối chiếu giá giao dịch phiên độc lập từ nguồn Sở giao dịch để gỡ trạng thái rà soát giá."
+    },
+    "SHARE_COUNT_CONFLICT_UNRESOLVED_OBSERVE_ONLY": {
+      viSao: "Còn xung đột số lượng cổ phiếu chưa giải quyết, nên chỉ tiêu dùng số CP chỉ để quan sát.",
+      canGi: "Đối chiếu xác nhận số cổ phiếu lưu hành chính thức giữa Sở giao dịch và VSDC."
+    },
+    "RESEARCH_PRESENTATION_NOT_ALLOWED": {
+      viSao: "Kiểm tra tính toàn vẹn mẫu số không cho phép đưa chỉ tiêu này vào sàng lọc (chỉ quan sát).",
+      canGi: "Mẫu số tài chính đạt chuẩn toàn vẹn và đồng bộ kỳ/phạm vi."
+    },
+    "PROVIDER_DERIVED_RESEARCH_DISTRIBUTION_RIGHTS_NOT_ESTABLISHED": {
+      viSao: "Chưa có quyền phân phối LOCAL được phê duyệt cho trường dữ liệu từ nguồn này.",
+      canGi: "Phê duyệt quyền sử dụng LOCAL cho nguồn và trường dữ liệu tương ứng."
+    },
+    "PUBLIC_PROVIDER_DERIVED_NUMBERS_STATUS_ONLY": {
+      viSao: "Nguồn này chỉ được phép hiển thị trạng thái, không cấp quyền hiển thị số liệu trên bề mặt này.",
+      canGi: "Quyền phân phối ở mức ALLOWED trên bề mặt LOCAL."
+    },
+    "V_OWNER_SURFACE_RIGHTS_DENIED": {
+      viSao: "Quyền hiển thị dữ liệu V-OWNER không được cấp cho bề mặt hiện tại.",
+      canGi: "Xác nhận cấu hình quyền bề mặt LOCAL cho nguồn V-OWNER."
+    },
+    "V_OWNER_RIGHTS_UNAUTHORIZED": {
+      viSao: "Không xác thực được chứng nhận quyền sử dụng snapshot V-OWNER.",
+      canGi: "Tệp cấu hình quyền V-OWNER hợp lệ và khớp chữ ký."
+    }
+  };
+
+  // Lower rank = more specific root cause shown first inside a compact table cell.
+  var BLOCKER_PRIORITY = {
+    "CURRENT_COMMON_OUTSTANDING_COVERAGE_NOT_PROVEN_THROUGH_PRICE_SESSION": 1,
+    "STALE_SHARE_FAIL_CLOSED_CORPORATE_ACTION_OR_UNVERIFIABLE_FRESHNESS": 1,
+    "MARKET_CAP_MONETARY_BASIS_UNAVAILABLE": 2,
+    "PROVIDER_FIELD_SEMANTIC_BLOCKED": 2,
+    "PROVIDER_FIELD_PROVENANCE_OR_VALUE_UNQUALIFIED": 2,
+    "PARENT_PROFIT_NOT_QUALIFIED": 3,
+    "TTM_INPUT_UNAVAILABLE": 3,
+    "VALUATION_INPUT_BLOCKED": 3
+  };
+
   function esc(v) {
     return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+  function fmtInt(n) {
+    return Number(n || 0).toLocaleString("vi-VN");
+  }
+  function explainCode(rawCode) {
+    var code = String(rawCode == null ? "" : rawCode).trim();
+    if (!code) return { code: "", viSao: "Chưa có dữ liệu.", canGi: "", known: false };
+    if (Object.prototype.hasOwnProperty.call(REASON_EXPLANATIONS, code)) {
+      var hit = REASON_EXPLANATIONS[code];
+      return { code: code, viSao: hit.viSao, canGi: hit.canGi, known: true };
+    }
+    if (code.indexOf("WARNING:") === 0) {
+      var inner = code.slice("WARNING:".length);
+      if (Object.prototype.hasOwnProperty.call(REASON_EXPLANATIONS, inner)) {
+        var warnHit = REASON_EXPLANATIONS[inner];
+        return { code: code, viSao: warnHit.viSao, canGi: warnHit.canGi, known: true };
+      }
+    }
+    if (code.indexOf("vsdc_entitlement_notice_after_provider_observation:") === 0) {
+      var vsdc = REASON_EXPLANATIONS["vsdc_entitlement_notice_after_provider_observation"];
+      var ref = code.slice("vsdc_entitlement_notice_after_provider_observation:".length);
+      return { code: code, viSao: vsdc.viSao + (ref ? " (" + ref + ")" : ""), canGi: vsdc.canGi, known: true };
+    }
+    if (code.indexOf("PROVIDER_FIELD_NOT_AVAILABLE:") === 0) {
+      var field = code.slice("PROVIDER_FIELD_NOT_AVAILABLE:".length);
+      return {
+        code: code,
+        viSao: "Nguồn dữ liệu không có trường tài chính bắt buộc (" + field + ").",
+        canGi: "BCTC từ nguồn có đầy đủ trường " + field + " đạt chuẩn.",
+        known: true
+      };
+    }
+    if (code.indexOf("PROVIDER_REQUIRED_PERIOD_NOT_AVAILABLE:") === 0) {
+      var per = code.slice("PROVIDER_REQUIRED_PERIOD_NOT_AVAILABLE:".length);
+      return {
+        code: code,
+        viSao: "Không có dữ liệu BCTC thuộc kỳ yêu cầu (" + per + ") đạt chuẩn.",
+        canGi: "BCTC kỳ " + per + " đạt chuẩn nguồn, phạm vi và đơn vị VND.",
+        known: true
+      };
+    }
+    if (code.indexOf("PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED:") === 0) {
+      var sector = code.slice("PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED:".length);
+      return {
+        code: code,
+        viSao: "Chưa ánh xạ dòng lợi nhuận cổ đông công ty mẹ cho mẫu BCTC ngành " + sector + ".",
+        canGi: "Ánh xạ chính xác dòng lợi nhuận công ty mẹ trên mẫu BCTC ngành " + sector + ".",
+        known: true
+      };
+    }
+    return { code: code, viSao: code, canGi: "", known: false };
+  }
+  function pickPrimaryCode(codes) {
+    if (!codes || !codes.length) return "";
+    var best = codes[0];
+    var bestRank = Object.prototype.hasOwnProperty.call(BLOCKER_PRIORITY, best) ? BLOCKER_PRIORITY[best] : 0;
+    for (var i = 1; i < codes.length; i++) {
+      var c = codes[i];
+      var r = Object.prototype.hasOwnProperty.call(BLOCKER_PRIORITY, c) ? BLOCKER_PRIORITY[c] : 0;
+      if (r < bestRank) {
+        best = c;
+        bestRank = r;
+      }
+    }
+    return best;
+  }
+  function formatReasonTooltipLine(code) {
+    var ex = explainCode(code);
+    if (!ex.known) return "- " + ex.code;
+    return "- Vì sao: " + ex.viSao + (ex.canGi ? " | Cần gì: " + ex.canGi : "") + " [" + ex.code + "]";
+  }
+  function formatReasonInline(code, extraCount) {
+    var ex = explainCode(code);
+    var suffix = extraCount > 0 ? " (+" + extraCount + " lý do khác)" : "";
+    if (!ex.known) {
+      return '<div class="lv-reason text-muted" style="font-size:0.72rem;line-height:1.25;text-align:left;white-space:normal">'
+        + '<span class="lv-raw-code">' + esc(ex.code) + "</span>" + esc(suffix) + "</div>";
+    }
+    return '<div class="lv-reason text-muted" style="font-size:0.72rem;line-height:1.25;text-align:left;white-space:normal">'
+      + "<div><b>Vì sao:</b> " + esc(ex.viSao) + esc(suffix) + "</div>"
+      + (ex.canGi ? "<div><b>Cần gì:</b> " + esc(ex.canGi) + "</div>" : "")
+      + '<div class="lv-raw-code" style="font-size:0.64rem;opacity:0.75">' + esc(ex.code) + "</div>"
+      + "</div>";
   }
   function isLocalSurface() {
     if (window.VSSessionCoherence && typeof window.VSSessionCoherence.isLocalSurface === "function") {
@@ -550,8 +888,14 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     var parts = ["Phương pháp: " + (cell.method || "?")];
     if (cell.value == null) {
       parts.push("Trạng thái: " + (cell.status || "UNAVAILABLE"));
-      if (cell.blocker_reason_codes && cell.blocker_reason_codes.length) parts.push("Lý do: " + cell.blocker_reason_codes.join(", "));
-      if (cell.distribution_reason) parts.push("Quyền: " + cell.distribution_reason);
+      if (cell.blocker_reason_codes && cell.blocker_reason_codes.length) {
+        parts.push("Lý do chặn:");
+        cell.blocker_reason_codes.forEach(function (code) { parts.push(formatReasonTooltipLine(code)); });
+      }
+      if (cell.distribution_reason) {
+        parts.push("Quyền phân phối:");
+        parts.push(formatReasonTooltipLine(cell.distribution_reason));
+      }
       return parts.join("\n");
     }
     if (cell.provider || cell.tier) parts.push("Nguồn: " + (cell.provider || "?") + " / " + (cell.tier || "?"));
@@ -561,22 +905,142 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     if (cell.share_basis_date) parts.push("Số CP tại: " + cell.share_basis_date);
     if (cell.equity_basis) parts.push("Cơ sở vốn chủ sở hữu: " + cell.equity_basis);
     if (typeof cell.normalized_value === "number") parts.push("P/E chuẩn hóa (quý lợi nhuận đột biến thay bằng trung vị 3 quý còn lại): " + cell.normalized_value.toFixed(2));
-    if (cell.consistency_status) parts.push("Nhất quán: " + cell.consistency_status + (cell.consistency_reasons && cell.consistency_reasons.length ? " [" + cell.consistency_reasons.join(", ") + "]" : ""));
-    if (cell.warnings && cell.warnings.length) parts.push("Cảnh báo: " + cell.warnings.join(", "));
-    if (cell.screen_eligible === false) parts.push("CHỈ QUAN SÁT — không đủ điều kiện sàng lọc: " + (cell.screen_ineligible_reasons || []).join(", "));
+    if (cell.consistency_status) {
+      parts.push("Nhất quán: " + cell.consistency_status);
+      if (cell.consistency_reasons && cell.consistency_reasons.length) {
+        cell.consistency_reasons.forEach(function (code) { parts.push(formatReasonTooltipLine(code)); });
+      }
+    }
+    if (cell.warnings && cell.warnings.length) {
+      parts.push("Cảnh báo:");
+      cell.warnings.forEach(function (code) { parts.push(formatReasonTooltipLine(code)); });
+    }
+    if (cell.screen_eligible === false) {
+      parts.push("CHỈ QUAN SÁT — không đủ điều kiện sàng lọc:");
+      (cell.screen_ineligible_reasons || []).forEach(function (code) { parts.push(formatReasonTooltipLine(code)); });
+    }
     return parts.join("\n");
   }
   function eligible(cell) { return Boolean(cell && cell.screen_eligible === true); }
   function cellHtml(col, cell) {
     var v = displayValue(col, cell);
-    var observe = v != null && !eligible(cell);
-    var text = v == null ? '<span class="text-muted">—</span>'
-      : esc(v.toLocaleString("vi-VN", { minimumFractionDigits: col.digits, maximumFractionDigits: col.digits }));
+    if (v == null) {
+      var codes = (cell && cell.blocker_reason_codes && cell.blocker_reason_codes.length)
+        ? cell.blocker_reason_codes
+        : (cell && cell.distribution_reason ? [cell.distribution_reason] : []);
+      var reasonHtml = "";
+      if (codes.length) {
+        reasonHtml = formatReasonInline(pickPrimaryCode(codes), codes.length - 1);
+      } else {
+        reasonHtml = '<div class="lv-reason text-muted" style="font-size:0.72rem;text-align:left">Chưa có dữ liệu'
+          + (cell && cell.status ? ' <span class="lv-raw-code" style="font-size:0.64rem;opacity:0.75">' + esc(cell.status) + "</span>" : "") + "</div>";
+      }
+      return '<td class="text-end" data-lv-key="' + col.key + '" data-lv-eligible="" title="' + esc(tooltip(cell)) + '">'
+        + '<span class="text-muted">—</span>' + reasonHtml + "</td>";
+    }
+    var observe = !eligible(cell);
+    var text = esc(v.toLocaleString("vi-VN", { minimumFractionDigits: col.digits, maximumFractionDigits: col.digits }));
     if (observe) text = '<span class="text-muted" style="text-decoration:underline dotted">' + text + "</span>";
-    var src = v == null ? "" : '<div class="text-muted" style="font-size:0.7rem">' + esc((cell.provider || cell.tier || cell.method || "") + " " + (cell.reporting_period || "")) + "</div>";
-    if (v != null && typeof cell.normalized_value === "number") src += '<div class="text-muted" style="font-size:0.7rem">chuẩn hóa ' + esc(cell.normalized_value.toFixed(col.digits)) + "</div>";
-    return '<td class="text-end" data-lv-key="' + col.key + '" data-lv-eligible="' + (v == null ? "" : String(!observe)) + '" title="' + esc(tooltip(cell)) + '">' + text
-      + (observe ? ' <span class="badge-soft bs-amber" aria-label="chỉ quan sát">quan sát</span>' : "") + src + "</td>";
+    var src = '<div class="text-muted" style="font-size:0.7rem">' + esc((cell.provider || cell.tier || cell.method || "") + " " + (cell.reporting_period || "")) + "</div>";
+    if (typeof cell.normalized_value === "number") src += '<div class="text-muted" style="font-size:0.7rem">chuẩn hóa ' + esc(cell.normalized_value.toFixed(col.digits)) + "</div>";
+    var obsReason = "";
+    if (observe && cell.screen_ineligible_reasons && cell.screen_ineligible_reasons.length) {
+      obsReason = formatReasonInline(cell.screen_ineligible_reasons[0], cell.screen_ineligible_reasons.length - 1);
+    }
+    return '<td class="text-end" data-lv-key="' + col.key + '" data-lv-eligible="' + String(!observe) + '" title="' + esc(tooltip(cell)) + '">' + text
+      + (observe ? ' <span class="badge-soft bs-amber" aria-label="chỉ quan sát">quan sát</span>' : "") + src + obsReason + "</td>";
+  }
+  function rowWarningsHtml(warnings) {
+    if (!warnings || !warnings.length) return '<td class="text-end"></td>';
+    var tip = warnings.map(formatReasonTooltipLine).join("\n");
+    return '<td class="text-end" title="' + esc(tip) + '">' + formatReasonInline(warnings[0], warnings.length - 1) + "</td>";
+  }
+  function summarizeCoverage(payload) {
+    var rows = Array.isArray(payload && payload.rows) ? payload.rows : [];
+    var total = (payload && typeof payload.evaluated_ticker_count === "number" && payload.evaluated_ticker_count > 0)
+      ? payload.evaluated_ticker_count : rows.length;
+    var cov = (payload && payload.coverage) || {};
+    var ok = (payload && payload.screen_eligible_coverage) || {};
+    var methods = COLS.map(function (c) {
+      var usable = 0;
+      if (typeof cov[c.key] === "number") {
+        usable = cov[c.key];
+      } else {
+        rows.forEach(function (r) {
+          if (displayValue(c, r && r.metrics && r.metrics[c.key]) != null) usable += 1;
+        });
+      }
+      var eligCount = typeof ok[c.key] === "number" ? ok[c.key] : null;
+      return { key: c.key, label: c.label, usable: usable, total: total, eligible: eligCount };
+    });
+    var codeCells = {};
+    var codeTickers = {};
+    var blockedCells = 0;
+    rows.forEach(function (r) {
+      var seenInRow = {};
+      COLS.forEach(function (c) {
+        var cell = r && r.metrics && r.metrics[c.key];
+        if (!cell || displayValue(c, cell) != null) return;
+        blockedCells += 1;
+        var list = (cell.blocker_reason_codes && cell.blocker_reason_codes.length)
+          ? cell.blocker_reason_codes
+          : (cell.distribution_reason ? [cell.distribution_reason] : []);
+        list.forEach(function (code) {
+          codeCells[code] = (codeCells[code] || 0) + 1;
+          if (!seenInRow[code]) {
+            seenInRow[code] = true;
+            codeTickers[code] = (codeTickers[code] || 0) + 1;
+          }
+        });
+      });
+    });
+    var topCauses = Object.keys(codeCells).map(function (code) {
+      return {
+        code: code,
+        count: codeCells[code],
+        tickerCount: codeTickers[code] || 0,
+        explanation: explainCode(code)
+      };
+    }).sort(function (a, b) {
+      return (b.count - a.count) || a.code.localeCompare(b.code);
+    }).slice(0, 3);
+    return {
+      total: total,
+      loadedRows: rows.length,
+      withoutAnyValue: Math.max(0, total - rows.length),
+      blockedCells: blockedCells,
+      methods: methods,
+      topCauses: topCauses
+    };
+  }
+  function renderSummaryHtml(summary) {
+    var methodChips = summary.methods.map(function (m) {
+      var eligNote = (m.eligible != null && m.eligible !== m.usable)
+        ? ' <span class="text-muted">(' + esc(fmtInt(m.eligible)) + " đủ lọc)</span>" : "";
+      return '<span class="badge-soft bs-blue" style="font-weight:normal">'
+        + "<b>" + esc(m.label) + ":</b> " + esc(fmtInt(m.usable)) + "/" + esc(fmtInt(m.total)) + eligNote + "</span>";
+    }).join(" ");
+    var causesHtml = "";
+    if (summary.topCauses.length) {
+      causesHtml = '<div class="cockpit-note mt-1"><b>Top 3 nguyên nhân chặn phổ biến</b> (trên '
+        + esc(fmtInt(summary.loadedRows)) + " mã trong bảng, " + esc(fmtInt(summary.blockedCells)) + " ô bị chặn"
+        + (summary.withoutAnyValue > 0 ? "; còn " + esc(fmtInt(summary.withoutAnyValue)) + " mã chưa có chỉ tiêu nào" : "")
+        + '):<ol class="mb-0 ps-3 mt-1">'
+        + summary.topCauses.map(function (item) {
+          var ex = item.explanation;
+          var desc = ex.known
+            ? esc(ex.viSao) + (ex.canGi ? " <b>Cần gì:</b> " + esc(ex.canGi) : "")
+            : esc(item.code);
+          return '<li title="' + esc(formatReasonTooltipLine(item.code)) + '">'
+            + desc + " — <b>" + esc(fmtInt(item.count)) + " ô</b> (" + esc(fmtInt(item.tickerCount)) + " mã) "
+            + '<span class="lv-raw-code text-muted" style="font-size:0.7rem">[' + esc(item.code) + "]</span></li>";
+        }).join("")
+        + "</ol></div>";
+    } else {
+      causesHtml = '<div class="cockpit-note mt-1">Không có ô chỉ tiêu nào bị chặn trong bảng đã tải.</div>';
+    }
+    return '<div class="d-flex flex-wrap gap-1 align-items-center"><span class="cockpit-note me-1"><b>Độ phủ (dùng được / tổng):</b></span>'
+      + methodChips + "</div>" + causesHtml;
   }
 
   function render(payload) {
@@ -585,26 +1049,34 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     section.hidden = false;
     var badge = document.getElementById("local-valuation-badge");
     var meta = document.getElementById("local-valuation-meta");
+    var summaryEl = document.getElementById("local-valuation-summary");
+    if (!summaryEl && meta && meta.parentNode) {
+      summaryEl = document.createElement("div");
+      summaryEl.id = "local-valuation-summary";
+      summaryEl.className = "mb-2";
+      meta.parentNode.insertBefore(summaryEl, meta.nextSibling);
+    }
     var info = window.BUILD_INFO || window.STOCK_LOOKUP_BUILD_INFO || {};
     if (!payload || payload.status !== "AVAILABLE") {
       badge.textContent = "Chưa có dữ liệu";
       meta.textContent = "Chỉ mục định giá LOCAL chưa sẵn sàng: " + ((payload && payload.reason) || "UNAVAILABLE");
+      if (summaryEl) summaryEl.innerHTML = "";
       return;
     }
     if (info.market_session && payload.session !== info.market_session) {
       badge.textContent = "Lệch phiên";
       meta.textContent = "Chỉ mục định giá thuộc phiên " + payload.session + " khác phiên dashboard " + info.market_session + "; không hiển thị.";
+      if (summaryEl) summaryEl.innerHTML = "";
       return;
     }
     badge.textContent = "Phiên " + payload.session;
-    var cov = payload.coverage || {};
-    var ok = payload.screen_eligible_coverage || {};
     var ownerSnap = (payload.source || {}).vietstock_owner_snapshot;
     var ownerTag = ownerSnap && ownerSnap.rows_sha256 ? " · V-OWNER " + esc(String(ownerSnap.rows_sha256).slice(0, 12)) : "";
-    meta.innerHTML = "Nguồn: " + esc((payload.source || {}).file) + ownerTag + " · " + esc(payload.ticker_count)
-      + " mã có ít nhất một chỉ tiêu (trên " + esc(payload.evaluated_ticker_count) + " mã được đánh giá) · Có giá trị / đủ điều kiện sàng lọc: "
-      + COLS.map(function (c) { return esc(c.label) + " " + esc(cov[c.key] || 0) + "/" + esc(ok[c.key] || 0); }).join(" · ")
-      + ". Giá trị “quan sát” (bất nhất kỳ, có cảnh báo, hoặc xung đột số cổ phiếu chưa giải quyết) không được dùng để lọc trừ khi bật tùy chọn.";
+    meta.innerHTML = "Nguồn: " + esc((payload.source || {}).file) + ownerTag + " · " + esc(fmtInt(payload.ticker_count))
+      + " mã có ít nhất một chỉ tiêu (trên " + esc(fmtInt(payload.evaluated_ticker_count)) + " mã được đánh giá). "
+      + "Giá trị “quan sát” (bất nhất kỳ, có cảnh báo, chất lượng lợi nhuận hoặc xung đột giá/số cổ phiếu chưa giải quyết) không được dùng để lọc trừ khi bật tùy chọn.";
+    var summary = summarizeCoverage(payload);
+    if (summaryEl) summaryEl.innerHTML = renderSummaryHtml(summary);
 
     var toolbar = document.getElementById("local-valuation-toolbar");
     toolbar.innerHTML = '<label class="cockpit-note">Tìm mã <input id="lv-query" type="search" placeholder="Mã" style="width:6em"></label>'
@@ -668,7 +1140,8 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       table.tBodies[0].innerHTML = shown.slice(0, MAX_ROWS).map(function (r) {
         return '<tr data-lv-ticker="' + esc(r.ticker) + '"><td class="sticky-col"><a href="investment-workspace.html?ticker=' + encodeURIComponent(r.ticker) + '&view=dossier">' + esc(r.ticker) + "</a></td>"
           + COLS.map(function (c) { return cellHtml(c, r.row.metrics && r.row.metrics[c.key]); }).join("")
-          + '<td class="text-end">' + esc(r.share_status) + '</td><td class="text-end">' + esc(r.warn) + "</td></tr>";
+          + '<td class="text-end">' + esc(r.share_status) + "</td>"
+          + rowWarningsHtml(r.row.row_warnings) + "</tr>";
       }).join("");
       table.tHead.querySelectorAll("[data-lv-sort]").forEach(function (th) {
         th.querySelector("[data-lv-arrow]").textContent = th.getAttribute("data-lv-sort") === sortKey ? (sortDir > 0 ? " ▲" : " ▼") : "";
@@ -689,7 +1162,15 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       el.addEventListener("change", draw);
     });
     draw();
-    window.LOCAL_VALUATION_VIEW = { rows: rows, draw: draw, visibleCount: function () { return rows.filter(visible).length; } };
+    window.LOCAL_VALUATION_VIEW = {
+      rows: rows,
+      draw: draw,
+      visibleCount: function () { return rows.filter(visible).length; },
+      summary: summary,
+      summarizeCoverage: summarizeCoverage,
+      explainCode: explainCode,
+      REASON_EXPLANATIONS: REASON_EXPLANATIONS
+    };
   }
 
   function boot() {

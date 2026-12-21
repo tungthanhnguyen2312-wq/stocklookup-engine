@@ -478,6 +478,7 @@ STANDARD_SUCCESSORS = (
     "public_path_hygiene_corrective",
     "valuation_period_label_corrective",
     "liquidity_rotation_planner_corrective",
+    "local_valuation_reasons_presentation_corrective",
 )
 
 
