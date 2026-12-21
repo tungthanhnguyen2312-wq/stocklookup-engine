@@ -50,6 +50,7 @@ import stocklookup_core.evidence.dnse_foreign_flow_store as store
 import stocklookup_core.evidence.dnse_foreign_trading_raw as raw_contract
 import stocklookup_core.evidence.market_raw_lake as lake
 from stocklookup_core.evidence.dnse_foreign_flow_capability import DnseForeignFlowError
+from stocklookup_core.acquisition.dnse_bulk_market_data import ThreadLocalSessionPool
 from stocklookup_core.acquisition.vn_time import vn_now_iso
 
 import sys as _sys
@@ -342,20 +343,29 @@ def acquire_foreign_flow_for_manifest(
     records: dict[str, Any] = {}
     auth_aborted = False
     total_network_calls = 0
-    for ticker in manifest["eligible_tickers"]:
-        if auth_aborted:
-            records[ticker] = _result(ticker, CREDENTIAL_UNAVAILABLE, "AUTHENTICATION_ABORTED_EARLIER_IN_OPERATION", 0, [])
-            continue
-        outcome = _process_ticker(
-            ticker=ticker, session=session, runtime_root=runtime_root, allow_network=allow_network,
-            credentials_available=credentials_available, api_key=api_key, api_secret=api_secret,
-            request_get=request_get, sleep=sleep, max_retries=max_retries, backoff_seconds=backoff_seconds,
-            request_delay_seconds=request_delay_seconds, retry_failed=retry_failed, run_id=run_id,
-        )
-        total_network_calls += outcome["network_calls"]
-        if outcome["state"] == CREDENTIAL_UNAVAILABLE and outcome["detail"] == "DNSE_AUTHENTICATION_FAILED":
-            auth_aborted = True
-        records[ticker] = outcome
+    owned_pool: ThreadLocalSessionPool | None = None
+    active_request_get = request_get
+    try:
+        if active_request_get is None and allow_network and credentials_available and manifest["eligible_tickers"]:
+            owned_pool = ThreadLocalSessionPool()
+            active_request_get = owned_pool.get
+        for ticker in manifest["eligible_tickers"]:
+            if auth_aborted:
+                records[ticker] = _result(ticker, CREDENTIAL_UNAVAILABLE, "AUTHENTICATION_ABORTED_EARLIER_IN_OPERATION", 0, [])
+                continue
+            outcome = _process_ticker(
+                ticker=ticker, session=session, runtime_root=runtime_root, allow_network=allow_network,
+                credentials_available=credentials_available, api_key=api_key, api_secret=api_secret,
+                request_get=active_request_get, sleep=sleep, max_retries=max_retries, backoff_seconds=backoff_seconds,
+                request_delay_seconds=request_delay_seconds, retry_failed=retry_failed, run_id=run_id,
+            )
+            total_network_calls += outcome["network_calls"]
+            if outcome["state"] == CREDENTIAL_UNAVAILABLE and outcome["detail"] == "DNSE_AUTHENTICATION_FAILED":
+                auth_aborted = True
+            records[ticker] = outcome
+    finally:
+        if owned_pool is not None:
+            owned_pool.close()
 
     counts = Counter(item["state"] for item in records.values())
     total = len(manifest["eligible_tickers"])
