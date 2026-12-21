@@ -91,6 +91,131 @@ def test_manifest_session_and_lineage():
     assert manifest["market_summary"]["unchanged"] == 220
 
 
+def test_public_manifest_scrubs_private_paths_and_tracebacks_only():
+    session = "2026-08-26"
+    windows_path = r"T:\StockLookup\private\retained-evidence\sessions\source.json"
+    posix_path = "/home/operator/private/stock-core-private/data/source.json"
+    handoff_path = Path(r"T:\StockLookup\private\retained-evidence\handoff\bundle.json")
+    run_path = Path(r"T:\StockLookup\private\stock-core-private\operations-review\run_manifest.json")
+    handoff = {
+        "daily_producer": {"status": "COMPLETED", "operation_identity": "operation:stable"},
+        "daily_producer_run_identity": "run:stable",
+        "warnings": [
+            "OPTIONAL_AXIS_FAILED: Traceback (most recent call last):\n"
+            "  File \"T:\\Users\\operator\\private\\module.py\", line 12, in build\n"
+            "RuntimeError: T:\\Users\\operator\\private\\secret.json",
+        ],
+        "thesis_evidence": {
+            "identity": "evidence:sha256:stable",
+            "artifact_sha256": "a" * 64,
+            "size": 37,
+            "build_id": "2026-08-26-test",
+            "traceback": "File \"/home/operator/private/stack.py\", line 3, in build",
+            "sources": [
+                {"path": windows_path, "url": "https://issuer.example/filing/123"},
+                {"path": posix_path, "relative_path": "retained-evidence/sessions/source.json"},
+            ],
+        },
+    }
+    run_manifest = {
+        "run_identity": "run:stable",
+        "source_plan": {"items": [
+            {"input_class": "windows", "artifact_identity": "artifact:windows",
+             "artifact_path": windows_path, "source_session": session, "freshness": "EXACT_SESSION"},
+            {"input_class": "posix", "artifact_identity": "artifact:posix",
+             "artifact_path": posix_path, "source_session": session, "freshness": "EXACT_SESSION"},
+            {"input_class": "url", "artifact_identity": "artifact:url",
+             "artifact_path": "https://issuer.example/filing/123",
+             "source_session": session, "freshness": "EXACT_SESSION"},
+            {"input_class": "relative", "artifact_identity": "artifact:relative",
+             "artifact_path": "retained-evidence/sessions/source.json",
+             "source_session": session, "freshness": "EXACT_SESSION"},
+        ]},
+    }
+    original_handoff = json.dumps(handoff, sort_keys=True)
+    original_run_manifest = json.dumps(run_manifest, sort_keys=True)
+    manifest_args = {
+        "session": session, "producer_commit": "commit", "producer_commit_summary": "summary",
+        "build_id": "build", "handoff": handoff, "run_path": run_path, "run_manifest": run_manifest,
+        "completed": {"status": "COMPLETED_RETAINED_EVIDENCE"}, "entries": {},
+        "descriptive": None, "tactical": None, "triage": None,
+        "handoff_path": handoff_path, "root": ROOT,
+    }
+    manifest = companions._build_manifest(**manifest_args)
+    assert companions._dump_json(companions._build_manifest(**manifest_args)) == (
+        companions._dump_json(manifest)
+    )
+    serialized = json.dumps(manifest, ensure_ascii=False)
+    assert "T:\\StockLookup\\private" not in serialized
+    assert "T:\\Users\\operator\\private" not in serialized
+    assert "/home/operator/private" not in serialized
+    assert "Traceback (" not in serialized
+    assert "stack.py" not in serialized
+    assert manifest["canonical_producer_status"]["operation_identity"] == "operation:stable"
+    assert manifest["canonical_producer_status"]["run_identity"] == "run:stable"
+    assert manifest["thesis_evidence"]["identity"] == "evidence:sha256:stable"
+    assert manifest["thesis_evidence"]["artifact_sha256"] == "a" * 64
+    assert manifest["thesis_evidence"]["size"] == 37
+    assert manifest["thesis_evidence"]["build_id"] == "2026-08-26-test"
+    assert manifest["source_artifacts"]["canonical_current_session"][0]["path"] == (
+        "retained-evidence/sessions/source.json"
+    )
+    assert manifest["source_artifacts"]["canonical_current_session"][1]["path"] == (
+        "stock-core-private/data/source.json"
+    )
+    assert manifest["source_artifacts"]["canonical_current_session"][2]["path"] == (
+        "https://issuer.example/filing/123"
+    )
+    assert manifest["source_artifacts"]["canonical_current_session"][3]["path"] == (
+        "retained-evidence/sessions/source.json"
+    )
+    assert manifest["source_artifacts"]["retained_tier_handoff"]["path"] == (
+        "retained-evidence/handoff/bundle.json"
+    )
+    assert manifest["source_artifacts"]["daily_producer_run_manifest"]["path"] == (
+        "stock-core-private/operations-review/run_manifest.json"
+    )
+    assert manifest["thesis_evidence"]["traceback"] == "PRIVATE_TRACEBACK_OMITTED"
+    assert manifest["warnings"] == ["PRIVATE_TRACEBACK_OMITTED"]
+    assert json.dumps(handoff, sort_keys=True) == original_handoff
+    assert json.dumps(run_manifest, sort_keys=True) == original_run_manifest
+    report = companions._build_report_html(manifest, build_id="build")
+    assert "Traceback (" not in report
+    assert "T:\\StockLookup\\private" not in report
+
+
+def test_public_path_projection_is_field_aware_and_preserves_shape():
+    windows = r"T:\Users\private person\unindexed\source file.json"
+    posix = "/home/private person/unindexed/source file.json"
+    url = "https://data.example.test/file.json?source=C%3A%5CUsers%5Cprivate%20person"
+    payload = {
+        "first": {"artifact_path": windows, "relative_path": "retained-evidence/source file.json"},
+        "second": {"artifact_path": posix, "url": url},
+        "search_paths": [{"source_path": windows}, {"source_path": "retained-evidence/other file.json"}],
+        "empty_path": "",
+        "free_text": "A note with ordinary prose.",
+        "traceback": "File \"/home/private person/private.py\", line 8, in run",
+        "values": ["ordinary", "", 7],
+    }
+
+    projected = companions._public_value(payload)
+    assert list(projected) == list(payload)
+    assert list(projected["first"]) == list(payload["first"])
+    assert list(projected["second"]) == list(payload["second"])
+    assert projected["search_paths"] == [
+        {"source_path": "private-path/source file.json"},
+        {"source_path": "retained-evidence/other file.json"},
+    ]
+    assert projected["first"]["artifact_path"] == "private-path/source file.json"
+    assert projected["second"]["artifact_path"] == "private-path/source file.json"
+    assert projected["first"]["relative_path"] == "retained-evidence/source file.json"
+    assert projected["second"]["url"] == url
+    assert projected["empty_path"] == ""
+    assert projected["free_text"] == "A note with ordinary prose."
+    assert projected["traceback"] == "PRIVATE_TRACEBACK_OMITTED"
+    assert projected["values"] == payload["values"]
+
+
 def test_report_contains_2026_08_26_facts_not_prior_session():
     plan = _plan()
     html = plan.report_html

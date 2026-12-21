@@ -113,12 +113,37 @@ def test_runtime_release_runs_in_both_roots_stay_ambiguous(split):
         release._producer_run(producer, SESSION, {})
 
 
-def test_lineage_path_outside_checkout_is_recorded_absolute(split):
+def test_public_lineage_path_outside_checkout_uses_governed_root(split):
     producer, retained = split
     inside = producer / "operations-review/a.json"
     outside = retained / "operations-review/b.json"
-    assert release._root_relative_native(producer, inside) == str(Path("operations-review/a.json"))
-    assert release._root_relative_native(producer, outside) == str(outside.resolve())
+    assert release._public_lineage_path_fields(producer, inside) == {"path": "operations-review/a.json"}
+    assert release._public_lineage_path_fields(producer, outside) == {
+        "path": "operations-review/b.json",
+        "path_root": release.GOVERNED_EVIDENCE_PATH_ROOT,
+    }
+
+
+def test_governed_lineage_hash_selects_correct_root_when_relative_paths_collide(split):
+    producer, retained = split
+    relative = Path("operations-review/shared/source.json")
+    checkout_path, retained_path = producer / relative, retained / relative
+    checkout_path.parent.mkdir(parents=True)
+    retained_path.parent.mkdir(parents=True)
+    checkout_path.write_text(json.dumps({"artifact_identity": "wrong", "as_of_session": SESSION}), encoding="utf-8")
+    retained_payload = {"artifact_identity": "screener:exact", "as_of_session": SESSION}
+    retained_path.write_text(json.dumps(retained_payload), encoding="utf-8")
+
+    release._verify_declared_physical_artifact(
+        producer, producer / "runtime",
+        {
+            "path": relative.as_posix(),
+            "path_root": release.GOVERNED_EVIDENCE_PATH_ROOT,
+            "sha256": release._sha256(retained_path),
+            "artifact_identity": retained_payload["artifact_identity"],
+        },
+        "SCREENER", identity_key="artifact_identity", release_session=SESSION,
+    )
 
 
 def test_companions_find_producer_run_under_retained_root(split):
@@ -126,7 +151,9 @@ def test_companions_find_producer_run_under_retained_root(split):
     _run(retained)
     path, data = companions._unique_producer_run(producer, SESSION, run_identity="daily_producer_run:abc")
     assert path.is_relative_to(retained) and data["run_identity"] == "daily_producer_run:abc"
-    assert companions._rel(producer, path) == str(path.resolve())
+    assert companions._rel(producer, path) == (
+        "operations-review/daily-producer-runs-v1/2026-10-19/abc/run_manifest.json"
+    )
 
 
 def test_publisher_pointer_resolves_under_retained_root(split, monkeypatch):
