@@ -489,6 +489,11 @@ def build_card(
     execution_view = s.get("execution") if isinstance(s.get("execution"), Mapping) else {}
     financial_v2 = s.get("financial_v2") if isinstance(s.get("financial_v2"), Mapping) else {}
 
+    from stocklookup_core.evidence.freshness_history import catalyst_staleness_summary
+    catalyst_staleness = catalyst_staleness_summary(
+        as_of_date=catalyst.get("as_of_date") or catalyst.get("source_session"),
+        reference_session=session,
+    )
     scope_mod = current_research_official_universe_scope_module
 
     return {
@@ -556,6 +561,9 @@ def build_card(
             "event_count": catalyst.get("event_count"),
             "freshness_status": catalyst.get("freshness_status"),
             "source_session": catalyst.get("source_session"),
+            "as_of_date": catalyst.get("as_of_date") if "as_of_date" in catalyst else catalyst_staleness["as_of_date"],
+            "age_in_sessions": catalyst.get("age_in_sessions") if "age_in_sessions" in catalyst else catalyst_staleness["age_in_sessions"],
+            "freshness_state": catalyst.get("freshness_state") if "freshness_state" in catalyst else catalyst_staleness["freshness_state"],
         },
         "liquidity": {
             "readiness": liquidity.get("readiness"),

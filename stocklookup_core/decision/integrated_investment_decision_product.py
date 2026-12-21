@@ -556,6 +556,7 @@ def evaluate_corporate_intelligence_context(
     from an earlier session than today's decision (mission Section 10: freshness must be
     explicit, never silently re-labelled current).
     """
+    from stocklookup_core.evidence.freshness_history import catalyst_staleness_summary
     from stocklookup_core.research.current_corporate_intelligence_axis import build_forward_driver_context
     record = corporate_intelligence_record or {}
     forward = build_forward_driver_context(record, as_of_session=as_of_session, ticker=ticker)
@@ -570,10 +571,15 @@ def evaluate_corporate_intelligence_context(
             "forward_driver_context": forward,
         }
     evidence_session = record.get("research_session")
-    stale = bool(evidence_session) and evidence_session != as_of_session
+    staleness = catalyst_staleness_summary(as_of_date=evidence_session, reference_session=as_of_session)
+    stale = staleness["freshness_state"] == "STALE"
     blockers = list(record.get("blockers") or [])
     if stale:
         blockers = blockers + ["CORPORATE_INTELLIGENCE_EVIDENCE_SESSION_STALE"]
+    elif staleness["freshness_state"] in {"UNAVAILABLE", "UNKNOWN"}:
+        blockers = blockers + ["CORPORATE_INTELLIGENCE_EVIDENCE_SESSION_MISSING_OR_INVALID"]
+    elif staleness["freshness_state"] == "FUTURE_PROHIBITED":
+        blockers = blockers + ["CORPORATE_INTELLIGENCE_FUTURE_EVIDENCE_SESSION_PROHIBITED"]
     return {
         "state": record.get("state", "NO_QUALIFIED_CORPORATE_EVENT"),
         "fitness": record.get("fitness", "CURRENT_RESEARCH_ONLY"),
@@ -589,6 +595,9 @@ def evaluate_corporate_intelligence_context(
         "forward_driver_context": forward,
         "evidence_session": evidence_session,
         "evidence_session_stale": stale,
+        "as_of_date": staleness["as_of_date"],
+        "age_in_sessions": staleness["age_in_sessions"],
+        "freshness_state": staleness["freshness_state"],
         "limitations": list(record.get("limitations") or []),
     }
 
@@ -827,6 +836,11 @@ def build_evidence_axes(
                 "material_event_count": (corporate_intelligence_summary or {}).get("material_event_count"),
                 "freshest_material_event": (corporate_intelligence_summary or {}).get("freshest_material_event"),
                 "evidence_session_stale": (corporate_intelligence_summary or {}).get("evidence_session_stale"),
+                **({
+                    "as_of_date": corporate_intelligence_summary.get("as_of_date"),
+                    "age_in_sessions": corporate_intelligence_summary.get("age_in_sessions"),
+                    "freshness_state": corporate_intelligence_summary.get("freshness_state"),
+                } if isinstance(corporate_intelligence_summary, Mapping) and "freshness_state" in corporate_intelligence_summary else {}),
                 "forward_driver_context": copy.deepcopy((corporate_intelligence_summary or {}).get("forward_driver_context")),
             },
         ),

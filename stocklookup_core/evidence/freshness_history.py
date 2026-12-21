@@ -82,6 +82,84 @@ def latest_completed_market_day(reference: datetime) -> date:
     return candidate
 
 
+def _strict_iso_date(value: Any) -> date | None:
+    if not isinstance(value, str) or len(value) != 10:
+        return None
+    try:
+        parsed = date.fromisoformat(value)
+        return parsed if parsed.isoformat() == value else None
+    except ValueError:
+        return None
+
+
+def session_age_in_market_days(source_session: Any, reference_session: Any) -> int | None:
+    """Count deterministic Mon-Fri market days strictly after ``source_session`` up to ``reference_session``.
+
+    Uses the same weekday calendar as ``latest_completed_market_day`` without inventing a
+    holiday schedule. Returns ``0`` when equal, and ``None`` when either date is missing,
+    malformed, or ``source_session`` is strictly after ``reference_session`` (future evidence
+    never becomes a negative age).
+    """
+    src = _strict_iso_date(source_session)
+    ref = _strict_iso_date(reference_session)
+    if src is None or ref is None or src > ref:
+        return None
+    if src == ref:
+        return 0
+    days = (ref - src).days
+    full_weeks, remainder = divmod(days, 7)
+    count = full_weeks * 5
+    cursor = src + timedelta(days=full_weeks * 7)
+    for _ in range(remainder):
+        cursor += timedelta(days=1)
+        if cursor.weekday() < 5:
+            count += 1
+    return count
+
+
+def catalyst_staleness_summary(*, as_of_date: Any, reference_session: Any) -> dict[str, Any]:
+    """Explicit catalyst staleness metadata: as-of date, age in sessions, and freshness state.
+
+    Never labels stale, missing, malformed, or future catalyst evidence as ``CURRENT``.
+    """
+    ref = _strict_iso_date(reference_session)
+    if as_of_date is None or (isinstance(as_of_date, str) and not as_of_date.strip()):
+        return {
+            "as_of_date": None,
+            "age_in_sessions": None,
+            "freshness_state": "UNAVAILABLE",
+            "age_basis": "WEEKDAY_MARKET_DAY_CALENDAR",
+        }
+    src = _strict_iso_date(as_of_date)
+    if src is None or ref is None:
+        return {
+            "as_of_date": src.isoformat() if src is not None else None,
+            "age_in_sessions": None,
+            "freshness_state": "UNKNOWN",
+            "age_basis": "WEEKDAY_MARKET_DAY_CALENDAR",
+        }
+    if src > ref:
+        return {
+            "as_of_date": src.isoformat(),
+            "age_in_sessions": None,
+            "freshness_state": "FUTURE_PROHIBITED",
+            "age_basis": "WEEKDAY_MARKET_DAY_CALENDAR",
+        }
+    if src == ref:
+        return {
+            "as_of_date": src.isoformat(),
+            "age_in_sessions": 0,
+            "freshness_state": "CURRENT",
+            "age_basis": "WEEKDAY_MARKET_DAY_CALENDAR",
+        }
+    return {
+        "as_of_date": src.isoformat(),
+        "age_in_sessions": session_age_in_market_days(src.isoformat(), ref.isoformat()),
+        "freshness_state": "STALE",
+        "age_basis": "WEEKDAY_MARKET_DAY_CALENDAR",
+    }
+
+
 def freshness_envelope(*, domain: str, as_of_date: Any, generated_at: Any,
                        source: str | None, reference_at: datetime,
                        completeness: str | None = None,

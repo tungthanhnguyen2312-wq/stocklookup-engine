@@ -16,6 +16,7 @@ from stocklookup_core.research.current_event_catalyst_classification import (
 )
 from stocklookup_core.valuation.current_research_valuation_context import evaluate_ticker_valuation, valuation_axis
 from stocklookup_core.decision.opportunity_axis_freshness import STALE_BUT_RESEARCH_USABLE, axis_is_research_usable, classify_axis_freshness
+from stocklookup_core.evidence.freshness_history import catalyst_staleness_summary
 from stocklookup_core.tactical.watchlist_tactical_entry_classifier import ENTRY_ACTION_BY_ENTRY_STATE
 
 CONTRACT_VERSION = "opportunity_context/v1"
@@ -236,6 +237,7 @@ def _catalyst_axis(*, events_record: Mapping[str, Any] | None, thesis: Mapping[s
         axis="catalyst", decision_session=decision_session, source_session=source_session,
         known_at=None, source_artifact_identity=source_identity,
     )
+    staleness = catalyst_staleness_summary(as_of_date=source_session, reference_session=decision_session)
     events = list((events_record or {}).get("events") or [])
     classifications = classify_events(events, contract_version=events_contract_version)
     status = _catalyst_status(classifications, thesis)
@@ -252,6 +254,9 @@ def _catalyst_axis(*, events_record: Mapping[str, Any] | None, thesis: Mapping[s
         "adverse_events": [item for item in compact_events if item["catalyst_class"] == NEGATIVE_CATALYST],
         "event_count": len(events),
         "event_classifications": compact_events,
+        "as_of_date": staleness["as_of_date"],
+        "age_in_sessions": staleness["age_in_sessions"],
+        "freshness_state": staleness["freshness_state"],
         "freshness": freshness,
         "research_usable": usable,
         "inferred_from_price_action": False,

@@ -20,6 +20,7 @@ from typing import Any, Callable, Mapping
 from daily_producer_pipeline import DailyProducerError, completed_session_gate
 from stocklookup_core.decision.daily_research_session_operations import load_registry
 from stocklookup_core.evidence.field_temporal_contract import stable_id
+from stocklookup_core.evidence.freshness_history import catalyst_staleness_summary
 from stocklookup_core.evidence.mva_exact_session_snapshot import resolved_completed_session
 from stocklookup_core.acquisition.vn_time import VN_TZ, vn_now
 
@@ -798,7 +799,7 @@ def classify_level2_components(root: Path, session: str) -> dict[str, Any]:
         "Same-session technical coverage disposition diagnostic."
     ])
 
-    def add_prior(component_id: str, key: str, allowed: list[str], reason: str) -> None:
+    def add_prior(component_id: str, key: str, allowed: list[str], reason: str, extra: Mapping[str, Any] | None = None) -> None:
         payload = loaded.get(key)
         components.append(_component(
             component_id=component_id, path=paths[key], root=root, payload=payload,
@@ -808,6 +809,7 @@ def classify_level2_components(root: Path, session: str) -> dict[str, Any]:
             allowed_claims=allowed if payload else [],
             blocked_claims=["Not an exact-session current-market claim"] if payload else ["Artifact missing"],
             reason_codes=[reason] if payload else ["ARTIFACT_MISSING"],
+            extra=extra,
         ))
 
     add_prior("fundamental_research", "fundamental", [
@@ -819,9 +821,13 @@ def classify_level2_components(root: Path, session: str) -> dict[str, Any]:
     add_prior("official_event_context", "official_event_context", [
         "Official event context retained as current-as-of-build, not session-locked."
     ], "ACCEPTED_CURRENT_ASOF_BUILD_NOT_SESSION_LOCKED")
+    catalyst_staleness = catalyst_staleness_summary(
+        as_of_date=_artifact_session(loaded.get("catalyst")),
+        reference_session=session,
+    )
     add_prior("catalyst_context", "catalyst", [
         "Earlier retained catalyst context. Accepted degraded by the daily-session contract."
-    ], "ACCEPTED_DEGRADED_EARLIER_RETAINED_CATALYST_CONTEXT")
+    ], "ACCEPTED_DEGRADED_EARLIER_RETAINED_CATALYST_CONTEXT", extra=catalyst_staleness)
     add_prior("historical_research_context", "historical_context", [
         "Within-ticker retrospective historical context at its own as-of session."
     ], "VALID_PRIOR_AS_OF_CONTEXT")
@@ -1126,7 +1132,10 @@ def build_level2_brief(session: str, manifest: Mapping[str, Any], classification
             lines.append(f"  - allowed: {claim}")
     lines += ["", "## PRIOR-AS-OF CONTEXT", ""]
     for row in prior:
-        lines.append(f"- `{row['component_id']}` identity `{row['source_artifact_identity']}` as-of `{row['source_session_or_as_of']}` reasons `{','.join(row.get('reason_codes') or [])}`")
+        freshness_note = ""
+        if row.get("freshness_state") is not None:
+            freshness_note = f" freshness `{row['freshness_state']}` age_in_sessions `{row.get('age_in_sessions')}`"
+        lines.append(f"- `{row['component_id']}` identity `{row['source_artifact_identity']}` as-of `{row['source_session_or_as_of']}`{freshness_note} reasons `{','.join(row.get('reason_codes') or [])}`")
         for claim in row.get("allowed_claims") or []:
             lines.append(f"  - allowed as prior context: {claim}")
         for claim in row.get("blocked_claims") or []:

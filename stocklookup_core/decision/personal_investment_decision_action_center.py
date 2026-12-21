@@ -399,8 +399,17 @@ def _freshness(ticker: str, *, session: str, coverage_records: Mapping[str, Any]
 def _evidence_block(ticker: str, record: Mapping[str, Any], *, session: str, coverage_records: Mapping[str, Any] | None) -> dict[str, Any]:
     freshness = _freshness(ticker, session=session, coverage_records=coverage_records)
     price_fresh = freshness["price_freshness"] == "CURRENT"
+    from stocklookup_core.evidence.freshness_history import catalyst_staleness_summary
     evidence_axes = record.get("evidence_axes") or {}
     corporate_intelligence = record.get("corporate_intelligence_context") or {}
+    ci_provided = corporate_intelligence.get("state") not in (None, "NOT_PROVIDED") or "freshness_state" in corporate_intelligence
+    ci_staleness = (
+        catalyst_staleness_summary(
+            as_of_date=corporate_intelligence.get("as_of_date") or corporate_intelligence.get("evidence_session"),
+            reference_session=session,
+        )
+        if ci_provided else None
+    )
     return {
         "why_now": record.get("why_now"),
         "research_action_posture": record.get("research_action_posture"),
@@ -420,6 +429,11 @@ def _evidence_block(ticker: str, record: Mapping[str, Any], *, session: str, cov
             "active_risk_count": corporate_intelligence.get("active_risk_count"),
             "evidence_session": corporate_intelligence.get("evidence_session"),
             "evidence_session_stale": corporate_intelligence.get("evidence_session_stale"),
+            **({
+                "as_of_date": corporate_intelligence.get("as_of_date") if "as_of_date" in corporate_intelligence else ci_staleness["as_of_date"],
+                "age_in_sessions": corporate_intelligence.get("age_in_sessions") if "age_in_sessions" in corporate_intelligence else ci_staleness["age_in_sessions"],
+                "freshness_state": corporate_intelligence.get("freshness_state") if "freshness_state" in corporate_intelligence else ci_staleness["freshness_state"],
+            } if ci_staleness is not None else {}),
         },
         "trigger": _condensed_trigger(record.get("trigger"), price_fresh=price_fresh),
         "invalidation": _condensed_invalidation(record.get("invalidation"), price_fresh=price_fresh),

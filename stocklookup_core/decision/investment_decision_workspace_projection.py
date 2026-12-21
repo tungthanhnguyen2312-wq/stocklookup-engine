@@ -29,6 +29,7 @@ from stocklookup_core.decision import velocity_flow_price_presentation_projectio
 import stocklookup_core.decision.integrated_investment_decision_product as integrated_decision_module
 from stocklookup_core.decision import indicator_metric_display_state as indicator_display_state
 import stocklookup_core.evidence.same_session_technical_coverage_disposition as technical_coverage_disposition_module
+from stocklookup_core.evidence.freshness_history import catalyst_staleness_summary
 import stocklookup_core.tactical.market_wide_current_technical_coverage_scaleout as technical_coverage_scaleout_module
 
 CONTRACT_VERSION = "investment_decision_workspace_projection/v1"
@@ -264,6 +265,10 @@ def _valuation_view(opportunity_record: Mapping[str, Any]) -> dict[str, Any]:
 
 def _catalyst_view(opportunity_record: Mapping[str, Any]) -> dict[str, Any]:
     catalyst = opportunity_record.get("catalyst") or {}
+    freshness = catalyst.get("freshness") or {}
+    source_session = freshness.get("source_session")
+    decision_session = freshness.get("decision_session") or opportunity_record.get("as_of_session")
+    staleness = catalyst_staleness_summary(as_of_date=catalyst.get("as_of_date") or source_session, reference_session=decision_session)
     return {
         "status": catalyst.get("status"),
         "qualified_current_catalysts": list(catalyst.get("qualified_current_catalysts") or []),
@@ -275,8 +280,11 @@ def _catalyst_view(opportunity_record: Mapping[str, Any]) -> dict[str, Any]:
         "adverse_events": list(catalyst.get("adverse_events") or []),
         "event_classifications": list(catalyst.get("event_classifications") or []),
         "event_count": catalyst.get("event_count"),
-        "freshness_status": (catalyst.get("freshness") or {}).get("freshness_status"),
-        "source_session": (catalyst.get("freshness") or {}).get("source_session"),
+        "freshness_status": freshness.get("freshness_status"),
+        "source_session": source_session,
+        "as_of_date": catalyst.get("as_of_date") if "as_of_date" in catalyst else staleness["as_of_date"],
+        "age_in_sessions": catalyst.get("age_in_sessions") if "age_in_sessions" in catalyst else staleness["age_in_sessions"],
+        "freshness_state": catalyst.get("freshness_state") if "freshness_state" in catalyst else staleness["freshness_state"],
     }
 
 
@@ -705,6 +713,10 @@ def build_ticker_card(
                 "pending_watch_items": catalyst_view.get("pending_watch_items"),
                 "event_count": catalyst_view.get("event_count"),
                 "freshness_status": catalyst_view.get("freshness_status"),
+                "source_session": catalyst_view.get("source_session"),
+                "as_of_date": catalyst_view.get("as_of_date"),
+                "age_in_sessions": catalyst_view.get("age_in_sessions"),
+                "freshness_state": catalyst_view.get("freshness_state"),
             },
             "deterministic_reasons": list(reasons),
             "financial_analysis": {

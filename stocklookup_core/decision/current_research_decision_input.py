@@ -23,6 +23,7 @@ import stocklookup_core.portfolio.execution_capacity_research as execution_capac
 import stocklookup_core.financial.fundamental_signal_consumption_contract as fundamental_signals
 from stocklookup_core.financial.operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
 from stocklookup_core.decision.opportunity_axis_freshness import STALE_BUT_RESEARCH_USABLE, classify_financial_period_freshness
+from stocklookup_core.evidence.freshness_history import catalyst_staleness_summary
 
 CONTRACT_VERSION = "current_research_decision_input/v1"
 # Sparse IID record references live in the evidence layer; re-exported for decision readers.
@@ -392,6 +393,10 @@ def _corporate(record: Mapping[str, Any]) -> dict[str, Any]:
                      ["CORPORATE_EVENT_CLASSIFICATION_UNRESOLVED"] if provided and unresolved else [],
                      [temporal] if provided and not temporal_usable else [],
                      ["CORPORATE_SOURCE_FITNESS_UNAVAILABLE"] if provided and not source_available and not no_event else [])
+    staleness = (
+        catalyst_staleness_summary(as_of_date=source_session, reference_session=record.get("as_of_session"))
+        if provided else None
+    )
     return {
         "state": (PARTIAL if temporal == "STALE_EVIDENCE_SESSION" or unresolved else AVAILABLE) if usable else BLOCKED,
         "authority": RESEARCH_QUALIFIED if qualified else CURRENT_DESCRIPTIVE_ONLY if usable else NO_AUTHORITY,
@@ -399,6 +404,11 @@ def _corporate(record: Mapping[str, Any]) -> dict[str, Any]:
         "context_state": context.get("state"),
         "temporal_status": temporal,
         "evidence_session": context.get("evidence_session"),
+        **({
+            "as_of_date": staleness["as_of_date"],
+            "age_in_sessions": staleness["age_in_sessions"],
+            "freshness_state": staleness["freshness_state"],
+        } if staleness is not None else {}),
         "material_event_count": context.get("material_event_count"),
         "active_catalyst_count": context.get("active_catalyst_count"),
         "active_risk_count": context.get("active_risk_count"),
@@ -600,6 +610,10 @@ def build_ticker_decision_input(
                 "financial_as_of_period": dimensions["FUNDAMENTAL"]["as_of_financial_period"],
                 "financial_freshness_status": dimensions["FUNDAMENTAL"]["freshness"]["freshness_status"],
                 "corporate_evidence_session": dimensions["CORPORATE"]["evidence_session"],
+                **({
+                    "corporate_age_in_sessions": dimensions["CORPORATE"]["age_in_sessions"],
+                    "corporate_freshness_state": dimensions["CORPORATE"]["freshness_state"],
+                } if "freshness_state" in dimensions["CORPORATE"] else {}),
             },
             "warnings": _codes(record.get("material_uncertainties")),
             "exact_capabilities_unavailable": _codes(record.get("exact_capabilities_unavailable")),

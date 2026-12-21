@@ -234,10 +234,21 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         + (ff.authority_tier ? " · Nguồn: <code>" + esc(ff.authority_tier) + "</code>" : "")
         + (peMethods.length ? '<div class="cockpit-note mt-1">' + peMethods.join("<br>") + "</div>" : "")
         + fiHtml;
+      var ceFreshState = ce.freshness_state || (ce.evidence_session_stale ? "STALE" : null);
+      var ceAsOf = ce.as_of_date || ce.evidence_session || null;
+      var ceAge = ce.age_in_sessions;
+      var ceFreshHtml = "";
+      if (ceFreshState || ceAsOf) {
+        var ceWarnClass = (ceFreshState === "STALE" || ceFreshState === "UNAVAILABLE" || ceFreshState === "UNKNOWN" || ceFreshState === "FUTURE_PROHIBITED" || ce.evidence_session_stale) ? " text-warning" : "";
+        ceFreshHtml = '<div class="cockpit-note mt-1' + ceWarnClass + '">Độ mới: <code>' + esc(ceFreshState || "UNKNOWN") + "</code>"
+          + (ceAsOf ? " · As-of: <code>" + esc(ceAsOf) + "</code>" : "")
+          + (typeof ceAge === "number" ? " (" + esc(ceAge) + " phiên)" : "") + "</div>";
+      }
       var eventsHtml = "<code>" + esc(ce.status || "UNAVAILABLE") + "</code>"
         + " · Xác nhận: " + esc(ce.confirmed_count == null ? "—" : ce.confirmed_count)
         + " · Chờ: " + esc(ce.planned_or_pending_count == null ? "—" : ce.planned_or_pending_count)
         + (Array.isArray(ce.event_identities) && ce.event_identities.length ? " · Sự kiện HOSE: " + ce.event_identities.length : "")
+        + ceFreshHtml
         + (Array.isArray(ce.what_changed) && ce.what_changed.length ? '<div class="cockpit-note mt-1">' + esc(ce.what_changed.join("; ")) + "</div>" : "");
       var posNote = pos && pos.quantity != null ? '<div class="cockpit-note">SL: ' + esc(pos.quantity) + "</div>" : "";
       return "<tr>"
@@ -1030,11 +1041,19 @@ def _build_ticker_delta_record(
     ci_iid = iid.get("corporate_intelligence_context") if isinstance(iid.get("corporate_intelligence_context"), Mapping) else {}
     if not ci_iid and isinstance(bw.get("corporate_intelligence_context"), Mapping):
         ci_iid = bw["corporate_intelligence_context"]
+    from stocklookup_core.evidence.freshness_history import catalyst_staleness_summary
+    ci_staleness = catalyst_staleness_summary(
+        as_of_date=ci_iid.get("as_of_date") or ci_iid.get("evidence_session"),
+        reference_session=session,
+    )
     corporate_events = {
         "status": ci_ctx.get("status") or ci_iid.get("fitness") or "UNAVAILABLE",
         "fitness": ci_iid.get("fitness"),
         "evidence_session": ci_iid.get("evidence_session"),
         "evidence_session_stale": ci_iid.get("evidence_session_stale"),
+        "as_of_date": ci_iid.get("as_of_date") if "as_of_date" in ci_iid else ci_staleness["as_of_date"],
+        "age_in_sessions": ci_iid.get("age_in_sessions") if "age_in_sessions" in ci_iid else ci_staleness["age_in_sessions"],
+        "freshness_state": ci_iid.get("freshness_state") if "freshness_state" in ci_iid else ci_staleness["freshness_state"],
         "confirmed_count": len(ci_ctx.get("confirmed") or []),
         "planned_or_pending_count": len(ci_ctx.get("planned_or_pending") or []),
         "active_catalyst_count": ci_iid.get("active_catalyst_count"),

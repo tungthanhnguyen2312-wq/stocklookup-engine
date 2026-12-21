@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping
 
-from stocklookup_core.evidence.freshness_history import freshness_envelope
+from stocklookup_core.evidence.freshness_history import catalyst_staleness_summary, freshness_envelope
 
 CONTRACT_VERSION = "ai_handoff_source_freshness_matrix/v1"
 
@@ -101,10 +101,12 @@ def _fundamentals_domain(fundamental: Mapping[str, Any] | None, *, session: str)
 
 def _catalyst_domain(catalyst: Mapping[str, Any] | None, *, session: str) -> dict[str, Any]:
     if not isinstance(catalyst, Mapping):
+        staleness = catalyst_staleness_summary(as_of_date=None, reference_session=session)
         return {
             "status": FITNESS_UNAVAILABLE,
             "source_artifact_identity": None,
             "source_session_or_data_as_of": None,
+            **staleness,
             "freshness": None,
             "authority_tier": None,
             "reason_codes": ["NO_CATALYST_INPUT_REGISTERED_THIS_SESSION"],
@@ -112,25 +114,65 @@ def _catalyst_domain(catalyst: Mapping[str, Any] | None, *, session: str) -> dic
             "online_enrichment": ENRICHMENT_EXTERNAL_MAY_BE_REQUIRED,
         }
     research_session = catalyst.get("research_session")
-    if research_session and research_session != session:
+    staleness = catalyst_staleness_summary(as_of_date=research_session, reference_session=session)
+    state = staleness["freshness_state"]
+    if state in {"UNAVAILABLE", "UNKNOWN"}:
+        return {
+            "status": FITNESS_UNAVAILABLE,
+            "source_artifact_identity": catalyst.get("artifact_identity"),
+            "source_session_or_data_as_of": None,
+            **staleness,
+            "freshness": {
+                "freshness_status": "missing" if state == "UNAVAILABLE" else "unknown",
+                "expected_update_frequency": "event_driven",
+            },
+            "authority_tier": None,
+            "reason_codes": ["CATALYST_RESEARCH_SESSION_MISSING_OR_INVALID"],
+            "fitness": FITNESS_UNAVAILABLE,
+            "online_enrichment": ENRICHMENT_EXTERNAL_MAY_BE_REQUIRED,
+        }
+    if state == "FUTURE_PROHIBITED":
         envelope = freshness_envelope(
             domain="corporate_events", as_of_date=research_session, generated_at=research_session,
             source="catalyst_event_research_context", reference_at=session,
         )
         return {
+            "status": FITNESS_UNAVAILABLE,
+            "source_artifact_identity": catalyst.get("artifact_identity"),
+            "source_session_or_data_as_of": staleness["as_of_date"],
+            **staleness,
+            "freshness": envelope,
+            "authority_tier": None,
+            "reason_codes": ["CATALYST_FUTURE_RESEARCH_SESSION_PROHIBITED"],
+            "fitness": FITNESS_UNAVAILABLE,
+            "online_enrichment": ENRICHMENT_EXTERNAL_MAY_BE_REQUIRED,
+        }
+    if state == "STALE":
+        envelope = freshness_envelope(
+            domain="corporate_events", as_of_date=research_session, generated_at=research_session,
+            source="catalyst_event_research_context", reference_at=session,
+        )
+        fitness = _FRESHNESS_TO_FITNESS.get(envelope["freshness_status"], FITNESS_STALE)
+        # Prior-session catalyst evidence is never labelled CURRENT_INTERNAL even within
+        # the 1-day corporate_events calendar cadence.
+        if fitness == FITNESS_CURRENT:
+            fitness = FITNESS_STALE
+        return {
             "status": "AVAILABLE_EARLIER_RETAINED",
             "source_artifact_identity": catalyst.get("artifact_identity"),
-            "source_session_or_data_as_of": research_session,
+            "source_session_or_data_as_of": staleness["as_of_date"],
+            **staleness,
             "freshness": envelope,
             "authority_tier": "RESEARCH_USABLE_DEGRADED_ACCEPTED",
             "reason_codes": ["EARLIER_RETAINED_CATALYST_CONTEXT"],
-            "fitness": _FRESHNESS_TO_FITNESS.get(envelope["freshness_status"], FITNESS_STALE),
+            "fitness": fitness,
             "online_enrichment": ENRICHMENT_EXTERNAL_MAY_BE_REQUIRED,
         }
     return {
         "status": "AVAILABLE_EXACT_SESSION",
         "source_artifact_identity": catalyst.get("artifact_identity"),
-        "source_session_or_data_as_of": research_session or session,
+        "source_session_or_data_as_of": staleness["as_of_date"],
+        **staleness,
         "freshness": {"freshness_status": "current", "expected_update_frequency": "event_driven"},
         "authority_tier": "RESEARCH_USABLE_EXACT_SESSION",
         "reason_codes": [],
