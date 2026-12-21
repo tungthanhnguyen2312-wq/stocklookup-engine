@@ -26,6 +26,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -312,6 +313,32 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       + '<div class="cockpit-note">Proxy GTGD (không chính thức): ' + esc(tp.covered_ticker_count == null ? "—" : tp.covered_ticker_count) + " mã</div></div>"
       + '<div class="cockpit-card"><div class="cockpit-note">Nhóm ngành dẫn dắt</div><div>' + leadingNames + "</div></div>"
       + "</div>";
+
+    var rotation = sectors.rotation || {};
+    var ROT_STATE = { LEADING: "Dẫn dắt", MIXED: "Phân hoá", WEAKENING: "Suy yếu", DATA_LIMITED: "Thiếu dữ liệu" };
+    var ROT_REASON = {
+      COMPARABLE: "So sánh được",
+      PRIOR_GROUP_MISSING: "Phiên trước không có nhóm này",
+      CLASSIFICATION_NAMESPACE_CHANGED: "Đổi hệ phân ngành",
+      CLASSIFICATION_OR_COHORT_BASIS_CHANGED: "Đổi cơ sở phân ngành/rổ",
+      CURRENT_OR_PRIOR_GROUP_UNUSABLE: "Nhóm thiếu dữ liệu ở một phiên",
+      DENOMINATOR_INVALID: "Mẫu số không khớp",
+      METRIC_UNAVAILABLE: "Thiếu chỉ tiêu",
+      NO_COMPARABLE_PRIOR_SESSION: "không có phiên trước",
+      NO_COMPARABLE_GROUPS: "không nhóm nào so sánh được"
+    };
+    var rotLabel = function (map, code) { return code ? (map[code] || code) : "—"; };
+    var rotationRows = (rotation.rows || []).map(function (r) {
+      return "<tr><td>" + esc(r.label) + "</td><td>" + esc(rotLabel(ROT_STATE, r.current_state)) + " / " + esc(rotLabel(ROT_STATE, r.prior_state))
+        + "</td><td>" + fmtNum(r.momentum_delta_pp, 2) + "</td><td>" + fmtNum(r.advance_ratio_delta_pp, 2)
+        + "</td><td>" + esc((r.coverage || []).join("/")) + " / " + esc((r.prior_coverage || []).join("/"))
+        + "</td><td>" + esc(rotLabel(ROT_REASON, r.reason || "COMPARABLE")) + "</td></tr>";
+    }).join("");
+    marketStrip += '<h3 class="h6 mb-2">Luân chuyển nhóm ngành · NON_VOTING</h3>'
+      + '<div class="cockpit-note">So với phiên ' + esc(rotation.previous_session || "—")
+      + ' · Mẫu quan sát từng phiên có thể thay đổi.</div>'
+      + (rotation.status !== "AVAILABLE" ? '<div class="cockpit-note">Chưa có phiên trước so sánh được (' + esc(rotLabel(ROT_REASON, rotation.reason || "NO_COMPARABLE_PRIOR_SESSION")) + ')</div>' : "")
+      + (rotationRows ? '<div class="table-responsive mb-3"><table class="cockpit-table table-sm"><thead><tr><th>Nhóm</th><th>Hôm nay / trước</th><th>Δ trung vị 20 phiên (đpt)</th><th>Δ tỷ lệ tăng (đpt)</th><th>Độ phủ n/N hôm nay / trước</th><th>So sánh</th></tr></thead><tbody>' + rotationRows + '</tbody></table></div>' : "");
 
     var holdingsAlertsHtml = "";
     if (Array.isArray(q2.holdings_alerts) && q2.holdings_alerts.length) {
@@ -1087,6 +1114,115 @@ def _build_ticker_delta_record(
     }
 
 
+def _rotation_previous_session(registry: Mapping[str, Any], session: str) -> str | None:
+    from stocklookup_core.decision.daily_research_session_operations import frozen_input_identities
+
+    return max((s for s in registry.get("completed_sessions", {})
+                if s < session and frozen_input_identities(registry, s)), default=None)
+
+
+def build_sector_rotation(current, prior, *, session: str, registry: Mapping[str, Any]) -> dict[str, Any]:
+    """Compare session-specific observed cohorts using the same frozen universe and method."""
+    from stocklookup_core.decision.current_market_sector_leadership_context import content_identity, replay
+    from stocklookup_core.decision.daily_research_session_operations import frozen_input_identities
+    from stocklookup_core.evidence.session_comparison_semantics import build_comparison_metadata
+
+    previous = _rotation_previous_session(registry, session)
+    result = {"authority": "NON_VOTING", "session": session, "previous_session": previous,
+              "status": "UNAVAILABLE", "reason": None, "rows": [],
+              "comparison": build_comparison_metadata(registry=registry, current_session=session,
+                                                      comparison_session=previous)}
+    for artifact, expected, name in ((current, session, "CURRENT"), (prior, previous, "PRIOR")):
+        if not artifact or not expected:
+            result["reason"] = f"{name}_ARTIFACT_MISSING" if expected else "NO_COMPARABLE_PRIOR_SESSION"
+            return result
+        if artifact.get("session") != expected:
+            result["reason"] = f"{name}_SESSION_NOT_GOVERNED"
+            return result
+        try:
+            replay(artifact)
+            frozen = frozen_input_identities(registry, expected) or {}
+            lineage = artifact["input_lineage"]
+            if artifact.get("artifact_identity") != content_identity(artifact)["artifact_identity"] or any(
+                not frozen.get(key) or frozen[key] != lineage.get(field)
+                for key, field in (("descriptive", "current_descriptive_artifact_identity"),
+                                   ("screening", "current_screening_artifact_identity"),
+                                   ("official_universe", "current_official_universe_artifact_identity"))
+            ) or lineage.get("technical_session") != expected:
+                raise ValueError("lineage mismatch")
+        except (ValueError, TypeError, KeyError):
+            result["reason"] = f"{name}_IDENTITY_OR_LINEAGE_INVALID"
+            return result
+        result[name.lower() + "_artifact_identity"] = artifact["artifact_identity"]
+
+    old_groups = prior["groups"]["records"]
+    same_basis = (current["schema_version"] == prior["schema_version"]
+                  and current["state_rules"] == prior["state_rules"]
+                  and current["input_lineage"]["current_official_universe_artifact_identity"]
+                  == prior["input_lineage"]["current_official_universe_artifact_identity"])
+    for key, group in current["groups"]["records"].items():
+        old = old_groups.get(key)
+        row = {"group_key": key, "label": group["group_identity"], "current_state": group["leadership_state"],
+               "prior_state": old.get("leadership_state") if old else None,
+               "coverage": [group["exact_session_observed_count"], group["universe_member_count"]],
+               "prior_coverage": [old["exact_session_observed_count"], old["universe_member_count"]] if old else None,
+               "momentum_delta_pp": None, "advance_ratio_delta_pp": None, "reason": None}
+        if old is None:
+            row["reason"] = "CLASSIFICATION_NAMESPACE_CHANGED" if any(
+                g.get("group_identity") == group["group_identity"] and
+                g.get("classification_namespace") != group.get("classification_namespace")
+                for g in old_groups.values()) else "PRIOR_GROUP_MISSING"
+        elif any(group.get(field) != old.get(field) for field in (
+            "group_key", "classification_namespace", "classification_authority", "group_scope",
+            "minimum_member_requirement", "universe_member_count")) or not same_basis:
+            row["reason"] = "CLASSIFICATION_OR_COHORT_BASIS_CHANGED"
+        elif group["status"] != "AVAILABLE" or old["status"] != "AVAILABLE":
+            row["reason"] = "CURRENT_OR_PRIOR_GROUP_UNUSABLE"
+        elif not all(
+            g["minimum_member_requirement"] <= g["exact_session_observed_count"] <= g["universe_member_count"]
+            and g["exact_session_observed_count"] + g["missing_current_session_count"] == g["universe_member_count"]
+            and g["advancing"] + g["declining"] + g["unchanged"] == g["exact_session_observed_count"]
+            and g["advance_ratio"] == g["advancing"] / g["exact_session_observed_count"]
+            for g in (group, old)
+        ):
+            row["reason"] = "DENOMINATOR_INVALID"
+        elif not all(isinstance(g.get(metric), (int, float)) and math.isfinite(g[metric])
+                     for g in (group, old) for metric in ("median_momentum_20d", "advance_ratio")):
+            row["reason"] = "METRIC_UNAVAILABLE"
+        else:
+            row["prior_median_momentum_20d"] = old["median_momentum_20d"]
+            row["prior_advance_ratio"] = old["advance_ratio"]
+            row["momentum_delta_pp"] = (group["median_momentum_20d"] - old["median_momentum_20d"]) * 100
+            row["advance_ratio_delta_pp"] = (group["advance_ratio"] - old["advance_ratio"]) * 100
+        row["status"] = "REFUSED" if row["reason"] else "COMPARABLE"
+        result["rows"].append(row)
+    result["rows"].sort(key=lambda r: (r["momentum_delta_pp"] is None, -(r["momentum_delta_pp"] or 0), r["group_key"]))
+    result["status"] = "AVAILABLE" if any(r["status"] == "COMPARABLE" for r in result["rows"]) else "UNAVAILABLE"
+    if result["status"] == "UNAVAILABLE":
+        result["reason"] = "NO_COMPARABLE_GROUPS"
+    return result
+
+
+def _load_sector_rotation(root: Path | None, repo_root: Path | None, session: str) -> dict[str, Any]:
+    from stocklookup_core.evidence.session_registry import load_registry
+
+    try:
+        if root is None or repo_root is None:
+            raise ValueError("missing roots")
+        registry = load_registry(repo_root)
+        previous = _rotation_previous_session(registry, session)
+
+        def load(stamp):
+            if stamp is None:
+                return None
+            return _load_json(root / "operations-review" / f"current-market-sector-leadership-context-v1-{stamp.replace('-', '')}"
+                              / "current_market_sector_leadership_context_artifact.json")
+
+        return build_sector_rotation(load(session), load(previous), session=session, registry=registry)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return {"authority": "NON_VOTING", "status": "UNAVAILABLE", "reason": "NO_COMPARABLE_PRIOR_SESSION", "rows": []}
+
+
 def _extract_leading_and_lagging_sectors(
     brief_inner: Mapping[str, Any] | None,
     cockpit: Mapping[str, Any] | None,
@@ -1271,6 +1407,7 @@ def build_private_owner_brief(
     generated_at: str | None = None,
     local_valuation: Mapping[str, Any] | None = None,
     vowner_trends: Mapping[str, Any] | None = None,
+    sector_rotation: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure projection building data/private_owner_brief.json (Question 1 + Question 2)."""
     rights = load_rights() if rights is None else rights
@@ -1355,6 +1492,9 @@ def build_private_owner_brief(
         "posture_distribution": home_summary.get("research_action_posture"),
         "evidence_currency": home_summary.get("evidence_currency"),
         "risk_data_gaps": cockpit.get("risk_data_gaps"),
+    }
+    question_1_market_state["sectors"]["rotation"] = sector_rotation or {
+        "authority": "NON_VOTING", "status": "UNAVAILABLE", "reason": "NO_COMPARABLE_PRIOR_SESSION", "rows": [],
     }
 
     screener_cards = screener.get("cards") if isinstance(screener.get("cards"), Mapping) else {}
@@ -1977,6 +2117,7 @@ def _materialize_private_owner_surface_into(
         generated_at=generated_at,
         local_valuation=local_valuation,
         vowner_trends=vowner_trends,
+        sector_rotation=_load_sector_rotation(retained_evidence_root, repo_root, session),
     )
     brief_json_str = json.dumps(private_brief, ensure_ascii=False, indent=2) + "\n"
     _write_if_changed(destination / "data/private_owner_brief.json", brief_json_str)

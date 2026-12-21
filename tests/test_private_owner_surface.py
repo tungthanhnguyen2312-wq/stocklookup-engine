@@ -18,6 +18,79 @@ SESSION = "2026-12-04"
 PREV_SESSION = "2026-12-03"
 
 
+def _rotation_fixture(session):
+    from stocklookup_core.decision.current_market_sector_leadership_context import content_identity
+
+    namespace = "VCI.symbols_by_industries/retained-20260728"
+    key = f"PROVIDER_DESCRIPTIVE_CLASSIFICATION|{namespace}|bank"
+    group = dict(group_key=key, group_identity="bank", classification_namespace=namespace,
+                 classification_authority="PROVIDER_DESCRIPTIVE_CLASSIFICATION", group_scope="PROVIDER_DESCRIPTIVE_INDUSTRY",
+                 minimum_member_requirement=5, universe_member_count=10, exact_session_observed_count=5,
+                 missing_current_session_count=5, advancing=3, declining=2, unchanged=0,
+                 status="AVAILABLE", leadership_state="LEADING", median_momentum_20d=.1, advance_ratio=.6)
+    artifact = dict(contract_version="current_market_sector_leadership_context/v1", schema_version="1.0.0",
+                    session=session, input_lineage=dict(technical_session=session,
+                        current_descriptive_artifact_identity="desc", current_screening_artifact_identity="screen",
+                        current_official_universe_artifact_identity="universe"),
+                    state_rules={}, groups={"records": {key: group}},
+                    market=dict(official_universe_count=10, exact_session_observed_count=5, missing_current_session_count=5),
+                    coverage=dict(official_universe_count=10))
+    artifact.update(content_identity(artifact))
+    return artifact, group
+
+
+@pytest.mark.parametrize("case,reason", [
+    ("comparable", None), ("namespace", "CLASSIFICATION_NAMESPACE_CHANGED"),
+    ("missing_group", "PRIOR_GROUP_MISSING"), ("unusable", "CURRENT_OR_PRIOR_GROUP_UNUSABLE"),
+    ("non_governed", "PRIOR_SESSION_NOT_GOVERNED"), ("missing_prior", "PRIOR_ARTIFACT_MISSING"),
+    ("denominator", "DENOMINATOR_INVALID"),
+])
+def test_sector_rotation_comparability(case, reason):
+    from copy import deepcopy
+    from stocklookup_core.decision.current_market_sector_leadership_context import content_identity
+
+    current, _ = _rotation_fixture(SESSION)
+    prior, group = _rotation_fixture(PREV_SESSION)
+    group["median_momentum_20d"] = .05
+    if case == "namespace":
+        group["classification_namespace"] += "-changed"
+        group["group_key"] += "-changed"
+        prior["groups"]["records"] = {group["group_key"]: group}
+    elif case == "missing_group":
+        prior["groups"]["records"] = {}
+    elif case == "unusable":
+        group["status"] = "DATA_LIMITED"
+    elif case == "non_governed":
+        prior["session"] = "2026-12-02"
+    elif case == "denominator":
+        group["advance_ratio"] = .9
+    prior.update(content_identity(prior))
+    if case == "missing_prior":
+        prior = None
+    registry = {"completed_sessions": {s: {"status": "COMPLETED_RETAINED_EVIDENCE",
+        "frozen_input_identities": {"descriptive": "desc", "screening": "screen", "official_universe": "universe"}}
+        for s in (SESSION, PREV_SESSION)}}
+    before = deepcopy((current, prior))
+    result = pos.build_sector_rotation(current, prior, session=SESSION, registry=registry)
+    assert result == pos.build_sector_rotation(current, prior, session=SESSION, registry=registry)
+    assert before == (current, prior)
+    if result["rows"]:
+        row = result["rows"][0]
+        assert row["reason"] == reason
+        assert row["momentum_delta_pp"] == (None if reason else pytest.approx(5))
+    else:
+        assert result["reason"] == reason
+    assert result["authority"] == "NON_VOTING"
+
+
+def test_sector_rotation_surface_failsoft():
+    brief = pos.build_private_owner_brief(session=SESSION, home_summary={}, cockpit={}, screener={},
+        brief_artifact=None, bundle_sections=None, holdings_info={}, owner_focus_tickers=[])
+    assert brief["question_1_market_state"]["sectors"]["rotation"]["reason"] == "NO_COMPARABLE_PRIOR_SESSION"
+    assert "Luân chuyển nhóm ngành" in pos._PRIVATE_OWNER_HOLDINGS_JS
+    assert "rotation.rows" in pos._PRIVATE_OWNER_HOLDINGS_JS
+
+
 
 def _materialize(**kwargs):
     """Inject the composition-root dependencies the Daily tail and the CLI inject."""
