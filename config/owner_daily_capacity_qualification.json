@@ -514,7 +514,7 @@
     "stocklookup_core/acquisition/artifact_io.py": "9f5afc78a7ba4725735eff6e5d631e67e9cc67714c488992c692e054805acc1b",
     "stocklookup_core/acquisition/checkout_cleanliness_contract.py": "031870a349039ed7f22a39ed2c3b541783321cdc445d2b9944770c1c866db99c",
     "stocklookup_core/acquisition/dnse_access.py": "866d5ea2319733d386634e3cfeaf7cbc081c06a0e51e48434ddb54115de53446",
-    "stocklookup_core/acquisition/dnse_bulk_market_data.py": "d6998270b6e1b3857a132d6cea1a2a6d35aaa9266752a3de673ef4edc295b69d",
+    "stocklookup_core/acquisition/dnse_bulk_market_data.py": "842995f6d9856c0098bdc3f05f79a69c1391488bba47e24e07efc07cfe32ba50",
     "stocklookup_core/acquisition/dnse_market_data.py": "3214e30268a3a3c37f099d944fd14460ae845270f9cdb53dd46670442d228a1f",
     "stocklookup_core/acquisition/dnse_secrets_env.py": "f1631f09f8063cb7c5a1f49dc4d4160166795bc1179ec0b8d19a8db8345a8adf",
     "stocklookup_core/acquisition/eodhd_access.py": "19ce541522ec8c7d3baf19a055a8c404476bb21e9c5be0ee8831c9315a92e378",
@@ -1075,7 +1075,7 @@
     "tools/run_market_wide_current_corporate_intelligence.py": "1e4055359a316e8ccf730908abcd864434b12ae539794bbb68f5a99356b3d72d",
     "tools/run_market_wide_current_descriptive_research.py": "ab5c32868ee8f8f9ae3c9cc8f1a65c45fad828c00b6df3af1e63f8925703c062",
     "tools/run_market_wide_current_fundamental_research.py": "830b1ce8a782a11865af5559ac63c11147816bd84f191ba89e3a6ed27d88299d",
-    "tools/run_market_wide_current_liquidity_research.py": "67e2cee9228f9f4dc81e1cc90b6c21e4a262bd1eb976a71b7df5004de414db3c",
+    "tools/run_market_wide_current_liquidity_research.py": "246086840212e4e1cc9b7f2c567f1b4812889108d2117b4106e7e9d7895cfc73",
     "tools/run_market_wide_current_technical_coverage_scaleout.py": "297d7320b049a0f623e1c1bc12ca557843d7b48e0bc015efbbb7cbe98654bc55",
     "tools/run_market_wide_fundamental_feature_store_v1.py": "84f6df31170cd88efbbd0e4520230eb599a24f2e37460b42e1cf3e95037d7b55",
     "tools/run_market_wide_historical_matched_liquidity.py": "75ece4f02bd8608d6cc650657bb2576a169a134216fe4a710f90a9130ce97f1e",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "7f8b36839c416c19ee9f1bcf4eaab902dc31bef818586b19c2045fc8731d9072",
+    "tools/verify_retention_reader_transition.py": "19b223fbbefd3e27d6c8b124fce015157d87d70bb6a70a7a7b573ec84a6bf9a4",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -7736,6 +7736,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private surface projection only: re-reads the session's already-registered official event context (about 0.6 MB) through the existing registered_official_event_context reader and adds one calendar block to private_owner_brief.json. No producer, artifact, publication or handoff change; no acquisition; negligible memory and time.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "dnse_connection_reuse_corrective": {
+    "predecessor_corrective": "event_calendar_private_surface_corrective",
+    "predecessor_receipt_sha256_lf": "708a68d66903b55f7ff898a84d8ee9fbd0e20cdfef9a2949288b2e3e9ca5e2c6",
+    "scope": "DNSE_LIQUIDITY_CONNECTION_REUSE",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/acquisition/dnse_bulk_market_data.py": "d6998270b6e1b3857a132d6cea1a2a6d35aaa9266752a3de673ef4edc295b69d",
+      "tools/run_market_wide_current_liquidity_research.py": "67e2cee9228f9f4dc81e1cc90b6c21e4a262bd1eb976a71b7df5004de414db3c",
+      "tools/verify_retention_reader_transition.py": "7f8b36839c416c19ee9f1bcf4eaab902dc31bef818586b19c2045fc8731d9072"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/acquisition/dnse_bulk_market_data.py": "842995f6d9856c0098bdc3f05f79a69c1391488bba47e24e07efc07cfe32ba50",
+      "tools/run_market_wide_current_liquidity_research.py": "246086840212e4e1cc9b7f2c567f1b4812889108d2117b4106e7e9d7895cfc73",
+      "tools/verify_retention_reader_transition.py": "19b223fbbefd3e27d6c8b124fce015157d87d70bb6a70a7a7b573ec84a6bf9a4"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/dnse_connection_reuse_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Transport only: the market-wide liquidity scale-out reuses one keep-alive requests.Session per worker thread (1/1 adapters, cookies blocked, zero urllib3 retries, one fresh-connection retry only for a pre-response stale keep-alive drop), paced pool-wide at 30 req/s. Requests, signed headers, symbols, batches and the consolidated artifact are unchanged: live 2026-12-19 runs gave byte-identical batches and content identity af4d6674 for old and new paths. Wall time drops from about 565 s to about 128 s; memory unchanged (no new buffering).",
     "release_authority": "NOT_GRANTED"
   }
 }
