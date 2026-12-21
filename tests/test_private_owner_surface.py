@@ -11,7 +11,6 @@ import pytest
 from stocklookup_core.decision import private_owner_surface as pos
 from stocklookup_core.valuation.provider_research_valuation import project_surface
 from tools import open_private_dashboard as opener
-from tools import run_owner_daily as workflow
 import stocklookup_core.acquisition.owner_daily_journal as journal
 
 SESSION = "2026-12-04"
@@ -152,6 +151,371 @@ def test_event_calendar_private_surface_and_loader(monkeypatch):
     assert "Lịch sự kiện doanh nghiệp sắp tới" in pos._PRIVATE_OWNER_HOLDINGS_JS
     assert "if (!isLocalSurface()) return;" in pos._PRIVATE_OWNER_HOLDINGS_JS
     assert "calendar.session !== briefSession" in pos._PRIVATE_OWNER_HOLDINGS_JS
+
+
+def _synthetic_foreign_flow_series(
+    ticker: str,
+    *,
+    session: str = SESSION,
+    latest_session_date: str | None = None,
+    buy: int = 98_383_324_501,
+    sell: int = 91_584_990_000,
+    net: int | None = None,
+    freshness_status: str = "current",
+    sessions_behind: int | None = 0,
+    freshness_reason: str | None = None,
+    window_summaries: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    obs_date = latest_session_date or session
+    computed_net = (buy - sell) if net is None else net
+    latest = {
+        "ticker": ticker,
+        "session_date": obs_date,
+        "observed_at": f"{obs_date} 15:33:12.519",
+        "foreign_buy_value_vnd": buy,
+        "foreign_sell_value_vnd": sell,
+        "foreign_net_value_vnd": computed_net,
+        "source": "DNSE",
+        "source_contract_version": "dnse_foreign_flow/2026-08-10",
+        "point_in_time_status": "qualified",
+        "provenance": {"source_endpoint": f"/price/{ticker}/foreign-trading"},
+        "qualification_status": "QUALIFIED_VALUE_ONLY",
+    }
+    default_windows = {
+        "5_session": {
+            "window_size": 5,
+            "sessions": ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", obs_date],
+            "coverage": "complete",
+            "reason": None,
+            "cumulative_net_value_vnd": 12_345_678_901,
+            "buy_value_vnd": 450_000_000_000,
+            "sell_value_vnd": 437_654_321_099,
+            "continuity_reference": {
+                "source": "vn_stock_db_ohlcv",
+                "authority_scope": "EXHAUSTIVE_TRADING_DATE_REFERENCE",
+                "exhaustive": True,
+                "proof_state": "PROVEN_CONTINUOUS",
+                "interval_capability": "EXHAUSTIVE_REFERENCE_INTERVAL_COVERED",
+            },
+        },
+        "10_session": {
+            "window_size": 10,
+            "sessions": ["2026-11-20", obs_date],
+            "coverage": "incomplete",
+            "reason": "gap detected -- missing session(s): ['2026-11-25']",
+            "cumulative_net_value_vnd": None,
+            "buy_value_vnd": None,
+            "sell_value_vnd": None,
+            "continuity_reference": {
+                "source": "vn_stock_db_ohlcv",
+                "authority_scope": "EXHAUSTIVE_TRADING_DATE_REFERENCE",
+                "exhaustive": True,
+                "proof_state": "PROVEN_GAP",
+                "interval_capability": "EXHAUSTIVE_REFERENCE_INTERVAL_COVERED",
+            },
+        },
+    }
+    return {
+        "schema_version": "1.0.0",
+        "ticker": ticker,
+        "status": "available",
+        "source": "DNSE",
+        "source_contract_version": "dnse_foreign_flow/2026-08-10",
+        "source_scope": "per_ticker_foreign_investor_value_flow",
+        "point_in_time_status": "qualified",
+        "latest_session": latest,
+        "observations": [latest],
+        "qualified_session_count": 12,
+        "cumulative_net_value_vnd": computed_net,
+        "cumulative_window": {"first_session": obs_date, "last_session": obs_date, "session_count": 1},
+        "positive_session_count": 7,
+        "negative_session_count": 5,
+        "neutral_session_count": 0,
+        "current_consecutive_net_buy_sessions": 2,
+        "current_consecutive_net_sell_sessions": 0,
+        "window_summaries": default_windows if window_summaries is None else window_summaries,
+        "freshness": {
+            "reference_session_date": session,
+            "latest_qualified_session_date": obs_date,
+            "sessions_behind": sessions_behind,
+            "status": freshness_status,
+            "reason": freshness_reason,
+        },
+        "warnings": [],
+        "limitations": [],
+        "is_actionable": False,
+    }
+
+
+def test_foreign_flow_focus_builder_current_non_current_missing_and_verbatim():
+    from copy import deepcopy
+
+    series_by_ticker = {
+        "HPG": _synthetic_foreign_flow_series(
+            "HPG",
+            session=SESSION,
+            buy=98_383_324_501,
+            sell=91_584_990_000,
+        ),
+        "STALE": _synthetic_foreign_flow_series(
+            "STALE",
+            session=SESSION,
+            latest_session_date=PREV_SESSION,
+            buy=50_000_000_000,
+            sell=40_000_000_000,
+            freshness_status="stale",
+            sessions_behind=1,
+            freshness_reason="retained foreign-flow data is 1 trading session(s) behind the reference session",
+        ),
+        "BADARITH": _synthetic_foreign_flow_series(
+            "BADARITH",
+            session=SESSION,
+            buy=10_000_000_000,
+            sell=4_000_000_000,
+            net=9_999_999_999,
+        ),
+    }
+    before = deepcopy(series_by_ticker)
+    result = pos.build_foreign_flow_focus(
+        series_by_ticker, session=SESSION, cohort=["HPG", "STALE", "BADARITH", "MISS"],
+    )
+    assert series_by_ticker == before
+    assert result == pos.build_foreign_flow_focus(
+        series_by_ticker, session=SESSION, cohort=["HPG", "STALE", "BADARITH", "MISS"],
+    )
+
+    assert result["authority"] == "NON_VOTING"
+    assert result["status"] == "AVAILABLE"
+    assert result["session"] == SESSION
+    assert result["boundary"] == (
+        "Giá trị mua/bán ròng khối ngoại (DNSE), không phải tín hiệu; "
+        "không suy ra room, khối lượng hay ý đồ."
+    )
+    assert result["cohort"] == ["HPG", "STALE", "BADARITH", "MISS"]
+    assert result["current_count"] == 1
+    assert result["non_current_count"] == 3
+
+    by_ticker = {row["ticker"]: row for row in result["rows"]}
+
+    # CURRENT row copies numbers verbatim from series and surfaces window completeness + gap info.
+    hpg = by_ticker["HPG"]
+    assert hpg["status"] == "CURRENT"
+    assert hpg["reason"] is None
+    assert hpg["latest_session_date"] == SESSION
+    assert hpg["foreign_buy_value_vnd"] == 98_383_324_501
+    assert hpg["foreign_sell_value_vnd"] == 91_584_990_000
+    assert hpg["foreign_net_value_vnd"] == 6_798_334_501
+    assert hpg["windows"]["5_session"]["complete"] is True
+    assert hpg["windows"]["5_session"]["coverage"] == "complete"
+    assert hpg["windows"]["5_session"]["cumulative_net_value_vnd"] == 12_345_678_901
+    assert hpg["windows"]["5_session"]["buy_value_vnd"] == 450_000_000_000
+    assert hpg["windows"]["5_session"]["sell_value_vnd"] == 437_654_321_099
+    assert hpg["windows"]["10_session"]["complete"] is False
+    assert hpg["windows"]["10_session"]["coverage"] == "incomplete"
+    assert hpg["windows"]["10_session"]["cumulative_net_value_vnd"] is None
+    assert hpg["freshness"]["status"] == "current"
+    assert hpg["freshness"]["sessions_behind"] == 0
+    assert hpg["missing_days"]["has_window_gap"] is True
+    assert hpg["missing_days"]["incomplete_windows"] == ["10_session"]
+
+    # Non-CURRENT and MISSING rows have status + reason and NO numbers.
+    for sym, expected_status in (("STALE", "NOT_CURRENT"), ("BADARITH", "NOT_CURRENT"), ("MISS", "MISSING")):
+        row = by_ticker[sym]
+        assert row["status"] == expected_status
+        assert row["reason"]
+        assert row["foreign_buy_value_vnd"] is None
+        assert row["foreign_sell_value_vnd"] is None
+        assert row["foreign_net_value_vnd"] is None
+        assert row["windows"] == {}
+        assert row["qualified_session_count"] is None
+        assert row["freshness"]["sessions_behind"] is None
+        assert row["missing_days"]["sessions_behind"] is None
+    assert by_ticker["STALE"]["latest_session_date"] == PREV_SESSION
+    assert "freshness_current" in by_ticker["STALE"]["failing_checks"]
+    assert "buy_sell_net_arithmetic_consistent" in by_ticker["BADARITH"]["failing_checks"]
+    assert by_ticker["MISS"]["latest_session_date"] is None
+
+
+def test_foreign_flow_focus_verbatim_from_build_series_tmp_store(tmp_path):
+    from stocklookup_core.evidence import dnse_foreign_flow_store as ff
+
+    runtime = tmp_path / "runtime"
+    ff.write_observations(
+        runtime,
+        "HPG",
+        [
+            {
+                "ticker": "HPG",
+                "session_date": "2026-12-18",
+                "observed_at": "2026-12-18 15:33:12.000",
+                "foreign_buy_value": 50_000_000_000,
+                "foreign_sell_value": 45_000_000_000,
+                "foreign_net_value": 5_000_000_000,
+                "source": "DNSE",
+                "source_contract_version": "dnse_foreign_flow/2026-08-10",
+                "provenance": {"source_endpoint": "/price/HPG/foreign-trading"},
+            },
+            {
+                "ticker": "HPG",
+                "session_date": "2026-12-21",
+                "observed_at": "2026-12-21 15:33:12.519",
+                "foreign_buy_value": 98_383_324_500,
+                "foreign_sell_value": 91_584_990_000,
+                "foreign_net_value": 6_798_334_500,
+                "source": "DNSE",
+                "source_contract_version": "dnse_foreign_flow/2026-08-10",
+                "provenance": {"source_endpoint": "/price/HPG/foreign-trading"},
+            },
+        ],
+    )
+    ff.write_observations(
+        runtime,
+        "FPT",
+        [
+            {
+                "ticker": "FPT",
+                "session_date": "2026-12-18",
+                "observed_at": "2026-12-18 15:33:12.000",
+                "foreign_buy_value": 20_000_000_000,
+                "foreign_sell_value": 25_000_000_000,
+                "foreign_net_value": -5_000_000_000,
+                "source": "DNSE",
+                "source_contract_version": "dnse_foreign_flow/2026-08-10",
+                "provenance": {"source_endpoint": "/price/FPT/foreign-trading"},
+            },
+        ],
+    )
+    hpg_series = ff.build_series(runtime, "HPG", reference_session_date="2026-12-21")
+    fpt_series = ff.build_series(runtime, "FPT", reference_session_date="2026-12-21")
+
+    result = pos.build_foreign_flow_focus(
+        {"HPG": hpg_series, "FPT": fpt_series},
+        session="2026-12-21",
+        cohort=["HPG", "FPT", "VNM"],
+    )
+    by_ticker = {r["ticker"]: r for r in result["rows"]}
+    assert by_ticker["HPG"]["status"] == "CURRENT"
+    assert by_ticker["HPG"]["foreign_buy_value_vnd"] == hpg_series["latest_session"]["foreign_buy_value_vnd"]
+    assert by_ticker["HPG"]["foreign_sell_value_vnd"] == hpg_series["latest_session"]["foreign_sell_value_vnd"]
+    assert by_ticker["HPG"]["foreign_net_value_vnd"] == hpg_series["latest_session"]["foreign_net_value_vnd"]
+    assert set(by_ticker["HPG"]["windows"]) == set(hpg_series["window_summaries"])
+    assert by_ticker["FPT"]["status"] == "NOT_CURRENT"
+    assert by_ticker["FPT"]["foreign_net_value_vnd"] is None
+    assert by_ticker["VNM"]["status"] == "MISSING"
+    assert by_ticker["VNM"]["foreign_net_value_vnd"] is None
+
+
+def test_foreign_flow_focus_brief_key_default_and_explicit():
+    default_brief = pos.build_private_owner_brief(
+        session=SESSION, home_summary={}, cockpit={}, screener={},
+        brief_artifact=None, bundle_sections=None, holdings_info={}, owner_focus_tickers=[],
+    )
+    assert default_brief["foreign_flow_focus"]["authority"] == "NON_VOTING"
+    assert default_brief["foreign_flow_focus"]["status"] == "UNAVAILABLE"
+    assert default_brief["foreign_flow_focus"]["session"] == SESSION
+    assert default_brief["foreign_flow_focus"]["rows"] == []
+    assert "DNSE" in default_brief["foreign_flow_focus"]["boundary"]
+
+    custom = pos.build_foreign_flow_focus(
+        {"HPG": _synthetic_foreign_flow_series("HPG", session=SESSION)},
+        session=SESSION,
+        cohort=["HPG"],
+    )
+    explicit_brief = pos.build_private_owner_brief(
+        session=SESSION, home_summary={}, cockpit={}, screener={},
+        brief_artifact=None, bundle_sections=None, holdings_info={}, owner_focus_tickers=[],
+        foreign_flow_focus=custom,
+    )
+    assert explicit_brief["foreign_flow_focus"] == custom
+    assert "Dòng tiền khối ngoại · nhóm theo dõi · NON_VOTING" in pos._PRIVATE_OWNER_HOLDINGS_JS
+    assert "ffFocus.session !== briefSession" in pos._PRIVATE_OWNER_HOLDINGS_JS
+    assert "calendarHtml + foreignFlowHtml" in pos._PRIVATE_OWNER_HOLDINGS_JS
+
+
+def test_foreign_flow_focus_loader_cohort_and_failsoft(tmp_path, monkeypatch):
+    from stocklookup_core.evidence import dnse_foreign_flow_store as ff
+
+    runtime = tmp_path / "runtime"
+    repo = tmp_path / "repo"
+    ff.write_observations(
+        runtime,
+        "VNM",
+        [
+            {
+                "ticker": "VNM",
+                "session_date": "2026-12-21",
+                "observed_at": "2026-12-21 15:33:12.000",
+                "foreign_buy_value": 12_500_000_000,
+                "foreign_sell_value": 10_000_000_000,
+                "foreign_net_value": 2_500_000_000,
+                "source": "DNSE",
+                "source_contract_version": "dnse_foreign_flow/2026-08-10",
+                "provenance": {"source_endpoint": "/price/VNM/foreign-trading"},
+            }
+        ],
+    )
+    ff.write_observations(
+        runtime,
+        "EVF",
+        [
+            {
+                "ticker": "EVF",
+                "session_date": "2026-12-21",
+                "observed_at": "2026-12-21 15:33:12.000",
+                "foreign_buy_value": 3_000_000_000,
+                "foreign_sell_value": 5_000_000_000,
+                "foreign_net_value": -2_000_000_000,
+                "source": "DNSE",
+                "source_contract_version": "dnse_foreign_flow/2026-08-10",
+                "provenance": {"source_endpoint": "/price/EVF/foreign-trading"},
+            }
+        ],
+    )
+
+    # 1. Fallback cohort: sorted tickers with an observation file when no enrichment op exists.
+    fallback = pos._load_foreign_flow_focus(runtime, "2026-12-21", None, repo_root=repo)
+    assert fallback["status"] == "AVAILABLE"
+    assert fallback["cohort"] == ["EVF", "VNM"]
+    assert [r["ticker"] for r in fallback["rows"]] == ["EVF", "VNM"]
+    assert all(r["status"] == "CURRENT" for r in fallback["rows"])
+
+    # 2. Enrichment operation cohort takes precedence when present for the session.
+    op_file = (
+        repo / "operations-review" / "current-foreign-flow-enrichment-v1"
+        / "2026-12-21" / "current_foreign_flow_enrichment_operation.json"
+    )
+    op_file.parent.mkdir(parents=True, exist_ok=True)
+    op_file.write_text(
+        json.dumps({"reference_session": "2026-12-21", "requested_tickers": ["VNM", "MISS"]}),
+        encoding="utf-8",
+    )
+    from_op = pos._load_foreign_flow_focus(runtime, "2026-12-21", None, repo_root=repo)
+    assert from_op["cohort"] == ["VNM", "MISS"]
+    by_op = {r["ticker"]: r for r in from_op["rows"]}
+    assert by_op["VNM"]["status"] == "CURRENT"
+    assert by_op["MISS"]["status"] == "MISSING"
+    assert by_op["MISS"]["foreign_net_value_vnd"] is None
+
+    # 3. Per-ticker fail-soft: one corrupt observation file does not block valid tickers.
+    corrupt_path = ff.observation_path(runtime, "BAD")
+    corrupt_path.write_text("{corrupt json", encoding="utf-8")
+    partial = pos._load_foreign_flow_focus(runtime, "2026-12-21", ["VNM", "BAD"])
+    assert partial["status"] == "AVAILABLE"
+    by_partial = {r["ticker"]: r for r in partial["rows"]}
+    assert by_partial["VNM"]["status"] == "CURRENT"
+    assert by_partial["BAD"]["status"] == "UNAVAILABLE"
+    assert "LOAD_ERROR:" in by_partial["BAD"]["reason"]
+    assert by_partial["BAD"]["foreign_net_value_vnd"] is None
+
+    # 4. Overall failure fail-soft: missing runtime_root or top-level error returns UNAVAILABLE + empty rows.
+    missing_rt = pos._load_foreign_flow_focus(None, "2026-12-21", ["VNM"])
+    assert missing_rt["status"] == "UNAVAILABLE" and missing_rt["rows"] == []
+    assert missing_rt["authority"] == "NON_VOTING"
+
+    monkeypatch.setattr(pos, "_resolve_foreign_flow_cohort", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    overall_err = pos._load_foreign_flow_focus(runtime, "2026-12-21", None)
+    assert overall_err["status"] == "UNAVAILABLE" and overall_err["rows"] == []
+    assert "FOREIGN_FLOW_LOAD_ERROR:RuntimeError" in overall_err["reason"]
 
 
 
@@ -426,7 +790,51 @@ def _make_runtime_fixture(
     return runtime, web, output, op_dir
 
 
+def test_materialize_wires_foreign_flow_focus_from_runtime_root(tmp_path):
+    from stocklookup_core.evidence import dnse_foreign_flow_store as ff
+
+    runtime, web, output, op_dir = _make_runtime_fixture(tmp_path)
+    ff.write_observations(
+        runtime,
+        "HPG",
+        [
+            {
+                "ticker": "HPG",
+                "session_date": SESSION,
+                "observed_at": f"{SESSION} 15:33:12.000",
+                "foreign_buy_value": 100_000_000_000,
+                "foreign_sell_value": 85_000_000_000,
+                "foreign_net_value": 15_000_000_000,
+                "source": "DNSE",
+                "source_contract_version": "dnse_foreign_flow/2026-08-10",
+                "provenance": {"source_endpoint": "/price/HPG/foreign-trading"},
+            }
+        ],
+    )
+    result = _materialize(
+        session=SESSION,
+        runtime_root=runtime,
+        web_dir=web,
+        output_dir=output,
+        operation_dir=op_dir,
+        explicit_held_tickers=["HPG"],
+        ensure_runtime=False,
+        run_dashboard_tools=False,
+    )
+    assert result["status"] == "READY"
+    brief = json.loads((output / "data/private_owner_brief.json").read_text(encoding="utf-8"))
+    ff_focus = brief["foreign_flow_focus"]
+    assert ff_focus["authority"] == "NON_VOTING"
+    assert ff_focus["status"] == "AVAILABLE"
+    assert ff_focus["session"] == SESSION
+    assert [r["ticker"] for r in ff_focus["rows"]] == ["HPG"]
+    assert ff_focus["rows"][0]["status"] == "CURRENT"
+    assert ff_focus["rows"][0]["foreign_net_value_vnd"] == 15_000_000_000
+
+
 def test_materialize_private_owner_surface_local_rights_and_exact_session(tmp_path):
+    from tools import run_owner_daily as workflow
+
     runtime, web, output, op_dir = _make_runtime_fixture(tmp_path)
     web_before = {p.relative_to(web).as_posix(): p.read_bytes() for p in web.rglob("*") if p.is_file()}
 
@@ -646,6 +1054,8 @@ def test_open_private_dashboard_check_only_and_loopback_server(tmp_path):
 
 
 def test_core_ai_daily_refreshes_private_surface_after_handoff_and_fails_soft(monkeypatch, tmp_path):
+    from tools import run_owner_daily as workflow
+
     # Minimal completion fixture matching test_owner_daily_workflow.
     (tmp_path / "config").mkdir(parents=True)
     (tmp_path / "config/daily_research_session_input_registry.json").write_text(
