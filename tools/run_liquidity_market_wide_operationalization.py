@@ -57,8 +57,13 @@ def _frame_inputs(args: argparse.Namespace) -> dict[str, Any]:
         universe_path = session_artifact_paths(retained.parent if retained.name == "operations-review" else retained,
                                                session)["official_universe"]
     universe = closure._load(universe_path)
-    batches = retained / f"market-wide-current-liquidity-research-v1-{session.replace('-', '')}" / "batches"
-    trades, ohlc, batch_identities = closure.load_dnse_batches(batches, target_session=session)
+    # Pre-close acquisition plans before Daily has written this session's DNSE batches, so its routing
+    # evidence may be the previous session's batches (--routing-session). The offline build that Daily runs
+    # always re-derives routes from this session's own batches and drops any series whose route moved.
+    routing = getattr(args, "routing_session", None) or session
+    batches = getattr(args, "dnse_batches_dir", None) or (
+        retained / f"market-wide-current-liquidity-research-v1-{routing.replace('-', '')}" / "batches")
+    trades, ohlc, batch_identities = closure.load_dnse_batches(Path(batches), target_session=routing)
     resolved = closure._resolved(trades)
     frame = wide.frame_universe(universe["records"], resolved)
     if session != TARGET_SESSION:
@@ -69,7 +74,7 @@ def _frame_inputs(args: argparse.Namespace) -> dict[str, Any]:
                 row.update(route_exchange=None, exchange_resolution="TRANSFER_EVIDENCE",
                            eligibility_reason="NOT_PLANNED_ROUTE_UNRESOLVED")
     return {"universe": universe, "universe_sha256": closure._sha256_file(universe_path), "trades": trades, "ohlc": ohlc,
-            "batch_identities": batch_identities, "resolved": resolved, "frame": frame}
+            "batch_identities": batch_identities, "resolved": resolved, "frame": frame, "routing_session": routing}
 
 
 def _prior_series(args: argparse.Namespace) -> dict[str, dict[str, Any]]:
@@ -127,7 +132,7 @@ def plan_command(args: argparse.Namespace) -> dict[str, Any]:
     calendar = _rotation_calendar(args)
     plan = wide.plan_acquisition(inputs["frame"], retained, target_session=session, hard_request_budget=HARD_REQUEST_BUDGET, calendar=calendar)
     plan = {**plan, "inputs": {"official_universe_identity": inputs["universe"].get("artifact_identity"), "official_universe_file_sha256": inputs["universe_sha256"],
-                               "dnse_batch_files": inputs["batch_identities"]},
+                               "dnse_batch_files": inputs["batch_identities"], "routing_dnse_session": inputs["routing_session"]},
             "denominators": wide.universe_denominators(inputs["frame"], retained_tickers=retained)}
     plan = {**{k: v for k, v in plan.items() if k not in ("artifact_sha256", "artifact_identity")}}
     plan.update(contract.content_identity(plan, kind="official_exchange_liquidity_acquisition_plan"))
@@ -410,6 +415,8 @@ def _args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--session", "--target-session", dest="session", default=TARGET_SESSION, help="target completed session YYYY-MM-DD")
     parser.add_argument("--universe", type=Path)
     parser.add_argument("--calendar", type=Path, help="governed session ledger covering the target")
+    parser.add_argument("--routing-session", default=None,
+                        help="plan only: DNSE batches of this earlier session supply routing (pre-close acquisition)")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--retained-root", type=Path, required=True, help="operations-review root holding the retained official universe and DNSE batches")
     parser.add_argument("--prior-closure-dir", type=Path, default=None,

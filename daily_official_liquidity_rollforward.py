@@ -488,6 +488,39 @@ def _copy_if_needed(source: Path, dest: Path) -> None:
     dest.write_bytes(source.read_bytes())
 
 
+ACQUISITION_DIR_TEMPLATE = "official-exchange-liquidity-acquisition-v1-{nodash}"
+BUILT_FROM_ACQUISITION = "SAME_SESSION_ARTIFACT_BUILT_FROM_RETAINED_ACQUISITION"
+
+
+def acquisition_dir(retained_evidence_root: Path, session: str) -> Path:
+    """Pre-close operator acquisition (plan + probe ledger + raw bodies). Daily only reads it."""
+    return Path(retained_evidence_root) / "operations-review" / ACQUISITION_DIR_TEMPLATE.format(nodash=session.replace("-", ""))
+
+
+def build_from_retained_acquisition(*, session: str, artifact_root: Path, retained_evidence_root: Path) -> dict[str, Any] | None:
+    """Build the same-session official artifact offline from a retained pre-close acquisition.
+
+    No HTTP: the probe responses were retained by the operator runner before Daily. Routing and the
+    DNSE reconciliation use this attempt's own same-session DNSE batches. Returns None when no
+    complete acquisition is retained for ``session``.
+    """
+    import argparse
+    acquisition = acquisition_dir(retained_evidence_root, session)
+    probe = acquisition / "probe"
+    if not ((probe / "request_ledger.jsonl").is_file() and (probe / "acquisition_plan.json").is_file()):
+        return None
+    batches = level2.session_artifact_paths(Path(artifact_root), session)["liquidity_research"].parent / "batches"
+    if not batches.is_dir():
+        return None
+    from tools import run_liquidity_market_wide_operationalization as runner
+    args = argparse.Namespace(
+        session=session, retained_root=Path(retained_evidence_root) / "operations-review", output_dir=acquisition,
+        universe=level2.session_artifact_paths(Path(retained_evidence_root), session)["official_universe"],
+        calendar=None, prior_closure_dir=None, routing_session=None, dnse_batches_dir=batches, verify_determinism=False,
+    )
+    return runner.build_artifact(args)
+
+
 def materialize_same_session_official_liquidity(
     *,
     session: str,
@@ -563,6 +596,43 @@ def materialize_same_session_official_liquidity(
                     extra={"bound_before_consumer": True, "source_label": label},
                 ),
             )
+
+        acquisition_error = None
+        try:
+            built = build_from_retained_acquisition(
+                session=session, artifact_root=artifact_root, retained_evidence_root=retained_evidence_root,
+            )
+        except (Exception, SystemExit) as error:  # noqa: BLE001 -- fall back to the planning status below
+            built, acquisition_error = None, f"{type(error).__name__}: {error}"[:300]
+        if built is not None:
+            verdict = evaluate_candidate_artifact(built, session=session)
+            if verdict["artifact"] is not None:
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                atomic_write_json(dest, built)
+                reused = sum(
+                    1
+                    for record in (built.get("records") or {}).values()
+                    if isinstance(record, Mapping) and (record.get("evidence_refs") or {}).get("newest") == session
+                )
+                return _write_component(
+                    artifact_root, session,
+                    build_component_status(
+                        session=session, status=AVAILABLE, reason_code=BUILT_FROM_ACQUISITION,
+                        artifact_identity=built.get("artifact_identity"),
+                        planned_requests=0, planned_hose_requests=0, http_requests_made=0,
+                        reused_retained_count=reused, allow_network=allow_network,
+                        extra={"bound_before_consumer": True, "source_label": "retained_acquisition",
+                               "acquisition_dir": acquisition_dir(retained_evidence_root, session).name},
+                    ),
+                )
+            acquisition_error = f"ACQUISITION_BUILD_REJECTED:{verdict.get('reason_code')}"
+        if acquisition_error is not None:
+            # Visible beside the component status; the status below still records why nothing was bound.
+            status_path(artifact_root, session).parent.mkdir(parents=True, exist_ok=True)
+            atomic_write_json(status_path(artifact_root, session).parent / "acquisition_build_status.json", {
+                "target_session": session, "status": "ACQUISITION_NOT_BOUND", "error": acquisition_error,
+                "acquisition_dir": acquisition_dir(retained_evidence_root, session).name,
+            })
 
         loaded_prior = prior_artifact
         if loaded_prior is None and universe is not None:

@@ -67,7 +67,7 @@
     "current_foreign_flow_enrichment_operation.py": "88089ca11d4bb042e89602edb902562102dae06c75e84f8c880f50e7724c8b57",
     "daily_analysis_pipeline.py": "04c15ddf3a3118133abe8f0ef92ab0f22b25edc7ba2b605deb552f25e7020f6c",
     "daily_execution_environment.py": "75e89b3ed0bdc6ef64a07c03807491c92a03b01879df284c17cd76f75ee8c38e",
-    "daily_official_liquidity_rollforward.py": "34b6e9cd1f7473da4ac3af37a01b9a0822194aed934be8caf34c795b22f8b9e8",
+    "daily_official_liquidity_rollforward.py": "4ad5890dc7fc3051052d7f95a3565174246aaf062ffa3e4137e9063d68b75df4",
     "daily_producer_pipeline.py": "c891e0dce84d9a794c92b1b41aa843d15b77c0173d6310d8139de7a13cb5dbe6",
     "derived/annual_financial_ocr_materialization_v1/gas-fy2025.json": "16d38edfabee29eea104bf687c3813c88f17f5b871d1dab917850b20832c5846",
     "derived/annual_financial_ocr_materialization_v1/vre-fy2025.json": "3777d24d74304538fef39a5b1fdce70ca612833cb75373d00a7daf1e3782c710",
@@ -1068,7 +1068,7 @@
     "tools/run_kbs_empirical_basis.py": "21fcc43dde0fedc97aa2e18bd0f10238bdf8e8038356d36b8a02b453760ad149",
     "tools/run_legacy_entity_classification_recovery_v1.py": "50b77c1ee22f30f4c347d0d4475f23c41352f466cd627a9b0bc693291604428a",
     "tools/run_liquidity_authority_closure.py": "2954c74aa0ba722c55db0a6476697793d49940cf8081f32db7f4a224fa43450e",
-    "tools/run_liquidity_market_wide_operationalization.py": "32e6f53b8c81b112556cb80175cf8d58fdd01cafe34e3f8eac409081212f6822",
+    "tools/run_liquidity_market_wide_operationalization.py": "52d0aa6c5a4051a8fe20a0b9efddc5117e5ac8b119ab0d772c988929d91bba18",
     "tools/run_market_data_historical_series_failover.py": "f9a8518027e583ca94eeed4f0ff67af2901c18557363308b7a2bbeb141c45bf4",
     "tools/run_market_gate_decision_quality.py": "357f631642c9fa66bd88d69b1d02645a3eb4d79f26ab5278a3ead62bf3a0b901",
     "tools/run_market_only_pit_acceptance.py": "d4559ce56a5646c639f75437bab66dfbd3115ef7bf1a76e0fed1e5ad0612922e",
@@ -7597,7 +7597,7 @@
   "liquidity_rotation_planner_corrective": {
     "predecessor_corrective": "valuation_period_label_corrective",
     "predecessor_receipt_sha256_lf": "e0b1c288efbe1eaa3b0a8f3792f9b9302321da2c47c744512904711144999967",
-    "scope": "OFFICIAL_LIQUIDITY_ROTATION_PLANNER_AND_OPERATOR_RUNNER",
+    "scope": "OFFICIAL_LIQUIDITY_ROTATION_PLANNER_PRECLOSE_ACQUISITION_AND_DAILY_OFFLINE_BUILD",
     "prior_source_sha256_lf": {
       "daily_official_liquidity_rollforward.py": "85310937944b97a566e2fc0748e12d3d204140fb44c7a9d272470fbe0df6878c",
       "tools/run_liquidity_authority_closure.py": "5a11feec9a353067252e795fbcc50b4d54c7039805975e61dada5d5d8e047a76",
@@ -7606,9 +7606,9 @@
       "stocklookup_core/valuation/official_liquidity_market_wide.py": "539b30d5914e692b459bafe1114128b28466bf0614fc1240d55e98d0033a2c3d"
     },
     "active_source_sha256_lf": {
-      "daily_official_liquidity_rollforward.py": "34b6e9cd1f7473da4ac3af37a01b9a0822194aed934be8caf34c795b22f8b9e8",
+      "daily_official_liquidity_rollforward.py": "4ad5890dc7fc3051052d7f95a3565174246aaf062ffa3e4137e9063d68b75df4",
       "tools/run_liquidity_authority_closure.py": "2954c74aa0ba722c55db0a6476697793d49940cf8081f32db7f4a224fa43450e",
-      "tools/run_liquidity_market_wide_operationalization.py": "32e6f53b8c81b112556cb80175cf8d58fdd01cafe34e3f8eac409081212f6822",
+      "tools/run_liquidity_market_wide_operationalization.py": "52d0aa6c5a4051a8fe20a0b9efddc5117e5ac8b119ab0d772c988929d91bba18",
       "tools/verify_retention_reader_transition.py": "cf321a5736d3f81afbb59b56353c7aae96a16eef98dc74a86dd4e8a96e315363",
       "stocklookup_core/valuation/official_liquidity_market_wide.py": "b6c9c403ae3cd735c7b714095ec498708d3c1708f00ced7eddb709df8f7f4091"
     },
@@ -7617,7 +7617,7 @@
     "source_archive": "tests/fixtures/liquidity_rotation_planner_v1_sources",
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
-    "capacity_rationale": "Daily passes no calendar, so its planning path is unchanged apart from delegating to the same plan_acquisition loop (one pass over the frame, constant work per ticker). The rotation, the PIT calendar segment and session-keyed inputs are used only by the operator runner, which runs outside Daily and is bounded by the 351 + 35 request cap. No new reads in Daily, no acquisition in Daily.",
+    "capacity_rationale": "Daily planning is unchanged apart from delegating to the same plan_acquisition loop (one pass over the frame). New in Daily: when a pre-close operator acquisition (plan + probe ledger) is retained for the session, Daily builds the official artifact offline from it, reconciled with its own same-session DNSE batches: no HTTP, about 2 s and a few MB on the 21/12 real data (201 responses, byte-identical to the operator build). Without that acquisition the path is skipped. Acquisition (351 + 35 request cap) runs only in the operator runner, outside Daily.",
     "release_authority": "NOT_GRANTED"
   }
 }

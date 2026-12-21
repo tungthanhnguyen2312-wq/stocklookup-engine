@@ -360,3 +360,65 @@ def test_budget_check_and_planner_tolerate_missing_plan_and_unknown_route():
     plan = wide.plan_acquisition({"AAA": {"route_exchange": "UNKNOWN_VENUE"}, "BBB": {}}, {},
                                  target_session="2026-12-22", hard_request_budget=400, refuse_over_budget=False)
     assert plan["planned_requests"] == 0
+
+
+def _retained_acquisition(tmp_path):
+    retained = tmp_path / "retained"
+    probe = rollforward.acquisition_dir(retained, TARGET) / "probe"
+    probe.mkdir(parents=True)
+    (probe / "request_ledger.jsonl").write_text("", encoding="utf-8")
+    (probe / "acquisition_plan.json").write_text("{}", encoding="utf-8")
+    attempt = tmp_path / "attempt"
+    batches = rollforward.level2.session_artifact_paths(attempt, TARGET)["liquidity_research"].parent / "batches"
+    batches.mkdir(parents=True)
+    return retained, attempt
+
+
+def test_no_retained_acquisition_means_no_offline_build(tmp_path):
+    assert rollforward.build_from_retained_acquisition(
+        session=TARGET, artifact_root=tmp_path / "attempt", retained_evidence_root=tmp_path / "retained") is None
+
+
+def test_acquisition_without_same_session_dnse_batches_is_not_built(tmp_path):
+    retained, attempt = _retained_acquisition(tmp_path)
+    batches = rollforward.level2.session_artifact_paths(attempt, TARGET)["liquidity_research"].parent / "batches"
+    batches.rmdir()
+    assert rollforward.build_from_retained_acquisition(
+        session=TARGET, artifact_root=attempt, retained_evidence_root=retained) is None
+
+
+def test_retained_acquisition_is_built_offline_and_bound_before_consumer(tmp_path, monkeypatch):
+    retained, attempt = _retained_acquisition(tmp_path)
+    artifact = _artifact()
+    seen = {}
+
+    def fake_build(args):
+        seen.update(vars(args))
+        return artifact
+
+    import tools.run_liquidity_market_wide_operationalization as runner
+    monkeypatch.setattr(runner, "build_artifact", fake_build)
+    result = rollforward.materialize_same_session_official_liquidity(
+        session=TARGET, artifact_root=attempt, retained_evidence_root=retained, allow_network=False,
+    )
+    assert result["status"] == rollforward.AVAILABLE
+    assert result["reason_code"] == rollforward.BUILT_FROM_ACQUISITION
+    assert result["http_requests_made"] == 0 and result["bound_before_consumer"] is True
+    assert seen["output_dir"] == rollforward.acquisition_dir(retained, TARGET)
+    assert Path(seen["dnse_batches_dir"]).parent.parent == attempt / "operations-review"
+    bound = json.loads(Path(result["artifact_path"]).read_text(encoding="utf-8"))
+    assert bound["artifact_identity"] == artifact["artifact_identity"]
+
+
+def test_failed_or_rejected_offline_build_fails_closed_with_sidecar(tmp_path, monkeypatch):
+    retained, attempt = _retained_acquisition(tmp_path)
+    import tools.run_liquidity_market_wide_operationalization as runner
+    for build in (lambda args: (_ for _ in ()).throw(SystemExit("official rows disagree")),
+                  lambda args: _artifact(session="2026-01-02")):
+        monkeypatch.setattr(runner, "build_artifact", build)
+        result = rollforward.materialize_same_session_official_liquidity(
+            session=TARGET, artifact_root=attempt, retained_evidence_root=retained, allow_network=False,
+        )
+        assert result["status"] != rollforward.AVAILABLE
+        sidecar = rollforward.status_path(attempt, TARGET).parent / "acquisition_build_status.json"
+        assert json.loads(sidecar.read_text(encoding="utf-8"))["status"] == "ACQUISITION_NOT_BOUND"

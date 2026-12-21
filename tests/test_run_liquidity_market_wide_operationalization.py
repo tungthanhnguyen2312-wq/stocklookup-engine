@@ -293,3 +293,21 @@ def test_pit_receipt_calendar_uses_only_the_segment_that_covers_the_session(monk
     assert calendar.source["segment_source_identities"] == ["b"]
     with pytest.raises(GovernedTradingSessionCalendarError, match="NOT_COVERED"):
         runner.pit_receipt_calendar("2026-12-27", retained_root="unused")
+
+
+def test_routing_session_selects_earlier_dnse_batches(tmp_path, monkeypatch):
+    import argparse
+    import tools.run_liquidity_market_wide_operationalization as runner
+    seen = {}
+
+    def fake_load(directory, *, target_session):
+        seen["dir"], seen["session"] = Path(directory), target_session
+        raise SystemExit("stop")
+
+    monkeypatch.setattr(runner.closure, "load_dnse_batches", fake_load)
+    monkeypatch.setattr(runner.closure, "_load", lambda path, **kw: {"records": {}})
+    args = argparse.Namespace(session="2026-12-22", retained_root=tmp_path / "operations-review", universe=tmp_path / "u.json",
+                              routing_session="2026-12-21")
+    with pytest.raises(SystemExit):
+        runner._frame_inputs(args)
+    assert seen["session"] == "2026-12-21" and seen["dir"].parent.name.endswith("20261221")
