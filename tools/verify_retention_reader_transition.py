@@ -488,6 +488,7 @@ STANDARD_SUCCESSORS = (
     "foreign_flow_enrichment_keepalive_corrective",
     "board_composition_private_surface_corrective",
     "decision_track_record_private_surface_corrective",
+    "private_surface_labels_corrective",
 )
 
 
