@@ -253,3 +253,23 @@ def snapshot() -> dict[str, Any]:
         "native_vnd_no_transform_capabilities": [dict(c) for c in NATIVE_VND_NO_TRANSFORM_CAPABILITIES],
         "authority_effect": "NONE",
     }
+
+
+LAST_TRADE_CONTRACT = "LAST_TRADE_AS_OF_RESEARCH_PRICE/v1"
+LAST_TRADE_WARNING = "PRICE_LAST_TRADE_NOT_SESSION"
+LAST_TRADE_FIELDS = ("price_basis", "last_trade_session", "price_age_sessions", "price_calendar", "price_contract", "price_freshness", "event_window_identity",
+                     "event_window_source_identities", "event_window_source_session",
+                     "event_window_coverage_start", "event_window_coverage_end", "event_window_limitation")
+
+
+def label_last_trade(method, observation):
+    """Propagate the separately qualified research price observation metadata."""
+    if observation.get("price_basis") == "LAST_TRADE_AS_OF":
+        method.update({key: observation[key] for key in LAST_TRADE_FIELDS if key in observation})
+        method["warnings"] = list(dict.fromkeys([*(method.get("warnings") or []), LAST_TRADE_WARNING]))
+        method["screen_eligible"] = False
+        for alternative in method.get("basis_alternatives") or []:
+            label_last_trade(alternative, observation)
+        method["is_actionable"] = False
+        if method.get("status") == "READY":
+            method["status"] = "RESEARCH_USABLE"

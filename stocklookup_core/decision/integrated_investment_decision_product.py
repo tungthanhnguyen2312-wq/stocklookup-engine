@@ -1463,6 +1463,15 @@ def evaluate_valuation_context(
              "EPS_TTM_PROXY_CURRENT_SHARES", "EPS_TTM_WEIGHTED_AVG") if key in methods}}
            if "EPS" in methods else {}),
     }
+    if any(item.get("price_basis") == "LAST_TRADE_AS_OF" for item in method_rows.values()):
+        # Preserve the displayed multiple but withhold valuation opportunity evidence.
+        uncertainties.append("PRICE_LAST_TRADE_NOT_SESSION")
+        summary.update(status="UNAVAILABLE", peer_relative_state="NOT_APPLICABLE",
+                       peer_percentile=None, peer_relative_basis={}, peer_relative_drivers=[],
+                       screen_eligible=False, price_basis="LAST_TRADE_AS_OF",
+                       unavailable_reason_codes=["PRICE_LAST_TRADE_NOT_SESSION"])
+        supports.clear()
+        counters.clear()
     return summary, supports, counters, uncertainties
 
 

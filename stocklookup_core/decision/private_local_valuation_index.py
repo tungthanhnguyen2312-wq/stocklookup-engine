@@ -137,6 +137,9 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
         "share_basis_date": item.get("share_basis_date") or item.get("share_observation_date"),
         "warnings": _codes(item.get("warnings")),
     }
+    if item.get("price_basis") == "LAST_TRADE_AS_OF":
+        cell.update({key: item[key] for key in ("price_basis", "last_trade_session", "price_age_sessions", "price_freshness") if key in item})
+        cell["warnings"] = list(dict.fromkeys([*cell["warnings"], "PRICE_LAST_TRADE_NOT_SESSION"]))
     if consistency.get("status"):
         cell["consistency_status"] = consistency.get("status")
         cell["consistency_reasons"] = _codes(consistency.get("reason_codes"))
@@ -148,6 +151,8 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
                 "blocker_reason_codes": _codes(item.get("blocker_reason_codes"))[:6]}
         if item.get("distribution_reason"):
             cell["distribution_reason"] = item.get("distribution_reason")
+    if item.get("price_basis") == "LAST_TRADE_AS_OF":
+        cell.update(screen_eligible=False, is_actionable=False)
     return cell
 
 
@@ -225,7 +230,7 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
             reasons.append(SHARE_COUNT_CONFLICT_UNRESOLVED)
         if price_hold and name in PRICE_BASED_COLUMNS:
             reasons.append(PRICE_BASIS_UNPROVEN)
-        cell["screen_eligible"] = not reasons
+        cell["screen_eligible"] = cell.get("screen_eligible", True) and not reasons
         cell["screen_ineligible_reasons"] = reasons
     share_status = record.get("share_status")
     return {

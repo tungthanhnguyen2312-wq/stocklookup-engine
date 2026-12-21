@@ -768,3 +768,20 @@ def test_raw_upstream_relative_state_preserved_separately_from_availability_stat
     assert pe_ttm["status"] == "RESEARCH_USABLE"
     assert pe_ttm["applicability"] == "APPLICABLE"
     assert "availability_state" in pe_ttm
+
+
+def test_unknown_price_dependent_method_is_last_trade_observe_only(monkeypatch):
+    from stocklookup_core.valuation import current_research_valuation_context as context
+    def add_methods(methods, **kwargs):
+        for name in ("dividend_yield", "BVPS", "EPS_TTM_WEIGHTED_AVG", "ROE_TTM"):
+            methods[name] = {"method_id": name, "status": "READY", "value": 2}
+    monkeypatch.setattr(context.provider_valuation, "apply", add_methods)
+    result = evaluate_ticker_valuation(ticker="AAA", feature_record=None,
+        valuation_record={"metrics": {"market_cap": {"status": "RESEARCH_USABLE", "value": 100,
+            "price_basis": "LAST_TRADE_AS_OF", "last_trade_session": "2026-12-20"}}},
+        provider_financial_rows=[{}], provider_valuation_rights={})
+    fake = result["methods"]["dividend_yield"]
+    assert fake["status"] == "RESEARCH_USABLE"
+    assert fake["screen_eligible"] is False and fake["is_actionable"] is False
+    for name in ("BVPS", "EPS_TTM_WEIGHTED_AVG", "ROE_TTM"):
+        assert "price_basis" not in result["methods"][name]

@@ -843,3 +843,36 @@ def test_provider_alternative_does_not_inherit_official_public_grant():
     assert "basis_alternatives" not in public
     assert public["valuation_consistency"] == {"status": "INCONSISTENT", "coherent_pair": False}
     assert item["basis_alternatives"][0]["value"] == 5.8
+
+
+def test_last_trade_cap_dependent_methods_are_observe_only():
+    args = case(NCI)
+    args['market_cap'].update(price_basis='LAST_TRADE_AS_OF', last_trade_session='2026-01-30',
+                              price_age_sessions=1, price_freshness='STALE_PRICE_LAST_TRADE',
+                              price_contract='LAST_TRADE_AS_OF_RESEARCH_PRICE/v1',
+                              price_calendar='OBSERVED_DNSE_MARKET_DATES', event_window_identity='SYNTHETIC')
+    methods = d3.evaluate(**args)
+    for name in ('P/B', 'P/S', 'P/E', 'EV', 'EV/Sales', 'P/E_TTM', 'P/S_TTM'):
+        assert methods[name]['screen_eligible'] is False
+        assert 'PRICE_LAST_TRADE_NOT_SESSION' in methods[name]['warnings']
+        assert methods[name]['last_trade_session'] == '2026-01-30'
+    assert methods['P/B']['value'] == 2
+    assert methods['BVPS']['value'] == 50
+    assert 'price_basis' not in methods['BVPS']
+    assert d3.project_surface(methods)['P/B']['value'] is None
+    summary, supports, counters, _ = evaluate_valuation_context({'methods': methods}, None)
+    assert summary['status'] == 'UNAVAILABLE' and summary['screen_eligible'] is False
+    assert not supports and not counters
+    from stocklookup_core.decision.private_local_valuation_index import index_record
+    indexed = index_record('TEST', {'methods': methods}, rights=args['rights'])
+    assert indexed['metrics']['pb']['screen_eligible'] is False
+    assert 'WARNING:PRICE_LAST_TRADE_NOT_SESSION' in indexed['metrics']['pb']['screen_ineligible_reasons']
+
+
+def test_local_last_trade_cell_explicitly_ineligible():
+    from stocklookup_core.decision.private_local_valuation_index import _cell
+    cell = _cell("P/B", {"status": "RESEARCH_USABLE", "value": 2,
+                         "price_basis": "LAST_TRADE_AS_OF", "screen_eligible": True,
+                         "is_actionable": True})
+    assert cell["screen_eligible"] is False
+    assert cell["is_actionable"] is False
