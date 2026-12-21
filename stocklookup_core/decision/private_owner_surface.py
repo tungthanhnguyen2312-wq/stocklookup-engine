@@ -34,7 +34,7 @@ import subprocess
 import sys
 import tempfile
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
 
@@ -386,7 +386,39 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     var footerNote = '<div class="cockpit-note mt-3"><span class="badge-soft bs-amber">Nghiên cứu — không phải số liệu chính thức</span> '
       + "Bề mặt LOCAL chỉ lưu trên máy cá nhân, không đẩy lên Git/GitHub Pages; không phải lệnh giao dịch." + attrNote + "</div>";
 
-    body.innerHTML = alertHtml + marketStrip + holdingsBlock + footerNote;
+    var calendar = (brief && brief.event_calendar) || {};
+    var eventTypes = { CASH_DIVIDEND: "Cổ tức tiền mặt", STOCK_DIVIDEND: "Cổ tức cổ phiếu", BONUS: "Cổ phiếu thưởng", RIGHTS: "Quyền mua", AGM: "Đại hội cổ đông", OTHER: "Sự kiện khác", UNKNOWN: "Chưa xác định" };
+    var dateLabels = { ex_date: "GDKHQ", record_date: "Đăng ký cuối cùng", execution_date: "Thực hiện" };
+    var stateLabels = { UPCOMING: "Sắp tới", EX_DATE_TODAY: "GDKHQ hôm nay", RECENT: "Gần đây", PAST: "Đã qua ngày GDKHQ", EX_DATE_OFFICIAL_QUALIFIED: "Ngày GDKHQ đã xác nhận", PLANNED: "Dự kiến", OBSERVED: "Đã quan sát", QUALIFIED: "Đã xác nhận" };
+    var termLabels = { cash_per_share: "Tiền/cổ phiếu", cash_amount_per_share: "Tiền/cổ phiếu", ratio: "Tỷ lệ" };
+    var calendarHtml = '<h3 class="h6 mb-2">Lịch sự kiện doanh nghiệp sắp tới · NON_VOTING</h3>'
+      + '<div class="cockpit-note">' + esc(calendar.coverage_note || "HNX/UPCOM: chỉ mục thực hiện quyền HNX; HOSE: chỉ HPG, độ phủ hạn chế. Thiếu dữ liệu HOSE không có nghĩa là không có sự kiện.") + '</div>';
+    if (mismatch || calendar.session !== briefSession || calendar.status !== "AVAILABLE") {
+      calendarHtml += '<div class="cockpit-note mb-3">Chưa có dữ liệu sự kiện chính thức đúng phiên.</div>';
+    } else {
+      var hnxWindow = ((calendar.source_coverage || {}).hnx_rights || {}).requested_ex_date_window || [];
+      calendarHtml += '<div class="cockpit-note">Đến ' + esc(calendar.horizon_end) + ' · 30 ngày lịch; phạm vi GDKHQ HNX: ' + esc(hnxWindow.join(" – ") || "chưa rõ") + '. Ngày thực hiện là ngày công bố trong lịch.</div>';
+      var sourceCell = function (r) {
+        var url = String(r.source_url || "");
+        var host = (url.match(/^https?:\/\/([^\/?#]+)/i) || [])[1];
+        var tip = esc(String(r.source_identity || ""));
+        return host
+          ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" title="' + tip + '">' + esc(host) + ' ↗</a>'
+          : '<span title="' + tip + '">' + esc(r.source || "—") + '</span>';
+      };
+      var calendarRows = (calendar.rows || []).map(function (r) {
+        var dates = Object.keys(r.dates || {}).map(function (key) {
+          return esc(dateLabels[key]) + ': ' + esc(r.dates[key]) + (key === 'ex_date' && r.ex_today ? ' <b>(hôm nay)</b>' : '');
+        }).join('<br>');
+        var terms = Object.keys(r.terms || {}).map(function (key) { return esc(termLabels[key]) + ': ' + esc(typeof r.terms[key] === 'object' ? JSON.stringify(r.terms[key]) : r.terms[key]); }).join('<br>');
+        var states = [r.event_state, r.lifecycle_state, r.qualification].filter(Boolean).map(function (state) { return esc(stateLabels[state] || state); }).join('<br>');
+        return '<tr><td>' + dates + '</td><td><b>' + esc(r.ticker) + '</b>' + (r.badge ? '<br><span class="badge-soft bs-green">' + esc(r.badge) + '</span>' : '')
+          + '</td><td>' + esc(eventTypes[r.event_type] || r.event_type) + '</td><td>' + (terms || '—') + '</td><td>' + states
+          + '</td><td>' + sourceCell(r) + '</td></tr>';
+      }).join('');
+      calendarHtml += calendarRows ? '<div class="table-responsive mb-3"><table class="cockpit-table table-sm"><thead><tr><th>Ngày</th><th>Mã</th><th>Loại sự kiện</th><th>Điều khoản</th><th>Trạng thái nguồn</th><th>Nguồn chính thức</th></tr></thead><tbody>' + calendarRows + '</tbody></table></div>' : '<div class="cockpit-note mb-3">Chưa có sự kiện được ghi nhận trong khoảng ngày và phạm vi nguồn này.</div>';
+    }
+    body.innerHTML = alertHtml + marketStrip + calendarHtml + holdingsBlock + footerNote;
   }
 
   function boot() {
@@ -1223,6 +1255,53 @@ def _load_sector_rotation(root: Path | None, repo_root: Path | None, session: st
         return {"authority": "NON_VOTING", "status": "UNAVAILABLE", "reason": "NO_COMPARABLE_PRIOR_SESSION", "rows": []}
 
 
+def build_event_calendar(artifact, *, session: str, held=(), watch=()) -> dict[str, Any]:
+    """Local research calendar, using only retained date and term observations."""
+    from stocklookup_core.evidence.current_official_event_context import CONTRACT_VERSION, _identity
+
+    result = {"authority": "NON_VOTING", "status": "UNAVAILABLE", "session": session,
+              "reason": "EXACT_OFFICIAL_EVENT_CONTEXT_UNAVAILABLE", "rows": [],
+              "coverage_note": "HNX/UPCOM: chỉ mục thực hiện quyền HNX; HOSE: phạm vi hạn chế, chỉ HPG. Thiếu dữ liệu HOSE không có nghĩa là không có sự kiện."}
+    try:
+        if (not artifact or artifact.get("contract_version") != CONTRACT_VERSION
+                or artifact.get("research_session") != session
+                or any(artifact.get(k) != v for k, v in _identity(artifact).items())):
+            return result
+        end = (date.fromisoformat(session) + timedelta(days=30)).isoformat()
+        rows = []
+        for event in artifact["all_current_universe_event_records"]:
+            dates = {key: event[key] for key in ("ex_date", "record_date", "execution_date")
+                     if event.get(key) and session <= date.fromisoformat(event[key]).isoformat() <= end}
+            if not dates:
+                continue
+            ticker = event["ticker"]
+            rows.append({"date": min(dates.values()), "dates": dates, "ticker": ticker,
+                         "ex_today": dates.get("ex_date") == session,
+                         "badge": "Đang nắm giữ" if ticker in held else "Theo dõi" if ticker in watch else None,
+                         "event_type": event["event_type"], "event_state": event.get("event_state"),
+                         "qualification": event.get("qualification"), "lifecycle_state": event.get("lifecycle_state"),
+                         "terms": {key: event[key] for key in ("cash_per_share", "cash_amount_per_share", "ratio")
+                                   if event.get(key) is not None},
+                         "source": event["source"], "source_url": event.get("source_url"),
+                         "source_identity": event["source_identity"], "event_id": event["event_id"]})
+        rows.sort(key=lambda row: (not bool(row["badge"]), row["date"], row["ticker"], row["event_id"]))
+        result.update(status="AVAILABLE", reason=None, horizon_end=end, rows=rows,
+                      source_identity=artifact["artifact_identity"], source_coverage=artifact.get("source_coverage_scopes"))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        pass
+    return result
+
+
+def _load_event_calendar(repo_root: Path | None, session: str, *, held=(), watch=()) -> dict[str, Any]:
+    from stocklookup_core.decision.daily_session_level2_package import registered_official_event_context
+
+    try:
+        artifact = registered_official_event_context(repo_root, session) if repo_root is not None else None
+        return build_event_calendar(artifact, session=session, held=held, watch=watch)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return build_event_calendar(None, session=session)
+
+
 def _extract_leading_and_lagging_sectors(
     brief_inner: Mapping[str, Any] | None,
     cockpit: Mapping[str, Any] | None,
@@ -1408,6 +1487,7 @@ def build_private_owner_brief(
     local_valuation: Mapping[str, Any] | None = None,
     vowner_trends: Mapping[str, Any] | None = None,
     sector_rotation: Mapping[str, Any] | None = None,
+    event_calendar: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure projection building data/private_owner_brief.json (Question 1 + Question 2)."""
     rights = load_rights() if rights is None else rights
@@ -1611,6 +1691,7 @@ def build_private_owner_brief(
         "structure_base_setup_watch": structure_base_setup_watch,
         "question_1_market_state": question_1_market_state,
         "question_2_holdings": question_2_holdings,
+        "event_calendar": event_calendar or build_event_calendar(None, session=session),
     }
     digest = _sha256_bytes(_canonical_json(body).encode("utf-8"))
     body["artifact_sha256"] = digest
@@ -2118,6 +2199,9 @@ def _materialize_private_owner_surface_into(
         local_valuation=local_valuation,
         vowner_trends=vowner_trends,
         sector_rotation=_load_sector_rotation(retained_evidence_root, repo_root, session),
+        event_calendar=_load_event_calendar(
+            repo_root, session, held={row["ticker"] for row in holdings_info.get("confirmed") or []},
+            watch=set(owner_focus_tickers) | set(broader_watchlist)),
     )
     brief_json_str = json.dumps(private_brief, ensure_ascii=False, indent=2) + "\n"
     _write_if_changed(destination / "data/private_owner_brief.json", brief_json_str)
