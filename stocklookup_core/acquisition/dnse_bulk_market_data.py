@@ -41,8 +41,9 @@ per call, not retried invisibly underneath the orchestrator counting attempts.
 """
 from __future__ import annotations
 
-import time
 import math
+import threading
+import time
 from collections.abc import Callable, Mapping
 from typing import Any
 
@@ -57,6 +58,7 @@ __all__ = [
     "MARKET_DATA_ENDPOINTS",
     "PROVIDER",
     "PROVIDER_INTERFACE_VERSION",
+    "ThreadLocalSessionPool",
     "fetch_capability_raw",
     "is_retryable",
     "resolve_endpoint",
@@ -67,6 +69,105 @@ def _default_request_get(*args: Any, **kwargs: Any) -> Any:
     import requests
 
     return requests.get(*args, **kwargs)
+
+
+class ThreadLocalSessionPool:
+    """Thread-local ``requests.Session`` pool for bounded DNSE connection reuse.
+
+    Each worker thread lazily initializes and reuses a single ``requests.Session``
+    mounted with ``HTTPAdapter(pool_connections=..., pool_maxsize=..., max_retries=0)``.
+    Zero urllib3 automatic retries are configured so transport failures and
+    keep-alive resets surface identically to per-call ``requests.get``.
+    Call ``close()`` (or use as a context manager) to close every created session.
+    """
+
+    def __init__(
+        self,
+        *,
+        pool_connections: int = 1,
+        pool_maxsize: int = 1,
+        session_factory: Callable[[], Any] | None = None,
+    ) -> None:
+        if pool_connections <= 0 or pool_maxsize <= 0:
+            raise ValueError("POSITIVE_POOL_SIZE_REQUIRED")
+        self._pool_connections = int(pool_connections)
+        self._pool_maxsize = int(pool_maxsize)
+        self._session_factory = session_factory
+        self._local = threading.local()
+        self._lock = threading.Lock()
+        self._sessions: list[Any] = []
+        self._closed = False
+
+    def _build_session(self) -> Any:
+        if self._session_factory is not None:
+            return self._session_factory()
+        import requests
+        from requests.adapters import HTTPAdapter
+
+        import http.cookiejar
+
+        session = requests.Session()
+        # Per-call requests.get never carried cookies between requests; block the jar so reuse changes only the
+        # connection, never what is sent.
+        session.cookies.set_policy(http.cookiejar.DefaultCookiePolicy(allowed_domains=[]))
+        session.mount(
+            "https://",
+            HTTPAdapter(
+                pool_connections=self._pool_connections,
+                pool_maxsize=self._pool_maxsize,
+                max_retries=0,
+            ),
+        )
+        session.mount(
+            "http://",
+            HTTPAdapter(
+                pool_connections=self._pool_connections,
+                pool_maxsize=self._pool_maxsize,
+                max_retries=0,
+            ),
+        )
+        return session
+
+    def session(self) -> Any:
+        if self._closed:
+            raise RuntimeError("SESSION_POOL_CLOSED")
+        sess = getattr(self._local, "session", None)
+        if sess is not None:
+            return sess
+        sess = self._build_session()
+        with self._lock:
+            if self._closed:
+                try:
+                    sess.close()
+                except Exception:
+                    pass
+                raise RuntimeError("SESSION_POOL_CLOSED")
+            self._sessions.append(sess)
+            self._local.session = sess
+            return sess
+
+    def get(self, *args: Any, **kwargs: Any) -> Any:
+        return self.session().get(*args, **kwargs)
+
+    __call__ = get
+
+    def close(self) -> None:
+        with self._lock:
+            self._closed = True
+            sessions = list(self._sessions)
+            self._sessions.clear()
+            self._local = threading.local()
+        for sess in sessions:
+            try:
+                sess.close()
+            except Exception:
+                pass
+
+    def __enter__(self) -> ThreadLocalSessionPool:
+        return self
+
+    def __exit__(self, *_exc: Any) -> None:
+        self.close()
 
 
 def _retry_after_seconds(response: Any, *, allow_http_date: bool = False) -> float | None:

@@ -7,17 +7,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT))
 from stocklookup_core.acquisition import dnse_secrets_env, vn_time
 from stocklookup_core.acquisition.dnse_access import CREDENTIAL_ENV_PAIRS, credentials_for_request
-from stocklookup_core.acquisition.dnse_bulk_market_data import fetch_capability_raw
+from stocklookup_core.acquisition.dnse_bulk_market_data import ThreadLocalSessionPool, fetch_capability_raw
 from stocklookup_core.research.market_wide_current_liquidity_research import build_artifact, content_identity
 DEFAULT_SNAPSHOT=ROOT/"operations-review"/"p3f9b-market-wide-exact-session-scaleout-20260821"/"p3f9b_mva_exact_session_snapshot.json"; DEFAULT_OUT=ROOT/"operations-review"/"market-wide-current-liquidity-research-v1-20260823"
 def _norm(x): return {"ok":bool(x.get("ok")),"body":x.get("body"),"disposition":"PROVIDER_REJECTED" if not x.get("ok") else None,"reason":x.get("error_code")}
-def _one(t,k,s,day):
+def _one(t,k,s,day,request_get=None):
     start=datetime.fromisoformat(day).replace(tzinfo=vn_time.VN_TZ); end=start+timedelta(days=1)-timedelta(seconds=1)
-    return t,_norm(fetch_capability_raw("trades_latest",api_key=k,api_secret=s,symbol=t,query={})),_norm(fetch_capability_raw("ohlc",api_key=k,api_secret=s,symbol=None,query={"type":"STOCK","symbol":t,"resolution":"1D","from":int(start.timestamp()),"to":int(end.timestamp())}))
+    return t,_norm(fetch_capability_raw("trades_latest",api_key=k,api_secret=s,symbol=t,query={},request_get=request_get)),_norm(fetch_capability_raw("ohlc",api_key=k,api_secret=s,symbol=None,query={"type":"STOCK","symbol":t,"resolution":"1D","from":int(start.timestamp()),"to":int(end.timestamp())},request_get=request_get))
 def _load(path):
     x=json.loads(Path(path).read_text(encoding="utf-8")); return x,sorted(x["records"])
 def _path(out,i): return out/"batches"/f"batch-{i:03d}.json"
-def batch(snapshot,out,index,size,session,workers,*,loaded=None,credentials=None):
+def batch(snapshot,out,index,size,session,workers,*,loaded=None,credentials=None,request_get=None,executor=None,session_factory=None):
     universe,candidates=loaded if loaded is not None else _load(snapshot)
     symbols=candidates[index*size:(index+1)*size]; target=_path(out,index)
     if not symbols: raise ValueError("BATCH_INDEX_OUT_OF_RANGE")
@@ -31,14 +31,22 @@ def batch(snapshot,out,index,size,session,workers,*,loaded=None,credentials=None
     else:
         creds=credentials
     if not creds: raise RuntimeError("DNSE_CREDENTIAL_INJECTION_REQUIRED")
+    owned_session_pool=None
+    active_request_get=request_get
+    if active_request_get is None:
+        owned_session_pool=ThreadLocalSessionPool(pool_connections=workers,pool_maxsize=workers,session_factory=session_factory)
+        active_request_get=owned_session_pool
+    owned_executor=executor is None
+    pool=ThreadPoolExecutor(max_workers=workers) if owned_executor else executor
     try:
         trades={}; ohlc={}
-        with ThreadPoolExecutor(max_workers=workers) as pool:
-            futures=[pool.submit(_one,t,*creds,session) for t in symbols]
-            for future in as_completed(futures):
-                t,a,b=future.result(); trades[t]=a; ohlc[t]=b
+        futures=[pool.submit(_one,t,*creds,session,active_request_get) for t in symbols]
+        for future in as_completed(futures):
+            t,a,b=future.result(); trades[t]=a; ohlc[t]=b
         target.parent.mkdir(parents=True,exist_ok=True); target.write_text(json.dumps({"snapshot_identity":universe.get("snapshot_identity"),"session":session,"symbols":symbols,"trades":trades,"ohlc":ohlc},ensure_ascii=False,sort_keys=True)+"\n",encoding="utf-8"); print(target)
     finally:
+        if owned_executor: pool.shutdown(wait=True)
+        if owned_session_pool is not None: owned_session_pool.close()
         for a,b in CREDENTIAL_ENV_PAIRS: os.environ.pop(a,None); os.environ.pop(b,None)
 def consolidate(snapshot,out,session,*,loaded=None):
     universe,candidates=loaded if loaded is not None else _load(snapshot)
@@ -57,24 +65,40 @@ def consolidate(snapshot,out,session,*,loaded=None):
     # dnse_fhsc_volume_basis.py) already guarantees.
     identity=content_identity(a); a["artifact_sha256"]=identity["artifact_sha256"]; a["artifact_identity"]=identity["artifact_identity"]
     (out/"market_wide_current_liquidity_research_artifact.json").write_text(json.dumps(a,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8"); print(a["artifact_identity"])
-def all_batches(snapshot,out,size,session,workers):
+def all_batches(snapshot,out,size,session,workers,*,request_get=None,session_factory=None):
     """One foreground worker, with the same durable per-batch recovery boundary.
 
-    Reuse only request-routing input. Each batch releases its responses and executor
-    before the next; provider concurrency and credential cleanup stay unchanged.
+    Reuses request-routing input, the worker executor, and thread-local HTTP
+    sessions across batches while keeping each batch's durable flush boundary,
+    response release, provider concurrency, and credential cleanup unchanged.
     """
     if size <= 0 or workers <= 0: raise ValueError("POSITIVE_BATCH_SIZE_AND_WORKERS_REQUIRED")
     loaded=_load(snapshot)
     creds=None
+    pool=None
+    session_pool=None
     try:
         for index in range((len(loaded[1])+size-1)//size):
-            if not _path(out,index).exists() and creds is None:
-                dnse_secrets_env.ensure_credentials_loaded()
-                creds=credentials_for_request()
-                if not creds: raise RuntimeError("DNSE_CREDENTIAL_INJECTION_REQUIRED")
-            batch(snapshot,out,index,size,session,workers,loaded=loaded,credentials=creds)
+            if not _path(out,index).exists():
+                if creds is None:
+                    dnse_secrets_env.ensure_credentials_loaded()
+                    creds=credentials_for_request()
+                    if not creds: raise RuntimeError("DNSE_CREDENTIAL_INJECTION_REQUIRED")
+                if pool is None:
+                    pool=ThreadPoolExecutor(max_workers=workers)
+                if request_get is None and session_pool is None:
+                    session_pool=ThreadLocalSessionPool(pool_connections=workers,pool_maxsize=workers,session_factory=session_factory)
+            batch(snapshot,out,index,size,session,workers,loaded=loaded,credentials=creds,request_get=request_get if request_get is not None else session_pool,executor=pool)
+        if pool is not None:
+            pool.shutdown(wait=True)
+            pool=None
+        if session_pool is not None:
+            session_pool.close()
+            session_pool=None
         consolidate(snapshot,out,session,loaded=loaded)
     finally:
+        if pool is not None: pool.shutdown(wait=True)
+        if session_pool is not None: session_pool.close()
         creds=None
         for a,b in CREDENTIAL_ENV_PAIRS: os.environ.pop(a,None); os.environ.pop(b,None)
 
