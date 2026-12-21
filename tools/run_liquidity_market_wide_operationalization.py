@@ -241,6 +241,10 @@ def build_artifact(args: argparse.Namespace) -> dict[str, Any]:
     output = Path(args.output_dir)
     inputs = _frame_inputs(args)
     frame, resolved = inputs["frame"], inputs["resolved"]
+    plan_path = Path(args.output_dir) / "probe" / "acquisition_plan.json"
+    deferred = set(closure._load(plan_path).get("deferred_tickers") or ()) if plan_path.exists() else set()
+    for ticker in deferred & set(frame):
+        frame[ticker] = {**frame[ticker], "rotation_deferred": True}
     session = getattr(args, "session", TARGET_SESSION)
     rotation_calendar = _rotation_calendar(args)
     series, ledger = closure._official_series(output, target_session=session if rotation_calendar else None)

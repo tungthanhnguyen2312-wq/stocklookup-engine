@@ -45,6 +45,7 @@ MISSING_SESSION = "MISSING_SESSION"
 HTTP_OR_SOURCE_FAILURE = "HTTP_OR_SOURCE_FAILURE"
 SEMANTIC_CONFLICT = "SEMANTIC_CONFLICT"
 PUBLIC_ACQUISITION_NOT_AUTHORIZED = "PUBLIC_ACQUISITION_NOT_AUTHORIZED"
+ROTATION_DEFERRED = "ROTATION_DEFERRED_THIS_SESSION"  # other rotation shard; no lag-1 series to reuse yet
 SCOPED_ELIGIBLE = "SCOPED_ELIGIBLE"
 SCOPED_PARTIAL = "SCOPED_PARTIAL"
 PER_RECORD = "PER_RECORD"
@@ -52,7 +53,7 @@ AS_TRADED_NOT_CA_NORMALIZED = "AS_TRADED_NOT_CA_NORMALIZED"
 COVERAGE_CLASSES = (
     EXACT_20_SESSION_WINDOW, PARTIAL_WINDOW, SOURCE_NOT_SUPPORTED, TICKER_NOT_FOUND, EXCHANGE_IDENTITY_CONFLICT,
     TRANSFERRED_LISTING, ZERO_TRADING_VALID, MISSING_SESSION, HTTP_OR_SOURCE_FAILURE, SEMANTIC_CONFLICT,
-    PUBLIC_ACQUISITION_NOT_AUTHORIZED,
+    PUBLIC_ACQUISITION_NOT_AUTHORIZED, ROTATION_DEFERRED,
 )
 
 # ---------------------------------------------------------------------------------
@@ -316,6 +317,8 @@ def classify(row: Mapping[str, Any], slot: Mapping[str, Any] | None, adtv: Mappi
         if rights[route]["decision"] != AUTHORIZED_BOUNDED_INTERNAL:
             return {"coverage_class": PUBLIC_ACQUISITION_NOT_AUTHORIZED, "labels": [],
                     "reason_codes": ["OFFICIAL_ROUTE_BULK_ACQUISITION_NOT_AUTHORIZED", f"EXTERNAL_APPROVAL_REQUIRED:{route}"]}
+        if row.get("rotation_deferred"):
+            return {"coverage_class": ROTATION_DEFERRED, "labels": [], "reason_codes": ["NOT_IN_ACTIVE_ROTATION_SHARD"]}
         return {"coverage_class": HTTP_OR_SOURCE_FAILURE, "labels": [], "reason_codes": ["PLANNED_REQUEST_NOT_EXECUTED"]}
     failure = _acquisition_failure_kind(slot)
     if not slot["rows"]:
