@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from _test_tiers import retained_evidence_root
 
 import stocklookup_core.decision.canonical_dashboard_runtime_release as runtime_release
 import stocklookup_core.evidence.release_session_contract as release_session_contract
@@ -156,11 +157,21 @@ def test_retained_tier_handoff_rejects_changed_sources(tmp_path):
         )
 
 
+@pytest.mark.retained_evidence(
+    "operations-review/market-wide-current-descriptive-research-v1-20260917/market_wide_current_descriptive_research_artifact.json",
+    "operations-review/current-market-screening-opportunity-comparison-foundation-v1-20260917/current_market_screening_opportunity_comparison_foundation_artifact.json",
+    "operations-review/watchlist-tactical-entry-decision-v1-20260917/watchlist_tactical_entry_classifier_artifact.json",
+    "operations-review/full-universe-entry-candidate-triage-v1-20260917/full_universe_entry_candidate_triage_20260917.json",
+    "operations-review/current-official-market-universe-integration-v1-20260824/current_official_market_universe_artifact.json",
+    "operations-review/daily-producer-runs-v1/2026-09-17",
+    "operations-review/p3f9b-market-wide-exact-session-scaleout-20260917/p3f9b_mva_exact_session_snapshot.json",
+)
 def test_retained_canonical_session_materializes_exact_runtime_contract(tmp_path):
     from publish_dashboard import validate_screener_master_projection, validate_workspace_projection
     # The older August fixture predates the mandatory current-product contract.
     session = "2026-09-17"
-    result = runtime_release.materialize_canonical_runtime_release(ROOT, tmp_path, session)
+    evidence_root = retained_evidence_root()
+    result = runtime_release.materialize_canonical_runtime_release(evidence_root, tmp_path, session)
     report = release_session_contract.resolve_release_session(tmp_path, runtime_release.RELEASE_SESSION_FILES, today=session)
     assert result["live_count"] == 858
     assert result["snapshot_count"] == 1683
@@ -180,36 +191,46 @@ def test_retained_canonical_session_materializes_exact_runtime_contract(tmp_path
     lineage = result["lineage"]["investment_decision_workspace"]
     assert len(payload["cards"]) == 1683
     assert payload["artifact_identity"] == lineage["artifact_identity"]
-    assert workspace.read_bytes() == (ROOT / lineage["path"]).read_bytes()
+    assert workspace.read_bytes() == (evidence_root / lineage["path"]).read_bytes()
     screener = tmp_path / "data/screener_master_projection.json"
     screener_payload = validate_screener_master_projection(screener, session)
     screener_lineage = result["lineage"]["screener_master_projection"]
     assert len(screener_payload["cards"]) == 1683
     assert screener_payload["artifact_identity"] == screener_lineage["artifact_identity"]
-    assert screener.read_bytes() == (ROOT / screener_lineage["path"]).read_bytes()
+    assert screener.read_bytes() == (evidence_root / screener_lineage["path"]).read_bytes()
 
 
+@pytest.mark.retained_evidence(
+    "operations-review/canonical-post-close-v1/2026-08-26/post-close-attempt-191900/operations-review/market-wide-current-descriptive-research-v1-20260826/market_wide_current_descriptive_research_artifact.json",
+)
 def test_tampered_frozen_identity_fails_closed(tmp_path, monkeypatch):
-    registry = copy.deepcopy(runtime_release.load_registry(ROOT))
+    evidence_root = retained_evidence_root()
+    registry = copy.deepcopy(runtime_release.load_registry(evidence_root))
     registry["sessions"][SESSION]["descriptive"]["artifact_identity"] = "tampered"
     monkeypatch.setattr(runtime_release, "load_registry", lambda root: registry)
     with pytest.raises(runtime_release.CanonicalRuntimeReleaseError, match="CANONICAL_SOURCE_IDENTITY_MISMATCH:descriptive"):
-        runtime_release.materialize_canonical_runtime_release(ROOT, tmp_path, SESSION)
+        runtime_release.materialize_canonical_runtime_release(evidence_root, tmp_path, SESSION)
     assert not list(tmp_path.iterdir())
 
 
+@pytest.mark.retained_evidence(
+    "operations-review/canonical-post-close-v1/2026-08-26/post-close-attempt-191900/operations-review/market-wide-current-descriptive-research-v1-20260826/market_wide_current_descriptive_research_artifact.json",
+    "operations-review/canonical-post-close-v1/2026-08-26/post-close-attempt-191900/operations-review/current-market-screening-opportunity-comparison-foundation-v1-20260826/current_market_screening_opportunity_comparison_foundation_artifact.json",
+    "operations-review/market-wide-current-descriptive-research-v1-20260825/market_wide_current_descriptive_research_artifact.json",
+)
 def test_missing_or_mixed_session_frozen_source_fails_closed(tmp_path, monkeypatch):
-    registry = copy.deepcopy(runtime_release.load_registry(ROOT))
+    evidence_root = retained_evidence_root()
+    registry = copy.deepcopy(runtime_release.load_registry(evidence_root))
     registry["sessions"][SESSION]["tactical"]["path"] = "operations-review/not-present.json"
     monkeypatch.setattr(runtime_release, "load_registry", lambda root: registry)
     with pytest.raises(runtime_release.CanonicalRuntimeReleaseError, match="RETAINED_SOURCE_UNREADABLE"):
-        runtime_release.materialize_canonical_runtime_release(ROOT, tmp_path, SESSION)
+        runtime_release.materialize_canonical_runtime_release(evidence_root, tmp_path, SESSION)
 
-    registry = copy.deepcopy(runtime_release.load_registry(ROOT))
+    registry = copy.deepcopy(runtime_release.load_registry(evidence_root))
     registry["sessions"][SESSION]["descriptive"] = registry["sessions"]["2026-08-25"]["descriptive"]
     monkeypatch.setattr(runtime_release, "load_registry", lambda root: registry)
     with pytest.raises(runtime_release.CanonicalRuntimeReleaseError, match="CANONICAL_SOURCE_SESSION_MISMATCH:descriptive"):
-        runtime_release.materialize_canonical_runtime_release(ROOT, tmp_path, SESSION)
+        runtime_release.materialize_canonical_runtime_release(evidence_root, tmp_path, SESSION)
 
 
 def test_staging_failure_does_not_mutate_existing_runtime(tmp_path, monkeypatch):
@@ -457,15 +478,20 @@ def test_completed_session_replay_materializes_before_publisher_without_acquisit
     monkeypatch.setattr(workflow, "verify_daily_completion", lambda *a, **k: completion)
     monkeypatch.setattr(workflow, "commit_daily_state", lambda *a, **k: {})
     monkeypatch.setattr(workflow, "_run_daily", lambda *a, **k: pytest.fail("replay must not acquire or rebuild"))
-    monkeypatch.setattr(workflow, "publish_ai_handoff", lambda *a, **k: {})
+    monkeypatch.setattr(workflow, "publish_ai_handoff", lambda *a, **k: {"remote": {"remote_sha": "ai"}})
     monkeypatch.setattr(workflow, "materialize_action_center", lambda *a, **k: {"status": "READY", "view_path": "unused"})
     monkeypatch.setattr(workflow, "open_action_center_view", lambda *a, **k: {})
     monkeypatch.setattr(workflow, "verify_dashboard_session", lambda *a: {"status": "READY"})
-    # CANONICAL_DAILY_OWNER_PUBLICATION_RESUME_AND_PRESENTATION_JOIN_V1 section 1/4: presentation
-    # UNKNOWN now blocks publication before it starts, and the stage-aware resume verifiers probe
-    # real external state by default -- stub all of them here so this test still exercises what it
-    # actually targets (materialize-before-publisher ordering), not the unrelated new gates.
+    # CANONICAL_DAILY_OWNER_PUBLICATION_RESUME_AND_PRESENTATION_JOIN_V1 section 1/4,
+    # PHASE1B_PRIVATE_DASHBOARD_20261205, and PRIVATE_DASHBOARD_INDEPENDENCE_20261212:
+    # presentation UNKNOWN, sealed-handoff evidence validation, the local private surface refresh,
+    # and stage-aware resume verifiers now run before Dashboard publication -- stub them here so
+    # this test keeps exercising materialize-before-publisher ordering in isolation.
     monkeypatch.setattr(workflow, "_presentation_bound_state", lambda *a, **k: "LEGITIMATE_UNAVAILABLE")
+    monkeypatch.setattr(workflow, "_validate_handoff_evidence",
+                        lambda *a, **k: {"status": "DECLARED_BRIEF_VERIFIED", "m1": False, "brief_path": None,
+                                         "brief_identity": None})
+    monkeypatch.setattr(workflow, "_refresh_private_owner_surface", lambda *a, **k: {"status": "NOT_REQUESTED"})
     monkeypatch.setattr(workflow, "_verify_dashboard_published", lambda *a, **k: None)
     monkeypatch.setattr(workflow, "_verify_ai_handoff_published", lambda *a, **k: None)
     monkeypatch.setattr(workflow, "_verify_action_center_ready", lambda *a, **k: None)

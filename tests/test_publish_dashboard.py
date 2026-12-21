@@ -73,7 +73,7 @@ def _write_min_fixture(root: Path) -> None:
         encoding="utf-8",
     )
     (root / "data" / "current_decision_cockpit.json").write_text(
-        json.dumps(_cockpit_fixture("2026-07-17")) + "\n", encoding="utf-8")
+        json.dumps(_cockpit_fixture("2026-07-17")) + "\n", encoding="utf-8", newline="\n")
     for name in (
         "app.js", "style.css", "assets/js/value-format.js",
         "assets/js/company-panel.js", "assets/css/tailwind.generated.css",
@@ -175,7 +175,13 @@ class _PublishDashboardTestBase(unittest.TestCase):
         }
 
     def _run(self, argv: list[str]) -> int:
-        with mock.patch.object(pd, "git", self.fake_git), mock.patch("sys.argv", argv):
+        # assert_producer_publisher_file pins publish_dashboard.py to the single canonical
+        # checkout path (tested directly in tests/test_release_checkout_identity.py). Patch it
+        # here -- matching tests/test_governed_publication_completion.py -- so these fixture
+        # tests stay portable across clean clones and worktrees.
+        with mock.patch.object(pd, "assert_producer_publisher_file", return_value=None), \
+             mock.patch.object(pd, "git", self.fake_git), \
+             mock.patch("sys.argv", argv):
             return pd.main()
 
 

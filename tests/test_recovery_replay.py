@@ -160,6 +160,36 @@ def _ff_cohort(monkeypatch):
     monkeypatch.setattr(runner, "_foreign_flow_cohort", lambda enabled: list(FF_COHORT) if enabled else [])
 
 
+@pytest.fixture(autouse=True)
+def _isolate_tmp_path_from_host_git_ancestors(request, monkeypatch):
+    """Do not let a host ``.git`` above pytest's basetemp poison synthetic ``tmp_path`` roots.
+
+    ``recovery_replay._inside_git_work_tree`` walks every parent up to the drive root. When
+    pytest runs with ``--basetemp`` (or ``TMP``/``TEMP``) inside a git checkout/worktree, every
+    synthetic ``tmp_path`` root inherits that outer ``.git`` and fails ``assert_isolated_roots``
+    with ``RECOVERY_ROOT_INSIDE_GIT_WORK_TREE`` (51 failures). Stopping the walk at ``tmp_path``
+    for paths inside ``tmp_path`` preserves all in-fixture git work-tree refusals (such as
+    ``other_repo/.git``) and leaves paths outside ``tmp_path`` (such as ``ROOT``) unmodified.
+    """
+    if "tmp_path" not in request.fixturenames:
+        return
+    tmp_root = request.getfixturevalue("tmp_path").resolve()
+    real_inside = rr._inside_git_work_tree
+
+    def _scoped_inside_git_work_tree(path: Path) -> Path | None:
+        resolved = rr._resolved(path)
+        if not rr._within(resolved, tmp_root):
+            return real_inside(resolved)
+        for candidate in (resolved, *resolved.parents):
+            if not rr._within(candidate, tmp_root):
+                break
+            if (candidate / ".git").exists():
+                return candidate
+        return None
+
+    monkeypatch.setattr(rr, "_inside_git_work_tree", _scoped_inside_git_work_tree)
+
+
 HISTORY = _sessions_ending(TARGET, 25)
 PRIOR_ONLY = _sessions_ending("2026-09-24", 25)
 

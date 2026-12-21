@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 import pytest
+from _test_tiers import retained_evidence_root
 
 from stocklookup_core.evidence.current_research_official_universe_scope import (
     DISPOSITION_ELIGIBLE, DISPOSITION_TEMPORALLY_INELIGIBLE, SCOPE_ELIGIBLE,
@@ -34,7 +35,9 @@ def build_workspace_artifacts(**kwargs):
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OFFICIAL_PATH = ROOT / "operations-review/current-official-market-universe-refresh-v1-20260913/current_official_market_universe_artifact.json"
+OFFICIAL_REL = "operations-review/current-official-market-universe-refresh-v1-20260913/current_official_market_universe_artifact.json"
+STATUS_20260911_REL = "operations-review/current-universe-status-and-session-coverage-resolution-v1-20260911/current_universe_status_and_session_coverage_resolution_artifact.json"
+OFFICIAL_PATH = ROOT / OFFICIAL_REL
 _REQUIRES_REAL_EVIDENCE = pytest.mark.skipif(not OFFICIAL_PATH.is_file(), reason="Refreshed official-universe evidence not present in this worktree/checkout.")
 
 
@@ -81,9 +84,9 @@ def test_4_official_only_never_added_to_scope(official_artifact):
 # Membership semantics (5-11)
 # ---------------------------------------------------------------------------------------------
 
-@_REQUIRES_REAL_EVIDENCE
+@pytest.mark.retained_evidence(OFFICIAL_REL, STATUS_20260911_REL)
 def test_5_502_source_gap_names_stay_included(official_artifact):
-    status = json.loads((ROOT / "operations-review/current-universe-status-and-session-coverage-resolution-v1-20260911/current_universe_status_and_session_coverage_resolution_artifact.json").read_text(encoding="utf-8"))["records"]
+    status = json.loads((retained_evidence_root() / STATUS_20260911_REL).read_text(encoding="utf-8"))["records"]
     pop502 = [t for t, v in status.items() if v.get("activity_and_session_reason_code") == "TARGET_SESSION_GAP_WITH_NEARBY_OBSERVED_ACTIVITY"]
     assert len(pop502) == 502
     scope = resolve_scope(official_artifact=official_artifact, research_session="2026-09-20")
@@ -91,9 +94,9 @@ def test_5_502_source_gap_names_stay_included(official_artifact):
     assert included == 502
 
 
-@_REQUIRES_REAL_EVIDENCE
+@pytest.mark.retained_evidence(OFFICIAL_REL, STATUS_20260911_REL)
 def test_6_50_no_bar_names_stay_included(official_artifact):
-    status = json.loads((ROOT / "operations-review/current-universe-status-and-session-coverage-resolution-v1-20260911/current_universe_status_and_session_coverage_resolution_artifact.json").read_text(encoding="utf-8"))["records"]
+    status = json.loads((retained_evidence_root() / STATUS_20260911_REL).read_text(encoding="utf-8"))["records"]
     pop50 = [t for t, v in status.items() if v.get("activity_and_session_reason_code") == "NO_OBSERVED_TRADING_ACTIVITY_IN_RETAINED_WINDOW"]
     assert len(pop50) == 50
     scope = resolve_scope(official_artifact=official_artifact, research_session="2026-09-20")
