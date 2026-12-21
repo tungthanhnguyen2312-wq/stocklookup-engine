@@ -67,7 +67,7 @@
     "current_foreign_flow_enrichment_operation.py": "88089ca11d4bb042e89602edb902562102dae06c75e84f8c880f50e7724c8b57",
     "daily_analysis_pipeline.py": "04c15ddf3a3118133abe8f0ef92ab0f22b25edc7ba2b605deb552f25e7020f6c",
     "daily_execution_environment.py": "75e89b3ed0bdc6ef64a07c03807491c92a03b01879df284c17cd76f75ee8c38e",
-    "daily_official_liquidity_rollforward.py": "4ad5890dc7fc3051052d7f95a3565174246aaf062ffa3e4137e9063d68b75df4",
+    "daily_official_liquidity_rollforward.py": "1ea177de8581df2b255265a3c48b7c027fe9abcf2d9727f278a57c925c1efc45",
     "daily_producer_pipeline.py": "c891e0dce84d9a794c92b1b41aa843d15b77c0173d6310d8139de7a13cb5dbe6",
     "derived/annual_financial_ocr_materialization_v1/gas-fy2025.json": "16d38edfabee29eea104bf687c3813c88f17f5b871d1dab917850b20832c5846",
     "derived/annual_financial_ocr_materialization_v1/vre-fy2025.json": "3777d24d74304538fef39a5b1fdce70ca612833cb75373d00a7daf1e3782c710",
@@ -1068,7 +1068,7 @@
     "tools/run_kbs_empirical_basis.py": "21fcc43dde0fedc97aa2e18bd0f10238bdf8e8038356d36b8a02b453760ad149",
     "tools/run_legacy_entity_classification_recovery_v1.py": "50b77c1ee22f30f4c347d0d4475f23c41352f466cd627a9b0bc693291604428a",
     "tools/run_liquidity_authority_closure.py": "2954c74aa0ba722c55db0a6476697793d49940cf8081f32db7f4a224fa43450e",
-    "tools/run_liquidity_market_wide_operationalization.py": "52d0aa6c5a4051a8fe20a0b9efddc5117e5ac8b119ab0d772c988929d91bba18",
+    "tools/run_liquidity_market_wide_operationalization.py": "a3e4d1a4682a168ddab7dc71b4ca1e4f29f7a7185a1c19c3969cd54dc3186259",
     "tools/run_market_data_historical_series_failover.py": "f9a8518027e583ca94eeed4f0ff67af2901c18557363308b7a2bbeb141c45bf4",
     "tools/run_market_gate_decision_quality.py": "357f631642c9fa66bd88d69b1d02645a3eb4d79f26ab5278a3ead62bf3a0b901",
     "tools/run_market_only_pit_acceptance.py": "d4559ce56a5646c639f75437bab66dfbd3115ef7bf1a76e0fed1e5ad0612922e",
@@ -1320,7 +1320,7 @@
     "stocklookup_core/evidence/release_checkout_identity.py": "7a38e4094eb24afec04a767e3f6e1d04ade5d73fda60752cadad4eb9c82f9761",
     "stocklookup_core/evidence/retained_evidence_catalog.py": "76a323fe1a14f60f5235be256fce889891deac3e6c9ae59c3e28b4942d5904c8",
     "stocklookup_core/evidence/runtime_paths.py": "ebf72be21deb7e8ec0ef0e9de8cf16c6030514deaace38fdefb6b87b6b906581",
-    "stocklookup_core/decision/daily_session_level2_package.py": "7502a736fea2d212e44517977c620f87de745a46de3ae45578d2cbde8df275f4",
+    "stocklookup_core/decision/daily_session_level2_package.py": "a07429d19bbd14abfbf573cbb633f9018ceb376ed84626fdb9ad5df900288ed4",
     "stocklookup_core/decision/integrated_decision_prospective_feedback.py": "5150cbb0cde1ce2a4a971c6e902485c5d67ad22472bafc00c7273b0758203ba3",
     "stocklookup_core/decision/prospective_daily_rollforward.py": "898f9c50a7ef7248c2cab39c65b238fa6531f74112e2da694549d7614f693d2e",
     "stocklookup_core/decision/prospective_decision_outcome_feedback.py": "62bcad54621959142111a92cdb07ff139d5b4bdfe4a7f39c57ad4adf8a459f9f",
@@ -7603,14 +7603,16 @@
       "tools/run_liquidity_authority_closure.py": "5a11feec9a353067252e795fbcc50b4d54c7039805975e61dada5d5d8e047a76",
       "tools/run_liquidity_market_wide_operationalization.py": "dc5ec00ff354acbc3d98c062b4f41865a390cc927a5b1e3739aaef1f9d8c970c",
       "tools/verify_retention_reader_transition.py": "878dcc586a83fdd4d0b34bab63d8b5faa3e9364921611a41962ef74f12ffb9ff",
-      "stocklookup_core/valuation/official_liquidity_market_wide.py": "539b30d5914e692b459bafe1114128b28466bf0614fc1240d55e98d0033a2c3d"
+      "stocklookup_core/valuation/official_liquidity_market_wide.py": "539b30d5914e692b459bafe1114128b28466bf0614fc1240d55e98d0033a2c3d",
+      "stocklookup_core/decision/daily_session_level2_package.py": "7502a736fea2d212e44517977c620f87de745a46de3ae45578d2cbde8df275f4"
     },
     "active_source_sha256_lf": {
-      "daily_official_liquidity_rollforward.py": "4ad5890dc7fc3051052d7f95a3565174246aaf062ffa3e4137e9063d68b75df4",
+      "daily_official_liquidity_rollforward.py": "1ea177de8581df2b255265a3c48b7c027fe9abcf2d9727f278a57c925c1efc45",
       "tools/run_liquidity_authority_closure.py": "2954c74aa0ba722c55db0a6476697793d49940cf8081f32db7f4a224fa43450e",
-      "tools/run_liquidity_market_wide_operationalization.py": "52d0aa6c5a4051a8fe20a0b9efddc5117e5ac8b119ab0d772c988929d91bba18",
+      "tools/run_liquidity_market_wide_operationalization.py": "a3e4d1a4682a168ddab7dc71b4ca1e4f29f7a7185a1c19c3969cd54dc3186259",
       "tools/verify_retention_reader_transition.py": "cf321a5736d3f81afbb59b56353c7aae96a16eef98dc74a86dd4e8a96e315363",
-      "stocklookup_core/valuation/official_liquidity_market_wide.py": "b6c9c403ae3cd735c7b714095ec498708d3c1708f00ced7eddb709df8f7f4091"
+      "stocklookup_core/valuation/official_liquidity_market_wide.py": "b6c9c403ae3cd735c7b714095ec498708d3c1708f00ced7eddb709df8f7f4091",
+      "stocklookup_core/decision/daily_session_level2_package.py": "a07429d19bbd14abfbf573cbb633f9018ceb376ed84626fdb9ad5df900288ed4"
     },
     "added_source_sha256_lf": {},
     "added_source_paths": [],

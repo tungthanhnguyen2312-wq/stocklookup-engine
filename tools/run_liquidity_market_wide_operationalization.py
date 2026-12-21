@@ -349,6 +349,10 @@ def build_command(args: argparse.Namespace) -> dict[str, Any]:
     artifact = build_artifact(args)
     if args.verify_determinism and build_artifact(args)["artifact_sha256"] != artifact["artifact_sha256"]:
         raise SystemExit("BUILD_NOT_DETERMINISTIC")
+    target = getattr(args, "artifact_dir", None)
+    if target is not None:  # Daily offline build: only the artifact, into the attempt; the acquisition stays read-only
+        atomic_write_json(Path(target) / "official_exchange_liquidity_research_artifact.json", artifact)
+        return {"artifact": artifact["artifact_identity"], "artifact_dir": str(target), "denominators": artifact["denominators"]}
     atomic_write_json(output / "official_exchange_liquidity_research_artifact.json", artifact)
     session = getattr(args, "session", TARGET_SESSION)
     readiness = {"contract_version": "execution_capacity_readiness/v1", "milestone": wide.MILESTONE, "resolved_completed_session": session,
@@ -415,6 +419,10 @@ def _args(argv: list[str] | None) -> argparse.Namespace:
     parser.add_argument("--session", "--target-session", dest="session", default=TARGET_SESSION, help="target completed session YYYY-MM-DD")
     parser.add_argument("--universe", type=Path)
     parser.add_argument("--calendar", type=Path, help="governed session ledger covering the target")
+    parser.add_argument("--dnse-batches-dir", type=Path, default=None,
+                        help="build only: this attempt's same-session DNSE batches (Daily offline build)")
+    parser.add_argument("--artifact-dir", type=Path, default=None,
+                        help="build only: write the artifact here instead of --output-dir (Daily attempt root)")
     parser.add_argument("--routing-session", default=None,
                         help="plan only: DNSE batches of this earlier session supply routing (pre-close acquisition)")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
