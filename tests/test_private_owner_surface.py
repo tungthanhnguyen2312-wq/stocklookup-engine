@@ -91,6 +91,69 @@ def test_sector_rotation_surface_failsoft():
     assert "rotation.rows" in pos._PRIVATE_OWNER_HOLDINGS_JS
 
 
+def _event_calendar_fixture():
+    from stocklookup_core.evidence.current_official_event_context import _identity
+
+    def event(ticker, ex_date, record_date=None, execution_date=None):
+        return dict(ticker=ticker, event_id=ticker, event_type="CASH_DIVIDEND",
+                    event_state="UPCOMING", qualification="EX_DATE_OFFICIAL_QUALIFIED",
+                    ex_date=ex_date, record_date=record_date, execution_date=execution_date,
+                    source="hnx_official_rights_event_index/v1", source_identity="official",
+                    source_url="https://hnx.vn/", cash_amount_per_share="1.000 đồng/CP", ratio="10:1")
+
+    artifact = dict(contract_version="current_official_event_context/v1", research_session=SESSION,
+                    all_current_universe_event_records=[
+                        event("TODAY", SESSION), event("HELD", "2027-01-03"),
+                        event("WATCH", "2026-12-02", execution_date="2026-12-05"),
+                        event("RECORD", "2026-12-03", record_date=SESSION),
+                        event("OUTSIDE", "2027-01-04"), event("PAST", "2026-12-03")])
+    artifact.update(_identity(artifact))
+    return artifact
+
+
+def test_event_calendar_horizon_and_priority():
+    artifact = _event_calendar_fixture()
+    result = pos.build_event_calendar(artifact, session=SESSION, held={"HELD"}, watch={"WATCH"})
+    assert result["status"] == "AVAILABLE"
+    assert result["authority"] == "NON_VOTING"
+    assert result["horizon_end"] == "2027-01-03"
+    assert [r["ticker"] for r in result["rows"]] == ["WATCH", "HELD", "RECORD", "TODAY"]
+    assert [r["badge"] for r in result["rows"][:2]] == ["Theo dõi", "Đang nắm giữ"]
+    assert result["rows"][-1]["ex_today"] is True
+    assert result["rows"][0]["dates"] == {"execution_date": "2026-12-05"}
+    assert result["rows"][0]["terms"] == {"cash_amount_per_share": "1.000 đồng/CP", "ratio": "10:1"}
+    assert result["rows"][0]["qualification"] == "EX_DATE_OFFICIAL_QUALIFIED"
+    assert "HOSE" in result["coverage_note"] and "HPG" in result["coverage_note"]
+
+
+@pytest.mark.parametrize("case", ["missing", "session", "identity"])
+def test_event_calendar_failsoft(case):
+    artifact = _event_calendar_fixture()
+    if case == "missing":
+        artifact = None
+    elif case == "session":
+        artifact["research_session"] = PREV_SESSION
+    else:
+        artifact["artifact_identity"] = "invalid"
+    result = pos.build_event_calendar(artifact, session=SESSION)
+    assert result["status"] == "UNAVAILABLE" and not result["rows"]
+
+
+def test_event_calendar_private_surface_and_loader(monkeypatch):
+    from stocklookup_core.decision import daily_session_level2_package as level2
+
+    artifact = _event_calendar_fixture()
+    monkeypatch.setattr(level2, "registered_official_event_context", lambda root, session: artifact)
+    result = pos._load_event_calendar(Path.cwd(), SESSION)
+    brief = pos.build_private_owner_brief(session=SESSION, home_summary={}, cockpit={}, screener={},
+        brief_artifact=None, bundle_sections=None, holdings_info={}, owner_focus_tickers=[], event_calendar=result)
+    assert brief["event_calendar"] == result
+    assert brief["data_rights"]["publication_surface"] == "LOCAL"
+    assert "Lịch sự kiện doanh nghiệp sắp tới" in pos._PRIVATE_OWNER_HOLDINGS_JS
+    assert "if (!isLocalSurface()) return;" in pos._PRIVATE_OWNER_HOLDINGS_JS
+    assert "calendar.session !== briefSession" in pos._PRIVATE_OWNER_HOLDINGS_JS
+
+
 
 def _materialize(**kwargs):
     """Inject the composition-root dependencies the Daily tail and the CLI inject."""

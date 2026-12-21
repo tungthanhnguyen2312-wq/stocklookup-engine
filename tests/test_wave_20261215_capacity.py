@@ -22,6 +22,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("canonical_json_c_stream_corrective", "local_valuation_reasons_presentation_corrective"),
     ("last_trade_research_price_corrective", "canonical_json_c_stream_corrective"),
     ("sector_rotation_private_surface_corrective", "last_trade_research_price_corrective"),
+    ("event_calendar_private_surface_corrective", "sector_rotation_private_surface_corrective"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
