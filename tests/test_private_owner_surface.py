@@ -1579,3 +1579,16 @@ def test_core_ai_daily_refreshes_private_surface_after_handoff_and_fails_soft(mo
     assert result_disabled["status"] == "PASS"
     assert result_disabled["private_owner_surface"]["status"] == "NOT_REQUESTED"
     assert result_disabled["private_owner_surface"]["reason_code"] == "DISABLED"
+
+
+def test_rotation_entity_class_rows_and_market_foreign_flow_note_js():
+    js = pos._PRIVATE_OWNER_HOLDINGS_JS
+    # Entity-class groups (a different taxonomy from provider industries) render in their own table.
+    assert '"|QUALIFIED_ENTITY_CLASS|"' in js
+    assert "allRotationRows.filter(function (r) { return !isEntityClassRow(r); })" in js
+    assert "allRotationRows.filter(isEntityClassRow)" in js
+    assert 'corporate: "Doanh nghiệp phi tài chính"' in js
+    assert "esc(ENTITY_CLASS_LABEL[r.label] || r.label)" in js
+    # Market-wide foreign flow keeps its status code and now shows the reason codes.
+    assert "esc(flows.foreign_flow_reason_codes.join(\", \"))" in js
+    assert 'brief.foreign_flow_focus.status === "AVAILABLE"' in js

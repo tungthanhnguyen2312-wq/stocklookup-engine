@@ -28,6 +28,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("foreign_flow_enrichment_keepalive_corrective", "foreign_flow_private_surface_corrective"),
     ("board_composition_private_surface_corrective", "foreign_flow_enrichment_keepalive_corrective"),
     ("decision_track_record_private_surface_corrective", "board_composition_private_surface_corrective"),
+    ("private_surface_labels_corrective", "decision_track_record_private_surface_corrective"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),

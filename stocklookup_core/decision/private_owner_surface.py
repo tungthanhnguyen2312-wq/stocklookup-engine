@@ -367,6 +367,11 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       + '<div class="cockpit-note">Delta tỷ lệ tăng: ' + (typeof delta.advance_ratio_delta_percentage_points === "number" ? (delta.advance_ratio_delta_percentage_points > 0 ? "+" : "") + delta.advance_ratio_delta_percentage_points.toFixed(2) + " đpt (" + esc(delta.advance_ratio_direction || "") + ")" : "Chưa có") + "</div></div>"
       + '<div class="cockpit-card"><div class="cockpit-note">Dòng tiền &amp; Thanh khoản tham khảo</div>'
       + "<div>Khối ngoại: <code>" + esc(flows.foreign_flow_status || "UNAVAILABLE") + "</code></div>"
+      + ((flows.foreign_flow_status || "UNAVAILABLE") !== "AVAILABLE"
+        ? '<div class="cockpit-note">Toàn thị trường chưa có số đủ điều kiện'
+          + (Array.isArray(flows.foreign_flow_reason_codes) && flows.foreign_flow_reason_codes.length ? " (<code>" + esc(flows.foreign_flow_reason_codes.join(", ")) + "</code>)" : "")
+          + (brief && brief.foreign_flow_focus && brief.foreign_flow_focus.status === "AVAILABLE" ? "; xem bảng khối ngoại nhóm theo dõi bên dưới." : ".") + "</div>"
+        : "")
       + '<div class="cockpit-note">Proxy GTGD (không chính thức): ' + esc(tp.covered_ticker_count == null ? "—" : tp.covered_ticker_count) + " mã</div></div>"
       + '<div class="cockpit-card"><div class="cockpit-note">Nhóm ngành dẫn dắt</div><div>' + leadingNames + "</div></div>"
       + "</div>";
@@ -385,17 +390,27 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       NO_COMPARABLE_GROUPS: "không nhóm nào so sánh được"
     };
     var rotLabel = function (map, code) { return code ? (map[code] || code) : "—"; };
-    var rotationRows = (rotation.rows || []).map(function (r) {
-      return "<tr><td>" + esc(r.label) + "</td><td>" + esc(rotLabel(ROT_STATE, r.current_state)) + " / " + esc(rotLabel(ROT_STATE, r.prior_state))
+    var ENTITY_CLASS_LABEL = { bank: "Ngân hàng", corporate: "Doanh nghiệp phi tài chính", securities: "Công ty chứng khoán", insurance: "Bảo hiểm", finance_company: "Công ty tài chính" };
+    var isEntityClassRow = function (r) { return typeof r.group_key === "string" && r.group_key.indexOf("|QUALIFIED_ENTITY_CLASS|") >= 0; };
+    var rotationRowHtml = function (r) {
+      var name = isEntityClassRow(r)
+        ? esc(ENTITY_CLASS_LABEL[r.label] || r.label) + ' <span class="cockpit-note" title="' + esc(r.group_key) + '">(' + esc(r.label) + ")</span>"
+        : esc(r.label);
+      return "<tr><td>" + name + "</td><td>" + esc(rotLabel(ROT_STATE, r.current_state)) + " / " + esc(rotLabel(ROT_STATE, r.prior_state))
         + "</td><td>" + fmtNum(r.momentum_delta_pp, 2) + "</td><td>" + fmtNum(r.advance_ratio_delta_pp, 2)
         + "</td><td>" + esc((r.coverage || []).join("/")) + " / " + esc((r.prior_coverage || []).join("/"))
         + "</td><td>" + esc(rotLabel(ROT_REASON, r.reason || "COMPARABLE")) + "</td></tr>";
-    }).join("");
+    };
+    var allRotationRows = rotation.rows || [];
+    var rotationRows = allRotationRows.filter(function (r) { return !isEntityClassRow(r); }).map(rotationRowHtml).join("");
+    var entityClassRotationRows = allRotationRows.filter(isEntityClassRow).map(rotationRowHtml).join("");
     marketStrip += '<h3 class="h6 mb-2">Luân chuyển nhóm ngành · NON_VOTING</h3>'
       + '<div class="cockpit-note">So với phiên ' + esc(rotation.previous_session || "—")
       + ' · Mẫu quan sát từng phiên có thể thay đổi.</div>'
       + (rotation.status !== "AVAILABLE" ? '<div class="cockpit-note">Chưa có phiên trước so sánh được (' + esc(rotLabel(ROT_REASON, rotation.reason || "NO_COMPARABLE_PRIOR_SESSION")) + ')</div>' : "")
-      + (rotationRows ? '<div class="table-responsive mb-3"><table class="cockpit-table table-sm"><thead><tr><th>Nhóm</th><th>Hôm nay / trước</th><th>Δ trung vị 20 phiên (đpt)</th><th>Δ tỷ lệ tăng (đpt)</th><th>Độ phủ n/N hôm nay / trước</th><th>So sánh</th></tr></thead><tbody>' + rotationRows + '</tbody></table></div>' : "");
+      + (rotationRows ? '<div class="table-responsive mb-3"><table class="cockpit-table table-sm"><thead><tr><th>Nhóm</th><th>Hôm nay / trước</th><th>Δ trung vị 20 phiên (đpt)</th><th>Δ tỷ lệ tăng (đpt)</th><th>Độ phủ n/N hôm nay / trước</th><th>So sánh</th></tr></thead><tbody>' + rotationRows + '</tbody></table></div>' : "")
+      + (entityClassRotationRows ? '<div class="cockpit-note">Theo loại hình doanh nghiệp đã thẩm định — hệ phân loại khác với nhóm ngành ở trên, một mã có thể xuất hiện ở cả hai.</div>'
+        + '<div class="table-responsive mb-3"><table class="cockpit-table table-sm"><thead><tr><th>Loại hình DN</th><th>Hôm nay / trước</th><th>Δ trung vị 20 phiên (đpt)</th><th>Δ tỷ lệ tăng (đpt)</th><th>Độ phủ n/N hôm nay / trước</th><th>So sánh</th></tr></thead><tbody>' + entityClassRotationRows + '</tbody></table></div>' : "");
 
     var holdingsAlertsHtml = "";
     if (Array.isArray(q2.holdings_alerts) && q2.holdings_alerts.length) {
