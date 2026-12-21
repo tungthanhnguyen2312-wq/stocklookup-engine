@@ -181,6 +181,9 @@ def universe_denominators(frame: Mapping[str, Mapping[str, Any]], *, retained_ti
 # ---------------------------------------------------------------------------------
 # Acquisition plan
 # ---------------------------------------------------------------------------------
+# One rotation shard (half of ~702 post-transfer HOSE series): 351 new requests + 35 retries = 386 <= 400.
+ROTATION_SHARD_REQUEST_CAP = 351
+
 
 def retained_is_current(slot: Mapping[str, Any] | None, *, target_session: str) -> bool:
     """A retained series counts for the plan only if it parsed cleanly and reaches the target session."""
@@ -222,7 +225,7 @@ def plan_acquisition(frame: Mapping[str, Mapping[str, Any]], retained: Mapping[s
             continue
         requests.append(official.request_for(ticker, route, hose_page=1))
     retry_allowance = len(requests) // 10
-    if refuse_over_budget and (len(requests) + retry_allowance > min(hard_request_budget, 400) or (active is not None and len(requests) > 351)):
+    if refuse_over_budget and (len(requests) + retry_allowance > min(hard_request_budget, 400) or (active is not None and len(requests) > ROTATION_SHARD_REQUEST_CAP)):
         raise OfficialLiquidityMarketWideError(f"PLAN_EXCEEDS_HARD_REQUEST_BUDGET:{len(requests)}+{retry_allowance}>{hard_request_budget}")
     plan = {
         "schema_version": "1.0.0", "contract_version": "official_exchange_liquidity_acquisition_plan/v1", "milestone": MILESTONE,

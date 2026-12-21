@@ -259,7 +259,7 @@ def plan_within_budget(plan: Mapping[str, Any]) -> bool:
     budget = int(plan.get("hard_request_budget") if plan.get("hard_request_budget") is not None else HARD_REQUEST_BUDGET)
     planned = int(plan.get("planned_requests") or 0)
     retry = int(plan.get("retry_allowance") or 0)
-    return planned + retry <= budget and ("active_shard" not in plan.get("plan", plan) or planned <= 351)
+    return planned + retry <= budget and ("active_shard" not in plan.get("plan", plan) or planned <= wide.ROTATION_SHARD_REQUEST_CAP)
 
 
 def load_retained_series(prior_official_dir: Path | None) -> dict[str, dict[str, Any]]:
@@ -298,7 +298,7 @@ def plan_daily_rollforward(
     inner.update(contract.content_identity(inner, kind="official_exchange_liquidity_acquisition_plan"))
     requests, reused = inner["requests"], inner["reused"]
     retry_allowance = inner["retry_allowance"]
-    within = plan_within_budget(inner) and (calendar is None or len(requests) <= 351)
+    within = plan_within_budget(inner) and (calendar is None or len(requests) <= wide.ROTATION_SHARD_REQUEST_CAP)
     return {
         "status": "PLANNED" if within else UNAVAILABLE_REQUEST_BUDGET,
         "reason": None if within else BUDGET_CEILING,

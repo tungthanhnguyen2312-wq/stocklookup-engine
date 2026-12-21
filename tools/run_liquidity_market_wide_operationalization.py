@@ -134,7 +134,7 @@ def probe_command(args: argparse.Namespace) -> dict[str, Any]:
     if (plan["planned_requests"] + plan["retry_allowance"] > HARD_REQUEST_BUDGET
             or plan["retry_allowance"] > plan["planned_requests"] // 10
             or plan["planned_requests"] != len(plan["requests"])
-            or ("active_shard" in plan and plan["planned_requests"] > 351)):
+            or ("active_shard" in plan and plan["planned_requests"] > wide.ROTATION_SHARD_REQUEST_CAP)):
         raise SystemExit("plan exceeds hard request budget")
     final_path = output / "probe" / "request_ledger.jsonl"
     partial_path = output / "probe" / "request_ledger.partial.jsonl"
