@@ -274,3 +274,22 @@ def test_revision_conflict_quarantines_only_ticker(tmp_path):
     series, _ = closure._official_series(tmp_path)
     assert series["HPG"]["parse_failures"][0]["outcome"] == "OFFICIAL_ROW_REVISION_CONFLICT"
     assert not series["AAA"]["parse_failures"]
+
+
+def test_pit_receipt_calendar_uses_only_the_segment_that_covers_the_session(monkeypatch):
+    import pytest
+    from stocklookup_core.evidence import prospective_pit_capture_retention as pit
+    from stocklookup_core.evidence.governed_trading_session_calendar import GovernedTradingSessionCalendarError
+    runner = __import__("tools.run_liquidity_market_wide_operationalization", fromlist=["pit_receipt_calendar"])
+    evidence = {"artifact_identity": "governed_calendar_evidence_at_cutoff:x", "segments": [
+        {"start": "2026-09-03", "end": "2026-09-04", "sessions": ["2026-09-03", "2026-09-04"], "source_identities": ["a"]},
+        {"start": "2026-12-21", "end": "2026-12-24", "sessions": ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24"],
+         "source_identities": ["b"]}]}
+    seen = {}
+    monkeypatch.setattr(pit, "calendar_evidence_at_cutoff", lambda root, cutoff, static_path: seen.update(cutoff=cutoff) or evidence)
+    calendar = runner.pit_receipt_calendar("2026-12-23", retained_root="unused")
+    assert calendar.sessions == ("2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24")
+    assert seen["cutoff"] == "2026-12-23T23:59:59+07:00"
+    assert calendar.source["segment_source_identities"] == ["b"]
+    with pytest.raises(GovernedTradingSessionCalendarError, match="NOT_COVERED"):
+        runner.pit_receipt_calendar("2026-12-27", retained_root="unused")

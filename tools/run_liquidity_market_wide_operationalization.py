@@ -73,8 +73,41 @@ def _prior_series(args: argparse.Namespace) -> dict[str, dict[str, Any]]:
 def _rotation_calendar(args: argparse.Namespace):
     if getattr(args, "session", TARGET_SESSION) == TARGET_SESSION:
         return None
-    path = getattr(args, "calendar", None) or closure.GOVERNED_CALENDAR
-    return load_governed_trading_session_calendar(path)
+    path = getattr(args, "calendar", None)
+    if path:
+        return load_governed_trading_session_calendar(path)
+    static = load_governed_trading_session_calendar(closure.GOVERNED_CALENDAR)
+    if static.is_valid_target(args.session):
+        return static
+    return pit_receipt_calendar(args.session, retained_root=getattr(args, "retained_root", None))
+
+
+def pit_receipt_calendar(session: str, *, retained_root: Path | str | None = None):
+    """The governed calendar segment that PIT capture retained (verified DNSE workingDates receipts).
+
+    The static replay calendar ends 2026-09-04; PIT keeps byte-verified exchange working-date receipts
+    since 2026-10-02. Only the one continuous segment containing ``session`` is used, so a gap is
+    never bridged. Refuses when no retained segment covers the session.
+    """
+    import os
+    from stocklookup_core.evidence.governed_trading_session_calendar import (
+        CALENDAR_SOURCE_KIND, GovernedTradingSessionCalendar, GovernedTradingSessionCalendarError)
+    from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
+    root = Path(retained_root or os.environ.get("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT") or ROOT)
+    evidence = calendar_evidence_at_cutoff(root, cutoff=f"{session}T23:59:59+07:00",
+                                           static_path=closure.GOVERNED_CALENDAR)
+    segment = next((s for s in evidence.get("segments") or () if session in s["sessions"]), None)
+    if segment is None:
+        raise GovernedTradingSessionCalendarError(f"GOVERNED_SESSION_NOT_COVERED_BY_RETAINED_CALENDAR:{session}")
+    return GovernedTradingSessionCalendar.from_mapping({
+        "contract_version": "governed_trading_session_calendar/v1",
+        "source": {"kind": CALENDAR_SOURCE_KIND,
+                   "scope": f"PIT-retained exchange working-date receipts, segment {segment['start']}..{segment['end']}",
+                   "evidence_identity": evidence["artifact_identity"],
+                   "segment_source_identities": list(segment.get("source_identities") or ()),
+                   "governance": "One continuous retained segment; no gap bridging, weekday arithmetic or inferred holidays."},
+        "sessions": list(segment["sessions"]),
+    })
 
 
 def plan_command(args: argparse.Namespace) -> dict[str, Any]:
