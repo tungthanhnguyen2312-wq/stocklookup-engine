@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "cf321a5736d3f81afbb59b56353c7aae96a16eef98dc74a86dd4e8a96e315363",
+    "tools/verify_retention_reader_transition.py": "8b10055759b94fd883478136c93c997cd4b95aa9e2376dfb4dfc0ce979b91111",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1167,7 +1167,7 @@
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "ce2b772d00bfec78728fc44f31a3b19abe6bc5d4523d828f1f2cb02b2c17a2f5",
+    "stocklookup_core/decision/private_local_valuation_index.py": "c2d3e76b9341764facf7bd89d7cf63fa704a0552bd66ba16392807cd6153ce28",
     "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
     "tools/refresh_vietstock_owner_snapshot.py": "e2476cb95e6384182ebd9b586c5d5646dec5935a05de24121ffae7a51c136f4a",
     "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
@@ -7618,6 +7618,26 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Daily planning is unchanged apart from delegating to the same plan_acquisition loop (one pass over the frame). New in Daily: when a pre-close operator acquisition (plan + probe ledger) is retained for the session, Daily builds the official artifact offline from it, reconciled with its own same-session DNSE batches: no HTTP, about 2 s and a few MB on the 21/12 real data (201 responses, byte-identical to the operator build). Without that acquisition the path is skipped. Acquisition (351 + 35 request cap) runs only in the operator runner, outside Daily.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "local_valuation_reasons_presentation_corrective": {
+    "predecessor_corrective": "liquidity_rotation_planner_corrective",
+    "predecessor_receipt_sha256_lf": "96514792200e291fc03bc1037bb20c3d4e90ed4c5d546939c22eba34b2fff413",
+    "scope": "PRIVATE_LOCAL_VALUATION_VIEW_PRESENTATION",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "cf321a5736d3f81afbb59b56353c7aae96a16eef98dc74a86dd4e8a96e315363",
+      "stocklookup_core/decision/private_local_valuation_index.py": "ce2b772d00bfec78728fc44f31a3b19abe6bc5d4523d828f1f2cb02b2c17a2f5"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "8b10055759b94fd883478136c93c997cd4b95aa9e2376dfb4dfc0ce979b91111",
+      "stocklookup_core/decision/private_local_valuation_index.py": "c2d3e76b9341764facf7bd89d7cf63fa704a0552bd66ba16392807cd6153ce28"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/local_valuation_reasons_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Presentation only: the LOCAL view JavaScript string embedded in the module gains reason explanations and a coverage summary computed in the browser. Index building, record count and file writes in Daily are unchanged (one extra ~35 KB asset string written by mount_local_valuation_view).",
     "release_authority": "NOT_GRANTED"
   }
 }
