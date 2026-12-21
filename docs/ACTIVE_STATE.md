@@ -55,6 +55,16 @@ contracts, docs and dependencies; execute commit/push/PR/merge/release/guarded P
 activate accepted research within granted rights. Native admission is required; this DEV checkout is not
 itself an admitted lane. Live milestone/lease state: `python tools/stocklookup_roadmap.py --check --json`.
 
+**Role binding (CURRENT FACT; re-verify).** OWNER sets goals and grants. HEAD_LEADER is a role, not an
+agent. ACTIVE_HL is the agent the live coordinator binds as Integration Owner (`integration_agent`, last
+`integration_owner_succession` entry); one per coordinated scope. Agent names in DECISIONS, handoffs or
+workstation checkpoints are history: releasing the role neither abolishes it nor appoints anyone.
+Succession is only `--transfer-integration-owner` with an Owner note; the successor inherits the standing
+delegation as recorded, never more and never a revoked grant. EXECUTOR and REVIEWER act within their task
+scope and gain no merge, release or Production authority by taking over work. If the binding or its
+Owner-note scope is unclear, merge/release/Production ff fail closed until the Owner or ACTIVE_HL
+confirms; independent work continues. See [DECISIONS](DECISIONS.md#2026-12-20--head-leader-role-model-owner-corrective).
+
 Preserve exact-head review/CI, post-merge CI verified `completed|success` immediately before
 native release, protected registries/freezes/WIP, capacity and frozen-identity chains,
 full-delta review, ff-only ancestry and valid preflight. No running Daily/PIT/runtime writer

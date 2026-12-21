@@ -8768,3 +8768,34 @@ FamilyFinance, LegalCrawler or other projects; deleting immutable evidence or ir
 destruction. The Owner still launches the Daily (not revoked by this directive). When a tool or
 access limit blocks an action, record the blocker, take an available alternative and continue
 independent work; the Owner is not a relay between AIs.
+
+## 2026-12-20 — Head Leader role model (Owner corrective)
+
+Owner authority: milestone `AI_OPERATIONS_WORKFLOW_OPTIMIZATION — CORRECTIVE & IMPLEMENTATION`, Owner
+prompt of 2026-12-20 to Claude Code. It clarifies, and does not replace, the 2026-11-29 and 2026-12-07
+entries: their grants attach to the Head Leader **role**, so agent names in them are history.
+
+Roles: OWNER (goals and grants), HEAD_LEADER (coordination role), ACTIVE_HL (the agent currently bound),
+EXECUTOR (assigned scope), REVIEWER (independent critique or acceptance when useful). One ACTIVE_HL per
+coordinated scope. The binding is the live coordinator's Integration Owner; succession uses
+`--transfer-integration-owner` with an Owner note and may occur on quota exhaustion, interruption,
+incapacity or a better-suited agent. Succession preserves the milestone, exact repository/branch/HEAD/
+worktree, completed and remaining work, granted authority and its limits, blockers, open decisions,
+next action and writer ownership.
+
+A takeover never implies merge, push, release, deploy, Production write or authority promotion. Validly
+granted role authority is inherited as recorded; nothing new is created and no revoked grant is restored.
+Neither ChatGPT nor Codex is a permanent HL, the Owner is not the relay between agents, and a change of
+agent requires no governance redesign or mass document edits.
+
+Reconciliation recorded on 2026-12-20: the workstation checkpoint of 2026-12-14 ("Claude releases Head
+Leader role; Owner + ChatGPT coordinate") was superseded by native successions 599, 610, 643 and 659
+(2026-12-15/16). At coordinator revision 694 the bound Integration Owner is Codex (rev 659: "through Final
+Package Consolidation"). Final Package Consolidation is the Macro A/B/C programme of the rev 643 directive:
+Macro A and B through B5 are MERGED_RELEASED (last at rev 677) and Macro C awaits live acceptance, so the
+rev 659 term has not ended by its own wording; later Codex work (revs 678-694) ran under separate dated
+Owner directives. The binding therefore stands until an Owner-directed native transfer. A bound agent that
+cannot act (for example, quota exhausted) does not create a vacancy any other agent may fill by itself:
+coordination, analysis and local work continue, and merge, release and Production ff wait for the Owner
+or a natively bound successor.
+
