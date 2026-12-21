@@ -221,9 +221,17 @@ class ThreadLocalSessionPool:
         pool_connections: int = 1,
         pool_maxsize: int = 1,
         session_factory: Callable[[], Any] | None = None,
+        max_requests_per_second: float | None = None,
     ) -> None:
         if pool_connections <= 0 or pool_maxsize <= 0:
             raise ValueError("POSITIVE_POOL_SIZE_REQUIRED")
+        if max_requests_per_second is not None and not max_requests_per_second > 0:
+            raise ValueError("POSITIVE_REQUEST_RATE_REQUIRED")
+        # Pool-wide pacing: DNSE publishes no rate limit, and reuse removes the
+        # handshake cost that used to space requests out (about 6 req/s per call).
+        self._min_interval = 0.0 if max_requests_per_second is None else 1.0 / float(max_requests_per_second)
+        self._pace_lock = threading.Lock()
+        self._next_slot = 0.0
         self._pool_connections = int(pool_connections)
         self._pool_maxsize = int(pool_maxsize)
         self._session_factory = session_factory
@@ -313,11 +321,22 @@ class ThreadLocalSessionPool:
             pass
         return fresh
 
+    def _pace(self) -> None:
+        if self._min_interval <= 0:
+            return
+        with self._pace_lock:
+            now = time.monotonic()
+            slot = max(now, self._next_slot)
+            self._next_slot = slot + self._min_interval
+        if slot > now:
+            time.sleep(slot - now)
+
     def get(self, *args: Any, **kwargs: Any) -> Any:
         url = args[0] if args else kwargs.get("url", "")
         origin = _request_origin(url)
         sess, prev_origin = self._session_with_origin()
         may_be_reused = origin is not None and prev_origin == origin
+        self._pace()
         try:
             response = sess.get(*args, **kwargs)
         except Exception as exc:
@@ -325,6 +344,7 @@ class ThreadLocalSessionPool:
             if not (may_be_reused and _is_stale_keepalive_error(exc)):
                 raise
             fresh = self._replace_thread_session(sess)
+            self._pace()
             response = fresh.get(*args, **kwargs)
             self._set_reusable_origin(_response_reusable_origin(response, origin))
             return response

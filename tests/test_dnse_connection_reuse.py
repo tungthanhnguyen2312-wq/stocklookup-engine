@@ -6,6 +6,7 @@ import http.client
 import json
 import ssl
 import threading
+import types
 from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -340,10 +341,12 @@ def test_default_session_mounts_http_adapters_sized_one_by_one_with_zero_retries
     # Verify batch() and all_batches() mount 1/1 per thread-local session even with workers > 1.
     _patch_creds(monkeypatch)
     seen_pool_sizes: list[tuple[int, int]] = []
+    seen_rates: list[float | None] = []
     real_pool_cls = bulk.ThreadLocalSessionPool
 
-    def spy_pool(*, pool_connections=1, pool_maxsize=1, session_factory=None):
+    def spy_pool(*, pool_connections=1, pool_maxsize=1, session_factory=None, max_requests_per_second=None):
         seen_pool_sizes.append((pool_connections, pool_maxsize))
+        seen_rates.append(max_requests_per_second)
         return real_pool_cls(
             pool_connections=pool_connections,
             pool_maxsize=pool_maxsize,
@@ -362,6 +365,7 @@ def test_default_session_mounts_http_adapters_sized_one_by_one_with_zero_retries
     liquidity.batch(snapshot, tmp_path / "b1", 0, 2, "2026-12-21", 4, session_factory=_QuickSession)
     liquidity.all_batches(snapshot, tmp_path / "b_all", 2, "2026-12-21", 4, session_factory=_QuickSession)
     assert seen_pool_sizes == [(1, 1), (1, 1)]
+    assert seen_rates == [liquidity.DNSE_MAX_REQUESTS_PER_SECOND] * 2 == [30.0, 30.0]
 
 
 def test_local_http_server_reuses_tcp_connections_blocks_cookies_and_preserves_signed_headers(
@@ -863,3 +867,39 @@ def test_connection_close_response_prevents_retry_on_next_request():
     assert r2["error_code"] == "request_failed_ConnectionError"
     assert len(created) == 1
     assert created[0].calls == 2 and created[0].closed is True
+
+
+def test_pool_paces_requests_pool_wide_and_rejects_non_positive_rate():
+    import threading as _threading
+    import time as _time
+
+    from stocklookup_core.acquisition.dnse_bulk_market_data import ThreadLocalSessionPool
+
+    class _Session:
+        def get(self, *args, **kwargs):
+            return types.SimpleNamespace(status_code=200, headers={}, raw=None)
+
+        def close(self):
+            pass
+
+    with pytest.raises(ValueError, match="POSITIVE_REQUEST_RATE_REQUIRED"):
+        ThreadLocalSessionPool(max_requests_per_second=0)
+
+    pool = ThreadLocalSessionPool(session_factory=_Session, max_requests_per_second=50)
+    start = _time.monotonic()
+    threads = [_threading.Thread(target=lambda: [pool.get("https://example.invalid/x") for _ in range(5)]) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    elapsed = _time.monotonic() - start
+    pool.close()
+    # 20 requests at 50 req/s across 4 threads: slots 0..19 x 20 ms, the last starts at >= 380 ms.
+    assert elapsed >= 0.37
+
+    unpaced = ThreadLocalSessionPool(session_factory=_Session)
+    start = _time.monotonic()
+    for _ in range(20):
+        unpaced.get("https://example.invalid/x")
+    assert _time.monotonic() - start < 0.2
+    unpaced.close()

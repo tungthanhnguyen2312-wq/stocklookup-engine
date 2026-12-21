@@ -10,6 +10,9 @@ from stocklookup_core.acquisition.dnse_access import CREDENTIAL_ENV_PAIRS, crede
 from stocklookup_core.acquisition.dnse_bulk_market_data import ThreadLocalSessionPool, fetch_capability_raw
 from stocklookup_core.research.market_wide_current_liquidity_research import build_artifact, content_identity
 DEFAULT_SNAPSHOT=ROOT/"operations-review"/"p3f9b-market-wide-exact-session-scaleout-20260821"/"p3f9b_mva_exact_session_snapshot.json"; DEFAULT_OUT=ROOT/"operations-review"/"market-wide-current-liquidity-research-v1-20260823"
+# Pool-wide cap for the keep-alive path: about 5x the measured per-call rate
+# (about 6 req/s), so 3,366 GETs take about 2 minutes instead of 9.5.
+DNSE_MAX_REQUESTS_PER_SECOND=30.0
 def _norm(x): return {"ok":bool(x.get("ok")),"body":x.get("body"),"disposition":"PROVIDER_REJECTED" if not x.get("ok") else None,"reason":x.get("error_code")}
 def _one(t,k,s,day,request_get=None):
     start=datetime.fromisoformat(day).replace(tzinfo=vn_time.VN_TZ); end=start+timedelta(days=1)-timedelta(seconds=1)
@@ -34,7 +37,7 @@ def batch(snapshot,out,index,size,session,workers,*,loaded=None,credentials=None
     owned_session_pool=None
     active_request_get=request_get
     if active_request_get is None:
-        owned_session_pool=ThreadLocalSessionPool(pool_connections=1,pool_maxsize=1,session_factory=session_factory)
+        owned_session_pool=ThreadLocalSessionPool(pool_connections=1,pool_maxsize=1,session_factory=session_factory,max_requests_per_second=DNSE_MAX_REQUESTS_PER_SECOND)
         active_request_get=owned_session_pool
     owned_executor=executor is None
     pool=ThreadPoolExecutor(max_workers=workers) if owned_executor else executor
@@ -87,7 +90,7 @@ def all_batches(snapshot,out,size,session,workers,*,request_get=None,session_fac
                 if pool is None:
                     pool=ThreadPoolExecutor(max_workers=workers)
                 if request_get is None and session_pool is None:
-                    session_pool=ThreadLocalSessionPool(pool_connections=1,pool_maxsize=1,session_factory=session_factory)
+                    session_pool=ThreadLocalSessionPool(pool_connections=1,pool_maxsize=1,session_factory=session_factory,max_requests_per_second=DNSE_MAX_REQUESTS_PER_SECOND)
             batch(snapshot,out,index,size,session,workers,loaded=loaded,credentials=creds,request_get=request_get if request_get is not None else session_pool,executor=pool)
         if pool is not None:
             pool.shutdown(wait=True)
