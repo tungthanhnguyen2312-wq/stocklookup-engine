@@ -235,3 +235,60 @@ def test_local_index_module_stays_out_of_public_publication_paths():
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         assert "private_local_valuation_index" not in text, rel
+
+
+def test_local_valuation_js_has_reason_mapping_fallback_summary_and_mounts_asset(tmp_path):
+    """LOCAL_VALUATION_JS explains blocker/ineligibility codes in Vietnamese, falls back cleanly, and summarizes coverage."""
+    js = lvi.LOCAL_VALUATION_JS
+    assert "var REASON_EXPLANATIONS = {" in js
+    assert "function explainCode(" in js
+    assert "return { code: code, viSao: code, canGi: \"\", known: false };" in js
+    assert "function summarizeCoverage(" in js
+    assert "function renderSummaryHtml(" in js
+    assert "local-valuation-summary" in js
+    assert "Top 3 nguyên nhân chặn phổ biến" in js
+    assert "<b>Vì sao:</b>" in js
+    assert "<b>Cần gì:</b>" in js
+    assert "lv-raw-code" in js
+    assert "if (!isLocalSurface()) return;" in js
+
+    for expected_code in (
+        "PROVIDER_STATEMENT_SCOPE_UNRESOLVED",
+        "MARKET_CAP_MONETARY_BASIS_UNAVAILABLE",
+        "EV_NCI_UNRESOLVED",
+        "PROVIDER_FIELD_SEMANTIC_BLOCKED",
+        "PROVIDER_FIELD_PROVENANCE_OR_VALUE_UNQUALIFIED",
+        "PROVIDER_TTM_FOUR_QUALIFIED_STANDALONE_QUARTERS_REQUIRED",
+        "PROVIDER_TTM_QUARTER_GAP",
+        "PROVIDER_FINANCIAL_PERIOD_STALE",
+        "PROVIDER_MONETARY_BASIS_UNRESOLVED",
+        "PRICE_SESSION_MISSING",
+        "SECTOR_ENTITY_METHOD_NOT_SUPPORTED",
+        "ENTITY_CLASS_UNRESOLVED",
+        "NONPOSITIVE_DENOMINATOR_NOT_MEANINGFUL",
+        "EXACT_EBITDA_COMPARABILITY_NOT_RETAINED",
+        "WEIGHTED_AVERAGE_SHARES_UNAVAILABLE",
+        "contradicted_by_official_exchange_share_observation",
+        "invalidated_by_share_changing_event_after_observation",
+        "vsdc_entitlement_notice_after_provider_observation",
+        "EARNINGS_QUALITY:SINGLE_QUARTER_PROFIT_SPIKE",
+        "EARNINGS_QUALITY:EARNINGS_NOT_BACKED_BY_CASH",
+        "PRICE_BASIS_UNPROVEN_OBSERVE_ONLY",
+        "PE_EPS_TTM_BASIS_INCONSISTENT_DO_NOT_PAIR",
+        "RESEARCH_PRESENTATION_NOT_ALLOWED",
+    ):
+        assert f'"{expected_code}":' in js, expected_code
+
+    page = tmp_path / lvi.MOUNT_PAGE
+    page.write_text(
+        '<!DOCTYPE html><html><head></head><body>' + lvi.MOUNT_ANCHOR + '</div></body></html>\n',
+        encoding="utf-8",
+    )
+    assert lvi.mount_local_valuation_view(tmp_path) is True
+    asset = tmp_path / "assets" / "js" / "private-local-valuation.js"
+    assert asset.is_file()
+    assert asset.read_text(encoding="utf-8") == js
+    mounted_html = page.read_text(encoding="utf-8")
+    assert 'id="local-valuation-summary"' in mounted_html
+    assert lvi.mount_local_valuation_view(tmp_path) is False
+
