@@ -11,8 +11,10 @@ from typing import Any, Mapping
 from stocklookup_core.research.current_event_catalyst_classification import (
     NEGATIVE_CATALYST,
     POSITIVE_CATALYST,
+    METHOD_VERSION as CATALYST_METHOD_VERSION,
     UNRESOLVED,
     classify_events,
+    align_retained_classification,
 )
 from stocklookup_core.valuation.current_research_valuation_context import evaluate_ticker_valuation, valuation_axis
 from stocklookup_core.decision.opportunity_axis_freshness import STALE_BUT_RESEARCH_USABLE, axis_is_research_usable, classify_axis_freshness
@@ -55,13 +57,13 @@ def _feature(record: Mapping[str, Any] | None, feature_id: str) -> Mapping[str, 
 
 
 def _catalyst_status(classifications: list[Mapping[str, Any]], thesis: Mapping[str, Any] | None) -> str:
-    if any(item.get("catalyst_class") == POSITIVE_CATALYST for item in classifications) or (thesis and thesis.get("catalysts")):
+    if any(item.get("catalyst_class") == POSITIVE_CATALYST for item in classifications):
         return CONFIRMED
     if any(item.get("temporal_status") == "PLANNED_NOT_EXECUTED" for item in classifications):
         return PLANNED_PENDING
     if classifications:
         return WATCH_FOR_EXECUTION
-    if thesis and thesis.get("retained_event_context"):
+    if thesis and (thesis.get("retained_event_context") or thesis.get("catalysts")):
         return WATCH_FOR_EXECUTION
     return CATALYST_UNAVAILABLE
 
@@ -238,16 +240,27 @@ def _catalyst_axis(*, events_record: Mapping[str, Any] | None, thesis: Mapping[s
     )
     events = list((events_record or {}).get("events") or [])
     classifications = classify_events(events, contract_version=events_contract_version)
+    # Reuse current thesis classifications only on exact event identity and source session.
+    retained = (thesis or {}).get("retained_event_context") or []
+    by_identity = {item.get("source_event_identity"): item for item in retained
+                   if item.get("source_event_identity") and item.get("method_identity") == CATALYST_METHOD_VERSION}
+    if events_session and events_session == thesis_session:
+        for index, item in enumerate(classifications):
+            matched = by_identity.get(item["source_event_identity"])
+            if (matched and matched.get("corporate_intelligence_event_id")
+                    and all(matched.get(key) == item.get(key) for key in
+                            ("event_type", "event_state", "event_date", "fitness", "source_identity"))):
+                classifications[index] = matched
+    if not events:
+        fallback = retained or (thesis or {}).get("catalysts") or []
+        classifications = [align_retained_classification(item) for item in fallback]
     status = _catalyst_status(classifications, thesis)
     usable = axis_is_research_usable(freshness) and status != CATALYST_UNAVAILABLE
     compact_events = list(classifications)
     return {
         "readiness": status if (events_record or thesis) else "UNAVAILABLE",
         "status": status,
-        "qualified_current_catalysts": (
-            [item for item in compact_events if item["catalyst_class"] == POSITIVE_CATALYST]
-            or list((thesis or {}).get("catalysts") or [])
-        ),
+        "qualified_current_catalysts": [item for item in compact_events if item["catalyst_class"] == POSITIVE_CATALYST],
         "pending_watch_items": [item for item in compact_events if item["catalyst_class"] == UNRESOLVED],
         "adverse_events": [item for item in compact_events if item["catalyst_class"] == NEGATIVE_CATALYST],
         "event_count": len(events),

@@ -644,6 +644,12 @@ def build_ticker_card(
     sector_diagnostic = _sector_diagnostic_view(leadership_records or {}, ticker)
     trigger_reference = _trigger_reference_view(opportunity_record)
     reasons = (decision_record.get("deterministic_research_inference") or {}).get("reasons") or []
+    counterbalancing = list(decision_record.get("counterbalancing_context") or [])
+    if not any(item.get("eligible") is True and item.get("catalyst_class") == "POSITIVE_CATALYST"
+               and item.get("event_type") not in {"CASH_DIVIDEND", "STOCK_DIVIDEND", "BONUS", "RIGHTS"}
+               for item in catalyst_view["qualified_current_catalysts"]):
+        reasons = [tag for tag in reasons if tag != "QUALIFIED_CATALYST_PRESENT"]
+        counterbalancing = [tag for tag in counterbalancing if tag != "QUALIFIED_CATALYST_PRESENT"]
     warnings = (decision_record.get("warnings_counter_thesis") or {}).get("warnings") or decision_record.get("warnings") or []
     financial = decision_record.get("financial_analysis") or {"status": "NOT_SUPPLIED", "compact": None}
     as_of_session = decision_record.get("as_of_session") or opportunity_record.get("as_of_session")
@@ -711,7 +717,7 @@ def build_ticker_card(
                 "status": financial.get("status"), "supporting": list(financial.get("supporting") or []),
                 "compact": financial.get("compact"),
             },
-            "counterbalancing_context": list(decision_record.get("counterbalancing_context") or []),
+            "counterbalancing_context": counterbalancing,
         },
         # C. Counter-thesis
         "counter_thesis": {
