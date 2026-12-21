@@ -481,6 +481,7 @@ STANDARD_SUCCESSORS = (
     "local_valuation_reasons_presentation_corrective",
     "canonical_json_c_stream_corrective",
     "last_trade_research_price_corrective",
+    "sector_rotation_private_surface_corrective",
 )
 
 
