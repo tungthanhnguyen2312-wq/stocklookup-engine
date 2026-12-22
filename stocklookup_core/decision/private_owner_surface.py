@@ -3674,6 +3674,11 @@ def _materialize_private_owner_surface_into(
         + ";\nwindow.BUILD_INFO = window.STOCK_LOOKUP_BUILD_INFO;\n",
     )
     panel_mounted = _mount_private_holdings_panel_in_local_dashboard(destination)
+    try:
+        from stocklookup_core.research.hose_official_disclosures import mount_hose_disclosures
+        mount_hose_disclosures(destination, retained_evidence_root, session, held_tickers, watch_tickers)
+    except Exception:  # noqa: BLE001 -- private display only
+        pass
     valuation_mounted = lvi.mount_local_valuation_view(destination)
     try:
         trends_mounted = vft.mount_vowner_fundamental_trends_view(destination)
