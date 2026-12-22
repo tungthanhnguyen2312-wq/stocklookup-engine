@@ -29,8 +29,8 @@ exact same record via its own separate ``financial_analysis`` argument -- re-emi
 would double-count one observed fact as two list entries. The full structured evidence for every
 dimension (duplicated ones included) is preserved separately in ``counter_thesis_evidence_
 detail`` for lineage/taxonomy completeness; only genuinely additive dimensions (growth_state,
-adverse corporate events) reach the tag list.
-A third class, ``risk_evidence`` (genuinely adverse/cancelled/conflicting corporate events), is
+adverse corporate events and potential rights risk) reach the tag list.
+A third class, ``risk_evidence`` (adverse/cancelled/conflicting events and potential rights risk), is
 additive context not read by any consumer today but preserved for lineage completeness per the
 case taxonomy this contract is required to support. It deliberately does NOT trigger on a
 retained event merely carrying a non-empty ``warnings`` list -- the real
@@ -60,6 +60,7 @@ from stocklookup_core.research.current_event_catalyst_classification import (
     METHOD_VERSION as CATALYST_METHOD_VERSION,
     NEGATIVE_CATALYST,
     POSITIVE_CATALYST,
+    POTENTIAL_RISK,
     classify_events,
 )
 
@@ -83,7 +84,7 @@ FA_V2_NEGATIVE_ONLY_STATES: tuple[tuple[str, str, str], ...] = (
 )
 METHOD_INVALIDATION = "FA_V2_POSITIVE_STATE_REVERSAL_BOUNDARY/v1"
 METHOD_EVIDENCE = "financial_analysis_context/v2 categorical state vocabulary"
-METHOD_RISK = "current_event_catalyst_classification/v1 adverse event scan"
+METHOD_RISK = f"{CATALYST_METHOD_VERSION} event risk scan"
 _IDENTITY_EXCLUDED = {"artifact_sha256", "artifact_identity", "requested_at"}
 
 
@@ -171,7 +172,8 @@ def _counter_thesis_tags(counter_detail: list[dict[str, Any]], risk: list[dict[s
         f"FA_V2_{item['source_dimension']}_{item['metric_or_state']}"
         for item in counter_detail if item["source_dimension"] not in _DUPLICATE_COVERED_DIMENSIONS
     ]
-    tags.extend(f"ADVERSE_CORPORATE_EVENT_{item['value']}" for item in risk)
+    tags.extend("RIGHTS_POTENTIAL_RISK" if item["value"] == POTENTIAL_RISK else
+                f"ADVERSE_CORPORATE_EVENT_{item['value']}" for item in risk)
     return tags
 
 
@@ -202,13 +204,14 @@ def _fundamental_invalidation(fa_record: Mapping[str, Any] | None) -> dict[str, 
             "trigger_type": None, "as_of": as_of, "method": METHOD_INVALIDATION, "source_identity": identity}
 
 
-def _event_classifications(event_record: Mapping[str, Any] | None, *, event_contract_version: str | None) -> list[dict[str, Any]]:
+def _event_classifications(event_record: Mapping[str, Any] | None, *, event_contract_version: str | None,
+                           axis_events: Mapping[str, Mapping[str, Any]] | None = None) -> list[dict[str, Any]]:
     events = (event_record or {}).get("events") if isinstance(event_record, Mapping) else None
-    return classify_events(events if isinstance(events, list) else [], contract_version=event_contract_version)
+    return classify_events(events if isinstance(events, list) else [], contract_version=event_contract_version, axis_events=axis_events)
 
 
 def _risk_evidence(classifications: list[Mapping[str, Any]]) -> list[dict[str, Any]]:
-    """Adverse-event risk evidence only -- never a general-purpose warnings scan.
+    """Explicit adverse-event or potential issuance-risk evidence.
 
     A first version of this function treated ANY non-empty ``event["warnings"]`` as adverse.
     Real retained ``current_official_event_context/v1`` evidence (see
@@ -217,7 +220,7 @@ def _risk_evidence(classifications: list[Mapping[str, Any]]) -> list[dict[str, A
     templated authority-boundary disclaimer in ``warnings``
     ("No event impact, probability, score, target, or recommendation is derived.", etc.), not a
     signal. That version fabricated RISK evidence on 1,101 of 1,683 tickers from pure boilerplate.
-    Only a genuinely adverse event status/state (``event_status`` in the older
+    Before the 2026-12-22 direction alignment, only a genuinely adverse event status/state (``event_status`` in the older
     ``current_corporate_event_context`` vocabulary, or ``event_state`` in the real
     ``current_official_event_context/v1`` vocabulary this chain actually supplies) counts. Neither
     real contract's retained corpus currently emits an adverse value here, so RISK legitimately
@@ -225,23 +228,26 @@ def _risk_evidence(classifications: list[Mapping[str, Any]]) -> list[dict[str, A
     """
     risk: list[dict[str, Any]] = []
     for event in classifications:
-        if event.get("catalyst_class") != NEGATIVE_CATALYST:
+        if event.get("catalyst_class") not in {NEGATIVE_CATALYST, POTENTIAL_RISK}:
             continue
         risk.append(_evidence(
             case_class="RISK", source_dimension="CORPORATE_EVENT", metric_or_state=event.get("event_type"),
-            value=event.get("event_state"), as_of=event.get("known_at") or event.get("event_date"),
+            value=POTENTIAL_RISK if event.get("catalyst_class") == POTENTIAL_RISK else event.get("event_state"), as_of=event.get("known_at") or event.get("event_date"),
             method=METHOD_RISK, evidence_tier=event.get("fitness") or "UNSPECIFIED",
             source_identity=event.get("source_event_identity"),
-            reason=f"Retained corporate event classification is adverse: {event.get('event_state')}.",
+            reason=("Rights issuance carries potential dilution risk pending execution."
+                    if event.get("catalyst_class") == POTENTIAL_RISK else
+                    f"Retained corporate event classification is adverse: {event.get('event_state')}."),
         ))
     return risk
 
 
 def build_ticker_case(*, ticker: str, as_of_session: str, fa_record: Mapping[str, Any] | None,
-                       event_record: Mapping[str, Any] | None, event_contract_version: str | None) -> dict[str, Any]:
+                       event_record: Mapping[str, Any] | None, event_contract_version: str | None,
+                       axis_events: Mapping[str, Mapping[str, Any]] | None = None) -> dict[str, Any]:
     supporting, counter_detail = _supporting_and_counter_evidence(fa_record)
     fundamental_invalidation = _fundamental_invalidation(fa_record)
-    event_classifications = _event_classifications(event_record, event_contract_version=event_contract_version)
+    event_classifications = _event_classifications(event_record, event_contract_version=event_contract_version, axis_events=axis_events)
     catalysts = [item for item in event_classifications if item["catalyst_class"] == POSITIVE_CATALYST]
     risk = _risk_evidence(event_classifications)
     counter_tags = _counter_thesis_tags(counter_detail, risk)

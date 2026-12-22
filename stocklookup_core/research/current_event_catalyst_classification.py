@@ -10,13 +10,17 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
+from stocklookup_core.research import current_corporate_intelligence_axis as axis
+
 OFFICIAL_CONTRACT = "current_official_event_context/v1"
 CORPORATE_CONTRACT = "current_corporate_event_context/v1"
-METHOD_VERSION = "current_event_catalyst_classification/v1"
+METHOD_VERSION = "current_event_catalyst_classification/v2"
 
 POSITIVE_CATALYST = "POSITIVE_CATALYST"
 NEGATIVE_CATALYST = "NEGATIVE_CATALYST"
 NEUTRAL_INFORMATION = "NEUTRAL_INFORMATION"
+INFORMATIONAL = axis.INFORMATIONAL
+POTENTIAL_RISK = axis.POTENTIAL_RISK
 UNRESOLVED = "UNRESOLVED"
 INELIGIBLE = "INELIGIBLE"
 
@@ -72,7 +76,41 @@ def _base(event: Mapping[str, Any], *, classification: str, state: str | None, r
     }
 
 
-def classify_event(event: Mapping[str, Any], *, contract_version: str | None) -> dict[str, Any]:
+def _calendar_default(event_type: str, state: str | None) -> tuple[str, list[str]]:
+    canonical_type = {"CASH_DIVIDEND": axis.DIVIDEND, "STOCK_DIVIDEND": axis.BONUS_ISSUE,
+                      "BONUS": axis.BONUS_ISSUE, "RIGHTS": axis.RIGHTS_ISSUE}[event_type]
+    return axis.classify_catalyst_risk(event_type=canonical_type, status=axis.STATUS_UNKNOWN,
+                                       original_event_status=state)
+
+
+def align_retained_classification(item: Mapping[str, Any]) -> dict[str, Any]:
+    """Preserve legacy thesis evidence while withdrawing superseded calendar direction."""
+    result = dict(item)
+    if item.get("catalyst_class") == POSITIVE_CATALYST:
+        if item.get("event_type") in _PRICE_SHARE_TYPES:
+            direction, reasons = _calendar_default(item["event_type"], item.get("event_state"))
+            result.update(catalyst_class=direction, eligible=False, reason_codes=reasons,
+                          method_identity=METHOD_VERSION)
+        else:
+            result.update(catalyst_class=UNRESOLVED, eligible=False,
+                          reason_codes=["LEGACY_POSITIVE_DIRECTION_UNVERIFIED"], method_identity=METHOD_VERSION)
+    return result
+
+
+def _qualified_direction(event: Mapping[str, Any], state: str, axis_events: Mapping[str, Mapping[str, Any]] | None) -> dict[str, Any]:
+    normalized_id = event.get("normalized_event_id") or event.get("event_id")
+    matched = (axis_events or {}).get(normalized_id) if normalized_id else None
+    if matched and matched.get("event_id") == normalized_id and matched.get("classification") in axis.CATALYST_RISK_CLASSIFICATIONS:
+        result = _base(event, classification=matched["classification"], state=state,
+                       reason_codes=list(matched.get("reason_codes") or ["MATCHED_CORPORATE_INTELLIGENCE_DIRECTION"]))
+        result["corporate_intelligence_event_id"] = normalized_id
+        return result
+    direction, reasons = _calendar_default(event["event_type"], state)
+    return _base(event, classification=direction, state=state, reason_codes=reasons)
+
+
+def classify_event(event: Mapping[str, Any], *, contract_version: str | None,
+                   axis_events: Mapping[str, Mapping[str, Any]] | None = None) -> dict[str, Any]:
     """Classify one event without inferring dates, execution, or source semantics."""
     if contract_version == OFFICIAL_CONTRACT:
         state = event.get("event_state")
@@ -83,7 +121,7 @@ def classify_event(event: Mapping[str, Any], *, contract_version: str | None) ->
         qualification = event.get("qualification")
         if state in _OFFICIAL_CURRENT_STATES:
             if event_type in _PRICE_SHARE_TYPES and materiality == "PRICE_SHARE_AFFECTING" and qualification == "EX_DATE_OFFICIAL_QUALIFIED":
-                return _base(event, classification=POSITIVE_CATALYST, state=state, reason_codes=["CURRENT_QUALIFIED_PRICE_SHARE_EVENT"])
+                return _qualified_direction(event, state, axis_events)
             if event_type == "AGM" or materiality == "INFORMATIONAL_GOVERNANCE":
                 return _base(event, classification=NEUTRAL_INFORMATION, state=state, reason_codes=["INFORMATIONAL_GOVERNANCE_EVENT"])
             return _base(event, classification=INELIGIBLE, state=state, reason_codes=["CURRENT_EVENT_NOT_QUALIFIED_PRICE_SHARE_EVIDENCE"])
@@ -99,7 +137,7 @@ def classify_event(event: Mapping[str, Any], *, contract_version: str | None) ->
             return _base(event, classification=NEGATIVE_CATALYST, state=state, reason_codes=["ADVERSE_OR_SUPERSEDED_EVENT_STATE"])
         if state in {"CONFIRMED_UPCOMING", "CONFIRMED_RECENT"}:
             if event.get("event_type") in _PRICE_SHARE_TYPES:
-                return _base(event, classification=POSITIVE_CATALYST, state=state, reason_codes=["LEGACY_CONFIRMED_PRICE_SHARE_EVENT"])
+                return _qualified_direction(event, state, axis_events)
             return _base(event, classification=NEUTRAL_INFORMATION, state=state, reason_codes=["LEGACY_CONFIRMED_NON_PRICE_SHARE_EVENT"])
         if state == "PLANNED_NOT_EXECUTED":
             return _base(event, classification=UNRESOLVED, state=state, reason_codes=["PLANNED_NOT_EXECUTED"])
@@ -108,7 +146,8 @@ def classify_event(event: Mapping[str, Any], *, contract_version: str | None) ->
     return _base(event, classification=UNRESOLVED, state=None, reason_codes=["UNSUPPORTED_EVENT_CONTRACT"])
 
 
-def classify_events(events: Sequence[Mapping[str, Any]] | None, *, contract_version: str | None) -> list[dict[str, Any]]:
+def classify_events(events: Sequence[Mapping[str, Any]] | None, *, contract_version: str | None,
+                    axis_events: Mapping[str, Mapping[str, Any]] | None = None) -> list[dict[str, Any]]:
     """Return deterministic, identity-deduplicated classifications for one ticker's events."""
     by_identity: dict[str, Mapping[str, Any]] = {}
     anonymous: list[Mapping[str, Any]] = []
@@ -123,4 +162,4 @@ def classify_events(events: Sequence[Mapping[str, Any]] | None, *, contract_vers
     ordered = [by_identity[key] for key in sorted(by_identity)] + sorted(
         anonymous, key=lambda item: (str(item.get("event_type") or ""), str(item.get("ex_date") or "")),
     )
-    return [classify_event(event, contract_version=contract_version) for event in ordered]
+    return [classify_event(event, contract_version=contract_version, axis_events=axis_events) for event in ordered]

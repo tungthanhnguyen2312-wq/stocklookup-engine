@@ -92,7 +92,9 @@ def _axis_evidence_tags(opportunity: Mapping[str, Any]) -> dict[str, list[str]]:
     for tag in sorted(setup_tags & _SETUP_TAGS_ADVERSE):
         adverse.append(tag)
 
-    if catalyst.get("status") == "QUALIFIED_CATALYST" or catalyst.get("qualified_current_catalysts"):
+    if any(item.get("eligible") is True and item.get("catalyst_class") == "POSITIVE_CATALYST"
+           and item.get("event_type") not in {"CASH_DIVIDEND", "STOCK_DIVIDEND", "BONUS", "RIGHTS"}
+           for item in catalyst.get("qualified_current_catalysts") or []):
         constructive.append("QUALIFIED_CATALYST_PRESENT")
 
     breadth = market.get("breadth_regime")
@@ -209,6 +211,10 @@ def infer_research_stance(opportunity: Mapping[str, Any]) -> dict[str, Any]:
     label = stance["research_stance"]
 
     counter_thesis = list(downside.get("thesis_conflict") or [])
+    if any(item.get("catalyst_class") == "POTENTIAL_RISK" and item.get("event_type") == "RIGHTS"
+           for item in (opportunity.get("catalyst") or {}).get("event_classifications") or []):
+        if "RIGHTS_POTENTIAL_RISK" not in counter_thesis:
+            counter_thesis.append("RIGHTS_POTENTIAL_RISK")
     for tag in axis_tags["adverse"]:
         if tag not in counter_thesis:
             counter_thesis.append(tag)

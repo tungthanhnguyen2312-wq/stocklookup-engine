@@ -28,7 +28,11 @@ canonical contract correctly.
 `event_status` vocabulary is interpreted only when that exact version is declared; neither
 vocabulary is silently mapped into the other.
 
-## Classification contract
+## Controlling direction amendment (2026-12-22)
+
+Head Leader decision CATALYST-ALIGN-IMPL-20261222 supersedes the September positive-calendar-event vocabulary. Qualified cash dividends, stock dividends and bonus events are `INFORMATIONAL`; rights issues are `POTENTIAL_RISK`. Neither is eligible as a positive catalyst. Corporate Intelligence direction controls because a dividend is not automatically bullish, stock dividend/bonus is share-count neutral by itself, and rights issuance may dilute pending execution. Exact normalized event identity permits reuse of the axis classification; without that linkage the same axis rules supply the defaults. No cancellation or execution is inferred from potential risk. Genuine adverse legacy states retain their separate meaning. Method `current_event_catalyst_classification/v2` identifies the revised classification. The following September tables and measurements are preserved historical replay evidence and their positive classification contract is superseded.
+
+## Historical classification contract (2026-09-13)
 
 `current_event_catalyst_classification/v1` is now the single version-aware boundary used by
 both thesis and opportunity/security integration. It preserves source dates and source temporal

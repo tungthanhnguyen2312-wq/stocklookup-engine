@@ -23,12 +23,12 @@ def _official_artifact(records):
     return {"contract_version": cec.OFFICIAL_CONTRACT, "artifact_identity": "official:1", "research_session": SESSION, "records": records}
 
 
-def test_production_event_state_positive_catalyst_is_strictly_qualified():
+def test_production_event_state_qualified_dividend_is_informational():
     item = cec.classify_event(_official(), contract_version=cec.OFFICIAL_CONTRACT)
-    assert item["eligible"] is True
-    assert item["catalyst_class"] == cec.POSITIVE_CATALYST
+    assert item["eligible"] is False
+    assert item["catalyst_class"] == cec.INFORMATIONAL
     assert item["event_state"] == "UPCOMING"
-    assert item["reason_codes"] == ["CURRENT_QUALIFIED_PRICE_SHARE_EVENT"]
+    assert item["reason_codes"] == ["DIVIDEND_IS_NOT_AUTOMATICALLY_BULLISH"]
 
 
 def test_agm_is_neutral_information_not_a_positive_catalyst():
@@ -55,7 +55,7 @@ def test_legacy_status_is_version_aware_and_adverse_is_not_active_catalyst():
 def test_boilerplate_warning_never_changes_event_classification():
     clean = cec.classify_event(_official(warnings=[]), contract_version=cec.OFFICIAL_CONTRACT)
     warned = cec.classify_event(_official(), contract_version=cec.OFFICIAL_CONTRACT)
-    assert clean["catalyst_class"] == warned["catalyst_class"] == cec.POSITIVE_CATALYST
+    assert clean["catalyst_class"] == warned["catalyst_class"] == cec.INFORMATIONAL
 
 
 def test_past_and_incomplete_dates_preserve_source_temporal_semantics_without_inference():
@@ -74,13 +74,13 @@ def test_event_identity_deduplication_and_ordering_are_deterministic():
     assert [item["source_event_identity"] for item in rows] == ["official-event:a", "official-event:b"]
 
 
-def test_eligible_event_creates_one_catalyst_thesis_case_with_lineage():
+def test_informational_event_retains_thesis_lineage():
     events = _official_artifact({"AAA": {"ticker": "AAA", "events": [_official()]}})
     artifact = thesis.build_artifact(as_of_session=SESSION, requested_at="t", daily_tickers={"AAA"}, financial_analysis_product_context=None, events=events)
     record = artifact["records"]["AAA"]
-    assert record["case_classes_present"] == ["CATALYST"]
-    assert len(record["catalysts"]) == 1
-    assert record["catalysts"][0]["source_event_identity"] == "official-event:1"
+    assert record["case_classes_present"] == []
+    assert record["catalysts"] == []
+    assert record["retained_event_context"][0]["source_event_identity"] == "official-event:1"
     assert record["method_versions"]["catalyst_classification"] == cec.METHOD_VERSION
 
 
@@ -100,6 +100,53 @@ def test_opportunity_and_security_consume_current_event_state_through_the_bounda
     events = _official_artifact({"AAA": {"ticker": "AAA", "events": [_official()]}})
     result = integration.build_artifacts(as_of_session=SESSION, watchlist=watchlist, valuation=valuation, events=events, requested_at="t")
     opportunity = result["opportunity_context"]["records"]["AAA"]
-    assert opportunity["catalyst"]["status"] == "CONFIRMED"
-    assert opportunity["catalyst"]["qualified_current_catalysts"][0]["event_state"] == "UPCOMING"
+    assert opportunity["catalyst"]["status"] == "WATCH_FOR_EXECUTION"
+    assert opportunity["catalyst"]["event_classifications"][0]["event_state"] == "UPCOMING"
     assert result["security_decision_context"]["records"]["AAA"]["as_of_session"] == SESSION
+
+
+def test_calendar_defaults_and_exact_axis_direction_reuse():
+    for event_type in ("CASH_DIVIDEND", "STOCK_DIVIDEND", "BONUS", "RIGHTS"):
+        event = _official(event_type=event_type)
+        expected = cec.POTENTIAL_RISK if event_type == "RIGHTS" else cec.INFORMATIONAL
+        assert cec.classify_event(event, contract_version=cec.OFFICIAL_CONTRACT)["catalyst_class"] == expected
+    event = _official(event_type="RIGHTS", normalized_event_id="normalized:1")
+    matched = {"normalized:1": {"event_id": "normalized:1", "classification": "MIXED", "reason_codes": ["AXIS_REASON"]}}
+    item = cec.classify_event(event, contract_version=cec.OFFICIAL_CONTRACT, axis_events=matched)
+    assert item["catalyst_class"] == "MIXED"
+    assert item["corporate_intelligence_event_id"] == "normalized:1"
+    assert item["source_event_identity"] == "official-event:1"
+    from stocklookup_core.decision import opportunity_context as opportunity
+    record = thesis.build_ticker_case(ticker="AAA", as_of_session=SESSION, fa_record=None,
+                                      event_record={"events": [event]}, event_contract_version=cec.OFFICIAL_CONTRACT,
+                                      axis_events=matched)
+    result = opportunity._catalyst_axis(events_record={"events": [event]}, thesis=record,
+                                       decision_session=SESSION, events_session=SESSION, events_identity="event:1",
+                                       thesis_session=SESSION, thesis_identity="thesis:1",
+                                       events_contract_version=cec.OFFICIAL_CONTRACT)
+    assert result["event_classifications"][0]["catalyst_class"] == "MIXED"
+    assert result["qualified_current_catalysts"] == []
+    assert cec.classify_event(_official(event_type="RIGHTS"), contract_version=cec.OFFICIAL_CONTRACT, axis_events=matched)["catalyst_class"] == cec.POTENTIAL_RISK
+
+
+def test_rights_risk_is_not_adverse_and_old_thesis_cannot_resurrect_positive():
+    from stocklookup_core.decision import opportunity_context as opportunity
+    event = _official(event_type="RIGHTS")
+    record = thesis.build_ticker_case(ticker="AAA", as_of_session=SESSION, fa_record=None,
+                                      event_record={"events": [event]}, event_contract_version=cec.OFFICIAL_CONTRACT)
+    assert record["counter_thesis_evidence"] == ["RIGHTS_POTENTIAL_RISK"]
+    assert record["risk_evidence"][0]["value"] == cec.POTENTIAL_RISK
+    assert record["catalysts"] == []
+    old_thesis = {"catalysts": [{"catalyst_class": "POSITIVE_CATALYST", "event_type": "RIGHTS"}]}
+    for events in ({"events": [event]}, None):
+        result = opportunity._catalyst_axis(events_record=events, thesis=old_thesis, decision_session=SESSION,
+                                           events_session=SESSION, events_identity="event:1", thesis_session=SESSION,
+                                           thesis_identity="thesis:1", events_contract_version=cec.OFFICIAL_CONTRACT)
+        assert result["status"] == "WATCH_FOR_EXECUTION"
+        assert result["qualified_current_catalysts"] == []
+        assert result["adverse_events"] == []
+        assert result["event_classifications"][0]["catalyst_class"] == cec.POTENTIAL_RISK
+        from stocklookup_core.decision import security_decision_context as security
+        inference = security.infer_research_stance({"catalyst": result})
+        assert inference["counter_thesis"] == ["RIGHTS_POTENTIAL_RISK"]
+        assert "QUALIFIED_CATALYST_PRESENT" not in inference["reasons"]
