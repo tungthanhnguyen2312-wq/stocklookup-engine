@@ -6,6 +6,7 @@ Writes a new prospective artifact. It refuses to overwrite the governed
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import sys
 from pathlib import Path
@@ -23,7 +24,11 @@ from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout imp
     official_research_universe_tickers,
 )
 from stocklookup_core.financial.market_wide_current_shares_resolver import (
-    resolve_market_wide_shares, retained_exchange_share_observations, retained_official_share_events,
+    DEFAULT_REVIEWED_EXCHANGE_EVENTS_PATH,
+    oldest_relevant_share_anchor_date,
+    resolve_market_wide_shares, retained_exchange_share_observations,
+    retained_official_cash_dividend_events, retained_official_share_events,
+    retained_reviewed_exchange_ex_right_events, retained_unadjusted_daily_closes,
 )
 from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
 from tools.run_p3f6_mva_provider_share_proxy import _metadata
@@ -168,7 +173,9 @@ def materialize(output: Path = DEFAULT_OUTPUT, *, price: Path,
                 runtime_root: Path | None = None, report: Path = DEFAULT_REPORT,
                 expected_session: str | None = None, official_event_roots: list[Path] | None = None,
                 known_by=None, event_windows=None, official_event_context: Path | None = None,
-                corporate_intelligence: Path | None = None) -> dict:
+                corporate_intelligence: Path | None = None,
+                reviewed_events_path: Path | None = DEFAULT_REVIEWED_EXCHANGE_EVENTS_PATH,
+                cash_event_roots: list[Path] | None = None) -> dict:
     if known_by is None and (event_windows or official_event_context is not None):
         raise ValueError("KNOWN_BY_REQUIRED_FOR_LAST_TRADE")
     if runtime_root is None:
@@ -190,16 +197,74 @@ def materialize(output: Path = DEFAULT_OUTPUT, *, price: Path,
         raise ValueError("VALUATION_KNOWN_BY_REQUIRED_FOR_REPLAY")
     from stocklookup_core.evidence.official_source_registry import load_registry
     vsdc_enabled = load_registry().get("feature_flags", {}).get("vsdc_hose_share_staleness_prototype") is True
-    official = retained_official_share_events(roots, session, known_by=known_by,
-                                             vsdc_hose_events_enabled=vsdc_enabled)
+    official = retained_official_share_events(
+        roots, session, known_by=known_by, vsdc_hose_events_enabled=vsdc_enabled,
+        include_cash_events=(cash_event_roots is None),
+        retain_context_path=(official_event_context if (event_windows is None and official_event_context is not None) else None),
+    )
     # A first-party exchange share observation already retained and known now is a witness only.
     exchange = retained_exchange_share_observations(roots, session, known_by=known_by)
-    safety = resolve_market_wide_shares(runtime_root, session, official_events=official["events"],
-                                        exchange_observations=exchange["observations"], known_by=known_by)
+    # Reviewed exchange ex-right notices degrade to NOT_APPLIED on malformed/duplicate config; never stop Daily.
+    reviewed = retained_reviewed_exchange_ex_right_events(
+        reviewed_events_path, session_date=session, known_by=known_by,
+    )
+    earliest_anchor = oldest_relevant_share_anchor_date(
+        runtime_root, official_events=official["events"], known_by=known_by,
+    )
+    unadjusted_closes = retained_unadjusted_daily_closes(
+        roots, session, known_by=known_by, earliest_relevant_date=earliest_anchor,
+    )
+    cash_events_data: dict | None = None
+    if cash_event_roots is not None:
+        cash_events_data = retained_official_cash_dividend_events(cash_event_roots, session, known_by=known_by)
+    elif unadjusted_closes["closes"]:
+        cash_events_data = {
+            "events": official.get("cash_events") or {},
+            "tickers_with_cash_events": official.get("tickers_with_cash_events", 0),
+            "skipped_unreadable_count": 0,
+            "skipped_unreadable_files": [],
+        }
+    resolver_params = inspect.signature(resolve_market_wide_shares).parameters
+    extra_resolver_kwargs: dict = {}
+    if unadjusted_closes["closes"]:
+        from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
+        cal_sessions = None
+        for receipt_root in reversed(roots):
+            cal = calendar_evidence_at_cutoff(
+                receipt_root, cutoff=known_by.isoformat(),
+                static_path=ROOT / "config/governed_trading_session_calendar_v1.json",
+            )
+            if cal and cal.get("status") == "SUPPORTED_SEGMENTS":
+                cal_sessions = sorted({s for seg in cal.get("segments", ()) for s in seg.get("sessions", ())})
+                if cal_sessions:
+                    break
+        universe_exchanges = {
+            str(tk).upper(): str(row["exchange_or_market"])
+            for tk, row in ((official_source or {}).get("records") or {}).items()
+            if isinstance(row, dict) and row.get("exchange_or_market")
+        } or None
+        for key, value in (
+            ("daily_closes", unadjusted_closes["closes"]),
+            ("cash_events", (cash_events_data or {}).get("events")),
+            ("calendar_sessions", cal_sessions),
+            ("exchanges", universe_exchanges),
+        ):
+            if key in resolver_params:
+                extra_resolver_kwargs[key] = value
+    if reviewed.get("status") == "APPLIED" and reviewed.get("events") and "reviewed_events" in resolver_params:
+        extra_resolver_kwargs["reviewed_events"] = reviewed["events"]
+    safety = resolve_market_wide_shares(
+        runtime_root, session, official_events=official["events"],
+        exchange_observations=exchange["observations"], known_by=known_by,
+        **extra_resolver_kwargs,
+    )
     if safety.get("status") != "measured" or not safety.get("counts_reconcile"):
         raise ValueError("RETAINED_SHARE_INVENTORY_UNREADABLE_OR_NONRECONCILING")
     if event_windows is None and official_event_context is not None and official_event_context.exists():
-        event_windows = official_event_windows(official_source, _load(official_event_context), session,
+        loaded_event_context = official.get("retained_context_artifact")
+        if loaded_event_context is None:
+            loaded_event_context = _load(official_event_context)
+        event_windows = official_event_windows(official_source, loaded_event_context, session,
             known_by=known_by, corporate_intelligence=_load(corporate_intelligence)
             if corporate_intelligence is not None and corporate_intelligence.exists() else None)
     last_trade_inputs = {}
@@ -239,6 +304,32 @@ def materialize(output: Path = DEFAULT_OUTPUT, *, price: Path,
         | {"witnesses": len(exchange["observations"]),
            "tolerance": "RELATIVE_GAP_AT_LEAST_0.01",
            "effect": "CONTRADICTED_PROVIDER_COUNT_WITHHELD_EXCHANGE_VALUE_NEVER_USED"},
+        "reviewed_exchange_ex_right_events": {
+            "status": reviewed["status"],
+            "known_by_vn_date": reviewed["known_by_vn_date"],
+            "rows_loaded": reviewed["rows_loaded"],
+            "rows_applicable": reviewed["rows_applicable"],
+            "tickers_covered": reviewed["tickers_covered"],
+            **({"reason": reviewed["reason"]} if reviewed.get("reason") else {}),
+            **({"contract_version": reviewed["contract_version"]} if reviewed.get("contract_version") else {}),
+            "effect": "REVIEWED_NOTICE_WITHHOLDS_OR_OBSERVE_ONLY_OR_CLEARS_CASH_GAP_NEVER_INFERS_RATIO",
+        },
+        **({"price_band_witness": {
+            "status": unadjusted_closes["status"],
+            "unadjusted_proof": unadjusted_closes["unadjusted_proof"],
+            "sessions_retained": len(unadjusted_closes["sessions_retained"]),
+            "tickers_covered": unadjusted_closes["tickers_covered"],
+            "files_read": unadjusted_closes["files_read"],
+            "bytes_read": unadjusted_closes["bytes_read"],
+            "window_bound": unadjusted_closes["window_bound"],
+            "skipped_unreadable_count": unadjusted_closes["skipped_unreadable_count"],
+            "skipped_unreadable_files": unadjusted_closes["skipped_unreadable_files"],
+            "cash_dividend_tickers_retained": (cash_events_data or {}).get("tickers_with_cash_events", 0),
+            "cash_skipped_unreadable_count": (cash_events_data or {}).get("skipped_unreadable_count", 0),
+            "cash_skipped_unreadable_files": (cash_events_data or {}).get("skipped_unreadable_files", []),
+            "effect": "UNEXPLAINED_EX_RIGHT_PRICE_GAP_WITHHOLDS_SHARE_COUNT_NEVER_INFERS_RATIO",
+        }} if (unadjusted_closes["closes"] or unadjusted_closes["skipped_unreadable_count"]
+               or (cash_events_data or {}).get("skipped_unreadable_count")) else {}),
     }
     artifact.update(content_identity(artifact))
     if content_identity(artifact)["artifact_sha256"] != artifact["artifact_sha256"]:

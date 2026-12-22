@@ -928,6 +928,14 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
             errors = errors + ["MARKET_CAP_MONETARY_BASIS_UNAVAILABLE"]
         if need_shares and not share_ok:
             errors = errors + ["PROVIDER_SHARE_BASIS_UNAVAILABLE"]
+        if (need_cap and not cap_ok) or (need_shares and not share_ok):
+            errors = errors + [
+                str(code) for code in (share.get("blocked_reasons") or ())
+                if str(code).startswith((
+                    "REGISTRATION_INVALIDATED_BY_SHARE_EVENT:",
+                    "SHARE_COUNT_UNPROVEN_EX_RIGHT_PRICE_GAP:",
+                ))
+            ]
         if name == "EPS_TTM_PROXY_CURRENT_SHARES":
             try:
                 if date.fromisoformat(share["observation_date"]) > date.fromisoformat(session):
@@ -995,6 +1003,13 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
                         knowledge_clock="VENDOR_DATES_ONLY_NOT_PIT", rights_grant_ids=values[0]["rights_grant_ids"])
         if need_cap or name in {"EV/EBITDA", "EV/Sales"}:
             label_last_trade(item, market_cap)
+        if (share.get("screen_eligible") is False
+                and (need_cap or need_shares or name in {"EV/EBITDA", "EV/Sales"})
+                and item["status"] == "RESEARCH_USABLE"):
+            observe_reasons = list(share.get("observe_only_reasons") or [])
+            item["screen_eligible"] = False
+            item["warnings"] = list(dict.fromkeys([*(item.get("warnings") or []), *observe_reasons]))
+            item["limitations"] = list(dict.fromkeys([*(item.get("limitations") or []), *observe_reasons]))
         result[name] = item
         return item
 
@@ -1198,7 +1213,8 @@ STATUS_FIELDS = {"status", "applicability", "availability_state", "blocker_reaso
                  "relative_research_state", "raw_upstream_relative_research_state", "earnings_state",
                  "entity_class", "check_status", "source_status", "display_state", "peer_relative_state",
                  "statement_scope", "earnings_definition", "equity_definition", "knowledge_cutoff",
-                 "denominator_authority", "peer_valuation_status", "method"}
+                 "denominator_authority", "peer_valuation_status", "method",
+                 "share_observe_only_reasons"}
 
 
 def _status_metadata(key: str, value: Any) -> bool:

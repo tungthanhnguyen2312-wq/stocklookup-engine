@@ -55,10 +55,12 @@ instead, so the two concepts are reported separately and never silently mixed.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
+from urllib.parse import urlsplit
 
 from stocklookup_core.acquisition.vn_time import vn_now_iso
 
@@ -107,9 +109,54 @@ EXCHANGE_SHARE_DISAGREEMENT_TOLERANCE = 0.01
 _EXCHANGE_SHARE_FIELDS = (("hnx_kllh_shares", "HNX_KLLH_EXCHANGE_REPORTED_CIRCULATING_SHARES"),
                           ("exchange_outstanding_volume", "HOSE_EXCHANGE_LISTING_OUTSTANDING_VOLUME"))
 
+#: Daily price-band witness on retained exact-session UNADJUSTED closes (same-day retrieval proof).
+#: Never yields a share count or ratio; only marks a count unproven after an unexplained band breach.
+VENUE_DAILY_PRICE_BAND: Mapping[str, float] = {"HOSE": 0.07, "HNX": 0.10, "UPCOM": 0.15}
+PRICE_BAND_WITNESS_TOLERANCE = 0.005
+_MULTI_SOURCE_MARKET_EVIDENCE_GLOB = (
+    "operations-review/p3f9b-market-wide-exact-session-scaleout-*/"
+    "multi_source_exact_session_market_evidence.json"
+)
+_VN_TZ = timezone(timedelta(hours=7))
+
+#: Structured reason codes consumed by valuation, index, screening, and projection layers.
+REGISTRATION_INVALIDATED_BY_SHARE_EVENT_PREFIX = "REGISTRATION_INVALIDATED_BY_SHARE_EVENT"
+PRICE_GAP_SHARE_UNPROVEN_PREFIX = "SHARE_COUNT_UNPROVEN_EX_RIGHT_PRICE_GAP"
+UNLISTED_SHARE_CLASS_OBSERVE_ONLY = "REGISTERED_SHARES_EXCEED_LISTED_VOLUME_UNLISTED_CLASS_OBSERVE_ONLY"
+PENDING_RIGHTS_OBSERVE_ONLY = "PENDING_RIGHTS_SHARES_NOT_REGISTERED_OBSERVE_ONLY"
+
+#: Reviewed first-party exchange/VSDC ex-right event notices config contract.
+REVIEWED_EXCHANGE_EVENTS_CONTRACT = "reviewed_exchange_ex_right_events/v1"
+DEFAULT_REVIEWED_EXCHANGE_EVENTS_PATH = (
+    Path(__file__).resolve().parents[2] / "config" / "reviewed_exchange_ex_right_events_v1.json"
+)
+REVIEWED_EVENT_TYPES = frozenset({"CASH_DIVIDEND", "STOCK_DIVIDEND", "BONUS", "RIGHTS_ISSUE"})
+REVIEWED_EVENT_ALLOWED_HOSTS = frozenset({"staticfile.hsx.vn", "www.hsx.vn", "hnx.vn", "vsdc.vn"})
+REVIEWED_EVENT_REQUIRED_FIELDS = frozenset({
+    "ticker",
+    "event_type",
+    "ex_date",
+    "ratio_printed",
+    "source_url",
+    "page",
+    "published_at",
+    "shares_registered",
+    "not_registered_as_of",
+    "reviewed_by",
+    "limitation",
+})
+
+#: Default upper bound on retained unadjusted daily close session files read per materialization.
+DEFAULT_PRICE_WITNESS_MAX_SESSIONS = 60
+_DIR_DATE_SUFFIX_RE = re.compile(r"(\d{8})$")
+
 
 class ShareStoreUnreadable(RuntimeError):
     """The retained store could not be read. Never reported as an absent observation."""
+
+
+class ReviewedExchangeEventsError(ValueError):
+    """Malformed or duplicate row in reviewed_exchange_ex_right_events_v1.json."""
 
 
 def _connect_ro(db_path: Path) -> sqlite3.Connection:
@@ -282,6 +329,7 @@ class _Store:
         self.runtime_root = Path(runtime_root)
         self.anchors = load_official_anchors(self.runtime_root)
         self.metadata: dict[str, tuple[float | None, Any]] = {}
+        self.metadata_exchanges: dict[str, str | None] = {}
         self.events: dict[str, list[dict[str, Any]]] = {}
         self.provider_staleness_events: dict[str, list[dict[str, Any]]] = {}
         self.ledger_coverage: dict[str, str] = {}
@@ -289,10 +337,19 @@ class _Store:
 
         connection = _connect_ro(self.runtime_root / "vn_stock.db")
         try:
-            for ticker, shares, updated in connection.execute(
-                    "SELECT ticker, shares_outstanding, updated FROM metadata"):
-                if ticker:
-                    self.metadata[str(ticker).upper()] = (shares, updated)
+            meta_cols = {row[1] for row in connection.execute("PRAGMA table_info(metadata)")}
+            if "exchange" in meta_cols:
+                for ticker, exchange, shares, updated in connection.execute(
+                        "SELECT ticker, exchange, shares_outstanding, updated FROM metadata"):
+                    if ticker:
+                        key = str(ticker).upper()
+                        self.metadata[key] = (shares, updated)
+                        self.metadata_exchanges[key] = str(exchange) if exchange else None
+            else:
+                for ticker, shares, updated in connection.execute(
+                        "SELECT ticker, shares_outstanding, updated FROM metadata"):
+                    if ticker:
+                        self.metadata[str(ticker).upper()] = (shares, updated)
             for ticker, code, exright, coverage in connection.execute(
                     "SELECT ticker, event_code, exright_date, coverage_status "
                     "FROM corporate_event_records"):
@@ -303,6 +360,7 @@ class _Store:
                     "event_code": str(code or "").strip().upper(),
                     "event_class": _classify_event_code(code),
                     "exright_date": _as_date(exright),
+                    "source": "vn_stock.db:corporate_event_records",
                 })
                 self.ledger_coverage[key] = str(coverage or "unknown")
         except sqlite3.Error as exc:
@@ -315,7 +373,9 @@ class _Store:
 
 
 def retained_official_share_events(evidence_roots: Iterable[Path | str], session_date: str, *,
-                                   known_by: datetime, vsdc_hose_events_enabled: bool = False) -> dict[str, Any]:
+                                   known_by: datetime, vsdc_hose_events_enabled: bool = False,
+                                   include_cash_events: bool = False,
+                                   retain_context_path: Path | str | None = None) -> dict[str, Any]:
     """Share-changing official events already retained and known by the session.
 
     Reads every retained ``current_official_event_context/v1`` artifact under the governed
@@ -326,6 +386,10 @@ def retained_official_share_events(evidence_roots: Iterable[Path | str], session
     ex-date has not changed the count at the session. Nothing is fetched.
     An unreadable context is raised, never skipped: silently resolving without it is the failure
     this exists to close.
+
+    When ``include_cash_events=True``, extracts qualified ``CASH_DIVIDEND`` events in the same
+    single read so callers never parse each context file twice. Default ``False`` preserves
+    byte-for-byte legacy output.
     """
     session = _as_date(session_date)
     if session is None:
@@ -333,20 +397,33 @@ def retained_official_share_events(evidence_roots: Iterable[Path | str], session
     if known_by.tzinfo is None or known_by.utcoffset() is None:
         raise ValueError("OFFICIAL_EVENT_KNOWN_BY_REQUIRES_TIMEZONE")
     evidence_roots = tuple(evidence_roots)
+    retain_resolved = Path(retain_context_path).resolve() if retain_context_path is not None else None
+    retained_artifact: dict[str, Any] | None = None
+    seen_paths: set[Path] = set()
     diagnostics = []
     contexts: dict[str, str] = {}
     events: dict[str, dict[str, dict[str, Any]]] = {}
+    cash_events: dict[str, dict[str, dict[str, Any]]] = {}
     for root in evidence_roots:
         for path in sorted(Path(root).glob(_OFFICIAL_EVENT_CONTEXT_GLOB)):
+            resolved_path = path.resolve()
+            if resolved_path in seen_paths:
+                continue
+            seen_paths.add(resolved_path)
             try:
-                artifact = json.loads(path.read_text(encoding="utf-8"))
+                with path.open("r", encoding="utf-8") as fh:
+                    artifact = json.load(fh)
             except (OSError, ValueError) as exc:
                 raise ShareStoreUnreadable(f"official event context unreadable: {path.parent.name}: {exc}") from None
+            if retain_resolved is not None and resolved_path == retain_resolved and isinstance(artifact, dict):
+                retained_artifact = artifact
             if not isinstance(artifact, dict) or artifact.get("contract_version") != _OFFICIAL_EVENT_CONTEXT_CONTRACT:
+                del artifact
                 continue
             acquired = _as_date(artifact.get("research_session"))
             identity = str(artifact.get("artifact_identity") or "")
             if acquired is None or acquired > session or not identity or identity in contexts:
+                del artifact
                 continue
             # These events can only WITHHOLD a provider count, so the fail-closed direction is to
             # keep them. A context is excluded only on positive proof it was not known by the
@@ -380,6 +457,7 @@ def retained_official_share_events(evidence_roots: Iterable[Path | str], session
             if late:
                 diagnostics.append({"artifact_identity": identity, "reason": "NOT_KNOWN_BY_CUTOFF",
                                     "rows_after_cutoff": late})
+                del artifact
                 continue
             if unproven:
                 diagnostics.append({"artifact_identity": identity,
@@ -400,6 +478,28 @@ def retained_official_share_events(evidence_roots: Iterable[Path | str], session
                 events.setdefault(ticker, {}).setdefault(key, {
                     "event_id": key, "event_type": event_type, "ex_date": ex_date,
                     "source": row.get("source"), "first_retained_in_context": acquired.isoformat()})
+            if include_cash_events:
+                for row in rows:
+                    if not isinstance(row, Mapping):
+                        continue
+                    if str(row.get("event_type") or "").upper() != "CASH_DIVIDEND":
+                        continue
+                    if row.get("qualification") != _OFFICIAL_EX_DATE_QUALIFIED:
+                        continue
+                    exright = _as_date(row.get("ex_date"))
+                    ticker = str(row.get("ticker") or "").strip().upper()
+                    if exright is None or exright > session or not ticker:
+                        continue
+                    ex_date = exright.isoformat()
+                    key = str(row.get("event_id") or f"CASH_DIVIDEND:{ex_date}")
+                    cash_events.setdefault(ticker, {}).setdefault(key, {
+                        "event_id": key, "event_type": "CASH_DIVIDEND", "ex_date": ex_date,
+                        "source": row.get("source"),
+                        "official_observed_at": row.get("official_observed_at"),
+                        "published_at": row.get("published_at"),
+                        "first_retained_in_context": acquired.isoformat(),
+                    })
+            del artifact
     if vsdc_hose_events_enabled:
         from stocklookup_core.evidence.corporate_action_events import retained_vsdc_share_events
         try:
@@ -410,7 +510,7 @@ def retained_official_share_events(evidence_roots: Iterable[Path | str], session
         for ticker, rows in vsdc["events"].items():
             for row in rows:
                 events.setdefault(ticker, {}).setdefault(row["event_id"], row)
-    return {
+    payload: dict[str, Any] = {
         "status": "APPLIED" if contexts or events else "NO_RETAINED_OFFICIAL_EVENT_CONTEXT",
         "session_date": session.isoformat(),
         "known_by": known_by.isoformat(),
@@ -421,6 +521,15 @@ def retained_official_share_events(evidence_roots: Iterable[Path | str], session
         "events": {t: sorted(rows.values(), key=lambda r: (r.get("ex_date") or "", r["event_id"]))
                    for t, rows in sorted(events.items())},
     }
+    if include_cash_events:
+        payload["cash_events"] = {
+            t: sorted(rows.values(), key=lambda r: (r["ex_date"], r["event_id"]))
+            for t, rows in sorted(cash_events.items())
+        }
+        payload["tickers_with_cash_events"] = len(cash_events)
+    if retain_context_path is not None:
+        payload["retained_context_artifact"] = retained_artifact
+    return payload
 
 
 def _exchange_count(raw: Any) -> int | None:
@@ -498,12 +607,14 @@ def retained_exchange_share_observations(evidence_roots: Iterable[Path | str], s
             "knowledge_available_at": known.isoformat(), "observations": observations}
 
 
-def _event_verdict(events: Iterable[Mapping[str, Any]], observed_on: date) -> dict[str, Any]:
+def _event_verdict(events: Iterable[Mapping[str, Any]], observed_on: date,
+                   session_on: date | None = None) -> dict[str, Any]:
     """Position the retained events against the observation date.
 
     Only an ex-right date positions a share-changing event; a record, issue, payment or
     listing date never substitutes for one, so an event missing it makes the observation's
-    freshness unverifiable rather than either fresh or stale.
+    freshness unverifiable rather than either fresh or stale. Events whose ex-right date falls
+    strictly after ``session_on`` have not changed the share count on ``session_on``.
     """
     after: list[str] = []
     undated: list[str] = []
@@ -513,7 +624,7 @@ def _event_verdict(events: Iterable[Mapping[str, Any]], observed_on: date) -> di
         exright = event["exright_date"]
         if exright is None:
             undated.append(event["event_code"])
-        elif exright > observed_on:
+        elif exright > observed_on and (session_on is None or exright <= session_on):
             after.append(event["event_code"])
     return {"share_changing_after_observation": sorted(set(after)),
             "undated_share_relevant_events": sorted(set(undated))}
@@ -611,7 +722,7 @@ def resolve_effective_shares(ticker: str, runtime_root: Path | str, session_date
                        status="unknown_observation_date",
                        reason=f"metadata.updated is missing or unparseable ({updated!r})", **extra)
 
-    verdict = _event_verdict(events, observed_on)
+    verdict = _event_verdict(events, observed_on, session_on=session_on)
     extra["ledger_coverage_status"] = coverage
     extra.update(verdict)
 
@@ -653,6 +764,585 @@ def resolve_effective_shares(ticker: str, runtime_root: Path | str, session_date
                                     else "absent_no_ledger_coverage"), **extra)
 
 
+def _parse_aware_timestamp(raw: Any) -> datetime | None:
+    if raw in (None, "") or isinstance(raw, bool):
+        return None
+    try:
+        stamp = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if stamp.tzinfo is None or stamp.utcoffset() is None:
+        return None
+    return stamp
+
+
+def _event_known_by(row: Mapping[str, Any], known_by: datetime | None) -> bool:
+    """Reject a withholding/clearing event on positive proof it was known only after ``known_by``."""
+    if known_by is None:
+        return True
+    stamps = [stamp for key in ("known_at", "official_observed_at", "published_at", "retrieved_at")
+              if (stamp := _parse_aware_timestamp(row.get(key))) is not None]
+    if not stamps:
+        return True
+    return min(stamps) <= known_by
+
+
+def _cash_event_known_by(row: Mapping[str, Any], known_by: datetime | None) -> bool:
+    """Clearing cash events fail closed on any naive, unparseable, or post-cutoff timestamp."""
+    if known_by is None:
+        return False
+    present_any = False
+    stamps: list[datetime] = []
+    for key in ("known_at", "official_observed_at", "published_at", "retrieved_at"):
+        value = row.get(key)
+        if value in (None, ""):
+            continue
+        present_any = True
+        stamp = _parse_aware_timestamp(value)
+        if stamp is None:
+            return False
+        stamps.append(stamp)
+    if not present_any:
+        return True
+    return max(stamps) <= known_by
+
+
+def _parse_strict_iso_date(raw: Any, field: str) -> date:
+    if not isinstance(raw, str) or len(raw) != 10:
+        raise ReviewedExchangeEventsError(f"INVALID_DATE:{field}:{raw!r}")
+    try:
+        parsed = datetime.strptime(raw, "%Y-%m-%d").date()
+    except ValueError:
+        raise ReviewedExchangeEventsError(f"INVALID_DATE:{field}:{raw!r}") from None
+    if parsed.isoformat() != raw:
+        raise ReviewedExchangeEventsError(f"INVALID_DATE:{field}:{raw!r}")
+    return parsed
+
+
+def _validate_reviewed_source_url(raw: Any) -> str:
+    if not isinstance(raw, str) or not raw or raw != raw.strip() or any(ch.isspace() for ch in raw):
+        raise ReviewedExchangeEventsError(f"INVALID_SOURCE_URL:{raw!r}")
+    parsed = urlsplit(raw)
+    if parsed.scheme != "https":
+        raise ReviewedExchangeEventsError(f"SOURCE_URL_MUST_BE_HTTPS:{raw!r}")
+    if parsed.username is not None or parsed.password is not None:
+        raise ReviewedExchangeEventsError(f"SOURCE_URL_USERINFO_FORBIDDEN:{raw!r}")
+    host = (parsed.hostname or "").lower()
+    if not host or host.endswith("."):
+        raise ReviewedExchangeEventsError(f"SOURCE_URL_HOST_INVALID:{raw!r}")
+    if not (host in REVIEWED_EVENT_ALLOWED_HOSTS
+            or any(host.endswith("." + allowed) for allowed in REVIEWED_EVENT_ALLOWED_HOSTS)):
+        raise ReviewedExchangeEventsError(f"SOURCE_URL_HOST_NOT_ALLOWED:{host}")
+    if not parsed.path or parsed.path == "/":
+        raise ReviewedExchangeEventsError(f"SOURCE_URL_PATH_EMPTY:{raw!r}")
+    return raw
+
+
+def load_reviewed_exchange_ex_right_events(
+    path: Path | str = DEFAULT_REVIEWED_EXCHANGE_EVENTS_PATH,
+) -> tuple[dict[str, Any], ...]:
+    """Strict loader for ``config/reviewed_exchange_ex_right_events_v1.json``.
+
+    Raises ``ReviewedExchangeEventsError`` on unreadable JSON, malformed row, disallowed host,
+    or duplicate ``(ticker, event_type, ex_date)`` key. Never computes or stores an adjusted
+    share count or price.
+    """
+    file_path = Path(path)
+    try:
+        with file_path.open("r", encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except (OSError, ValueError) as exc:
+        raise ReviewedExchangeEventsError(f"UNREADABLE_REVIEWED_EVENTS_FILE:{file_path.name}:{exc}") from None
+    if not isinstance(doc, Mapping) or doc.get("contract_version") != REVIEWED_EXCHANGE_EVENTS_CONTRACT:
+        raise ReviewedExchangeEventsError("CONTRACT_VERSION_MISMATCH")
+    raw_rows = doc.get("events")
+    if not isinstance(raw_rows, list):
+        raise ReviewedExchangeEventsError("EVENTS_MUST_BE_LIST")
+
+    validated: list[dict[str, Any]] = []
+    seen_keys: set[tuple[str, str, str]] = set()
+    for idx, row in enumerate(raw_rows):
+        if not isinstance(row, Mapping):
+            raise ReviewedExchangeEventsError(f"ROW_NOT_OBJECT:index={idx}")
+        keys = set(row.keys())
+        if keys != REVIEWED_EVENT_REQUIRED_FIELDS:
+            missing = sorted(REVIEWED_EVENT_REQUIRED_FIELDS - keys)
+            extra = sorted(keys - REVIEWED_EVENT_REQUIRED_FIELDS)
+            raise ReviewedExchangeEventsError(f"ROW_FIELDS_INVALID:index={idx}:missing={missing}:extra={extra}")
+        ticker = row["ticker"]
+        if (not isinstance(ticker, str) or not ticker or ticker != ticker.strip().upper()
+                or not ticker.isascii() or not ticker.isalnum()):
+            raise ReviewedExchangeEventsError(f"INVALID_TICKER:index={idx}:{ticker!r}")
+        event_type = row["event_type"]
+        if not isinstance(event_type, str) or event_type not in REVIEWED_EVENT_TYPES:
+            raise ReviewedExchangeEventsError(f"INVALID_EVENT_TYPE:index={idx}:{event_type!r}")
+        ex_date = _parse_strict_iso_date(row["ex_date"], "ex_date").isoformat()
+        ratio_printed = row["ratio_printed"]
+        if not isinstance(ratio_printed, str) or not ratio_printed.strip():
+            raise ReviewedExchangeEventsError(f"INVALID_RATIO_PRINTED:index={idx}:{ratio_printed!r}")
+        source_url = _validate_reviewed_source_url(row["source_url"])
+        page = row["page"]
+        if isinstance(page, bool) or not isinstance(page, int) or page < 1:
+            raise ReviewedExchangeEventsError(f"INVALID_PAGE:index={idx}:{page!r}")
+        published_at = _parse_strict_iso_date(row["published_at"], "published_at").isoformat()
+        shares_registered = row["shares_registered"]
+        if shares_registered is not None and not isinstance(shares_registered, bool):
+            raise ReviewedExchangeEventsError(f"INVALID_SHARES_REGISTERED:index={idx}:{shares_registered!r}")
+        not_reg_raw = row["not_registered_as_of"]
+        not_registered_as_of = (
+            None if not_reg_raw is None else _parse_strict_iso_date(not_reg_raw, "not_registered_as_of").isoformat()
+        )
+        reviewed_by = row["reviewed_by"]
+        if not isinstance(reviewed_by, str) or not reviewed_by.strip():
+            raise ReviewedExchangeEventsError(f"INVALID_REVIEWED_BY:index={idx}:{reviewed_by!r}")
+        limitation = row["limitation"]
+        if not isinstance(limitation, str) or not limitation.strip():
+            raise ReviewedExchangeEventsError(f"INVALID_LIMITATION:index={idx}:{limitation!r}")
+
+        dedup_key = (ticker, event_type, ex_date)
+        if dedup_key in seen_keys:
+            raise ReviewedExchangeEventsError(f"DUPLICATE_REVIEWED_EVENT_KEY:{ticker}:{event_type}:{ex_date}")
+        seen_keys.add(dedup_key)
+        validated.append({
+            "ticker": ticker,
+            "event_type": event_type,
+            "ex_date": ex_date,
+            "ratio_printed": ratio_printed,
+            "source_url": source_url,
+            "page": page,
+            "published_at": published_at,
+            "shares_registered": shares_registered,
+            "not_registered_as_of": not_registered_as_of,
+            "reviewed_by": reviewed_by,
+            "limitation": limitation,
+        })
+    return tuple(validated)
+
+
+def retained_reviewed_exchange_ex_right_events(
+    path: Path | str | None = DEFAULT_REVIEWED_EXCHANGE_EVENTS_PATH,
+    *,
+    session_date: str,
+    known_by: datetime,
+) -> dict[str, Any]:
+    """Daily-safe loader for reviewed exchange ex-right events.
+
+    Applies temporal cutoffs (``published_at <= known_by`` VN date and ``ex_date <= session_date``).
+    If the config file is missing, unreadable, malformed, or contains duplicate keys, degrades the
+    whole file to ``status="NOT_APPLIED"`` with a recorded reason so Daily materialization never stops.
+    """
+    session = _as_date(session_date)
+    if session is None:
+        raise ValueError(f"session_date must be an ISO date, got {session_date!r}")
+    if known_by is None or known_by.tzinfo is None or known_by.utcoffset() is None:
+        raise ValueError("REVIEWED_EVENTS_KNOWN_BY_REQUIRES_TIMEZONE")
+    known_by_vn_date = known_by.astimezone(_VN_TZ).date()
+    if path is None:
+        return {
+            "status": "NOT_APPLIED",
+            "reason": "NO_REVIEWED_EVENTS_PATH_CONFIGURED",
+            "session_date": session.isoformat(),
+            "known_by": known_by.isoformat(),
+            "known_by_vn_date": known_by_vn_date.isoformat(),
+            "rows_loaded": 0,
+            "rows_applicable": 0,
+            "tickers_covered": 0,
+            "events": {},
+        }
+    file_path = Path(path)
+    try:
+        rows = load_reviewed_exchange_ex_right_events(file_path)
+    except (ReviewedExchangeEventsError, OSError, ValueError) as exc:
+        return {
+            "status": "NOT_APPLIED",
+            "reason": f"REVIEWED_EVENTS_LOAD_ERROR:{exc}",
+            "path": str(file_path),
+            "session_date": session.isoformat(),
+            "known_by": known_by.isoformat(),
+            "known_by_vn_date": known_by_vn_date.isoformat(),
+            "rows_loaded": 0,
+            "rows_applicable": 0,
+            "tickers_covered": 0,
+            "events": {},
+        }
+    by_ticker: dict[str, list[dict[str, Any]]] = {}
+    applicable = 0
+    for row in rows:
+        pub_d = _as_date(row["published_at"])
+        ex_d = _as_date(row["ex_date"])
+        if pub_d is None or ex_d is None:
+            continue
+        if pub_d > known_by_vn_date or ex_d > session:
+            continue
+        by_ticker.setdefault(row["ticker"], []).append(dict(row))
+        applicable += 1
+    for t_rows in by_ticker.values():
+        t_rows.sort(key=lambda r: (r["ex_date"], r["event_type"], r["published_at"]))
+    return {
+        "status": "APPLIED",
+        "contract_version": REVIEWED_EXCHANGE_EVENTS_CONTRACT,
+        "path": str(file_path),
+        "session_date": session.isoformat(),
+        "known_by": known_by.isoformat(),
+        "known_by_vn_date": known_by_vn_date.isoformat(),
+        "rows_loaded": len(rows),
+        "rows_applicable": applicable,
+        "tickers_covered": len(by_ticker),
+        "events": dict(sorted(by_ticker.items())),
+    }
+
+
+def _reviewed_event_evidence_entry(row: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        "ticker": str(row.get("ticker") or "").upper(),
+        "event_type": str(row.get("event_type") or "").upper(),
+        "ex_date": row.get("ex_date"),
+        "ratio_printed": row.get("ratio_printed"),
+        "source_url": row.get("source_url"),
+        "page": row.get("page"),
+        "published_at": row.get("published_at"),
+        "shares_registered": row.get("shares_registered"),
+        "not_registered_as_of": row.get("not_registered_as_of"),
+        "reviewed_by": row.get("reviewed_by"),
+        "limitation": row.get("limitation"),
+        "source": REVIEWED_EXCHANGE_EVENTS_CONTRACT,
+        "used_as_share_count": False,
+        "inferred_share_count": None,
+        "inferred_ratio": None,
+    }
+
+
+def _dir_session_date_hint(path: Path) -> date | None:
+    match = _DIR_DATE_SUFFIX_RE.search(path.parent.name)
+    if not match:
+        return None
+    token = match.group(1)
+    try:
+        return datetime.strptime(token, "%Y%m%d").date()
+    except ValueError:
+        return None
+
+
+def retained_official_cash_dividend_events(evidence_roots: Iterable[Path | str], session_date: str, *,
+                                           known_by: datetime) -> dict[str, Any]:
+    """Retained official cash-dividend events with qualified ex-dates on or before ``session_date``.
+
+    Used solely to clear an otherwise unexplained downward ex-right price-band gap on the same
+    session when no share-changing event is present on that date. Nothing is fetched.
+    Unreadable, truncated, or malformed context files are skipped and recorded rather than stopping
+    valuation.
+    """
+    session = _as_date(session_date)
+    if session is None:
+        raise ValueError(f"session_date must be an ISO date, got {session_date!r}")
+    if known_by is None or known_by.tzinfo is None or known_by.utcoffset() is None:
+        raise ValueError("OFFICIAL_EVENT_KNOWN_BY_REQUIRES_TIMEZONE")
+    contexts: dict[str, str] = {}
+    events: dict[str, dict[str, dict[str, Any]]] = {}
+    seen_paths: set[Path] = set()
+    skipped_unreadable: list[dict[str, str]] = []
+    files_read = 0
+    bytes_read = 0
+    for root in evidence_roots:
+        for path in sorted(Path(root).glob(_OFFICIAL_EVENT_CONTEXT_GLOB)):
+            resolved_path = path.resolve()
+            if resolved_path in seen_paths:
+                continue
+            seen_paths.add(resolved_path)
+            try:
+                file_size = path.stat().st_size
+                with path.open("r", encoding="utf-8") as fh:
+                    artifact = json.load(fh)
+            except (OSError, ValueError) as exc:
+                skipped_unreadable.append({
+                    "file": f"{path.parent.name}/{path.name}",
+                    "error": f"{type(exc).__name__}: {exc}",
+                })
+                continue
+            files_read += 1
+            bytes_read += file_size
+            if not isinstance(artifact, dict):
+                skipped_unreadable.append({
+                    "file": f"{path.parent.name}/{path.name}",
+                    "error": "MALFORMED_STRUCTURE:expected JSON object",
+                })
+                del artifact
+                continue
+            if artifact.get("contract_version") != _OFFICIAL_EVENT_CONTEXT_CONTRACT:
+                del artifact
+                continue
+            acquired = _as_date(artifact.get("research_session"))
+            identity = str(artifact.get("artifact_identity") or "")
+            if acquired is None or acquired > session or not identity or identity in contexts:
+                del artifact
+                continue
+            rows = ((artifact.get("all_current_universe_event_records") or [])
+                    + (artifact.get("excluded_noncurrent_or_official_only_event_records") or []))
+            late = False
+            for row in rows:
+                if not isinstance(row, Mapping):
+                    continue
+                for key in ("official_observed_at", "published_at"):
+                    stamp = _parse_aware_timestamp(row.get(key))
+                    if stamp is not None and stamp > known_by:
+                        late = True
+                        break
+                if late:
+                    break
+            if late:
+                del artifact
+                continue
+            contexts[identity] = acquired.isoformat()
+            for row in rows:
+                if not isinstance(row, Mapping):
+                    continue
+                event_type = str(row.get("event_type") or "").upper()
+                if event_type != "CASH_DIVIDEND":
+                    continue
+                if row.get("qualification") != _OFFICIAL_EX_DATE_QUALIFIED:
+                    continue
+                exright = _as_date(row.get("ex_date"))
+                ticker = str(row.get("ticker") or "").strip().upper()
+                if exright is None or exright > session or not ticker:
+                    continue
+                ex_date = exright.isoformat()
+                key = str(row.get("event_id") or f"CASH_DIVIDEND:{ex_date}")
+                events.setdefault(ticker, {}).setdefault(key, {
+                    "event_id": key, "event_type": "CASH_DIVIDEND", "ex_date": ex_date,
+                    "source": row.get("source"),
+                    "official_observed_at": row.get("official_observed_at"),
+                    "published_at": row.get("published_at"),
+                    "first_retained_in_context": acquired.isoformat(),
+                })
+            del artifact
+    return {
+        "status": "APPLIED" if contexts or events else "NO_RETAINED_OFFICIAL_CASH_EVENTS",
+        "session_date": session.isoformat(),
+        "known_by": known_by.isoformat(),
+        "context_count": len(contexts),
+        "files_read": files_read,
+        "bytes_read": bytes_read,
+        "skipped_unreadable_count": len(skipped_unreadable),
+        "skipped_unreadable_files": skipped_unreadable,
+        "tickers_with_cash_events": len(events),
+        "events": {t: sorted(rows.values(), key=lambda r: (r["ex_date"], r["event_id"]))
+                   for t, rows in sorted(events.items())},
+    }
+
+
+def oldest_relevant_share_anchor_date(
+    runtime_root: Path | str,
+    *,
+    official_events: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
+    known_by: datetime | None = None,
+) -> date | None:
+    """Oldest effective share-observation or registration date across the retained metadata universe.
+
+    Used to bound ``retained_unadjusted_daily_closes`` to sessions after the oldest relevant
+    anchor when that bound is tighter than ``DEFAULT_PRICE_WITNESS_MAX_SESSIONS``. Returns
+    ``None`` when the metadata store is absent or unreadable so callers fall back to the
+    session-count cap without failing.
+    """
+    try:
+        connection = _connect_ro(Path(runtime_root) / "vn_stock.db")
+    except (ShareStoreUnreadable, sqlite3.Error):
+        return None
+    obs_by_ticker: dict[str, date] = {}
+    try:
+        for ticker, updated in connection.execute("SELECT ticker, updated FROM metadata"):
+            if not ticker:
+                continue
+            d = _as_date(updated)
+            if d is not None:
+                obs_by_ticker[str(ticker).upper()] = d
+    except sqlite3.Error:
+        return None
+    finally:
+        connection.close()
+    if not obs_by_ticker:
+        return None
+
+    latest_reg: dict[str, date] = {}
+    if official_events and known_by is not None:
+        for ticker, rows in official_events.items():
+            tk = str(ticker).upper()
+            for row in rows:
+                if row.get("source") != "vsdc_retained_registration_prototype/v1":
+                    continue
+                pub = _parse_aware_timestamp(row.get("published_at"))
+                if pub is None or pub > known_by:
+                    continue
+                pub_d = pub.astimezone(_VN_TZ).date()
+                prev = latest_reg.get(tk)
+                if prev is None or pub_d > prev:
+                    latest_reg[tk] = pub_d
+
+    anchors: list[date] = []
+    for tk, obs_d in obs_by_ticker.items():
+        reg_d = latest_reg.get(tk)
+        anchors.append(reg_d if (reg_d is not None and reg_d > obs_d) else obs_d)
+    return min(anchors) if anchors else None
+
+
+def retained_unadjusted_daily_closes(
+    evidence_roots: Iterable[Path | str],
+    session_date: str,
+    *,
+    known_by: datetime,
+    max_sessions: int = DEFAULT_PRICE_WITNESS_MAX_SESSIONS,
+    earliest_relevant_date: date | str | None = None,
+) -> dict[str, Any]:
+    """Retained exact-session UNADJUSTED daily closes proven by same-day capture.
+
+    Reads ``multi_source_exact_session_market_evidence.json`` files under the governed evidence
+    roots one file at a time, retaining only the five fields (``close``, ``low``, ``high``,
+    ``volume``, ``retrieved_at``) per ``(ticker, session)``. Bounded to sessions after
+    ``earliest_relevant_date`` (plus one prior session for consecutive-day pairing) when that is
+    tighter than ``max_sessions``, and otherwise capped to the latest ``max_sessions`` retained
+    sessions (default 60) on or before ``session_date``. Unreadable, truncated, or malformed files
+    are skipped and recorded rather than stopping valuation. Nothing is fetched.
+    """
+    session = _as_date(session_date)
+    if session is None:
+        raise ValueError(f"session_date must be an ISO date, got {session_date!r}")
+    if known_by is None or known_by.tzinfo is None or known_by.utcoffset() is None:
+        raise ValueError("PRICE_WITNESS_KNOWN_BY_REQUIRES_TIMEZONE")
+    if isinstance(max_sessions, bool) or not isinstance(max_sessions, int) or max_sessions < 1:
+        raise ValueError(f"max_sessions must be a positive integer, got {max_sessions!r}")
+    earliest_d = (
+        earliest_relevant_date if isinstance(earliest_relevant_date, date)
+        else _as_date(earliest_relevant_date)
+    )
+
+    seen_paths: set[Path] = set()
+    dated_candidates: list[tuple[date, Path]] = []
+    undated_candidates: list[Path] = []
+    for root in evidence_roots:
+        for path in sorted(Path(root).glob(_MULTI_SOURCE_MARKET_EVIDENCE_GLOB)):
+            resolved_path = path.resolve()
+            if resolved_path in seen_paths:
+                continue
+            seen_paths.add(resolved_path)
+            hint = _dir_session_date_hint(path)
+            if hint is not None:
+                if hint > session:
+                    continue
+                dated_candidates.append((hint, path))
+            else:
+                undated_candidates.append(path)
+
+    dated_candidates.sort(key=lambda item: (item[0], str(item[1])))
+    total_candidates = len(dated_candidates) + len(undated_candidates)
+
+    bound_policy = "LATEST_RETAINED_SESSIONS_CAP"
+    selected_dated = dated_candidates
+    if earliest_d is not None and dated_candidates:
+        pre_idx = max((i for i, (d, _) in enumerate(dated_candidates) if d <= earliest_d), default=None)
+        date_bounded = dated_candidates[pre_idx:] if pre_idx is not None else dated_candidates
+        if len(date_bounded) < len(dated_candidates) and len(date_bounded) <= max_sessions:
+            selected_dated = date_bounded
+            bound_policy = "EARLIEST_RELEVANT_DATE_BOUND"
+        else:
+            selected_dated = date_bounded[-max_sessions:]
+    else:
+        selected_dated = dated_candidates[-max_sessions:]
+
+    selected_paths: list[Path] = [p for _, p in selected_dated] + undated_candidates
+    files_excluded_by_bound = total_candidates - len(selected_paths)
+
+    closes: dict[str, dict[str, dict[str, Any]]] = {}
+    sessions_seen: set[str] = set()
+    skipped_not_same_day: set[str] = set()
+    skipped_unreadable: list[dict[str, str]] = []
+    files_read = 0
+    bytes_read = 0
+
+    for path in selected_paths:
+        try:
+            file_size = path.stat().st_size
+            with path.open("r", encoding="utf-8") as fh:
+                artifact = json.load(fh)
+        except (OSError, ValueError) as exc:
+            skipped_unreadable.append({
+                "file": f"{path.parent.name}/{path.name}",
+                "error": f"{type(exc).__name__}: {exc}",
+            })
+            continue
+        files_read += 1
+        bytes_read += file_size
+        if not isinstance(artifact, Mapping) or not isinstance(artifact.get("records"), Mapping):
+            skipped_unreadable.append({
+                "file": f"{path.parent.name}/{path.name}",
+                "error": "MALFORMED_STRUCTURE:expected mapping with records mapping",
+            })
+            del artifact
+            continue
+        for ticker, rec in artifact["records"].items():
+            if not ticker or not isinstance(rec, Mapping):
+                continue
+            t = str(ticker).strip().upper()
+            dnse = next(
+                (o for o in (rec.get("observations") or ())
+                 if isinstance(o, Mapping) and o.get("source") == "DNSE"
+                 and o.get("status") == "EXACT_SESSION_OBSERVED"),
+                None,
+            )
+            if dnse is None:
+                continue
+            obs_date = _as_date(dnse.get("observed_session"))
+            if obs_date is None or obs_date > session:
+                continue
+            retrieved = _parse_aware_timestamp(dnse.get("retrieved_at"))
+            if retrieved is None or retrieved > known_by:
+                continue
+            if retrieved.astimezone(_VN_TZ).date() != obs_date:
+                skipped_not_same_day.add(obs_date.isoformat())
+                continue
+            norm = dnse.get("normalized") or dnse.get("native") or {}
+            if not isinstance(norm, Mapping):
+                continue
+            close = norm.get("close_vnd") if "close_vnd" in norm else norm.get("close")
+            low = norm.get("low_vnd") if "low_vnd" in norm else norm.get("low")
+            high = norm.get("high_vnd") if "high_vnd" in norm else norm.get("high")
+            volume = norm.get("volume")
+            if (isinstance(close, bool) or not isinstance(close, (int, float)) or close <= 0
+                    or isinstance(volume, bool) or not isinstance(volume, (int, float)) or volume <= 0):
+                continue
+            obs_iso = obs_date.isoformat()
+            sessions_seen.add(obs_iso)
+            closes.setdefault(t, {})[obs_iso] = {
+                "close": float(close),
+                "low": float(low) if (not isinstance(low, bool) and isinstance(low, (int, float)) and low > 0) else None,
+                "high": float(high) if (not isinstance(high, bool) and isinstance(high, (int, float)) and high > 0) else None,
+                "volume": float(volume),
+                "retrieved_at": retrieved.isoformat(),
+            }
+        del artifact
+
+    return {
+        "status": "APPLIED" if closes else "NO_RETAINED_UNADJUSTED_DAILY_CLOSES",
+        "session_date": session.isoformat(),
+        "known_by": known_by.isoformat(),
+        "unadjusted_proof": "SAME_VN_SESSION_DATE_RETRIEVAL_TIMESTAMP",
+        "sessions_retained": sorted(sessions_seen),
+        "skipped_non_same_day_sessions": sorted(skipped_not_same_day - sessions_seen),
+        "files_read": files_read,
+        "bytes_read": bytes_read,
+        "skipped_unreadable_count": len(skipped_unreadable),
+        "skipped_unreadable_files": skipped_unreadable,
+        "window_bound": {
+            "policy": bound_policy,
+            "max_sessions": max_sessions,
+            "earliest_relevant_date": earliest_d.isoformat() if earliest_d is not None else None,
+            "candidates_found": total_candidates,
+            "files_selected": len(selected_paths),
+            "files_excluded_by_bound": files_excluded_by_bound,
+        },
+        "tickers_covered": len(closes),
+        "closes": closes,
+    }
+
+
 def _registration_conflict(record: Mapping[str, Any], witness: Mapping[str, Any], *,
                            session: str, known_by: datetime | None) -> dict[str, Any] | None:
     """A dated registered total cannot cover a larger later circulating count.
@@ -683,10 +1373,224 @@ def _registration_conflict(record: Mapping[str, Any], witness: Mapping[str, Any]
             "reason": "VSDC_REGISTERED_COUNT_BELOW_LATER_EXCHANGE_CIRCULATING_COUNT"}
 
 
+def _post_registration_share_events(events: Iterable[Mapping[str, Any]], *,
+                                    pub_date: date, session_on: date) -> list[dict[str, Any]]:
+    """Share-changing events whose ex-date falls strictly after registration publication and on/before session."""
+    matched: list[dict[str, Any]] = []
+    seen: set[tuple[str, str, str]] = set()
+    for event in events:
+        if event.get("event_class") == "not_share_changing":
+            continue
+        exright = event.get("exright_date")
+        if exright is None or not (pub_date < exright <= session_on):
+            continue
+        code = str(event.get("event_code") or "SHARE_EVENT")
+        event_id = str(event.get("event_id") or "")
+        dedup_key = (exright.isoformat(), code, event_id)
+        if dedup_key in seen:
+            continue
+        seen.add(dedup_key)
+        matched.append({
+            "event_code": code,
+            "event_id": event.get("event_id"),
+            "source": event.get("source"),
+            "exright_date": exright,
+        })
+    matched.sort(key=lambda e: (e["exright_date"].isoformat(), e["event_code"], str(e.get("event_id") or "")))
+    return matched
+
+
+def _unlisted_share_class_warning(record: Mapping[str, Any], witness: Mapping[str, Any], *,
+                                  provider_value: Any, session: str,
+                                  known_by: datetime | None) -> dict[str, Any] | None:
+    """Flag registered total > exchange listing volume (>=1%) when provider equals listing volume exactly.
+
+    Example: MSN (74.58M unlisted preferred/CDPS) and VPL (84.15M unlisted private placement).
+    Distinguishes MBB (rights shares awaiting listing), where provider count equals the registered
+    total rather than the lower listing volume. Keeps value visible; marks share-based metrics
+    observe-only and not screen-eligible.
+    """
+    registered = _exchange_count(record.get("shares_after"))
+    listing = _exchange_count(witness.get("listing_registration_volume"))
+    if provider_value is None or isinstance(provider_value, bool):
+        return None
+    try:
+        prov_num = float(provider_value)
+    except (TypeError, ValueError):
+        return None
+    provider = _exchange_count(int(prov_num)) if prov_num > 0 and prov_num == int(prov_num) else None
+    if (registered is None or listing is None or provider is None
+            or registered <= listing or provider != listing):
+        return None
+    gap = (registered - listing) / listing
+    if gap < EXCHANGE_SHARE_DISAGREEMENT_TOLERANCE:
+        return None
+    if witness.get("known_at") is not None:
+        witnessed = _parse_aware_timestamp(witness.get("known_at"))
+        session_on = _as_date(session)
+        if (witnessed is None or session_on is None
+                or (known_by is not None and witnessed > known_by)
+                or witnessed.astimezone(_VN_TZ).date() > session_on):
+            return None
+    return {
+        "registered_shares": registered,
+        "listing_registration_volume": listing,
+        "provider_observed_shares": provider,
+        "relative_gap": round(gap, 6),
+        "exchange_source": witness.get("source"),
+        "known_at": witness.get("known_at"),
+        "used_as_share_count": False,
+        "reason": UNLISTED_SHARE_CLASS_OBSERVE_ONLY,
+    }
+
+
+def _consecutive_trading_sessions(prev_day: date, curr_day: date,
+                                  cal_idx: Mapping[str, int] | None) -> bool:
+    if cal_idx is not None:
+        p_iso, c_iso = prev_day.isoformat(), curr_day.isoformat()
+        return p_iso in cal_idx and c_iso in cal_idx and cal_idx[c_iso] == cal_idx[p_iso] + 1
+    delta = (curr_day - prev_day).days
+    return delta == 1 or (prev_day.weekday() == 4 and delta == 3)
+
+
+def _price_gap_witness(
+    ticker: str,
+    bars: Mapping[str, Mapping[str, Any]] | None,
+    *,
+    anchor_date: date,
+    session_on: date,
+    known_by: datetime,
+    raw_exchange: str | None,
+    cash_ex_dates: set[date],
+    share_ex_dates: set[date],
+    suspended_dates: set[date],
+    cal_idx: Mapping[str, int] | None,
+    transfers: tuple[Any, ...] | None = None,
+) -> dict[str, Any] | None:
+    """Detect an unexplained one-session ex-right price move beyond the venue's daily band.
+
+    Only uses retained exact-session UNADJUSTED closes proven by same-day retrieval timestamp
+    (``retrieved_vn_date == session`` and ``retrieved_at <= known_by``), on consecutive trading
+    sessions with positive volume on both days (excluding first trading days, resumptions, and
+    venue-transfer debuts). Respects scheduled venue transfers (HNX->HOSE) per date and UPCoM's
+    VWAP reference-price rule via prior-day ``[low, high]``. An explaining cash-dividend event on
+    the same session clears a downward gap unless a share-changing event also falls on that date.
+    Never yields a share count or adjustment ratio.
+    """
+    if not bars:
+        return None
+    from stocklookup_core.evidence.scheduled_venue_transfer import (
+        effective_exchange, normalize_exchange, scheduled_no_trading,
+    )
+    base_exchange = normalize_exchange(raw_exchange)
+    valid_bars: list[tuple[date, Mapping[str, Any]]] = []
+    for day_str, bar in bars.items():
+        day = _as_date(day_str)
+        if day is None or day > session_on or not isinstance(bar, Mapping):
+            continue
+        retrieved = _parse_aware_timestamp(bar.get("retrieved_at"))
+        if retrieved is None or retrieved > known_by or retrieved.astimezone(_VN_TZ).date() != day:
+            continue
+        close = bar.get("close")
+        volume = bar.get("volume")
+        if (isinstance(close, bool) or not isinstance(close, (int, float)) or close <= 0
+                or isinstance(volume, bool) or not isinstance(volume, (int, float)) or volume <= 0):
+            continue
+        valid_bars.append((day, bar))
+    valid_bars.sort(key=lambda item: item[0])
+    if len(valid_bars) < 2:
+        return None
+
+    for idx in range(1, len(valid_bars)):
+        prev_day, prev_bar = valid_bars[idx - 1]
+        curr_day, curr_bar = valid_bars[idx]
+        if not (anchor_date < curr_day <= session_on):
+            continue
+        if curr_bar.get("is_first_trading_day") or curr_bar.get("is_resumption"):
+            continue
+        if not _consecutive_trading_sessions(prev_day, curr_day, cal_idx):
+            continue
+        if prev_day in suspended_dates or curr_day in suspended_dates:
+            continue
+        prev_iso, curr_iso = prev_day.isoformat(), curr_day.isoformat()
+        if scheduled_no_trading(ticker, prev_iso, transfers) or scheduled_no_trading(ticker, curr_iso, transfers):
+            continue
+        exch_prev = effective_exchange(ticker, prev_iso, base_exchange, transfers)
+        exch_curr = effective_exchange(ticker, curr_iso, base_exchange, transfers)
+        if not exch_prev or not exch_curr or exch_prev != exch_curr:
+            continue
+        band = VENUE_DAILY_PRICE_BAND.get(exch_curr)
+        if band is None:
+            continue
+        c_prev = float(prev_bar["close"])
+        c_curr = float(curr_bar["close"])
+        low_prev = prev_bar.get("low")
+        high_prev = prev_bar.get("high")
+        if exch_curr == "UPCOM":
+            ref_down = min(c_prev, float(low_prev)) if (
+                not isinstance(low_prev, bool) and isinstance(low_prev, (int, float)) and low_prev > 0
+            ) else c_prev
+            ref_up = max(c_prev, float(high_prev)) if (
+                not isinstance(high_prev, bool) and isinstance(high_prev, (int, float)) and high_prev > 0
+            ) else c_prev
+        else:
+            ref_down = ref_up = c_prev
+        down_move = (c_curr - ref_down) / ref_down
+        up_move = (c_curr - ref_up) / ref_up
+        threshold = band + PRICE_BAND_WITNESS_TOLERANCE
+        if down_move < -threshold:
+            if curr_day in cash_ex_dates and curr_day not in share_ex_dates:
+                continue
+            move_pct = (c_curr - c_prev) / c_prev * 100.0
+            return {
+                "prev_session": prev_iso,
+                "gap_session": curr_iso,
+                "prev_close": c_prev,
+                "gap_close": c_curr,
+                "reference_bound_price": ref_down,
+                "move_pct": round(move_pct, 4),
+                "bound_move_pct": round(down_move * 100.0, 4),
+                "venue": exch_curr,
+                "venue_band_pct": int(round(band * 100)),
+                "tolerance_pct": round(PRICE_BAND_WITNESS_TOLERANCE * 100, 4),
+                "direction": "DOWN",
+                "unadjusted_proof": "SAME_VN_SESSION_DATE_RETRIEVAL_TIMESTAMP",
+                "used_as_share_count": False,
+                "inferred_share_count": None,
+                "inferred_ratio": None,
+            }
+        if up_move > threshold:
+            move_pct = (c_curr - c_prev) / c_prev * 100.0
+            return {
+                "prev_session": prev_iso,
+                "gap_session": curr_iso,
+                "prev_close": c_prev,
+                "gap_close": c_curr,
+                "reference_bound_price": ref_up,
+                "move_pct": round(move_pct, 4),
+                "bound_move_pct": round(up_move * 100.0, 4),
+                "venue": exch_curr,
+                "venue_band_pct": int(round(band * 100)),
+                "tolerance_pct": round(PRICE_BAND_WITNESS_TOLERANCE * 100, 4),
+                "direction": "UP",
+                "unadjusted_proof": "SAME_VN_SESSION_DATE_RETRIEVAL_TIMESTAMP",
+                "used_as_share_count": False,
+                "inferred_share_count": None,
+                "inferred_ratio": None,
+            }
+    return None
+
+
 def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                                official_events: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
                                exchange_observations: Mapping[str, Mapping[str, Any]] | None = None,
                                known_by: datetime | None = None,
+                               daily_closes: Mapping[str, Mapping[str, Mapping[str, Any]]] | None = None,
+                               cash_events: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
+                               calendar_sessions: Sequence[str] | None = None,
+                               exchanges: Mapping[str, str] | None = None,
+                               venue_transfers: tuple[Any, ...] | None = None,
+                               reviewed_events: Mapping[str, Sequence[Mapping[str, Any]]] | Sequence[Mapping[str, Any]] | None = None,
                                ) -> dict[str, Any]:
     """Authority counts across the retained active universe, for a stated session.
 
@@ -698,11 +1602,16 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
     first-party exchange observation contradicts.
     """
     session = str(session_date).strip()
-    if not _as_date(session):
+    session_on = _as_date(session)
+    if not session_on:
         raise ValueError(f"session_date must be an ISO date, got {session_date!r}")
 
     if known_by is not None and (known_by.tzinfo is None or known_by.utcoffset() is None):
         raise ValueError("OFFICIAL_EVENT_KNOWN_BY_REQUIRES_TIMEZONE")
+    if daily_closes is not None and known_by is None:
+        raise ValueError("PRICE_WITNESS_KNOWN_BY_REQUIRED")
+    if reviewed_events is not None and known_by is None:
+        raise ValueError("REVIEWED_EVENTS_KNOWN_BY_REQUIRED")
     measured_at = vn_now_iso()
     try:
         store = _Store(runtime_root)
@@ -732,6 +1641,8 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                 if published <= known_by:
                     registrations.setdefault(str(ticker).upper(), []).append(dict(row))
                 continue
+            if not _event_known_by(row, known_by):
+                continue
             event_store = store.events
             exright = _as_date(row.get("ex_date"))
             if row.get("source") == "vsdc_retained_notice_prototype/v1":
@@ -739,28 +1650,77 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                 if inference.get("classification") != "INFERENCE" or inference.get("method") != "RECORD_DATE_ENTITLEMENT_UPPER_BOUND":
                     continue
                 exright = _as_date(inference.get("date"))
-                if exright is None or exright > _as_date(session):
+                if exright is None or exright > session_on:
                     continue
                 event_store = store.provider_staleness_events
                 prototype_evidence.setdefault(str(ticker).upper(), []).append({
                     "notice_url": row.get("source_url"), "content_sha256": row.get("content_sha256"),
                     "retrieved_at": row.get("retrieved_at"), "withholding_date_inference": inference,
                     "used_as_share_count": False, "effective_share_count_proven": False})
-            if exright is not None and exright > _as_date(session):
+            if exright is not None and exright > session_on:
                 continue
             event_store.setdefault(str(ticker).upper(), []).append({
                 "event_code": "OFFICIAL_" + str(row.get("event_type") or "SHARE_EVENT").upper(),
                 "event_class": "share_changing",
                 "exright_date": exright,
+                "event_id": row.get("event_id") or row.get("source_url"),
+                "source": row.get("source"),
             })
             applied += 1
 
     store.exchange_shares = {str(t).upper(): dict(row) for t, row in (exchange_observations or {}).items()}
+    cal_idx = ({str(d): i for i, d in enumerate(sorted(set(calendar_sessions)))}
+               if calendar_sessions is not None else None)
+    exchange_override = {str(t).upper(): str(v) for t, v in (exchanges or {}).items() if v}
+    daily_close_map = ({str(t).upper(): bars for t, bars in daily_closes.items()}
+                       if daily_closes is not None else None)
+    cash_by_ticker: dict[str, set[date]] = {}
+    for ticker, rows in (cash_events or {}).items():
+        key = str(ticker).upper()
+        for row in rows:
+            if not _cash_event_known_by(row, known_by):
+                continue
+            exd = _as_date(row.get("ex_date") or row.get("exright_date"))
+            if exd is not None and exd <= session_on:
+                cash_by_ticker.setdefault(key, set()).add(exd)
+
+    reviewed_share_ex_dates: dict[str, set[date]] = {}
+    reviewed_withholding: dict[str, list[dict[str, Any]]] = {}
+    reviewed_pending_rights: dict[str, list[dict[str, Any]]] = {}
+    if reviewed_events is not None and known_by is not None:
+        known_by_vn_date = known_by.astimezone(_VN_TZ).date()
+        flat_reviewed: list[Mapping[str, Any]] = []
+        if isinstance(reviewed_events, Mapping):
+            for tk_rows in reviewed_events.values():
+                flat_reviewed.extend(tk_rows or ())
+        else:
+            flat_reviewed.extend(reviewed_events)
+        for row in flat_reviewed:
+            if not isinstance(row, Mapping):
+                continue
+            tk = str(row.get("ticker") or "").strip().upper()
+            ev_type = str(row.get("event_type") or "").strip().upper()
+            pub_d = _as_date(row.get("published_at"))
+            ex_d = _as_date(row.get("ex_date"))
+            if not tk or ev_type not in REVIEWED_EVENT_TYPES or pub_d is None or ex_d is None:
+                continue
+            if pub_d > known_by_vn_date or ex_d > session_on:
+                continue
+            if ev_type == "CASH_DIVIDEND":
+                cash_by_ticker.setdefault(tk, set()).add(ex_d)
+            elif ev_type in {"STOCK_DIVIDEND", "BONUS"}:
+                reviewed_share_ex_dates.setdefault(tk, set()).add(ex_d)
+                reviewed_withholding.setdefault(tk, []).append(dict(row))
+            elif ev_type == "RIGHTS_ISSUE":
+                reviewed_share_ex_dates.setdefault(tk, set()).add(ex_d)
+                if row.get("shares_registered") is False and _as_date(row.get("not_registered_as_of")) is not None:
+                    reviewed_pending_rights.setdefault(tk, []).append(dict(row))
 
     tickers: dict[str, dict[str, Any]] = {}
     counts: dict[str, int] = {}
     for t in store.universe():
         result = resolve_effective_shares(t, runtime_root, session, store=store)
+        all_ticker_events = store.events.get(t, []) + store.provider_staleness_events.get(t, [])
         if t in prototype_evidence:
             result["official_share_event_evidence"] = prototype_evidence[t]
             observed = _as_date(store.metadata.get(t, (None, None))[1])
@@ -770,7 +1730,7 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                 result["reason"] = "vsdc_entitlement_notice_after_provider_observation:" + relevant[0]["notice_url"]
         observed = _as_date(store.metadata.get(t, (None, None))[1])
         eligible = [r for r in registrations.get(t, []) if observed is not None
-                    and datetime.fromisoformat(r["published_at"]).date() > observed]
+                    and datetime.fromisoformat(r["published_at"]).astimezone(_VN_TZ).date() > observed]
         corroboration = None
         if not eligible and registrations.get(t) and result["value"] is None:
             # L2 2026-12-08: only where the provider count is withheld. A registration published
@@ -783,7 +1743,7 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
             witness = store.exchange_shares.get(t) or {}
             witness_on = _as_date(witness.get("known_at"))
             if (len({(r["isin"], r["shares_after"]) for r in newest}) == 1 and witness_on is not None
-                    and witness_on >= datetime.fromisoformat(latest_all).date()):
+                    and witness_on >= datetime.fromisoformat(latest_all).astimezone(_VN_TZ).date()):
                 matched = [field for field in ("value", "listing_registration_volume")
                            if witness.get(field) == newest[0]["shares_after"]]
                 if matched:
@@ -791,12 +1751,72 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                     corroboration = {"source": witness.get("source"), "known_at": witness.get("known_at"),
                                      "matched_fields": matched, "exact_match": True,
                                      "used_as_share_count": False}
+
+        def _ticker_price_gap(anchor_day: date | None) -> dict[str, Any] | None:
+            if daily_close_map is None or anchor_day is None or known_by is None:
+                return None
+            bars = daily_close_map.get(t)
+            if not bars:
+                return None
+            cash_dates = set(cash_by_ticker.get(t, ()))
+            share_dates = set(reviewed_share_ex_dates.get(t, ()))
+            susp_dates: set[date] = set()
+            for ev in all_ticker_events:
+                exd = ev.get("exright_date")
+                if exd is None:
+                    continue
+                code = str(ev.get("event_code") or "").upper()
+                if code == "DIV":
+                    cash_dates.add(exd)
+                elif code == "SUSP":
+                    susp_dates.add(exd)
+                elif ev.get("event_class") != "not_share_changing":
+                    share_dates.add(exd)
+            raw_exch = exchange_override.get(t) or store.metadata_exchanges.get(t)
+            return _price_gap_witness(
+                t, bars, anchor_date=anchor_day, session_on=session_on, known_by=known_by,
+                raw_exchange=raw_exch, cash_ex_dates=cash_dates, share_ex_dates=share_dates,
+                suspended_dates=susp_dates, cal_idx=cal_idx, transfers=venue_transfers,
+            )
+
+        def _matching_reviewed_withholding(anchor_day: date | None) -> list[dict[str, Any]]:
+            if anchor_day is None:
+                return []
+            hits: list[dict[str, Any]] = []
+            for r in reviewed_withholding.get(t, ()):
+                ex_d = _as_date(r.get("ex_date"))
+                not_reg_d = _as_date(r.get("not_registered_as_of"))
+                if ex_d is None:
+                    continue
+                after_anchor = ex_d > anchor_day
+                unregistered = (
+                    r.get("shares_registered") is False
+                    and not_reg_d is not None
+                    and anchor_day <= not_reg_d
+                )
+                if after_anchor or unregistered:
+                    hits.append(r)
+            hits.sort(key=lambda r: (str(r.get("ex_date") or ""), str(r.get("event_type") or "")))
+            return hits
+
+        def _matching_reviewed_pending_rights(anchor_day: date | None) -> list[dict[str, Any]]:
+            if anchor_day is None:
+                return []
+            hits: list[dict[str, Any]] = []
+            for r in reviewed_pending_rights.get(t, ()):
+                not_reg_d = _as_date(r.get("not_registered_as_of"))
+                if not_reg_d is not None and anchor_day <= not_reg_d:
+                    hits.append(r)
+            hits.sort(key=lambda r: (str(r.get("ex_date") or ""), str(r.get("published_at") or "")))
+            return hits
+
         if eligible and result["authority"] != "qualified_official":
             latest = max(r["published_at"] for r in eligible)
             candidates = [r for r in eligible if r["published_at"] == latest]
             if len({(r["isin"], r["shares_after"]) for r in candidates}) != 1:
                 raise ValueError("VSDC_REGISTRATION_CONFLICTING_COUNTS")
             record = candidates[0]
+            pub_date = datetime.fromisoformat(record["published_at"]).astimezone(_VN_TZ).date()
             result = _result(t, session, "official_registered_shares", value=record["shares_after"],
                              status="dated_official_registration", share_concept="ISSUED_SHARES",
                              unit="shares", source="vsdc_retained_registration_prototype/v1",
@@ -805,13 +1825,171 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                              isin=record["isin"], official_registration_evidence=record,
                              freshness_proof="DATED_REGISTERED_COUNT_NOT_CURRENT_OUTSTANDING_CONTINUITY",
                              **({"exchange_registration_corroboration": corroboration} if corroboration else {}))
-            conflict = _registration_conflict(record, store.exchange_shares.get(t) or {},
-                                              session=session, known_by=known_by)
-            if conflict is not None:
-                result.update(value=None, status="share_count_conflict",
-                              reason=conflict["reason"], registered_observed_value=record["shares_after"],
-                              provider_observed_value=store.metadata.get(t, (None, None))[0],
-                              exchange_share_observation=conflict)
+            later_events = _post_registration_share_events(
+                all_ticker_events, pub_date=pub_date, session_on=session_on,
+            )
+            reviewed_hits = _matching_reviewed_withholding(pub_date)
+            for rh in reviewed_hits:
+                later_events.append({
+                    "event_code": "REVIEWED_" + str(rh["event_type"]).upper(),
+                    "event_id": rh.get("source_url"),
+                    "source": REVIEWED_EXCHANGE_EVENTS_CONTRACT,
+                    "exright_date": _as_date(rh["ex_date"]),
+                })
+            later_events.sort(key=lambda e: (e["exright_date"].isoformat(), e["event_code"], str(e.get("event_id") or "")))
+            if later_events:
+                first = later_events[0]
+                event_label = first.get("event_id") or first["event_code"]
+                result.update(
+                    value=None,
+                    status="registration_invalidated_by_share_event",
+                    reason=(
+                        f"{REGISTRATION_INVALIDATED_BY_SHARE_EVENT_PREFIX}:{first['event_code']}"
+                        f":event={event_label}:ex_date={first['exright_date'].isoformat()}"
+                        f":registration_date={pub_date.isoformat()}"
+                    ),
+                    registered_observed_value=record["shares_after"],
+                    provider_observed_value=store.metadata.get(t, (None, None))[0],
+                    post_registration_share_events=[
+                        {
+                            "event_code": ev["event_code"],
+                            "event_id": ev.get("event_id"),
+                            "source": ev.get("source"),
+                            "ex_date": ev["exright_date"].isoformat(),
+                            "registration_date": pub_date.isoformat(),
+                        }
+                        for ev in later_events
+                    ],
+                )
+                if reviewed_hits:
+                    result["reviewed_ex_right_event_evidence"] = [
+                        _reviewed_event_evidence_entry(rh) for rh in reviewed_hits
+                    ]
+            else:
+                conflict = _registration_conflict(record, store.exchange_shares.get(t) or {},
+                                                  session=session, known_by=known_by)
+                if conflict is not None:
+                    result.update(value=None, status="share_count_conflict",
+                                  reason=conflict["reason"], registered_observed_value=record["shares_after"],
+                                  provider_observed_value=store.metadata.get(t, (None, None))[0],
+                                  exchange_share_observation=conflict)
+                else:
+                    gap = _ticker_price_gap(pub_date)
+                    if gap is not None:
+                        result.update(
+                            value=None,
+                            status="registration_unproven_after_price_gap",
+                            reason=(
+                                f"{PRICE_GAP_SHARE_UNPROVEN_PREFIX}:session={gap['gap_session']}"
+                                f":registration_date={pub_date.isoformat()}:exchange={gap['venue']}"
+                                f":move_pct={gap['move_pct']:.2f}:band_pct={gap['venue_band_pct']}"
+                            ),
+                            registered_observed_value=record["shares_after"],
+                            provider_observed_value=store.metadata.get(t, (None, None))[0],
+                            price_witness_evidence=gap,
+                        )
+                    else:
+                        unlisted = _unlisted_share_class_warning(
+                            record, store.exchange_shares.get(t) or {},
+                            provider_value=store.metadata.get(t, (None, None))[0],
+                            session=session, known_by=known_by,
+                        )
+                        if unlisted is not None:
+                            result.update(
+                                status="dated_official_registration_unlisted_class_observe_only",
+                                reason=UNLISTED_SHARE_CLASS_OBSERVE_ONLY,
+                                screen_eligible=False,
+                                observe_only_reasons=[UNLISTED_SHARE_CLASS_OBSERVE_ONLY],
+                                unlisted_share_class_evidence=unlisted,
+                            )
+                        rights_hits = _matching_reviewed_pending_rights(pub_date)
+                        if rights_hits:
+                            existing_observe = list(result.get("observe_only_reasons") or [])
+                            if PENDING_RIGHTS_OBSERVE_ONLY not in existing_observe:
+                                existing_observe.append(PENDING_RIGHTS_OBSERVE_ONLY)
+                            result["screen_eligible"] = False
+                            result["observe_only_reasons"] = existing_observe
+                            result["reviewed_ex_right_event_evidence"] = [
+                                _reviewed_event_evidence_entry(rh) for rh in rights_hits
+                            ]
+                            if result["status"] == "dated_official_registration":
+                                result["status"] = "dated_official_registration_pending_rights_observe_only"
+                                result["reason"] = PENDING_RIGHTS_OBSERVE_ONLY
+        elif result["value"] is not None and result["authority"] in {"provider_reported_lagged", "provider_reported_current"}:
+            reviewed_hits = _matching_reviewed_withholding(observed)
+            if reviewed_hits:
+                first_rh = reviewed_hits[0]
+                ev_code = "REVIEWED_" + str(first_rh["event_type"]).upper()
+                event_label = first_rh.get("source_url") or ev_code
+                result.update(
+                    authority="provider_reported_stale",
+                    value=None,
+                    status="provider_reported_stale",
+                    reason=(
+                        f"{REGISTRATION_INVALIDATED_BY_SHARE_EVENT_PREFIX}:{ev_code}"
+                        f":event={event_label}:ex_date={first_rh['ex_date']}"
+                        f":observation_date={observed.isoformat()}"
+                    ),
+                    reviewed_ex_right_event_evidence=[
+                        _reviewed_event_evidence_entry(rh) for rh in reviewed_hits
+                    ],
+                )
+            else:
+                gap = _ticker_price_gap(observed)
+                if gap is not None:
+                    result.update(
+                        authority="provider_reported_stale",
+                        value=None,
+                        status="provider_reported_stale",
+                        reason=(
+                            f"{PRICE_GAP_SHARE_UNPROVEN_PREFIX}:session={gap['gap_session']}"
+                            f":observation_date={observed.isoformat()}:exchange={gap['venue']}"
+                            f":move_pct={gap['move_pct']:.2f}:band_pct={gap['venue_band_pct']}"
+                        ),
+                        price_witness_evidence=gap,
+                    )
+                else:
+                    rights_hits = _matching_reviewed_pending_rights(observed)
+                    if rights_hits:
+                        existing_observe = list(result.get("observe_only_reasons") or [])
+                        if PENDING_RIGHTS_OBSERVE_ONLY not in existing_observe:
+                            existing_observe.append(PENDING_RIGHTS_OBSERVE_ONLY)
+                        result["screen_eligible"] = False
+                        result["observe_only_reasons"] = existing_observe
+                        result["reviewed_ex_right_event_evidence"] = [
+                            _reviewed_event_evidence_entry(rh) for rh in rights_hits
+                        ]
+        elif result["value"] is not None and result["authority"] == "qualified_official":
+            anchor_day = _as_date(result.get("official_anchor_effective_date"))
+            reviewed_hits = _matching_reviewed_withholding(anchor_day)
+            if reviewed_hits:
+                first_rh = reviewed_hits[0]
+                ev_code = "REVIEWED_" + str(first_rh["event_type"]).upper()
+                event_label = first_rh.get("source_url") or ev_code
+                result.update(
+                    authority="provider_reported_stale",
+                    value=None,
+                    status="provider_reported_stale",
+                    reason=(
+                        f"{REGISTRATION_INVALIDATED_BY_SHARE_EVENT_PREFIX}:{ev_code}"
+                        f":event={event_label}:ex_date={first_rh['ex_date']}"
+                        f":anchor_date={anchor_day.isoformat()}"
+                    ),
+                    reviewed_ex_right_event_evidence=[
+                        _reviewed_event_evidence_entry(rh) for rh in reviewed_hits
+                    ],
+                )
+            else:
+                rights_hits = _matching_reviewed_pending_rights(anchor_day)
+                if rights_hits:
+                    existing_observe = list(result.get("observe_only_reasons") or [])
+                    if PENDING_RIGHTS_OBSERVE_ONLY not in existing_observe:
+                        existing_observe.append(PENDING_RIGHTS_OBSERVE_ONLY)
+                    result["screen_eligible"] = False
+                    result["observe_only_reasons"] = existing_observe
+                    result["reviewed_ex_right_event_evidence"] = [
+                        _reviewed_event_evidence_entry(rh) for rh in rights_hits
+                    ]
         tickers[t] = result
         authority = str(result["authority"])
         counts[authority] = counts.get(authority, 0) + 1

@@ -137,7 +137,7 @@ def research_readiness_view(method_diagnostics: Mapping[str, Any]) -> dict[str, 
     share_blockers = sorted({
         code for row in methods.values() for code in row["blocker_reason_codes"]
         if any(token in str(code) for token in (
-            "SHARE", "COMMON_OUTSTANDING", "EX_DATE", "PLANNED_OR_UNEXECUTED", "MARKET_CAP_OVER_PRICE",
+            "SHARE", "COMMON_OUTSTANDING", "EX_DATE", "EX_RIGHT", "PLANNED_OR_UNEXECUTED", "MARKET_CAP_OVER_PRICE",
         ))
     })
     return {
@@ -210,7 +210,7 @@ def _valuation_view(opportunity_record: Mapping[str, Any]) -> dict[str, Any]:
                 "currency", "scale", "statement_scope", "rights_verification", "attribution",
                 "distribution_surface", "method", "quarters_used", "quarter_vintages", "restatement_resolution",
                 "corporate_action_basis", "eps_basis", "share_basis_date", "display_label",
-                "weighted_average_share_evidence") if key in detail},
+                "weighted_average_share_evidence", "screen_eligible", "warnings") if key in detail},
             # Preserve the producer's equity attribution beside its displayed multiple.
             # Older methods without these fields keep their original projection shape.
             **{key: copy.deepcopy(detail[key]) for key in (
@@ -249,6 +249,8 @@ def _valuation_view(opportunity_record: Mapping[str, Any]) -> dict[str, Any]:
             "status": (market_cap_detail or {}).get("status"),
         } if isinstance(market_cap_detail, Mapping) else None,
         "share_basis": valuation.get("share_basis"),
+        **({"share_observe_only_reasons": copy.deepcopy(valuation["share_observe_only_reasons"])}
+           if valuation.get("share_observe_only_reasons") else {}),
         "entity_class": valuation.get("entity_class"),
         "earnings_state": valuation.get("earnings_state"),
         "readiness": valuation.get("readiness"),
