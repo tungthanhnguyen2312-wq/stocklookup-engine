@@ -493,6 +493,7 @@ STANDARD_SUCCESSORS = (
     "catalyst_axis_alignment_corrective",
     "ticker_liquidity_display_corrective",
     "algolab_owner_provider_corrective",
+    "owner_surface_readability_corrective",
 )
 
 
