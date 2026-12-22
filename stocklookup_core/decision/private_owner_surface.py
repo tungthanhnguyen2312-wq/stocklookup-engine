@@ -400,7 +400,8 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     FUNDAMENTAL_WARNINGS: "Cảnh báo cơ bản",
     DATA_QUALITY_EPS_Q4_COPIES_FY: "Chất lượng dữ liệu: EPS Q4 trùng cả năm",
     DATA_QUALITY_DA_ZERO_VS_ACCUMULATED_DEPRECIATION: "Chất lượng dữ liệu: khấu hao bằng 0 so với lũy kế",
-    EARNINGS_QUALITY_OVERLAY: "Lớp kiểm tra chất lượng lợi nhuận"
+    EARNINGS_QUALITY_OVERLAY: "Lớp kiểm tra chất lượng lợi nhuận",
+    FILING_WARNING: "Báo cáo gốc, thông báo HOSE"
   };
 
   var UNRESOLVED_NOTE_LABEL = {
@@ -2971,6 +2972,7 @@ def build_private_owner_brief(
     foreign_flow_focus: Mapping[str, Any] | None = None,
     board_composition: Mapping[str, Any] | None = None,
     decision_track_record: Mapping[str, Any] | None = None,
+    filing_warnings: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure projection building data/private_owner_brief.json (Question 1 + Question 2)."""
     rights = load_rights() if rights is None else rights
@@ -3115,6 +3117,12 @@ def build_private_owner_brief(
     focus_list = [str(t).strip().upper() for t in owner_focus_tickers if str(t).strip()]
     focus_records = [_project_ticker(t, None) for t in focus_list]
     holdings_alerts = _build_holdings_alerts(confirmed_records)
+    if filing_warnings:
+        from stocklookup_core.decision.filing_warnings import holdings_alerts as filing_alerts
+
+        # what the auditor, the exchange or the debt note says is read before technical changes
+        holdings_alerts = filing_alerts(
+            filing_warnings, [str(r.get("ticker") or "").strip().upper() for r in confirmed_records]) + holdings_alerts
 
     question_2_holdings = {
         "portfolio_status": holdings_info.get("status"),
@@ -3373,6 +3381,9 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
   }
 })();
 """
+    from stocklookup_core.decision import filing_warnings as fw
+
+    js += "\n" + fw.script(fw.collect(root, cutoff))
     _write_if_changed(destination / "assets/js/private-reviewed-one-off.js", js)
     if marker not in source:
         source = source.replace(MOUNT_ANCHOR, MOUNT_ANCHOR + marker, 1)
@@ -3863,7 +3874,11 @@ def _materialize_private_owner_surface_into(
     generated_at = datetime.now(VN_TZ).isoformat(timespec="seconds")
     held_tickers = {row["ticker"] for row in holdings_info.get("confirmed") or []}
     watch_tickers = set(owner_focus_tickers) | set(broader_watchlist)
+    from stocklookup_core.decision import filing_warnings as fw
+
+    filing_warnings = fw.collect(repo_root or Path(__file__).resolve().parents[2], session)
     private_brief = build_private_owner_brief(
+        filing_warnings=filing_warnings,
         session=session,
         home_summary=local_home,
         cockpit=local_cockpit,

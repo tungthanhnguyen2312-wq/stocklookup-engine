@@ -1,0 +1,47 @@
+import json
+import shutil
+from pathlib import Path
+
+from stocklookup_core.decision import filing_warnings as fw
+
+ROOT = Path(__file__).resolve().parents[1]
+SESSION = "2026-12-23"
+
+
+def texts(found, ticker):
+    return " | ".join(row["text"] for row in found.get(ticker, ()))
+
+
+def test_collects_the_reviewed_warnings():
+    found = fw.collect(ROOT, SESSION)
+    assert found["DGC"][0]["severe"] and "ngoại trừ" in texts(found, "DGC") and "không còn bị hạn chế" in texts(found, "DGC")
+    assert "đình chỉ" in texts(found, "DRH")
+    assert "nợ gốc đã đáo hạn" in texts(found, "LDG") and "dưới 1%" in texts(found, "LDG")
+    assert [row["severe"] for row in found["VJC"]] == [False]
+    assert "AAN" not in found and "DTA" not in found  # listing age and waiting period only
+    assert "VCB" not in found
+
+
+def test_dates_gate_every_source():
+    assert fw.collect(ROOT, "2026-01-05") == {}
+    early = fw.collect(ROOT, "2026-11-29")
+    assert "HOSE" not in texts(early, "HVN") and "HOSE" in texts(fw.collect(ROOT, "2026-11-30"), "HVN")
+
+
+def test_a_broken_config_only_removes_its_own_warnings(tmp_path):
+    (tmp_path / "config").mkdir()
+    for name in (fw.auditor.CONFIG, fw.auditor.MARGIN_CONFIG, fw.debt.CONFIG):
+        shutil.copy(ROOT / "config" / name, tmp_path / "config" / name)
+    (tmp_path / "config" / fw.debt.CONFIG).write_text("{", encoding="utf8")
+    found = fw.collect(tmp_path, SESSION)
+    assert "ngoại trừ" in texts(found, "DGC") and "đáo hạn" not in texts(found, "LDG")
+    assert fw.collect(tmp_path / "none", SESSION) == {} and fw.render_table({}) == ""
+
+
+def test_holdings_and_page_output():
+    found = {"AAA": [{"severe": True, "text": "x <b>"}], "BBB": [{"severe": False, "text": "y"}]}
+    assert [a["ticker"] for a in fw.holdings_alerts(found, ["BBB", "CCC"])] == ["BBB"]
+    html = fw.render_table(found)
+    assert "x &lt;b&gt;" in html and "2 mã" in html and "(1 mã" in html
+    marks = fw.script(found).split("const filingWarningMarks = ")[1].split(";\n")[0]
+    assert json.loads(marks)["AAA"] == {"severe": True, "text": "x <b>"}
