@@ -3295,6 +3295,19 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
         block = bank_quality.render_block(bank_quality.summary(items, ticker, cutoff, credit_items))
         if block:
             blocks[ticker] = blocks.get(ticker, "") + block
+    from stocklookup_core.decision import reviewed_company_debt as company_debt
+
+    try:
+        debt_items = company_debt.load(root / "config" / company_debt.CONFIG)
+        cutoff = session if session is not None else local_valuation.get("session")
+        company_debt.iso_date(cutoff)
+        debt_blocks = {ticker: company_debt.render_block(company_debt.summary(debt_items, ticker, cutoff))
+                       for ticker in sorted({item["ticker"] for item in debt_items})}
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        debt_blocks = {}
+    for ticker, block in debt_blocks.items():
+        if block:
+            blocks[ticker] = blocks.get(ticker, "") + block
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
 (function () {
   const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)
