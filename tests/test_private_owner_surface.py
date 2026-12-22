@@ -1630,7 +1630,7 @@ def test_vietnamese_enum_label_maps_and_fallback_js():
 
     # Representative codes from producing Python modules have Vietnamese labels.
     for token in (
-        'RISK_OFF_BROAD_WEAKNESS: "Phòng thủ — suy yếu diện rộng"',
+        'RISK_OFF_BROAD_WEAKNESS: "Thận trọng — suy yếu diện rộng"',
         'WEAKENING: "Suy yếu"',
         'CURRENT: "Đúng phiên"',
         'NO_MARKET_WIDE_QUALIFIED_FOREIGN_VALUE_BOUND: "',

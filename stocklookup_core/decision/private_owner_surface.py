@@ -208,8 +208,8 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
   }
 
   var MARKET_STATE_LABEL = {
-    RISK_ON_BROAD_PARTICIPATION: "Tích cực — lan tỏa rộng",
-    RISK_OFF_BROAD_WEAKNESS: "Phòng thủ — suy yếu diện rộng",
+    RISK_ON_BROAD_PARTICIPATION: "Tích cực — tham gia diện rộng",
+    RISK_OFF_BROAD_WEAKNESS: "Thận trọng — suy yếu diện rộng",
     MIXED_NO_CLEAR_MARKET_REGIME: "Phân hóa — chưa rõ xu hướng"
   };
 
@@ -247,13 +247,13 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
 
   var POSTURE_LABEL = {
     EARLY_WATCH: "Theo dõi sớm",
-    INITIATE_ON_BREAKOUT: "Khởi tạo khi bứt phá",
-    ACCUMULATE_ON_RETEST: "Tích lũy khi kiểm định lại",
+    INITIATE_ON_BREAKOUT: "Chờ tín hiệu bứt phá",
+    ACCUMULATE_ON_RETEST: "Chờ kiểm định lại (retest)",
     WAIT_FOR_CONFIRMATION: "Chờ xác nhận",
     HOLD: "Nắm giữ",
-    HOLD_DO_NOT_ADD: "Nắm giữ, không mua đuổi",
-    REDUCE: "Giảm tỷ trọng",
-    AVOID: "Tránh tham gia",
+    HOLD_DO_NOT_ADD: "Nắm giữ, hạn chế gia tăng",
+    REDUCE: "Cân nhắc hạ tỷ trọng",
+    AVOID: "Chưa phù hợp tham gia",
     INSUFFICIENT_CURRENT_RESEARCH: "Thiếu dữ liệu nghiên cứu"
   };
 
@@ -261,10 +261,10 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     NEW_BREAKOUT: "Bứt phá mới",
     NEW_EARLY_WATCH: "Vào theo dõi sớm",
     NEW_RETEST_CANDIDATE: "Ứng viên kiểm định lại mới",
-    WAIT_TO_INITIATE: "Từ chờ sang khởi tạo",
-    EARLY_WATCH_TO_INITIATE: "Từ theo dõi sớm sang khởi tạo",
-    INITIATE_TO_HOLD: "Từ khởi tạo sang nắm giữ",
-    INITIATE_TO_EXTENDED: "Từ khởi tạo sang quá điểm mua",
+    WAIT_TO_INITIATE: "Từ chờ sang mở vị thế",
+    EARLY_WATCH_TO_INITIATE: "Từ theo dõi sớm sang mở vị thế",
+    INITIATE_TO_HOLD: "Từ mở vị thế sang nắm giữ",
+    INITIATE_TO_EXTENDED: "Từ mở vị thế sang tăng xa điểm mua",
     BREAKOUT_FAILED: "Bứt phá thất bại",
     UPTREND_TO_BREAKDOWN: "Từ xu hướng tăng sang phá vỡ xuống",
     AVOID_TO_RECOVERY_WATCH: "Từ tránh sang theo dõi hồi phục",
@@ -293,7 +293,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     BREAKOUT: "Vượt mốc pivot",
     TESTING_PIVOT: "Đang kiểm định pivot",
     BELOW_PIVOT: "Dưới mốc pivot",
-    EXTENDED_AFTER_BREAKOUT: "Mở rộng sau bứt phá",
+    EXTENDED_AFTER_BREAKOUT: "Tăng xa sau bứt phá",
     FAILED_BREAKOUT: "Bứt phá thất bại",
     NO_VALID_PIVOT: "Chưa có mốc pivot hợp lệ"
   };
@@ -315,9 +315,9 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
   };
 
   var PE_TTM_METHOD_LABEL = {
-    D3_V_OWNER: "P/E TTM (Vietstock cá nhân)",
+    D3_V_OWNER: "P/E TTM (Vietstock do Owner cung cấp)",
     D4_VALUATION_B: "P/E TTM (BCTC đọc kép)",
-    RETAINED_TTM: "P/E TTM (TTM lưu giữ)"
+    RETAINED_TTM: "P/E TTM (chuỗi TTM đã lưu)"
   };
 
   var FUNDAMENTAL_WARNING_LABEL = {
@@ -327,8 +327,8 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     INVENTORY_OUTGROW_REVENUE: "Tồn kho tăng nhanh hơn doanh thu",
     DEBT_UP_WHILE_OCF_DOWN: "Nợ vay tăng trong khi dòng tiền hoạt động giảm",
     DILUTION: "Pha loãng cổ phiếu",
-    DIVIDEND_NOT_COVERED_BY_OCF: "Cổ tức tiền mặt vượt dòng tiền hoạt động",
-    NON_RECURRING_RESEARCH_LEAD: "Dấu hiệu lợi nhuận bất thường (cần kiểm tra BCTC)"
+    DIVIDEND_NOT_COVERED_BY_OCF: "Dòng tiền HĐKD không đủ trả cổ tức tiền mặt",
+    NON_RECURRING_RESEARCH_LEAD: "Dấu hiệu lợi nhuận không thường xuyên (cần kiểm tra BCTC)"
   };
 
   var CORPORATE_EVENTS_STATUS_LABEL = {
@@ -359,7 +359,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
   var HOLDINGS_ALERT_KIND_LABEL = {
     POSTURE_TRANSITION: "Chuyển tư thế",
     TACTICAL_BREAKOUT_SETUP: "Thiết lập bứt phá kỹ thuật",
-    TACTICAL_EXTENDED: "Giá mở rộng kỹ thuật",
+    TACTICAL_EXTENDED: "Giá tăng xa nền",
     FUNDAMENTAL_WARNINGS: "Cảnh báo cơ bản",
     DATA_QUALITY_EPS_Q4_COPIES_FY: "Chất lượng dữ liệu: EPS Q4 trùng cả năm",
     DATA_QUALITY_DA_ZERO_VS_ACCUMULATED_DEPRECIATION: "Chất lượng dữ liệu: khấu hao bằng 0 so với lũy kế",
@@ -395,16 +395,16 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
 
   var BOARD_COMP_REASON_LABEL = {
     LIQUIDITY_RESEARCH_ARTIFACT_UNAVAILABLE: "Chưa có dữ liệu nghiên cứu thanh khoản",
-    LIQUIDITY_RESEARCH_CONTRACT_MISMATCH: "Sai phiên bản hợp đồng dữ liệu thanh khoản",
+    LIQUIDITY_RESEARCH_CONTRACT_MISMATCH: "Lệch phiên bản chuẩn dữ liệu thanh khoản",
     LIQUIDITY_RESEARCH_SESSION_MISSING: "Thiếu thông tin phiên của dữ liệu thanh khoản",
     LIQUIDITY_RESEARCH_ARTIFACT_UNREADABLE: "Không đọc được tệp dữ liệu thanh khoản",
     NO_COHORT_TICKERS: "Không có mã nào trong nhóm theo dõi",
-    NO_CURRENT_SESSION_ACTIVE_BOARD: "Không có bảng giao dịch hoạt động trong phiên này",
+    NO_CURRENT_SESSION_ACTIVE_BOARD: "Không có giao dịch khớp lệnh/thỏa thuận trong phiên này",
     TRADES_LATEST_UNAVAILABLE: "Chưa có dữ liệu giao dịch mới nhất từ DNSE",
     CURRENT_OHLC_UNAVAILABLE: "Chưa có dữ liệu OHLC phiên hiện tại",
     COMPATIBLE_CURRENT_OHLC_V_MISSING: "Thiếu khối lượng OHLC phiên hiện tại tương thích",
     TICKER_ABSENT_FROM_ARTIFACT: "Mã không có trong tệp dữ liệu phiên",
-    BOARD_COMPOSITION_MISSING: "Thiếu dữ liệu cơ cấu bảng giao dịch",
+    BOARD_COMPOSITION_MISSING: "Thiếu dữ liệu cơ cấu khớp lệnh/thỏa thuận",
     UNRECOGNIZED_BOARD_ID: "Mã bảng giao dịch không nhận diện được",
     REQUIRED_FIELD_MISSING_OR_INVALID: "Thiếu hoặc sai định dạng trường bắt buộc",
     TIME_FIELD_MISSING_OR_INVALID: "Thiếu hoặc sai định dạng thời gian giao dịch",
@@ -426,7 +426,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
   var TRACK_RECORD_REASON_LABEL = {
     SUMMARY_MISSING: "Chưa có bản tổng hợp kết quả",
     SESSION_MISMATCH: "Lệch phiên dữ liệu",
-    SUMMARY_CONTRACT_UNAVAILABLE: "Hợp đồng bản tổng hợp không khớp",
+    SUMMARY_CONTRACT_UNAVAILABLE: "Chuẩn dữ liệu bản tổng hợp không khớp",
     SUMMARY_MISSING_OR_INVALID: "Bản tổng hợp bị thiếu hoặc không hợp lệ",
     BOUNDED_PUBLICATION_REQUIRED: "Cần tệp xuất bản có giới hạn dung lượng",
     SUMMARY_SIZE_LIMIT: "Vượt giới hạn dung lượng bản tổng hợp",
