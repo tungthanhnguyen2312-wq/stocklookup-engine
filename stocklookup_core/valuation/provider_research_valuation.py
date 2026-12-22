@@ -840,9 +840,10 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
             continue
         if field in PARENT and lineage.get("provider") == "AlgolabOwner" and entity in FINANCIAL:
             # VCB/EVF bank form reconciliation; securities parent = total PAT minus NCI.
-            # Insurance has no accepted mapping.
+            # Insurance uses its directly reported parent PAT line.
             expected = {"bank": ALGOLAB_PARENT_ITEM["BANK"], "finance_company": ALGOLAB_PARENT_ITEM["BANK"],
-                        "securities": ALGOLAB_PARENT_ITEM["SECURITIES"]}.get(entity)
+                        "securities": ALGOLAB_PARENT_ITEM["SECURITIES"],
+                        "insurance": ALGOLAB_PARENT_ITEM["INSURANCE"]}.get(entity)
             if expected is None or lineage.get("raw_item_id") != expected:
                 exclusions.setdefault(field, set()).add("PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED:" + entity)
                 continue
