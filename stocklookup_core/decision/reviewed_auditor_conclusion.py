@@ -90,17 +90,24 @@ def load_margin_list(path):
     data = _read_json(path)
     if (not isinstance(data, dict)
             or set(data) != {"contract_version", "policy", "notice", "as_of", "source_url", "source_sha256",
-                             "reasons"}
-            or data["contract_version"] != "hose_margin_ineligible/v1"
+                             "reasons", "status_notes"}
+            or data["contract_version"] != "hose_margin_ineligible/v2"
             or not _text(data["policy"]) or not _text(data["notice"])
             or not https_url(data["source_url"])
             or not isinstance(data["source_sha256"], str)
             or not re.fullmatch(r"[0-9a-f]{64}", data["source_sha256"])
             or not isinstance(data["reasons"], dict)
             or not all(re.fullmatch(r"[A-Z0-9]+", ticker) and reason in MARGIN_REASONS
-                       for ticker, reason in data["reasons"].items())):
+                       for ticker, reason in data["reasons"].items())
+            or not isinstance(data["status_notes"], dict)
+            or not all(ticker in data["reasons"] and isinstance(note, dict)
+                       and set(note) == {"effective_from", "text", "notice", "source_url"}
+                       and _text(note["text"]) and _text(note["notice"]) and https_url(note["source_url"])
+                       for ticker, note in data["status_notes"].items())):
         raise ValueError("Invalid HOSE margin list")
     iso_date(data["as_of"])
+    for note in data["status_notes"].values():
+        iso_date(note["effective_from"])
     return data
 
 
@@ -109,10 +116,16 @@ def render_margin_block(data, ticker, session):
     if reason is None or iso_date(data["as_of"]) > iso_date(session):
         return ""
     day = "/".join(reversed(data["as_of"].split("-")))
+    note = data["status_notes"].get(ticker)
+    latest = "Trạng thái có thể đã thay đổi sau ngày này. "
+    if note is not None and iso_date(note["effective_from"]) <= iso_date(session):
+        latest = (f'<strong>{escape(note["text"])}</strong> '
+                  f'(<a href="{escape(note["source_url"], quote=True)}" target="_blank" rel="noopener noreferrer">'
+                  f'{escape(note["notice"])}</a>). ')
     return ('<section style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;padding:14px 16px;'
             'border:1px solid rgba(251,191,36,.6);border-radius:12px">'
             '<h3 style="font-size:1.05rem;margin:0 0 8px">Không được giao dịch ký quỹ</h3>'
             f'<p>Theo danh sách HOSE công bố ngày {day}. Lý do: {escape(MARGIN_REASONS[reason])}. '
-            'Trạng thái có thể đã thay đổi sau ngày này. '
+            f'{latest}'
             f'<a href="{escape(data["source_url"], quote=True)}" target="_blank" rel="noopener noreferrer">'
             f'Thông báo {escape(data["notice"])}</a></p></section>')

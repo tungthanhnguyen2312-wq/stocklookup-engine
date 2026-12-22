@@ -48,7 +48,7 @@ def test_unit_conversion(ticker, factor, short, long, cash, htm, cfo, pbt):
 
 def test_gates_and_null_zero():
     items = rows()
-    assert len(items) == 34
+    assert len(items) == 65
     assert all(row["review"] == "TWO_INDEPENDENT_READINGS" for row in items.values())
     assert all(debt.summary([dict(row, review="SINGLE_READING")], ticker, SESSION) is None for ticker, row in items.items())
     assert items["NVL"]["bonds_due_12m_vnd"] is None
@@ -173,3 +173,14 @@ def test_second_batch_notes_and_overdue():
 def test_invalid_notes(tmp_path, notes):
     with pytest.raises(ValueError):
         debt.load(write_config(tmp_path, [reviewed("QCG", notes=notes)]))
+
+
+def test_third_batch_settled_values():
+    items = rows()
+    assert "HSG" not in items  # fiscal year ends in September: no nine-month figures
+    assert items["PVS"]["operating_cash_flow_9m_vnd"] == 1_119_164_236_032
+    assert items["ANV"]["operating_cash_flow_9m_vnd"] is None
+    assert items["VJC"]["short_term_debt_vnd"] == 27_948_633_560_866 + 324_383_091_736
+    assert "08/10/2026" in debt.render_block(debt.summary([items["SMC"]], "SMC", SESSION))
+    for ticker, item in items.items():
+        assert debt.render_block(debt.summary([item], ticker, "2026-12-23"))
