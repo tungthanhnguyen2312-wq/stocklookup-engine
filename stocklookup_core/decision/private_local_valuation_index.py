@@ -980,6 +980,10 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       viSao: "Tổng số cổ phiếu đăng ký tại VSDC vượt khối lượng niêm yết trên Sở giao dịch từ 1% trở lên trong khi nguồn dữ liệu khớp đúng khối lượng niêm yết (dấu hiệu có lớp cổ phiếu chưa niêm yết/ưu đãi); chỉ tiêu theo số CP chỉ để quan sát, không đưa vào sàng lọc.",
       canGi: "Xác nhận chính thức tách bạch cổ phiếu phổ thông lưu hành và cổ phiếu ưu đãi/chưa niêm yết từ Sở giao dịch hoặc BCTC kiểm toán."
     },
+    "OFFICIAL_REGISTRATION_EXCLUDES_PENDING_RIGHTS": {
+      viSao: "Thông báo đăng ký cổ phiếu mới chưa bao gồm cổ phiếu quyền mua đang chờ hoàn tất, nên vốn hóa và các chỉ tiêu theo số cổ phiếu chỉ để quan sát.",
+      canGi: "Thông báo điều chỉnh số lượng chứng khoán đăng ký từ VSDC xác nhận cổ phiếu quyền mua đã được đăng ký."
+    },
     "PENDING_RIGHTS_SHARES_NOT_REGISTERED_OBSERVE_ONLY": {
       viSao: "Giá đã điều chỉnh theo quyền mua nhưng cổ phiếu mới chưa phát hành xong, nên vốn hóa và P/E, P/B có thể thấp hơn thực tế.",
       canGi: "Thông báo điều chỉnh số lượng chứng khoán đăng ký mới từ VSDC sau khi hoàn tất phát hành cổ phiếu quyền mua."

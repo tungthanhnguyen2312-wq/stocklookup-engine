@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "600bbfce00f3c119a93914d1de45d2213422636db218182ff14ecd5491512614",
+    "tools/verify_retention_reader_transition.py": "b0f06dc7bd7e18089b1a9c5d41171be131988f53c0f651ed15bb73501782d2cc",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1167,7 +1167,7 @@
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "0382c671e0222c89e09e9c97ac5264a6f3cb3b900b761d36231b38ca9ce1a3b5",
+    "stocklookup_core/decision/private_local_valuation_index.py": "aa4ca11cbe3eec24e04697da27029d1e0e7ff04475ec1d24fca5e66158f84844",
     "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
     "tools/refresh_vietstock_owner_snapshot.py": "e2476cb95e6384182ebd9b586c5d5646dec5935a05de24121ffae7a51c136f4a",
     "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
@@ -1288,7 +1288,7 @@
     "stocklookup_core/financial/financial_observations.py": "c34b0bd8713cad425fa154bcd92872f3f7145ee9b15efe51d5f480fb717d6414",
     "stocklookup_core/financial/financial_statement_template_recognizer.py": "f388eed4b8ba1df755092c4baa31c4339493e86f6732e64405495202f5469a9d",
     "stocklookup_core/financial/historical_net_income_semantic_correction.py": "c5246db5e934bfc1d81895c336a68082c6f6fe86ff6663d5fbc8ea0480640460",
-    "stocklookup_core/financial/market_wide_current_shares_resolver.py": "e821b055be92310786ca321a47d137a1ca333450aa4c6612a252df59c69cb401",
+    "stocklookup_core/financial/market_wide_current_shares_resolver.py": "25c53b34f89171e7e0f2415867024feec33aeda13c5b4ed5bdfff1f996c29002",
     "stocklookup_core/financial/official_annual_financial_fact_projection.py": "a59f2d3cdd4a083b8e046d6030d7bb99eb0ef134fb9b453958637b60b93fbc7e",
     "stocklookup_core/financial/official_financial_ocr_table_evidence.py": "d83556d6ca807011185d49fb4c4bacb3e81aae06e409204d2c3984a773751177",
     "stocklookup_core/financial/official_financial_pdf_page_evidence.py": "a10761368b977bbb547e3e6199eae234bac1d998569d822da12c5b7232bdb6dd",
@@ -8097,6 +8097,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Reviewed one-off items from public filings mark TTM earnings metrics observe-only and are shown on the private ticker page; no provider call, no feedback module, no PUBLIC output.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "pending_rights_registration_corrective": {
+    "predecessor_corrective": "one_off_earnings_corrective",
+    "predecessor_receipt_sha256_lf": "da95b4b851264c6af95fddb3c7d16ca7eb2093d9833438e933c6d4e97c335d65",
+    "scope": "Share counts used by valuation inputs: rights still pending after a bonus-only registration",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "600bbfce00f3c119a93914d1de45d2213422636db218182ff14ecd5491512614",
+      "stocklookup_core/decision/private_local_valuation_index.py": "0382c671e0222c89e09e9c97ac5264a6f3cb3b900b761d36231b38ca9ce1a3b5",
+      "stocklookup_core/financial/market_wide_current_shares_resolver.py": "e821b055be92310786ca321a47d137a1ca333450aa4c6612a252df59c69cb401"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "b0f06dc7bd7e18089b1a9c5d41171be131988f53c0f651ed15bb73501782d2cc",
+      "stocklookup_core/decision/private_local_valuation_index.py": "aa4ca11cbe3eec24e04697da27029d1e0e7ff04475ec1d24fca5e66158f84844",
+      "stocklookup_core/financial/market_wide_current_shares_resolver.py": "25c53b34f89171e7e0f2415867024feec33aeda13c5b4ed5bdfff1f996c29002"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/pending_rights_registration_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Observe-only on more tickers; in-memory comparison of already loaded events; no provider call, no feedback module.",
     "release_authority": "NOT_GRANTED"
   }
 }
