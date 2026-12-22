@@ -249,6 +249,8 @@ def test_local_valuation_js_has_reason_mapping_fallback_summary_and_mounts_asset
     assert "Top 3 nguyên nhân chặn phổ biến" in js
     assert "<b>Vì sao:</b>" in js
     assert "<b>Cần gì:</b>" in js
+    assert '<details class="lv-reason' in js and "Lý do</summary>" in js
+    assert 'var sortKey = "filled", sortDir = -1;' in js
     assert "lv-raw-code" in js
     assert "if (!isLocalSurface()) return;" in js
 
