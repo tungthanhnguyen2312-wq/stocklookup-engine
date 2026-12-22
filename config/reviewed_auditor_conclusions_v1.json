@@ -293,6 +293,95 @@
       "review": "TWO_READINGS_ON_ORIGINAL"
     },
     {
+      "ticker": "AAT",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-08-24",
+      "available_from": "2026-08-26",
+      "points": [
+        "Công ty trả trước 220 tỷ đồng để mua 30% Công ty Phú Lộc nhưng giao dịch chưa hoàn tất về pháp lý. Kiểm toán không đánh giá được giá mua có hợp lý không.",
+        "Khoảng 49,7 tỷ đồng trả trước cho nhà cung cấp khác cũng chưa đánh giá được."
+      ],
+      "page": 6,
+      "source_url": "https://drive.google.com/uc?export=download&id=1HzGIaSU1o4OlG_UELWFbtSRRdciY515N",
+      "source_sha256": "7514085b35072eaa1c7997289ba433fe7fd0932491facd5ee36c19a3e5520e65",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VTB",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AVA",
+      "signed_date": "2026-08-25",
+      "available_from": "2026-08-25",
+      "points": [
+        "Dự án VTB Green Building có 9,3 tỷ đồng chi phí dở dang và 9,3 tỷ đồng chi phí trích trước. Kiểm toán chưa đủ bằng chứng để đánh giá cả hai khoản."
+      ],
+      "page": 5,
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/8/26/20260825___vtb___bctc_hop_nhat__giua_nien_do_da_duoc_soat_xet_nam_2026.pdf",
+      "source_sha256": "9c83d73a306f8e3370cf7a84893329e3bd14b75c138c75e65d1f9f904c025fc6",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "ABS",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "NVA",
+      "signed_date": "2026-08-14",
+      "available_from": "2026-08-14",
+      "points": [
+        "Khoản phải thu 132 tỷ đồng góp vào dự án Khu dân cư GreenPark Riverside. Dự án chưa được cơ quan có thẩm quyền phê duyệt.",
+        "Kiểm toán không đánh giá được hiệu quả dự án và khả năng thu hồi vốn."
+      ],
+      "page": 8,
+      "source_url": "https://bitagco.com/uploads/docs/20260814---ABS---BCTC-soat-xet-giua-nien-do-2026-va-giai-trinh17202814082026.pdf",
+      "source_sha256": "c0d37bddfbed685890885ebbf2361bb88c77dde3be669703f5d32bd3ceeeaba0",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "APG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AFC Việt Nam",
+      "signed_date": "2026-08-10",
+      "available_from": "2026-08-13",
+      "points": [
+        "Kiểm toán không ước tính được mức dự phòng cần thiết cho 319,6 tỷ đồng phải thu của cá nhân.",
+        "Trái phiếu GKM quá hạn từ tháng 9/2024 còn 44,2 tỷ đồng gốc và 11,3 tỷ đồng lãi chưa thu được. Báo cáo năm 2025 cũng bị ngoại trừ vì các khoản này."
+      ],
+      "page": 15,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2488830/20260813%20-%20APG%20-%20BCTC%20ban%20nien%202026_signed.pdf",
+      "source_sha256": "4b75f687e08c7f59eef076527a4a7ebb2ae68b7ec974ff4ddb16ba12431ab6c5",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "OGC",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "CPA VIETNAM",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-29",
+      "points": [
+        "Hợp tác góp vốn dự án công viên hồ điều hòa Tây Nam Hà Nội: công ty đã chuyển 78 tỷ đồng, đã nhận 200 tỷ đồng và thế chấp 7 triệu cổ phiếu OCH.",
+        "Công ty chưa ghi nhận khoản dự phòng nào cho việc này."
+      ],
+      "page": 7,
+      "source_url": "https://oceangroup.vn/wp-content/uploads/2026/08/20260829-OGC-BCTC-hop-nhat-soat-xet-ban-nien-2026-sign.pdf",
+      "source_sha256": "d46df0f6b6322cd5bd49e613aa13726bae5b518bf4d16f11f6affc87c99a0649",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
       "ticker": "DRH",
       "report_name": "Báo cáo kiểm toán năm 2025",
       "period_end": "2025-12-31",

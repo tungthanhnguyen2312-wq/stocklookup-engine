@@ -15,6 +15,7 @@ def texts(found, ticker):
 def test_collects_the_reviewed_warnings():
     found = fw.collect(ROOT, SESSION)
     assert found["DGC"][0]["severe"] and "ngoại trừ" in texts(found, "DGC") and "không còn bị hạn chế" in texts(found, "DGC")
+    assert "20,37 tỷ đồng" in texts(found, "TTF") and "ngoại trừ" in texts(found, "APG")
     assert "đình chỉ" in texts(found, "DRH")
     assert "nợ gốc đã đáo hạn" in texts(found, "LDG") and "dưới 1%" in texts(found, "LDG")
     assert [row["severe"] for row in found["VJC"]] == [False]
@@ -26,7 +27,7 @@ def test_collects_the_reviewed_warnings():
 def test_dates_gate_every_source():
     assert fw.collect(ROOT, "2026-01-05") == {}
     early = fw.collect(ROOT, "2026-11-29")
-    assert "HOSE" not in texts(early, "HVN") and "HOSE" in texts(fw.collect(ROOT, "2026-11-30"), "HVN")
+    assert "HOSE" not in texts(early, "HVN") and "HOSE" in texts(fw.collect(ROOT, "2026-12-01"), "HVN")
 
 
 def test_a_broken_config_only_removes_its_own_warnings(tmp_path):

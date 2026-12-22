@@ -33,7 +33,8 @@ def test_reviewed_conclusions():
         "DRH": ("EMPHASIS", True), "VCG": ("EMPHASIS", False),
         "DGC": ("QUALIFIED", False), "KLB": ("QUALIFIED", False), "VJC": ("EMPHASIS", False),
         "PC1": ("EMPHASIS", False), "HDG": ("EMPHASIS", False), "POW": ("EMPHASIS", False),
-        "GIL": ("QUALIFIED", False), "YBM": ("QUALIFIED", False), "VPG": ("QUALIFIED", False)}
+        "AAT": ("QUALIFIED", False), "VTB": ("QUALIFIED", False), "ABS": ("QUALIFIED", False),
+        "APG": ("QUALIFIED", False), "OGC": ("EMPHASIS", False), "GIL": ("QUALIFIED", False), "YBM": ("QUALIFIED", False), "VPG": ("QUALIFIED", False)}
 
 
 def test_gates():
@@ -103,10 +104,10 @@ def margin():
 
 def test_margin_list_render_and_date_gate():
     data = margin()
-    assert len(data["reasons"]) == 66 and data["reasons"]["KLB"] == "AUDIT"
+    assert len(data["reasons"]) == 64 and not {"AAN", "ITD"} & set(data["reasons"]) and data["reasons"]["KLB"] == "AUDIT"
     assert set(data["reasons"].values()) == set(auditor.MARGIN_REASONS)
     html = auditor.render_margin_block(data, "DGC", SESSION)
-    assert "30/11/2026" in html and "không còn bị hạn chế giao dịch" in html and "2300/TB-SGDHCM" in html
+    assert "01/12/2026" in html and "không còn bị hạn chế giao dịch" in html and "2300/TB-SGDHCM" in html
     assert "không còn" not in auditor.render_margin_block(data, "DGC", "2026-12-01")
     assert "có thể đã thay đổi" in auditor.render_margin_block(data, "STK", SESSION)
     assert "đình chỉ giao dịch" in auditor.render_margin_block(data, "DRH", SESSION)
