@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "6f0ac8c4e06cbe247b6e2a4f285c158697096ed3eb754a2a238d80b56f7c5448",
+    "tools/verify_retention_reader_transition.py": "b178fc119042c604984a2b85468e857ade2640206482354dbe85d56a3338b808",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "0b21f4bbcf7c760a00af8f0a0be27ef85e6bf5656ee46b41a01114c8e6fed6ff",
+    "stocklookup_core/decision/private_owner_surface.py": "da80e4115e9feb92ea0c2706f69905f354cc4e286756ec26ff0cded559884e4a",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1389,7 +1389,8 @@
     "stocklookup_core/decision/reviewed_company_debt.py": "660def477ddf686a00f0c55bb318974ca950fb73c633b9682a42461d708de1c0",
     "config/hose_margin_ineligible_v1.json": "7e626e08920270d74b17922a32bf3bc8b157e8df67256ab46c1680d1465e53d4",
     "config/reviewed_auditor_conclusions_v1.json": "5d2a75463bff8bbfd3bfc113e0f8a0caf1e7bc0cc22ee4e45f257f8265f5709e",
-    "stocklookup_core/decision/reviewed_auditor_conclusion.py": "222105c4fa1772431591f8815b55acedef9adcbb41f91718313f7a97bca25ac3"
+    "stocklookup_core/decision/reviewed_auditor_conclusion.py": "222105c4fa1772431591f8815b55acedef9adcbb41f91718313f7a97bca25ac3",
+    "stocklookup_core/decision/filing_warnings.py": "aca15ff0f281360ca0eb4ebafc995a3458c8e074114b8202fbbfd7d77bed4365"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -8294,6 +8295,30 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Updates three small reviewed configs already read by the private dashboard build and adds one optional status sentence. No Daily stage, model or memory profile changes.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "filing_warnings_corrective": {
+    "predecessor_corrective": "hose_status_debt_batch3_corrective",
+    "predecessor_receipt_sha256_lf": "f658a6c289946e2e107d4d0c4d7025eea6e07accefd6f463e54ccfd39bab56f9",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "6f0ac8c4e06cbe247b6e2a4f285c158697096ed3eb754a2a238d80b56f7c5448",
+      "stocklookup_core/decision/private_owner_surface.py": "0b21f4bbcf7c760a00af8f0a0be27ef85e6bf5656ee46b41a01114c8e6fed6ff"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "b178fc119042c604984a2b85468e857ade2640206482354dbe85d56a3338b808",
+      "stocklookup_core/decision/private_owner_surface.py": "da80e4115e9feb92ea0c2706f69905f354cc4e286756ec26ff0cded559884e4a"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/decision/filing_warnings.py": "aca15ff0f281360ca0eb4ebafc995a3458c8e074114b8202fbbfd7d77bed4365"
+    },
+    "added_source_paths": [
+      "stocklookup_core/decision/filing_warnings.py"
+    ],
+    "source_archive": "tests/fixtures/filing_warnings_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds one small private display module that re-reads three reviewed configs already read by the private dashboard build. No Daily stage, model or memory profile changes.",
     "release_authority": "NOT_GRANTED"
   }
 }
