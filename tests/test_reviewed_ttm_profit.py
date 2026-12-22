@@ -47,6 +47,7 @@ def test_bridge_fills_empty_cells_and_keeps_them_out_of_screens(tmp_path):
     assert cells["eps_ttm"]["value"] == 1.0          # 120 profit over 120 shares
     assert cells["roe_ttm"]["value"] == 0.2
     assert cells["pb"]["value"] == 2.0 and cells["pb"]["screen_eligible"] is True
+    assert cells["bvps"]["value"] == 5.0 and cells["bvps"]["period_end"] == cells["pb"]["period_end"]
     for key in ("pe_ttm", "eps_ttm", "roe_ttm"):
         assert cells[key]["screen_eligible"] is False
         assert bridge.OBSERVE_ONLY in cells[key]["screen_ineligible_reasons"]
@@ -61,7 +62,7 @@ def test_existing_values_and_newer_equity_win(tmp_path):
     cells["pe_ttm"] = {"value": 7.0, "status": "RESEARCH_USABLE"}
     cells["pb"]["period_end"] = "2026-09-30"
     run(tmp_path, data)
-    assert cells["pe_ttm"]["value"] == 7.0 and cells["pb"]["value"] == 2.4
+    assert cells["pe_ttm"]["value"] == 7.0 and cells["pb"]["value"] == 2.4 and "bvps" not in cells
 
 
 def test_loss_has_no_multiple(tmp_path):

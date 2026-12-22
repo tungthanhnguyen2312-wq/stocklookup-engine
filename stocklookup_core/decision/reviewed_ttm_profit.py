@@ -1,7 +1,7 @@
 """Private overlay: trailing twelve month parent profit bridged from two original filings.
 
 TTM = full year 2025 (audited) + nine months 2026 - nine months 2025 (as printed in the Q3/2026 report).
-Fills only empty P/E, EPS and ROE cells, and a P/B whose equity is older than the bridge. Quarterly
+Fills only empty P/E, EPS and ROE cells, and a P/B and book value whose equity is older than the bridge. Quarterly
 earnings-quality checks are not possible on this bridge, so the earnings cells are never screen-eligible.
 """
 import re
@@ -108,6 +108,13 @@ def apply(payload, data):
                                       **{k: pb[k] for k in ("screen_eligible", "screen_ineligible_reasons",
                                                             "is_actionable") if k in pb})
                 counts["pb"] += 1
+                old = metrics.get("bvps") or {}
+                if price and price > 0 and (old.get("period_end") or "") < data["period_end"]:
+                    metrics["bvps"] = _cell(data, item, pb, equity * price / cap, "BVPS",
+                                            "reported_equity / current_share_count_NOT_COMMON_EQUITY_ADJUSTED",
+                                            equity_basis="PARENT_EQUITY_EXCLUDES_NCI",
+                                            **{k: pb[k] for k in ("screen_eligible", "screen_ineligible_reasons",
+                                                                  "is_actionable") if k in pb})
     for name, eligible in (("coverage", False), ("screen_eligible_coverage", True)):
         for key in payload[name]:
             payload[name][key] = sum(
