@@ -507,6 +507,7 @@ STANDARD_SUCCESSORS = (
     "filing_warnings_corrective",
     "explore_readability_corrective",
     "holdings_exchange_status",
+    "upcoming_rights_calendar",
 )
 
 
