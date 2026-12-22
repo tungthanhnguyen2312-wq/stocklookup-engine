@@ -181,7 +181,7 @@ def write_credit_config(root, items):
 def test_credit_config_and_formation():
     rows = bank.load_credit_cost(ROOT / "config" / bank.CREDIT_CONFIG)
     assert len(rows) == 18
-    assert all(row["review"] == "SINGLE_READING" for row in rows)
+    assert all(row["review"] == "TWO_INDEPENDENT_READINGS" for row in rows)
     by_ticker = {row["ticker"]: row for row in rows}
     assert by_ticker["VCB"]["write_off_vnd"] == 0
     assert by_ticker["OCB"]["write_off_vnd"] is None
@@ -266,7 +266,7 @@ def test_credit_gates_and_escaping():
     for date in ("2025-12-31", "2026-09-30"):
         restricted = [dict(row, review="SINGLE_READING_RECONCILED") if row["as_of_date"] == date else row for row in items]
         assert "credit_cost" not in bank.summary(restricted, "STB", SESSION, credits)
-    assert "credit_cost" not in bank.summary(items, "STB", SESSION, bank.load_credit_cost(ROOT / "config" / bank.CREDIT_CONFIG))
+    assert "credit_cost" not in bank.summary(items, "STB", SESSION, [dict(row, review="SINGLE_READING") for row in credits])
     result = bank.summary(items, "STB", SESSION, credits)
     result["credit_cost"].update(source_url="https://example.com/?a=1&b=2", pages='\"<script>')
     html = bank.render_block(result)
@@ -288,7 +288,7 @@ def test_credit_mount_missing_invalid_and_reviewed(tmp_path):
     before = mounted()
     path = write_credit_config(tmp_path, [dict(credit_items()[0], review="OTHER")])
     assert mounted() == before
-    write_credit_config(tmp_path, bank.load_credit_cost(ROOT / "config" / bank.CREDIT_CONFIG))
+    write_credit_config(tmp_path, [dict(row, review="SINGLE_READING") for row in credit_items()])
     assert mounted() == before
     write_credit_config(tmp_path, credit_items())
     assert "4,28%" in mounted().decode("utf-8")

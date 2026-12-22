@@ -43,16 +43,16 @@ def test_unit_conversion(ticker, factor, short, long, cash, htm, cfo, pbt):
     for key, literal in zip((*debt.STOCKS, "operating_cash_flow_9m_vnd", "pbt_9m_vnd"),
                             (short, long, cash, htm, cfo, pbt)):
         assert row[key] == int(literal.replace(",", "").replace("(", "-").replace(")", "")) * factor
-    assert rows()["VIC"]["bonds_due_12m_vnd"] == 28_766_704 * 1_000_000
+    assert rows()["VIC"]["bonds_due_12m_vnd"] == (17_236_821 + 28_766_704) * 1_000_000
 
 
 def test_gates_and_null_zero():
     items = rows()
     assert len(items) == 17
-    assert all(row["review"] == "SINGLE_READING" for row in items.values())
-    assert all(debt.summary(items.values(), ticker, SESSION) is None for ticker in items)
+    assert all(row["review"] == "TWO_INDEPENDENT_READINGS" for row in items.values())
+    assert all(debt.summary([dict(row, review="SINGLE_READING")], ticker, SESSION) is None for ticker, row in items.items())
     assert items["NVL"]["bonds_due_12m_vnd"] is None
-    assert items["HAG"]["bonds_due_12m_vnd"] is None
+    assert items["HAG"]["bonds_due_12m_vnd"] == 0
     assert items["POW"]["bonds_due_12m_vnd"] == 0
     assert items["PDR"]["operating_cash_flow_9m_vnd"] is None
     row = reviewed()
@@ -72,9 +72,9 @@ def test_render_warning_and_cash_flow():
     html = debt.render_block(debt.summary([row], "NVL", SESSION))
     assert "Nợ vay 72,4 nghìn tỷ đồng, trong đó 41%" in html
     assert "bằng 13% nợ ngắn hạn" in html
-    assert "15,0 nghìn tỷ đồng nợ gốc đã quá hạn" in html
+    assert "15,0 nghìn tỷ đồng nợ gốc đã đáo hạn" in html
     assert "gia hạn 2,9 nghìn tỷ đồng (trang 73)" in html
-    assert html.index("đã quá hạn") < html.index("<table")
+    assert html.index("đã đáo hạn") < html.index("<table")
     assert "-5,4 nghìn tỷ đồng" in html
     assert "Trái phiếu đến hạn" not in html
     row["overdue_extended_vnd"] = None
@@ -145,7 +145,7 @@ def test_mount_isolation(tmp_path):
 
     before = mounted()
     assert before and "Chất lượng nợ vay" in before["VCB"]
-    path = write_config(tmp_path, list(rows().values()))
+    path = write_config(tmp_path, [dict(row, review="SINGLE_READING") for row in rows().values()])
     assert mounted() == before
     path.write_text("{broken", encoding="utf-8")
     assert mounted() == before

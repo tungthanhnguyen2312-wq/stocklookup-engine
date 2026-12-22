@@ -93,7 +93,7 @@ def render_block(summary):
              '<h3 style="font-size:1.05rem;margin:0 0 8px">Nợ vay và tiền mặt</h3>',
              f'<p>{escape(sentence)}.</p>']
     if row["overdue_principal_vnd"] is not None:
-        warning = f"Báo cáo ghi {_amount(row['overdue_principal_vnd'])} nợ gốc đã quá hạn"
+        warning = f"Báo cáo ghi {_amount(row['overdue_principal_vnd'])} nợ gốc đã đáo hạn"
         if row["overdue_extended_vnd"] is not None:
             warning += f"; bên cho vay mới đồng ý gia hạn {_amount(row['overdue_extended_vnd'])}"
         warning += f" (trang {row['overdue_page']})."
