@@ -35,19 +35,21 @@ def collect(repo_root, session):
                     f'{text} ({item["report_name"][0].lower()}{item["report_name"][1:]})')
     except ERRORS:
         pass
-    try:
-        data = auditor.load_margin_list(root / auditor.MARGIN_CONFIG)
-        if iso_date(data["as_of"]) <= iso_date(session):
-            day = "/".join(reversed(data["as_of"].split("-")))
-            for ticker, reason in data["reasons"].items():
-                note = data["status_notes"].get(ticker)
-                if note and iso_date(note["effective_from"]) <= iso_date(session):
-                    add(ticker, True, note["text"].rstrip("."))
-                elif reason not in ("NEW_LISTING", "WAITING"):
-                    add(ticker, reason in ("CONTROL", "RESTRICTED"),
-                        f"HOSE không cho giao dịch ký quỹ: {auditor.MARGIN_REASONS[reason]} (danh sách {day})")
-    except ERRORS:
-        pass
+    for name in auditor.MARGIN_CONFIGS:
+        try:
+            data = auditor.load_margin_list(root / name)
+            if iso_date(data["as_of"]) <= iso_date(session):
+                exchange = auditor.MARGIN_EXCHANGES[data["contract_version"]]
+                day = "/".join(reversed(data["as_of"].split("-")))
+                for ticker, reason in data["reasons"].items():
+                    note = data["status_notes"].get(ticker)
+                    if note and iso_date(note["effective_from"]) <= iso_date(session):
+                        add(ticker, True, note["text"].rstrip("."))
+                    elif reason not in ("NEW_LISTING", "WAITING"):
+                        add(ticker, reason in auditor.SEVERE_MARGIN_REASONS,
+                            f"{exchange} không cho giao dịch ký quỹ: {auditor.MARGIN_REASONS[reason]} (danh sách {day})")
+        except ERRORS:
+            pass
     try:
         items = debt.load(root / debt.CONFIG)
         for ticker in sorted({item["ticker"] for item in items}):
@@ -85,9 +87,9 @@ def render_table(warnings):
                       for row in warnings[ticker]) + "</td></tr>"
         for ticker in order)
     return ('<details class="card mb-4" data-filing-warnings style="padding:14px 16px">'
-            f'<summary><strong>{len(order)} mã có cảnh báo từ báo cáo tài chính hoặc thông báo của HOSE</strong>'
+            f'<summary><strong>{len(order)} mã có cảnh báo từ báo cáo tài chính hoặc thông báo của sở giao dịch</strong>'
             f' ({severe} mã cần chú ý nhất, in đậm)</summary>'
-            '<p style="margin:10px 0">Chỉ gồm các mã đã đọc báo cáo gốc hoặc có trong danh sách của HOSE. '
+            '<p style="margin:10px 0">Chỉ gồm các mã đã đọc báo cáo gốc hoặc có trong danh sách của HOSE, HNX. '
             'Mã không có tên ở đây chưa chắc đã an toàn. Bấm vào mã để xem nguồn.</p>'
             f'<table style="width:100%"><tbody>{rows}</tbody></table></details>')
 
