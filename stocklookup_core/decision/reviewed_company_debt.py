@@ -22,12 +22,15 @@ def load(path):
         raise ValueError("Invalid company debt contract")
     seen = set()
     for item in data["items"]:
-        if not isinstance(item, dict) or set(item) != KEYS:
+        if not isinstance(item, dict) or set(item) - {"notes"} != KEYS:
             raise ValueError("Invalid company debt keys")
         page = item["overdue_page"]
         principal = item["overdue_principal_vnd"]
         cash_flow = item["operating_cash_flow_9m_vnd"]
-        if (not isinstance(item["ticker"], str) or not re.fullmatch(r"[A-Z0-9]+", item["ticker"])
+        notes = item.get("notes", ["-"])
+        if (not isinstance(notes, list) or not notes
+                or not all(isinstance(note, str) and note.strip() for note in notes)
+                or not isinstance(item["ticker"], str) or not re.fullmatch(r"[A-Z0-9]+", item["ticker"])
                 or item["review"] not in ("SINGLE_READING", "TWO_INDEPENDENT_READINGS")
                 or any(type(item[k]) is not int or item[k] < 0 for k in STOCKS)
                 or any(item[k] is not None and (type(item[k]) is not int or item[k] < 0)
@@ -73,7 +76,11 @@ def _vn(value, digits):
 def _amount(value):
     if abs(value) >= 10**12:
         return f"{_vn(value / 10**12, 1)} nghìn tỷ đồng"
-    return f"{_vn(value / 10**9, 0)} tỷ đồng"
+    return f"{_vn(value / 10**9, 1 if 0 < abs(value) < 10**10 else 0)} tỷ đồng"
+
+
+def _share(value):
+    return "dưới 1%" if 0 < value < 0.01 else f"{_vn(value * 100, 0)}%"
 
 
 def render_block(summary):
@@ -82,10 +89,10 @@ def render_block(summary):
     row = summary
     sentence = f"Nợ vay {_amount(row['total_debt_vnd'])}"
     if row["short_share"] is not None:
-        sentence += f", trong đó {_vn(row['short_share'] * 100, 0)}% phải trả trong 12 tháng"
+        sentence += f", trong đó {_share(row['short_share'])} phải trả trong 12 tháng"
     sentence += f". Tiền mặt {_amount(row['cash_vnd'])}"
     if row["cash_cover"] is not None:
-        sentence += f", bằng {_vn(row['cash_cover'] * 100, 0)}% nợ ngắn hạn"
+        sentence += (f", {'' if 0 < row['cash_cover'] < 0.01 else 'bằng '}{_share(row['cash_cover'])} nợ ngắn hạn")
     else:
         sentence += ". Không có nợ vay ngắn hạn"
     parts = ['<section style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;padding:14px 16px;'
@@ -98,6 +105,7 @@ def render_block(summary):
             warning += f"; bên cho vay mới đồng ý gia hạn {_amount(row['overdue_extended_vnd'])}"
         warning += f" (trang {row['overdue_page']})."
         parts.append(f'<p><strong>{escape(warning)}</strong></p>')
+    parts.extend(f'<p><strong>{escape(note)}</strong></p>' for note in row.get("notes", ()))
     parts.append('<table style="width:100%;table-layout:fixed;font-size:.78rem;overflow-wrap:anywhere">'
                  '<tbody>')
     for label, key in (

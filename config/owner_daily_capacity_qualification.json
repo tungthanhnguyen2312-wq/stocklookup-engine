@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "ccf98e8c692dcbb5bf50ecd484569160d82bb32c24b7d4d98e1823e7a2a31930",
+    "tools/verify_retention_reader_transition.py": "6c7ffb886e5e324deefa5b111ad76b60d34ed603a624845a7068dc92672d82b6",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1385,8 +1385,8 @@
     "config/reviewed_bank_asset_quality_v1.json": "abc88f52f10ad1041d8407278709875e4a1e7be159682b246c8ecea51da85fce",
     "stocklookup_core/decision/reviewed_bank_asset_quality.py": "12e21cb213dd9e22f1936589efce15a54df0be2f9d536ea09c50d8d4a39cedff",
     "config/reviewed_bank_credit_cost_v1.json": "48db050a5433bcbf3325625bff35ee21efcef1c1d2ec9ff6c9facf6cd314fc70",
-    "config/reviewed_company_debt_v1.json": "5ce7a299d432f9dcb875d61866315e989006aeb70c9486be82b7f4b8cbfcb8c9",
-    "stocklookup_core/decision/reviewed_company_debt.py": "be5c44c8636b42f545f084b195f0e2bad877f5bc7b5dd2f6c0141806eb00e4be",
+    "config/reviewed_company_debt_v1.json": "0660ab7e3d5d0ee583e2e283ca6c8c069f2cc108759e3673a9a82e297ae1e2a1",
+    "stocklookup_core/decision/reviewed_company_debt.py": "660def477ddf686a00f0c55bb318974ca950fb73c633b9682a42461d708de1c0",
     "config/hose_margin_ineligible_v1.json": "b7581c69a863c7439f0435fa1615343434f47874dbe7920ac0bdcc463dfee1b5",
     "config/reviewed_auditor_conclusions_v1.json": "e692817e90fcfa7ee8be4aed79d6f8bfd267efef455a30ae0b57a335bbf496c0",
     "stocklookup_core/decision/reviewed_auditor_conclusion.py": "264574efbb2fba0b2723383e83361268c759f9593acc711002df3e4e3ccca4a5"
@@ -8246,6 +8246,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Adds two small reviewed config reads and one or two HTML blocks per listed company to the private dashboard build. No Daily stage, model or memory profile changes.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "company_debt_batch2_corrective": {
+    "predecessor_corrective": "auditor_exchange_notice_corrective",
+    "predecessor_receipt_sha256_lf": "65cd96a58c5e19fca31a4d90409c577c66c8471c27e18748956c6ee8811c1386",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "ccf98e8c692dcbb5bf50ecd484569160d82bb32c24b7d4d98e1823e7a2a31930",
+      "config/reviewed_company_debt_v1.json": "5ce7a299d432f9dcb875d61866315e989006aeb70c9486be82b7f4b8cbfcb8c9",
+      "stocklookup_core/decision/reviewed_company_debt.py": "be5c44c8636b42f545f084b195f0e2bad877f5bc7b5dd2f6c0141806eb00e4be"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "6c7ffb886e5e324deefa5b111ad76b60d34ed603a624845a7068dc92672d82b6",
+      "config/reviewed_company_debt_v1.json": "0660ab7e3d5d0ee583e2e283ca6c8c069f2cc108759e3673a9a82e297ae1e2a1",
+      "stocklookup_core/decision/reviewed_company_debt.py": "660def477ddf686a00f0c55bb318974ca950fb73c633b9682a42461d708de1c0"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/company_debt_batch2_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds 17 reviewed rows and optional notes to one small config already read by the private dashboard build. No Daily stage, model or memory profile changes.",
     "release_authority": "NOT_GRANTED"
   }
 }
