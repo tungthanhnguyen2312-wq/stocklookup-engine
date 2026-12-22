@@ -1592,3 +1592,92 @@ def test_rotation_entity_class_rows_and_market_foreign_flow_note_js():
     # Market-wide foreign flow keeps its status code and now shows the reason codes.
     assert "esc(flows.foreign_flow_reason_codes.join(\", \"))" in js
     assert 'brief.foreign_flow_focus.status === "AVAILABLE"' in js
+
+
+def test_vietnamese_enum_label_maps_and_fallback_js():
+    js = pos._PRIVATE_OWNER_HOLDINGS_JS
+    # Label maps exist for all unambiguous enum code families on the private surface.
+    for map_name in (
+        "MARKET_STATE_LABEL",
+        "DIRECTION_LABEL",
+        "PRICE_FRESHNESS_LABEL",
+        "PRICE_FRESHNESS_REASON_LABEL",
+        "FOREIGN_FLOW_STATUS_LABEL",
+        "FOREIGN_FLOW_REASON_LABEL",
+        "POSTURE_LABEL",
+        "POSTURE_TRANSITION_LABEL",
+        "TACTICAL_ENTRY_STATE_LABEL",
+        "BREAKOUT_STATE_LABEL",
+        "FUNDAMENTAL_STATE_LABEL",
+        "AUTHORITY_TIER_LABEL",
+        "PE_TTM_METHOD_LABEL",
+        "FUNDAMENTAL_WARNING_LABEL",
+        "CORPORATE_EVENTS_STATUS_LABEL",
+        "OWN_HISTORY_STATE_LABEL",
+        "OWN_HISTORY_REASON_LABEL",
+        "PORTFOLIO_STATUS_LABEL",
+        "HOLDINGS_ALERT_KIND_LABEL",
+        "UNRESOLVED_NOTE_LABEL",
+        "SETUP_WATCH_STATE_LABEL",
+        "BOARD_COMP_STATUS_LABEL",
+        "BOARD_COMP_DISPOSITION_LABEL",
+        "BOARD_COMP_REASON_LABEL",
+        "TRACK_RECORD_STATUS_LABEL",
+        "TRACK_RECORD_REASON_LABEL",
+        "POLICY_EPOCH_LABEL",
+    ):
+        assert f"var {map_name} = {{" in js
+
+    # Representative codes from producing Python modules have Vietnamese labels.
+    for token in (
+        'RISK_OFF_BROAD_WEAKNESS: "Phòng thủ — suy yếu diện rộng"',
+        'WEAKENING: "Suy yếu"',
+        'CURRENT: "Đúng phiên"',
+        'NO_MARKET_WIDE_QUALIFIED_FOREIGN_VALUE_BOUND: "',
+        'ACCUMULATE_ON_RETEST: "',
+        'WAIT_FOR_CONFIRMATION: "',
+        'AVOID: "',
+        'POSTURE_CHANGED_OTHER: "',
+        'BREAKDOWN_RISK: "',
+        'BELOW_PIVOT: "',
+        'INSUFFICIENT: "',
+        'OFFICIAL_QUALIFIED: "',
+        'D3_V_OWNER: "',
+        'D4_VALUATION_B: "',
+        'EARNINGS_NOT_BACKED_BY_CASH: "',
+        'HISTORICAL_INTELLIGENCE_ONLY: "',
+        'COMPARABLE_VALUATION_HISTORY_NOT_RETAINED: "',
+        'PRIVATE_PORTFOLIO_NOT_SUPPLIED: "',
+        'FUNDAMENTAL_WARNINGS: "',
+        'NEAR_PIVOT: "',
+        'CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE: "',
+        'NO_CURRENT_SESSION_ACTIVE_BOARD: "',
+        'SUMMARY_MISSING: "',
+        'PRIOR_SESSION_NOT_GOVERNED: "',
+        'FIELD_NOT_RETAINED_AT_T0: "',
+    ):
+        assert token in js
+
+    # Unknown codes fall back to raw code and known codes retain original code via <code> or title.
+    assert "return code ? (map[code] || code) : \"—\";" in js
+    assert 'if (!label) return "<code>" + esc(code) + "</code>";' in js
+    assert 'return esc(label) + " <code>" + esc(code) + "</code>";' in js
+    assert 'if (!label) return esc(code);' in js
+    assert 'return \'<span title="\' + esc(code) + \'">\' + esc(label) + "</span>";' in js
+
+    # Key render sites wire the Vietnamese label helpers.
+    assert "MARKET_STATE_LABEL[marketStateCode]" in js
+    assert "enumWithTitle(DIRECTION_LABEL, delta.advance_ratio_direction)" in js
+    assert "enumLabel(PRICE_FRESHNESS_LABEL, pfStatus)" in js
+    assert "enumWithCode(FOREIGN_FLOW_STATUS_LABEL, flows.foreign_flow_status || \"UNAVAILABLE\")" in js
+    assert "enumWithTitle(TACTICAL_ENTRY_STATE_LABEL, pt.tactical_entry_state)" in js
+    assert "enumWithTitle(BREAKOUT_STATE_LABEL, pt.breakout_state)" in js
+    assert "enumWithTitle(POSTURE_TRANSITION_LABEL, pt.posture_transition)" in js
+    assert "enumWithCode(FUNDAMENTAL_STATE_LABEL, ff.fundamental_state || \"UNAVAILABLE\")" in js
+    assert "enumWithCode(CORPORATE_EVENTS_STATUS_LABEL, ce.status || \"UNAVAILABLE\")" in js
+    assert "enumWithCode(OWN_HISTORY_STATE_LABEL, ownState)" in js
+    assert "enumWithTitle(HOLDINGS_ALERT_KIND_LABEL, a.kind)" in js
+    assert "formatAlertSummary(a)" in js
+    assert "enumLabel(BOARD_COMP_DISPOSITION_LABEL, r.disposition)" in js
+    assert "reasonWithCode(BOARD_COMP_REASON_LABEL, BOARD_COMP_REASON_PREFIXES, r.reason)" in js
+    assert "POSTURE_LABEL[r.value]" in js

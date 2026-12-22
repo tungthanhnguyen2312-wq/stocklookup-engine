@@ -207,6 +207,308 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       + '<div class="cockpit-note">raw: ' + esc(fmtRawCount(c.active_volume_raw_total)) + "</div></td>";
   }
 
+  var MARKET_STATE_LABEL = {
+    RISK_ON_BROAD_PARTICIPATION: "Tích cực — lan tỏa rộng",
+    RISK_OFF_BROAD_WEAKNESS: "Phòng thủ — suy yếu diện rộng",
+    MIXED_NO_CLEAR_MARKET_REGIME: "Phân hóa — chưa rõ xu hướng"
+  };
+
+  var DIRECTION_LABEL = {
+    IMPROVING: "Cải thiện",
+    WEAKENING: "Suy yếu",
+    UNCHANGED: "Không đổi",
+    INSUFFICIENT_EVIDENCE: "Thiếu dữ liệu so sánh"
+  };
+
+  var PRICE_FRESHNESS_LABEL = {
+    CURRENT: "Đúng phiên",
+    SNAPSHOT_SESSION_LAG: "Chậm phiên",
+    SNAPSHOT_MIXED_PRICE_SESSIONS: "Lẫn nhiều phiên",
+    SNAPSHOT_PRICE_SESSION_UNAVAILABLE: "Thiếu ngày phiên giá",
+    NO_PRICED_ROWS: "Chưa có dữ liệu giá",
+    UNKNOWN: "Chưa xác định"
+  };
+
+  var PRICE_FRESHNESS_REASON_LABEL = {
+    SCREEN_SNAPSHOT_PRICE_SESSION_UNAVAILABLE: "Không xác định được ngày phiên của bảng giá Screener",
+    SCREEN_SNAPSHOT_MIXED_PRICE_SESSIONS: "Bảng giá Screener chứa nhiều ngày phiên khác nhau",
+    NO_PRICE_IN_SCREEN_SNAPSHOT: "Bảng giá Screener không có dòng giá nào"
+  };
+
+  var FOREIGN_FLOW_STATUS_LABEL = {
+    AVAILABLE: "Khả dụng",
+    UNAVAILABLE: "Chưa khả dụng",
+    OBSERVED_COHORT_ONLY: "Chỉ theo nhóm quan sát"
+  };
+
+  var FOREIGN_FLOW_REASON_LABEL = {
+    NO_MARKET_WIDE_QUALIFIED_FOREIGN_VALUE_BOUND: "Chưa gắn nguồn giá trị khối ngoại toàn thị trường đạt chuẩn"
+  };
+
+  var POSTURE_LABEL = {
+    EARLY_WATCH: "Theo dõi sớm",
+    INITIATE_ON_BREAKOUT: "Khởi tạo khi bứt phá",
+    ACCUMULATE_ON_RETEST: "Tích lũy khi kiểm định lại",
+    WAIT_FOR_CONFIRMATION: "Chờ xác nhận",
+    HOLD: "Nắm giữ",
+    HOLD_DO_NOT_ADD: "Nắm giữ, không mua đuổi",
+    REDUCE: "Giảm tỷ trọng",
+    AVOID: "Tránh tham gia",
+    INSUFFICIENT_CURRENT_RESEARCH: "Thiếu dữ liệu nghiên cứu"
+  };
+
+  var POSTURE_TRANSITION_LABEL = {
+    NEW_BREAKOUT: "Bứt phá mới",
+    NEW_EARLY_WATCH: "Vào theo dõi sớm",
+    NEW_RETEST_CANDIDATE: "Ứng viên kiểm định lại mới",
+    WAIT_TO_INITIATE: "Từ chờ sang khởi tạo",
+    EARLY_WATCH_TO_INITIATE: "Từ theo dõi sớm sang khởi tạo",
+    INITIATE_TO_HOLD: "Từ khởi tạo sang nắm giữ",
+    INITIATE_TO_EXTENDED: "Từ khởi tạo sang quá điểm mua",
+    BREAKOUT_FAILED: "Bứt phá thất bại",
+    UPTREND_TO_BREAKDOWN: "Từ xu hướng tăng sang phá vỡ xuống",
+    AVOID_TO_RECOVERY_WATCH: "Từ tránh sang theo dõi hồi phục",
+    POSTURE_UNCHANGED: "Không đổi tư thế",
+    NEWLY_AVAILABLE: "Mới có dữ liệu",
+    NO_LONGER_AVAILABLE: "Không còn dữ liệu",
+    POSTURE_CHANGED_OTHER: "Đổi tư thế khác",
+    NOT_COMPARABLE_POLICY_CHANGE: "Không so sánh được (đổi chính sách)",
+    UNAVAILABLE: "Chưa khả dụng",
+    CHANGED: "Đã thay đổi"
+  };
+
+  var TACTICAL_ENTRY_STATE_LABEL = {
+    DOWNTREND: "Xu hướng giảm",
+    SELLING_PRESSURE_EASING: "Áp lực bán giảm dần",
+    EARLY_REVERSAL_CANDIDATE: "Ứng viên đảo chiều sớm",
+    BASE_BUILDING: "Đang xây nền",
+    SIDEWAYS_NEUTRAL: "Đi ngang trung tính",
+    BREAKOUT_READY: "Sẵn sàng bứt phá",
+    UPTREND_CONFIRMED: "Xu hướng tăng xác nhận",
+    DISTRIBUTION_RISK: "Rủi ro phân phối",
+    BREAKDOWN_RISK: "Rủi ro phá vỡ xuống"
+  };
+
+  var BREAKOUT_STATE_LABEL = {
+    BREAKOUT: "Vượt mốc pivot",
+    TESTING_PIVOT: "Đang kiểm định pivot",
+    BELOW_PIVOT: "Dưới mốc pivot",
+    EXTENDED_AFTER_BREAKOUT: "Mở rộng sau bứt phá",
+    FAILED_BREAKOUT: "Bứt phá thất bại",
+    NO_VALID_PIVOT: "Chưa có mốc pivot hợp lệ"
+  };
+
+  var FUNDAMENTAL_STATE_LABEL = {
+    IMPROVING: "Cải thiện",
+    STABLE: "Ổn định",
+    MIXED: "Trái chiều",
+    DETERIORATING: "Suy giảm",
+    TURNAROUND: "Đảo chiều phục hồi",
+    INSUFFICIENT: "Chưa đủ tín hiệu định hướng",
+    UNAVAILABLE: "Chưa khả dụng"
+  };
+
+  var AUTHORITY_TIER_LABEL = {
+    OFFICIAL_QUALIFIED: "Chính thức đã thẩm định",
+    PROVIDER_RESEARCH: "Nghiên cứu từ nhà cung cấp",
+    BLOCKED: "Bị chặn"
+  };
+
+  var PE_TTM_METHOD_LABEL = {
+    D3_V_OWNER: "P/E TTM (Vietstock cá nhân)",
+    D4_VALUATION_B: "P/E TTM (BCTC đọc kép)",
+    RETAINED_TTM: "P/E TTM (TTM lưu giữ)"
+  };
+
+  var FUNDAMENTAL_WARNING_LABEL = {
+    PROFIT_DECLINE_TTM: "LNST công ty mẹ TTM suy giảm",
+    EARNINGS_NOT_BACKED_BY_CASH: "Lợi nhuận thiếu dòng tiền hỗ trợ",
+    RECEIVABLES_OUTGROW_REVENUE: "Phải thu tăng nhanh hơn doanh thu",
+    INVENTORY_OUTGROW_REVENUE: "Tồn kho tăng nhanh hơn doanh thu",
+    DEBT_UP_WHILE_OCF_DOWN: "Nợ vay tăng trong khi dòng tiền hoạt động giảm",
+    DILUTION: "Pha loãng cổ phiếu",
+    DIVIDEND_NOT_COVERED_BY_OCF: "Cổ tức tiền mặt vượt dòng tiền hoạt động",
+    NON_RECURRING_RESEARCH_LEAD: "Dấu hiệu lợi nhuận bất thường (cần kiểm tra BCTC)"
+  };
+
+  var CORPORATE_EVENTS_STATUS_LABEL = {
+    CURRENT_INTELLIGENCE_AVAILABLE: "Có thông tin sự kiện hiện tại",
+    HISTORICAL_INTELLIGENCE_ONLY: "Chỉ có thông tin lịch sử",
+    NO_RETAINED_INTELLIGENCE: "Chưa lưu giữ thông tin sự kiện",
+    AVAILABLE: "Khả dụng",
+    NO_QUALIFIED_CORPORATE_EVENT: "Chưa có sự kiện doanh nghiệp đạt chuẩn",
+    CURRENT_RESEARCH_ONLY: "Chỉ phục vụ nghiên cứu hiện tại",
+    NOT_PROVIDED: "Chưa được cung cấp",
+    UNAVAILABLE: "Chưa khả dụng"
+  };
+
+  var OWN_HISTORY_STATE_LABEL = {
+    UNAVAILABLE: "Chưa khả dụng"
+  };
+
+  var OWN_HISTORY_REASON_LABEL = {
+    COMPARABLE_VALUATION_HISTORY_NOT_RETAINED: "Chưa lưu giữ chuỗi lịch sử định giá tương đương"
+  };
+
+  var PORTFOLIO_STATUS_LABEL = {
+    READY: "Đã nạp sổ danh mục",
+    EXPLICIT_TICKER_OVERRIDE: "Danh sách mã chỉ định trực tiếp",
+    PRIVATE_PORTFOLIO_NOT_SUPPLIED: "Chưa nạp sổ danh mục riêng"
+  };
+
+  var HOLDINGS_ALERT_KIND_LABEL = {
+    POSTURE_TRANSITION: "Chuyển tư thế",
+    TACTICAL_BREAKOUT_SETUP: "Thiết lập bứt phá kỹ thuật",
+    TACTICAL_EXTENDED: "Giá mở rộng kỹ thuật",
+    FUNDAMENTAL_WARNINGS: "Cảnh báo cơ bản",
+    DATA_QUALITY_EPS_Q4_COPIES_FY: "Chất lượng dữ liệu: EPS Q4 trùng cả năm",
+    DATA_QUALITY_DA_ZERO_VS_ACCUMULATED_DEPRECIATION: "Chất lượng dữ liệu: khấu hao bằng 0 so với lũy kế",
+    EARNINGS_QUALITY_OVERLAY: "Lớp kiểm tra chất lượng lợi nhuận"
+  };
+
+  var UNRESOLVED_NOTE_LABEL = {
+    CURRENT_POSITION_UNRESOLVED_REVIEW_WORKBOOK: "Vị thế chưa đối soát — cần kiểm tra lại sổ giao dịch"
+  };
+
+  var SETUP_WATCH_STATE_LABEL = {
+    NEAR_PIVOT: "Sát mốc pivot",
+    JUST_FIRED: "Vừa kích hoạt",
+    WATCH: "Theo dõi"
+  };
+
+  var BOARD_COMP_STATUS_LABEL = {
+    AVAILABLE: "Khả dụng",
+    UNAVAILABLE: "Chưa khả dụng",
+    STALE: "Chưa đúng phiên"
+  };
+
+  var BOARD_COMP_DISPOSITION_LABEL = {
+    CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE: "Đủ điều kiện mô tả phiên hiện tại",
+    INCOMPLETE: "Chưa đầy đủ",
+    MISSING: "Thiếu dữ liệu",
+    PROVIDER_REJECTED: "Nhà cung cấp từ chối",
+    MALFORMED: "Dữ liệu lỗi định dạng",
+    ABSENT: "Không có trong bản ghi",
+    UNAVAILABLE: "Chưa khả dụng",
+    UNKNOWN: "Chưa xác định"
+  };
+
+  var BOARD_COMP_REASON_LABEL = {
+    LIQUIDITY_RESEARCH_ARTIFACT_UNAVAILABLE: "Chưa có dữ liệu nghiên cứu thanh khoản",
+    LIQUIDITY_RESEARCH_CONTRACT_MISMATCH: "Sai phiên bản hợp đồng dữ liệu thanh khoản",
+    LIQUIDITY_RESEARCH_SESSION_MISSING: "Thiếu thông tin phiên của dữ liệu thanh khoản",
+    LIQUIDITY_RESEARCH_ARTIFACT_UNREADABLE: "Không đọc được tệp dữ liệu thanh khoản",
+    NO_COHORT_TICKERS: "Không có mã nào trong nhóm theo dõi",
+    NO_CURRENT_SESSION_ACTIVE_BOARD: "Không có bảng giao dịch hoạt động trong phiên này",
+    TRADES_LATEST_UNAVAILABLE: "Chưa có dữ liệu giao dịch mới nhất từ DNSE",
+    CURRENT_OHLC_UNAVAILABLE: "Chưa có dữ liệu OHLC phiên hiện tại",
+    COMPATIBLE_CURRENT_OHLC_V_MISSING: "Thiếu khối lượng OHLC phiên hiện tại tương thích",
+    TICKER_ABSENT_FROM_ARTIFACT: "Mã không có trong tệp dữ liệu phiên",
+    BOARD_COMPOSITION_MISSING: "Thiếu dữ liệu cơ cấu bảng giao dịch",
+    UNRECOGNIZED_BOARD_ID: "Mã bảng giao dịch không nhận diện được",
+    REQUIRED_FIELD_MISSING_OR_INVALID: "Thiếu hoặc sai định dạng trường bắt buộc",
+    TIME_FIELD_MISSING_OR_INVALID: "Thiếu hoặc sai định dạng thời gian giao dịch",
+    TRADES_ARRAY_ABSENT_OR_INVALID: "Thiếu hoặc sai định dạng mảng giao dịch"
+  };
+
+  var BOARD_COMP_REASON_PREFIXES = [
+    ["SESSION_MISMATCH:", "Lệch phiên dữ liệu"],
+    ["RECORD_SESSION_MISMATCH:", "Lệch phiên bản ghi mã"],
+    ["INELIGIBLE_DISPOSITION:", "Phân loại không đủ điều kiện"],
+    ["BOARD_COMPOSITION_LOAD_ERROR:", "Lỗi tải dữ liệu cơ cấu khớp lệnh"]
+  ];
+
+  var TRACK_RECORD_STATUS_LABEL = {
+    STALE: "Chưa đúng phiên",
+    UNAVAILABLE: "Chưa khả dụng"
+  };
+
+  var TRACK_RECORD_REASON_LABEL = {
+    SUMMARY_MISSING: "Chưa có bản tổng hợp kết quả",
+    SESSION_MISMATCH: "Lệch phiên dữ liệu",
+    SUMMARY_CONTRACT_UNAVAILABLE: "Hợp đồng bản tổng hợp không khớp",
+    SUMMARY_MISSING_OR_INVALID: "Bản tổng hợp bị thiếu hoặc không hợp lệ",
+    BOUNDED_PUBLICATION_REQUIRED: "Cần tệp xuất bản có giới hạn dung lượng",
+    SUMMARY_SIZE_LIMIT: "Vượt giới hạn dung lượng bản tổng hợp",
+    SUMMARY_RECIPE_INVALID: "Định dạng bản tổng hợp không hợp lệ"
+  };
+
+  var TRACK_RECORD_REASON_PREFIXES = [
+    ["TRACK_RECORD_LOAD_ERROR:", "Lỗi tải dữ liệu kết quả nghiên cứu"]
+  ];
+
+  var POLICY_EPOCH_LABEL = {
+    FIELD_NOT_RETAINED_AT_T0: "Chưa lưu trường này tại T0"
+  };
+
+  function enumLabel(map, code) {
+    return code ? (map[code] || code) : "—";
+  }
+
+  function enumWithCode(map, code) {
+    if (!code) return "—";
+    var label = map[code];
+    if (!label) return "<code>" + esc(code) + "</code>";
+    return esc(label) + " <code>" + esc(code) + "</code>";
+  }
+
+  function enumWithTitle(map, code) {
+    if (!code) return "—";
+    var label = map[code];
+    if (!label) return esc(code);
+    return '<span title="' + esc(code) + '">' + esc(label) + "</span>";
+  }
+
+  function prefixedReasonLabel(map, prefixes, code) {
+    if (!code) return null;
+    if (map[code]) return map[code];
+    for (var i = 0; i < prefixes.length; i += 1) {
+      var prefix = prefixes[i][0];
+      if (code.indexOf(prefix) === 0) {
+        return prefixes[i][1] + " (" + code.slice(prefix.length) + ")";
+      }
+    }
+    return null;
+  }
+
+  function reasonWithCode(map, prefixes, code) {
+    if (!code) return "";
+    var raw = String(code);
+    var label = prefixedReasonLabel(map, prefixes || [], raw);
+    if (!label) return "<code>" + esc(raw) + "</code>";
+    return esc(label) + " <code>" + esc(raw) + "</code>";
+  }
+
+  function priceFreshnessReasonHtml(reason) {
+    if (!reason) return "";
+    var raw = String(reason);
+    var label = PRICE_FRESHNESS_REASON_LABEL[raw] || null;
+    if (!label) {
+      var m = raw.match(/^SCREEN_SNAPSHOT_PRICES_(.+)_NOT_(.+)$/);
+      if (m) label = "Giá Screener thuộc phiên " + m[1] + ", không phải phiên " + m[2];
+    }
+    if (!label) return "<code>" + esc(raw) + "</code>";
+    return esc(label) + " <code>" + esc(raw) + "</code>";
+  }
+
+  function formatAlertSummary(alert) {
+    var summary = String((alert && alert.summary) || "");
+    if (!alert || !summary) return "";
+    if (alert.kind === "FUNDAMENTAL_WARNINGS") {
+      return summary.split(/\s*,\s*/).filter(Boolean).map(function (code) {
+        return enumWithTitle(FUNDAMENTAL_WARNING_LABEL, code);
+      }).join(", ");
+    }
+    if (alert.kind === "POSTURE_TRANSITION") {
+      var m = summary.match(/^([A-Z0-9_]+)\s*->\s*([A-Z0-9_]+)\s*\(([A-Z0-9_]+)\)$/);
+      if (m) {
+        return enumWithTitle(POSTURE_LABEL, m[1]) + " &rarr; " + enumWithTitle(POSTURE_LABEL, m[2])
+          + " (" + enumWithTitle(POSTURE_TRANSITION_LABEL, m[3]) + ")";
+      }
+    }
+    return esc(summary);
+  }
+
   function ffReasonVi(row) {
     var status = String((row && row.status) || "");
     var reason = String((row && row.reason) || "");
@@ -218,7 +520,8 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       source_is_dnse: "Nguồn không phải DNSE",
       buy_sell_net_arithmetic_consistent: "Sai lệch số học mua/bán/ròng",
       no_conflicting_same_session_observation: "Trùng quan sát cùng phiên",
-      freshness_current: "Dữ liệu cũ hơn phiên hiện tại"
+      freshness_current: "Dữ liệu cũ hơn phiên hiện tại",
+      VERIFICATION_FAILED: "Kiểm chứng không đạt"
     };
     if (status === "MISSING" || reason === "SERIES_MISSING" || reason === "no_qualified_foreign_flow_session_retained" || reason === "NO_QUALIFIED_OBSERVATION_RETAINED") {
       return "Chưa có dữ liệu quan sát DNSE";
@@ -255,9 +558,9 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     }
     var ownState = vh.own_history_state || "UNAVAILABLE";
     var ownReasons = Array.isArray(vh.own_history_reason_codes) && vh.own_history_reason_codes.length
-      ? " (" + esc(vh.own_history_reason_codes.slice(0, 2).join(", ")) + ")" : "";
+      ? " (" + vh.own_history_reason_codes.slice(0, 2).map(function (c) { return enumWithTitle(OWN_HISTORY_REASON_LABEL, c); }).join(", ") + ")" : "";
     var head = parts.length ? parts.join(" · ") : '<span class="cockpit-note">Chưa có bội số định giá khả dụng</span>';
-    return head + '<div class="cockpit-note mt-1">So với lịch sử riêng: <code>' + esc(ownState) + "</code>" + ownReasons + "</div>";
+    return head + '<div class="cockpit-note mt-1">So với lịch sử riêng: ' + enumWithCode(OWN_HISTORY_STATE_LABEL, ownState) + ownReasons + "</div>";
   }
 
   function renderTickerRows(records) {
@@ -270,12 +573,13 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       var ce = rec.corporate_events || {};
       var vh = rec.valuation_and_own_history || {};
       var pos = rec.position_context;
+      var curPosture = pt.research_action_posture;
       var transitionText = pt.posture_transition
-        ? esc(pt.previous_posture || "—") + " &rarr; <b>" + esc(pt.research_action_posture || "—") + "</b> (" + esc(pt.posture_transition) + ")"
-        : "<b>" + esc(pt.research_action_posture || "Chưa có dữ liệu") + "</b>";
+        ? enumWithTitle(POSTURE_LABEL, pt.previous_posture) + " &rarr; <b>" + enumWithTitle(POSTURE_LABEL, curPosture) + "</b> (" + enumWithTitle(POSTURE_TRANSITION_LABEL, pt.posture_transition) + ")"
+        : (curPosture ? (POSTURE_LABEL[curPosture] ? "<b>" + esc(POSTURE_LABEL[curPosture]) + "</b> <code>" + esc(curPosture) + "</code>" : "<b>" + esc(curPosture) + "</b>") : "<b>Chưa có dữ liệu</b>");
       var peMethods = Object.keys(ff.pe_ttm_basis_methods || {}).map(function (k) {
         var b = ff.pe_ttm_basis_methods[k] || {};
-        return esc(k) + ": " + (typeof b.pe_ttm === "number" ? fmtNum(b.pe_ttm, 2) + "x" : "—") + (b.earnings_window_end ? " [" + esc(b.earnings_window_end) + "]" : "");
+        return enumWithTitle(PE_TTM_METHOD_LABEL, k) + ": " + (typeof b.pe_ttm === "number" ? fmtNum(b.pe_ttm, 2) + "x" : "—") + (b.earnings_window_end ? " [" + esc(b.earnings_window_end) + "]" : "");
       });
       var fi = rec.fundamental_intelligence || null;
       var fiHtml = "";
@@ -285,14 +589,14 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         if (typeof fi.parent_pat_ttm_yoy === "number") fiParts.push("LNST mẹ YoY: " + fmtPctFraction(fi.parent_pat_ttm_yoy));
         if (typeof fi.ocf_to_parent_pat_ttm === "number") fiParts.push("OCF/PAT: " + fmtNum(fi.ocf_to_parent_pat_ttm, 2) + "x");
         if (typeof fi.cash_dividends_paid_to_ocf_ttm === "number") fiParts.push("Cổ tức/OCF: " + fmtNum(fi.cash_dividends_paid_to_ocf_ttm, 2) + "x");
-        if (Array.isArray(fi.warnings) && fi.warnings.length) fiParts.push("<span class='text-warning'>Cảnh báo: " + esc(fi.warnings.join(", ")) + "</span>");
+        if (Array.isArray(fi.warnings) && fi.warnings.length) fiParts.push("<span class='text-warning'>Cảnh báo: " + fi.warnings.map(function (w) { return enumWithTitle(FUNDAMENTAL_WARNING_LABEL, w); }).join(", ") + "</span>");
         if (fiParts.length) fiHtml = '<div class="cockpit-note mt-1"><b>Dài hạn:</b> ' + fiParts.join(" · ") + "</div>";
       }
-      var filingsHtml = "Trạng thái: <code>" + esc(ff.fundamental_state || "UNAVAILABLE") + "</code>"
-        + (ff.authority_tier ? " · Nguồn: <code>" + esc(ff.authority_tier) + "</code>" : "")
+      var filingsHtml = "Trạng thái: " + enumWithCode(FUNDAMENTAL_STATE_LABEL, ff.fundamental_state || "UNAVAILABLE")
+        + (ff.authority_tier ? " · Nguồn: " + enumWithCode(AUTHORITY_TIER_LABEL, ff.authority_tier) : "")
         + (peMethods.length ? '<div class="cockpit-note mt-1">' + peMethods.join("<br>") + "</div>" : "")
         + fiHtml;
-      var eventsHtml = "<code>" + esc(ce.status || "UNAVAILABLE") + "</code>"
+      var eventsHtml = enumWithCode(CORPORATE_EVENTS_STATUS_LABEL, ce.status || "UNAVAILABLE")
         + " · Xác nhận: " + esc(ce.confirmed_count == null ? "—" : ce.confirmed_count)
         + " · Chờ: " + esc(ce.planned_or_pending_count == null ? "—" : ce.planned_or_pending_count)
         + (Array.isArray(ce.event_identities) && ce.event_identities.length ? " · Sự kiện HOSE: " + ce.event_identities.length : "")
@@ -302,7 +606,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         + '<td><a class="fw-bold font-monospace" href="investment-workspace.html?ticker=' + encodeURIComponent(rec.ticker) + '&view=dossier">' + esc(rec.ticker) + "</a>"
         + '<div class="cockpit-note">' + esc(rec.sector || rec.exchange || "") + "</div>" + posNote + "</td>"
         + "<td><b>" + fmtNum(pt.close, 2) + "</b> (" + fmtPctFraction(pt.change_pct) + ")"
-        + '<div class="cockpit-note">' + esc(pt.tactical_entry_state || "—") + " · " + esc(pt.breakout_state || "—") + "</div>"
+        + '<div class="cockpit-note">' + enumWithTitle(TACTICAL_ENTRY_STATE_LABEL, pt.tactical_entry_state) + " · " + enumWithTitle(BREAKOUT_STATE_LABEL, pt.breakout_state) + "</div>"
         + '<div class="cockpit-note">' + transitionText + "</div></td>"
         + "<td>" + filingsHtml + "</td>"
         + "<td>" + eventsHtml + "</td>"
@@ -354,22 +658,35 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     if (pf && typeof pf === "object") {
       var pfStatus = pf.status || "UNKNOWN";
       var pfClass = pfStatus === "CURRENT" ? "bs-green" : "bs-amber";
-      pfHtml = '<div class="mb-2"><span class="badge-soft ' + pfClass + '">Giá Screener: ' + esc(pfStatus)
+      pfHtml = '<div class="mb-2"><span class="badge-soft ' + pfClass + '" title="' + esc(pfStatus) + '">Giá Screener: ' + esc(enumLabel(PRICE_FRESHNESS_LABEL, pfStatus))
         + (pf.snapshot_session ? " (" + esc(pf.snapshot_session) + ")" : "") + "</span>"
-        + (pfStatus !== "CURRENT" && pf.reason ? ' <span class="cockpit-note">' + esc(pf.reason) + "</span>" : "") + "</div>";
+        + (pfStatus !== "CURRENT" && pf.reason ? ' <span class="cockpit-note">' + priceFreshnessReasonHtml(pf.reason) + "</span>" : "") + "</div>";
+    }
+
+    var marketStateCode = regime.market_state;
+    var marketStateHtml = marketStateCode
+      ? (MARKET_STATE_LABEL[marketStateCode] ? "<b>" + esc(MARKET_STATE_LABEL[marketStateCode]) + "</b> <code>" + esc(marketStateCode) + "</code>" : "<b>" + esc(marketStateCode) + "</b>")
+      : "<b>Chưa xác định</b>";
+    var ffReasonCodesHtml = "";
+    if (Array.isArray(flows.foreign_flow_reason_codes) && flows.foreign_flow_reason_codes.length) {
+      var ffReasonRaw = esc(flows.foreign_flow_reason_codes.join(", "));
+      var ffReasonLabels = flows.foreign_flow_reason_codes.map(function (c) { return FOREIGN_FLOW_REASON_LABEL[c]; }).filter(Boolean);
+      ffReasonCodesHtml = ffReasonLabels.length
+        ? " (" + esc(ffReasonLabels.join("; ")) + " <code>" + ffReasonRaw + "</code>)"
+        : " (<code>" + ffReasonRaw + "</code>)";
     }
 
     var marketStrip = pfHtml + '<div class="cockpit-grid mb-3">'
-      + '<div class="cockpit-card"><div class="cockpit-note">1. Chế độ &amp; VN-Index</div><div><b>' + esc(regime.market_state || "Chưa xác định") + "</b></div>"
+      + '<div class="cockpit-card"><div class="cockpit-note">1. Chế độ &amp; VN-Index</div><div>' + marketStateHtml + "</div>"
       + '<div class="cockpit-note">VN-Index: ' + fmtNum(bm.close, 2) + " (" + (typeof bm.change_percent === "number" ? (bm.change_percent > 0 ? "+" : "") + fmtNum(bm.change_percent, 2) + "%" : "—") + ")</div></div>"
       + '<div class="cockpit-card"><div class="cockpit-note">Độ rộng &amp; So với ' + esc(q1.previous_qualified_session || "phiên trước") + "</div>"
       + "<div>Tăng <b>" + esc(breadth.up == null ? "—" : breadth.up) + "</b> · Đứng " + esc(breadth.flat == null ? "—" : breadth.flat) + " · Giảm <b>" + esc(breadth.down == null ? "—" : breadth.down) + "</b></div>"
-      + '<div class="cockpit-note">Delta tỷ lệ tăng: ' + (typeof delta.advance_ratio_delta_percentage_points === "number" ? (delta.advance_ratio_delta_percentage_points > 0 ? "+" : "") + delta.advance_ratio_delta_percentage_points.toFixed(2) + " đpt (" + esc(delta.advance_ratio_direction || "") + ")" : "Chưa có") + "</div></div>"
+      + '<div class="cockpit-note">Delta tỷ lệ tăng: ' + (typeof delta.advance_ratio_delta_percentage_points === "number" ? (delta.advance_ratio_delta_percentage_points > 0 ? "+" : "") + delta.advance_ratio_delta_percentage_points.toFixed(2) + " đpt (" + (delta.advance_ratio_direction ? enumWithTitle(DIRECTION_LABEL, delta.advance_ratio_direction) : "") + ")" : "Chưa có") + "</div></div>"
       + '<div class="cockpit-card"><div class="cockpit-note">Dòng tiền &amp; Thanh khoản tham khảo</div>'
-      + "<div>Khối ngoại: <code>" + esc(flows.foreign_flow_status || "UNAVAILABLE") + "</code></div>"
+      + "<div>Khối ngoại: " + enumWithCode(FOREIGN_FLOW_STATUS_LABEL, flows.foreign_flow_status || "UNAVAILABLE") + "</div>"
       + ((flows.foreign_flow_status || "UNAVAILABLE") !== "AVAILABLE"
         ? '<div class="cockpit-note">Toàn thị trường chưa có số đủ điều kiện'
-          + (Array.isArray(flows.foreign_flow_reason_codes) && flows.foreign_flow_reason_codes.length ? " (<code>" + esc(flows.foreign_flow_reason_codes.join(", ")) + "</code>)" : "")
+          + ffReasonCodesHtml
           + (brief && brief.foreign_flow_focus && brief.foreign_flow_focus.status === "AVAILABLE" ? "; xem bảng khối ngoại nhóm theo dõi bên dưới." : ".") + "</div>"
         : "")
       + '<div class="cockpit-note">Proxy GTGD (không chính thức): ' + esc(tp.covered_ticker_count == null ? "—" : tp.covered_ticker_count) + " mã</div></div>"
@@ -387,19 +704,24 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       DENOMINATOR_INVALID: "Mẫu số không khớp",
       METRIC_UNAVAILABLE: "Thiếu chỉ tiêu",
       NO_COMPARABLE_PRIOR_SESSION: "không có phiên trước",
-      NO_COMPARABLE_GROUPS: "không nhóm nào so sánh được"
+      NO_COMPARABLE_GROUPS: "không nhóm nào so sánh được",
+      CURRENT_ARTIFACT_MISSING: "Thiếu tệp dữ liệu phiên hiện tại",
+      PRIOR_ARTIFACT_MISSING: "Thiếu tệp dữ liệu phiên trước",
+      CURRENT_SESSION_NOT_GOVERNED: "Phiên hiện tại chưa được quản trị",
+      PRIOR_SESSION_NOT_GOVERNED: "Phiên trước chưa được quản trị",
+      CURRENT_IDENTITY_OR_LINEAGE_INVALID: "Định danh hoặc nguồn gốc phiên hiện tại không hợp lệ",
+      PRIOR_IDENTITY_OR_LINEAGE_INVALID: "Định danh hoặc nguồn gốc phiên trước không hợp lệ"
     };
-    var rotLabel = function (map, code) { return code ? (map[code] || code) : "—"; };
-    var ENTITY_CLASS_LABEL = { bank: "Ngân hàng", corporate: "Doanh nghiệp phi tài chính", securities: "Công ty chứng khoán", insurance: "Bảo hiểm", finance_company: "Công ty tài chính" };
+    var ENTITY_CLASS_LABEL = { bank: "Ngân hàng", corporate: "Doanh nghiệp phi tài chính", securities: "Công ty chứng khoán", insurance: "Bảo hiểm", finance_company: "Công ty tài chính", unknown: "Chưa xác định" };
     var isEntityClassRow = function (r) { return typeof r.group_key === "string" && r.group_key.indexOf("|QUALIFIED_ENTITY_CLASS|") >= 0; };
     var rotationRowHtml = function (r) {
       var name = isEntityClassRow(r)
         ? esc(ENTITY_CLASS_LABEL[r.label] || r.label) + ' <span class="cockpit-note" title="' + esc(r.group_key) + '">(' + esc(r.label) + ")</span>"
         : esc(r.label);
-      return "<tr><td>" + name + "</td><td>" + esc(rotLabel(ROT_STATE, r.current_state)) + " / " + esc(rotLabel(ROT_STATE, r.prior_state))
+      return "<tr><td>" + name + "</td><td>" + enumWithTitle(ROT_STATE, r.current_state) + " / " + enumWithTitle(ROT_STATE, r.prior_state)
         + "</td><td>" + fmtNum(r.momentum_delta_pp, 2) + "</td><td>" + fmtNum(r.advance_ratio_delta_pp, 2)
         + "</td><td>" + esc((r.coverage || []).join("/")) + " / " + esc((r.prior_coverage || []).join("/"))
-        + "</td><td>" + esc(rotLabel(ROT_REASON, r.reason || "COMPARABLE")) + "</td></tr>";
+        + "</td><td>" + enumWithTitle(ROT_REASON, r.reason || "COMPARABLE") + "</td></tr>";
     };
     var allRotationRows = rotation.rows || [];
     var rotationRows = allRotationRows.filter(function (r) { return !isEntityClassRow(r); }).map(rotationRowHtml).join("");
@@ -407,7 +729,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     marketStrip += '<h3 class="h6 mb-2">Luân chuyển nhóm ngành · NON_VOTING</h3>'
       + '<div class="cockpit-note">So với phiên ' + esc(rotation.previous_session || "—")
       + ' · Mẫu quan sát từng phiên có thể thay đổi.</div>'
-      + (rotation.status !== "AVAILABLE" ? '<div class="cockpit-note">Chưa có phiên trước so sánh được (' + esc(rotLabel(ROT_REASON, rotation.reason || "NO_COMPARABLE_PRIOR_SESSION")) + ')</div>' : "")
+      + (rotation.status !== "AVAILABLE" ? '<div class="cockpit-note">Chưa có phiên trước so sánh được (' + enumWithTitle(ROT_REASON, rotation.reason || "NO_COMPARABLE_PRIOR_SESSION") + ')</div>' : "")
       + (rotationRows ? '<div class="table-responsive mb-3"><table class="cockpit-table table-sm"><thead><tr><th>Nhóm</th><th>Hôm nay / trước</th><th>Δ trung vị 20 phiên (đpt)</th><th>Δ tỷ lệ tăng (đpt)</th><th>Độ phủ n/N hôm nay / trước</th><th>So sánh</th></tr></thead><tbody>' + rotationRows + '</tbody></table></div>' : "")
       + (entityClassRotationRows ? '<div class="cockpit-note">Theo loại hình doanh nghiệp đã thẩm định — hệ phân loại khác với nhóm ngành ở trên, một mã có thể xuất hiện ở cả hai.</div>'
         + '<div class="table-responsive mb-3"><table class="cockpit-table table-sm"><thead><tr><th>Loại hình DN</th><th>Hôm nay / trước</th><th>Δ trung vị 20 phiên (đpt)</th><th>Δ tỷ lệ tăng (đpt)</th><th>Độ phủ n/N hôm nay / trước</th><th>So sánh</th></tr></thead><tbody>' + entityClassRotationRows + '</tbody></table></div>' : "");
@@ -416,24 +738,25 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     if (Array.isArray(q2.holdings_alerts) && q2.holdings_alerts.length) {
       holdingsAlertsHtml = '<div class="vs-alert vs-alert-warning mb-2"><b>Cảnh báo danh mục (' + esc(q2.holdings_alerts.length) + "):</b><ul class='mb-0 mt-1'>"
         + q2.holdings_alerts.map(function (a) {
-          return "<li><b>" + esc(a.ticker) + "</b> [" + esc(a.kind) + "]: " + esc(a.summary) + "</li>";
+          return "<li><b>" + esc(a.ticker) + "</b> [" + enumWithTitle(HOLDINGS_ALERT_KIND_LABEL, a.kind) + "]: " + formatAlertSummary(a) + "</li>";
         }).join("")
         + "</ul></div>";
     }
 
     var holdingsBlock = "";
     if (q2.portfolio_status === "READY" || q2.portfolio_status === "EXPLICIT_TICKER_OVERRIDE") {
-      holdingsBlock += '<h3 class="h6 mb-2">Vị thế nắm giữ xác nhận (' + esc(q2.confirmed_count) + ' mã · ' + esc(q2.portfolio_status) + ")</h3>"
+      holdingsBlock += '<h3 class="h6 mb-2">Vị thế nắm giữ xác nhận (' + esc(q2.confirmed_count) + ' mã · ' + enumWithTitle(PORTFOLIO_STATUS_LABEL, q2.portfolio_status) + ")</h3>"
         + holdingsAlertsHtml
         + renderTickerRows(q2.confirmed_holdings);
     } else {
-      holdingsBlock += '<div class="vs-alert vs-alert-warning mb-3"><b>Chưa nạp sổ danh mục riêng (<code>' + esc(q2.portfolio_status || "PRIVATE_PORTFOLIO_NOT_SUPPLIED") + '</code>)</b> — Không suy diễn danh sách theo dõi thành vị thế nắm giữ.</div>';
+      var psMissing = q2.portfolio_status || "PRIVATE_PORTFOLIO_NOT_SUPPLIED";
+      holdingsBlock += '<div class="vs-alert vs-alert-warning mb-3"><b>' + esc(enumLabel(PORTFOLIO_STATUS_LABEL, psMissing)) + ' (<code>' + esc(psMissing) + '</code>)</b> — Không suy diễn danh sách theo dõi thành vị thế nắm giữ.</div>';
     }
 
     var setupWatch = (brief && brief.structure_base_setup_watch) || null;
     if (setupWatch && Array.isArray(setupWatch.rows) && setupWatch.rows.length) {
       var setupRowsHtml = setupWatch.rows.slice(0, 10).map(function (sr) {
-        return "<tr><td class='font-monospace fw-bold'>" + esc(sr.ticker) + "</td><td>" + esc(sr.setup_state || sr.state || "WATCH") + "</td><td>" + fmtNum(sr.close, 2) + "</td><td>" + esc(sr.trigger_level == null ? "—" : sr.trigger_level) + "</td><td>" + esc(sr.invalidation_level == null ? "—" : sr.invalidation_level) + "</td></tr>";
+        return "<tr><td class='font-monospace fw-bold'>" + esc(sr.ticker) + "</td><td>" + enumWithTitle(SETUP_WATCH_STATE_LABEL, sr.setup_state || sr.state || "WATCH") + "</td><td>" + fmtNum(sr.close, 2) + "</td><td>" + esc(sr.trigger_level == null ? "—" : sr.trigger_level) + "</td><td>" + esc(sr.invalidation_level == null ? "—" : sr.invalidation_level) + "</td></tr>";
       }).join("");
       holdingsBlock += '<details class="mt-3"><summary class="fw-semibold" style="cursor:pointer">Theo dõi nền tích lũy L8 (' + esc(setupWatch.rows.length) + ' mã · chỉ quan sát 60 phiên, chưa hiệu chỉnh xác suất)</summary>'
         + '<div class="table-responsive mt-2"><table class="cockpit-table table-sm mb-0"><thead><tr><th>Mã</th><th>Trạng thái</th><th>Giá</th><th>Mốc kích hoạt</th><th>Vô hiệu</th></tr></thead><tbody>'
@@ -442,7 +765,10 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
 
     if (Array.isArray(q2.unresolved_holdings) && q2.unresolved_holdings.length) {
       holdingsBlock += '<div class="mt-3"><h3 class="h6 mb-1">Vị thế chưa đối soát (chỉ xem xét, không suy diễn hành động)</h3><ul class="cockpit-list">'
-        + q2.unresolved_holdings.map(function (u) { return "<li><b>" + esc(u.ticker) + "</b> — " + esc(u.note) + "</li>"; }).join("")
+        + q2.unresolved_holdings.map(function (u) {
+          var noteHtml = UNRESOLVED_NOTE_LABEL[u.note] ? (esc(UNRESOLVED_NOTE_LABEL[u.note]) + " <code>" + esc(u.note) + "</code>") : esc(u.note);
+          return "<li><b>" + esc(u.ticker) + "</b> — " + noteHtml + "</li>";
+        }).join("")
         + "</ul></div>";
     }
 
@@ -461,7 +787,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     var calendar = (brief && brief.event_calendar) || {};
     var eventTypes = { CASH_DIVIDEND: "Cổ tức tiền mặt", STOCK_DIVIDEND: "Cổ tức cổ phiếu", BONUS: "Cổ phiếu thưởng", RIGHTS: "Quyền mua", AGM: "Đại hội cổ đông", OTHER: "Sự kiện khác", UNKNOWN: "Chưa xác định" };
     var dateLabels = { ex_date: "GDKHQ", record_date: "Đăng ký cuối cùng", execution_date: "Thực hiện" };
-    var stateLabels = { UPCOMING: "Sắp tới", EX_DATE_TODAY: "GDKHQ hôm nay", RECENT: "Gần đây", PAST: "Đã qua ngày GDKHQ", EX_DATE_OFFICIAL_QUALIFIED: "Ngày GDKHQ đã xác nhận", PLANNED: "Dự kiến", OBSERVED: "Đã quan sát", QUALIFIED: "Đã xác nhận" };
+    var stateLabels = { UPCOMING: "Sắp tới", EX_DATE_TODAY: "GDKHQ hôm nay", RECENT: "Gần đây", PAST: "Đã qua ngày GDKHQ", DATE_INCOMPLETE: "Thiếu ngày GDKHQ", EX_DATE_OFFICIAL_QUALIFIED: "Ngày GDKHQ đã xác nhận", PLANNED: "Dự kiến", OBSERVED: "Đã quan sát", QUALIFIED: "Đã xác nhận", UNKNOWN: "Chưa xác định" };
     var termLabels = { cash_per_share: "Tiền/cổ phiếu", cash_amount_per_share: "Tiền/cổ phiếu", ratio: "Tỷ lệ" };
     var calendarHtml = '<h3 class="h6 mb-2">Lịch sự kiện doanh nghiệp sắp tới · NON_VOTING</h3>'
       + '<div class="cockpit-note">' + esc(calendar.coverage_note || "HNX/UPCOM: chỉ mục thực hiện quyền HNX; HOSE: chỉ HPG, độ phủ hạn chế. Thiếu dữ liệu HOSE không có nghĩa là không có sự kiện.") + '</div>';
@@ -483,9 +809,9 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
           return esc(dateLabels[key]) + ': ' + esc(r.dates[key]) + (key === 'ex_date' && r.ex_today ? ' <b>(hôm nay)</b>' : '');
         }).join('<br>');
         var terms = Object.keys(r.terms || {}).map(function (key) { return esc(termLabels[key]) + ': ' + esc(typeof r.terms[key] === 'object' ? JSON.stringify(r.terms[key]) : r.terms[key]); }).join('<br>');
-        var states = [r.event_state, r.lifecycle_state, r.qualification].filter(Boolean).map(function (state) { return esc(stateLabels[state] || state); }).join('<br>');
+        var states = [r.event_state, r.lifecycle_state, r.qualification].filter(Boolean).map(function (state) { return enumWithTitle(stateLabels, state); }).join('<br>');
         return '<tr><td>' + dates + '</td><td><b>' + esc(r.ticker) + '</b>' + (r.badge ? '<br><span class="badge-soft bs-green">' + esc(r.badge) + '</span>' : '')
-          + '</td><td>' + esc(eventTypes[r.event_type] || r.event_type) + '</td><td>' + (terms || '—') + '</td><td>' + states
+          + '</td><td>' + enumWithTitle(eventTypes, r.event_type) + '</td><td>' + (terms || '—') + '</td><td>' + states
           + '</td><td>' + sourceCell(r) + '</td></tr>';
       }).join('');
       calendarHtml += calendarRows ? '<div class="table-responsive mb-3"><table class="cockpit-table table-sm"><thead><tr><th>Ngày</th><th>Mã</th><th>Loại sự kiện</th><th>Điều khoản</th><th>Trạng thái nguồn</th><th>Nguồn chính thức</th></tr></thead><tbody>' + calendarRows + '</tbody></table></div>' : '<div class="cockpit-note mb-3">Chưa có sự kiện được ghi nhận trong khoảng ngày và phạm vi nguồn này.</div>';
@@ -537,12 +863,13 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
           } else if (Array.isArray(md.incomplete_windows) && md.incomplete_windows.length) {
             noteParts.push("Cửa sổ chưa đầy đủ/chưa xác minh liên tục");
           }
-          statusCell = '<span class="badge-soft bs-green">Đúng phiên</span>'
+          statusCell = '<span class="badge-soft bs-green" title="CURRENT">Đúng phiên</span>'
             + (noteParts.length ? '<div class="cockpit-note">' + esc(noteParts.join(" · ")) + "</div>" : "");
         } else {
-          var stLabel = r && r.status === "MISSING" ? "Thiếu dữ liệu" : "Chưa đúng phiên";
+          var stCode = (r && r.status) || "UNAVAILABLE";
+          var stLabel = stCode === "MISSING" ? "Thiếu dữ liệu" : (stCode === "UNAVAILABLE" ? "Chưa khả dụng" : "Chưa đúng phiên");
           var latestNote = r && r.latest_session_date ? " (gần nhất: " + r.latest_session_date + ")" : "";
-          statusCell = '<span class="badge-soft bs-amber">' + esc(stLabel) + "</span>"
+          statusCell = '<span class="badge-soft bs-amber" title="' + esc(stCode) + '">' + esc(stLabel) + "</span>"
             + '<div class="cockpit-note">' + esc(ffReasonVi(r) + latestNote) + "</div>";
         }
         return "<tr>"
@@ -569,19 +896,19 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     var boardCompHtml = '<h3 class="h6 mb-2">Cơ cấu khớp lệnh / thỏa thuận · NON_VOTING</h3>'
       + '<div class="cockpit-note">' + esc(boardComp.boundary || "Chỉ mô tả từ bộ đếm thô của nguồn DNSE trong riêng phiên này; không phải tỷ trọng cổ phiếu khớp lệnh hay giá trị giao dịch, không phải quy mô kinh tế, không phải năng lực khớp lệnh, định cỡ vị thế hay ADTV/ADV.") + "</div>";
     if (mismatch || boardComp.session !== briefSession) {
-      var bcMismatchReason = boardComp.reason ? " — " + esc(boardComp.reason) : "";
-      boardCompHtml += '<div class="cockpit-note mb-3"><span class="badge-soft bs-amber">STALE</span> Chưa có dữ liệu cơ cấu khớp lệnh / thỏa thuận đúng phiên' + bcMismatchReason + ".</div>";
+      var bcMismatchReason = boardComp.reason ? " — " + reasonWithCode(BOARD_COMP_REASON_LABEL, BOARD_COMP_REASON_PREFIXES, boardComp.reason) : "";
+      boardCompHtml += '<div class="cockpit-note mb-3"><span class="badge-soft bs-amber" title="STALE">' + esc(BOARD_COMP_STATUS_LABEL.STALE) + '</span> Chưa có dữ liệu cơ cấu khớp lệnh / thỏa thuận đúng phiên' + bcMismatchReason + ".</div>";
     } else if (boardComp.status !== "AVAILABLE") {
       var bcStatus = String(boardComp.status || "UNAVAILABLE");
-      var bcReason = boardComp.reason ? " — " + esc(boardComp.reason) : "";
-      boardCompHtml += '<div class="cockpit-note mb-3"><span class="badge-soft bs-amber">' + esc(bcStatus) + "</span> Chưa khả dụng" + bcReason + ".</div>";
+      var bcReason = boardComp.reason ? " — " + reasonWithCode(BOARD_COMP_REASON_LABEL, BOARD_COMP_REASON_PREFIXES, boardComp.reason) : "";
+      boardCompHtml += '<div class="cockpit-note mb-3"><span class="badge-soft bs-amber" title="' + esc(bcStatus) + '">' + esc(enumLabel(BOARD_COMP_STATUS_LABEL, bcStatus)) + "</span> Chưa khả dụng" + bcReason + ".</div>";
     } else {
       var bcCov = (boardComp.coverage && typeof boardComp.coverage === "object") ? boardComp.coverage : {};
       var bcElig = bcCov.eligible_current_session_count == null ? "—" : bcCov.eligible_current_session_count;
       var bcRec = bcCov.reconciled_count == null ? "—" : bcCov.reconciled_count;
       var bcDispMap = (bcCov.disposition_counts && typeof bcCov.disposition_counts === "object") ? bcCov.disposition_counts : {};
       var bcDispParts = Object.keys(bcDispMap).sort().map(function (k) {
-        return esc(k) + ": " + esc(bcDispMap[k]);
+        return enumWithTitle(BOARD_COMP_DISPOSITION_LABEL, k) + ": " + esc(bcDispMap[k]);
       });
       boardCompHtml += '<div class="cockpit-note">Phiên ' + esc(boardComp.session || briefSession)
         + " · Đủ điều kiện: <b>" + esc(bcElig) + "/" + esc(bcRec) + "</b>"
@@ -594,10 +921,11 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         var bcRowsHtml = bcRows.map(function (r) {
           var isEligible = Boolean(r && r.disposition === "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE" && r.eligible !== false);
           var cats = isEligible && r.categories && typeof r.categories === "object" ? r.categories : null;
+          var dispCode = (r && r.disposition) || "UNAVAILABLE";
           var dispCell = isEligible
-            ? '<span class="badge-soft bs-green">' + esc(r.disposition) + "</span>"
-            : '<span class="badge-soft bs-amber">' + esc((r && r.disposition) || "UNAVAILABLE") + "</span>"
-              + (r && r.reason ? '<div class="cockpit-note">' + esc(r.reason) + "</div>" : "");
+            ? '<span class="badge-soft bs-green" title="' + esc(r.disposition) + '">' + esc(enumLabel(BOARD_COMP_DISPOSITION_LABEL, r.disposition)) + "</span>"
+            : '<span class="badge-soft bs-amber" title="' + esc(dispCode) + '">' + esc(enumLabel(BOARD_COMP_DISPOSITION_LABEL, dispCode)) + "</span>"
+              + (r && r.reason ? '<div class="cockpit-note">' + reasonWithCode(BOARD_COMP_REASON_LABEL, BOARD_COMP_REASON_PREFIXES, r.reason) + "</div>" : "");
           var tickerCell = "<b>" + esc(r && r.ticker) + "</b>"
             + (r && r.badge ? '<br><span class="badge-soft bs-blue">' + esc(r.badge) + "</span>" : "");
           return "<tr>"
@@ -620,8 +948,9 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     var trackHtml = '<h3 class="h6 mb-2">Kết quả nghiên cứu trước đây · NON_VOTING</h3>'
       + '<div class="cockpit-note">' + esc(track.boundary || "Thống kê mô tả ban đầu; chưa hiệu chuẩn.") + '</div>';
     if (mismatch || track.session !== briefSession || track.status !== "AVAILABLE") {
-      trackHtml += '<div class="cockpit-note mb-3">' + esc(mismatch || track.session !== briefSession ? "STALE" : "UNAVAILABLE")
-        + ' · ' + esc(track.reason || "Chưa có dữ liệu đúng phiên") + '</div>';
+      var trStatus = (mismatch || track.session !== briefSession) ? "STALE" : "UNAVAILABLE";
+      trackHtml += '<div class="cockpit-note mb-3">' + enumWithCode(TRACK_RECORD_STATUS_LABEL, trStatus)
+        + ' · ' + (track.reason ? reasonWithCode(TRACK_RECORD_REASON_LABEL, TRACK_RECORD_REASON_PREFIXES, track.reason) : "Chưa có dữ liệu đúng phiên") + '</div>';
     } else {
       trackHtml += '<div class="cockpit-note">Phiên ' + esc(track.session) + ' · Cửa sổ quyết định '
         + esc(track.window_start) + ' – ' + esc(track.window_end) + '</div>';
@@ -633,7 +962,11 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       trackHtml += '<div class="table-responsive mb-3"><table class="cockpit-table table-sm">'
         + '<thead><tr><th>Tư thế nghiên cứu T+5</th><th>Phiên bản chính sách</th><th>Mẫu đủ / tổng</th><th>Trung vị lợi suất đóng cửa</th><th>Tỷ lệ lợi suất dương</th><th>Trung vị CLOSE_MFE</th><th>Trung vị CLOSE_MAE</th></tr></thead><tbody>'
         + track.rows.map(function (r) {
-          return '<tr><td>' + esc(r.value) + '</td><td>' + esc(r.fundamental_decision_policy_version)
+          var trLabel = POSTURE_LABEL[r.value];
+          var trCell = trLabel ? (esc(trLabel) + ' <code>' + esc(r.value) + '</code>') : esc(r.value);
+          var epochLabel = POLICY_EPOCH_LABEL[r.fundamental_decision_policy_version];
+          var epochCell = epochLabel ? (esc(epochLabel) + ' <code>' + esc(r.fundamental_decision_policy_version) + '</code>') : esc(r.fundamental_decision_policy_version);
+          return '<tr><td>' + trCell + '</td><td>' + epochCell
             + '</td><td>' + esc(r.mature_T5_sample_size) + '/' + esc(r.sample_size) + (r.small_sample ? ' · Mẫu nhỏ' : '')
             + '</td><td>' + esc(fmtPctFraction(r.median_forward_return_T5)) + '</td><td>' + esc(fmtPctFraction((r.observed_positive_rate_T5 || {}).value))
             + '</td><td>' + esc(fmtPctFraction(r.median_CLOSE_MFE_T5)) + '</td><td>' + esc(fmtPctFraction(r.median_CLOSE_MAE_T5)) + '</td></tr>';
