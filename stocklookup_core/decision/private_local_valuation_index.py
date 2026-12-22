@@ -1308,10 +1308,10 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     }).join(" ");
     var causesHtml = "";
     if (summary.topCauses.length) {
-      causesHtml = '<div class="cockpit-note mt-1"><b>Top 3 nguyên nhân chặn phổ biến</b> (trên '
+      causesHtml = '<details class="cockpit-note mt-1"><summary style="cursor:pointer"><b>Top 3 nguyên nhân chặn phổ biến</b> (trên '
         + esc(fmtInt(summary.loadedRows)) + " mã trong bảng, " + esc(fmtInt(summary.blockedCells)) + " ô bị chặn"
         + (summary.withoutAnyValue > 0 ? "; còn " + esc(fmtInt(summary.withoutAnyValue)) + " mã chưa có chỉ tiêu nào" : "")
-        + '):<ol class="mb-0 ps-3 mt-1">'
+        + ')</summary><ol class="mb-0 ps-3 mt-1">'
         + summary.topCauses.map(function (item) {
           var ex = item.explanation;
           var desc = ex.known
@@ -1321,7 +1321,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
             + desc + " — <b>" + esc(fmtInt(item.count)) + " ô</b> (" + esc(fmtInt(item.tickerCount)) + " mã) "
             + '<span class="lv-raw-code text-muted" style="font-size:0.7rem">[' + esc(item.code) + "]</span></li>";
         }).join("")
-        + "</ol></div>";
+        + "</ol></details>";
     } else {
       causesHtml = '<div class="cockpit-note mt-1">Không có ô chỉ tiêu nào bị chặn trong bảng đã tải.</div>';
     }
