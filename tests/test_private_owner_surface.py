@@ -61,7 +61,7 @@ def test_track_record_loader_failsoft(tmp_path):
 
 def test_track_record_js():
     js = pos._PRIVATE_OWNER_HOLDINGS_JS
-    assert "boardCompHtml + trackHtml + holdingsBlock" in js
+    assert "summaryCardsHtml + holdingsBlock + calendarHtml + foreignFlowHtml + rotationHtml + boardCompHtml + trackHtml + footerNote" in js
     assert "track.session !== briefSession" in js
     assert "esc(r.value)" in js
     assert "esc(r.fundamental_decision_policy_version)" in js
@@ -875,7 +875,7 @@ def test_board_composition_brief_key_and_js_checks():
     assert "Cơ cấu khớp lệnh / thỏa thuận · NON_VOTING" in js
     assert "boardComp.session !== briefSession" in js
     assert "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE" in js
-    assert "foreignFlowHtml + boardCompHtml" in js
+    assert "foreignFlowHtml + rotationHtml + boardCompHtml" in js
     for cat in ("MATCHED_ROUND_LOT", "MATCHED_ODD_LOT", "PUT_THROUGH_ROUND_LOT", "PUT_THROUGH_ODD_LOT"):
         assert cat in js
     bc_block = js.split("var boardComp = (brief && brief.board_composition) || {};", 1)[1].split("body.innerHTML =", 1)[0]
@@ -1588,9 +1588,10 @@ def test_rotation_entity_class_rows_and_market_foreign_flow_note_js():
     assert "allRotationRows.filter(function (r) { return !isEntityClassRow(r); })" in js
     assert "allRotationRows.filter(isEntityClassRow)" in js
     assert 'corporate: "Doanh nghiệp phi tài chính"' in js
-    assert "esc(ENTITY_CLASS_LABEL[r.label] || r.label)" in js
-    # Market-wide foreign flow keeps its status code and now shows the reason codes.
-    assert "esc(flows.foreign_flow_reason_codes.join(\", \"))" in js
+    assert "esc(ENTITY_CLASS_LABEL[r.label])" in js
+    # Market-wide foreign flow renders Vietnamese reason labels with raw codes in title tooltips.
+    assert "flows.foreign_flow_reason_codes.map" in js
+    assert "enumWithCode(FOREIGN_FLOW_REASON_LABEL, c)" in js
     assert 'brief.foreign_flow_focus.status === "AVAILABLE"' in js
 
 
@@ -1658,12 +1659,11 @@ def test_vietnamese_enum_label_maps_and_fallback_js():
     ):
         assert token in js
 
-    # Unknown codes fall back to raw code and known codes retain original code via <code> or title.
+    # Unknown codes fall back to visible raw code; known codes move raw code to title tooltip.
     assert "return code ? (map[code] || code) : \"—\";" in js
     assert 'if (!label) return "<code>" + esc(code) + "</code>";' in js
-    assert 'return esc(label) + " <code>" + esc(code) + "</code>";' in js
-    assert 'if (!label) return esc(code);' in js
     assert 'return \'<span title="\' + esc(code) + \'">\' + esc(label) + "</span>";' in js
+    assert 'if (!label) return esc(code);' in js
 
     # Key render sites wire the Vietnamese label helpers.
     assert "MARKET_STATE_LABEL[marketStateCode]" in js
@@ -1681,3 +1681,532 @@ def test_vietnamese_enum_label_maps_and_fallback_js():
     assert "enumLabel(BOARD_COMP_DISPOSITION_LABEL, r.disposition)" in js
     assert "reasonWithCode(BOARD_COMP_REASON_LABEL, BOARD_COMP_REASON_PREFIXES, r.reason)" in js
     assert "POSTURE_LABEL[r.value]" in js
+
+
+def _render_private_owner_js(brief: dict[str, Any]) -> dict[str, Any]:
+    import shutil
+    import subprocess
+
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node not available in PATH")
+    harness = r"""
+const fs = require('fs');
+const vm = require('vm');
+const payload = JSON.parse(fs.readFileSync(0, 'utf8'));
+const brief = payload.brief;
+const elements = {
+  'private-owner-holdings-section': { hidden: true },
+  'private-owner-holdings-body': { innerHTML: '' },
+  'private-owner-session-badge': { textContent: '', className: '' },
+};
+const styles = [];
+const sandbox = {
+  console,
+  window: {
+    BUILD_INFO: { publication_surface: 'LOCAL', market_session: brief.session },
+    PRIVATE_OWNER_BRIEF: brief,
+  },
+  document: {
+    readyState: 'complete',
+    head: { appendChild: (el) => { styles.push(el.textContent); elements[el.id] = el; } },
+    createElement: (tag) => ({ tagName: tag.toUpperCase(), id: '', textContent: '' }),
+    getElementById: (id) => elements[id] || null,
+    addEventListener: () => {},
+  },
+  fetch: () => Promise.reject(new Error('offline')),
+};
+sandbox.globalThis = sandbox;
+vm.runInNewContext(payload.js, sandbox);
+setImmediate(() => {
+  process.stdout.write(JSON.stringify({
+    styles,
+    badge: elements['private-owner-session-badge'].textContent,
+    html: elements['private-owner-holdings-body'].innerHTML,
+  }));
+});
+"""
+    proc = subprocess.run(
+        [node, "-e", harness],
+        input=json.dumps({"brief": brief, "js": pos._PRIVATE_OWNER_HOLDINGS_JS}),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=True,
+    )
+    return json.loads(proc.stdout)
+
+
+def _ux_sample_brief(*, with_focus_calendar: bool = False) -> dict[str, Any]:
+    session = "2026-12-22"
+    cal_rows = [
+        {
+            "date": "2026-12-22",
+            "dates": {"execution_date": "2026-12-22"},
+            "ticker": "BVS",
+            "ex_today": False,
+            "badge": None,
+            "event_type": "CASH_DIVIDEND",
+            "event_state": "RECENT",
+            "qualification": "EX_DATE_OFFICIAL_QUALIFIED",
+            "lifecycle_state": None,
+            "terms": {},
+            "source": "hnx_official_rights_event_index/v1",
+            "source_url": "https://hnx.vn/",
+            "source_identity": "id-bvs",
+            "event_id": "ev-bvs",
+        },
+        {
+            "date": "2026-12-22",
+            "dates": {"record_date": "2026-12-22"},
+            "ticker": "CAR",
+            "ex_today": False,
+            "badge": None,
+            "event_type": "AGM",
+            "event_state": "RECENT",
+            "qualification": "EX_DATE_OFFICIAL_QUALIFIED",
+            "lifecycle_state": None,
+            "terms": {},
+            "source": "hnx_official_rights_event_index/v1",
+            "source_url": "https://hnx.vn/",
+            "source_identity": "id-car",
+            "event_id": "ev-car",
+        },
+        {
+            "date": "2026-12-22",
+            "dates": {"record_date": "2026-12-22", "execution_date": "2027-01-08"},
+            "ticker": "IDV",
+            "ex_today": False,
+            "badge": None,
+            "event_type": "CASH_DIVIDEND",
+            "event_state": "RECENT",
+            "qualification": "EX_DATE_OFFICIAL_QUALIFIED",
+            "lifecycle_state": None,
+            "terms": {},
+            "source": "hnx_official_rights_event_index/v1",
+            "source_url": "https://hnx.vn/",
+            "source_identity": "id-idv",
+            "event_id": "ev-idv",
+        },
+        {
+            "date": "2026-12-22",
+            "dates": {"ex_date": "2026-12-22", "record_date": "2026-12-23", "execution_date": "2026-12-30"},
+            "ticker": "EME",
+            "ex_today": True,
+            "badge": None,
+            "event_type": "CASH_DIVIDEND",
+            "event_state": "EX_DATE_TODAY",
+            "qualification": "EX_DATE_OFFICIAL_QUALIFIED",
+            "lifecycle_state": None,
+            "terms": {},
+            "source": "hnx_official_rights_event_index/v1",
+            "source_url": "https://hnx.vn/",
+            "source_identity": "id-eme",
+            "event_id": "ev-eme",
+        },
+        {
+            "date": "2026-12-24",
+            "dates": {"ex_date": "2026-12-24", "execution_date": "2027-01-15"},
+            "ticker": "A32",
+            "ex_today": False,
+            "badge": None,
+            "event_type": "CASH_DIVIDEND",
+            "event_state": "UPCOMING",
+            "qualification": "EX_DATE_OFFICIAL_QUALIFIED",
+            "lifecycle_state": None,
+            "terms": {},
+            "source": "hnx_official_rights_event_index/v1",
+            "source_url": "https://hnx.vn/",
+            "source_identity": "id-a32",
+            "event_id": "ev-a32",
+        },
+        {
+            "date": "2027-01-15",
+            "dates": {"execution_date": "2027-01-15"},
+            "ticker": "ACE",
+            "ex_today": False,
+            "badge": None,
+            "event_type": "CASH_DIVIDEND",
+            "event_state": "RECENT",
+            "qualification": "EX_DATE_OFFICIAL_QUALIFIED",
+            "lifecycle_state": None,
+            "terms": {},
+            "source": "hnx_official_rights_event_index/v1",
+            "source_url": "https://hnx.vn/",
+            "source_identity": "id-ace",
+            "event_id": "ev-ace",
+        },
+    ]
+    if with_focus_calendar:
+        cal_rows = [
+            {**cal_rows[0], "ticker": "HPG", "badge": "Đang nắm giữ", "event_id": "ev-hpg"},
+            {**cal_rows[5], "ticker": "VNM", "badge": "Theo dõi", "event_id": "ev-vnm"},
+            *cal_rows,
+        ]
+    return {
+        "session": session,
+        "publication_surface": "LOCAL",
+        "data_rights": {"attributions_present": []},
+        "question_1_market_state": {
+            "session": session,
+            "previous_qualified_session": "2026-12-21",
+            "regime": {"market_state": "MIXED_NO_CLEAR_MARKET_REGIME"},
+            "benchmark_index": {"close": 1619.59, "change_percent": 0.06},
+            "breadth": {
+                "session_breadth": {"up": 286, "flat": 181, "down": 333},
+                "delta_vs_previous_session": {"advance_ratio_delta_percentage_points": 14.72, "advance_ratio_direction": "IMPROVING"},
+            },
+            "flows_and_liquidity": {
+                "foreign_flow_status": "UNAVAILABLE",
+                "foreign_flow_reason_codes": ["NO_MARKET_WIDE_QUALIFIED_FOREIGN_VALUE_BOUND", "UNMAPPED_FLOW_REASON_CODE"],
+                "universe_turnover_proxy": {"covered_ticker_count": 796},
+            },
+            "sectors": {
+                "leading": [
+                    {"label": "bank", "advance_ratio": 0.67},
+                    {"label": "dịch vụ tài chính", "advance_ratio": 0.59},
+                    {"label": "corporate", "advance_ratio": 0.56},
+                    {"label": "ngân hàng", "advance_ratio": 0.52},
+                    {"label": "du lịch và giải trí", "advance_ratio": 0.50},
+                ],
+                "rotation": {
+                    "status": "AVAILABLE",
+                    "previous_session": "2026-12-21",
+                    "rows": [
+                        {
+                            "group_key": "QUALIFIED_CLASSIFICATION|QUALIFIED_ENTITY_CLASS|bank",
+                            "label": "bank",
+                            "current_state": "LEADING",
+                            "prior_state": "MIXED",
+                            "momentum_delta_pp": 1.2,
+                            "advance_ratio_delta_pp": 5.0,
+                            "coverage": [6, 10],
+                            "prior_coverage": [6, 10],
+                            "reason": None,
+                        },
+                        {
+                            "group_key": "QUALIFIED_CLASSIFICATION|QUALIFIED_ENTITY_CLASS|corporate",
+                            "label": "corporate",
+                            "current_state": "LEADING",
+                            "prior_state": "MIXED",
+                            "momentum_delta_pp": 0.8,
+                            "advance_ratio_delta_pp": 4.0,
+                            "coverage": [27, 40],
+                            "prior_coverage": [27, 40],
+                            "reason": None,
+                        },
+                        {
+                            "group_key": "PROVIDER_DESCRIPTIVE_CLASSIFICATION|VCI|ngân hàng",
+                            "label": "ngân hàng",
+                            "current_state": "LEADING",
+                            "prior_state": "MIXED",
+                            "momentum_delta_pp": 1.5,
+                            "advance_ratio_delta_pp": 6.0,
+                            "coverage": [21, 25],
+                            "prior_coverage": [21, 25],
+                            "reason": None,
+                        },
+                    ],
+                },
+            },
+        },
+        "question_2_holdings": {
+            "portfolio_status": "READY",
+            "confirmed_count": 2,
+            "holdings_alerts": [
+                {
+                    "ticker": "PAN",
+                    "kind": "EARNINGS_QUALITY_OVERLAY",
+                    "severity": "WARN",
+                    "summary": "TTM earnings quality flagged observe-only (verify filings before relying on P/E).",
+                },
+            ],
+            "confirmed_holdings": [
+                {
+                    "ticker": "HPG",
+                    "sector": "Tài nguyên Cơ bản",
+                    "position_context": {"quantity": "12100.1200000000002"},
+                    "price_and_technical": {
+                        "close": 19.25,
+                        "change_pct": -0.0052,
+                        "tactical_entry_state": "DOWNTREND",
+                        "breakout_state": "BELOW_PIVOT",
+                        "research_action_posture": "AVOID",
+                    },
+                    "filings_and_fundamentals": {
+                        "fundamental_state": "IMPROVING",
+                        "authority_tier": "OFFICIAL_QUALIFIED",
+                        "pe_ttm_basis_methods": {
+                            "D3_V_OWNER": {"pe_ttm": 5.92, "earnings_window_end": "2026-09-30"},
+                        },
+                    },
+                    "corporate_events": {"status": "HISTORICAL_INTELLIGENCE_ONLY", "confirmed_count": 1, "planned_or_pending_count": 0},
+                    "valuation_and_own_history": {
+                        "own_history_state": "UNAVAILABLE",
+                        "own_history_reason_codes": ["COMPARABLE_VALUATION_HISTORY_NOT_RETAINED"],
+                        "methods": {
+                            "P/B_OFFICIAL_RESEARCH": {"value": 1.15, "reporting_period": "2026-Q3"},
+                            "market_cap": {"value": 162527067010000.0},
+                        },
+                    },
+                },
+                {
+                    "ticker": "POW",
+                    "sector": "Điện, nước",
+                    "position_context": {"quantity": "1000"},
+                    "price_and_technical": {
+                        "close": 12.70,
+                        "change_pct": 0.012,
+                        "tactical_entry_state": "SIDEWAYS_NEUTRAL",
+                        "breakout_state": "BELOW_PIVOT",
+                        "research_action_posture": "UNKNOWN_CUSTOM_POSTURE",
+                    },
+                    "filings_and_fundamentals": {
+                        "fundamental_state": "MIXED",
+                        "authority_tier": "OFFICIAL_QUALIFIED",
+                        "pe_ttm_basis_methods": {
+                            "D3_V_OWNER": {"pe_ttm": 5.5625, "earnings_window_end": "2026-09-30"},
+                            "D4_VALUATION_B": {"pe_ttm": 6.5437, "earnings_window_end": "2026-06-30"},
+                        },
+                    },
+                    "corporate_events": {"status": "NO_RETAINED_INTELLIGENCE", "confirmed_count": 0, "planned_or_pending_count": 0},
+                    "valuation_and_own_history": {
+                        "own_history_state": "UNAVAILABLE",
+                        "own_history_reason_codes": ["COMPARABLE_VALUATION_HISTORY_NOT_RETAINED"],
+                        "methods": {
+                            "P/E_TTM": {"value": 6.5437, "period_end": "2026-06-30"},
+                            "P/B": {"value": 1.1234},
+                            "market_cap": {"value": 38961640237600.0},
+                        },
+                    },
+                },
+            ],
+            "unresolved_holdings": [
+                {"ticker": "MBB", "position_state": "CURRENT_POSITION_UNRESOLVED", "note": "CURRENT_POSITION_UNRESOLVED_REVIEW_WORKBOOK"},
+            ],
+            "owner_focus_scope": {
+                "count": 1,
+                "tickers": ["VNM"],
+                "records": [
+                    {
+                        "ticker": "VNM",
+                        "sector": "Thực phẩm",
+                        "position_context": None,
+                        "price_and_technical": {"close": 65.0, "change_pct": 0.0, "research_action_posture": "WAIT_FOR_CONFIRMATION"},
+                        "filings_and_fundamentals": {"fundamental_state": "STABLE", "pe_ttm_basis_methods": {}},
+                        "corporate_events": {"status": "NO_RETAINED_INTELLIGENCE", "confirmed_count": 0, "planned_or_pending_count": 0},
+                        "valuation_and_own_history": {"own_history_state": "UNAVAILABLE", "methods": {}},
+                    }
+                ],
+            },
+        },
+        "event_calendar": {
+            "status": "AVAILABLE",
+            "session": session,
+            "horizon_end": "2027-01-21",
+            "source_coverage": {"hnx_rights": {"requested_ex_date_window": ["2026-12-22", "2027-01-21"]}},
+            "rows": cal_rows,
+        },
+        "foreign_flow_focus": {
+            "status": "AVAILABLE",
+            "session": session,
+            "cohort_count": 1,
+            "current_count": 1,
+            "rows": [
+                {
+                    "ticker": "HPG",
+                    "status": "CURRENT",
+                    "latest_session_date": session,
+                    "foreign_buy_value_vnd": 76_000_000_000,
+                    "foreign_sell_value_vnd": 60_000_000_000,
+                    "foreign_net_value_vnd": 16_000_000_000,
+                    "windows": {
+                        "5_session": {"coverage": "unverifiable", "complete": False, "cumulative_net_value_vnd": None},
+                    },
+                    "missing_days": {"has_window_gap": False, "incomplete_windows": ["5_session"]},
+                }
+            ],
+        },
+        "board_composition": {
+            "status": "AVAILABLE",
+            "session": session,
+            "coverage": {"eligible_current_session_count": 1, "reconciled_count": 1, "disposition_counts": {}},
+            "rows": [],
+        },
+        "decision_track_record": {
+            "status": "AVAILABLE",
+            "session": session,
+            "window_start": "2026-12-01",
+            "window_end": session,
+            "horizons": [{"horizon": "T+5", "mature": 10, "pending": 5, "other": 0}],
+            "rows": [
+                {
+                    "value": "AVOID",
+                    "fundamental_decision_policy_version": "FIELD_NOT_RETAINED_AT_T0",
+                    "mature_T5_sample_size": 10,
+                    "sample_size": 15,
+                    "small_sample": True,
+                    "median_forward_return_T5": -0.01,
+                    "observed_positive_rate_T5": {"value": 0.4},
+                    "median_CLOSE_MFE_T5": 0.02,
+                    "median_CLOSE_MAE_T5": -0.03,
+                }
+            ],
+        },
+    }
+
+
+def test_owner_surface_ux_order_calendar_taxonomy_qty_valuation_and_tooltips():
+    import re
+    from copy import deepcopy
+
+    brief = _ux_sample_brief(with_focus_calendar=False)
+    brief_before = deepcopy(brief)
+    rendered = _render_private_owner_js(brief)
+    html = rendered["html"]
+    assert brief == brief_before  # Stored data never mutated.
+
+    # Item 1: exact section order.
+    markers = [
+        "1. Chế độ",
+        "Vị thế nắm giữ xác nhận",
+        "Cảnh báo danh mục",
+        "Vị thế chưa đối soát",
+        "Phạm vi theo dõi Owner Focus",
+        "Lịch sự kiện doanh nghiệp sắp tới",
+        "Dòng tiền khối ngoại",
+        "Luân chuyển nhóm ngành",
+        "Cơ cấu khớp lệnh / thỏa thuận",
+        "Kết quả nghiên cứu trước đây",
+    ]
+    positions = [html.find(m) for m in markers]
+    assert all(p >= 0 for p in positions), dict(zip(markers, positions))
+    assert positions == sorted(positions), dict(zip(markers, positions))
+
+    # Item 2 (no held/watched events): Vietnamese one-sentence notice + closed <details> with count.
+    cal_html = html[html.find("Lịch sự kiện doanh nghiệp sắp tới"):html.find("Dòng tiền khối ngoại")]
+    assert "Không có sự kiện nào cho các mã đang nắm giữ hoặc theo dõi" in cal_html
+    assert '<details class="mb-3"><summary' in cal_html
+    assert '<details class="mb-3" open' not in cal_html
+    assert "(6 sự kiện)" in cal_html
+
+    # Item 2 (with held/watched events): focus rows shown first with badges before closed <details>.
+    brief_focus = _ux_sample_brief(with_focus_calendar=True)
+    html_focus = _render_private_owner_js(brief_focus)["html"]
+    cal_focus = html_focus[html_focus.find("Lịch sự kiện doanh nghiệp sắp tới"):html_focus.find("Dòng tiền khối ngoại")]
+    details_pos = cal_focus.find('<details class="mb-3">')
+    assert details_pos > 0
+    above_details = cal_focus[:details_pos]
+    assert "Đang nắm giữ" in above_details and "HPG" in above_details
+    assert "Theo dõi" in above_details and "VNM" in above_details
+    assert "(8 sự kiện)" in cal_focus
+
+    # Item 3: calendar display state derived from dates against session; underlying state code untouched.
+    def _cal_row(ticker: str) -> str:
+        m = re.search(r"<tr>(?:(?!<tr>).)*?<b>" + ticker + r"</b>.*?</tr>", cal_html)
+        assert m, f"missing calendar row for {ticker}"
+        return m.group(0)
+
+    assert '<span title="RECENT">Sắp thực hiện</span>' in _cal_row("ACE")
+    assert '<span title="RECENT">Sắp thực hiện</span>' in _cal_row("IDV")
+    assert '<span title="RECENT">Thực hiện hôm nay</span>' in _cal_row("BVS")
+    assert '<span title="RECENT">Gần đây</span>' in _cal_row("CAR")
+    assert '<span title="EX_DATE_TODAY">GDKHQ hôm nay</span>' in _cal_row("EME")
+    assert '<span title="UPCOMING">Sắp tới</span>' in _cal_row("A32")
+    assert all(r["event_state"] == "RECENT" for r in brief["event_calendar"]["rows"] if r["ticker"] in {"ACE", "IDV", "BVS", "CAR"})
+
+    # Item 4: "Nhóm ngành dẫn dắt" excludes entity-class rows ("bank", "corporate").
+    lead_m = re.search(r"Nhóm ngành dẫn dắt</div><div>(.*?)</div>", html)
+    assert lead_m
+    assert lead_m.group(1) == "dịch vụ tài chính, ngân hàng, du lịch và giải trí"
+
+    # Item 5: vi-VN quantity formatting with at most 2 decimals; stored string unchanged.
+    assert "SL: 12.100,12" in html
+    assert "SL: 1.000" in html
+    assert "12100.1200000000002" not in html
+    assert brief["question_2_holdings"]["confirmed_holdings"][0]["position_context"]["quantity"] == "12100.1200000000002"
+
+    # Item 6: period on every multiple and "kỳ cũ hơn" when a newer-period value exists on same card.
+    pow_row = re.search(r"<tr>(?:(?!<tr>).)*?>POW</a>.*?</tr>", html).group(0)
+    assert "P/E TTM: <b>6.54x</b> (2026-06-30) <span class=\"badge-soft bs-amber\">kỳ cũ hơn</span>" in pow_row
+    assert "5.56x [2026-09-30]" in pow_row
+    assert "5.56x [2026-09-30] <span class=\"badge-soft bs-amber\">kỳ cũ hơn</span>" not in pow_row
+    assert "6.54x [2026-06-30] <span class=\"badge-soft bs-amber\">kỳ cũ hơn</span>" in pow_row
+    assert "P/B: <b>1.12x</b> (chưa rõ kỳ)" in pow_row
+
+    hpg_row = re.search(r"<tr>(?:(?!<tr>).)*?>HPG</a>.*?</tr>", html).group(0)
+    assert "P/B: <b>1.15x</b> (2026-Q3)" in hpg_row
+    assert "kỳ cũ hơn" not in hpg_row
+
+    # Item 7: known English codes move to title tooltip; unknown codes stay visible in <code>; observe-only alert translated.
+    assert '<b title="MIXED_NO_CLEAR_MARKET_REGIME">Phân hóa — chưa rõ xu hướng</b>' in html
+    assert "<code>MIXED_NO_CLEAR_MARKET_REGIME</code>" not in html
+    assert "<code>NO_MARKET_WIDE_QUALIFIED_FOREIGN_VALUE_BOUND</code>" not in html
+    assert "<code>CURRENT_POSITION_UNRESOLVED_REVIEW_WORKBOOK</code>" not in html
+    assert "<code>OFFICIAL_QUALIFIED</code>" not in html
+    assert "<code>FIELD_NOT_RETAINED_AT_T0</code>" not in html
+    assert "<code>AVOID</code>" not in html
+    assert "<code>UNMAPPED_FLOW_REASON_CODE</code>" in html
+    assert "<code>UNKNOWN_CUSTOM_POSTURE</code>" in html
+    assert 'title="TTM earnings quality flagged observe-only (verify filings before relying on P/E)."' in html
+    assert "Chất lượng lợi nhuận TTM được gắn cờ chỉ quan sát (kiểm tra BCTC trước khi dựa vào P/E)." in html
+
+    # Item 9: phone-width responsive styles and every table wrapped in .table-responsive.
+    assert rendered["styles"] and "overflow-x:auto" in rendered["styles"][0] and "max-width:100%" in rendered["styles"][0]
+    assert "overflow-x:auto" in pos._PRIVATE_PANEL_SECTION_HTML
+    assert len(re.findall(r"<table\b", html)) == len(re.findall(r'<div class="table-responsive[^"]*"><table\b', html))
+
+    # UTF-8 / no mojibake check.
+    assert "\ufffd" not in html and "\ufffd" not in pos._PRIVATE_OWNER_HOLDINGS_JS
+
+
+def test_extract_leading_and_lagging_sectors_preserves_group_key_and_alerts_keep_contract():
+    brief_inner = {
+        "sector_summary": {
+            "sectors": [
+                {"group_key": "QUALIFIED_CLASSIFICATION|QUALIFIED_ENTITY_CLASS|bank", "group_label": "bank", "leadership_state": "LEADING", "advance_ratio": 0.7, "exact_session_observed_count": 6},
+                {"group_key": "PROVIDER_DESCRIPTIVE_CLASSIFICATION|VCI|ngân hàng", "group_label": "ngân hàng", "leadership_state": "LEADING", "advance_ratio": 0.6, "exact_session_observed_count": 21},
+            ]
+        }
+    }
+    extracted = pos._extract_leading_and_lagging_sectors(brief_inner, {})
+    by_label = {r["label"]: r for r in extracted["leading"]}
+    assert by_label["bank"]["group_key"] == "QUALIFIED_CLASSIFICATION|QUALIFIED_ENTITY_CLASS|bank"
+    assert by_label["ngân hàng"]["group_key"] == "PROVIDER_DESCRIPTIVE_CLASSIFICATION|VCI|ngân hàng"
+
+    alerts = pos._build_holdings_alerts([{"ticker": "PAN", "valuation_snapshot_local": {"earnings_quality": {"ttm_window": "2026-Q3"}}}])
+    assert alerts[0]["kind"] == "EARNINGS_QUALITY_OVERLAY"
+    assert alerts[0]["summary"] == "TTM earnings quality flagged observe-only (verify filings before relying on P/E)."
+
+
+def test_foreign_flow_loader_binds_retained_calendar_evidence_and_fails_closed(tmp_path, monkeypatch):
+    from stocklookup_core.evidence import dnse_foreign_flow_store, prospective_pit_capture_retention
+
+    seen = []
+
+    def fake_series(_root, ticker, *, reference_session_date=None, calendar_evidence=None):
+        seen.append(calendar_evidence)
+        raise ValueError("stop after binding")
+
+    monkeypatch.setattr(dnse_foreign_flow_store, "build_series", fake_series)
+    calls = []
+    marker = {"contract_version": "governed_calendar_evidence_at_cutoff/v1"}
+
+    def fake_calendar(root, *, cutoff, static_path=None):
+        calls.append((root, cutoff, static_path))
+        return marker
+
+    monkeypatch.setattr(prospective_pit_capture_retention, "calendar_evidence_at_cutoff", fake_calendar)
+    kwargs = dict(repo_root=tmp_path / "repo", retained_evidence_root=tmp_path / "retained")
+    pos._load_foreign_flow_focus(tmp_path, SESSION, ["HPG"], **kwargs)
+    assert seen == [marker]
+    assert calls == [(tmp_path / "retained", SESSION + "T23:59:59+07:00",
+                      tmp_path / "repo" / "config" / "governed_trading_session_calendar_v1.json")]
+
+    def broken(*_args, **_kwargs):
+        raise OSError("receipts unreadable")
+
+    monkeypatch.setattr(prospective_pit_capture_retention, "calendar_evidence_at_cutoff", broken)
+    pos._load_foreign_flow_focus(tmp_path, SESSION, ["HPG"], **kwargs)
+    pos._load_foreign_flow_focus(tmp_path, SESSION, ["HPG"])
+    assert seen[1:] == [None, None]
