@@ -13,7 +13,7 @@ BEGIN events. The process was already resident at about 2.86 GB RSS before
 Volume. The host recorded runtime_capacity_guard_required=false. The reported
 7 GiB process and 8 GiB aggregate profile values therefore do not prove a
 kernel limit was crossed. Thesis and feedback are separate subsequent children.
-Feedback still has its own 2 GiB process limit and 1,200 s total deadline.
+Feedback still has its own 2 GiB process limit and 2,700 s total deadline.
 
 ## Velocity and volume
 

@@ -77,6 +77,7 @@ Defaults (`default_feedback_policy`, overridable by `STOCKLOOKUP_FEEDBACK_*` for
 | Quantity | Measured | Default | Margin / rationale |
 |---|---|---|---|
 | COLD (no receipts, empty derived state) | 263 s (earlier 340 s) | deadline **1,200 s** | 4.6x; one total deadline per child; production's first run also benefits from the existing summary cache |
+| Recalibration 2026-12-22 (117,810 rows, 3.7x the corpus above) | 3,551 s cold in scratch; 1,487 s with caches warm on a loaded host; Daily cut at 1,200 s on 12-15, 12-16, 12-22 | deadline **2,700 s** | 1.8x the warm run; a fully cold run still times out and is recovered outside the Daily |
 | CHANGED INPUT (INCREMENTAL, +1 session of 505 MB T0) | 100 s | same | receipts/price index reused for all earlier sessions |
 | WARM, new output path (identical inputs) | 134 s (primary), 79 s (reduced) | same | still recomputes rows (output path differs) |
 | TERMINAL REUSE (`ALREADY_COMPLETE`) | 23 s, writes nothing | same | hashing + proof of inputs only |

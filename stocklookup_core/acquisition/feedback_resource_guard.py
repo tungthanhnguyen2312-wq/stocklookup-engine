@@ -91,7 +91,9 @@ def default_feedback_policy(env: Mapping[str, str] | None = None) -> ResourcePol
 # Calibrated from the real 31,977-row corpus (docs/owner_daily_feedback_resource_containment_contract.md section 5):
 # cold 340 s -> deadline 1,200 s (3.5x, still bounded); child committed peak 0.53 GiB -> ceiling 2 GiB (3.8x, grows ~5 MB/session);
 # admission floors at 1.5x the measured peak for RAM, 2x for commit, and 4 GiB of disk beyond the 2x-output spool/publish need.
-CALIBRATED_DEADLINE_SECONDS = 1200.0
+# 2026-12-22: at 117,810 rows (3.7x) the Daily child was cut at 1,200 s on 12-15, 12-16 and 12-22; the same 12-22 run completed in 1,487 s
+# with caches warm on a loaded host -> 2,700 s (1.8x). The stage is post-handoff and fail-soft, so only the end of the Daily moves.
+CALIBRATED_DEADLINE_SECONDS = 2700.0
 CALIBRATED_MEMORY_LIMIT_BYTES = 2 * GIB
 CALIBRATED_MIN_AVAILABLE_PHYSICAL_BYTES = 768 * 1024 * 1024
 CALIBRATED_MIN_AVAILABLE_COMMIT_BYTES = 1 * GIB
