@@ -504,6 +504,7 @@ STANDARD_SUCCESSORS = (
     "auditor_exchange_notice_corrective",
     "company_debt_batch2_corrective",
     "hose_status_debt_batch3_corrective",
+    "filing_warnings_corrective",
 )
 
 
