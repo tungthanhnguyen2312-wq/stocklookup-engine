@@ -3287,8 +3287,12 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
         bank_quality.iso_date(cutoff)
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         items = []
+    try:
+        credit_items = bank_quality.load_credit_cost(root / "config" / bank_quality.CREDIT_CONFIG)
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        credit_items = []
     for ticker in sorted({item["ticker"] for item in items}):
-        block = bank_quality.render_block(bank_quality.summary(items, ticker, cutoff))
+        block = bank_quality.render_block(bank_quality.summary(items, ticker, cutoff, credit_items))
         if block:
             blocks[ticker] = blocks.get(ticker, "") + block
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
