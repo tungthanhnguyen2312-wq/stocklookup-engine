@@ -494,6 +494,7 @@ STANDARD_SUCCESSORS = (
     "ticker_liquidity_display_corrective",
     "algolab_owner_provider_corrective",
     "owner_surface_readability_corrective",
+    "operating_context_card_corrective",
 )
 
 
