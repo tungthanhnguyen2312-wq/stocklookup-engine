@@ -260,6 +260,32 @@ def test_cash_dividend_clears_downward_gap_unless_share_event_or_late_known(tmp_
     assert res["tickers"]["LAT"]["value"] is None  # future-known cash dividend cannot clear
 
 
+def test_unread_cash_dividend_cannot_explain_a_drop_only_new_shares_can(tmp_path):
+    """TMB 2026-12-22: cash dividend and a 100:183 bonus on one ex-date, 85.0 to 23.6."""
+    root = _runtime(tmp_path / "rt", [
+        ("TMB", "HNX", 15_000_000.0, "2026-08-14"),
+        ("CFM", "HNX", 1_000_000.0, "2026-08-14"),
+        ("BIG", "HNX", 1_000_000.0, "2026-08-14"),
+    ])
+    closes = {
+        tk: {"2026-12-21": _bar("2026-12-21", before), "2026-12-22": _bar("2026-12-22", after)}
+        for tk, before, after in (("TMB", 85.0, 23.6), ("CFM", 11.6, 9.7), ("BIG", 85.0, 23.6))
+    }
+    cash = {tk: [{"event_type": "CASH_DIVIDEND", "ex_date": "2026-12-22",
+                  "official_observed_at": "2026-12-21T08:42:47Z"}] for tk in ("TMB", "CFM")}
+    read_notice = [{
+        "ticker": "BIG", "event_type": "CASH_DIVIDEND", "ex_date": "2026-12-22",
+        "published_at": "2026-12-15", "ratio_printed": "55,000 VND/share",
+        "shares_registered": None, "not_registered_as_of": None}]
+    res = shares.resolve_market_wide_shares(
+        root, "2026-12-22", known_by=CUTOFF_1222, daily_closes=closes, cash_events=cash,
+        calendar_sessions=["2026-12-21", "2026-12-22"], reviewed_events=read_notice,
+    )["tickers"]
+    assert res["TMB"]["value"] is None and res["TMB"]["authority"] == "provider_reported_stale"
+    assert res["CFM"]["value"] == 1_000_000  # an ordinary cash dividend still explains its gap
+    assert res["BIG"]["value"] == 1_000_000  # a large cash dividend counts once the notice was read
+
+
 def test_venue_change_hnx_to_hose_uses_date_valid_band_and_ignores_transfer_debut(tmp_path):
     transfer = VenueTransfer(
         transfer_id="HNX_TO_HOSE_TEST",

@@ -235,6 +235,19 @@
       "not_registered_as_of": null,
       "reviewed_by": "head_leader_review_two_independent_readings_20261222",
       "limitation": "Announced issue; registration of the new shares is not proven. Withholds the pre-issue share count; no adjusted count or price is computed."
+    },
+    {
+      "ticker": "TCI",
+      "event_type": "RIGHTS_ISSUE",
+      "ex_date": "2026-12-21",
+      "ratio_printed": "2:1",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2521606/20261214%20-%20TCI%20-%20TB%20NDKCC%20thuc%20hien%20quyen%20mua%20CP%20chao%20ban%20them%20ra%20cong%20chung.pdf",
+      "page": 1,
+      "published_at": "2026-12-15",
+      "shares_registered": false,
+      "not_registered_as_of": "2026-12-22",
+      "reviewed_by": "head_leader_review_single_original_reading_20261222",
+      "limitation": "Rights issue ex-date 2026-12-21 (record 2026-12-22, subscription 2026-12-24 to 2027-02-17); new shares not yet registered, so share-based metrics stay visible as observe-only. No adjusted count or price."
     }
   ]
 }

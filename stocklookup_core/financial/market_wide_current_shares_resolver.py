@@ -113,6 +113,9 @@ _EXCHANGE_SHARE_FIELDS = (("hnx_kllh_shares", "HNX_KLLH_EXCHANGE_REPORTED_CIRCUL
 #: Never yields a share count or ratio; only marks a count unproven after an unexplained band breach.
 VENUE_DAILY_PRICE_BAND: Mapping[str, float] = {"HOSE": 0.07, "HNX": 0.10, "UPCOM": 0.15}
 PRICE_BAND_WITNESS_TOLERANCE = 0.005
+#: A cash dividend known only from an exchange index row (no amount, notice not read) explains a drop
+#: up to this size. A deeper drop usually hides a bonus or stock dividend on the same ex-date.
+UNREVIEWED_CASH_DIVIDEND_MAX_DROP = 0.30
 _MULTI_SOURCE_MARKET_EVIDENCE_GLOB = (
     "operations-review/p3f9b-market-wide-exact-session-scaleout-*/"
     "multi_source_exact_session_market_evidence.json"
@@ -1466,6 +1469,7 @@ def _price_gap_witness(
     suspended_dates: set[date],
     cal_idx: Mapping[str, int] | None,
     transfers: tuple[Any, ...] | None = None,
+    reviewed_cash_ex_dates: frozenset[date] | set[date] = frozenset(),
 ) -> dict[str, Any] | None:
     """Detect an unexplained one-session ex-right price move beyond the venue's daily band.
 
@@ -1474,7 +1478,8 @@ def _price_gap_witness(
     sessions with positive volume on both days (excluding first trading days, resumptions, and
     venue-transfer debuts). Respects scheduled venue transfers (HNX->HOSE) per date and UPCoM's
     VWAP reference-price rule via prior-day ``[low, high]``. An explaining cash-dividend event on
-    the same session clears a downward gap unless a share-changing event also falls on that date.
+    the same session clears a downward gap unless a share-changing event also falls on that date,
+    or the notice was not read and the drop exceeds ``UNREVIEWED_CASH_DIVIDEND_MAX_DROP``.
     Never yields a share count or adjustment ratio.
     """
     if not bars:
@@ -1539,7 +1544,9 @@ def _price_gap_witness(
         up_move = (c_curr - ref_up) / ref_up
         threshold = band + PRICE_BAND_WITNESS_TOLERANCE
         if down_move < -threshold:
-            if curr_day in cash_ex_dates and curr_day not in share_ex_dates:
+            if curr_day in cash_ex_dates and curr_day not in share_ex_dates and (
+                    curr_day in reviewed_cash_ex_dates
+                    or down_move >= -UNREVIEWED_CASH_DIVIDEND_MAX_DROP):
                 continue
             move_pct = (c_curr - c_prev) / c_prev * 100.0
             return {
@@ -1685,6 +1692,7 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                 cash_by_ticker.setdefault(key, set()).add(exd)
 
     reviewed_share_ex_dates: dict[str, set[date]] = {}
+    reviewed_cash_ex_dates: dict[str, set[date]] = {}
     reviewed_withholding: dict[str, list[dict[str, Any]]] = {}
     reviewed_pending_rights: dict[str, list[dict[str, Any]]] = {}
     if reviewed_events is not None and known_by is not None:
@@ -1708,6 +1716,7 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                 continue
             if ev_type == "CASH_DIVIDEND":
                 cash_by_ticker.setdefault(tk, set()).add(ex_d)
+                reviewed_cash_ex_dates.setdefault(tk, set()).add(ex_d)
             elif ev_type in {"STOCK_DIVIDEND", "BONUS"}:
                 reviewed_share_ex_dates.setdefault(tk, set()).add(ex_d)
                 reviewed_withholding.setdefault(tk, []).append(dict(row))
@@ -1777,6 +1786,7 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                 t, bars, anchor_date=anchor_day, session_on=session_on, known_by=known_by,
                 raw_exchange=raw_exch, cash_ex_dates=cash_dates, share_ex_dates=share_dates,
                 suspended_dates=susp_dates, cal_idx=cal_idx, transfers=venue_transfers,
+                reviewed_cash_ex_dates=reviewed_cash_ex_dates.get(t, frozenset()),
             )
 
         def _matching_reviewed_withholding(anchor_day: date | None) -> list[dict[str, Any]]:
