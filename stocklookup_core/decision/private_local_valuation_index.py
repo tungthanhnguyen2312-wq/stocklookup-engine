@@ -258,8 +258,27 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
         "row_warnings": row_warnings,
         "review_hold": hold,
         "price_basis_review": price_hold,
+        **_market_values(methods),
         "metrics": cells,
     }
+
+
+def _market_values(methods: Mapping[str, Any]) -> dict[str, float]:
+    """Qualified market cap and close in VND, for overlays that bring their own denominator."""
+    item = methods.get("market_cap")
+    if not isinstance(item, Mapping) or item.get("status") != USABLE or not _finite_positive(item.get("value")):
+        return {}
+    if _mapping(item.get("monetary_basis")).get("normalized_unit") != "VND":
+        return {}
+    out = {"market_cap_vnd": float(item["value"])}
+    price = _mapping(item.get("price_representation"))
+    try:
+        close = float(price.get("canonical_value"))
+    except (TypeError, ValueError):
+        return out
+    if price.get("canonical_unit") == "vnd_per_share" and _finite_positive(close):
+        out["price_vnd"] = close
+    return out
 
 
 def _presentation_flags(record: Mapping[str, Any]) -> dict[str, bool]:
@@ -939,6 +958,14 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     "EARNINGS_QUALITY:REVIEWED_ONE_OFF_ITEMS": {
       viSao: "BCTC gốc ghi nhận lãi một lần ít nhất 25% lợi nhuận trước thuế của một kỳ nằm trong TTM; chỉ tiêu chỉ dùng để quan sát.",
       canGi: "Đọc khoản mục và trang BCTC gốc để đánh giá khả năng lặp lại của lợi nhuận."
+    },
+    "EARNINGS_QUALITY:REVIEWED_TTM_BRIDGE_ONLY": {
+      viSao: "Lợi nhuận 4 quý tính từ BCTC gốc: cả năm trước cộng 9 tháng năm nay trừ 9 tháng năm trước. Cách này không tách được từng quý để kiểm tra lợi nhuận đột biến, nên chỉ hiển thị để quan sát.",
+      canGi: "Bổ sung đủ bốn quý riêng lẻ để kiểm tra chất lượng lợi nhuận."
+    },
+    "REVIEWED_TTM_LOSS": {
+      viSao: "Bốn quý gần nhất lỗ ròng theo BCTC gốc nên P/E không có ý nghĩa.",
+      canGi: "Công ty có lãi trở lại; trong lúc này có thể xem P/B."
     },
     "EARNINGS_QUALITY:NOT_EVALUATED": {
       viSao: "Thiếu dữ liệu để kiểm tra chất lượng lợi nhuận TTM, chỉ hiển thị để quan sát.",

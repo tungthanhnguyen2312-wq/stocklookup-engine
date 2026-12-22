@@ -3858,6 +3858,13 @@ def _materialize_private_owner_surface_into(
                               repo_root=Path(repo_root) if repo_root else Path(__file__).resolve().parents[2])
     except Exception as exc:
         local_valuation["profit_mix_hint"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    from stocklookup_core.decision import reviewed_ttm_profit
+    try:
+        ttm_root = Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]
+        ttm_data = reviewed_ttm_profit.load(ttm_root / "config" / reviewed_ttm_profit.CONFIG)
+        local_valuation["reviewed_ttm_profit"] = {"status": "APPLIED", **reviewed_ttm_profit.apply(local_valuation, ttm_data)}
+    except Exception as exc:  # noqa: BLE001 -- reviewed bridge must never stop the private build
+        local_valuation["reviewed_ttm_profit"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
     local_valuation = lvi._identity(local_valuation)
     _write_if_changed(destination / "data/local_valuation_index.json", json.dumps(local_valuation, ensure_ascii=False) + "\n")
     _write_if_changed(destination / "data/local_valuation_index.js", lvi.js_fallback(local_valuation))
