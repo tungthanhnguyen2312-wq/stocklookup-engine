@@ -3336,6 +3336,16 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         debt_blocks = {}
     overdue = {item["ticker"] for item in debt_items if item["overdue_principal_vnd"]} if debt_blocks else set()
+    from stocklookup_core.decision import upcoming_rights as rights
+
+    try:
+        right_items, closed_days = rights.load(root / "config" / rights.CONFIG)
+        cutoff = session if session is not None else local_valuation.get("session")
+        right_rows = rights.upcoming(right_items, cutoff, closed_days)
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        right_rows = []
+    for ticker in sorted({row[2]["ticker"] for row in right_rows}):
+        blocks[ticker] = rights.render_block(right_rows, ticker) + blocks.get(ticker, "")
     for ticker, block in debt_blocks.items():
         if block:
             other = blocks.get(ticker, "")
@@ -3407,6 +3417,7 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
 """
     from stocklookup_core.decision import filing_warnings as fw
 
+    js += "\n" + rights.script(right_rows)  # first, so the warnings table is placed above it
     js += "\n" + fw.script(fw.collect(root, cutoff))
     _write_if_changed(destination / "assets/js/private-reviewed-one-off.js", js)
     if marker not in source:
