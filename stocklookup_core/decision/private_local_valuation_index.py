@@ -708,8 +708,16 @@ MOUNT_MARKER = "<!-- L1_PRIVATE_LOCAL_VALUATION_MOUNT -->"
 MOUNT_PAGE = "investment-workspace.html"  # canonical discovery page (screener.html redirects to ?view=explore)
 MOUNT_ANCHOR = '<div id="ws-view-explore" data-ws-view role="tabpanel" aria-labelledby="ws-tab-explore" hidden>'
 
+# The shared phone rule fits every compact table into the screen, which breaks these wide tables into one
+# letter per line. Let the three private Explore tables scroll inside their own box instead.
+PHONE_TABLE_STYLE = (
+    "<style>@media (max-width:768px){#tblLocalValuation,#tblVownerTrends,#tblVownerScreen{table-layout:auto}"
+    "#tblLocalValuation{min-width:920px}#tblVownerTrends{min-width:1500px}#tblVownerScreen{min-width:1150px}}</style>"
+)
+
 SECTION_HTML = (
     f"\n      {MOUNT_MARKER}\n"
+    f'      {PHONE_TABLE_STYLE}\n'
     '      <section class="cockpit-section card mb-4" id="local-valuation-section" aria-labelledby="local-valuation-heading" hidden>'
     '<div class="card-header d-flex justify-content-between align-items-center">'
     '<h5 class="mb-0" id="local-valuation-heading">Định giá &amp; hiệu quả theo từng chỉ tiêu (LOCAL)</h5>'
