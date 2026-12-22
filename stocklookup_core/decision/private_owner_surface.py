@@ -315,6 +315,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
   };
 
   var PE_TTM_METHOD_LABEL = {
+    D3_ALGOLAB_OWNER: "P/E TTM (Algolab, tài khoản Owner)",
     D3_V_OWNER: "P/E TTM (Vietstock do Owner cung cấp)",
     D4_VALUATION_B: "P/E TTM (BCTC đọc kép)",
     RETAINED_TTM: "P/E TTM (chuỗi TTM đã lưu)"

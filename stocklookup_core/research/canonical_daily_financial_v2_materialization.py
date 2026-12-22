@@ -487,7 +487,18 @@ def build_evaluated_valuation_artifact(
             )
     else:
         owner_rows = provider_valuation.load_owner_rows(retained_root=vietstock_owner_retained_root)
-    for row in [*(semantic_rows or ()), *owner_rows]:
+    from stocklookup_core.financial import algolab_owner_snapshot as algolab
+    import os
+    repo_root = Path(__file__).resolve().parents[2]
+    algolab_root = vietstock_owner_retained_root or os.environ.get("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT") or repo_root
+    frozen = (divergence_financial_materialization or {}).get("algolab_owner_snapshot")
+    if frozen == {"status": "UNAVAILABLE"}:
+        algolab_rows, algolab_snapshot = [], None
+    else:
+        algolab_rows, algolab_snapshot = algolab.load(algolab_root, repo_root=repo_root, pin=frozen)
+        if frozen is not None and algolab_snapshot != frozen:
+            raise CanonicalFinancialV2MaterializationError("ALGOLAB_OWNER_SESSION_SNAPSHOT_DRIFT")
+    for row in [*(semantic_rows or ()), *owner_rows, *algolab_rows]:
         if provider_valuation.retain_candidate(row):
             provider_rows_by_ticker[str(row.get("ticker"))].append(row)
         if (row.get("canonical_metric") == "shareholders_equity"
@@ -609,6 +620,8 @@ def build_evaluated_valuation_artifact(
         payload["official_overlay_eligibility"] = official_overlay_eligibility
     if owner_snapshot is not None:
         payload["vietstock_owner_snapshot"] = dict(owner_snapshot)
+    if algolab_snapshot is not None:
+        payload["algolab_owner_snapshot"] = algolab_snapshot
     if include_metric_research:
         if not decision_session:
             raise CanonicalFinancialV2MaterializationError("METRIC_RESEARCH_DECISION_SESSION_REQUIRED")
@@ -767,5 +780,8 @@ def build_session_artifact(
     }
     if vietstock_owner_snapshot is not None:
         payload["vietstock_owner_snapshot"] = dict(vietstock_owner_snapshot)
+    from stocklookup_core.financial import algolab_owner_snapshot as algolab
+    _, algolab_snapshot = algolab.load(root, repo_root=Path(__file__).resolve().parents[2])
+    payload["algolab_owner_snapshot"] = algolab_snapshot or {"status": "UNAVAILABLE"}
     payload.update(_identity(payload))
     return payload
