@@ -1584,7 +1584,7 @@ def _build_streaming_feedback(root: str | Path, output: str | Path, *, state_roo
     for session in sorted(set(completed_chain) | set(legacy_chain)):
         if session in modern_prices:
             continue  # modern T0-sealed closes take precedence, exactly as {**completed, **legacy, **modern}
-        loaded = prices.load(fb.level2.session_artifact_paths(root, session)["exact_session_snapshot"], session)
+        loaded = prices.load(fb.exact_session_snapshot_path(root, session), session)
         if loaded is not None:
             snapshots[session] = loaded
     snapshots.update(modern_prices)

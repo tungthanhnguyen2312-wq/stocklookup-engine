@@ -345,7 +345,7 @@ def discover_retained_snapshots(root:str|Path, *, project_axes: bool = False, pr
     sessions = sorted(str(s) for s,e in completed.items() if isinstance(s,str) and isinstance(e,Mapping) and e.get("status")=="COMPLETED_RETAINED_EVIDENCE")
     def report(status):
         safe_callback(progress_callback, {"component": "Canonical Daily", "subtask": "retained_t0_sessions",
-            "task_label": "XÃ¡c minh cÃ¡c phiÃªn T0 Ä‘Ã£ lÆ°u", "progress_kind": "SESSIONS",
+            "task_label": "Xác minh các phiên T0 đã lưu", "progress_kind": "SESSIONS",
             "completed": len(inventory), "total": len(sessions), "status": status})
     report("BEGIN")
     for session in sessions:

@@ -19,7 +19,7 @@ from pathlib import Path
 from stocklookup_core.evidence.retained_evidence_catalog import historical_paths, original_path
 from typing import Any, Mapping, Sequence
 
-import stocklookup_core.decision.daily_session_level2_package as level2
+from stocklookup_core.evidence.exact_session_snapshot_path import exact_session_snapshot_path
 import stocklookup_core.financial.fundamental_signal_consumption_contract as fundamental_signals
 import stocklookup_core.decision.integrated_decision_prospective_feedback as forward_bridge
 import stocklookup_core.decision.prospective_decision_outcome_measurement as outcome_measurement
@@ -504,7 +504,7 @@ def retained_session_snapshots(root: str | Path, sessions: Sequence[str]) -> dic
     repository = Path(root)
     snapshots: dict[str, dict[str, Any]] = {}
     for session in sorted(set(sessions)):
-        path = level2.session_artifact_paths(repository, session)["exact_session_snapshot"]
+        path = exact_session_snapshot_path(repository, session)
         from stocklookup_core.evidence.retained_evidence_catalog import guard_path
         guard_path(repository, path, session_identity=session)
         snapshot = _load_json(path)

@@ -26,7 +26,7 @@ FEEDBACK_MODULES = (
     "stocklookup_core.financial.fundamental_signal_consumption_contract",
     "stocklookup_core.evidence.governed_session_chain",
     "stocklookup_core.evidence.prospective_pit_capture_retention",
-    "stocklookup_core.decision.daily_session_level2_package",
+    "stocklookup_core.evidence.exact_session_snapshot_path",
 )
 
 _UNITS = (

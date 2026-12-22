@@ -289,3 +289,46 @@ def test_gc_state_preserved_on_success_and_error(tmp_path: Path):
         assert gc.isenabled() is False
     finally:
         gc.enable()
+
+
+def test_digest_scope_for_exact_session_path(tmp_path, monkeypatch):
+    from stocklookup_core.evidence import source_verifier
+    from stocklookup_core.evidence.exact_session_snapshot_path import exact_session_snapshot_path
+    from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
+    from stocklookup_core.decision import daily_session_level2_package as level2
+
+    for session in ('2026-12-22', '20261222', ''):
+        expected = exact_session_snapshot_path(tmp_path, session)
+        assert level2.session_artifact_paths(tmp_path, session)['exact_session_snapshot'] == expected
+        assert fixed_session_artifact_paths(tmp_path, session)['exact_session_snapshot'] == expected
+
+    original_path = source_verifier.unit_path
+    engine = 'stocklookup_core.decision.daily_session_level2_package'
+    locator = 'stocklookup_core.evidence.exact_session_snapshot_path'
+    reader = 'stocklookup_core.evidence.prospective_decision_retention'
+    copies = {}
+    for name in (engine, locator, reader):
+        copies[name] = tmp_path / original_path(name).name
+        copies[name].write_bytes(original_path(name).read_bytes())
+    monkeypatch.setattr(source_verifier, 'unit_path', lambda name: copies.get(name, original_path(name)))
+
+    def digests():
+        source_verifier.reset_verification_code_digest()
+        return streaming.code_digest(), source_verifier.verification_code_digest()
+
+    try:
+        before = digests()
+        engine_bytes = copies[engine].read_bytes()
+        changed = engine_bytes.replace(b'def _emit_progress(', b'def _changed_emit_progress(')
+        assert changed != engine_bytes
+        copies[engine].write_bytes(changed)
+        assert digests() == before
+        copies[locator].write_bytes(copies[locator].read_bytes().replace(b'p3f9b_mva_exact_session_snapshot.json', b'changed.json'))
+        after_path = digests()
+        assert after_path[0] != before[0]
+        assert after_path[1] == before[1]
+        copies[reader].write_bytes(copies[reader].read_bytes().replace(b'def validate_snapshot(', b'def changed_validate_snapshot('))
+        after_reader = digests()
+        assert all(a != b for a, b in zip(after_reader, after_path))
+    finally:
+        source_verifier.reset_verification_code_digest()

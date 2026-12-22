@@ -4,13 +4,14 @@ No root resolution, validation, discovery, directory creation or I/O. Path flavo
 are inherited from the supplied root, exactly as in the legacy function.
 """
 from pathlib import Path
+from stocklookup_core.evidence.exact_session_snapshot_path import exact_session_snapshot_path
 
 
 def session_artifact_paths(root: Path, session: str, *, official_event_context_dir: str) -> dict[str, Path]:
     ops = root / "operations-review"
     nodash = session.replace("-", "")
     return {
-        "exact_session_snapshot": ops / f"p3f9b-market-wide-exact-session-scaleout-{nodash}" / "p3f9b_mva_exact_session_snapshot.json",
+        "exact_session_snapshot": exact_session_snapshot_path(root, session),
         "p3f7_bundle": ops / f"p3f9b-market-wide-exact-session-scaleout-{nodash}" / "p3f7_mva_daily_research_bundle_exact_session.json",
         "p3f8_run": ops / f"p3f9b-market-wide-exact-session-scaleout-{nodash}" / "p3f8_mva_operational_run_exact_session.json",
         "dnse_only_exact_session_snapshot": ops / f"p3f9b-market-wide-exact-session-scaleout-{nodash}" / "dnse_only_exact_session_snapshot.json",
