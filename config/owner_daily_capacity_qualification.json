@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "31bd4ed0016fcffd9d24e577e52dc175f3e74de24736eb7a54e637a76db8f5e4",
+    "tools/verify_retention_reader_transition.py": "3ccb705d2c29cdfc99445a657b33b75ae734d55bd589f48e1d589d22ab12679d",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "da80e4115e9feb92ea0c2706f69905f354cc4e286756ec26ff0cded559884e4a",
+    "stocklookup_core/decision/private_owner_surface.py": "f47700771bd03cd0a000525f3691cbc31917cea746815cec44eb8947df552be3",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1385,12 +1385,13 @@
     "config/reviewed_bank_asset_quality_v1.json": "abc88f52f10ad1041d8407278709875e4a1e7be159682b246c8ecea51da85fce",
     "stocklookup_core/decision/reviewed_bank_asset_quality.py": "12e21cb213dd9e22f1936589efce15a54df0be2f9d536ea09c50d8d4a39cedff",
     "config/reviewed_bank_credit_cost_v1.json": "48db050a5433bcbf3325625bff35ee21efcef1c1d2ec9ff6c9facf6cd314fc70",
-    "config/reviewed_company_debt_v1.json": "3d2ec7ff051fc8a24d6b8b8fb6c58c36c63a9a9127b589ad0f83081bb169547d",
+    "config/reviewed_company_debt_v1.json": "5efe34f733d0c65d082b7a028d6daa484d7d5872f10fdb95646486ea0284f993",
     "stocklookup_core/decision/reviewed_company_debt.py": "660def477ddf686a00f0c55bb318974ca950fb73c633b9682a42461d708de1c0",
     "config/hose_margin_ineligible_v1.json": "cbed2cf8a3c5df55bcdb27b1d7bcb65345da3096e7b13166b4d53af3594ddf70",
     "config/reviewed_auditor_conclusions_v1.json": "5497ec12fd14c843add47d36c79da6cdadeab684b94d8887a04896809140b326",
-    "stocklookup_core/decision/reviewed_auditor_conclusion.py": "222105c4fa1772431591f8815b55acedef9adcbb41f91718313f7a97bca25ac3",
-    "stocklookup_core/decision/filing_warnings.py": "aca15ff0f281360ca0eb4ebafc995a3458c8e074114b8202fbbfd7d77bed4365"
+    "stocklookup_core/decision/reviewed_auditor_conclusion.py": "9a19f8a60b04cf69f02efd13a49b4cb4a1eb2729955f051e3090b91177491987",
+    "stocklookup_core/decision/filing_warnings.py": "dbf3fc5befc03c8d5e2133709cb3e3b149b34823a6879a4516fade58f4ae998b",
+    "config/hnx_margin_ineligible_v1.json": "1d3a7033af96db13b6ee517659af981272b8fa7543e501fdaea6125c75d10efd"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -8347,6 +8348,36 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Changes labels, collapsing and phone layout of three private browser tables and updates three small reviewed configs. No Daily stage, model or memory profile changes.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "holdings_exchange_status": {
+    "predecessor_corrective": "explore_readability_corrective",
+    "predecessor_receipt_sha256_lf": "06bf2915ca9d9bf99f7ef2d139eab0557dfa7ca50ce643314115140d1c977598",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "31bd4ed0016fcffd9d24e577e52dc175f3e74de24736eb7a54e637a76db8f5e4",
+      "stocklookup_core/decision/private_owner_surface.py": "da80e4115e9feb92ea0c2706f69905f354cc4e286756ec26ff0cded559884e4a",
+      "config/reviewed_company_debt_v1.json": "3d2ec7ff051fc8a24d6b8b8fb6c58c36c63a9a9127b589ad0f83081bb169547d",
+      "stocklookup_core/decision/reviewed_auditor_conclusion.py": "222105c4fa1772431591f8815b55acedef9adcbb41f91718313f7a97bca25ac3",
+      "stocklookup_core/decision/filing_warnings.py": "aca15ff0f281360ca0eb4ebafc995a3458c8e074114b8202fbbfd7d77bed4365"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "3ccb705d2c29cdfc99445a657b33b75ae734d55bd589f48e1d589d22ab12679d",
+      "stocklookup_core/decision/private_owner_surface.py": "f47700771bd03cd0a000525f3691cbc31917cea746815cec44eb8947df552be3",
+      "config/reviewed_company_debt_v1.json": "5efe34f733d0c65d082b7a028d6daa484d7d5872f10fdb95646486ea0284f993",
+      "stocklookup_core/decision/reviewed_auditor_conclusion.py": "9a19f8a60b04cf69f02efd13a49b4cb4a1eb2729955f051e3090b91177491987",
+      "stocklookup_core/decision/filing_warnings.py": "dbf3fc5befc03c8d5e2133709cb3e3b149b34823a6879a4516fade58f4ae998b"
+    },
+    "added_source_sha256_lf": {
+      "config/hnx_margin_ineligible_v1.json": "1d3a7033af96db13b6ee517659af981272b8fa7543e501fdaea6125c75d10efd"
+    },
+    "added_source_paths": [
+      "config/hnx_margin_ineligible_v1.json"
+    ],
+    "source_archive": "tests/fixtures/holdings_exchange_status_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Private holdings block is readable on phones, debt is shown for 27 more companies after two readings, and the HNX margin list sits beside the HOSE one",
     "release_authority": "NOT_GRANTED"
   }
 }

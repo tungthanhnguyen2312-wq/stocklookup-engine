@@ -506,6 +506,7 @@ STANDARD_SUCCESSORS = (
     "hose_status_debt_batch3_corrective",
     "filing_warnings_corrective",
     "explore_readability_corrective",
+    "holdings_exchange_status",
 )
 
 
