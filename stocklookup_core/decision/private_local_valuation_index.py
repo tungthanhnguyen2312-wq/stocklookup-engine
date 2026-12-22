@@ -137,6 +137,11 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
         "share_basis_date": item.get("share_basis_date") or item.get("share_observation_date"),
         "warnings": _codes(item.get("warnings")),
     }
+    if usable and cell.get("provider") == "AlgolabOwner":
+        identities = {ref.get("snapshot_identity") for ref in item.get("source_fact_refs") or ()
+                      if isinstance(ref, Mapping) and ref.get("provider") == "AlgolabOwner"}
+        if len(identities) == 1:
+            cell["algolab_snapshot_identity"] = next(iter(identities))
     if item.get("price_basis") == "LAST_TRADE_AS_OF":
         cell.update({key: item[key] for key in ("price_basis", "last_trade_session", "price_age_sessions", "price_freshness") if key in item})
         cell["warnings"] = list(dict.fromkeys([*cell["warnings"], "PRICE_LAST_TRADE_NOT_SESSION"]))
@@ -151,6 +156,11 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
                 "blocker_reason_codes": _codes(item.get("blocker_reason_codes"))[:6]}
         if item.get("distribution_reason"):
             cell["distribution_reason"] = item.get("distribution_reason")
+    if usable and cell.get("provider") == "AlgolabOwner":
+        identities = {ref.get("snapshot_identity") for ref in item.get("source_fact_refs") or ()
+                      if isinstance(ref, Mapping) and ref.get("provider") == "AlgolabOwner"}
+        if len(identities) == 1:
+            cell["algolab_snapshot_identity"] = next(iter(identities))
     if item.get("price_basis") == "LAST_TRADE_AS_OF":
         cell.update(screen_eligible=False, is_actionable=False)
     return cell
@@ -359,6 +369,7 @@ def build_local_valuation_index(
 
 
 EQ_SPIKE = "EARNINGS_QUALITY:SINGLE_QUARTER_PROFIT_SPIKE"
+EQ_NOT_EVALUATED = "EARNINGS_QUALITY:NOT_EVALUATED"
 EQ_CASH = "EARNINGS_QUALITY:EARNINGS_NOT_BACKED_BY_CASH"
 # Columns whose value is the TTM parent profit (or a ratio of it).
 TTM_EARNINGS_COLUMNS = ("pe_ttm", "eps_ttm", "roe_ttm", "roa_ttm")
@@ -383,7 +394,9 @@ def _finite_positive(value: Any) -> bool:
         return False
 
 
-def apply_earnings_quality(payload: Mapping[str, Any], trends: Mapping[str, Any] | None) -> dict[str, Any]:
+def apply_earnings_quality(payload: Mapping[str, Any], trends: Mapping[str, Any] | None,
+                           *, retained_root: Path | None = None, repo_root: Path | None = None,
+                           rights: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """L7: gate TTM-earnings columns on the existing L4 earnings-quality checks (LOCAL only).
 
     A headline P/E/EPS/ROE/ROA TTM built on a detected single-quarter profit spike, or a P/E whose
@@ -392,6 +405,7 @@ def apply_earnings_quality(payload: Mapping[str, Any], trends: Mapping[str, Any]
     The normalized P/E (spike quarter replaced by the median of the other TTM quarters) is shown
     alongside, never in place of the headline. Applied only when L4 is AVAILABLE for the same
     session and V-OWNER snapshot, and only to cells whose TTM window equals the L4 window.
+    Algolab cells use the same checks against their own pinned quarterly history.
     """
     out = copy.deepcopy(dict(payload))
     if out.get("status") != "AVAILABLE":
@@ -435,7 +449,8 @@ def apply_earnings_quality(payload: Mapping[str, Any], trends: Mapping[str, Any]
             spike_applied, cash_applied = False, False
             for name in TTM_EARNINGS_COLUMNS:
                 cell = _mapping(row.get("metrics")).get(name)
-                if not isinstance(cell, dict) or not _finite_positive(cell.get("value")):
+                if (not isinstance(cell, dict) or cell.get("provider") == "AlgolabOwner"
+                        or not _finite_positive(cell.get("value"))):
                     continue
                 if not valid_window or cell.get("reporting_period") != window:
                     overlay["window_mismatch"] += 1 if name == "pe_ttm" else 0
@@ -477,8 +492,128 @@ def apply_earnings_quality(payload: Mapping[str, Any], trends: Mapping[str, Any]
             key: sum(1 for row in out.get("rows") or () if isinstance(row, Mapping)
                      and _mapping(_mapping(row.get("metrics")).get(key)).get("screen_eligible") is True)
             for key in COLUMN_KEYS}
+    _apply_algolab_earnings_quality(out, overlay, retained_root=retained_root,
+                                   repo_root=repo_root, rights=rights)
     out["earnings_quality_overlay"] = overlay
     return _identity(out)
+
+
+def _algolab_checks(rows, window, scope, entity, config):
+    from stocklookup_core.decision import vowner_fundamental_trends as vft
+    from stocklookup_core.financial.algolab_owner_snapshot import quarter_index
+
+    latest = quarter_index(window)
+    fields = {"attributable_net_income": "parent_profit_after_tax",
+              "revenue": "net_revenue", "operating_cash_flow": "operating_cash_flow"}
+    series = {name: {"periods": {}, "ttm": {}} for name in fields.values()}
+    for row in rows:
+        if row["statement_scope"] != scope:
+            continue
+        entry = series[fields[row["metric"]]]["periods"]
+        period = row["reporting_period"]
+        value = row["value"]
+        if period in entry and entry[period]["value"] != value:
+            entry[period] = {"value": None}
+        else:
+            entry[period] = {"value": value}
+    for entry in series.values():
+        quarters = vft._ttm_window_quarters(entry, latest)
+        total = sum(quarters) if all(v is not None for v in quarters) else None
+        entry["ttm"]["current"] = {"value": total, "reason": None}
+    thresholds = config["thresholds"]
+    spike = vft._profit_spike_metric(series, latest, thresholds)
+    financial = entity in config["entity_classes_not_applicable_corporate_working_capital"]
+    unknown = entity != "corporate" and not financial
+    cash = vft._cash_backing_check(
+        series, latest, thresholds, entity, financial, unknown,
+        series["parent_profit_after_tax"]["ttm"]["current"],
+        series["operating_cash_flow"]["ttm"]["current"])
+    evaluated = (not unknown and spike["status"] == "AVAILABLE"
+                 and spike["max_quarter_revenue_to_median_other_quarters"] is not None
+                 and cash["status"] in {"CLEAR", "TRIGGERED", vft.NOT_APPLICABLE_ENTITY_CLASS})
+    return spike, cash, evaluated
+
+
+def _apply_algolab_earnings_quality(out, overlay, *, retained_root, repo_root, rights):
+    from stocklookup_core.decision import vowner_fundamental_trends as vft
+    from stocklookup_core.financial import algolab_owner_snapshot as algo
+    from stocklookup_core.valuation.provider_research_valuation import qualify
+
+    snapshots = {}
+    rights = load_rights() if rights is None else rights
+    counts = {"spike_flagged": 0, "cash_flagged": 0, "not_evaluated": 0, "eligible": 0}
+    found = False
+    for row in out.get("rows") or ():
+        metrics = _mapping(row.get("metrics"))
+        results = {}
+        ticker_flags = set()
+        for name in TTM_EARNINGS_COLUMNS:
+            cell = metrics.get(name)
+            if not isinstance(cell, dict) or cell.get("provider") != algo.PROVIDER or cell.get("value") is None:
+                continue
+            found = True
+            identity = cell.get("algolab_snapshot_identity")
+            window = cell.get("reporting_period")
+            scope = cell.get("statement_scope")
+            key = (identity, window, scope)
+            if key not in results:
+                try:
+                    if identity not in snapshots:
+                        grouped = {}
+                        snapshots[identity] = grouped
+                        if retained_root is not None and isinstance(identity, str):
+                            history, _ = algo.load(retained_root, repo_root=vft._repo_root(repo_root),
+                                                   pin={"schema": algo.SCHEMA, "snapshot_identity": identity},
+                                                   quality_history=True)
+                            for fact in history:
+                                field = fact.get("canonical_metric")
+                                if field not in {"attributable_net_income", "revenue", "operating_cash_flow"}:
+                                    continue
+                                qualified, _ = qualify(fact, session=out.get("session"),
+                                                       rights=rights,
+                                                       maximum_quarter_lag=12)
+                                if qualified is not None:
+                                    grouped.setdefault(fact["ticker"], []).append({**qualified, "metric": field})
+                    results[key] = _algolab_checks(snapshots[identity].get(row.get("ticker"), []),
+                                                   window, scope, row.get("entity_class"),
+                                                   vft.load_trends_config(repo_root))
+                except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
+                    results[key] = ({}, {}, False)
+            spike, cash, evaluated = results[key]
+            added = []
+            if spike.get("spike_detected"):
+                added.append(EQ_SPIKE)
+                ticker_flags.add("spike_flagged")
+                if (name == "pe_ttm" and cell.get("earnings_attribution") == "PARENT_ATTRIBUTABLE"
+                        and cell.get("calculation_basis") == "current_market_cap / retained_TTM_parent_profit"
+                        and _finite_positive(spike.get("parent_pat_ttm_normalized"))):
+                    normalized = cell["value"] * spike["parent_pat_ttm"] / spike["parent_pat_ttm_normalized"]
+                    if _finite_positive(normalized):
+                        cell["normalized_value"] = normalized
+                        cell["normalized_basis"] = spike["normalization"]
+            if cash.get("status") == "TRIGGERED":
+                added.append(EQ_CASH)
+                ticker_flags.add("cash_flagged")
+            if not evaluated:
+                added.append(EQ_NOT_EVALUATED)
+                ticker_flags.add("not_evaluated")
+            if added:
+                cell["screen_ineligible_reasons"] = list(dict.fromkeys(
+                    list(cell.get("screen_ineligible_reasons") or []) + added))
+                cell["screen_eligible"] = False
+            cell["earnings_quality"] = {"profit_spike": spike, "cash_backing": cash,
+                                        "evaluated": evaluated}
+            if name == "pe_ttm" and cell.get("screen_eligible") is True:
+                ticker_flags.add("eligible")
+        for flag in ticker_flags:
+            counts[flag] += 1
+    if found:
+        overlay["algolab"] = {"status": "APPLIED", **counts}
+        overlay["algolab"]["count_basis"] = "distinct tickers flagged in any populated TTM earnings cell; eligible counts P/E only"
+        out["screen_eligible_coverage"] = {
+            key: sum(1 for row in out.get("rows") or ()
+                     if _mapping(_mapping(row.get("metrics")).get(key)).get("screen_eligible") is True)
+            for key in COLUMN_KEYS}
 
 
 def js_fallback(payload: Mapping[str, Any]) -> str:
@@ -711,6 +846,10 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     "EARNINGS_QUALITY:EARNINGS_NOT_BACKED_BY_CASH": {
       viSao: "Lợi nhuận TTM chưa được hậu thuẫn tương xứng bởi dòng tiền hoạt động kinh doanh (chỉ quan sát).",
       canGi: "Kiểm tra dòng tiền hoạt động (OCF), phải thu và tồn kho trong các kỳ BCTC tiếp theo."
+    },
+    "EARNINGS_QUALITY:NOT_EVALUATED": {
+      viSao: "Thi?u d? li?u ?? ki?m tra ch?t l??ng l?i nhu?n TTM, ch? hi?n th? ?? quan s?t.",
+      canGi: "B? sung d? li?u l?i nhu?n, doanh thu, d?ng ti?n ho?c ph?n lo?i doanh nghi?p c?n thi?t."
     },
     "WARNING:non_recurring_research_candidate": {
       viSao: "Có dấu hiệu lợi nhuận có thể chứa khoản mục bất thường, tạm giữ ở mức chỉ quan sát.",

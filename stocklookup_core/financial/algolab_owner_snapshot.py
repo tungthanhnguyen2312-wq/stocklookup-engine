@@ -72,7 +72,7 @@ def quarter_index(label):
     return int(label[:4]) * 4 + int(label[-1]) - 1
 
 
-def normalize(data, entry):
+def normalize(data, entry, *, quality_history=False):
     ticker, statement = entry["ticker"], entry["statement"]
     form = data["form"]
     if data["symbol"] != ticker or data["period"] != "quarter" or data["statement"] != statement:
@@ -114,7 +114,12 @@ def normalize(data, entry):
                     flags.append({"ticker": ticker, "period": indices[index], "reason": "PARENT_EXCEEDS_TOTAL_OR_TOTAL_MISSING"})
                     return None
             return result
-        for count in ([1] if statement == "balance" else [1, 4]):
+        if quality_history:
+            windows = [(index, 1) for index in sorted(indices) if metric in {
+                "attributable_net_income", "revenue", "operating_cash_flow"}]
+        else:
+            windows = [(target, count) for count in ([1] if statement == "balance" else [1, 4])]
+        for target, count in windows:
             window = list(range(target - count + 1, target + 1))
             values = [qualified(i) for i in window]
             if any(v is None for v in values):
@@ -164,7 +169,7 @@ def build(raw_store, output_store, *, repo_root, activate=False):
     for line in bounded(raw_store / "ledger.jsonl", 16 * 1024 * 1024).splitlines():
         entry = json.loads(line)
         entries[entry["ticker"], entry["statement"]] = entry
-    rows, flags, inputs = [], [], []
+    rows, flags, inputs, quality_rows = [], [], [], []
     if len(entries) > 6000:
         raise ValueError("ALGOLAB_INPUT_LIMIT")
     for (ticker, statement), entry in sorted(entries.items()):
@@ -180,9 +185,12 @@ def build(raw_store, output_store, *, repo_root, activate=False):
             raise ValueError("ALGOLAB_RESPONSE_INVALID")
         mapped, issues = normalize(body["data"], entry)
         rows.extend(mapped)
+        history, _ = normalize(body["data"], entry, quality_history=True)
+        quality_rows.extend(history)
         flags.extend(issues)
         inputs.append({k: entry[k] for k in ("ticker", "statement", "sha256", "bytes", "fetched_utc", "form")})
-    payloads = {"rows.jsonl": b"".join(map(encode, rows)),
+    payloads = {"quality_rows.jsonl": b"".join(map(encode, quality_rows)),
+                "rows.jsonl": b"".join(map(encode, rows)),
                 "facts.jsonl": b"".join(encode({"metric": r["canonical_metric"], "ticker": r["ticker"],
                     "period_end": r["period_end"], "period_semantics": r["period_semantic_state"],
                     "value": r["reported_value"], "operands": r["source_lineage"]["source_observation_ids"]})
@@ -211,7 +219,7 @@ def build(raw_store, output_store, *, repo_root, activate=False):
     return pointer
 
 
-def load(retained_root, *, repo_root, pin=None):
+def load(retained_root, *, repo_root, pin=None, quality_history=False):
     try:
         verify_rights(repo_root)
         store = Path(retained_root) / STORE
@@ -232,6 +240,13 @@ def load(retained_root, *, repo_root, pin=None):
         rows = [json.loads(line) for line in raw.splitlines()]
         if len(rows) != manifest["row_count"] or len(rows) > 100000:
             raise ValueError("ALGOLAB_ROW_LIMIT")
+        if quality_history:
+            history = bounded(folder / "quality_rows.jsonl")
+            if sha(history) != manifest["hashes"]["quality_rows.jsonl"]:
+                raise ValueError("ALGOLAB_QUALITY_SNAPSHOT_MISMATCH")
+            rows = [json.loads(line) for line in history.splitlines()]
+            if len(rows) > 100000:
+                raise ValueError("ALGOLAB_QUALITY_ROW_LIMIT")
         for row in rows:
             row["source_lineage"]["snapshot_identity"] = identity
         return rows, pointer

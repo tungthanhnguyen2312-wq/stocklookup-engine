@@ -53,6 +53,13 @@ def test_snapshot_determinism_and_corruption(tmp_path):
     assert first == algo.build(source, store, repo_root=ROOT, activate=True)
     rows, pin = algo.load(tmp_path, repo_root=ROOT)
     assert rows and pin == first
+    history, history_pin = algo.load(tmp_path, repo_root=ROOT, pin=pin, quality_history=True)
+    assert history_pin == pin
+    assert len(history) == 4
+    assert all(r["period_semantic_state"] == "STANDALONE_QUARTER" for r in history)
+    quality_path = store / "snapshots" / pin["snapshot_identity"] / "quality_rows.jsonl"
+    quality_path.write_bytes(b"corrupt")
+    assert algo.load(tmp_path, repo_root=ROOT, pin=pin, quality_history=True) == ([], None)
     (store / "snapshots" / pin["snapshot_identity"] / "rows.jsonl").write_bytes(b"corrupt")
     assert algo.load(tmp_path, repo_root=ROOT) == ([], None)
 
@@ -102,3 +109,56 @@ def test_depreciation_evidence():
                                     "fetched_utc": "2026-12-22T01:00:00Z"})
     assert all(r["reported_metric_method"] == algo.DA_EVIDENCE for r in rows)
     assert {r["reported_value"] for r in rows} == {4, 10}
+
+
+@pytest.mark.parametrize("pat,cfo,entity,expected", [
+    ([100, 10, 10, 10, 10], [100, 100, 100, 100], "corporate", {"spike"}),
+    ([11, 10, 10, 10, 10], [1, 1, 1, 1], "corporate", {"cash"}),
+    ([11, 10, 10, 10, 10], [100, -5, -5, -5], "corporate", {"cash"}),
+    ([11, 10, 10, 10, 10], None, "bank", set()),
+    ([11, 10, 10, 10, 10], None, "corporate", {"missing"}),
+    ([11, 10, 10, 10], [10, 10, 10, 10], "corporate", {"missing"}),
+    ([11, 10, 10, 10, 10], [10, 10, 10, 10], "unknown", {"missing"}),
+])
+def test_algolab_earnings_quality(tmp_path, monkeypatch, pat, cfo, entity, expected):
+    from stocklookup_core.decision import private_local_valuation_index as lvi
+    identity = "a" * 64
+    periods = ["2026-Q3", "2026-Q2", "2026-Q1", "2025-Q4", "2025-Q3"]
+    history = []
+    def add(statement, lines, labels):
+        data = {"symbol": "TEST", "statement": statement, "period": "quarter",
+                "form": "BANK" if entity == "bank" else "NON_FINANCE",
+                "periods": labels, "lines": {"columns": ["code", "name", "level", "parent", *labels],
+                "rows": [[code, "", 1, None, *values] for code, values in lines]}}
+        facts, _ = algo.normalize(data, {"ticker": "TEST", "statement": statement,
+            "sha256": "b"*64, "fetched_utc": "2026-12-22T01:00:00Z"}, quality_history=True)
+        history.extend(facts)
+    add("income", [(23000, pat), (23003, pat),
+                   (421701 if entity == "bank" else 21001, [100]*len(pat))], periods[:len(pat)])
+    if cfo is not None:
+        add("cash", [(32000, cfo)], periods[:4])
+    def load(*args, **kwargs):
+        assert kwargs["pin"]["snapshot_identity"] == identity
+        assert kwargs["quality_history"]
+        return history, kwargs["pin"]
+    monkeypatch.setattr(algo, "load", load)
+    cell = {"provider": algo.PROVIDER, "algolab_snapshot_identity": identity,
+            "reporting_period": "2026-Q3", "statement_scope": "consolidated",
+            "earnings_attribution": "PARENT_ATTRIBUTABLE",
+            "calculation_basis": "current_market_cap / retained_TTM_parent_profit",
+            "value": 10, "screen_eligible": True}
+    payload = {"status": "AVAILABLE", "session": "2026-12-22",
+               "rows": [{"ticker": "TEST", "entity_class": entity,
+                         "metrics": {name: dict(cell) for name in lvi.TTM_EARNINGS_COLUMNS}}]}
+    result = lvi.apply_earnings_quality(payload, None, retained_root=tmp_path, repo_root=ROOT)
+    mapping = {"spike": lvi.EQ_SPIKE, "cash": lvi.EQ_CASH, "missing": lvi.EQ_NOT_EVALUATED}
+    for name, actual in result["rows"][0]["metrics"].items():
+        assert actual["screen_eligible"] == (not expected)
+        assert set(actual.get("screen_ineligible_reasons", [])) == {mapping[k] for k in expected}
+        if name == "pe_ttm" and "spike" in expected:
+            assert actual["normalized_value"] == pytest.approx(32.5)
+            assert actual["normalized_basis"] == "SPIKE_QUARTER_REPLACED_BY_MEDIAN_OF_OTHER_TTM_QUARTERS"
+        if cfo == [100, -5, -5, -5]:
+            assert actual["earnings_quality"]["cash_backing"]["reason"] == "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER"
+    absent = lvi.apply_earnings_quality(payload, None)
+    assert absent["rows"][0]["metrics"]["pe_ttm"]["screen_ineligible_reasons"] == [lvi.EQ_NOT_EVALUATED]
