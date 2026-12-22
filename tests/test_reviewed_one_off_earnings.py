@@ -58,7 +58,7 @@ def test_kdh_and_lookahead():
 
 def test_pdr_periods_separate():
     items = reviewed.load_reviewed_one_off_items(CONFIG)
-    pdr = [r for r in items if r["ticker"] == "PDR"]
+    pdr = [r for r in items if r["ticker"] == "PDR" and r["period_start"] == "2026-07-01"]
     nine_month = dict(pdr[0], period_start="2026-01-01", amount_vnd=100)
     groups = reviewed.one_off_summary(pdr + [nine_month], "PDR", SESSION)
     assert len(groups) == 2

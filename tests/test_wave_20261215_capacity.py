@@ -38,6 +38,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("share_exdate_guard_corrective", "operating_context_card_corrective"),
     ("one_off_earnings_corrective", "share_exdate_guard_corrective"),
     ("pending_rights_registration_corrective", "one_off_earnings_corrective"),
+    ("profit_mix_hint_corrective", "pending_rights_registration_corrective"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
