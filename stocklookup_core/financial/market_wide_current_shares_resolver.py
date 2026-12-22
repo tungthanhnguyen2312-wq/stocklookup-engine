@@ -127,6 +127,7 @@ REGISTRATION_INVALIDATED_BY_SHARE_EVENT_PREFIX = "REGISTRATION_INVALIDATED_BY_SH
 PRICE_GAP_SHARE_UNPROVEN_PREFIX = "SHARE_COUNT_UNPROVEN_EX_RIGHT_PRICE_GAP"
 UNLISTED_SHARE_CLASS_OBSERVE_ONLY = "REGISTERED_SHARES_EXCEED_LISTED_VOLUME_UNLISTED_CLASS_OBSERVE_ONLY"
 PENDING_RIGHTS_OBSERVE_ONLY = "PENDING_RIGHTS_SHARES_NOT_REGISTERED_OBSERVE_ONLY"
+REGISTRATION_EXCLUDES_PENDING_RIGHTS = "OFFICIAL_REGISTRATION_EXCLUDES_PENDING_RIGHTS"
 
 #: Reviewed first-party exchange/VSDC ex-right event notices config contract.
 REVIEWED_EXCHANGE_EVENTS_CONTRACT = "reviewed_exchange_ex_right_events/v1"
@@ -1379,6 +1380,66 @@ def _registration_conflict(record: Mapping[str, Any], witness: Mapping[str, Any]
             "reason": "VSDC_REGISTERED_COUNT_BELOW_LATER_EXCHANGE_CIRCULATING_COUNT"}
 
 
+_CAPITAL_ISSUE_REASON = re.compile(r"cổ tức bằng cổ phiếu|nguồn vốn chủ sở hữu|cổ phiếu thưởng", re.I)
+_RIGHTS_REASON = re.compile(r"chào bán|quyền mua", re.I)
+
+
+def _registers_only_free_shares(record: Mapping[str, Any]) -> bool:
+    """The notice prints a bonus or stock-dividend reason and nothing about an offering."""
+    text = str(record.get("reason_text") or "")
+    return (record.get("change_direction") == "INCREASE"
+            and bool(_CAPITAL_ISSUE_REASON.search(text)) and not _RIGHTS_REASON.search(text))
+
+
+def _pending_rights_after_registration(
+    rows: Sequence[Mapping[str, Any]], record: Mapping[str, Any], *,
+    pub_date: date, session_on: date,
+) -> list[dict[str, Any]]:
+    """Rights gone ex together with a bonus/stock dividend that a registration does not include.
+
+    ABB 2026-12: bonus and rights went ex on 03/12; the 18/12 registration prints only the bonus.
+    The price is ex both, so that count must not end the rights event. Proven only when the notice
+    itself prints a free-share reason, the official index dates both events on the same day, and no
+    other registration was published since then. ``rows`` are already limited to the session's
+    ``known_by`` by their retained loaders. Never yields a share count.
+    """
+    if not _registers_only_free_shares(record):
+        return []
+    dated: dict[str, set[date]] = {"RIGHTS": set(), "FREE": set()}
+    sources: dict[date, list[Any]] = {}
+    for row in rows:
+        if not isinstance(row, Mapping) or row.get("source") == "vsdc_retained_registration_prototype/v1":
+            continue
+        notice = row.get("notice")
+        ex_date = _as_date(row.get("ex_date"))
+        if ex_date is None and isinstance(notice, Mapping):
+            ex_date = _as_date(notice.get("record_date"))
+        if ex_date is None or ex_date > min(pub_date, session_on):
+            continue
+        kind = str(row.get("event_type") or "").upper()
+        if kind in {"RIGHTS", "RIGHTS_ISSUE"}:
+            dated["RIGHTS"].add(ex_date)
+        elif kind in {"BONUS", "BONUS_SHARES", "STOCK_DIVIDEND"}:
+            dated["FREE"].add(ex_date)
+        else:
+            continue
+        sources.setdefault(ex_date, []).append(row.get("event_id"))
+    hits = []
+    for day in sorted(dated["RIGHTS"] & dated["FREE"]):
+        others = [row for row in rows if isinstance(row, Mapping)
+                  and row.get("source") == "vsdc_retained_registration_prototype/v1"
+                  and row.get("content_sha256") != record.get("content_sha256")
+                  and (_as_date(str(row.get("published_at"))[:10]) or date.min) > day]
+        if others:
+            continue
+        hits.append({"event_date": day.isoformat(), "registration_date": pub_date.isoformat(),
+                     "registration_reason": record.get("reason_text"),
+                     "registration_url": record.get("source_url"),
+                     "event_ids": sorted({str(i) for i in sources[day] if i})[:4],
+                     "used_as_share_count": False})
+    return hits
+
+
 def _post_registration_share_events(events: Iterable[Mapping[str, Any]], *,
                                     pub_date: date, session_on: date) -> list[dict[str, Any]]:
     """Share-changing events whose ex-date falls strictly after registration publication and on/before session."""
@@ -1650,6 +1711,8 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
     registrations: dict[str, list[dict[str, Any]]] = {}
     for ticker, rows in (official_events or {}).items():
         for row in rows:
+            if not isinstance(row, Mapping):
+                continue
             if row.get("source") == "vsdc_retained_registration_prototype/v1":
                 if known_by is None:
                     raise ValueError("VSDC_REGISTRATION_KNOWN_BY_REQUIRED")
@@ -1665,7 +1728,7 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
             exright = _as_date(row.get("ex_date"))
             if row.get("source") == "vsdc_retained_notice_prototype/v1":
                 inference = row.get("withholding_date_inference") or {}
-                if inference.get("classification") != "INFERENCE" or inference.get("method") != "RECORD_DATE_ENTITLEMENT_UPPER_BOUND":
+                if not isinstance(inference, Mapping) or inference.get("classification") != "INFERENCE" or inference.get("method") != "RECORD_DATE_ENTITLEMENT_UPPER_BOUND":
                     continue
                 exright = _as_date(inference.get("date"))
                 if exright is None or exright > session_on:
@@ -1928,6 +1991,17 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                                 observe_only_reasons=[UNLISTED_SHARE_CLASS_OBSERVE_ONLY],
                                 unlisted_share_class_evidence=unlisted,
                             )
+                        pending = _pending_rights_after_registration(
+                            (official_events or {}).get(t, ()), record, pub_date=pub_date,
+                            session_on=session_on,
+                        )
+                        if pending:
+                            result["screen_eligible"] = False
+                            result.setdefault("observe_only_reasons", []).append(REGISTRATION_EXCLUDES_PENDING_RIGHTS)
+                            result["pending_rights_registration_evidence"] = pending
+                            if result["status"] == "dated_official_registration":
+                                result["status"] = "dated_official_registration_pending_rights_observe_only"
+                                result["reason"] = REGISTRATION_EXCLUDES_PENDING_RIGHTS
                         rights_hits = _matching_reviewed_pending_rights(pub_date)
                         if rights_hits:
                             existing_observe = list(result.get("observe_only_reasons") or [])
