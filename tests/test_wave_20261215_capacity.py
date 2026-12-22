@@ -48,6 +48,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("explore_readability_corrective", "filing_warnings_corrective"),
     ("holdings_exchange_status", "explore_readability_corrective"),
     ("upcoming_rights_calendar", "holdings_exchange_status"),
+    ("rights_debt_batch2", "upcoming_rights_calendar"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),

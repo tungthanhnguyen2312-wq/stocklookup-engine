@@ -508,6 +508,7 @@ STANDARD_SUCCESSORS = (
     "explore_readability_corrective",
     "holdings_exchange_status",
     "upcoming_rights_calendar",
+    "rights_debt_batch2",
 )
 
 
