@@ -576,6 +576,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       var official = liquidity.official_adtv20 || {};
       var raw = liquidity.dnse_turnover_raw || {};
       var liquidityHtml = '<div class="cockpit-note">Official ADTV20 (VND): ' + esc(official.state || "UNAVAILABLE")
+        + (official.window_coverage ? ' · ' + esc(official.window_coverage) : '')
         + (official.value_vnd != null ? ' · ' + esc(official.value_vnd) + ' · ' + esc(official.source) + ' · ' + esc(official.session) + ' · ' + esc((official.window_sessions || []).length) + ' sessions' : ' · ' + esc((official.reason_codes || []).join(', ')))
         + '<br>DNSE trades_latest provider raw counters (unit unknown): ' + esc(raw.state || "UNAVAILABLE")
         + (raw.state === "AVAILABLE" ? ' · ' + esc(raw.session) + ' · current session · ' + esc(JSON.stringify(raw.provider_raw_counters)) : '') + '</div>';

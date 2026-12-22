@@ -533,6 +533,7 @@ def _liquidity_display(liquidity, official_record, qualified):
     return {
         "official_adtv20": {
             "state": "RESTING_WITH_PRIOR" if resting and selected else "RESTING_UNAVAILABLE" if resting else "AVAILABLE" if selected else "UNAVAILABLE",
+            "window_coverage": coverage,
             "value_vnd": selected.get("value"),
             "session": selected.get("target_session"),
             "window_sessions": selected.get("window_sessions") or [],

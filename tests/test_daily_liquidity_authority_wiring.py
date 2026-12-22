@@ -48,6 +48,7 @@ def test_private_liquidity_display_states():
     resting = _record(None, row={**_frame_row("AAA", official.HOSE), "rotation_deferred": True})
     display = decision_input._liquidity({}, None, resting)["display_research"]
     assert display["official_adtv20"]["state"] == "RESTING_UNAVAILABLE"
+    assert display["official_adtv20"]["window_coverage"] == "ROTATION_DEFERRED_THIS_SESSION"
     resting["research_view"]["evidence_currency"]["state"] = "RETAINED_LAG_1_SESSION"
     resting["adtv20_as_of_previous_session"] = official_row["features"]["ADTV20_MATCHED_ALL_VND"]
     display = decision_input._liquidity({}, None, resting)["display_research"]
