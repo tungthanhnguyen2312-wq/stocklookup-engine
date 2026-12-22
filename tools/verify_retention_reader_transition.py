@@ -497,6 +497,7 @@ STANDARD_SUCCESSORS = (
     "operating_context_card_corrective",
     "share_exdate_guard_corrective",
     "one_off_earnings_corrective",
+    "pending_rights_registration_corrective",
 )
 
 
