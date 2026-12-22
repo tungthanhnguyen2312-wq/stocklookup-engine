@@ -48,7 +48,7 @@ def test_unit_conversion(ticker, factor, short, long, cash, htm, cfo, pbt):
 
 def test_gates_and_null_zero():
     items = rows()
-    assert len(items) == 154
+    assert len(items) == 157
     assert all(row["review"] == "TWO_INDEPENDENT_READINGS" for row in items.values())
     assert all(debt.summary([dict(row, review="SINGLE_READING")], ticker, SESSION) is None for ticker, row in items.items())
     assert items["NVL"]["bonds_due_12m_vnd"] is None
