@@ -615,3 +615,47 @@ def test_every_consumer_reacts_to_missing_count_and_unlisted_class(tmp_path):
         shares.PRICE_GAP_SHARE_UNPROVEN_PREFIX,
     ):
         assert code in LOCAL_VALUATION_JS
+
+
+def _transfer():
+    return VenueTransfer(
+        transfer_id="HNX_TO_HOSE_TEST", from_exchange="HNX", to_exchange="HOSE",
+        scope_listing_codes=frozenset({"HNX"}), last_from_exchange_session="2026-12-23",
+        scheduled_no_trading_sessions=frozenset({"2026-12-24", "2026-12-25"}),
+        first_to_exchange_session="2026-12-28", tickers=frozenset({"MVT"}), membership_status="CONFIRMED")
+
+
+def test_new_hose_master_row_does_not_relabel_sessions_before_the_transfer(tmp_path):
+    root = _runtime(tmp_path / "rt", [("MVT", "HOSE", 10_000_000.0, "2026-08-14")])
+    closes = {"MVT": {"2026-12-22": _bar("2026-12-22", 20.0), "2026-12-23": _bar("2026-12-23", 18.2)}}
+    res = shares.resolve_market_wide_shares(
+        root, "2026-12-28", known_by=datetime(2026, 12, 28, 23, 59, tzinfo=VN_TZ), daily_closes=closes,
+        calendar_sessions=["2026-12-22", "2026-12-23", "2026-12-28"], venue_transfers=(_transfer(),),
+        exchanges={"MVT": "HOSE"})
+    assert res["tickers"]["MVT"]["value"] == 10_000_000  # -9% was legal on HNX
+
+
+def test_upcom_gap_needs_the_previous_range(tmp_path):
+    root = _runtime(tmp_path / "rt", [("UPC", "UPCOM", 5_000_000.0, "2026-08-14")])
+    bar = _bar("2026-12-10", 100.0)
+    bar["low"] = None
+    closes = {"UPC": {"2026-12-10": bar, "2026-12-11": _bar("2026-12-11", 80.0)}}
+    res = shares.resolve_market_wide_shares(
+        root, "2026-12-22", known_by=CUTOFF_1222, daily_closes=closes,
+        calendar_sessions=["2026-12-10", "2026-12-11"])
+    assert res["tickers"]["UPC"]["value"] == 5_000_000
+
+
+@pytest.mark.parametrize("known_day,observed,pending", [
+    (10, "2026-08-14", False),  # the 22/12 registration status was not known on 10/12
+    (22, "2026-08-14", True),
+    (23, "2026-12-23", True),   # a refreshed provider count is not a registration
+])
+def test_pending_rights_status_is_dated_and_only_a_registration_ends_it(tmp_path, known_day, observed, pending):
+    root = _runtime(tmp_path / "rt", [("RGT", "HOSE", 5_000_000.0, observed)])
+    row = {"ticker": "RGT", "event_type": "RIGHTS_ISSUE", "ex_date": "2026-12-08", "ratio_printed": "2:1",
+           "published_at": "2026-12-02", "shares_registered": False, "not_registered_as_of": "2026-12-22"}
+    res = shares.resolve_market_wide_shares(
+        root, f"2026-12-{known_day}", known_by=datetime(2026, 12, known_day, 23, 0, tzinfo=VN_TZ),
+        reviewed_events=[row])["tickers"]["RGT"]
+    assert (res.get("screen_eligible") is False) is pending

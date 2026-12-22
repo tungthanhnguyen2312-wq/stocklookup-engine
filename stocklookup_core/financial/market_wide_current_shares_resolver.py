@@ -1284,8 +1284,11 @@ def retained_unadjusted_daily_closes(
             if not ticker or not isinstance(rec, Mapping):
                 continue
             t = str(ticker).strip().upper()
+            observations = rec.get("observations")
+            if not isinstance(observations, (list, tuple)):
+                continue
             dnse = next(
-                (o for o in (rec.get("observations") or ())
+                (o for o in observations
                  if isinstance(o, Mapping) and o.get("source") == "DNSE"
                  and o.get("status") == "EXACT_SESSION_OBSERVED"),
                 None,
@@ -1485,8 +1488,16 @@ def _price_gap_witness(
     if not bars:
         return None
     from stocklookup_core.evidence.scheduled_venue_transfer import (
-        effective_exchange, normalize_exchange, scheduled_no_trading,
+        PRE_TRANSFER, effective_exchange, normalize_exchange, scheduled_no_trading, transfer_for,
     )
+
+    def venue_on(day_iso: str) -> str | None:
+        # A master row naming the new venue must not re-label sessions before the transfer.
+        transfer = transfer_for(ticker, transfers)
+        if transfer is not None and transfer.state(day_iso) == PRE_TRANSFER:
+            return transfer.from_exchange
+        return effective_exchange(ticker, day_iso, base_exchange, transfers)
+
     base_exchange = normalize_exchange(raw_exchange)
     valid_bars: list[tuple[date, Mapping[str, Any]]] = []
     for day_str, bar in bars.items():
@@ -1520,8 +1531,8 @@ def _price_gap_witness(
         prev_iso, curr_iso = prev_day.isoformat(), curr_day.isoformat()
         if scheduled_no_trading(ticker, prev_iso, transfers) or scheduled_no_trading(ticker, curr_iso, transfers):
             continue
-        exch_prev = effective_exchange(ticker, prev_iso, base_exchange, transfers)
-        exch_curr = effective_exchange(ticker, curr_iso, base_exchange, transfers)
+        exch_prev = venue_on(prev_iso)
+        exch_curr = venue_on(curr_iso)
         if not exch_prev or not exch_curr or exch_prev != exch_curr:
             continue
         band = VENUE_DAILY_PRICE_BAND.get(exch_curr)
@@ -1532,12 +1543,12 @@ def _price_gap_witness(
         low_prev = prev_bar.get("low")
         high_prev = prev_bar.get("high")
         if exch_curr == "UPCOM":
-            ref_down = min(c_prev, float(low_prev)) if (
-                not isinstance(low_prev, bool) and isinstance(low_prev, (int, float)) and low_prev > 0
-            ) else c_prev
-            ref_up = max(c_prev, float(high_prev)) if (
-                not isinstance(high_prev, bool) and isinstance(high_prev, (int, float)) and high_prev > 0
-            ) else c_prev
+            # The reference is the previous VWAP: without that day's range the bound is unknown.
+            if any(isinstance(v, bool) or not isinstance(v, (int, float)) or v <= 0
+                   for v in (low_prev, high_prev)):
+                continue
+            ref_down = min(c_prev, float(low_prev))
+            ref_up = max(c_prev, float(high_prev))
         else:
             ref_down = ref_up = c_prev
         down_move = (c_curr - ref_down) / ref_down
@@ -1722,7 +1733,8 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                 reviewed_withholding.setdefault(tk, []).append(dict(row))
             elif ev_type == "RIGHTS_ISSUE":
                 reviewed_share_ex_dates.setdefault(tk, set()).add(ex_d)
-                if row.get("shares_registered") is False and _as_date(row.get("not_registered_as_of")) is not None:
+                status_on = _as_date(row.get("not_registered_as_of"))
+                if row.get("shares_registered") is False and status_on is not None and status_on <= known_by_vn_date:
                     reviewed_pending_rights.setdefault(tk, []).append(dict(row))
 
     tickers: dict[str, dict[str, Any]] = {}
@@ -1802,6 +1814,8 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                 unregistered = (
                     r.get("shares_registered") is False
                     and not_reg_d is not None
+                    and known_by is not None
+                    and not_reg_d <= known_by.astimezone(_VN_TZ).date()
                     and anchor_day <= not_reg_d
                 )
                 if after_anchor or unregistered:
@@ -1809,13 +1823,15 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
             hits.sort(key=lambda r: (str(r.get("ex_date") or ""), str(r.get("event_type") or "")))
             return hits
 
-        def _matching_reviewed_pending_rights(anchor_day: date | None) -> list[dict[str, Any]]:
+        def _matching_reviewed_pending_rights(anchor_day: date | None, *,
+                                              registration: bool = True) -> list[dict[str, Any]]:
+            # Only a newer official registration ends "pending"; a refreshed provider count does not.
             if anchor_day is None:
                 return []
             hits: list[dict[str, Any]] = []
             for r in reviewed_pending_rights.get(t, ()):
                 not_reg_d = _as_date(r.get("not_registered_as_of"))
-                if not_reg_d is not None and anchor_day <= not_reg_d:
+                if not_reg_d is not None and (not registration or anchor_day <= not_reg_d):
                     hits.append(r)
             hits.sort(key=lambda r: (str(r.get("ex_date") or ""), str(r.get("published_at") or "")))
             return hits
@@ -1959,7 +1975,7 @@ def resolve_market_wide_shares(runtime_root: Path | str, session_date: str, *,
                         price_witness_evidence=gap,
                     )
                 else:
-                    rights_hits = _matching_reviewed_pending_rights(observed)
+                    rights_hits = _matching_reviewed_pending_rights(observed, registration=False)
                     if rights_hits:
                         existing_observe = list(result.get("observe_only_reasons") or [])
                         if PENDING_RIGHTS_OBSERVE_ONLY not in existing_observe:
