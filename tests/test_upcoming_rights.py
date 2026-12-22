@@ -42,6 +42,8 @@ def test_text_keeps_printed_terms():
     assert "10.000 cổ phiếu được mua 35, giá 67.000 đồng" in text["VUGRIGHTS_ISSUE"]
     assert "1.713,43 đồng" in text["KSVCASH_DIVIDEND"]
     assert text["NVLRIGHTS_ISSUE"].startswith("Quyền mua cổ phiếu mới. Hạn đăng ký và nộp tiền 28/12/2026")
+    assert text["VSCRIGHTS_ISSUE"].startswith("Quyền mua cổ phiếu mới, giá 10.000 đồng")  # no ratio printed
+    assert "2 cổ phiếu được mua 1,7857" in text["DSHRIGHTS_ISSUE"]
     assert "nhận thêm 14" in text["BCMSTOCK_DIVIDEND"] and "chốt danh sách 31/12/2026" in text["BCMSTOCK_DIVIDEND"]
 
 
