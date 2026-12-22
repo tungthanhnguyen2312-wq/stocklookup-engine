@@ -48,7 +48,7 @@ def test_unit_conversion(ticker, factor, short, long, cash, htm, cfo, pbt):
 
 def test_gates_and_null_zero():
     items = rows()
-    assert len(items) == 17
+    assert len(items) == 34
     assert all(row["review"] == "TWO_INDEPENDENT_READINGS" for row in items.values())
     assert all(debt.summary([dict(row, review="SINGLE_READING")], ticker, SESSION) is None for ticker, row in items.items())
     assert items["NVL"]["bonds_due_12m_vnd"] is None
@@ -95,7 +95,7 @@ def test_zero_debt_and_escaping():
     result.update(source_url="https://example.com/?a=1&b=2", overdue_page="<script>")
     html = debt.render_block(result)
     assert "a=1&amp;b=2" in html and "&lt;script&gt;" in html
-    assert "<script>" not in html and "-1 tỷ đồng" in html
+    assert "<script>" not in html and "-1,0 tỷ đồng" in html
     assert "None%" not in html
     result["source_url"] = "javascript:alert(1)"
     assert "href=" not in debt.render_block(result)
@@ -155,3 +155,21 @@ def test_mount_isolation(tmp_path):
     assert after == before
     path.unlink()
     assert mounted() == before
+
+
+def test_second_batch_notes_and_overdue():
+    items = rows()
+    assert not {"TCH", "CTD", "POM"} & set(items)  # no comparable or second reading
+    html = debt.render_block(debt.summary([items["LDG"]], "LDG", SESSION))
+    assert "734 tỷ đồng nợ gốc đã đáo hạn" in html and "Lãi vay quá hạn chưa trả 116 tỷ đồng" in html
+    assert "1.471 tỷ đồng" in debt.render_block(debt.summary([items["QCG"]], "QCG", SESSION))
+    assert "Tiền mặt 0,4 tỷ đồng, dưới 1% nợ ngắn hạn" in html
+    assert "3.235 tỷ đồng trái phiếu chuyển đổi" in debt.render_block(debt.summary([items["CII"]], "CII", SESSION))
+    unsafe = debt.render_block(debt.summary([reviewed("QCG", notes=["<script>"])], "QCG", SESSION))
+    assert "<script>" not in unsafe
+
+
+@pytest.mark.parametrize("notes", [[], [""], "text", [1], None])
+def test_invalid_notes(tmp_path, notes):
+    with pytest.raises(ValueError):
+        debt.load(write_config(tmp_path, [reviewed("QCG", notes=notes)]))

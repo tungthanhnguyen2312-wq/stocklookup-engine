@@ -89,7 +89,7 @@ def test_mount_puts_auditor_first_and_fails_safe(tmp_path):
     after = mounted()
     assert after["NVL"].index("Ý kiến kiểm toán") < after["NVL"].index("Nợ vay và tiền mặt")
     assert after["NVL"].endswith(before["NVL"])
-    assert set(after) - set(before) == {"TTF", "POM", "HBC", "LDG", "DLG", "DRH", "VCG"}
+    assert set(after) == set(before) | set(rows())
     path.write_text("{broken", encoding="utf-8")
     assert mounted() == before
 
