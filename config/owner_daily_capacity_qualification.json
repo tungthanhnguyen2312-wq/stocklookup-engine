@@ -17,7 +17,7 @@
     "config/vietstock_collection.json": "3d2eccc54d5f74bfe84ec5290ec1b38483ec4b78eafac47a796a519afc5546a6",
     "stocklookup_core/acquisition/vietstock_policy.py": "06d92e3c1f030f8e1cb3f954185b690148e17a6d2257320b77fda89df15a044c",
     "config/provider_research_valuation_rights.json": "60aba556c16ecc995e5177f206607b2e72f1c8e680db05b1ac9f73f889d122df",
-    "stocklookup_core/valuation/provider_research_valuation.py": "296dbcfe50adb75099e994801f5cff18f36d780cca4028ca51233f6c4dbed35d",
+    "stocklookup_core/valuation/provider_research_valuation.py": "14f9e005e1addf10936c9f19fc7a470c60fc42fe06ec8a0f0d106f5bc6ee18e2",
     "tools/replay_provider_research_valuation.py": "23355d652818d94657026f7eed5e4721dcb12dd6861c7f8e5702b51778c8fe34",
     "ai_analyzer.py": "fa6e4cc4626e60ecc5cf51a406a5b88d979737c9b69f01c499136324c07fa8af",
     "bctc_processor.py": "8a751a104bcd35abdbfa5dfda100c9bfdc940e8ec57e3b6ee3dbfa2ad4338d88",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "142b62073a8cac0c922382d19e4c48e7ad532ad93c9c001dab7031934c9725fc",
+    "tools/verify_retention_reader_transition.py": "694cbd94609bede78ab4ac6cec649931aa82867f286334678c6e6a547ddf0c35",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1167,7 +1167,7 @@
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "ab548802e302e8cc32dd4c6bfb9bcc4c69f3c2b20880f53ecca365b4fc41a5e2",
+    "stocklookup_core/decision/private_local_valuation_index.py": "5341e17949b8a4bed2184ac103096dc4aa0d82f576d923fd4cfea3bb41a35980",
     "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
     "tools/refresh_vietstock_owner_snapshot.py": "e2476cb95e6384182ebd9b586c5d5646dec5935a05de24121ffae7a51c136f4a",
     "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
@@ -1372,7 +1372,7 @@
     "stocklookup_core/evidence/scheduled_venue_transfer.py": "ec9d153239551ee8ff03bc86b1ef3b201bf01b7b4b00214545bbf92becc520f3",
     "config/scheduled_venue_transfers/hnx_listed_shares_to_hose_20261228.json": "dfb239d567ff1d8a8eb9b786326e906a4f840f81d4f00670b2c578c68ae1f792",
     "stocklookup_core/evidence/public_path_projection.py": "3149cc211d6e4843b2c9a7debe1fa448b26d96a736bb1927e8ea572f5d8f55bc",
-    "stocklookup_core/financial/algolab_owner_snapshot.py": "b072dabfe6eb5380f1829fd1f34ef0d4ec00780078e5efce2931a2dab36529e7",
+    "stocklookup_core/financial/algolab_owner_snapshot.py": "4c3aa40e9fc09ffacf603b7bc9a15fee4c54636d4fa58e9a8e202249950dedfe",
     "tools/build_algolab_owner_snapshot.py": "f39591347b67e4dd2171161972f38c423ee98cd637920155ebd404be45f385a0"
   },
   "launcher_corrective": {
@@ -7972,6 +7972,30 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Owner-approved (22/12) Algolab quarterly statements as a PRIVATE provider-research valuation source below V-OWNER, with L4 earnings-quality gating and private L4 trend rows. Reads a pre-built content-addressed snapshot built offline outside Daily; session-pinned, fail-soft (UNAVAILABLE, never aborts); no new Daily stage, no network in Daily; not in the AI handoff; no capacity measurement change.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "algolab_insurance_form_corrective": {
+    "predecessor_corrective": "algolab_owner_provider_corrective",
+    "predecessor_receipt_sha256_lf": "ea35b212abd957ebe5a0e6502afa7ba3b9dad8965115a23739e2b81bd31888a1",
+    "scope": "PRIVATE_ALGOLAB_OWNER_PROVIDER_RESEARCH_ONLY",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "296dbcfe50adb75099e994801f5cff18f36d780cca4028ca51233f6c4dbed35d",
+      "tools/verify_retention_reader_transition.py": "142b62073a8cac0c922382d19e4c48e7ad532ad93c9c001dab7031934c9725fc",
+      "stocklookup_core/decision/private_local_valuation_index.py": "ab548802e302e8cc32dd4c6bfb9bcc4c69f3c2b20880f53ecca365b4fc41a5e2",
+      "stocklookup_core/financial/algolab_owner_snapshot.py": "b072dabfe6eb5380f1829fd1f34ef0d4ec00780078e5efce2931a2dab36529e7"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "14f9e005e1addf10936c9f19fc7a470c60fc42fe06ec8a0f0d106f5bc6ee18e2",
+      "tools/verify_retention_reader_transition.py": "694cbd94609bede78ab4ac6cec649931aa82867f286334678c6e6a547ddf0c35",
+      "stocklookup_core/decision/private_local_valuation_index.py": "5341e17949b8a4bed2184ac103096dc4aa0d82f576d923fd4cfea3bb41a35980",
+      "stocklookup_core/financial/algolab_owner_snapshot.py": "4c3aa40e9fc09ffacf603b7bc9a15fee4c54636d4fa58e9a8e202249950dedfe"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/algolab_insurance_form_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds the Algolab INSURANCE statement-form mapping (BVH) to the existing PRIVATE provider-research source and Vietnamese source labels on private valuation cells: same snapshot reader and valuation rules, no new Daily stage, no network in Daily, no capacity measurement change.",
     "release_authority": "NOT_GRANTED"
   }
 }

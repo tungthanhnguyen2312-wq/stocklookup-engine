@@ -33,6 +33,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("catalyst_axis_alignment_corrective", "private_surface_enum_labels_corrective"),
     ("ticker_liquidity_display_corrective", "catalyst_axis_alignment_corrective"),
     ("algolab_owner_provider_corrective", "ticker_liquidity_display_corrective"),
+    ("algolab_insurance_form_corrective", "algolab_owner_provider_corrective"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
