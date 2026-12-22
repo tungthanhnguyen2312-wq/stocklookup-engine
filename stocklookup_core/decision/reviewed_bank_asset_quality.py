@@ -204,7 +204,7 @@ def render_block(summary):
         parts.append('</tr>')
     parts.append('</tbody></table>')
     if "credit_cost" in summary:
-        parts.extend(_render_credit_cost(summary["credit_cost"], vn))
+        parts.extend(_render_credit_cost(summary["credit_cost"], vn, {row["source_url"] for row in rows}))
     for url, page in dict.fromkeys((row["source_url"], row["page"]) for row in rows):
         if https_url(url):
             parts.append(f'<p><a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">'
@@ -213,7 +213,7 @@ def render_block(summary):
     return "".join(parts)
 
 
-def _render_credit_cost(credit, vn):
+def _render_credit_cost(credit, vn, linked=()):
     parts = []
     write_off, new_npl, ratio = (credit[k] for k in ("write_off_vnd", "new_npl", "new_npl_ratio"))
     if write_off is None:
@@ -234,7 +234,7 @@ def _render_credit_cost(credit, vn):
     for label, key, prior in (
         ("Nợ xấu mới phát sinh (ước tính), % dư nợ đầu năm", "new_npl_ratio", None),
         ("Dự phòng so với lợi nhuận trước dự phòng", "provision_burden", "provision_burden_prior"),
-        ("Tiền gửi không kỳ hạn", "casa", "casa_opening"),
+        ("Tiền gửi không kỳ hạn, % tổng tiền gửi", "casa", "casa_opening"),
         ("Lãi dự thu so với dư nợ", "accrued_ratio", "accrued_ratio_opening"),
     ):
         if key == "casa":
@@ -252,7 +252,7 @@ def _render_credit_cost(credit, vn):
         parts.append(f'<p>Xếp thứ {escape(str(credit["rank"]))} trên {escape(str(credit["count"]))} '
                      'ngân hàng có số liệu, theo tỷ lệ nợ xấu mới phát sinh từ thấp đến cao.</p>')
     parts.append('<p>Nợ xấu mới phát sinh là ước tính: chưa trừ nợ đã thu hồi hoặc bán.</p>')
-    if https_url(credit["source_url"]):
+    if credit["source_url"] not in linked and https_url(credit["source_url"]):
         parts.append(f'<p><a href="{escape(credit["source_url"], quote=True)}" target="_blank" rel="noopener noreferrer" '
                      f'title="{escape(credit["pages"], quote=True)}">BCTC gốc</a></p>')
     return parts

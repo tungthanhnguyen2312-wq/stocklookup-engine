@@ -3305,9 +3305,11 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
                        for ticker in sorted({item["ticker"] for item in debt_items})}
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         debt_blocks = {}
+    overdue = {item["ticker"] for item in debt_items if item["overdue_principal_vnd"]} if debt_blocks else set()
     for ticker, block in debt_blocks.items():
         if block:
-            blocks[ticker] = blocks.get(ticker, "") + block
+            other = blocks.get(ticker, "")
+            blocks[ticker] = block + other if ticker in overdue else other + block  # overdue debt reads first
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
 (function () {
   const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)
