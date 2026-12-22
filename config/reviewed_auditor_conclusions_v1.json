@@ -131,6 +131,114 @@
       "review": "TWO_READINGS_ON_ORIGINAL"
     },
     {
+      "ticker": "DGC",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-08-26",
+      "available_from": "2026-08-26",
+      "points": [
+        "Một số lãnh đạo chủ chốt bị khởi tố, liên quan đến khai thác tài nguyên, môi trường và kế toán. Vụ việc chưa có kết luận chính thức.",
+        "Kiểm toán chưa đủ bằng chứng để xác định có phải điều chỉnh số liệu trong báo cáo hay không.",
+        "Báo cáo kiểm toán năm 2025 cũng bị ngoại trừ, thêm lý do không chứng kiến được kiểm kê 951 tỷ đồng hàng tồn kho."
+      ],
+      "page": 6,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2492432/20260826%20-%20DGC%20-%20BCTC%20hop%20nhat%20soat%20xet%20ban%20nien%202026.pdf",
+      "source_sha256": "9d6c9c95fb16c99172d921b4ca7c98c9e143ab6a0f25e83854323c2d3203ae26",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "KLB",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "A&C",
+      "signed_date": "2026-08-22",
+      "available_from": "2026-08-28",
+      "points": [
+        "Khoản phải thu 343 tỷ đồng đang đối soát với các tổ chức liên quan.",
+        "Kiểm toán chưa đủ bằng chứng để đánh giá kết quả đối soát và số dự phòng cần trích."
+      ],
+      "page": 8,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2494249/20260828%20-%20KLB%20-%20BCTC%20hop%20nhat%20SX%20giua%20nien%20do%202026.pdf",
+      "source_sha256": "d0ccb4b918d06368e159140d3705e41d38bfba47935cef858e79f2028df62121",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VJC",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-09-03",
+      "points": [
+        "Tranh chấp bốn tàu bay thuê: tòa án Anh xác định công ty phải chịu trách nhiệm hợp đồng và bên kiện có quyền đòi bồi thường (trang 75).",
+        "Tháng 4/2026, tòa án tại Hà Nội giữ nguyên quyết định không công nhận phán quyết này ở Việt Nam (trang 76)."
+      ],
+      "page": 7,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2494259/20260828%20-%20VJC%20-%20BCTC%20HN%20giua%20nien%20do%202026%20Sealed.pdf",
+      "source_sha256": "275df2199c5b78ccac277f111963f450b50e38f40ca6b5c5a6b39186b80ba1d5",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PC1",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-29",
+      "points": [
+        "Tháng 5/2026, cơ quan điều tra Bộ Công an gửi công văn liên quan đến kết quả xử lý vi phạm pháp luật của các cá nhân tại công ty.",
+        "Tháng 7/2026, công ty họp cổ đông bất thường, thay đổi thành viên Hội đồng Quản trị, Ban Tổng Giám đốc và kế toán trưởng."
+      ],
+      "page": 8,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2493587/20260829%20-%20PC1%20-%20BCTC%20Hop%20nhat%20soat%20xet%20ban%20nien%202026_signed.pdf",
+      "source_sha256": "012ffe58cf1604ece3f6db9e3c321a5865d23bd919da1b4a183478709583918c",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HDG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "Ernst & Young Việt Nam",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-29",
+      "points": [
+        "EVN đang rà soát điều kiện hưởng giá khuyến khích của một số dự án điện mặt trời, nên giá bán điện có thể bị ảnh hưởng.",
+        "Khi lập báo cáo, công ty chưa nhận được kết luận chính thức."
+      ],
+      "page": 7,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2494203/20260829%20-%20HDG%20-%20BCTCHN%206M26.pdf",
+      "source_sha256": "370eb4d8d40365ce0d43eb5858d1fef362b342fb73e531dd6bf3222072088e3d",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "POW",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "Deloitte Việt Nam",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-28",
+      "points": [
+        "Cơ quan có thẩm quyền chưa phê duyệt quyết toán cổ phần hóa."
+      ],
+      "page": 8,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2493895/20260828%20-%20POW%20-%20BCTC%20hop%20nhat%206%20thang%20dau%20nam%202026.pdf",
+      "source_sha256": "8f08d24b7e6eaa8ff6a290a37211cc3980386d015e1eca9e6a5c237c8f19b582",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
       "ticker": "DRH",
       "report_name": "Báo cáo kiểm toán năm 2025",
       "period_end": "2025-12-31",

@@ -30,7 +30,9 @@ def test_reviewed_conclusions():
     assert {t: (r["conclusion"], r["going_concern_doubt"]) for t, r in items.items()} == {
         "TTF": ("DISCLAIMER", False), "POM": ("QUALIFIED", True), "HBC": ("QUALIFIED", False),
         "LDG": ("EMPHASIS", True), "NVL": ("EMPHASIS", True), "DLG": ("EMPHASIS", False),
-        "DRH": ("EMPHASIS", True), "VCG": ("EMPHASIS", False)}
+        "DRH": ("EMPHASIS", True), "VCG": ("EMPHASIS", False),
+        "DGC": ("QUALIFIED", False), "KLB": ("QUALIFIED", False), "VJC": ("EMPHASIS", False),
+        "PC1": ("EMPHASIS", False), "HDG": ("EMPHASIS", False), "POW": ("EMPHASIS", False)}
 
 
 def test_gates():
