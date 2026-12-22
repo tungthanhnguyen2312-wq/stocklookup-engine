@@ -501,6 +501,7 @@ STANDARD_SUCCESSORS = (
     "profit_mix_hint_corrective",
     "research_inputs_corrective",
     "bank_cost_company_debt_corrective",
+    "auditor_exchange_notice_corrective",
 )
 
 
