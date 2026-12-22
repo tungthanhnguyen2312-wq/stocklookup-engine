@@ -3399,13 +3399,18 @@ def _materialize_private_owner_surface_into(
             session=session,
             reason=f"VOWNER_TRENDS_COMPUTATION_ERROR:{type(exc).__name__}:{str(exc)[:120]}",
         )
+    try:
+        display_trends = vft.extend_algolab_trends(vowner_trends, retained_evidence_root, local_valuation,
+                                                 repo_root=repo_root, rights=rights)
+    except Exception:  # display-only extension is fail-soft
+        display_trends = vowner_trends
     _write_if_changed(
         destination / "data/vowner_fundamental_trends.json",
-        json.dumps(vowner_trends, ensure_ascii=False) + "\n",
+        json.dumps(display_trends, ensure_ascii=False) + "\n",
     )
     _write_if_changed(
         destination / "data/vowner_fundamental_trends.js",
-        vft.js_fallback(vowner_trends),
+        vft.js_fallback(display_trends),
     )
 
     # 3c'. L7: gate L1 TTM-earnings columns on the L4 earnings-quality checks (same session and
@@ -3637,15 +3642,17 @@ def _materialize_private_owner_surface_into(
             "coverage": local_valuation["coverage"],
         },
         "vowner_fundamental_trends": {
-            "status": vowner_trends["status"],
-            "reason": vowner_trends.get("reason"),
-            "source_session": vowner_trends["session"],
-            "artifact_identity": vowner_trends.get("artifact_identity"),
-            **({"vietstock_owner_snapshot": (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot")}
-               if (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
-            "ticker_count": vowner_trends["ticker_count"],
-            "tickers_with_warnings": vowner_trends.get("tickers_with_warnings", 0),
-            "warning_summary": vowner_trends.get("warning_summary") or {},
+            "status": display_trends["status"],
+            "reason": display_trends.get("reason"),
+            "source_session": display_trends["session"],
+            "artifact_identity": display_trends.get("artifact_identity"),
+            **({"vietstock_owner_snapshot": (display_trends.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (display_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+            **({"algolab_owner_snapshot": display_trends["source"]["algolab_owner_snapshot"]}
+               if (display_trends.get("source") or {}).get("algolab_owner_snapshot") else {}),
+            "ticker_count": display_trends["ticker_count"],
+            "tickers_with_warnings": display_trends.get("tickers_with_warnings", 0),
+            "warning_summary": display_trends.get("warning_summary") or {},
         },
         "vowner_research_screen": {
             "status": vowner_screen["status"],
@@ -3712,14 +3719,16 @@ def _materialize_private_owner_surface_into(
                if (local_valuation.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
         },
         "vowner_fundamental_trends": {
-            "status": vowner_trends["status"],
-            "reason": vowner_trends.get("reason"),
-            "ticker_count": vowner_trends["ticker_count"],
-            "tickers_with_warnings": vowner_trends.get("tickers_with_warnings", 0),
-            "warning_summary": vowner_trends.get("warning_summary") or {},
+            "status": display_trends["status"],
+            "reason": display_trends.get("reason"),
+            **({"algolab_owner_snapshot": display_trends["source"]["algolab_owner_snapshot"]}
+               if (display_trends.get("source") or {}).get("algolab_owner_snapshot") else {}),
+            "ticker_count": display_trends["ticker_count"],
+            "tickers_with_warnings": display_trends.get("tickers_with_warnings", 0),
+            "warning_summary": display_trends.get("warning_summary") or {},
             "view_mounted": trends_mounted,
-            **({"vietstock_owner_snapshot": (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot")}
-               if (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+            **({"vietstock_owner_snapshot": (display_trends.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (display_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
         },
         "vowner_research_screen": {
             "status": vowner_screen["status"],

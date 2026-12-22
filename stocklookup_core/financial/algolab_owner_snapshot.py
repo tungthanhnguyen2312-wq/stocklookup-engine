@@ -116,7 +116,7 @@ def normalize(data, entry, *, quality_history=False):
             return result
         if quality_history:
             windows = [(index, 1) for index in sorted(indices) if metric in {
-                "attributable_net_income", "revenue", "operating_cash_flow"}]
+                "attributable_net_income", "revenue", "operating_cash_flow", "parent_equity", "borrowings_and_finance_leases"}]
         else:
             windows = [(target, count) for count in ([1] if statement == "balance" else [1, 4])]
         for target, count in windows:
@@ -150,6 +150,8 @@ def normalize(data, entry, *, quality_history=False):
                 # HL accepted VAS indirect cash-flow line 02, including intangible fixed assets.
                 fact["reported_metric_method"] = DA_EVIDENCE
             fact["source_lineage"]["fact_id"] = sha(encode(fact))
+            if quality_history:
+                fact["statement_form"] = form
             rows.append(fact)
     return rows, flags
 
