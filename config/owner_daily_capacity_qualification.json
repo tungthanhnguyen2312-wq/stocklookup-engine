@@ -534,7 +534,7 @@
     "stocklookup_core/decision/current_market_screening_opportunity_comparison_foundation.py": "3778efbed269be46c3089f9b7b5000715e9e24b03eb37eb60e110fd4d513e008",
     "stocklookup_core/decision/current_opportunity_prioritization.py": "df3aba7ce7adeaa3b946898232a2fbcd2f4d44482b8c90c907c3321cea3a1089",
     "stocklookup_core/decision/current_research_ai_handoff_packet.py": "82c4d19edf33fc7cd0be2489d22d727a0c4d553357efe355ea930faa16a431ad",
-    "stocklookup_core/decision/current_research_decision_input.py": "a736b882afc1ca9246a2fd52b08848526dd0c88978cce4268aa094d906de386c",
+    "stocklookup_core/decision/current_research_decision_input.py": "262a40548c9c01b340bd64ca4f9ec40136026d8392e9113efc84d9e86d18d5a3",
     "stocklookup_core/decision/current_research_decision_packet.py": "4c6298af81df98c3e6ebff285d5f3dee13bc733d097cb7e49865cfb5d9ad8d19",
     "stocklookup_core/decision/current_research_decision_packet_product.py": "44cd022e0a87fd7d1bff806773d404f68e19220859ea957cc6c08a9db29d7d8b",
     "stocklookup_core/decision/current_research_risk_register.py": "629bb79bd5d933d8f4ce62ab3c75f007c8a078ed8961661872d9f3cc98b1668e",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "f7cc0d242be1d2991fbdbf00a8dd63d126af41ff7e14658e0449bbe5f34383f9",
+    "tools/verify_retention_reader_transition.py": "0b04f43fbe8516cae81662cebbf83973bbbe79b931c9b0e3f0daf57b1c4ca0cd",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "35046e56bdbeffd160fcd5917d13d1ae70dc941c17bf1e047ed98c8f8512c2e1",
+    "stocklookup_core/decision/private_owner_surface.py": "01e1bc4e3407f5f904b311cea86099b44fdc3237fb56c8f6b7f727bc9ea85b19",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -7906,6 +7906,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Semantic alignment of the legacy current-event catalyst classifier with the 2026-12 corporate-intelligence axis: dividend/bonus become informational and rights a potential risk. Same inputs, same record counts and shapes; only class labels, reason codes and explanation strings change. No new artifact, acquisition or memory/disk growth beyond a few reason strings.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "ticker_liquidity_display_corrective": {
+    "predecessor_corrective": "catalyst_axis_alignment_corrective",
+    "predecessor_receipt_sha256_lf": "8f1f04ff259f195c38c61e8992ce66b310a6f482cdc4b82faee493f7ffbbc907",
+    "scope": "PRIVATE_TICKER_LIQUIDITY_DISPLAY_ONLY",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/decision/current_research_decision_input.py": "a736b882afc1ca9246a2fd52b08848526dd0c88978cce4268aa094d906de386c",
+      "tools/verify_retention_reader_transition.py": "f7cc0d242be1d2991fbdbf00a8dd63d126af41ff7e14658e0449bbe5f34383f9",
+      "stocklookup_core/decision/private_owner_surface.py": "35046e56bdbeffd160fcd5917d13d1ae70dc941c17bf1e047ed98c8f8512c2e1"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/decision/current_research_decision_input.py": "262a40548c9c01b340bd64ca4f9ec40136026d8392e9113efc84d9e86d18d5a3",
+      "tools/verify_retention_reader_transition.py": "0b04f43fbe8516cae81662cebbf83973bbbe79b931c9b0e3f0daf57b1c4ca0cd",
+      "stocklookup_core/decision/private_owner_surface.py": "01e1bc4e3407f5f904b311cea86099b44fdc3237fb56c8f6b7f727bc9ea85b19"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/ticker_liquidity_display_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Private per-ticker liquidity display (official ADTV20 when the rotation artifact binds the session, rotation state, DNSE raw counters). Display/research projection only; no new Daily stage, no new network, no capacity measurement change.",
     "release_authority": "NOT_GRANTED"
   }
 }
