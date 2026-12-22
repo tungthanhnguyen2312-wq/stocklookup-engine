@@ -499,6 +499,7 @@ STANDARD_SUCCESSORS = (
     "one_off_earnings_corrective",
     "pending_rights_registration_corrective",
     "profit_mix_hint_corrective",
+    "research_inputs_corrective",
 )
 
 
