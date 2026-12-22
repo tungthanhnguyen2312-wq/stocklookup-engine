@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "1504430082fbc54d3ed4ab8960e148f89f78dd3a1aafe2d59b24ed4bf4ed4371",
+    "tools/verify_retention_reader_transition.py": "a5ae52bb4d935b33eeed07570d7d4e341c8ee2e4abaceb196852902d495f0444",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "f9cfa7717a69208d9cf0c8b42d1166a94ab97e9a5cdaa275e804421e848732d8",
+    "stocklookup_core/decision/private_owner_surface.py": "4ec4a9dec9eb2b0fd7115833f2ff809ed66bd1fe22444b250be311c189107ad3",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1379,11 +1379,14 @@
     "stocklookup_core/research/operating_context.py": "c9a59b7924d957af7226215533e5999116d89092dba88e755f53797b1b7bfb65",
     "tools/import_operating_context.py": "1b42f272c37e638dfa9a30ec505961a0cb2559604af7db65834c837eb5ec1771",
     "config/reviewed_exchange_ex_right_events_v1.json": "daba48e38276746bebccd9ac53d59754479a211a948ecdbac3f43b7ed036436d",
-    "config/reviewed_one_off_earnings_items_v1.json": "c2dbdc1c122093d39409f78c5abc35599707de276036bd616f1dd3352376c21e",
+    "config/reviewed_one_off_earnings_items_v1.json": "76d99fa45a50f877074523a541cb628e3350d28253ef9538556044b8e3f3246d",
     "stocklookup_core/decision/reviewed_one_off_earnings.py": "1c46627cc445d565ce34eeba69feb43c4210766b61fa259984c7999bf4e7f9e9",
     "stocklookup_core/decision/profit_mix_hint.py": "c015e26038178ebd7a2dff0ef520641ca5488cae6b3008fa29d24355313f5972",
     "config/reviewed_bank_asset_quality_v1.json": "abc88f52f10ad1041d8407278709875e4a1e7be159682b246c8ecea51da85fce",
-    "stocklookup_core/decision/reviewed_bank_asset_quality.py": "28ffc41e6ca48b408ea8d516e569e12dd33ca3edcc8424e5618b24a3d9daffe5"
+    "stocklookup_core/decision/reviewed_bank_asset_quality.py": "12e21cb213dd9e22f1936589efce15a54df0be2f9d536ea09c50d8d4a39cedff",
+    "config/reviewed_bank_credit_cost_v1.json": "48db050a5433bcbf3325625bff35ee21efcef1c1d2ec9ff6c9facf6cd314fc70",
+    "config/reviewed_company_debt_v1.json": "5ce7a299d432f9dcb875d61866315e989006aeb70c9486be82b7f4b8cbfcb8c9",
+    "stocklookup_core/decision/reviewed_company_debt.py": "be5c44c8636b42f545f084b195f0e2bad877f5bc7b5dd2f6c0141806eb00e4be"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -8180,6 +8183,38 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Adds one small reviewed config read and one HTML block per bank to the private dashboard build; the Algolab snapshot builder skips responses without a table. No Daily stage, model or memory profile changes.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "bank_cost_company_debt_corrective": {
+    "predecessor_corrective": "research_inputs_corrective",
+    "predecessor_receipt_sha256_lf": "c9a6a866d748f0b4591855185aa6dfcf3377fe4497ecdae12aeced6caff8c410",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "1504430082fbc54d3ed4ab8960e148f89f78dd3a1aafe2d59b24ed4bf4ed4371",
+      "stocklookup_core/decision/private_owner_surface.py": "f9cfa7717a69208d9cf0c8b42d1166a94ab97e9a5cdaa275e804421e848732d8",
+      "config/reviewed_one_off_earnings_items_v1.json": "c2dbdc1c122093d39409f78c5abc35599707de276036bd616f1dd3352376c21e",
+      "stocklookup_core/decision/reviewed_bank_asset_quality.py": "28ffc41e6ca48b408ea8d516e569e12dd33ca3edcc8424e5618b24a3d9daffe5"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "a5ae52bb4d935b33eeed07570d7d4e341c8ee2e4abaceb196852902d495f0444",
+      "stocklookup_core/decision/private_owner_surface.py": "4ec4a9dec9eb2b0fd7115833f2ff809ed66bd1fe22444b250be311c189107ad3",
+      "config/reviewed_one_off_earnings_items_v1.json": "76d99fa45a50f877074523a541cb628e3350d28253ef9538556044b8e3f3246d",
+      "stocklookup_core/decision/reviewed_bank_asset_quality.py": "12e21cb213dd9e22f1936589efce15a54df0be2f9d536ea09c50d8d4a39cedff"
+    },
+    "added_source_sha256_lf": {
+      "config/reviewed_bank_credit_cost_v1.json": "48db050a5433bcbf3325625bff35ee21efcef1c1d2ec9ff6c9facf6cd314fc70",
+      "config/reviewed_company_debt_v1.json": "5ce7a299d432f9dcb875d61866315e989006aeb70c9486be82b7f4b8cbfcb8c9",
+      "stocklookup_core/decision/reviewed_company_debt.py": "be5c44c8636b42f545f084b195f0e2bad877f5bc7b5dd2f6c0141806eb00e4be"
+    },
+    "added_source_paths": [
+      "config/reviewed_bank_credit_cost_v1.json",
+      "config/reviewed_company_debt_v1.json",
+      "stocklookup_core/decision/reviewed_company_debt.py"
+    ],
+    "source_archive": "tests/fixtures/bank_cost_company_debt_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds two small reviewed config reads and one HTML block per listed company to the private dashboard build. No Daily stage, model or memory profile changes.",
     "release_authority": "NOT_GRANTED"
   }
 }

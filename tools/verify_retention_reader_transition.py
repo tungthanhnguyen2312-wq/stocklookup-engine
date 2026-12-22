@@ -500,6 +500,7 @@ STANDARD_SUCCESSORS = (
     "pending_rights_registration_corrective",
     "profit_mix_hint_corrective",
     "research_inputs_corrective",
+    "bank_cost_company_debt_corrective",
 )
 
 

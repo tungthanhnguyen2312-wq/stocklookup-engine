@@ -161,3 +161,136 @@ def test_private_materialization_keeps_public_shell_unchanged(tmp_path):
     assert result["publication_surface"] == "LOCAL"
     assert "Chất lượng nợ vay" in (output / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
     assert {p.relative_to(web): p.read_bytes() for p in web.rglob("*") if p.is_file()} == before
+
+
+def credit_items():
+    return [dict(row, review="TWO_INDEPENDENT_READINGS")
+            for row in bank.load_credit_cost(ROOT / "config" / bank.CREDIT_CONFIG)
+            if row["ticker"] in ("STB", "VCB")]
+
+
+def write_credit_config(root, items):
+    path = root / "config" / bank.CREDIT_CONFIG
+    path.parent.mkdir(exist_ok=True)
+    data = json.loads((ROOT / "config" / bank.CREDIT_CONFIG).read_text(encoding="utf-8"))
+    data["items"] = items
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
+def test_credit_config_and_formation():
+    rows = bank.load_credit_cost(ROOT / "config" / bank.CREDIT_CONFIG)
+    assert len(rows) == 18
+    assert all(row["review"] == "TWO_INDEPENDENT_READINGS" for row in rows)
+    by_ticker = {row["ticker"]: row for row in rows}
+    assert by_ticker["VCB"]["write_off_vnd"] == 0
+    assert by_ticker["OCB"]["write_off_vnd"] is None
+    assert by_ticker["EIB"]["write_off_vnd"] is None
+    result = bank.summary(reviewed_items(), "STB", SESSION, credit_items())
+    credit = result["credit_cost"]
+    assert credit["new_npl"] == (51_366_515 - 40_136_758 + 15_574_777) * 1_000_000
+    assert credit["new_npl_ratio"] == pytest.approx(26_804_534 / 626_392_336)
+    assert credit["provision_burden"] == pytest.approx(12_847_652 / (12_847_652 + 5_893_421))
+    assert credit["provision_burden_prior"] == pytest.approx(2_151_623 / (2_151_623 + 10_988_170))
+    assert credit["casa"] == pytest.approx(credit["demand_deposits_vnd"] / credit["customer_deposits_vnd"])
+    assert credit["casa_opening"] == pytest.approx(credit["demand_deposits_opening_vnd"] / credit["customer_deposits_opening_vnd"])
+    assert credit["accrued_ratio"] == pytest.approx(credit["accrued_interest_vnd"] / result["current"]["customer_loans_vnd"])
+    assert credit["accrued_ratio_opening"] == pytest.approx(credit["accrued_interest_opening_vnd"] / result["previous"]["customer_loans_vnd"])
+    assert (credit["rank"], credit["count"]) == (2, 2)
+    assert "4,28%" in bank.render_block(result)
+
+
+@pytest.mark.parametrize("key,value", [
+    ("extra", 1), ("write_off_vnd", True), ("write_off_vnd", -1),
+    ("provision_expense_vnd", None), ("provision_expense_prior_vnd", -1),
+    ("pbt_vnd", "0"), ("period_start", "2025-01-01"), ("period_end", "2026-9-30"),
+    ("source_url", "http://example.com"), ("source_sha256", "x" * 64),
+    ("pages", ""), ("review", "OTHER"), ("ticker", "stb"),
+])
+def test_credit_validation(tmp_path, key, value):
+    item = dict(credit_items()[0], **{key: value})
+    with pytest.raises(ValueError):
+        bank.load_credit_cost(write_credit_config(tmp_path, [item]))
+
+
+def test_credit_duplicate_and_missing_keys(tmp_path):
+    item = credit_items()[0]
+    with pytest.raises(ValueError):
+        bank.load_credit_cost(write_credit_config(tmp_path, [item, item]))
+    path = write_credit_config(tmp_path, [item])
+    path.write_text(path.read_text(encoding="utf-8").replace('"pages":', '"pages": "1", "pages":'), encoding="utf-8")
+    with pytest.raises(ValueError):
+        bank.load_credit_cost(path)
+    del item["pages"]
+    with pytest.raises(ValueError):
+        bank.load_credit_cost(write_credit_config(tmp_path, [item]))
+
+
+def test_credit_null_zero_and_negative():
+    items = reviewed_items()
+    row = next(row for row in credit_items() if row["ticker"] == "STB")
+    row["write_off_vnd"] = None
+    result = bank.summary(items, "STB", SESSION, [row])
+    assert result["credit_cost"]["new_npl"] is None
+    assert result["credit_cost"]["rank"] is None
+    assert "Báo cáo quý 3 không in số nợ đã xóa" in bank.render_block(result)
+    row["write_off_vnd"] = 0
+    assert bank.summary(items, "STB", SESSION, [row])["credit_cost"]["new_npl"] == 11_229_757_000_000
+    for item in items:
+        if item["ticker"] == "STB" and item["as_of_date"] == "2026-09-30":
+            for key in bank.GROUPS[2:]:
+                item[key] = 0
+    credit = bank.summary(items, "STB", SESSION, [row])["credit_cost"]
+    assert credit["new_npl"] == -40_136_758_000_000
+    assert credit["new_npl_ratio"] < 0
+
+
+def test_credit_denominators():
+    items = reviewed_items()
+    row = next(row for row in credit_items() if row["ticker"] == "STB")
+    row.update(pbt_vnd=-row["provision_expense_vnd"], pbt_prior_vnd=-row["provision_expense_prior_vnd"]-1,
+               customer_deposits_vnd=0, customer_deposits_opening_vnd=0)
+    for item in items:
+        if item["ticker"] == "STB":
+            item["customer_loans_vnd"] = 0
+    credit = bank.summary(items, "STB", SESSION, [row])["credit_cost"]
+    for key in ("new_npl_ratio", "provision_burden", "provision_burden_prior", "casa", "casa_opening",
+                "accrued_ratio", "accrued_ratio_opening"):
+        assert credit[key] is None
+
+
+def test_credit_gates_and_escaping():
+    items, credits = reviewed_items(), credit_items()
+    assert "credit_cost" not in bank.summary(items, "STB", "2026-11-04", credits)
+    assert "credit_cost" in bank.summary(items, "STB", "2026-11-05", credits)
+    for date in ("2025-12-31", "2026-09-30"):
+        restricted = [dict(row, review="SINGLE_READING_RECONCILED") if row["as_of_date"] == date else row for row in items]
+        assert "credit_cost" not in bank.summary(restricted, "STB", SESSION, credits)
+    assert "credit_cost" not in bank.summary(items, "STB", SESSION, [dict(row, review="SINGLE_READING") for row in credits])
+    result = bank.summary(items, "STB", SESSION, credits)
+    result["credit_cost"].update(source_url="https://example.com/?a=1&b=2", pages='\"<script>')
+    html = bank.render_block(result)
+    assert "a=1&amp;b=2" in html and "&quot;&lt;script&gt;" in html
+    assert "<script>" not in html
+
+
+def test_credit_mount_missing_invalid_and_reviewed(tmp_path):
+    local = tmp_path / "local"
+    (local / "assets/js").mkdir(parents=True)
+    (local / "investment-workspace.html").write_text(f'<html><body>{MOUNT_ANCHOR}</div></body></html>', encoding="utf-8")
+    write_config(tmp_path, reviewed_items())
+    valuation = {"session": SESSION, "rows": []}
+
+    def mounted():
+        _mount_reviewed_one_off_block(local, valuation, repo_root=tmp_path)
+        return (local / "assets/js/private-reviewed-one-off.js").read_bytes()
+
+    before = mounted()
+    path = write_credit_config(tmp_path, [dict(credit_items()[0], review="OTHER")])
+    assert mounted() == before
+    write_credit_config(tmp_path, [dict(row, review="SINGLE_READING") for row in credit_items()])
+    assert mounted() == before
+    write_credit_config(tmp_path, credit_items())
+    assert "4,28%" in mounted().decode("utf-8")
+    path.unlink()
+    assert mounted() == before
