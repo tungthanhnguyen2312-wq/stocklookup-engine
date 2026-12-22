@@ -510,6 +510,7 @@ STANDARD_SUCCESSORS = (
     "upcoming_rights_calendar",
     "rights_debt_batch2",
     "annual_plan_card",
+    "bond_watch_card",
 )
 
 

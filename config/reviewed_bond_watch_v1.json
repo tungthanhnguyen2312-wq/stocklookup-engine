@@ -1,0 +1,351 @@
+{
+ "contract_version": "reviewed_bond_watch/v1",
+ "policy": "Late payments are copied from signed issuer notices and hold only on the printed date. Maturities are copied from the HNX corporate bond register on the checked date. Every row was read twice. The list is not complete.",
+ "checked_date": "2026-12-23",
+ "maturity_until": "2027-06-30",
+ "late": [
+  {
+   "ticker": "NVL",
+   "issuer": "",
+   "bond_code": "NVLH2232001",
+   "principal_unpaid_vnd": null,
+   "interest_unpaid_vnd": 164550000000,
+   "as_of": "2026-11-20",
+   "source_url": "https://owa.hnx.vn/ftp/CBIS/Payment_Bond/3HwERh_20261120-NVL-CV361-CV-NVLG-CBTT-bat-thuong-ve-ve-viec-thanh-toan-goc-lai-2-ma-TP-NVLH2232001-NVLH223200.pdf",
+   "source_sha256": "3ce60e68a283a04dd2ad7de18b8d6a9feff9623131c748cc4c03cd0e895e2b0d"
+  },
+  {
+   "ticker": "NVL",
+   "issuer": "",
+   "bond_code": "NVLH2232002",
+   "principal_unpaid_vnd": null,
+   "interest_unpaid_vnd": 5480000000,
+   "as_of": "2026-11-20",
+   "source_url": "https://owa.hnx.vn/ftp/CBIS/Payment_Bond/3HwERh_20261120-NVL-CV361-CV-NVLG-CBTT-bat-thuong-ve-ve-viec-thanh-toan-goc-lai-2-ma-TP-NVLH2232001-NVLH223200.pdf",
+   "source_sha256": "3ce60e68a283a04dd2ad7de18b8d6a9feff9623131c748cc4c03cd0e895e2b0d"
+  },
+  {
+   "ticker": "NVL",
+   "issuer": "",
+   "bond_code": "NVLH2123014",
+   "principal_unpaid_vnd": 624964195154,
+   "interest_unpaid_vnd": null,
+   "as_of": "2026-11-30",
+   "source_url": "https://owa.hnx.vn/ftp/CBIS/Payment_Bond/GmQy7R_20261130-NVLG-CBTT-thanh-toan-goc-lai-TP-NVLH2123014.pdf",
+   "source_sha256": "ef017fd99a044f4a418f00cbc5f34a78f0d6ede4033f28d569fbc38db6db5de6"
+  },
+  {
+   "ticker": "NVL",
+   "issuer": "No Va Thảo Điền",
+   "bond_code": "NTDCH2227001",
+   "principal_unpaid_vnd": 1001877300000,
+   "interest_unpaid_vnd": 86628815505,
+   "as_of": "2026-11-23",
+   "source_url": "https://owa.hnx.vn/ftp/CBIS/Payment_Bond/bgmV2o_20261123-NTDCH2227001-CBTT-thanh-toan-goc-lai.pdf",
+   "source_sha256": "ff9c0f759a1ec3d20e25ff8a3bed65377a76d88f0314128f803d31889b4b797a"
+  },
+  {
+   "ticker": "NVL",
+   "issuer": "",
+   "bond_code": "NVLH2224006",
+   "principal_unpaid_vnd": 1403764715794,
+   "interest_unpaid_vnd": 412952373357,
+   "as_of": "2026-09-23",
+   "source_url": "https://owa.hnx.vn/ftp/CBIS/Payment_Bond/to8XHd_20260923-NVLH2224006-CBTT-thanh-toan-goc-lai-TP.pdf",
+   "source_sha256": "a22a1beaabedf338c54d22722b9ad15b0607ba98d21e8257aa3f1dba4e805f92"
+  },
+  {
+   "ticker": "HBC",
+   "issuer": "",
+   "bond_code": "HBCH2126001",
+   "principal_unpaid_vnd": null,
+   "interest_unpaid_vnd": 9287715068,
+   "as_of": "2026-06-30",
+   "source_url": "https://owa.hnx.vn/ftp/CBIS/Payment_Bond/w8KiKp_2.-Cong-bo-thong-tin-ve-tinh-hinh-thanh-toan-goc-lai-trai-phieu.pdf",
+   "source_sha256": "0e569e3dc454237738bf81bc2953760c5101f00fd184501a011b7ff3802240fd"
+  },
+  {
+   "ticker": "LDG",
+   "issuer": "",
+   "bond_code": "LDG12101",
+   "principal_unpaid_vnd": 186400000000,
+   "interest_unpaid_vnd": 27037019152,
+   "as_of": "2026-06-30",
+   "source_url": "https://owa.hnx.vn/ftp/CBIS/Payment_Bond/q5XNXd_2026.08.18.Cong-bo-thong-tin-tinh-hinh-thanh-toan-goc-lai.pdf",
+   "source_sha256": "02c8ec460881a0cc5895192b03d2c8f1520406d9d5a6339e536f7262afef320d"
+  },
+  {
+   "ticker": "BCG",
+   "issuer": "",
+   "bond_code": "BCG122006",
+   "principal_unpaid_vnd": null,
+   "interest_unpaid_vnd": 8411008648,
+   "as_of": "2026-07-21",
+   "source_url": "https://cafef1.mediacdn.vn/download/230726/bcg122006-tinh-hinh-cham-thanh-toan-lai-ky-09-1-625915.pdf",
+   "source_sha256": "b5bc85347e6560dbe2bcaa045627432d701dbcb9fc89bd93facc9cd236452f1c"
+  },
+  {
+   "ticker": "TCD",
+   "issuer": "",
+   "bond_code": "TCDH2227002",
+   "principal_unpaid_vnd": 990000000000,
+   "interest_unpaid_vnd": 14619452055,
+   "as_of": "2026-07-21",
+   "source_url": "https://owa.hnx.vn/ftp/CBIS/Payment_Bond/cmKw2y_1.-TCDCBTT-dinh-ky-tinh-hinh-thanh-toan-goc-lai-TP-30.06.2026.pdf",
+   "source_sha256": "23c4b16fa4e68044a5d7f49c88c043036d6a6fba6bd710e997c545107bbeeb8e"
+  },
+  {
+   "ticker": "NRC",
+   "issuer": "",
+   "bond_code": "NRCH2123002",
+   "principal_unpaid_vnd": 158300000000,
+   "interest_unpaid_vnd": null,
+   "as_of": "2026-08-27",
+   "source_url": "https://owa.hnx.vn/ftp/CBIS/ArticleFileAttach/glE8s2_2026.08.28-NRCCBTT-tinh-hinh-thanh-toan-goc-lai-trai-phieu-s.pdf",
+   "source_sha256": "43e3f1adb27caab1dee44a17b218fe6dbbb8108ffd6ffb67163a3d57046f9742"
+  },
+  {
+   "ticker": "DLG",
+   "issuer": "",
+   "bond_code": "DLGBOND14.19",
+   "principal_unpaid_vnd": 271031858000,
+   "interest_unpaid_vnd": 248281429050,
+   "as_of": "2026-11-30",
+   "source_url": "https://www.duclonggroup.com/_files/ugd/8a7432_18f7413216a24eca96b84f08e01cd593.pdf",
+   "source_sha256": "7f1d6fb69ab5f1fc6f87721b0a97c8cb3a8b5b217bc5aceecb57e2d7e7e258fc"
+  }
+ ],
+ "due": [
+  {
+   "ticker": "HBC",
+   "issuer": "",
+   "bond_code": "HBCH2126001",
+   "outstanding": 376000000000,
+   "currency": "VND",
+   "issue_date": "2021-12-30",
+   "maturity_date": "2026-12-30",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=HBCH2126001",
+   "source_sha256": "a15f21f43804ef200e45824ffa0b77d1102e0122c81405a496565b7d66dd63ff"
+  },
+  {
+   "ticker": "SBT",
+   "issuer": "",
+   "bond_code": "SBTH2427001",
+   "outstanding": 500000000000,
+   "currency": "VND",
+   "issue_date": "2024-01-29",
+   "maturity_date": "2027-01-29",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=SBTH2427001",
+   "source_sha256": "a67b78da3a34f3e343b8c72bbc2199604488578601573b1563fb4075af410efd"
+  },
+  {
+   "ticker": "F88",
+   "issuer": "",
+   "bond_code": "F8812506",
+   "outstanding": 100000000000,
+   "currency": "VND",
+   "issue_date": "2025-08-18",
+   "maturity_date": "2027-02-18",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=F8812506",
+   "source_sha256": "457b6fb4dd5abd6b43ef563ceacb78533e44b5f0c3afd7a28799b01f7fb194b0"
+  },
+  {
+   "ticker": "DNP",
+   "issuer": "Đầu tư Ngành nước DNP",
+   "bond_code": "DPWCB2327003",
+   "outstanding": 43000000000,
+   "currency": "VND",
+   "issue_date": "2023-12-26",
+   "maturity_date": "2027-02-26",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=DPWCB2327003",
+   "source_sha256": "18cc4d11d442d0bb635e2a7ae4980536956d44bbb8243f43e2afeb2b49799277"
+  },
+  {
+   "ticker": "DNP",
+   "issuer": "Đầu tư Ngành nước DNP",
+   "bond_code": "DPWCB2327004",
+   "outstanding": 107000000000,
+   "currency": "VND",
+   "issue_date": "2023-12-26",
+   "maturity_date": "2027-02-26",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=DPWCB2327004",
+   "source_sha256": "e31a9b950ffcbc69f52af01fa9c4b9147a56f07a4ae622ea4c0b6d3ca841e354"
+  },
+  {
+   "ticker": "VHM",
+   "issuer": "",
+   "bond_code": "VHMB2427001",
+   "outstanding": 3000000000000,
+   "currency": "VND",
+   "issue_date": "2024-03-25",
+   "maturity_date": "2027-03-25",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=VHMB2427001",
+   "source_sha256": "2963fcac13d461656cc9c23fff1dd04fc5ba524378c6ec12021ae5af84351557"
+  },
+  {
+   "ticker": "VHM",
+   "issuer": "",
+   "bond_code": "VHMB2427002",
+   "outstanding": 1000000000000,
+   "currency": "VND",
+   "issue_date": "2024-03-25",
+   "maturity_date": "2027-03-25",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=VHMB2427002",
+   "source_sha256": "15755982df4173ebb3fc6e29efa965c76389690792dc332f9b940d9c54469a9e"
+  },
+  {
+   "ticker": "PC1",
+   "issuer": "",
+   "bond_code": "PC1H2227001",
+   "outstanding": 300000000000,
+   "currency": "VND",
+   "issue_date": "2022-03-31",
+   "maturity_date": "2027-03-31",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=PC1H2227001",
+   "source_sha256": "6abb5ada0f92b64173c8203afb734ced07176c2c5b39bfadcb7ba2614bfaefe3"
+  },
+  {
+   "ticker": "F88",
+   "issuer": "",
+   "bond_code": "F8812507",
+   "outstanding": 250000000000,
+   "currency": "VND",
+   "issue_date": "2025-10-01",
+   "maturity_date": "2027-04-01",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=F8812507",
+   "source_sha256": "35ce165fdc57fe6fcbde4b17294c2e8bc4e923a276127b45aadf29118fb163dd"
+  },
+  {
+   "ticker": "KSF",
+   "issuer": "Xây dựng Xuân Đỉnh",
+   "bond_code": "XDCCH2125002",
+   "outstanding": 978684300000,
+   "currency": "VND",
+   "issue_date": "2021-04-09",
+   "maturity_date": "2027-04-09",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=XDCCH2125002",
+   "source_sha256": "ee3b625d5a30a65c8f7b35053ebf8d2ab61ecc300a9321ee5cc04b10e9c266ba"
+  },
+  {
+   "ticker": "VIC",
+   "issuer": "",
+   "bond_code": "VIC12503",
+   "outstanding": 2000000000000,
+   "currency": "VND",
+   "issue_date": "2025-04-28",
+   "maturity_date": "2027-04-28",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=VIC12503",
+   "source_sha256": "add0a0440da377f7f454eed86e6b751a50903ead9966b2527b2a2ce4d5311ea1"
+  },
+  {
+   "ticker": "VIC",
+   "issuer": "",
+   "bond_code": "VIC12504",
+   "outstanding": 2000000000000,
+   "currency": "VND",
+   "issue_date": "2025-05-05",
+   "maturity_date": "2027-05-05",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=VIC12504",
+   "source_sha256": "7e89d9b02e7819058717c58cd136a02d0a08f7566c775de35cc2b642127d3540"
+  },
+  {
+   "ticker": "VIC",
+   "issuer": "",
+   "bond_code": "VIC12505",
+   "outstanding": 2000000000000,
+   "currency": "VND",
+   "issue_date": "2025-05-09",
+   "maturity_date": "2027-05-09",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=VIC12505",
+   "source_sha256": "4e8d924fbcdd3a3af2064b43031c79b7491e4f8eaf76a762cb631f733483cd4e"
+  },
+  {
+   "ticker": "VIC",
+   "issuer": "",
+   "bond_code": "VIC12501",
+   "outstanding": 3000000000000,
+   "currency": "VND",
+   "issue_date": "2025-04-11",
+   "maturity_date": "2027-05-11",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=VIC12501",
+   "source_sha256": "2833b009ec47e06c8791b2f2e3dc57f51bfb8b31d63db37dc85e2758d4096ea2"
+  },
+  {
+   "ticker": "VIC",
+   "issuer": "",
+   "bond_code": "VIC12506",
+   "outstanding": 2000000000000,
+   "currency": "VND",
+   "issue_date": "2025-05-15",
+   "maturity_date": "2027-05-15",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=VIC12506",
+   "source_sha256": "1210181573dc98e5fa233b61d15a0728e83fa3ef841b14d228189fbb15a76c19"
+  },
+  {
+   "ticker": "MSR",
+   "issuer": "Khoáng sản Núi Pháo",
+   "bond_code": "NPMCH2227001",
+   "outstanding": 500000000000,
+   "currency": "VND",
+   "issue_date": "2022-05-25",
+   "maturity_date": "2027-05-25",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=NPMCH2227001",
+   "source_sha256": "c1d54eac71e5ad3cf152f1751501e72ad085129b09f6a11a2801d09ece816f4a"
+  },
+  {
+   "ticker": "VIC",
+   "issuer": "",
+   "bond_code": "VIC12507",
+   "outstanding": 2000000000000,
+   "currency": "VND",
+   "issue_date": "2025-05-28",
+   "maturity_date": "2027-05-28",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=VIC12507",
+   "source_sha256": "ccbcdc5e6c83dce828831a8f818d8d784c6d0e25755c260db11edd877b47ff17"
+  },
+  {
+   "ticker": "BCM",
+   "issuer": "",
+   "bond_code": "BCMH2427001",
+   "outstanding": 800000000000,
+   "currency": "VND",
+   "issue_date": "2024-06-17",
+   "maturity_date": "2027-06-17",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=BCMH2427001",
+   "source_sha256": "63596c82ec033ad1a12b08d34c603c7453463eb56a22184d151f0a68bd8dc643"
+  },
+  {
+   "ticker": "DXG",
+   "issuer": "Bluemarq Development",
+   "bond_code": "HAACH2427001",
+   "outstanding": 235000000000,
+   "currency": "VND",
+   "issue_date": "2024-06-28",
+   "maturity_date": "2027-06-28",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=HAACH2427001",
+   "source_sha256": "e959573df616c6a4b245b6e920276b9f0a475021172058d7806d59eb86ad96a8"
+  },
+  {
+   "ticker": "GEG",
+   "issuer": "",
+   "bond_code": "GEGH2427002",
+   "outstanding": 200000000000,
+   "currency": "VND",
+   "issue_date": "2024-06-28",
+   "maturity_date": "2027-06-28",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=GEGH2427002",
+   "source_sha256": "d79edfae5b229e572251183b7dec2f7399d6f6eb66088f36680aba5746a3bbc0"
+  },
+  {
+   "ticker": "NVL",
+   "issuer": "",
+   "bond_code": "NVLD2126009",
+   "outstanding": 267000000,
+   "currency": "USD",
+   "issue_date": "2021-07-16",
+   "maturity_date": "2027-06-30",
+   "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=NVLD2126009",
+   "source_sha256": "238058245f9516f756d19ceb98beb99d2b218b061707bb997e5bceaa8c6edf9a"
+  }
+ ]
+}

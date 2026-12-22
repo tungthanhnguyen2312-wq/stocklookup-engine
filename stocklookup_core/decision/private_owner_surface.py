@@ -3355,6 +3355,17 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
     for _, item in plan_rows:
         blocks[item["ticker"]] = (annual_plan.render_block(plan_rows, item["ticker"], plan_year)
                                   + blocks.get(item["ticker"], ""))
+    from stocklookup_core.decision import bond_watch
+
+    try:
+        bond_data = bond_watch.load(root / "config" / bond_watch.CONFIG)
+        cutoff = session if session is not None else local_valuation.get("session")
+        bond_late, bond_due = bond_watch.select(bond_data, cutoff)
+        bond_checked = bond_data["checked_date"]
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        bond_late, bond_due, bond_checked = [], [], None
+    for ticker in sorted({item["ticker"] for item in bond_late + bond_due}):
+        blocks[ticker] = bond_watch.render_block(bond_late, bond_due, ticker) + blocks.get(ticker, "")
     for ticker in sorted({row[2]["ticker"] for row in right_rows}):
         blocks[ticker] = rights.render_block(right_rows, ticker) + blocks.get(ticker, "")
     for ticker, block in debt_blocks.items():
@@ -3430,6 +3441,7 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
 
     js += "\n" + rights.script(right_rows)  # first, so the warnings table is placed above it
     js += "\n" + annual_plan.script(plan_rows, plan_year)
+    js += "\n" + bond_watch.script(bond_late, bond_due, bond_checked)
     js += "\n" + fw.script(fw.collect(root, cutoff))
     _write_if_changed(destination / "assets/js/private-reviewed-one-off.js", js)
     if marker not in source:
