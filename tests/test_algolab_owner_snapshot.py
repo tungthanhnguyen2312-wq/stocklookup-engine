@@ -278,3 +278,33 @@ def test_retained_top_level_keys_reads_only_top_level_without_full_parse(tmp_pat
         path, ("algolab_owner_snapshot", "algolab_knowledge_cutoff", "decision_session", "requested_at"))
     assert found == {"algolab_owner_snapshot": payload["algolab_owner_snapshot"],
                      "decision_session": "2026-12-22", "requested_at": "2026-12-22T15:00:00+07:00"}
+
+
+def test_document_only_response_is_skipped_not_fatal(tmp_path):
+    """Algolab answers some tickers with filing links and no statement table."""
+    import json
+    source, lines = tmp_path / "input", []
+    periods = ["2026-Q3"]
+    good = {"symbol": "TEST", "statement": "income", "period": "quarter", "form": "NON_FINANCE", "periods": periods,
+            "lines": {"columns": ["code", "name", "level", "parent", *periods],
+                      "rows": [[23000, "parent", 1, None, 1], [23003, "total", 1, None, 2]]}}
+    for ticker, data in (("DOCS", {"symbol": "DOCS", "statement": "income", "documents": {}}), ("TEST", good)):
+        raw = source / "raw" / ticker / "income_quarter.json"
+        raw.parent.mkdir(parents=True)
+        payload = algo.encode({"status": "ok", "data": data})
+        raw.write_bytes(payload)
+        lines.append(algo.encode({"status": "OK", "ticker": ticker, "statement": "income", "form": data.get("form"),
+                                  "sha256": algo.sha(payload), "bytes": len(payload),
+                                  "fetched_utc": "2026-12-22T01:00:00Z"}))
+    (source / "ledger.jsonl").write_bytes(b"".join(lines))
+    store = tmp_path / algo.STORE
+    folder = store / "snapshots" / algo.build(source, store, repo_root=ROOT)["snapshot_identity"]
+    manifest = json.loads((folder / "manifest.json").read_bytes())
+    assert [row["ticker"] for row in manifest["inputs"]] == ["TEST"]
+    assert b"NO_STATEMENT_TABLE" in (folder / "diagnostics.jsonl").read_bytes()
+
+    lines[0] = lines[0].replace(b'"form":null', b'"form":"NON_FINANCE"')
+    assert b"null" not in lines[0]
+    (source / "ledger.jsonl").write_bytes(b"".join(lines))
+    with pytest.raises(ValueError, match="ALGOLAB_RESPONSE_INVALID"):
+        algo.build(source, store, repo_root=ROOT)

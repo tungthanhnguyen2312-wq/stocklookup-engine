@@ -190,7 +190,10 @@ def build(raw_store, output_store, *, repo_root, activate=False):
         if sha(raw) != entry["sha256"] or len(raw) != entry["bytes"]:
             raise ValueError("ALGOLAB_LEDGER_MISMATCH")
         body = json.loads(raw)
-        if body["status"] != "ok" or body["data"]["form"] != entry["form"]:
+        if body["status"] == "ok" and entry.get("form") is None and body["data"].get("form") is None:
+            flags.append({"ticker": ticker, "statement": statement, "reason": "NO_STATEMENT_TABLE"})
+            continue
+        if body["status"] != "ok" or body["data"].get("form") != entry["form"]:
             raise ValueError("ALGOLAB_RESPONSE_INVALID")
         mapped, issues = normalize(body["data"], entry)
         rows.extend({key: value for key, value in row.items() if key != "statement_form"}
