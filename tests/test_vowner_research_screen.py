@@ -630,3 +630,12 @@ def test_screen_module_stays_out_of_public_publication_paths():
         # Whole-identifier match: a longer name such as a capacity-successor label
         # ("l5_vowner_research_screen_corrective") is not an import of the module.
         assert not re.search(r"(?<![A-Za-z0-9_])vowner_research_screen(?![A-Za-z0-9_])", text), rel
+
+
+def test_screen_page_speaks_plain_vietnamese_and_never_marks_a_review_list_green():
+    js = vrs.VOWNER_SCREEN_JS
+    config = json.loads((ROOT / "config/vowner_research_screen_presets.json").read_text(encoding="utf-8"))
+    for preset in config["presets"]:
+        assert f'{preset["id"]}: ["' in js
+    assert 'if (presetId === "CHEAP_BUT_FLAGGED") return outcome === "PASS" ? "bs-amber" : "bs-blue";' in js
+    assert '"CBF"' not in js and ">PASS (" not in js
