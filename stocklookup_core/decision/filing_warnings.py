@@ -58,8 +58,10 @@ def collect(repo_root, session):
             if row["overdue_principal_vnd"]:
                 add(ticker, True, f'{debt._amount(row["overdue_principal_vnd"])} nợ gốc đã đáo hạn ({day})')
             if row["cash_cover"] is not None and row["cash_cover"] < LOW_CASH_COVER:
+                other = row["short_term_htm_vnd"]
+                extra = f', chưa tính {debt._amount(other)} đầu tư ngắn hạn giữ đến ngày đáo hạn' if other else ""
                 add(ticker, False, f'Tiền mặt {"" if 0 < row["cash_cover"] < 0.01 else "bằng "}'
-                                   f'{debt._share(row["cash_cover"])} nợ vay phải trả trong 12 tháng ({day})')
+                                   f'{debt._share(row["cash_cover"])} nợ vay phải trả trong 12 tháng ({day}){extra}')
     except ERRORS:
         pass
     return {ticker: sorted(rows, key=lambda row: not row["severe"]) for ticker, rows in found.items()}

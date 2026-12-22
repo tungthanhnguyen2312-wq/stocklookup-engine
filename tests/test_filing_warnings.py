@@ -20,6 +20,7 @@ def test_collects_the_reviewed_warnings():
     assert [row["severe"] for row in found["VJC"]] == [False]
     assert "AAN" not in found and "DTA" not in found  # listing age and waiting period only
     assert "VCB" not in found
+    assert "chưa tính" in texts(found, "SMC") and "đầu tư ngắn hạn" in texts(found, "SMC")
 
 
 def test_dates_gate_every_source():
