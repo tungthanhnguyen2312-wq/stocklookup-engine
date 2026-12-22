@@ -3319,6 +3319,15 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
                         for ticker in sorted({item["ticker"] for item in audit_items})}
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         audit_blocks = {}
+    try:
+        margin = auditor.load_margin_list(root / "config" / auditor.MARGIN_CONFIG)
+        cutoff = session if session is not None else local_valuation.get("session")
+        margin_blocks = {ticker: auditor.render_margin_block(margin, ticker, cutoff) for ticker in margin["reasons"]}
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        margin_blocks = {}
+    for ticker, block in margin_blocks.items():
+        if block:
+            blocks[ticker] = block + blocks.get(ticker, "")
     for ticker, block in audit_blocks.items():
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")  # the auditor's reservation reads first

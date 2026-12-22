@@ -113,6 +113,24 @@
       "review": "TWO_READINGS_ON_ORIGINAL"
     },
     {
+      "ticker": "VCG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "Ernst & Young Việt Nam",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-28",
+      "points": [
+        "Hai thành viên Hội đồng Quản trị và Ban Tổng Giám đốc bị bắt tạm giam, liên quan đến vi phạm quy định về đấu thầu.",
+        "Thanh tra Chính phủ ghi nhận thiếu sót, vi phạm ở một số gói thầu của dự án sân bay Long Thành, nơi công ty là một trong các nhà thầu. Khi lập báo cáo, công ty chưa nhận được thông tin chính thức về cả hai việc."
+      ],
+      "page": 8,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2493439/20260828%20-%20VCG%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20soat%20xet%206%20thang%202026.pdf",
+      "source_sha256": "c986235f0dde5f9d87433aa8365f35d437e0e76ed0146df5fe3430c98a055b67",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
       "ticker": "DRH",
       "report_name": "Báo cáo kiểm toán năm 2025",
       "period_end": "2025-12-31",

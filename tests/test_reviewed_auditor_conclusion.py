@@ -30,7 +30,7 @@ def test_reviewed_conclusions():
     assert {t: (r["conclusion"], r["going_concern_doubt"]) for t, r in items.items()} == {
         "TTF": ("DISCLAIMER", False), "POM": ("QUALIFIED", True), "HBC": ("QUALIFIED", False),
         "LDG": ("EMPHASIS", True), "NVL": ("EMPHASIS", True), "DLG": ("EMPHASIS", False),
-        "DRH": ("EMPHASIS", True)}
+        "DRH": ("EMPHASIS", True), "VCG": ("EMPHASIS", False)}
 
 
 def test_gates():
@@ -89,6 +89,41 @@ def test_mount_puts_auditor_first_and_fails_safe(tmp_path):
     after = mounted()
     assert after["NVL"].index("Ý kiến kiểm toán") < after["NVL"].index("Nợ vay và tiền mặt")
     assert after["NVL"].endswith(before["NVL"])
-    assert set(after) - set(before) == {"TTF", "POM", "HBC", "LDG", "DLG", "DRH"}
+    assert set(after) - set(before) == {"TTF", "POM", "HBC", "LDG", "DLG", "DRH", "VCG"}
     path.write_text("{broken", encoding="utf-8")
     assert mounted() == before
+
+
+def margin():
+    return auditor.load_margin_list(ROOT / "config" / auditor.MARGIN_CONFIG)
+
+
+def test_margin_list_render_and_date_gate():
+    data = margin()
+    assert len(data["reasons"]) == 59 and data["reasons"]["KLB"] == "AUDIT"
+    assert set(data["reasons"].values()) == set(auditor.MARGIN_REASONS)
+    html = auditor.render_margin_block(data, "DGC", SESSION)
+    assert "02/10/2026" in html and "hạn chế giao dịch" in html and "có thể đã thay đổi" in html
+    assert auditor.render_margin_block(data, "DGC", "2026-10-01") == ""
+    assert auditor.render_margin_block(data, "VCB", SESSION) == ""
+
+
+@pytest.mark.parametrize("change", [{"reasons": {"DGC": "OTHER"}}, {"reasons": {"<b>": "LOSS"}},
+                                    {"as_of": "2/10/2026"}, {"source_url": "http://a.vn"}, {"extra": 1}])
+def test_invalid_margin_list(tmp_path, change):
+    path = tmp_path / "list.json"
+    path.write_text(json.dumps(dict(margin(), **change)), encoding="utf-8")
+    with pytest.raises(ValueError):
+        auditor.load_margin_list(path)
+
+
+def test_margin_block_sits_under_auditor(tmp_path):
+    local = tmp_path / "local"
+    (local / "assets/js").mkdir(parents=True)
+    (local / "investment-workspace.html").write_text(
+        f"<html><body>{MOUNT_ANCHOR}</div></body></html>", encoding="utf-8")
+    _mount_reviewed_one_off_block(local, {"session": SESSION, "rows": []}, repo_root=ROOT)
+    js = (local / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
+    blocks = json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+    assert blocks["LDG"].index("Ý kiến kiểm toán") < blocks["LDG"].index("Không được giao dịch ký quỹ")
+    assert "Không được giao dịch ký quỹ" in blocks["STK"]
