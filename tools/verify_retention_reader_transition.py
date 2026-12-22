@@ -495,6 +495,7 @@ STANDARD_SUCCESSORS = (
     "algolab_owner_provider_corrective",
     "owner_surface_readability_corrective",
     "operating_context_card_corrective",
+    "share_exdate_guard_corrective",
 )
 
 

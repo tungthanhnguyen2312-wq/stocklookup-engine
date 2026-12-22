@@ -161,7 +161,7 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
                       if isinstance(ref, Mapping) and ref.get("provider") == "AlgolabOwner"}
         if len(identities) == 1:
             cell["algolab_snapshot_identity"] = next(iter(identities))
-    if item.get("price_basis") == "LAST_TRADE_AS_OF":
+    if item.get("price_basis") == "LAST_TRADE_AS_OF" or item.get("screen_eligible") is False:
         cell.update(screen_eligible=False, is_actionable=False)
     return cell
 
@@ -223,6 +223,10 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
     hold = UNRESOLVED_SHARE_COUNT_REVIEW.get(ticker)
     if hold:
         row_warnings.append(SHARE_COUNT_CONFLICT_UNRESOLVED)
+    share_observe_reasons = _codes(record.get("share_observe_only_reasons"))
+    for code in share_observe_reasons:
+        if code not in row_warnings:
+            row_warnings.append(code)
     price_hold = UNRESOLVED_PRICE_BASIS_REVIEW.get(ticker)
     if price_hold:
         row_warnings.append(PRICE_BASIS_UNPROVEN)
@@ -238,6 +242,10 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
             reasons.append("RESEARCH_PRESENTATION_NOT_ALLOWED")
         if hold and name in SHARE_BASED_COLUMNS:
             reasons.append(SHARE_COUNT_CONFLICT_UNRESOLVED)
+        if share_observe_reasons and name in SHARE_BASED_COLUMNS:
+            for code in share_observe_reasons:
+                if code not in reasons and f"WARNING:{code}" not in reasons:
+                    reasons.append(code)
         if price_hold and name in PRICE_BASED_COLUMNS:
             reasons.append(PRICE_BASIS_UNPROVEN)
         cell["screen_eligible"] = cell.get("screen_eligible", True) and not reasons
@@ -904,6 +912,22 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       viSao: "Còn xung đột số lượng cổ phiếu chưa giải quyết, nên chỉ tiêu dùng số CP chỉ để quan sát.",
       canGi: "Đối chiếu xác nhận số cổ phiếu lưu hành chính thức giữa Sở giao dịch và VSDC."
     },
+    "REGISTERED_SHARES_EXCEED_LISTED_VOLUME_UNLISTED_CLASS_OBSERVE_ONLY": {
+      viSao: "Tổng số cổ phiếu đăng ký tại VSDC vượt khối lượng niêm yết trên Sở giao dịch từ 1% trở lên trong khi nguồn dữ liệu khớp đúng khối lượng niêm yết (dấu hiệu có lớp cổ phiếu chưa niêm yết/ưu đãi); chỉ tiêu theo số CP chỉ để quan sát, không đưa vào sàng lọc.",
+      canGi: "Xác nhận chính thức tách bạch cổ phiếu phổ thông lưu hành và cổ phiếu ưu đãi/chưa niêm yết từ Sở giao dịch hoặc BCTC kiểm toán."
+    },
+    "PENDING_RIGHTS_SHARES_NOT_REGISTERED_OBSERVE_ONLY": {
+      viSao: "Giá đã điều chỉnh theo quyền mua nhưng cổ phiếu mới chưa phát hành xong, nên vốn hóa và P/E, P/B có thể thấp hơn thực tế.",
+      canGi: "Thông báo điều chỉnh số lượng chứng khoán đăng ký mới từ VSDC sau khi hoàn tất phát hành cổ phiếu quyền mua."
+    },
+    "REGISTRATION_INVALIDATED_BY_SHARE_EVENT": {
+      viSao: "Số cổ phiếu đăng ký tại VSDC đã cũ vì có sự kiện thay đổi số cổ phiếu giao dịch không hưởng quyền sau ngày công bố đăng ký.",
+      canGi: "Thông báo điều chỉnh số lượng chứng khoán đăng ký mới từ VSDC sau ngày thực hiện quyền."
+    },
+    "SHARE_COUNT_UNPROVEN_EX_RIGHT_PRICE_GAP": {
+      viSao: "Giá đóng cửa chưa điều chỉnh biến động vượt biên độ sàn trong một phiên sau ngày ghi nhận số cổ phiếu mà không có sự kiện cổ tức tiền mặt giải thích (dấu hiệu điều chỉnh giá không hưởng quyền chưa cập nhật số CP).",
+      canGi: "Xác nhận sự kiện quyền chính thức (cổ tức tiền mặt nếu không đổi số CP, hoặc thông báo điều chỉnh số CP mới từ VSDC/Sở giao dịch)."
+    },
     "RESEARCH_PRESENTATION_NOT_ALLOWED": {
       viSao: "Kiểm tra tính toàn vẹn mẫu số không cho phép đưa chỉ tiêu này vào sàng lọc (chỉ quan sát).",
       canGi: "Mẫu số tài chính đạt chuẩn toàn vẹn và đồng bộ kỳ/phạm vi."
@@ -965,6 +989,16 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       var ref = code.slice("vsdc_entitlement_notice_after_provider_observation:".length);
       return { code: code, viSao: vsdc.viSao + (ref ? " (" + ref + ")" : ""), canGi: vsdc.canGi, known: true };
     }
+    if (code.indexOf("REGISTRATION_INVALIDATED_BY_SHARE_EVENT:") === 0) {
+      var regEv = REASON_EXPLANATIONS["REGISTRATION_INVALIDATED_BY_SHARE_EVENT"];
+      var detail = code.slice("REGISTRATION_INVALIDATED_BY_SHARE_EVENT:".length);
+      return { code: code, viSao: regEv.viSao + (detail ? " (" + detail + ")" : ""), canGi: regEv.canGi, known: true };
+    }
+    if (code.indexOf("SHARE_COUNT_UNPROVEN_EX_RIGHT_PRICE_GAP:") === 0) {
+      var gapEv = REASON_EXPLANATIONS["SHARE_COUNT_UNPROVEN_EX_RIGHT_PRICE_GAP"];
+      var gapDetail = code.slice("SHARE_COUNT_UNPROVEN_EX_RIGHT_PRICE_GAP:".length);
+      return { code: code, viSao: gapEv.viSao + (gapDetail ? " (" + gapDetail + ")" : ""), canGi: gapEv.canGi, known: true };
+    }
     if (code.indexOf("PROVIDER_FIELD_NOT_AVAILABLE:") === 0) {
       var field = code.slice("PROVIDER_FIELD_NOT_AVAILABLE:".length);
       return {
@@ -994,13 +1028,20 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     }
     return { code: code, viSao: code, canGi: "", known: false };
   }
+  function codeRank(c) {
+    if (c && (c.indexOf("REGISTRATION_INVALIDATED_BY_SHARE_EVENT:") === 0
+        || c.indexOf("SHARE_COUNT_UNPROVEN_EX_RIGHT_PRICE_GAP:") === 0)) {
+      return -1;
+    }
+    return Object.prototype.hasOwnProperty.call(BLOCKER_PRIORITY, c) ? BLOCKER_PRIORITY[c] : 0;
+  }
   function pickPrimaryCode(codes) {
     if (!codes || !codes.length) return "";
     var best = codes[0];
-    var bestRank = Object.prototype.hasOwnProperty.call(BLOCKER_PRIORITY, best) ? BLOCKER_PRIORITY[best] : 0;
+    var bestRank = codeRank(best);
     for (var i = 1; i < codes.length; i++) {
       var c = codes[i];
-      var r = Object.prototype.hasOwnProperty.call(BLOCKER_PRIORITY, c) ? BLOCKER_PRIORITY[c] : 0;
+      var r = codeRank(c);
       if (r < bestRank) {
         best = c;
         bestRank = r;

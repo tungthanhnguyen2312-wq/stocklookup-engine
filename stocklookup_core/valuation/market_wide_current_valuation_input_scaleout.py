@@ -199,8 +199,16 @@ def _share_from_resolver(resolved: Mapping[str, Any], authoritative: Mapping[str
     if authority == "official_registered_shares":
         # Owner-approved current research basis, never current common outstanding.
         evidence = resolved.get("official_registration_evidence") or {}
-        return {
-            "status": "OFFICIAL_REGISTERED_SHARES",
+        observe_only_reasons = list(resolved.get("observe_only_reasons") or [])
+        resolved_status = str(resolved.get("status") or "")
+        share_status = {
+            "registration_invalidated_by_share_event": "OFFICIAL_REGISTERED_SHARES_STALE_EVENT",
+            "registration_unproven_after_price_gap": "OFFICIAL_REGISTERED_SHARES_UNPROVEN_PRICE_GAP",
+            "dated_official_registration_unlisted_class_observe_only": "OFFICIAL_REGISTERED_SHARES_UNLISTED_CLASS_OBSERVE_ONLY",
+            "dated_official_registration_pending_rights_observe_only": "OFFICIAL_REGISTERED_SHARES_PENDING_RIGHTS_OBSERVE_ONLY",
+        }.get(resolved_status, "OFFICIAL_REGISTERED_SHARES")
+        payload = {
+            "status": share_status,
             "authority": authority,
             "value": resolved.get("value"),
             "share_concept": "ISSUED_SHARES",
@@ -214,11 +222,17 @@ def _share_from_resolver(resolved: Mapping[str, Any], authoritative: Mapping[str
             "observation_lag_days": resolved.get("observation_lag_days"),
             "authoritative_current_market_cap_eligible": False,
             "research_proxy_eligible": resolved.get("value") is not None,
-            "limitations": [VSDC_REGISTERED_LIMITATIONS],
+            "limitations": [VSDC_REGISTERED_LIMITATIONS] + observe_only_reasons,
             "blocked_reasons": ["CURRENT_COMMON_OUTSTANDING_COVERAGE_NOT_PROVEN_THROUGH_PRICE_SESSION"]
             + ([str(resolved["reason"])] if resolved.get("reason") else []),
             "retained_evidence": dict(resolved),
         }
+        if resolved.get("screen_eligible") is False:
+            payload["screen_eligible"] = False
+            payload["observe_only_reasons"] = observe_only_reasons or (
+                [str(resolved["reason"])] if resolved.get("reason") else []
+            )
+        return payload
     status = SHARE_STATUS_BY_AUTHORITY.get(authority, "UNAVAILABLE")
     share_concept = resolved.get("share_concept") or (
         "current_common_shares_outstanding" if authority == "qualified_official" else
@@ -240,7 +254,7 @@ def _share_from_resolver(resolved: Mapping[str, Any], authoritative: Mapping[str
         blockers.append("NO_TICKER_LEVEL_CURRENT_SHARE_BASIS_EVIDENCE_RETAINED")
     if resolved.get("reason"):
         blockers.append(str(resolved["reason"]))
-    return {
+    payload = {
         "status": status,
         "authority": authority,
         "value": resolved.get("value") if research_eligible or authoritative_ready else None,
@@ -254,6 +268,14 @@ def _share_from_resolver(resolved: Mapping[str, Any], authoritative: Mapping[str
         "blocked_reasons": sorted(set(blockers)),
         "retained_evidence": dict(resolved),
     }
+    if resolved.get("screen_eligible") is False and payload["value"] is not None:
+        observe_only_reasons = list(resolved.get("observe_only_reasons") or [])
+        payload["screen_eligible"] = False
+        payload["observe_only_reasons"] = observe_only_reasons or (
+            [str(resolved["reason"])] if resolved.get("reason") else []
+        )
+        payload["limitations"] = list(dict.fromkeys([*(payload.get("limitations") or []), *payload["observe_only_reasons"]]))
+    return payload
 
 
 def _share_disposition(
@@ -506,7 +528,10 @@ def _first_blocker(metric: Mapping[str, Any], *, price: Mapping[str, Any],
     joined = " ".join(reasons)
     if price.get("status") != "PRICE_READY" or any(item.startswith("PRICE_") for item in reasons):
         return "PRICE_MISSING"
-    if share.get("authority") in STALE_FAIL_CLOSED_AUTHORITIES or "STALE_SHARE_FAIL_CLOSED" in joined:
+    if (share.get("authority") in STALE_FAIL_CLOSED_AUTHORITIES
+            or "STALE_SHARE_FAIL_CLOSED" in joined
+            or "REGISTRATION_INVALIDATED_BY_SHARE_EVENT:" in joined
+            or "SHARE_COUNT_UNPROVEN_EX_RIGHT_PRICE_GAP:" in joined):
         return "SHARE_STALE_OR_CORPORATE_ACTION_BLOCKED"
     if not share.get("research_proxy_eligible") and not share.get("authoritative_current_market_cap_eligible"):
         return "SHARE_AUTHORITY_OR_PROXY_UNAVAILABLE"
@@ -582,12 +607,12 @@ def _metric_shell(metric: str, *, status: str, applicability: str, value: Any = 
     if extra:
         row.update(dict(extra))
     identities = row.get("input_identities") or {}
-    if identities.get("share_authority_tier") == "OFFICIAL_REGISTERED_SHARES":
+    if str(identities.get("share_authority_tier") or "").startswith("OFFICIAL_REGISTERED_SHARES"):
         row.update({
             "share_concept": "ISSUED_SHARES", "share_basis": "VSDC_REGISTERED_SHARES",
-            "share_authority_tier": "OFFICIAL_REGISTERED_SHARES",
+            "share_authority_tier": identities.get("share_authority_tier"),
             "observation_date": identities.get("share_observation_date"),
-            "limitations": [VSDC_REGISTERED_LIMITATIONS],
+            "limitations": list(dict.fromkeys([VSDC_REGISTERED_LIMITATIONS, *(row.get("limitations") or [])])),
         })
     if status == "RESEARCH_USABLE":
         labels = list(RESEARCH_LABELS)
@@ -905,6 +930,13 @@ def _build_metrics(*, entity: str, price: Mapping[str, Any], share: Mapping[str,
                 applicability="APPLICABLE", price=price, share=share, entity=entity)
     for method in metrics.values():
         label_last_trade(method, price)
+    if share.get("screen_eligible") is False:
+        observe_reasons = list(share.get("observe_only_reasons") or [])
+        for method in metrics.values():
+            if method.get("status") in {"READY", "RESEARCH_USABLE"}:
+                method["screen_eligible"] = False
+                method["warnings"] = list(dict.fromkeys([*(method.get("warnings") or []), *observe_reasons]))
+                method["limitations"] = list(dict.fromkeys([*(method.get("limitations") or []), *observe_reasons]))
     return metrics
 
 

@@ -86,7 +86,9 @@ def share_basis_class(share: Mapping[str, Any] | None) -> str:
         return EXACT_OR_QUALIFIED
     if share.get("research_proxy_eligible") or authority in RESEARCH_SHARE_AUTHORITIES:
         return CURRENT_SHARE_RESEARCH_PROXY
-    if authority in {"", "unavailable", "unknown"} or share.get("status") in {None, "UNAVAILABLE"}:
+    if authority in {"", "unavailable", "unknown"} or share.get("status") in {
+        None, "UNAVAILABLE", "OFFICIAL_REGISTERED_SHARES_STALE_EVENT", "OFFICIAL_REGISTERED_SHARES_UNPROVEN_PRICE_GAP",
+    }:
         return SHARE_UNAVAILABLE
     return PROVIDER_VALUATION_PROXY
 
@@ -1048,9 +1050,34 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
     # D3 registry methods calculated solely from financials and/or shares.
     price_independent = {"EPS", "EPS_TTM_PROXY_CURRENT_SHARES", "EPS_TTM_WEIGHTED_AVG",
                          "BVPS", "EBITDA", "ROE", "ROA", "ROE_TTM", "ROA_TTM"}
+    share_independent = {"ROE", "ROA", "ROE_TTM", "ROA_TTM", "EBITDA", "EPS_TTM_WEIGHTED_AVG"}
+    specific_share_blockers = [
+        str(code) for code in (share.get("blocked_reasons") or ())
+        if str(code).startswith((
+            "REGISTRATION_INVALIDATED_BY_SHARE_EVENT:",
+            "SHARE_COUNT_UNPROVEN_EX_RIGHT_PRICE_GAP:",
+        ))
+    ]
+    share_observe_reasons = (
+        list(share.get("observe_only_reasons") or ())
+        if share.get("screen_eligible") is False else []
+    )
     for name, method in methods.items():
         if name not in price_independent:
             label_last_trade(method, market_cap)
+        if name not in share_independent:
+            if share_observe_reasons and method.get("status") in {"RESEARCH_USABLE", "READY"}:
+                method["screen_eligible"] = False
+                method["warnings"] = list(dict.fromkeys([*(method.get("warnings") or []), *share_observe_reasons]))
+                method["limitations"] = list(dict.fromkeys([*(method.get("limitations") or []), *share_observe_reasons]))
+                for alt in method.get("basis_alternatives") or ():
+                    if isinstance(alt, dict):
+                        alt["screen_eligible"] = False
+                        alt["warnings"] = list(dict.fromkeys([*(alt.get("warnings") or []), *share_observe_reasons]))
+            elif specific_share_blockers and method.get("status") in {"INPUT_BLOCKED", "BLOCKED"}:
+                method["blocker_reason_codes"] = sorted(
+                    set(method.get("blocker_reason_codes") or []) | set(specific_share_blockers)
+                )
     readiness_reconciliation = _calculation_readiness_reconciliation(methods, calculation_readiness_record)
     from stocklookup_core.valuation.current_valuation_denominator_integrity import diagnose_methods
     denominator_integrity = diagnose_methods(_denominator_integrity_observations(
@@ -1087,6 +1114,7 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
         "ticker": ticker, "entity_class": entity, "entity_applicability": entity_detail, "share_basis": share_class,
         "share_authority": share.get("authority"), "share_status": share.get("status"),
         "share_concept": share.get("share_concept"),
+        **({"share_observe_only_reasons": share_observe_reasons} if share_observe_reasons else {}),
         "authoritative_current_market_cap_eligible": bool(share.get("authoritative_current_market_cap_eligible")),
         "earnings_state": earnings_state,
         "denominator_integrity": denominator_integrity,
@@ -1621,12 +1649,13 @@ def valuation_axis(*, ticker: str, decision_session: str, valuation_artifact: Ma
         row.get("has_usable_method") or row.get("relative_research_state") not in {None, "UNAVAILABLE"}
     )
     last_trade_only = (row.get("methods") or {}).get(MARKET_CAP, {}).get("price_basis") == "LAST_TRADE_AS_OF"
-    if last_trade_only:
+    share_observe_only = bool(row.get("share_observe_only_reasons"))
+    if last_trade_only or share_observe_only:
         usable = False
     readiness = "UNAVAILABLE"
     if not axis_is_research_usable(freshness):
         readiness = freshness.get("freshness_status") or UNAVAILABLE
-    elif last_trade_only:
+    elif last_trade_only or share_observe_only:
         readiness = "OBSERVE_ONLY"
     elif row.get("usable_relative_method_count") or row.get("methods", {}).get(MARKET_CAP, {}).get("status") in {"RESEARCH_USABLE", "READY"}:
         readiness = "READY_RESEARCH_PROXY"
@@ -1652,8 +1681,9 @@ def valuation_axis(*, ticker: str, decision_session: str, valuation_artifact: Ma
             "statement_scope": method.get("statement_scope"),
             "limitations": method.get("limitations"),
             **{key: copy.deepcopy(method[key]) for key in provider_valuation.METHOD_FIELDS if key in method},
-            **({key: copy.deepcopy(method[key]) for key in (*LAST_TRADE_FIELDS, "warnings", "screen_eligible") if key in method}
+            **({key: copy.deepcopy(method[key]) for key in LAST_TRADE_FIELDS if key in method}
                if method.get("price_basis") == "LAST_TRADE_AS_OF" else {}),
+            **{key: copy.deepcopy(method[key]) for key in ("warnings", "screen_eligible") if key in method},
             **({key: method[key] for key in ("monetary_basis",) if key in method and method[key] is not None}),
             **({key: copy.deepcopy(method[key]) for key in dual.RESEARCH_METHOD_FIELDS if key in method}
                if "research_caveats" in method or _research_peer_isolated(method) else {}),
@@ -1679,6 +1709,8 @@ def valuation_axis(*, ticker: str, decision_session: str, valuation_artifact: Ma
         "freshness": dict(freshness),
         "entity_class": row.get("entity_class"),
         "share_basis": row.get("share_basis"),
+        **({"share_observe_only_reasons": copy.deepcopy(row["share_observe_only_reasons"])}
+           if row.get("share_observe_only_reasons") else {}),
         "earnings_state": row.get("earnings_state"),
         "pbt_ttm_context": row.get("pbt_ttm_context"),
         "applicable_methods": methods_view,
@@ -1722,7 +1754,10 @@ def _research_identity(payload, contract):
 def _divergence_pb_blockers(row, method, session):
     reasons = []
     if method.get("screen_eligible") is False:
-        reasons.append("PRICE_LAST_TRADE_NOT_SESSION")
+        if method.get("price_basis") == "LAST_TRADE_AS_OF":
+            reasons.append("PRICE_LAST_TRADE_NOT_SESSION")
+        else:
+            reasons.extend(method.get("warnings") or ["SHARE_BASIS_OBSERVE_ONLY"])
     if row.get("entity_class") != "corporate":
         reasons.append("CORPORATE_DIVERGENCE_NOT_APPLICABLE")
     if (method.get("status") not in {"RESEARCH_USABLE", "READY"}
