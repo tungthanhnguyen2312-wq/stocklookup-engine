@@ -61,7 +61,7 @@ def test_track_record_loader_failsoft(tmp_path):
 
 def test_track_record_js():
     js = pos._PRIVATE_OWNER_HOLDINGS_JS
-    assert "summaryCardsHtml + holdingsBlock + calendarHtml + foreignFlowHtml + rotationHtml + boardCompHtml + trackHtml + footerNote" in js
+    assert "summaryCardsHtml + holdingsBlock + calendarHtml + foreignFlowHtml + fold(rotationHtml) + fold(boardCompHtml) + fold(trackHtml) + footerNote" in js
     assert "track.session !== briefSession" in js
     assert "esc(r.value)" in js
     assert "esc(r.fundamental_decision_policy_version)" in js
@@ -478,7 +478,7 @@ def test_foreign_flow_focus_brief_key_default_and_explicit():
         foreign_flow_focus=custom,
     )
     assert explicit_brief["foreign_flow_focus"] == custom
-    assert "Dòng tiền khối ngoại · nhóm theo dõi · NON_VOTING" in pos._PRIVATE_OWNER_HOLDINGS_JS
+    assert "Dòng tiền khối ngoại · nhóm theo dõi · chỉ tham khảo" in pos._PRIVATE_OWNER_HOLDINGS_JS
     assert "ffFocus.session !== briefSession" in pos._PRIVATE_OWNER_HOLDINGS_JS
     assert "calendarHtml + foreignFlowHtml" in pos._PRIVATE_OWNER_HOLDINGS_JS
 
@@ -872,10 +872,10 @@ def test_board_composition_brief_key_and_js_checks():
     assert explicit_brief["board_composition"] == custom
 
     js = pos._PRIVATE_OWNER_HOLDINGS_JS
-    assert "Cơ cấu khớp lệnh / thỏa thuận · NON_VOTING" in js
+    assert "Cơ cấu khớp lệnh / thỏa thuận · chỉ tham khảo" in js
     assert "boardComp.session !== briefSession" in js
     assert "CURRENT_SESSION_DESCRIPTIVE_ELIGIBLE" in js
-    assert "foreignFlowHtml + rotationHtml + boardCompHtml" in js
+    assert "foreignFlowHtml + fold(rotationHtml) + fold(boardCompHtml)" in js
     for cat in ("MATCHED_ROUND_LOT", "MATCHED_ODD_LOT", "PUT_THROUGH_ROUND_LOT", "PUT_THROUGH_ODD_LOT"):
         assert cat in js
     bc_block = js.split("var boardComp = (brief && brief.board_composition) || {};", 1)[1].split("body.innerHTML =", 1)[0]

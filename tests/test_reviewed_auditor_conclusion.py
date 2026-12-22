@@ -105,7 +105,15 @@ def margin():
 def test_margin_list_render_and_date_gate():
     data = margin()
     assert len(data["reasons"]) == 64 and not {"AAN", "ITD"} & set(data["reasons"]) and data["reasons"]["KLB"] == "AUDIT"
-    assert set(data["reasons"].values()) == set(auditor.MARGIN_REASONS)
+    hnx = auditor.load_margin_list(ROOT / "config" / auditor.HNX_MARGIN_CONFIG)
+    assert len(hnx["reasons"]) == 65 and not {"VC2", "PGN"} & set(hnx["reasons"])
+    assert not set(data["reasons"]) & set(hnx["reasons"])
+    assert set(data["reasons"].values()) | set(hnx["reasons"].values()) == set(auditor.MARGIN_REASONS)
+    assert hnx["reasons"]["CET"] == hnx["reasons"]["VE3"] == "RESTRICTED" and hnx["reasons"]["SHN"] == "AUDIT"
+    html = auditor.render_margin_block(hnx, "AME", SESSION)
+    assert "danh sách HNX công bố ngày 08/10/2026" in html and "1278/QĐ-SGDHN" in html
+    assert "Thông báo Danh sách" not in html
+    assert auditor.render_margin_block(hnx, "ECI", "2026-10-07") == ""
     html = auditor.render_margin_block(data, "DGC", SESSION)
     assert "01/12/2026" in html and "không còn bị hạn chế giao dịch" in html and "2300/TB-SGDHCM" in html
     assert "không còn" not in auditor.render_margin_block(data, "DGC", "2026-12-01")
