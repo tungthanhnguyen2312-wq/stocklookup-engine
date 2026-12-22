@@ -315,6 +315,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
   };
 
   var PE_TTM_METHOD_LABEL = {
+    D3_ALGOLAB_OWNER: "P/E TTM (Algolab, tài khoản Owner)",
     D3_V_OWNER: "P/E TTM (Vietstock do Owner cung cấp)",
     D4_VALUATION_B: "P/E TTM (BCTC đọc kép)",
     RETAINED_TTM: "P/E TTM (chuỗi TTM đã lưu)"
@@ -3398,22 +3399,32 @@ def _materialize_private_owner_surface_into(
             session=session,
             reason=f"VOWNER_TRENDS_COMPUTATION_ERROR:{type(exc).__name__}:{str(exc)[:120]}",
         )
+    try:
+        display_trends = vft.extend_algolab_trends(vowner_trends, retained_evidence_root, local_valuation,
+                                                 repo_root=repo_root, rights=rights)
+    except Exception:  # display-only extension is fail-soft
+        display_trends = vowner_trends
     _write_if_changed(
         destination / "data/vowner_fundamental_trends.json",
-        json.dumps(vowner_trends, ensure_ascii=False) + "\n",
+        json.dumps(display_trends, ensure_ascii=False) + "\n",
     )
     _write_if_changed(
         destination / "data/vowner_fundamental_trends.js",
-        vft.js_fallback(vowner_trends),
+        vft.js_fallback(display_trends),
     )
 
     # 3c'. L7: gate L1 TTM-earnings columns on the L4 earnings-quality checks (same session and
-    #      V-OWNER snapshot only), then write L1. Fail-soft: the ungated index is kept on error.
+    #      V-OWNER snapshot), plus Algolab cells using their own pinned history.
+    #      An unavailable Algolab check leaves its populated TTM cells observe-only.
     try:
-        local_valuation = lvi.apply_earnings_quality(local_valuation, vowner_trends)
+        local_valuation = lvi.apply_earnings_quality(local_valuation, vowner_trends,
+                                                    retained_root=retained_evidence_root,
+                                                    repo_root=repo_root, rights=rights)
     except Exception as exc:  # noqa: BLE001 -- display-only overlay must never fail the private surface build
         local_valuation = {**local_valuation, "earnings_quality_overlay": {
             "status": "UNAVAILABLE", "reason": f"EARNINGS_QUALITY_OVERLAY_ERROR:{type(exc).__name__}:{str(exc)[:120]}"}}
+        lvi._apply_algolab_earnings_quality(local_valuation, local_valuation["earnings_quality_overlay"],
+                                           retained_root=None, repo_root=repo_root, rights=rights)
         local_valuation = lvi._identity(local_valuation)
     _write_if_changed(destination / "data/local_valuation_index.json", json.dumps(local_valuation, ensure_ascii=False) + "\n")
     _write_if_changed(destination / "data/local_valuation_index.js", lvi.js_fallback(local_valuation))
@@ -3631,15 +3642,17 @@ def _materialize_private_owner_surface_into(
             "coverage": local_valuation["coverage"],
         },
         "vowner_fundamental_trends": {
-            "status": vowner_trends["status"],
-            "reason": vowner_trends.get("reason"),
-            "source_session": vowner_trends["session"],
-            "artifact_identity": vowner_trends.get("artifact_identity"),
-            **({"vietstock_owner_snapshot": (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot")}
-               if (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
-            "ticker_count": vowner_trends["ticker_count"],
-            "tickers_with_warnings": vowner_trends.get("tickers_with_warnings", 0),
-            "warning_summary": vowner_trends.get("warning_summary") or {},
+            "status": display_trends["status"],
+            "reason": display_trends.get("reason"),
+            "source_session": display_trends["session"],
+            "artifact_identity": display_trends.get("artifact_identity"),
+            **({"vietstock_owner_snapshot": (display_trends.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (display_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+            **({"algolab_owner_snapshot": display_trends["source"]["algolab_owner_snapshot"]}
+               if (display_trends.get("source") or {}).get("algolab_owner_snapshot") else {}),
+            "ticker_count": display_trends["ticker_count"],
+            "tickers_with_warnings": display_trends.get("tickers_with_warnings", 0),
+            "warning_summary": display_trends.get("warning_summary") or {},
         },
         "vowner_research_screen": {
             "status": vowner_screen["status"],
@@ -3706,14 +3719,16 @@ def _materialize_private_owner_surface_into(
                if (local_valuation.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
         },
         "vowner_fundamental_trends": {
-            "status": vowner_trends["status"],
-            "reason": vowner_trends.get("reason"),
-            "ticker_count": vowner_trends["ticker_count"],
-            "tickers_with_warnings": vowner_trends.get("tickers_with_warnings", 0),
-            "warning_summary": vowner_trends.get("warning_summary") or {},
+            "status": display_trends["status"],
+            "reason": display_trends.get("reason"),
+            **({"algolab_owner_snapshot": display_trends["source"]["algolab_owner_snapshot"]}
+               if (display_trends.get("source") or {}).get("algolab_owner_snapshot") else {}),
+            "ticker_count": display_trends["ticker_count"],
+            "tickers_with_warnings": display_trends.get("tickers_with_warnings", 0),
+            "warning_summary": display_trends.get("warning_summary") or {},
             "view_mounted": trends_mounted,
-            **({"vietstock_owner_snapshot": (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot")}
-               if (vowner_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
+            **({"vietstock_owner_snapshot": (display_trends.get("source") or {}).get("vietstock_owner_snapshot")}
+               if (display_trends.get("source") or {}).get("vietstock_owner_snapshot") is not None else {}),
         },
         "vowner_research_screen": {
             "status": vowner_screen["status"],

@@ -77,7 +77,7 @@ def test_owner_vietstock_grant_allows_private_research_and_denies_public_values(
     from stocklookup_core.acquisition.vietstock_policy import OWNER_GRANT, OWNER_ATTRIBUTION
     rights = d3.load_rights()
     grants = rights["grants"]
-    assert {g["provider"] for g in grants if g["status"] == "REVIEWED_ALLOWED"} == {"VCI", "KBS", "Vietstock"}
+    assert {g["provider"] for g in grants if g["status"] == "REVIEWED_ALLOWED"} == {"VCI", "KBS", "Vietstock", "Algolab"}
     assert all(g["surfaces"][d3.PUBLIC_SURFACE] != "ALLOWED" for g in grants)
     grant = next(g for g in grants if g["grant_id"] == OWNER_GRANT)
     assert grant["rights_verification"] == "OWNER_CONFIRMED_PAID_ACCOUNT_PERSONAL_RESEARCH"
@@ -876,3 +876,24 @@ def test_local_last_trade_cell_explicitly_ineligible():
                          "is_actionable": True})
     assert cell["screen_eligible"] is False
     assert cell["is_actionable"] is False
+
+def test_algolab_owner_method_fallback_preserves_vietstock():
+    args = case()
+    args["rights"] = d3.load_rights()
+    args["session"] = "2026-02-01"
+    template = args["rows"][0]
+    v = {**template, "source_class": "V-OWNER", "native_period_label": "2025-Q4",
+         "period_semantic_state": "TTM", "ttm_operand_provenance": ["v"],
+         "knowledge_time_basis": "VENDOR_DATES_ONLY_NOT_PIT",
+         "source_lineage": {**template["source_lineage"], "provider": "VietstockOwner"}}
+    a = {**v, "source_class": "ALGOLAB-OWNER", "reported_value": 120,
+         "source_lineage": {**v["source_lineage"], "provider": "AlgolabOwner"}}
+    before, after = {}, {}
+    d3.apply(before, **{**args, "rows": [v]})
+    d3.apply(after, **{**args, "rows": [v, a]})
+    assert before["P/E_TTM"]["value"] == after["P/E_TTM"]["value"] == 10
+    assert after["P/E_TTM"]["provider"] == "VietstockOwner"
+    assert after["P/E_TTM"]["algolab_cross_source_diagnostic"]["warning"] is True
+    fallback = {}
+    d3.apply(fallback, **{**args, "rows": [a]})
+    assert fallback["P/E_TTM"]["provider"] == "AlgolabOwner"

@@ -866,3 +866,48 @@ def test_delivery_preserves_pe_window_and_inconsistency():
     assert pe["period_end"] == "2026-06-30"
     assert pe["valuation_consistency"]["coherent_pair"] is False
     assert pe["basis_alternatives"][0]["period_end"] == "2026-09-30"
+
+
+def test_algolab_only_pe_is_absent_from_primary_and_companion():
+    from stocklookup_core.financial.algolab_owner_snapshot import GRANT
+    from stocklookup_core.valuation.current_valuation_denominator_integrity import PE_TTM_CONTEXT_MEMBER, PE_TTM_CONTEXT_CONTRACT
+    operation = _operation()
+    integrated = _integrated_delivery_fixture()
+    value = 987654.321
+    method = {"method_id": "P/E_TTM", "status": "RESEARCH_USABLE", "tier": "PROVIDER_RESEARCH",
+              "provider": "AlgolabOwner", "rights_grant_ids": [GRANT], "value": value}
+    record = integrated["records"]["AAA"]
+    record["valuation_methods"] = {"P/E_TTM": method}
+    record["valuation_context_summary"] = {"pe_multiple": value, "status": "AVAILABLE",
+                                           "pe_basis": method}
+    operation[PE_TTM_CONTEXT_MEMBER] = {"source_evaluated_valuation_identity": "fixture", "records": {"AAA": {
+        "contract_version": PE_TTM_CONTEXT_CONTRACT, "status": "AVAILABLE",
+        "methods": {"D3_ALGOLAB_OWNER": method}, "comparisons": []}}}
+    inputs = {"descriptive": {"records": {"AAA": {}}},
+              "integrated_investment_decision_product": integrated,
+              "daily_integrated_decision_brief": _daily_brief_fixture(integrated)}
+    result = build_delivery(operation, inputs)
+    for key in ("primary", "full_universe"):
+        assert str(value).encode() not in result[key]
+        assert b"AlgolabOwner" not in result[key]
+    assert b"D3_ALGOLAB_OWNER" not in result["primary"]
+
+
+def test_algolab_comparison_outside_primary_cards_is_withheld(monkeypatch):
+    from stocklookup_core.decision import ai_research_session_delivery as delivery
+    from stocklookup_core.research import evidence_aware_candidate_comparison as comparison
+    operation = _operation()
+    integrated = _integrated_delivery_fixture()
+    value = 987654.321
+    other = deepcopy(integrated["records"]["AAA"])
+    other.update(ticker="BBB", valuation_methods={"P/E_TTM": {
+        "provider": "AlgolabOwner", "value": value}})
+    integrated["records"]["BBB"] = other
+    # The compact comparison intentionally has no provider marker.
+    monkeypatch.setattr(comparison, "build_integrated_comparison", lambda *args, **kwargs: {"left": value})
+    monkeypatch.setattr(delivery, "project_opportunity_comparison_for_ai_delivery", lambda result: result)
+    primary = json.loads(build_delivery(operation, {"descriptive": {"records": {"AAA": {}, "BBB": {}}},
+        "integrated_investment_decision_product": integrated},
+        opportunity_comparison_request={"tickers": ["AAA", "BBB"], "research_session": integrated["session"]})["primary"])
+    assert primary["selected_opportunity_comparison"] == {"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
+    assert str(value) not in json.dumps(primary)

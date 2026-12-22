@@ -912,7 +912,9 @@ def project_pe_ttm_context(block, *, surface, rights):
         if not isinstance(method, Mapping):
             continue
         ids = method.get("rights_grant_ids") or []
-        if ((method.get("tier") == "PROVIDER_RESEARCH" and not ids)
+        if ((surface == "PRIVATE_AI_HANDOFF" and
+             (name == "D3_ALGOLAB_OWNER" or method.get("provider") == "AlgolabOwner"))
+                or (method.get("tier") == "PROVIDER_RESEARCH" and not ids)
                 or (contains_vietstock(method) and OWNER_GRANT not in ids)
                 or any(grants.get(gid, {}).get("status") != "REVIEWED_ALLOWED" or
                        (grants[gid].get("surfaces") or {}).get(surface) != "ALLOWED" for gid in ids)):

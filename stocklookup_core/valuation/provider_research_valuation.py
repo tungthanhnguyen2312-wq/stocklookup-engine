@@ -22,6 +22,9 @@ from stocklookup_core.acquisition.vietstock_policy import (
     contains_vietstock, unavailable_source, OWNER_GRANT, owner_finance_provider,
 )
 
+from stocklookup_core.financial.algolab_owner_snapshot import GRANT as ALGOLAB_GRANT, PARENT_ITEM as ALGOLAB_PARENT_ITEM
+
+OWNER_PROVIDERS = {"VietstockOwner", "AlgolabOwner"}
 TIER = "PROVIDER_RESEARCH"
 # L7 2026-12-10: first session exposing the V-OWNER parent-equity P/B as a basis alternative
 # on a kept (total-equity or unlabeled) headline P/B. Earlier retained sessions replay unchanged.
@@ -349,6 +352,8 @@ def rights_grant(row: Mapping[str, Any], rights: Mapping[str, Any],
         return None, RIGHTS_BLOCKED
     for grant in rights.get("grants") or []:
         matches = grant.get("provider") == provider
+        if provider == "AlgolabOwner":
+            matches = grant.get("grant_id") == ALGOLAB_GRANT and grant.get("provider") == "Algolab"
         if contains_vietstock(row):
             # Only the specific Owner-account grant can admit retained Finance fields.
             matches = owner_finance and grant.get("grant_id") == OWNER_GRANT
@@ -368,6 +373,19 @@ def rights_grant(row: Mapping[str, Any], rights: Mapping[str, Any],
                 return None, RIGHTS_BLOCKED
             return str(grant["grant_id"]), None
     return None, RIGHTS_BLOCKED
+
+
+def observed_by_cutoff(row, cutoff):
+    if not cutoff or len(cutoff) <= 10:
+        return True
+    try:
+        observed = datetime.fromisoformat(row["knowledge_available_at"].replace("Z", "+00:00"))
+        limit = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
+        if limit.utcoffset() is None:
+            limit = limit.replace(tzinfo=timezone(timedelta(hours=7)))
+        return observed <= limit
+    except (ValueError, TypeError, KeyError):
+        return False
 
 
 def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str, Any],
@@ -413,7 +431,7 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
         # Require retained, timezone-aware observation; an export/file clock is not proof.
         observed = datetime.fromisoformat(row["knowledge_available_at"].replace("Z", "+00:00"))
         if observed.utcoffset() is None or (row.get("knowledge_time_basis") != "RETAINED_ACQUISITION_RECORD"
-                and not (lineage.get("provider") == "VietstockOwner" and row.get("source_class") == "V-OWNER"
+                and not (lineage.get("provider") in OWNER_PROVIDERS and row.get("source_class") in {"V-OWNER", "ALGOLAB-OWNER"}
                          and row.get("knowledge_time_basis") == "VENDOR_DATES_ONLY_NOT_PIT")):
             raise ValueError
         observed_day = observed.astimezone(timezone(timedelta(hours=7))).date()
@@ -458,6 +476,7 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
                                   **({"snapshot_identity": lineage["snapshot_identity"]} if lineage.get("snapshot_identity") else {}),
                                   "monetary_basis_source": monetary.get("basis_source"),
                                   **({"component_fact_refs": lineage["component_fact_refs"]} if lineage.get("component_fact_refs") else {}),
+                                  **({"reported_metric_method": row["reported_metric_method"]} if row.get("reported_metric_method") else {}),
                                   "scope_evidence": row.get("scope_evidence") or "RETAINED_FACT_STATEMENT_SCOPE"}],
             "knowledge_clock": row.get("knowledge_time_basis"),
             "associate_income_treatment": row.get("associate_income_treatment"),
@@ -806,12 +825,27 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
         candidates = prepare_rows(candidates, semantic_basis_verdict)
     exclusions: dict[str, set[str]] = {}
     qualified: dict[str, list[dict]] = {}
+    from stocklookup_core.financial.algolab_owner_snapshot import entity_form_conflict
+    conflict = entity_form_conflict(
+        [r for r in candidates if (r.get("source_lineage") or {}).get("provider") == "AlgolabOwner"], entity)
     for row in candidates:
         field = row.get("canonical_metric")
         if not field:
             continue
         if field == WEIGHTED_SHARES:
             continue
+        lineage = row.get("source_lineage") or {}
+        if conflict and lineage.get("provider") == "AlgolabOwner":
+            exclusions.setdefault(field, set()).add("ALGOLAB_ENTITY_STATEMENT_FORM_CONFLICT")
+            continue
+        if field in PARENT and lineage.get("provider") == "AlgolabOwner" and entity in FINANCIAL:
+            # VCB/EVF bank form reconciliation; securities parent = total PAT minus NCI.
+            # Insurance has no accepted mapping.
+            expected = {"bank": ALGOLAB_PARENT_ITEM["BANK"], "finance_company": ALGOLAB_PARENT_ITEM["BANK"],
+                        "securities": ALGOLAB_PARENT_ITEM["SECURITIES"]}.get(entity)
+            if expected is None or lineage.get("raw_item_id") != expected:
+                exclusions.setdefault(field, set()).add("PROVIDER_SECTOR_PARENT_PROFIT_LINE_UNMAPPED:" + entity)
+                continue
         result, reason = qualify(row, session=session, rights=rights, surface=surface)
         if result is not None:
             qualified.setdefault(field, []).append(result)
@@ -832,6 +866,8 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
             return None, codes or ["PROVIDER_FIELD_NOT_AVAILABLE:" + "/".join(sorted(names))]
         latest = max(r["period_end"] for r in pool)
         matches = [r for r in pool if r["period_end"] == latest]
+        if any(r["provider"] == "AlgolabOwner" and r["period_semantics"] == "TTM" for r in matches):
+            matches = [r for r in matches if r["period_semantics"] == "TTM"]
         keys = {(r["value"], r["provider"], r["statement_scope"], r["period_start"], r["period_semantics"]) for r in matches}
         return (matches[0], []) if len(keys) == 1 else (None, ["PROVIDER_FIELD_CONFLICT"])
 
@@ -848,7 +884,7 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
 
     profit = pick(PARENT, {"ANNUAL", "TTM", "SINGLE_QUARTER", "YEAR_TO_DATE"})
     annual = pick(PARENT, {"ANNUAL"})
-    ttm = (pick(PARENT, {"TTM"}) if any((r.get("source_lineage") or {}).get("provider") == "VietstockOwner"
+    ttm = (pick(PARENT, {"TTM"}) if any((r.get("source_lineage") or {}).get("provider") in OWNER_PROVIDERS
                                      for r in candidates) else
            derive_parent_ttm(candidates, entity=entity, session=session, rights=rights, surface=surface))
     weighted = weighted_average_ttm(candidates, ttm, session=session, rights=rights, surface=surface)
@@ -932,9 +968,10 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
                         share_basis=share.get("authority"), share_basis_date=share.get("observation_date"),
                         source_fact_refs=[ref for r in values for ref in r["source_fact_refs"]],
                         rights_grant_ids=sorted({gid for r in values for gid in r["rights_grant_ids"]}))
-            if first["provider"] == "VietstockOwner":
-                item["labels"].append("PROVIDER_RESEARCH_V_OWNER")
-                item["limitations"].append("PROVIDER_RESEARCH_V_OWNER")
+            if first["provider"] in OWNER_PROVIDERS:
+                owner_label = "PROVIDER_RESEARCH_V_OWNER" if first["provider"] == "VietstockOwner" else "PROVIDER_RESEARCH_ALGOLAB_OWNER"
+                item["labels"].append(owner_label)
+                item["limitations"].append(owner_label)
                 item["knowledge_clock"] = "VENDOR_DATES_ONLY_NOT_PIT"
                 if name == "P/E_TTM":
                     item["calculation_basis"] = item["formula"] = "current_market_cap / retained_TTM_parent_profit"
@@ -952,10 +989,10 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
             if any(ref.get("component_fact_refs") for r in values for ref in r["source_fact_refs"]):
                 item["labels"].append("TOTAL_DEBT_RETAINED_COMPONENTS_RECONCILED")
         if (name.startswith("P/E") and errors == ["NONPOSITIVE_DENOMINATOR_NOT_MEANINGFUL"]
-                and values and values[0]["provider"] == "VietstockOwner"):
-            item.update(status="PE_NOT_MEANINGFUL", provider="VietstockOwner",
-                        labels=[*LABELS, "PROVIDER_RESEARCH_V_OWNER"],
-                        knowledge_clock="VENDOR_DATES_ONLY_NOT_PIT", rights_grant_ids=[OWNER_GRANT])
+                and values and values[0]["provider"] in OWNER_PROVIDERS):
+            item.update(status="PE_NOT_MEANINGFUL", provider=values[0]["provider"],
+                        labels=[*LABELS, "PROVIDER_RESEARCH_V_OWNER" if values[0]["provider"] == "VietstockOwner" else "PROVIDER_RESEARCH_ALGOLAB_OWNER"],
+                        knowledge_clock="VENDOR_DATES_ONLY_NOT_PIT", rights_grant_ids=values[0]["rights_grant_ids"])
         if need_cap or name in {"EV/EBITDA", "EV/Sales"}:
             label_last_trade(item, market_cap)
         result[name] = item
@@ -968,7 +1005,7 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
         from stocklookup_core.valuation.current_valuation_denominator_integrity import PE_TTM_QUALITY_FIELDS
         parent = ttm[0]
         provider = parent["provider"]
-        evidence_id = "D3_V_OWNER" if provider == "VietstockOwner" else "D3_" + provider
+        evidence_id = {"VietstockOwner": "D3_V_OWNER", "AlgolabOwner": "D3_ALGOLAB_OWNER"}.get(provider, "D3_" + provider)
         pe_ttm_evidence[evidence_id] = {
             "method": pe_ttm, "profit": {**parent, "earnings_line": "PARENT_ATTRIBUTABLE",
                 "restatement_resolution": parent.get("restatement_resolution") or
@@ -1047,22 +1084,48 @@ def legacy_sector_ttm_na(name, existing, entity):
 
 def apply(methods: dict, **kwargs) -> None:
     """Qualified official and D2 outcomes, including nonmeaningful earnings, win."""
-    owner_rows = [r for r in kwargs.get("rows", ()) if (r.get("source_lineage") or {}).get("provider") == "VietstockOwner"]
-    legacy_rows = [r for r in kwargs.get("rows", ()) if (r.get("source_lineage") or {}).get("provider") != "VietstockOwner"]
+    rows = kwargs.get("rows", ())
+    legacy_rows = [r for r in rows if (r.get("source_lineage") or {}).get("provider") not in OWNER_PROVIDERS]
     candidates = evaluate(**{**kwargs, "rows": legacy_rows})
-    if owner_rows:
-        for name, candidate in evaluate(**{**kwargs, "rows": owner_rows}).items():
-            if candidate["status"] in {"RESEARCH_USABLE", "PE_NOT_MEANINGFUL"}:
-                candidates[name] = candidate
+    for provider in ("AlgolabOwner", "VietstockOwner"):
+        owner_rows = [r for r in rows if (r.get("source_lineage") or {}).get("provider") == provider]
+        if owner_rows:
+            for name, candidate in evaluate(**{**kwargs, "rows": owner_rows}).items():
+                if candidate["status"] in {"RESEARCH_USABLE", "PE_NOT_MEANINGFUL"}:
+                    candidates[name] = candidate
+                elif (provider == "AlgolabOwner" and candidates[name]["status"] == "INPUT_BLOCKED"
+                      and name in {"P/E_TTM", "EPS_TTM_PROXY_CURRENT_SHARES"}
+                      and candidate["blocker_reason_codes"]
+                      and set(candidate["blocker_reason_codes"]) <= {"MARKET_CAP_MONETARY_BASIS_UNAVAILABLE",
+                          "PROVIDER_SHARE_BASIS_UNAVAILABLE", "PROVIDER_SHARE_BASIS_DATE_UNRESOLVED"}):
+                    # Report the actual owner-route blocker instead of the empty legacy route.
+                    candidates[name] = candidate
+    # Compare already-qualified same-period TTM numerators without changing precedence.
+    parent_by_provider = {}
+    for row in rows:
+        provider = (row.get("source_lineage") or {}).get("provider")
+        if (provider in OWNER_PROVIDERS and row.get("ticker") == kwargs.get("ticker")
+                and row.get("canonical_metric") in PARENT and row.get("period_semantic_state") == "TTM"):
+            qualified, _ = qualify(row, session=kwargs.get("session"), rights=kwargs["rights"], surface=kwargs.get("surface", "LOCAL"))
+            if qualified is not None:
+                parent_by_provider[provider] = qualified
+    if OWNER_PROVIDERS <= parent_by_provider.keys():
+        v, a = (parent_by_provider[p] for p in ("VietstockOwner", "AlgolabOwner"))
+        if v["period_end"] == a["period_end"] and v["statement_scope"] == a["statement_scope"] and v["value"]:
+            relative = abs(a["value"] - v["value"]) / abs(v["value"])
+            if candidates["P/E_TTM"].get("provider") == "VietstockOwner":
+                candidates["P/E_TTM"]["algolab_cross_source_diagnostic"] = {
+                    "relative_difference": relative, "warning": relative > 0.02,
+                    "rights_grant_ids": [OWNER_GRANT, ALGOLAB_GRANT], "tier": TIER}
     for name, candidate in candidates.items():
         existing = methods.get(name) or {}
         sector_ttm = legacy_sector_ttm_na(name, existing, kwargs.get("entity"))
-        if (candidate.get("provider") == "VietstockOwner" and name in {"P/B", "BVPS"}
+        if (candidate.get("provider") in OWNER_PROVIDERS and name in {"P/B", "BVPS"}
                 and kwargs.get("entity") in FINANCIAL
                 and existing.get("status") == "NOT_APPLICABLE" and not existing.get("tier")
                 and existing.get("blocker_reason_codes") == ["SECTOR_ENTITY_METHOD_NOT_SUPPORTED"]):
             sector_ttm = True
-        owner_supersedes = (candidate.get("provider") == "VietstockOwner"
+        owner_supersedes = (candidate.get("provider") in OWNER_PROVIDERS
                             and existing.get("tier") == TIER and existing.get("provider") != "VietstockOwner")
         if existing.get("status") in {"READY", "RESEARCH_USABLE", "PE_NOT_MEANINGFUL", "NOT_APPLICABLE"} and not sector_ttm and not owner_supersedes:
             if (name == "P/E_TTM" and candidate.get("status") == "RESEARCH_USABLE"
@@ -1148,7 +1211,7 @@ def public_method(item: Mapping[str, Any], method_id: str = "", *, rights=None) 
     """Fail closed for legacy or D3 derived values, including official/price mixes."""
     rights = load_rights() if rights is None else rights
     ids = item.get("rights_grant_ids") or []
-    if item.get("distribution_status") == "DENY" or contains_vietstock(item) or any(
+    if item.get("distribution_status") == "DENY" or item.get("provider") == "AlgolabOwner" or contains_vietstock(item) or any(
             g.get("grant_id") in ids and (g.get("surfaces") or {}).get(PUBLIC_SURFACE) == "DENY"
             for g in rights.get("grants") or []):
         # DENY is stricter than D3 STATUS_ONLY: no retained freshness/operand numbers.
@@ -1184,6 +1247,38 @@ def public_method(item: Mapping[str, Any], method_id: str = "", *, rights=None) 
     return kept
 
 
+def contains_algolab(payload):
+    if isinstance(payload, Mapping):
+        return any(contains_algolab(key) or contains_algolab(value) for key, value in payload.items())
+    if isinstance(payload, (list, tuple)):
+        return any(contains_algolab(value) for value in payload)
+    return isinstance(payload, str) and payload in {
+        "AlgolabOwner", "D3_ALGOLAB_OWNER", ALGOLAB_GRANT, "PROVIDER_RESEARCH_ALGOLAB_OWNER",
+        "algolab_cross_source_diagnostic", "ALGOLAB_NOT_SHARED",
+    }
+
+
+def redact_algolab_handoff(payload):
+    """Remove restricted methods, their numeric aliases and linked comparisons."""
+    withheld = {"status": "UNAVAILABLE", "distribution_status": "STATUS_ONLY",
+                "distribution_reason": RIGHTS_BLOCKED}
+    if isinstance(payload, Mapping):
+        # Compact valuation summaries contain scalar aliases beside their method bases.
+        if ((any(key in payload for key in ("pe_multiple", "pb_multiple", "ps_multiple",
+                                           "ev_ebitda_multiple", "left_percentile", "right_percentile"))
+             and contains_algolab(payload))
+                or any(contains_algolab(payload.get(key)) for key in
+                       ("provider", "rights_grant_ids", "method_id", "evidence_id",
+                        "source_fact_refs", "source_method", "labels"))
+                or isinstance(payload.get("methods"), list) and contains_algolab(payload["methods"])):
+            return withheld
+        return {key: redact_algolab_handoff(value) for key, value in payload.items()
+                if key not in {"algolab_cross_source_diagnostic", "D3_ALGOLAB_OWNER"}}
+    if isinstance(payload, list):
+        return [redact_algolab_handoff(value) for value in payload]
+    return payload
+
+
 def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
                     _valuation: bool = False, _key: str = "") -> Any:
     """Pure public projection. Private artifacts retain numbers and provenance.
@@ -1202,6 +1297,11 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
                 "status": "WITHHELD", "distribution_status": "STATUS_ONLY"}
     if surface in PRIVATE_SURFACES:
         if isinstance(payload, Mapping):
+            if surface == "PRIVATE_AI_HANDOFF" and (
+                    payload.get("provider") == "AlgolabOwner"
+                    or ALGOLAB_GRANT in (payload.get("rights_grant_ids") or [])):
+                return {"status": "UNAVAILABLE", "distribution_status": "STATUS_ONLY",
+                        "distribution_reason": RIGHTS_BLOCKED}
             result = {k: project_surface(v, surface, rights=rights) for k, v in payload.items()}
             if payload.get("tier") == TIER:
                 registry = load_rights() if rights is None else rights

@@ -690,6 +690,64 @@ def _profit_spike_metric(
     }
 
 
+def _cash_backing_check(series, latest_qidx, thresholds, entity_class, is_financial_na, is_unknown_entity, pat_ttm_curr, ocf_ttm_curr):
+    if is_financial_na:
+        return {
+            "status": NOT_APPLICABLE_ENTITY_CLASS,
+            "reason": f"ENTITY_CLASS:{entity_class}",
+            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
+            "observed": None,
+        }
+    elif is_unknown_entity:
+        return {
+            "status": INSUFFICIENT_HISTORY,
+            "reason": "ENTITY_CLASS_UNRESOLVED",
+            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
+            "observed": None,
+        }
+    elif pat_ttm_curr["value"] is None or ocf_ttm_curr["value"] is None:
+        return {
+            "status": INSUFFICIENT_HISTORY,
+            "reason": ocf_ttm_curr["reason"] or pat_ttm_curr["reason"] or INSUFFICIENT_HISTORY,
+            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
+            "observed": None,
+        }
+    elif pat_ttm_curr["value"] <= 0:
+        return {
+            "status": "CLEAR",
+            "reason": "PAT_TTM_NONPOSITIVE_CHECK_NOT_APPLICABLE",
+            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
+            "observed": None,
+        }
+    else:
+        ratio = ocf_ttm_curr["value"] / pat_ttm_curr["value"]
+        triggered = ocf_ttm_curr["value"] <= 0 or ratio < thresholds["ocf_to_parent_pat_min_ratio"]
+        # L7: a TTM ratio that passes only because of one quarter is not cash backing. When the
+        # other three TTM quarters' OCF sum to <= 0, the single best quarter carries all of it.
+        ocf_q = _ttm_window_quarters(series["operating_cash_flow"], latest_qidx)
+        ocf_ex_best = None
+        single_quarter = False
+        if not triggered and all(v is not None for v in ocf_q):
+            best = max(range(4), key=lambda k: ocf_q[k])
+            ocf_ex_best = sum(ocf_q) - ocf_q[best]
+            single_quarter = ocf_ex_best <= 0
+        return {
+            "status": "TRIGGERED" if triggered or single_quarter else "CLEAR",
+            "reason": (
+                "NEGATIVE_OR_ZERO_OCF_WITH_POSITIVE_PAT"
+                if ocf_ttm_curr["value"] <= 0
+                else "OCF_TO_PAT_BELOW_THRESHOLD"
+                if triggered
+                else "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER"
+                if single_quarter
+                else None
+            ),
+            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
+            "observed": round(ratio, 6),
+            **({"ocf_ttm_ex_best_quarter": ocf_ex_best} if ocf_ex_best is not None else {}),
+        }
+
+
 def _evaluate_data_quality_diagnostics(
     *,
     metric_rows: Mapping[tuple[str, int, str], list[dict[str, Any]]],
@@ -1050,6 +1108,7 @@ def _evaluate_ticker(
     thresholds: Mapping[str, float],
     non_recurring_leads: Sequence[Mapping[str, Any]],
     external_share_series: Mapping[str, Any] | None = None,
+    algolab: bool = False,
 ) -> dict[str, Any]:
     """Compute multi-period series, metrics, and value-trap warnings for one ticker."""
     # Consolidated first; separate only when no consolidated statements exist.
@@ -1120,7 +1179,7 @@ def _evaluate_ticker(
 
     def get_raw(metric: str, year: int, kind: str) -> dict[str, Any]:
         """Exact single-period lookup with restatement conflict detection and VND normalization."""
-        if metric == "parent_profit_after_tax" and statement_family == "securities":
+        if metric == "parent_profit_after_tax" and statement_family == "securities" and not algolab:
             g = get_raw("group_profit_after_tax", year, kind)
             nci = get_raw("noncontrolling_profit", year, kind)
             return combine_parts("B02_CTCK_200_MINUS_203_NOT_201", [g, nci], [1, -1])
@@ -1335,6 +1394,8 @@ def _evaluate_ticker(
             return _make_cell(None, method=None, status=NOT_APPLICABLE_ENTITY_CLASS, reason=NOT_APPLICABLE_ENTITY_CLASS)
         if is_unknown_entity:
             return _make_cell(None, method=None, status=INSUFFICIENT_HISTORY, reason="ENTITY_CLASS_UNRESOLVED")
+        if algolab:
+            return resolve_stock("borrowings_and_finance_leases", qidx)
         short = resolve_stock("borrowings_and_finance_leases_short", qidx)
         long_ = resolve_stock("borrowings_and_finance_leases_long", qidx)
         if short["value"] is not None and long_["value"] is not None:
@@ -1488,7 +1549,7 @@ def _evaluate_ticker(
         "net_revenue": build_flow_series(rev_key, basis_label=rev_basis),
         "parent_profit_after_tax": build_flow_series(
             "parent_profit_after_tax",
-            basis_label="B02_CTCK_200_MINUS_203_NOT_201" if statement_family == "securities" else "REPORTED_PARENT_PAT",
+            basis_label="B02_CTCK_200_MINUS_203_NOT_201" if statement_family == "securities" and not algolab else "REPORTED_PARENT_PAT",
         ),
         "operating_cash_flow": build_flow_series(
             "operating_cash_flow",
@@ -1847,61 +1908,9 @@ def _evaluate_ticker(
         }
 
     # 2. EARNINGS_NOT_BACKED_BY_CASH
-    if is_financial_na:
-        warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": NOT_APPLICABLE_ENTITY_CLASS,
-            "reason": f"ENTITY_CLASS:{entity_class}",
-            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
-            "observed": None,
-        }
-    elif is_unknown_entity:
-        warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": INSUFFICIENT_HISTORY,
-            "reason": "ENTITY_CLASS_UNRESOLVED",
-            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
-            "observed": None,
-        }
-    elif pat_ttm_curr["value"] is None or ocf_ttm_curr["value"] is None:
-        warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": INSUFFICIENT_HISTORY,
-            "reason": ocf_ttm_curr["reason"] or pat_ttm_curr["reason"] or INSUFFICIENT_HISTORY,
-            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
-            "observed": None,
-        }
-    elif pat_ttm_curr["value"] <= 0:
-        warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": "CLEAR",
-            "reason": "PAT_TTM_NONPOSITIVE_CHECK_NOT_APPLICABLE",
-            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
-            "observed": None,
-        }
-    else:
-        ratio = ocf_ttm_curr["value"] / pat_ttm_curr["value"]
-        triggered = ocf_ttm_curr["value"] <= 0 or ratio < thresholds["ocf_to_parent_pat_min_ratio"]
-        # L7: a TTM ratio that passes only because of one quarter is not cash backing. When the
-        # other three TTM quarters' OCF sum to <= 0, the single best quarter carries all of it.
-        ocf_q = _ttm_window_quarters(series["operating_cash_flow"], latest_qidx)
-        ocf_ex_best = None
-        single_quarter = False
-        if not triggered and all(v is not None for v in ocf_q):
-            best = max(range(4), key=lambda k: ocf_q[k])
-            ocf_ex_best = sum(ocf_q) - ocf_q[best]
-            single_quarter = ocf_ex_best <= 0
-        warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": "TRIGGERED" if triggered or single_quarter else "CLEAR",
-            "reason": (
-                "NEGATIVE_OR_ZERO_OCF_WITH_POSITIVE_PAT"
-                if ocf_ttm_curr["value"] <= 0
-                else "OCF_TO_PAT_BELOW_THRESHOLD"
-                if triggered
-                else "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER"
-                if single_quarter
-                else None
-            ),
-            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
-            "observed": round(ratio, 6),
-            **({"ocf_ttm_ex_best_quarter": ocf_ex_best} if ocf_ex_best is not None else {}),
-        }
+    warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = _cash_backing_check(
+        series, latest_qidx, thresholds, entity_class, is_financial_na, is_unknown_entity,
+        pat_ttm_curr, ocf_ttm_curr)
 
     # 3. RECEIVABLES_OUTGROW_REVENUE
     if is_financial_na:
@@ -2395,6 +2404,166 @@ def build_vowner_fundamental_trends(
     return payload
 
 
+
+def extend_algolab_trends(payload, retained_root, local_valuation, *, repo_root=None, rights=None):
+    """Append verified quarters from the valuation session's exact Algolab pin for LOCAL display."""
+    from stocklookup_core.financial import algolab_owner_snapshot as algo
+    from stocklookup_core.valuation.provider_research_valuation import qualify
+
+    if retained_root is None or payload.get("publication_surface") != SURFACE or payload.get("status") == "DENY":
+        return payload
+    if local_valuation.get("session") != payload.get("session"):
+        return payload
+    identities = {cell["algolab_snapshot_identity"]
+                  for row in local_valuation.get("rows", [])
+                  for cell in row.get("metrics", {}).values()
+                  if cell and cell.get("provider") == algo.PROVIDER and cell.get("algolab_snapshot_identity")}
+    pin = (local_valuation.get("source") or {}).get("algolab_owner_snapshot")
+    if pin is None and len(identities) == 1:
+        pin = {"schema": algo.SCHEMA, "snapshot_identity": next(iter(identities))}
+    if not pin or pin.get("status") == "UNAVAILABLE" or (identities and identities != {pin.get("snapshot_identity")}):
+        return payload
+    root = _repo_root(repo_root)
+    history, verified = algo.load(retained_root, repo_root=root, pin=pin, quality_history=True)
+    if verified is None:
+        return payload
+    rights = load_rights() if rights is None else rights
+    profiles = load_layered_entity_profiles()
+    profiles.update({r["ticker"]: r["entity_class"] for r in local_valuation.get("rows", [])
+                     if r.get("entity_class") and r["entity_class"] != "unknown"})
+    config = load_trends_config(root)
+    existing = {row["ticker"] for row in payload.get("rows", [])}
+    grouped = defaultdict(list)
+    families = {}
+    fields = {"attributable_net_income": "parent_profit_after_tax",
+              "operating_cash_flow": "operating_cash_flow",
+              "parent_equity": "parent_equity",
+              "borrowings_and_finance_leases": "borrowings_and_finance_leases"}
+    from stocklookup_core.valuation.provider_research_valuation import observed_by_cutoff
+    source = local_valuation.get("source") or {}
+    cutoff = source.get("algolab_knowledge_cutoff") or source.get("requested_at")
+    history = [fact for fact in history if observed_by_cutoff(fact, cutoff)]
+    history_by_ticker = defaultdict(list)
+    for fact in history:
+        history_by_ticker[fact["ticker"]].append(fact)
+    conflicts = {ticker for ticker, facts in history_by_ticker.items()
+                 if algo.entity_form_conflict(facts, profiles.get(ticker, "unknown"))}
+    for fact in history:
+        ticker = fact["ticker"]
+        if ticker in conflicts:
+            continue
+        if ticker in existing:
+            continue
+        qualified, _ = qualify(fact, session=payload["session"], rights=rights, maximum_quarter_lag=12)
+        if qualified is None:
+            continue
+        entity = profiles.get(ticker, "unknown")
+        family = {"BANK": "bank", "SECURITIES": "securities", "NON_FINANCE": "corporate"}.get(
+            fact.get("statement_form"), entity)
+        if family not in {"bank", "securities", "corporate"}:
+            continue
+        if ticker in families and families[ticker] != family:
+            families[ticker] = None
+            continue
+        families[ticker] = family
+        metric = fact["canonical_metric"]
+        key = fields.get(metric)
+        if metric == "revenue":
+            key = {"bank": "net_interest_income", "securities": "securities_net_revenue",
+                   "corporate": "net_revenue"}[family]
+        if key is None:
+            continue
+        year, quarter = divmod(algo.quarter_index(fact["native_period_label"]), 4)
+        grouped[ticker].append({"metric": key, "period_year": year, "period_kind": f"Q{quarter + 1}",
+                                "value": round(qualified["value"]), "unit": "1 VND",
+                                "statement_family": family, "reason_codes": [],
+                                "observation_id": fact["source_lineage"]["fact_id"]})
+    appended = []
+    for ticker, observations in sorted(grouped.items()):
+        if not families[ticker]:
+            continue
+        family = families[ticker]
+        entity = profiles.get(ticker, "unknown")
+        if entity == "unknown" and family in {"bank", "securities"}:
+            entity = family
+        if entity == "insurance":
+            continue
+        row = _evaluate_ticker(ticker, {"consolidated": observations}, entity_class=entity,
+                               non_corporate_classes=frozenset(config["entity_classes_not_applicable_corporate_working_capital"]),
+                               thresholds=config["thresholds"], non_recurring_leads=[], algolab=True)
+        row.update(provider=algo.PROVIDER, source_class="ALGOLAB-OWNER",
+                   attribution="Algolab (tài khoản Owner)", snapshot_identity=verified["snapshot_identity"],
+                   rights_grant_ids=[algo.GRANT], statement_scope_note=algo.SCOPE_EVIDENCE)
+        row["series"]["net_revenue"]["basis"] = {"bank": "ALGOLAB_NET_INTEREST_INCOME",
+            "securities": "ALGOLAB_SECURITIES_REVENUE", "corporate": "ALGOLAB_NET_REVENUE"}[family]
+        row["series"]["operating_cash_flow"]["basis"] = "ALGOLAB_REPORTED_STANDALONE_QUARTER"
+        row["series"]["interest_bearing_debt"]["basis"] = "ALGOLAB_MAPPED_BORROWINGS_AND_FINANCE_LEASES"
+        row["series"]["parent_equity"]["basis"] = "ALGOLAB_TOTAL_EQUITY_MINUS_NCI"
+        row["data_quality_diagnostics"] = {
+            k: {"status": "NOT_AVAILABLE", "reason": "ALGOLAB_REQUIRED_LINES_NOT_MAPPED"}
+            for k in row["data_quality_diagnostics"]}
+        if entity == "bank":
+            row["bank_sector_diagnostics"] = {"status": "NOT_AVAILABLE", "reason": "ALGOLAB_REQUIRED_LINES_NOT_MAPPED"}
+        # A missing spike comparison is inconclusive, including when revenue is missing.
+        spike = row["metrics"]["parent_pat_ttm_max_quarter_share"]
+        if not spike.get("spike_detected") and (spike.get("status") != "AVAILABLE" or
+                                                spike.get("max_quarter_revenue_to_median_other_quarters") is None):
+            row["warning_checks"]["NON_RECURRING_RESEARCH_LEAD"] = {
+                "status": INSUFFICIENT_HISTORY, "reason": "ALGOLAB_SPIKE_COMPARISON_INCOMPLETE"}
+        row["warning_coverage"] = row_warning_coverage(row["warning_checks"])
+        # Parent PAT margin is comparable within the same form; bank revenue is net interest income.
+        for suffix, pat, rev, label in (
+            ("latest_q", row["series"]["parent_profit_after_tax"]["periods"].get(row["latest_period"], {}),
+             row["series"]["net_revenue"]["periods"].get(row["latest_period"], {}), row["latest_period"]),
+            ("ttm", row["series"]["parent_profit_after_tax"]["ttm"]["current"],
+             row["series"]["net_revenue"]["ttm"]["current"], row["latest_ttm_window"]),
+        ):
+            row["metrics"]["parent_pat_margin_" + suffix] = _ratio_or_growth(
+                pat.get("value"), rev.get("value"), period_label=label,
+                observation_ids=pat.get("observation_ids", []) + rev.get("observation_ids", [])) if family == "corporate" else _na_metric()
+        # Keep explicit reasons for unavailable cells and avoid V-OWNER-specific labels.
+        def mark_missing(node):
+            if isinstance(node, dict):
+                if node.get("status") == INSUFFICIENT_HISTORY:
+                    node["status"] = "NOT_AVAILABLE"
+                    node["reason"] = node.get("reason") or "ALGOLAB_INSUFFICIENT_HISTORY"
+                if isinstance(node.get("reason"), str) and "VOWNER_EXPORT" in node["reason"]:
+                    node["reason"] = "ALGOLAB_QUALIFIED_SHARE_COUNT_UNAVAILABLE"
+                for value in node.values():
+                    mark_missing(value)
+        mark_missing(row)
+        appended.append(row)
+    if not appended:
+        if not conflicts:
+            return payload
+        result = {**payload, "algolab_form_conflicts": {ticker: "ALGOLAB_ENTITY_STATEMENT_FORM_CONFLICT"
+                                                       for ticker in sorted(conflicts)}}
+        result.pop("artifact_identity", None)
+        result["artifact_identity"] = f"{CONTRACT_VERSION}:" + hashlib.sha256(
+            json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        return result
+    rows = list(payload.get("rows", [])) + appended
+    result = {**payload, "rows": rows, "status": "AVAILABLE", "reason": None,
+              "distribution_status": "ALLOWED", "ticker_count": len(rows),
+              "attribution": "Vietstock Finance / Algolab (tài khoản Owner)" if existing else "Algolab (tài khoản Owner)",
+              "source_class": "V-OWNER / ALGOLAB-OWNER" if existing else "ALGOLAB-OWNER",
+              "rights_grant_ids": [OWNER_GRANT, algo.GRANT] if existing else [algo.GRANT],
+              "source": {**payload.get("source", {}), "algolab_owner_snapshot": verified},
+              "warning_summary": {code: sum(code in r["warnings"] for r in rows) for code in WARNING_CODES},
+              "tickers_with_warnings": sum(bool(r["warnings"]) for r in rows),
+              "warning_coverage": summarize_warning_coverage(rows)}
+    for field, key in (("entity_class_counts", "entity_class"), ("statement_scope_counts", "statement_scope")):
+        result[field] = dict(sorted((value, sum(r.get(key) == value for r in rows))
+                                    for value in {r.get(key) for r in rows}))
+    if conflicts:
+        result["algolab_form_conflicts"] = {ticker: "ALGOLAB_ENTITY_STATEMENT_FORM_CONFLICT"
+                                            for ticker in sorted(conflicts)}
+    result.pop("artifact_identity", None)
+    result["artifact_identity"] = f"{CONTRACT_VERSION}:" + hashlib.sha256(
+        json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return result
+
+
 def js_fallback(payload: Mapping[str, Any]) -> str:
     return (
         "window.VOWNER_FUNDAMENTAL_TRENDS = "
@@ -2441,6 +2610,8 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
 (function () {
   "use strict";
   var COLS = [
+    { key: "revenue_latest_q_yoy", label: "DT quý YoY %", digits: 1, pct: true },
+    { key: "parent_pat_margin_latest_q", label: "Biên LNST mẹ quý % (Algolab)", digits: 1, pct: true },
     { key: "revenue_ttm_yoy", label: "DT TTM YoY %", digits: 1, pct: true },
     { key: "parent_pat_ttm_yoy", label: "LNST mẹ TTM YoY %", digits: 1, pct: true },
     { key: "parent_pat_fy_yoy", label: "LNST mẹ FY YoY %", digits: 1, pct: true },
@@ -2648,7 +2819,7 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
           + '<div class="text-muted" style="font-size:0.7rem">' + esc(r.row.entity_class)
           + " · " + esc(r.row.statement_scope)
           + (r.row.latest_ttm_window ? " · " + esc(r.row.latest_ttm_window) : "") + "</div>";
-        return '<tr data-vt-ticker="' + esc(r.ticker) + '"><td class="sticky-col"><a href="investment-workspace.html?ticker=' + encodeURIComponent(r.ticker) + '&view=dossier">' + esc(r.ticker) + "</a></td>"
+        return '<tr data-vt-ticker="' + esc(r.ticker) + '"><td class="sticky-col"><a href="investment-workspace.html?ticker=' + encodeURIComponent(r.ticker) + '&view=dossier">' + esc(r.ticker) + "</a>" + ((r.row && r.row.provider === "AlgolabOwner") ? ' <span class="badge-soft bs-gray" title="Nguồn: Algolab (tài khoản Owner)">Algolab</span>' : "") + "</td>"
           + '<td class="text-end">' + periodTag + "</td>"
           + COLS.map(function (c) { return cellHtml(c, r.row.metrics && r.row.metrics[c.key]); }).join("")
           + "<td>" + warnBadges(r.row) + "</td></tr>";

@@ -95,7 +95,8 @@
         "parent_equity",
         "profit_before_tax",
         "operating_cash_flow",
-        "borrowings_and_finance_leases"
+        "borrowings_and_finance_leases",
+        "non_controlling_interests"
       ],
       "status": "REVIEWED_ALLOWED",
       "derived_research": true,
@@ -112,6 +113,46 @@
       "source_scope": "RETAINED_PROVIDER_SEMANTIC_FACTS",
       "restriction": "Owner personal research; no public redistribution; no raw-file export; no automated high-frequency collection",
       "attribution": "Vietstock Finance (Owner personal account)"
+    },
+    {
+      "grant_id": "HL_OWNER_20261222_ALGOLAB_ACCOUNT_PERSONAL_RESEARCH",
+      "provider": "Algolab",
+      "source": "Algolab Owner account",
+      "canonical_fields": [
+        "attributable_net_income",
+        "net_income_attributable_to_parent",
+        "net_income_parent",
+        "net_profit_parent",
+        "profit_after_tax_parent",
+        "shareholders_equity",
+        "total_equity",
+        "revenue",
+        "operating_profit",
+        "depreciation_and_amortization",
+        "total_interest_bearing_debt",
+        "cash_and_cash_equivalents",
+        "total_assets",
+        "parent_equity",
+        "profit_before_tax",
+        "operating_cash_flow",
+        "borrowings_and_finance_leases",
+        "non_controlling_interests"
+      ],
+      "status": "REVIEWED_ALLOWED",
+      "derived_research": true,
+      "surfaces": {
+        "LOCAL": "ALLOWED",
+        "PRIVATE_AI_HANDOFF": "DENY",
+        "PRIVATE_CONSUMER": "ALLOWED",
+        "PUBLIC_DASHBOARD": "DENY"
+      },
+      "rights_verification": "OWNER_CONFIRMED_PERSONAL_RESEARCH",
+      "review_decision_id": "HL-20261222-ALGOLAB-PROVIDER",
+      "terms_evidence_ref": "https://live.algolab.vn/terms",
+      "retrieval_date": "2026-12-22",
+      "source_scope": "RETAINED_PROVIDER_SEMANTIC_FACTS",
+      "restriction": "Personal research derived metrics only; no raw redistribution; not PIT; latest-restated vendor vintage",
+      "attribution": "Algolab (Owner personal account)"
     }
   ],
   "price_input_grants": [],

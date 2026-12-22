@@ -492,6 +492,7 @@ STANDARD_SUCCESSORS = (
     "private_surface_enum_labels_corrective",
     "catalyst_axis_alignment_corrective",
     "ticker_liquidity_display_corrective",
+    "algolab_owner_provider_corrective",
 )
 
 
