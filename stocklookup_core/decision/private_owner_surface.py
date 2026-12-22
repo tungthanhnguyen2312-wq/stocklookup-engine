@@ -3344,6 +3344,17 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
         right_rows = rights.upcoming(right_items, cutoff, closed_days)
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         right_rows = []
+    from stocklookup_core.decision import annual_plan
+
+    try:
+        plan_data = annual_plan.load(root / "config" / annual_plan.CONFIG)
+        cutoff = session if session is not None else local_valuation.get("session")
+        plan_rows, plan_year = annual_plan.progress(plan_data, cutoff), plan_data["year"]
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        plan_rows, plan_year = [], None
+    for _, item in plan_rows:
+        blocks[item["ticker"]] = (annual_plan.render_block(plan_rows, item["ticker"], plan_year)
+                                  + blocks.get(item["ticker"], ""))
     for ticker in sorted({row[2]["ticker"] for row in right_rows}):
         blocks[ticker] = rights.render_block(right_rows, ticker) + blocks.get(ticker, "")
     for ticker, block in debt_blocks.items():
@@ -3418,6 +3429,7 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
     from stocklookup_core.decision import filing_warnings as fw
 
     js += "\n" + rights.script(right_rows)  # first, so the warnings table is placed above it
+    js += "\n" + annual_plan.script(plan_rows, plan_year)
     js += "\n" + fw.script(fw.collect(root, cutoff))
     _write_if_changed(destination / "assets/js/private-reviewed-one-off.js", js)
     if marker not in source:

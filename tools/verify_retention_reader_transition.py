@@ -509,6 +509,7 @@ STANDARD_SUCCESSORS = (
     "holdings_exchange_status",
     "upcoming_rights_calendar",
     "rights_debt_batch2",
+    "annual_plan_card",
 )
 
 
