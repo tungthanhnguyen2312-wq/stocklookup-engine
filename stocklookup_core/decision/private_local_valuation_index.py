@@ -1040,6 +1040,11 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
   function hasWarning(cell) {
     return Boolean(cell && ((cell.warnings && cell.warnings.length) || cell.consistency_status === "INCONSISTENT"));
   }
+
+  var PROVIDER_LABELS = { VietstockOwner: "Vietstock (tài khoản Owner)", AlgolabOwner: "Algolab (tài khoản Owner)" };
+  function providerLabel(provider) {
+    return provider ? (PROVIDER_LABELS[provider] || provider) : "";
+  }
   function tooltip(cell) {
     if (!cell) return "Chưa có dữ liệu";
     var parts = ["Phương pháp: " + (cell.method || "?")];
@@ -1055,7 +1060,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       }
       return parts.join("\n");
     }
-    if (cell.provider || cell.tier) parts.push("Nguồn: " + (cell.provider || "?") + " / " + (cell.tier || "?"));
+    if (cell.provider || cell.tier) parts.push("Nguồn: " + (providerLabel(cell.provider) || "?") + " / " + (cell.tier || "?"));
     if (cell.label) parts.push(cell.label);
     if (cell.reporting_period || cell.period_end) parts.push("Kỳ: " + (cell.reporting_period || "?") + " (đến " + (cell.period_end || "?") + ")");
     if (cell.calculation_basis) parts.push("Cơ sở: " + cell.calculation_basis);
@@ -1098,7 +1103,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     var observe = !eligible(cell);
     var text = esc(v.toLocaleString("vi-VN", { minimumFractionDigits: col.digits, maximumFractionDigits: col.digits }));
     if (observe) text = '<span class="text-muted" style="text-decoration:underline dotted">' + text + "</span>";
-    var src = '<div class="text-muted" style="font-size:0.7rem">' + esc((cell.provider || cell.tier || cell.method || "") + " " + (cell.reporting_period || "")) + "</div>";
+    var src = '<div class="text-muted" style="font-size:0.7rem">' + esc((providerLabel(cell.provider) || cell.tier || cell.method || "") + " " + (cell.reporting_period || "")) + "</div>";
     if (typeof cell.normalized_value === "number") src += '<div class="text-muted" style="font-size:0.7rem">chuẩn hóa ' + esc(cell.normalized_value.toFixed(col.digits)) + "</div>";
     var obsReason = "";
     if (observe && cell.screen_ineligible_reasons && cell.screen_ineligible_reasons.length) {
