@@ -519,7 +519,7 @@
     "stocklookup_core/acquisition/dnse_secrets_env.py": "f1631f09f8063cb7c5a1f49dc4d4160166795bc1179ec0b8d19a8db8345a8adf",
     "stocklookup_core/acquisition/eodhd_access.py": "19ce541522ec8c7d3baf19a055a8c404476bb21e9c5be0ee8831c9315a92e378",
     "stocklookup_core/acquisition/eodhd_market_data.py": "ac4f0c6489e098f2d7ac637d58c2a12a6fee450e9cbe0e0068f0923605274348",
-    "stocklookup_core/acquisition/feedback_resource_guard.py": "45b4a700311f46cda990b792aa9b0e99ef4186350c8bae8285394210dff5c949",
+    "stocklookup_core/acquisition/feedback_resource_guard.py": "17d658076d32cf324829eb77668a035e669124d1063f01ea8470f41cc87f8cbe",
     "stocklookup_core/acquisition/immutable_delivery.py": "9f6404bedb0f13414936b33fee49a4e18f93207e2fbaf4dfd8cf6f23945b81ca",
     "stocklookup_core/acquisition/macro_sjc_adapter.py": "6a2cf87be5134684e56a13b56c56ed08f24bcebaf27d2861a3bc7078055aacec",
     "stocklookup_core/acquisition/macro_vcb_adapter.py": "01c7c9b43a4b42794ff87497ebe7e7f2bc5b47d3215278feddee9c06aa1fcd6b",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "9c2f4751500e745c93e486944400f4b9846c11af83505f791a6664f441a114da",
+    "tools/verify_retention_reader_transition.py": "14fba52eadbd3440792a35e3d5ac77b998de27caea14956990b3d25c681377a7",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "9f56a0366696872bada1276e681b16b8e6dd3bc9816759a110ac868bf638b42a",
+    "stocklookup_core/decision/private_owner_surface.py": "39fceffeaf1d63e1739091316c7fb24fb3a857b08f632c37cdb93ca24bac2281",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1375,7 +1375,9 @@
     "stocklookup_core/financial/algolab_owner_snapshot.py": "b072dabfe6eb5380f1829fd1f34ef0d4ec00780078e5efce2931a2dab36529e7",
     "tools/build_algolab_owner_snapshot.py": "f39591347b67e4dd2171161972f38c423ee98cd637920155ebd404be45f385a0",
     "stocklookup_core/research/hose_official_disclosures.py": "96af6aa4519d01528485b6df46de4c60c1d2353b1ad5ce0aaf76521383e0ebe1",
-    "tools/acquire_hose_disclosures.py": "19a3062b19426e42acdc6d905d6ccf9ff3a9a49f199e7db5429e3092f320ec55"
+    "tools/acquire_hose_disclosures.py": "19a3062b19426e42acdc6d905d6ccf9ff3a9a49f199e7db5429e3092f320ec55",
+    "stocklookup_core/research/operating_context.py": "c9a59b7924d957af7226215533e5999116d89092dba88e755f53797b1b7bfb65",
+    "tools/import_operating_context.py": "1b42f272c37e638dfa9a30ec505961a0cb2559604af7db65834c837eb5ec1771"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -8000,6 +8002,34 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private LOCAL display only: one small retained JSON read (HOSE disclosures, about 1 MB) and the calendar receipts Daily already loads. No new network call in Daily, no new Daily stage, no change to decisions, PUBLIC or handoff.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "operating_context_card_corrective": {
+    "predecessor_corrective": "owner_surface_readability_corrective",
+    "predecessor_receipt_sha256_lf": "2ea8a89ef88d654af53bafeba357457b7dfe3cde099f29d056d16da9d3af45f0",
+    "scope": "PRIVATE LOCAL operating-context card, its importer, independent mounting of two display blocks, and the post-handoff feedback deadline 1200 s to 2700 s",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/acquisition/feedback_resource_guard.py": "45b4a700311f46cda990b792aa9b0e99ef4186350c8bae8285394210dff5c949",
+      "tools/verify_retention_reader_transition.py": "9c2f4751500e745c93e486944400f4b9846c11af83505f791a6664f441a114da",
+      "stocklookup_core/decision/private_owner_surface.py": "9f56a0366696872bada1276e681b16b8e6dd3bc9816759a110ac868bf638b42a"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/acquisition/feedback_resource_guard.py": "17d658076d32cf324829eb77668a035e669124d1063f01ea8470f41cc87f8cbe",
+      "tools/verify_retention_reader_transition.py": "14fba52eadbd3440792a35e3d5ac77b998de27caea14956990b3d25c681377a7",
+      "stocklookup_core/decision/private_owner_surface.py": "39fceffeaf1d63e1739091316c7fb24fb3a857b08f632c37cdb93ca24bac2281"
+    },
+    "added_source_sha256_lf": {
+      "stocklookup_core/research/operating_context.py": "c9a59b7924d957af7226215533e5999116d89092dba88e755f53797b1b7bfb65",
+      "tools/import_operating_context.py": "1b42f272c37e638dfa9a30ec505961a0cb2559604af7db65834c837eb5ec1771"
+    },
+    "added_source_paths": [
+      "stocklookup_core/research/operating_context.py",
+      "tools/import_operating_context.py"
+    ],
+    "source_archive": "tests/fixtures/operating_context_card_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Display-only module mounted after the Daily product is built, wrapped fail-soft. It reads one bounded snapshot. The feedback child is post-handoff and keeps its memory, disk and admission bounds; only its time bound changes. No capacity measurement is claimed.",
     "release_authority": "NOT_GRANTED"
   }
 }

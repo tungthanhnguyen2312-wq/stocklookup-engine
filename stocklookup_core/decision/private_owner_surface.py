@@ -3861,6 +3861,11 @@ def _materialize_private_owner_surface_into(
         mount_hose_disclosures(destination, retained_evidence_root, session, held_tickers, watch_tickers)
     except Exception:  # noqa: BLE001 -- private display only
         pass
+    try:
+        from stocklookup_core.research.operating_context import mount_operating_context
+        mount_operating_context(destination, retained_evidence_root, session, held_tickers, watch_tickers)
+    except Exception:  # noqa: BLE001 -- private display only
+        pass
     valuation_mounted = lvi.mount_local_valuation_view(destination)
     try:
         trends_mounted = vft.mount_vowner_fundamental_trends_view(destination)
