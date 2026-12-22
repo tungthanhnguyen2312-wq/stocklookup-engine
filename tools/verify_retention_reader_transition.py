@@ -498,6 +498,7 @@ STANDARD_SUCCESSORS = (
     "share_exdate_guard_corrective",
     "one_off_earnings_corrective",
     "pending_rights_registration_corrective",
+    "profit_mix_hint_corrective",
 )
 
 
