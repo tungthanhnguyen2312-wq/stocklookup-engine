@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "6c7ffb886e5e324deefa5b111ad76b60d34ed603a624845a7068dc92672d82b6",
+    "tools/verify_retention_reader_transition.py": "6f0ac8c4e06cbe247b6e2a4f285c158697096ed3eb754a2a238d80b56f7c5448",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1385,11 +1385,11 @@
     "config/reviewed_bank_asset_quality_v1.json": "abc88f52f10ad1041d8407278709875e4a1e7be159682b246c8ecea51da85fce",
     "stocklookup_core/decision/reviewed_bank_asset_quality.py": "12e21cb213dd9e22f1936589efce15a54df0be2f9d536ea09c50d8d4a39cedff",
     "config/reviewed_bank_credit_cost_v1.json": "48db050a5433bcbf3325625bff35ee21efcef1c1d2ec9ff6c9facf6cd314fc70",
-    "config/reviewed_company_debt_v1.json": "0660ab7e3d5d0ee583e2e283ca6c8c069f2cc108759e3673a9a82e297ae1e2a1",
+    "config/reviewed_company_debt_v1.json": "15a7e3e0ad19fb9c40a4cfc180d3dd888d6dc034e0264ee2d8a7f9a511f959d2",
     "stocklookup_core/decision/reviewed_company_debt.py": "660def477ddf686a00f0c55bb318974ca950fb73c633b9682a42461d708de1c0",
-    "config/hose_margin_ineligible_v1.json": "b7581c69a863c7439f0435fa1615343434f47874dbe7920ac0bdcc463dfee1b5",
-    "config/reviewed_auditor_conclusions_v1.json": "e692817e90fcfa7ee8be4aed79d6f8bfd267efef455a30ae0b57a335bbf496c0",
-    "stocklookup_core/decision/reviewed_auditor_conclusion.py": "264574efbb2fba0b2723383e83361268c759f9593acc711002df3e4e3ccca4a5"
+    "config/hose_margin_ineligible_v1.json": "7e626e08920270d74b17922a32bf3bc8b157e8df67256ab46c1680d1465e53d4",
+    "config/reviewed_auditor_conclusions_v1.json": "5d2a75463bff8bbfd3bfc113e0f8a0caf1e7bc0cc22ee4e45f257f8265f5709e",
+    "stocklookup_core/decision/reviewed_auditor_conclusion.py": "222105c4fa1772431591f8815b55acedef9adcbb41f91718313f7a97bca25ac3"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -8268,6 +8268,32 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Adds 17 reviewed rows and optional notes to one small config already read by the private dashboard build. No Daily stage, model or memory profile changes.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "hose_status_debt_batch3_corrective": {
+    "predecessor_corrective": "company_debt_batch2_corrective",
+    "predecessor_receipt_sha256_lf": "a4723b09d519444b5966acda24bc4a2442013b1241cb765140ea22f9fe0c15b8",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "6c7ffb886e5e324deefa5b111ad76b60d34ed603a624845a7068dc92672d82b6",
+      "config/reviewed_company_debt_v1.json": "0660ab7e3d5d0ee583e2e283ca6c8c069f2cc108759e3673a9a82e297ae1e2a1",
+      "config/hose_margin_ineligible_v1.json": "b7581c69a863c7439f0435fa1615343434f47874dbe7920ac0bdcc463dfee1b5",
+      "config/reviewed_auditor_conclusions_v1.json": "e692817e90fcfa7ee8be4aed79d6f8bfd267efef455a30ae0b57a335bbf496c0",
+      "stocklookup_core/decision/reviewed_auditor_conclusion.py": "264574efbb2fba0b2723383e83361268c759f9593acc711002df3e4e3ccca4a5"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "6f0ac8c4e06cbe247b6e2a4f285c158697096ed3eb754a2a238d80b56f7c5448",
+      "config/reviewed_company_debt_v1.json": "15a7e3e0ad19fb9c40a4cfc180d3dd888d6dc034e0264ee2d8a7f9a511f959d2",
+      "config/hose_margin_ineligible_v1.json": "7e626e08920270d74b17922a32bf3bc8b157e8df67256ab46c1680d1465e53d4",
+      "config/reviewed_auditor_conclusions_v1.json": "5d2a75463bff8bbfd3bfc113e0f8a0caf1e7bc0cc22ee4e45f257f8265f5709e",
+      "stocklookup_core/decision/reviewed_auditor_conclusion.py": "222105c4fa1772431591f8815b55acedef9adcbb41f91718313f7a97bca25ac3"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/hose_status_debt_batch3_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Updates three small reviewed configs already read by the private dashboard build and adds one optional status sentence. No Daily stage, model or memory profile changes.",
     "release_authority": "NOT_GRANTED"
   }
 }
