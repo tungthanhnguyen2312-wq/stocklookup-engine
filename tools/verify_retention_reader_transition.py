@@ -502,6 +502,7 @@ STANDARD_SUCCESSORS = (
     "research_inputs_corrective",
     "bank_cost_company_debt_corrective",
     "auditor_exchange_notice_corrective",
+    "company_debt_batch2_corrective",
 )
 
 
