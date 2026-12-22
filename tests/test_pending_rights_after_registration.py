@@ -62,7 +62,7 @@ def test_free_share_registration_keeps_same_day_rights_pending(runtime, free):
 
 def test_notice_rows_match_on_record_date(runtime):
     rows = [event(kind, day=None, source="vsdc_retained_notice_prototype/v1",
-                  notice={"record_date": "2026-12-04", "notice_url": "https://vsdc.vn/vi/ad/1"},
+                  notice={"record_date": "2026-12-04"}, source_url="https://vsdc.vn/vi/ad/1",
                   withholding_date_inference={"classification": "INFERENCE", "date": "2026-12-04",
                                               "method": "RECORD_DATE_ENTITLEMENT_UPPER_BOUND"})
             for kind in ("RIGHTS", "BONUS")]
