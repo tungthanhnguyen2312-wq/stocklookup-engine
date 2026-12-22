@@ -3310,6 +3310,18 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
         if block:
             other = blocks.get(ticker, "")
             blocks[ticker] = block + other if ticker in overdue else other + block  # overdue debt reads first
+    from stocklookup_core.decision import reviewed_auditor_conclusion as auditor
+
+    try:
+        audit_items = auditor.load(root / "config" / auditor.CONFIG)
+        cutoff = session if session is not None else local_valuation.get("session")
+        audit_blocks = {ticker: auditor.render_block(auditor.summary(audit_items, ticker, cutoff))
+                        for ticker in sorted({item["ticker"] for item in audit_items})}
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        audit_blocks = {}
+    for ticker, block in audit_blocks.items():
+        if block:
+            blocks[ticker] = block + blocks.get(ticker, "")  # the auditor's reservation reads first
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
 (function () {
   const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)
