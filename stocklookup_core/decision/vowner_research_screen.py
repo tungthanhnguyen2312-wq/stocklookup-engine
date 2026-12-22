@@ -1011,7 +1011,30 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
     });
     return lines.join("\n");
   }
-  function outcomeBadgeClass(outcome) {
+  var PRESET_TEXT = {
+    CASH_BACKED_GROWTH: ["Tăng trưởng có tiền thật", "Lợi nhuận 4 quý tăng, dòng tiền kinh doanh từ 80% lợi nhuận trở lên, không có cảnh báo bẫy giá trị."],
+    DIVIDEND_COVERED: ["Cổ tức có tiền trả", "Cổ tức tiền không quá 70% dòng tiền kinh doanh 4 quý, dòng tiền từ 80% lợi nhuận trở lên. Không chứng minh khả năng duy trì cổ tức nhiều năm."],
+    QUALITY_AT_REASONABLE_PRICE: ["Chất lượng, giá hợp lý", "P/E từ 15 trở xuống, ROE từ 15% trở lên, không có cảnh báo bẫy giá trị."],
+    CHEAP_BUT_FLAGGED: ["Rẻ nhưng có cảnh báo", "P/E từ 10 trở xuống hoặc P/B từ 1 trở xuống, nhưng có ít nhất một cảnh báo bẫy giá trị. Đây là danh sách cần kiểm tra, không phải điểm tốt."]
+  };
+  var OUTCOME_TEXT = { PASS: "Đạt", FAIL: "Không đạt", INSUFFICIENT_DATA: "Thiếu dữ liệu", NOT_APPLICABLE: "Không áp dụng" };
+  var ENTITY_TEXT = { corporate: "Doanh nghiệp", bank: "Ngân hàng", securities: "Chứng khoán", insurance: "Bảo hiểm" };
+  var WARNING_TEXT = {
+    PROFIT_DECLINE_TTM: "Lợi nhuận 4 quý giảm",
+    EARNINGS_NOT_BACKED_BY_CASH: "Lợi nhuận chưa có tiền",
+    RECEIVABLES_OUTGROW_REVENUE: "Phải thu tăng nhanh hơn doanh thu",
+    INVENTORY_OUTGROW_REVENUE: "Tồn kho tăng nhanh hơn doanh thu",
+    DEBT_UP_WHILE_OCF_DOWN: "Nợ tăng khi dòng tiền giảm",
+    DILUTION: "Pha loãng cổ phần",
+    DIVIDEND_NOT_COVERED_BY_OCF: "Cổ tức vượt dòng tiền",
+    NON_RECURRING_RESEARCH_LEAD: "Có thể có lợi nhuận bất thường"
+  };
+  function say(map, code) {
+    return Object.prototype.hasOwnProperty.call(map, code) ? map[code] : code;
+  }
+  function presetName(p) { return PRESET_TEXT[p.id] ? PRESET_TEXT[p.id][0] : (p.label || p.id); }
+  function outcomeBadgeClass(outcome, presetId) {
+    if (presetId === "CHEAP_BUT_FLAGGED") return outcome === "PASS" ? "bs-amber" : "bs-blue";  // a review list, never a good mark
     if (outcome === "PASS") return "bs-green";
     if (outcome === "FAIL") return "bs-amber";
     return "bs-blue";
@@ -1075,7 +1098,7 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
       var chk = (row.warning_checks && row.warning_checks[code]) || {};
       var tip = code + (chk.reason ? ": " + chk.reason : "");
       if (chk.reason === "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER") tip += "\nOCF TTM chỉ dương nhờ một quý (cần đọc thêm; không phải điều kiện loại)";
-      html.push('<span class="badge-soft bs-amber me-1 mb-1" title="' + esc(tip) + '">' + esc(code) + "</span>");
+      html.push('<span class="badge-soft bs-amber me-1 mb-1" title="' + esc(tip) + '">' + esc(say(WARNING_TEXT, code)) + "</span>");
     });
     info.forEach(function (code) {
       var chk = (row.warning_checks && row.warning_checks[code]) || {};
@@ -1083,7 +1106,7 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
       if (chk.leads && chk.leads.length) {
         tip += "\n" + chk.leads.map(function (l) { return l.source_pointer || ""; }).join("\n");
       }
-      html.push('<span class="badge-soft bs-blue me-1 mb-1" title="' + esc(tip) + '">' + esc(code) + "</span>");
+      html.push('<span class="badge-soft bs-blue me-1 mb-1" title="' + esc(tip) + '">' + esc(say(WARNING_TEXT, code)) + "</span>");
     });
     return html.join(" ");
   }
@@ -1126,17 +1149,17 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
         var s = summary[p.id] || {};
         var isSel = activePreset === p.id;
         btns.push('<button type="button" class="btn btn-sm ' + (isSel ? "btn-primary" : "btn-outline-secondary")
-          + '" data-vs-preset="' + esc(p.id) + '" title="' + esc((p.description || p.label) + (p.id === "DIVIDEND_COVERED" ? "\nNghĩa là: cổ tức tiền được OCF 4 quý gần nhất bao phủ. Không chứng minh khả năng duy trì cổ tức nhiều năm; xem cảnh báo phụ thuộc một quý." : "")) + '">'
-          + esc(p.label || p.id) + ' <span class="badge-soft bs-green ms-1">' + esc(s.PASS || 0) + "</span></button>");
+          + '" data-vs-preset="' + esc(p.id) + '" title="' + esc(PRESET_TEXT[p.id] ? PRESET_TEXT[p.id][1] : (p.description || p.label)) + '">'
+          + esc(presetName(p)) + ' <span class="badge-soft ' + outcomeBadgeClass("PASS", p.id) + ' ms-1">' + esc(s.PASS || 0) + "</span></button>");
       });
       if (activePreset !== "__ALL__") {
         var sCur = summary[activePreset] || {};
-        btns.push('<label class="cockpit-note ms-2">Trạng thái preset <select id="vs-outcome">'
-          + '<option value="PASS"' + (activeOutcome === "PASS" ? " selected" : "") + ">PASS (" + esc(sCur.PASS || 0) + ")</option>"
+        btns.push('<label class="cockpit-note ms-2">Kết quả lọc <select id="vs-outcome">'
+          + '<option value="PASS"' + (activeOutcome === "PASS" ? " selected" : "") + ">Đạt (" + esc(sCur.PASS || 0) + ")</option>"
           + '<option value="__ANY__"' + (activeOutcome === "__ANY__" ? " selected" : "") + ">Tất cả</option>"
-          + '<option value="FAIL"' + (activeOutcome === "FAIL" ? " selected" : "") + ">FAIL (" + esc(sCur.FAIL || 0) + ")</option>"
-          + '<option value="INSUFFICIENT_DATA"' + (activeOutcome === "INSUFFICIENT_DATA" ? " selected" : "") + ">INSUFFICIENT_DATA (" + esc(sCur.INSUFFICIENT_DATA || 0) + ")</option>"
-          + '<option value="NOT_APPLICABLE"' + (activeOutcome === "NOT_APPLICABLE" ? " selected" : "") + ">NOT_APPLICABLE (" + esc(sCur.NOT_APPLICABLE || 0) + ")</option>"
+          + '<option value="FAIL"' + (activeOutcome === "FAIL" ? " selected" : "") + ">Không đạt (" + esc(sCur.FAIL || 0) + ")</option>"
+          + '<option value="INSUFFICIENT_DATA"' + (activeOutcome === "INSUFFICIENT_DATA" ? " selected" : "") + ">Thiếu dữ liệu (" + esc(sCur.INSUFFICIENT_DATA || 0) + ")</option>"
+          + '<option value="NOT_APPLICABLE"' + (activeOutcome === "NOT_APPLICABLE" ? " selected" : "") + ">Không áp dụng (" + esc(sCur.NOT_APPLICABLE || 0) + ")</option>"
           + "</select></label>");
       }
       presetBar.innerHTML = btns.join(" ");
@@ -1161,7 +1184,7 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
     toolbar.innerHTML = '<label class="cockpit-note">Tìm mã <input id="vs-query" type="search" placeholder="Mã" style="width:6em"></label>'
       + '<label class="cockpit-note">Nhóm <select id="vs-entity"><option value="">Tất cả</option>'
       + Object.keys(payload.entity_class_counts || {}).map(function (ec) {
-        return '<option value="' + esc(ec) + '">' + esc(ec) + " (" + esc(payload.entity_class_counts[ec]) + ")</option>";
+        return '<option value="' + esc(ec) + '">' + esc(say(ENTITY_TEXT, ec)) + " (" + esc(payload.entity_class_counts[ec]) + ")</option>";
       }).join("") + "</select></label>"
       + '<label class="cockpit-note">Cảnh báo bẫy giá trị <select id="vs-warn">'
       + '<option value="">Tất cả</option><option value="__NONE__">Không có cảnh báo (0)</option>'
@@ -1249,20 +1272,21 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
       if (activePreset !== "__ALL__") {
         var ev = rec.row.presets && rec.row.presets[activePreset];
         if (!ev) return '<span class="text-muted">—</span>';
-        return '<span class="badge-soft ' + outcomeBadgeClass(ev.outcome) + '" title="' + esc(presetTooltip(ev)) + '">'
-          + esc(ev.outcome) + "</span>";
+        return '<span class="badge-soft ' + outcomeBadgeClass(ev.outcome, activePreset) + '" title="' + esc(presetTooltip(ev)) + '">'
+          + esc(say(OUTCOME_TEXT, ev.outcome)) + "</span>";
       }
-      return presets.map(function (p) {
+      var passed = presets.filter(function (p) {
         var ev = rec.row.presets && rec.row.presets[p.id];
-        if (!ev) return "";
-        var cls = outcomeBadgeClass(ev.outcome);
-        var shortTag = p.id.replace("QUALITY_AT_REASONABLE_PRICE", "QARP")
-          .replace("CASH_BACKED_GROWTH", "CBG")
-          .replace("DIVIDEND_COVERED", "DIV")
-          .replace("CHEAP_BUT_FLAGGED", "CBF");
-        return '<span class="badge-soft ' + cls + ' me-1 mb-1" title="' + esc(presetTooltip(ev)) + '">'
-          + esc(shortTag) + ":" + esc(ev.outcome === "INSUFFICIENT_DATA" ? "INSUFF" : (ev.outcome === "NOT_APPLICABLE" ? "N/A" : ev.outcome))
-          + "</span>";
+        return ev && ev.outcome === "PASS";
+      });
+      var rest = presets.filter(function (p) { return passed.indexOf(p) < 0 && rec.row.presets && rec.row.presets[p.id]; });
+      var restTip = rest.map(function (p) {
+        return presetName(p) + ": " + say(OUTCOME_TEXT, rec.row.presets[p.id].outcome) + "\n" + presetTooltip(rec.row.presets[p.id]);
+      }).join("\n\n");
+      if (!passed.length) return '<span class="text-muted" title="' + esc(restTip) + '">Chưa đạt bộ lọc nào</span>';
+      return passed.map(function (p) {
+        return '<span class="badge-soft ' + outcomeBadgeClass("PASS", p.id) + ' me-1 mb-1" title="'
+          + esc(presetTooltip(rec.row.presets[p.id]) + (restTip ? "\n\n" + restTip : "")) + '">' + esc(presetName(p)) + "</span>";
       }).join(" ");
     }
 
@@ -1270,7 +1294,7 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
       var shown = rows.filter(visible).sort(compare);
       document.getElementById("vs-count").textContent = shown.length + " mã";
       table.tBodies[0].innerHTML = shown.map(function (rec) {
-        var sub = '<div class="text-muted" style="font-size:0.7rem">' + esc(rec.row.entity_class)
+        var sub = '<div class="text-muted" style="font-size:0.7rem">' + esc(say(ENTITY_TEXT, rec.row.entity_class))
           + (rec.row.latest_period ? " · " + esc(rec.row.latest_period) : "") + "</div>";
         return '<tr data-vs-ticker="' + esc(rec.ticker) + '"><td class="sticky-col"><a href="investment-workspace.html?ticker='
           + encodeURIComponent(rec.ticker) + '&view=dossier">' + esc(rec.ticker) + "</a>" + sub + "</td>"

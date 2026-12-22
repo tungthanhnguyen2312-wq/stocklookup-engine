@@ -1,12 +1,11 @@
 {
   "contract_version": "hose_margin_ineligible/v2",
-  "policy": "Private display only. Transcribed from the full list attached to the signed HOSE notice; nine listed funds are left out. The list states the position on its date and may have changed since. status_notes come from the named HOSE decision or notice, read on the original.",
-  "notice": "2299/TB-SGDHCM",
-  "as_of": "2026-11-30",
-  "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2517919/20261130%20-%20Danh%20sach%20bo%20sung%20khong%20duoc%20giao%20dich%20ky%20quy-FUEVCDIV.pdf",
-  "source_sha256": "520246bec79d9190b8a8c52a1c9196def971d74e6c9d415c01fdd566a27a89b8",
+  "policy": "Private display only. Transcribed from the full list attached to the signed HOSE notice; nine listed funds are left out. The link is a mirror of the signed notice. The list states the position on its date and may have changed since. status_notes come from the named HOSE decision or notice, read on the original.",
+  "notice": "2301/TB-SGDHCM",
+  "as_of": "2026-12-01",
+  "source_url": "https://cafefnew.mediacdn.vn/download/021226/hose-thong-bao-ve-viec-dua-chung-khoan-ra-khoi-danh-sach-chung-khoan-khong-du-dieu-kien-giao-dich-ky-quy-aan-itd-0.pdf?v=1796176910276",
+  "source_sha256": "6e0ae9d1d9b236cd8320f63a11bd21471820c7c567ca2bd0bdd7019d9ba1800b",
   "reasons": {
-    "AAN": "NEW_LISTING",
     "AAT": "AUDIT",
     "ABS": "CONTROL",
     "AMY": "NEW_LISTING",
@@ -32,7 +31,6 @@
     "HID": "WARNING",
     "HIO": "NEW_LISTING",
     "HVN": "WARNING",
-    "ITD": "TAX",
     "JVC": "WARNING",
     "KLB": "AUDIT",
     "LDG": "WARNING",
@@ -85,6 +83,12 @@
       "text": "Cổ phiếu đang bị đình chỉ giao dịch.",
       "notice": "2354/TB-SGDHCM",
       "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2520536/20261210%20-%20DRH%20-%20TB%20so%202354%20ve%20tinh%20trang%20chung%20khoan%20cua%20co%20phieu.pdf"
+    },
+    "TTF": {
+      "effective_from": "2026-11-04",
+      "text": "Cổ phiếu bị hạn chế giao dịch từ 21/10/2026 vì chậm nộp báo cáo soát xét 6 tháng. Vốn chủ sở hữu ngày 30/09/2026 chỉ còn 20,37 tỷ đồng.",
+      "notice": "2174/TB-SGDHCM",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2511853/20261104%20-%20TTF%20-%20TB%20ve%20tinh%20trang%20chung%20khoan%20cua%20co%20phieu.pdf"
     },
     "PLP": {
       "effective_from": "2026-10-23",

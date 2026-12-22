@@ -45,6 +45,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("company_debt_batch2_corrective", "auditor_exchange_notice_corrective"),
     ("hose_status_debt_batch3_corrective", "company_debt_batch2_corrective"),
     ("filing_warnings_corrective", "hose_status_debt_batch3_corrective"),
+    ("explore_readability_corrective", "filing_warnings_corrective"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),

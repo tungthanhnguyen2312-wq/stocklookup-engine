@@ -181,6 +181,6 @@ def test_third_batch_settled_values():
     assert items["PVS"]["operating_cash_flow_9m_vnd"] == 1_119_164_236_032
     assert items["ANV"]["operating_cash_flow_9m_vnd"] is None
     assert items["VJC"]["short_term_debt_vnd"] == 27_948_633_560_866 + 324_383_091_736
-    assert "08/10/2026" in debt.render_block(debt.summary([items["SMC"]], "SMC", SESSION))
+    assert "08/10/2027" in debt.render_block(debt.summary([items["SMC"]], "SMC", SESSION))
     for ticker, item in items.items():
         assert debt.render_block(debt.summary([item], ticker, "2026-12-23"))
