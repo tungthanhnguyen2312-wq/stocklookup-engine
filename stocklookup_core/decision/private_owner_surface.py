@@ -3253,6 +3253,9 @@ def render_reviewed_one_off_block(summaries):
 
 
 def _mount_reviewed_one_off_block(destination, local_valuation):
+    from html import escape
+    from stocklookup_core.decision.profit_mix_hint import hint_lines
+
     page = destination / "investment-workspace.html"
     if not page.is_file():
         return
@@ -3265,8 +3268,16 @@ def _mount_reviewed_one_off_block(destination, local_valuation):
     blocks = {}
     for row in local_valuation.get("rows") or ():
         summaries = (row.get("earnings_quality") or {}).get("reviewed_one_off_items")
-        if summaries:
-            blocks[row["ticker"]] = render_reviewed_one_off_block(summaries)
+        hint = row.get("profit_mix_hint") or {}
+        lines = hint_lines(hint)
+        block = render_reviewed_one_off_block(summaries)
+        if lines:
+            block += ('<section style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;padding:14px 16px;'
+                      'border:1px solid rgba(148,163,184,.45);border-radius:12px">'
+                      '<h3 style="font-size:1.05rem;margin:0 0 8px">Quý có lợi nhuận bất thường (máy tự phát hiện)</h3><ul>'
+                      + "".join(f"<li>{escape(line)}</li>" for line in lines) + "</ul></section>")
+        if block:
+            blocks[row["ticker"]] = block
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
 (function () {
   const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)
@@ -3718,6 +3729,13 @@ def _materialize_private_owner_surface_into(
         local_valuation["earnings_quality_overlay"]["reviewed_one_off_items"] = {
             "status": "NOT_APPLIED", "reason": f"REVIEWED_ONE_OFF_ERROR:{type(exc).__name__}"}
         local_valuation = lvi._identity(local_valuation)
+    from stocklookup_core.decision import profit_mix_hint
+    try:
+        profit_mix_hint.apply(local_valuation, retained_root=retained_evidence_root,
+                              repo_root=Path(repo_root) if repo_root else Path(__file__).resolve().parents[2])
+    except Exception as exc:
+        local_valuation["profit_mix_hint"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    local_valuation = lvi._identity(local_valuation)
     _write_if_changed(destination / "data/local_valuation_index.json", json.dumps(local_valuation, ensure_ascii=False) + "\n")
     _write_if_changed(destination / "data/local_valuation_index.js", lvi.js_fallback(local_valuation))
 

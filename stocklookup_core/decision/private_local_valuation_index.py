@@ -1149,7 +1149,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
   function hasWarning(cell) {
     return Boolean(cell && ((cell.warnings && cell.warnings.length) || cell.consistency_status === "INCONSISTENT"));
   }
-  function tooltip(cell) {
+  function tooltip(cell, hint) {
     if (!cell) return "Chưa có dữ liệu";
     var parts = ["Phương pháp: " + (cell.method || "?")];
     if (cell.value == null) {
@@ -1185,10 +1185,20 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       parts.push("CHỈ QUAN SÁT — không đủ điều kiện sàng lọc:");
       (cell.screen_ineligible_reasons || []).forEach(function (code) { parts.push(formatReasonTooltipLine(code)); });
     }
+    if (hint && hint.ttm_window === cell.reporting_period && Array.isArray(hint.flags)) {
+      hint.flags.forEach(function (flag) {
+        var quarter = flag.quarter.split("-Q");
+        var label = flag.kind === "FINANCIAL" ? "doanh thu tài chính cao hơn mức thường lệ, phần vượt bằng"
+          : (flag.printed_amount < 0 ? "lỗ khác bằng" : "lãi khác bằng");
+        parts.push("Gợi ý tự động — quý " + quarter[1] + "/" + quarter[0] + ": " + label + " "
+          + (flag.ratio * 100).toLocaleString("vi-VN", {maximumFractionDigits: 0}) + "% lợi nhuận trước thuế 4 quý. "
+          + (flag.filing_read ? "Đã đọc báo cáo gốc." : "Chưa đọc báo cáo gốc."));
+      });
+    }
     return parts.join("\n");
   }
   function eligible(cell) { return Boolean(cell && cell.screen_eligible === true); }
-  function cellHtml(col, cell) {
+  function cellHtml(col, cell, hint) {
     var v = displayValue(col, cell);
     if (v == null) {
       var codes = (cell && cell.blocker_reason_codes && cell.blocker_reason_codes.length)
@@ -1213,7 +1223,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     if (observe && cell.screen_ineligible_reasons && cell.screen_ineligible_reasons.length) {
       obsReason = formatReasonInline(cell.screen_ineligible_reasons[0], cell.screen_ineligible_reasons.length - 1);
     }
-    return '<td class="text-end" data-lv-key="' + col.key + '" data-lv-eligible="' + String(!observe) + '" title="' + esc(tooltip(cell)) + '">' + text
+    return '<td class="text-end" data-lv-key="' + col.key + '" data-lv-eligible="' + String(!observe) + '" title="' + esc(tooltip(cell, hint)) + '">' + text
       + (observe ? ' <span class="badge-soft bs-amber" aria-label="chỉ quan sát">quan sát</span>' : "") + src + obsReason + "</td>";
   }
   function rowWarningsHtml(warnings) {
@@ -1405,7 +1415,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       document.getElementById("lv-count").textContent = shown.length + " mã" + (shown.length > MAX_ROWS ? " (hiển thị " + MAX_ROWS + " đầu)" : "");
       table.tBodies[0].innerHTML = shown.slice(0, MAX_ROWS).map(function (r) {
         return '<tr data-lv-ticker="' + esc(r.ticker) + '"><td class="sticky-col"><a href="investment-workspace.html?ticker=' + encodeURIComponent(r.ticker) + '&view=dossier">' + esc(r.ticker) + "</a></td>"
-          + COLS.map(function (c) { return cellHtml(c, r.row.metrics && r.row.metrics[c.key]); }).join("")
+          + COLS.map(function (c) { return cellHtml(c, r.row.metrics && r.row.metrics[c.key], c.key === "pe_ttm" ? r.row.profit_mix_hint : null); }).join("")
           + '<td class="text-end">' + esc(r.share_status) + "</td>"
           + rowWarningsHtml(r.row.row_warnings) + "</tr>";
       }).join("");
