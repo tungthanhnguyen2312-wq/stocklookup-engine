@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "6dab6acd1a12f24c05af91774b4d889378554d4912c6e95898c960bef54924a8",
+    "tools/verify_retention_reader_transition.py": "3c7ebd486959aed859068d5137bcb42c5795a2a2758b5f2b1ceebd8071076198",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "d52dc93ecd10f900639ea5996fbf054833360c8aa333ed9703c95e79b243ccd2",
+    "stocklookup_core/decision/private_owner_surface.py": "70bf2a8db8c1943335f039cdc4c078856cf2396e640286743dd3f8170bbf66d9",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1395,7 +1395,9 @@
     "config/reviewed_upcoming_rights_v1.json": "44129162e888af55f4547f6a468525c1ea369829997072e28f327901edd3a655",
     "stocklookup_core/decision/upcoming_rights.py": "818759ee4d48e48c6c936c910949c0d1741217c05265b3dce8e4a6c24f4f4c49",
     "config/reviewed_annual_plan_v1.json": "eec43ed54128cbc355208cf7ce3a322230d57614f3d4e7d2dd894b00f4d1db5e",
-    "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e"
+    "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
+    "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
+    "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -8460,6 +8462,32 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Adds a private card comparing nine-month 2026 profit with the plan approved by shareholders or adjusted by the board, and three reviewed debt rows.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "bond_watch_card": {
+    "predecessor_corrective": "annual_plan_card",
+    "predecessor_receipt_sha256_lf": "135c74eed6b730541a0d304ae2b8860efdf138a26f56996fb8dff05658c7d517",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "6dab6acd1a12f24c05af91774b4d889378554d4912c6e95898c960bef54924a8",
+      "stocklookup_core/decision/private_owner_surface.py": "d52dc93ecd10f900639ea5996fbf054833360c8aa333ed9703c95e79b243ccd2"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "3c7ebd486959aed859068d5137bcb42c5795a2a2758b5f2b1ceebd8071076198",
+      "stocklookup_core/decision/private_owner_surface.py": "70bf2a8db8c1943335f039cdc4c078856cf2396e640286743dd3f8170bbf66d9"
+    },
+    "added_source_sha256_lf": {
+      "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
+      "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f"
+    },
+    "added_source_paths": [
+      "config/reviewed_bond_watch_v1.json",
+      "stocklookup_core/decision/bond_watch.py"
+    ],
+    "source_archive": "tests/fixtures/bond_watch_card_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds a private card listing corporate bond payments reported late by issuers and corporate bonds that mature before July 2027.",
     "release_authority": "NOT_GRANTED"
   }
 }
