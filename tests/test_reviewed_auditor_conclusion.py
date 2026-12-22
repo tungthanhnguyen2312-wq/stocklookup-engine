@@ -32,7 +32,8 @@ def test_reviewed_conclusions():
         "LDG": ("EMPHASIS", True), "NVL": ("EMPHASIS", True), "DLG": ("EMPHASIS", False),
         "DRH": ("EMPHASIS", True), "VCG": ("EMPHASIS", False),
         "DGC": ("QUALIFIED", False), "KLB": ("QUALIFIED", False), "VJC": ("EMPHASIS", False),
-        "PC1": ("EMPHASIS", False), "HDG": ("EMPHASIS", False), "POW": ("EMPHASIS", False)}
+        "PC1": ("EMPHASIS", False), "HDG": ("EMPHASIS", False), "POW": ("EMPHASIS", False),
+        "GIL": ("QUALIFIED", False), "YBM": ("QUALIFIED", False), "VPG": ("QUALIFIED", False)}
 
 
 def test_gates():
@@ -102,16 +103,20 @@ def margin():
 
 def test_margin_list_render_and_date_gate():
     data = margin()
-    assert len(data["reasons"]) == 59 and data["reasons"]["KLB"] == "AUDIT"
+    assert len(data["reasons"]) == 66 and data["reasons"]["KLB"] == "AUDIT"
     assert set(data["reasons"].values()) == set(auditor.MARGIN_REASONS)
     html = auditor.render_margin_block(data, "DGC", SESSION)
-    assert "02/10/2026" in html and "hạn chế giao dịch" in html and "có thể đã thay đổi" in html
-    assert auditor.render_margin_block(data, "DGC", "2026-10-01") == ""
+    assert "30/11/2026" in html and "không còn bị hạn chế giao dịch" in html and "2300/TB-SGDHCM" in html
+    assert "không còn" not in auditor.render_margin_block(data, "DGC", "2026-12-01")
+    assert "có thể đã thay đổi" in auditor.render_margin_block(data, "STK", SESSION)
+    assert "đình chỉ giao dịch" in auditor.render_margin_block(data, "DRH", SESSION)
+    assert auditor.render_margin_block(data, "DGC", "2026-11-29") == ""
     assert auditor.render_margin_block(data, "VCB", SESSION) == ""
 
 
 @pytest.mark.parametrize("change", [{"reasons": {"DGC": "OTHER"}}, {"reasons": {"<b>": "LOSS"}},
-                                    {"as_of": "2/10/2026"}, {"source_url": "http://a.vn"}, {"extra": 1}])
+                                    {"as_of": "2/10/2026"}, {"source_url": "http://a.vn"}, {"extra": 1},
+                                    {"status_notes": {"VCB": {}}}, {"status_notes": {"DGC": {"text": "x"}}}])
 def test_invalid_margin_list(tmp_path, change):
     path = tmp_path / "list.json"
     path.write_text(json.dumps(dict(margin(), **change)), encoding="utf-8")

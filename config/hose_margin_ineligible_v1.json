@@ -1,17 +1,18 @@
 {
-  "contract_version": "hose_margin_ineligible/v1",
-  "policy": "Private display only. Transcribed from the signed HOSE notice; six listed funds are left out. The list states the position on its date and may have changed since.",
-  "notice": "1994/TB-SGDHCM",
-  "as_of": "2026-10-02",
-  "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2501944/20261002%20-%20Thong%20bao%20danh%20sach%20chung%20khoan%20khong%20du%20dieu%20kien%20GDKQ%20Q4-2026.pdf",
-  "source_sha256": "996851b7d67acb30d8c795f1c6283a3b7257f8da1f347e84c918256f849eb36e",
+  "contract_version": "hose_margin_ineligible/v2",
+  "policy": "Private display only. Transcribed from the full list attached to the signed HOSE notice; nine listed funds are left out. The list states the position on its date and may have changed since. status_notes come from the named HOSE decision or notice, read on the original.",
+  "notice": "2299/TB-SGDHCM",
+  "as_of": "2026-11-30",
+  "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2517919/20261130%20-%20Danh%20sach%20bo%20sung%20khong%20duoc%20giao%20dich%20ky%20quy-FUEVCDIV.pdf",
+  "source_sha256": "520246bec79d9190b8a8c52a1c9196def971d74e6c9d415c01fdd566a27a89b8",
   "reasons": {
     "AAN": "NEW_LISTING",
     "AAT": "AUDIT",
     "ABS": "CONTROL",
+    "AMY": "NEW_LISTING",
     "APG": "WARNING",
     "BCE": "LOSS",
-    "BMI": "WAITING",
+    "BMJ": "NEW_LISTING",
     "BVB": "NEW_LISTING",
     "CIG": "WARNING",
     "DGC": "RESTRICTED",
@@ -19,13 +20,17 @@
     "DMX": "NEW_LISTING",
     "DQC": "CONTROL",
     "DRH": "RESTRICTED",
+    "DSH": "NEW_LISTING",
     "DTA": "WAITING",
     "DTL": "WARNING",
+    "DVV": "NEW_LISTING",
     "DXV": "WARNING",
     "ECO": "NEW_LISTING",
+    "GDA": "NEW_LISTING",
     "GIL": "AUDIT",
     "HAS": "CONTROL",
     "HID": "WARNING",
+    "HIO": "NEW_LISTING",
     "HVN": "WARNING",
     "ITD": "TAX",
     "JVC": "WARNING",
@@ -43,12 +48,14 @@
     "PNC": "LOSS",
     "PTL": "WARNING",
     "SBV": "CONTROL",
+    "SGN": "TAX",
     "SMA": "LOSS",
     "ST8": "LOSS",
     "STK": "LOSS",
     "SVD": "WARNING",
     "TCR": "WARNING",
     "TDH": "WARNING",
+    "TDW": "TAX",
     "TLH": "WARNING",
     "TMT": "WARNING",
     "TNC": "WARNING",
@@ -65,5 +72,31 @@
     "VPH": "WARNING",
     "VTB": "AUDIT",
     "YBM": "WARNING"
+  },
+  "status_notes": {
+    "DGC": {
+      "effective_from": "2026-12-02",
+      "text": "Từ 02/12/2026 cổ phiếu không còn bị hạn chế giao dịch, nhưng vẫn thuộc diện cảnh báo vì kiểm toán ngoại trừ báo cáo năm 2025.",
+      "notice": "2300/TB-SGDHCM",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2518026/20261130%20-%20DGC%20-%20TB%20ve%20tinh%20trang%20chung%20khoan%20cua%20CP.pdf"
+    },
+    "DRH": {
+      "effective_from": "2026-12-10",
+      "text": "Cổ phiếu đang bị đình chỉ giao dịch.",
+      "notice": "2354/TB-SGDHCM",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2520536/20261210%20-%20DRH%20-%20TB%20so%202354%20ve%20tinh%20trang%20chung%20khoan%20cua%20co%20phieu.pdf"
+    },
+    "PLP": {
+      "effective_from": "2026-10-23",
+      "text": "Từ 23/10/2026 cổ phiếu bị hạn chế giao dịch vì chậm nộp báo cáo soát xét 6 tháng 2026.",
+      "notice": "789/QĐ-SGDHCM",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2505100/20261016%20-%20PLP%20-%20QD%20so%20789%20Chuyen%20Tu%20Dien%20Kiem%20Soat%20Sang%20Han%20Che%20Giao%20Dich.pdf"
+    },
+    "VPG": {
+      "effective_from": "2026-10-23",
+      "text": "Từ 23/10/2026 cổ phiếu bị hạn chế giao dịch vì chậm nộp báo cáo soát xét 6 tháng 2026.",
+      "notice": "790/QĐ-SGDHCM",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2505072/20261016%20-%20VPG%20-%20QD%20Chuyen%20Tu%20Dien%20Kiem%20Soat%20Sang%20Han%20Che%20Giao%20Dich%20Do%20Cham%20Nop%20BCTC.pdf"
+    }
   }
 }

@@ -239,6 +239,60 @@
       "review": "TWO_READINGS_ON_ORIGINAL"
     },
     {
+      "ticker": "GIL",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASCS",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-28",
+      "points": [
+        "Vụ kiện với khách hàng Amazon chưa kết thúc. Công ty chưa trích dự phòng cho hàng tồn kho liên quan.",
+        "Kiểm toán chưa ước tính được tổn thất và giá trị có thể thu hồi của số hàng này."
+      ],
+      "page": 7,
+      "source_url": "https://www.gilimex.com/wp-content/uploads/2026/08/20260828-gil-bctc-hop-nhat-giua-nien-do-2026-da-duoc-soat-xet.pdf",
+      "source_sha256": "a09e0001a3b715d40d1a42b901090d2af7f651e53a4656de056b10b6f639866c",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "YBM",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "A&C",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-12-23",
+      "points": [
+        "Khoản đặt cọc 37,5 tỷ đồng cho bên liên quan để mua 75% cổ phần Heratic chưa hoàn tất.",
+        "Kiểm toán chưa được giải trình đầy đủ về lý do chậm và cơ sở kinh tế của giao dịch."
+      ],
+      "page": 5,
+      "source_url": "https://ybm.com.vn/wp-content/uploads/2026/08/20260828-YBM-Bao-cao-tai-chinh-hop-nhat-giua-nien-do-2026.pdf",
+      "source_sha256": "ef84f25a3b620a190b793f0e744ff028dd0d71ba1fc898287de3a93b86734f14",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VPG",
+      "report_name": "Báo cáo kiểm toán năm 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-03-30",
+      "available_from": "2026-03-31",
+      "points": [
+        "Kiểm toán chưa đủ cơ sở đánh giá khả năng thu hồi 960 tỷ đồng trả trước cho người bán.",
+        "Nguyên Chủ tịch Hội đồng Quản trị và nguyên Tổng Giám đốc bị khởi tố; vụ việc chưa có kết luận chính thức."
+      ],
+      "page": 23,
+      "source_url": "https://vietphatgroup.com.vn/datafiles/49611/upload/files/CBTT/20260331%20-%20VPG%20-%20BCTC%20HOP%20NHAT%20nam%202025.pdf",
+      "source_sha256": "5838c9e42536f5460d8852c16a5df05f2b71dbd8fc7d91c5cf2e3be663b5e112",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
       "ticker": "DRH",
       "report_name": "Báo cáo kiểm toán năm 2025",
       "period_end": "2025-12-31",
