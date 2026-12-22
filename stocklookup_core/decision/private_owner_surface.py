@@ -2941,7 +2941,8 @@ def _build_holdings_alerts(confirmed_records: Sequence[Mapping[str, Any]]) -> li
                     "summary": str(d_obj.get("reason") or diag_key),
                 })
         vs = rec.get("valuation_snapshot_local") if isinstance(rec.get("valuation_snapshot_local"), Mapping) else {}
-        if isinstance(vs.get("earnings_quality"), Mapping) and vs["earnings_quality"]:
+        if isinstance(vs.get("earnings_quality"), Mapping) and any(
+                key != "reviewed_one_off_items" for key in vs["earnings_quality"]):
             alerts.append({
                 "ticker": ticker,
                 "kind": "EARNINGS_QUALITY_OVERLAY",
@@ -3210,6 +3211,109 @@ def _run_optional_dashboard_tool(
         tail = (proc.stderr or proc.stdout or "").strip()[-400:]
         return {"status": "FAILED", "reason": f"EXIT_{proc.returncode}:{tail}"}
     return {"status": "READY"}
+
+
+
+def render_reviewed_one_off_block(summaries):
+    from html import escape
+    from stocklookup_core.decision.reviewed_one_off_earnings import https_url
+
+    def vn(number: float, digits: int) -> str:
+        return f"{number:,.{digits}f}".translate(str.maketrans(",.", ".,"))
+
+    def versus_pbt(amount: int, pbt: int) -> str:
+        ratio = amount / pbt
+        return (f"gấp {vn(ratio, 1)} lần lợi nhuận trước thuế" if ratio > 1
+                else f"bằng {vn(ratio * 100, 1)}% lợi nhuận trước thuế")
+
+    if not summaries:
+        return ""
+    parts = ['<section style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;padding:14px 16px;'
+             'border:1px solid rgba(255,193,7,.45);border-radius:12px">'
+             '<h3 style="font-size:1.05rem;margin:0 0 8px">Lãi, lỗ một lần đã đọc từ BCTC gốc</h3>']
+    for group in summaries:
+        pbt, gains, losses = (group[k] for k in ("pbt_period_vnd", "gains_total_vnd", "losses_total_vnd"))
+        period = group["period_label"]
+        lines = [(f"{name} {vn(total / 1e9, 1)} tỷ đồng"
+                  + (f", {versus_pbt(total, pbt)}" if pbt > 0 else ""))
+                 for name, total in (("lãi một lần", gains), ("chi phí, lỗ một lần", losses)) if total]
+        tail = "" if pbt > 0 else " Lợi nhuận trước thuế không dương nên không tính tỷ lệ."
+        parts.append(f"<p><strong>{escape(period[:1].upper() + period[1:])}:</strong> "
+                     f"{escape('; '.join(lines))}.{tail}</p><ul>")
+        for item in group["items"]:
+            effect = "tăng" if item["effect"] == "GAIN" else "giảm"
+            url = item["source_url"]
+            filing = (f' · <a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">'
+                      f'BCTC gốc, trang {escape(str(item["page"]))}</a>' if https_url(url) else "")
+            published = "/".join(reversed(item["published_date"].split("-")))
+            parts.append(f'<li>{escape(item["label_vi"])}: {effect} lợi nhuận {vn(item["amount_vnd"] / 1e9, 1)}'
+                         f' tỷ đồng{filing} · công bố {escape(published)}</li>')
+        parts.append("</ul>")
+    return "".join(parts) + "</section>"
+
+
+def _mount_reviewed_one_off_block(destination, local_valuation):
+    page = destination / "investment-workspace.html"
+    if not page.is_file():
+        return
+    from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
+
+    source = page.read_text(encoding="utf-8")
+    marker = '<div id="private-reviewed-one-off"></div>'
+    if MOUNT_ANCHOR not in source:
+        return
+    blocks = {}
+    for row in local_valuation.get("rows") or ():
+        summaries = (row.get("earnings_quality") or {}).get("reviewed_one_off_items")
+        if summaries:
+            blocks[row["ticker"]] = render_reviewed_one_off_block(summaries)
+    js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
+(function () {
+  const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)
+    ? reviewedOneOffBlocks[ticker] : "";
+  const target = document.getElementById("private-reviewed-one-off");
+  const wb = document.getElementById("wb-dossier");
+  function render() {
+    if (!target) return;
+    const ticker = wb?.querySelector("[data-dossier-ticker]")?.dataset.dossierTicker ||
+      new URLSearchParams(location.search).get("ticker") || "";
+    target.innerHTML = blockFor(ticker);
+  }
+  render();
+  if (wb) new MutationObserver(render).observe(wb, {childList:true, subtree:true,
+    attributes:true, attributeFilter:["data-dossier-ticker"]});
+
+  // Quick drawer: the first thing opened for a ticker. Its link names the ticker shown.
+  const drawer = document.getElementById("decision-drawer");
+  function renderDrawer() {
+    const body = document.getElementById("decision-drawer-body");
+    const link = document.getElementById("drawer-dossier-link");
+    if (!body || !link) return;
+    const ticker = new URL(link.href, location.href).searchParams.get("ticker") || "";
+    const old = body.querySelector("[data-reviewed-one-off]");
+    const overview = body.querySelector(".ws-drawer-overview");
+    if (old && old.dataset.reviewedOneOff === ticker) return;
+    if (old) old.remove();
+    const html = blockFor(ticker);
+    if (!html || !overview) return;
+    const holder = document.createElement("div");
+    holder.dataset.reviewedOneOff = ticker;
+    holder.style.marginTop = "16px";
+    holder.innerHTML = html;
+    overview.after(holder);
+  }
+  if (drawer) {
+    renderDrawer();
+    new MutationObserver(renderDrawer).observe(drawer, {childList:true, subtree:true,
+      attributes:true, attributeFilter:["href"]});
+  }
+})();
+"""
+    _write_if_changed(destination / "assets/js/private-reviewed-one-off.js", js)
+    if marker not in source:
+        source = source.replace(MOUNT_ANCHOR, MOUNT_ANCHOR + marker, 1)
+        source = source.replace("</body>", '<script defer src="assets/js/private-reviewed-one-off.js"></script></body>', 1)
+        _write_if_changed(page, source)
 
 
 def _version_html_assets(output_dir: Path, build_id: str) -> int:
@@ -3608,6 +3712,12 @@ def _materialize_private_owner_surface_into(
         lvi._apply_algolab_earnings_quality(local_valuation, local_valuation["earnings_quality_overlay"],
                                            retained_root=None, repo_root=repo_root, rights=rights)
         local_valuation = lvi._identity(local_valuation)
+    try:
+        local_valuation = lvi.apply_reviewed_one_off_earnings(local_valuation, repo_root=repo_root)
+    except Exception as exc:  # noqa: BLE001 -- reviewed notes must never stop the private build
+        local_valuation["earnings_quality_overlay"]["reviewed_one_off_items"] = {
+            "status": "NOT_APPLIED", "reason": f"REVIEWED_ONE_OFF_ERROR:{type(exc).__name__}"}
+        local_valuation = lvi._identity(local_valuation)
     _write_if_changed(destination / "data/local_valuation_index.json", json.dumps(local_valuation, ensure_ascii=False) + "\n")
     _write_if_changed(destination / "data/local_valuation_index.js", lvi.js_fallback(local_valuation))
 
@@ -3867,6 +3977,10 @@ def _materialize_private_owner_surface_into(
     except Exception:  # noqa: BLE001 -- private display only
         pass
     valuation_mounted = lvi.mount_local_valuation_view(destination)
+    try:
+        _mount_reviewed_one_off_block(destination, local_valuation)
+    except Exception:  # noqa: BLE001 -- display-only block must never fail the private surface build
+        pass
     try:
         trends_mounted = vft.mount_vowner_fundamental_trends_view(destination)
     except Exception:  # noqa: BLE001 -- display-only panel must never fail the private surface build

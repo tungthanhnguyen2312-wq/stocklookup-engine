@@ -496,6 +496,7 @@ STANDARD_SUCCESSORS = (
     "owner_surface_readability_corrective",
     "operating_context_card_corrective",
     "share_exdate_guard_corrective",
+    "one_off_earnings_corrective",
 )
 
 

@@ -511,6 +511,66 @@ def apply_earnings_quality(payload: Mapping[str, Any], trends: Mapping[str, Any]
     return _identity(out)
 
 
+
+EQ_REVIEWED_ONE_OFF = "EARNINGS_QUALITY:REVIEWED_ONE_OFF_ITEMS"
+
+
+def apply_reviewed_one_off_earnings(payload, *, repo_root=None):
+    from stocklookup_core.decision import reviewed_one_off_earnings as reviewed
+
+    out = copy.deepcopy(dict(payload))
+    overlay = out.setdefault("earnings_quality_overlay", {})
+    counts = {"status": "NOT_APPLIED", "reason": None, "tickers_with_items": 0,
+              "tickers_flagged": 0, "cells_flagged": 0}
+    overlay["reviewed_one_off_items"] = counts
+    try:
+        root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
+        items = reviewed.load_reviewed_one_off_items(root / "config" / reviewed.CONFIG)
+        reviewed.iso_date(out.get("session"))
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError) as exc:
+        counts["reason"] = f"REVIEWED_ONE_OFF_CONFIG_INVALID:{type(exc).__name__}"
+        return _identity(out)
+    if out.get("status") != "AVAILABLE":
+        counts["reason"] = "VALUATION_INDEX_UNAVAILABLE"
+        return _identity(out)
+
+    counts["status"] = "APPLIED"
+    for row in out.get("rows") or ():
+        summaries = reviewed.one_off_summary(items, row.get("ticker"), out["session"])
+        if not summaries:
+            continue
+        counts["tickers_with_items"] += 1
+        row.setdefault("earnings_quality", {})["reviewed_one_off_items"] = summaries
+        flagged = False
+        for name in TTM_EARNINGS_COLUMNS:
+            cell = _mapping(row.get("metrics")).get(name)
+            if (not isinstance(cell, dict) or cell.get("value") is None
+                    or cell.get("provider") not in {"VietstockOwner", "AlgolabOwner"}):
+                continue
+            if any(group["pbt_period_vnd"] > 0
+                   and group["gains_total_vnd"] * 4 >= group["pbt_period_vnd"]
+                   and reviewed.inside_ttm(group, cell.get("reporting_period"))
+                   for group in summaries):
+                reasons = list(cell.get("screen_ineligible_reasons") or [])
+                cell["screen_ineligible_reasons"] = list(dict.fromkeys(reasons + [EQ_REVIEWED_ONE_OFF]))
+                cell["screen_eligible"] = False
+                counts["cells_flagged"] += 1
+                flagged = True
+        if flagged:
+            counts["tickers_flagged"] += 1
+            row["earnings_quality"]["reviewed_one_off_flagged"] = True
+    out["screen_eligible_coverage"] = {
+        key: sum(1 for row in out.get("rows") or ()
+                 if _mapping(_mapping(row.get("metrics")).get(key)).get("screen_eligible") is True)
+        for key in COLUMN_KEYS}
+    if isinstance(overlay.get("algolab"), dict):
+        overlay["algolab"]["eligible"] = sum(
+            1 for row in out.get("rows") or ()
+            if _mapping(_mapping(row.get("metrics")).get("pe_ttm")).get("provider") == "AlgolabOwner"
+            and _mapping(_mapping(row.get("metrics")).get("pe_ttm")).get("screen_eligible") is True)
+    return _identity(out)
+
+
 def _algolab_checks(rows, window, scope, entity, config):
     from stocklookup_core.decision import vowner_fundamental_trends as vft
     from stocklookup_core.financial.algolab_owner_snapshot import quarter_index
@@ -867,6 +927,10 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     "EARNINGS_QUALITY:EARNINGS_NOT_BACKED_BY_CASH": {
       viSao: "Lợi nhuận TTM chưa được hậu thuẫn tương xứng bởi dòng tiền hoạt động kinh doanh (chỉ quan sát).",
       canGi: "Kiểm tra dòng tiền hoạt động (OCF), phải thu và tồn kho trong các kỳ BCTC tiếp theo."
+    },
+    "EARNINGS_QUALITY:REVIEWED_ONE_OFF_ITEMS": {
+      viSao: "BCTC gốc ghi nhận lãi một lần ít nhất 25% lợi nhuận trước thuế của một kỳ nằm trong TTM; chỉ tiêu chỉ dùng để quan sát.",
+      canGi: "Đọc khoản mục và trang BCTC gốc để đánh giá khả năng lặp lại của lợi nhuận."
     },
     "EARNINGS_QUALITY:NOT_EVALUATED": {
       viSao: "Thiếu dữ liệu để kiểm tra chất lượng lợi nhuận TTM, chỉ hiển thị để quan sát.",
