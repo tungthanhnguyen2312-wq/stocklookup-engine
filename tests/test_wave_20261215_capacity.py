@@ -31,6 +31,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("private_surface_labels_corrective", "decision_track_record_private_surface_corrective"),
     ("private_surface_enum_labels_corrective", "private_surface_labels_corrective"),
     ("catalyst_axis_alignment_corrective", "private_surface_enum_labels_corrective"),
+    ("ticker_liquidity_display_corrective", "catalyst_axis_alignment_corrective"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
