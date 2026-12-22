@@ -3252,7 +3252,7 @@ def render_reviewed_one_off_block(summaries):
     return "".join(parts) + "</section>"
 
 
-def _mount_reviewed_one_off_block(destination, local_valuation):
+def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=None, session=None):
     from html import escape
     from stocklookup_core.decision.profit_mix_hint import hint_lines
 
@@ -3278,6 +3278,19 @@ def _mount_reviewed_one_off_block(destination, local_valuation):
                       + "".join(f"<li>{escape(line)}</li>" for line in lines) + "</ul></section>")
         if block:
             blocks[row["ticker"]] = block
+    from stocklookup_core.decision import reviewed_bank_asset_quality as bank_quality
+
+    try:
+        root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
+        items = bank_quality.load(root / "config" / bank_quality.CONFIG)
+        cutoff = session if session is not None else local_valuation.get("session")
+        bank_quality.iso_date(cutoff)
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        items = []
+    for ticker in sorted({item["ticker"] for item in items}):
+        block = bank_quality.render_block(bank_quality.summary(items, ticker, cutoff))
+        if block:
+            blocks[ticker] = blocks.get(ticker, "") + block
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
 (function () {
   const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)
@@ -3996,7 +4009,7 @@ def _materialize_private_owner_surface_into(
         pass
     valuation_mounted = lvi.mount_local_valuation_view(destination)
     try:
-        _mount_reviewed_one_off_block(destination, local_valuation)
+        _mount_reviewed_one_off_block(destination, local_valuation, repo_root=repo_root, session=session)
     except Exception:  # noqa: BLE001 -- display-only block must never fail the private surface build
         pass
     try:
