@@ -305,7 +305,8 @@ def build_local_valuation_index(
                         record = parser.value()
                         if isinstance(record, Mapping):
                             rows.append(index_record(str(ticker), record, rights=rights))
-                elif key in {"contract_version", "artifact_identity", "artifact_sha256", "requested_at", "vietstock_owner_snapshot"}:
+                elif key in {"contract_version", "artifact_identity", "artifact_sha256", "requested_at", "vietstock_owner_snapshot", "algolab_owner_snapshot",
+                             "algolab_knowledge_cutoff"}:
                     header[key] = parser.value()
                 else:
                     _skip(parser)
@@ -345,6 +346,10 @@ def build_local_valuation_index(
             "file": f"{SOURCE_DIR_TEMPLATE.format(nodash=session.replace('-', ''))}/{SOURCE_FILE}",
             **({"vietstock_owner_snapshot": dict(header["vietstock_owner_snapshot"])}
                if isinstance(header.get("vietstock_owner_snapshot"), Mapping) else {}),
+            **({"algolab_owner_snapshot": dict(header["algolab_owner_snapshot"])}
+               if isinstance(header.get("algolab_owner_snapshot"), Mapping) else {}),
+            **({"algolab_knowledge_cutoff": header["algolab_knowledge_cutoff"]}
+               if header.get("algolab_knowledge_cutoff") else {}),
         },
         "columns": [{"key": name, "methods": list(ids)} for name, ids in COLUMNS],
         "authority": "DISPLAY_ONLY_NO_SCORE_NO_RANK_NO_TRADE_INSTRUCTION",
@@ -537,7 +542,7 @@ def _algolab_checks(rows, window, scope, entity, config):
 def _apply_algolab_earnings_quality(out, overlay, *, retained_root, repo_root, rights):
     from stocklookup_core.decision import vowner_fundamental_trends as vft
     from stocklookup_core.financial import algolab_owner_snapshot as algo
-    from stocklookup_core.valuation.provider_research_valuation import qualify
+    from stocklookup_core.valuation.provider_research_valuation import qualify, observed_by_cutoff
 
     snapshots = {}
     rights = load_rights() if rights is None else rights
@@ -566,17 +571,25 @@ def _apply_algolab_earnings_quality(out, overlay, *, retained_root, repo_root, r
                                                    pin={"schema": algo.SCHEMA, "snapshot_identity": identity},
                                                    quality_history=True)
                             for fact in history:
-                                field = fact.get("canonical_metric")
-                                if field not in {"attributable_net_income", "revenue", "operating_cash_flow"}:
+                                source = out.get("source") or {}
+                                if not observed_by_cutoff(fact, source.get("algolab_knowledge_cutoff") or source.get("requested_at")):
                                     continue
-                                qualified, _ = qualify(fact, session=out.get("session"),
-                                                       rights=rights,
-                                                       maximum_quarter_lag=12)
-                                if qualified is not None:
-                                    grouped.setdefault(fact["ticker"], []).append({**qualified, "metric": field})
-                    results[key] = _algolab_checks(snapshots[identity].get(row.get("ticker"), []),
-                                                   window, scope, row.get("entity_class"),
-                                                   vft.load_trends_config(repo_root))
+                                grouped.setdefault(fact["ticker"], []).append(fact)
+                    facts = snapshots[identity].get(row.get("ticker"), [])
+                    if algo.entity_form_conflict(facts, row.get("entity_class")):
+                        results[key] = ({"reason": "ALGOLAB_ENTITY_STATEMENT_FORM_CONFLICT"}, {}, False)
+                    else:
+                        qualified_rows = []
+                        for fact in facts:
+                            field = fact.get("canonical_metric")
+                            if field not in {"attributable_net_income", "revenue", "operating_cash_flow"}:
+                                continue
+                            qualified, _ = qualify(fact, session=out.get("session"), rights=rights,
+                                                   maximum_quarter_lag=12)
+                            if qualified is not None:
+                                qualified_rows.append({**qualified, "metric": field})
+                        results[key] = _algolab_checks(qualified_rows, window, scope, row.get("entity_class"),
+                                                       vft.load_trends_config(repo_root))
                 except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
                     results[key] = ({}, {}, False)
             spike, cash, evaluated = results[key]
@@ -848,8 +861,8 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       canGi: "Kiểm tra dòng tiền hoạt động (OCF), phải thu và tồn kho trong các kỳ BCTC tiếp theo."
     },
     "EARNINGS_QUALITY:NOT_EVALUATED": {
-      viSao: "Thi?u d? li?u ?? ki?m tra ch?t l??ng l?i nhu?n TTM, ch? hi?n th? ?? quan s?t.",
-      canGi: "B? sung d? li?u l?i nhu?n, doanh thu, d?ng ti?n ho?c ph?n lo?i doanh nghi?p c?n thi?t."
+      viSao: "Thiếu dữ liệu để kiểm tra chất lượng lợi nhuận TTM, chỉ hiển thị để quan sát.",
+      canGi: "Bổ sung dữ liệu lợi nhuận, doanh thu, dòng tiền hoặc phân loại doanh nghiệp cần thiết."
     },
     "WARNING:non_recurring_research_candidate": {
       viSao: "Có dấu hiệu lợi nhuận có thể chứa khoản mục bất thường, tạm giữ ở mức chỉ quan sát.",

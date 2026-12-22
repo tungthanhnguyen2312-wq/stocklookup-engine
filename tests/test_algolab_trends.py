@@ -40,7 +40,14 @@ def test_algolab_trends_extension(tmp_path, monkeypatch):
     base = vft._unavailable_payload(session="2026-12-22", reason="fixture")
     base.update(status="AVAILABLE", rows=[existing], ticker_count=1)
     before = algo.encode(existing)
-    local = {"session": base["session"], "source": {"algolab_owner_snapshot": pin}, "rows": []}
+    from stocklookup_core.decision import private_local_valuation_index as lvi
+    path = tmp_path / "evaluated.json"
+    path.write_bytes(algo.encode({"contract_version": lvi.SOURCE_CONTRACT,
+                                 "requested_at": "2026-12-22T15:00:00+07:00",
+                                 "algolab_owner_snapshot": pin, "records": {}}))
+    local = lvi.build_local_valuation_index(tmp_path, base["session"], path=path)
+    assert local["rows"] == []
+    assert local["source"]["algolab_owner_snapshot"] == pin
     full = vft.extend_algolab_trends(base, tmp_path, local, repo_root=ROOT)
     assert algo.encode(full["rows"][0]) == before == algo.encode(base["rows"][0])
     by_ticker = {r["ticker"]: r for r in full["rows"]}
@@ -62,4 +69,15 @@ def test_algolab_trends_extension(tmp_path, monkeypatch):
     assert missing["status"] == "NOT_AVAILABLE" and missing["reason"] and missing["value"] is None
     assert vft.extend_algolab_trends(base, tmp_path / "missing", local, repo_root=ROOT) == base
     assert vft.extend_algolab_trends(base, tmp_path, {"session": base["session"]}, repo_root=ROOT) == base
+    unavailable = {**pin, "status": "UNAVAILABLE", "reason": "ALGOLAB_OWNER_SESSION_SNAPSHOT_DRIFT"}
+    path.write_bytes(algo.encode({"contract_version": lvi.SOURCE_CONTRACT,
+                                 "requested_at": "2026-12-22T15:00:00+07:00",
+                                 "algolab_owner_snapshot": unavailable, "records": {}}))
+    blocked = lvi.build_local_valuation_index(tmp_path, base["session"], path=path)
+    assert blocked["source"]["algolab_owner_snapshot"] == unavailable
+    assert vft.extend_algolab_trends(base, tmp_path, blocked, repo_root=ROOT) == base
+    profiles["ONLY"] = "bank"
+    conflict = vft.extend_algolab_trends(base, tmp_path, local, repo_root=ROOT)
+    assert "ONLY" not in {row["ticker"] for row in conflict["rows"]}
+    assert conflict["algolab_form_conflicts"]["ONLY"] == "ALGOLAB_ENTITY_STATEMENT_FORM_CONFLICT"
     assert json.loads(vft.js_fallback(full).split(" = ", 1)[1].rstrip(";\n")) == full

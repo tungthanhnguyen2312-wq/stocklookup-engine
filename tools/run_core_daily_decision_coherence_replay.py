@@ -177,7 +177,7 @@ def run(*, runtime_root: Path, output_dir: Path, session: str = PRIMARY_SESSION)
     engine = financial_materialization.build_engine_artifact(root=ROOT, requested_at=requested_at, authority=authority)
     financial = financial_materialization.build_session_artifact(
         root=ROOT, decision_session=session, product_tickers=tickers, requested_at=requested_at,
-        authority=authority, engine_artifact=engine,
+        authority=authority, engine_artifact=engine, bind_active_algolab=False,
     )
     readiness = financial_materialization.build_calculation_readiness_context(
         runtime_root=runtime_root, decision_session=session, raw_valuation_artifact=raw,
@@ -186,6 +186,7 @@ def run(*, runtime_root: Path, output_dir: Path, session: str = PRIMARY_SESSION)
     valuation = financial_materialization.build_evaluated_valuation_artifact(
         engine_artifact=engine, raw_valuation_artifact=raw, product_tickers=tickers,
         requested_at=requested_at, calculation_readiness_context=readiness,
+        divergence_financial_materialization=financial,
     )
     integrated = integrated_product.build_artifact(
         session=session, requested_at=requested_at, technical_structure_artifact=tactical,

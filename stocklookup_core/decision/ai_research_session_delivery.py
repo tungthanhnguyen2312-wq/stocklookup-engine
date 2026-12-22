@@ -129,10 +129,15 @@ def _consistency_labels_enabled(source_session):
 
 def _valuation_methods_for_delivery(record: Mapping[str, Any], *, source_session: str | None = None) -> dict[str, Any]:
     """Pass through qualified valuation values and blocked states without a calculation."""
+    from stocklookup_core.valuation.provider_research_valuation import contains_algolab
+
     result: dict[str, Any] = {}
     include_qualifiers = _accounting_qualifiers_enabled(source_session)
     for name, method in sorted((record.get("valuation_methods") or {}).items()):
         if not isinstance(method, Mapping):
+            continue
+        if contains_algolab(method):
+            result[name] = {"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
             continue
         research = (method.get("ttm_compatibility_class") == dual.RESEARCH_ONLY_COMPATIBILITY_CLASS
             or method.get("authority_effect") == "OFFLINE_RESEARCH_ONLY"
@@ -213,6 +218,8 @@ def project_integrated_decision_for_ai_delivery(record: Any, *, integrated_ident
         return None
     from stocklookup_core.evidence.iid_record_references import resolve_iid_record
     record = resolve_iid_record(record)
+    from stocklookup_core.valuation.provider_research_valuation import contains_algolab
+    algolab_restricted = contains_algolab(record.get("valuation_methods") or {})
     trigger = _selected_fields(record.get("trigger"), (
         "horizon", "price_basis", "warning",
         "trigger_type", "trigger_level", "trigger_state", "distance_to_trigger_pct",
@@ -252,7 +259,8 @@ def project_integrated_decision_for_ai_delivery(record: Any, *, integrated_ident
         "missing_evidence_decision_effect": copy.deepcopy(record.get("missing_evidence_decision_effect")),
         "why_now": copy.deepcopy(record.get("why_now")),
         "participation": copy.deepcopy(record.get("participation")),
-        "valuation_context_summary": copy.deepcopy(record.get("valuation_context_summary")),
+        "valuation_context_summary": ({"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
+                                      if algolab_restricted else copy.deepcopy(record.get("valuation_context_summary"))),
         "valuation_methods": _valuation_methods_for_delivery(record, source_session=source_session),
         "valuation_method_reconciliation": copy.deepcopy(record.get("valuation_method_reconciliation")),
         "source_identities": copy.deepcopy(record.get("source_identities")),
@@ -903,7 +911,12 @@ def _attach_pe_ttm_context(target, operation, *, surface):
 
 def project_opportunity_comparison_for_ai_delivery(comparison):
     from stocklookup_core.research.evidence_aware_candidate_comparison import verified_integrated_comparison
-    return verified_integrated_comparison(comparison)
+    from stocklookup_core.valuation.provider_research_valuation import contains_algolab
+
+    verified = verified_integrated_comparison(comparison)
+    if contains_algolab(verified):
+        return {"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
+    return verified
 
 
 class _DeliveryRecordProjections(Mapping):
@@ -1100,6 +1113,8 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
     With an explicit binary stream, ``full_universe`` is None and the manifest
     still attests every emitted byte and row. Ordinary callers retain all bytes.
     """
+    from stocklookup_core.valuation.provider_research_valuation import contains_algolab, redact_algolab_handoff
+
     product, manifest = operation["product"], operation["manifest"]
     session = manifest["market_session"]
     cards = product["detailed_research_cards"]
@@ -1155,6 +1170,8 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
                 for key, value in integrated_overlay.items()
                 if key != "records"
             }
+        if contains_algolab(volatile):
+            volatile = redact_algolab_handoff(volatile)
         primary_bytes = _assemble_primary_from_reuse(entry, volatile)
         reuse_scope.hits += 1
         if retain_delivery_companions:
@@ -1237,6 +1254,24 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
             primary["thesis_opportunity_discovery"] = verified_thesis_discovery(
                 build_thesis_discovery(integrated_decision=integrated_decision, bind_scenarios=bind_integrated_scenarios))
         _attach_pe_ttm_context(primary, operation, surface="PRIVATE_AI_HANDOFF")
+        if opportunity_comparison_request is not None or include_thesis_discovery:
+            # The comparison may involve tickers outside the primary card set, and
+            # its compact numeric results need not retain method provenance.
+            from stocklookup_core.evidence.iid_record_references import resolve_iid_record
+            records = integrated_decision["records"]
+            comparison_tickers = (records if include_thesis_discovery
+                                  else opportunity_comparison_request["tickers"])
+            if any(contains_algolab(resolve_iid_record(records[ticker])) for ticker in comparison_tickers):
+                for key in ("selected_opportunity_comparison", "thesis_opportunity_discovery"):
+                    if key in primary:
+                        primary[key] = {"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
+        if contains_algolab(primary):
+            # Comparison projections can contain peer percentiles without source-method
+            # provenance; withhold them when the contributing handoff has restricted data.
+            for key in ("selected_opportunity_comparison", "thesis_opportunity_discovery"):
+                if key in primary:
+                    primary[key] = {"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
+            primary = redact_algolab_handoff(primary)
         if can_reuse and not retain_delivery_companions:
             primary_bytes, spool, index = _serialize_primary_and_capture_invariant(primary)
             reuse_scope.clear()
@@ -1262,6 +1297,8 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
         nonlocal full_size
         for ticker in universe:
             context = _compact_context(ticker, operation, inputs, financial_context, integrated_overlay)
+            if contains_algolab(context):
+                context = redact_algolab_handoff(context)
             # Storage candidate, default off: lossless per-record subtree references
             # (record_subtree_refs/v1). Readers expand with decode_record.
             if full_universe_subtree_codec:

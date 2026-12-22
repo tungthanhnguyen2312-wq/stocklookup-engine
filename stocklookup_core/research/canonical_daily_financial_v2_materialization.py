@@ -491,13 +491,20 @@ def build_evaluated_valuation_artifact(
     import os
     repo_root = Path(__file__).resolve().parents[2]
     algolab_root = vietstock_owner_retained_root or os.environ.get("STOCK_LOOKUP_RETAINED_EVIDENCE_ROOT") or repo_root
-    frozen = (divergence_financial_materialization or {}).get("algolab_owner_snapshot")
-    if frozen == {"status": "UNAVAILABLE"}:
-        algolab_rows, algolab_snapshot = [], None
-    else:
-        algolab_rows, algolab_snapshot = algolab.load(algolab_root, repo_root=repo_root, pin=frozen)
-        if frozen is not None and algolab_snapshot != frozen:
-            raise CanonicalFinancialV2MaterializationError("ALGOLAB_OWNER_SESSION_SNAPSHOT_DRIFT")
+    frozen_session = divergence_financial_materialization or {}
+    frozen = frozen_session.get("algolab_owner_snapshot")
+    algolab_cutoff = (frozen_session.get("algolab_knowledge_cutoff")
+                      or frozen_session.get("requested_at") or requested_at)
+    algolab_rows, algolab_snapshot = [], frozen
+    if frozen and frozen.get("snapshot_identity") and frozen.get("status") != "UNAVAILABLE":
+        algolab_rows, verified = algolab.load(algolab_root, repo_root=repo_root, pin=frozen)
+        if verified != frozen:
+            algolab_rows = []
+            algolab_snapshot = {**frozen, "status": "UNAVAILABLE",
+                                "reason": "ALGOLAB_OWNER_SESSION_SNAPSHOT_DRIFT"}
+        else:
+            algolab_rows = [row for row in algolab_rows
+                            if provider_valuation.observed_by_cutoff(row, algolab_cutoff)]
     for row in [*(semantic_rows or ()), *owner_rows, *algolab_rows]:
         if provider_valuation.retain_candidate(row):
             provider_rows_by_ticker[str(row.get("ticker"))].append(row)
@@ -622,6 +629,7 @@ def build_evaluated_valuation_artifact(
         payload["vietstock_owner_snapshot"] = dict(owner_snapshot)
     if algolab_snapshot is not None:
         payload["algolab_owner_snapshot"] = algolab_snapshot
+        payload["algolab_knowledge_cutoff"] = algolab_cutoff
     if include_metric_research:
         if not decision_session:
             raise CanonicalFinancialV2MaterializationError("METRIC_RESEARCH_DECISION_SESSION_REQUIRED")
@@ -698,11 +706,42 @@ def observed_period_label_context(engine_artifact: Mapping[str, Any], *, decisio
             "observations": observations}
 
 
+def _retained_top_level_keys(path: Path, keys: Sequence[str]) -> dict[str, Any]:
+    """Read only the named top-level keys of a retained session artifact, without parsing it whole.
+
+    The artifact is written by ``_write_json`` as ``json.dumps(..., indent=2, sort_keys=True)``, so a
+    top-level key is exactly ``\\n  "<key>": `` (nested keys are indented deeper). The file is about
+    200 MB; a memory map keeps a Daily resume or restage from materializing it in RAM.
+    """
+    import mmap
+    decoder = json.JSONDecoder()
+    found: dict[str, Any] = {}
+    with path.open("rb") as handle, mmap.mmap(handle.fileno(), 0, access=mmap.ACCESS_READ) as view:
+        for key in keys:
+            marker = b'\n  "' + key.encode("ascii") + b'": '
+            at = view.find(marker)
+            if at < 0:
+                continue
+            start = at + len(marker)
+            text = view[start:start + (1 << 20)].decode("utf-8", errors="ignore")
+            found[key], _ = decoder.raw_decode(text)
+    if "decision_session" in keys and "decision_session" not in found:
+        # Not the canonical indent=2/sort_keys layout: fall back to a full parse (rare, non-Daily writers).
+        with path.open(encoding="utf-8-sig") as handle:
+            whole = json.load(handle)
+        if not isinstance(whole, Mapping):
+            raise ValueError("ALGOLAB_RETAINED_SESSION_INVALID")
+        found = {key: whole[key] for key in keys if key in whole}
+    return found
+
+
 def build_session_artifact(
     *, root: Path, decision_session: str, product_tickers: Sequence[str], requested_at: str,
     authority: input_authority.FinancialV2InputAuthority | None = None,
     engine_artifact: Mapping[str, Any] | None = None,
     vietstock_owner_snapshot: Mapping[str, Any] | None = None,
+    retained_session_artifact: Mapping[str, Any] | None = None,
+    bind_active_algolab: bool = True,
 ) -> dict[str, Any]:
     """Build the full canonical session-delivery artifact.
 
@@ -719,6 +758,22 @@ def build_session_artifact(
     also needs the raw engine artifact for a sibling computation (e.g. valuation TTM) should
     build it once via ``build_engine_artifact`` and pass it to both call sites.
     """
+    if retained_session_artifact is None:
+        from stocklookup_core.evidence.session_paths import fixed_session_artifact_paths
+        retained_path = fixed_session_artifact_paths(root, decision_session)["financial_analysis_product"]
+        if retained_path.is_file():
+            try:
+                retained = _retained_top_level_keys(
+                    retained_path, ("algolab_owner_snapshot", "algolab_knowledge_cutoff", "decision_session",
+                                    "requested_at"))
+                if retained.get("decision_session") != decision_session:
+                    raise ValueError("ALGOLAB_RETAINED_SESSION_INVALID")
+                retained_session_artifact = {key: retained[key] for key in
+                                             ("algolab_owner_snapshot", "algolab_knowledge_cutoff", "requested_at")
+                                             if key in retained}
+            except (OSError, ValueError):
+                retained_session_artifact = {"algolab_owner_snapshot": {
+                    "status": "UNAVAILABLE", "reason": "ALGOLAB_RETAINED_SESSION_UNREADABLE"}}
     authority = authority or input_authority.resolve(root)
     if vietstock_owner_snapshot is None:
         from stocklookup_core.valuation import provider_research_valuation as provider_valuation
@@ -781,7 +836,14 @@ def build_session_artifact(
     if vietstock_owner_snapshot is not None:
         payload["vietstock_owner_snapshot"] = dict(vietstock_owner_snapshot)
     from stocklookup_core.financial import algolab_owner_snapshot as algolab
-    _, algolab_snapshot = algolab.load(root, repo_root=Path(__file__).resolve().parents[2])
-    payload["algolab_owner_snapshot"] = algolab_snapshot or {"status": "UNAVAILABLE"}
+    if retained_session_artifact is not None:
+        if "algolab_owner_snapshot" in retained_session_artifact:
+            payload["algolab_owner_snapshot"] = retained_session_artifact["algolab_owner_snapshot"]
+            payload["algolab_knowledge_cutoff"] = (retained_session_artifact.get("algolab_knowledge_cutoff")
+                                                   or retained_session_artifact.get("requested_at") or requested_at)
+    elif bind_active_algolab:
+        _, algolab_snapshot = algolab.load(root, repo_root=Path(__file__).resolve().parents[2])
+        payload["algolab_owner_snapshot"] = algolab_snapshot or {"status": "UNAVAILABLE"}
+        payload["algolab_knowledge_cutoff"] = requested_at
     payload.update(_identity(payload))
     return payload

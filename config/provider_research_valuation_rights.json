@@ -142,7 +142,7 @@
       "derived_research": true,
       "surfaces": {
         "LOCAL": "ALLOWED",
-        "PRIVATE_AI_HANDOFF": "ALLOWED",
+        "PRIVATE_AI_HANDOFF": "DENY",
         "PRIVATE_CONSUMER": "ALLOWED",
         "PUBLIC_DASHBOARD": "DENY"
       },

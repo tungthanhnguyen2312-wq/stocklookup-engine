@@ -375,6 +375,19 @@ def rights_grant(row: Mapping[str, Any], rights: Mapping[str, Any],
     return None, RIGHTS_BLOCKED
 
 
+def observed_by_cutoff(row, cutoff):
+    if not cutoff or len(cutoff) <= 10:
+        return True
+    try:
+        observed = datetime.fromisoformat(row["knowledge_available_at"].replace("Z", "+00:00"))
+        limit = datetime.fromisoformat(cutoff.replace("Z", "+00:00"))
+        if limit.utcoffset() is None:
+            limit = limit.replace(tzinfo=timezone(timedelta(hours=7)))
+        return observed <= limit
+    except (ValueError, TypeError, KeyError):
+        return False
+
+
 def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str, Any],
             surface: str = "LOCAL", maximum_quarter_lag: int = MAX_COMPLETED_QUARTER_LAG,
             weighted_shares: bool = False) -> tuple[dict | None, str | None]:
@@ -812,6 +825,9 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
         candidates = prepare_rows(candidates, semantic_basis_verdict)
     exclusions: dict[str, set[str]] = {}
     qualified: dict[str, list[dict]] = {}
+    from stocklookup_core.financial.algolab_owner_snapshot import entity_form_conflict
+    conflict = entity_form_conflict(
+        [r for r in candidates if (r.get("source_lineage") or {}).get("provider") == "AlgolabOwner"], entity)
     for row in candidates:
         field = row.get("canonical_metric")
         if not field:
@@ -819,6 +835,9 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
         if field == WEIGHTED_SHARES:
             continue
         lineage = row.get("source_lineage") or {}
+        if conflict and lineage.get("provider") == "AlgolabOwner":
+            exclusions.setdefault(field, set()).add("ALGOLAB_ENTITY_STATEMENT_FORM_CONFLICT")
+            continue
         if field in PARENT and lineage.get("provider") == "AlgolabOwner" and entity in FINANCIAL:
             # VCB/EVF bank form reconciliation; securities parent = total PAT minus NCI.
             # Insurance has no accepted mapping.
@@ -1228,6 +1247,38 @@ def public_method(item: Mapping[str, Any], method_id: str = "", *, rights=None) 
     return kept
 
 
+def contains_algolab(payload):
+    if isinstance(payload, Mapping):
+        return any(contains_algolab(key) or contains_algolab(value) for key, value in payload.items())
+    if isinstance(payload, (list, tuple)):
+        return any(contains_algolab(value) for value in payload)
+    return isinstance(payload, str) and payload in {
+        "AlgolabOwner", "D3_ALGOLAB_OWNER", ALGOLAB_GRANT, "PROVIDER_RESEARCH_ALGOLAB_OWNER",
+        "algolab_cross_source_diagnostic", "ALGOLAB_NOT_SHARED",
+    }
+
+
+def redact_algolab_handoff(payload):
+    """Remove restricted methods, their numeric aliases and linked comparisons."""
+    withheld = {"status": "UNAVAILABLE", "distribution_status": "STATUS_ONLY",
+                "distribution_reason": RIGHTS_BLOCKED}
+    if isinstance(payload, Mapping):
+        # Compact valuation summaries contain scalar aliases beside their method bases.
+        if ((any(key in payload for key in ("pe_multiple", "pb_multiple", "ps_multiple",
+                                           "ev_ebitda_multiple", "left_percentile", "right_percentile"))
+             and contains_algolab(payload))
+                or any(contains_algolab(payload.get(key)) for key in
+                       ("provider", "rights_grant_ids", "method_id", "evidence_id",
+                        "source_fact_refs", "source_method", "labels"))
+                or isinstance(payload.get("methods"), list) and contains_algolab(payload["methods"])):
+            return withheld
+        return {key: redact_algolab_handoff(value) for key, value in payload.items()
+                if key not in {"algolab_cross_source_diagnostic", "D3_ALGOLAB_OWNER"}}
+    if isinstance(payload, list):
+        return [redact_algolab_handoff(value) for value in payload]
+    return payload
+
+
 def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
                     _valuation: bool = False, _key: str = "") -> Any:
     """Pure public projection. Private artifacts retain numbers and provenance.
@@ -1246,6 +1297,11 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
                 "status": "WITHHELD", "distribution_status": "STATUS_ONLY"}
     if surface in PRIVATE_SURFACES:
         if isinstance(payload, Mapping):
+            if surface == "PRIVATE_AI_HANDOFF" and (
+                    payload.get("provider") == "AlgolabOwner"
+                    or ALGOLAB_GRANT in (payload.get("rights_grant_ids") or [])):
+                return {"status": "UNAVAILABLE", "distribution_status": "STATUS_ONLY",
+                        "distribution_reason": RIGHTS_BLOCKED}
             result = {k: project_surface(v, surface, rights=rights) for k, v in payload.items()}
             if payload.get("tier") == TIER:
                 registry = load_rights() if rights is None else rights

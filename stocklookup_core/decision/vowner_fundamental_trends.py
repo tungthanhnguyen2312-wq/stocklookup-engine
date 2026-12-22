@@ -2421,7 +2421,7 @@ def extend_algolab_trends(payload, retained_root, local_valuation, *, repo_root=
     pin = (local_valuation.get("source") or {}).get("algolab_owner_snapshot")
     if pin is None and len(identities) == 1:
         pin = {"schema": algo.SCHEMA, "snapshot_identity": next(iter(identities))}
-    if not pin or (identities and identities != {pin.get("snapshot_identity")}):
+    if not pin or pin.get("status") == "UNAVAILABLE" or (identities and identities != {pin.get("snapshot_identity")}):
         return payload
     root = _repo_root(repo_root)
     history, verified = algo.load(retained_root, repo_root=root, pin=pin, quality_history=True)
@@ -2439,8 +2439,19 @@ def extend_algolab_trends(payload, retained_root, local_valuation, *, repo_root=
               "operating_cash_flow": "operating_cash_flow",
               "parent_equity": "parent_equity",
               "borrowings_and_finance_leases": "borrowings_and_finance_leases"}
+    from stocklookup_core.valuation.provider_research_valuation import observed_by_cutoff
+    source = local_valuation.get("source") or {}
+    cutoff = source.get("algolab_knowledge_cutoff") or source.get("requested_at")
+    history = [fact for fact in history if observed_by_cutoff(fact, cutoff)]
+    history_by_ticker = defaultdict(list)
+    for fact in history:
+        history_by_ticker[fact["ticker"]].append(fact)
+    conflicts = {ticker for ticker, facts in history_by_ticker.items()
+                 if algo.entity_form_conflict(facts, profiles.get(ticker, "unknown"))}
     for fact in history:
         ticker = fact["ticker"]
+        if ticker in conflicts:
+            continue
         if ticker in existing:
             continue
         qualified, _ = qualify(fact, session=payload["session"], rights=rights, maximum_quarter_lag=12)
@@ -2523,7 +2534,14 @@ def extend_algolab_trends(payload, retained_root, local_valuation, *, repo_root=
         mark_missing(row)
         appended.append(row)
     if not appended:
-        return payload
+        if not conflicts:
+            return payload
+        result = {**payload, "algolab_form_conflicts": {ticker: "ALGOLAB_ENTITY_STATEMENT_FORM_CONFLICT"
+                                                       for ticker in sorted(conflicts)}}
+        result.pop("artifact_identity", None)
+        result["artifact_identity"] = f"{CONTRACT_VERSION}:" + hashlib.sha256(
+            json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        return result
     rows = list(payload.get("rows", [])) + appended
     result = {**payload, "rows": rows, "status": "AVAILABLE", "reason": None,
               "distribution_status": "ALLOWED", "ticker_count": len(rows),
@@ -2537,6 +2555,9 @@ def extend_algolab_trends(payload, retained_root, local_valuation, *, repo_root=
     for field, key in (("entity_class_counts", "entity_class"), ("statement_scope_counts", "statement_scope")):
         result[field] = dict(sorted((value, sum(r.get(key) == value for r in rows))
                                     for value in {r.get(key) for r in rows}))
+    if conflicts:
+        result["algolab_form_conflicts"] = {ticker: "ALGOLAB_ENTITY_STATEMENT_FORM_CONFLICT"
+                                            for ticker in sorted(conflicts)}
     result.pop("artifact_identity", None)
     result["artifact_identity"] = f"{CONTRACT_VERSION}:" + hashlib.sha256(
         json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()

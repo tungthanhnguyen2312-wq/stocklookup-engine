@@ -150,10 +150,17 @@ def normalize(data, entry, *, quality_history=False):
                 # HL accepted VAS indirect cash-flow line 02, including intangible fixed assets.
                 fact["reported_metric_method"] = DA_EVIDENCE
             fact["source_lineage"]["fact_id"] = sha(encode(fact))
-            if quality_history:
-                fact["statement_form"] = form
+            fact["statement_form"] = form
             rows.append(fact)
     return rows, flags
+
+
+def entity_form_conflict(rows, entity):
+    expected = {"corporate": "NON_FINANCE", "bank": "BANK",
+                "finance_company": "BANK", "securities": "SECURITIES"}.get(entity)
+    forms = {r.get("statement_form") for r in rows if r.get("statement_form")}
+    return len(forms) > 1 or bool(forms and (entity == "insurance" or
+                                            expected and forms != {expected}))
 
 
 def verify_rights(repo_root):
@@ -161,7 +168,7 @@ def verify_rights(repo_root):
     if not any(g["grant_id"] == GRANT and g["provider"] == "Algolab"
                and g["status"] == "REVIEWED_ALLOWED" and g["derived_research"] is True
                and g["surfaces"] == {"LOCAL": "ALLOWED", "PRIVATE_CONSUMER": "ALLOWED",
-                                     "PRIVATE_AI_HANDOFF": "ALLOWED", "PUBLIC_DASHBOARD": "DENY"} for g in grants):
+                                     "PRIVATE_AI_HANDOFF": "DENY", "PUBLIC_DASHBOARD": "DENY"} for g in grants):
         raise ValueError("ALGOLAB_RIGHTS_UNAUTHORIZED")
 
 
@@ -186,7 +193,8 @@ def build(raw_store, output_store, *, repo_root, activate=False):
         if body["status"] != "ok" or body["data"]["form"] != entry["form"]:
             raise ValueError("ALGOLAB_RESPONSE_INVALID")
         mapped, issues = normalize(body["data"], entry)
-        rows.extend(mapped)
+        rows.extend({key: value for key, value in row.items() if key != "statement_form"}
+                    for row in mapped)
         history, _ = normalize(body["data"], entry, quality_history=True)
         quality_rows.extend(history)
         flags.extend(issues)
@@ -234,10 +242,12 @@ def load(retained_root, *, repo_root, pin=None, quality_history=False):
         if sha(manifest_raw) != identity:
             raise ValueError("ALGOLAB_MANIFEST_MISMATCH")
         manifest = json.loads(manifest_raw)
+        if set(manifest["hashes"]) != {"rows.jsonl", "facts.jsonl", "diagnostics.jsonl", "quality_rows.jsonl"}:
+            raise ValueError("ALGOLAB_MANIFEST_MEMBERS_INVALID")
         raw = bounded(folder / "rows.jsonl")
         if (sha(raw) != manifest["hashes"]["rows.jsonl"]
                 or any(sha(bounded(folder / name)) != manifest["hashes"][name]
-                       for name in ("facts.jsonl", "diagnostics.jsonl"))):
+                       for name in ("facts.jsonl", "diagnostics.jsonl", "quality_rows.jsonl"))):
             raise ValueError("ALGOLAB_SNAPSHOT_MISMATCH")
         rows = [json.loads(line) for line in raw.splitlines()]
         if len(rows) != manifest["row_count"] or len(rows) > 100000:
@@ -249,7 +259,9 @@ def load(retained_root, *, repo_root, pin=None, quality_history=False):
             rows = [json.loads(line) for line in history.splitlines()]
             if len(rows) > 100000:
                 raise ValueError("ALGOLAB_QUALITY_ROW_LIMIT")
+        forms = {entry["sha256"]: entry["form"] for entry in manifest["inputs"]}
         for row in rows:
+            row["statement_form"] = forms[row["source_lineage"]["source_sha256"]]
             row["source_lineage"]["snapshot_identity"] = identity
         return rows, pointer
     except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError):
