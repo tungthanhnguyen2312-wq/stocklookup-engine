@@ -690,6 +690,64 @@ def _profit_spike_metric(
     }
 
 
+def _cash_backing_check(series, latest_qidx, thresholds, entity_class, is_financial_na, is_unknown_entity, pat_ttm_curr, ocf_ttm_curr):
+    if is_financial_na:
+        return {
+            "status": NOT_APPLICABLE_ENTITY_CLASS,
+            "reason": f"ENTITY_CLASS:{entity_class}",
+            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
+            "observed": None,
+        }
+    elif is_unknown_entity:
+        return {
+            "status": INSUFFICIENT_HISTORY,
+            "reason": "ENTITY_CLASS_UNRESOLVED",
+            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
+            "observed": None,
+        }
+    elif pat_ttm_curr["value"] is None or ocf_ttm_curr["value"] is None:
+        return {
+            "status": INSUFFICIENT_HISTORY,
+            "reason": ocf_ttm_curr["reason"] or pat_ttm_curr["reason"] or INSUFFICIENT_HISTORY,
+            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
+            "observed": None,
+        }
+    elif pat_ttm_curr["value"] <= 0:
+        return {
+            "status": "CLEAR",
+            "reason": "PAT_TTM_NONPOSITIVE_CHECK_NOT_APPLICABLE",
+            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
+            "observed": None,
+        }
+    else:
+        ratio = ocf_ttm_curr["value"] / pat_ttm_curr["value"]
+        triggered = ocf_ttm_curr["value"] <= 0 or ratio < thresholds["ocf_to_parent_pat_min_ratio"]
+        # L7: a TTM ratio that passes only because of one quarter is not cash backing. When the
+        # other three TTM quarters' OCF sum to <= 0, the single best quarter carries all of it.
+        ocf_q = _ttm_window_quarters(series["operating_cash_flow"], latest_qidx)
+        ocf_ex_best = None
+        single_quarter = False
+        if not triggered and all(v is not None for v in ocf_q):
+            best = max(range(4), key=lambda k: ocf_q[k])
+            ocf_ex_best = sum(ocf_q) - ocf_q[best]
+            single_quarter = ocf_ex_best <= 0
+        return {
+            "status": "TRIGGERED" if triggered or single_quarter else "CLEAR",
+            "reason": (
+                "NEGATIVE_OR_ZERO_OCF_WITH_POSITIVE_PAT"
+                if ocf_ttm_curr["value"] <= 0
+                else "OCF_TO_PAT_BELOW_THRESHOLD"
+                if triggered
+                else "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER"
+                if single_quarter
+                else None
+            ),
+            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
+            "observed": round(ratio, 6),
+            **({"ocf_ttm_ex_best_quarter": ocf_ex_best} if ocf_ex_best is not None else {}),
+        }
+
+
 def _evaluate_data_quality_diagnostics(
     *,
     metric_rows: Mapping[tuple[str, int, str], list[dict[str, Any]]],
@@ -1847,61 +1905,9 @@ def _evaluate_ticker(
         }
 
     # 2. EARNINGS_NOT_BACKED_BY_CASH
-    if is_financial_na:
-        warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": NOT_APPLICABLE_ENTITY_CLASS,
-            "reason": f"ENTITY_CLASS:{entity_class}",
-            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
-            "observed": None,
-        }
-    elif is_unknown_entity:
-        warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": INSUFFICIENT_HISTORY,
-            "reason": "ENTITY_CLASS_UNRESOLVED",
-            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
-            "observed": None,
-        }
-    elif pat_ttm_curr["value"] is None or ocf_ttm_curr["value"] is None:
-        warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": INSUFFICIENT_HISTORY,
-            "reason": ocf_ttm_curr["reason"] or pat_ttm_curr["reason"] or INSUFFICIENT_HISTORY,
-            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
-            "observed": None,
-        }
-    elif pat_ttm_curr["value"] <= 0:
-        warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": "CLEAR",
-            "reason": "PAT_TTM_NONPOSITIVE_CHECK_NOT_APPLICABLE",
-            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
-            "observed": None,
-        }
-    else:
-        ratio = ocf_ttm_curr["value"] / pat_ttm_curr["value"]
-        triggered = ocf_ttm_curr["value"] <= 0 or ratio < thresholds["ocf_to_parent_pat_min_ratio"]
-        # L7: a TTM ratio that passes only because of one quarter is not cash backing. When the
-        # other three TTM quarters' OCF sum to <= 0, the single best quarter carries all of it.
-        ocf_q = _ttm_window_quarters(series["operating_cash_flow"], latest_qidx)
-        ocf_ex_best = None
-        single_quarter = False
-        if not triggered and all(v is not None for v in ocf_q):
-            best = max(range(4), key=lambda k: ocf_q[k])
-            ocf_ex_best = sum(ocf_q) - ocf_q[best]
-            single_quarter = ocf_ex_best <= 0
-        warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = {
-            "status": "TRIGGERED" if triggered or single_quarter else "CLEAR",
-            "reason": (
-                "NEGATIVE_OR_ZERO_OCF_WITH_POSITIVE_PAT"
-                if ocf_ttm_curr["value"] <= 0
-                else "OCF_TO_PAT_BELOW_THRESHOLD"
-                if triggered
-                else "OCF_BACKING_DEPENDS_ON_SINGLE_QUARTER"
-                if single_quarter
-                else None
-            ),
-            "threshold": thresholds["ocf_to_parent_pat_min_ratio"],
-            "observed": round(ratio, 6),
-            **({"ocf_ttm_ex_best_quarter": ocf_ex_best} if ocf_ex_best is not None else {}),
-        }
+    warning_checks["EARNINGS_NOT_BACKED_BY_CASH"] = _cash_backing_check(
+        series, latest_qidx, thresholds, entity_class, is_financial_na, is_unknown_entity,
+        pat_ttm_curr, ocf_ttm_curr)
 
     # 3. RECEIVABLES_OUTGROW_REVENUE
     if is_financial_na:
