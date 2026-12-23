@@ -129,7 +129,7 @@ _PRIVATE_PANEL_CSS = (
     "#private-owner-holdings-body .cockpit-grid{max-width:100%;min-width:0}"
     "#private-owner-holdings-body .cockpit-card{min-width:0;overflow-wrap:anywhere}"
     "@media(max-width:576px){#private-owner-holdings-body .cockpit-grid{grid-template-columns:1fr}"
-    "#private-owner-holdings-body .po-stack{min-width:0}#private-owner-holdings-body .po-stack thead{display:none}#private-owner-holdings-body .po-stack,#private-owner-holdings-body .po-stack tbody,#private-owner-holdings-body .po-stack tr,#private-owner-holdings-body .po-stack td{display:block;width:100%}#private-owner-holdings-body .po-stack tr{border-bottom:1px solid var(--border-soft);padding:.5rem 0}#private-owner-holdings-body .po-stack td{border:0;padding:.2rem .6rem}}"
+    "#private-owner-holdings-body .po-stack{min-width:0}#private-owner-holdings-body .po-stack thead{display:none}#private-owner-holdings-body .po-stack,#private-owner-holdings-body .po-stack tbody,#private-owner-holdings-body .po-stack tr,#private-owner-holdings-body .po-stack td{display:block;width:100%}#private-owner-holdings-body .po-stack tr{border-bottom:1px solid var(--border-soft);padding:.5rem 0}#private-owner-holdings-body .po-stack td{border:0;padding:.2rem .6rem}#private-owner-holdings-body .po-stack td.po-none{display:none}}"
 )
 
 _PRIVATE_PANEL_SECTION_HTML = (
@@ -234,7 +234,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       + "#private-owner-holdings-body .cockpit-grid{max-width:100%;min-width:0}"
       + "#private-owner-holdings-body .cockpit-card{min-width:0;overflow-wrap:anywhere}"
       + "@media(max-width:576px){#private-owner-holdings-body .cockpit-grid{grid-template-columns:1fr}"
-      + "#private-owner-holdings-body .po-stack{min-width:0}#private-owner-holdings-body .po-stack thead{display:none}#private-owner-holdings-body .po-stack,#private-owner-holdings-body .po-stack tbody,#private-owner-holdings-body .po-stack tr,#private-owner-holdings-body .po-stack td{display:block;width:100%}#private-owner-holdings-body .po-stack tr{border-bottom:1px solid var(--border-soft);padding:.5rem 0}#private-owner-holdings-body .po-stack td{border:0;padding:.2rem .6rem}}";
+      + "#private-owner-holdings-body .po-stack{min-width:0}#private-owner-holdings-body .po-stack thead{display:none}#private-owner-holdings-body .po-stack,#private-owner-holdings-body .po-stack tbody,#private-owner-holdings-body .po-stack tr,#private-owner-holdings-body .po-stack td{display:block;width:100%}#private-owner-holdings-body .po-stack tr{border-bottom:1px solid var(--border-soft);padding:.5rem 0}#private-owner-holdings-body .po-stack td{border:0;padding:.2rem .6rem}#private-owner-holdings-body .po-stack td.po-none{display:none}}";
     document.head.appendChild(styleEl);
   }
 
@@ -652,6 +652,8 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     var ownReasons = Array.isArray(vh.own_history_reason_codes) && vh.own_history_reason_codes.length
       ? " (" + vh.own_history_reason_codes.slice(0, 2).map(function (c) { return enumWithTitle(OWN_HISTORY_REASON_LABEL, c); }).join(", ") + ")" : "";
     var head = parts.length ? parts.join(" · ") : '<span class="cockpit-note">Chưa có bội số định giá khả dụng</span>';
+    // Nothing to compare yet: one line under the table names these tickers instead.
+    if (ownState === "UNAVAILABLE") return head;
     return head + '<div class="cockpit-note mt-1">So với lịch sử riêng: ' + enumWithCode(OWN_HISTORY_STATE_LABEL, ownState) + ownReasons + "</div>";
   }
 
@@ -659,7 +661,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
     if (!Array.isArray(records) || !records.length) {
       return '<p class="cockpit-note mb-0">Không có mã nào trong nhóm này.</p>';
     }
-    var noLiquidity = [];
+    var noLiquidity = [], noEvents = [], noHistory = [];
     var rows = records.map(function (rec) {
       var pt = rec.price_and_technical || {};
       var ff = rec.filings_and_fundamentals || {};
@@ -724,6 +726,11 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         + " · Chờ: " + esc(ce.planned_or_pending_count == null ? "—" : ce.planned_or_pending_count)
         + (Array.isArray(ce.event_identities) && ce.event_identities.length ? " · Sự kiện HOSE: " + ce.event_identities.length : "")
         + (Array.isArray(ce.what_changed) && ce.what_changed.length ? '<div class="cockpit-note mt-1">' + esc(ce.what_changed.join("; ")) + "</div>" : "");
+      var eventsEmpty = ["NO_RETAINED_INTELLIGENCE", "NO_QUALIFIED_CORPORATE_EVENT", "NOT_PROVIDED", "UNAVAILABLE"].indexOf(ce.status || "UNAVAILABLE") >= 0
+        && !ce.confirmed_count && !ce.planned_or_pending_count
+        && !(Array.isArray(ce.event_identities) && ce.event_identities.length) && !(Array.isArray(ce.what_changed) && ce.what_changed.length);
+      if (eventsEmpty) noEvents.push(rec.ticker);
+      if ((vh.own_history_state || "UNAVAILABLE") === "UNAVAILABLE") noHistory.push(rec.ticker);
       var posNote = pos && pos.quantity != null ? '<div class="cockpit-note">SL: ' + esc(fmtQty(pos.quantity)) + "</div>" : "";
       return "<tr>"
         + '<td><a class="fw-bold font-monospace" href="investment-workspace.html?ticker=' + encodeURIComponent(rec.ticker) + '&view=dossier">' + esc(rec.ticker) + "</a>"
@@ -732,14 +739,19 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         + '<div class="cockpit-note">' + enumWithTitle(TACTICAL_ENTRY_STATE_LABEL, pt.tactical_entry_state) + " · " + enumWithTitle(BREAKOUT_STATE_LABEL, pt.breakout_state) + "</div>"
         + '<div class="cockpit-note">' + transitionText + "</div>" + liquidityHtml + "</td>"
         + "<td>" + filingsHtml + "</td>"
-        + "<td>" + eventsHtml + "</td>"
+        + (eventsEmpty ? '<td class="po-none">—</td>' : "<td>" + eventsHtml + "</td>")
         + "<td>" + renderValuationSummary(vh, newestPeIso) + "</td>"
         + "</tr>";
     }).join("");
+    var gapLine = function (text, tickers) {
+      return tickers.length ? '<div class="cockpit-note mt-1">' + text + ": " + (tickers.length === records.length ? "tất cả các mã trên" : esc(tickers.join(", "))) + ".</div>" : "";
+    };
     return '<div class="table-responsive"><table class="cockpit-table table-sm mb-0 po-stack">'
       + "<thead><tr><th>Mã</th><th>Giá &amp; Kỹ thuật / Chuyển trạng thái</th><th>BCTC &amp; Cơ bản</th><th>Sự kiện doanh nghiệp</th><th>Định giá (LOCAL) &amp; Lịch sử</th></tr></thead>"
       + "<tbody>" + rows + "</tbody></table></div>"
-      + (noLiquidity.length ? '<div class="cockpit-note mt-1">Chưa có giá trị giao dịch bình quân 20 phiên từ nguồn chính thức cho: ' + esc(noLiquidity.join(", ")) + ".</div>" : "");
+      + gapLine("Chưa có giá trị giao dịch bình quân 20 phiên từ nguồn chính thức cho", noLiquidity)
+      + gapLine("Chưa có thông tin sự kiện doanh nghiệp đã lưu cho", noEvents)
+      + gapLine("Chưa đủ chuỗi định giá để so với lịch sử riêng", noHistory);
   }
 
   function renderBrief(brief) {
