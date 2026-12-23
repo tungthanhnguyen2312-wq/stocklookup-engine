@@ -68,6 +68,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("cash_dividends_batch14", "debt_outlook_batch13"),
     ("fiscal_years_batch15", "cash_dividends_batch14"),
     ("reviewed_shares_batch16", "fiscal_years_batch15"),
+    ("reviewed_data_batch17", "reviewed_shares_batch16"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
