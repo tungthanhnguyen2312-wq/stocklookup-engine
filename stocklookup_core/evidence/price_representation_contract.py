@@ -262,11 +262,20 @@ LAST_TRADE_FIELDS = ("price_basis", "last_trade_session", "price_age_sessions", 
                      "event_window_coverage_start", "event_window_coverage_end", "event_window_limitation")
 
 
+def merge_warnings(existing, codes):
+    """Append codes once, keeping structured (mapping) warnings, which are not hashable."""
+    merged = []
+    for warning in [*(existing or []), *codes]:
+        if warning not in merged:
+            merged.append(warning)
+    return merged
+
+
 def label_last_trade(method, observation):
     """Propagate the separately qualified research price observation metadata."""
     if observation.get("price_basis") == "LAST_TRADE_AS_OF":
         method.update({key: observation[key] for key in LAST_TRADE_FIELDS if key in observation})
-        method["warnings"] = list(dict.fromkeys([*(method.get("warnings") or []), LAST_TRADE_WARNING]))
+        method["warnings"] = merge_warnings(method.get("warnings"), [LAST_TRADE_WARNING])
         method["screen_eligible"] = False
         for alternative in method.get("basis_alternatives") or []:
             label_last_trade(alternative, observation)

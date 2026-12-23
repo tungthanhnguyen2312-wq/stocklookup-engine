@@ -20,7 +20,7 @@ from stocklookup_core.financial import monetary_basis_contract as basis_contract
 from stocklookup_core.financial import financial_analysis_engine_v2 as financial_engine
 from stocklookup_core.evidence import dual_reader_transcription as dual
 from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import RESEARCH_SHARE_AUTHORITIES, _applicability, _market_cap_monetary_basis
-from stocklookup_core.evidence.price_representation_contract import label_last_trade, LAST_TRADE_FIELDS
+from stocklookup_core.evidence.price_representation_contract import label_last_trade, merge_warnings, LAST_TRADE_FIELDS
 from stocklookup_core.financial.operational_fundamental_context_integration import MAX_COMPLETED_QUARTER_LAG
 from stocklookup_core.evidence.temporal_freshness import UNAVAILABLE, completed_quarter_lag, separate_financial_clock
 from stocklookup_core.valuation.freshness import classify_valuation_freshness, axis_is_research_usable
@@ -1068,12 +1068,12 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
         if name not in share_independent:
             if share_observe_reasons and method.get("status") in {"RESEARCH_USABLE", "READY"}:
                 method["screen_eligible"] = False
-                method["warnings"] = list(dict.fromkeys([*(method.get("warnings") or []), *share_observe_reasons]))
+                method["warnings"] = merge_warnings(method.get("warnings"), share_observe_reasons)
                 method["limitations"] = list(dict.fromkeys([*(method.get("limitations") or []), *share_observe_reasons]))
                 for alt in method.get("basis_alternatives") or ():
                     if isinstance(alt, dict):
                         alt["screen_eligible"] = False
-                        alt["warnings"] = list(dict.fromkeys([*(alt.get("warnings") or []), *share_observe_reasons]))
+                        alt["warnings"] = merge_warnings(alt.get("warnings"), share_observe_reasons)
             elif specific_share_blockers and method.get("status") in {"INPUT_BLOCKED", "BLOCKED"}:
                 method["blocker_reason_codes"] = sorted(
                     set(method.get("blocker_reason_codes") or []) | set(specific_share_blockers)

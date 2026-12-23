@@ -675,7 +675,7 @@
     "stocklookup_core/evidence/price_basis_contract.py": "d60297fac567eb322233404bdaec466f08f8d49cd063e4971990da28d2b33065",
     "stocklookup_core/evidence/price_basis_events.py": "656f7d02c9ab38e926d13fc133ff4a6c4d2f60adf9654a37146cdb164af167b2",
     "stocklookup_core/evidence/price_basis_feature_fitness.py": "ae2e83773750a63834c84ac7bfacf6c5d3cda0c033454db623d9f5b3be9b5dbc",
-    "stocklookup_core/evidence/price_representation_contract.py": "867829a82d2d41fc30ad850d6f03f00b3317bb0bb4437b4e1e6690ebceada101",
+    "stocklookup_core/evidence/price_representation_contract.py": "df627229af960bba614f9b6264fbb0022b03e88cc6d06dd3d060189c10ff0d6b",
     "stocklookup_core/evidence/prospective_market_snapshot_contract.py": "e572ed91f97e3dc2c544b90b4c096b1fccae51d85ecaedfb073e168b71e8a2aa",
     "stocklookup_core/evidence/prospective_pit_capture.py": "6df1235ee039c8ad80a2e49ecdbebe8a5fbf5ec05956d16e9d50f1681bedefba",
     "stocklookup_core/evidence/prospective_pit_evidence_analysis.py": "1f44b0fc59fb55632496a24471cc10dd4ad3c9312b64d0a45b278f61bba4e654",
@@ -876,7 +876,7 @@
     "stocklookup_core/tactical/watchlist_tactical_entry_classifier.py": "039d98c8be037ae189d523ecc2cda5d1ab354e4be22a8dd72e504017814b2528",
     "stocklookup_core/valuation/__init__.py": "3f7804e493e96d11921308b131c71f589616705f6789b8fcb97dbdb634ea5ebb",
     "stocklookup_core/valuation/common_shareholder_book_comparison.py": "2952268bb34ec4eb54347167c6de9ad2969a9b0ce091a8308245aac33dd0d08a",
-    "stocklookup_core/valuation/current_research_valuation_context.py": "95ed25ac055846667e888187e14d0c45691036c2d6fef1464cb2df321ec789a3",
+    "stocklookup_core/valuation/current_research_valuation_context.py": "2e14417d7c839c0e4acbc1e1591bf37fd7a230ab12740bdcf2402719875eb36e",
     "stocklookup_core/valuation/current_valuation_denominator_integrity.py": "f8d5247b57a16fa4773fa4fb13213f83df4dea890d76c49e915a9f0d6a16de2d",
     "stocklookup_core/valuation/current_valuation_opportunity_integration.py": "7294604e640aa6e1570c8c35718c97d23257ef60702cdcf9d5567636fd2c4768",
     "stocklookup_core/valuation/current_valuation_research_proxy.py": "a637b4e45ced3b7cc6225d87e3687c94052f7c67e6023d9f41d3ed1ee22b8a18",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "3a4fb9d320bbfd998871c03cb2a5acc08e94cebf63b2baca24483a10a6236ce4",
+    "tools/verify_retention_reader_transition.py": "7ca57a8df6e3283903cdecf4ede03331bc2d205c45ac224b67c83c1c869c594a",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -8716,6 +8716,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Withdraws TTM profit for four companies whose 2025 closing balances were restated after the audited report (SGP, LHG, NTL, TEG). Data only, private display, never screen-eligible.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "structured_warning_merge_corrective": {
+    "predecessor_corrective": "ttm_confirmed_batch11",
+    "predecessor_receipt_sha256_lf": "70e7288cea1fd46220f46cdd1575f74458e891c4d434321e560d5dcf41960698",
+    "scope": "VALUATION_WARNING_MERGE_FAILURE_FIX",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/evidence/price_representation_contract.py": "867829a82d2d41fc30ad850d6f03f00b3317bb0bb4437b4e1e6690ebceada101",
+      "stocklookup_core/valuation/current_research_valuation_context.py": "95ed25ac055846667e888187e14d0c45691036c2d6fef1464cb2df321ec789a3",
+      "tools/verify_retention_reader_transition.py": "3a4fb9d320bbfd998871c03cb2a5acc08e94cebf63b2baca24483a10a6236ce4"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/evidence/price_representation_contract.py": "df627229af960bba614f9b6264fbb0022b03e88cc6d06dd3d060189c10ff0d6b",
+      "stocklookup_core/valuation/current_research_valuation_context.py": "2e14417d7c839c0e4acbc1e1591bf37fd7a230ab12740bdcf2402719875eb36e",
+      "tools/verify_retention_reader_transition.py": "7ca57a8df6e3283903cdecf4ede03331bc2d205c45ac224b67c83c1c869c594a"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/structured_warning_merge_corrective_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Replaces a hash-based de-duplication of per-method warnings with an equality-based one so mapping warnings no longer raise. Same warnings, values, inputs and artifact shapes; lists hold a handful of items, so memory and I/O are unchanged.",
     "release_authority": "NOT_GRANTED"
   }
 }

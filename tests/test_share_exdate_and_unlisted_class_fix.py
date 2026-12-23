@@ -502,7 +502,7 @@ def _make_valuation_record(resolved_row: dict, close_kvnd: float) -> dict:
             "metrics": metrics}
 
 
-def test_every_consumer_reacts_to_missing_count_and_unlisted_class(tmp_path):
+def test_every_consumer_reacts_to_missing_count_and_unlisted_class(monkeypatch, tmp_path):
     root = _runtime(
         tmp_path / "rt",
         [
@@ -576,6 +576,21 @@ def test_every_consumer_reacts_to_missing_count_and_unlisted_class(tmp_path):
     for mid in ("ROE_TTM", "ROA_TTM"):
         assert msn_ctx["methods"][mid]["status"] == "RESEARCH_USABLE"
         assert msn_ctx["methods"][mid].get("screen_eligible") is not False
+
+    # 2026-12-23 Daily failure: a structured research-lead warning on P/E_TTM must merge with the share labels.
+    from stocklookup_core.valuation import current_valuation_denominator_integrity as integrity
+    with monkeypatch.context() as patched:
+        patched.setattr(integrity, "_research_leads", lambda: [
+            {"ticker": "MSN", "available_from_session": "2026-12-02", "source_pointer": "task: note"}])
+        lead_ctx = evaluate_ticker_valuation(
+            ticker="MSN", feature_record=None, valuation_record=msn_val,
+            decision_session="2026-12-22", provider_financial_rows=_owner_rows("MSN"),
+            provider_valuation_rights=rights,
+        )
+    lead_warnings = lead_ctx["methods"]["P/E_TTM"]["warnings"]
+    assert [w["code"] for w in lead_warnings if isinstance(w, dict)] == ["non_recurring_research_candidate"]
+    assert shares.UNLISTED_SHARE_CLASS_OBSERVE_ONLY in lead_warnings
+    assert lead_ctx["methods"]["P/E_TTM"]["value"] == msn_ctx["methods"]["P/E_TTM"]["value"]
 
     # Private LOCAL valuation index + V-OWNER screen
     msn_idx = index_record("MSN", msn_ctx, rights=rights)
