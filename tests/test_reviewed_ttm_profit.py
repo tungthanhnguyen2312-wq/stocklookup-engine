@@ -165,3 +165,20 @@ def test_market_cap_under_review_does_not_stand_alone(tmp_path, change):
     before = copy.deepcopy(data["rows"])
     run(tmp_path, data)
     assert data["rows"] == before
+
+
+def test_other_fiscal_year_end(tmp_path):
+    item = {**ITEM, "fiscal_year_end": "06-30"}
+    cells = run(tmp_path, item=item)[1]
+    assert cells["pe_ttm"]["value"] == 1200.0 / bridge.ttm(item)
+    assert "fiscal year ends 06-30" in cells["pe_ttm"]["calculation_basis"]
+    assert bridge.Q4_HEAVY not in cells["pe_ttm"]["screen_ineligible_reasons"]
+    closed = {**ITEM, "fiscal_year_end": "09-30", "parent_pat_ytd_vnd": 0, "parent_pat_prior_ytd_vnd": 0}
+    assert run(tmp_path, item=closed)[1]["pe_ttm"]["value"] == 1200.0 / ITEM["parent_pat_fy_vnd"]
+
+
+@pytest.mark.parametrize("change", [{"fiscal_year_end": "12-31"}, {"fiscal_year_end": "09-30"},
+                                    {"fiscal_year_end": None}])
+def test_loader_rejects_wrong_fiscal_year(tmp_path, change):
+    with pytest.raises(ValueError):
+        bridge.load(config(tmp_path, {**ITEM, **change}))

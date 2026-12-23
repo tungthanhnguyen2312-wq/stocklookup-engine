@@ -45,6 +45,19 @@
    "ytd_sha256": "0327b8517483380b0de9981cd04b34bb6e1e05baca28ec216aa142f562f2ad90"
   },
   {
+   "ticker": "AAT",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 23723239852,
+   "parent_pat_ytd_vnd": -3505560051,
+   "parent_pat_prior_ytd_vnd": 23223903102,
+   "parent_equity_vnd": 721192925806,
+   "published_date": "2026-11-06",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260331_-_AAT_-_BCTC_hop_nhat_kiem_toan_nam_2025_va_giai_trinh_chenh_lech_loi_nhuan_1775013192.pdf",
+   "fy_sha256": "96315bea1dd3b7439969fb0f03902b5bb4b6cd28e68042518b3092386d380d0c",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/AAT_202610302020AAT2020BCTC20hop20nhat20quy2032026_06112026143643.pdf?v=1793950605132",
+   "ytd_sha256": "5b80c47feedf49a9db040d5221eca338a466fb62c761bd09180320443cb62db1"
+  },
+  {
    "ticker": "ABR",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 14901137768,
@@ -201,6 +214,19 @@
    "ytd_sha256": "08e79fcb267acc237e92d0403938f41b216a88f7c8b18a50e50f6575ebd649fb"
   },
   {
+   "ticker": "AGR",
+   "scope": "company",
+   "parent_pat_fy_vnd": 141886639501,
+   "parent_pat_ytd_vnd": 102953035104,
+   "parent_pat_prior_ytd_vnd": 112846967774,
+   "parent_equity_vnd": 2651671307896,
+   "published_date": "2026-10-21",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/AGR_K_20260302_-_AGR_-_BCTC_2025_da_kiem_toan_signed_18062026103053.pdf?v=1781753456078",
+   "fy_sha256": "0fc5e9f4166bb6fe3f8115d08dd60412b4eb27c8a54805a652f8b156872b94a2",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/AGR_202610202020AGR2020BCTC20Q32620signed_21102026105446.pdf?v=1792554888396",
+   "ytd_sha256": "dd5f2425587a88d8b67bca0d4f64c790c63fb10af56bb2b030fb9be1fe319cb9"
+  },
+  {
    "ticker": "AIG",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 902137432198,
@@ -303,6 +329,19 @@
    "fy_sha256": "1833ba9eefdaaba04cb0bf01a50cb45f7f3ee4bde9d00b455a528ffa413d4bc1",
    "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/ANT_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
    "ytd_sha256": "7a5297788f5b4b84abf1fc12d51d08351ade6c95171236b8f6b922c5a9e30399"
+  },
+  {
+   "ticker": "APG",
+   "scope": "company",
+   "parent_pat_fy_vnd": 5461341162,
+   "parent_pat_ytd_vnd": -104558832551,
+   "parent_pat_prior_ytd_vnd": 21298617657,
+   "parent_equity_vnd": 2277333967222,
+   "published_date": "2026-10-21",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260331_-_APG_-_BCTC_nam_2025_da_kiem_toan_signed_1776242756.pdf",
+   "fy_sha256": "89df0655f81d36f249dede227e66ad85d6f7a2a63d9c09b0e02b20ca62309bab",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/APG_202610202020APG2020CBTT20BCTC20Quy20320nam20202620signed_21102026090845.pdf?v=1792548527178",
+   "ytd_sha256": "fc00e7e6bff34018a9b16d3c70b4cf9d5dab7045d62200f31144a0b5c208192d"
   },
   {
    "ticker": "APH",
@@ -591,6 +630,19 @@
    "ytd_sha256": "0742fd8ebc6274879484dda3ea34497b1b9ce0405e3ebba150a74a05acc3e861"
   },
   {
+   "ticker": "BIC",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 542667153567,
+   "parent_pat_ytd_vnd": 316935948499,
+   "parent_pat_prior_ytd_vnd": 421129520587,
+   "parent_equity_vnd": 3499538496619,
+   "published_date": "2026-11-13",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260324_-_BIC_-_Bao_cao_tai_chinh_hop_nhat_KT_2025_signed_1774350668.pdf",
+   "fy_sha256": "98af2acec84a55b64217721e7bfa3c1b2ebd5fe290a54e2f86e4647a119ddb31",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BIC_202610272020BIC2020Bao20cao20tai20chinh20hop20nhat20Quy2032026_signed_13112026143917.pdf?v=1794555558981",
+   "ytd_sha256": "8979a3468620cb5e5f75d18cb5b5bf76866d940ddb95d197620ed2213be7f7a7"
+  },
+  {
    "ticker": "BKC",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 67319399443,
@@ -799,6 +851,32 @@
    "ytd_sha256": "256f836b0b25a59aa8c326c942577c92dae059aa656800bd88420d71879b97f7"
   },
   {
+   "ticker": "BVB",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 416672000000,
+   "parent_pat_ytd_vnd": 659037000000,
+   "parent_pat_prior_ytd_vnd": 348665000000,
+   "parent_equity_vnd": 8141678000000,
+   "published_date": "2026-10-28",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603502_Bao_cao_tai_chinh_nam_2025_1776046380.pdf",
+   "fy_sha256": "058cf3ff9407e9da7319d3c5bb46818a207fbb0d67ee89fdc3f7c9538073709a",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BVB_202610272020BVB2020BCTC20HN20Q320202620Vie_28102026133713.pdf?v=1793169436606",
+   "ytd_sha256": "44e54cfac8dcd5e31db028297e874620a0429cd0475ccdd4b83b099bd5f5be27"
+  },
+  {
+   "ticker": "BVH",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 2836613711079,
+   "parent_pat_ytd_vnd": 2655857497392,
+   "parent_pat_prior_ytd_vnd": 2107788682573,
+   "parent_equity_vnd": 26247227904442,
+   "published_date": "2026-11-06",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BVH_202603312020BVH2020BCTC20hop20nhat20nam20202520sau20kiem20toan20TV20signed_19062026090531.pdf?v=1781834732651",
+   "fy_sha256": "9a2c25375016c62aaa0d14703c8b1eb79565761dc9a11a039ace27bf014dadde",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BVH_202610302020BVH2020BCTC20hop20nhat20quy20320nam20202620truoc20soat20xet20da20ky_06112026153052.pdf?v=1793953854445",
+   "ytd_sha256": "da7364c2f63f907a665328ce8ca97894200ec05182943d2c6fa136adf515f4da"
+  },
+  {
    "ticker": "BVS",
    "scope": "company",
    "parent_pat_fy_vnd": 224517382995,
@@ -823,6 +901,19 @@
    "fy_sha256": "9e028ec5b6e612767068d0ba25c83c1350a86e55753a61fda7625fae26c4dcf9",
    "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2508505/20261027%20-%20BWE%20-%20Bao%20cao%20tai%20chinh%20Hop%20nhat%20Quy%203%20nam%202026%20%28kem%20cv%20giai%20trinh%29_signed.pdf",
    "ytd_sha256": "3491ad32c4cecb7cee909aade9836c08ea8359eb979640eef223f94d1a8ce7b7"
+  },
+  {
+   "ticker": "BXH",
+   "scope": "company",
+   "parent_pat_fy_vnd": 912318636,
+   "parent_pat_ytd_vnd": 819007504,
+   "parent_pat_prior_ytd_vnd": 638639675,
+   "parent_equity_vnd": 54917390431,
+   "published_date": "2026-12-03",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_602776_Bao_cao_tai_chinh_nam_2025_1773827928.pdf",
+   "fy_sha256": "3b992ce5906aaae165cdfea5f4466966bb8b204a5ff7da555c6f1dd32eb6cfe1",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BXH_000000016945627_VI_BaoCaoTaiChinh_Q3_2026_03122026155644.pdf?v=1796288205342",
+   "ytd_sha256": "3dc7da6a0733a86f1cc42391db6de736f544f3b486ebe992054ad32faeb4e1e5"
   },
   {
    "ticker": "C32",
@@ -877,6 +968,32 @@
    "ytd_sha256": "59bd953431d0a7b9e1fa1e67237061d1076205f465baa26d4f355986631cb8d1"
   },
   {
+   "ticker": "CAG",
+   "scope": "company",
+   "parent_pat_fy_vnd": 774811300,
+   "parent_pat_ytd_vnd": 1498729820,
+   "parent_pat_prior_ytd_vnd": -177729472,
+   "parent_equity_vnd": 145495554611,
+   "published_date": "2026-12-04",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_601339_Bao_cao_tai_chinh_nam_2025_1773120366.pdf",
+   "fy_sha256": "1eb4e2d55106b50a329deb8cf70021962b23d20c65fb346858a48f00d0885127",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CAG_000000016940895_VI_Baocaotaichinhquy3nam2026_04122026152049.pdf?v=1796372451248",
+   "ytd_sha256": "9508a4a407ebd60cac4428b3c37ff1ff315b4735a792e7fa881b212f88a04b88"
+  },
+  {
+   "ticker": "CAN",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 1621916749,
+   "parent_pat_ytd_vnd": -24212486683,
+   "parent_pat_prior_ytd_vnd": 11417177317,
+   "parent_equity_vnd": 123358787926,
+   "published_date": "2026-12-02",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CAN_HK_000000016377555_Vi_BaoCaoTaiChinh_HopNhat_2025_sig_18062026104212.pdf",
+   "fy_sha256": "ac17573df9565dead3f4dfee401eb2edbc55c19bc809664b5ce8b15bef14610d",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CAN_000000016964649_Vi_BaoCaoTaiChinhHopNhat_Q3_2026_signed_02122026152136.pdf?v=1796199697809",
+   "ytd_sha256": "006928e424d400729dccf1f5f9599a047c9612d4dcee7f6b7e016b837e6696f1"
+  },
+  {
    "ticker": "CC1",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 197564361458,
@@ -901,6 +1018,33 @@
    "fy_sha256": "66635481ebbe04e8444b6ccccd25b0795516b8ca7f5af9032024b6f17cc6b1b5",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CCA_000000016951461_VI_BCTC_Q32026__signed_22102026135708.pdf?v=1792652229896",
    "ytd_sha256": "59d2dd0bbe23c5007dce45fac57a0da89b85e7eff05670e4b455406519a3fb6b"
+  },
+  {
+   "ticker": "CCC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 41756181898,
+   "parent_pat_ytd_vnd": 17981750648,
+   "parent_pat_prior_ytd_vnd": 20645348917,
+   "parent_equity_vnd": 636359428576,
+   "published_date": "2026-11-13",
+   "fy_url": "https://cdcxd.com.vn/wp-content/uploads/2025/05/20260629-CCC-Bao-cao-tai-chinh-nam-2025.pdf",
+   "fy_sha256": "42f0d3c1b9166647f84e26c6bce0c0d1c2cc6e55dcd3d30d41a0fdcea6222eab",
+   "ytd_url": "https://cdcxd.com.vn/wp-content/uploads/2025/05/20261113-CCC-Bao-cao-tai-chinh-giua-nien-do-da-duoc-soat-xet-2026.pdf",
+   "ytd_sha256": "7966122a93e75f795cfbe4a0a6bba0f03e8a513dabd18e39081f78b36e7591d1",
+   "fiscal_year_end": "03-31"
+  },
+  {
+   "ticker": "CCI",
+   "scope": "company",
+   "parent_pat_fy_vnd": 50350986083,
+   "parent_pat_ytd_vnd": 44525289308,
+   "parent_pat_prior_ytd_vnd": 46438204147,
+   "parent_equity_vnd": 347563457890,
+   "published_date": "2026-11-26",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260323_-_CCI_-_BAO_CAO_KIEM_TOAN_DOC_LAP_GIAI_TRINH_BAO_CAO_KIEM_TOAN_VA_GIAI_TRINH_BIEN_DONG_LNST_NAM_2025_1774351391.pdf",
+   "fy_sha256": "0bada9789e1c4fa1e904aadd36de6990cc5aa3e73aaa06f9b49027efa15f83aa",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CCI_202610202020CCI2020BAO20CAO20TAI20CHINH20VA20CONG20VAN20GIAI20TRINH20BIEN20DONG20VE20LOI20NHUAN20SAU20THUE20QUY20320NAM202026_26112026153943.pdf?v=1795682384936",
+   "ytd_sha256": "e77ee4f5f63ef954b1b2748caabfeaadecd7920a4cb1469613aa0b557fe320ae"
   },
   {
    "ticker": "CCL",
@@ -1007,6 +1151,19 @@
    "ytd_sha256": "d9b5421b936464428b9c3e99577bec033bdcb06b09674902491a6d6403311b34"
   },
   {
+   "ticker": "CJC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 5930008262,
+   "parent_pat_ytd_vnd": 2553164851,
+   "parent_pat_prior_ytd_vnd": 2013971182,
+   "parent_equity_vnd": 102432125308,
+   "published_date": "2026-12-03",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CJC_K_000000016061691_VI_BaoCaoTaiChinh_2025_18062026104403.pdf",
+   "fy_sha256": "50593883cecdb669191103712125897b96113a767975ea5c193e5e506002b29a",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CJC_000000016942557_VI_BaoCaoTaiChinh_Q3_2026_03122026150551.pdf?v=1796285152807",
+   "ytd_sha256": "d05858884b0a3bd0924283c322da7082bae14c2035eb38af5aab486f0045660a"
+  },
+  {
    "ticker": "CKD",
    "scope": "company",
    "parent_pat_fy_vnd": 121501250185,
@@ -1031,6 +1188,19 @@
    "fy_sha256": "b201f5438031c645859a8b01d342ec88a8fd5bedd1ab44604eeb29f465155cf2",
    "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509962/20261030%20-%20CKG%20-%20BCTC%20hop%20nhat%20Q3.2026.pdf",
    "ytd_sha256": "a20b5639801df2f8c1f9fcaa323ac11f0b40304166980d39a9f3451127c5dedf"
+  },
+  {
+   "ticker": "CKV",
+   "scope": "company",
+   "parent_pat_fy_vnd": 3061518084,
+   "parent_pat_ytd_vnd": 3044425551,
+   "parent_pat_prior_ytd_vnd": 2048883870,
+   "parent_equity_vnd": 77400240694,
+   "published_date": "2026-12-03",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CKV_25CN_BCTC_KT_03032026170543.pdf",
+   "fy_sha256": "ff0ba134cc40833944881fd23315de3cd35044042b6a1c854b2804d6aa98e869",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CKV_000000016954349_bao_cao_tai_chinh_Q32026_03122026152030.pdf?v=1796286031847",
+   "ytd_sha256": "6c1f9ca88962c0a0772fb08cb24c61b9c52cd8c8ccf155ad9a37f7eb11ccff57"
   },
   {
    "ticker": "CLC",
@@ -1111,6 +1281,33 @@
    "ytd_sha256": "f7e09e2c76aba70f0ae8416f0953ab81bb7a638566b37e0746bd446fc819e641"
   },
   {
+   "ticker": "CMC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 8480484494,
+   "parent_pat_ytd_vnd": -2614186728,
+   "parent_pat_prior_ytd_vnd": 4539995901,
+   "parent_equity_vnd": 172653613467,
+   "published_date": "2026-12-04",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CMC_K_000000016049114_VI_baocaotaichinh_nam_2025_18062026104419.pdf",
+   "fy_sha256": "bf7d7040bf0e3aedd41bf0b014ec82127803ae707eb56241db1773facf009a69",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CMC_000000016933688_VI_baocaotaichinh_Q3_2026pdf_04122026144553.pdf?v=1796370356329",
+   "ytd_sha256": "76ab2b57b336ab8ef0d7de4e1bee4b5b894e072397dd197aaeb74e5950a1c709"
+  },
+  {
+   "ticker": "CMG",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 413001464165,
+   "parent_pat_ytd_vnd": 166689426253,
+   "parent_pat_prior_ytd_vnd": 184145367817,
+   "parent_equity_vnd": 3385487247832,
+   "published_date": "2026-11-29",
+   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2475000/20260629%20-%20CMG%20-%20BCTC%20hop%20nhat%20kiem%20toan%20nam%202025%20-%20signed.pdf",
+   "fy_sha256": "9852db2ed880103365ecd23815b21a19f5968a6be7936e6066683a951f5a0ef8",
+   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2517826/20261129%20-%20CMG%20-%20BCTC%20hop%20nhat%20ban%20nien%20soat%20xet%20-%20signed.pdf",
+   "ytd_sha256": "d4bacc2b20414bed9d103c9879df9e5518bef449acf722d3427374de1e46667c",
+   "fiscal_year_end": "03-31"
+  },
+  {
    "ticker": "CMM",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 77426158545,
@@ -1135,6 +1332,19 @@
    "fy_sha256": "793522c364a55d486298cd5380529c522273786ec326dc1124e7bbc3925d56dd",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CMS_000000017006937_0_BCTC_CMH_HN_Quy_III2026_VN_01122026163450.pdf",
    "ytd_sha256": "dc9b9bd3cb632930ff03d1a859ce106424fdf2f7de2e01fac5a65b21b8b1ef64"
+  },
+  {
+   "ticker": "CMV",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 19607224832,
+   "parent_pat_ytd_vnd": 21147102999,
+   "parent_pat_prior_ytd_vnd": 15038591284,
+   "parent_equity_vnd": 281083477111,
+   "published_date": "2026-11-18",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260326_-_CMV_-_BCTC_Hop_nhat_2025_1774528760.pdf",
+   "fy_sha256": "456396a87ac08661b115bf9d4740fe5f2fdf83117bef09015b438748eb2db73a",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CMV_202610292020CMV2020BCTC20Hop20nhat20Quy203202026_18112026155647.pdf?v=1794992208923",
+   "ytd_sha256": "fd98031b7b9c4924be8a00f1068b8892c618ef7118436daeae0f94042b8b954b"
   },
   {
    "ticker": "CMW",
@@ -1202,6 +1412,19 @@
    "ytd_sha256": "6c31a9a1a3fc0ca93610d239b1416787a0c44e5a8f1050a0685ebe4ec1b3277b"
   },
   {
+   "ticker": "CPC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 9036086715,
+   "parent_pat_ytd_vnd": 6380537124,
+   "parent_pat_prior_ytd_vnd": 7093894857,
+   "parent_equity_vnd": 85220480079,
+   "published_date": "2026-12-03",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CPC_K_000000016038166_VI_CPC_BC_DaKiemToan_Daky_18062026104501.pdf",
+   "fy_sha256": "13ab7319042463130d95df5c4e1812061d969541b4047f9c939efb08c055e9a2",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CPC_000000016952041_VICPCBCTCQ32026_Daky_03122026154134.pdf?v=1796287295936",
+   "ytd_sha256": "49ca5dfc6de9e881de09860948119882123f8b5733a8131c5c667f6132166494"
+  },
+  {
    "ticker": "CQN",
    "scope": "company",
    "parent_pat_fy_vnd": 131935564873,
@@ -1252,6 +1475,20 @@
    "fy_sha256": "d9fdc608cfa2853cd0107f2d6a25aa720c27006f23a7866766ae8c60e82f6f1b",
    "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510444/20261030%20-%20CRE%20-%20Bao%20cao%20Tai%20chinh%20Hop%20nhat%20Quy%203%20nam%202026.pdf",
    "ytd_sha256": "d911a68dd8f70c081bc31b8b247423e83dc489411b28b5c98d3045dc3ed9f488"
+  },
+  {
+   "ticker": "CRV",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 76215450618,
+   "parent_pat_ytd_vnd": 717089900177,
+   "parent_pat_prior_ytd_vnd": 45620875384,
+   "parent_equity_vnd": 8295492267684,
+   "published_date": "2026-11-27",
+   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2474065/20260626%20-%20CRV%20-%20BCTC%20hop%20nhat%20nam%20tai%20chinh%202025.pdf",
+   "fy_sha256": "b740d4d83fb853d274955828de9863ee0aa7ff2ea4296dc658d8e6bf273ec831",
+   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2517535/20261127%20-%20CRV%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20soat%20xet%206%20thang%202026.pdf",
+   "ytd_sha256": "932dc5b385279d714ef75843b77b3a936a10e92bf21fe6cec17a2ae2cb175a73",
+   "fiscal_year_end": "03-31"
   },
   {
    "ticker": "CSC",
@@ -1306,6 +1543,20 @@
    "ytd_sha256": "827392efc1a2cd34168c8479810e3fec30627a4ff6b7cd72bfdffa6f49cd0cff"
   },
   {
+   "ticker": "CTD",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 788353631805,
+   "parent_pat_ytd_vnd": 305451177245,
+   "parent_pat_prior_ytd_vnd": 294807535018,
+   "parent_equity_vnd": 9958700884535,
+   "published_date": "2026-10-30",
+   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2499742/20260924%20-%20CTD%20-%20BCTC%20hop%20nhat%20da%20kiem%20toan%20NTC%202026%20%2B%20Giai%20trinh%20chenh%20lech%28s%29.pdf",
+   "fy_sha256": "a332bb2f4efdd79334681b202a5928a35d65574f9a20b8adf7aa4caf8100c432",
+   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510447/20261030%20-%20CTD%20-%20BCTC%20Hop%20nhat%20Q1.2027%20va%20Giai%20trinh%20trong%20TM.pdf",
+   "ytd_sha256": "2728dbfe0fabde341ff8a074d3b3585532ca03b00aafd0d1e06768d1de06d482",
+   "fiscal_year_end": "06-30"
+  },
+  {
    "ticker": "CTF",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 9111378546,
@@ -1343,6 +1594,19 @@
    "fy_sha256": "56cb88af108f09af2f2bd71e1429fa740e88a770de524ded0174d4515414115c",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CTP_000000016955380_BCTC_VI_23102026100049.pdf?v=1792724451454",
    "ytd_sha256": "311f5813be8a053d0777bdc99a83fe3b8ad7182f4945e70d4401c23334d3c03a"
+  },
+  {
+   "ticker": "CTT",
+   "scope": "company",
+   "parent_pat_fy_vnd": 16680917122,
+   "parent_pat_ytd_vnd": 14812536178,
+   "parent_pat_prior_ytd_vnd": 12125285716,
+   "parent_equity_vnd": 75109808675,
+   "published_date": "2026-10-20",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603737_Bao_cao_tai_chinh_nam_2025_1774429103.pdf",
+   "fy_sha256": "f06f7075649f546d3d3b33565c72f9407aa0d81bb4f3c3b8cb442b03b9e0431f",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CTT_000000016942155_BCTC_quy_3_nam_2026signed_20102026103507.pdf?v=1792467308829",
+   "ytd_sha256": "f05032e507ebc07e9959ff9410f165ac201c16438397c55a15c2d8eb9b134f8d"
   },
   {
    "ticker": "CTW",
@@ -1384,6 +1648,19 @@
    "ytd_sha256": "b87d50c8cc59b1c4028502feb0685ba0f365d200b0829b9b513f2c117528d8fe"
   },
   {
+   "ticker": "CX8",
+   "scope": "company",
+   "parent_pat_fy_vnd": 571231106,
+   "parent_pat_ytd_vnd": 348775641,
+   "parent_pat_prior_ytd_vnd": 229175975,
+   "parent_equity_vnd": 28508625838,
+   "published_date": "2026-10-19",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604647_Bao_cao_tai_chinh_nam_2025_1774884835.pdf",
+   "fy_sha256": "2b95b7d9296497050999b490d33c9a9d20bb7767b77f20479c1cd7f37f26dbc3",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CX8_000000016923191_Bao_cao_tai_chinh_quy_3_nam_2026_19102026152532.pdf?v=1792398334197",
+   "ytd_sha256": "c27e892d54ec3e423e1189f3721136d7d609255458e5eabb2962c0ce38583006"
+  },
+  {
    "ticker": "D11",
    "scope": "company",
    "parent_pat_fy_vnd": 8645489272,
@@ -1423,6 +1700,19 @@
    "ytd_sha256": "c94d4c7c8acdeea0ec009efe514f5dc6710e75dc9df553c4d8376fa4c60b5b70"
   },
   {
+   "ticker": "DAE",
+   "scope": "company",
+   "parent_pat_fy_vnd": 2698338452,
+   "parent_pat_ytd_vnd": 2840638720,
+   "parent_pat_prior_ytd_vnd": 2794516192,
+   "parent_equity_vnd": 41853856693,
+   "published_date": "2026-10-19",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_602334_Bao_cao_tai_chinh_nam_2025_1773658623.pdf",
+   "fy_sha256": "ee0e3535cd466408633ab77fa4024e48061013b1a9d41fb925805ae316305ce5",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DAE_000000016925957_VI_Baocaotaichinh_Q3_2026_sign_19102026152609.pdf?v=1792398370762",
+   "ytd_sha256": "507c4fa5efd09699d1f3533cd19e0cc3057d3e02b9cf700afbbe527a17624659"
+  },
+  {
    "ticker": "DAH",
    "scope": "company",
    "parent_pat_fy_vnd": -70726440728,
@@ -1434,6 +1724,32 @@
    "fy_sha256": "023438a5f628f1d38db7064ebac0ce5bceaea3eb6097c64bc8a269ed08de67b0",
    "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/DAH_Baocaotaichinh_Q3_2026.pdf",
    "ytd_sha256": "a70dd1e18e869d2c8c0cbff966e66d3c9e074c45f83f85fc4c875cd4cb230767"
+  },
+  {
+   "ticker": "DAT",
+   "scope": "company",
+   "parent_pat_fy_vnd": 71850941419,
+   "parent_pat_ytd_vnd": 63294718451,
+   "parent_pat_prior_ytd_vnd": 47522411842,
+   "parent_equity_vnd": 1025497411504,
+   "published_date": "2026-10-21",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260325_-_DAT_-_BCTC_da_kiem_toan_nam_2025_Signed_1774432613.pdf",
+   "fy_sha256": "3a2d63df70197ec34d4a657d60cafcd4137b0d366b95ab06f87f48365cbb60d9",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DAT_202610192020DAT2020Bao20Cao20Tai20Chinh2020giai20trinh20Quy2032020202620Signed_21102026094812.pdf?v=1792550894328",
+   "ytd_sha256": "12e23c41c202e3124e847fe27c38833ae37e6386c47c5ba89c47431fe08135e8"
+  },
+  {
+   "ticker": "DBT",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 14203072148,
+   "parent_pat_ytd_vnd": 31662339422,
+   "parent_pat_prior_ytd_vnd": 11491626756,
+   "parent_equity_vnd": 293788746910,
+   "published_date": "2026-11-03",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260331_-_DBT_-_Bao_cao_tai_chinh_kiem_toan_2025_hop_nhat._signed_1775050062.pdf",
+   "fy_sha256": "09f2da2dd461a2652816ebea4ba7716cf7fbf5e9735183ead00211a7e1f9d4bb",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DBT_202610302020DBT2020BCTC20hop20nhat20Quy20320202620da20ky_03112026101102.pdf?v=1793675463877",
+   "ytd_sha256": "ae801f2b0df13c5d72fd32854079d62624a04b5c67ee4d84f96869375e1e63b8"
   },
   {
    "ticker": "DC2",
@@ -1538,6 +1854,32 @@
    "fy_sha256": "0eac81da43a4ce3b63c31d0009f411f5fd89eefdc1c8bbed9d42f5f1d0e06fb8",
    "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/DHM_Baocaotaichinh_Q3_2026.pdf",
    "ytd_sha256": "7fb47341a9c8edf602855615f101e961f7deb938eaa93c38f15dd4bfe96ccf02"
+  },
+  {
+   "ticker": "DHP",
+   "scope": "company",
+   "parent_pat_fy_vnd": 13127272994,
+   "parent_pat_ytd_vnd": 9688884086,
+   "parent_pat_prior_ytd_vnd": 10467065668,
+   "parent_equity_vnd": 176428995875,
+   "published_date": "2026-12-04",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603954_Bao_cao_tai_chinh_nam_2025_1774495205.pdf",
+   "fy_sha256": "37cf55955d7672a880a82320eeee036bcabeb13e92bd6968db4f2a851ebec943",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DHP_000000016944910_191026_DHP_BCTC_QUY_III_2026_VIE_signed_04122026143700.pdf?v=1796369821712",
+   "ytd_sha256": "db661deda3fa6407f61e5b2b18b5aebf66ecc87944e89e7550f2a93f40205808"
+  },
+  {
+   "ticker": "DIH",
+   "scope": "company",
+   "parent_pat_fy_vnd": 16954581734,
+   "parent_pat_ytd_vnd": 11703808536,
+   "parent_pat_prior_ytd_vnd": 16178972097,
+   "parent_equity_vnd": 135142010802,
+   "published_date": "2026-12-04",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DIH_K_000000016062053_VI_BaoCaoTaiChinh_KiemToan_2025_18062026104729.pdf",
+   "fy_sha256": "78eda5991cc9f43a2bee6573c30ddc1e5a405ec9348f3c68e45d8dbd3412a46f",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DIH_000000016953024_VI_BaoCaoTaiChinh_Q3_2026_04122026155303.pdf?v=1796374385904",
+   "ytd_sha256": "9349232aaf82e5c9796109eee14d4f3364f99b12a4f210ed05164503477a860b"
   },
   {
    "ticker": "DL1",
@@ -1735,6 +2077,19 @@
    "ytd_sha256": "4f22b6ba5f19fc4f77cd47136b715bd5417b621eb80b8e68ee6e1154b6d97bda"
   },
   {
+   "ticker": "DRH",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 3318818447,
+   "parent_pat_ytd_vnd": 2808910118,
+   "parent_pat_prior_ytd_vnd": -75838926636,
+   "parent_equity_vnd": 1314525915840,
+   "published_date": "2026-11-18",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DRH_202612032020DRH2020BCTC20hop20nhat20kiem20toan202025_07122026143638.pdf?v=1796629001268",
+   "fy_sha256": "b93446bdfeb2ea3ff8a174cae38ecd8332abb3637ea37902500243b071a654d5",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DRH_202610292020DRH2020BCTC20Hop20Nhat20Q3202026_18112026163211.pdf?v=1794994333455",
+   "ytd_sha256": "27aeb0cc98f4969dfc9f8697f1a8d651c748b004ecb901dcb8a2699fb413b444"
+  },
+  {
    "ticker": "DRI",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 157396275650,
@@ -1759,6 +2114,19 @@
    "fy_sha256": "2c3771a32359b4faac91811044c3dd9733a940e5113cdf41ddbda31d01285961",
    "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/DRL_Baocaotaichinh_Q3_2026.pdf",
    "ytd_sha256": "a04e9e6624689df669ddc076aa8afb701aaa6e88880c94b193fa9d50e5aa49a9"
+  },
+  {
+   "ticker": "DS3",
+   "scope": "company",
+   "parent_pat_fy_vnd": 8683149415,
+   "parent_pat_ytd_vnd": 1087042463,
+   "parent_pat_prior_ytd_vnd": 8926893071,
+   "parent_equity_vnd": 101303063294,
+   "published_date": "2026-12-04",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_605341_Bao_cao_tai_chinh_nam_2025_1775010205.pdf",
+   "fy_sha256": "3b59e68fad7e995e6026f76b504923991b72696d0503e2254f030519e74c4696",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DS3_000000016992035_VI_Baocaotaichinh_Q32026_04122026160542.pdf?v=1796375144381",
+   "ytd_sha256": "134ea43bf69804437ecf17806ceca9de1d2e13e4adbdbe1b1370b4e7d52c8f4d"
   },
   {
    "ticker": "DSC",
@@ -1824,6 +2192,19 @@
    "fy_sha256": "a2f815e3f756c270489d60d77e9f241b7c3c798c8ee64d780d24f7c75495b26d",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DST_000000016953735_VI_BaoCaoTaiChinh_Q3_2026_03122026161932.pdf?v=1796289574527",
    "ytd_sha256": "5152b84b9dd6a06be9829d2e286912acbd9254dca2a978f87aa77f65a57f94ba"
+  },
+  {
+   "ticker": "DTA",
+   "scope": "company",
+   "parent_pat_fy_vnd": 198488483,
+   "parent_pat_ytd_vnd": 5916201352,
+   "parent_pat_prior_ytd_vnd": 1575979854,
+   "parent_equity_vnd": 210801095815,
+   "published_date": "2026-10-21",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260415_-_DTA_-_BCTC_nam_2025_sau_kiem_toan_1776324130.pdf",
+   "fy_sha256": "8b2ad791d2183266ddfd163830532d14e61ddbbc239e21de7377820a33480a67",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DTA_202610202020DTA2020BCTC20Q3202620va20giai20trinh20loi20nhuan_21102026100903.pdf?v=1792552144956",
+   "ytd_sha256": "3335754444aed19505f714de5c3178a542d28a88a6233a9e3a54c73da38d4181"
   },
   {
    "ticker": "DTD",
@@ -1904,6 +2285,32 @@
    "ytd_sha256": "58d00bca7b0e665af4e5ca8a20d5fe4549c2b6e7d77ab397737d008a04765377"
   },
   {
+   "ticker": "DTT",
+   "scope": "company",
+   "parent_pat_fy_vnd": 13389119971,
+   "parent_pat_ytd_vnd": 16085385217,
+   "parent_pat_prior_ytd_vnd": 9980388271,
+   "parent_equity_vnd": 147738841946,
+   "published_date": "2026-10-21",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DTT_Baocaotaichinh_2025_Kiemtoan_21042026111948.pdf",
+   "fy_sha256": "2799ade254fc02bbde89909c12224650365ec59713b4d5c4d8d4e4cf92792a78",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DTT_202610202020DTT2020BAO20CAO20TAI20CHINH20QUY20320TIENG20VIET_21102026093109.pdf?v=1792549870996",
+   "ytd_sha256": "32ab7487745b5cb1d7d589cedde9d0a5366d7d848bf97dcc90ef866c37c86018"
+  },
+  {
+   "ticker": "DVM",
+   "scope": "company",
+   "parent_pat_fy_vnd": 39955753119,
+   "parent_pat_ytd_vnd": -13506333534,
+   "parent_pat_prior_ytd_vnd": 29939857265,
+   "parent_equity_vnd": 762517677865,
+   "published_date": "2026-10-26",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DVM_K_000000016076617_VI_BaoCaoTaiChinhKiemToan_2025_ban_18062026104915.pdf",
+   "fy_sha256": "a4948eed18fc51f7ddc8de3f370ea41395c794e42d2696fc1bf40b60c64e3397",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DVM_000000016943983_BCTC_quy_32026_Tieng_viet_0001_banky_26102026162347.pdf?v=1793006630117",
+   "ytd_sha256": "21305dde45ac8d211abcac9db75b0c2c21ed455fa18dca5eb48f0c812428532e"
+  },
+  {
    "ticker": "DVN",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 738599083819,
@@ -1954,6 +2361,19 @@
    "fy_sha256": "ab922f9365e426e247872878e5f69d8977b07c229efd4199c843c038fc431b3a",
    "ytd_url": "https://cdn.financialreports.eu/financialreports/media/filings/66791/2026/RNS/66791_rns_2026-11-02_7f005cf2-872c-4050-b39f-a2f9a7e6d431.pdf",
    "ytd_sha256": "16f479cbd33fc6ba16f56ad7f806186c5c4ff4ce61fade81da4a7849bde4f9b3"
+  },
+  {
+   "ticker": "DXV",
+   "scope": "company",
+   "parent_pat_fy_vnd": 814215572,
+   "parent_pat_ytd_vnd": 901690311,
+   "parent_pat_prior_ytd_vnd": 677118365,
+   "parent_equity_vnd": 98480428704,
+   "published_date": "2026-10-17",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260304_-_DXV_-_BCTC_kiem_toan_va_giai_trinh_loi_nhuan_sau_nam_2025_ban_tieng_viet_va_tieng_anh__1773053407.pdf",
+   "fy_sha256": "1f39919906eab95871d160c0299554b39b45cecd1398ed016f4815ebc234b8ad",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DXV_202610162020DXV2020Bao20cao20tai20chinh20va20giai20trinh20loi20nhuan20sau20thue20quy20320nam202026_signed_17102026085847.pdf?v=1792202328598",
+   "ytd_sha256": "9fee3fb57ab5fa6dfd99055d51691b01699373bbb5beed99b98eedd479189366"
   },
   {
    "ticker": "EIC",
@@ -2034,6 +2454,19 @@
    "ytd_sha256": "b0a31c146d774e1184b306a576929b51b7b841afaa6e79acc04a57780260c827"
   },
   {
+   "ticker": "FDC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 214218566165,
+   "parent_pat_ytd_vnd": 17809533060,
+   "parent_pat_prior_ytd_vnd": 31649065530,
+   "parent_equity_vnd": 681418004677,
+   "published_date": "2026-10-21",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260327_-_FDC_-_cbtt_bctc_kiem_toan_nam_2025_va_giai_trinh_1774864993.pdf",
+   "fy_sha256": "b7e53cee55280fcd6de5fe318da3d37b3a15fa7cc28b07bcce8f577a551963bf",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/FDC_202610192020FDC2020CBTT20bao20cao20tai20chinh20quy20320nam20202620va20giai20trinh_21102026102052.pdf?v=1792552854177",
+   "ytd_sha256": "b1a7b1ea782059972a3b32606e4e65a7af62246b14769348b2e8341851493a11"
+  },
+  {
    "ticker": "FHS",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 58672922118,
@@ -2058,6 +2491,20 @@
    "fy_sha256": "5a913f70eac5d97c7532abb6fb1ce461744316a6a3c6161804872d004ed20095",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/FIC_000000016999030_VI_BaoCaoTaiChinh_Hopnhat_Q3_2026_04112026111959.pdf?v=1793766000760",
    "ytd_sha256": "f024359486a5b60440368b88dddbf712444f9c8dda2c707190e80c6eaa86f229"
+  },
+  {
+   "ticker": "FIR",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 6831919161,
+   "parent_pat_ytd_vnd": 0,
+   "parent_pat_prior_ytd_vnd": 0,
+   "parent_equity_vnd": 750734371441,
+   "published_date": "2026-10-30",
+   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510463/20261030%20-%20FIR%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20Q4%202026.pdf",
+   "fy_sha256": "a3b9fe626e374024d62d3347a8222539bed232fe4b27de4eb03b707b3011348f",
+   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510463/20261030%20-%20FIR%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20Q4%202026.pdf",
+   "ytd_sha256": "a3b9fe626e374024d62d3347a8222539bed232fe4b27de4eb03b707b3011348f",
+   "fiscal_year_end": "09-30"
   },
   {
    "ticker": "FIT",
@@ -2164,6 +2611,32 @@
    "ytd_sha256": "bb80ded263a92cf17b2101d2e19fe23acc24ff32ee84f1b736a8cc1679e98fcc"
   },
   {
+   "ticker": "GKM",
+   "scope": "company",
+   "parent_pat_fy_vnd": -38951782998,
+   "parent_pat_ytd_vnd": -4402330554,
+   "parent_pat_prior_ytd_vnd": -1469908159,
+   "parent_equity_vnd": 296814695915,
+   "published_date": "2026-12-03",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/GKM_K_000000016104480_GKM_BC_DTQ_Bao_cao_da_kiem_toan_20_18062026105057.pdf",
+   "fy_sha256": "d37da826ba91bf9b218c98a5a6918d3dff70383326404bf9e715623dba752bb2",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/GKM_000000016947173_GKM_BCTC_Quy32026_TV_da_ky_03122026161717.pdf?v=1796289439421",
+   "ytd_sha256": "effc85090d6b6455e260a1a9093dec73dd616b234e4a79610f29f4d470dad21d"
+  },
+  {
+   "ticker": "GMA",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 19221460585,
+   "parent_pat_ytd_vnd": -24324361682,
+   "parent_pat_prior_ytd_vnd": 2924391591,
+   "parent_equity_vnd": 299962457492,
+   "published_date": "2026-11-10",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/GMA_HK_000000016055043_GMA_Bao_cao_tai_chinh_hop_nhat_kie_18062026105116.pdf",
+   "fy_sha256": "e03ab00a11945d93e7d2637bd0d60d44d3f6e3ed675db3ae8bd2dd824678e5bb",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/GMA_000000016990934_GMA_Bao_cao_tai_chinh_hop_nhat_Q3_2026_signed_10112026154250.pdf?v=1794300172173",
+   "ytd_sha256": "c58f0e3172a7377ae87a5f0f2e63d5bd31323fb40d3c2ef11af93f2e642408c5"
+  },
+  {
    "ticker": "GMH",
    "scope": "company",
    "parent_pat_fy_vnd": 17820370572,
@@ -2216,6 +2689,19 @@
    "ytd_sha256": "7cee0b65fd01c715077ccd1f492b974e7fec2be293123b23ca9c76b7fb6a2ae2"
   },
   {
+   "ticker": "GTA",
+   "scope": "company",
+   "parent_pat_fy_vnd": 5953254632,
+   "parent_pat_ytd_vnd": 1851558617,
+   "parent_pat_prior_ytd_vnd": 4412505066,
+   "parent_equity_vnd": 159284240752,
+   "published_date": "2026-10-20",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/GTA_Baocaotaichinh_2025_Kiemtoan_21042026105439.pdf",
+   "fy_sha256": "a03e2d3db9337b595f656675e4a40f3398b345870cd0f2f0f0fe6aa1230c82aa",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/GTA_202610192020GTA2020BAO20CAO20TAI20CHINH20QUY2032026_20102026093152.pdf?v=1792463514600",
+   "ytd_sha256": "e37ff3c64c8d462915f1ba9cff66976644e1e70f2c8b8ed37490ecc4919fa9c9"
+  },
+  {
    "ticker": "HAC",
    "scope": "company",
    "parent_pat_fy_vnd": 44887381827,
@@ -2227,6 +2713,19 @@
    "fy_sha256": "835aafed67d9bb425d08a53a761bbb53855db3454d274a851c8232695a7f0ae0",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HAC_000000016948961_VI_BaoCaoTaiChinh_Q3_2026_22102026162130.pdf?v=1792660892141",
    "ytd_sha256": "43ff55293d145ac06cf219af798196a3b3d96e8d8d10a23f8696e8b7ff52d617"
+  },
+  {
+   "ticker": "HAD",
+   "scope": "company",
+   "parent_pat_fy_vnd": 6943661883,
+   "parent_pat_ytd_vnd": 10973053907,
+   "parent_pat_prior_ytd_vnd": 8062640470,
+   "parent_equity_vnd": 77192586951,
+   "published_date": "2026-12-04",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_601917_Bao_cao_tai_chinh_nam_2025_1773311607.pdf",
+   "fy_sha256": "ea1c631d03533695968ee1120ca20380a5e4704c979e6a34d9a632cc9e93ee70",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HAD_000000016929845_VI_HAD_BCTC_Quy_III_2026_04122026151911.pdf?v=1796372353395",
+   "ytd_sha256": "e049c57bc7b5db80a7ae9c3d86510f77b364fde2cba6a80927e74f35519440e8"
   },
   {
    "ticker": "HAN",
@@ -2279,6 +2778,19 @@
    "fy_sha256": "d4797a1bdf154655da05d3684cc097199635387ae3846f477f8de72aa79fdb04",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HAS_202610292020HAS2020CBTT20BAO20CAO20TAI20CHINH20HN20Q32026_signed_18112026152545.pdf?v=1794990347134",
    "ytd_sha256": "aff3f155ed7bccf945d5f3f683cc2e9f92c4a78a4ab224abd347b660b47c8cfe"
+  },
+  {
+   "ticker": "HAT",
+   "scope": "company",
+   "parent_pat_fy_vnd": 12979219080,
+   "parent_pat_ytd_vnd": 5944983321,
+   "parent_pat_prior_ytd_vnd": 10225532902,
+   "parent_equity_vnd": 65107878932,
+   "published_date": "2026-12-03",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603484_Bao_cao_tai_chinh_nam_2025_1774342875.pdf",
+   "fy_sha256": "d610d211877534e57f8f2979b2747619e9450081159e2b338dc855b30a7ceba3",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HAT_000000016949637_VI_BaoCaoTaiChinh_Q3_2026_03122026162055.pdf?v=1796289656764",
+   "ytd_sha256": "b7d17fc9bfa81211970e7258764cf694c89e70e9ce4421d5d00fcd54b54de719"
   },
   {
    "ticker": "HAX",
@@ -2346,6 +2858,19 @@
    "ytd_sha256": "b822220fc4aecf4daebca30fb551ed2c01cb9163c3c37190e7b20ffa5b5dcfaf"
   },
   {
+   "ticker": "HCT",
+   "scope": "company",
+   "parent_pat_fy_vnd": 310876726,
+   "parent_pat_ytd_vnd": 759353680,
+   "parent_pat_prior_ytd_vnd": 575439860,
+   "parent_equity_vnd": 39727616587,
+   "published_date": "2026-10-26",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603407_Bao_cao_tai_chinh_nam_2025_1774326858.pdf",
+   "fy_sha256": "6bc725f31c76f56f069af5eaa92e12ff8d16b8aa2613592fac137094d225276e",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HCT_000000016969551_VI__Cong_bo_bao_cao_tai_chinh_quy_3_nam_2026_26102026162035.pdf?v=1793006438156",
+   "ytd_sha256": "5a58dc7c7695ed436d06eeaa17f07ede7fce6b894d5e68bbfef69e864dad8949"
+  },
+  {
    "ticker": "HDA",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 24645277270,
@@ -2370,6 +2895,19 @@
    "fy_sha256": "8c73e7f2ded9ecdf1eea4ddc0353252e3d6488393ee152fd440eb43f78d8e1e9",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HDM_000000016923166_VI_BaoCaoTaiChinh_Q3_2026_22102026151327.pdf?v=1792656809996",
    "ytd_sha256": "a46e7464ea0cecba0646d35a694a2e16ba814fb15e376d7ec4f239571f00eafe"
+  },
+  {
+   "ticker": "HEV",
+   "scope": "company",
+   "parent_pat_fy_vnd": -748648648,
+   "parent_pat_ytd_vnd": -458730615,
+   "parent_pat_prior_ytd_vnd": -90063599,
+   "parent_equity_vnd": 63977962106,
+   "published_date": "2026-10-23",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HEV_K_000000016220523_VI_BaoCaoTaiChinh_KiemToan_2025_si_18062026105258.pdf",
+   "fy_sha256": "283e10bdd9a59c46548af12ce2455fa82e7323e65ef46b3bdc0fda926b121a41",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HEV_000000016963334_VI__BaoCaoTaiChinh_Q3_2026sign_23102026101150.pdf?v=1792725112059",
+   "ytd_sha256": "2e32aa9b4e10fd4e782d24eb6c7cdda0bf71c92b36b9f64f3ad55fea895c9274"
   },
   {
    "ticker": "HGM",
@@ -2487,6 +3025,19 @@
    "fy_sha256": "609175b35beefcb91397e960e3bd86eb064044974fc7b1e3104d95070dcde5a2",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HMH_000000016951588_HMH_VI_BaoCaoTaiChinhHopNhat_Q3_2026__signed_23102026103947.pdf?v=1792726790078",
    "ytd_sha256": "26452a8e0c94943d17431563eea3af21c8e8a933f6f1566d9430d2176e43a231"
+  },
+  {
+   "ticker": "HMR",
+   "scope": "company",
+   "parent_pat_fy_vnd": 3170082351,
+   "parent_pat_ytd_vnd": 2055696804,
+   "parent_pat_prior_ytd_vnd": 226421581,
+   "parent_equity_vnd": 65563861581,
+   "published_date": "2026-12-04",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604983_Bao_cao_tai_chinh_nam_2025_1774962343.pdf",
+   "fy_sha256": "0962c703f53944b41eaabe7912a835561e1a824919c2166fbbbdb0b9ecdcb87b",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HMR_000000016957760_VN_Bao_cao_tai_chinh_quy_3_nam_2026_04122026155143.pdf?v=1796374305631",
+   "ytd_sha256": "a6fc93bae3fa3c836c04e4af9beb37e3a42f400adf33f7cbb21a351261059f61"
   },
   {
    "ticker": "HNA",
@@ -2632,6 +3183,20 @@
    "ytd_sha256": "ae7a4e8aaa38a940fc450b3e821a9f4158573a951a7251e71e4e7cfd75e58b66"
   },
   {
+   "ticker": "HSG",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 623251908565,
+   "parent_pat_ytd_vnd": 0,
+   "parent_pat_prior_ytd_vnd": 0,
+   "parent_equity_vnd": 11895617333532,
+   "published_date": "2026-10-30",
+   "fy_url": "https://hoasengroup.vn/wp-content/uploads/2026/10/20261030-hsg-bctc-hop-nhat-quy-iv-ndtc-2025-2026-1.pdf",
+   "fy_sha256": "b298d53c60a7f2e2cc5d4870a96952ef61e6276cb0eff2414433e5c71226e5a3",
+   "ytd_url": "https://hoasengroup.vn/wp-content/uploads/2026/10/20261030-hsg-bctc-hop-nhat-quy-iv-ndtc-2025-2026-1.pdf",
+   "ytd_sha256": "b298d53c60a7f2e2cc5d4870a96952ef61e6276cb0eff2414433e5c71226e5a3",
+   "fiscal_year_end": "09-30"
+  },
+  {
    "ticker": "HSL",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 15611975,
@@ -2669,6 +3234,19 @@
    "fy_sha256": "29e848d96dcad9f2079c3344d6a795fea0175dea6114d0b17b0bc89039b17290",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HSV_000000016937609_VI__BaoCaoTaiChinh__QIII_2026_21102026140130.pdf?v=1792566092731",
    "ytd_sha256": "f570d3bf3202a89cae80a5eb04557bc06c49ef46d7eb0831b1733ed85c35b92d"
+  },
+  {
+   "ticker": "HTC",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 29486971331,
+   "parent_pat_ytd_vnd": 23161925417,
+   "parent_pat_prior_ytd_vnd": 23749515761,
+   "parent_equity_vnd": 301396653450,
+   "published_date": "2026-12-04",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_601894_Bao_cao_tai_chinh_nam_2025_1773307438.pdf",
+   "fy_sha256": "1bced361307fff8c631886c11d931879a22c8555198030781224186ce4470406",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HTC_000000016989469_VI_Baocaotaichinh_Hopnhat_Q3_2026_04122026160150.pdf?v=1796374912215",
+   "ytd_sha256": "dfbbf8c0f2c187f637326bef7d70d336161b7765cf6339e9cbac01476e49e3ed"
   },
   {
    "ticker": "HTG",
@@ -2747,6 +3325,19 @@
    "fy_sha256": "4e2f213a402372ac6d9186a1c91ad2045f1c69ca31e1412a85c22cf0c90f74f8",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HTV_202610202020HTV2020BCTC20HOP20NHAT20QUY203_21102026105326.pdf?v=1792554808040",
    "ytd_sha256": "f2080b62c5063c6d7ebf0faaa4fbb91b771305f54b7e991da32d82916c7c3aa8"
+  },
+  {
+   "ticker": "HU1",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 3766468147,
+   "parent_pat_ytd_vnd": 455559231,
+   "parent_pat_prior_ytd_vnd": 3245246311,
+   "parent_equity_vnd": 292958402587,
+   "published_date": "2026-11-25",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260326_-_HU1_-_BCTC_Hop_nhat_Da_Kiem_toan_Nam_2025_-_VIE_1774870047.pdf",
+   "fy_sha256": "8fe657ece5e16a299ddebdcb9c25be911fc72c4f5d52406e7fca994ef5ee2c8e",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HU1_202610292020HU12020Bao20cao20Tai20chinh20hop20nhat20Quy2032026_25112026100717.pdf?v=1795576038509",
+   "ytd_sha256": "7f47f4b2819f145dd95c6d47d7bbaab634cde793516f149147d49ca9c3e4ddb6"
   },
   {
    "ticker": "HUB",
@@ -2879,6 +3470,20 @@
    "ytd_sha256": "a0d270333d5763be6a19034fd1c9cfabeb95235d258db6e614940ac419a9f327"
   },
   {
+   "ticker": "IDV",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 142333780129,
+   "parent_pat_ytd_vnd": 0,
+   "parent_pat_prior_ytd_vnd": 0,
+   "parent_equity_vnd": 1028443621092,
+   "published_date": "2026-11-12",
+   "fy_url": "https://cafefnew.mediacdn.vn/download/121126/idv-bao-cao-tai-chinh-hop-nhat-nam-2026-da-duoc-kiem-toan-2-641777.pdf?v=1794470388102",
+   "fy_sha256": "b29e7e630e821a57f8a21cac9ab8a76248fab8516063d2fc204faf0ba80ef9e5",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/121126/idv-bao-cao-tai-chinh-hop-nhat-nam-2026-da-duoc-kiem-toan-2-641777.pdf?v=1794470388102",
+   "ytd_sha256": "b29e7e630e821a57f8a21cac9ab8a76248fab8516063d2fc204faf0ba80ef9e5",
+   "fiscal_year_end": "09-30"
+  },
+  {
    "ticker": "IFS",
    "scope": "company",
    "parent_pat_fy_vnd": 140719127000,
@@ -2931,6 +3536,19 @@
    "ytd_sha256": "de47b35696bfb85155597f1fe15cac02b23160f11714f0f2063636072b09f5b6"
   },
   {
+   "ticker": "INC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 1450025389,
+   "parent_pat_ytd_vnd": 1734343812,
+   "parent_pat_prior_ytd_vnd": 1215074319,
+   "parent_equity_vnd": 35570003990,
+   "published_date": "2026-12-02",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/INC_K_000000016039437_VI_BaoCaoTaiChinh_KiemToan_2025_18062026105534.pdf",
+   "fy_sha256": "f086b394330728f2c3a6520cb70aaf861432ca5ed1d6f119bab5d9dbe00e4609",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/INC_000000016954518_VI_BaoCaoTaiChinh_Q3_2026_P1_02122026154407.pdf?v=1796201048977",
+   "ytd_sha256": "c60a186ac942b1aa8613b4119ae7e23ee73b95d800386ebab32e4d751fbe13ab"
+  },
+  {
    "ticker": "ISH",
    "scope": "company",
    "parent_pat_fy_vnd": 84247403728,
@@ -2968,6 +3586,20 @@
    "fy_sha256": "3b98002e995d7c7135b59a9b4bdfd27052b6ee9342e6bd4244c6eefb6acc6865",
    "ytd_url": "https://static2.vietstock.vn/vietstock/2026/10/29/20261029___itc___bctc_hop_nhat___q3_2026_signed.pdf",
    "ytd_sha256": "da2c1343881cad225bc84c7391acdf692864b6ee401134753a80e650e4332f93"
+  },
+  {
+   "ticker": "ITD",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 71152551855,
+   "parent_pat_ytd_vnd": 3506844433,
+   "parent_pat_prior_ytd_vnd": 4240344242,
+   "parent_equity_vnd": 346687749224,
+   "published_date": "2026-11-27",
+   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2469728/20260611%20-%20ITD%20-%20Bao%20cao%20kiem%20toan%20hop%20nhat%202025.signed.pdf",
+   "fy_sha256": "a5c3cc7874574218fa3b9dd1a9fa9a18431a3582e4bec8778719ef71d8d4d38b",
+   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2517293/20261127%20-%20ITD%20-%20Bao%20cao%20tai%20chinh%20HN%20soat%20xet%202026.signed.pdf",
+   "ytd_sha256": "624e81c4c3b418c3683fdf6d5ac13051597201d3d76aa9ab1cc8e72b01aa308f",
+   "fiscal_year_end": "03-31"
   },
   {
    "ticker": "IVS",
@@ -3048,6 +3680,19 @@
    "ytd_sha256": "bc1732cb33831e6afc68deb8266558e858687fe64e5096b11206bacf768dad7e"
   },
   {
+   "ticker": "KKC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 8073696735,
+   "parent_pat_ytd_vnd": 607322107,
+   "parent_pat_prior_ytd_vnd": 8964005062,
+   "parent_equity_vnd": 55824957580,
+   "published_date": "2026-10-27",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_596492_Bao_cao_tai_chinh_nam_2025_1770033157.pdf",
+   "fy_sha256": "d75de55a08b37223cf51d74ef77d30ebcd395954bed6d748e794acee7eea8f01",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/KKC_000000016964140_Toan_van_BCTC_Quy_3_27102026155953.pdf?v=1793091594931",
+   "ytd_sha256": "9e4e81a36d98ec3eb4171cc2e4de2ef6c8d316f0c60200efcbbddb16ea088571"
+  },
+  {
    "ticker": "KMR",
    "scope": "company",
    "parent_pat_fy_vnd": 5694754166,
@@ -3059,6 +3704,19 @@
    "fy_sha256": "e788c2e4db71ed3cce3436f1c7205506fc7e5d609b6ecdc6038dfb5de9662349",
    "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/KMR_Baocaotaichinh_Q3_2026.pdf",
    "ytd_sha256": "7410876f16e876a712b9a4387351b8107b6d092f949dc52f3c1c2887f81091dc"
+  },
+  {
+   "ticker": "KMT",
+   "scope": "company",
+   "parent_pat_fy_vnd": 6248795687,
+   "parent_pat_ytd_vnd": 7376098605,
+   "parent_pat_prior_ytd_vnd": 6236300350,
+   "parent_equity_vnd": 143250589924,
+   "published_date": "2026-11-25",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603494_Bao_cao_tai_chinh_nam_2025_1774341577.pdf",
+   "fy_sha256": "86f913abb1a9fca5160f7999c58d498bf2cc5b6f88f3c10c9f89631532847c2e",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/KMT_000000016980271_VI_BaoCaoTaiChinh_Q32026_25112026160432.pdf?v=1795597474211",
+   "ytd_sha256": "c281962b9a993367a68811659d49d3dc2c45bd6421c1ddea692c161f279c7f8f"
   },
   {
    "ticker": "KOS",
@@ -3113,6 +3771,19 @@
    "ytd_sha256": "43fec529d0526d26a079f6792ff3ad63a4edfc58dbc4c3dc9883a212546967df"
   },
   {
+   "ticker": "KST",
+   "scope": "company",
+   "parent_pat_fy_vnd": 11141475855,
+   "parent_pat_ytd_vnd": 4427556596,
+   "parent_pat_prior_ytd_vnd": 8891409954,
+   "parent_equity_vnd": 78252125577,
+   "published_date": "2026-12-07",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_601655_Bao_cao_tai_chinh_nam_2025_1773218010.pdf",
+   "fy_sha256": "c951f98a49cb33472a0207821d3ed8031a404386ce99d87092390fbb55a7b06f",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/KST_000000016992537_1_VI_BCTC_QUY_3_signed_07122026141329.pdf?v=1796627612225",
+   "ytd_sha256": "571799843f2b3d3789499d28fe9f0b1de5c1dedee8150b2908896abda9bd2f31"
+  },
+  {
    "ticker": "KSV",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 1970247301951,
@@ -3137,6 +3808,20 @@
    "fy_sha256": "ee64cc685b5156781300d38d11ec1b2ada0acc1c735feadfdc4e790135d5f0ce",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/KTC_000000016979713_VI_BaoCaoTaiChinhHopNhat_Q3_2026_06112026162430.pdf?v=1793957072823",
    "ytd_sha256": "6d4fb8f4b3d0d7b96574994d9b6956e36e3be7bfc9046a5beb4781ba53c0a3b3"
+  },
+  {
+   "ticker": "KTS",
+   "scope": "company",
+   "parent_pat_fy_vnd": 5570055640,
+   "parent_pat_ytd_vnd": 313860707,
+   "parent_pat_prior_ytd_vnd": 2492052702,
+   "parent_equity_vnd": 257705496314,
+   "published_date": "2026-10-22",
+   "fy_url": "https://cafefnew.mediacdn.vn/download/051026/kts-bao-cao-tai-chinh-nam-2026-1-636843.pdf?v=1791194795150",
+   "fy_sha256": "30eaad746abba22d8489b544491a0ea5a4ac8c8e6f20238fc88be882574676ab",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/221026/kts-bao-cao-tai-chinh-quy-1-2027-1-638885.pdf?v=1792638572191",
+   "ytd_sha256": "3d0beacf486dfad7c032fcdebaecbc876fe15bad84cabed7aee4b474af5bf99b",
+   "fiscal_year_end": "06-30"
   },
   {
    "ticker": "L10",
@@ -3269,6 +3954,19 @@
    "ytd_sha256": "f49dc49342eb1c9d5d9738d81a18ef517776b1f16a70b39e42bc71e2ef247471"
   },
   {
+   "ticker": "LCD",
+   "scope": "company",
+   "parent_pat_fy_vnd": 154229725,
+   "parent_pat_ytd_vnd": -650720908,
+   "parent_pat_prior_ytd_vnd": 27040162,
+   "parent_equity_vnd": 30018346968,
+   "published_date": "2026-12-03",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604083_Bao_cao_tai_chinh_nam_2025_1774519035.pdf",
+   "fy_sha256": "6b3574289c7ea4b52b58b0287eb3b3d8640ed53c236cda142c1e98a56d14944d",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LCD_000000016958612_VI_BaoCaoTaiChinh_Q3_2026_03122026152100.pdf?v=1796286061976",
+   "ytd_sha256": "770f3a8496c27484719c13289b141a2a33663fb9a209cef5a04203863870023a"
+  },
+  {
    "ticker": "LCG",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 150146161236,
@@ -3319,6 +4017,19 @@
    "fy_sha256": "bcaaabc77a993b34b2005d15b4966f262d2b47f9c88ef99406dfcb3c6a20a041",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LDW_000000016930384_VIBaoCaoTaiChinh_Q3_2026_15102026092644.pdf?v=1792031206348",
    "ytd_sha256": "a95c09451e1a678d72fcb7f0700e6a141f69f4f3ffb34f6886e8e7204ba5dd8f"
+  },
+  {
+   "ticker": "LGC",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 510380261108,
+   "parent_pat_ytd_vnd": 238476733095,
+   "parent_pat_prior_ytd_vnd": 410733673722,
+   "parent_equity_vnd": 4618794972060,
+   "published_date": "2026-11-25",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260327_-_LGC_-_BCTC_Hop_nhat_Kiem_toan_nam_2025_1774873848.pdf",
+   "fy_sha256": "c58fa6678b8a522e9d74678abf62fb5c86f54966208fc85611ce6f372cb5598e",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LGC_202610292020LGC2020BCTC20Hop20nhat20Quy20320202620sign_25112026110415.pdf?v=1795579456965",
+   "ytd_sha256": "cda62052a4008afbb3a1a6cac00d417bed60765c535d81db2ac2fd1e5ad97113"
   },
   {
    "ticker": "LGL",
@@ -3399,6 +4110,33 @@
    "ytd_sha256": "c52aef3c2af45490feb005725e3c7d34f5f76923270529af811cd8ff8d6b8a04"
   },
   {
+   "ticker": "LM8",
+   "scope": "company",
+   "parent_pat_fy_vnd": 16187778590,
+   "parent_pat_ytd_vnd": 7220023504,
+   "parent_pat_prior_ytd_vnd": 12043104566,
+   "parent_equity_vnd": 299632337115,
+   "published_date": "2026-10-20",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LM8_Baocaotaichinh_2025_Kiemtoan_21042026100047.pdf",
+   "fy_sha256": "3f40bed85249da4a16751774524b8a1cb38b1fca468bcc6afca3f969264dfc8b",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LM8_202610172020LM82020BCTC20QUY203202026_20102026100109.pdf?v=1792465271494",
+   "ytd_sha256": "e606f3fbd072646867df174f36e2f749829adfa5a499b0c9cfcf2443eb104b34"
+  },
+  {
+   "ticker": "LSS",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 48086732679,
+   "parent_pat_ytd_vnd": 12205766288,
+   "parent_pat_prior_ytd_vnd": 15956539112,
+   "parent_equity_vnd": 1795669379746,
+   "published_date": "2026-10-30",
+   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2498646/20260918%20-%20LSS%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20tai%2030.06.2026%20da%20kiem%20toan.pdf",
+   "fy_sha256": "6e140b1193807ef5acf8babeb3d94c1a88fab4440132499ece7df12eacd76ec3",
+   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510484/20261030%20-%20LSS%20-%20BCTC%20hop%20nhat%20quy%20I%20nam%202026-2027.pdf",
+   "ytd_sha256": "b015fc0db0a72d3568a944c6d367a98a4a58af86b5203061cba14405cf99507e",
+   "fiscal_year_end": "06-30"
+  },
+  {
    "ticker": "MAC",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 53241089467,
@@ -3436,6 +4174,19 @@
    "fy_sha256": "45d294774221fcabd54eb77a0f5725c2a8db6cad837c54d537f2a36360950b31",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MBG_000000017001911_VI_baocaotaichinh_Q3_2026HN_01122026161516.pdf",
    "ytd_sha256": "d20775e88afe2d43c2865f8604972a17cb13c2d12d44aae996b3dd1fba4f5434"
+  },
+  {
+   "ticker": "MCC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 3454233190,
+   "parent_pat_ytd_vnd": 2147905243,
+   "parent_pat_prior_ytd_vnd": 2871880149,
+   "parent_equity_vnd": 71520986924,
+   "published_date": "2026-10-23",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_602767_Bao_cao_tai_chinh_nam_2025_1773828926.pdf",
+   "fy_sha256": "9d05170ace1aa56d669b2b01edc037c6aa626caed3955e6b29b66c5c7672f146",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MCC_000000016960406_VN_BAO_CAO_TAI_CHINH_Q32026_23102026100834.pdf?v=1792724915984",
+   "ytd_sha256": "66512b29b040e09b3b896446b232f24c75795a3f7c88247df15325bea05b4de1"
   },
   {
    "ticker": "MCF",
@@ -3503,6 +4254,19 @@
    "ytd_sha256": "7208f3b3492c7f3547992d64e8187c31f23dba0d2e3a879858b99789644c06b9"
   },
   {
+   "ticker": "MED",
+   "scope": "company",
+   "parent_pat_fy_vnd": 15833436484,
+   "parent_pat_ytd_vnd": 19250837276,
+   "parent_pat_prior_ytd_vnd": 9132413742,
+   "parent_equity_vnd": 348245614069,
+   "published_date": "2026-10-19",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MED_K_000000015975820_CBTT_BCTC_2025_TV_da_ky_18062026110008.pdf",
+   "fy_sha256": "fc6f290c826f9b0618c34afe56fac96fcaaa7056335bfe45d8969631bdcfd76d",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MED_000000016935855_BCTC_Q3_2026_TV_0001_ky_19102026153839.pdf?v=1792399121450",
+   "ytd_sha256": "32b2940c512718e348d0e030ad3eeffa60cbb8853e371c07c3b3ac31669c2ebe"
+  },
+  {
    "ticker": "MEL",
    "scope": "company",
    "parent_pat_fy_vnd": 9614721043,
@@ -3527,6 +4291,19 @@
    "fy_sha256": "43d5554f0e5ed1ea1a2e4d10860f7801ab100fe604adfe6a5c6273950b9332ff",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MH3_000000016942994_EN_FinancialStatements_Q3_2026_21102026153935.pdf?v=1792571977502",
    "ytd_sha256": "2c1897881fd94600c1a2ad6ca4222f9573ec0e2715f7d0bca90608f2ff51d110"
+  },
+  {
+   "ticker": "MHC",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 164104026221,
+   "parent_pat_ytd_vnd": -67993332673,
+   "parent_pat_prior_ytd_vnd": 134099379208,
+   "parent_equity_vnd": 575722938368,
+   "published_date": "2026-10-30",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260327_-_MHC_-_CBTT_BCTC_da_duoc_kiem_toan_nam_2025_-_Hop_nhat_va_VB_giai_trinh.sign_1774855570.pdf",
+   "fy_sha256": "56ab63f80b5b4165c23150d6f70ed90847386a54093d9ec0ef71caace8a54e0a",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MHC_202610292020MHC2020BCTC20Hop20nhat20Q3202620va20VB20giai20trinhsign_30102026111750.pdf?v=1793333871347",
+   "ytd_sha256": "54869d10fc47bf13f13eae99dd4f47442d8561a8c7d77b28d48173a078ed459f"
   },
   {
    "ticker": "MIG",
@@ -4530,6 +5307,19 @@
    "ytd_sha256": "e207f82bb1950bb726a4b4a2f1e242f33657516e6995959d89a28b26ba0ae261"
   },
   {
+   "ticker": "PPT",
+   "scope": "company",
+   "parent_pat_fy_vnd": 4628607576,
+   "parent_pat_ytd_vnd": 33662312990,
+   "parent_pat_prior_ytd_vnd": 7721334387,
+   "parent_equity_vnd": 235545088679,
+   "published_date": "2026-12-03",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PPT_K_000000016072679_VI_BaoCaoTaiChinh_KiemToan_2025_18062026110932.pdf",
+   "fy_sha256": "9cd288e9f2a716b1005cb22b8bf51b26538381bc89114aa96cfd990d3398e6d8",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PPT_000000016943467_VI_BaoCaoTaiChinh_Q3_2026_03122026153956.pdf?v=1796287198424",
+   "ytd_sha256": "368fdb915eaf5f57f35e56758fc6e5ef80b516388bbbc51d9031a33d76acbaa5"
+  },
+  {
    "ticker": "PPY",
    "scope": "company",
    "parent_pat_fy_vnd": 1304095261,
@@ -4684,6 +5474,19 @@
    "fy_sha256": "abc62b4afcf8566de8f6eec064b4388ad390f3af34876f3b78b6fe8161ed9237",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PTL_202610292020PTL2020Bao20cao20tai20chinh20hop20nhat20Quy20320nam202026_25112026095649.pdf?v=1795575411228",
    "ytd_sha256": "56d44ccef64986a9af6466ed4f4bb0053ca6e58a666a58a17c9068de60d04539"
+  },
+  {
+   "ticker": "PTX",
+   "scope": "company",
+   "parent_pat_fy_vnd": 18859642743,
+   "parent_pat_ytd_vnd": 23714226278,
+   "parent_pat_prior_ytd_vnd": 14018868041,
+   "parent_equity_vnd": 108621837061,
+   "published_date": "2026-12-04",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604781_Bao_cao_tai_chinh_nam_2025_1774876191.pdf",
+   "fy_sha256": "67a10e584f0be8cd8837a2f84df82278a40bb02819da6f3a4dc7f9e9b9e7fd40",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PTX_000000016944832_VI_baoCaoTaiChinh_Q3_2026__signed_04122026154753.pdf?v=1796374074985",
+   "ytd_sha256": "c04f81d12fa18579ab758299673f7a9cc2fb9c14e8001d4eb752bfeea1a47787"
   },
   {
    "ticker": "PV2",
@@ -5011,6 +5814,20 @@
    "ytd_sha256": "b764a264daa62c69c5602b5ea1d297d80d76350afe743af56bda4b32848257de"
   },
   {
+   "ticker": "SBT",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 842078063233,
+   "parent_pat_ytd_vnd": 155666565734,
+   "parent_pat_prior_ytd_vnd": 201079690479,
+   "parent_equity_vnd": 12444265512158,
+   "published_date": "2026-10-30",
+   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2500682/20260928%20-%20SBT%20-%20BCTC%20hop%20nhat%20-%20FY%20-%202025-2026.pdf",
+   "fy_sha256": "8d6cfa40e59b5b1ad8c7a47e1af4fddf7e649430ece4847b7caa9e1ca056be17",
+   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510457/20261030%20-%20SBT%20-%20BCTC%20hop%20nhat%20-%20Q1%20-%202026-2027.pdf",
+   "ytd_sha256": "a63659f8df0d63af535aecc69f6ee4f7470300a72ebf7e7d119e6b5de0597a9f",
+   "fiscal_year_end": "06-30"
+  },
+  {
    "ticker": "SBV",
    "scope": "consolidated",
    "parent_pat_fy_vnd": -2771969927,
@@ -5165,6 +5982,20 @@
    "fy_sha256": "3f3374c0b618e9d54f151f9321c40fedb85ab385cf64f3712b7c9a52400d34c4",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SED_000000016949537_VI_BaoCaoTaiChinh_Q3_2026_signed_03122026151526.pdf?v=1796285727861",
    "ytd_sha256": "87c26d01daec4f13ad69650412e74fabb353ae6d0e64b371c169703d12967a4c"
+  },
+  {
+   "ticker": "SFC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 28774643257,
+   "parent_pat_ytd_vnd": 0,
+   "parent_pat_prior_ytd_vnd": 0,
+   "parent_equity_vnd": 190520148146,
+   "published_date": "2026-11-18",
+   "fy_url": "https://www.sfc.com.vn/images/bao-cao-tai-chinh/2026/BCTCNAM2026.pdf",
+   "fy_sha256": "c48e0e8756467bba97ab96252bc86b586704a94adcc4c3a69c7993df476c5260",
+   "ytd_url": "https://www.sfc.com.vn/images/bao-cao-tai-chinh/2026/BCTCNAM2026.pdf",
+   "ytd_sha256": "c48e0e8756467bba97ab96252bc86b586704a94adcc4c3a69c7993df476c5260",
+   "fiscal_year_end": "09-30"
   },
   {
    "ticker": "SFG",
@@ -5336,6 +6167,20 @@
    "ytd_sha256": "fb2a5ad9d33e882ad73e1be4b39f0ce3f38f8d36e722981a09c224d54baee1d4"
   },
   {
+   "ticker": "SJ1",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 38544587417,
+   "parent_pat_ytd_vnd": 0,
+   "parent_pat_prior_ytd_vnd": 0,
+   "parent_equity_vnd": 586562591265,
+   "published_date": "2026-11-03",
+   "fy_url": "https://cafefnew.mediacdn.vn/download/031126/sj1-bao-cao-tai-chinh-quy-4-2026-1-640671.pdf?v=1793676743142",
+   "fy_sha256": "3cf4e4c31a9d790277f711361f49fb2ef299f02dd64af73fc0f0c3bc20b134e9",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/031126/sj1-bao-cao-tai-chinh-quy-4-2026-1-640671.pdf?v=1793676743142",
+   "ytd_sha256": "3cf4e4c31a9d790277f711361f49fb2ef299f02dd64af73fc0f0c3bc20b134e9",
+   "fiscal_year_end": "09-30"
+  },
+  {
    "ticker": "SJD",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 160624722255,
@@ -5412,6 +6257,20 @@
    "fy_sha256": "58942cc1b39f79fc9a13a3e2557bded44a92eb7d29636c7d724cb3e24a594507",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SKV_000000016985313_VI_SKV_BaoCaoTaiChinh_Q32026_HopNhat_10112026153626.pdf?v=1794299788059",
    "ytd_sha256": "458890ae717fbd15e4363230a7f817b5ab323f11b5f02135ca0c76f6b9e6f274"
+  },
+  {
+   "ticker": "SLS",
+   "scope": "company",
+   "parent_pat_fy_vnd": 191215022556,
+   "parent_pat_ytd_vnd": 22561949039,
+   "parent_pat_prior_ytd_vnd": 81513351991,
+   "parent_equity_vnd": 1784990231656,
+   "published_date": "2026-10-23",
+   "fy_url": "https://cafefnew.mediacdn.vn/download/280926/sls-bao-cao-tai-chinh-da-kiem-toan-cho-nam-tai-chinh-ket-thuc-ngay-30-2-636033.pdf?v=1790578003100",
+   "fy_sha256": "75a223e45983d1dc595d96af61a81b6dbd107e4c200e94ef7ba9e9ae9999222b",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/231026/sls-bao-cao-tai-chinh-quy-1-2027-3-639172.pdf?v=1792729803113",
+   "ytd_sha256": "2634c199e50dc58e6986065731a6497ae3a4f2138563cd0020ee340a978378d1",
+   "fiscal_year_end": "06-30"
   },
   {
    "ticker": "SMA",
@@ -5739,6 +6598,20 @@
    "ytd_sha256": "4d7fc11efe29fdefbd5b5369f8f5be03d594364a5bbdea270103db8015212e13"
   },
   {
+   "ticker": "TCO",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 32675191705,
+   "parent_pat_ytd_vnd": 0,
+   "parent_pat_prior_ytd_vnd": 0,
+   "parent_equity_vnd": 665806680127,
+   "published_date": "2026-10-30",
+   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510194/20261030%20-%20TCO%20-%20BCTC%20hop%20nhat%20Quy%204%202026%20kem%20giai%20trinh.pdf",
+   "fy_sha256": "4828f2b6c355c4b28ec3b1e6590c384db91434ced437e4537d0f6192461d834e",
+   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510194/20261030%20-%20TCO%20-%20BCTC%20hop%20nhat%20Quy%204%202026%20kem%20giai%20trinh.pdf",
+   "ytd_sha256": "4828f2b6c355c4b28ec3b1e6590c384db91434ced437e4537d0f6192461d834e",
+   "fiscal_year_end": "09-30"
+  },
+  {
    "ticker": "TCR",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 2008825998,
@@ -6036,6 +6909,20 @@
    "fy_sha256": "4f6a8ad93526c27b870b934534f395c3fcb0d6c0e4a8ae738a9a216136b16471",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TIS_000000016934344_VI_BaoCaoTaiChinh_Q3_2026_22102026145946.pdf?v=1792655987972",
    "ytd_sha256": "505d5aea4b2f7b7ca2cdc8955b6d01275f2799753cbe3dd966cfc94a9859c50c"
+  },
+  {
+   "ticker": "TIX",
+   "scope": "company",
+   "parent_pat_fy_vnd": 117881363336,
+   "parent_pat_ytd_vnd": 0,
+   "parent_pat_prior_ytd_vnd": 0,
+   "parent_equity_vnd": 865125745235,
+   "published_date": "2026-12-08",
+   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2519887/20261208%20-%20TIX%20-%20BCTC%20NAM%202026%20cks.pdf",
+   "fy_sha256": "0094e52862f0fb56c408b76f07e65ab99f7002ab59929d5466cb6d06aa1d4d49",
+   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2519887/20261208%20-%20TIX%20-%20BCTC%20NAM%202026%20cks.pdf",
+   "ytd_sha256": "0094e52862f0fb56c408b76f07e65ab99f7002ab59929d5466cb6d06aa1d4d49",
+   "fiscal_year_end": "09-30"
   },
   {
    "ticker": "TJC",
@@ -6389,6 +7276,19 @@
    "ytd_sha256": "dd568f03d47e76c81c8a18abc60e49eb7dac33ec3d7420109e8ceea44f062331"
   },
   {
+   "ticker": "TTC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 2774156762,
+   "parent_pat_ytd_vnd": 15025734373,
+   "parent_pat_prior_ytd_vnd": -6499850873,
+   "parent_equity_vnd": 124756498135,
+   "published_date": "2026-12-02",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_605189_Bao_cao_tai_chinh_nam_2025_1774958700.pdf",
+   "fy_sha256": "5b30771aeade6bad5015bc6b1282d914e69a865ceb3ab3ad438aa92887d12516",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TTC_000000016934012_VI_BAO_CAO_TAI_CHINH_QUY_3_NAM_2026_02122026161912.pdf?v=1796203154275",
+   "ytd_sha256": "01839c59278f7889da5e1f12c56bc7486ab4ba36d6724c735d23fdbc462f87c0"
+  },
+  {
    "ticker": "TTD",
    "scope": "company",
    "parent_pat_fy_vnd": 95735394301,
@@ -6530,6 +7430,19 @@
    "fy_sha256": "61e879202ada605c54fc791566038a74233dedddc60932fa3e3f75591781a24b",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TV4_000000016953346_20261020_CBTT_BCTC_Quy_32026__final_signed_02122026160622.pdf?v=1796202385702",
    "ytd_sha256": "721f1ebb7c9735bde7400c6608ecf342a6de55a6614f0d93b3011bbe39de8ab5"
+  },
+  {
+   "ticker": "TVC",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 23673109939,
+   "parent_pat_ytd_vnd": -78804748596,
+   "parent_pat_prior_ytd_vnd": 30918598311,
+   "parent_equity_vnd": 1208464864687,
+   "published_date": "2026-11-25",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TVC_HK_000000016069347_VI_BaoCaoTaiChinhHopNhat_KiemToan__18062026112840.pdf",
+   "fy_sha256": "f2c7e7a5271a0d9e8daf7a9e2d7feebc04db3e6934aef743a8aea34de76193b6",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TVC_000000016998086_VI_BaoCaoTaiChinhHopNhat_Q3_2026_Signed_25112026145906.pdf?v=1795593548533",
+   "ytd_sha256": "5820f75b391b9dc3646e70a7373eab4865e821254d4247777465ea314d21a359"
   },
   {
    "ticker": "TVD",
@@ -6766,6 +7679,20 @@
    "ytd_sha256": "46c78a574239ba5314b72e5ba28a52a2ab13c18413f81b594f1f4826a2b4b574"
   },
   {
+   "ticker": "VDL",
+   "scope": "company",
+   "parent_pat_fy_vnd": 7389586171,
+   "parent_pat_ytd_vnd": 7841101266,
+   "parent_pat_prior_ytd_vnd": 621882184,
+   "parent_equity_vnd": 165156909704,
+   "published_date": "2026-11-17",
+   "fy_url": "https://cafef1.mediacdn.vn/download/300626/vdl-bao-cao-tai-chinh-kiem-toan-nam-2025-3-621983.pdf",
+   "fy_sha256": "8ee88299e15600b1696889a6d002f931ffe779b859d8039ae66ed3a6e6f16ebd",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/171126/vdl-bao-cao-tai-chinh-ban-nien-nam-2026-4-642342.pdf?v=1794910308164",
+   "ytd_sha256": "60542e4b6dc36c78244993ddd844ea15b87575f7132715cd696a3673fafcb760",
+   "fiscal_year_end": "03-31"
+  },
+  {
    "ticker": "VDP",
    "scope": "company",
    "parent_pat_fy_vnd": 63807264469,
@@ -6855,6 +7782,19 @@
    "fy_sha256": "5c2e680831a98b0c25ddfc4acbb4964217da95c388f29fda14371c39aa89afa3",
    "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/VFG_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
    "ytd_sha256": "5baa5134f679e920545092eec0e2a279ff5950e30b49123009449218ea64db32"
+  },
+  {
+   "ticker": "VFS",
+   "scope": "company",
+   "parent_pat_fy_vnd": 148950281510,
+   "parent_pat_ytd_vnd": 80782604947,
+   "parent_pat_prior_ytd_vnd": 106070317012,
+   "parent_equity_vnd": 1799755074396,
+   "published_date": "2026-12-02",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603952_Bao_cao_tai_chinh_nam_2025_1774495566.pdf",
+   "fy_sha256": "5b5750a89d766dfacfb3c79c87bed98430eaee2c7b3c6ca75601fe68794fe54a",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VFS_000000016955530_VI_BaoCaoTaiChinh_Q3_2026_Signed_02122026161258.pdf?v=1796202780594",
+   "ytd_sha256": "a2557dbb7ee9ac44d4dead19955a091858c2082f2cd92e41918c72ed660225da"
   },
   {
    "ticker": "VGG",
@@ -7245,6 +8185,19 @@
    "fy_sha256": "89b3bf5de4818e60ea66157ae7781fa9e2fcb19e27a662a57f086ce68d8819a2",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VNP_000000016985438_VI_BaoCaoTaiChinh_Q3_2026_HopNhat_kyso_02112026154300.pdf?v=1793608981445",
    "ytd_sha256": "114fd500135bbdecdefdd9c03eaa93770c830ba5dff19e7347db236c9fafa8c1"
+  },
+  {
+   "ticker": "VNR",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 437174545748,
+   "parent_pat_ytd_vnd": 353196746034,
+   "parent_pat_prior_ytd_vnd": 321804818517,
+   "parent_equity_vnd": 4294997900357,
+   "published_date": "2026-11-13",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VNR_VNR_25CN_BCTC_HNKT_20260724093240.pdf",
+   "fy_sha256": "3f84a71ff641f20e304e32ac50deb274e4b0696600eab59ec9840b10285c2601",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VNR_000000016982350_VI_BaoCaoTaiChinhHN_Q3_2026_signed_13112026150611.pdf?v=1794557173532",
+   "ytd_sha256": "a6cc7648b23fa6c4bde97909cd28f41c332534016328bcf71d5485750d87efea"
   },
   {
    "ticker": "VNS",

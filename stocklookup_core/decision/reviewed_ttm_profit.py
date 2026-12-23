@@ -1,6 +1,8 @@
 """Private overlay: trailing twelve month parent profit bridged from two original filings.
 
 TTM = full year 2025 (audited) + nine months 2026 - nine months 2025 (as printed in the Q3/2026 report).
+A company whose fiscal year does not end on 31/12 carries ``fiscal_year_end``: its last full fiscal year + the current
+fiscal year to date - the same months a year earlier. When that fiscal year closed on ``period_end`` the last two are 0.
 Fills only empty P/E, EPS and ROE cells, and a P/B and book value whose equity is older than the bridge. Quarterly
 earnings-quality checks are not possible on this bridge, so the earnings cells are never screen-eligible.
 """
@@ -18,6 +20,13 @@ Q4_HEAVY = "EARNINGS_QUALITY:LAST_YEAR_Q4_OVER_HALF"
 MONEY = ("parent_pat_fy_vnd", "parent_pat_ytd_vnd", "parent_pat_prior_ytd_vnd")
 KEYS = {"ticker", "scope", *MONEY, "parent_equity_vnd", "published_date", "fy_url", "fy_sha256",
         "ytd_url", "ytd_sha256"}
+FISCAL_YEAR_ENDS = ("03-31", "06-30", "09-30")  # optional "fiscal_year_end"; absent means 31/12
+
+
+def _fiscal_year_ok(item, end):
+    closed = item["fiscal_year_end"] == f"{end:%m-%d}"
+    return item["fiscal_year_end"] in FISCAL_YEAR_ENDS and (
+        not closed or item.get("parent_pat_ytd_vnd") == item.get("parent_pat_prior_ytd_vnd") == 0)
 
 
 def load(path):
@@ -35,7 +44,8 @@ def load(path):
         raise ValueError("Invalid TTM profit period")
     seen = set()
     for item in data["items"]:
-        if (not isinstance(item, dict) or set(item) != KEYS
+        if (not isinstance(item, dict) or set(item) - {"fiscal_year_end"} != KEYS
+                or ("fiscal_year_end" in item and not _fiscal_year_ok(item, end))
                 or not isinstance(item["ticker"], str) or not re.fullmatch(r"[A-Z0-9]{3}", item["ticker"])
                 or item["ticker"] in seen or item["scope"] not in ("consolidated", "company")
                 or any(type(item[k]) is not int for k in (*MONEY, "parent_equity_vnd"))
@@ -98,7 +108,8 @@ def apply(payload, data):
                       and inside_ttm(group, data["reporting_period"])
                       for group in (row.get("earnings_quality") or {}).get("reviewed_one_off_items") or ())
         # The bridge does give one single quarter: last year's Q4 = full year - nine months.
-        q4_heavy = 2 * (item["parent_pat_fy_vnd"] - item["parent_pat_prior_ytd_vnd"]) > profit > 0
+        # Only a calendar year gives it: other year ends leave two or four quarters in the difference.
+        q4_heavy = "fiscal_year_end" not in item and 2 * (item["parent_pat_fy_vnd"] - item["parent_pat_prior_ytd_vnd"]) > profit > 0
         observe = {"screen_eligible": False, "is_actionable": False,
                    "screen_ineligible_reasons": [*([ONE_OFF] if one_off else []), *([Q4_HEAVY] if q4_heavy else []), OBSERVE_ONLY,
                                                  *(r for r in pb.get("screen_ineligible_reasons") or [] if r != OBSERVE_ONLY)]}
@@ -113,7 +124,10 @@ def apply(payload, data):
 
         if empty("pe_ttm"):
             if profit > 0:
-                put("pe_ttm", cap / profit, "P/E_TTM", "current_market_cap / (FY2025 + 9M2026 - 9M2025) parent profit")
+                put("pe_ttm", cap / profit, "P/E_TTM", "current_market_cap / (FY2025 + 9M2026 - 9M2025) parent profit"
+                    if "fiscal_year_end" not in item else
+                    f"current_market_cap / parent profit of four quarters to {data['period_end']} "
+                    f"(fiscal year ends {item['fiscal_year_end']})")
             else:
                 metrics["pe_ttm"] = {"value": None, "status": "PE_NOT_MEANINGFUL", "method": "P/E_TTM",
                                      "blocker_reason_codes": ["REVIEWED_TTM_LOSS"]}
