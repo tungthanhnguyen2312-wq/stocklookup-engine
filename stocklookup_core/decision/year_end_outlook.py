@@ -66,7 +66,8 @@ def _text(item, year):
         if other is None:
             return f"Ngày {_day(item)}, kế hoạch lợi nhuận trước thuế{scope} năm {year} được điều chỉnh thành {_amount(value)}."
         verb, to = ("hạ", "xuống") if value < other else ("nâng", "lên")
-        change = f" ({_vn(abs(value / other - 1) * 100, 0)}%)" if other > 0 else ""
+        change = ("" if other <= 0 else f" (gấp {_vn(value / other, 1)} lần)" if value >= 2 * other
+                  else f" ({_vn(abs(value / other - 1) * 100, 0)}%)")
         return (f"Ngày {_day(item)}, kế hoạch lợi nhuận trước thuế{scope} năm {year} được {verb} "
                 f"từ {_amount(other)} {to} {_amount(value)}{change}.")
     text = f"Công ty ước lợi nhuận trước thuế{scope} cả năm {year} khoảng {_amount(value)} (công bố {_day(item)})."
