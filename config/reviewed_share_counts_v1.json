@@ -82,6 +82,78 @@
    "checked_through": "2026-12-23",
    "source_url": "https://taya.com.vn/UserUpload/Library/20261023---tya---bctc-q-3-2026---tong-hop.pdf",
    "basis_vi": "Cổ phiếu phổ thông đang lưu hành theo thuyết minh BCTC tổng hợp quý 3/2026"
+  },
+  {
+   "ticker": "ABW",
+   "common_shares_outstanding": 306149800,
+   "effective_date": "2026-11-19",
+   "checked_through": "2026-12-23",
+   "source_url": "https://cafefnew.mediacdn.vn/download/231126/abw-thong-bao-thay-doi-so-luong-co-phieu-co-quyen-bieu-quyet-dang-luu-hanh-1-642697.pdf?v=1795405570394",
+   "basis_vi": "Đã phát hành xong cổ phiếu riêng lẻ và ESOP, thông báo ngày 19/11/2026"
+  },
+  {
+   "ticker": "BMI",
+   "common_shares_outstanding": 165600639,
+   "effective_date": "2026-11-25",
+   "checked_through": "2026-12-23",
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2516492/20261125%20-%20BMI%20-%20CBTT%20v.v%20Thong%20bao%20thay%20doi%20SLCP%20co%20quyen%20bieu%20quyet_da%20ky.pdf",
+   "basis_vi": "Đã phát hành xong cổ tức bằng cổ phiếu, thông báo ngày 25/11/2026"
+  },
+  {
+   "ticker": "CCC",
+   "common_shares_outstanding": 42697047,
+   "effective_date": "2026-11-19",
+   "checked_through": "2026-12-23",
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2515402/20261119%20-%20CCC%20-%20Thong%20bao%20thay%20doi%20so%20luong%20co%20phieu%20co%20quyen%20bieu%20quyet..pdf",
+   "basis_vi": "Đã phát hành xong cổ tức bằng cổ phiếu, thông báo ngày 19/11/2026"
+  },
+  {
+   "ticker": "CMD",
+   "common_shares_outstanding": 12704000,
+   "effective_date": "2026-10-13",
+   "checked_through": "2026-12-23",
+   "source_url": "https://cafefnew.mediacdn.vn/download/151026/cmd-thong-bao-thay-doi-so-luong-co-phieu-co-quyen-bieu-quyet-0-637900.pdf?v=1792052646878",
+   "basis_vi": "Đã bán xong 1.484.000 cổ phiếu quỹ, thông báo ngày 13/10/2026"
+  },
+  {
+   "ticker": "DHT",
+   "common_shares_outstanding": 99631147,
+   "effective_date": "2026-10-21",
+   "checked_through": "2026-12-23",
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W4/000000016958976_thongbaothaydoisoluongcophieu_signed.pdf",
+   "basis_vi": "Đã phát hành xong cổ phiếu thưởng, thông báo ngày 21/10/2026"
+  },
+  {
+   "ticker": "QNC",
+   "common_shares_outstanding": 71432000,
+   "effective_date": "2026-11-25",
+   "checked_through": "2026-12-23",
+   "source_url": "https://cafefnew.mediacdn.vn/download/261126/qnc-thong-bao-thay-doi-so-luong-co-phieu-co-quyen-bieu-quyet-1-642983.pdf?v=1795677780078",
+   "basis_vi": "Đã phát hành xong cổ phiếu riêng lẻ, thông báo ngày 25/11/2026"
+  },
+  {
+   "ticker": "RIC",
+   "common_shares_outstanding": 70368754,
+   "effective_date": "2026-09-30",
+   "checked_through": "2026-12-23",
+   "source_url": "https://cafefnew.mediacdn.vn/download/211026/ric-bao-cao-tai-chinh-quy-3-2026-0-638817.pdf?v=1792580513414",
+   "basis_vi": "Vốn góp 703.687.540.000 đồng, mệnh giá 10.000 đồng, theo báo cáo tài chính quý 3/2026"
+  },
+  {
+   "ticker": "VTD",
+   "common_shares_outstanding": 34000000,
+   "effective_date": "2026-12-15",
+   "checked_through": "2026-12-23",
+   "source_url": "https://cafefnew.mediacdn.vn/download/181226/vtd-thong-bao-thay-doi-so-luong-co-phieu-co-quyen-bieu-quyet-ngay-15-0-645351.pdf?v=1797578286679",
+   "basis_vi": "Đã phát hành xong cổ phiếu riêng lẻ, thông báo ngày 15/12/2026"
+  },
+  {
+   "ticker": "SCL",
+   "common_shares_outstanding": 44836815,
+   "effective_date": "2026-12-22",
+   "checked_through": "2026-12-23",
+   "source_url": "https://cafefnew.mediacdn.vn/download/231226/scl-thong-bao-thay-doi-so-luong-co-phieu-co-quyen-bieu-quyet-dang-luu-hanh-0-645905.pdf?v=1798020032614",
+   "basis_vi": "Đã phát hành xong quyền mua, thông báo ngày 22/12/2026"
   }
  ]
 }
