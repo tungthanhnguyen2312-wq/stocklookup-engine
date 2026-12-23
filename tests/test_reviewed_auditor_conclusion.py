@@ -46,7 +46,15 @@ def test_reviewed_conclusions():
         "SGP": ("EMPHASIS", False), "VC7": ("EMPHASIS", False), "DRG": ("QUALIFIED", False), "SVG": ("QUALIFIED", False),
         "VST": ("QUALIFIED", True), "LEC": ("QUALIFIED", False), "CVN": ("QUALIFIED", False), "SZG": ("QUALIFIED", False),
         "HJC": ("QUALIFIED", False), "DFF": ("DISCLAIMER", True), "HVA": ("DISCLAIMER", True), "FTM": ("DISCLAIMER", False),
-        "DWC": ("QUALIFIED", False), "DID": ("QUALIFIED", False)}
+        "DWC": ("QUALIFIED", False), "DID": ("QUALIFIED", False),
+        "AGF": ("QUALIFIED", True), "AGM": ("QUALIFIED", True), "BMI": ("QUALIFIED", False), "CMI": ("DISCLAIMER", True),
+        "CPI": ("EMPHASIS", True), "DCT": ("DISCLAIMER", True), "DTA": ("QUALIFIED", False), "FIR": ("EMPHASIS", True),
+        "GKM": ("QUALIFIED", False), "HAF": ("QUALIFIED", False), "HBS": ("QUALIFIED", False), "HEV": ("QUALIFIED", False),
+        "HSL": ("EMPHASIS", False), "JOS": ("EMPHASIS", True), "LO5": ("QUALIFIED", True), "MCG": ("QUALIFIED", True),
+        "MED": ("QUALIFIED", False), "MIE": ("QUALIFIED", False), "NBP": ("QUALIFIED", False), "PGN": ("QUALIFIED", False),
+        "PRT": ("QUALIFIED", False), "PTL": ("QUALIFIED", False), "PVY": ("DISCLAIMER", True), "QNC": ("EMPHASIS", True),
+        "SD3": ("EMPHASIS", True), "SD4": ("QUALIFIED", True), "TIX": ("QUALIFIED", False), "TTC": ("EMPHASIS", True),
+        "TTE": ("EMPHASIS", True), "VMD": ("QUALIFIED", False), "CET": ("QUALIFIED", True)}
 
 
 def test_gates():
