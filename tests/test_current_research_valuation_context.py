@@ -770,6 +770,15 @@ def test_raw_upstream_relative_state_preserved_separately_from_availability_stat
     assert "availability_state" in pe_ttm
 
 
+def test_last_trade_label_keeps_structured_warnings():
+    from stocklookup_core.evidence.price_representation_contract import LAST_TRADE_WARNING, label_last_trade
+    lead = {"code": "non_recurring_research_candidate"}
+    method = {"status": "READY", "warnings": [lead]}
+    for _ in range(2):  # labelling twice never duplicates
+        label_last_trade(method, {"price_basis": "LAST_TRADE_AS_OF"})
+    assert method["warnings"] == [lead, LAST_TRADE_WARNING]
+
+
 def test_unknown_price_dependent_method_is_last_trade_observe_only(monkeypatch):
     from stocklookup_core.valuation import current_research_valuation_context as context
     def add_methods(methods, **kwargs):
