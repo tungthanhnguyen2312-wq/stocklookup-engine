@@ -295,3 +295,11 @@ def test_local_valuation_js_has_reason_mapping_fallback_summary_and_mounts_asset
     assert 'id="local-valuation-summary"' in mounted_html
     assert lvi.mount_local_valuation_view(tmp_path) is False
 
+
+
+def test_local_valuation_js_shows_vietnamese_provider_labels():
+    from stocklookup_core.decision import private_local_valuation_index as module
+    js = module.LOCAL_VALUATION_JS
+    assert '"Algolab (tài khoản Owner)"' in js and '"Vietstock (tài khoản Owner)"' in js
+    assert '"Nguồn: " + (cell.provider' not in js
+    assert "providerLabel(cell.provider)" in js
