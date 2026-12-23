@@ -522,6 +522,7 @@ STANDARD_SUCCESSORS = (
     "ttm_confirmed_batch11",
     "structured_warning_merge_corrective",
     "handoff_algolab_withholding_corrective",
+    "algolab_insurance_form_corrective",
 )
 
 
