@@ -54,7 +54,21 @@ def test_reviewed_conclusions():
         "MED": ("QUALIFIED", False), "MIE": ("QUALIFIED", False), "NBP": ("QUALIFIED", False), "PGN": ("QUALIFIED", False),
         "PRT": ("QUALIFIED", False), "PTL": ("QUALIFIED", False), "PVY": ("DISCLAIMER", True), "QNC": ("EMPHASIS", True),
         "SD3": ("EMPHASIS", True), "SD4": ("QUALIFIED", True), "TIX": ("QUALIFIED", False), "TTC": ("EMPHASIS", True),
-        "TTE": ("EMPHASIS", True), "VMD": ("QUALIFIED", False), "CET": ("QUALIFIED", True)}
+        "TTE": ("EMPHASIS", True), "VMD": ("QUALIFIED", False), "CET": ("QUALIFIED", True),
+        "BCA": ("EMPHASIS", True), "BDT": ("EMPHASIS", True), "CFV": ("QUALIFIED", False), "DQC": ("QUALIFIED", False),
+        "DTI": ("EMPHASIS", True), "HAN": ("QUALIFIED", False), "HHG": ("EMPHASIS", True), "HKB": ("DISCLAIMER", True),
+        "HTM": ("QUALIFIED", False), "HVX": ("EMPHASIS", True), "HWS": ("QUALIFIED", False), "ITS": ("QUALIFIED", False),
+        "KSQ": ("DISCLAIMER", True), "KTL": ("QUALIFIED", False), "LCM": ("DISCLAIMER", True), "LIC": ("QUALIFIED", True),
+        "MPT": ("DISCLAIMER", True), "MTA": ("EMPHASIS", True), "NQN": ("QUALIFIED", False), "PEG": ("QUALIFIED", False),
+        "PFL": ("QUALIFIED", False), "PHH": ("DISCLAIMER", False), "PIV": ("EMPHASIS", True), "POV": ("QUALIFIED", False),
+        "PTV": ("QUALIFIED", False), "PXI": ("DISCLAIMER", True), "PXT": ("DISCLAIMER", True), "QCG": ("EMPHASIS", True),
+        "S72": ("EMPHASIS", True), "SCJ": ("EMPHASIS", True), "SD2": ("QUALIFIED", False), "SDA": ("QUALIFIED", False),
+        "SJF": ("DISCLAIMER", True), "SJG": ("QUALIFIED", True), "SP2": ("EMPHASIS", True), "TCK": ("QUALIFIED", True),
+        "TDS": ("EMPHASIS", True), "TGG": ("QUALIFIED", False), "TIS": ("QUALIFIED", True), "TL4": ("QUALIFIED", False),
+        "TMG": ("QUALIFIED", False), "TNS": ("QUALIFIED", True), "TNW": ("QUALIFIED", True), "TVN": ("QUALIFIED", False),
+        "UDC": ("QUALIFIED", True), "VGV": ("QUALIFIED", False), "VHD": ("QUALIFIED", False), "VHG": ("QUALIFIED", True),
+        "VIN": ("QUALIFIED", False), "VIW": ("QUALIFIED", False), "VVN": ("QUALIFIED", False), "BOT": ("DISCLAIMER", True),
+        "TCD": ("DISCLAIMER", True)}
 
 
 def test_gates():
