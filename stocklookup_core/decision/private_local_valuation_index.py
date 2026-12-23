@@ -313,10 +313,12 @@ def build_local_valuation_index(
     rights: Mapping[str, Any] | None = None,
     path: Path | None = None,
     reviewed_tickers: frozenset[str] = frozenset(),
+    reviewed_shares: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Stream the evaluated valuation context into a LOCAL index. Fail-soft: UNAVAILABLE + reason.
 
-    ``reviewed_tickers`` keeps valueless rows that have a qualified market cap, for a later reviewed overlay."""
+    ``reviewed_tickers`` keeps valueless rows for a later reviewed overlay. ``reviewed_shares`` gives a market cap to
+    a company that traded in the session but whose retained share count is stale."""
     if path is None:
         if retained_evidence_root is None:
             return _unavailable("NO_RETAINED_EVIDENCE_ROOT", None, session)
@@ -334,7 +336,11 @@ def build_local_valuation_index(
                     for ticker in parser.members():
                         record = parser.value()
                         if isinstance(record, Mapping):
-                            rows.append(index_record(str(ticker), record, rights=rights))
+                            row = index_record(str(ticker), record, rights=rights)
+                            if reviewed_shares and ticker in reviewed_shares and not row.get("market_cap_vnd"):
+                                from stocklookup_core.decision import reviewed_share_counts
+                                row.update(reviewed_share_counts.market_values(record, reviewed_shares[ticker], session))
+                            rows.append(row)
                 elif key in {"contract_version", "artifact_identity", "artifact_sha256", "requested_at", "vietstock_owner_snapshot", "algolab_owner_snapshot",
                              "algolab_knowledge_cutoff"}:
                     header[key] = parser.value()
@@ -350,7 +356,7 @@ def build_local_valuation_index(
     rows.sort(key=lambda row: row["ticker"])
     evaluated = len(rows)
     rows = [row for row in rows if any((cell or {}).get("value") is not None for cell in row["metrics"].values())
-            or (row["ticker"] in reviewed_tickers and row.get("market_cap_vnd"))]
+            or row["ticker"] in reviewed_tickers]
     coverage = {key: sum(1 for row in rows if (row["metrics"].get(key) or {}).get("value") is not None)
                 for key in COLUMN_KEYS}
     eligible = {key: sum(1 for row in rows if (row["metrics"].get(key) or {}).get("screen_eligible") is True)
@@ -1278,6 +1284,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
   var SHARE_STATUS_LABEL = {
     OFFICIAL_REGISTERED_SHARES: "Chính thức",
     PROVIDER_REPORTED_LAGGED: "Nhà cung cấp, có độ trễ",
+    REVIEWED_ISSUER_SHARES: "Thông báo của công ty, đã đối chiếu",
     PROVIDER_REPORTED_STALE: "Nhà cung cấp, đã cũ"
   };
   function shareStatusHtml(code) {

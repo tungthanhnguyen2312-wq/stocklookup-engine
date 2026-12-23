@@ -3850,8 +3850,15 @@ def _materialize_private_owner_surface_into(
         reviewed_tickers = frozenset(item["ticker"] for item in reviewed_ttm_profit.load(ttm_path)["items"])
     except (OSError, ValueError):  # the overlay below reports the same failure
         reviewed_tickers = frozenset()
+    from stocklookup_core.decision import reviewed_share_counts
+
+    try:
+        reviewed_shares = reviewed_share_counts.by_ticker(
+            reviewed_share_counts.load(ttm_path.with_name(reviewed_share_counts.CONFIG)), session)
+    except (OSError, ValueError):  # no reviewed count: those companies keep an empty market cap
+        reviewed_shares = {}
     local_valuation = lvi.build_local_valuation_index(retained_evidence_root, session, rights=rights,
-                                                      reviewed_tickers=reviewed_tickers)
+                                                      reviewed_tickers=reviewed_tickers, reviewed_shares=reviewed_shares)
 
     # 3c. LOCAL V-OWNER multi-period fundamental trends and value-trap warnings (L4),
     #     strictly pinned to the session-frozen V-OWNER snapshot when present.
