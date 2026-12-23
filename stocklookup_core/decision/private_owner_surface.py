@@ -3414,6 +3414,13 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
         if block:
             other = blocks.get(ticker, "")
             blocks[ticker] = block + other if ticker in overdue else other + block  # overdue debt reads first
+    from stocklookup_core.decision import valuation_card
+
+    valuation_session = session if session is not None else local_valuation.get("session")
+    for row in local_valuation.get("rows") or ():
+        block = valuation_card.render_block(row, valuation_session)
+        if block:
+            blocks[row["ticker"]] = block + blocks.get(row["ticker"], "")
     from stocklookup_core.decision import reviewed_auditor_conclusion as auditor
 
     try:

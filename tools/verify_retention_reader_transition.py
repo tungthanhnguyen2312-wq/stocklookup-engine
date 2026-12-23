@@ -529,6 +529,7 @@ STANDARD_SUCCESSORS = (
     "fiscal_years_batch15",
     "reviewed_shares_batch16",
     "reviewed_data_batch17",
+    "reviewed_data_batch18",
 )
 
 

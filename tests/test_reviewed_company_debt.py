@@ -48,7 +48,7 @@ def test_unit_conversion(ticker, factor, short, long, cash, htm, cfo, pbt):
 
 def test_gates_and_null_zero():
     items = rows()
-    assert len(items) == 657
+    assert len(items) == 757
     assert all(row["review"] == "TWO_INDEPENDENT_READINGS" for row in items.values())
     assert all(debt.summary([dict(row, review="SINGLE_READING")], ticker, SESSION) is None for ticker, row in items.items())
     assert items["NVL"]["bonds_due_12m_vnd"] is None
@@ -159,7 +159,7 @@ def test_mount_isolation(tmp_path):
 
 def test_second_batch_notes_and_overdue():
     items = rows()
-    assert not {"TCH", "CTD", "POM"} & set(items)  # no comparable or second reading
+    assert not {"TCH", "CTD"} & set(items)  # no comparable or second reading
     html = debt.render_block(debt.summary([items["LDG"]], "LDG", SESSION))
     assert "734 tỷ đồng nợ gốc đã đáo hạn" in html and "Lãi vay quá hạn chưa trả 116 tỷ đồng" in html
     assert "1.471 tỷ đồng" in debt.render_block(debt.summary([items["QCG"]], "QCG", SESSION))

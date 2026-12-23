@@ -1725,6 +1725,945 @@
       "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CET_K_000000016091959_VI_BaoCaoTaiChinhKiemToan_2025_sig_18062026104305.pdf",
       "source_sha256": "8a5b34eac90d902c2632876dc5c01e5a28a953eaf38535a3f82b61d548a56b9d",
       "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "BCA",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "Nhân Tâm Việt",
+      "signed_date": "2026-03-31",
+      "available_from": "2026-04-02",
+      "points": [
+        "Năm 2025 công ty thanh lý toàn bộ dây chuyền sản xuất phôi thép và tài sản gắn liền với đất tại Hải Phòng gây nghi ngờ đáng kể về khả năng hoạt động liên tục.",
+        "Doanh thu năm 2025 đạt 6.371 tỷ đồng và ban lãnh đạo cam kết hỗ trợ tài chính nên báo cáo vẫn lập theo giả định hoạt động liên tục."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_606268_Bao_cao_tai_chinh_nam_2025_1775131047.pdf",
+      "source_sha256": "196cb29f51d075ba90bd0f246a5270cb40364d316751613af7a39849e922f0e2",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "BDT",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "RSM Việt Nam",
+      "signed_date": "2026-03-20",
+      "available_from": "2026-03-26",
+      "points": [
+        "Tại ngày 31/12/2025 nợ ngắn hạn vượt tài sản ngắn hạn 11,6 tỷ đồng cho thấy nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604114_Bao_cao_tai_chinh_nam_2025_1774524211.pdf",
+      "source_sha256": "a4f4a205ea254d926b2180d9d6b98a8c77da5c55e2d7a69b50d1fd833ed841d6",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "CFV",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AFC Việt Nam",
+      "signed_date": "2026-03-26",
+      "available_from": "2026-03-31",
+      "points": [
+        "Chưa quyết toán cổ phần hóa và chưa xác định giá trị phần vốn nhà nước với các khoản kiến nghị giảm trừ còn lại 10,0 tỷ đồng.",
+        "Số liệu báo cáo tài chính có thể thay đổi khi có quyết định phê duyệt chính thức của cơ quan quản lý."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604924_Bao_cao_tai_chinh_nam_2025_1774936586.pdf",
+      "source_sha256": "4e8389ddfb45423f1eb259dbbfeefab1d3cfbd8f51a895f25aac35ff8e5f84a4",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "DQC",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "NVA",
+      "signed_date": "2026-03-25",
+      "available_from": "2026-12-23",
+      "points": [
+        "Kiểm toán không đủ bằng chứng về khoản đầu tư 21,3 tỷ đồng vào Xelex cũng như khả năng thu hồi tạm ứng nhà cung cấp 42,0 tỷ đồng và phải thu Tăng Tốc 47,6 tỷ đồng.",
+        "Kiểm toán không thể xác định tính chính xác của khoản chi phí phải trả ngắn hạn 31,1 tỷ đồng tại công ty con chưa quyết toán."
+      ],
+      "page": 7,
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2025/BCTC/VN/NAM/DQC_Baocaotaichinh_2025_Kiemtoan_Hopnhat.pdf",
+      "source_sha256": "c76e557bbde33563b5ab8e83661508d4ad0ce7876c13ce8bdb5ef8040fa2b5fe",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "DTI",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "AFC Việt Nam",
+      "signed_date": "2026-03-23",
+      "available_from": "2026-03-31",
+      "points": [
+        "Trái phiếu DTIH2223001 đáo hạn ngày 04/11/2025 nhưng chưa thanh toán gốc 100,0 tỷ đồng và lãi 16,4 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 6,
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/3/31/2_dti_2026_3_31_b6f193a_vi_baocaotaichinh_kiemtoan_2025.pdf",
+      "source_sha256": "0b9335147f17a3a3b8779720be1abf154379d7ff49b011c48cbbb2b06c258c43",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HAN",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "CPA VIETNAM",
+      "signed_date": "2026-03-26",
+      "available_from": "2026-12-23",
+      "points": [
+        "Tại các công ty con có công nợ phải thu 73,7 tỷ đồng và phải trả 156,2 tỷ đồng chưa được đối chiếu xác nhận đầy đủ cùng 3,1 tỷ đồng chi phí trả trước chưa phân bổ.",
+        "Các khoản đầu tư vào công ty liên doanh liên kết đang ghi theo giá gốc thay vì phương pháp vốn chủ sở hữu."
+      ],
+      "page": 8,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HAN_000000016080382_VI_BaoCaoTaiChinh_KiemToan_2025_18062026094016.pdf?v=1781750417372",
+      "source_sha256": "301db29b35539234a9e8e81f121d76a330d81f89d159ba7c411895dd6b633782",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HHG",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "iCPA",
+      "signed_date": "2026-03-27",
+      "available_from": "2026-04-01",
+      "points": [
+        "Tại ngày 31/12/2025 nợ ngắn hạn vượt tài sản ngắn hạn 7,4 tỷ đồng và lỗ lũy kế 336,5 tỷ đồng cùng dòng tiền kinh doanh âm 23,0 tỷ đồng gây nghi ngờ về hoạt động liên tục."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_605458_Bao_cao_tai_chinh_nam_2025_1775029086.pdf",
+      "source_sha256": "a46525d579e118adf627a6497f7f04c46da9b6cd89a0a0d03a1668dcd8acad7d",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HKB",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "CPA VIETNAM",
+      "signed_date": "2026-03-26",
+      "available_from": "2026-04-01",
+      "points": [
+        "Không đủ bằng chứng kiểm toán về lợi thế thương mại 41,4 tỷ đồng đầu tư dài hạn 28,0 tỷ đồng tạm ứng cá nhân 51,6 tỷ đồng và hàng tồn kho thiếu 1,8 tỷ đồng.",
+        "Nợ ngắn hạn vượt tài sản ngắn hạn 120,5 tỷ đồng với nợ quá hạn 83,9 tỷ đồng và lỗ lũy kế 503,1 tỷ đồng gây nghi ngờ về khả năng hoạt động liên tục."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_605004_Bao_cao_tai_chinh_nam_2025_1774984446.pdf",
+      "source_sha256": "6c1979e87ae1bb3276ba469f9d6abd359d6b2f0eb5d29087960063e6aa16fce6",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HTM",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "Nhân Tâm Việt",
+      "signed_date": "2026-03-31",
+      "available_from": "2026-04-01",
+      "points": [
+        "Kiểm toán chưa thu thập đủ hồ sơ để đánh giá tính hợp lý của khoản doanh thu hợp tác kinh doanh 263,0 tỷ đồng ghi nhận trong năm 2024.",
+        "Chưa nhận được báo cáo tài chính năm 2025 của hai đơn vị đầu tư là Cointra và Trung tâm Thương mại Ngã Tư Sở dù đã trích lập dự phòng 100%."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_605442_Bao_cao_tai_chinh_nam_2025_1775029978.pdf",
+      "source_sha256": "f86988bd3c2a72a1b6e0e1b75a83a0706eb4477e068145a9390957a2409d45cc",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HVX",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "An Việt",
+      "signed_date": "2026-01-19",
+      "available_from": "2026-04-06",
+      "points": [
+        "Năm 2025 công ty lỗ 45,7 tỷ đồng kéo lỗ lũy kế lên 142,0 tỷ đồng và nợ ngắn hạn vượt tài sản ngắn hạn 147,9 tỷ đồng gây nghi ngờ về hoạt động liên tục."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_606934_Bao_cao_tai_chinh_nam_2025_1775472496.pdf",
+      "source_sha256": "197df50fe8c506cdf8a7e7da624b20accc9ce4280db3514bec0fbd2ba2ccfd86",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HWS",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "VIETVALUES",
+      "signed_date": "2026-03-10",
+      "available_from": "2026-03-17",
+      "points": [
+        "Không thể xác minh tính hiện hữu của 24,1 tỷ đồng chi phí xây dựng cơ bản dở dang phát sinh trước năm 2022 do không theo dõi chi tiết từng công trình.",
+        "Báo cáo đã điều chỉnh hồi tố giảm lợi nhuận chưa phân phối và chi phí xây dựng dở dang 35,5 tỷ đồng theo kết luận thanh tra."
+      ],
+      "page": 8,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_602477_Bao_cao_tai_chinh_nam_2025_1773753035.pdf",
+      "source_sha256": "ec8014e4f595873c8856c1dcbc2efac6c5d014bf0ef63be4dc5a60c77276c3c8",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "ITS",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "CPA VIETNAM",
+      "signed_date": "2026-03-27",
+      "available_from": "2026-03-31",
+      "points": [
+        "Công ty chưa trích lập dự phòng cho 28,5 tỷ đồng công nợ quá hạn và kiểm toán chưa có báo cáo tài chính kiểm toán năm 2025 của các công ty liên kết trị giá 24,9 tỷ đồng.",
+        "Nhấn mạnh khoản tạm ứng 28,7 tỷ đồng liên quan lô xe Scania đang khởi kiện Cục Đăng kiểm Việt Nam."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604891_Bao_cao_tai_chinh_nam_2025_1774940897.pdf",
+      "source_sha256": "5492134f0218908472066258c7ab24389cb1e5bbd0883a7cb0b186a987464ba7",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "KSQ",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "IAV",
+      "signed_date": "2026-03-19",
+      "available_from": "2026-03-31",
+      "points": [
+        "Lỗ lũy kế 30,4 tỷ đồng và khoản trả trước cho BOT Cầu Thái Hà 260,2 tỷ đồng chiếm 95,45% tổng tài sản không có đủ bằng chứng về khả năng thu hồi.",
+        "Kiểm toán từ chối đưa ra ý kiến và không thể xác định tính phù hợp của giả định hoạt động liên tục."
+      ],
+      "page": 8,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604688_Bao_cao_tai_chinh_nam_2025_1774900854.pdf",
+      "source_sha256": "f622b6898424e4e7d07e2c69f5b7ae9c660036c70ed62c08d51b8efde28ab0ee",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "KTL",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASC",
+      "signed_date": "2026-03-30",
+      "available_from": "2026-04-01",
+      "points": [
+        "Kiểm toán không thu thập đủ bằng chứng về tính hiện hữu và giá trị tổn thất của chi phí sản xuất kinh doanh dở dang tại đầu năm và cuối năm 2025."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_605176_Bao_cao_tai_chinh_nam_2025_1774977473.pdf",
+      "source_sha256": "5cf628c8f0576461822c23d03e62528ae659fa0ec5e3ad01f856e33031c41960",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "LCM",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "IAV",
+      "signed_date": "2026-03-27",
+      "available_from": "2026-12-23",
+      "points": [
+        "Không tiếp cận được báo cáo tài chính của hai đơn vị liên kết trị giá 47,9 tỷ đồng cùng thiếu hồ sơ về 115,2 tỷ đồng tạm ứng nhân viên và 6,0 tỷ đồng xây dựng dở dang.",
+        "Lỗ lũy kế 135,9 tỷ đồng với nợ quá hạn 2,2 tỷ đồng và giấy phép khai thác hết hạn gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LCM_HK_000000016062556_VI_BaoCaoTaiChinh_KiemToan_2025_HN_18062026105741.pdf",
+      "source_sha256": "bdc74acc68be28aa2eb5252974a2369c97c0717611b4891a00cd3d2fb36de7ce",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "LIC",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "iCPA",
+      "signed_date": "2026-03-31",
+      "available_from": "2026-12-23",
+      "points": [
+        "Không đủ bằng chứng về lãi vay vốn hóa 489,4 tỷ đồng vào dự án Thịnh Liệt, về phải thu, tồn kho và phải trả tại các công ty con; hai công ty con chưa được kiểm toán.",
+        "Lỗ lũy kế 503,7 tỷ đồng và nợ ngắn hạn vượt tài sản ngắn hạn 1.384,1 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 15,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LIC_HK_000000016078846_VI_BaoCaoTaiChinh_HopNhat_2025_18062026105837.pdf",
+      "source_sha256": "9ca2ce6e660bc720ee4bf6d69b3e091306386165d1d7aaa3ffe4de3d153137b0",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "MPT",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "CPA VIETNAM",
+      "signed_date": "2026-02-05",
+      "available_from": "2026-02-09",
+      "points": [
+        "Không chứng kiến kiểm kê hàng tồn kho 37,0 tỷ đồng cùng công nợ phải thu 144,9 tỷ đồng đầu tư dài hạn 11,5 tỷ đồng và phải trả 8,0 tỷ đồng chưa được đối chiếu xác nhận.",
+        "Công ty không phát sinh doanh thu với công nợ quá hạn và tồn kho 165,2 tỷ đồng chiếm 93,34% tổng tài sản gây nghi ngờ về khả năng hoạt động liên tục."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_598107_Bao_cao_tai_chinh_nam_2025_1770624720.pdf",
+      "source_sha256": "2f8f5680dc3ad014e5875f5e2859e9362b3f4094dd1db7479619f9ba3c8271f7",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "MTA",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "UHY",
+      "signed_date": "2026-03-26",
+      "available_from": "2026-03-31",
+      "points": [
+        "Một số công ty con của tổng công ty tồn tại yếu tố không chắc chắn trọng yếu gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 5,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604560_Bao_cao_tai_chinh_nam_2025_1774909999.pdf",
+      "source_sha256": "8ee119f037c88d4963e785bac212b5289168b026587d2f60e0950ad2b22aefce",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "NQN",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASC",
+      "signed_date": "2026-03-24",
+      "available_from": "2026-03-31",
+      "points": [
+        "Dự án tòa nhà chung cư Quawaco tạm ngừng từ năm 2014 đang chờ chuyển đổi mục đích nên kiểm toán không thể đánh giá tổn thất và điều chỉnh liên quan."
+      ],
+      "page": 10,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604922_Bao_cao_tai_chinh_nam_2025_1774937479.pdf",
+      "source_sha256": "50f944d66566cac7c41b99950017b4adb5ac3ac501bd308f931025ed09b664af",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PEG",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "An Việt",
+      "signed_date": "2026-01-30",
+      "available_from": "2026-02-05",
+      "points": [
+        "Phải thu 169,8 tỷ đồng từ Tập đoàn Công nghiệp Năng lượng Quốc gia Việt Nam chưa được phê duyệt quyết toán và 6,1 tỷ đồng thuế GTGT tồn đọng tại Petec Cà Phê chưa đủ bằng chứng hoàn thuế.",
+        "Nhấn mạnh chi phí dở dang kho xăng dầu Cái Mép 56,2 tỷ đồng tạm dừng từ 2012 cùng lỗ lũy kế 1.856,6 tỷ đồng và nợ ngắn hạn vượt tài sản ngắn hạn 77,1 tỷ đồng."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_597789_Bao_cao_tai_chinh_nam_2025_1770283142.pdf",
+      "source_sha256": "5d9edbd494e71b4e1fa5a769e8eafb804aa414319ac7334bf49bd7e1c726b988",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PFL",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASC",
+      "signed_date": "2026-03-27",
+      "available_from": "2026-04-01",
+      "points": [
+        "Chưa đối chiếu đầy đủ phải thu 23,4 tỷ đồng và phải trả 22,5 tỷ đồng cùng 64,2 tỷ đồng nợ quá hạn chưa đánh giá dự phòng và 25,0 tỷ đồng cổ tức năm 2011 chưa rõ nghĩa vụ chi trả.",
+        "Không đủ bằng chứng đánh giá giá trị thuần có thể thực hiện và dự phòng giảm giá đối với 58,8 tỷ đồng chi phí dở dang của ba công trình."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_605138_Bao_cao_tai_chinh_nam_2025_1774979449.pdf",
+      "source_sha256": "12ba1666c3738e762c0b10bb525e7305006f28384706180333d50d20c60b6d18",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PHH",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": false,
+      "auditor": "AASC",
+      "signed_date": "2026-03-10",
+      "available_from": "2026-03-12",
+      "points": [
+        "Không đủ bằng chứng đánh giá tổn thất khoản thanh toán chuyển nhượng vốn 32,5 tỷ đồng tiền đặt cọc Phong Thịnh 11,3 tỷ đồng đầu tư vào Việt Lào 4,2 tỷ đồng và phải thu tồn đọng 3,5 tỷ đồng.",
+        "Công ty hạch toán sai kỳ 2,5 tỷ đồng chi phí bảo lãnh của năm 2024 vào chi phí quản lý năm 2025."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_601883_Bao_cao_tai_chinh_nam_2025_1773302654.pdf",
+      "source_sha256": "7d6f6a23621cce852fa455b12b540161e2c1738211999fa8801ec805dc951baa",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PIV",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "AASCS",
+      "signed_date": "2026-03-24",
+      "available_from": "2026-12-23",
+      "points": [
+        "Tại ngày 31/12/2025 lỗ lũy kế là 164,8 tỷ đồng và tài sản cố định giá trị nhỏ gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 8,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PIV_000000016042906_VI_BaoCaoTaiChinh_Kiemtoan_2025_18062026094801.pdf?v=1781750882564",
+      "source_sha256": "eb20d70c71fe190b1a9002ea9d7a690997652ef97f1156bad0982d4e2c65130b",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "POV",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "VACO",
+      "signed_date": "2026-02-02",
+      "available_from": "2026-02-13",
+      "points": [
+        "Chưa đủ bằng chứng đánh giá ảnh hưởng từ vụ việc vi phạm của nhân viên Hà Ngọc Vinh và khả năng thu hồi 9,4 tỷ đồng nợ phải thu liên quan.",
+        "Nhấn mạnh công ty đã điều chỉnh hồi tố số dư đầu năm 2025 đối với giá trị tài sản thiếu chờ xử lý."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_598846_Bao_cao_tai_chinh_nam_2025_1770945284.pdf",
+      "source_sha256": "17a276189c513b3e7ca59652cc2b5cedaa7bca87135a4b69054d83f2efe82075",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PTV",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "Baker Tilly A~C",
+      "signed_date": "2026-03-30",
+      "available_from": "2026-12-23",
+      "points": [
+        "Không đủ bằng chứng đánh giá khả năng thu hồi và mức dự phòng đối với khoản phải thu 19,0 tỷ đồng từ Xây lắp Đường ống Bể chứa Dầu khí và 6,3 tỷ đồng từ Leveltech."
+      ],
+      "page": 8,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PTV_HK_000000016055961_VI_BaoCaoTaiChinhHopNhat_KiemToan__18062026111105.pdf",
+      "source_sha256": "0d707125be85b865b416d1099f1c588f304743cf4d17132a9eb50cd81e0e37fe",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PXI",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "AASC",
+      "signed_date": "2026-03-16",
+      "available_from": "2026-03-16",
+      "points": [
+        "Không đủ bằng chứng về chi phí dở dang 33,0 tỷ đồng dự án 33A đường 30/4 và 122,3 tỷ đồng tại hai nhiệt điện cùng 12,9 tỷ đồng phải thu Long Sơn Riverside và công nợ chưa xác nhận.",
+        "Lỗ lũy kế 177,6 tỷ đồng nợ quá hạn 53,9 tỷ đồng và nợ thuế cưỡng chế 29,9 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 10,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_602349_Bao_cao_tai_chinh_nam_2025_1773661521.pdf",
+      "source_sha256": "3340624e48dea3ec9a4acfaffdaa507065b1dbe1840c8a8aa83ce20e9099f493",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PXT",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "AASC",
+      "signed_date": "2026-03-24",
+      "available_from": "2026-03-24",
+      "points": [
+        "Chưa bàn giao khu đất bị thu hồi tại 35G đường 30/4 và chưa xác minh được 18,6 tỷ đồng phải trả cùng 10,8 tỷ đồng phải thu chưa xác nhận và 130,5 tỷ đồng nợ tồn đọng.",
+        "Tồn tại yếu tố không chắc chắn trọng yếu gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 8,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603612_Bao_cao_tai_chinh_nam_2025_1774355971.pdf",
+      "source_sha256": "0bd35ef6fded3f318478c1f72a33d497b1d6c30a5ce2802c4f458699330f2522",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "QCG",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "UHY",
+      "signed_date": "2026-03-30",
+      "available_from": "2026-03-31",
+      "points": [
+        "Nợ ngắn hạn 3.924,6 tỷ đồng vượt tài sản ngắn hạn 2.240,7 tỷ đồng chủ yếu do nghĩa vụ hoàn trả 1.682,8 tỷ đồng vụ án Bắc Phước Kiển gây nghi ngờ về hoạt động liên tục.",
+        "Nhấn mạnh khoản phải thu khác 74,3 tỷ đồng tại dự án Tân Phong và vụ án liên quan khu đất 39-39B Bến Vân Đồn đang chờ xét xử."
+      ],
+      "page": 6,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2448943/20260331%20-%20QCG%20-%20BCTC%20HOP%20NHAT%20KIEM%20TOAN%202025.pdf",
+      "source_sha256": "d58ee606a6557061bce9f6b01c758709fe00f1aece3e477e04cf52b596a29c42",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "S72",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "AASC",
+      "signed_date": "2026-03-06",
+      "available_from": "2026-03-09",
+      "points": [
+        "Tại ngày 31/12/2025 nợ ngắn hạn vượt tài sản ngắn hạn 18,7 tỷ đồng và nợ quá hạn 6,8 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 5,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_601244_Bao_cao_tai_chinh_nam_2025_1773048655.pdf",
+      "source_sha256": "2701075a147685209ed73107b1565300d4d66c98ad07fc3dcbd9478ebf5a0736",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "SCJ",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "iCPA",
+      "signed_date": "2026-03-02",
+      "available_from": "2026-03-05",
+      "points": [
+        "Tại ngày 31/12/2025 nợ ngắn hạn vượt tài sản ngắn hạn 316,8 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_600771_Bao_cao_tai_chinh_nam_2025_1772707151.pdf",
+      "source_sha256": "0484de7d86b114fa3f43c38463da9a4a204bfa6fa059ee3ba8ddc95259cdcdb7",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "SD2",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASC",
+      "signed_date": "2026-02-12",
+      "available_from": "2026-02-13",
+      "points": [
+        "Chưa xác nhận được 34,6 tỷ đồng nợ phải thu và 49,3 tỷ đồng nợ phải trả cùng 5,0 tỷ đồng phải thu tồn đọng kéo dài chưa trích lập dự phòng."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_598937_Bao_cao_tai_chinh_nam_2025_1770972855.pdf",
+      "source_sha256": "e1ad17223013654c9845fa50d3c7cca04f2ba2a6287d4802577561a951d586b8",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "SDA",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "IAV",
+      "signed_date": "2026-03-27",
+      "available_from": "2026-12-23",
+      "points": [
+        "Không đủ bằng chứng về khoản phải thu và tạm ứng 88,3 tỷ đồng giao dịch chuyển nhượng vốn 37,1 tỷ đồng tại Cát Tường Thiên Tân Lạc và hoàn nhập dự phòng 57,2 tỷ đồng.",
+        "Nhấn mạnh chi phí dở dang tòa nhà Simco Tower 75,9 tỷ đồng và khả năng thanh toán ngắn hạn có thể bị ảnh hưởng."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SDA_K_000000016049177_VN_Bao_cao_tai_chinh_nam_2026_sign_18062026111553.pdf",
+      "source_sha256": "598da7dd19536d5acb13d439891d76be5c22682d7494388bb83bb732ca904215",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "SJF",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "IAV",
+      "signed_date": "2026-03-26",
+      "available_from": "2026-04-02",
+      "points": [
+        "Không đủ bằng chứng về khoản cho vay 120,8 tỷ đồng tạm ứng công ty con 236,8 tỷ đồng đặt cọc mua cổ phần 200,0 tỷ đồng và dự phòng 101,5 tỷ đồng dự án tre sinh thái.",
+        "Lỗ lũy kế 359,3 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 8,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_606312_Bao_cao_tai_chinh_nam_2025_1775135264.pdf",
+      "source_sha256": "96a9d3f661cc4f5036c683867ff6a0869a3ebd7d0c42fd4f30a7855cbc80dada",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "SJG",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "UHY",
+      "signed_date": "2026-03-31",
+      "available_from": "2026-04-02",
+      "points": [
+        "Hai công ty con Sông Đà 4 và Sông Đà 6 bị ngoại trừ do thiếu bằng chứng về khả năng thu hồi các khoản nợ quá hạn lớn và công nợ chưa đối chiếu xác nhận.",
+        "Nhấn mạnh một số công ty con tồn tại yếu tố không chắc chắn trọng yếu gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 8,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_606196_Bao_cao_tai_chinh_nam_2025_1775131407.pdf",
+      "source_sha256": "724eda53b30948d47bf615f523b12a394fdd9b7c4d588e8312dd5ea851f787f0",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "SP2",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "CPA VIETNAM",
+      "signed_date": "2026-03-24",
+      "available_from": "2026-03-24",
+      "points": [
+        "Tại ngày 31/12/2025 nợ ngắn hạn vượt tài sản ngắn hạn 189,7 tỷ đồng và lỗ lũy kế 27,5 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 5,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603595_Bao_cao_tai_chinh_nam_2025_1774357775.pdf",
+      "source_sha256": "4bf8f284c7708004740fa852a623fa71fa278cfec43c99010ac54770297038b7",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "TCK",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "CPA VIETNAM",
+      "signed_date": "2026-03-27",
+      "available_from": "2026-04-03",
+      "points": [
+        "Công ty chưa xem xét trích lập dự phòng cho 12,6 tỷ đồng nợ quá hạn thanh toán.",
+        "Nợ ngắn hạn vượt tài sản ngắn hạn 159,7 tỷ đồng và lỗ lũy kế 237,1 tỷ đồng cùng dòng tiền kinh doanh âm 9,2 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_606571_Bao_cao_tai_chinh_nam_2025_Cong_ty_me_1775223939.pdf",
+      "source_sha256": "0bfe82827eff4783b6f006cd12b6c3f488645cd6bf49863f1f80d2030251bbc8",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "TDS",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "AASC",
+      "signed_date": "2026-02-04",
+      "available_from": "2026-02-10",
+      "points": [
+        "Công ty đang xin gia hạn thuê đất để di dời nhà máy ra khỏi nội đô TP HCM gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_598397_Bao_cao_tai_chinh_nam_2025_1770720285.pdf",
+      "source_sha256": "3aadc0e79ddf3a7eed7521917106f4f687807b0bec75f83c24ef1a8cabba625f",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "TGG",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AFC Việt Nam",
+      "signed_date": "2026-03-30",
+      "available_from": "2026-12-23",
+      "points": [
+        "Kiểm toán chưa có đủ thư xác nhận công nợ và chưa kiểm kê được hàng tồn kho 12,3 tỷ đồng của công ty con Louis AMC đang gửi tại Louis Holdings.",
+        "Chưa có báo cáo tài chính kiểm toán của Louis Rice, khoản đầu tư 9,8 tỷ đồng đã trích lập dự phòng toàn bộ."
+      ],
+      "page": 13,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TGG_HK_000000016056943_VI_BaoCaoTaiChinhHopNhat_KiemToan__18062026112255.pdf",
+      "source_sha256": "f9d901c0864137fdc632303be7452665052b986793a1daeb19eb30435e9ffd33",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "TIS",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "AASC",
+      "signed_date": "2026-03-09",
+      "available_from": "2026-03-13",
+      "points": [
+        "Dự án Gang thép giai đoạn 2 tạm dừng từ năm 2013 cùng quyết định xử phạt hành chính thuế 225,5 tỷ đồng đang khởi kiện chưa được ghi nhận đầy đủ.",
+        "Nợ ngắn hạn vượt tài sản ngắn hạn 3.478,8 tỷ đồng và nợ quá hạn dự án gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_602154_Bao_cao_tai_chinh_nam_2025_1773405412.pdf",
+      "source_sha256": "4f6a8ad93526c27b870b934534f395c3fcb0d6c0e4a8ae738a9a216136b16471",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "TL4",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AVA",
+      "signed_date": "2026-03-26",
+      "available_from": "2026-12-23",
+      "points": [
+        "Chưa thu thập được thư xác nhận của 98,9 tỷ đồng phải thu và 89,7 tỷ đồng phải trả cùng 22,6 tỷ đồng phải thu cá nhân nhận khoán chưa quyết toán.",
+        "Không đủ bằng chứng đánh giá 9,2 tỷ đồng chi phí dở dang 5,4 tỷ đồng trả trước dài hạn và 22,3 tỷ đồng xây dựng dở dang tại công ty con."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/tl4baocaotaichinhnam20250604980_01042026101242.pdf",
+      "source_sha256": "d83bc4a69264c476eca7d1f64e7893da7a938ca5fa6e79e24753b57814031418",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "TMG",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "Moore AISC",
+      "signed_date": "2026-05-05",
+      "available_from": "2026-05-07",
+      "points": [
+        "Công ty điều chỉnh hồi tố báo cáo năm 2025 do thay đổi ước tính kế toán và quỹ lương theo nghị quyết năm 2026 làm tăng lợi nhuận sau thuế 11,5 tỷ đồng chưa phù hợp chuẩn mực."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_613962_inh_chinh_Bao_cao_tai_chinh_nam_2025_1778141444.pdf",
+      "source_sha256": "308272070e78782f44b558c31c4ffdf9c901d8896f9c879a19f9a4b2373110c9",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "TNS",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "AASC",
+      "signed_date": "2026-03-05",
+      "available_from": "2026-03-09",
+      "points": [
+        "Chưa ghi nhận đầy đủ 54,5 tỷ đồng chi phí lãi vay và lãi chậm trả cho VNSteel và Thép tấm lá Phú Mỹ.",
+        "Nợ quá hạn 133,3 tỷ đồng nợ ngắn hạn vượt tài sản ngắn hạn 88,8 tỷ đồng và lỗ lũy kế 107,9 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 10,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_601293_Bao_cao_tai_chinh_nam_2025_1773054842.pdf",
+      "source_sha256": "1f475fff7e7a5b602a70c08ab2dae670fc203d0f1dc7f2bfd92df214cda4bb2a",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "TNW",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "AASC",
+      "signed_date": "2026-03-25",
+      "available_from": "2026-12-23",
+      "points": [
+        "Không thể xác định điều chỉnh liên quan đến việc tiếp tục thoái vốn tại công ty liên kết theo nghị quyết đại hội cổ đông năm 2025.",
+        "Nợ ngắn hạn vượt tài sản ngắn hạn 65,3 tỷ đồng và lỗ lũy kế 82,7 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 5,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TNW_HK_000000016045280_VI_Baocaotaichinh_KiemToan_2025_18062026112441.pdf",
+      "source_sha256": "46c378db70bd0382c62c2cc885e674fc2f4ca69de8358731a36356b982110101",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "TVN",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASC",
+      "signed_date": "2026-03-26",
+      "available_from": "2026-03-31",
+      "points": [
+        "Dự án Gang thép giai đoạn 2 kéo dài chưa hoàn thành cùng án phạt thuế 225,5 tỷ đồng đang khởi kiện và khoản đầu tư Sắt Thạch Khê 274,2 tỷ đồng tạm dừng.",
+        "Chưa có báo cáo kiểm toán của công ty liên kết Agility và chưa hoàn tất quyết toán cổ phần hóa."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_604719_Bao_cao_tai_chinh_nam_2025_1774899289.pdf",
+      "source_sha256": "2c77c304ca22eb9f270b50bebe669ad80f609fa329fa90b275c75121468b871f",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "UDC",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "AASC",
+      "signed_date": "2026-03-30",
+      "available_from": "2026-04-02",
+      "points": [
+        "Chưa đủ bằng chứng đánh giá 15,5 tỷ đồng chi phí dở dang tồn đọng cùng nghĩa vụ phải trả Quỹ hỗ trợ sắp xếp doanh nghiệp 39,5 tỷ đồng và cổ tức nhà nước 25,7 tỷ đồng.",
+        "Lỗ lũy kế 247,4 tỷ đồng nợ ngắn hạn vượt tài sản ngắn hạn 154,7 tỷ đồng và nợ quá hạn 297,6 tỷ đồng gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_606285_Bao_cao_tai_chinh_nam_2025_1775130976.pdf",
+      "source_sha256": "a1d3176106d5161f17d41794e01ad2adc39dc8d570ae56f6b6c411ababe2f766",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VGV",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASC",
+      "signed_date": "2026-03-31",
+      "available_from": "2026-04-07",
+      "points": [
+        "Chưa đủ bằng chứng đánh giá khả năng thu hồi đối với 23,2 tỷ đồng công nợ quá hạn tại các công ty con.",
+        "Chưa đủ bằng chứng về tính phù hợp của 1,2 tỷ đồng chi phí lãi vay đang vốn hóa trong hàng tồn kho tại công ty con."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_607194_Bao_cao_tai_chinh_nam_2025_1775550747.pdf",
+      "source_sha256": "209f614c0cec03bb8453bbf7e3033bc751905b4c86af808e4e547785adaf39c7",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VHD",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "IAV",
+      "signed_date": "2026-03-27",
+      "available_from": "2026-12-23",
+      "points": [
+        "Không đủ bằng chứng về khoản lãi chuyển nhượng Mê Linh Thịnh Vượng 125,0 tỷ đồng năm 2024 cùng 598,1 tỷ đồng gốc và lãi hợp tác đầu tư cho vay.",
+        "Chưa có hồ sơ về người mua trả tiền trước tại Xuân Phú Hải và khả năng thu hồi công nợ quá hạn với Amber."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VHD_HK_000000016048678_VI_BaoCaoTaiChinhHopNhat_2025_18062026113451.pdf",
+      "source_sha256": "9aaa87d6b173d405d82636125067436ba290a35dcfdd1d1b6d7e07c4526408ca",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VHG",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "VIETVALUES",
+      "signed_date": "2026-03-28",
+      "available_from": "2026-04-01",
+      "points": [
+        "Không đủ bằng chứng về giá trị hợp lý khoản đầu tư liên kết 241,8 tỷ đồng và khoản trích lập dự phòng 107,8 tỷ đồng dựa trên báo cáo chưa kiểm toán.",
+        "Lỗ lũy kế 1.394,2 tỷ đồng chiếm 92,95% vốn điều lệ cùng 4,2 tỷ đồng nợ thuế quá hạn gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_605349_Bao_cao_tai_chinh_nam_2025_1775010741.pdf",
+      "source_sha256": "393035a906e1cbb40a13e4a6ab2fa07bab67b7e564ad3fe77655be5ded863546",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VIN",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASC",
+      "signed_date": "2026-03-12",
+      "available_from": "2026-03-24",
+      "points": [
+        "Báo cáo tài chính năm 2025 của hai công ty liên kết Vận tải Việt Nhật và Agility chưa được kiểm toán khi hợp nhất theo phương pháp vốn chủ sở hữu.",
+        "Nhấn mạnh hợp đồng thuê đất tại 161 Nguyễn Văn Quỳ TP HCM đã hết hạn và đang làm thủ tục gia hạn."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603560_Bao_cao_tai_chinh_nam_2025_1774362430.pdf",
+      "source_sha256": "02927b40e4e8bf8ac4fe0f092ac0060f2b0fc668ad7f82b7fb41879fa0ca0ac2",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VIW",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "An Việt",
+      "signed_date": "2026-03-27",
+      "available_from": "2026-04-02",
+      "points": [
+        "Chưa đối chiếu và cấn trừ đầy đủ công nợ nội bộ cùng 8,6 tỷ đồng hàng tồn kho đề nghị thanh lý chưa xác định được giá trị thuần có thể thực hiện.",
+        "Một số công ty con và công ty liên kết chưa được kiểm toán báo cáo tài chính năm 2025 và tổng công ty chưa đáp ứng điều kiện cơ cấu cổ đông đại chúng."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_605866_Bao_cao_tai_chinh_nam_2025_1775112629.pdf",
+      "source_sha256": "3b270deea7b40bb127d92d6280b088f1c5cce94ba2da69b746ac8206f11cc9a1",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VVN",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "CPA VIETNAM",
+      "signed_date": "2026-03-30",
+      "available_from": "2026-04-01",
+      "points": [
+        "Chi phí sản xuất kinh doanh dở dang tồn đọng tại các công ty con 134,0 tỷ đồng đang chờ thanh quyết toán.",
+        "Chưa đủ bằng chứng đánh giá 139,4 tỷ đồng nợ phải thu và 198,3 tỷ đồng nợ phải trả tồn đọng lâu năm tại các công ty con."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_605173_Bao_cao_tai_chinh_nam_2025_1774977917.pdf",
+      "source_sha256": "176a6b4fcd575c72a7ca20eb7750df602bc5f65c1062cbd7d6679b26a5e9e50d",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "BOT",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "IAV",
+      "signed_date": "2026-03-18",
+      "available_from": "2026-03-23",
+      "points": [
+        "Chưa xác định điều chỉnh nguyên giá cầu BOT Thái Hà do chênh lệch giá trị quyết toán với Bộ GTVT cùng thiếu bằng chứng về khoản hợp tác 245,8 tỷ đồng với Việt Phát.",
+        "Nợ ngắn hạn vượt tài sản ngắn hạn 1.214,2 tỷ đồng với dư nợ gốc ngân hàng 978,0 tỷ đồng và lãi vay 538,4 tỷ đồng gây nghi ngờ về hoạt động liên tục."
+      ],
+      "page": 9,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/_603297_Bao_cao_tai_chinh_nam_2025_1774269731.pdf",
+      "source_sha256": "046be93e392c6c9c4ee906a977592a24a0a80d004a80f2c1b52071bf47d0da0d",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "TCD",
+      "report_name": "Báo cáo tài chính kiểm toán 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "A&C",
+      "signed_date": "2026-06-30",
+      "available_from": "2026-07-01",
+      "points": [
+        "Kiểm toán không đủ bằng chứng về khoản tạm ứng cho nhà thầu 2.410,8 tỷ đồng, chi phí thi công dở dang 665,5 tỷ đồng và khả năng thu hồi các khoản đầu tư, góp vốn hợp tác kinh doanh.",
+        "Năm 2025 lỗ 355,9 tỷ đồng, lỗ lũy kế 1.882,0 tỷ đồng, có nợ vay quá hạn và cổ phiếu bị đình chỉ giao dịch, gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 15,
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260701_-_TCD_-_CBTT_BCTC_Hop_nhat_kiem_toan_nam_2025_giai_trinh_1782901370.pdf",
+      "source_sha256": "84c0e80b1e849a1b71b2986c543accc31530693859c805b3ea63007ca35638b4",
+      "review": "TWO_READINGS_ON_ORIGINAL"
     }
   ]
 }
