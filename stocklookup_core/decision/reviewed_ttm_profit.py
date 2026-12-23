@@ -65,6 +65,19 @@ def _cell(data, item, base, value, method, basis, **extra):
     return cell
 
 
+# Share bases whose market cap may stand on its own when the engine has no P/B (insurers, unclassified companies).
+SHARE_STATUSES = ("PROVIDER_REPORTED_LAGGED", "OFFICIAL_REGISTERED_SHARES")
+
+
+def _without_pb(row):
+    """Basis for a row that has a qualified market cap but no P/B; None when anything about it is under review."""
+    if row.get("share_status") not in SHARE_STATUSES or row.get("row_warnings") or row.get("review_hold") \
+            or row.get("price_basis_review"):
+        return None
+    return {"status": (row["metrics"].get("pb") or {}).get("status"), "screen_eligible": False, "is_actionable": False,
+            "screen_ineligible_reasons": [OBSERVE_ONLY]}
+
+
 def apply(payload, data):
     """Mutate the index payload in place; returns the number of cells filled per column."""
     counts = {"pe_ttm": 0, "eps_ttm": 0, "roe_ttm": 0, "pb": 0, "loss_making": 0}
@@ -75,8 +88,10 @@ def apply(payload, data):
     for row in payload["rows"]:
         item, cap, metrics = items.get(row["ticker"]), row.get("market_cap_vnd"), row["metrics"]
         pb = metrics.get("pb") or {}
-        # The price and share basis are the ones already qualified for this company's P/B.
-        if item is None or not cap or cap <= 0 or pb.get("value") is None:
+        # The price and share basis are the ones already qualified for this company's P/B, or for its market cap.
+        if item is not None and cap and pb.get("value") is None:
+            pb = _without_pb(row)
+        if item is None or not cap or cap <= 0 or pb is None:
             continue
         equity, profit = item["parent_equity_vnd"], ttm(item)
         one_off = any(group["pbt_period_vnd"] > 0 and group["gains_total_vnd"] * 4 >= group["pbt_period_vnd"]
@@ -86,7 +101,7 @@ def apply(payload, data):
         q4_heavy = 2 * (item["parent_pat_fy_vnd"] - item["parent_pat_prior_ytd_vnd"]) > profit > 0
         observe = {"screen_eligible": False, "is_actionable": False,
                    "screen_ineligible_reasons": [*([ONE_OFF] if one_off else []), *([Q4_HEAVY] if q4_heavy else []), OBSERVE_ONLY,
-                                                 *(pb.get("screen_ineligible_reasons") or [])]}
+                                                 *(r for r in pb.get("screen_ineligible_reasons") or [] if r != OBSERVE_ONLY)]}
 
         def empty(name):
             cell = metrics.get(name) or {}
@@ -110,7 +125,7 @@ def apply(payload, data):
         if equity > 0:
             if empty("roe_ttm"):
                 put("roe_ttm", profit / equity, "ROE_TTM", "TTM_parent_profit / ending_equity_PROXY")
-            if (pb.get("period_end") or "") < data["period_end"]:
+            if pb.get("status") != "NOT_APPLICABLE" and (pb.get("period_end") or "") < data["period_end"]:
                 metrics["pb"] = _cell(data, item, pb, cap / equity, "P/B", "current_market_cap / reported_equity",
                                       equity_basis="PARENT_EQUITY_EXCLUDES_NCI",
                                       **{k: pb[k] for k in ("screen_eligible", "screen_ineligible_reasons",

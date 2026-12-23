@@ -138,3 +138,30 @@ def test_last_year_fourth_quarter_over_half_is_flagged(tmp_path, year, flagged):
     _, cells, _ = run(tmp_path, item=item)
     assert cells["pe_ttm"]["screen_ineligible_reasons"] == ([bridge.Q4_HEAVY] if flagged else []) + [bridge.OBSERVE_ONLY]
     assert bridge.Q4_HEAVY in Path(lvi.__file__).read_text(encoding="utf-8")
+
+
+def no_pb(status, **over):
+    data = payload(share_status="PROVIDER_REPORTED_LAGGED", row_warnings=[], **over)
+    data["rows"][0]["metrics"]["pb"] = {"value": None, "status": status, "method": "P/B"}
+    return data
+
+
+def test_qualified_market_cap_stands_without_a_pb(tmp_path):
+    data = no_pb("NOT_APPLICABLE")  # insurers: the engine has no P/B method for them
+    counts, cells, _ = run(tmp_path, data)
+    assert cells["pe_ttm"]["value"] == 1200.0 / bridge.ttm(ITEM) and cells["pe_ttm"]["screen_eligible"] is False
+    assert cells["pe_ttm"]["screen_ineligible_reasons"].count(bridge.OBSERVE_ONLY) == 1
+    assert cells["pb"]["value"] is None and "bvps" not in cells and counts["pb"] == 0
+    data = no_pb("INPUT_BLOCKED")
+    cells = run(tmp_path, data)[1]
+    assert cells["pb"]["value"] == 2.0 and cells["pb"]["screen_eligible"] is False
+
+
+@pytest.mark.parametrize("change", [{"share_status": "OFFICIAL_REGISTERED_SHARES_PENDING_RIGHTS_OBSERVE_ONLY"},
+                                    {"row_warnings": ["X"]}, {"review_hold": "x"}, {"price_basis_review": "x"}])
+def test_market_cap_under_review_does_not_stand_alone(tmp_path, change):
+    data = no_pb("NOT_APPLICABLE")
+    data["rows"][0].update(change)
+    before = copy.deepcopy(data["rows"])
+    run(tmp_path, data)
+    assert data["rows"] == before

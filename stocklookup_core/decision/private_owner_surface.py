@@ -3384,6 +3384,16 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
         outlook_rows, outlook_year = [], None
     for ticker in sorted({item["ticker"] for item in outlook_rows}):
         blocks[ticker] = year_end_outlook.render_block(outlook_rows, ticker, outlook_year) + blocks.get(ticker, "")
+    from stocklookup_core.decision import cash_dividends
+
+    try:
+        dividend_data = cash_dividends.load(root / "config" / cash_dividends.CONFIG)
+        cutoff = session if session is not None else local_valuation.get("session")
+        dividends = cash_dividends.summaries(dividend_data, cutoff, local_valuation.get("rows") or ())
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        dividends = {}
+    for ticker in sorted(dividends):
+        blocks[ticker] = blocks.get(ticker, "") + cash_dividends.render_block(dividends[ticker])
     for _, item in plan_rows:
         blocks[item["ticker"]] = (annual_plan.render_block(plan_rows, item["ticker"], plan_year)
                                   + blocks.get(item["ticker"], ""))
@@ -3472,6 +3482,7 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
     from stocklookup_core.decision import filing_warnings as fw
 
     js += "\n" + rights.script(right_rows)  # first, so the warnings table is placed above it
+    js += "\n" + cash_dividends.script(dividends)
     js += "\n" + annual_plan.script(plan_rows, plan_year)
     js += "\n" + year_end_outlook.script(outlook_rows, outlook_year)
     js += "\n" + bond_watch.script(bond_late, bond_due, bond_checked)
@@ -3832,7 +3843,15 @@ def _materialize_private_owner_surface_into(
     #     context (the runtime workspace is already PUBLIC_DASHBOARD-projected at build time).
     from stocklookup_core.decision import private_local_valuation_index as lvi
 
-    local_valuation = lvi.build_local_valuation_index(retained_evidence_root, session, rights=rights)
+    from stocklookup_core.decision import reviewed_ttm_profit
+
+    ttm_path = Path(repo_root or Path(__file__).resolve().parents[2]) / "config" / reviewed_ttm_profit.CONFIG
+    try:
+        reviewed_tickers = frozenset(item["ticker"] for item in reviewed_ttm_profit.load(ttm_path)["items"])
+    except (OSError, ValueError):  # the overlay below reports the same failure
+        reviewed_tickers = frozenset()
+    local_valuation = lvi.build_local_valuation_index(retained_evidence_root, session, rights=rights,
+                                                      reviewed_tickers=reviewed_tickers)
 
     # 3c. LOCAL V-OWNER multi-period fundamental trends and value-trap warnings (L4),
     #     strictly pinned to the session-frozen V-OWNER snapshot when present.
