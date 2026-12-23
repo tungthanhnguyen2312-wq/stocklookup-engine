@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "723925b1252d5574c6ddc7757709c32536dbfe7f9e4a3de3e30ba1928fd6d104",
+    "tools/verify_retention_reader_transition.py": "3a4fb9d320bbfd998871c03cb2a5acc08e94cebf63b2baca24483a10a6236ce4",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1398,7 +1398,7 @@
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
-    "config/reviewed_ttm_profit_v1.json": "1df4c43c45565a8e1c977e49b79b360e2866c2c4f9634be5611ef910f1c00e03",
+    "config/reviewed_ttm_profit_v1.json": "34e0fc90906c05bea0c205b0ee2da4e2dd9a6d92607a1a8c3618647c489f256c",
     "stocklookup_core/decision/reviewed_ttm_profit.py": "9357692e72ef6a48bb3ec9666ff0f8647b6bfd70269a75d7b89e6b6748227b54"
   },
   "launcher_corrective": {
@@ -8696,6 +8696,26 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Withdraws TTM profit for three companies whose 2025 results were restated after the audited report (MVN, ABR, TDC), and adds 2026 plans for 12 companies and 6 one-off items read on the original filings. Data only, private display, never screen-eligible.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "ttm_confirmed_batch11": {
+    "predecessor_corrective": "ttm_confirmed_batch10",
+    "predecessor_receipt_sha256_lf": "9715720663d7353fe9412bbcdf58330dac8e7feed6cd2c43240b6965a7d79727",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "723925b1252d5574c6ddc7757709c32536dbfe7f9e4a3de3e30ba1928fd6d104",
+      "config/reviewed_ttm_profit_v1.json": "1df4c43c45565a8e1c977e49b79b360e2866c2c4f9634be5611ef910f1c00e03"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "3a4fb9d320bbfd998871c03cb2a5acc08e94cebf63b2baca24483a10a6236ce4",
+      "config/reviewed_ttm_profit_v1.json": "34e0fc90906c05bea0c205b0ee2da4e2dd9a6d92607a1a8c3618647c489f256c"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/ttm_confirmed_batch11_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Withdraws TTM profit for four companies whose 2025 closing balances were restated after the audited report (SGP, LHG, NTL, TEG). Data only, private display, never screen-eligible.",
     "release_authority": "NOT_GRANTED"
   }
 }
