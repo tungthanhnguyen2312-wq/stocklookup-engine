@@ -382,6 +382,73 @@ def _incident_brief(path):
     return payload
 
 
+def test_algolab_numbers_never_reach_the_handoff_brief(tmp_path):
+    """23/12: the brief carried Algolab EV/EBITDA, and the reconciliation an unlabelled copy."""
+    s = tmp_path / "source"
+    source(s)
+    path = s / "daily_integrated_decision_brief_artifact.json"
+    payload = _incident_brief(path)
+    brief = payload["daily_integrated_decision_brief"]
+    row = brief["watchlist"]["records"][0]
+    row["valuation_methods"] = {
+        "EV/EBITDA": {"provider": "AlgolabOwner", "status": "RESEARCH_USABLE", "value": 7.478287875},
+        "P/E_TTM": {"provider": "OFFICIAL", "status": "RESEARCH_USABLE", "value": 9.25,
+                    "algolab_cross_source_diagnostic": {"relative_difference": 0.0123}}}
+    row["valuation_method_reconciliation"] = {
+        "EV/EBITDA": {"current_research_method_id": "EV/EBITDA", "current_research_value": 7.478287875},
+        "P/E_TTM": {"current_research_method_id": "P/E_TTM", "current_research_value": 9.25}}
+    digest = handoff.stable_id({k: v for k, v in brief.items() if k not in {"artifact_sha256", "artifact_identity"}})
+    brief.update(artifact_sha256=digest, artifact_identity="daily_integrated_decision_brief/v1:" + digest)
+    digest = handoff.stable_id({k: v for k, v in payload.items() if k not in {"artifact_sha256", "artifact_identity"}})
+    payload.update(artifact_sha256=digest, artifact_identity="daily_session_integrated_decision_brief_artifact:" + digest)
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    manifest_path = s / "ai_research_bundle_manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    manifest["daily_integrated_decision_brief_identity"] = brief["artifact_identity"]
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    before = path.read_bytes()
+
+    files, package = build_package(s, "2026-10-13", daily_integrated_decision_brief=path)
+    delivered = files["daily_integrated_decision_brief.json"]
+    text = delivered.decode("utf-8")
+    assert package["status"] == "READY_FOR_AI"
+    assert "7.478287875" not in text and "0.0123" not in text and "AlgolabOwner" not in text
+    out = json.loads(text)["daily_integrated_decision_brief"]["watchlist"]["records"][0]
+    assert out["valuation_methods"]["P/E_TTM"]["value"] == 9.25
+    assert out["valuation_method_reconciliation"]["P/E_TTM"]["current_research_value"] == 9.25
+    assert package["files"]["daily_integrated_decision_brief.json"] == hashlib.sha256(delivered).hexdigest()
+    projection = package["lineage"]["daily_integrated_decision_brief_transport_projection"]
+    assert projection["source_brief_identity"] == brief["artifact_identity"]
+    assert path.read_bytes() == before
+
+    # A manifest that declares another brief is still refused.
+    manifest["daily_integrated_decision_brief_identity"] = "daily_integrated_decision_brief/v1:" + "0" * 64
+    manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+    assert build_package(s, "2026-10-13", daily_integrated_decision_brief=path)[1]["status"] == "NOT_READY_FOR_AI"
+
+
+def test_algolab_reconciliation_copy_in_bundle_is_withheld():
+    record = {"ticker": "AAA", "valuation_methods": {"ROE": {"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"},
+                                                     "P/B": {"provider": "OFFICIAL", "value": 1.5}},
+              "valuation_method_reconciliation": {"ROE": {"current_research_value": 0.044},
+                                                  "P/B": {"current_research_value": 1.5}}}
+    pointers = handoff._withhold_algolab_reconciliation({"ticker_research_contexts": {"AAA": record}})
+    assert pointers == ["#/ticker_research_contexts/AAA/valuation_method_reconciliation/ROE"]
+    assert record["valuation_method_reconciliation"]["ROE"] == {"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
+    assert record["valuation_method_reconciliation"]["P/B"]["current_research_value"] == 1.5
+
+
+def test_algolab_in_any_other_file_blocks_publication(tmp_path):
+    s = tmp_path / "source"
+    source(s)
+    path = s / handoff.OPPORTUNITY_QUEUE
+    payload = json.loads(path.read_text())
+    payload["extra"] = {"provider": "AlgolabOwner", "value": 1.0}
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(handoff.HandoffPublicationError, match="HANDOFF_ALGOLAB_RESTRICTED"):
+        build_package(s, "2026-10-13")
+
+
 def test_incident_provider_routes_preserve_sealed_wrapper_and_package_identity(tmp_path, monkeypatch):
     s, r = tmp_path / "source", tmp_path / "repo"
     source(s); repo(r)

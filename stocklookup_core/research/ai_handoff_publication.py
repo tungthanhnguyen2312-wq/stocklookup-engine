@@ -367,6 +367,76 @@ def _project_optional_compact_methods(bundle):
     return withheld
 
 
+_ALGOLAB_WITHHELD = {"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
+_ALGOLAB_SOURCE_TOKENS = frozenset({
+    "AlgolabOwner", "D3_ALGOLAB_OWNER", "PROVIDER_RESEARCH_ALGOLAB_OWNER",
+    "HL_OWNER_20261222_ALGOLAB_ACCOUNT_PERSONAL_RESEARCH", "algolab_cross_source_diagnostic",
+})
+
+
+def contains_algolab_source(payload: Any) -> bool:
+    """Algolab-sourced content. The ``ALGOLAB_NOT_SHARED`` refusal reason itself is not content."""
+    if isinstance(payload, Mapping):
+        return any(key in _ALGOLAB_SOURCE_TOKENS or contains_algolab_source(value) for key, value in payload.items())
+    if isinstance(payload, (list, tuple)):
+        return any(contains_algolab_source(value) for value in payload)
+    return isinstance(payload, str) and payload in _ALGOLAB_SOURCE_TOKENS
+
+
+def _withhold_algolab_reconciliation(payload):
+    """Blank the unlabelled value copies kept beside a restricted valuation method.
+
+    ``valuation_method_reconciliation`` repeats ``current_research_value`` without provider or
+    grant, so a provider scan alone cannot see it. The sibling method decides.
+    """
+    withheld = []
+    def visit(value, path=()):
+        if isinstance(value, Mapping):
+            methods, copies = value.get("valuation_methods"), value.get("valuation_method_reconciliation")
+            if isinstance(methods, Mapping) and isinstance(copies, dict):
+                restricted = {name for name, method in methods.items() if isinstance(method, Mapping) and (
+                    method.get("reason") == "ALGOLAB_NOT_SHARED" or contains_algolab_source(
+                        {key: item for key, item in method.items() if key != "algolab_cross_source_diagnostic"}))}
+                for name, copy_ in list(copies.items()):
+                    method_id = copy_.get("current_research_method_id") if isinstance(copy_, Mapping) else None
+                    if (name in restricted or method_id in restricted) and copy_ != _ALGOLAB_WITHHELD:
+                        copies[name] = dict(_ALGOLAB_WITHHELD)
+                        withheld.append("#/" + "/".join(str(p).replace("~", "~0").replace("/", "~1")
+                                                     for p in path + ("valuation_method_reconciliation", name)))
+            for key, child in value.items():
+                visit(child, path + (str(key),))
+        elif isinstance(value, list):
+            for index, item in enumerate(value):
+                visit(item, path + (str(index),))
+    visit(payload)
+    return withheld
+
+
+def _project_algolab_brief(envelope: Mapping[str, Any], source_sha256: str) -> dict[str, Any]:
+    """Transport view of the daily brief without Algolab numbers, under its own identity.
+
+    The sealed brief is never rewritten; the source identities stay bound in the projection.
+    """
+    from stocklookup_core.valuation.provider_research_valuation import redact_algolab_handoff
+    pointers = _withhold_algolab_reconciliation(envelope)
+    projected = redact_algolab_handoff(envelope)
+    brief = projected.get("daily_integrated_decision_brief")
+    if not isinstance(brief, dict):
+        raise HandoffPublicationError("HANDOFF_ALGOLAB_RESTRICTED:daily_integrated_decision_brief.json")
+    source_brief = brief.get("artifact_identity")
+    digest = stable_id({k: v for k, v in brief.items() if k not in {"artifact_sha256", "artifact_identity", "requested_at"}})
+    brief.update(artifact_sha256=digest, artifact_identity="daily_integrated_decision_brief/v1:" + digest)
+    projected["private_transport_projection"] = {
+        "contract_version": "private_handoff_brief_projection/v1", "reason": "ALGOLAB_NOT_SHARED",
+        "source_brief_identity": source_brief, "source_artifact_identity": envelope.get("artifact_identity"),
+        "source_sha256": source_sha256, "withheld_reconciliation_pointers": pointers,
+        "authority_effect": "NONE_SOURCE_FACTS_UNCHANGED"}
+    digest = stable_id({k: v for k, v in projected.items() if k not in {"artifact_sha256", "artifact_identity"}})
+    projected.update(artifact_sha256=digest,
+                     artifact_identity="daily_session_integrated_decision_brief_artifact:" + digest)
+    return projected
+
+
 def owner_private_research_allowed(payload: Any) -> bool:
     """Validate attributed private leaves without conflating unrelated metadata with raw tables."""
     return not _private_raw_export(payload) and _owner_private_research_allowed(payload)
@@ -498,7 +568,8 @@ def _presentation_observer_payload(session: str, attestation: Mapping[str, Any])
                                                      **({"reason_code": feedback["reason_code"]} if feedback.get("reason_code") else {})},
         **({"thesis_evidence":attestation["thesis_evidence"]} if "thesis_evidence" in attestation else {}),
     }
-def _required_usability_errors(parsed: Mapping[str, Any], hashes: Mapping[str, str], session: str) -> list[str]:
+def _required_usability_errors(parsed: Mapping[str, Any], hashes: Mapping[str, str], session: str,
+                               brief_source_identity: str | None = None) -> list[str]:
     errors = []
     names = list(CORE_REQUIRED)
     if OPPORTUNITY_QUEUE in parsed:
@@ -549,7 +620,7 @@ def _required_usability_errors(parsed: Mapping[str, Any], hashes: Mapping[str, s
                 errors.append("DAILY_BRIEF_SESSION_MISMATCH")
             if (envelope.get("daily_operation_identity") != manifest.get("operation_identity")
                     or envelope.get("integrated_investment_decision_product_identity") != manifest.get("integrated_investment_decision_product_identity")
-                    or brief.get("artifact_identity") != manifest.get("daily_integrated_decision_brief_identity")):
+                    or (brief_source_identity or brief.get("artifact_identity")) != manifest.get("daily_integrated_decision_brief_identity")):
                 errors.append("DAILY_BRIEF_LINEAGE_MISMATCH")
             for item, excluded, prefix in (
                 (envelope, {"artifact_sha256", "artifact_identity"}, "daily_session_integrated_decision_brief_artifact"),
@@ -609,6 +680,7 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
     hashes: dict[str, str] = {}
     withheld: list[str] = []
     bundle_projection = None
+    brief_source_identity = None
     for name, entry in files.items():
         if isinstance(entry, (bytes, bytearray)):
             raw = entry
@@ -623,7 +695,7 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
         del text
         if name == "ai_research_session_bundle.json" and isinstance(parsed[name], dict) and parsed[name].get("schema_version") == "ai_research_session_bundle/v1":
             original_hash = hashes[name]
-            pointers = _project_optional_compact_methods(parsed[name])
+            pointers = _project_optional_compact_methods(parsed[name]) + _withhold_algolab_reconciliation(parsed[name])
             if pointers:
                 if "artifact_identity" in parsed[name] or "artifact_sha256" in parsed[name]:
                     raise HandoffPublicationError("HANDOFF_SELF_IDENTIFIED_PROJECTION_UNSUPPORTED")
@@ -634,6 +706,15 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
                 safe = (json.dumps(parsed[name], ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
                 files[name] = safe
                 hashes[name] = hashlib.sha256(safe).hexdigest()
+        if name == "daily_integrated_decision_brief.json" and contains_algolab_source(parsed[name]):
+            parsed[name] = _project_algolab_brief(parsed[name], hashes[name])
+            brief_source_identity = parsed[name]["private_transport_projection"]["source_brief_identity"]
+            safe = (json.dumps(parsed[name], ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+            files[name] = safe
+            hashes[name] = hashlib.sha256(safe).hexdigest()
+        # Rights: PRIVATE_AI_HANDOFF is DENY for the Algolab grant. Never publish a missed path.
+        if contains_algolab_source(parsed[name]):
+            raise HandoffPublicationError("HANDOFF_ALGOLAB_RESTRICTED:" + name)
         if name == "ai_research_bundle_manifest.json" and bundle_projection is not None:
             manifest = parsed[name]
             entry = (manifest.get("files") or {}).get("ai_research_session_bundle.json")
@@ -671,7 +752,7 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
             del parsed[name]
     if OPPORTUNITY_QUEUE not in withheld and queue["identity"] is not None and (parsed.get(OPPORTUNITY_QUEUE) or {}).get("artifact_identity") != queue["identity"]:
         raise HandoffPublicationError("HANDOFF_OPPORTUNITY_QUEUE_IDENTITY_MISMATCH")
-    usability_errors = _required_usability_errors(parsed, hashes, session)
+    usability_errors = _required_usability_errors(parsed, hashes, session, brief_source_identity)
     package_identity = _identity({"session": session, "files": hashes})
     lineage = _manifest_lineage(parsed["ai_research_bundle_manifest.json"], producer_checkpoint)
     if withheld:
@@ -690,6 +771,8 @@ def build_package(source: Path, session: str, previous: Path|None=None, *, produ
         brief_parsed=parsed["daily_integrated_decision_brief.json"]
         lineage["daily_integrated_decision_brief_identity"]=brief_parsed.get("artifact_identity")
         lineage["daily_integrated_decision_brief_previous_qualified_session"]=brief_parsed.get("previous_qualified_session")
+        if brief_source_identity is not None:
+            lineage["daily_integrated_decision_brief_transport_projection"] = brief_parsed["private_transport_projection"]
     if post_handoff_presentation is not None:
         presentation_parsed = parsed["post_handoff_presentation_state.json"]
         lineage["post_handoff_presentation_state"] = {
