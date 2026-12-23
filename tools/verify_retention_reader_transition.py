@@ -523,6 +523,7 @@ STANDARD_SUCCESSORS = (
     "structured_warning_merge_corrective",
     "handoff_algolab_withholding_corrective",
     "algolab_insurance_form_corrective",
+    "venue_suspension_label_corrective",
 )
 
 
