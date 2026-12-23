@@ -527,6 +527,7 @@ STANDARD_SUCCESSORS = (
     "debt_outlook_batch13",
     "cash_dividends_batch14",
     "fiscal_years_batch15",
+    "reviewed_shares_batch16",
 )
 
 
