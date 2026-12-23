@@ -53,6 +53,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("bond_watch_card", "annual_plan_card"),
     ("plan_debt_ttm_batch3", "bond_watch_card"),
     ("ttm_audit_batch4", "plan_debt_ttm_batch3"),
+    ("oneoff_audit_batch5", "ttm_audit_batch4"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
