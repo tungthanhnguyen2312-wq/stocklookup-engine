@@ -1,0 +1,403 @@
+{
+  "contract_version": "reviewed_auditor_conclusion/v1",
+  "policy": "Private display only. Each conclusion was read by two readers on the original report. available_from is the dated publication when known, otherwise the day the file was retrieved. Absence of a ticker does not mean a clean opinion.",
+  "items": [
+    {
+      "ticker": "TTF",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": false,
+      "auditor": "Ernst & Young Việt Nam",
+      "signed_date": "2026-10-15",
+      "available_from": "2026-10-15",
+      "points": [
+        "Không đủ bằng chứng về khả năng thu hồi 212 tỷ đồng trả trước và phải thu từ Anneco và Made By Vietnam; công ty mới dự phòng 28 tỷ đồng.",
+        "Số dư 430 tỷ đồng với hai công ty Trường Thành và Chế biến Gỗ Trường Thành chưa khớp xác nhận của hai bên; công ty đã dự phòng 293 tỷ đồng."
+      ],
+      "page": 6,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2504758/20261015%20-%20TTF%20-%20BCTC%20HOP%20NHAT%20BAN%20NIEN%202026.pdf",
+      "source_sha256": "8fb82d4cc0a11fc0132b123c09b26ca8b0f16026eea8f4b8b448d4b41973397d",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "POM",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "AFC Việt Nam",
+      "signed_date": "2026-08-29",
+      "available_from": "2026-08-31",
+      "points": [
+        "Lỗ 6 tháng 329 tỷ đồng, lỗ lũy kế 3.822 tỷ đồng. Nợ ngắn hạn lớn hơn tài sản ngắn hạn 5.978 tỷ đồng.",
+        "Nợ vay quá hạn chưa trả gồm 4.337 tỷ đồng gốc và 1.968 tỷ đồng lãi (trang 43).",
+        "Kiểm toán chưa được cung cấp kế hoạch khả thi để cải thiện tình hình tài chính."
+      ],
+      "page": 6,
+      "source_url": "https://www2.pomina-steel.com/datafiles/91090/upload/files/pdf/2026/20260831_POM_BCTC_HN_SOAT_XET_BAN_NIEN_2026_VI.pdf",
+      "source_sha256": "2831d659671ffd3331c2d9e0f9a24642194f016f1ce104d77d0e39089526699e",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HBC",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AFC Việt Nam",
+      "signed_date": "2026-08-29",
+      "available_from": "2026-08-31",
+      "points": [
+        "Công ty ghi doanh thu xây dựng theo khối lượng do giám sát của chủ đầu tư xác nhận, trong khi hợp đồng thanh toán theo khối lượng khách hàng xác nhận.",
+        "Kiểm toán chưa đủ thông tin để xác định việc này ảnh hưởng thế nào đến báo cáo."
+      ],
+      "page": 6,
+      "source_url": "https://hbcg.vn/storage/pdf/report/20260831041245.pdf",
+      "source_sha256": "d25ff71224240ef8c1a7f7adc0eb23d4f824851fdf82e770dd51e3c04ca65600",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "LDG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "Moore AISC",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-28",
+      "points": [
+        "Công ty có các khoản nợ đã quá hạn thanh toán.",
+        "Lỗ 6 tháng 88 tỷ đồng, lỗ lũy kế 1.340 tỷ đồng."
+      ],
+      "page": 9,
+      "source_url": "https://ldggroup.com.vn/pdf/20260828---ldg---bctc-hop-nhat-soat-xet-6-thang-dau-nam-2026-1_vi_1787969384.pdf",
+      "source_sha256": "f549b99667d79bc335b29158808586cbe53a90ba555af4feda973d01189391ea",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "NVL",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "Moore AISC",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-28",
+      "points": [
+        "Dòng tiền kinh doanh 6 tháng âm và công ty chưa trả một số khoản nợ ngắn hạn đến hạn.",
+        "Khi ký báo cáo, công ty chưa thanh toán 16,7 nghìn tỷ đồng gốc vay và trái phiếu đã đáo hạn (trang 19).",
+        "Lãi vay quá hạn 4,8 nghìn tỷ đồng tại 30/06/2026 (trang 58)."
+      ],
+      "page": 7,
+      "source_url": "https://www.novaland.com.vn/Data/Sites/1/media/quan-h%E1%BB%87-%C4%91%E1%BA%A7u-t%C6%B0/2026/20260828/20260828_NVLG_BCTC_HN_6T2026_SX.pdf",
+      "source_sha256": "20aa7254735542d470f12ada8d02786dfa5e673035274e42d3404352e266a007",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "DLG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-12-23",
+      "points": [
+        "Lỗ lũy kế 1.991 tỷ đồng. Nợ ngắn hạn lớn hơn tài sản ngắn hạn 97 tỷ đồng.",
+        "Công ty đang đàm phán giãn nợ và trả dứt điểm nợ ngân hàng quá hạn chậm nhất đến hết năm 2026."
+      ],
+      "page": 8,
+      "source_url": "https://www.duclonggroup.com/_files/ugd/8a7432_9b27b18cd867420c81a63d5f2c398a5d.pdf",
+      "source_sha256": "99206eb7380d294e41ee69f7de66aca42dc2f31ea765744907724042388c8f2b",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VCG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "Ernst & Young Việt Nam",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-28",
+      "points": [
+        "Hai thành viên Hội đồng Quản trị và Ban Tổng Giám đốc bị bắt tạm giam, liên quan đến vi phạm quy định về đấu thầu.",
+        "Thanh tra Chính phủ ghi nhận thiếu sót, vi phạm ở một số gói thầu của dự án sân bay Long Thành, nơi công ty là một trong các nhà thầu. Khi lập báo cáo, công ty chưa nhận được thông tin chính thức về cả hai việc."
+      ],
+      "page": 8,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2493439/20260828%20-%20VCG%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20soat%20xet%206%20thang%202026.pdf",
+      "source_sha256": "c986235f0dde5f9d87433aa8365f35d437e0e76ed0146df5fe3430c98a055b67",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "DGC",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-08-26",
+      "available_from": "2026-08-26",
+      "points": [
+        "Một số lãnh đạo chủ chốt bị khởi tố, liên quan đến khai thác tài nguyên, môi trường và kế toán. Vụ việc chưa có kết luận chính thức.",
+        "Kiểm toán chưa đủ bằng chứng để xác định có phải điều chỉnh số liệu trong báo cáo hay không.",
+        "Báo cáo kiểm toán năm 2025 cũng bị ngoại trừ, thêm lý do không chứng kiến được kiểm kê 951 tỷ đồng hàng tồn kho."
+      ],
+      "page": 6,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2492432/20260826%20-%20DGC%20-%20BCTC%20hop%20nhat%20soat%20xet%20ban%20nien%202026.pdf",
+      "source_sha256": "9d6c9c95fb16c99172d921b4ca7c98c9e143ab6a0f25e83854323c2d3203ae26",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "KLB",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "A&C",
+      "signed_date": "2026-08-22",
+      "available_from": "2026-08-28",
+      "points": [
+        "Khoản phải thu 343 tỷ đồng đang đối soát với các tổ chức liên quan.",
+        "Kiểm toán chưa đủ bằng chứng để đánh giá kết quả đối soát và số dự phòng cần trích."
+      ],
+      "page": 8,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2494249/20260828%20-%20KLB%20-%20BCTC%20hop%20nhat%20SX%20giua%20nien%20do%202026.pdf",
+      "source_sha256": "d0ccb4b918d06368e159140d3705e41d38bfba47935cef858e79f2028df62121",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VJC",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-09-03",
+      "points": [
+        "Tranh chấp bốn tàu bay thuê: tòa án Anh xác định công ty phải chịu trách nhiệm hợp đồng và bên kiện có quyền đòi bồi thường (trang 75).",
+        "Tháng 4/2026, tòa án tại Hà Nội giữ nguyên quyết định không công nhận phán quyết này ở Việt Nam (trang 76)."
+      ],
+      "page": 7,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2494259/20260828%20-%20VJC%20-%20BCTC%20HN%20giua%20nien%20do%202026%20Sealed.pdf",
+      "source_sha256": "275df2199c5b78ccac277f111963f450b50e38f40ca6b5c5a6b39186b80ba1d5",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PC1",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-29",
+      "points": [
+        "Tháng 5/2026, cơ quan điều tra Bộ Công an gửi công văn liên quan đến kết quả xử lý vi phạm pháp luật của các cá nhân tại công ty.",
+        "Tháng 7/2026, công ty họp cổ đông bất thường, thay đổi thành viên Hội đồng Quản trị, Ban Tổng Giám đốc và kế toán trưởng."
+      ],
+      "page": 8,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2493587/20260829%20-%20PC1%20-%20BCTC%20Hop%20nhat%20soat%20xet%20ban%20nien%202026_signed.pdf",
+      "source_sha256": "012ffe58cf1604ece3f6db9e3c321a5865d23bd919da1b4a183478709583918c",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HDG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "Ernst & Young Việt Nam",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-29",
+      "points": [
+        "EVN đang rà soát điều kiện hưởng giá khuyến khích của một số dự án điện mặt trời, nên giá bán điện có thể bị ảnh hưởng.",
+        "Khi lập báo cáo, công ty chưa nhận được kết luận chính thức."
+      ],
+      "page": 7,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2494203/20260829%20-%20HDG%20-%20BCTCHN%206M26.pdf",
+      "source_sha256": "370eb4d8d40365ce0d43eb5858d1fef362b342fb73e531dd6bf3222072088e3d",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "POW",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "Deloitte Việt Nam",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-28",
+      "points": [
+        "Cơ quan có thẩm quyền chưa phê duyệt quyết toán cổ phần hóa."
+      ],
+      "page": 8,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2493895/20260828%20-%20POW%20-%20BCTC%20hop%20nhat%206%20thang%20dau%20nam%202026.pdf",
+      "source_sha256": "8f08d24b7e6eaa8ff6a290a37211cc3980386d015e1eca9e6a5c237c8f19b582",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "GIL",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASCS",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-28",
+      "points": [
+        "Vụ kiện với khách hàng Amazon chưa kết thúc. Công ty chưa trích dự phòng cho hàng tồn kho liên quan.",
+        "Kiểm toán chưa ước tính được tổn thất và giá trị có thể thu hồi của số hàng này."
+      ],
+      "page": 7,
+      "source_url": "https://www.gilimex.com/wp-content/uploads/2026/08/20260828-gil-bctc-hop-nhat-giua-nien-do-2026-da-duoc-soat-xet.pdf",
+      "source_sha256": "a09e0001a3b715d40d1a42b901090d2af7f651e53a4656de056b10b6f639866c",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "YBM",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "A&C",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-12-23",
+      "points": [
+        "Khoản đặt cọc 37,5 tỷ đồng cho bên liên quan để mua 75% cổ phần Heratic chưa hoàn tất.",
+        "Kiểm toán chưa được giải trình đầy đủ về lý do chậm và cơ sở kinh tế của giao dịch."
+      ],
+      "page": 5,
+      "source_url": "https://ybm.com.vn/wp-content/uploads/2026/08/20260828-YBM-Bao-cao-tai-chinh-hop-nhat-giua-nien-do-2026.pdf",
+      "source_sha256": "ef84f25a3b620a190b793f0e744ff028dd0d71ba1fc898287de3a93b86734f14",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VPG",
+      "report_name": "Báo cáo kiểm toán năm 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-03-30",
+      "available_from": "2026-03-31",
+      "points": [
+        "Kiểm toán chưa đủ cơ sở đánh giá khả năng thu hồi 960 tỷ đồng trả trước cho người bán.",
+        "Nguyên Chủ tịch Hội đồng Quản trị và nguyên Tổng Giám đốc bị khởi tố; vụ việc chưa có kết luận chính thức."
+      ],
+      "page": 23,
+      "source_url": "https://vietphatgroup.com.vn/datafiles/49611/upload/files/CBTT/20260331%20-%20VPG%20-%20BCTC%20HOP%20NHAT%20nam%202025.pdf",
+      "source_sha256": "5838c9e42536f5460d8852c16a5df05f2b71dbd8fc7d91c5cf2e3be663b5e112",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "AAT",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "UHY",
+      "signed_date": "2026-08-24",
+      "available_from": "2026-08-26",
+      "points": [
+        "Công ty trả trước 220 tỷ đồng để mua 30% Công ty Phú Lộc nhưng giao dịch chưa hoàn tất về pháp lý. Kiểm toán không đánh giá được giá mua có hợp lý không.",
+        "Khoảng 49,7 tỷ đồng trả trước cho nhà cung cấp khác cũng chưa đánh giá được."
+      ],
+      "page": 6,
+      "source_url": "https://drive.google.com/uc?export=download&id=1HzGIaSU1o4OlG_UELWFbtSRRdciY515N",
+      "source_sha256": "7514085b35072eaa1c7997289ba433fe7fd0932491facd5ee36c19a3e5520e65",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VTB",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AVA",
+      "signed_date": "2026-08-25",
+      "available_from": "2026-08-25",
+      "points": [
+        "Dự án VTB Green Building có 9,3 tỷ đồng chi phí dở dang và 9,3 tỷ đồng chi phí trích trước. Kiểm toán chưa đủ bằng chứng để đánh giá cả hai khoản."
+      ],
+      "page": 5,
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/8/26/20260825___vtb___bctc_hop_nhat__giua_nien_do_da_duoc_soat_xet_nam_2026.pdf",
+      "source_sha256": "9c83d73a306f8e3370cf7a84893329e3bd14b75c138c75e65d1f9f904c025fc6",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "ABS",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "NVA",
+      "signed_date": "2026-08-14",
+      "available_from": "2026-08-14",
+      "points": [
+        "Khoản phải thu 132 tỷ đồng góp vào dự án Khu dân cư GreenPark Riverside. Dự án chưa được cơ quan có thẩm quyền phê duyệt.",
+        "Kiểm toán không đánh giá được hiệu quả dự án và khả năng thu hồi vốn."
+      ],
+      "page": 8,
+      "source_url": "https://bitagco.com/uploads/docs/20260814---ABS---BCTC-soat-xet-giua-nien-do-2026-va-giai-trinh17202814082026.pdf",
+      "source_sha256": "c0d37bddfbed685890885ebbf2361bb88c77dde3be669703f5d32bd3ceeeaba0",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "APG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AFC Việt Nam",
+      "signed_date": "2026-08-10",
+      "available_from": "2026-08-13",
+      "points": [
+        "Kiểm toán không ước tính được mức dự phòng cần thiết cho 319,6 tỷ đồng phải thu của cá nhân.",
+        "Trái phiếu GKM quá hạn từ tháng 9/2024 còn 44,2 tỷ đồng gốc và 11,3 tỷ đồng lãi chưa thu được. Báo cáo năm 2025 cũng bị ngoại trừ vì các khoản này."
+      ],
+      "page": 15,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2488830/20260813%20-%20APG%20-%20BCTC%20ban%20nien%202026_signed.pdf",
+      "source_sha256": "4b75f687e08c7f59eef076527a4a7ebb2ae68b7ec974ff4ddb16ba12431ab6c5",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "OGC",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "CPA VIETNAM",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-08-29",
+      "points": [
+        "Hợp tác góp vốn dự án công viên hồ điều hòa Tây Nam Hà Nội: công ty đã chuyển 78 tỷ đồng, đã nhận 200 tỷ đồng và thế chấp 7 triệu cổ phiếu OCH.",
+        "Công ty chưa ghi nhận khoản dự phòng nào cho việc này."
+      ],
+      "page": 7,
+      "source_url": "https://oceangroup.vn/wp-content/uploads/2026/08/20260829-OGC-BCTC-hop-nhat-soat-xet-ban-nien-2026-sign.pdf",
+      "source_sha256": "d46df0f6b6322cd5bd49e613aa13726bae5b518bf4d16f11f6affc87c99a0649",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "DRH",
+      "report_name": "Báo cáo kiểm toán năm 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "An Việt",
+      "signed_date": "2026-12-02",
+      "available_from": "2026-12-23",
+      "points": [
+        "Cuối năm 2025, công ty có 568 tỷ đồng gốc trái phiếu quá hạn; đã trả 167 tỷ đồng đến ngày ký báo cáo.",
+        "Lãi trái phiếu và lãi chậm trả quá hạn 219 tỷ đồng, ngoài ra còn nợ thuế quá hạn."
+      ],
+      "page": 5,
+      "source_url": "https://drh.vn/Uploads/FinancialReport/2025%20Audited%20consolidated%20financial%20statements.pdf",
+      "source_sha256": "e923a62ce31938a3e3345b28d66ed01d0f3371cd4812017c418e93918bbbf377",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    }
+  ]
+}

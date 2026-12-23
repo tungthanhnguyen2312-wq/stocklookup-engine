@@ -512,6 +512,7 @@ STANDARD_SUCCESSORS = (
     "annual_plan_card",
     "bond_watch_card",
     "plan_debt_ttm_batch3",
+    "ttm_audit_batch4",
 )
 
 
