@@ -959,6 +959,10 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       viSao: "BCTC gốc ghi nhận lãi một lần ít nhất 25% lợi nhuận trước thuế của một kỳ nằm trong TTM; chỉ tiêu chỉ dùng để quan sát.",
       canGi: "Đọc khoản mục và trang BCTC gốc để đánh giá khả năng lặp lại của lợi nhuận."
     },
+    "EARNINGS_QUALITY:LAST_YEAR_Q4_OVER_HALF": {
+      viSao: "Riêng quý 4 năm trước chiếm hơn một nửa lợi nhuận 4 quý gần nhất, nên P/E có thể thấp hơn mức bình thường.",
+      canGi: "Đọc BCTC quý 4 năm trước để biết lợi nhuận đó do mùa vụ hay do khoản lãi một lần."
+    },
     "EARNINGS_QUALITY:REVIEWED_TTM_BRIDGE_ONLY": {
       viSao: "Lợi nhuận 4 quý tính từ BCTC gốc: cả năm trước cộng 9 tháng năm nay trừ 9 tháng năm trước. Cách này không tách được từng quý để kiểm tra lợi nhuận đột biến, nên chỉ hiển thị để quan sát.",
       canGi: "Bổ sung đủ bốn quý riêng lẻ để kiểm tra chất lượng lợi nhuận."

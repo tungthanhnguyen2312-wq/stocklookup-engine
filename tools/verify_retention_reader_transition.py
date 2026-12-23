@@ -514,6 +514,7 @@ STANDARD_SUCCESSORS = (
     "plan_debt_ttm_batch3",
     "ttm_audit_batch4",
     "oneoff_audit_batch5",
+    "ttm_plan_batch6",
 )
 
 

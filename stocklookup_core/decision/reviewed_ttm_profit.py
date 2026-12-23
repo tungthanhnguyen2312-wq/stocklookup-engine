@@ -14,6 +14,7 @@ PROVIDER = "BCTC gốc"
 TIER = "REVIEWED_ORIGINAL_FILING"
 OBSERVE_ONLY = "EARNINGS_QUALITY:REVIEWED_TTM_BRIDGE_ONLY"
 ONE_OFF = "EARNINGS_QUALITY:REVIEWED_ONE_OFF_ITEMS"
+Q4_HEAVY = "EARNINGS_QUALITY:LAST_YEAR_Q4_OVER_HALF"
 MONEY = ("parent_pat_fy_vnd", "parent_pat_ytd_vnd", "parent_pat_prior_ytd_vnd")
 KEYS = {"ticker", "scope", *MONEY, "parent_equity_vnd", "published_date", "fy_url", "fy_sha256",
         "ytd_url", "ytd_sha256"}
@@ -81,8 +82,10 @@ def apply(payload, data):
         one_off = any(group["pbt_period_vnd"] > 0 and group["gains_total_vnd"] * 4 >= group["pbt_period_vnd"]
                       and inside_ttm(group, data["reporting_period"])
                       for group in (row.get("earnings_quality") or {}).get("reviewed_one_off_items") or ())
+        # The bridge does give one single quarter: last year's Q4 = full year - nine months.
+        q4_heavy = 2 * (item["parent_pat_fy_vnd"] - item["parent_pat_prior_ytd_vnd"]) > profit > 0
         observe = {"screen_eligible": False, "is_actionable": False,
-                   "screen_ineligible_reasons": [*([ONE_OFF] if one_off else []), OBSERVE_ONLY,
+                   "screen_ineligible_reasons": [*([ONE_OFF] if one_off else []), *([Q4_HEAVY] if q4_heavy else []), OBSERVE_ONLY,
                                                  *(pb.get("screen_ineligible_reasons") or [])]}
 
         def empty(name):
