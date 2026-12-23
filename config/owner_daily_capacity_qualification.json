@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "342d6ad25ef6ecc0ec04d276972241c7db5d83ed69d7678081aa3643f69a2398",
+    "tools/verify_retention_reader_transition.py": "c9cca9198b71a81ff5773cfa9561b4236695e4eedad36f74dca4e3cb6f7c5214",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1379,13 +1379,13 @@
     "stocklookup_core/research/operating_context.py": "52c8284192d6e636a49f75c7da72c3d379b167df655a4c10eaa44cd40c77c687",
     "tools/import_operating_context.py": "1b42f272c37e638dfa9a30ec505961a0cb2559604af7db65834c837eb5ec1771",
     "config/reviewed_exchange_ex_right_events_v1.json": "daba48e38276746bebccd9ac53d59754479a211a948ecdbac3f43b7ed036436d",
-    "config/reviewed_one_off_earnings_items_v1.json": "4fc0902c248e1dca2125ac9df16d0bc2bfc7c26be5809a6777a5f1c380b85a68",
+    "config/reviewed_one_off_earnings_items_v1.json": "4fd8f5b8bfc04b8511a8117dc89df9aa5878c38b52d93b624b29b1acf862c3a3",
     "stocklookup_core/decision/reviewed_one_off_earnings.py": "1c46627cc445d565ce34eeba69feb43c4210766b61fa259984c7999bf4e7f9e9",
     "stocklookup_core/decision/profit_mix_hint.py": "c015e26038178ebd7a2dff0ef520641ca5488cae6b3008fa29d24355313f5972",
     "config/reviewed_bank_asset_quality_v1.json": "abc88f52f10ad1041d8407278709875e4a1e7be159682b246c8ecea51da85fce",
     "stocklookup_core/decision/reviewed_bank_asset_quality.py": "12e21cb213dd9e22f1936589efce15a54df0be2f9d536ea09c50d8d4a39cedff",
     "config/reviewed_bank_credit_cost_v1.json": "48db050a5433bcbf3325625bff35ee21efcef1c1d2ec9ff6c9facf6cd314fc70",
-    "config/reviewed_company_debt_v1.json": "4f728ec13547962c22b67080c9a3954d1a3f1c443baefcef409a7b1a090c7057",
+    "config/reviewed_company_debt_v1.json": "bd7839839f8a2233c3c7ac06c35791c09f5f9ebef4de4730b2795329a039524b",
     "stocklookup_core/decision/reviewed_company_debt.py": "660def477ddf686a00f0c55bb318974ca950fb73c633b9682a42461d708de1c0",
     "config/hose_margin_ineligible_v1.json": "cbed2cf8a3c5df55bcdb27b1d7bcb65345da3096e7b13166b4d53af3594ddf70",
     "config/reviewed_auditor_conclusions_v1.json": "7b02ef0b7eca2c3ca39960ef459f8b9c86b948ba56206ced57443a2f004c46ae",
@@ -1394,11 +1394,11 @@
     "config/hnx_margin_ineligible_v1.json": "1d3a7033af96db13b6ee517659af981272b8fa7543e501fdaea6125c75d10efd",
     "config/reviewed_upcoming_rights_v1.json": "44129162e888af55f4547f6a468525c1ea369829997072e28f327901edd3a655",
     "stocklookup_core/decision/upcoming_rights.py": "818759ee4d48e48c6c936c910949c0d1741217c05265b3dce8e4a6c24f4f4c49",
-    "config/reviewed_annual_plan_v1.json": "b0882425c3b9c98cf6725f9e17ca52fa96cb793163ad043daff30140c0e03bac",
+    "config/reviewed_annual_plan_v1.json": "eff6530402a142e4e5412cf759aa12cbb2cf65e87dbc4b6454e4bcfbe14ac7f2",
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
-    "config/reviewed_ttm_profit_v1.json": "d5d90596fa3ff7f8f1f31067085078405588f732b4d6995456d8b6d481d3809d",
+    "config/reviewed_ttm_profit_v1.json": "084e015720111b7bc58e03e0d08874e1c7a4a4b8ed043d7942b7382c6ed1f894",
     "stocklookup_core/decision/reviewed_ttm_profit.py": "9357692e72ef6a48bb3ec9666ff0f8647b6bfd70269a75d7b89e6b6748227b54"
   },
   "launcher_corrective": {
@@ -8622,6 +8622,32 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "119 more reviewed TTM profits for the private dashboard; data file only",
+    "release_authority": "NOT_GRANTED"
+  },
+  "ttm_confirmed_batch8": {
+    "predecessor_corrective": "ttm_confirmed_batch7",
+    "predecessor_receipt_sha256_lf": "6f7686ec0e92dbed0f889f4b3dd24829caa7259bfba161e7fb617aeabe0c8a8c",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "342d6ad25ef6ecc0ec04d276972241c7db5d83ed69d7678081aa3643f69a2398",
+      "config/reviewed_one_off_earnings_items_v1.json": "4fc0902c248e1dca2125ac9df16d0bc2bfc7c26be5809a6777a5f1c380b85a68",
+      "config/reviewed_company_debt_v1.json": "4f728ec13547962c22b67080c9a3954d1a3f1c443baefcef409a7b1a090c7057",
+      "config/reviewed_annual_plan_v1.json": "b0882425c3b9c98cf6725f9e17ca52fa96cb793163ad043daff30140c0e03bac",
+      "config/reviewed_ttm_profit_v1.json": "d5d90596fa3ff7f8f1f31067085078405588f732b4d6995456d8b6d481d3809d"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "c9cca9198b71a81ff5773cfa9561b4236695e4eedad36f74dca4e3cb6f7c5214",
+      "config/reviewed_one_off_earnings_items_v1.json": "4fd8f5b8bfc04b8511a8117dc89df9aa5878c38b52d93b624b29b1acf862c3a3",
+      "config/reviewed_company_debt_v1.json": "bd7839839f8a2233c3c7ac06c35791c09f5f9ebef4de4730b2795329a039524b",
+      "config/reviewed_annual_plan_v1.json": "eff6530402a142e4e5412cf759aa12cbb2cf65e87dbc4b6454e4bcfbe14ac7f2",
+      "config/reviewed_ttm_profit_v1.json": "084e015720111b7bc58e03e0d08874e1c7a4a4b8ed043d7942b7382c6ed1f894"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/ttm_confirmed_batch8_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Reviewed trailing profits, one-off items, annual plans and company debt read from original filings; private reference display only.",
     "release_authority": "NOT_GRANTED"
   }
 }
