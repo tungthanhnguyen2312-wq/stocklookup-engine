@@ -530,6 +530,7 @@ STANDARD_SUCCESSORS = (
     "reviewed_shares_batch16",
     "reviewed_data_batch17",
     "reviewed_data_batch18",
+    "reviewed_data_batch19",
 )
 
 
