@@ -55,6 +55,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("ttm_audit_batch4", "plan_debt_ttm_batch3"),
     ("oneoff_audit_batch5", "ttm_audit_batch4"),
     ("ttm_plan_batch6", "oneoff_audit_batch5"),
+    ("ttm_confirmed_batch7", "ttm_plan_batch6"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
