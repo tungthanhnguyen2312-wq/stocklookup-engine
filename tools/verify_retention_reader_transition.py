@@ -526,6 +526,7 @@ STANDARD_SUCCESSORS = (
     "venue_suspension_label_corrective",
     "debt_outlook_batch13",
     "cash_dividends_batch14",
+    "fiscal_years_batch15",
 )
 
 

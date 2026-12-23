@@ -66,6 +66,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("venue_suspension_label_corrective", "algolab_insurance_form_corrective"),
     ("debt_outlook_batch13", "venue_suspension_label_corrective"),
     ("cash_dividends_batch14", "debt_outlook_batch13"),
+    ("fiscal_years_batch15", "cash_dividends_batch14"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),

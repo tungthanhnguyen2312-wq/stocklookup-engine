@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "69842f02f88c74a3ed17aca06fda2dee67e84c5878c3fca074f0a47c389ab0a3",
+    "tools/verify_retention_reader_transition.py": "9961cdfcff04001f2405d7abe0c4981a1c5cd9562366de3002c2ed6773dff41d",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1379,13 +1379,13 @@
     "stocklookup_core/research/operating_context.py": "52c8284192d6e636a49f75c7da72c3d379b167df655a4c10eaa44cd40c77c687",
     "tools/import_operating_context.py": "1b42f272c37e638dfa9a30ec505961a0cb2559604af7db65834c837eb5ec1771",
     "config/reviewed_exchange_ex_right_events_v1.json": "daba48e38276746bebccd9ac53d59754479a211a948ecdbac3f43b7ed036436d",
-    "config/reviewed_one_off_earnings_items_v1.json": "b26c7975467fb3b9831d974eabbe224352a08a236556fd12c62237db39c6ea61",
+    "config/reviewed_one_off_earnings_items_v1.json": "f73fefd7ed8ba8dd9f4fc8e917751a10d0a1f10ab19736be6b9ec704afeb611f",
     "stocklookup_core/decision/reviewed_one_off_earnings.py": "a485188f5b47ae0eec2ca220ce6e3f35eea3a793395af576fec18dda147971cb",
     "stocklookup_core/decision/profit_mix_hint.py": "c015e26038178ebd7a2dff0ef520641ca5488cae6b3008fa29d24355313f5972",
     "config/reviewed_bank_asset_quality_v1.json": "abc88f52f10ad1041d8407278709875e4a1e7be159682b246c8ecea51da85fce",
     "stocklookup_core/decision/reviewed_bank_asset_quality.py": "12e21cb213dd9e22f1936589efce15a54df0be2f9d536ea09c50d8d4a39cedff",
     "config/reviewed_bank_credit_cost_v1.json": "48db050a5433bcbf3325625bff35ee21efcef1c1d2ec9ff6c9facf6cd314fc70",
-    "config/reviewed_company_debt_v1.json": "cb2bc8b8602d9b89e0e92927c79a86f59f452d56852a98b5798a133a4f6fe710",
+    "config/reviewed_company_debt_v1.json": "80eb810914f63a4568ba07020eab3aac3905b72a3be1aacfa75dd6f3a41c8534",
     "stocklookup_core/decision/reviewed_company_debt.py": "660def477ddf686a00f0c55bb318974ca950fb73c633b9682a42461d708de1c0",
     "config/hose_margin_ineligible_v1.json": "cbed2cf8a3c5df55bcdb27b1d7bcb65345da3096e7b13166b4d53af3594ddf70",
     "config/reviewed_auditor_conclusions_v1.json": "7b02ef0b7eca2c3ca39960ef459f8b9c86b948ba56206ced57443a2f004c46ae",
@@ -1398,8 +1398,8 @@
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
-    "config/reviewed_ttm_profit_v1.json": "9b32e8e4c27f0f49a17c4851782293aa64872fbbb23fcbc6b812d78165c25392",
-    "stocklookup_core/decision/reviewed_ttm_profit.py": "9d5cd6262a41eba3ef48901f56e56b6998fd765fcb00daf499b8b93150a900d6",
+    "config/reviewed_ttm_profit_v1.json": "f005dd00854751d20bb37c06f04eb533277a2f105c2e7c7783acabc754dd7fa5",
+    "stocklookup_core/decision/reviewed_ttm_profit.py": "cc27ccda259eab423bd290115917f225397c1451860da9bc9a8eedf97c6fb3a0",
     "config/reviewed_year_end_outlook_v1.json": "e61d9f3353c89f1f37f62b6c6992da74181c61e5cb33e7d5a9483c5a70d6fee0",
     "stocklookup_core/decision/year_end_outlook.py": "1dfcec546b75b4e3bdecf7a0d84f1842e2651c6f1cc14e1b35c8b8f5310a1f67",
     "config/vsdc_cash_dividends_v1.json": "199c9f3f33544f5762f9c177f47f2d72845e0211feb1e5ae2094f52afebc976a",
@@ -8890,6 +8890,32 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private display of twelve months of VSDC cash dividends and wider reviewed profit, debt and one-off inputs; Daily and PIT writers are unchanged.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "fiscal_years_batch15": {
+    "predecessor_corrective": "cash_dividends_batch14",
+    "predecessor_receipt_sha256_lf": "8813eed78a5a321ee3f015b33ded38d327267a837f134b8c6dda1cb8d2d16540",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "69842f02f88c74a3ed17aca06fda2dee67e84c5878c3fca074f0a47c389ab0a3",
+      "config/reviewed_one_off_earnings_items_v1.json": "b26c7975467fb3b9831d974eabbe224352a08a236556fd12c62237db39c6ea61",
+      "config/reviewed_company_debt_v1.json": "cb2bc8b8602d9b89e0e92927c79a86f59f452d56852a98b5798a133a4f6fe710",
+      "config/reviewed_ttm_profit_v1.json": "9b32e8e4c27f0f49a17c4851782293aa64872fbbb23fcbc6b812d78165c25392",
+      "stocklookup_core/decision/reviewed_ttm_profit.py": "9d5cd6262a41eba3ef48901f56e56b6998fd765fcb00daf499b8b93150a900d6"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "9961cdfcff04001f2405d7abe0c4981a1c5cd9562366de3002c2ed6773dff41d",
+      "config/reviewed_one_off_earnings_items_v1.json": "f73fefd7ed8ba8dd9f4fc8e917751a10d0a1f10ab19736be6b9ec704afeb611f",
+      "config/reviewed_company_debt_v1.json": "80eb810914f63a4568ba07020eab3aac3905b72a3be1aacfa75dd6f3a41c8534",
+      "config/reviewed_ttm_profit_v1.json": "f005dd00854751d20bb37c06f04eb533277a2f105c2e7c7783acabc754dd7fa5",
+      "stocklookup_core/decision/reviewed_ttm_profit.py": "cc27ccda259eab423bd290115917f225397c1451860da9bc9a8eedf97c6fb3a0"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/fiscal_years_batch15_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Private display accepts reviewed non-calendar fiscal years; no Daily, PIT or public path changes.",
     "release_authority": "NOT_GRANTED"
   }
 }
