@@ -312,8 +312,11 @@ def build_local_valuation_index(
     *,
     rights: Mapping[str, Any] | None = None,
     path: Path | None = None,
+    reviewed_tickers: frozenset[str] = frozenset(),
 ) -> dict[str, Any]:
-    """Stream the evaluated valuation context into a LOCAL index. Fail-soft: UNAVAILABLE + reason."""
+    """Stream the evaluated valuation context into a LOCAL index. Fail-soft: UNAVAILABLE + reason.
+
+    ``reviewed_tickers`` keeps valueless rows that have a qualified market cap, for a later reviewed overlay."""
     if path is None:
         if retained_evidence_root is None:
             return _unavailable("NO_RETAINED_EVIDENCE_ROOT", None, session)
@@ -346,7 +349,8 @@ def build_local_valuation_index(
         return _unavailable(f"VALUATION_CONTEXT_SESSION_MISMATCH:{requested[:10] or 'NONE'}", path, session)
     rows.sort(key=lambda row: row["ticker"])
     evaluated = len(rows)
-    rows = [row for row in rows if any((cell or {}).get("value") is not None for cell in row["metrics"].values())]
+    rows = [row for row in rows if any((cell or {}).get("value") is not None for cell in row["metrics"].values())
+            or (row["ticker"] in reviewed_tickers and row.get("market_cap_vnd"))]
     coverage = {key: sum(1 for row in rows if (row["metrics"].get(key) or {}).get("value") is not None)
                 for key in COLUMN_KEYS}
     eligible = {key: sum(1 for row in rows if (row["metrics"].get(key) or {}).get("screen_eligible") is True)

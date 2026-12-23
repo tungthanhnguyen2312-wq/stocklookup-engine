@@ -525,6 +525,7 @@ STANDARD_SUCCESSORS = (
     "algolab_insurance_form_corrective",
     "venue_suspension_label_corrective",
     "debt_outlook_batch13",
+    "cash_dividends_batch14",
 )
 
 
