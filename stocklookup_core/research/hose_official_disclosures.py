@@ -125,13 +125,13 @@ JS = r'''(function () {
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const cap = v => String(v).charAt(0).toUpperCase() + String(v).slice(1);
   const when = v => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d:\d\d)/.exec(v || ""); return m ? `${m[3]}/${m[2]} ${m[4]}` : String(v ?? ""); };
-  const row = r => `<li>${esc(when(r.time))} · <strong>${esc(r.ticker)}</strong>${r.badge ? ` <span class="badge-soft">${esc(r.badge)}</span>` : ""} · ${esc(cap(r.category))} · ${esc(String(r.title).replace(/^[A-Z0-9]+:\s*/, ""))} <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">hsx.vn ↗</a></li>`;
-  const list = rows => `<ul>${rows.slice(0,15).map(row).join("")}</ul>` + (rows.length > 15 ? `<details><summary>${rows.length-15} công bố khác</summary><ul>${rows.slice(15).map(row).join("")}</ul></details>` : "");
+  const row = r => `<li>${esc(when(r.time))} · <strong>${esc(r.ticker)}</strong>${r.badge ? ` <span class="badge-soft">${esc(r.badge)}</span>` : ""} ${String(r.category).toLowerCase() === "khác" ? "" : ` · ${esc(cap(r.category))}`} · ${esc(String(r.title).replace(/^[A-Z0-9]+:\s*/, ""))} <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">hsx.vn ↗</a></li>`;
+  const list = rows => `<ul>${rows.slice(0,5).map(row).join("")}</ul>` + (rows.length > 5 ? `<details><summary>${rows.length-5} công bố khác</summary><ul>${rows.slice(5).map(row).join("")}</ul></details>` : "");
   const routine = rows => rows.length ? `<details><summary>${rows.length} tin chi nhánh, phòng giao dịch, đăng ký kinh doanh</summary><ul>${rows.map(row).join("")}</ul></details>` : "";
   panel.hidden = false;
   panel.querySelector('.card-body').innerHTML = data.status !== 'READY' ? `Không có dữ liệu: ${esc(data.reason)}` :
     `<p>Nguồn: hsx.vn, lấy lúc ${esc(when(data.as_of))}. Phân loại theo tiêu đề; mở liên kết để đọc văn bản gốc.${data.stale ? ` <strong>Dữ liệu cũ hơn phiên ${esc(data.age_days)} ngày.</strong>` : ''}</p>` +
-    `<p>${Object.entries(data.category_counts).filter(([,v]) => v > 0).map(([k,v]) => `${esc(cap(k))}: ${esc(v)}`).join(' · ')}</p>` +
+    `<details><summary>${esc(Object.values(data.category_counts).reduce((a,b) => a + b, 0))} công bố, xem số lượng theo loại</summary><p>${Object.entries(data.category_counts).filter(([,v]) => v > 0).map(([k,v]) => `${esc(cap(k))}: ${esc(v)}`).join(' · ')}</p></details>` +
     '<h3 class="h6">Danh mục và theo dõi (30 ngày)</h3>' + list(data.focus.filter(r => !r.routine)) + routine(data.focus.filter(r => r.routine)) + '<h3 class="h6">Cổ tức &amp; quyền toàn thị trường (10 ngày)</h3>' + list(data.market_rights);
 })();'''
 

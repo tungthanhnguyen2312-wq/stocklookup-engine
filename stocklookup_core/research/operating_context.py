@@ -669,6 +669,9 @@ JS = r'''(function () {
   };
   const card = ([ticker, rows]) => `<details class="operating-ticker" style="border-top:1px solid rgba(128,128,128,.3);padding:.6rem 0">` +
     `<summary><strong>${esc(ticker)}</strong> · ${esc((rows.find(r => ticker === "PNJ" && /Tiền và tiền gửi/.test(r.text)) ?? rows[0]).text.replace("Số liệu của công ty · ", ""))}</summary>${body(ticker, rows)}</details>`;
+  const day = v => String(v).split("/").map(p => p.split("-").reverse().join("/")).join(" đến ");
+  const event = r => `<li>${esc(day(r.date))} · <strong>${esc(r.ticker || "Thị trường")}</strong> · ${esc(r.title)} ${r.status_label ? "(" + esc(r.status_label) + ")" : ""} · ${esc(r.detail)} · ${link(r.url, r.source)}${!r.limitation || /^Có lưu ý của nguồn/.test(r.limitation) ? "" : ` <small>${esc(r.limitation)}</small>`}</li>`;
+  const events = data.events ?? [];
   const entries = Object.entries(data.cards);
   const own = entries.filter(([, rows]) => rows.some(r => r.own));
   const context = entries.filter(([, rows]) => rows.length && !rows.some(r => r.own));
@@ -682,8 +685,8 @@ JS = r'''(function () {
       own.map(card).join("") +
       (context.length ? "<h3 class='h6 mt-3'>Chỉ có bối cảnh ngành, chưa có số liệu vận hành riêng của công ty</h3>" + context.map(card).join("") : "") +
       (none.length ? `<p>Chưa có số liệu vận hành: ${esc(none.join(", "))}</p>` : "") +
-      (data.events ? "<h3 class='h6'>Sắp tới</h3><ul>" + data.events.map(r =>
-        `<li>${esc(r.date)} · ${esc(r.ticker || "Thị trường")} · ${esc(r.title)} ${r.status_label ? "(" + esc(r.status_label) + ")" : ""} · ${esc(r.detail)} · ${link(r.url, r.source)} · ${esc(r.limitation)}</li>`).join("") + "</ul>" : "");
+      (events.length ? "<h3 class='h6'>Sắp tới</h3><ul>" + events.slice(0, 6).map(event).join("") + "</ul>" +
+        (events.length > 6 ? `<details><summary>${events.length - 6} sự kiện khác</summary><ul>${events.slice(6).map(event).join("")}</ul></details>` : "") : "");
 })();'''
 
 

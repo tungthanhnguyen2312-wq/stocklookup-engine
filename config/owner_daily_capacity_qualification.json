@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "c5c01b8209f08aa90b0e7e22497c3bdb0006777d8f2cafd095979e1219099ea1",
+    "tools/verify_retention_reader_transition.py": "9a9e4e7a5ce2c42f5fe5917626d927fa60885ac1bc8e13171fcf3f49eda4b733",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1374,9 +1374,9 @@
     "stocklookup_core/evidence/public_path_projection.py": "3149cc211d6e4843b2c9a7debe1fa448b26d96a736bb1927e8ea572f5d8f55bc",
     "stocklookup_core/financial/algolab_owner_snapshot.py": "8ea3ace65a901b847a8d5f890a23318161a412863379ea81752a548ea3eb2354",
     "tools/build_algolab_owner_snapshot.py": "f39591347b67e4dd2171161972f38c423ee98cd637920155ebd404be45f385a0",
-    "stocklookup_core/research/hose_official_disclosures.py": "96af6aa4519d01528485b6df46de4c60c1d2353b1ad5ce0aaf76521383e0ebe1",
+    "stocklookup_core/research/hose_official_disclosures.py": "0d4b53ea256089aa56a2f62372506ea14f47ce2fc330a85240298cffcbcd09af",
     "tools/acquire_hose_disclosures.py": "19a3062b19426e42acdc6d905d6ccf9ff3a9a49f199e7db5429e3092f320ec55",
-    "stocklookup_core/research/operating_context.py": "c9a59b7924d957af7226215533e5999116d89092dba88e755f53797b1b7bfb65",
+    "stocklookup_core/research/operating_context.py": "52c8284192d6e636a49f75c7da72c3d379b167df655a4c10eaa44cd40c77c687",
     "tools/import_operating_context.py": "1b42f272c37e638dfa9a30ec505961a0cb2559604af7db65834c837eb5ec1771",
     "config/reviewed_exchange_ex_right_events_v1.json": "daba48e38276746bebccd9ac53d59754479a211a948ecdbac3f43b7ed036436d",
     "config/reviewed_one_off_earnings_items_v1.json": "76d99fa45a50f877074523a541cb628e3350d28253ef9538556044b8e3f3246d",
@@ -1388,7 +1388,7 @@
     "config/reviewed_company_debt_v1.json": "4f728ec13547962c22b67080c9a3954d1a3f1c443baefcef409a7b1a090c7057",
     "stocklookup_core/decision/reviewed_company_debt.py": "660def477ddf686a00f0c55bb318974ca950fb73c633b9682a42461d708de1c0",
     "config/hose_margin_ineligible_v1.json": "cbed2cf8a3c5df55bcdb27b1d7bcb65345da3096e7b13166b4d53af3594ddf70",
-    "config/reviewed_auditor_conclusions_v1.json": "5497ec12fd14c843add47d36c79da6cdadeab684b94d8887a04896809140b326",
+    "config/reviewed_auditor_conclusions_v1.json": "c8f61e3254f5e38e591b32720ba706a472442af67d2cfeced47060b8e443a762",
     "stocklookup_core/decision/reviewed_auditor_conclusion.py": "9a19f8a60b04cf69f02efd13a49b4cb4a1eb2729955f051e3090b91177491987",
     "stocklookup_core/decision/filing_warnings.py": "dbf3fc5befc03c8d5e2133709cb3e3b149b34823a6879a4516fade58f4ae998b",
     "config/hnx_margin_ineligible_v1.json": "1d3a7033af96db13b6ee517659af981272b8fa7543e501fdaea6125c75d10efd",
@@ -1398,7 +1398,7 @@
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
-    "config/reviewed_ttm_profit_v1.json": "eef2717e25af3bb248e3a3bf25e214b63b5386377c7e19977b1a05dba67046f8",
+    "config/reviewed_ttm_profit_v1.json": "a91d031a973a0a53fe804b601963c545582e8ada3b980b437b894aeb6f903994",
     "stocklookup_core/decision/reviewed_ttm_profit.py": "72d98c6ebb327068992866390a01770bb487b6f0bd7edc42b203ab47e4bdb023"
   },
   "launcher_corrective": {
@@ -8522,6 +8522,32 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private display and reviewed data only: annual plans 76 companies, debt 195, trailing profit bridged from original filings; no Daily stage or retained evidence change",
+    "release_authority": "NOT_GRANTED"
+  },
+  "ttm_audit_batch4": {
+    "predecessor_corrective": "plan_debt_ttm_batch3",
+    "predecessor_receipt_sha256_lf": "c4c15b460493f4b96ad4af8c216b9a6e81105d66b02c0a170da860e1e3518f40",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "c5c01b8209f08aa90b0e7e22497c3bdb0006777d8f2cafd095979e1219099ea1",
+      "stocklookup_core/research/hose_official_disclosures.py": "96af6aa4519d01528485b6df46de4c60c1d2353b1ad5ce0aaf76521383e0ebe1",
+      "stocklookup_core/research/operating_context.py": "c9a59b7924d957af7226215533e5999116d89092dba88e755f53797b1b7bfb65",
+      "config/reviewed_auditor_conclusions_v1.json": "5497ec12fd14c843add47d36c79da6cdadeab684b94d8887a04896809140b326",
+      "config/reviewed_ttm_profit_v1.json": "eef2717e25af3bb248e3a3bf25e214b63b5386377c7e19977b1a05dba67046f8"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "9a9e4e7a5ce2c42f5fe5917626d927fa60885ac1bc8e13171fcf3f49eda4b733",
+      "stocklookup_core/research/hose_official_disclosures.py": "0d4b53ea256089aa56a2f62372506ea14f47ce2fc330a85240298cffcbcd09af",
+      "stocklookup_core/research/operating_context.py": "52c8284192d6e636a49f75c7da72c3d379b167df655a4c10eaa44cd40c77c687",
+      "config/reviewed_auditor_conclusions_v1.json": "c8f61e3254f5e38e591b32720ba706a472442af67d2cfeced47060b8e443a762",
+      "config/reviewed_ttm_profit_v1.json": "a91d031a973a0a53fe804b601963c545582e8ada3b980b437b894aeb6f903994"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/ttm_audit_batch4_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Trailing profit for 80 more companies and 30 reviewed auditor conclusions, each read twice on the original; shorter HOSE disclosure and operating context blocks.",
     "release_authority": "NOT_GRANTED"
   }
 }
