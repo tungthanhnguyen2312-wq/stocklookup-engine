@@ -7,7 +7,7 @@
     {
       "ticker": "GAS",
       "kind": "ESTIMATE",
-      "scope": "UNSTATED",
+      "scope": "CONSOLIDATED",
       "pbt_vnd": 22600000000000,
       "other_pbt_vnd": 16980511052183,
       "other_url": "https://static2.vietstock.vn/vietstock/2026/11/2/20261030___gas___bao_cao_tai_chinh_cong_ty_hop_nhat_q3_2026.pdf",
@@ -170,18 +170,6 @@
       "statement_date": "2026-12-15",
       "source": "ISSUER",
       "source_url": "https://cmv.vn/tong-cong-ty-cong-nghiep-mo-viet-bac-tkv-ctcp-to-chuc-hoi-nghi-tong-ket-san-xuat-kinh-doanh-nam-2026-va-hoi-nghi-nguoi-lao-dong-nam-2027/",
-      "source_sha256": null
-    },
-    {
-      "ticker": "ACV",
-      "kind": "ESTIMATE",
-      "scope": "UNSTATED",
-      "pbt_vnd": 10780000000000,
-      "other_pbt_vnd": 10779721909987,
-      "other_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016990438_VI_BaoCaoTaiChinhHopNhat_Q3_2026.pdf",
-      "statement_date": "2026-11-30",
-      "source": "ISSUER",
-      "source_url": "https://acv.vn/vi/bai-viet/dang-uy-acv-to-chuc-thanh-cong-hoi-nghi-tong-ket-cong-tac-nam-2026-va-trien-khai-phuong-huong-nhiem-vu-nam-2027",
       "source_sha256": null
     },
     {
