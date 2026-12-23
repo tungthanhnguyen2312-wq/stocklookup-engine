@@ -59,6 +59,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("ttm_confirmed_batch8", "ttm_confirmed_batch7"),
     ("ttm_confirmed_batch9", "ttm_confirmed_batch8"),
     ("ttm_confirmed_batch10", "ttm_confirmed_batch9"),
+    ("ttm_confirmed_batch11", "ttm_confirmed_batch10"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
