@@ -17,7 +17,7 @@
     "config/vietstock_collection.json": "3d2eccc54d5f74bfe84ec5290ec1b38483ec4b78eafac47a796a519afc5546a6",
     "stocklookup_core/acquisition/vietstock_policy.py": "06d92e3c1f030f8e1cb3f954185b690148e17a6d2257320b77fda89df15a044c",
     "config/provider_research_valuation_rights.json": "60aba556c16ecc995e5177f206607b2e72f1c8e680db05b1ac9f73f889d122df",
-    "stocklookup_core/valuation/provider_research_valuation.py": "51422c475b40bfe082242adc869447b8d2b48f644ef1f946d53cdba0a96c8daf",
+    "stocklookup_core/valuation/provider_research_valuation.py": "c1c44f2bad93902cf0c705feb6281737607e11b1a09204b21afc55d1128aac03",
     "tools/replay_provider_research_valuation.py": "23355d652818d94657026f7eed5e4721dcb12dd6861c7f8e5702b51778c8fe34",
     "ai_analyzer.py": "fa6e4cc4626e60ecc5cf51a406a5b88d979737c9b69f01c499136324c07fa8af",
     "bctc_processor.py": "8a751a104bcd35abdbfa5dfda100c9bfdc940e8ec57e3b6ee3dbfa2ad4338d88",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "fef0041e8253906e6713dfce7329bccede80e09dabef577da13b3771c1834df2",
+    "tools/verify_retention_reader_transition.py": "baf32d1d70cebb54e663f437f0a7f85d1963d9bfa64f3e3b2b8648de435e0eef",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1167,7 +1167,7 @@
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "d35d74e29f4e643d3366ad60133559c99b761b70fd945dadbfed7b218556ba3c",
+    "stocklookup_core/decision/private_local_valuation_index.py": "c5ba942bf72d69aac8a27307f668d43ecc5cdf332d4b31d9587aca15552dd42f",
     "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
     "tools/refresh_vietstock_owner_snapshot.py": "e2476cb95e6384182ebd9b586c5d5646dec5935a05de24121ffae7a51c136f4a",
     "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
@@ -1372,7 +1372,7 @@
     "stocklookup_core/evidence/scheduled_venue_transfer.py": "ec9d153239551ee8ff03bc86b1ef3b201bf01b7b4b00214545bbf92becc520f3",
     "config/scheduled_venue_transfers/hnx_listed_shares_to_hose_20261228.json": "dfb239d567ff1d8a8eb9b786326e906a4f840f81d4f00670b2c578c68ae1f792",
     "stocklookup_core/evidence/public_path_projection.py": "3149cc211d6e4843b2c9a7debe1fa448b26d96a736bb1927e8ea572f5d8f55bc",
-    "stocklookup_core/financial/algolab_owner_snapshot.py": "8ea3ace65a901b847a8d5f890a23318161a412863379ea81752a548ea3eb2354",
+    "stocklookup_core/financial/algolab_owner_snapshot.py": "77033b77fc107e5e14a63bec380b34f0894d21c2aff1dc0d37c300f27b61a4e1",
     "tools/build_algolab_owner_snapshot.py": "f39591347b67e4dd2171161972f38c423ee98cd637920155ebd404be45f385a0",
     "stocklookup_core/research/hose_official_disclosures.py": "0d4b53ea256089aa56a2f62372506ea14f47ce2fc330a85240298cffcbcd09af",
     "tools/acquire_hose_disclosures.py": "19a3062b19426e42acdc6d905d6ccf9ff3a9a49f199e7db5429e3092f320ec55",
@@ -1398,7 +1398,7 @@
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
-    "config/reviewed_ttm_profit_v1.json": "34e0fc90906c05bea0c205b0ee2da4e2dd9a6d92607a1a8c3618647c489f256c",
+    "config/reviewed_ttm_profit_v1.json": "6664f6c199bf2e2e0560d6bb2b0bc6adaef89bdae908b549baa9344820944527",
     "stocklookup_core/decision/reviewed_ttm_profit.py": "9357692e72ef6a48bb3ec9666ff0f8647b6bfd70269a75d7b89e6b6748227b54"
   },
   "launcher_corrective": {
@@ -8758,6 +8758,32 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Withholds Algolab-derived values from the published AI handoff copy of the brief and bundle. Adds one in-memory walk of already parsed objects; sealed Producer evidence, Daily stages, models and memory profile are unchanged.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "algolab_insurance_form_corrective": {
+    "predecessor_corrective": "handoff_algolab_withholding_corrective",
+    "predecessor_receipt_sha256_lf": "cdddc4230c26bd5ea42c3baa66d484419b3071dfe5a7d3e38cde61f99a5ccfe4",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "51422c475b40bfe082242adc869447b8d2b48f644ef1f946d53cdba0a96c8daf",
+      "tools/verify_retention_reader_transition.py": "fef0041e8253906e6713dfce7329bccede80e09dabef577da13b3771c1834df2",
+      "stocklookup_core/decision/private_local_valuation_index.py": "d35d74e29f4e643d3366ad60133559c99b761b70fd945dadbfed7b218556ba3c",
+      "stocklookup_core/financial/algolab_owner_snapshot.py": "8ea3ace65a901b847a8d5f890a23318161a412863379ea81752a548ea3eb2354",
+      "config/reviewed_ttm_profit_v1.json": "34e0fc90906c05bea0c205b0ee2da4e2dd9a6d92607a1a8c3618647c489f256c"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "c1c44f2bad93902cf0c705feb6281737607e11b1a09204b21afc55d1128aac03",
+      "tools/verify_retention_reader_transition.py": "baf32d1d70cebb54e663f437f0a7f85d1963d9bfa64f3e3b2b8648de435e0eef",
+      "stocklookup_core/decision/private_local_valuation_index.py": "c5ba942bf72d69aac8a27307f668d43ecc5cdf332d4b31d9587aca15552dd42f",
+      "stocklookup_core/financial/algolab_owner_snapshot.py": "77033b77fc107e5e14a63bec380b34f0894d21c2aff1dc0d37c300f27b61a4e1",
+      "config/reviewed_ttm_profit_v1.json": "6664f6c199bf2e2e0560d6bb2b0bc6adaef89bdae908b549baa9344820944527"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/algolab_insurance_form_corrective_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds the insurance statement form to the offline Algolab snapshot reader and two reviewed profit rows. No Daily stage, model, network or memory profile change.",
     "release_authority": "NOT_GRANTED"
   }
 }

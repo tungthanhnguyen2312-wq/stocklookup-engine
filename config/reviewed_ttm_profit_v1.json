@@ -1,6 +1,6 @@
 {
  "contract_version": "reviewed_ttm_profit/v1",
- "policy": "Parent-attributable profit copied from the audited 2025 statements and the published Q3/2026 statements. Every number was read twice with matching digits (two readers, or one reader plus text recognition of the cited pages), or settled on the original document.",
+ "policy": "Parent-attributable profit copied from the audited 2025 statements and the published Q3/2026 statements. Every number was read twice with matching digits (two readers, or one reader plus text recognition of the cited pages), or settled on the original document. SGP uses the restated 2025 parent profit printed in its reviewed H1/2026 statements (300 billion VND provision recorded back into 2025).",
  "period_end": "2026-09-30",
  "reporting_period": "2026-Q3",
  "show_until": "2027-03-31",
@@ -6231,6 +6231,8 @@
    "fy_sha256": "607fc7447a2c0f3bfdac14ba4e51270f940d050de6bd815894bc4bc98c4b079b",
    "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/YEG_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
    "ytd_sha256": "6d38eb20d9b69271f02ea9c58e80f50787948877e6b15cca3c1cba05434aff0f"
-  }
+  },
+    {"ticker": "ABR", "scope": "consolidated", "parent_pat_fy_vnd": 14901137768, "parent_pat_ytd_vnd": 9702825534, "parent_pat_prior_ytd_vnd": 9496163287, "parent_equity_vnd": 220480182739, "published_date": "2026-10-26", "fy_url": "https://static2.vietstock.vn/data/HOSE/2025/BCTC/VN/NAM/ABR_Baocaotaichinh_2025_Kiemtoan_Hopnhat.pdf", "fy_sha256": "55528a8ba80d25eb63f5a5c9819b2fef178acff996829f41597eeb7b63ea347f", "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/ABR_Baocaotaichinh_Q3_2026_Hopnhat.pdf", "ytd_sha256": "b145778346649b95ffd3e9d8f2f4f4aae8e24442e5ae94c8a6e0a64c7894ce7a"},
+    {"ticker": "SGP", "scope": "consolidated", "parent_pat_fy_vnd": 63502112168, "parent_pat_ytd_vnd": 410013725967, "parent_pat_prior_ytd_vnd": 385896937028, "parent_equity_vnd": 3124436250733, "published_date": "2026-10-30", "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SGP_000000016824083_VI_BaoCaoTaiChinhHopNhat_SoatXet_06thang_2026_09092026112556.pdf?v=1788927957942", "fy_sha256": "ba7df55a4aaf4f9030dc555514e1ff2b55e830fb74154180cd01f0f98666058a", "ytd_url": "https://cafefnew.mediacdn.vn/download/041126/sgp-bao-cao-tai-chinh-quy-3-2026-1-640951.pdf?v=1793765651038", "ytd_sha256": "99991f5d80e6cd210c93052d328df96660eee2c2b068e3a410d320ff7d30b950"}
  ]
 }

@@ -21,7 +21,8 @@ SCHEMA = "algolab_owner_snapshot/v1"
 # official consolidated samples HPG, PAN, NVL, PVD, PNJ, SSI; sole statement otherwise.
 SCOPE_EVIDENCE = "VENDOR_SCOPE_VERIFIED_AGAINST_OFFICIAL_SAMPLE_20261222"
 DA_EVIDENCE = "REPORTED_CF_DEPRECIATION_LINE"
-PARENT_ITEM = {"BANK": "algolab_owner:bank:23000", "SECURITIES": "algolab_owner:securities:23003-23500"}
+PARENT_ITEM = {"BANK": "algolab_owner:bank:23000", "SECURITIES": "algolab_owner:securities:23003-23500",
+               "INSURANCE": "algolab_owner:insurance:23000"}
 LIMIT = 128 * 1024 * 1024
 # Explicit code mappings, verified against retained form-specific labels.
 MAPPINGS = {
@@ -46,6 +47,13 @@ MAPPINGS = {
                    "operating_profit": (23110,), "profit_before_tax": (23800,)},
         "balance": {"total_equity": (14000,), "parent_equity": (14000, -14240),
                     "total_assets": (12700,), "cash_and_cash_equivalents": (11100,)},
+        "cash": {},
+    },
+    "INSURANCE": {
+        "income": {"attributable_net_income": (23000,), "revenue": (21001,),
+                   "profit_before_tax": (23800,)},
+        "balance": {"total_equity": (14000,), "parent_equity": (14000, -14240),
+                    "non_controlling_interests": (14240,), "total_assets": (12700,)},
         "cash": {},
     },
 }
@@ -157,10 +165,10 @@ def normalize(data, entry, *, quality_history=False):
 
 def entity_form_conflict(rows, entity):
     expected = {"corporate": "NON_FINANCE", "bank": "BANK",
-                "finance_company": "BANK", "securities": "SECURITIES"}.get(entity)
+                "finance_company": "BANK", "securities": "SECURITIES",
+                "insurance": "INSURANCE"}.get(entity)
     forms = {r.get("statement_form") for r in rows if r.get("statement_form")}
-    return len(forms) > 1 or bool(forms and (entity == "insurance" or
-                                            expected and forms != {expected}))
+    return len(forms) > 1 or bool(forms and expected and forms != {expected})
 
 
 def verify_rights(repo_root):
