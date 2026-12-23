@@ -2853,19 +2853,6 @@
    "ytd_sha256": "948681b17dcbd2764e999f829206fafc7ab27314a4f5002a1f73d3da441e528b"
   },
   {
-   "ticker": "LHG",
-   "scope": "company",
-   "parent_pat_fy_vnd": 292457204850,
-   "parent_pat_ytd_vnd": 241425182180,
-   "parent_pat_prior_ytd_vnd": 245991985704,
-   "parent_equity_vnd": 1936041626368,
-   "published_date": "2026-10-20",
-   "fy_url": "https://cdn.24hmoney.vn/upload/file/2026-1/2026-03-12/no-name-1773254042.pdf",
-   "fy_sha256": "e6f4209692506d56046c2dc4e7f6a0eff4e47325a8b41494bb94382de2e8e703",
-   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2506057/20261020%20-%20LHG%20-%20BCTC%20Quy%20III.2026%20kem%20giai%20trinh%20-%20ky%20so.pdf",
-   "ytd_sha256": "b049ccf6afe94041eb8b412d599ac9869b576845ab26661a23dcb2d6caeb878f"
-  },
-  {
    "ticker": "LIC",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 81277738756,
@@ -3358,19 +3345,6 @@
    "fy_sha256": "03013510c6c9818cc136a419c72da2c87727f7e882778b879ae889eb9d5fecea",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/NTH_000000016937098_VI_BaoCaoTaiChinh_Q3_2026_04122026151205.pdf?v=1796371926836",
    "ytd_sha256": "e0ca29c8716ee519155a9b7337efb7788d913493bf872c613f596c84b2eea7b0"
-  },
-  {
-   "ticker": "NTL",
-   "scope": "company",
-   "parent_pat_fy_vnd": 17428350462,
-   "parent_pat_ytd_vnd": -55545888413,
-   "parent_pat_prior_ytd_vnd": 20504899460,
-   "parent_equity_vnd": 1573250833675,
-   "published_date": "2026-10-26",
-   "fy_url": "https://static2.vietstock.vn/data/HOSE/2025/BCTC/VN/NAM/NTL_Baocaotaichinh_2025_Kiemtoan.pdf",
-   "fy_sha256": "0372e3c4a079eaafcb99477c4c0f81a74ce1e7cd4fff67ba8900400bbc55bfb9",
-   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2508062/20261026%20-%20NTL%20-%20BCTC%20tong%20hop%20quy%203%20nam%202026.pdf",
-   "ytd_sha256": "f3d0bf20db32986a0ba89dc3702b2bf9b35202005d4d2fb80268f7970170b8ce"
   },
   {
    "ticker": "NVT",
@@ -4400,19 +4374,6 @@
    "ytd_sha256": "711c5c401c9cf440e0fb26a68b04a8fe1761d846a845855ba6eec1fb696b9311"
   },
   {
-   "ticker": "SGP",
-   "scope": "consolidated",
-   "parent_pat_fy_vnd": 363503112168,
-   "parent_pat_ytd_vnd": 410013725967,
-   "parent_pat_prior_ytd_vnd": 385896937028,
-   "parent_equity_vnd": 3124436250733,
-   "published_date": "2026-10-30",
-   "fy_url": "https://cafef1.mediacdn.vn/download/240326/sgp-bao-cao-tai-chinh-nam-2025-1-603613.pdf",
-   "fy_sha256": "43fbfda72491dffb6a800ff7d0398f48fe0f5b718ea093165453dee7c0313095",
-   "ytd_url": "https://cafefnew.mediacdn.vn/download/041126/sgp-bao-cao-tai-chinh-quy-3-2026-1-640951.pdf?v=1793765651038",
-   "ytd_sha256": "99991f5d80e6cd210c93052d328df96660eee2c2b068e3a410d320ff7d30b950"
-  },
-  {
    "ticker": "SGR",
    "scope": "consolidated",
    "parent_pat_fy_vnd": 78254896081,
@@ -4879,19 +4840,6 @@
    "fy_sha256": "6acdfeac57e9034bcb97e4d96f9e77752d4c8778d3ba35a0642013c4688597c3",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TED_000000017008581_VI_BaoCaoTaiChinhHopNhat_Q3_2026_signed_05112026092338.pdf?v=1793845420090",
    "ytd_sha256": "63fc624ea9ff7cb72a650209cc458ea1ff6460f3b25e14e4ec32c0b0dcfc3e5a"
-  },
-  {
-   "ticker": "TEG",
-   "scope": "consolidated",
-   "parent_pat_fy_vnd": 22335015362,
-   "parent_pat_ytd_vnd": 10244060661,
-   "parent_pat_prior_ytd_vnd": 7207278404,
-   "parent_equity_vnd": 1348533832760,
-   "published_date": "2026-10-30",
-   "fy_url": "https://static2.vietstock.vn/data/HOSE/2025/BCTC/VN/NAM/TEG_Baocaotaichinh_2025_Kiemtoan_Hopnhat.pdf",
-   "fy_sha256": "c1ed02c0bd470784aa75acee911475ad4bb85933c8829e9d957d0a9055eac413",
-   "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/TEG_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
-   "ytd_sha256": "9cbd60d8d9ef7968dfca4b5f43364652981c36b8229b3622c4c06eeba53dd229"
   },
   {
    "ticker": "TFC",
