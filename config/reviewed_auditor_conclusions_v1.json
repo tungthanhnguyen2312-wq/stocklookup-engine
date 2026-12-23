@@ -922,6 +922,251 @@
       "source_url": "https://cafefnew.mediacdn.vn/download/070926/hte-bao-cao-tai-chinh-ban-nien-nam-2026-3-633731.pdf?v=1788765258191",
       "source_sha256": "12dcb5130d2cd613e8e78952bdca271f18974df1631e57a335f71ea07720743f",
       "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "SGP",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "Deloitte Việt Nam",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-09-08",
+      "points": [
+        "Quyết toán vốn Nhà nước giai đoạn trước cổ phần hóa (01/2014–09/2015) vẫn chưa xong. Một số khoản mục của báo cáo năm 2025 được trình bày lại."
+      ],
+      "page": 5,
+      "source_url": "https://cafefnew.mediacdn.vn/download/080926/sgp-bao-cao-tai-chinh-ban-nien-nam-2026-4-633983.pdf?v=1788857506416",
+      "source_sha256": "ba7df55a4aaf4f9030dc555514e1ff2b55e830fb74154180cd01f0f98666058a",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VC7",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": false,
+      "auditor": "Kiểm toán và Định giá Việt Nam (VAE)",
+      "signed_date": "2026-08-27",
+      "available_from": "2026-09-03",
+      "points": [
+        "Một phần bất động sản đầu tư của công ty đang thế chấp cho khoản vay của một doanh nghiệp khác, Công ty Vật liệu xây dựng BGI. Báo cáo soát xét không nêu số tiền."
+      ],
+      "page": 5,
+      "source_url": "https://cafefnew.mediacdn.vn/download/030926/vc7-bao-cao-tai-chinh-ban-nien-nam-2026-1-633115.pdf?v=1788407157040",
+      "source_sha256": "4e85e9e7710e1076451b4b48e040f3f0b21a89b56a8df998ac58650b0dbe4f14",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "DRG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "Chuẩn Việt (Vietvalues)",
+      "signed_date": "2026-08-27",
+      "available_from": "2026-09-09",
+      "points": [
+        "Báo cáo của hai công ty con, gồm công ty cao su tại Mondulkiri (Campuchia), chưa được soát xét. Mức ảnh hưởng không được nêu."
+      ],
+      "page": 7,
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/134509/2026/RNS/134509_rns_2026-09-09_d72b4972-a34c-4b0a-b3f7-087462e36269.pdf",
+      "source_sha256": "d1575e80fda61cd169326fd0d0fd1d401af4bb6cf18bc42e1d3520030b574cf9",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "SVG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASC",
+      "signed_date": "2026-08-14",
+      "available_from": "2026-08-15",
+      "points": [
+        "Công ty ghi 17,9 tỷ đồng tiền lương, thưởng chi vượt thành phải thu của người lao động; kiểm toán chưa đánh giá được khả năng thu hồi.",
+        "Bốn lô đất tại Hải Phòng chưa ký hợp đồng thuê."
+      ],
+      "page": 5,
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/135498/2026/RNS/135498_rns_2026-08-15_0d0af489-ce08-41bf-a4eb-8eb823284188.pdf",
+      "source_sha256": "abd70ffd484639ca0397a55c0de031ad3a2a80d50b1ad2265c046fa005854337",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VST",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "AASC",
+      "signed_date": "2026-08-14",
+      "available_from": "2026-08-21",
+      "points": [
+        "Nợ ngắn hạn lớn hơn tài sản ngắn hạn 554 tỷ đồng, vốn chủ sở hữu âm 356 tỷ đồng. Nợ vay quá hạn 190 tỷ đồng và lãi vay quá hạn 392 tỷ đồng.",
+        "Chưa đủ bằng chứng cho 14,8 tỷ đồng chi phí sửa chữa tàu trích trước."
+      ],
+      "page": 5,
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/87906/2026/RNS/87906_rns_2026-08-21_2368ed88-a5d0-4d27-945f-e847e5c34822.pdf",
+      "source_sha256": "7b2722fcad4d5102d9b79634286445b408807f80286cbd701b1e0269a4d503a2",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "LEC",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AVA",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-09-07",
+      "points": [
+        "Công ty liên kết chưa ghi 27,7 tỷ đồng lãi vay lũy kế. Nếu ghi đủ, lợi nhuận lũy kế hợp nhất giảm khoảng 13,1 tỷ đồng."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/download/070926/lec-bao-cao-tai-chinh-ban-nien-nam-2026-1-633777.pdf?v=1788768941626",
+      "source_sha256": "536c19a93f12717125a8aaa962b2729d1dca88bd8e125a8fa71d003c03b22ed2",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "CVN",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "PKF-TTG",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-09-04",
+      "points": [
+        "Chưa đủ cơ sở đánh giá 124 tỷ đồng góp vốn vào các đơn vị chưa có tài sản kinh doanh đáng kể và 9,1 tỷ đồng thiết bị chưa đưa vào sử dụng.",
+        "Một công ty con đang bị cưỡng chế thuế vì nợ quá 90 ngày."
+      ],
+      "page": 6,
+      "source_url": "https://cafefnew.mediacdn.vn/download/040926/cvn-bao-cao-tai-chinh-ban-nien-nam-2026-5-633510.pdf?v=1788516469013",
+      "source_sha256": "ea2d14e1799b72347741a6edb526dce1fb81c8c8aad608cfa1f06ac0fbb46a8d",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "SZG",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AASC",
+      "signed_date": "2026-08-14",
+      "available_from": "2026-08-17",
+      "points": [
+        "Chưa đủ bằng chứng về khả năng thu hồi 618 tỷ đồng góp vốn hợp tác dự án khu công nghiệp Phước Bình, khoản này không có tài sản bảo đảm."
+      ],
+      "page": 9,
+      "source_url": "https://cafefnew.mediacdn.vn/download/170826/szg-bao-cao-tai-chinh-ban-nien-nam-2026-3-631037.pdf?v=1786954127423",
+      "source_sha256": "1d2f49c627c64253a24be6b6b12fd1809ed59c1ae741a35792a492c3a726117f",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HJC",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "An Việt",
+      "signed_date": "2026-08-10",
+      "available_from": "2026-08-13",
+      "points": [
+        "Chưa ghi nhận đủ nghĩa vụ tiền thuê đất đang tranh chấp từ năm 2011. Ngày 12/11/2026 công ty công bố cơ quan thuế đã thay thông báo cũ, số còn phải nộp là 14,6 tỷ đồng."
+      ],
+      "page": 4,
+      "source_url": "https://cafef1.mediacdn.vn/download/130826/hjc-bao-cao-tai-chinh-ban-nien-nam-2026-0-630601.pdf",
+      "source_sha256": "52b0f837deaf09e9bffb4ef1a4dd8b29dc2c03d43fb38e3b70066d4d4505265a",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "DFF",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "Moore AISC",
+      "signed_date": "2026-08-14",
+      "available_from": "2026-08-19",
+      "points": [
+        "Vốn chủ sở hữu âm 449 tỷ đồng. Gốc và lãi vay quá hạn 1.466 tỷ đồng, công ty chỉ còn 3 nhân sự.",
+        "Không đủ bằng chứng cho 197 tỷ đồng hoàn nhập dự phòng và nhiều khoản công nợ."
+      ],
+      "page": 5,
+      "source_url": "https://cafefnew.mediacdn.vn/download/190826/dff-bao-cao-tai-chinh-ban-nien-nam-2026-1-631579.pdf?v=1787119670561",
+      "source_sha256": "8d5e6498ef43af7fc27bb427179c6d0ef6f03a040747f57469337ab4e5917a43",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HVA",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "A&C (Baker Tilly)",
+      "signed_date": "2026-08-24",
+      "available_from": "2026-10-06",
+      "points": [
+        "Chứng từ kế toán từ 01/01 đến 24/03/2026 đang bị cơ quan điều tra thu giữ trong vụ án ONUS.",
+        "147 tỷ đồng đầu tư và phải thu có rủi ro không thu hồi được. Trường hợp xấu nhất, vốn chủ sở hữu còn 1,5 tỷ đồng."
+      ],
+      "page": 8,
+      "source_url": "https://cafefnew.mediacdn.vn/download/061026/hva-bao-cao-tai-chinh-ban-nien-nam-2026-1-636876.pdf?v=1791255622592",
+      "source_sha256": "76817e385c06af3fcd11f54e876361b1cba1a6558ca07e9f6d7e621427ed14c6",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "FTM",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": false,
+      "auditor": "AVA",
+      "signed_date": "2026-08-12",
+      "available_from": "2026-08-17",
+      "points": [
+        "Kiểm toán không đủ bằng chứng để đánh giá giả định hoạt động liên tục. Nợ phải trả lớn hơn tổng tài sản 1.056 tỷ đồng.",
+        "Nợ vay ngân hàng quá hạn 773 tỷ đồng và lãi vay quá hạn 705 tỷ đồng."
+      ],
+      "page": 5,
+      "source_url": "https://cafefnew.mediacdn.vn/download/170826/ftm-bao-cao-tai-chinh-ban-nien-nam-2026-0-630946.pdf?v=1786947134422",
+      "source_sha256": "da58c7022194b9c5ea1ddb781bfc1e465729cb67149955537979424a97263bc1",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "DWC",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AFC Việt Nam",
+      "signed_date": "2026-08-07",
+      "available_from": "2026-08-14",
+      "points": [
+        "Chưa xác định được bên cho vay, thời hạn và lãi suất của khoản vay 8,1 tỷ đồng từ vốn Chính phủ Nhật Bản.",
+        "Chưa quyết toán cổ phần hóa; 2,1 tỷ đồng dở dang chưa đánh giá khả năng thu hồi."
+      ],
+      "page": 7,
+      "source_url": "https://cafef1.mediacdn.vn/download/140826/dwc-bao-cao-tai-chinh-ban-nien-nam-2026-4-630835.pdf",
+      "source_sha256": "cb1a3ae8c38774bea1591ac92ed388d0cd65f37ec7b16dfa5dede60604d706aa",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "DID",
+      "report_name": "Báo cáo soát xét 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "NVA",
+      "signed_date": "2026-08-13",
+      "available_from": "2026-08-17",
+      "points": [
+        "Chưa đủ cơ sở ghi nhận 88,5 tỷ đồng nguyên giá tài sản cố định, gồm trạm trộn bê tông và khu chứa sản phẩm."
+      ],
+      "page": 7,
+      "source_url": "https://cafefnew.mediacdn.vn/download/170826/did-bao-cao-tai-chinh-ban-nien-nam-2026-1-631019.pdf",
+      "source_sha256": "25eded20563b7921e5da05a753b705eb89741e5e8bf352feb7bed7279f0a6380",
+      "review": "TWO_READINGS_ON_ORIGINAL"
     }
   ]
 }

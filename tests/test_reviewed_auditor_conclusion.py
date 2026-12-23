@@ -42,7 +42,11 @@ def test_reviewed_conclusions():
         "MVN": ("QUALIFIED", False), "ACV": ("QUALIFIED", False), "AMS": ("QUALIFIED", False), "PAT": ("QUALIFIED", False),
         "VNE": ("QUALIFIED", True), "LDP": ("QUALIFIED", False), "GMC": ("QUALIFIED", False), "VCA": ("QUALIFIED", True),
         "DTL": ("EMPHASIS", True), "PXL": ("QUALIFIED", False), "CHS": ("QUALIFIED", False), "TAR": ("QUALIFIED", False),
-        "HTT": ("DISCLAIMER", True), "HTE": ("QUALIFIED", False)}
+        "HTT": ("DISCLAIMER", True), "HTE": ("QUALIFIED", False),
+        "SGP": ("EMPHASIS", False), "VC7": ("EMPHASIS", False), "DRG": ("QUALIFIED", False), "SVG": ("QUALIFIED", False),
+        "VST": ("QUALIFIED", True), "LEC": ("QUALIFIED", False), "CVN": ("QUALIFIED", False), "SZG": ("QUALIFIED", False),
+        "HJC": ("QUALIFIED", False), "DFF": ("DISCLAIMER", True), "HVA": ("DISCLAIMER", True), "FTM": ("DISCLAIMER", False),
+        "DWC": ("QUALIFIED", False), "DID": ("QUALIFIED", False)}
 
 
 def test_gates():
