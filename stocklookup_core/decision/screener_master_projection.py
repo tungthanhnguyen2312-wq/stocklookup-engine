@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
 from stocklookup_core.evidence import current_research_official_universe_scope as current_research_official_universe_scope_module
+from stocklookup_core.evidence import scheduled_venue_transfer as venue_transfer
 import stocklookup_core.decision.integrated_investment_decision_product as integrated_decision_module
 
 CONTRACT_VERSION = "screener_master_projection/v1"
@@ -231,13 +232,19 @@ def _session_from_snapshot(rows: Sequence[Mapping[str, Any]]) -> str:
     return max(dates)
 
 
-def _price_view(row: Mapping[str, Any], *, session: str, source_identity: str | None) -> dict[str, Any]:
+def _price_view(
+    row: Mapping[str, Any], *, session: str, source_identity: str | None, ticker: object = None,
+) -> dict[str, Any]:
     value = _number(row.get("close"))
     change = _number(row.get("chg_today_pct"))
     observation = _text(row.get("canonical_observation_status")) or None
     basis = _text(row.get("canonical_price_basis")) or None
     raw_date = _text(row.get("date")) or _text(row.get("latest_price_date"))
     as_of = price_session(raw_date)
+    scheduled_note = None
+    if ticker is not None and (value is None or (as_of is not None and as_of < session)):
+        scheduled_note = venue_transfer.scheduled_no_trading_note(
+            ticker, session, price_as_of=as_of if value is not None else None)
     if value is not None and as_of is None:
         value = change = None
         status = PRICE_UNAVAILABLE
@@ -250,15 +257,15 @@ def _price_view(row: Mapping[str, Any], *, session: str, source_identity: str | 
         freshness = UNAVAILABLE
     elif value is None:
         status = PRICE_UNAVAILABLE
-        reason = observation or "UNAVAILABLE_NO_EXACT_SESSION_OBSERVATION"
+        reason = venue_transfer.SCHEDULED_VENUE_TRANSFER_NO_TRADING if scheduled_note else (observation or "UNAVAILABLE_NO_EXACT_SESSION_OBSERVATION")
         freshness = UNAVAILABLE
     else:
         status = PRICE_AVAILABLE
-        reason = None
+        reason = venue_transfer.SCHEDULED_VENUE_TRANSFER_NO_TRADING if scheduled_note else None
         freshness = CURRENT if as_of == session else (STALE_BUT_RESEARCH_USABLE if as_of else UNAVAILABLE)
     change_status = AVAILABLE if change is not None else (UNKNOWN if value is None else UNKNOWN)
     change_reason = None if change is not None else "SESSION_RETURN_ABSENT"
-    return {
+    result = {
         "value": value,
         "change_pct": change,
         "change_pct_unit": "FRACTION",
@@ -271,6 +278,9 @@ def _price_view(row: Mapping[str, Any], *, session: str, source_identity: str | 
         "source_identity": source_identity,
         "freshness": freshness,
     }
+    if scheduled_note:
+        result["scheduled_no_trading_note"] = scheduled_note
+    return result
 
 
 def _is_forbidden_sector_label(label: str) -> bool:
@@ -698,7 +708,7 @@ def build_ticker_card(
     financial_by_ticker: Mapping[str, Mapping[str, Any]],
 ) -> dict[str, Any]:
     exchange = display_exchange_for(snapshot_row.get("listing_exchange"))
-    price = _price_view(snapshot_row, session=session, source_identity=snapshot_identity)
+    price = _price_view(snapshot_row, session=session, source_identity=snapshot_identity, ticker=ticker)
     sector = _sector_view(ticker, industry_by_ticker)
     entity_type = _entity_type_view(ticker, entity_by_ticker, workspace_card)
     liquidity, execution = _liquidity_view(ticker, workspace_card=workspace_card, liquidity_by_ticker=liquidity_by_ticker)

@@ -8,6 +8,7 @@ from datetime import datetime
 import numpy as np
 import pandas as pd
 from stocklookup_core.evidence.runtime_paths import runtime_root
+from stocklookup_core.evidence import scheduled_venue_transfer as venue_transfer
 
 import vn_indicators as vi   # thư viện chỉ báo chính thức (Phase 1) — analyzer CHỈ TIÊU THỤ, không tự tính lại
 
@@ -326,10 +327,13 @@ def run_focus(df, tickers):
         r = rows.iloc[0]
         t = trend_from_prices(px[px["ticker"] == tk])
         stale = r["date"] != latest
+        suspend_note = venue_transfer.scheduled_no_trading_note(
+            tk, str(latest)[:10], price_as_of=str(r["date"])[:10]) if stale else None
 
         parts.append(f"\n## {tk} · {r['exchange']} · {r['industry']}\n")
         parts.append(f"*Phiên dữ liệu: {r['date']}"
-                     + (" ⚠️ **CŨ so với thị trường — mã có thể đã ngừng giao dịch**" if stale else "")
+                     + (f" ℹ️ **{suspend_note}**" if suspend_note
+                        else " ⚠️ **CŨ so với thị trường — mã có thể đã ngừng giao dịch**" if stale else "")
                      + f" · Giá đóng cửa: {fmt(r['close'], 0)}đ"
                      + f" · Vốn hóa: {fmt(r['market_cap_ty'], 0)} tỷ*\n")
 
@@ -424,7 +428,8 @@ def run_focus(df, tickers):
         if r["margin_status"]:
             flags.append(f"⚠️ **Dính án sàn: `{r['margin_status']}`** — không khuyến nghị mua.")
         if stale:
-            flags.append("⚠️ Dữ liệu không phải phiên mới nhất — kiểm tra mã còn giao dịch không.")
+            flags.append(f"ℹ️ {suspend_note}" if suspend_note
+                         else "⚠️ Dữ liệu không phải phiên mới nhất — kiểm tra mã còn giao dịch không.")
         if r["gtgd20_ty"] < LIQ_MIN_TY:
             flags.append(f"⚠️ Thanh khoản dưới ngưỡng {LIQ_MIN_TY} tỷ/phiên.")
         if pd.notna(r["foreign_room_pct"]) and r["foreign_room_pct"] == 0:

@@ -138,6 +138,42 @@ def scheduled_no_trading(ticker: object, session: str, transfers: tuple[VenueTra
     return None
 
 
+def _format_day_month(session: str) -> str:
+    _year, month, day = session.split("-")
+    return f"{int(day)}/{int(month)}"
+
+
+def _format_session_span(sessions: tuple[str, ...]) -> str:
+    if len(sessions) == 1:
+        return _format_day_month(sessions[0])
+    parsed = [tuple(int(part) for part in item.split("-")) for item in sessions]
+    if (all((year, month) == parsed[0][:2] for year, month, _day in parsed)
+            and all(curr[2] == prev[2] + 1 for prev, curr in zip(parsed, parsed[1:]))):
+        return f"{parsed[0][2]}–{parsed[-1][2]}/{parsed[0][1]}"
+    return ", ".join(_format_day_month(item) for item in sessions)
+
+
+def scheduled_no_trading_note(ticker: object, session: str, transfers: tuple[VenueTransfer, ...] | None = None,
+                              *, price_as_of: str | None = None) -> str | None:
+    """Plain Vietnamese label from the active schedule.
+
+    ``price_as_of`` is the session of the price shown beside the label. Many cohort stocks had no
+    trade in the last HNX session, so the date is never assumed; without a price, none is claimed.
+    """
+    transfer = transfer_for(ticker, transfers)
+    if not transfer or transfer.state(session) != SCHEDULED_NO_TRADING:
+        return None
+    sessions = tuple(sorted(transfer.scheduled_no_trading_sessions))
+    note = (
+        f"Tạm nghỉ giao dịch {_format_session_span(sessions)} để chuyển từ "
+        f"{transfer.from_exchange} sang {transfer.to_exchange}; giao dịch lại "
+        f"{_format_day_month(transfer.first_to_exchange_session)}."
+    )
+    if price_as_of and price_as_of < session:
+        note += f" Giá hiển thị là giá đóng cửa {_format_day_month(price_as_of)}."
+    return note
+
+
 def venue_state(ticker: object, session: str, evidence_exchange: object = None,
                 transfers: tuple[VenueTransfer, ...] | None = None) -> dict[str, Any]:
     """Effective venue for ``session``; ``evidence_exchange`` is what retained evidence names.
