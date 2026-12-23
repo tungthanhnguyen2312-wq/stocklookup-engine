@@ -11461,6 +11461,19 @@
    "fy_sha256": "607fc7447a2c0f3bfdac14ba4e51270f940d050de6bd815894bc4bc98c4b079b",
    "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/YEG_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
    "ytd_sha256": "6d38eb20d9b69271f02ea9c58e80f50787948877e6b15cca3c1cba05434aff0f"
+  },
+  {
+   "ticker": "BID",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": 29904264000000,
+   "parent_pat_ytd_vnd": 23277743000000,
+   "parent_pat_prior_ytd_vnd": 18548338000000,
+   "parent_equity_vnd": 197163322000000,
+   "published_date": "2026-11-02",
+   "fy_url": "https://static2.vietstock.vn/data/HOSE/2025/BCTC/VN/NAM/BID_Baocaotaichinh_2025_Kiemtoan_Hopnhat.pdf",
+   "fy_sha256": "415d713b18f281f97ea5416da01ddec32d20d9ad49342f3e31fc001743b8a222",
+   "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/BID_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+   "ytd_sha256": "f925deaf7ca18d3119ed292a9fa30f587b96b0685aeae7113aa8b207a431e9dc"
   }
  ]
 }

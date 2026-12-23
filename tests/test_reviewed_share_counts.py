@@ -85,3 +85,10 @@ def test_reviewed_count_feeds_price_ratios():
     metrics = out["rows"][0]["metrics"]
     assert metrics["pe_ttm"]["value"] == pytest.approx(27100.0 * 1_293_878_081 / profit.ttm(plx))
     assert metrics["pe_ttm"]["share_basis_date"] == "2026-09-16" and metrics["pb"]["screen_eligible"] is False
+
+
+def test_a_later_issuer_notice_settles_two_disagreeing_official_counts():
+    cap = {"price_session": SESSION, "value": None, "blocker_reason_codes": [shares.CONFLICT]}
+    out = shares.market_values(record(share_status="OFFICIAL_REGISTERED_SHARES", methods={"market_cap": cap}),
+                               item(), SESSION)
+    assert out["share_status"] == shares.STATUS and out["market_cap_vnd"] > 0
