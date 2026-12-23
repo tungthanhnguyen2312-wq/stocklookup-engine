@@ -613,6 +613,9 @@ def exact_session_snapshot_rows(
         venue = venue_transfer.venue_state(ticker, session, official.get("exchange_or_market"))
         if venue["state"] == venue_transfer.POST_TRANSFER_EXPECTED and ticker not in (destination_listing or ()):
             row["live_universe_reason"] = venue_transfer.PENDING_DESTINATION_CONFIRMATION
+        elif not observation and venue_transfer.scheduled_no_trading(ticker, session):
+            row["live_universe_reason"] = venue_transfer.SCHEDULED_VENUE_TRANSFER_NO_TRADING
+            row["canonical_observation_status"] = venue_transfer.SCHEDULED_VENUE_TRANSFER_NO_TRADING
         if observation:
             row.update({
                 "date": session, "latest_price_date": session, "reference_market_date": session,

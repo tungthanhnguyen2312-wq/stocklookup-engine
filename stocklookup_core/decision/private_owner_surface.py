@@ -41,6 +41,7 @@ from typing import Any, Callable, Mapping, Sequence
 from stocklookup_core.acquisition.artifact_io import atomic_copy_file, atomic_write_file
 from stocklookup_core.decision import workspace_public_read_model as wprm
 from stocklookup_core.evidence.artifact_stream import ObjectStream
+from stocklookup_core.evidence import scheduled_venue_transfer as venue_transfer
 from stocklookup_core.valuation.provider_research_valuation import (
     load_rights,
     project_surface,
@@ -732,10 +733,13 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       if (eventsEmpty) noEvents.push(rec.ticker);
       if ((vh.own_history_state || "UNAVAILABLE") === "UNAVAILABLE") noHistory.push(rec.ticker);
       var posNote = pos && pos.quantity != null ? '<div class="cockpit-note">SL: ' + esc(fmtQty(pos.quantity)) + "</div>" : "";
+      var priceCell = pt.scheduled_no_trading_note
+        ? ("<b>" + fmtNum(pt.close, 2) + "</b>" + (pt.price_as_of ? ' <span class="cockpit-note">(' + esc(pt.price_as_of) + ")</span>" : "") + '<div class="cockpit-note">' + esc(pt.scheduled_no_trading_note) + "</div>")
+        : ("<b>" + fmtNum(pt.close, 2) + "</b> (" + fmtPctFraction(pt.change_pct) + ")");
       return "<tr>"
         + '<td><a class="fw-bold font-monospace" href="investment-workspace.html?ticker=' + encodeURIComponent(rec.ticker) + '&view=dossier">' + esc(rec.ticker) + "</a>"
         + '<div class="cockpit-note">' + esc(rec.sector || rec.exchange || "") + "</div>" + posNote + "</td>"
-        + "<td><b>" + fmtNum(pt.close, 2) + "</b> (" + fmtPctFraction(pt.change_pct) + ")"
+        + "<td>" + priceCell
         + '<div class="cockpit-note">' + enumWithTitle(TACTICAL_ENTRY_STATE_LABEL, pt.tactical_entry_state) + " · " + enumWithTitle(BREAKOUT_STATE_LABEL, pt.breakout_state) + "</div>"
         + '<div class="cockpit-note">' + transitionText + "</div>" + liquidityHtml + "</td>"
         + "<td>" + filingsHtml + "</td>"
@@ -1815,6 +1819,12 @@ def _build_ticker_delta_record(
         "invalidation": iid.get("invalidation") or ctx.get("invalidation"),
         "retest_reference": iid.get("retest_reference") or bw.get("retest_reference"),
     }
+    if not (sc_price.get("value") is not None and sc_price.get("as_of") == session):
+        scheduled_note = venue_transfer.scheduled_no_trading_note(
+            ticker, session, price_as_of=sc_price.get("as_of") if sc_price.get("value") is not None else None)
+        if scheduled_note:
+            price_and_technical["price_reason"] = venue_transfer.SCHEDULED_VENUE_TRANSFER_NO_TRADING
+            price_and_technical["scheduled_no_trading_note"] = scheduled_note
 
     # 2. Filings & fundamentals
     fc = ctx.get("fundamental_context") if isinstance(ctx.get("fundamental_context"), Mapping) else {}

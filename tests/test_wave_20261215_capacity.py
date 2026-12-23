@@ -63,6 +63,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("structured_warning_merge_corrective", "ttm_confirmed_batch11"),
     ("handoff_algolab_withholding_corrective", "structured_warning_merge_corrective"),
     ("algolab_insurance_form_corrective", "handoff_algolab_withholding_corrective"),
+    ("venue_suspension_label_corrective", "algolab_insurance_form_corrective"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),

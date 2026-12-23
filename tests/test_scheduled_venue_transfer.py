@@ -358,3 +358,178 @@ def test_pit_readiness_shape_unchanged_without_scheduled_days(monkeypatch):
     readiness, _ = _readiness(monkeypatch, rows)
     assert "scheduled_no_trading_skips" not in readiness
     assert readiness["per_ticker"][UNAFFECTED_HOSE]["contiguous_capture_depth"] == len(sessions)
+
+
+# --- scheduled suspension label on snapshot, screener cards, and private surface ---------------
+
+COHORT_UNEXPECTED = "CEO"  # second cohort member, used when a bar is unexpectedly present on 24/12
+EXPECTED_NOTE_VN = "Tạm nghỉ giao dịch 24–25/12 để chuyển từ HNX sang HOSE; giao dịch lại 28/12."
+PRICED_NOTE_VN = EXPECTED_NOTE_VN + " Giá hiển thị là giá đóng cửa 23/12."
+
+
+def _suspension_snapshot_rows(session):
+    listing = {
+        COHORT: "HNX_LISTED",
+        UNAFFECTED_HOSE: "HOSE",
+        COHORT_UNEXPECTED: "HNX_LISTED",
+        NOT_LISTED: "UPCOM",
+    }
+    bars = {
+        UNAFFECTED_HOSE: [{"session": session, "close": 19.0}],
+        COHORT_UNEXPECTED: [{"session": session, "close": 12.3}],
+    }
+    if session != "2026-12-24":
+        bars[COHORT] = [{"session": session, "close": 25.3}]
+    rows, live = runtime_release.exact_session_snapshot_rows(
+        session,
+        descriptive={"records": {t: {} for t in listing}},
+        tactical={"records": {}},
+        official_universe={"records": {t: {"exchange_or_market": ex} for t, ex in listing.items()}},
+        exact_snapshot={"records": {t: {"observations": bars.get(t, [])} for t in listing}},
+    )
+    return {row["ticker"]: row for row in rows}, {row["ticker"] for row in live}
+
+
+def test_scheduled_suspension_note_is_derived_from_schedule_not_hardcoded(tmp_path):
+    assert vt.scheduled_no_trading_note(COHORT, "2026-12-24") == EXPECTED_NOTE_VN
+    assert vt.scheduled_no_trading_note(COHORT, "2026-12-25") == EXPECTED_NOTE_VN
+    assert vt.scheduled_no_trading_note(COHORT, "2026-12-24", price_as_of="2026-12-23") == PRICED_NOTE_VN
+    # No trade on 23/12: the older price keeps its own date.
+    assert vt.scheduled_no_trading_note(COHORT, "2026-12-24", price_as_of="2026-12-18").endswith("đóng cửa 18/12.")
+    for session in ("2026-12-23", "2026-12-28"):
+        assert vt.scheduled_no_trading_note(COHORT, session) is None
+    for ticker in (UNAFFECTED_HOSE, UNAFFECTED_UPCOM, NOT_LISTED):
+        assert vt.scheduled_no_trading_note(ticker, "2026-12-24") is None
+
+    document = _document()
+    document["last_from_exchange_session"] = "2027-01-05"
+    document["scheduled_no_trading_sessions"] = ["2027-01-06", "2027-01-07"]
+    document["first_to_exchange_session"] = "2027-01-08"
+    _write(tmp_path, "shifted.json", document)
+    shifted = vt.load_transfers(tmp_path)
+    assert vt.scheduled_no_trading_note(COHORT, "2027-01-06", shifted) == (
+        "Tạm nghỉ giao dịch 6–7/1 để chuyển từ HNX sang HOSE; giao dịch lại 8/1."
+    )
+    assert vt.scheduled_no_trading_note(COHORT, "2026-12-24", shifted) is None
+
+
+def test_runtime_snapshot_marks_scheduled_suspension_without_inventing_a_bar():
+    rows, live = _suspension_snapshot_rows("2026-12-24")
+
+    pvs = rows[COHORT]
+    assert pvs["close"] == "" and pvs["date"] == "" and pvs["latest_price_date"] == ""
+    assert pvs["is_live"] == "false" and COHORT not in live
+    assert pvs["exchange"] == "HNX" and pvs["listing_exchange"] == "HNX_LISTED"
+    assert pvs["live_universe_reason"] == vt.SCHEDULED_VENUE_TRANSFER_NO_TRADING
+    assert pvs["canonical_observation_status"] == vt.SCHEDULED_VENUE_TRANSFER_NO_TRADING
+
+    hpg = rows[UNAFFECTED_HOSE]
+    assert hpg["close"] == 19.0 and hpg["is_live"] == "true" and UNAFFECTED_HOSE in live
+    assert hpg["live_universe_reason"] == ""
+    assert hpg["canonical_observation_status"] == "EXACT_SESSION_RETAINED"
+
+    # Cohort stock with an unexpectedly present bar on 24/12 keeps its observed bar and no suspension label.
+    unexpected = rows[COHORT_UNEXPECTED]
+    assert unexpected["close"] == 12.3 and unexpected["is_live"] == "true" and COHORT_UNEXPECTED in live
+    assert unexpected["live_universe_reason"] == ""
+    assert unexpected["canonical_observation_status"] == "EXACT_SESSION_RETAINED"
+
+    # Non-cohort stock with a genuinely missing bar keeps the old wording unchanged.
+    missing = rows[NOT_LISTED]
+    assert missing["close"] == "" and missing["is_live"] == "false" and NOT_LISTED not in live
+    assert missing["live_universe_reason"] == ""
+    assert missing["canonical_observation_status"] == "UNAVAILABLE_NO_EXACT_SESSION_OBSERVATION"
+
+
+def test_screener_cards_and_private_surface_show_suspension_note_only_when_applicable():
+    from stocklookup_core.decision import private_owner_surface as pos
+    from stocklookup_core.decision import screener_master_projection as smp
+
+    rows_24, _ = _suspension_snapshot_rows("2026-12-24")
+    screener_24 = smp.build_projection(
+        snapshot_rows=list(rows_24.values()),
+        requested_at="2026-12-24T17:00:00+07:00",
+        as_of_session="2026-12-24",
+    )
+    cards = screener_24["cards"]
+    assert cards[COHORT]["price"]["status"] == smp.PRICE_UNAVAILABLE
+    assert cards[COHORT]["price"]["value"] is None
+    assert cards[COHORT]["price"]["reason"] == vt.SCHEDULED_VENUE_TRANSFER_NO_TRADING
+    assert cards[COHORT]["price"]["scheduled_no_trading_note"] == EXPECTED_NOTE_VN
+
+    assert cards[UNAFFECTED_HOSE]["price"]["value"] == 19.0
+    assert "scheduled_no_trading_note" not in cards[UNAFFECTED_HOSE]["price"]
+
+    assert cards[COHORT_UNEXPECTED]["price"]["value"] == 12.3
+    assert "scheduled_no_trading_note" not in cards[COHORT_UNEXPECTED]["price"]
+
+    assert cards[NOT_LISTED]["price"]["reason"] == "UNAVAILABLE_NO_EXACT_SESSION_OBSERVATION"
+    assert "scheduled_no_trading_note" not in cards[NOT_LISTED]["price"]
+
+    # Private owner surface records (used by holdings & owner focus cards).
+    def _rec(ticker, card, session="2026-12-24"):
+        return pos._build_ticker_delta_record(
+            ticker,
+            session=session,
+            screener_card=card,
+            brief_watchlist_row=None,
+            transition_row=None,
+            bundle_ctx=None,
+            pe_eq_record=None,
+            position_info=None,
+            rights={},
+        )
+
+    pvs_pt = _rec(COHORT, cards[COHORT])["price_and_technical"]
+    assert pvs_pt["close"] is None
+    assert pvs_pt["price_reason"] == vt.SCHEDULED_VENUE_TRANSFER_NO_TRADING
+    assert pvs_pt["scheduled_no_trading_note"] == EXPECTED_NOTE_VN
+
+    # Carried 23/12 close on a 24/12 card keeps its 23/12 date alongside the suspension note.
+    carried_card = {"price": {"status": smp.PRICE_AVAILABLE, "value": 25.3, "as_of": "2026-12-23", "freshness": smp.STALE_BUT_RESEARCH_USABLE}}
+    carried_pt = _rec(COHORT, carried_card)["price_and_technical"]
+    assert carried_pt["close"] == 25.3 and carried_pt["price_as_of"] == "2026-12-23"
+    assert carried_pt["scheduled_no_trading_note"] == PRICED_NOTE_VN
+
+    hpg_pt = _rec(UNAFFECTED_HOSE, cards[UNAFFECTED_HOSE])["price_and_technical"]
+    assert "scheduled_no_trading_note" not in hpg_pt
+    ceo_pt = _rec(COHORT_UNEXPECTED, cards[COHORT_UNEXPECTED])["price_and_technical"]
+    assert "scheduled_no_trading_note" not in ceo_pt
+    zzz_pt = _rec(NOT_LISTED, cards[NOT_LISTED])["price_and_technical"]
+    assert "scheduled_no_trading_note" not in zzz_pt
+
+    assert "pt.scheduled_no_trading_note" in pos._PRIVATE_OWNER_HOLDINGS_JS
+    assert "pt.price_as_of" in pos._PRIVATE_OWNER_HOLDINGS_JS
+
+
+@pytest.mark.parametrize("session", ["2026-12-23", "2026-12-28"])
+def test_pre_and_post_transfer_sessions_unchanged(session):
+    from stocklookup_core.decision import private_owner_surface as pos
+    from stocklookup_core.decision import screener_master_projection as smp
+
+    rows, live = _suspension_snapshot_rows(session)
+    assert COHORT in live and rows[COHORT]["close"] == 25.3
+    assert rows[COHORT]["canonical_observation_status"] == "EXACT_SESSION_RETAINED"
+    expected_reason = vt.PENDING_DESTINATION_CONFIRMATION if session == "2026-12-28" else ""
+    assert rows[COHORT]["live_universe_reason"] == expected_reason
+
+    screener = smp.build_projection(
+        snapshot_rows=list(rows.values()),
+        requested_at=f"{session}T17:00:00+07:00",
+        as_of_session=session,
+    )
+    assert "scheduled_no_trading_note" not in screener["cards"][COHORT]["price"]
+    pt = pos._build_ticker_delta_record(
+        COHORT,
+        session=session,
+        screener_card=screener["cards"][COHORT],
+        brief_watchlist_row=None,
+        transition_row=None,
+        bundle_ctx=None,
+        pe_eq_record=None,
+        position_info=None,
+        rights={},
+    )["price_and_technical"]
+    assert "scheduled_no_trading_note" not in pt
+    assert "price_reason" not in pt
+
