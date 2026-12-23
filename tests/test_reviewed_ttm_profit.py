@@ -129,3 +129,12 @@ def test_large_one_off_gain_is_the_first_reason(tmp_path, gain, start, flagged):
     reasons = cells["pe_ttm"]["screen_ineligible_reasons"]
     assert reasons == ([bridge.ONE_OFF] if flagged else []) + [bridge.OBSERVE_ONLY]
     assert bridge.ONE_OFF == lvi.EQ_REVIEWED_ONE_OFF
+
+
+@pytest.mark.parametrize("year,flagged", [(131, True), (130, False)])
+def test_last_year_fourth_quarter_over_half_is_flagged(tmp_path, year, flagged):
+    # Q4 = year - 70; the other three quarters add up to 60.
+    item = {**ITEM, "parent_pat_fy_vnd": year, "parent_pat_ytd_vnd": 60}
+    _, cells, _ = run(tmp_path, item=item)
+    assert cells["pe_ttm"]["screen_ineligible_reasons"] == ([bridge.Q4_HEAVY] if flagged else []) + [bridge.OBSERVE_ONLY]
+    assert bridge.Q4_HEAVY in Path(lvi.__file__).read_text(encoding="utf-8")
