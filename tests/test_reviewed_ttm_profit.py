@@ -119,3 +119,13 @@ def test_index_row_carries_only_a_qualified_market_cap():
     assert lvi._market_values({"market_cap": {**good, "status": "INPUT_BLOCKED"}}) == {}
     assert lvi._market_values({"market_cap": {**good, "monetary_basis": {}}}) == {}
     assert lvi._market_values({}) == {}
+
+
+@pytest.mark.parametrize("gain,start,flagged", [(25, "2026-01-01", True), (24, "2026-01-01", False), (25, "2024-01-01", False)])
+def test_large_one_off_gain_is_the_first_reason(tmp_path, gain, start, flagged):
+    group = {"pbt_period_vnd": 100, "gains_total_vnd": gain, "period_start": start,
+             "period_end": start[:4] + "-09-30"}
+    _, cells, _ = run(tmp_path, payload(earnings_quality={"reviewed_one_off_items": [group]}))
+    reasons = cells["pe_ttm"]["screen_ineligible_reasons"]
+    assert reasons == ([bridge.ONE_OFF] if flagged else []) + [bridge.OBSERVE_ONLY]
+    assert bridge.ONE_OFF == lvi.EQ_REVIEWED_ONE_OFF

@@ -7,12 +7,13 @@ earnings-quality checks are not possible on this bridge, so the earnings cells a
 import re
 
 from stocklookup_core.decision.reviewed_bank_asset_quality import _read_json
-from stocklookup_core.decision.reviewed_one_off_earnings import https_url, iso_date
+from stocklookup_core.decision.reviewed_one_off_earnings import https_url, inside_ttm, iso_date
 
 CONFIG = "reviewed_ttm_profit_v1.json"
 PROVIDER = "BCTC gốc"
 TIER = "REVIEWED_ORIGINAL_FILING"
 OBSERVE_ONLY = "EARNINGS_QUALITY:REVIEWED_TTM_BRIDGE_ONLY"
+ONE_OFF = "EARNINGS_QUALITY:REVIEWED_ONE_OFF_ITEMS"
 MONEY = ("parent_pat_fy_vnd", "parent_pat_ytd_vnd", "parent_pat_prior_ytd_vnd")
 KEYS = {"ticker", "scope", *MONEY, "parent_equity_vnd", "published_date", "fy_url", "fy_sha256",
         "ytd_url", "ytd_sha256"}
@@ -77,8 +78,12 @@ def apply(payload, data):
         if item is None or not cap or cap <= 0 or pb.get("value") is None:
             continue
         equity, profit = item["parent_equity_vnd"], ttm(item)
+        one_off = any(group["pbt_period_vnd"] > 0 and group["gains_total_vnd"] * 4 >= group["pbt_period_vnd"]
+                      and inside_ttm(group, data["reporting_period"])
+                      for group in (row.get("earnings_quality") or {}).get("reviewed_one_off_items") or ())
         observe = {"screen_eligible": False, "is_actionable": False,
-                   "screen_ineligible_reasons": [OBSERVE_ONLY, *(pb.get("screen_ineligible_reasons") or [])]}
+                   "screen_ineligible_reasons": [*([ONE_OFF] if one_off else []), OBSERVE_ONLY,
+                                                 *(pb.get("screen_ineligible_reasons") or [])]}
 
         def empty(name):
             cell = metrics.get(name) or {}
