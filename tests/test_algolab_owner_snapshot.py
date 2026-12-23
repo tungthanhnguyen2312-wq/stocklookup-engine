@@ -5,7 +5,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 
-@pytest.mark.parametrize("form", ["NON_FINANCE", "BANK", "SECURITIES"])
+@pytest.mark.parametrize("form", ["NON_FINANCE", "BANK", "SECURITIES", "INSURANCE"])
 def test_mapping(form):
     periods = ["2026-Q3", "2026-Q2", "2026-Q1", "2025-Q4"]
     data = {"symbol": "TEST", "statement": "income", "period": "quarter", "form": form,
@@ -176,6 +176,8 @@ def test_depreciation_evidence():
     ([11, 10, 10, 10, 10], [1, 1, 1, 1], "corporate", {"cash"}),
     ([11, 10, 10, 10, 10], [100, -5, -5, -5], "corporate", {"cash"}),
     ([11, 10, 10, 10, 10], None, "bank", set()),
+    ([11, 10, 10, 10, 10], None, "insurance", set()),
+    ([100, 10, 10, 10, 10], None, "insurance", {"spike"}),
     ([11, 10, 10, 10, 10], None, "corporate", {"missing"}),
     ([11, 10, 10, 10], [10, 10, 10, 10], "corporate", {"missing"}),
     ([11, 10, 10, 10, 10], [10, 10, 10, 10], "unknown", {"missing"}),
@@ -188,7 +190,7 @@ def test_algolab_earnings_quality(tmp_path, monkeypatch, pat, cfo, entity, expec
     history = []
     def add(statement, lines, labels):
         data = {"symbol": "TEST", "statement": statement, "period": "quarter",
-                "form": "BANK" if entity == "bank" else "NON_FINANCE",
+                "form": {"bank": "BANK", "insurance": "INSURANCE"}.get(entity, "NON_FINANCE"),
                 "periods": labels, "lines": {"columns": ["code", "name", "level", "parent", *labels],
                 "rows": [[code, "", 1, None, *values] for code, values in lines]}}
         facts, _ = algo.normalize(data, {"ticker": "TEST", "statement": statement,
@@ -219,6 +221,8 @@ def test_algolab_earnings_quality(tmp_path, monkeypatch, pat, cfo, entity, expec
         if name == "pe_ttm" and "spike" in expected:
             assert actual["normalized_value"] == pytest.approx(32.5)
             assert actual["normalized_basis"] == "SPIKE_QUARTER_REPLACED_BY_MEDIAN_OF_OTHER_TTM_QUARTERS"
+        if entity == "insurance":
+            assert actual["earnings_quality"]["cash_backing"]["status"] == "NOT_APPLICABLE_ENTITY_CLASS"
         if entity == "securities":
             assert actual["earnings_quality"]["profit_spike"]["reason"] == "ALGOLAB_ENTITY_STATEMENT_FORM_CONFLICT"
         if cfo == [100, -5, -5, -5]:
@@ -261,6 +265,8 @@ def test_vietnamese_labels():
 def test_mixed_statement_forms_are_conflicting():
     assert algo.entity_form_conflict([{"statement_form": "BANK"}, {"statement_form": "NON_FINANCE"}], "bank")
     assert not algo.entity_form_conflict([{"statement_form": "BANK"}], "finance_company")
+    for form in ("BANK", "SECURITIES", "NON_FINANCE"):
+        assert algo.entity_form_conflict([{"statement_form": form}], "insurance")
 
 
 def test_retained_top_level_keys_reads_only_top_level_without_full_parse(tmp_path):
@@ -308,3 +314,66 @@ def test_document_only_response_is_skipped_not_fatal(tmp_path):
     (source / "ledger.jsonl").write_bytes(b"".join(lines))
     with pytest.raises(ValueError, match="ALGOLAB_RESPONSE_INVALID"):
         algo.build(source, store, repo_root=ROOT)
+
+
+@pytest.mark.parametrize("entity, missing_code, blocked_methods", [
+    ("insurance", None, ()),
+    ("corporate", None, ()),
+    ("bank", None, ()),
+    ("securities", None, ()),
+    ("finance_company", None, ()),
+    ("insurance", 23000, ("P/E_TTM", "ROE_TTM", "ROA_TTM")),
+    ("insurance", 23003, ("P/E_TTM", "ROE_TTM", "ROA_TTM")),
+    ("insurance", 14000, ("P/B", "ROE_TTM", "BVPS")),
+    ("insurance", 14240, ("P/B", "ROE_TTM", "BVPS")),
+    ("insurance", 12700, ("ROA_TTM",)),
+])
+def test_insurance_facts_and_valuation(entity, missing_code, blocked_methods):
+    from test_provider_research_valuation import case
+    periods = ["2026-Q3", "2026-Q2", "2026-Q1", "2025-Q4"]
+    rows = []
+    for statement, lines in (
+        ("income", [(23000, 8), (23003, 10), (23500, 2), (21001, 90), (23800, 12)]),
+        ("balance", [(14000, 100), (14240, 10), (12700, 500)]),
+    ):
+        data = {"symbol": "BVH", "statement": statement, "period": "quarter", "form": "INSURANCE",
+                "periods": periods, "lines": {"columns": ["code", "name", "level", "parent", *periods],
+                "rows": [[code, "synthetic", 1, None, *([value] * 4)] for code, value in lines if code != missing_code]}}
+        facts, flags = algo.normalize(data, {"ticker": "BVH", "statement": statement,
+            "sha256": "a" * 64, "fetched_utc": "2026-12-22T01:00:00Z"})
+        if missing_code != 23003:
+            assert not flags
+        rows.extend(facts)
+    args = case()
+    args.update(ticker="BVH", entity=entity, session="2026-12-22", rows=rows, rights=d3.load_rights())
+    args["share"]["observation_date"] = "2026-12-21"
+    result = d3.evaluate(**args)
+    if missing_code is not None:
+        for method in blocked_methods:
+            assert result[method]["status"] == "INPUT_BLOCKED"
+            assert result[method]["value"] is None
+        return
+    values = {(r["canonical_metric"], r["period_semantic_state"]): r["reported_value"] for r in rows}
+    assert values[("attributable_net_income", "TTM")] == 4 * (10 - 2)
+    assert values[("revenue", "TTM")] == 360
+    assert values[("profit_before_tax", "TTM")] == 48
+    balance = "POINT_IN_TIME_BALANCE_SHEET"
+    assert values[("parent_equity", balance)] == values[("total_equity", balance)] - values[("non_controlling_interests", balance)] == 90
+    assert values[("total_assets", balance)] == 500
+    if entity != "insurance":
+        assert result["P/E_TTM"]["value"] is None
+        assert "ALGOLAB_ENTITY_STATEMENT_FORM_CONFLICT" in result["P/E_TTM"]["blocker_reason_codes"]
+        return
+    for method, expected in {"P/E_TTM": 1000 / 32e9, "P/B": 1000 / 90e9,
+                             "ROE_TTM": 32 / 90, "ROA_TTM": 32 / 500,
+                             "EPS_TTM_PROXY_CURRENT_SHARES": 32e9 / 10}.items():
+        assert result[method]["status"] == "RESEARCH_USABLE"
+        assert result[method]["provider"] == algo.PROVIDER
+        assert result[method]["value"] == pytest.approx(expected)
+    from stocklookup_core.decision.private_local_valuation_index import _cell
+    cell = _cell("P/E_TTM", result["P/E_TTM"])
+    assert cell["provider"] == algo.PROVIDER
+    assert cell["value"] == pytest.approx(1000 / 32e9)
+    for method in ("EV", "EV/Sales", "EV/EBITDA"):
+        assert result[method]["status"] == "NOT_APPLICABLE"
+        assert result[method]["value"] is None
