@@ -3493,7 +3493,15 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
     js += "\n" + annual_plan.script(plan_rows, plan_year)
     js += "\n" + year_end_outlook.script(outlook_rows, outlook_year)
     js += "\n" + bond_watch.script(bond_late, bond_due, bond_checked)
-    js += "\n" + fw.script(fw.collect(root, cutoff))
+    warnings = fw.collect(root, cutoff)
+    js += "\n" + fw.script(warnings)
+    from stocklookup_core.decision import clean_value_list
+
+    try:
+        clean_rows = clean_value_list.build(root, cutoff, local_valuation.get("rows") or (), warnings)
+        js += "\n" + clean_value_list.script(clean_rows)
+    except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
+        pass  # the list is an extra; every company page still works without it
     _write_if_changed(destination / "assets/js/private-reviewed-one-off.js", js)
     if marker not in source:
         source = source.replace(MOUNT_ANCHOR, MOUNT_ANCHOR + marker, 1)

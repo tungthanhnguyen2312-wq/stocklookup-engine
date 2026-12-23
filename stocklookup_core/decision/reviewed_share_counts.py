@@ -11,6 +11,8 @@ from stocklookup_core.decision.reviewed_one_off_earnings import https_url, iso_d
 CONFIG = "reviewed_share_counts_v1.json"
 STATUS = "REVIEWED_ISSUER_SHARES"
 STALE = ("PROVIDER_REPORTED_STALE", "OFFICIAL_REGISTERED_SHARES_STALE_EVENT")
+# Two official counts disagree, so the engine withholds the market cap; a later issuer notice settles it.
+CONFLICT = "VSDC_REGISTERED_COUNT_BELOW_LATER_EXCHANGE_CIRCULATING_COUNT"
 KEYS = {"ticker", "common_shares_outstanding", "effective_date", "checked_through", "source_url", "basis_vi"}
 
 
@@ -43,9 +45,9 @@ def by_ticker(data, session):
 
 def market_values(record, item, session):
     """Market cap from this session's close and the reviewed count; {} when the engine's own count is not stale."""
-    if record.get("share_status") not in STALE:
-        return {}
     cap = (record.get("methods") or {}).get("market_cap") or {}
+    if record.get("share_status") not in STALE and CONFLICT not in (cap.get("blocker_reason_codes") or ()):
+        return {}
     try:
         block = record["calculation_readiness_context"]["calculation_readiness"][0]["market_capitalisation"]
         price = block["terms"]["session_price"]
