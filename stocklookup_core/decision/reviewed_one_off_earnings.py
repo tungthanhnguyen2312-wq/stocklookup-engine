@@ -49,7 +49,7 @@ def load_reviewed_one_off_items(path: Path):
             if not isinstance(item[key], str) or not item[key].strip():
                 raise ValueError("Invalid item text")
         if (not re.fullmatch(r"[A-Z0-9]+", item["ticker"])
-                or item["review"] != "HEAD_LEADER_READ_ORIGINAL"
+                or item["review"] not in ("HEAD_LEADER_READ_ORIGINAL", "TWO_INDEPENDENT_READINGS")
                 or item["effect"] not in ("GAIN", "LOSS")
                 or any(type(item[k]) is not int or item[k] <= 0 for k in ("amount_vnd", "page"))
                 or type(item["pbt_period_vnd"]) is not int

@@ -3374,6 +3374,16 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
         plan_rows, plan_year = annual_plan.progress(plan_data, cutoff), plan_data["year"]
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         plan_rows, plan_year = [], None
+    from stocklookup_core.decision import year_end_outlook
+
+    try:
+        outlook = year_end_outlook.load(root / "config" / year_end_outlook.CONFIG)
+        cutoff = session if session is not None else local_valuation.get("session")
+        outlook_rows, outlook_year = year_end_outlook.visible(outlook, cutoff), outlook["year"]
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        outlook_rows, outlook_year = [], None
+    for ticker in sorted({item["ticker"] for item in outlook_rows}):
+        blocks[ticker] = year_end_outlook.render_block(outlook_rows, ticker, outlook_year) + blocks.get(ticker, "")
     for _, item in plan_rows:
         blocks[item["ticker"]] = (annual_plan.render_block(plan_rows, item["ticker"], plan_year)
                                   + blocks.get(item["ticker"], ""))
@@ -3463,6 +3473,7 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
 
     js += "\n" + rights.script(right_rows)  # first, so the warnings table is placed above it
     js += "\n" + annual_plan.script(plan_rows, plan_year)
+    js += "\n" + year_end_outlook.script(outlook_rows, outlook_year)
     js += "\n" + bond_watch.script(bond_late, bond_due, bond_checked)
     js += "\n" + fw.script(fw.collect(root, cutoff))
     _write_if_changed(destination / "assets/js/private-reviewed-one-off.js", js)

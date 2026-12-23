@@ -524,6 +524,7 @@ STANDARD_SUCCESSORS = (
     "handoff_algolab_withholding_corrective",
     "algolab_insurance_form_corrective",
     "venue_suspension_label_corrective",
+    "debt_outlook_batch13",
 )
 
 
