@@ -76,7 +76,7 @@ def _cell(data, item, base, value, method, basis, **extra):
 
 
 # Share bases whose market cap may stand on its own when the engine has no P/B (insurers, unclassified companies).
-SHARE_STATUSES = ("PROVIDER_REPORTED_LAGGED", "OFFICIAL_REGISTERED_SHARES")
+SHARE_STATUSES = ("PROVIDER_REPORTED_LAGGED", "OFFICIAL_REGISTERED_SHARES", "REVIEWED_ISSUER_SHARES")
 
 
 def _without_pb(row):
@@ -85,7 +85,22 @@ def _without_pb(row):
             or row.get("price_basis_review"):
         return None
     return {"status": (row["metrics"].get("pb") or {}).get("status"), "screen_eligible": False, "is_actionable": False,
+            "share_basis_date": (row.get("reviewed_share_count") or {}).get("effective_date"),
             "screen_ineligible_reasons": [OBSERVE_ONLY]}
+
+
+def _without_market_cap(item, metrics, data, counts):
+    """No usable price or share count this session: ROE needs neither, and a loss is a loss."""
+    profit, equity = ttm(item), item["parent_equity_vnd"]
+    roe, pe = metrics.get("roe_ttm") or {}, metrics.get("pe_ttm") or {}
+    if equity > 0 and roe.get("value") is None and roe.get("status") in (None, "INPUT_BLOCKED"):
+        metrics["roe_ttm"] = _cell(data, item, {}, profit / equity, "ROE_TTM", "TTM_parent_profit / ending_equity_PROXY",
+                                   screen_eligible=False, is_actionable=False, screen_ineligible_reasons=[OBSERVE_ONLY])
+        counts["roe_ttm"] += 1
+    if profit <= 0 and pe.get("value") is None and pe.get("status") in (None, "INPUT_BLOCKED"):
+        metrics["pe_ttm"] = {"value": None, "status": "PE_NOT_MEANINGFUL", "method": "P/E_TTM",
+                             "blocker_reason_codes": ["REVIEWED_TTM_LOSS"]}
+        counts["loss_making"] += 1
 
 
 def apply(payload, data):
@@ -101,6 +116,9 @@ def apply(payload, data):
         # The price and share basis are the ones already qualified for this company's P/B, or for its market cap.
         if item is not None and cap and pb.get("value") is None:
             pb = _without_pb(row)
+        if item is not None and not cap:
+            _without_market_cap(item, metrics, data, counts)
+            continue
         if item is None or not cap or cap <= 0 or pb is None:
             continue
         equity, profit = item["parent_equity_vnd"], ttm(item)

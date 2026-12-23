@@ -72,10 +72,13 @@ def test_loss_has_no_multiple(tmp_path):
 
 
 @pytest.mark.parametrize("change", [{"market_cap_vnd": None}, {"market_cap_vnd": 0.0}, {"ticker": "BBB"}])
-def test_nothing_without_a_qualified_price_and_share_basis(tmp_path, change):
+def test_no_price_ratio_without_a_qualified_price_and_share_basis(tmp_path, change):
     data = payload(**change)
     before = copy.deepcopy(data["rows"])
     run(tmp_path, data)
+    if "ticker" not in change:  # ROE needs neither a price nor a share count
+        assert data["rows"][0]["metrics"].pop("roe_ttm")["value"] > 0
+        before[0]["metrics"].pop("roe_ttm")
     assert data["rows"] == before
 
 
