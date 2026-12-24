@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "870c3399b5a5510ed118c2a9da769d5233f4978937ceb7156470ae60fca36a7c",
+    "tools/verify_retention_reader_transition.py": "a6a51d253382ce4c851c55be2653b3c55cd485cf395a7bfb8a8588fbd0813294",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1379,7 +1379,7 @@
     "stocklookup_core/research/operating_context.py": "52c8284192d6e636a49f75c7da72c3d379b167df655a4c10eaa44cd40c77c687",
     "tools/import_operating_context.py": "1b42f272c37e638dfa9a30ec505961a0cb2559604af7db65834c837eb5ec1771",
     "config/reviewed_exchange_ex_right_events_v1.json": "daba48e38276746bebccd9ac53d59754479a211a948ecdbac3f43b7ed036436d",
-    "config/reviewed_one_off_earnings_items_v1.json": "41427d2df9e5641494dd85974428ca3225bc56a9772e6187d3267bfe295f5352",
+    "config/reviewed_one_off_earnings_items_v1.json": "3a6e1561b17c83fad4c014e3f3ca12a1a9673a9e294f3a62aa37d59b2049f3b4",
     "stocklookup_core/decision/reviewed_one_off_earnings.py": "a485188f5b47ae0eec2ca220ce6e3f35eea3a793395af576fec18dda147971cb",
     "stocklookup_core/decision/profit_mix_hint.py": "c015e26038178ebd7a2dff0ef520641ca5488cae6b3008fa29d24355313f5972",
     "config/reviewed_bank_asset_quality_v1.json": "bd821f5bfdb5a582ef20be0814e800723b1604fe46c6c7c4e3d0d02ac03c1e30",
@@ -1394,7 +1394,7 @@
     "config/hnx_margin_ineligible_v1.json": "1d3a7033af96db13b6ee517659af981272b8fa7543e501fdaea6125c75d10efd",
     "config/reviewed_upcoming_rights_v1.json": "f08a62667e6c9ae4ab90d1f5f9f19c3ffbbc64647b2adc0637d150d01d319023",
     "stocklookup_core/decision/upcoming_rights.py": "818759ee4d48e48c6c936c910949c0d1741217c05265b3dce8e4a6c24f4f4c49",
-    "config/reviewed_annual_plan_v1.json": "6f678f0a9309548bb8cea082b507d9fc6033b751dc8d9976220f5fab52252579",
+    "config/reviewed_annual_plan_v1.json": "7cfa816a915246acde2c311a8baf23d2dab9ca9923ec61f3e7ca12aa5aeb492c",
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
@@ -9332,6 +9332,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Twenty-six more 2026 annual profit plans checked on the signed documents, and notes from the Q3/2026 statements of 57 more companies. Private display data only; no change to Daily, PIT or public output.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch31": {
+    "predecessor_corrective": "reviewed_data_batch30",
+    "predecessor_receipt_sha256_lf": "c3e9f3759f45929d1926ee65b6605bf35dbdeca051ea6d6b5352ded0ebffa750",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "870c3399b5a5510ed118c2a9da769d5233f4978937ceb7156470ae60fca36a7c",
+      "config/reviewed_one_off_earnings_items_v1.json": "41427d2df9e5641494dd85974428ca3225bc56a9772e6187d3267bfe295f5352",
+      "config/reviewed_annual_plan_v1.json": "6f678f0a9309548bb8cea082b507d9fc6033b751dc8d9976220f5fab52252579"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "a6a51d253382ce4c851c55be2653b3c55cd485cf395a7bfb8a8588fbd0813294",
+      "config/reviewed_one_off_earnings_items_v1.json": "3a6e1561b17c83fad4c014e3f3ca12a1a9673a9e294f3a62aa37d59b2049f3b4",
+      "config/reviewed_annual_plan_v1.json": "7cfa816a915246acde2c311a8baf23d2dab9ca9923ec61f3e7ca12aa5aeb492c"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch31_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Reviewed private display data: 21 annual plans and six one-off gains read on original filings; no Daily or PIT code path changes.",
     "release_authority": "NOT_GRANTED"
   }
 }
