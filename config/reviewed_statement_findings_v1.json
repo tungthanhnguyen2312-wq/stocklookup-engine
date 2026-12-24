@@ -11931,6 +11931,169 @@
           "page": 11
         }
       ]
+    },
+    {
+      "ticker": "MCG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MCG_000000016996155_VN_BaoCaoTaiChinhHopNhat_Q3_2026_02112026145730.pdf?v=1793606251728",
+      "source_sha256": "986b07067b261002bbfea76035167a1e04149d0101832e93c772071a01418f9f",
+      "points": [
+        {
+          "text": "Nợ xấu 95 tỷ đồng, báo cáo không ghi giá trị nào có thể thu hồi.",
+          "page": 18
+        }
+      ]
+    },
+    {
+      "ticker": "SMT",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SMT_000000016953995_VI_BaoCaoTaiChinh_Q3_2026_02122026155707.pdf?v=1796201829306",
+      "source_sha256": "cc2f81dd1b28a41d72000d4352f7a6e70f362255d69052ac91cf972aa9a9e3d4",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng giảm từ 19,3 xuống 6,4 tỷ đồng, không còn doanh thu bán hàng hóa.",
+          "page": 23
+        },
+        {
+          "text": "Đã trích dự phòng 11,9 tỷ trên 24,6 tỷ đồng phải thu khách hàng.",
+          "page": 27
+        }
+      ]
+    },
+    {
+      "ticker": "BPC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BPC_000000016930969_VI_Bao_cao_tai_chinh_quy_III2026_04122026144625.pdf?v=1796370386415",
+      "source_sha256": "8b3e2917ec97e134cfc8bf47d4b1571977d8e33d3908d4d21d52356b88a01e86",
+      "points": [
+        {
+          "text": "Trích dự phòng nợ khó đòi 8,2 tỷ đồng trong 9 tháng, trong khi lãi trước thuế chỉ 2,5 tỷ.",
+          "page": 10
+        },
+        {
+          "text": "Xi măng Bỉm Sơn nợ 94 tỷ đồng, bằng 65% phải thu khách hàng.",
+          "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "SDA",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SDA_000000016937546_VN_Bao_cao_tai_chinh_Qui_32026signed_21102026143652.pdf?v=1792568213917",
+      "source_sha256": "dc91f3e515ddc064cc8892d8cbff903704668ddce8cfad6fc78bf8c37194f656",
+      "points": [
+        {
+          "text": "Tạm ứng 79 tỷ đồng không đổi từ đầu năm, chiếm hơn 80% các khoản phải thu khác.",
+          "page": 16
+        },
+        {
+          "text": "Quý 3 hoàn nhập 3,1 tỷ đồng dự phòng, khiến chi phí quản lý thành số âm.",
+          "page": 24
+        }
+      ]
+    },
+    {
+      "ticker": "TMX",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TMX_000000016937774_16102026_BCTC__TV_04122026143538.pdf?v=1796369740185",
+      "source_sha256": "3d22c0bbd87f1be93d20f491f5828b62782756dd85089b0a0df72e6c8665772e",
+      "points": [
+        {
+          "text": "Nợ xấu 27,6 tỷ đồng quá hạn trên 3 năm, đã trích dự phòng toàn bộ.",
+          "page": 15
+        },
+        {
+          "text": "Tiền gửi 40 tỷ đồng đang bị cầm cố.",
+          "page": 13
+        }
+      ]
+    },
+    {
+      "ticker": "UDC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-05",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/UDC_000000017014206_VI_BaoCaoTaiChinh_HopNhat_Q3_2026_dk_2_05112026160849.pdf?v=1793869731499",
+      "source_sha256": "593fc7776de94278544c33c7b5e3c52b512f767c349cc7c3ab433289e252a138",
+      "points": [
+        {
+          "text": "Lỗ lũy kế 284 tỷ đồng, vốn chủ giảm từ 138 còn 102 tỷ trong 9 tháng.",
+          "page": 4
+        },
+        {
+          "text": "Phải thu Xây dựng An Phú tăng từ 48 lên 70 tỷ đồng, chưa trích dự phòng.",
+          "page": 14
+        }
+      ]
+    },
+    {
+      "ticker": "NDT",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-10",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/NDT_000000016990250_bctc_Q32026_hop_nhat_TV_10112026142811.pdf?v=1794295693081",
+      "source_sha256": "8a4d0a45b4256f2440e1a698b398a166c1534c344f1a2d7f3bb372092231290a",
+      "points": [
+        {
+          "text": "Phải thu Dệt - Dệt May Nam Định (công ty liên kết) 47 tỷ đồng, bằng 29% phải thu khách hàng.",
+          "page": 16
+        }
+      ]
+    },
+    {
+      "ticker": "ICF",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/ICF_000000016948923_VI_BaoCaoTaiChinh_Q3_2026_22102026105823.pdf?v=1792641504402",
+      "source_sha256": "4343973aa3be36407e055fdad973493b5f846498e53db2a3f97a585a110f0ec4",
+      "points": [
+        {
+          "text": "Bán thành phẩm tồn kho 125 tỷ đồng gần như không giảm từ đầu năm, mới trích dự phòng 8 tỷ.",
+          "page": 8
+        }
+      ]
+    },
+    {
+      "ticker": "KST",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-07",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/KST_000000016992537_1_VI_BCTC_QUY_3_signed_07122026141329.pdf?v=1796627612225",
+      "source_sha256": "571799843f2b3d3789499d28fe9f0b1de5c1dedee8150b2908896abda9bd2f31",
+      "points": [
+        {
+          "text": "Tổng công ty Hạ tầng mạng nợ 50 tỷ đồng, bằng 63% phải thu khách hàng. Đầu năm là 197 tỷ.",
+          "page": 18
+        }
+      ]
+    },
+    {
+      "ticker": "CKV",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CKV_000000016954349_bao_cao_tai_chinh_Q32026_03122026152030.pdf?v=1796286031847",
+      "source_sha256": "6c1f9ca88962c0a0772fb08cb24c61b9c52cd8c8ccf155ad9a37f7eb11ccff57",
+      "points": [
+        {
+          "text": "Đầu tư dài hạn 24 tỷ đồng, đã trích dự phòng 10 tỷ. Gần một nửa phải thu khách hàng là của bên liên quan.",
+          "page": 8
+        }
+      ]
+    },
+    {
+      "ticker": "HAD",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HAD_000000016929845_VI_HAD_BCTC_Quy_III_2026_04122026151911.pdf?v=1796372353395",
+      "source_sha256": "e049c57bc7b5db80a7ae9c3d86510f77b364fde2cba6a80927e74f35519440e8",
+      "points": [
+        {
+          "text": "Thuế phải nộp tăng từ 6,3 lên 26 tỷ đồng, chủ yếu thuế giá trị gia tăng và tiêu thụ đặc biệt.",
+          "page": 23
+        }
+      ]
     }
   ]
 }
