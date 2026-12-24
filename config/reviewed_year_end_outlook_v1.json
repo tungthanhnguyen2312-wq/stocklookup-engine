@@ -892,6 +892,18 @@
       "source": "RESOLUTION",
       "source_url": "https://cafefnew.mediacdn.vn/download/251126/bed-nghi-quyet-hoi-dong-quan-tri-0-642823.pdf?v=1795574002904",
       "source_sha256": "9fb8b9d8b426f75cc90bf299c1e2de98c50496a657e9dbc69499ed47fe5bc164"
+    },
+    {
+      "ticker": "ACV",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 10780000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-21",
+      "source": "PRESS",
+      "source_url": "https://tapchihangkhong.vn/acv-duy-tri-nen-tang-tai-chinh-on-dinh-tao-da-cho-2027-cat-canh-d16056.html",
+      "source_sha256": "29eca4cb56fbb2e26a231578d2d74b8c97fbadffb4c32e083a7158e94f5219e2"
     }
   ]
 }
