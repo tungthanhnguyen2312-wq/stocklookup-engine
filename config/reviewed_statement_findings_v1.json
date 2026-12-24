@@ -170,6 +170,36 @@
       ]
     },
     {
+      "ticker": "BFC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509202/20261028%20-%20BFC%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20Quy%203%20nam%202026.pdf",
+      "source_sha256": "0742fd8ebc6274879484dda3ea34497b1b9ce0405e3ebba150a74a05acc3e861",
+      "points": [
+        {
+          "text": "Doanh thu quý 3 tăng 48% nhưng lợi nhuận trước thuế chỉ tăng 5%, vì chi phí bán hàng tăng hơn gấp đôi.",
+          "page": 7
+        },
+        {
+          "text": "Phải thu khách hàng tăng 67% so với đầu năm lên 1.128 tỷ đồng.",
+          "page": 5
+        }
+      ]
+    },
+    {
+      "ticker": "BHN",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-03",
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/66714/2026/RNS/66714_rns_2026-11-03_1a8c55f7-23ed-4db9-9da0-529f7d5ae337.pdf",
+      "source_sha256": "a44323c6fbf2b25a43a265d075d4548a06ba55375a886311a56b954ed6a42ea8",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế quý 3 giảm 19% dù doanh thu tăng 12%, do chi phí bán hàng tăng 44%.",
+          "page": 12
+        }
+      ]
+    },
+    {
       "ticker": "BID",
       "period_end": "2026-09-30",
       "available_from": "2026-11-02",
@@ -183,6 +213,19 @@
         {
           "text": "Dự phòng cho vay gần như đứng yên (34.871 tỷ đồng) trong khi nợ xấu tăng. Dự phòng chỉ còn bằng 73% nợ xấu, đầu năm là 100%.",
           "page": 22
+        }
+      ]
+    },
+    {
+      "ticker": "BMI",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://www.baominh.com.vn/uploads/source/codong/Cong%20bo%20thong%20tin/2026/20261030%20-%20BMI%20-%20CBTT%20v.v%20Q3%202026%20Combined%20Financial%20Statements%20and%20Explanations.pdf",
+      "source_sha256": "19c301ff421e271a73930b03844ce7d4d44ee6bc71d9e56556d657238eb038b4",
+      "points": [
+        {
+          "text": "262 tỷ đồng phải thu liên quan vụ gian lận phát hiện cuối 2025, chưa có kết luận. Ngân hàng cam kết bồi thường 144 tỷ, trả dần đến giữa 2030.",
+          "page": 39
         }
       ]
     },
@@ -388,6 +431,19 @@
       ]
     },
     {
+      "ticker": "DDV",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://www.dap-vinachem.com.vn/upload/cdn/files/VN_Baocaotaichinh_Q3_2026_signed%20%28P1%29.pdf",
+      "source_sha256": "26c458297beddb120a734bc3a2ba141a6f7a3cb6964383335f1bdb23b2f85a1c",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế quý 3 chỉ còn 12 tỷ đồng, cùng kỳ 276 tỷ. Lãi gộp giảm 84% dù doanh thu chỉ giảm 8%.",
+          "page": 8
+        }
+      ]
+    },
+    {
       "ticker": "DGC",
       "period_end": "2026-09-30",
       "available_from": "2026-10-28",
@@ -435,6 +491,23 @@
         {
           "text": "Quý 3 doanh thu thuần giảm 43%, lợi nhuận trước thuế giảm 63% so với cùng kỳ.",
           "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "DLG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-29",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509217/20261029%20-%20DLG%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20quy%203%20nam%202026%20-%20sign.pdf",
+      "source_sha256": "b7cd9b98e48ff901d37e4b990931a0f4c0e3769c3dd138083ff3919e623c7ad3",
+      "points": [
+        {
+          "text": "Đang cho vay 2.967 tỷ đồng, gần gấp đôi đầu năm, và đã phải trích dự phòng 1.363 tỷ, tức 46%.",
+          "page": 24
+        },
+        {
+          "text": "Chi phí quản lý 9 tháng âm 86 tỷ đồng nhờ hoàn nhập dự phòng, tương đương 47% lợi nhuận trước thuế.",
+          "page": 6
         }
       ]
     },
@@ -491,6 +564,19 @@
       ]
     },
     {
+      "ticker": "DPG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://www.datphuong.com.vn/storage/bctc/2026/bctc-hop-nhat-q3-2026.pdf",
+      "source_sha256": "69d61bf2669a35d25ea38af6adbd037d522bba3c762fc02d1254ba969065f2bb",
+      "points": [
+        {
+          "text": "Tổng nợ vay tăng 47% so với đầu năm lên 5.666 tỷ đồng.",
+          "page": 6
+        }
+      ]
+    },
+    {
       "ticker": "DPM",
       "period_end": "2026-09-30",
       "available_from": "2026-10-29",
@@ -516,6 +602,23 @@
       "points": [
         {
           "text": "Thu nhập khác quý 3 là 146 tỷ đồng, bằng 54% lợi nhuận trước thuế quý. Lợi nhuận từ hoạt động kinh doanh quý 3 giảm 26%.",
+          "page": 4
+        }
+      ]
+    },
+    {
+      "ticker": "DRG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://cafefnew.mediacdn.vn/download/301026/drg-bao-cao-tai-chinh-quy-3-2026-3-640077.pdf",
+      "source_sha256": "6068313699cff6caa6c2948559486274f2f736273149dcb5dbed246b9c400aed",
+      "points": [
+        {
+          "text": "Quý 3 có 77 tỷ đồng tiền đền bù tài sản, đất, bằng 86% lợi nhuận trước thuế quý.",
+          "page": 44
+        },
+        {
+          "text": "Lợi nhuận thuần từ kinh doanh quý 3 giảm từ 46 xuống 11 tỷ đồng nếu không tính khoản đền bù.",
           "page": 4
         }
       ]
@@ -564,6 +667,19 @@
       ]
     },
     {
+      "ticker": "DVN",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-29",
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/87579/2026/RNS/87579_rns_2026-10-29_1d3f3dfe-940b-4483-a03d-21cf264cb1f4.pdf",
+      "source_sha256": "0f3625cd2730573820e52543ba3482316fd727933230c08fe24d7f40009075e4",
+      "points": [
+        {
+          "text": "58% lợi nhuận trước thuế 9 tháng là phần lãi từ công ty liên kết, 275 tỷ đồng, cùng kỳ 53 tỷ.",
+          "page": 8
+        }
+      ]
+    },
+    {
       "ticker": "DXG",
       "period_end": "2026-09-30",
       "available_from": "2026-10-30",
@@ -577,6 +693,23 @@
         {
           "text": "Lợi nhuận trước thuế quý 3 còn 17 tỷ đồng, cùng kỳ 196 tỷ.",
           "page": 9
+        }
+      ]
+    },
+    {
+      "ticker": "DXS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/66791/2026/RNS/66791_rns_2026-11-02_80af298d-e697-438d-a04d-c2a9c8a7f074.pdf",
+      "source_sha256": "d46bd3309ba595a110f915b2864de7230e81ce3a76ffb187ef0c1b72bc77345d",
+      "points": [
+        {
+          "text": "Quý 3 lỗ trước thuế 12 tỷ đồng, cùng kỳ lãi 144 tỷ.",
+          "page": 11
+        },
+        {
+          "text": "Nợ vay ngắn hạn 1.791 tỷ đồng, gấp gần 3 lần tiền và tiền gửi ngắn hạn.",
+          "page": 10
         }
       ]
     },
@@ -696,6 +829,19 @@
       ]
     },
     {
+      "ticker": "GEG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/66810/2026/RNS/66810_rns_2026-11-03_4101bebb-7433-471d-aa1c-731eca614041.pdf",
+      "source_sha256": "f724e740a751a0f7b35849c331603c896fb385ea9e61d16f43bbd01306ac5d7c",
+      "points": [
+        {
+          "text": "1.153 tỷ đồng, bằng 86% chi phí xây dựng dở dang, nằm ở một dự án điện gió VPL giai đoạn 2.",
+          "page": 30
+        }
+      ]
+    },
+    {
       "ticker": "GEX",
       "period_end": "2026-09-30",
       "available_from": "2026-10-27",
@@ -798,6 +944,27 @@
         {
           "text": "Hoạt động kinh doanh chính 9 tháng lỗ 102 tỷ đồng. Công ty có lãi nhờ thu nhập khác 161 tỷ.",
           "page": 5
+        }
+      ]
+    },
+    {
+      "ticker": "HBC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/87604/2026/RNS/87604_rns_2026-11-02_21df341e-ac99-40bc-9c1b-f056c3e9b3dd.pdf",
+      "source_sha256": "ce451751b4b23709f82c3e8a6d7903e9615a56a22278d488a1fc15ba0bc3c009",
+      "points": [
+        {
+          "text": "Quý 3 hoàn nhập 84 tỷ đồng dự phòng phải thu, lớn hơn cả phần lãi 81 tỷ của cổ đông công ty mẹ trong 9 tháng.",
+          "page": 34
+        },
+        {
+          "text": "Nợ vay ngắn hạn 3.925 tỷ đồng, gấp hơn 6 lần tiền và tiền gửi ngắn hạn.",
+          "page": 5
+        },
+        {
+          "text": "Hàng tồn kho tăng 51% so với đầu năm lên 3.439 tỷ đồng.",
+          "page": 3
         }
       ]
     },
@@ -1143,6 +1310,23 @@
         {
           "text": "Ngoài các hợp đồng trên, công ty còn cho cán bộ tạm ứng tiền đặt cọc mua đất. Các khoản này nằm trong 79 tỷ đồng phải thu khác ngắn hạn.",
           "page": 11
+        }
+      ]
+    },
+    {
+      "ticker": "LGC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-29",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509247/20261029%20-%20LGC%20-%20BCTC%20Hop%20nhat%20Quy%203%202026%20%28sign%29.pdf",
+      "source_sha256": "cda62052a4008afbb3a1a6cac00d417bed60765c535d81db2ac2fd1e5ad97113",
+      "points": [
+        {
+          "text": "424 tỷ đồng tiền gửi đang dùng để bảo đảm nghĩa vụ của công ty, công ty mẹ và các công ty trong tập đoàn, bằng 67% tiền gửi có kỳ hạn.",
+          "page": 23
+        },
+        {
+          "text": "Nợ vay ngắn hạn tăng 40% so với đầu năm lên 1.417 tỷ đồng.",
+          "page": 4
         }
       ]
     },
@@ -1897,6 +2081,23 @@
       ]
     },
     {
+      "ticker": "SCG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://owa.hnx.vn/ftp/cims/2026/11_W1/000000017006581_VI_BaoCaoTaiChinhHN_QIII_2026.pdf",
+      "source_sha256": "e51b89ce38d69f2fb55ceadc02afb0627168539cf365d10af5a58744efcdeba8",
+      "points": [
+        {
+          "text": "Nợ vay ngắn hạn tăng 58% so với đầu năm lên 3.577 tỷ đồng.",
+          "page": 4
+        },
+        {
+          "text": "Trả trước cho các nhà cung cấp là bên liên quan tăng từ 223 lên 424 tỷ đồng.",
+          "page": 16
+        }
+      ]
+    },
+    {
       "ticker": "SHB",
       "period_end": "2026-09-30",
       "available_from": "2026-10-30",
@@ -1961,6 +2162,23 @@
         {
           "text": "Hỗ trợ tài chính cho khách mua nhà tăng từ 106 lên 235 tỷ đồng.",
           "page": 30
+        }
+      ]
+    },
+    {
+      "ticker": "SMC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510419/20261030%20-%20SMC%20-%20BCTC%20HOP%20NHAT%20Q3.2026.pdf",
+      "source_sha256": "bff718f072fee2dbffd8a0134c87d9b094d576ba2c76a92662e6fe67a3e83ede",
+      "points": [
+        {
+          "text": "Trả trước dài hạn cho Novareal tăng từ 116 lên 663 tỷ đồng, toàn bộ dồn vào một đối tác.",
+          "page": 17
+        },
+        {
+          "text": "Nợ xấu ghi sổ giảm từ 937 xuống 158 tỷ đồng, đã trích dự phòng 92 tỷ.",
+          "page": 18
         }
       ]
     },
@@ -2080,6 +2298,19 @@
       ]
     },
     {
+      "ticker": "TCM",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/66999/2026/RNS/66999_rns_2026-11-02_2d52acb2-c50c-4560-a057-b16cb5d9fd27.pdf",
+      "source_sha256": "4d7fc11efe29fdefbd5b5369f8f5be03d594364a5bbdea270103db8015212e13",
+      "points": [
+        {
+          "text": "40% phải thu khách hàng là của các bên liên quan.",
+          "page": 16
+        }
+      ]
+    },
+    {
       "ticker": "TDM",
       "period_end": "2026-09-30",
       "available_from": "2026-10-19",
@@ -2131,6 +2362,23 @@
         {
           "text": "Công ty đã rót 985 tỷ đồng vào dự án hạ tầng Depot 24,4 ha trong năm nay.",
           "page": 19
+        }
+      ]
+    },
+    {
+      "ticker": "TNG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/90223/2026/RNS/90223_rns_2026-10-23_b04523c9-0b59-4547-a68c-bda6309824fc.pdf",
+      "source_sha256": "67812a954cbd9c51bd1733d4501f75fad1a6e4c9c04ac4e5cc5ca1f3b1b1eb83",
+      "points": [
+        {
+          "text": "Phải thu khách hàng tăng 70% so với đầu năm lên 1.696 tỷ đồng, riêng một khách hàng chiếm 34%.",
+          "page": 9
+        },
+        {
+          "text": "Nợ vay ngắn hạn 3.027 tỷ đồng, gấp 4,6 lần tiền và tiền gửi có kỳ hạn.",
+          "page": 3
         }
       ]
     },
@@ -2263,6 +2511,23 @@
         {
           "text": "Nợ vay ngắn hạn tăng từ 242 lên 948 tỷ đồng, cùng lúc công ty cho bên liên quan vay.",
           "page": 5
+        }
+      ]
+    },
+    {
+      "ticker": "VDS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510196/20261030%20-%20VDS%20-%20BCTC%20HN%20Quy%203%20nam%202026%20va%20Giai%20trinh%20CLLN.pdf",
+      "source_sha256": "7f261b95f8f029ef6da16e2ff3580fac385f5f9a16c323ae01dbd16dd3e78fdd",
+      "points": [
+        {
+          "text": "Quý 3 lỗ trước thuế 134 tỷ đồng, cùng kỳ lãi 326 tỷ, trong đó 147 tỷ là chi phí đánh giá giảm danh mục đầu tư.",
+          "page": 3
+        },
+        {
+          "text": "9 tháng lỗ trước thuế 127 tỷ đồng: lãi đã thực hiện 195 tỷ, lỗ chưa thực hiện 322 tỷ.",
+          "page": 12
         }
       ]
     },
@@ -2542,6 +2807,19 @@
       ]
     },
     {
+      "ticker": "VOS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2506510/20261020%20-%20VOS%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20Q3.2026.pdf",
+      "source_sha256": "d12062da2364caeea01001c33047f9ebde73f892c193f76de10187bc410fef19",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế quý 3 giảm 39% vì cùng kỳ có gần 100 tỷ đồng thu nhập khác. Lợi nhuận từ kinh doanh thực ra tăng 79%.",
+          "page": 6
+        }
+      ]
+    },
+    {
       "ticker": "VPB",
       "period_end": "2026-09-30",
       "available_from": "2026-10-19",
@@ -2555,6 +2833,44 @@
         {
           "text": "Cho vay kinh doanh bất động sản tăng 40% lên 291 nghìn tỷ đồng, bằng 24% dư nợ.",
           "page": 42
+        }
+      ]
+    },
+    {
+      "ticker": "VPG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510324/20261030%20-%20VPG%20-%20Cong%20van%20giai%20trinh%20va%20BCTC%20hop%20nhat%20Q3.2026.pdf",
+      "source_sha256": "8ad62c103a0a42b65342f95d3a00a9f7b683fc679b8f1ccf461f7fc6ad3892d8",
+      "points": [
+        {
+          "text": "Quý 3 gần như không có doanh thu, chỉ 10 triệu đồng, cùng kỳ 2.454 tỷ. Lỗ trước thuế 9 tháng 93 tỷ.",
+          "page": 7
+        },
+        {
+          "text": "Nhiều khoản vay ngân hàng đã quá hạn. Riêng một hợp đồng ở VietinBank quá hạn 214 tỷ đồng, từ 148 đến 282 ngày.",
+          "page": 28
+        },
+        {
+          "text": "86 tỷ đồng tiền thuế quá hạn, thuộc diện cưỡng chế nợ thuế.",
+          "page": 25
+        }
+      ]
+    },
+    {
+      "ticker": "VPI",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://vanphu.vn/wp-content/uploads/2026/10/BCTC-Hop-nhat-Quy-3-nam-2026.pdf",
+      "source_sha256": "0070d357d080cfb6c3799e1b63c1fd7f12f7180ead06276714d16c50ec3838c2",
+      "points": [
+        {
+          "text": "Nợ vay ngắn hạn tăng từ 1.078 lên 2.504 tỷ đồng so với đầu năm.",
+          "page": 7
+        },
+        {
+          "text": "Mới góp 875 tỷ đồng vào Công ty Đầu tư Red River, công ty chưa xác định được giá trị hợp lý.",
+          "page": 34
         }
       ]
     },
