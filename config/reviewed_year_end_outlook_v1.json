@@ -663,6 +663,42 @@
       "source": "RESOLUTION",
       "source_url": "https://owa.hnx.vn/ftp/cims/2026/12_W4/000000017126460_VI_CBTT_S19_NQ_HDQT_vv_giao_KHSXKD_nam_2027.pdf",
       "source_sha256": "11920680718cd202141ac1b4446a0efb0747a17a4b6ab72ff97614b8121c4843"
+    },
+    {
+      "ticker": "MVN",
+      "kind": "ESTIMATE",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 4354000000000,
+      "other_pbt_vnd": 3552222044956,
+      "other_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MVN_000000016997978_VI_BaoCaoTaiChinh_Q3_2026__HN_05112026155517.pdf?v=1793868919113",
+      "statement_date": "2026-12-24",
+      "source": "PRESS",
+      "source_url": "https://baodauthau.vn/nhieu-dau-tau-kinh-te-lap-dinh-loi-nhuan-nam-2026-post216444.html",
+      "source_sha256": null
+    },
+    {
+      "ticker": "PVD",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 1140000000000,
+      "other_pbt_vnd": 820373440347,
+      "other_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509745/20261029%20-%20PVD%20-%20BCTC%20HN%20Q3%20-%20VND-USD_Signed.pdf",
+      "statement_date": "2026-12-24",
+      "source": "PRESS",
+      "source_url": "https://nangluongvietnam.vn/pv-drilling-tong-ket-hoat-dong-san-xuat-kinh-doanh-nam-2026-trien-khai-ke-hoach-2027-37098.html",
+      "source_sha256": null
+    },
+    {
+      "ticker": "PRE",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 360000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-24",
+      "source": "PRESS",
+      "source_url": "https://tapchikinhtetaichinh.vn/tai-chinh-doanh-nghiep-24-7-pvi-uoc-dat-loi-nhuan-ky-luc-hoa-phat-chuan-bi-khoi-cong-du-an-hon-4-000-ty-dong-176350.html",
+      "source_sha256": null
     }
   ]
 }

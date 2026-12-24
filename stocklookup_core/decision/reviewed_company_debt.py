@@ -22,7 +22,7 @@ def load(path):
         raise ValueError("Invalid company debt contract")
     seen = set()
     for item in data["items"]:
-        if not isinstance(item, dict) or set(item) - {"notes"} != KEYS:
+        if not isinstance(item, dict) or set(item) - {"notes", "flow_months"} != KEYS:
             raise ValueError("Invalid company debt keys")
         page = item["overdue_page"]
         principal = item["overdue_principal_vnd"]
@@ -37,6 +37,8 @@ def load(path):
                        for k in OPTIONAL_STOCKS)
                 or (cash_flow is not None and type(cash_flow) is not int)
                 or type(item["pbt_9m_vnd"]) is not int
+                # a fiscal year that does not end in December prints 3, 6 or 12 months at this date
+                or type(item.get("flow_months", 9)) is not int or item.get("flow_months", 9) not in (3, 6, 9, 12)
                 or (page is not None and (type(page) is not int or page <= 0))
                 or (principal is not None and page is None)
                 or (principal is None and (page is not None or item["overdue_extended_vnd"] is not None))
@@ -108,19 +110,21 @@ def render_block(summary):
     parts.extend(f'<p><strong>{escape(note)}</strong></p>' for note in row.get("notes", ()))
     parts.append('<table style="width:100%;table-layout:fixed;font-size:.78rem;overflow-wrap:anywhere">'
                  '<tbody>')
+    months = row.get("flow_months", 9)
+    period = f"{months} tháng" + ("" if months == 9 else " từ đầu năm tài chính")
     for label, key in (
         ("Vay ngắn hạn", "short_term_debt_vnd"),
         ("Vay dài hạn", "long_term_debt_vnd"),
         ("Trái phiếu đến hạn trong 12 tháng", "bonds_due_12m_vnd"),
         ("Tiền và tương đương tiền", "cash_vnd"),
         ("Đầu tư nắm giữ đến ngày đáo hạn, ngắn hạn", "short_term_htm_vnd"),
-        ("Dòng tiền kinh doanh 9 tháng", "operating_cash_flow_9m_vnd"),
-        ("Lợi nhuận trước thuế 9 tháng", "pbt_9m_vnd"),
+        (f"Dòng tiền kinh doanh {period}", "operating_cash_flow_9m_vnd"),
+        (f"Lợi nhuận trước thuế {period}", "pbt_9m_vnd"),
     ):
         value = row[key]
         if key == "bonds_due_12m_vnd" and value is None:
             continue
-        formatted = _amount(value) if value is not None else "Báo cáo không in số 9 tháng"
+        formatted = _amount(value) if value is not None else f"Báo cáo không in số {period}"
         parts.append(f'<tr><th style="text-align:left;width:55%">{escape(label)}</th>'
                      f'<td style="text-align:right">{escape(formatted)}</td></tr>')
     parts.append('</tbody></table><p>Khoản đầu tư nắm giữ đến ngày đáo hạn có thể gồm cả tiền cho vay, '

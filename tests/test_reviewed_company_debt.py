@@ -48,7 +48,7 @@ def test_unit_conversion(ticker, factor, short, long, cash, htm, cfo, pbt):
 
 def test_gates_and_null_zero():
     items = rows()
-    assert len(items) == 757
+    assert len(items) == 791
     assert all(row["review"] == "TWO_INDEPENDENT_READINGS" for row in items.values())
     assert all(debt.summary([dict(row, review="SINGLE_READING")], ticker, SESSION) is None for ticker, row in items.items())
     assert items["NVL"]["bonds_due_12m_vnd"] is None
@@ -86,6 +86,22 @@ def test_render_warning_and_cash_flow():
             assert "Trái phiếu đến hạn trong 12 tháng" in html and "0 tỷ đồng" in html
         else:
             assert "Báo cáo không in số 9 tháng" in html
+
+
+def test_period_label_follows_the_fiscal_year():
+    html = debt.render_block(debt.summary([reviewed("CMG")], "CMG", SESSION))
+    assert "Lợi nhuận trước thuế 6 tháng từ đầu năm tài chính" in html and "9 tháng" not in html
+    assert "từ đầu năm tài chính" not in debt.render_block(debt.summary([reviewed("VPI")], "VPI", SESSION))
+    assert "987 tỷ đồng trái phiếu chuyển đổi" in debt.render_block(debt.summary([reviewed("SBT")], "SBT", SESSION))
+
+
+@pytest.mark.parametrize("months", [0, 4, "6", True, None])
+def test_flow_months_fails_closed(tmp_path, months):
+    path = tmp_path / "debt.json"
+    path.write_text(json.dumps({"contract_version": "reviewed_company_debt/v1", "policy": "p",
+                                "items": [reviewed(flow_months=months)]}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        debt.load(path)
 
 
 def test_zero_debt_and_escaping():
@@ -159,7 +175,7 @@ def test_mount_isolation(tmp_path):
 
 def test_second_batch_notes_and_overdue():
     items = rows()
-    assert not {"TCH", "CTD"} & set(items)  # no comparable or second reading
+    assert "TCH" not in items  # no comparable or second reading
     html = debt.render_block(debt.summary([items["LDG"]], "LDG", SESSION))
     assert "734 tỷ đồng nợ gốc đã đáo hạn" in html and "Lãi vay quá hạn chưa trả 116 tỷ đồng" in html
     assert "1.471 tỷ đồng" in debt.render_block(debt.summary([items["QCG"]], "QCG", SESSION))
@@ -177,7 +193,7 @@ def test_invalid_notes(tmp_path, notes):
 
 def test_third_batch_settled_values():
     items = rows()
-    assert "HSG" not in items  # fiscal year ends in September: no nine-month figures
+    assert items["HSG"]["flow_months"] == 12  # fiscal year ends in September: labelled as twelve months
     assert items["PVS"]["operating_cash_flow_9m_vnd"] == 1_119_164_236_032
     assert items["ANV"]["operating_cash_flow_9m_vnd"] is None
     assert items["VJC"]["short_term_debt_vnd"] == 27_948_633_560_866 + 324_383_091_736
