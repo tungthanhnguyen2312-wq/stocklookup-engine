@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "dc4e838ffd8688b5bce4b62fffbc92ea2e1695010ef5639aac333ad36ea3dcf7",
+    "tools/verify_retention_reader_transition.py": "f0d9f4c011b5900171dd597adb900cac33de38277a4ee4ea1da4add6d0d99ae4",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1379,10 +1379,10 @@
     "stocklookup_core/research/operating_context.py": "52c8284192d6e636a49f75c7da72c3d379b167df655a4c10eaa44cd40c77c687",
     "tools/import_operating_context.py": "1b42f272c37e638dfa9a30ec505961a0cb2559604af7db65834c837eb5ec1771",
     "config/reviewed_exchange_ex_right_events_v1.json": "daba48e38276746bebccd9ac53d59754479a211a948ecdbac3f43b7ed036436d",
-    "config/reviewed_one_off_earnings_items_v1.json": "4c1aab8c6f4c9b60d093b775c67f126d53eeec5f04aaf4393187f562536b9e9a",
+    "config/reviewed_one_off_earnings_items_v1.json": "5e6d041d9cb91f8e4a3079a75b715776222eab1e4a4b404e727e9993b8657474",
     "stocklookup_core/decision/reviewed_one_off_earnings.py": "a485188f5b47ae0eec2ca220ce6e3f35eea3a793395af576fec18dda147971cb",
     "stocklookup_core/decision/profit_mix_hint.py": "c015e26038178ebd7a2dff0ef520641ca5488cae6b3008fa29d24355313f5972",
-    "config/reviewed_bank_asset_quality_v1.json": "bd821f5bfdb5a582ef20be0814e800723b1604fe46c6c7c4e3d0d02ac03c1e30",
+    "config/reviewed_bank_asset_quality_v1.json": "abc88f52f10ad1041d8407278709875e4a1e7be159682b246c8ecea51da85fce",
     "stocklookup_core/decision/reviewed_bank_asset_quality.py": "12e21cb213dd9e22f1936589efce15a54df0be2f9d536ea09c50d8d4a39cedff",
     "config/reviewed_bank_credit_cost_v1.json": "48db050a5433bcbf3325625bff35ee21efcef1c1d2ec9ff6c9facf6cd314fc70",
     "config/reviewed_company_debt_v1.json": "24ac5a96e41191a10d71003463a6f05b5feb1ad51e304db7bd1eeea9bbb7e248",
@@ -1408,7 +1408,7 @@
     "stocklookup_core/decision/reviewed_share_counts.py": "0b97125e85eb12f8977afe4a2fb452f1f6e0590652f540fc7b0b18dd23ecd042",
     "stocklookup_core/decision/valuation_card.py": "f0bd485e3e021bd5ea54f9fdd13633d3a3fc4bc07ce075475f58c2a82780eb30",
     "stocklookup_core/decision/clean_value_list.py": "b6dfb7aca6bc3b8e8582ad8ae4d599e8fa0436ee036868daa0b3c5e068e309f3",
-    "config/reviewed_statement_findings_v1.json": "b2215b8052e384a9c091ba200db5d65fff6a70e570e8961351c7a39bbbe355f4",
+    "config/reviewed_statement_findings_v1.json": "2c4f7d3a37efbe5da9fd884aaccad779a128827ac94174bf01543bb6ff09719a",
     "stocklookup_core/decision/reviewed_statement_findings.py": "1f82541512dd1cc4f3ea751b3aeb6d213f3e4a7616352ec464b9538cab4d580b"
   },
   "launcher_corrective": {
@@ -9102,30 +9102,6 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private display only: quarterly filing points for held companies on the home page and more reviewed companies. No capture, Daily or public path changes.",
-    "release_authority": "NOT_GRANTED"
-  },
-  "reviewed_data_batch22": {
-    "predecessor_corrective": "reviewed_data_batch21",
-    "predecessor_receipt_sha256_lf": "a9eb2538427d4bf6babf185f941866132e327a9681dd59185f2458483d4d781a",
-    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
-    "prior_source_sha256_lf": {
-      "tools/verify_retention_reader_transition.py": "f0d9f4c011b5900171dd597adb900cac33de38277a4ee4ea1da4add6d0d99ae4",
-      "config/reviewed_one_off_earnings_items_v1.json": "5e6d041d9cb91f8e4a3079a75b715776222eab1e4a4b404e727e9993b8657474",
-      "config/reviewed_bank_asset_quality_v1.json": "abc88f52f10ad1041d8407278709875e4a1e7be159682b246c8ecea51da85fce",
-      "config/reviewed_statement_findings_v1.json": "2c4f7d3a37efbe5da9fd884aaccad779a128827ac94174bf01543bb6ff09719a"
-    },
-    "active_source_sha256_lf": {
-      "tools/verify_retention_reader_transition.py": "dc4e838ffd8688b5bce4b62fffbc92ea2e1695010ef5639aac333ad36ea3dcf7",
-      "config/reviewed_one_off_earnings_items_v1.json": "4c1aab8c6f4c9b60d093b775c67f126d53eeec5f04aaf4393187f562536b9e9a",
-      "config/reviewed_bank_asset_quality_v1.json": "bd821f5bfdb5a582ef20be0814e800723b1604fe46c6c7c4e3d0d02ac03c1e30",
-      "config/reviewed_statement_findings_v1.json": "b2215b8052e384a9c091ba200db5d65fff6a70e570e8961351c7a39bbbe355f4"
-    },
-    "added_source_sha256_lf": {},
-    "added_source_paths": [],
-    "source_archive": "tests/fixtures/reviewed_data_batch22_v1_sources",
-    "new_capacity_measurement": false,
-    "whole_daily_requalification": false,
-    "capacity_rationale": "Data-only batch: reviewed statement findings for 49 more companies, loan groups of three banks read twice, and PNJ and VNZ one-off items; private display only.",
     "release_authority": "NOT_GRANTED"
   }
 }
