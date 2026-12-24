@@ -5461,6 +5461,48 @@
       "published_date": "2026-10-28",
       "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509460/20261028%20-%20QCG%20-%20BCTC%20HOP%20NHAT%20Q3%202026.pdf",
       "source_sha256": "806d21b650dbd6e2f2598f6ad4f9731913c6d475ee18314e69415845330dbdd2"
+    },
+    {
+      "ticker": "HND",
+      "period_start": "2026-01-01",
+      "period_end": "2026-09-30",
+      "label_vi": "Chi phí khác quý 3, chủ yếu bù giá than và lãi chậm trả theo bản án",
+      "effect": "LOSS",
+      "amount_vnd": 115931663908,
+      "pbt_period_vnd": 710226983684,
+      "page": 14,
+      "review": "HEAD_LEADER_READ_ORIGINAL",
+      "published_date": "2026-10-20",
+      "source_url": "https://cafefnew.mediacdn.vn/download/201026/hnd-bao-cao-tai-chinh-quy-3-2026-0-638439.pdf",
+      "source_sha256": "9e689b9ec0da0df77d31316844db9fb42eb7bd2566b088f6bb37b148676fae63"
+    },
+    {
+      "ticker": "TID",
+      "period_start": "2026-01-01",
+      "period_end": "2026-09-30",
+      "label_vi": "Lợi nhuận khác, số thuần (báo cáo quý không tách chi tiết)",
+      "effect": "GAIN",
+      "amount_vnd": 208155102650,
+      "pbt_period_vnd": 329893705854,
+      "page": 7,
+      "review": "HEAD_LEADER_READ_ORIGINAL",
+      "published_date": "2026-10-28",
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/135510/2026/RNS/135510_rns_2026-10-28_0c3339a1-2ee7-4028-9a9c-4018c701bf9a.pdf",
+      "source_sha256": "95ca4aedf030cdf757493d81cdbc73bd3d13babcb6dfffbf9c15bad2b53ac097"
+    },
+    {
+      "ticker": "SSH",
+      "period_start": "2026-01-01",
+      "period_end": "2026-09-30",
+      "label_vi": "Lãi bán, thanh lý bất động sản đầu tư (quý 3)",
+      "effect": "GAIN",
+      "amount_vnd": 228403227972,
+      "pbt_period_vnd": 2084879902399,
+      "page": 8,
+      "review": "HEAD_LEADER_READ_ORIGINAL",
+      "published_date": "2026-11-01",
+      "source_url": "https://cafefnew.mediacdn.vn/download/011126/ssh-bao-cao-tai-chinh-quy-3-2026-0-640250.pdf",
+      "source_sha256": "cd614319aee5eefe993a5185bbd0b71bc326624ba19097fffbeaec9857088c68"
     }
   ]
 }
