@@ -12315,6 +12315,370 @@
           "page": 5
         }
       ]
+    },
+    {
+      "ticker": "LCM",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-10",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LCM_000000016975270_VI__BaoCaoTaiChinhHN_Q3_2026_10112026155834.pdf?v=1794301115689",
+      "source_sha256": "16f5615c44c812dd3fbe722b429f6adf948a8c1511c7cbceaf66f53d98441f3e",
+      "points": [
+        {
+          "text": "Không có doanh thu trong 9 tháng 2026, cùng kỳ 45 tỷ đồng.",
+          "page": 17
+        },
+        {
+          "text": "Tạm ứng 117 tỷ đồng, đầu năm 115 tỷ, chưa trích dự phòng.",
+          "page": 12
+        }
+      ]
+    },
+    {
+      "ticker": "GMX",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/GMX_000000016943451_GMX_VI_BaoCaoTaiChinh_Q3_2026pdf_04122026143405.pdf?v=1796369653554",
+      "source_sha256": "8f77a7831cefbfdfb9ed7dad00cf22b5dca5235d7e262437f5cf260524d3f965",
+      "points": [
+        {
+          "text": "Một số giấy chứng nhận quyền sử dụng đất đã hết hạn thuê, đang xin gia hạn.",
+          "page": 25
+        }
+      ]
+    },
+    {
+      "ticker": "TXM",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TXM_000000016924759_BAO_CAO_TAI_CHINH_GIUA_NIEN_DO_0101202630092026__2026_TIENG_VIET_03122026155538.pdf?v=1796288139944",
+      "source_sha256": "b44aac56049d76fb48373e5e36c927f5a57a40b4d27060cd2fdc7a1127f939da",
+      "points": [
+        {
+          "text": "Bán cho Xi măng Bỉm Sơn 119 tỷ đồng, bằng 61% doanh thu 9 tháng.",
+          "page": 18
+        }
+      ]
+    },
+    {
+      "ticker": "MKV",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MKV_HN_04122026141427.pdf?v=1796368471315",
+      "source_sha256": "1fc7513612da112cc6c769e935a84a42cfb88c872752fc28966c74461a2663e5",
+      "points": [
+        {
+          "text": "Phải thu nhóm khách hàng nhỏ khác tăng từ 7,4 lên 21,4 tỷ đồng, trong khi Tập đoàn Dược thú y Việt Nam đã trả hết 16 tỷ.",
+          "page": 14
+        }
+      ]
+    },
+    {
+      "ticker": "HTT",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HTT_000000016943675_VI_BaoCaoTaiChinh_Quy_III_2026_21102026140219.pdf?v=1792566141101",
+      "source_sha256": "1bae091d128b0ca742067194e75d5498b9cad0f3e08b525a7b23042023288e50",
+      "points": [
+        {
+          "text": "Khoản vay Ngân hàng Phương Đông 8,7 tỷ đồng đã quá hạn, đang xin gia hạn.",
+          "page": 22
+        },
+        {
+          "text": "Trả trước cho Tổng giám đốc Đào Văn Chiến 12,4 tỷ đồng, đã trích dự phòng toàn bộ.",
+          "page": 17
+        },
+        {
+          "text": "Góp vốn hợp tác trồng rừng 40 tỷ đồng không đổi từ đầu năm, chưa trích dự phòng.",
+          "page": 18
+        }
+      ]
+    },
+    {
+      "ticker": "BBS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BBS_000000016937423_BCTC_QUY_32026_20102026102802.pdf?v=1792466883956",
+      "source_sha256": "68dda85a2226ebb50909345ea725a3996d18e332135d00134c494aca7b89d22b",
+      "points": [
+        {
+          "text": "Hàng tồn kho tăng từ 51 lên 83 tỷ đồng. Vay ngắn hạn 118 tỷ, cao hơn vốn góp và thặng dư cộng lại.",
+          "page": 12
+        }
+      ]
+    },
+    {
+      "ticker": "TNS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-15",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TNS_000000016894421_VI_BaoCaoTaiChinh_Q3_2026_15102026093457.pdf?v=1792031699037",
+      "source_sha256": "8c5d7c4e4883f9bd9f39e9358a503f341e73ae0bebae92b30d59b647e5fee3f3",
+      "points": [
+        {
+          "text": "Lãi vay và lãi chậm trả quá hạn 90 tỷ đồng, đầu năm 103 tỷ. Phần lớn nợ các cổ đông lớn và công ty cùng nhóm Vnsteel.",
+          "page": 20
+        },
+        {
+          "text": "Phải thu khách hàng tăng từ 1 lên 34 tỷ đồng, riêng Thép Việt Nhật 23 tỷ.",
+          "page": 14
+        }
+      ]
+    },
+    {
+      "ticker": "TJC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TJC_000000016943399_VI_BaoCaoTaiChinh_Q3_2026_04122026142520.pdf?v=1796369122704",
+      "source_sha256": "4aa5bfa30b1663879d7ecf35e6251b28367d5cef5f43e4d6d906547b39fec714",
+      "points": [
+        {
+          "text": "Mảng cho thuê văn phòng lỗ 0,3 tỷ đồng trong 9 tháng. Lợi nhuận đến từ 4,5 tỷ lãi tiền gửi.",
+          "page": 17
+        },
+        {
+          "text": "Đã trả cổ tức 77 tỷ đồng, bằng 90% vốn điều lệ, ngày 19/05/2026.",
+          "page": 16
+        }
+      ]
+    },
+    {
+      "ticker": "VSM",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-01",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VSM_000000016959895_VI_BaoCaoTaiChinh_Q3_2026_01122026162728.pdf",
+      "source_sha256": "397746bc35c734dd014bef5f61c019c9e509df5b063e5588782b9b5374a0b80b",
+      "points": [
+        {
+          "text": "Phải thu khác từ công ty mẹ Container Việt Nam tăng từ 0,7 lên 5,4 tỷ đồng.",
+          "page": 18
+        }
+      ]
+    },
+    {
+      "ticker": "NAV",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/NAV_202610192020NAV2020BAO20CAO20TAI20CHINH20QUY20320202026_21102026110946.pdf?v=1792555787306",
+      "source_sha256": "276fe43ddc72d797db3aae1ee9dcea32b34f519de329f807bab8fd5b1c34d6c3",
+      "points": [
+        {
+          "text": "Doanh thu tài chính 9 tháng 12 tỷ đồng, bằng 76% lãi trước thuế. Doanh thu bán hàng giảm từ 105 xuống 44 tỷ.",
+          "page": 6
+        },
+        {
+          "text": "Một khách hàng chiếm 91% phải thu khách hàng.",
+          "page": 18
+        }
+      ]
+    },
+    {
+      "ticker": "CJC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CJC_000000016942557_VI_BaoCaoTaiChinh_Q3_2026_03122026150551.pdf?v=1796285152807",
+      "source_sha256": "d05858884b0a3bd0924283c322da7082bae14c2035eb38af5aab486f0045660a",
+      "points": [
+        {
+          "text": "Chi phí sản xuất dở dang tăng từ 56 lên 93 tỷ đồng.",
+          "page": 14
+        },
+        {
+          "text": "Vay ngắn hạn tăng gấp đôi lên 58 tỷ đồng.",
+          "page": 15
+        }
+      ]
+    },
+    {
+      "ticker": "DS3",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DS3_000000016992035_VI_Baocaotaichinh_Q32026_04122026160542.pdf?v=1796375144381",
+      "source_sha256": "134ea43bf69804437ecf17806ceca9de1d2e13e4adbdbe1b1370b4e7d52c8f4d",
+      "points": [
+        {
+          "text": "Đặt cọc thuê khách sạn đã thanh lý hợp đồng còn 26 tỷ đồng và phải thu Sông Hồng 21 tỷ, đều chưa trích dự phòng.",
+          "page": 18
+        },
+        {
+          "text": "Nợ khó đòi 27 tỷ đồng đã trích dự phòng toàn bộ, chủ yếu Du lịch AST.",
+          "page": 30
+        }
+      ]
+    },
+    {
+      "ticker": "DXV",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-17",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DXV_202610162020DXV2020Bao20cao20tai20chinh20va20giai20trinh20loi20nhuan20sau20thue20quy20320nam202026_signed_17102026085847.pdf?v=1792202328598",
+      "source_sha256": "9fee3fb57ab5fa6dfd99055d51691b01699373bbb5beed99b98eedd479189366",
+      "points": [
+        {
+          "text": "Hàng tồn kho tăng từ 18 lên 42 tỷ đồng. Dự phòng nợ khó đòi 24 tỷ, bằng 29% phải thu khách hàng.",
+          "page": 6
+        },
+        {
+          "text": "Quý 3 kinh doanh chính lỗ nhẹ, lợi nhuận đến từ thu nhập khác.",
+          "page": 8
+        }
+      ]
+    },
+    {
+      "ticker": "DAD",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DAD_000000016955793_VI_BaoCaoTaiChinh_Q2_2026_Signed_23102026100002.pdf?v=1792724404228",
+      "source_sha256": "c94d4c7c8acdeea0ec009efe514f5dc6710e75dc9df553c4d8376fa4c60b5b70",
+      "points": [
+        {
+          "text": "Nợ quá hạn tăng từ 0,9 lên 7,5 tỷ đồng, chủ yếu Sách và thiết bị giáo dục Quảng Nam.",
+          "page": 17
+        },
+        {
+          "text": "Dự phòng 18,3 tỷ trên 26,8 tỷ đồng hàng tồn kho.",
+          "page": 17
+        }
+      ]
+    },
+    {
+      "ticker": "CTT",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CTT_000000016942155_BCTC_quy_3_nam_2026signed_20102026103507.pdf?v=1792467308829",
+      "source_sha256": "f05032e507ebc07e9959ff9410f165ac201c16438397c55a15c2d8eb9b134f8d",
+      "points": [
+        {
+          "text": "Nợ xấu 36 tỷ đồng, không còn phần nào được ghi là có thể thu hồi. Lớn nhất là Than Nam Mẫu 19 tỷ.",
+          "page": 10
+        },
+        {
+          "text": "Hàng tồn kho tăng từ 320 lên 382 tỷ đồng.",
+          "page": 10
+        }
+      ]
+    },
+    {
+      "ticker": "SMN",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SMN_000000016942952_VI_BaoCaoTaiChinh_Q3_2026_signed_03122026155323.pdf?v=1796288005233",
+      "source_sha256": "ea285cbb375553eaf5b4165cba7c7479eb3f30e8d4a9478f2512f25f7647ada6",
+      "points": [
+        {
+          "text": "Dự phòng hàng tồn kho tăng từ 16 lên 30 tỷ đồng, trên 105 tỷ tồn kho.",
+          "page": 14
+        },
+        {
+          "text": "Nguyên nhân là cả nước dùng chung bộ sách Kết nối tri thức từ năm học 2026-2027, sách bộ khác khó bán.",
+          "page": 15
+        }
+      ]
+    },
+    {
+      "ticker": "PMP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PMP_000000016951293_PMP_BCTC_Q3_VN_04122026142450.pdf?v=1796369092245",
+      "source_sha256": "cac73a63ddfed12736e1db5d33bda30e04ce69a485de71d6164e87adc1b3e56d",
+      "points": [
+        {
+          "text": "Tổng công ty Phân bón và Hóa chất Dầu khí mua 40% doanh thu quý 3.",
+          "page": 18
+        }
+      ]
+    },
+    {
+      "ticker": "SDD",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-19",
+      "source_url": "https://cafefnew.mediacdn.vn/download/191026/sdd-bao-cao-tai-chinh-quy-3-2026-2-638335.pdf",
+      "source_sha256": "140ed2f02ca32217f782a76388fdba316e79ee728f178885199a72a641161f79",
+      "points": [
+        {
+          "text": "Hai khoản vay Thủy điện Nậm La 19,7 tỷ đồng đã quá hạn, lãi quá hạn khoảng 10% một năm.",
+          "page": 19
+        }
+      ]
+    },
+    {
+      "ticker": "MCC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MCC_000000016960406_VN_BAO_CAO_TAI_CHINH_Q32026_23102026100834.pdf?v=1792724915984",
+      "source_sha256": "66512b29b040e09b3b896446b232f24c75795a3f7c88247df15325bea05b4de1",
+      "points": [
+        {
+          "text": "Chi phí đền bù đất và quyền khai thác mỏ sét Đồng Chinh còn chờ phân bổ 62 tỷ đồng, trong đó 15 tỷ nằm ngoài quy hoạch mỏ.",
+          "page": 17
+        }
+      ]
+    },
+    {
+      "ticker": "SDN",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SDN_000000016944347_VI_BaoCaoTaiChinh_Q3_2026_03122026155446.pdf?v=1796288087934",
+      "source_sha256": "1b2965272e7a648aef30c928e166f4a5d0a97abf4240b543bb3c07a4683624c0",
+      "points": [
+        {
+          "text": "Thanh lý nhà xưởng Khu công nghiệp Biên Hòa 1 thu 4,35 tỷ đồng, chiếm phần lớn thu nhập khác 9 tháng.",
+          "page": 14
+        }
+      ]
+    },
+    {
+      "ticker": "FCS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/FCS_000000016943070_CBTT_BCTC_Quy_3_VN_21102026110845.pdf?v=1792555726576",
+      "source_sha256": "bfc257dc8a5c2c853ab778ea71d587f7e32f38e542fcfa379b67057ba92eb1e0",
+      "points": [
+        {
+          "text": "Phải thu Tổng công ty Lương thực miền Nam 24,8 tỷ đồng, đầu năm không có.",
+          "page": 12
+        }
+      ]
+    },
+    {
+      "ticker": "HAT",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HAT_000000016949637_VI_BaoCaoTaiChinh_Q3_2026_03122026162055.pdf?v=1796289656764",
+      "source_sha256": "b7d17fc9bfa81211970e7258764cf694c89e70e9ce4421d5d00fcd54b54de719",
+      "points": [
+        {
+          "text": "Phải thu khác 17,5 tỷ đồng, đầu năm gần như không có. Báo cáo không nêu chi tiết.",
+          "page": 18
+        }
+      ]
+    },
+    {
+      "ticker": "VC9",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VC9_000000016934572_VI_Baocaotaichinh_Q3_2026_02122026161042.pdf?v=1796202644178",
+      "source_sha256": "af9f7c00f0b270d16076d71d09ef96388f30c516550c99bebc7fd308f15a3cba",
+      "points": [
+        {
+          "text": "Hai bên liên quan TNG và Thăng Long mang lại 71% doanh thu quý 3.",
+          "page": 29
+        },
+        {
+          "text": "TNG còn nợ 71 tỷ đồng, đồng thời đã ứng trước 35 tỷ.",
+          "page": 31
+        }
+      ]
+    },
+    {
+      "ticker": "CET",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CET_000000016987302_VI_BaoCaoTaiChinh_Q32026_04122026155801.pdf?v=1796374683537",
+      "source_sha256": "fbbce1520595cad8081a92a21ca310c9ff2bfa1f0f827e0a7306acf84c3f5be0",
+      "points": [
+        {
+          "text": "Khoản góp 67 tỷ đồng vào Diamond Park (22,33%) là gần như toàn bộ tài sản. Tiền mặt còn 0,3 tỷ.",
+          "page": 17
+        }
+      ]
     }
   ]
 }
