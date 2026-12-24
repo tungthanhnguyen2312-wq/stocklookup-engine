@@ -651,6 +651,30 @@
       "source": "ISSUER",
       "source_url": "https://huana.com.vn/pv-power-hhc-to-chuc-chuoi-hoat-dong-hoi-nghi-tong-ket-cong-tac-dang-hoat-dong-san-xuat-kinh-doanh-nam-2026-trien-khai-ke-hoach-nam-2027-va-hoi-nghi-nguoi-lao-dong-nam-2027/",
       "source_sha256": null
+    },
+    {
+      "ticker": "CMD",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 44500000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-17",
+      "source": "RESOLUTION",
+      "source_url": "https://www.cmid.com.vn/uploads/docs/20261219165636_549ac248.pdf",
+      "source_sha256": "bd616d980aaf993070fd91d5c8e0d58002e26c8afbb87a81918ee9393b91c5dc"
+    },
+    {
+      "ticker": "TDT",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 52344000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-21",
+      "source": "RESOLUTION",
+      "source_url": "https://owa.hnx.vn/ftp/cims/2026/12_W4/000000017126460_VI_CBTT_S19_NQ_HDQT_vv_giao_KHSXKD_nam_2027.pdf",
+      "source_sha256": "11920680718cd202141ac1b4446a0efb0747a17a4b6ab72ff97614b8121c4843"
     }
   ]
 }

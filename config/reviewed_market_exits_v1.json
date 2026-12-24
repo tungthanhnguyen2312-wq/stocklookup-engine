@@ -91,6 +91,14 @@
       "source_url": "https://www.vsd.vn/ad/159840"
     },
     {
+      "ticker": "HSI",
+      "exchange": "UPCOM",
+      "effective_date": "2026-04-14",
+      "notice_date": "2026-03-20",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/03/nhieu-co-phieu-gia-re-hon-tra-da-bi-huy-giao-dich-830-1414345.htm"
+    },
+    {
       "ticker": "HTR",
       "exchange": "UPCOM",
       "effective_date": "2023-08-04",
@@ -148,6 +156,22 @@
     },
     {
       "ticker": "NHP",
+      "exchange": "UPCOM",
+      "effective_date": "2026-03-25",
+      "notice_date": "2026-03-20",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/03/nhieu-co-phieu-gia-re-hon-tra-da-bi-huy-giao-dich-830-1414345.htm"
+    },
+    {
+      "ticker": "NTB",
+      "exchange": "UPCOM",
+      "effective_date": "2026-03-25",
+      "notice_date": "2026-03-20",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/03/nhieu-co-phieu-gia-re-hon-tra-da-bi-huy-giao-dich-830-1414345.htm"
+    },
+    {
+      "ticker": "PVA",
       "exchange": "UPCOM",
       "effective_date": "2026-03-25",
       "notice_date": "2026-03-20",
