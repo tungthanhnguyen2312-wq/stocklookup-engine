@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "19fb229e376635dac35f2f74052c28b4bfa1f9f5c5d8f93c394ab743e90f854f",
+    "tools/verify_retention_reader_transition.py": "06dba9bf483422f057d061b9fda1f8f5a36457da4eb2eabb622dd2ad18aa5f69",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1394,11 +1394,11 @@
     "config/hnx_margin_ineligible_v1.json": "1d3a7033af96db13b6ee517659af981272b8fa7543e501fdaea6125c75d10efd",
     "config/reviewed_upcoming_rights_v1.json": "f08a62667e6c9ae4ab90d1f5f9f19c3ffbbc64647b2adc0637d150d01d319023",
     "stocklookup_core/decision/upcoming_rights.py": "818759ee4d48e48c6c936c910949c0d1741217c05265b3dce8e4a6c24f4f4c49",
-    "config/reviewed_annual_plan_v1.json": "5926ec1c5e1ec48750ea7f41211d348a39bc7b334a700be985fba98194336273",
+    "config/reviewed_annual_plan_v1.json": "e08e50790a7850a864d603d3f3619f7d230a7532ea71ae5e5302db7736bd4de6",
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
-    "config/reviewed_ttm_profit_v1.json": "0ee736060910809b1cc09a1c9909021db83fbdb15823cbc0fab9c631ab87e8e6",
+    "config/reviewed_ttm_profit_v1.json": "e1114c0cc44458746c59615fbc9eddc63bd780aceecfc21238d3eb92f80c69e4",
     "stocklookup_core/decision/reviewed_ttm_profit.py": "0bc189169082f9ef603bb299029dd7fc8cf50192659ee0eac66fc5f56b65bf6f",
     "config/reviewed_year_end_outlook_v1.json": "e4d4b444d7871483dfdf7601b7176c22882f68202ff9392aa05aa1ecda4293bb",
     "stocklookup_core/decision/year_end_outlook.py": "f47b015bbf87627d3afec36494651a7509aa6e93e8127b43c2bbe7c162944bd2",
@@ -9376,6 +9376,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Reviewed private display data: 33 annual plans and one one-off gain read on original filings; no Daily or PIT code path changes.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch33": {
+    "predecessor_corrective": "reviewed_data_batch32",
+    "predecessor_receipt_sha256_lf": "888df898e185fc5d17626f822c36041c7dd8fb984ffcabef308a407399df65ab",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "19fb229e376635dac35f2f74052c28b4bfa1f9f5c5d8f93c394ab743e90f854f",
+      "config/reviewed_annual_plan_v1.json": "5926ec1c5e1ec48750ea7f41211d348a39bc7b334a700be985fba98194336273",
+      "config/reviewed_ttm_profit_v1.json": "0ee736060910809b1cc09a1c9909021db83fbdb15823cbc0fab9c631ab87e8e6"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "06dba9bf483422f057d061b9fda1f8f5a36457da4eb2eabb622dd2ad18aa5f69",
+      "config/reviewed_annual_plan_v1.json": "e08e50790a7850a864d603d3f3619f7d230a7532ea71ae5e5302db7736bd4de6",
+      "config/reviewed_ttm_profit_v1.json": "e1114c0cc44458746c59615fbc9eddc63bd780aceecfc21238d3eb92f80c69e4"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch33_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Reviewed private display data: five corrected nine-month profits, one withdrawn record and 14 annual plans; no Daily or PIT code path changes.",
     "release_authority": "NOT_GRANTED"
   }
 }
