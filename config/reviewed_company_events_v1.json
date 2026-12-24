@@ -1,0 +1,14 @@
+{
+  "contract_version": "reviewed_company_events/v1",
+  "policy": "Private display only. Each sentence was written after reading the signed announcement on the linked page. The list is not complete and no score, screen or valuation reads it.",
+  "items": [
+    {
+      "ticker": "HGM",
+      "published_date": "2026-12-23",
+      "text": "Công ty tạm dừng khai thác và chế biến tại mỏ antimon Mậu Duệ từ 28/12/2026 vì giấy phép khai thác hết hiệu lực. Hồ sơ gia hạn đang được xem xét. Công ty nói bán hàng và các hợp đồng xuất khẩu đã ký vẫn thực hiện bình thường.",
+      "page": 1,
+      "source_url": "https://cafefnew.mediacdn.vn/download/231226/hgm-cong-ty-tam-dung-hoat-dong-khai-thac-che-bien-khoang-san-tai-mo-antimon-mau-due-xa-mau-due-tinh-tuyen-quang-ke-tu-ngay-28-0-645804.pdf?v=1797997527953",
+      "source_sha256": "d783c49ebd9984e595c04d6b0d1f89448ffb43f6600cbf39db182c35127f3d84"
+    }
+  ]
+}
