@@ -553,6 +553,7 @@ STANDARD_SUCCESSORS = (
     "reviewed_data_batch39",
     "reviewed_data_batch40",
     "reviewed_data_batch41",
+    "reviewed_data_batch42",
 )
 
 
