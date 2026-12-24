@@ -12094,6 +12094,227 @@
           "page": 23
         }
       ]
+    },
+    {
+      "ticker": "VHG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VHG_000000016944596_VI_Baocaotaichinh_Q3_2026_21102026134320.pdf?v=1792565002033",
+      "source_sha256": "db2b7ff2941abace54ad37d85bba333ad5e4eabfd7052eeef90fcc589e4d17bf",
+      "points": [
+        {
+          "text": "Không có doanh thu trong cả 9 tháng 2026 lẫn 9 tháng 2025.",
+          "page": 14
+        },
+        {
+          "text": "Tiền mặt còn 3,9 triệu đồng. Phải thu ngắn hạn 29 tỷ đồng đã trích dự phòng toàn bộ.",
+          "page": 2
+        },
+        {
+          "text": "Lỗ lũy kế 1.400 tỷ đồng, bằng 93% vốn góp.",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "ticker": "TTC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TTC_000000016934012_VI_BAO_CAO_TAI_CHINH_QUY_3_NAM_2026_02122026161912.pdf?v=1796203154275",
+      "source_sha256": "01839c59278f7889da5e1f12c56bc7486ab4ba36d6724c735d23fdbc462f87c0",
+      "points": [
+        {
+          "text": "Doanh thu quý 3 chỉ còn 24 triệu đồng, cùng kỳ 40 tỷ. Lãi 9 tháng phần lớn đến từ thu nhập khác.",
+          "page": 7
+        },
+        {
+          "text": "Công ty chỉ còn 6 nhân viên.",
+          "page": 9
+        }
+      ]
+    },
+    {
+      "ticker": "HAS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-18",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HAS_202610292020HAS2020CBTT20BAO20CAO20TAI20CHINH20HN20Q32026_signed_18112026152545.pdf?v=1794990347134",
+      "source_sha256": "aff3f155ed7bccf945d5f3f683cc2e9f92c4a78a4ab224abd347b660b47c8cfe",
+      "points": [
+        {
+          "text": "Phải thu các đội thi công 36 tỷ đồng, gần như không đổi từ đầu năm.",
+          "page": 17
+        }
+      ]
+    },
+    {
+      "ticker": "MCF",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MCF_000000016938888_VI_BAO_CAO_TAI_CHINH_Q3_2026_03122026155633.pdf?v=1796288195335",
+      "source_sha256": "aaa318ce685bd46f6e2eccb741881259daf19e703338fdb42a4a1bc8c45d3aa6",
+      "points": [
+        {
+          "text": "Dòng tiền kinh doanh 9 tháng âm 16 tỷ đồng, cùng kỳ âm 4 tỷ.",
+          "page": 8
+        },
+        {
+          "text": "Vay ngắn hạn tăng từ 20 lên 59 tỷ đồng.",
+          "page": 20
+        }
+      ]
+    },
+    {
+      "ticker": "DC2",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DC2_000000016942807_VI_TOAN_VAN_BCTC_Q3_2026_sign_04122026141635.pdf?v=1796368596689",
+      "source_sha256": "a667634d0a5fc2b31e2d67df1440823c85103c75fb24775e89373399ac9c5754",
+      "points": [
+        {
+          "text": "Dòng tiền kinh doanh 9 tháng âm 17 tỷ đồng, cùng kỳ dương 10 tỷ.",
+          "page": 7
+        },
+        {
+          "text": "Thu nhập khác đóng góp 4,6 trong 5,5 tỷ đồng lãi trước thuế 9 tháng.",
+          "page": 6
+        },
+        {
+          "text": "Hai khách hàng Logistics Cái Mép và Greenmark nợ 96 tỷ đồng, bằng 60% phải thu.",
+          "page": 14
+        }
+      ]
+    },
+    {
+      "ticker": "PSC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PSC_000000016936994_VI_BaoCaoTaiChinh_Q3_2026_20102026105102.pdf?v=1792468264081",
+      "source_sha256": "fb95e5e521920c6406c67ca04bd99bc77b1ab5b82acb820ae04dbb04feb8e663",
+      "points": [
+        {
+          "text": "Nợ dài hạn đến hạn trả tăng từ 10 lên 27 tỷ đồng, chủ yếu vay HSBC.",
+          "page": 22
+        }
+      ]
+    },
+    {
+      "ticker": "KSD",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/KSD_000000016951788_VI_BaoCaoTaiChinh_Q3_2026_04122026154401.pdf?v=1796373843868",
+      "source_sha256": "6c20eb4d92a3afc3deada36dcec4b83b0dc455cb93e8e8bed72c8742cc1c32ca",
+      "points": [
+        {
+          "text": "Một khách hàng Campuchia chiếm 79% phải thu khách hàng. Đã ứng trước 5,9 tỷ đồng cho một nhà cung cấp, không đổi từ đầu năm.",
+          "page": 19
+        }
+      ]
+    },
+    {
+      "ticker": "GGG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/GGG_000000016929242_VI_BaoCaoTaiChinhQuyIII2026_22102026151356.pdf?v=1792656838000",
+      "source_sha256": "acf7287b5e92e50709437f59e7fa7555dc865a341d30850fd377820c23d6c711",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng giảm từ 88 xuống 1,4 tỷ đồng, lỗ 14,6 tỷ.",
+          "page": 6
+        },
+        {
+          "text": "Đã phát hành thêm cổ phiếu thu 200 tỷ đồng, nhờ đó vốn chủ chuyển từ âm 66 sang dương 119 tỷ.",
+          "page": 10
+        },
+        {
+          "text": "Toàn bộ nợ vay 68 tỷ đồng là vay cá nhân. Lãi vay chưa trả tăng từ 1,1 lên 7 tỷ.",
+          "page": 11
+        }
+      ]
+    },
+    {
+      "ticker": "NDX",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-01",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/NDX_000000016984960_VI_BaoCaoTaiChinh_Q3_2026HN_Signed_01122026162649.pdf",
+      "source_sha256": "64c8fca1cc6547a44824b334c2afbb427aba6ed1b96b5f6523653c2562c3268f",
+      "points": [
+        {
+          "text": "Phải thu hai ban chỉ huy công trình 77 tỷ đồng, không trích dự phòng.",
+          "page": 24
+        },
+        {
+          "text": "Hàng tồn kho tăng từ 15 lên 38 tỷ đồng, tiền giảm từ 16 xuống 1,7 tỷ.",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "ONE",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/ONE_000000016956898_VI_BaoCaoTaiChinh_Q3_2026pdf_23102026095854.pdf?v=1792724335942",
+      "source_sha256": "cbbcc7f8a9f383609da558834b717147721766e215228f63691eb73be28326ff",
+      "points": [
+        {
+          "text": "Dòng tiền kinh doanh 9 tháng âm 107 tỷ đồng, cùng kỳ dương 47 tỷ.",
+          "page": 6
+        },
+        {
+          "text": "Hàng tồn kho tăng từ 72 lên 225 tỷ đồng.",
+          "page": 1
+        },
+        {
+          "text": "Vay ngắn hạn 176 tỷ đồng, trong đó vay cá nhân tăng từ 4 lên 46 tỷ.",
+          "page": 17
+        }
+      ]
+    },
+    {
+      "ticker": "SD2",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-06",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SD2_000000016994763_VI_BaoCaoTaiChinh_HopNhat_Q3_2026_06112026162723.pdf?v=1793957244966",
+      "source_sha256": "668de8db763be46eb89840703bf37ab719ec438ca5a65618ce9e5722178db839",
+      "points": [
+        {
+          "text": "Phải thu một đội thi công 13 tỷ đồng chưa trích dự phòng. Công ty đang quy trách nhiệm cho 19,9 tỷ đồng công nợ.",
+          "page": 19
+        },
+        {
+          "text": "Dự phòng nợ khó đòi 65 tỷ đồng, bằng một phần ba các khoản phải thu.",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "ticker": "PTS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PTS_000000016958124_VI_BaoCaoTaiChinh_Q3_2026_02122026145141.pdf?v=1796197904330",
+      "source_sha256": "cd9f981413fcd66396540d2309e46f5ad06a55419cb81e6a7ccbc6909008c5ab",
+      "points": [
+        {
+          "text": "Phải thu các công ty Petrolimex tăng từ 11 lên 22 tỷ đồng, bằng 76% phải thu khách hàng.",
+          "page": 22
+        }
+      ]
+    },
+    {
+      "ticker": "VNY",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VNY_000000016975476_1_Bao_cao_tai_chinh_Hop_nhat_Quy_32026_28102026151114.pdf?v=1793175076367",
+      "source_sha256": "83dfb7f3b40f1aa6f57dcdf4e563ffe2a8000ffbc3b711b24f6936fc2a5baf6b",
+      "points": [
+        {
+          "text": "Trích dự phòng 5 tỷ trên 6,8 tỷ đồng hàng hóa tồn kho.",
+          "page": 24
+        },
+        {
+          "text": "Phải thu khách hàng tăng gần gấp đôi lên 28 tỷ đồng.",
+          "page": 5
+        }
+      ]
     }
   ]
 }
