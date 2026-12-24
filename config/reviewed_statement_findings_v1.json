@@ -1793,6 +1793,10 @@
       "source_sha256": "63350ba6cdb868104885e1d823dd689cb78f05dc2ad15573e02efd5f3cf32b9b",
       "points": [
         {
+          "text": "764 tỷ đồng nợ gốc vay, thuê tài chính và trái phiếu đã quá hạn, cùng 718 tỷ đồng lãi quá hạn. Tiền chỉ còn 3,7 tỷ.",
+          "page": 24
+        },
+        {
           "text": "Quý 3 giá vốn 220 tỷ đồng, gấp 2,7 lần doanh thu, nên lỗ ngay từ lãi gộp 138 tỷ. Lỗ 9 tháng là 310 tỷ đồng.",
           "page": 4
         }
@@ -6992,6 +6996,10 @@
       "source_sha256": "fbbc3b6fca9bb10568317583eab1fc58cddfb110b646217ceee41119661d84a7",
       "points": [
         {
+          "text": "Phát hành cổ phiếu thu 1.130 tỷ đồng, vốn góp tăng từ 57 lên 622 tỷ. Cả 1.130 tỷ được ghi là đầu tư nắm giữ đến ngày đáo hạn, nhưng thuyết minh không cho biết gửi hay mua ở đâu.",
+          "page": 5
+        },
+        {
           "text": "Quý 3 lỗ 5 tỷ đồng, khiến 9 tháng chuyển sang lỗ 1,5 tỷ đồng trước thuế (cùng kỳ lãi 9 tỷ đồng).",
           "page": 7
         }
@@ -11928,6 +11936,10 @@
         {
           "text": "Tiền bồi thường 52 tỷ đồng đang bị giữ để cấn trừ khoản này.",
           "page": 20
+        },
+        {
+          "text": "Toàn bộ nợ vay là 14 tỷ đồng của Vietcombank, có từ trước cổ phần hóa và đang được khoanh nợ.",
+          "page": 23
         }
       ]
     },
@@ -12633,6 +12645,10 @@
         {
           "text": "Phải thu Tổng công ty Lương thực miền Nam 24,8 tỷ đồng, đầu năm không có.",
           "page": 12
+        },
+        {
+          "text": "24,4 tỷ đồng nợ Tổng công ty Lương thực miền Nam (công ty mẹ) đã quá hạn, không đổi so với đầu năm.",
+          "page": 17
         }
       ]
     },
@@ -12859,6 +12875,10 @@
         {
           "text": "Toàn bộ 125 tỷ đồng nợ nhà cung cấp đã quá hạn.",
           "page": 11
+        },
+        {
+          "text": "Lãi vay chưa trả đã dồn lên 283 tỷ đồng, gấp 3,6 lần số nợ gốc 79 tỷ.",
+          "page": 12
         }
       ]
     },
