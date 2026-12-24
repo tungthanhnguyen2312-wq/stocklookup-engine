@@ -5315,6 +5315,54 @@
    "actual_published_date": "2026-10-20",
    "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DSC_202610192020DSC2020BCTC20Q32026_20102026095302.pdf?v=1792464784184",
    "actual_sha256": "ae68093a19d8616f9b44ecd1803b6629abf66fa11465de478695ca10bb23b3f2"
+  },
+  {
+   "ticker": "PHN",
+   "scope": "COMPANY",
+   "profit": "PBT",
+   "plan_low_vnd": 42000000000,
+   "plan_high_vnd": 42000000000,
+   "actual_9m_vnd": 33889596141,
+   "resolution": "07/2026/NQ-HĐQT",
+   "resolution_date": "2026-10-30",
+   "adjusted": true,
+   "plan_url": "https://cafefnew.mediacdn.vn/download/031126/phn-ieu-chinh-ke-hoach-sxkd-nam-2026-va-phe-duyet-so-bo-ke-hoach-sxkd-nam-2027-2-640669.pdf?v=1793676424989",
+   "plan_sha256": "ef2eef043f4ccb56cf407db1cf3069ccb4f6000022acd08179a8b3ab1ee25cc8",
+   "actual_published_date": "2026-12-04",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PHN_000000016946127_VI_BaoCaoTaiChinh_Q3_2026pdf_04122026143811.pdf?v=1796369893731",
+   "actual_sha256": "a628af8a77059f490b4dd53b85fb408a764cbe2e99e0befcd32f26b06a810dc4"
+  },
+  {
+   "ticker": "PMB",
+   "scope": "COMPANY",
+   "profit": "PBT",
+   "plan_low_vnd": 15360000000,
+   "plan_high_vnd": 15360000000,
+   "actual_9m_vnd": 28365102377,
+   "resolution": "26-171/NQ-MB",
+   "resolution_date": "2026-12-14",
+   "adjusted": false,
+   "plan_url": "https://cafefnew.mediacdn.vn/download/151226/pmb-cong-bo-thong-tin-ve-viec-dieu-chinh-mot-so-chi-tieu-ke-hoach-kinh-doanh-chinh-nam-2026-0-644841.pdf?v=1797324016112",
+   "plan_sha256": "ec115510961160999af0afca78c4f96718c9a52a9c2c126013c9fdcf2d7d61df",
+   "actual_published_date": "2026-10-20",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PMB_000000016938408_VI_BaoCaoTaiChinh_Q3_2026_20102026102513.pdf?v=1792466714975",
+   "actual_sha256": "73dd70f0abd2924ee011c02df8a0a22bfe2fc26284dc7704b3e66006d825f8ba"
+  },
+  {
+   "ticker": "PSN",
+   "scope": "COMPANY",
+   "profit": "PBT",
+   "plan_low_vnd": 60000000000,
+   "plan_high_vnd": 60000000000,
+   "actual_9m_vnd": 44825845039,
+   "resolution": "86/NQ-TH-HĐQT",
+   "resolution_date": "2026-01-20",
+   "adjusted": false,
+   "plan_url": "https://cafefnew.mediacdn.vn/download/171226/psn-nghi-quyet-h-qt-ve-ke-hoach-san-xuat-kinh-doanh-nam-2026-1-645078.pdf?v=1797471619258",
+   "plan_sha256": "330df14d41a01d1242aba1141807a56e5c8d55a82ceac5134dfe6b9d8aa6fc10",
+   "actual_published_date": "2026-10-22",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PSN_000000016949414_VI_BaoCaoTaiChinh_Q3_2026_22102026105400.pdf?v=1792641241491",
+   "actual_sha256": "417777fd26903e254c64dd73ffd3a4b43423b17229db7705ed2d56aee8a21747"
   }
  ]
 }

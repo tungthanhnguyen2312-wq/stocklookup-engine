@@ -3472,6 +3472,16 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
     for ticker, block in audit_blocks.items():
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")  # the auditor's reservation reads first
+    from stocklookup_core.decision import audit_file_review
+
+    try:
+        reviews = audit_file_review.visible(
+            audit_file_review.load(root / "config" / audit_file_review.CONFIG),
+            session if session is not None else local_valuation.get("session"))
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        reviews = {}
+    for ticker, item in reviews.items():
+        blocks[ticker] = audit_file_review.render_block(item) + blocks.get(ticker, "")
     from stocklookup_core.decision import market_exit
 
     try:
