@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "899202ebb86bd7c723cfeac875baf58d28a859d6886f12fcbeb45c24882a6c9e",
+    "tools/verify_retention_reader_transition.py": "a18f0da5574a9d49e203e9e399b8d50edb3cb8a62353d141920bd7b57ab02804",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1394,7 +1394,7 @@
     "config/hnx_margin_ineligible_v1.json": "1d3a7033af96db13b6ee517659af981272b8fa7543e501fdaea6125c75d10efd",
     "config/reviewed_upcoming_rights_v1.json": "f08a62667e6c9ae4ab90d1f5f9f19c3ffbbc64647b2adc0637d150d01d319023",
     "stocklookup_core/decision/upcoming_rights.py": "818759ee4d48e48c6c936c910949c0d1741217c05265b3dce8e4a6c24f4f4c49",
-    "config/reviewed_annual_plan_v1.json": "ba2da9fac635e8ae596d475ff270ce12ba279a6d4a8f1783a27e58e7f4306560",
+    "config/reviewed_annual_plan_v1.json": "3b6239e497f585f16face78d4aa73806523711cf79f52e64d65dd04239ad9e4d",
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
@@ -1408,7 +1408,7 @@
     "stocklookup_core/decision/reviewed_share_counts.py": "0b97125e85eb12f8977afe4a2fb452f1f6e0590652f540fc7b0b18dd23ecd042",
     "stocklookup_core/decision/valuation_card.py": "f0bd485e3e021bd5ea54f9fdd13633d3a3fc4bc07ce075475f58c2a82780eb30",
     "stocklookup_core/decision/clean_value_list.py": "b6dfb7aca6bc3b8e8582ad8ae4d599e8fa0436ee036868daa0b3c5e068e309f3",
-    "config/reviewed_statement_findings_v1.json": "c0f6f49b5a460131972df2631134f7f9162eba0437d7ecfb82a3cc850d594140",
+    "config/reviewed_statement_findings_v1.json": "196f062970cc5d852d58f5d405a3597492eda576a2622790df333f8407e1ce82",
     "stocklookup_core/decision/reviewed_statement_findings.py": "1f82541512dd1cc4f3ea751b3aeb6d213f3e4a7616352ec464b9538cab4d580b",
     "config/reviewed_market_exits_v1.json": "5aca26e5e377ffe4d495cadf42b87e66cfb16b20ae70c2124ba039c8933bc121",
     "stocklookup_core/decision/market_exit.py": "5d85a8fba6d99b731e89478787fee2b7bb6b818cdaf96301e364f08d334f7ede"
@@ -9206,6 +9206,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Market exits with sources, 2027 plans against 2026 estimates and nine more 2026 plans",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch26": {
+    "predecessor_corrective": "reviewed_data_batch25",
+    "predecessor_receipt_sha256_lf": "0fdc5e3e2909e3ac872dfdff0db7908abacd80c00c9a0873796939f51b67ad82",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "899202ebb86bd7c723cfeac875baf58d28a859d6886f12fcbeb45c24882a6c9e",
+      "config/reviewed_annual_plan_v1.json": "ba2da9fac635e8ae596d475ff270ce12ba279a6d4a8f1783a27e58e7f4306560",
+      "config/reviewed_statement_findings_v1.json": "c0f6f49b5a460131972df2631134f7f9162eba0437d7ecfb82a3cc850d594140"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "a18f0da5574a9d49e203e9e399b8d50edb3cb8a62353d141920bd7b57ab02804",
+      "config/reviewed_annual_plan_v1.json": "3b6239e497f585f16face78d4aa73806523711cf79f52e64d65dd04239ad9e4d",
+      "config/reviewed_statement_findings_v1.json": "196f062970cc5d852d58f5d405a3597492eda576a2622790df333f8407e1ce82"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch26_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds reviewed 2026 profit plans and third-quarter filing findings for the private dossier; no Daily or PIT code changes.",
     "release_authority": "NOT_GRANTED"
   }
 }
