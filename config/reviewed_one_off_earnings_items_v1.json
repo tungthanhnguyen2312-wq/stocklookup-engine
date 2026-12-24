@@ -5601,6 +5601,20 @@
       "published_date": "2026-03-30",
       "source_url": "https://static2.vietstock.vn/data/HOSE/2025/BCTC/VN/NAM/NHT_Baocaotaichinh_2025_Kiemtoan_Hopnhat.pdf",
       "source_sha256": "dbd9826f14b0be3a646cda98a4a49d4a5e7dfd0fb65a29a8bdb5c3ff34a68835"
+    },
+    {
+      "ticker": "SDN",
+      "period_start": "2026-01-01",
+      "period_end": "2026-09-30",
+      "label_vi": "Thanh lý nhà xưởng Khu công nghiệp Biên Hòa 1",
+      "effect": "GAIN",
+      "amount_vnd": 4350000000,
+      "pbt_period_vnd": 7619960601,
+      "page": 14,
+      "review": "TWO_INDEPENDENT_READINGS",
+      "published_date": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SDN_000000016944347_VI_BaoCaoTaiChinh_Q3_2026_03122026155446.pdf?v=1796288087934",
+      "source_sha256": "1b2965272e7a648aef30c928e166f4a5d0a97abf4240b543bb3c07a4683624c0"
     }
   ]
 }
