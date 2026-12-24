@@ -1079,7 +1079,7 @@
       "period_end": "2026-09-30",
       "available_from": "2026-10-31",
       "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/KLB_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
-      "source_sha256": "9ce3026fbf586bc53b75eb46051b53b96f103800a1a1bdc69f550ce28cac3833",
+      "source_sha256": "468fb5b67cf1f002f6dd9ab4329f3efcd608c1990495b0caaa438910a7890f5c",
       "points": [
         {
           "text": "Cho vay ngành xây dựng là 41.093 tỷ đồng, bằng 52% tổng dư nợ, đầu năm là 46%.",
@@ -1312,7 +1312,7 @@
       "ticker": "MSB",
       "period_end": "2026-09-30",
       "available_from": "2026-10-31",
-      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/MSB_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MSB_202610302020MSB2020CBTT20Bao20cao20tai20chinh20Hop20nhat20Q3202620signed_02112026140515.pdf?v=1793603117000",
       "source_sha256": "97bc993b8a38322af49e174620809d42842c0896b6b97495c6065c01c029cbf7",
       "points": [
         {
