@@ -76,3 +76,7 @@ def test_cash_above_equity_is_explained():
 def test_empty_list_adds_nothing():
     assert clean.render_table([]) == ""
     assert 'const cleanValueTable = "";' in clean.script([])
+
+
+def test_only_nine_month_figures_enter_a_nine_month_list():
+    assert run() and not run(lambda p, d, r: d.update(flow_months=6))

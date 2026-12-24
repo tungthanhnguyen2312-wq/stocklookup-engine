@@ -28,7 +28,7 @@ def text(tmp_path, **changes):
 
 def test_repository_rows_are_valid_and_visible():
     data = outlook.load(CONFIG)
-    assert len(outlook.visible(data, "2026-12-23")) == len(data["items"]) > 0
+    assert len(outlook.visible(data, max(i["statement_date"] for i in data["items"]))) == len(data["items"]) > 0
 
 
 @pytest.mark.parametrize("change", [

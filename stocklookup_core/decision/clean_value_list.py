@@ -52,6 +52,8 @@ def select(profit_data, debt_items, valuation_rows, warnings, session):
         now, before = item["parent_pat_ytd_vnd"], item["parent_pat_prior_ytd_vnd"]
         cash, pbt = owed["operating_cash_flow_9m_vnd"], owed["pbt_9m_vnd"]
         held = [owed[key] for key in ("short_term_debt_vnd", "long_term_debt_vnd", "cash_vnd")]
+        if owed.get("flow_months", 9) != 9:  # the list speaks of nine-month growth
+            continue
         if before <= 0 or now < before or cash is None or not pbt or pbt <= 0 or None in held:
             continue
         net_debt = held[0] + held[1] - held[2] - (owed["short_term_htm_vnd"] or 0)
