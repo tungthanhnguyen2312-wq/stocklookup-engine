@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "957be5821929b0ff57edf31ad8b4ab383f9896671436e299526be27e17a9956f",
+    "tools/verify_retention_reader_transition.py": "bb42af590c2af78766968e7bba7200904b2a17ccc5e711e3dc712a4a0349fd13",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1408,7 +1408,7 @@
     "stocklookup_core/decision/reviewed_share_counts.py": "0b97125e85eb12f8977afe4a2fb452f1f6e0590652f540fc7b0b18dd23ecd042",
     "stocklookup_core/decision/valuation_card.py": "f0bd485e3e021bd5ea54f9fdd13633d3a3fc4bc07ce075475f58c2a82780eb30",
     "stocklookup_core/decision/clean_value_list.py": "9c245a74cbd7aabc939f1c3f78c5d8bb78d3b802abb22ab5f4195948bde7b97a",
-    "config/reviewed_statement_findings_v1.json": "6e66a8b0f7345ea9867356a2bc5df9d102c0fef5466f2f0371a7fd5990f6d6cb",
+    "config/reviewed_statement_findings_v1.json": "9ef3b0bc07e5e1b4800189c6ddd88ff2fc78c171bbcf8a16eee8b16b54769db4",
     "stocklookup_core/decision/reviewed_statement_findings.py": "1f82541512dd1cc4f3ea751b3aeb6d213f3e4a7616352ec464b9538cab4d580b",
     "config/reviewed_market_exits_v1.json": "d3501121cdbc2e7a4392830d5a2c6b79154cfc1674fe323083609a1d6cde68ad",
     "stocklookup_core/decision/market_exit.py": "06704462b077f330fa35c7689dbb5a4fd266005ddbed420635034f22e0056de4",
@@ -9600,6 +9600,26 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Adds page-cited statement findings for further companies; private display data only.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch41": {
+    "predecessor_corrective": "reviewed_data_batch40",
+    "predecessor_receipt_sha256_lf": "196dab2ed00eac5a371443f0926e03d86b6d48bf32aa589bcfd9b25f5f0e8538",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "957be5821929b0ff57edf31ad8b4ab383f9896671436e299526be27e17a9956f",
+      "config/reviewed_statement_findings_v1.json": "6e66a8b0f7345ea9867356a2bc5df9d102c0fef5466f2f0371a7fd5990f6d6cb"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "bb42af590c2af78766968e7bba7200904b2a17ccc5e711e3dc712a4a0349fd13",
+      "config/reviewed_statement_findings_v1.json": "9ef3b0bc07e5e1b4800189c6ddd88ff2fc78c171bbcf8a16eee8b16b54769db4"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch41_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds page-cited statement findings for more companies to the private company page.",
     "release_authority": "NOT_GRANTED"
   }
 }
