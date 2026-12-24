@@ -11474,6 +11474,71 @@
    "fy_sha256": "415d713b18f281f97ea5416da01ddec32d20d9ad49342f3e31fc001743b8a222",
    "ytd_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/BID_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
    "ytd_sha256": "f925deaf7ca18d3119ed292a9fa30f587b96b0685aeae7113aa8b207a431e9dc"
+  },
+  {
+   "ticker": "BMS",
+   "scope": "company",
+   "parent_pat_fy_vnd": 105735371412,
+   "parent_pat_ytd_vnd": 58791507978,
+   "parent_pat_prior_ytd_vnd": 86692431668,
+   "parent_equity_vnd": 2265888738689,
+   "published_date": "2026-10-27",
+   "fy_url": "https://static2.vietstock.vn/vietstock/2026/4/17/3_bms_2026_4_17_cb24258_vi_baocaothuongnien_2025.pdf",
+   "fy_sha256": "a5195e82333e4bb61feab51cfc4e65fa1450a9475e73388d64658307d00fadd1",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/271026/bms-bao-cao-tai-chinh-quy-3-2026-1-639496.pdf",
+   "ytd_sha256": "3b77d49ea62d33ce9860ef6e6e3e8593c1875c6a7b3733cebd8fc8d6866f064d"
+  },
+  {
+   "ticker": "GDH",
+   "scope": "company",
+   "parent_pat_fy_vnd": 39275348978,
+   "parent_pat_ytd_vnd": 57171343520,
+   "parent_pat_prior_ytd_vnd": 18235450448,
+   "parent_equity_vnd": 255156446112,
+   "published_date": "2026-10-26",
+   "fy_url": "https://cafef1.mediacdn.vn/download/150426/hnx-ban-cong-bo-thong-tin-cua-ctcp-tap-doan-gdc-gdh-1-60022561.pdf",
+   "fy_sha256": "5c420a60b49d7b13bd22050736758bf3423dbfe8f258d86ebe4ab5ca528b956b",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/261026/gdh-bao-cao-tai-chinh-quy-3-2026-0-639342.pdf",
+   "ytd_sha256": "ca24bf4434ee15952d2e19a7f1f58536f1eba05e37ddb1e5b5f7d0d4fa5c5d15"
+  },
+  {
+   "ticker": "EMS",
+   "scope": "company",
+   "parent_pat_fy_vnd": 69524260866,
+   "parent_pat_ytd_vnd": 70896654520,
+   "parent_pat_prior_ytd_vnd": 41383450398,
+   "parent_equity_vnd": 349157981155,
+   "published_date": "2026-11-06",
+   "fy_url": "https://cafef1.mediacdn.vn/download/010426/ems-bao-cao-tai-chinh-nam-2025-0-605630.pdf",
+   "fy_sha256": "d76c6726e6fb3bf2cee41123d901ccaf726aa86df98f1d7024a60e7622650f5d",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/061126/ems-bao-cao-tai-chinh-quy-3-2026-2-641302.pdf",
+   "ytd_sha256": "a80eab7d7e2393ceebdf7682d6f0541599d1cc0b4dc60a32306e947f7d58438b"
+  },
+  {
+   "ticker": "DPC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 4207936920,
+   "parent_pat_ytd_vnd": 3503083117,
+   "parent_pat_prior_ytd_vnd": 3143986482,
+   "parent_equity_vnd": 32402166025,
+   "published_date": "2026-10-08",
+   "fy_url": "https://cafef1.mediacdn.vn/download/240226/dpc-bao-cao-tai-chinh-nam-2025-0-599382.pdf",
+   "fy_sha256": "49efa0119a927b23e5500f388dfba5720b5e6c340ec024125c24e1f86fc234d9",
+   "ytd_url": "https://danaplast.vn/wp-content/uploads/2026/10/DPC-CBTT-BCTC-QUY-III-2026-.pdf",
+   "ytd_sha256": "e049e304e5adbb29d74ae21c9372ac704fa05f35afbf5a0dfeaf182ee077957c"
+  },
+  {
+   "ticker": "TIN",
+   "scope": "company",
+   "parent_pat_fy_vnd": 1072634873961,
+   "parent_pat_ytd_vnd": 1245532766579,
+   "parent_pat_prior_ytd_vnd": 654134886525,
+   "parent_equity_vnd": 3239195772508,
+   "published_date": "2026-10-20",
+   "fy_url": "https://www.vietcredit.com.vn/wp-content/uploads/2026/03/BCTC-2025-b%E1%BA%A3n-Ti%E1%BA%BFng-Vi%E1%BB%87t-VN.pdf",
+   "fy_sha256": "951e65cbf418bf1321170083e9ca5861db2ddc87ee9f69a28af2cdaec8826989",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/201026/tin-bao-cao-tai-chinh-quy-3-2026-1-638577.pdf",
+   "ytd_sha256": "2bf10896bfe5c2d30bb4e158b1715a9be7f7f8f863fbf5d5879e6633bb1c3f67"
   }
  ]
 }
