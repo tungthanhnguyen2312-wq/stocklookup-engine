@@ -29,7 +29,7 @@ def reviewed_items():
 
 def test_real_config_reconciles_and_single_readings_hidden():
     items = bank.load(CONFIG)
-    assert len(items) == 36
+    assert len(items) == 42
     for row in items:
         assert abs(row["customer_loans_vnd"] - sum(row[k] for k in bank.GROUPS)
                    - row["outside_groups_vnd"]) <= 2_000_000
