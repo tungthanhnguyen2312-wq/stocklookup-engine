@@ -11167,6 +11167,242 @@
           "page": 4
         }
       ]
+    },
+    {
+      "ticker": "AMP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-05",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/AMP_000000017001282_BCTC_HN_Q326_TV_kyso_05112026092928.pdf?v=1793845770502",
+      "source_sha256": "f799bf4a58c7ad95bb9457281837a5270e42cecc882f07276ed096c65c16c4d7",
+      "points": [
+        {
+          "text": "Trả trước cho người bán tăng từ 227 lên 535 tỷ đồng, gấp 2,5 lần vốn chủ sở hữu.",
+          "page": 3
+        },
+        {
+          "text": "Lãi vay 9 tháng 18 tỷ đồng, lớn hơn lợi nhuận trước thuế 7,8 tỷ. Phần lớn lợi nhuận đến từ công ty liên kết.",
+          "page": 5
+        }
+      ]
+    },
+    {
+      "ticker": "DTA",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DTA_202610202020DTA2020BCTC20Q3202620va20giai20trinh20loi20nhuan_21102026100903.pdf?v=1792552144956",
+      "source_sha256": "3335754444aed19505f714de5c3178a542d28a88a6233a9e3a54c73da38d4181",
+      "points": [
+        {
+          "text": "Chi phí dở dang dài hạn 441 tỷ đồng, trong đó dự án Phước An 330 tỷ.",
+          "page": 12
+        },
+        {
+          "text": "Doanh thu 9 tháng giảm 42% so với cùng kỳ.",
+          "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "PTV",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-10",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PTV_000000016987078_VI_BaoCaoTaiChinh_Q3_2026_signed_10112026150814.pdf?v=1794298095906",
+      "source_sha256": "b2c9ad055b8a1393e3849a8c09f5ad175740408602ed76a1ff9fbe8b023bec16",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng tăng từ 82 lên 1.677 tỷ đồng, nhưng lợi nhuận trước thuế chỉ 5,2 tỷ. Lãi tài chính 22 tỷ.",
+          "page": 7
+        },
+        {
+          "text": "Tiền gửi có kỳ hạn tăng từ 71 lên 966 tỷ đồng.",
+          "page": 3
+        }
+      ]
+    },
+    {
+      "ticker": "LDP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-26",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LDP_000000016964257_VI_BaoCaoTaiChinh_HN_Q39T_nam_2026_26102026162125.pdf?v=1793006486792",
+      "source_sha256": "1741f70795e6e07289eace177eca39bf9a6501b33b9e3fa6e6fcd888ad192cba",
+      "points": [
+        {
+          "text": "Trả trước 109 tỷ đồng cho ATG Planet và Bảo Thư, không đổi từ đầu năm.",
+          "page": 20
+        },
+        {
+          "text": "Cho một cá nhân vay 9,1 tỷ đồng, lãi 12% một năm, không đổi từ đầu năm.",
+          "page": 20
+        }
+      ]
+    },
+    {
+      "ticker": "TPC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-24",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TPC_202610232020TPC2020BCTC20Q320202620hop20nhat20va20giai20trinh_24102026092603.pdf?v=1792808764273",
+      "source_sha256": "785d797a9988c1a2fef53475d070791ec0b87c5b1251f0c6563feba66a45577d",
+      "points": [
+        {
+          "text": "Hàng tồn kho tăng từ 56 lên 93 tỷ đồng, chủ yếu là nguyên liệu.",
+          "page": 9
+        }
+      ]
+    },
+    {
+      "ticker": "D11",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/D11_000000016946459_VI_BaoCaoTaiChinh_Q3_2026_03122026160936.pdf?v=1796288978571",
+      "source_sha256": "ac8bf7362dafbc5cb8b0a7de9247f28f6410d007ddc1bc86b902a20f1faa8105",
+      "points": [
+        {
+          "text": "Mua bán cổ phiếu HPG trong 9 tháng và vay ký quỹ 12,6 tỷ đồng, đầu năm chưa có khoản vay này.",
+          "page": 23
+        }
+      ]
+    },
+    {
+      "ticker": "PCE",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PCE_000000016931648_VI_BaoCaoTaiChinh_Q3_2026_signed_04122026144742.pdf?v=1796370463887",
+      "source_sha256": "8f606f3ff881fa0613d81b29e008d39ac2d66eae9c28d385aa2d216f39e4a251",
+      "points": [
+        {
+          "text": "Dòng tiền kinh doanh 9 tháng âm 54 tỷ đồng, cùng kỳ âm 35 tỷ.",
+          "page": 6
+        },
+        {
+          "text": "Hàng tồn kho tăng từ 57 lên 244 tỷ đồng, phải thu khác từ 1 lên 93 tỷ.",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "ticker": "NST",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/NST_000000016957333_VI_BaoCaoTaiChinh_Q3_2026_23102026095920.pdf?v=1792724362483",
+      "source_sha256": "0c725adbf4c0cad68fae953b1808b20a20af82f8016abf321ea2b9f3a8dd426e",
+      "points": [
+        {
+          "text": "Phải thu khách hàng tăng từ 109 lên 211 tỷ đồng. Tiền chỉ còn 1,4 tỷ.",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "ticker": "TMC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TMC_000000016948129_DK_VI_BaoCaoTaiChinh_Q3_2026_23102026100700.pdf?v=1792724821899",
+      "source_sha256": "480a3c3047b891fefa3523efe1afad9c101f24b8fc0177d05720e8b738a50d9e",
+      "points": [
+        {
+          "text": "Hàng tồn kho tăng từ 24 lên 123 tỷ đồng.",
+          "page": 14
+        },
+        {
+          "text": "Dòng tiền kinh doanh 9 tháng âm 32 tỷ đồng, cùng kỳ dương 41 tỷ.",
+          "page": 8
+        }
+      ]
+    },
+    {
+      "ticker": "AAM",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-17",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/AAM_202610162020AAM2020BCTC20Quy2032026_17102026084135.pdf?v=1792201296833",
+      "source_sha256": "6659e7cbd62e040140d1647d9d876f63c6a59ccdffdff101250adaa0b491a2ac",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng giảm 59%. Lợi nhuận tăng nhờ chi phí khác giảm và lãi tài chính, bằng 68% lợi nhuận trước thuế.",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "DMN",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DMN_000000016972716_VN_BCTC_QUY_III2026_HOP_NHAT1_28102026151147.pdf?v=1793175109275",
+      "source_sha256": "b23de5a4e7537b0b9facb06dd83e62046938a02450f6548edc84d6885ca537d9",
+      "points": [
+        {
+          "text": "Thành phẩm tồn kho tăng từ 52 lên 97 tỷ đồng, chưa trích dự phòng.",
+          "page": 18
+        }
+      ]
+    },
+    {
+      "ticker": "VC6",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VC6_000000016980729_VI_BCTChopnhat_Q3_2026_02122026150053.pdf?v=1796198454983",
+      "source_sha256": "f3b9952e171f403aedbd64cf9c35f6a6737c1e48a235b9d5bdac07ff4d019802",
+      "points": [
+        {
+          "text": "Vay ngắn hạn tăng từ 202 lên 444 tỷ đồng, tiền giảm từ 163 xuống 93 tỷ.",
+          "page": 16
+        }
+      ]
+    },
+    {
+      "ticker": "PPS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PPS_000000016983627_VI_BaoCaoTaiChinh_Q3_2026_02122026145308.pdf?v=1796197990557",
+      "source_sha256": "e207f82bb1950bb726a4b4a2f1e242f33657516e6995959d89a28b26ba0ae261",
+      "points": [
+        {
+          "text": "Hai chi nhánh của Tổng công ty Điện lực Dầu khí nợ 83 tỷ đồng, chiếm 85% phải thu khách hàng.",
+          "page": 13
+        }
+      ]
+    },
+    {
+      "ticker": "DID",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DID_000000016848227_VI_Baocaotaichinh_Q32026_23102026143257.pdf?v=1792740779372",
+      "source_sha256": "989a93ca76d72afbbd2d8e6eed401836bff9ffae61d969bfaa9117615ed4b871",
+      "points": [
+        {
+          "text": "Công ty liên quan Bê Tông Nhơn Trạch 2 nợ 95 tỷ đồng, đầu năm 23 tỷ. Tiền chỉ còn 95 triệu.",
+          "page": 11
+        },
+        {
+          "text": "Công ty này chiếm 96% doanh thu quý 3.",
+          "page": 17
+        }
+      ]
+    },
+    {
+      "ticker": "MTS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MTS_000000016943499_BCTC_QUY_III20226_TIENG_VIET_Kso_22102026160438.pdf?v=1792659880463",
+      "source_sha256": "4fe6a66bc016fc12bf426f5bd79ba0f4255f1a9bd07488ce778c5e7f3084567e",
+      "points": [
+        {
+          "text": "Chi phí lãi vay 9 tháng tăng gấp đôi lên 13,4 tỷ đồng.",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "ticker": "PMS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PMS_000000016965226_VI_BaoCaoTaiChinh_Q3_2026_02122026152530.pdf?v=1796199932126",
+      "source_sha256": "9697674426d368a8c1dd5e72bce38ee68c019a88ab8a62c557b276ab60062ff2",
+      "points": [
+        {
+          "text": "Trả trước cho người bán tăng từ 4 lên 12 tỷ đồng.",
+          "page": 11
+        }
+      ]
     }
   ]
 }
