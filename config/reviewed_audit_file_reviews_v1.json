@@ -1,0 +1,61 @@
+{
+  "contract_version": "reviewed_audit_file_reviews/v1",
+  "policy": "Private display only. Each item was read on the State Securities Commission's letter to the company. The list is not complete and no score, screen or valuation reads it.",
+  "items": [
+    {
+      "ticker": "CMM",
+      "fiscal_year": 2025,
+      "auditor": "Kiểm toán và Tư vấn A&C",
+      "letter": "6865/UBCK-GSĐC",
+      "letter_date": "2026-07-23",
+      "published_date": "2026-07-27",
+      "page": 3,
+      "source_url": "https://cafef1.mediacdn.vn/download/270726/cmm-cong-van-cua-uy-ban-chung-khoan-nha-nuoc-ve-viec-bctc-nam-2025-duoc-kiem-toan-cua-cong-ty-co-phan-camimex-0-626790.pdf",
+      "source_sha256": "5af00531c8b6922d040d60c70474862149752129206b99344ca3d30313aca08a"
+    },
+    {
+      "ticker": "HRC",
+      "fiscal_year": 2025,
+      "auditor": "Kiểm toán và Định giá Quốc tế (IAV)",
+      "letter": "6932/UBCK-GSĐC",
+      "letter_date": "2026-07-24",
+      "published_date": "2026-07-31",
+      "page": 3,
+      "source_url": "https://cafef1.mediacdn.vn/download/310726/hrc-nhan-duoc-cong-van-cua-ubcknn-ve-bctc-nam-2025-duoc-kiem-toan-cua-cong-ty-0.pdf",
+      "source_sha256": "e14e00f644083f86b9d78f8342f8a510ce736bbda97c8053987509e18b9ff1f4"
+    },
+    {
+      "ticker": "HKT",
+      "fiscal_year": 2025,
+      "auditor": "Kiểm toán và Tư vấn Chuẩn Việt",
+      "letter": "9669/UBCK-GSĐC",
+      "letter_date": "2026-09-29",
+      "published_date": "2026-10-02",
+      "page": 3,
+      "source_url": "https://cafefnew.mediacdn.vn/download/021026/hkt-cong-bo-cong-van-cua-ubcknn-so-9669-0-636597.pdf?v=1790924362294",
+      "source_sha256": "b369f4c51cc113a7fd001946d0a41b5ace265f6fac90b3e6d52aed84f58791f2"
+    },
+    {
+      "ticker": "LPT",
+      "fiscal_year": 2025,
+      "auditor": "Kiểm toán Nhân Tâm Việt",
+      "letter": "10805/UBCK-GSĐC",
+      "letter_date": "2026-10-29",
+      "published_date": "2026-11-04",
+      "page": 2,
+      "source_url": "https://cafefnew.mediacdn.vn/download/041126/lpt-nhan-duoc-cong-van-cua-ubcknn-ve-bctc-nam-2025-duoc-kiem-toan-0-640958.pdf?v=1793776290534",
+      "source_sha256": "66e988aff73c2d03edcba856abeff47ca9d685218c4515deaa5d3c987559a1e4"
+    },
+    {
+      "ticker": "TLP",
+      "fiscal_year": 2025,
+      "auditor": "Kiểm toán Nhân Tâm Việt",
+      "letter": "10806/UBCK-GSĐC",
+      "letter_date": "2026-10-29",
+      "published_date": "2026-11-09",
+      "page": 2,
+      "source_url": "https://cafefnew.mediacdn.vn/download/091126/tlp-cong-van-cua-ubcknn-lien-quan-den-bao-cao-tai-chinh-kiem-toan-nam-2025-cua-tlp-0-641394.pdf?v=1794191518599",
+      "source_sha256": "06604a5ec197e377dc1db1f271e8858c97481bc9613cf08008ad6e9040da24fb"
+    }
+  ]
+}

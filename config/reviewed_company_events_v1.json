@@ -377,6 +377,22 @@
    "page": 2,
    "source_url": "https://cafefnew.mediacdn.vn/download/101126/dsh-nghi-quyet-h-qt-ve-viec-thong-qua-chuyen-nhuong-co-phan-tai-cong-ty-co-phan-au-tu-va-phat-trien-o-thi-nam-inh-0.pdf",
    "source_sha256": "b06138f02b7717e8a18939e8a2a339f3eda8c993bff38c3bc8b816d82d5ef07a"
+  },
+  {
+   "ticker": "HRC",
+   "published_date": "2026-12-24",
+   "text": "Công ty dừng phương án trả cổ tức 2025 bằng cổ phiếu, dự kiến trình cổ đông làm lại trong năm 2027. Ủy ban Chứng khoán nêu báo cáo kiểm toán 2025 không đảm bảo độ tin cậy nên không đủ điều kiện phát hành.",
+   "page": 4,
+   "source_url": "https://cafefnew.mediacdn.vn/download/241226/hrc-nghi-quyet-h-qt-thong-qua-viec-tam-dung-trien-khai-thuc-hien-phuong-an-phat-hanh-co-phieu-de-tra-co-tuc-nam-2025-0.pdf?v=1798108559903",
+   "source_sha256": "c5d50c27ed487dd76effba7e63d8c6b63c3ff5459f02d62732bcdf140ee8539b"
+  },
+  {
+   "ticker": "ANT",
+   "published_date": "2026-12-24",
+   "text": "Công ty bị Thanh tra Chứng khoán phạt 250 triệu đồng vì không công bố một số nghị quyết về bảo lãnh, vay vốn và giao dịch với bên liên quan, trình bày thiếu giao dịch với bên liên quan, và không báo cáo việc đổi phương án dùng vốn từ đợt chào bán cổ phiếu năm 2023.",
+   "page": 4,
+   "source_url": "https://cafefnew.mediacdn.vn/download/241226/ant-thong-bao-nhan-duoc-quyet-dinh-xu-phat-vi-pham-hanh-chinh-ve-thue-cua-ubcknn-0.pdf?v=1798108943983",
+   "source_sha256": "adb9ba08fcadda8ee03678ca2301c8ea2212684bc864f0c6ac53fbab20445fcd"
   }
  ]
 }

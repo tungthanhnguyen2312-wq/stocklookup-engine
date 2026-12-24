@@ -7,7 +7,7 @@ import json
 from html import escape
 from pathlib import Path
 
-from stocklookup_core.decision import market_exit
+from stocklookup_core.decision import audit_file_review, market_exit
 from stocklookup_core.decision import reviewed_auditor_conclusion as auditor
 from stocklookup_core.decision import reviewed_company_debt as debt
 from stocklookup_core.decision.reviewed_one_off_earnings import iso_date
@@ -39,6 +39,12 @@ def collect(repo_root, session):
                     text += ", nêu nghi ngờ về khả năng hoạt động liên tục"
                 add(ticker, item["conclusion"] != "EMPHASIS" or item["going_concern_doubt"],
                     f'{text} ({item["report_name"][0].lower()}{item["report_name"][1:]})')
+    except ERRORS:
+        pass
+    try:
+        reviews = audit_file_review.load(root / audit_file_review.CONFIG)
+        for ticker, item in sorted(audit_file_review.visible(reviews, session).items()):
+            add(ticker, True, audit_file_review.text(item))
     except ERRORS:
         pass
     for name in auditor.MARGIN_CONFIGS:
