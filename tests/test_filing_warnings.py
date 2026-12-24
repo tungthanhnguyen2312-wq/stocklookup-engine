@@ -26,6 +26,13 @@ def test_collects_the_reviewed_warnings():
     assert "chưa tính" in texts(found, "SMC") and "đầu tư ngắn hạn" in texts(found, "SMC")
 
 
+def test_negative_equity_is_severe_and_waits_for_the_report():
+    found = fw.collect(ROOT, SESSION)
+    assert any(row["severe"] and "Vốn chủ sở hữu âm 3,3 nghìn tỷ đồng" in row["text"] for row in found["VVN"])
+    assert "Vốn chủ sở hữu âm" not in texts(fw.collect(ROOT, "2026-11-03"), "VVN")
+    assert "Vốn chủ sở hữu âm" not in texts(found, "VCB")
+
+
 def test_dates_gate_every_source():
     assert fw.collect(ROOT, "2021-06-30") == {}
     assert all("hủy giao dịch" in texts(found, t) or "VSDC hủy đăng ký" in texts(found, t) for found in [fw.collect(ROOT, "2025-06-30")] for t in found)

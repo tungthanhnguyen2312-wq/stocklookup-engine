@@ -10,6 +10,7 @@ from pathlib import Path
 from stocklookup_core.decision import audit_file_review, market_exit
 from stocklookup_core.decision import reviewed_auditor_conclusion as auditor
 from stocklookup_core.decision import reviewed_company_debt as debt
+from stocklookup_core.decision import reviewed_ttm_profit as profit
 from stocklookup_core.decision.reviewed_one_off_earnings import iso_date
 
 LOW_CASH_COVER = 0.10
@@ -76,6 +77,15 @@ def collect(repo_root, session):
                 extra = f', chưa tính {debt._amount(other)} đầu tư ngắn hạn giữ đến ngày đáo hạn' if other else ""
                 add(ticker, False, f'Tiền mặt {"" if 0 < row["cash_cover"] < 0.01 else "bằng "}'
                                    f'{debt._share(row["cash_cover"])} nợ vay phải trả trong 12 tháng ({day}){extra}')
+    except ERRORS:
+        pass
+    try:
+        for item in profit.load(root / profit.CONFIG)["items"]:
+            published = iso_date(item["published_date"])
+            if item["parent_equity_vnd"] < 0 and published <= iso_date(session):
+                day = "/".join(reversed(item["published_date"].split("-")))
+                add(item["ticker"], True, f'Vốn chủ sở hữu âm {debt._amount(-item["parent_equity_vnd"])} '
+                                          f"(báo cáo công bố ngày {day})")
     except ERRORS:
         pass
     return {ticker: sorted(rows, key=lambda row: not row["severe"]) for ticker, rows in found.items()}
