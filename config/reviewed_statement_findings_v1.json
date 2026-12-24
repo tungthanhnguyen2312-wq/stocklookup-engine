@@ -98,6 +98,19 @@
       ]
     },
     {
+      "ticker": "ASP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/ASP_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "516cd70e6132bd85cb676d5ab87a18b5b6460a163541cbf58a55ce593f7b0bfa",
+      "points": [
+        {
+          "text": "Hàng tồn kho gấp hơn 4 lần đầu năm, từ 38 lên 165 tỷ đồng.",
+          "page": 8
+        }
+      ]
+    },
+    {
       "ticker": "AST",
       "period_end": "2026-09-30",
       "available_from": "2026-10-29",
@@ -1384,6 +1397,19 @@
       ]
     },
     {
+      "ticker": "HVH",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/HVH_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "a64afb858137b9265d210b3b4efea3046e269d4f2153fbd2f45dbc34b1e07e6f",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng gấp 2,5 lần cùng kỳ nhưng biên lợi nhuận gộp giảm từ 15% xuống 11%.",
+          "page": 6
+        }
+      ]
+    },
+    {
       "ticker": "HVN",
       "period_end": "2026-09-30",
       "available_from": "2026-11-02",
@@ -1576,6 +1602,19 @@
         {
           "text": "Tiền hàng đang phải thu trong nội bộ tập đoàn TKV là 2.165 tỷ đồng, bằng 93% số tiền khách hàng đang nợ.",
           "page": 30
+        }
+      ]
+    },
+    {
+      "ticker": "L10",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/L10_Baocaotaichinh_Q3_2026.pdf",
+      "source_sha256": "d19e966d7af6a753658f9f0183e12d988dc35a634953b8ba8d687ab63bef76f3",
+      "points": [
+        {
+          "text": "Quý 3 đóng góp 73% lợi nhuận trước thuế 9 tháng (138 trên 189 tỷ đồng). Biên lợi nhuận gộp quý 3 tăng từ 10% lên 37% dù doanh thu giảm 4%.",
+          "page": 6
         }
       ]
     },
@@ -2515,6 +2554,19 @@
       ]
     },
     {
+      "ticker": "SBB",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-05",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SBB_000000016997476_CBTT_BCTC_HOP_NHAT_Q32026_signed_05112026163843.pdf?v=1793871525752",
+      "source_sha256": "6ec343dfc4ffde5ad466a31a83090d53e1b7a0ce4737251f76e3c4d0528171b1",
+      "points": [
+        {
+          "text": "Quý 3 đã chậm lại: lợi nhuận trước thuế giảm 19%, từ 71 xuống 57 tỷ đồng, dù 9 tháng vẫn gấp 2,3 lần cùng kỳ.",
+          "page": 12
+        }
+      ]
+    },
+    {
       "ticker": "SBT",
       "period_end": "2026-09-30",
       "available_from": "2026-11-03",
@@ -2878,6 +2930,19 @@
       ]
     },
     {
+      "ticker": "TED",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-05",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TED_000000017008581_VI_BaoCaoTaiChinhHopNhat_Q3_2026_signed_05112026092338.pdf?v=1793845420090",
+      "source_sha256": "63fc624ea9ff7cb72a650209cc458ea1ff6460f3b25e14e4ec32c0b0dcfc3e5a",
+      "points": [
+        {
+          "text": "Doanh thu quý 3 gấp gần 3 lần cùng kỳ (724 so với 255 tỷ đồng) và mang lại một nửa lợi nhuận trước thuế 9 tháng.",
+          "page": 7
+        }
+      ]
+    },
+    {
       "ticker": "THD",
       "period_end": "2026-09-30",
       "available_from": "2026-11-25",
@@ -2950,6 +3015,19 @@
         {
           "text": "Công ty đã rót 985 tỷ đồng vào dự án hạ tầng Depot 24,4 ha trong năm nay.",
           "page": 19
+        }
+      ]
+    },
+    {
+      "ticker": "TMG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TMG_000000016935439_Bao_cao_tai_chinh_tong_hop_Quy_III_nam_2026_22102026135826.pdf?v=1792652308231",
+      "source_sha256": "dff1a18717f5f207acc48cdff7435f005fa9583ffac4dca25e210486cc7f3a05",
+      "points": [
+        {
+          "text": "Biên lợi nhuận gộp quý 3 tăng từ 13% lên 24%, lợi nhuận trước thuế gấp 4 lần cùng kỳ, từ 21 lên 84 tỷ đồng.",
+          "page": 6
         }
       ]
     },
@@ -3419,6 +3497,19 @@
         {
           "text": "54% lợi nhuận trước thuế 9 tháng là phần lãi từ công ty liên doanh, liên kết.",
           "page": 5
+        }
+      ]
+    },
+    {
+      "ticker": "VIT",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VIT_000000016933408_VI_BaoCaoTaiChinh_VIT_Q3_2026_Sign_03122026155522.pdf?v=1796288124951",
+      "source_sha256": "84fa7431906ed9d2c6718b740dceeaf0772853e9acc1983a7b3c5bb7120ab5ff",
+      "points": [
+        {
+          "text": "Chi phí bán hàng 9 tháng gấp gần 9 lần cùng kỳ, từ 31 lên 278 tỷ đồng, trong khi doanh thu gấp đôi.",
+          "page": 4
         }
       ]
     },
