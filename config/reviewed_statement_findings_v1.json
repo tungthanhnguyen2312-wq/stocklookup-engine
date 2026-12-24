@@ -11403,6 +11403,165 @@
           "page": 11
         }
       ]
+    },
+    {
+      "ticker": "TL4",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-10",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/tl4baocaotaichinhquy320263639817_10112026153149.pdf?v=1794299511463",
+      "source_sha256": "be50bebfa2df470677ebbc7fb8155935f8fb56dc4c1d12ad1eac9208d7cacb3d",
+      "points": [
+        {
+          "text": "Nợ quá hạn 78,5 tỷ đồng, đã trích dự phòng 98%. Riêng tạm ứng cho các chi nhánh tăng từ 9,6 lên 20,7 tỷ.",
+          "page": 19
+        },
+        {
+          "text": "Còn giữ 102 tỷ đồng của Đất Xanh (nay là Bluemarq) theo hợp đồng hợp tác đã hết hạn, đang chờ xử lý.",
+          "page": 23
+        }
+      ]
+    },
+    {
+      "ticker": "PSE",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-26",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PSE_000000016947930_EN_FinancialStatements_Q3_2026_26102026162312.pdf?v=1793006594558",
+      "source_sha256": "f70bf17d3c135dba5001f5f9e126ccf11ebbf5406081cb303df31b45eca06303",
+      "points": [
+        {
+          "text": "Hàng tồn kho tăng từ 33 lên 106 tỷ đồng, phải thu khách hàng từ 123 lên 221 tỷ.",
+          "page": 3
+        },
+        {
+          "text": "Trả trước cho công ty mẹ 172 tỷ đồng, đầu năm 100 tỷ.",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "NBW",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/NBW_000000016943954_VI_BaoCaoTaiChinh_Q3_2026_03122026161227.pdf?v=1796289149780",
+      "source_sha256": "a242759bc7f79f599b87bec4a8f46a43004502043d2494dc475a883549305730",
+      "points": [
+        {
+          "text": "Phải thu khách hàng tăng từ 14 lên 33 tỷ đồng.",
+          "page": 4
+        }
+      ]
+    },
+    {
+      "ticker": "CMC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CMC_000000016933688_VI_baocaotaichinh_Q3_2026pdf_04122026144553.pdf?v=1796370356329",
+      "source_sha256": "76ab2b57b336ab8ef0d7de4e1bee4b5b894e072397dd197aaeb74e5950a1c709",
+      "points": [
+        {
+          "text": "Dòng tiền kinh doanh 9 tháng âm 30 tỷ đồng, cùng kỳ dương 23 tỷ. Tiền còn 1,9 tỷ.",
+          "page": 7
+        },
+        {
+          "text": "Vay cá nhân 36 tỷ đồng, chiếm 37% vay ngắn hạn.",
+          "page": 20
+        }
+      ]
+    },
+    {
+      "ticker": "PPY",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PPY_000000016948821_VI_BaoCaoTaiChinh_Q3_2026_P2_21102026140414.pdf?v=1792566256372",
+      "source_sha256": "47d3cb37a2f10ef0b621ded125899b712b91c25371be9abf87f86e2ddb25a235",
+      "points": [
+        {
+          "text": "Hàng tồn kho tăng từ 29 lên 91 tỷ đồng, đã trích dự phòng 2,8 tỷ.",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "ticker": "DKG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DKG_000000016937143_Bao_cao_tai_chinh_Q32026_22102026111024.pdf?v=1792642226490",
+      "source_sha256": "e1de54a3ee8fdd94cfb1448c2ca6733d8b289d9104547de6c0a0b74ad38a0a0c",
+      "points": [
+        {
+          "text": "DLH Global nợ 34 tỷ đồng, chiếm 82% phải thu khách hàng. Trả trước cho bên liên quan 10 tỷ, đầu năm 0,3 tỷ.",
+          "page": 23
+        }
+      ]
+    },
+    {
+      "ticker": "GDW",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/GDW_000000016956324_VI_BaoCaoTaiChinh_Q3_2026pdf_23102026100502.pdf?v=1792724705124",
+      "source_sha256": "fc6cea8825f75841703fbc1992efb811ed145a5de9ce4fb90d034d02d4ab8896",
+      "points": [
+        {
+          "text": "Hoạt động chính quý 3 lỗ 3,1 tỷ đồng, có lãi nhờ thu nhập khác 7,2 tỷ.",
+          "page": 8
+        },
+        {
+          "text": "Phần lớn thu nhập khác là 6,6 tỷ đồng bán vật tư cũ.",
+          "page": 32
+        }
+      ]
+    },
+    {
+      "ticker": "DNC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DNC_000000016943746_VI_BCTC_quy_III2026_da_ky_04122026143607.pdf?v=1796369770611",
+      "source_sha256": "63c99b1a820faa15bbd2af62ea1cf1aff49bb34b1d8aa1f26942d9c54e809330",
+      "points": [
+        {
+          "text": "Phải thu khách hàng tăng từ 55 lên 86 tỷ đồng, phải thu khác từ 23 lên 36 tỷ, chưa trích dự phòng.",
+          "page": 2
+        }
+      ]
+    },
+    {
+      "ticker": "SAF",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SAF_000000016945594_VI_BaoCaoTaiChinh_Q3_2026_03122026155239.pdf?v=1796287961538",
+      "source_sha256": "17e529387544f9e310e88786e755b764ddd72f43b49e099fed5ee72d4ed047d1",
+      "points": [
+        {
+          "text": "Phải thu khách hàng tăng từ 39 lên 55 tỷ đồng, hàng tồn kho từ 56 lên 71 tỷ.",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "VLG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cafefnew.mediacdn.vn/download/231026/vlg-bao-cao-tai-chinh-quy-3-2026-2-639288.pdf",
+      "source_sha256": "011756d8af959d931cfdf5863072a53b15c5973f38d7a427eec9e6683ec8f040",
+      "points": [
+        {
+          "text": "Nợ xấu 11 tỷ đồng. Phải thu Trung tâm phát triển quỹ đất Hạ Long 16 tỷ không đổi từ đầu năm, chưa trích dự phòng.",
+          "page": 15
+        }
+      ]
+    },
+    {
+      "ticker": "PHN",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PHN_000000016946127_VI_BaoCaoTaiChinh_Q3_2026pdf_04122026143811.pdf?v=1796369893731",
+      "source_sha256": "a628af8a77059f490b4dd53b85fb408a764cbe2e99e0befcd32f26b06a810dc4",
+      "points": [
+        {
+          "text": "Tỷ lệ góp vốn tại Pin GP Việt Nam giảm từ 9,8% còn 7,9% do không góp thêm. Khoản đầu tư 27 tỷ đồng, dự phòng 4,5 tỷ.",
+          "page": 16
+        }
+      ]
     }
   ]
 }
