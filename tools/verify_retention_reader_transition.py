@@ -540,6 +540,7 @@ STANDARD_SUCCESSORS = (
     "reviewed_data_batch26",
     "reviewed_data_batch27",
     "reviewed_data_batch28",
+    "reviewed_data_batch29",
 )
 
 
