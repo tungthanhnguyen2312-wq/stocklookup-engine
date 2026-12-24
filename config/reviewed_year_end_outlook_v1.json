@@ -137,18 +137,6 @@
       "source_sha256": null
     },
     {
-      "ticker": "PVC",
-      "kind": "ESTIMATE",
-      "scope": "CONSOLIDATED",
-      "pbt_vnd": 65000000000,
-      "other_pbt_vnd": 56529503753,
-      "other_url": "https://cafefnew.mediacdn.vn/download/291026/pvc-bao-cao-tai-chinh-quy-3-2026-3-639877.pdf",
-      "statement_date": "2026-11-27",
-      "source": "ISSUER",
-      "source_url": "https://www.pvchemtech.com.vn/tin-tuc-su-kien/pvchem-huong-toi-doanh-thu-ky-luc-7300-ty-dong-nam-2026.html",
-      "source_sha256": null
-    },
-    {
       "ticker": "PVG",
       "kind": "ESTIMATE",
       "scope": "COMPANY",
@@ -626,6 +614,42 @@
       "statement_date": "2026-12-14",
       "source": "PRESS",
       "source_url": "https://petrovietnam.petrotimes.vn/ptsc-thanh-hoa-khang-dinh-noi-luc-san-sang-but-pha-749482.html",
+      "source_sha256": null
+    },
+    {
+      "ticker": "TNB",
+      "kind": "NEXT_PLAN",
+      "scope": "COMPANY",
+      "pbt_vnd": 5000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-18",
+      "source": "ISSUER",
+      "source_url": "https://nbsteel.vn/chi-tiet-tin-tuc/thep-nha-be-vnsteel-to-chuc-thanh-cong-hoi-nghi-tong-ket-cong-tac-sxkd-va-hoi-nghi-nguoi-lao-dong-nam-2026",
+      "source_sha256": null
+    },
+    {
+      "ticker": "PVC",
+      "kind": "ESTIMATE",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 70000000000,
+      "other_pbt_vnd": 56529503753,
+      "other_url": "https://cafefnew.mediacdn.vn/download/291026/pvc-bao-cao-tai-chinh-quy-3-2026-3-639877.pdf",
+      "statement_date": "2026-12-22",
+      "source": "ISSUER",
+      "source_url": "https://pvchem.com.vn/tin-tuc-pvchem/pvchem-vinh-du-nhan-bang-khen-cua-bo-truong-bo-cong-thuong.html",
+      "source_sha256": null
+    },
+    {
+      "ticker": "HNA",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 523090000000,
+      "other_pbt_vnd": 459114743027,
+      "other_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HNA_202610202020HNA2020Bao20cao20tai20chinh20quy20320nam20202620va20giai20trinh_21102026135020.pdf?v=1792565421796",
+      "statement_date": "2026-12-07",
+      "source": "ISSUER",
+      "source_url": "https://huana.com.vn/pv-power-hhc-to-chuc-chuoi-hoat-dong-hoi-nghi-tong-ket-cong-tac-dang-hoat-dong-san-xuat-kinh-doanh-nam-2026-trien-khai-ke-hoach-nam-2027-va-hoi-nghi-nguoi-lao-dong-nam-2027/",
       "source_sha256": null
     }
   ]
