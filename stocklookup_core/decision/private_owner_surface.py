@@ -3480,6 +3480,12 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
             blocks[ticker] = market_exit.render_block(item) + blocks.get(ticker, "")
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         pass
+    for transfer in venue_transfer.active_transfers():
+        for ticker in transfer.tickers:
+            block = venue_transfer.render_no_trading_block(
+                ticker, session if session is not None else local_valuation.get("session"))
+            if block:
+                blocks[ticker] = block + blocks.get(ticker, "")
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
 (function () {
   const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)

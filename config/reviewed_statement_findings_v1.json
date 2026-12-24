@@ -7567,12 +7567,12 @@
     {
       "ticker": "TYA",
       "period_end": "2026-09-30",
-      "available_from": "2026-10-19",
-      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TYA_202610192020TYA2020BCTC20Q2032020262020Tru20so20chinh_19102026151631.pdf?v=1792397792741",
-      "source_sha256": "99c2d67bd141c0d33480194a2b8f8a9f07dea4c298da2f850c930ba9fee90d83",
+      "available_from": "2026-10-23",
+      "source_url": "https://taya.com.vn/UserUpload/Library/20261023---tya---bctc-q-3-2026---tong-hop.pdf",
+      "source_sha256": "d163aba243fe60d694c7a244491b618d20ed0c3b1bb74b3a2a1f94145f85cc0a",
       "points": [
         {
-          "text": "Doanh thu 9 tháng tăng 39%, nhưng chi phí lãi vay gần gấp đôi, từ 20 lên 39 tỷ đồng, bằng 56% lợi nhuận trước thuế.",
+          "text": "Doanh thu 9 tháng tăng 30%, nhưng chi phí lãi vay tăng 71%, từ 29 lên 49 tỷ đồng, bằng 47% lợi nhuận trước thuế.",
           "page": 8
         }
       ]

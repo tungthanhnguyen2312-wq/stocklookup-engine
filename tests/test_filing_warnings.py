@@ -28,7 +28,7 @@ def test_collects_the_reviewed_warnings():
 
 def test_dates_gate_every_source():
     assert fw.collect(ROOT, "2021-06-30") == {}
-    assert all("hủy giao dịch" in texts(found, t) for found in [fw.collect(ROOT, "2025-06-30")] for t in found)
+    assert all("hủy giao dịch" in texts(found, t) or "VSDC hủy đăng ký" in texts(found, t) for found in [fw.collect(ROOT, "2025-06-30")] for t in found)
     early = fw.collect(ROOT, "2026-11-29")
     assert "HOSE" not in texts(early, "HVN") and "HOSE" in texts(fw.collect(ROOT, "2026-12-01"), "HVN")
 

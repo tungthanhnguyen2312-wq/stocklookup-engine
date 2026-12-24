@@ -533,3 +533,13 @@ def test_pre_and_post_transfer_sessions_unchanged(session):
     assert "scheduled_no_trading_note" not in pt
     assert "price_reason" not in pt
 
+
+def test_company_page_notice_only_on_suspension_days():
+    from stocklookup_core.evidence import scheduled_venue_transfer as module
+
+    ticker = sorted(module.active_transfers()[0].tickers)[0]
+    html = module.render_no_trading_block(ticker, "2026-12-25")
+    assert "Tạm nghỉ giao dịch 24–25/12" in html and "giao dịch lại 28/12" in html
+    for session in ("2026-12-23", "2026-12-28", None):
+        assert module.render_no_trading_block(ticker, session) == ""
+    assert module.render_no_trading_block("HPG", "2026-12-25") == ""
