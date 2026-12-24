@@ -38,3 +38,8 @@ def test_shown_from_the_effective_day_only(tmp_path):
     assert "HOSE từ ngày 10/02/2026" in block and "số cũ" in block and "a=1&amp;b=2" in block
     with pytest.raises(ValueError):
         load(tmp_path, ITEM, ITEM)
+
+
+def test_depository_notice_is_not_called_the_last_trading_day():
+    line = market_exit.text(ITEM | {"source": "VSDC"})
+    assert "đã rời HOSE" in line and "VSDC hủy đăng ký chứng khoán từ ngày 10/02/2026" in line and "hủy giao dịch" not in line

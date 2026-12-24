@@ -38,6 +38,9 @@ def visible(items, session):
 
 
 def text(item):
+    if item["source"] == "VSDC":  # the notice dates the end of registration, some days after the last trading day
+        return (f"Cổ phiếu đã rời {EXCHANGES[item['exchange']]}; VSDC hủy đăng ký chứng khoán từ ngày "
+                f"{iso_date(item['effective_date']):%d/%m/%Y}")
     return (f"Cổ phiếu đã bị hủy giao dịch trên {EXCHANGES[item['exchange']]} từ ngày "
             f"{iso_date(item['effective_date']):%d/%m/%Y}")
 

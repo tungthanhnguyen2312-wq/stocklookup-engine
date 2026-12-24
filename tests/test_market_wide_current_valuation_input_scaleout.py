@@ -610,12 +610,21 @@ def test_official_event_window_venue_transfer(monkeypatch, tmp_path):
             observed_sessions=[last, "2026-12-24", "2026-12-25", target])
 
     assert price("2026-12-22", "2026-12-21", windows("2026-12-22")["AAA"])["status"] == "PRICE_READY"
-    for target in ("2026-12-24", "2026-12-25", "2026-12-28"):
+    for target in ("2026-12-24", "2026-12-25"):  # announced suspension: the last close stays usable
         window = windows(target)["AAA"]
-        assert window["coverage_end"] == "2026-12-23"
-        assert window["coverage_end_reason"] == "VENUE_TRANSFER_LAST_FROM_EXCHANGE_SESSION"
+        assert window["coverage_end"] == target
+        assert window["coverage_end_reason"] == "VENUE_TRANSFER_SCHEDULED_NO_TRADING_SESSION"
         assert window["transfer_id"] == transfer.transfer_id
+        kept = price(target, "2026-12-23", window)
+        assert kept["status"] == "PRICE_READY"
+        assert kept["last_trade_session"] == "2026-12-23"
+        assert kept["price_freshness"] == "STALE_PRICE_LAST_TRADE"
+        window["events"] = [{"event_type": "RIGHTS", "record_date": "2026-12-24"}]
         assert price(target, "2026-12-23", window)["status"] == "PRICE_UNAVAILABLE"
+    window = windows("2026-12-28")["AAA"]  # first destination session: the origin schedule ends
+    assert window["coverage_end"] == "2026-12-23"
+    assert window["coverage_end_reason"] == "VENUE_TRANSFER_LAST_FROM_EXCHANGE_SESSION"
+    assert price("2026-12-28", "2026-12-23", window)["status"] == "PRICE_UNAVAILABLE"
     assert price("2026-12-28", "2026-12-23", windows("2026-12-28")["BBB"])["status"] == "PRICE_READY"
 
     # The real loader returns an empty tuple for a missing directory.

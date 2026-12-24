@@ -497,18 +497,6 @@
       "source_sha256": "66dde17245c537a10d3a9026ffb86dc5ae007e5de92a342babcc98fe87a06534"
     },
     {
-      "ticker": "TYA",
-      "kind": "NEXT_PLAN",
-      "scope": "UNSTATED",
-      "pbt_vnd": 119771966750,
-      "other_pbt_vnd": 91334997987,
-      "other_url": null,
-      "statement_date": "2026-12-08",
-      "source": "RESOLUTION",
-      "source_url": "https://static2.vietstock.vn/data/HOSE/2027/NGHI%20QUYET%20HDQT/VN/20261208___tya___nq_hdqt_ve_chi_tieu_ke_hoach_san_xuat_nam_2027.pdf",
-      "source_sha256": "d4b3d2c5428dd4a10a13a8ad703a5b25416bb7b693dd90e9ef5c43e0b17240e5"
-    },
-    {
       "ticker": "DTK",
       "kind": "NEXT_PLAN",
       "scope": "UNSTATED",

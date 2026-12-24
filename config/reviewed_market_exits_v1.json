@@ -3,6 +3,14 @@
   "policy": "Private display only. Companies whose shares were cancelled from trading. The effective date of each row was found on the linked page. Absence from this list does not mean the shares still trade.",
   "items": [
     {
+      "ticker": "AGE",
+      "exchange": "UPCOM",
+      "effective_date": "2023-09-22",
+      "notice_date": "2023-09-06",
+      "source": "PRESS",
+      "source_url": "https://www.dnse.com.vn/senses/tin-tuc/age-ngay-22092023-ngay-huy-kgd-co-phieu-cua-ctcp-moi-truong-o-thi-an-giang-33395685"
+    },
+    {
       "ticker": "AMD",
       "exchange": "UPCOM",
       "effective_date": "2026-03-06",
@@ -19,12 +27,172 @@
       "source_url": "https://vietstock.vn/2026/02/asa-ngay-11-02-2026-ngay-huy-dkgd-co-phieu-cua-ctcp-asa-830-1400730.htm"
     },
     {
+      "ticker": "ATB",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-07",
+      "notice_date": "2025-12-29",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/atb-2371611/atb-ngay-07012026-ngay-huy-dkgd-13884000-co-phieu-cua-ctcp-an-thinh.chn"
+    },
+    {
+      "ticker": "AVF",
+      "exchange": "UPCOM",
+      "effective_date": "2026-05-08",
+      "notice_date": "2026-05-05",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/avf-2879484/avf-ngay-08052026-ngay-huy-dkgd-co-phieu-cua-ctcp-viet-an.chn"
+    },
+    {
+      "ticker": "B82",
+      "exchange": "UPCOM",
+      "effective_date": "2024-09-10",
+      "notice_date": "2024-08-16",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2024/08/b82-ngay-10-09-2024-ngay-huy-dkgd-co-phieu-cua-ctcp-482-830-1220053.htm"
+    },
+    {
+      "ticker": "BBC",
+      "exchange": "HOSE",
+      "effective_date": "2026-01-16",
+      "notice_date": "2025-12-16",
+      "source": "EXCHANGE",
+      "source_url": "https://cdn.24hmoney.vn/medialib/FG/2025/2025-12/2025-12-17/BBC/20251216--BBC--TB-so-2335-vv-huy-niem-yet-co-phieu.pdf"
+    },
+    {
+      "ticker": "BCG",
+      "exchange": "UPCOM",
+      "effective_date": "2026-08-19",
+      "notice_date": "2026-08-17",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/08/loat-doanh-nghiep-bi-huy-giao-dich-tren-upcom-trong-thang-8-830-1481382.htm"
+    },
+    {
+      "ticker": "BCR",
+      "exchange": "UPCOM",
+      "effective_date": "2026-08-19",
+      "notice_date": "2026-08-17",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/08/loat-doanh-nghiep-bi-huy-giao-dich-tren-upcom-trong-thang-8-830-1481382.htm"
+    },
+    {
+      "ticker": "BDB",
+      "exchange": "HNX",
+      "effective_date": "2025-08-15",
+      "notice_date": "2025-07-21",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/07/bdb-chinh-thuc-bi-huy-niem-yet-tu-1508-co-phieu-lao-doc-741-1330431.htm"
+    },
+    {
+      "ticker": "BHT",
+      "exchange": "UPCOM",
+      "effective_date": "2023-04-28",
+      "notice_date": "2023-04-06",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2023/04/bht-ngay-28-04-2023-ngay-huy-dkgd-co-phieu-cua-ctcp-dau-tu-xay-dung-bach-dang-tmc-737-1056840.htm"
+    },
+    {
+      "ticker": "BII",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-27",
+      "notice_date": "2026-01-08",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/01/bii-ngay-27-01-2026-ngay-huy-dkgd-co-phieu-cua-ctcp-dau-tu-va-phat-trien-cong-nghiep-bao-thu-737-1388874.htm"
+    },
+    {
+      "ticker": "BKH",
+      "exchange": "UPCOM",
+      "effective_date": "2023-08-25",
+      "notice_date": "2023-08-03",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2023/08/bkh-ngay-25-08-2023-ngay-huy-dkgd-co-phieu-cua-ctcp-banh-mut-keo-ha-noi-739-1095938.htm"
+    },
+    {
+      "ticker": "BLW",
+      "exchange": "UPCOM",
+      "effective_date": "2024-03-06",
+      "notice_date": "2024-02-22",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/167713"
+    },
+    {
+      "ticker": "BMN",
+      "exchange": "UPCOM",
+      "effective_date": "2025-06-20",
+      "notice_date": "2025-06-02",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/06/huy-tu-cach-cong-ty-dai-chung-co-phieu-bmn-se-roi-san-upcom-tu-2006-830-1314042.htm"
+    },
+    {
+      "ticker": "BSC",
+      "exchange": "HNX",
+      "effective_date": "2025-12-31",
+      "notice_date": "2025-12-18",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/12/lan-song-co-phieu-roi-san-cuoi-nam-vi-bi-huy-tu-cach-cong-ty-dai-chung-830-1382701.htm"
+    },
+    {
+      "ticker": "BST",
+      "exchange": "HNX",
+      "effective_date": "2025-08-29",
+      "notice_date": "2025-08-04",
+      "source": "EXCHANGE",
+      "source_url": "https://static2.vietstock.vn/vietstock/2025/8/4/1_bst_2025_8_4_3d81ce9_3494tb.pdf"
+    },
+    {
+      "ticker": "CAB",
+      "exchange": "UPCOM",
+      "effective_date": "2024-12-31",
+      "notice_date": "2024-12-13",
+      "source": "PRESS",
+      "source_url": "https://m.cafef.vn/du-lieu/cab-2098646/cab-ngay-31122024-huy-dkgd-47745876-co-phieu-cua-ctcp-tong-cong-ty-truyen-hinh-cap-viet-nam.chn"
+    },
+    {
       "ticker": "CAV",
       "exchange": "HOSE",
       "effective_date": "2024-07-18",
       "notice_date": "2024-06-18",
       "source": "PRESS",
       "source_url": "https://vietstock.vn/2024/06/gan-58-trieu-cp-cav-chinh-thuc-huy-niem-yet-tu-1807-quyen-loi-co-dong-duoc-dam-bao-the-nao-830-1199467.htm"
+    },
+    {
+      "ticker": "CC4",
+      "exchange": "UPCOM",
+      "effective_date": "2025-06-13",
+      "notice_date": "2025-05-26",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/05/cc4-ngay-13-06-2025-ngay-huy-dkgd-co-phieu-cua-ctcp-dau-tu-va-xay-dung-so-4-737-1312091.htm"
+    },
+    {
+      "ticker": "CDH",
+      "exchange": "UPCOM",
+      "effective_date": "2025-11-17",
+      "notice_date": "2025-10-29",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/cdh-2328545/cdh-ngay-17112025-huy-dkgd-2000000-co-phieu-cua-ctcp-cong-trinh-cong-cong-va-dich-vu-du-lich-hai-phong.chn"
+    },
+    {
+      "ticker": "CE1",
+      "exchange": "UPCOM",
+      "effective_date": "2025-03-04",
+      "notice_date": "2025-02-07",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/ce1-2127940/ce1-ngay-04032025-huy-dkgd-6000000-co-phieu-cua-ctcp-xay-dung-va-thiet-bi-cong-nghiep-cie1.chn"
+    },
+    {
+      "ticker": "CEG",
+      "exchange": "UPCOM",
+      "effective_date": "2025-03-20",
+      "notice_date": "2025-02-24",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/02/ceg-ngay-20-03-2025-ngay-huy-dkgd-co-phieu-cua-ctcp-tap-doan-xay-dung-va-thiet-bi-cong-nghiep-830-1274605.htm"
+    },
+    {
+      "ticker": "CGL",
+      "exchange": "UPCOM",
+      "effective_date": "2022-07-15",
+      "notice_date": "2022-06-28",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/cgl-440762/cgl-ngay-15072022-huy-dkgd-co-phieu.chn"
     },
     {
       "ticker": "CLG",
@@ -35,6 +203,86 @@
       "source_url": "https://fili.vn/2026/02/mot-co-phieu-xay-dung-chuan-bi-xoa-ten-khoi-san-sau-tet-830-1403284.htm"
     },
     {
+      "ticker": "CTA",
+      "exchange": "UPCOM",
+      "effective_date": "2026-05-08",
+      "notice_date": "2026-05-04",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/05/cta-ngay-08-05-2026-ngay-huy-dkgd-co-phieu-cua-ctcp-vinavico-737-1437089.htm"
+    },
+    {
+      "ticker": "CTN",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-23",
+      "notice_date": "2026-01-19",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/ctn-2385962/ctn-ngay-23012026-huy-dkgd-6958345-co-phieu-cua-ctcp-xay-dung-cong-trinh-ngam.chn"
+    },
+    {
+      "ticker": "CYC",
+      "exchange": "UPCOM",
+      "effective_date": "2026-07-31",
+      "notice_date": "2026-07-10",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/cyc-2927029/cyc-ngay-31072026-huy-dkgd-1990530-co-phieu-cua-ctcp-gach-men-chang-yih.chn"
+    },
+    {
+      "ticker": "D17",
+      "exchange": "UPCOM",
+      "effective_date": "2025-01-24",
+      "notice_date": "2025-01-14",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/d17-2115339/d17-ngay-24012025huy-dkgd-5259700-co-phieu-cua-ctcp-dong-tan.chn"
+    },
+    {
+      "ticker": "DAN",
+      "exchange": "UPCOM",
+      "effective_date": "2026-08-28",
+      "notice_date": "2026-08-17",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/08/loat-doanh-nghiep-bi-huy-giao-dich-tren-upcom-trong-thang-8-830-1481382.htm"
+    },
+    {
+      "ticker": "DAR",
+      "exchange": "UPCOM",
+      "effective_date": "2022-07-05",
+      "notice_date": "2022-06-15",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2022/06/dar-ngay-05-07-2022-ngay-huy-dkgd-co-phieu-cua-ctcp-xe-lua-di-an-830-973097.htm"
+    },
+    {
+      "ticker": "DBH",
+      "exchange": "UPCOM",
+      "effective_date": "2022-07-08",
+      "notice_date": "2022-06-17",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2022/06/dbh-ngay-08-07-2022-ngay-huy-dkgd-co-phieu-cua-ctcp-duong-bo-hai-phong-830-973646.htm"
+    },
+    {
+      "ticker": "DKW",
+      "exchange": "UPCOM",
+      "effective_date": "2026-02-03",
+      "notice_date": "2026-01-12",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/dkw-2381148/dkw-ngay-03022026huy-dkgd-4378120-co-phieu-cua-ctcp-cap-nuoc-sinh-hoat-chau-thanh.chn"
+    },
+    {
+      "ticker": "DMS",
+      "exchange": "UPCOM",
+      "effective_date": "2026-05-22",
+      "notice_date": "2026-05-05",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/dms-2879377/dms-ngay-22052026-ngay-huy-dkgd-co-phieu-cua-ctcp-hoa-pham-dau-khi-dmc-mien-nam.chn"
+    },
+    {
+      "ticker": "DPD",
+      "exchange": "UPCOM",
+      "effective_date": "2023-02-23",
+      "notice_date": "2023-02-10",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2023/02/dpd-ngay-23-02-2023-ngay-huy-dkgd-co-phieu-cua-ctcp-cao-su-dong-phu-dak-nong-830-1038769.htm"
+    },
+    {
       "ticker": "DPS",
       "exchange": "UPCOM",
       "effective_date": "2026-03-06",
@@ -43,12 +291,92 @@
       "source_url": "https://www.dnse.com.vn/tin-tuc/tb-huy-niem-yet-giao-dich-ma-chung-khoan-dps-ke-tu-ngay-06-03-2026"
     },
     {
+      "ticker": "DSV",
+      "exchange": "UPCOM",
+      "effective_date": "2024-06-14",
+      "notice_date": "2024-05-24",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/dsv-1997349/dsv-ngay-14062024-ngay-huy-dkgd-1229579-co-phieu-cua-ctcp-duong-sat-vinh-phu.chn"
+    },
+    {
+      "ticker": "DTB",
+      "exchange": "UPCOM",
+      "effective_date": "2025-08-06",
+      "notice_date": "2025-07-16",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/dtb-2246726/dtb-ngay-06082025-huy-dkgd-1558248-co-phieu-cua-ctcp-cong-trinh-do-thi-bao-loc.chn"
+    },
+    {
+      "ticker": "DTE",
+      "exchange": "UPCOM",
+      "effective_date": "2026-06-03",
+      "notice_date": "2026-06-02",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/06/dte-ngay-03-06-2026-ngay-huy-dkgd-co-phieu-cua-ctcp-dau-tu-nang-luong-dai-truong-thanh-holdings-737-1449873.htm"
+    },
+    {
+      "ticker": "DTV",
+      "exchange": "UPCOM",
+      "effective_date": "2024-07-09",
+      "notice_date": "2024-06-18",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/dtv-2009996/dtv-ngay-09072024-huy-dkgd-5280000-co-phieu-cua-ctcp-phat-trien-dien-tra-vinh.chn"
+    },
+    {
+      "ticker": "DVT",
+      "exchange": "UPCOM",
+      "effective_date": "2026-08-27",
+      "notice_date": "2026-08-17",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/08/loat-doanh-nghiep-bi-huy-giao-dich-tren-upcom-trong-thang-8-830-1481382.htm"
+    },
+    {
       "ticker": "EAD",
       "exchange": "UPCOM",
       "effective_date": "2022-06-28",
       "notice_date": "2022-06-15",
       "source": "VSDC",
       "source_url": "https://vsd.vn/ad/151403"
+    },
+    {
+      "ticker": "EMC",
+      "exchange": "HOSE",
+      "effective_date": "2023-07-14",
+      "notice_date": "2023-06-13",
+      "source": "EXCHANGE",
+      "source_url": "https://file.fpts.com.vn/FileStore2/File/2023/06/19/20230619_20230619_-_EMC_-_QD_huy_niem_yet_bat_buoc.pdf"
+    },
+    {
+      "ticker": "EPC",
+      "exchange": "UPCOM",
+      "effective_date": "2025-10-24",
+      "notice_date": "2025-10-07",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/epc-2313174/epc-ngay-24102025-ngay-huy-dkgd-9388500-co-phieu-cua-ctcp-ca-phe-ea-pok.chn"
+    },
+    {
+      "ticker": "EPH",
+      "exchange": "UPCOM",
+      "effective_date": "2025-05-27",
+      "notice_date": "2025-05-09",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/05/eph-ngay-27-05-2025-ngay-huy-dkgd-co-phieu-cua-ctcp-dich-vu-xuat-ban-giao-duc-ha-noi-830-1306887.htm"
+    },
+    {
+      "ticker": "FBA",
+      "exchange": "UPCOM",
+      "effective_date": "2026-03-06",
+      "notice_date": "2026-02-27",
+      "source": "EXCHANGE",
+      "source_url": "https://hnx.vn/m-tin-tuc-hnx/Ngay%2006032026%20ngay%20huy%20DKGD%20co%20phieu%20cua%20CTCP%20Tap%20doan%20Quoc%20Te%20FBA-599766-1.html"
+    },
+    {
+      "ticker": "FDG",
+      "exchange": "UPCOM",
+      "effective_date": "2022-07-12",
+      "notice_date": "2022-06-21",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2022/06/fdg-ngay-12-07-2022-ngay-huy-dkgd-co-phieu-cua-ctcp-docimexco-830-974381.htm"
     },
     {
       "ticker": "FLC",
@@ -67,12 +395,44 @@
       "source_url": "https://vsdc.vn/ad/190932"
     },
     {
+      "ticker": "GE2",
+      "exchange": "UPCOM",
+      "effective_date": "2022-12-29",
+      "notice_date": "2022-12-02",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2022/12/ge2-ngay-29-12-2022-ngay-huy-dkgd-co-phieu-cua-tong-cong-ty-phat-dien-2-cong-ty-co-phan-830-1021808.htm"
+    },
+    {
+      "ticker": "GTH",
+      "exchange": "UPCOM",
+      "effective_date": "2023-04-06",
+      "notice_date": "2023-03-10",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2023/03/gth-ngay-06-04-2023-ngay-huy-dkgd-co-phieu-cua-ctcp-xay-dung-giao-thong-thua-thien-hue-830-1047065.htm"
+    },
+    {
       "ticker": "HAI",
       "exchange": "UPCOM",
       "effective_date": "2026-01-20",
       "notice_date": "2026-01-08",
       "source": "VSDC",
       "source_url": "https://vsdc.vn/vi/ad/190825"
+    },
+    {
+      "ticker": "HCB",
+      "exchange": "UPCOM",
+      "effective_date": "2025-06-26",
+      "notice_date": "2025-06-04",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/06/hcb-ngay-26-06-2025-ngay-huy-dkgd-co-phieu-cua-ctcp-det-may-29-3-830-1314874.htm"
+    },
+    {
+      "ticker": "HDO",
+      "exchange": "UPCOM",
+      "effective_date": "2025-10-30",
+      "notice_date": "2025-10-08",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/10/hdo-ngay-30-10-2025-ngay-huy-dkgd-co-phieu-cua-ctcp-hung-dao-container-830-1359395.htm"
     },
     {
       "ticker": "HEM",
@@ -83,6 +443,38 @@
       "source_url": "https://www.dnse.com.vn/tin-tuc/tb-huy-niem-yet-giao-dich-ma-chung-khoan-hem-ke-tu-ngay-17-05-2024"
     },
     {
+      "ticker": "HGW",
+      "exchange": "UPCOM",
+      "effective_date": "2024-07-23",
+      "notice_date": "2024-06-28",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/hgw-2016763/hgw-ngay-23072024-ngay-huy-dkgd-24878291-co-phieu.chn"
+    },
+    {
+      "ticker": "HHR",
+      "exchange": "UPCOM",
+      "effective_date": "2024-06-28",
+      "notice_date": "2024-06-05",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/hhr-2003274/hhr-ngay-28062024-huy-dkgd-1380000-co-phieu-cua-cong-ty-co-phan-duong-sat-ha-hai.chn"
+    },
+    {
+      "ticker": "HIG",
+      "exchange": "UPCOM",
+      "effective_date": "2025-08-22",
+      "notice_date": "2025-08-01",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/08/mot-cong-ty-cong-nghe-roi-san-sau-hon-15-nam-giao-dich-741-1336617.htm"
+    },
+    {
+      "ticker": "HKP",
+      "exchange": "UPCOM",
+      "effective_date": "2023-06-14",
+      "notice_date": "2023-05-24",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2023/05/hkp-ngay-14-06-2023-ngay-huy-dkgd-co-phieu-cua-cong-ty-co-phan-bao-bi-ha-tien-830-1073662.htm"
+    },
+    {
       "ticker": "HLG",
       "exchange": "UPCOM",
       "effective_date": "2023-07-19",
@@ -91,12 +483,52 @@
       "source_url": "https://www.vsd.vn/ad/159840"
     },
     {
+      "ticker": "HLR",
+      "exchange": "UPCOM",
+      "effective_date": "2024-07-02",
+      "notice_date": "2024-06-12",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2024/06/ba-cong-ty-con-cua-tong-cong-ty-duong-sat-viet-nam-sap-huy-dang-ky-giao-dich-830-1197890.htm"
+    },
+    {
+      "ticker": "HNT",
+      "exchange": "UPCOM",
+      "effective_date": "2022-07-08",
+      "notice_date": "2022-06-15",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/hnt-447851/hnt-ngay-08072022-huy-dkgd-co-phieu-cua-cong-ty.chn"
+    },
+    {
+      "ticker": "HPM",
+      "exchange": "UPCOM",
+      "effective_date": "2026-06-23",
+      "notice_date": "2026-06-01",
+      "source": "PRESS",
+      "source_url": "https://bc.bsc.com.vn/tin-tuc/tin-chi-tiet/1318484-hpm-ngay-23-06-2026-ngay-huy-dkgd-co-phieu-cua-ctcp-xay-dung-thuong-mai-va-khoang-san-hoang-phuc"
+    },
+    {
+      "ticker": "HRT",
+      "exchange": "UPCOM",
+      "effective_date": "2024-10-31",
+      "notice_date": "2024-10-29",
+      "source": "PRESS",
+      "source_url": "https://www.dnse.com.vn/hoc/tb-huy-niem-yet-giao-dich-ma-chung-khoan-hrt-ke-tu-ngay-31-10-2024"
+    },
+    {
       "ticker": "HSI",
       "exchange": "UPCOM",
       "effective_date": "2026-04-14",
       "notice_date": "2026-03-20",
       "source": "PRESS",
       "source_url": "https://vietstock.vn/2026/03/nhieu-co-phieu-gia-re-hon-tra-da-bi-huy-giao-dich-830-1414345.htm"
+    },
+    {
+      "ticker": "HTH",
+      "exchange": "UPCOM",
+      "effective_date": "2022-11-02",
+      "notice_date": "2022-10-10",
+      "source": "PRESS",
+      "source_url": "https://www.dnse.com.vn/senses/tin-tuc/hth-ngay-02112022-ngay-huy-kgd-co-phieu-cua-ctcp-hoa-tieu-hang-hai-tkv-1007502"
     },
     {
       "ticker": "HTR",
@@ -121,6 +553,62 @@
       "notice_date": "2025-12-17",
       "source": "PRESS",
       "source_url": "https://thoibaotaichinhvietnam.vn/huy-dang-ky-giao-dich-hon-83-trieu-co-phieu-apax-holdings-tren-upcom-188966.html"
+    },
+    {
+      "ticker": "IHK",
+      "exchange": "UPCOM",
+      "effective_date": "2026-05-22",
+      "notice_date": "2026-05-06",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/ihk-2881216/ihk-ngay-22052026-ngay-huy-dkgd-co-phieu-cua-ctcp-in-hang-khong.chn"
+    },
+    {
+      "ticker": "ING",
+      "exchange": "UPCOM",
+      "effective_date": "2025-11-24",
+      "notice_date": "2025-11-05",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/11/ing-ngay-24-11-2025-ngay-huy-dkgd-co-phieu-cua-ctcp-dau-tu-va-phat-trien-xay-dung-737-1369694.htm"
+    },
+    {
+      "ticker": "KAC",
+      "exchange": "UPCOM",
+      "effective_date": "2025-09-12",
+      "notice_date": "2025-09-09",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/09/kac-ngay-12-09-2025-ngay-huy-dkgd-co-phieu-cua-ctcp-dau-tu-dia-oc-khang-an-737-1350648.htm"
+    },
+    {
+      "ticker": "KCE",
+      "exchange": "UPCOM",
+      "effective_date": "2025-07-01",
+      "notice_date": "2025-06-09",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/kce-2218744/kce-ngay-01072025-huy-dkgd-1500000-co-phieu-cua-ctcp-be-tong-ly-tam-dien-luc-khanh-hoa.chn"
+    },
+    {
+      "ticker": "KHA",
+      "exchange": "UPCOM",
+      "effective_date": "2023-06-15",
+      "notice_date": "2023-05-24",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/kha-227585/kha-ngay-15062023-huy-dkgd-co-phieu.chn"
+    },
+    {
+      "ticker": "KHB",
+      "exchange": "UPCOM",
+      "effective_date": "2022-08-31",
+      "notice_date": "2022-08-10",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2022/08/khb-ngay-31-08-2022-ngay-huy-dkgd-co-phieu-cua-ctcp-khoang-san-hoa-binh-830-990727.htm"
+    },
+    {
+      "ticker": "KHL",
+      "exchange": "UPCOM",
+      "effective_date": "2026-03-06",
+      "notice_date": "2026-03-02",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/khl-2410376/khl-ngay-06032026-huy-dkgd-12000000-co-phieu-cua-ctcp-khoang-san-va-vat-lieu-xay-dung-hung-long.chn"
     },
     {
       "ticker": "KLF",
@@ -155,12 +643,132 @@
       "source_url": "https://acbs.com.vn/tin-tuc/chi-tiet/l44-huy-dang-ky-chung-khoan/"
     },
     {
+      "ticker": "LBC",
+      "exchange": "UPCOM",
+      "effective_date": "2024-10-03",
+      "notice_date": "2024-09-10",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/lbc-2051897/lbc-ngay-03102024-huy-dkgd-1500000-co-phieu-cua-ctcp-thuong-mai-dau-tu-long-bien.chn"
+    },
+    {
+      "ticker": "LCC",
+      "exchange": "UPCOM",
+      "effective_date": "2026-05-08",
+      "notice_date": "2026-04-29",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/04/lcc-ngay-08-05-2026-ngay-huy-dkgd-co-phieu-cua-ctcp-xi-mang-hong-phong-830-1435751.htm"
+    },
+    {
+      "ticker": "LCS",
+      "exchange": "UPCOM",
+      "effective_date": "2025-12-26",
+      "notice_date": "2025-12-04",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/12/lcs-ngay-26-12-2025-ngay-huy-dkgd-co-phieu-cua-ctcp-licogi-166-830-1378322.htm"
+    },
+    {
+      "ticker": "LCW",
+      "exchange": "UPCOM",
+      "effective_date": "2023-06-27",
+      "notice_date": "2023-06-14",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/159484"
+    },
+    {
+      "ticker": "LGM",
+      "exchange": "UPCOM",
+      "effective_date": "2025-09-24",
+      "notice_date": "2025-09-11",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/186997"
+    },
+    {
+      "ticker": "LWS",
+      "exchange": "UPCOM",
+      "effective_date": "2023-06-02",
+      "notice_date": "2023-05-10",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2023/05/lws-ngay-02-06-2023-ngay-huy-dkgd-co-phieu-cua-ctcp-cap-nuoc-tinh-lao-cai-830-1069844.htm"
+    },
+    {
+      "ticker": "MC3",
+      "exchange": "UPCOM",
+      "effective_date": "2022-07-12",
+      "notice_date": "2022-06-17",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2022/06/mc3-ngay-12-07-2022-ngay-huy-dkgd-co-phieu-cua-ctcp-khoang-san-3-vimico-830-973685.htm"
+    },
+    {
+      "ticker": "MCI",
+      "exchange": "UPCOM",
+      "effective_date": "2023-08-15",
+      "notice_date": "2023-07-25",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2023/07/mci-ngay-15-08-2023-ngay-huy-dkgd-co-phieu-cua-ctcp-dau-tu-xay-dung-va-phat-trien-vat-lieu-idico-737-1091267.htm"
+    },
+    {
+      "ticker": "MIM",
+      "exchange": "UPCOM",
+      "effective_date": "2026-02-13",
+      "notice_date": "2026-01-30",
+      "source": "VSDC",
+      "source_url": "https://vsd.vn/vi/ad/191492"
+    },
+    {
+      "ticker": "MTC",
+      "exchange": "UPCOM",
+      "effective_date": "2025-06-26",
+      "notice_date": "2025-06-04",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/mtc-2213254/mtc-ngay-26062025-huy-dkgd-5200000-co-phieu-cua-ctcp-dich-vu-du-lich-my-tra.chn"
+    },
+    {
+      "ticker": "NEM",
+      "exchange": "UPCOM",
+      "effective_date": "2025-09-24",
+      "notice_date": "2025-09-10",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/vi/ad/186958"
+    },
+    {
       "ticker": "NHP",
       "exchange": "UPCOM",
       "effective_date": "2026-03-25",
       "notice_date": "2026-03-20",
       "source": "PRESS",
       "source_url": "https://vietstock.vn/2026/03/nhieu-co-phieu-gia-re-hon-tra-da-bi-huy-giao-dich-830-1414345.htm"
+    },
+    {
+      "ticker": "NNG",
+      "exchange": "UPCOM",
+      "effective_date": "2023-07-25",
+      "notice_date": "2023-07-04",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2023/07/nng-ngay-25-07-2023-ngay-huy-dkgd-co-phieu-cua-ctcp-cong-nghiep-dich-vu-thuong-mai-ngoc-nghia-830-1084421.htm"
+    },
+    {
+      "ticker": "NQT",
+      "exchange": "UPCOM",
+      "effective_date": "2025-07-11",
+      "notice_date": "2025-06-30",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/vi/ad1/184482"
+    },
+    {
+      "ticker": "NS2",
+      "exchange": "UPCOM",
+      "effective_date": "2026-02-13",
+      "notice_date": "2026-01-21",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/01/ns2-ngay-13-02-2026-ngay-huy-dkgd-co-phieu-cua-cong-ty-co-phan-nuoc-sach-so-2-ha-noi-830-1393514.htm"
+    },
+    {
+      "ticker": "NS3",
+      "exchange": "UPCOM",
+      "effective_date": "2022-06-29",
+      "notice_date": "2022-06-20",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/ns3-445868/ns3-ngay-29062022-huy-dkgd-co-phieu.chn"
     },
     {
       "ticker": "NTB",
@@ -171,12 +779,60 @@
       "source_url": "https://vietstock.vn/2026/03/nhieu-co-phieu-gia-re-hon-tra-da-bi-huy-giao-dich-830-1414345.htm"
     },
     {
+      "ticker": "PCN",
+      "exchange": "UPCOM",
+      "effective_date": "2024-12-27",
+      "notice_date": "2024-12-10",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/177425"
+    },
+    {
+      "ticker": "PEC",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-29",
+      "notice_date": "2026-01-09",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/190866"
+    },
+    {
+      "ticker": "PSG",
+      "exchange": "UPCOM",
+      "effective_date": "2026-05-05",
+      "notice_date": "2026-04-24",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/psg-2674671/psg-ngay-05052026-ngay-huy-dkgd-co-phieu-cua-ctcp-dau-tu-va-xay-lap-dau-khi-sai-gon.chn"
+    },
+    {
+      "ticker": "PTN",
+      "exchange": "UPCOM",
+      "effective_date": "2023-12-07",
+      "notice_date": "2023-11-16",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2023/11/ptn-ngay-07-12-2023-ngay-huy-dkgd-co-phieu-cua-ctcp-phat-trien-nha-khanh-hoa-830-1123012.htm"
+    },
+    {
       "ticker": "PVA",
       "exchange": "UPCOM",
       "effective_date": "2026-03-25",
       "notice_date": "2026-03-20",
       "source": "PRESS",
       "source_url": "https://vietstock.vn/2026/03/nhieu-co-phieu-gia-re-hon-tra-da-bi-huy-giao-dich-830-1414345.htm"
+    },
+    {
+      "ticker": "PXC",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-21",
+      "notice_date": "2025-12-29",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/pxc-2371578/pxc-ngay-21012026-ngay-huy-dkgd-28068900-co-phieu-cua-cong-ty-co-phan-phat-trien-do-thi-dau-khi.chn"
+    },
+    {
+      "ticker": "RCD",
+      "exchange": "UPCOM",
+      "effective_date": "2026-09-14",
+      "notice_date": "2026-09-08",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/09/hon-53-trieu-cp-rcd-giao-dich-cuoi-cung-tren-upcom-ngay-1109-830-1489830.htm"
     },
     {
       "ticker": "RDP",
@@ -187,12 +843,36 @@
       "source_url": "https://thoibaotaichinhvietnam.vn/co-phieu-rdp-chinh-thuc-roi-upcom-tu-ngay-17-7-2026-200520.html"
     },
     {
+      "ticker": "RGC",
+      "exchange": "UPCOM",
+      "effective_date": "2024-02-02",
+      "notice_date": "2024-01-19",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/vi/ad1/166820"
+    },
+    {
       "ticker": "ROS",
       "exchange": "UPCOM",
       "effective_date": "2026-04-03",
       "notice_date": "2026-03-23",
       "source": "VSDC",
       "source_url": "https://vsdc.vn/vi/ad/193714"
+    },
+    {
+      "ticker": "S27",
+      "exchange": "UPCOM",
+      "effective_date": "2025-10-20",
+      "notice_date": "2025-10-13",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/s27-2316372/s27-ngay-20102025-ngay-huy-dkgd-1572833-co-phieu-cua-ctcp-song-da-27.chn"
+    },
+    {
+      "ticker": "S96",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-26",
+      "notice_date": "2026-01-19",
+      "source": "PRESS",
+      "source_url": "https://cafef.vn/du-lieu/S96-2385840/s96-ngay-26012026-ngay-huy-dkgd-11155532-co-phieu-cua-cong-ty-co-phan-song-da-906.chn"
     },
     {
       "ticker": "SAP",
@@ -203,12 +883,84 @@
       "source_url": "https://vietstock.vn/2026/01/sap-ngay-27-01-2026-ngay-huy-dkgd-co-phieu-cua-cong-ty-co-phan-in-sach-giao-khoa-tp-hcm-830-1388599.htm"
     },
     {
+      "ticker": "SCY",
+      "exchange": "UPCOM",
+      "effective_date": "2025-06-20",
+      "notice_date": "2025-05-29",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/05/scy-ngay-20-06-2025-ngay-huy-dkgd-co-phieu-cua-ctcp-dong-tau-song-cam-830-1313113.htm"
+    },
+    {
+      "ticker": "SD1",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-15",
+      "notice_date": "2025-12-31",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/190725"
+    },
+    {
+      "ticker": "SDB",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-26",
+      "notice_date": "2026-01-24",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/01/them-nhieu-ma-roi-upcom-va-cai-ket-da-duoc-bao-truoc-830-1394848.htm"
+    },
+    {
+      "ticker": "SDX",
+      "exchange": "UPCOM",
+      "effective_date": "2025-09-19",
+      "notice_date": "2025-09-10",
+      "source": "EXCHANGE",
+      "source_url": "https://static2.vietstock.vn/vietstock/2025/9/11/1_sdx_2025_9_11_348d857_1086qd_0001.pdf"
+    },
+    {
+      "ticker": "SGO",
+      "exchange": "UPCOM",
+      "effective_date": "2023-11-10",
+      "notice_date": "2023-11-08",
+      "source": "PRESS",
+      "source_url": "https://thoibaotaichinhvietnam.vn/co-phieu-sgo-bi-huy-niem-yet-tren-upcom-tu-ngay-1011-139109.html"
+    },
+    {
+      "ticker": "SHG",
+      "exchange": "UPCOM",
+      "effective_date": "2026-05-27",
+      "notice_date": "2026-05-12",
+      "source": "PRESS",
+      "source_url": "https://doanhnhan.baophapluat.vn/co-phieu-shg-cua-tong-cong-ty-song-hong-shg-bi-huy-dang-ky-giao-dich.html"
+    },
+    {
+      "ticker": "SIC",
+      "exchange": "HNX",
+      "effective_date": "2023-07-21",
+      "notice_date": "2023-06-23",
+      "source": "EXCHANGE",
+      "source_url": "https://www.eves.com.vn/media/esefbhuh/1_sic_2023_6_27_022b121_z4466796317704_3cd11199076e70d7da271ad42c7d5a6a.pdf"
+    },
+    {
+      "ticker": "SJC",
+      "exchange": "UPCOM",
+      "effective_date": "2026-02-13",
+      "notice_date": "2026-02-06",
+      "source": "PRESS",
+      "source_url": "https://www.dnse.com.vn/tin-tuc/tb-huy-niem-yet-giao-dich-ma-chung-khoan-sjc-ke-tu-ngay-13-02-2026"
+    },
+    {
       "ticker": "SPP",
       "exchange": "UPCOM",
       "effective_date": "2023-03-27",
       "notice_date": "2023-02-28",
       "source": "PRESS",
       "source_url": "https://vietstock.vn/2023/02/spp-ngay-27-03-2023-ngay-huy-dkgd-co-phieu-cua-ctcp-bao-bi-nhua-sai-gon-830-1043443.htm"
+    },
+    {
+      "ticker": "SQC",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-23",
+      "notice_date": "2026-01-06",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/190754"
     },
     {
       "ticker": "SRT",
@@ -219,12 +971,92 @@
       "source_url": "https://www.dnse.com.vn/tin-tuc/tb-huy-niem-yet-giao-dich-ma-chung-khoan-srt-ke-tu-ngay-31-10-2024"
     },
     {
+      "ticker": "SSN",
+      "exchange": "UPCOM",
+      "effective_date": "2026-08-27",
+      "notice_date": "2026-08-14",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/vi/ad/199252"
+    },
+    {
+      "ticker": "STL",
+      "exchange": "UPCOM",
+      "effective_date": "2026-07-07",
+      "notice_date": "2026-06-30",
+      "source": "EXCHANGE",
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/7/1/1_stl_2026_7_1_585dd9f_stl_huy_dkgd.pdf"
+    },
+    {
+      "ticker": "SVI",
+      "exchange": "HOSE",
+      "effective_date": "2026-02-27",
+      "notice_date": "2026-01-30",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/vi/ad1/191478"
+    },
+    {
+      "ticker": "TA3",
+      "exchange": "UPCOM",
+      "effective_date": "2024-08-09",
+      "notice_date": "2024-07-19",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/173191"
+    },
+    {
+      "ticker": "TAG",
+      "exchange": "UPCOM",
+      "effective_date": "2023-02-24",
+      "notice_date": "2023-02-10",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/156159"
+    },
+    {
+      "ticker": "TAN",
+      "exchange": "UPCOM",
+      "effective_date": "2026-08-10",
+      "notice_date": "2026-07-23",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/vi/ad/198544"
+    },
+    {
+      "ticker": "TAP",
+      "exchange": "UPCOM",
+      "effective_date": "2022-08-12",
+      "notice_date": "2022-07-24",
+      "source": "PRESS",
+      "source_url": "https://doanhnghiephoinhap.vn/huy-tu-cach-giao-dich-co-phieu-tap-cua-do-thi-tan-an-59202.html"
+    },
+    {
       "ticker": "TB8",
       "exchange": "UPCOM",
       "effective_date": "2026-05-27",
       "notice_date": "2026-05-13",
       "source": "VSDC",
       "source_url": "https://vsdc.vn/vi/ad/195578"
+    },
+    {
+      "ticker": "TBH",
+      "exchange": "UPCOM",
+      "effective_date": "2026-03-26",
+      "notice_date": "2026-03-13",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/vi/ad1/193373"
+    },
+    {
+      "ticker": "TBT",
+      "exchange": "UPCOM",
+      "effective_date": "2025-07-11",
+      "notice_date": "2025-06-26",
+      "source": "PRESS",
+      "source_url": "https://congthuong.vn/co-phieu-tbt-chuan-bi-roi-san-upcom-407682.html"
+    },
+    {
+      "ticker": "TBX",
+      "exchange": "HNX",
+      "effective_date": "2026-01-05",
+      "notice_date": "2025-12-16",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/190078"
     },
     {
       "ticker": "TC6",
@@ -243,12 +1075,76 @@
       "source_url": "https://vsdc.vn/vi/ad/173049"
     },
     {
+      "ticker": "TEL",
+      "exchange": "UPCOM",
+      "effective_date": "2026-02-09",
+      "notice_date": "2026-01-21",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/vi/ad/191284"
+    },
+    {
+      "ticker": "THI",
+      "exchange": "HOSE",
+      "effective_date": "2023-07-06",
+      "notice_date": "2023-06-16",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/159546"
+    },
+    {
+      "ticker": "TKC",
+      "exchange": "UPCOM",
+      "effective_date": "2026-05-28",
+      "notice_date": "2026-05-26",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/05/huy-dang-ky-giao-dich-co-phieu-dia-oc-tan-ky-tu-2805-830-1446707.htm"
+    },
+    {
       "ticker": "TKG",
       "exchange": "UPCOM",
       "effective_date": "2025-12-08",
       "notice_date": "2025-11-25",
       "source": "VSDC",
       "source_url": "https://vsdc.vn/ad/189434"
+    },
+    {
+      "ticker": "TLI",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-28",
+      "notice_date": "2026-01-08",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/190881"
+    },
+    {
+      "ticker": "TLT",
+      "exchange": "UPCOM",
+      "effective_date": "2026-04-14",
+      "notice_date": "2026-04-14",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/194577"
+    },
+    {
+      "ticker": "TNV",
+      "exchange": "UPCOM",
+      "effective_date": "2026-06-12",
+      "notice_date": "2026-05-29",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/05/co-phieu-hang-xe-dap-thong-nhat-sap-roi-upcom-sau-hon-1-nam-giao-dich-830-1447589.htm"
+    },
+    {
+      "ticker": "TPH",
+      "exchange": "HNX",
+      "effective_date": "2025-07-22",
+      "notice_date": "2025-07-02",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/184563"
+    },
+    {
+      "ticker": "TQN",
+      "exchange": "UPCOM",
+      "effective_date": "2026-06-11",
+      "notice_date": "2026-05-28",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/196247"
     },
     {
       "ticker": "TS4",
@@ -259,6 +1155,30 @@
       "source_url": "https://www.kbsec.com.vn/vi/thong-bao-huy-dang-ky-chung-khoan-ts4.htm"
     },
     {
+      "ticker": "TTP",
+      "exchange": "UPCOM",
+      "effective_date": "2025-01-14",
+      "notice_date": "2024-12-26",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/178043"
+    },
+    {
+      "ticker": "TVP",
+      "exchange": "UPCOM",
+      "effective_date": "2023-11-01",
+      "notice_date": "2023-10-13",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/162686"
+    },
+    {
+      "ticker": "V11",
+      "exchange": "UPCOM",
+      "effective_date": "2025-05-16",
+      "notice_date": "2025-04-24",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2025/04/huy-dang-ky-giao-dich-co-phieu-v11-830-1300491.htm"
+    },
+    {
       "ticker": "V15",
       "exchange": "UPCOM",
       "effective_date": "2026-01-16",
@@ -267,12 +1187,100 @@
       "source_url": "https://vietstock.vn/2026/01/v15-ngay-16-01-2026-ngay-huy-dkgd-co-phieu-cua-cong-ty-co-phan-xay-dung-so-15-830-1389809.htm"
     },
     {
+      "ticker": "VAT",
+      "exchange": "UPCOM",
+      "effective_date": "2023-04-06",
+      "notice_date": "2023-03-28",
+      "source": "EXCHANGE",
+      "source_url": "https://cafef1.mediacdn.vn/download/290323/vat-ngay-06-04-2023-ngay-huy-kgd-co-phieu-cua-ctcp-vt-van-xuan-0-463343.pdf"
+    },
+    {
+      "ticker": "VC5",
+      "exchange": "UPCOM",
+      "effective_date": "2026-04-14",
+      "notice_date": "2026-04-08",
+      "source": "EXCHANGE",
+      "source_url": "https://owa.hnx.vn/ftp///cims/2026/4_W2/000000016121211_1550tb_0001.pdf"
+    },
+    {
+      "ticker": "VCW",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-19",
+      "notice_date": "2026-01-07",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/190780"
+    },
+    {
       "ticker": "VE2",
       "exchange": "UPCOM",
       "effective_date": "2026-07-15",
       "notice_date": "2026-06-29",
       "source": "PRESS",
       "source_url": "https://vietstock.vn/2026/06/boc-hoi-87-gia-tri-sau-3-nam-len-san-ve2-se-roi-upcom-tu-1507-830-1459700.htm"
+    },
+    {
+      "ticker": "VIH",
+      "exchange": "UPCOM",
+      "effective_date": "2026-04-14",
+      "notice_date": "2026-04-14",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/194579"
+    },
+    {
+      "ticker": "VKD",
+      "exchange": "UPCOM",
+      "effective_date": "2022-09-22",
+      "notice_date": "2022-09-09",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/153121"
+    },
+    {
+      "ticker": "VLF",
+      "exchange": "UPCOM",
+      "effective_date": "2026-03-12",
+      "notice_date": "2026-02-27",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/vi/ad/192355"
+    },
+    {
+      "ticker": "VMI",
+      "exchange": "UPCOM",
+      "effective_date": "2022-09-19",
+      "notice_date": "2022-08-27",
+      "source": "PRESS",
+      "source_url": "https://nguoiquansat.vn/gan-11-trieu-co-phieu-vmi-huy-dang-ky-giao-dich-tren-upcom-tu-19-9-64938.html"
+    },
+    {
+      "ticker": "VOC",
+      "exchange": "UPCOM",
+      "effective_date": "2026-02-04",
+      "notice_date": "2026-01-21",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/vi/ad/191266"
+    },
+    {
+      "ticker": "VSP",
+      "exchange": "UPCOM",
+      "effective_date": "2022-11-17",
+      "notice_date": "2022-11-15",
+      "source": "PRESS",
+      "source_url": "https://doanhnghiephoinhap.vn/huy-dang-ky-giao-dich-co-phieu-vsp-cua-van-tai-bien-va-bat-dong-san-viet-hai-50514.html"
+    },
+    {
+      "ticker": "VTL",
+      "exchange": "UPCOM",
+      "effective_date": "2025-10-24",
+      "notice_date": "2025-10-10",
+      "source": "VSDC",
+      "source_url": "https://vsdc.vn/ad/187968"
+    },
+    {
+      "ticker": "VTS",
+      "exchange": "UPCOM",
+      "effective_date": "2026-08-20",
+      "notice_date": "2026-08-17",
+      "source": "PRESS",
+      "source_url": "https://vietstock.vn/2026/08/loat-doanh-nghiep-bi-huy-giao-dich-tren-upcom-trong-thang-8-830-1481382.htm"
     },
     {
       "ticker": "XDC",

@@ -174,6 +174,22 @@ def scheduled_no_trading_note(ticker: object, session: str, transfers: tuple[Ven
     return note
 
 
+def render_no_trading_block(ticker: object, session: object,
+                            transfers: tuple[VenueTransfer, ...] | None = None) -> str:
+    """Company-page notice (PRIVATE surface) for an announced suspension day; empty otherwise."""
+    if not isinstance(session, str):
+        return ""
+    note = scheduled_no_trading_note(ticker, session, transfers)
+    if not note:
+        return ""
+    last = _format_day_month(transfer_for(ticker, transfers).last_from_exchange_session)
+    return ('<section data-venue-transfer style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;padding:14px 16px;'
+            'border:1px solid rgba(148,163,184,.45);border-radius:12px">'
+            '<h3 style="font-size:1.05rem;margin:0 0 8px">Đang tạm nghỉ để chuyển sàn</h3>'
+            f"<p><strong>{note}</strong></p><p>Không có giao dịch trong những ngày này là theo lịch, "
+            f"không phải thiếu dữ liệu. Giá và tín hiệu kỹ thuật dừng ở phiên {last} hoặc lần giao dịch trước đó.</p></section>")
+
+
 def venue_state(ticker: object, session: str, evidence_exchange: object = None,
                 transfers: tuple[VenueTransfer, ...] | None = None) -> dict[str, Any]:
     """Effective venue for ``session``; ``evidence_exchange`` is what retained evidence names.

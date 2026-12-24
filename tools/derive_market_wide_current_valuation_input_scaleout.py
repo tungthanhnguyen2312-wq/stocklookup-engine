@@ -158,9 +158,14 @@ def official_event_windows(official_universe, event_context, session, *, known_b
                   "coverage_end": end.isoformat(), "events": events.get(ticker, [])}
         transfer = transfer_for(ticker, transfers)
         if transfer and transfer.from_exchange == exchange:
+            # No ex-date can fall on an announced no-trading day, so the origin venue's schedule
+            # still covers those days. From the first destination session it no longer does.
+            suspended = session in transfer.scheduled_no_trading_sessions
+            last_covered = session if suspended else transfer.last_from_exchange_session
             window.update(
-                coverage_end=min(end, date.fromisoformat(transfer.last_from_exchange_session)).isoformat(),
-                coverage_end_reason="VENUE_TRANSFER_LAST_FROM_EXCHANGE_SESSION",
+                coverage_end=min(end, date.fromisoformat(last_covered)).isoformat(),
+                coverage_end_reason=("VENUE_TRANSFER_SCHEDULED_NO_TRADING_SESSION" if suspended
+                                     else "VENUE_TRANSFER_LAST_FROM_EXCHANGE_SESSION"),
                 transfer_id=transfer.transfer_id,
             )
         windows[ticker] = window
