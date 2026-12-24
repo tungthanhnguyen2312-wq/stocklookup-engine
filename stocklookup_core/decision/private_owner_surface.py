@@ -3414,6 +3414,16 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
         if block:
             other = blocks.get(ticker, "")
             blocks[ticker] = block + other if ticker in overdue else other + block  # overdue debt reads first
+    from stocklookup_core.decision import reviewed_statement_findings as statement_findings
+
+    try:
+        findings = statement_findings.by_ticker(
+            statement_findings.load(root / "config" / statement_findings.CONFIG),
+            session if session is not None else local_valuation.get("session"))
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        findings = {}
+    for ticker, item in findings.items():
+        blocks[ticker] = statement_findings.render_block(item) + blocks.get(ticker, "")
     from stocklookup_core.decision import valuation_card
 
     valuation_session = session if session is not None else local_valuation.get("session")
@@ -3499,7 +3509,7 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
 
     try:
         clean_rows = clean_value_list.build(root, cutoff, local_valuation.get("rows") or (), warnings)
-        js += "\n" + clean_value_list.script(clean_rows)
+        js += "\n" + clean_value_list.script(clean_rows, findings)
     except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
         pass  # the list is an extra; every company page still works without it
     _write_if_changed(destination / "assets/js/private-reviewed-one-off.js", js)

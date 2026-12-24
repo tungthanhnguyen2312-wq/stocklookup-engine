@@ -8,6 +8,7 @@ import json
 from html import escape
 
 from stocklookup_core.decision import reviewed_company_debt as debt
+from stocklookup_core.decision import reviewed_statement_findings as findings_card
 from stocklookup_core.decision import reviewed_ttm_profit as profit
 from stocklookup_core.decision.reviewed_one_off_earnings import iso_date
 
@@ -81,18 +82,24 @@ def _sentence(row):
     return growth + cash + owed + size
 
 
-def render_table(rows):
+def render_table(rows, findings=None):
     if not rows:
         return ""
+    findings = findings or {}
+    noted = sum(row["ticker"] in findings for row in rows)
     body = "".join(
         '<tr><td style="vertical-align:top;padding:6px 12px 6px 0;white-space:nowrap">'
         f'<a href="investment-workspace.html?ticker={row["ticker"]}&amp;view=dossier">{row["ticker"]}</a></td>'
         '<td style="padding:6px 0;white-space:normal;overflow-wrap:anywhere">'
         f'<strong>P/E {_vn(row["pe"])}</strong> · '
         + (f'P/B {_vn(row["pb"], 2)} · ' if row["pb"] is not None else "")
-        + f'ROE {_vn(row["roe"] * 100, 0)}%<br>{escape(_sentence(row))}</td></tr>' for row in rows)
+        + f'ROE {_vn(row["roe"] * 100, 0)}%<br>{escape(_sentence(row))}'
+        + (f'<ul style="margin:4px 0 0;padding-left:18px">{findings_card.render_points(findings[row["ticker"]])}</ul>'
+           if row["ticker"] in findings else "")
+        + "</td></tr>" for row in rows)
     return ('<details class="card mb-4" data-clean-value-list style="padding:14px 16px">'
-            f"<summary><strong>P/E thấp, báo cáo gốc chưa thấy điểm đáng ngại</strong> ({len(rows)} mã)</summary>"
+            f"<summary><strong>P/E thấp, đạt các điều kiện về lãi, tiền và nợ</strong> ({len(rows)} mã"
+            + (f", {noted} mã có điểm cần xem thêm" if noted else "") + ")</summary>"
             f'<p style="margin:10px 0">Mỗi mã đạt đủ các điều kiện: P/E từ {MAX_PE} trở xuống, '
             f"ROE từ {MIN_ROE * 100:.0f}%, lãi 9 tháng không giảm, tiền từ kinh doanh từ {MIN_CASH_TO_PROFIT * 100:.0f}% "
             f"lãi trước thuế, nợ vay trừ tiền không quá {MAX_NET_DEBT_TO_EQUITY * 100:.0f}% vốn chủ, "
@@ -107,8 +114,8 @@ def build(repo_root, session, valuation_rows, warnings):
     return select(profit.load(config / profit.CONFIG), debt.load(config / debt.CONFIG), valuation_rows, warnings, session)
 
 
-def script(rows):
-    return ("const cleanValueTable = " + json.dumps(render_table(rows), ensure_ascii=False) + r""";
+def script(rows, findings=None):
+    return ("const cleanValueTable = " + json.dumps(render_table(rows, findings), ensure_ascii=False) + r""";
 (function () {
   const explore = document.getElementById("ws-view-explore");
   if (!explore || !cleanValueTable) return;
