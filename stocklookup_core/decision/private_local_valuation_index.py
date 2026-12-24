@@ -1253,7 +1253,22 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     return parts.join("\n");
   }
   function eligible(cell) { return Boolean(cell && cell.screen_eligible === true); }
-  function cellHtml(col, cell, hint) {
+  function sourceText(cell) {
+    return ((providerLabel(cell.provider).replace(" (tài khoản Owner)", "") || cell.tier || cell.method || "") + " " + (cell.reporting_period || "")).trim();
+  }
+  // The source most figures of a row share is printed once, under the ticker.
+  function rowSource(row) {
+    var counts = {}, best = "";
+    COLS.forEach(function (c) {
+      var cell = row.metrics && row.metrics[c.key];
+      if (displayValue(c, cell) == null) return;
+      var text = sourceText(cell);
+      counts[text] = (counts[text] || 0) + 1;
+      if (!best || counts[text] > counts[best]) best = text;
+    });
+    return best;
+  }
+  function cellHtml(col, cell, hint, shared) {
     var v = displayValue(col, cell);
     if (v == null) {
       var codes = (cell && cell.blocker_reason_codes && cell.blocker_reason_codes.length)
@@ -1272,8 +1287,9 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     var observe = !eligible(cell);
     var text = esc(v.toLocaleString("vi-VN", { minimumFractionDigits: col.digits, maximumFractionDigits: col.digits }));
     if (observe) text = '<span class="text-muted" style="text-decoration:underline dotted">' + text + "</span>";
-    var src = '<div class="text-muted" style="font-size:0.7rem">' + esc((providerLabel(cell.provider) || cell.tier || cell.method || "") + " " + (cell.reporting_period || "")) + "</div>";
-    if (typeof cell.normalized_value === "number") src += '<div class="text-muted" style="font-size:0.7rem">chuẩn hóa ' + esc(cell.normalized_value.toFixed(col.digits)) + "</div>";
+    var own = sourceText(cell);
+    var src = own === shared ? "" : '<div class="text-muted" style="font-size:0.7rem">' + esc(own) + "</div>";
+    if (typeof cell.normalized_value === "number") src += '<div class="text-muted" style="font-size:0.7rem">chuẩn hóa ' + esc(cell.normalized_value.toLocaleString("vi-VN", { minimumFractionDigits: col.digits, maximumFractionDigits: col.digits })) + "</div>";
     var obsReason = "";
     if (observe && cell.screen_ineligible_reasons && cell.screen_ineligible_reasons.length) {
       obsReason = formatReasonInline(cell.screen_ineligible_reasons[0], cell.screen_ineligible_reasons.length - 1);
@@ -1480,8 +1496,10 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       var shown = rows.filter(visible).sort(compare);
       document.getElementById("lv-count").textContent = shown.length + " mã" + (shown.length > MAX_ROWS ? " (hiển thị " + MAX_ROWS + " đầu)" : "");
       table.tBodies[0].innerHTML = shown.slice(0, MAX_ROWS).map(function (r) {
-        return '<tr data-lv-ticker="' + esc(r.ticker) + '"><td class="sticky-col"><a href="investment-workspace.html?ticker=' + encodeURIComponent(r.ticker) + '&view=dossier">' + esc(r.ticker) + "</a></td>"
-          + COLS.map(function (c) { return cellHtml(c, r.row.metrics && r.row.metrics[c.key], c.key === "pe_ttm" ? r.row.profit_mix_hint : null); }).join("")
+        var shared = rowSource(r.row);
+        return '<tr data-lv-ticker="' + esc(r.ticker) + '"><td class="sticky-col"><a href="investment-workspace.html?ticker=' + encodeURIComponent(r.ticker) + '&view=dossier">' + esc(r.ticker) + "</a>"
+          + (shared ? '<div class="text-muted" style="font-size:0.7rem">' + esc(shared) + "</div>" : "") + "</td>"
+          + COLS.map(function (c) { return cellHtml(c, r.row.metrics && r.row.metrics[c.key], c.key === "pe_ttm" ? r.row.profit_mix_hint : null, shared); }).join("")
           + shareStatusHtml(r.share_status)
           + rowWarningsHtml(r.row.row_warnings) + "</tr>";
       }).join("");
