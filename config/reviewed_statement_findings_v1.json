@@ -1620,6 +1620,19 @@
       ]
     },
     {
+      "ticker": "HLC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HLC_000000016949485_VI_BaoCaoTaiChinh_Q3_2026_03122026161950.pdf?v=1796289592696",
+      "source_sha256": "27bc093b7adc9024cc9da381d8c49e935f4eba12d5011f1e925c1d17f69fa0b9",
+      "points": [
+        {
+          "text": "Nợ vay ngắn hạn giảm từ 499 xuống 10 tỷ đồng so với đầu năm, nhưng có thêm 110 tỷ đồng dự phòng phải trả ngắn hạn.",
+          "page": 3
+        }
+      ]
+    },
+    {
       "ticker": "HNA",
       "period_end": "2026-09-30",
       "available_from": "2026-10-21",
@@ -1808,6 +1821,19 @@
         {
           "text": "Mục nợ tiềm tàng, giao dịch với bên liên quan và sự kiện sau kỳ báo cáo chỉ có tiêu đề, không có nội dung.",
           "page": 24
+        }
+      ]
+    },
+    {
+      "ticker": "ICN",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/download/221026/icn-bao-cao-tai-chinh-quy-3-2026-0-639046.pdf",
+      "source_sha256": "f489688f8aba11b2fbf31e2ff23532f3829c46780acd9456fb37ab3af81446ee",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng giảm từ 402 xuống 78 tỷ đồng, lợi nhuận gộp giảm từ 189 xuống 25 tỷ đồng. Doanh thu tài chính 34 tỷ đồng hiện lớn hơn lợi nhuận gộp.",
+          "page": 9
         }
       ]
     },
@@ -2413,8 +2439,8 @@
       "source_sha256": "0fb5215dd6c51cf2d8ebbbdc84aeba38321ea914f1911d9bf0149c01563af0f7",
       "points": [
         {
-          "text": "Doanh thu tài chính 9 tháng giảm từ 137 xuống 61 tỷ đồng. Chi phí tài chính là 51 tỷ đồng, trong khi cùng kỳ được hoàn nhập 19 tỷ đồng.",
-          "page": 7
+          "text": "Lãi đầu tư chứng khoán 9 tháng giảm từ 128 xuống 37 tỷ đồng, trong khi công ty phải trích 59 tỷ đồng dự phòng giảm giá chứng khoán.",
+          "page": 34
         }
       ]
     },
@@ -3623,6 +3649,10 @@
         {
           "text": "Công ty đã trích dự phòng 228 trên 351 tỷ đồng phải thu dài hạn khác, và 210 tỷ đồng cho các khoản phải thu ngắn hạn.",
           "page": 6
+        },
+        {
+          "text": "Lợi nhuận năm trước đến từ 123 tỷ đồng thu nhập khác. Năm nay khoản này còn 9 tỷ đồng nên công ty lỗ 1 tỷ đồng sau thuế.",
+          "page": 10
         }
       ]
     },
@@ -4450,8 +4480,8 @@
       "source_sha256": "feb99c75d4d0ebab541877584ef80916fc23b2df267c07d77ed2a7351618984b",
       "points": [
         {
-          "text": "Doanh thu 9 tháng giảm 11%, còn 596 tỷ đồng. Chi phí khác là 42 tỷ đồng, trong đó 35 tỷ đồng phát sinh ở quý 3, góp phần khiến công ty lỗ 69 tỷ đồng sau thuế.",
-          "page": 4
+          "text": "Doanh thu 9 tháng giảm 11%, còn 596 tỷ đồng, và công ty lỗ 42 tỷ đồng khi thanh lý tài sản cố định (cùng kỳ lãi 8 tỷ đồng). Lỗ sau thuế là 69 tỷ đồng.",
+          "page": 27
         }
       ]
     },
@@ -4637,8 +4667,8 @@
       "source_sha256": "2ea4f9e19e6950d2980aca9fbecbb9a4f11224551227c325e65e4093ab2a8086",
       "points": [
         {
-          "text": "74% lợi nhuận trước thuế 9 tháng (134 trên 182 tỷ đồng) đến từ lợi nhuận khác, không phải từ khai thác tàu. Năm trước khoản này còn lớn hơn, 301 tỷ đồng.",
-          "page": 7
+          "text": "74% lợi nhuận trước thuế 9 tháng (134 trên 182 tỷ đồng) là lợi nhuận khác, chủ yếu từ thanh lý tài sản cố định. Lợi nhuận năm trước thì đến từ 304 tỷ đồng nợ được xóa.",
+          "page": 26
         },
         {
           "text": "Hoạt động kinh doanh chính lãi 48 tỷ đồng trong 9 tháng, cùng kỳ lỗ 2 tỷ đồng.",
