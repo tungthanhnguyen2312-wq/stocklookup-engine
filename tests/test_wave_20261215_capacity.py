@@ -74,6 +74,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("reviewed_data_batch20", "reviewed_data_batch19"),
     ("reviewed_data_batch21", "reviewed_data_batch20"),
     ("reviewed_data_batch22", "reviewed_data_batch21"),
+    ("reviewed_data_batch23", "reviewed_data_batch22"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
     ("venue_transfer_corrective", "observer_bounds_corrective"),
