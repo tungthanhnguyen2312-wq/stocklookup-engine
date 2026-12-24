@@ -67,3 +67,14 @@ def test_text_for_normal_two_target_loss_and_adjusted(tmp_path):
     table = plan.render_table(rows, 2026)
     assert "4 công ty: 1 đã vượt kế hoạch, 1 chưa được một nửa" in table
     assert plan.render_block(rows, "ZZZ", 2026) == "" and plan.render_table([], 2026) == ""
+
+
+def test_the_shipped_plans_load_and_show_a_card():
+    from pathlib import Path
+
+    from stocklookup_core.decision import annual_plan
+
+    data = annual_plan.load(Path(__file__).resolve().parents[1] / "config" / annual_plan.CONFIG)
+    rows = annual_plan.progress(data, data["show_until"])
+    assert rows and len(rows) == len(data["items"])
+    assert all(annual_plan.render_block(rows, item["ticker"], data["year"]) for _, item in rows)
