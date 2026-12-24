@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "e382b4772eea7ee9105ea4855c848c9bbdf1c2105408c0086b00abf93c9f276e",
+    "tools/verify_retention_reader_transition.py": "ba6ceb103066ef1ad2bcbaeb83d868ec78ed4b2dd297ae6175668ab2bd514eab",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "cdc99183b7a6df451af305b4a73672fc76e9a7b93d116b573a18b1e6591704ba",
+    "stocklookup_core/decision/private_owner_surface.py": "fbff77208e173a453f1689ba231621f4bac1e73b0ac3c77c93ab4f890c64bda7",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1398,7 +1398,7 @@
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
-    "config/reviewed_ttm_profit_v1.json": "59ea6b87e5bb804eb8dca5fc5a11130546ac327b28153a34b50cca5c664a59a3",
+    "config/reviewed_ttm_profit_v1.json": "0ee736060910809b1cc09a1c9909021db83fbdb15823cbc0fab9c631ab87e8e6",
     "stocklookup_core/decision/reviewed_ttm_profit.py": "0bc189169082f9ef603bb299029dd7fc8cf50192659ee0eac66fc5f56b65bf6f",
     "config/reviewed_year_end_outlook_v1.json": "e61d9f3353c89f1f37f62b6c6992da74181c61e5cb33e7d5a9483c5a70d6fee0",
     "stocklookup_core/decision/year_end_outlook.py": "1dfcec546b75b4e3bdecf7a0d84f1842e2651c6f1cc14e1b35c8b8f5310a1f67",
@@ -1407,7 +1407,9 @@
     "config/reviewed_share_counts_v1.json": "b9fd430ec65535b8cb3ef9b3a2c60ef8406a5a3cdc805bedb6d7a99149bf2805",
     "stocklookup_core/decision/reviewed_share_counts.py": "0b97125e85eb12f8977afe4a2fb452f1f6e0590652f540fc7b0b18dd23ecd042",
     "stocklookup_core/decision/valuation_card.py": "f0bd485e3e021bd5ea54f9fdd13633d3a3fc4bc07ce075475f58c2a82780eb30",
-    "stocklookup_core/decision/clean_value_list.py": "bfe721593784a456ccf48005516728e77cdaea3d1d647d0fbaa7daf7dd53fd47"
+    "stocklookup_core/decision/clean_value_list.py": "b6dfb7aca6bc3b8e8582ad8ae4d599e8fa0436ee036868daa0b3c5e068e309f3",
+    "config/reviewed_statement_findings_v1.json": "67bc07c4d26e51b353534cce7130ea84d2a73d54f793921fc4f8dd558cfea8d3",
+    "stocklookup_core/decision/reviewed_statement_findings.py": "8703a090ce2d8325e59daf25d675d7922705cc171c50019bca68fdfe176cb572"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -9046,6 +9048,36 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private Explore list of low P/E companies whose filings show no known problem, seven reviewed share counts and BID profit; display and owner data only.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch20": {
+    "predecessor_corrective": "reviewed_data_batch19",
+    "predecessor_receipt_sha256_lf": "4a4dcbdf111e069be9fbf630f67fa9ad4f2a1216300395c6c9f7b6410455b3be",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "e382b4772eea7ee9105ea4855c848c9bbdf1c2105408c0086b00abf93c9f276e",
+      "stocklookup_core/decision/private_owner_surface.py": "cdc99183b7a6df451af305b4a73672fc76e9a7b93d116b573a18b1e6591704ba",
+      "config/reviewed_ttm_profit_v1.json": "59ea6b87e5bb804eb8dca5fc5a11130546ac327b28153a34b50cca5c664a59a3",
+      "stocklookup_core/decision/clean_value_list.py": "bfe721593784a456ccf48005516728e77cdaea3d1d647d0fbaa7daf7dd53fd47"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "ba6ceb103066ef1ad2bcbaeb83d868ec78ed4b2dd297ae6175668ab2bd514eab",
+      "stocklookup_core/decision/private_owner_surface.py": "fbff77208e173a453f1689ba231621f4bac1e73b0ac3c77c93ab4f890c64bda7",
+      "config/reviewed_ttm_profit_v1.json": "0ee736060910809b1cc09a1c9909021db83fbdb15823cbc0fab9c631ab87e8e6",
+      "stocklookup_core/decision/clean_value_list.py": "b6dfb7aca6bc3b8e8582ad8ae4d599e8fa0436ee036868daa0b3c5e068e309f3"
+    },
+    "added_source_sha256_lf": {
+      "config/reviewed_statement_findings_v1.json": "67bc07c4d26e51b353534cce7130ea84d2a73d54f793921fc4f8dd558cfea8d3",
+      "stocklookup_core/decision/reviewed_statement_findings.py": "8703a090ce2d8325e59daf25d675d7922705cc171c50019bca68fdfe176cb572"
+    },
+    "added_source_paths": [
+      "config/reviewed_statement_findings_v1.json",
+      "stocklookup_core/decision/reviewed_statement_findings.py"
+    ],
+    "source_archive": "tests/fixtures/reviewed_data_batch20_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds a private card listing material points read on the original quarterly filings of low P/E companies, and five reviewed trailing profits. Private display inputs only; no Daily, PIT, public or handoff path changes.",
     "release_authority": "NOT_GRANTED"
   }
 }
