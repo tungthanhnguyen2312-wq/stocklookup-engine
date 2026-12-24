@@ -76,6 +76,23 @@
       ]
     },
     {
+      "ticker": "BCC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BCC_000000016971073_VI_Baocaotaichinhhopnhat_Q32026_signed_04122026140157.pdf?v=1796367719153",
+      "source_sha256": "9e6265338b4df99e904f0bae0171e56f4637534b176a4248d264ef9f9dd8c6bf",
+      "points": [
+        {
+          "text": "Phải thu khách hàng tăng từ 33 lên 450 tỷ đồng, còn tiền mặt giảm từ 285 xuống 68 tỷ. Doanh thu 9 tháng tăng 12%.",
+          "page": 2
+        },
+        {
+          "text": "Quý 3 lãi trước thuế 42 tỷ đồng, cùng kỳ lỗ 11 tỷ. Gần như toàn bộ lợi nhuận 9 tháng nằm ở quý này.",
+          "page": 4
+        }
+      ]
+    },
+    {
       "ticker": "BCM",
       "period_end": "2026-09-30",
       "available_from": "2026-10-29",
@@ -328,6 +345,19 @@
       ]
     },
     {
+      "ticker": "DPR",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-29",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DPR_202610282020DPR2020BCTC20HN20Q3202026_29102026104106.pdf?v=1793245268460",
+      "source_sha256": "86fe61c2a3ccf9a2446f30e02073a3b06a73cc395dd679cf0799cb8185f11590",
+      "points": [
+        {
+          "text": "Thu nhập khác quý 3 là 146 tỷ đồng, bằng 54% lợi nhuận trước thuế quý. Lợi nhuận từ hoạt động kinh doanh quý 3 giảm 26%.",
+          "page": 4
+        }
+      ]
+    },
+    {
       "ticker": "DSE",
       "period_end": "2026-09-30",
       "available_from": "2026-10-20",
@@ -524,6 +554,27 @@
         {
           "text": "Thu nhập khác 9 tháng 4.643 tỷ đồng, bằng 45% lợi nhuận trước thuế, gồm tiền bồi thường đất và thanh lý cây cao su.",
           "page": 10
+        }
+      ]
+    },
+    {
+      "ticker": "HAX",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-17",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HAX_202610152020HAX2020BCTC20HOP20NHAT20Q32026_17102026100908.pdf?v=1792206550039",
+      "source_sha256": "c5c5b3c38d453afaf449cc98e8d90a1bee4b89c0f1d8d0e7b382fd4976f61da1",
+      "points": [
+        {
+          "text": "Hàng tồn kho tăng 45% so với đầu năm lên 2.122 tỷ đồng, trong khi doanh thu 9 tháng tăng 29%.",
+          "page": 3
+        },
+        {
+          "text": "Nợ vay ngắn hạn tăng từ 951 lên 1.640 tỷ đồng, bằng 1,1 lần vốn chủ sở hữu.",
+          "page": 4
+        },
+        {
+          "text": "Hoạt động kinh doanh chính 9 tháng lỗ 102 tỷ đồng. Công ty có lãi nhờ thu nhập khác 161 tỷ.",
+          "page": 5
         }
       ]
     },
@@ -1434,6 +1485,27 @@
         {
           "text": "Phải thu quá hạn tăng từ 56 lên 120 tỷ đồng.",
           "page": 27
+        }
+      ]
+    },
+    {
+      "ticker": "VCS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-25",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VCS_000000017003885_VI_BaoCaoTaiChinhHopNhat_Q3_2026_P2_signed_25112026154442.pdf?v=1795596283553",
+      "source_sha256": "46c78a574239ba5314b72e5ba28a52a2ab13c18413f81b594f1f4826a2b4b574",
+      "points": [
+        {
+          "text": "1.687 tỷ đồng đang cho các công ty con của công ty mẹ vay, bằng 33% vốn chủ sở hữu. Đầu năm chưa có khoản này.",
+          "page": 32
+        },
+        {
+          "text": "Gần như toàn bộ 1.712 tỷ đồng ở mục đầu tư nắm giữ đến ngày đáo hạn là khoản cho bên liên quan vay, không phải tiền gửi ngân hàng.",
+          "page": 4
+        },
+        {
+          "text": "Nợ vay ngắn hạn tăng từ 242 lên 948 tỷ đồng, cùng lúc công ty cho bên liên quan vay.",
+          "page": 5
         }
       ]
     },
