@@ -3,12 +3,12 @@
  "policy": "Private display only. Each sentence was written after reading the signed announcement on the linked page. The list is not complete and no score, screen or valuation reads it.",
  "items": [
   {
-   "ticker": "HGM",
+   "ticker": "SSH",
    "published_date": "2026-12-23",
-   "text": "Công ty tạm dừng khai thác và chế biến tại mỏ antimon Mậu Duệ từ 28/12/2026 vì giấy phép khai thác hết hiệu lực. Hồ sơ gia hạn đang được xem xét. Công ty nói bán hàng và các hợp đồng xuất khẩu đã ký vẫn thực hiện bình thường.",
-   "page": 1,
-   "source_url": "https://cafefnew.mediacdn.vn/download/231226/hgm-cong-ty-tam-dung-hoat-dong-khai-thac-che-bien-khoang-san-tai-mo-antimon-mau-due-xa-mau-due-tinh-tuyen-quang-ke-tu-ngay-28-0-645804.pdf?v=1797997527953",
-   "source_sha256": "d783c49ebd9984e595c04d6b0d1f89448ffb43f6600cbf39db182c35127f3d84"
+   "text": "Cơ quan thuế truy thu, tính tiền phạt và tiền chậm nộp tổng cộng 21,1 tỷ đồng cho các năm 2019 đến 2025.",
+   "page": 5,
+   "source_url": "https://cafefnew.mediacdn.vn/download/241226/ssh-quyet-dinh-xu-phat-vi-pham-hanh-chinh-ve-thue-0-645976.pdf",
+   "source_sha256": "373d9f7065a87354f5c0f26a0676db54bb6ed72cc05b688d86c778241ef6c2a7"
   },
   {
    "ticker": "LBM",
@@ -19,36 +19,12 @@
    "source_sha256": "fd6d2bd21b01c8c84116f5a78cbc08a94c4dae12d1e7cb689129de55f44d50ee"
   },
   {
-   "ticker": "SSH",
+   "ticker": "HGM",
    "published_date": "2026-12-23",
-   "text": "Cơ quan thuế truy thu, tính tiền phạt và tiền chậm nộp tổng cộng 21,1 tỷ đồng cho các năm 2019 đến 2025.",
-   "page": 5,
-   "source_url": "https://cafefnew.mediacdn.vn/download/241226/ssh-quyet-dinh-xu-phat-vi-pham-hanh-chinh-ve-thue-0-645976.pdf",
-   "source_sha256": "373d9f7065a87354f5c0f26a0676db54bb6ed72cc05b688d86c778241ef6c2a7"
-  },
-  {
-   "ticker": "BCM",
-   "published_date": "2026-12-22",
-   "text": "Công ty phải nộp bổ sung 13,2 tỷ đồng tiền thuế và nghĩa vụ liên quan, và cho biết đã nộp đủ.",
+   "text": "Công ty tạm dừng khai thác và chế biến tại mỏ antimon Mậu Duệ từ 28/12/2026 vì giấy phép khai thác hết hiệu lực. Hồ sơ gia hạn đang được xem xét. Công ty nói bán hàng và các hợp đồng xuất khẩu đã ký vẫn thực hiện bình thường.",
    "page": 1,
-   "source_url": "https://cafefnew.mediacdn.vn/download/221226/bcm-cbtt-da-hoan-thanh-thuc-hien-nghia-vu-nop-bo-sung-thue-vao-ngan-sach-nha-nuoc-0.pdf",
-   "source_sha256": "a6be86bb41dfd8ec28a4b85e3704ca79739930f9ce5d4809d7a7c31fb7768a64"
-  },
-  {
-   "ticker": "TNT",
-   "published_date": "2026-12-22",
-   "text": "Công ty bán toàn bộ 19,87% vốn tại Quang Ninh RRE.JSC với giá 149 tỷ đồng. Bên mua 90 tỷ đồng trong số này là công ty do em ruột Chủ tịch TNT sở hữu.",
-   "page": 2,
-   "source_url": "https://cafefnew.mediacdn.vn/download/221226/tnh-nghi-quyet-h-qt-ve-viec-thong-qua-giao-dich-chuyen-nhuong-toan-bo-khoan-dau-tu-tai-quang-ninh-ree-jsc-0.pdf",
-   "source_sha256": "df71481ecba9f0300556996f1dc9297d7b256e574ee11216d13a7acb2b63da3b"
-  },
-  {
-   "ticker": "VCP",
-   "published_date": "2026-12-22",
-   "text": "Công ty sẽ bán 100% vốn Thủy điện Đăk Lô 4 với giá từ 177,5 tỷ đồng. Khoảng 160 tỷ đồng được bù trừ vào khoản đang vay Đăk Lô 4, nên tiền mặt thu về ít.",
-   "page": 1,
-   "source_url": "https://vcpholdings.com.vn/Pic/files/VCP-NQ-HDQT-2026-11.pdf",
-   "source_sha256": "2d3f9bd35bfa57c2b71a9c434f54c0d7b99444bbf109a3b68a8e6b05221f2f64"
+   "source_url": "https://cafefnew.mediacdn.vn/download/231226/hgm-cong-ty-tam-dung-hoat-dong-khai-thac-che-bien-khoang-san-tai-mo-antimon-mau-due-xa-mau-due-tinh-tuyen-quang-ke-tu-ngay-28-0-645804.pdf?v=1797997527953",
+   "source_sha256": "d783c49ebd9984e595c04d6b0d1f89448ffb43f6600cbf39db182c35127f3d84"
   },
   {
    "ticker": "VFR",
@@ -59,12 +35,36 @@
    "source_sha256": "251db1ebf0a3b4cd46f3d34aae3be9a78af6f3328a8101a64e9c45f775961a76"
   },
   {
-   "ticker": "DXS",
-   "published_date": "2026-12-21",
-   "text": "Công ty dự kiến góp thêm 276 tỷ đồng vào công ty con Tiptek trong tháng 12/2026, nâng tỷ lệ sở hữu từ 64,9% lên 99,25%.",
+   "ticker": "VCP",
+   "published_date": "2026-12-22",
+   "text": "Công ty sẽ bán 100% vốn Thủy điện Đăk Lô 4 với giá từ 177,5 tỷ đồng. Khoảng 160 tỷ đồng được bù trừ vào khoản đang vay Đăk Lô 4, nên tiền mặt thu về ít.",
+   "page": 1,
+   "source_url": "https://vcpholdings.com.vn/Pic/files/VCP-NQ-HDQT-2026-11.pdf",
+   "source_sha256": "2d3f9bd35bfa57c2b71a9c434f54c0d7b99444bbf109a3b68a8e6b05221f2f64"
+  },
+  {
+   "ticker": "TNT",
+   "published_date": "2026-12-22",
+   "text": "Công ty bán toàn bộ 19,87% vốn tại Quang Ninh RRE.JSC với giá 149 tỷ đồng. Bên mua 90 tỷ đồng trong số này là công ty do em ruột Chủ tịch TNT sở hữu.",
    "page": 2,
-   "source_url": "https://cafefnew.mediacdn.vn/download/221226/dxs-nghi-quyet-h-qt-ve-viec-thong-qua-chu-truong-gop-bo-sung-von-dau-tu-cong-ty-con-tiptek-0.pdf",
-   "source_sha256": "8f40f41442a159feb33d61030c67f8039fa91f41bae47f1712d68a57e2c2b748"
+   "source_url": "https://cafefnew.mediacdn.vn/download/221226/tnh-nghi-quyet-h-qt-ve-viec-thong-qua-giao-dich-chuyen-nhuong-toan-bo-khoan-dau-tu-tai-quang-ninh-ree-jsc-0.pdf",
+   "source_sha256": "df71481ecba9f0300556996f1dc9297d7b256e574ee11216d13a7acb2b63da3b"
+  },
+  {
+   "ticker": "BCM",
+   "published_date": "2026-12-22",
+   "text": "Công ty phải nộp bổ sung 13,2 tỷ đồng tiền thuế và nghĩa vụ liên quan, và cho biết đã nộp đủ.",
+   "page": 1,
+   "source_url": "https://cafefnew.mediacdn.vn/download/221226/bcm-cbtt-da-hoan-thanh-thuc-hien-nghia-vu-nop-bo-sung-thue-vao-ngan-sach-nha-nuoc-0.pdf",
+   "source_sha256": "a6be86bb41dfd8ec28a4b85e3704ca79739930f9ce5d4809d7a7c31fb7768a64"
+  },
+  {
+   "ticker": "POM",
+   "published_date": "2026-12-21",
+   "text": "Tòa án đã thụ lý đơn yêu cầu mở thủ tục phá sản do Thép Nam Sơn nộp, vì nợ quá hạn của nhà máy Pomina 3. Công ty cho biết cả ba nhà máy đang hoạt động, Pomina 3 chạy lại từ đầu tháng 12/2026.",
+   "page": 1,
+   "source_url": "https://www2.pomina-steel.com/datafiles/91090/upload/files/pdf/2026/20261221_THONG%20CAO%20BAO%20CHI.pdf",
+   "source_sha256": "e8c3459f6b329244b9063c85f89feb4fd7ff620f4413ae175be21ffdcb1c3fc5"
   },
   {
    "ticker": "MZG",
@@ -75,36 +75,12 @@
    "source_sha256": "12ab2c5b68865d876f616db211bc3ed6a351259863f95d8986c0d1bf3d4f8246"
   },
   {
-   "ticker": "HAG",
-   "published_date": "2026-12-18",
-   "text": "Công ty mua thêm 13,04% vốn Cà Phê Hoàng Anh Gia Lai từ một cá nhân, nâng tỷ lệ sở hữu trực tiếp lên 96,05%. Nghị quyết không nêu giá mua.",
-   "page": 3,
-   "source_url": "https://cafefnew.mediacdn.vn/download/211226/hag-nghi-quyet-h-qt-so-19-26-ngay-18-12-2026-0.pdf",
-   "source_sha256": "f9a39c54fabe6e3424c7f2965183c553ee7388f1a7fcdfc50f5e1793a67a76cc"
-  },
-  {
-   "ticker": "KSF",
-   "published_date": "2026-12-18",
-   "text": "Công ty bán 28,6% vốn Imperia Living, dự kiến thu 1.144 tỷ đồng trong năm 2026. Bên mua có liên quan đến một thành viên HĐQT. Giá có thể điều chỉnh tối đa 30%.",
+   "ticker": "DXS",
+   "published_date": "2026-12-21",
+   "text": "Công ty dự kiến góp thêm 276 tỷ đồng vào công ty con Tiptek trong tháng 12/2026, nâng tỷ lệ sở hữu từ 64,9% lên 99,25%.",
    "page": 2,
-   "source_url": "https://cafefnew.mediacdn.vn/download/211226/ksf-nghi-quyet-hoi-dong-quan-tri-1-645690.pdf",
-   "source_sha256": "d7848f77cfdd99ebb4618f97192d2f8eefaf91bc4bd4f0458fc455a3cad9a6c3"
-  },
-  {
-   "ticker": "POW",
-   "published_date": "2026-12-18",
-   "text": "Nhà máy Nhơn Trạch 1 được bổ sung nguồn khí Thiên Nga - Hải Âu. Giá khí tính theo 46% giá dầu FO cộng cước vận chuyển, thấp nhất theo mức 7,53 USD/MMBTU tại mỏ, tăng 2% mỗi năm.",
-   "page": 5,
-   "source_url": "https://cafefnew.mediacdn.vn/download/211226/pow-nghi-quyet-h-qt-so-105-ngay-18-12-2026-0.pdf",
-   "source_sha256": "f09392374c5d93d669abf3a8f9bfbfba49980e730f52a75a4a29126c8060336a"
-  },
-  {
-   "ticker": "SCG",
-   "published_date": "2026-12-18",
-   "text": "Công ty giao Xây dựng Central thi công ba tháp S7, S8, S9 tại phường Tân Mỹ, TP.HCM. Giá trị dự kiến 1.380 tỷ đồng, gồm VAT.",
-   "page": 2,
-   "source_url": "https://cafefnew.mediacdn.vn/download/221226/scg-nghi-quyet-hoi-dong-quan-tri-1-645745.pdf",
-   "source_sha256": "0b19b06d23394c258ea500300a510078d1457ebbb3793d45a908764d7cbc1eca"
+   "source_url": "https://cafefnew.mediacdn.vn/download/221226/dxs-nghi-quyet-h-qt-ve-viec-thong-qua-chu-truong-gop-bo-sung-von-dau-tu-cong-ty-con-tiptek-0.pdf",
+   "source_sha256": "8f40f41442a159feb33d61030c67f8039fa91f41bae47f1712d68a57e2c2b748"
   },
   {
    "ticker": "VLB",
@@ -115,28 +91,36 @@
    "source_sha256": "57852dc216836518120f241dddb58ba71079252f1f2f2b411e0ff948610fb090"
   },
   {
-   "ticker": "GTS",
-   "published_date": "2026-12-17",
-   "text": "Công ty ký hai hợp đồng bảo trì đường bộ tại TP.HCM giai đoạn 2026-2029. Phần của công ty là 921 tỷ đồng.",
-   "page": 1,
-   "source_url": "https://cafefnew.mediacdn.vn/download/211226/gts-cong-bo-thong-tin-hop-dong-xay-dung-0-645560.pdf",
-   "source_sha256": "067e261407ea19881ab68b99a61812267c612c8b2b69c6973b19e27e7360e408"
-  },
-  {
-   "ticker": "HOM",
-   "published_date": "2026-12-17",
-   "text": "Công ty ký hợp đồng bán 768.000 tấn xi măng năm 2027 với 5 nhà phân phối, tạm tính 940 tỷ đồng.",
+   "ticker": "SCG",
+   "published_date": "2026-12-18",
+   "text": "Công ty giao Xây dựng Central thi công ba tháp S7, S8, S9 tại phường Tân Mỹ, TP.HCM. Giá trị dự kiến 1.380 tỷ đồng, gồm VAT.",
    "page": 2,
-   "source_url": "https://cafefnew.mediacdn.vn/download/171226/hom-ky-hop-dong-tieu-thu-san-pham-nam-2027-voi-cac-nha-phan-phoi-lon-signing-of-2027-product-sales-contracts-with-major-distributors-0-645274.pdf",
-   "source_sha256": "2ceb6258d9d5e419e456aa06b9739a7622314370cff1b2ae2bdb65cc5bc717e8"
+   "source_url": "https://cafefnew.mediacdn.vn/download/221226/scg-nghi-quyet-hoi-dong-quan-tri-1-645745.pdf",
+   "source_sha256": "0b19b06d23394c258ea500300a510078d1457ebbb3793d45a908764d7cbc1eca"
   },
   {
-   "ticker": "SZG",
-   "published_date": "2026-12-17",
-   "text": "Công ty đồng ý mua tối đa 100% vốn Công ty Đầu tư Phước Bình, chủ khu công nghiệp Phước Bình (190 ha, Đồng Nai), với tổng giá trị tối đa 1.750 tỷ đồng.",
+   "ticker": "POW",
+   "published_date": "2026-12-18",
+   "text": "Nhà máy Nhơn Trạch 1 được bổ sung nguồn khí Thiên Nga - Hải Âu. Giá khí tính theo 46% giá dầu FO cộng cước vận chuyển, thấp nhất theo mức 7,53 USD/MMBTU tại mỏ, tăng 2% mỗi năm.",
+   "page": 5,
+   "source_url": "https://cafefnew.mediacdn.vn/download/211226/pow-nghi-quyet-h-qt-so-105-ngay-18-12-2026-0.pdf",
+   "source_sha256": "f09392374c5d93d669abf3a8f9bfbfba49980e730f52a75a4a29126c8060336a"
+  },
+  {
+   "ticker": "KSF",
+   "published_date": "2026-12-18",
+   "text": "Công ty bán 28,6% vốn Imperia Living, dự kiến thu 1.144 tỷ đồng trong năm 2026. Bên mua có liên quan đến một thành viên HĐQT. Giá có thể điều chỉnh tối đa 30%.",
+   "page": 2,
+   "source_url": "https://cafefnew.mediacdn.vn/download/211226/ksf-nghi-quyet-hoi-dong-quan-tri-1-645690.pdf",
+   "source_sha256": "d7848f77cfdd99ebb4618f97192d2f8eefaf91bc4bd4f0458fc455a3cad9a6c3"
+  },
+  {
+   "ticker": "HAG",
+   "published_date": "2026-12-18",
+   "text": "Công ty mua thêm 13,04% vốn Cà Phê Hoàng Anh Gia Lai từ một cá nhân, nâng tỷ lệ sở hữu trực tiếp lên 96,05%. Nghị quyết không nêu giá mua.",
    "page": 3,
-   "source_url": "https://cafefnew.mediacdn.vn/download/171226/szg-nghi-quyet-hoi-dong-quan-tri-1-645297.pdf",
-   "source_sha256": "e8872da27eef016c46d71a33680a7ef9d757486231a0dfcc642d7cc632c20462"
+   "source_url": "https://cafefnew.mediacdn.vn/download/211226/hag-nghi-quyet-h-qt-so-19-26-ngay-18-12-2026-0.pdf",
+   "source_sha256": "f9a39c54fabe6e3424c7f2965183c553ee7388f1a7fcdfc50f5e1793a67a76cc"
   },
   {
    "ticker": "TDC",
@@ -147,28 +131,28 @@
    "source_sha256": "425e69b5d55dd5821be5f7627d09227f951e6b9e65496756da63ea09f585f1ca"
   },
   {
-   "ticker": "CDN",
-   "published_date": "2026-12-16",
-   "text": "Đà Nẵng chấp thuận công ty làm nhà đầu tư dự án bến cảng tổng hợp, hàng rời và container Liên Chiểu. Thông báo không nêu vốn đầu tư.",
-   "page": 1,
-   "source_url": "https://cafefnew.mediacdn.vn/download/171226/cdn-quyet-dinh-ve-viec-chap-thuan-chu-truong-dau-tu-dong-thoi-chap-thuan-nha-dau-tu-thuc-hien-du-an-au-tu-xay-dung-ben-cang-tong-hop-hang-roi-containe-0-645104.pdf",
-   "source_sha256": "7d4073de2295a42a9bd028a6f059488616d347c77f759f53e684ba170cbfdbe3"
-  },
-  {
-   "ticker": "GIL",
-   "published_date": "2026-12-16",
-   "text": "Đại hội cổ đông đồng ý mua 100% vốn Công ty Gia Bảo Hồng Ngự, tối đa 200 tỷ đồng.",
-   "page": 4,
-   "source_url": "https://cafefnew.mediacdn.vn/download/171226/gil-nghi-quyet-h-c-bat-thuong-nam-2026-0.pdf",
-   "source_sha256": "e68f393ab26433daf2453c8e7ebb3f586392f6b5d6dcc62a2541695c3561f1ac"
-  },
-  {
-   "ticker": "HND",
-   "published_date": "2026-12-16",
-   "text": "Cơ quan thi hành án khấu trừ 116 tỷ đồng từ tài khoản công ty theo bản án thương mại. Công ty đã thi hành án xong và tài khoản được gỡ phong tỏa.",
+   "ticker": "SZG",
+   "published_date": "2026-12-17",
+   "text": "Công ty đồng ý mua tối đa 100% vốn Công ty Đầu tư Phước Bình, chủ khu công nghiệp Phước Bình (190 ha, Đồng Nai), với tổng giá trị tối đa 1.750 tỷ đồng.",
    "page": 3,
-   "source_url": "https://cafefnew.mediacdn.vn/download/171226/hnd-cong-bo-thong-tin-bat-thuong-1-645267.pdf",
-   "source_sha256": "7dd0383077568adbd71d5f164f1c06f751b2c63192b11479bdfdb3b9747bb3ad"
+   "source_url": "https://cafefnew.mediacdn.vn/download/171226/szg-nghi-quyet-hoi-dong-quan-tri-1-645297.pdf",
+   "source_sha256": "e8872da27eef016c46d71a33680a7ef9d757486231a0dfcc642d7cc632c20462"
+  },
+  {
+   "ticker": "HOM",
+   "published_date": "2026-12-17",
+   "text": "Công ty ký hợp đồng bán 768.000 tấn xi măng năm 2027 với 5 nhà phân phối, tạm tính 940 tỷ đồng.",
+   "page": 2,
+   "source_url": "https://cafefnew.mediacdn.vn/download/171226/hom-ky-hop-dong-tieu-thu-san-pham-nam-2027-voi-cac-nha-phan-phoi-lon-signing-of-2027-product-sales-contracts-with-major-distributors-0-645274.pdf",
+   "source_sha256": "2ceb6258d9d5e419e456aa06b9739a7622314370cff1b2ae2bdb65cc5bc717e8"
+  },
+  {
+   "ticker": "GTS",
+   "published_date": "2026-12-17",
+   "text": "Công ty ký hai hợp đồng bảo trì đường bộ tại TP.HCM giai đoạn 2026-2029. Phần của công ty là 921 tỷ đồng.",
+   "page": 1,
+   "source_url": "https://cafefnew.mediacdn.vn/download/211226/gts-cong-bo-thong-tin-hop-dong-xay-dung-0-645560.pdf",
+   "source_sha256": "067e261407ea19881ab68b99a61812267c612c8b2b69c6973b19e27e7360e408"
   },
   {
    "ticker": "ITA",
@@ -179,12 +163,28 @@
    "source_sha256": "26bbaf3fbf384bcf3dc4d0b5f2545eb2f0dfa7dd7d7c6fd71de79cf2422db0eb"
   },
   {
-   "ticker": "BCM",
-   "published_date": "2026-12-15",
-   "text": "Công ty góp 437 tỷ đồng, tương đương 30% vốn, vào Công ty Phát triển Công nghiệp Đô thị Xanh VSIP.",
+   "ticker": "HND",
+   "published_date": "2026-12-16",
+   "text": "Cơ quan thi hành án khấu trừ 116 tỷ đồng từ tài khoản công ty theo bản án thương mại. Công ty đã thi hành án xong và tài khoản được gỡ phong tỏa.",
+   "page": 3,
+   "source_url": "https://cafefnew.mediacdn.vn/download/171226/hnd-cong-bo-thong-tin-bat-thuong-1-645267.pdf",
+   "source_sha256": "7dd0383077568adbd71d5f164f1c06f751b2c63192b11479bdfdb3b9747bb3ad"
+  },
+  {
+   "ticker": "GIL",
+   "published_date": "2026-12-16",
+   "text": "Đại hội cổ đông đồng ý mua 100% vốn Công ty Gia Bảo Hồng Ngự, tối đa 200 tỷ đồng.",
    "page": 4,
-   "source_url": "https://cafefnew.mediacdn.vn/download/151226/bcm-nghi-quyet-h-qt-ve-viec-gop-von-dieu-le-cho-cong-ty-tnhh-phat-trien-cong-nghiep-o-thi-xanh-vsip-0.pdf",
-   "source_sha256": "d992aec1f3a79d4a1cff3ea8fe680a80571c2a877585da9b27f0484f04bcdf7b"
+   "source_url": "https://cafefnew.mediacdn.vn/download/171226/gil-nghi-quyet-h-c-bat-thuong-nam-2026-0.pdf",
+   "source_sha256": "e68f393ab26433daf2453c8e7ebb3f586392f6b5d6dcc62a2541695c3561f1ac"
+  },
+  {
+   "ticker": "CDN",
+   "published_date": "2026-12-16",
+   "text": "Đà Nẵng chấp thuận công ty làm nhà đầu tư dự án bến cảng tổng hợp, hàng rời và container Liên Chiểu. Thông báo không nêu vốn đầu tư.",
+   "page": 1,
+   "source_url": "https://cafefnew.mediacdn.vn/download/171226/cdn-quyet-dinh-ve-viec-chap-thuan-chu-truong-dau-tu-dong-thoi-chap-thuan-nha-dau-tu-thuc-hien-du-an-au-tu-xay-dung-ben-cang-tong-hop-hang-roi-containe-0-645104.pdf",
+   "source_sha256": "7d4073de2295a42a9bd028a6f059488616d347c77f759f53e684ba170cbfdbe3"
   },
   {
    "ticker": "GEL",
@@ -195,36 +195,20 @@
    "source_sha256": "acb3769db7a709920a7ba2efe5ba5189fedf652ee3a59add624b4ad6d83a43a2"
   },
   {
-   "ticker": "D2D",
-   "published_date": "2026-12-14",
-   "text": "Công ty Sonadezi Khánh Hòa không trúng thầu khu công nghiệp Ninh Diêm 3 nên sẽ giải thể. Theo phương án năm 2025, D2D góp 214,5 tỷ đồng, bằng 39% vốn.",
-   "page": 2,
-   "source_url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI%20QUYET%20HDQT/VN/20261214___d2d___nghi_quyet_hdqt_ve_cac_noi_dung_trinh_dhdcd_bt_2026__phuong_an_giai_the_cua_szk.pdf",
-   "source_sha256": "10daba16e4b9cfbeb8bc7965e49279156ba585e0719ba5f4a75288c43fee5751"
+   "ticker": "BCM",
+   "published_date": "2026-12-15",
+   "text": "Công ty góp 437 tỷ đồng, tương đương 30% vốn, vào Công ty Phát triển Công nghiệp Đô thị Xanh VSIP.",
+   "page": 4,
+   "source_url": "https://cafefnew.mediacdn.vn/download/151226/bcm-nghi-quyet-h-qt-ve-viec-gop-von-dieu-le-cho-cong-ty-tnhh-phat-trien-cong-nghiep-o-thi-xanh-vsip-0.pdf",
+   "source_sha256": "d992aec1f3a79d4a1cff3ea8fe680a80571c2a877585da9b27f0484f04bcdf7b"
   },
   {
-   "ticker": "FIC",
+   "ticker": "TLG",
    "published_date": "2026-12-14",
-   "text": "Công ty chào mua nốt 48,56% vốn Gạch men Thanh Thanh (TTC) với giá 15.000 đồng/cổ phiếu, để sở hữu 100%.",
-   "page": 2,
-   "source_url": "https://cafefnew.mediacdn.vn/download/141226/fic-thong-bao-chao-mua-cong-khai-co-phieu-cong-ty-co-phan-gach-men-thanh-thanh-1-644803.pdf",
-   "source_sha256": "4559e439ec487e449ff90f42bd3be47979f406378f2b6d4acdc2084975e75c04"
-  },
-  {
-   "ticker": "PNJ",
-   "published_date": "2026-12-14",
-   "text": "Công ty đã bán hết cổ phần tại Giải pháp Tài sản An Tín. An Tín không còn là công ty con từ 14/12/2026.",
-   "page": 1,
-   "source_url": "https://cdn.pnj.io/images/quan-he-co-dong/2026/20261214_PNJ_Disclosure_of_information_on_PNJ_completion_of_the_transfer_of_all_shares_in_An_Tin_JS_signed.pdf",
-   "source_sha256": "e8eadaa5afabe4292d2874b26580706dd055af5b179541be9e6420c5e082f66d"
-  },
-  {
-   "ticker": "SGT",
-   "published_date": "2026-12-14",
-   "text": "Công ty sẽ giải thể bốn công ty con và một công ty liên kết để tinh gọn bộ máy.",
-   "page": 2,
-   "source_url": "https://cafefnew.mediacdn.vn/download/141226/sgt-quyet-dinh-h-qt-ve-chu-truong-giai-the-cac-cong-ty-con-cong-ty-lien-ket-0.pdf",
-   "source_sha256": "99d79cae8835e4044a68338086298ccf87cd24489cf9ceb3aa20f6a53c034809"
+   "text": "Synergy Investing Asia đăng ký chào mua công khai 17,56 triệu cổ phiếu, bằng 18,19% cổ phiếu có quyền biểu quyết. HĐQT khuyên cổ đông xem kỹ điều kiện trước khi tham gia.",
+   "page": 3,
+   "source_url": "https://cafefnew.mediacdn.vn/download/141226/tlg-nghi-quyet-h-qt-ve-viec-danh-gia-khuyen-nghi-doi-voi-de-nghi-chao-mua-cong-khai-co-phieu-tlg-cua-synergy-0.pdf",
+   "source_sha256": "d7b46d4b873af7223e459cb32f6771e275325558a90edfca6357f98e0419aa3e"
   },
   {
    "ticker": "TCB",
@@ -235,12 +219,164 @@
    "source_sha256": "4e868645e6984976bb99348a3a7adcfcaf90036d1d8b2824889e8c3c6a203be5"
   },
   {
-   "ticker": "TLG",
+   "ticker": "SGT",
    "published_date": "2026-12-14",
-   "text": "Synergy Investing Asia đăng ký chào mua công khai 17,56 triệu cổ phiếu, bằng 18,19% cổ phiếu có quyền biểu quyết. HĐQT khuyên cổ đông xem kỹ điều kiện trước khi tham gia.",
+   "text": "Công ty sẽ giải thể bốn công ty con và một công ty liên kết để tinh gọn bộ máy.",
+   "page": 2,
+   "source_url": "https://cafefnew.mediacdn.vn/download/141226/sgt-quyet-dinh-h-qt-ve-chu-truong-giai-the-cac-cong-ty-con-cong-ty-lien-ket-0.pdf",
+   "source_sha256": "99d79cae8835e4044a68338086298ccf87cd24489cf9ceb3aa20f6a53c034809"
+  },
+  {
+   "ticker": "PNJ",
+   "published_date": "2026-12-14",
+   "text": "Công ty đã bán hết cổ phần tại Giải pháp Tài sản An Tín. An Tín không còn là công ty con từ 14/12/2026.",
+   "page": 1,
+   "source_url": "https://cdn.pnj.io/images/quan-he-co-dong/2026/20261214_PNJ_Disclosure_of_information_on_PNJ_completion_of_the_transfer_of_all_shares_in_An_Tin_JS_signed.pdf",
+   "source_sha256": "e8eadaa5afabe4292d2874b26580706dd055af5b179541be9e6420c5e082f66d"
+  },
+  {
+   "ticker": "FIC",
+   "published_date": "2026-12-14",
+   "text": "Công ty chào mua nốt 48,56% vốn Gạch men Thanh Thanh (TTC) với giá 15.000 đồng/cổ phiếu, để sở hữu 100%.",
+   "page": 2,
+   "source_url": "https://cafefnew.mediacdn.vn/download/141226/fic-thong-bao-chao-mua-cong-khai-co-phieu-cong-ty-co-phan-gach-men-thanh-thanh-1-644803.pdf",
+   "source_sha256": "4559e439ec487e449ff90f42bd3be47979f406378f2b6d4acdc2084975e75c04"
+  },
+  {
+   "ticker": "D2D",
+   "published_date": "2026-12-14",
+   "text": "Công ty Sonadezi Khánh Hòa không trúng thầu khu công nghiệp Ninh Diêm 3 nên sẽ giải thể. Theo phương án năm 2025, D2D góp 214,5 tỷ đồng, bằng 39% vốn.",
+   "page": 2,
+   "source_url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI%20QUYET%20HDQT/VN/20261214___d2d___nghi_quyet_hdqt_ve_cac_noi_dung_trinh_dhdcd_bt_2026__phuong_an_giai_the_cua_szk.pdf",
+   "source_sha256": "10daba16e4b9cfbeb8bc7965e49279156ba585e0719ba5f4a75288c43fee5751"
+  },
+  {
+   "ticker": "BMC",
+   "published_date": "2026-12-11",
+   "text": "Công ty tạm dừng hoạt động Xí nghiệp Sa khoáng Nam Đề Gi, chuyển thiết bị về Nhà máy Xỉ titan Bình Định và cơ cấu lại lao động.",
+   "page": 2,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2520763/20261211%20-%20BMC%20-%2018.NQ%20HDQT.BMC%2010.12.2026.signed.pdf",
+   "source_sha256": "d20a66cf63f95f6893664b3dffe66703eec9596b69402b759ae40c6b77886c2a"
+  },
+  {
+   "ticker": "KSF",
+   "published_date": "2026-12-07",
+   "text": "Công ty con Dynamic Innovation bán toàn bộ phần vốn tại Phú Thịnh Land, dự kiến thu 1.476 tỷ đồng trong năm 2026.",
    "page": 3,
-   "source_url": "https://cafefnew.mediacdn.vn/download/141226/tlg-nghi-quyet-h-qt-ve-viec-danh-gia-khuyen-nghi-doi-voi-de-nghi-chao-mua-cong-khai-co-phieu-tlg-cua-synergy-0.pdf",
-   "source_sha256": "d7b46d4b873af7223e459cb32f6771e275325558a90edfca6357f98e0419aa3e"
+   "source_url": "https://cafefnew.mediacdn.vn/download/091226/ksf-nghi-quyet-hoi-dong-quan-tri-0-644317.pdf",
+   "source_sha256": "4eaec027b243f9d9d94cf79725902b652fc68d8b2e73120e1c66ed07a7c29986"
+  },
+  {
+   "ticker": "VKC",
+   "published_date": "2026-12-04",
+   "text": "Thi hành án TP.HCM cưỡng chế kê biên quyền sử dụng đất và nhà xưởng của công ty.",
+   "page": 1,
+   "source_url": "https://cafefnew.mediacdn.vn/download/061226/vkc-nhan-duoc-quyet-dinh-cuong-che-ke-bien-quyen-su-dung-dat-va-tai-san-gan-lien-voi-dat-0-643934.pdf",
+   "source_sha256": "4d829caeb2335922074f586e7ffcd57661af9b1160ad33ba375ba1799806a6ab"
+  },
+  {
+   "ticker": "VCG",
+   "published_date": "2026-12-04",
+   "text": "Công ty mua 53,1 triệu cổ phiếu Giầy Thượng Đình (GTD) trong đợt phát hành riêng lẻ, tổng giá trị 531 tỷ đồng.",
+   "page": 2,
+   "source_url": "https://cafefnew.mediacdn.vn/download/041226/vcg-quyet-dinh-cua-h-qt-ve-viec-mua-co-phieu-gtd-0.pdf",
+   "source_sha256": "c97d0e081e2c0156855f41bda48c503d47397f1febb45101dcdf072f03451385"
+  },
+  {
+   "ticker": "TTC",
+   "published_date": "2026-12-04",
+   "text": "Công ty mẹ FICO đang giữ 51,44% vốn và đăng ký chào mua công khai nốt 48,56% còn lại, để sở hữu 100%.",
+   "page": 1,
+   "source_url": "https://cafefnew.mediacdn.vn/download/081226/ttc-thong-bao-nhan-duoc-nghi-quyet-de-nghi-chao-mua-cong-khai-va-ho-so-dang-ky-chao-mua-cong-khai-co-phieu-ttc-cua-fico-3-644148.pdf",
+   "source_sha256": "51d7d2230b3a7741e87e6a951bb9a4eb8ec3434cb2b9a257ab9039ac7be6493e"
+  },
+  {
+   "ticker": "DRH",
+   "published_date": "2026-12-03",
+   "text": "Kiểm toán báo cáo 2025 nêu yếu tố có thể dẫn đến nghi ngờ đáng kể về khả năng hoạt động liên tục. Cuối 2025, công ty quá hạn 568 tỷ đồng gốc và 219 tỷ đồng lãi trái phiếu.",
+   "page": 7,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2518960/20261203%20-%20DRH%20-%20BCTC%20hop%20nhat%20kiem%20toan%202025.pdf",
+   "source_sha256": "b93446bdfeb2ea3ff8a174cae38ecd8332abb3637ea37902500243b071a654d5"
+  },
+  {
+   "ticker": "CLI",
+   "published_date": "2026-12-03",
+   "text": "Công ty sẽ bán toàn bộ 48% vốn Tập đoàn FSI, dự kiến thu 359 tỷ đồng. Sau đó FSI không còn là công ty con.",
+   "page": 3,
+   "source_url": "https://cafefnew.mediacdn.vn/download/081226/cli-nghi-quyet-hoi-dong-quan-tri-0-644136.pdf",
+   "source_sha256": "a00494cb758735ea814a97cbe0194ecbd13baa97e4a9cc068bcb190df887733a"
+  },
+  {
+   "ticker": "NNC",
+   "published_date": "2026-12-01",
+   "text": "Chi nhánh Bình Phước phải nộp 12,5 tỷ đồng tiền thuế tài nguyên khai thiếu, tiền phạt và tiền chậm nộp.",
+   "page": 4,
+   "source_url": "https://cafefnew.mediacdn.vn/download/011226/nnc-nhan-duoc-quyet-dinh-cua-thue-co-so-10-tp-ong-nai-ve-xu-phat-hanh-chinh-ve-thue-0.pdf",
+   "source_sha256": "1fa81102e6482fc7a3a8cf8e06cd8c0f28ff108dd8567a9809509862423a7c1f"
+  },
+  {
+   "ticker": "PDR",
+   "published_date": "2026-11-30",
+   "text": "Công ty đồng ý chi khoảng 3.000 tỷ đồng mua hai công ty để kiểm soát 99,9% Du lịch Biển Xanh, dự kiến xong trước 31/12/2026.",
+   "page": 3,
+   "source_url": "https://phatdat.com.vn/wp-content/20261130-pdr-cbtt-thong-qua-viec-nhan-chuyen-nhuong-pvg-tai-cac-cong-ty.pdf",
+   "source_sha256": "fdfb8804a53f1be6117d3b87607f1063365230b857462f68053f57926921f938"
+  },
+  {
+   "ticker": "HHV",
+   "published_date": "2026-11-30",
+   "text": "Công ty sẽ mua tối đa 22,4 triệu cổ phần ICV Việt Nam từ Hải Thạch B.O.T, cổ đông lớn của HHV, tối đa 370 tỷ đồng. Tỷ lệ sở hữu tăng từ 15,37% lên tối đa 42,39%.",
+   "page": 3,
+   "source_url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI%20QUYET%20HDQT/VN/20261130___hhv___nq_hdqt_thong_qua_tang_ty_le_dau_tu_vao_ctcp_dau_tu_va_xd_icv_viet_nam.pdf",
+   "source_sha256": "bad99c72e6fad9df286dcede20a8c9256a3f9066212946018a6f832f4d9dedfb"
+  },
+  {
+   "ticker": "DL1",
+   "published_date": "2026-11-28",
+   "text": "Công ty bán 90% vốn Mass Noble Investments với giá 180 tỷ đồng. Người có liên quan của một thành viên HĐQT mua 10% vốn trong số này.",
+   "page": 4,
+   "source_url": "https://cafefnew.mediacdn.vn/download/301126/dl1-nghi-quyet-hoi-dong-quan-tri-0-643288.pdf",
+   "source_sha256": "3bafb43277db73dd6309cfc249580eef089893ab23b30a08a14c4373397da75f"
+  },
+  {
+   "ticker": "TIP",
+   "published_date": "2026-11-27",
+   "text": "Công ty sẽ đấu giá 28 triệu cổ phần, bằng 40% vốn Phước Tân, giá khởi điểm 22.700 đồng/cổ phần, tổng cộng khoảng 636 tỷ đồng.",
+   "page": 3,
+   "source_url": "https://cafefnew.mediacdn.vn/download/271126/tip-nghi-quyet-h-qt-ve-viec-phe-duyet-gia-chuyen-nhuong-co-phan-tai-cong-ty-co-phan-thuong-mai-va-xay-dung-phuoc-tan-0.pdf",
+   "source_sha256": "ec4a57125babe8d1969bb272f26e369b734c06070a15b515771fe328ae61a8fb"
+  },
+  {
+   "ticker": "TID",
+   "published_date": "2026-11-27",
+   "text": "Công ty và TIP sẽ đấu giá 56 triệu cổ phần Phước Tân, giá khởi điểm 22.700 đồng/cổ phần, tổng cộng khoảng 1.271 tỷ đồng.",
+   "page": 2,
+   "source_url": "https://cafefnew.mediacdn.vn/download/271126/tid-nghi-quyet-h-qt-phe-duyet-gia-khoi-diem-chuyen-nhuong-co-phan-tai-ctcp-thuong-mai-va-xay-dung-phuoc-tan-0-643135.pdf",
+   "source_sha256": "c782e84e6e69884ed0d06b6c051639c7b07ee09fb631d2bc740853c4fbf05bf6"
+  },
+  {
+   "ticker": "ITA",
+   "published_date": "2026-11-18",
+   "text": "Thi hành án TP.HCM phong tỏa ba tài khoản ngân hàng Agribank của công ty. Công ty đang khiếu nại.",
+   "page": 1,
+   "source_url": "https://cafefnew.mediacdn.vn/download/191126/ita-nhan-duoc-cac-quyet-dinh-ve-viec-phong-toa-tai-khoan-cua-thi-hanh-an-dan-su-tp-hcm-1-642457.pdf",
+   "source_sha256": "698cd2d7833e3167f62771c33bcff80dd83a1bc84a10251f52e85cf6a7d11373"
+  },
+  {
+   "ticker": "KSF",
+   "published_date": "2026-11-14",
+   "text": "Công ty đồng ý mua 28,6% vốn Imperia Living từ một cá nhân, dự kiến 1.144 tỷ đồng. Phần vốn này được bán lại cùng mức giá theo nghị quyết công bố ngày 18/12/2026.",
+   "page": 2,
+   "source_url": "https://cafefnew.mediacdn.vn/download/161126/ksf-nghi-quyet-hoi-dong-quan-tri-1-642152.pdf",
+   "source_sha256": "e9fee6e10e7ab1920cb2543b16bb888586c11da0948d006f84e622fd26b7398b"
+  },
+  {
+   "ticker": "DSH",
+   "published_date": "2026-11-10",
+   "text": "Công ty sẽ bán toàn bộ 9 triệu cổ phần Đầu tư và Phát triển Đô thị Nam Định, giá không thấp hơn 11.300 đồng/cổ phần, trong quý 4/2026 hoặc quý 1/2027.",
+   "page": 2,
+   "source_url": "https://cafefnew.mediacdn.vn/download/101126/dsh-nghi-quyet-h-qt-ve-viec-thong-qua-chuyen-nhuong-co-phan-tai-cong-ty-co-phan-au-tu-va-phat-trien-o-thi-nam-inh-0.pdf",
+   "source_sha256": "b06138f02b7717e8a18939e8a2a339f3eda8c993bff38c3bc8b816d82d5ef07a"
   }
  ]
 }
