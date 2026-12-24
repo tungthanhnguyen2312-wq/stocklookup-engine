@@ -819,6 +819,67 @@
       "source": "RESOLUTION",
       "source_url": "https://cafefnew.mediacdn.vn/download/031126/phn-ieu-chinh-ke-hoach-sxkd-nam-2026-va-phe-duyet-so-bo-ke-hoach-sxkd-nam-2027-2-640669.pdf?v=1793676424989",
       "source_sha256": "ef2eef043f4ccb56cf407db1cf3069ccb4f6000022acd08179a8b3ab1ee25cc8"
+    },
+    {
+      "ticker": "NVP",
+      "kind": "ESTIMATE",
+      "scope": "COMPANY",
+      "pbt_vnd": 21379000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-23",
+      "source": "RESOLUTION",
+      "source_url": "https://cafefnew.mediacdn.vn/download/231226/nvp-nghi-quyet-hoi-dong-quan-tri-0-645803.pdf?v=1797996621222",
+      "source_sha256": "6f33e566d899c3c427ddd4d2a78d9cc156f8d897d7acc3d75ba004e3eb97d08d"
+    },
+    {
+      "ticker": "NVP",
+      "kind": "NEXT_PLAN",
+      "scope": "COMPANY",
+      "pbt_vnd": 16224000000,
+      "other_pbt_vnd": 15467000000,
+      "other_url": null,
+      "statement_date": "2026-12-23",
+      "source": "RESOLUTION",
+      "source_url": "https://cafefnew.mediacdn.vn/download/231226/nvp-nghi-quyet-hoi-dong-quan-tri-0-645803.pdf?v=1797996621222",
+      "source_sha256": "6f33e566d899c3c427ddd4d2a78d9cc156f8d897d7acc3d75ba004e3eb97d08d"
+    },
+    {
+      "ticker": "HGT",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": -5576000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-15",
+      "source": "RESOLUTION",
+      "source_url": "https://cafefnew.mediacdn.vn/download/161226/hgt-nghi-quyet-hoi-dong-quan-tri-0-645021.pdf?v=1797412315287",
+      "source_sha256": "64e15c9ade027af58b00e2a30366a9590dc6bfa4237b89ef5b36abb056e63754"
+    },
+    {
+      "ticker": "HGT",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": -1743000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-15",
+      "source": "RESOLUTION",
+      "source_url": "https://cafefnew.mediacdn.vn/download/161226/hgt-nghi-quyet-hoi-dong-quan-tri-0-645021.pdf?v=1797412315287",
+      "source_sha256": "64e15c9ade027af58b00e2a30366a9590dc6bfa4237b89ef5b36abb056e63754"
+    },
+    {
+      "ticker": "SNZ",
+      "kind": "NEXT_PLAN",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 1511122000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-24",
+      "source": "RESOLUTION",
+      "source_url": "https://cafefnew.mediacdn.vn/download/241226/snz-quyet-dinh-h-qt-ve-ke-hoach-kinh-doanh-nam-2027-0-646060.pdf?v=1798108663298",
+      "source_sha256": "164e549524af1a7302846a51cda429e8ecdd0e92a13ce77e68ec6a84dec6c951",
+      "basis": "PAT"
     }
   ]
 }

@@ -32,7 +32,7 @@ def test_repository_rows_are_valid_and_visible():
 
 
 @pytest.mark.parametrize("change", [
-    {"pbt_vnd": 0}, {"pbt_vnd": -1}, {"pbt_vnd": 1.5}, {"scope": "X"}, {"kind": "PLAN"}, {"source": "BLOG"}, {"extra": 1},
+    {"pbt_vnd": 0}, {"basis": "EBITDA"}, {"pbt_vnd": 1.5}, {"scope": "X"}, {"kind": "PLAN"}, {"source": "BLOG"}, {"extra": 1},
     {"source_url": "http://a.vn"}, {"other_url": None}, {"other_pbt_vnd": None}, {"statement_date": "2025-12-10"},
     {"source": "RESOLUTION"}, {"source_sha256": "a"}])
 def test_bad_rows_are_refused(tmp_path, change):
@@ -97,5 +97,24 @@ def test_a_plan_cut_to_a_loss_says_loss(tmp_path):
     assert "điều chỉnh thành lỗ 20 tỷ đồng." in bare
     raised = text(tmp_path, kind="REVISION", other_url=None, pbt_vnd=5 * B, other_pbt_vnd=-9 * B)
     assert "được nâng từ lỗ 9,0 tỷ đồng lên lãi 5,0 tỷ đồng." in raised
-    with pytest.raises(ValueError):
-        load(tmp_path, item(kind="NEXT_PLAN", other_url=None, pbt_vnd=-B))
+
+
+def test_estimated_loss_and_loss_plan(tmp_path):
+    estimate = dict(pbt_vnd=-60 * B, other_pbt_vnd=None, other_url=None)
+    plan = dict(kind="NEXT_PLAN", pbt_vnd=-20 * B, other_pbt_vnd=None, other_url=None)
+    rows = outlook.visible(load(tmp_path, item(**estimate), item(**plan)), "2026-12-23")
+    block = outlook.render_block(rows, "AAA", 2026)
+    assert "cả năm 2026 khoảng lỗ 60 tỷ đồng" in block
+    assert "năm 2027 là lỗ 20 tỷ đồng (công bố 10/12/2026), trong khi công ty ước năm 2026 lỗ 60 tỷ đồng." in block
+    assert "đặt thấp hơn" not in outlook.render_table(rows, 2026)
+    both = text(tmp_path, pbt_vnd=-60 * B, other_pbt_vnd=30 * B)
+    assert "9 tháng lãi 30 tỷ đồng." in both and "quý 4 còn" not in both
+
+
+def test_after_tax_figures_are_named_and_never_compared_with_pretax(tmp_path):
+    plan = dict(kind="NEXT_PLAN", basis="PAT", pbt_vnd=600 * B, other_pbt_vnd=None, other_url=None)
+    rows = outlook.visible(load(tmp_path, item(), item(**plan)), "2026-12-23")
+    block = outlook.render_block(rows, "AAA", 2026)
+    assert "Kế hoạch lợi nhuận sau thuế hợp nhất năm 2027 là 600 tỷ đồng (công bố 10/12/2026)." in block
+    assert "Công ty ước lợi nhuận trước thuế hợp nhất" in block
+
