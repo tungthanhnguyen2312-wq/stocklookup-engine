@@ -723,6 +723,90 @@
       "source": "ISSUER",
       "source_url": "https://www.seabank.com.vn/tin-tuc/tin-seabank/ve-seabank/hdqt-seabank-phe-duyet-dieu-chinh-ke-hoach-kinh-doanh-2026-va-bau-chu-tich-hdqt-moi-kien-toan-nhan-su-cap-cao",
       "source_sha256": null
+    },
+    {
+      "ticker": "D2D",
+      "kind": "REVISION",
+      "scope": "COMPANY",
+      "pbt_vnd": 155795000000,
+      "other_pbt_vnd": 237934000000,
+      "other_url": null,
+      "statement_date": "2026-09-11",
+      "source": "RESOLUTION",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2496336/20260911%20-%20D2D%20-%20Nghi%20quyet%20HDQT%20ve%20chi%20co%20tuc%202025,%20dieu%20chinh%20ke%20hoach%202026.pdf",
+      "source_sha256": "c44f52187ee4d07acb2b36ef3169ba7e21d83d456de87f106db84ff0344bb097"
+    },
+    {
+      "ticker": "BTT",
+      "kind": "REVISION",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 151219000000,
+      "other_pbt_vnd": 155669000000,
+      "other_url": null,
+      "statement_date": "2026-07-13",
+      "source": "RESOLUTION",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2479216/20260713%20-%20BTT%20-%20CBTT%20dieu%20chinh%20ke%20hoach%20kinh%20doanh%20nam%202026%20Ben%20Thanh%20TSC%20(song%20ngu)%20-%20Ky%20so.pdf",
+      "source_sha256": "bbb7d1e63b31d219886f6982a1f9b011495016ee2dce0dbf236e4bfe6bcc3526"
+    },
+    {
+      "ticker": "DSC",
+      "kind": "REVISION",
+      "scope": "COMPANY",
+      "pbt_vnd": 152000000000,
+      "other_pbt_vnd": 356000000000,
+      "other_url": null,
+      "statement_date": "2026-10-27",
+      "source": "RESOLUTION",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509115/20261028%20-%20DSC%20-%20Approval%20of%20the%20adjustment%20to%20the%202026%20business%20plan.pdf",
+      "source_sha256": "c5834dd38933f36364f09f307388742aa752cdd7df11b20746ca72c4e7b7d981"
+    },
+    {
+      "ticker": "VBB",
+      "kind": "REVISION",
+      "scope": "UNSTATED",
+      "pbt_vnd": 1700000000000,
+      "other_pbt_vnd": 2100000000000,
+      "other_url": null,
+      "statement_date": "2026-11-10",
+      "source": "RESOLUTION",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2513337/20261110%20-%20VBB%20-%20NQ%20HDQT%20222%20thong%20qua%20dieu%20chinh%201%20so%20chi%20tieu%20KHKD%202026.pdf",
+      "source_sha256": "3901fb311cd08679090b1e06348db0c8616fd3f6161063642e0ecb034b40f7ce"
+    },
+    {
+      "ticker": "SGR",
+      "kind": "REVISION",
+      "scope": "UNSTATED",
+      "pbt_vnd": 350000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-07-27",
+      "source": "RESOLUTION",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2483299/20260727%20-%20SGR%20-%20Nghi%20quyet%20so%2010%20cua%20Hoi%20dong%20Quan%20tri.pdf",
+      "source_sha256": "5cb7d6d652680a3669a08ed7e71c1927e907f3bab2530f2b26ccbd569eacf198"
+    },
+    {
+      "ticker": "TOS",
+      "kind": "REVISION",
+      "scope": "COMPANY",
+      "pbt_vnd": 951799000000,
+      "other_pbt_vnd": 910125000000,
+      "other_url": null,
+      "statement_date": "2026-12-01",
+      "source": "RESOLUTION",
+      "source_url": "https://tancangoffshore.com/wp-content/uploads/2026/11/TTr11-dieu-chinh-KHKD-2026-signed-sealed.pdf",
+      "source_sha256": "94ae372d0d1b67e9d37fdc9ed37e326bb5732e8df42e9f746b179c5c217e79d1"
+    },
+    {
+      "ticker": "TYA",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 119771966750,
+      "other_pbt_vnd": 91334997987,
+      "other_url": null,
+      "statement_date": "2026-12-08",
+      "source": "RESOLUTION",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2519634/20261208%20-%20TYA%20-%20NQ%20HDQT%20ve%20chi%20tieu%20ke%20hoach%20san%20xuat%20nam%202027.pdf",
+      "source_sha256": "d4b3d2c5428dd4a10a13a8ad703a5b25416bb7b693dd90e9ef5c43e0b17240e5"
     }
   ]
 }

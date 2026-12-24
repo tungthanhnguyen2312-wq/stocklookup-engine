@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "960a13a84d3120954f8e93fae21711b6135702f732b1cf7fc76dc9be949db34b",
+    "tools/verify_retention_reader_transition.py": "da2b5a01ea8cf6183d784864110afdd88eb7e1344b58df7e82fd455dede56ccf",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1385,7 +1385,7 @@
     "config/reviewed_bank_asset_quality_v1.json": "bd821f5bfdb5a582ef20be0814e800723b1604fe46c6c7c4e3d0d02ac03c1e30",
     "stocklookup_core/decision/reviewed_bank_asset_quality.py": "12e21cb213dd9e22f1936589efce15a54df0be2f9d536ea09c50d8d4a39cedff",
     "config/reviewed_bank_credit_cost_v1.json": "48db050a5433bcbf3325625bff35ee21efcef1c1d2ec9ff6c9facf6cd314fc70",
-    "config/reviewed_company_debt_v1.json": "ef79fc7192d1e89db6028a14e4bf66300a3ecfb79f5e9d2460133d5afbbe488b",
+    "config/reviewed_company_debt_v1.json": "65cb5b0a59ba6ee0345868fe68971d7e033fc73faa33db89f0873bb42e0723a3",
     "stocklookup_core/decision/reviewed_company_debt.py": "9f3b2f7f6f1b83648ed87e3147e74357c29ad71d082d8fe7bd0a335b0dd34660",
     "config/hose_margin_ineligible_v1.json": "cbed2cf8a3c5df55bcdb27b1d7bcb65345da3096e7b13166b4d53af3594ddf70",
     "config/reviewed_auditor_conclusions_v1.json": "ad06c449f915e7dc370fae5f5b0d46ea3ba695e34be34a0e9543ea8dda8687f1",
@@ -1394,13 +1394,13 @@
     "config/hnx_margin_ineligible_v1.json": "1d3a7033af96db13b6ee517659af981272b8fa7543e501fdaea6125c75d10efd",
     "config/reviewed_upcoming_rights_v1.json": "8ddc78edda4ffe4e49d4ae0e52f42c5d0cba440a5d57895fd6775bbf5f6c3dbb",
     "stocklookup_core/decision/upcoming_rights.py": "818759ee4d48e48c6c936c910949c0d1741217c05265b3dce8e4a6c24f4f4c49",
-    "config/reviewed_annual_plan_v1.json": "05a1629547fc8f39d9fcf5bf97438a48b99193fd299f64e4482a8338d230f9da",
+    "config/reviewed_annual_plan_v1.json": "d6c90c1c54c04b33d31641e1c4b2f42ad32340e4fabe18804107daf071eb9c10",
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
     "config/reviewed_ttm_profit_v1.json": "472f3ccbe82f1c85175079cfc402ca6cf330d1d48e4852fb5e6442fe7d6ee3da",
     "stocklookup_core/decision/reviewed_ttm_profit.py": "0bc189169082f9ef603bb299029dd7fc8cf50192659ee0eac66fc5f56b65bf6f",
-    "config/reviewed_year_end_outlook_v1.json": "8733a6c5ee5a14a90f2502fef586ba315452bdb6bbac774cbc4928b0b7605e7c",
+    "config/reviewed_year_end_outlook_v1.json": "3d1d18f96914d0ad0a113ce828ead234fe2a846572c069fcac39a276056d2004",
     "stocklookup_core/decision/year_end_outlook.py": "30bb08278c4f9d952a6d3d0c55358cb74601dcff31180ceea7f3cd7522baa33c",
     "config/vsdc_cash_dividends_v1.json": "199c9f3f33544f5762f9c177f47f2d72845e0211feb1e5ae2094f52afebc976a",
     "stocklookup_core/decision/cash_dividends.py": "e64d396735ad66181c57f38176447ef4ecebf7daf1e1f8e88e1a62f7edeeee81",
@@ -9490,6 +9490,30 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private display data and a text change for loss plans; no Daily, PIT or acquisition path changes.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch37": {
+    "predecessor_corrective": "reviewed_data_batch36",
+    "predecessor_receipt_sha256_lf": "d690b0705483b8c990ba456d11aa9e640f50570403b9cee1f6797d45610f1b30",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "960a13a84d3120954f8e93fae21711b6135702f732b1cf7fc76dc9be949db34b",
+      "config/reviewed_company_debt_v1.json": "ef79fc7192d1e89db6028a14e4bf66300a3ecfb79f5e9d2460133d5afbbe488b",
+      "config/reviewed_annual_plan_v1.json": "05a1629547fc8f39d9fcf5bf97438a48b99193fd299f64e4482a8338d230f9da",
+      "config/reviewed_year_end_outlook_v1.json": "8733a6c5ee5a14a90f2502fef586ba315452bdb6bbac774cbc4928b0b7605e7c"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "da2b5a01ea8cf6183d784864110afdd88eb7e1344b58df7e82fd455dede56ccf",
+      "config/reviewed_company_debt_v1.json": "65cb5b0a59ba6ee0345868fe68971d7e033fc73faa33db89f0873bb42e0723a3",
+      "config/reviewed_annual_plan_v1.json": "d6c90c1c54c04b33d31641e1c4b2f42ad32340e4fabe18804107daf071eb9c10",
+      "config/reviewed_year_end_outlook_v1.json": "3d1d18f96914d0ad0a113ce828ead234fe2a846572c069fcac39a276056d2004"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch37_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Batch 37: corrected 2026 profit plans for ACG, D2D and BTT, plan revisions for DSC, VBB, SGR and TOS, TYA 2027 plan, 15 company debt records",
     "release_authority": "NOT_GRANTED"
   }
 }
