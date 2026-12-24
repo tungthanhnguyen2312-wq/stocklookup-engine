@@ -5,6 +5,7 @@ screen, decision or valuation reads it.
 """
 import re
 from html import escape
+from pathlib import Path
 
 from stocklookup_core.decision.reviewed_bank_asset_quality import _read_json
 from stocklookup_core.decision.reviewed_one_off_earnings import https_url, iso_date
@@ -45,6 +46,14 @@ def by_ticker(items, session):
     day = iso_date(session)
     return {item["ticker"]: item for item in items if iso_date(item["available_from"]) <= day
             and (day - iso_date(item["period_end"])).days <= MAX_AGE_DAYS}
+
+
+def load_for_session(root, session):
+    """{ticker: item} for one session. A missing or invalid file shows nothing."""
+    try:
+        return by_ticker(load(Path(root) / "config" / CONFIG), session)
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        return {}
 
 
 def _link(item, page):

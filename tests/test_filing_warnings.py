@@ -19,14 +19,15 @@ def test_collects_the_reviewed_warnings():
     assert "đình chỉ" in texts(found, "DRH")
     assert "nợ gốc đã đáo hạn" in texts(found, "LDG") and "dưới 1%" in texts(found, "LDG")
     assert [row["severe"] for row in found["VJC"]] == [False]
-    assert "AAN" not in found and "DTA" not in found  # listing age and waiting period only
+    assert "AAN" not in found  # listing age only
+    assert "ký quỹ" not in texts(found, "DTA")  # waiting period is not a warning; its audit opinion is
     assert "VCB" not in found
     assert found["ECI"][0]["severe"] and texts(found, "ECI").startswith("HNX không cho")
     assert "chưa tính" in texts(found, "SMC") and "đầu tư ngắn hạn" in texts(found, "SMC")
 
 
 def test_dates_gate_every_source():
-    assert fw.collect(ROOT, "2026-01-05") == {}
+    assert fw.collect(ROOT, "2025-06-30") == {}
     early = fw.collect(ROOT, "2026-11-29")
     assert "HOSE" not in texts(early, "HVN") and "HOSE" in texts(fw.collect(ROOT, "2026-12-01"), "HVN")
 
