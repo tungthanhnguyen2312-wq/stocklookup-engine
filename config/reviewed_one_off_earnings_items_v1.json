@@ -5447,6 +5447,20 @@
       "published_date": "2026-10-30",
       "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510173/20261030%20-%20PNJ%20-%20BCTC%20quy%203%20nam%202026%20%28Hop%20nhat%29_Signed.pdf",
       "source_sha256": "a7e4de5b56f4ddf8bcc60f2e476877d5f1918d84aadd5b4f1563481b8c82143f"
+    },
+    {
+      "ticker": "QCG",
+      "period_start": "2026-01-01",
+      "period_end": "2026-09-30",
+      "label_vi": "Lợi nhuận khác, số thuần",
+      "effect": "GAIN",
+      "amount_vnd": 242621806933,
+      "pbt_period_vnd": 220180497321,
+      "page": 4,
+      "review": "HEAD_LEADER_READ_ORIGINAL",
+      "published_date": "2026-10-28",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509460/20261028%20-%20QCG%20-%20BCTC%20HOP%20NHAT%20Q3%202026.pdf",
+      "source_sha256": "806d21b650dbd6e2f2598f6ad4f9731913c6d475ee18314e69415845330dbdd2"
     }
   ]
 }
