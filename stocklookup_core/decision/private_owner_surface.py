@@ -901,6 +901,15 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         }).join("")
         + "</ul></div>";
     }
+    var findingRows = Array.isArray(q2.statement_findings) ? q2.statement_findings : [];
+    var findingsHtml = findingRows.length
+      ? '<details class="mt-3 mb-3" data-statement-findings><summary class="fw-semibold" style="cursor:pointer">Điểm cần xem trong báo cáo quý (' + esc(findingRows.length) + ' mã)</summary>'
+        + findingRows.map(function (f) {
+          return '<div class="mt-2"><b>' + esc(f.ticker) + '</b><ul class="mb-0">' + f.points.map(function (p) {
+            return "<li>" + esc(p.text) + ' (<a href="' + esc(f.source_url) + "#page=" + esc(p.page) + '" target="_blank" rel="noopener noreferrer">trang ' + esc(p.page) + "</a>)</li>";
+          }).join("") + "</ul></div>";
+        }).join("") + "</details>"
+      : "";
 
     var holdingsBlock = "";
     if (q2.portfolio_status === "READY" || q2.portfolio_status === "EXPLICIT_TICKER_OVERRIDE") {
@@ -920,6 +929,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         }).join("")
         + "</ul></div>";
     }
+    holdingsBlock += findingsHtml;
 
     var focus = q2.owner_focus_scope || {};
     if (Array.isArray(focus.records) && focus.records.length) {
@@ -3017,6 +3027,7 @@ def build_private_owner_brief(
     board_composition: Mapping[str, Any] | None = None,
     decision_track_record: Mapping[str, Any] | None = None,
     filing_warnings: Mapping[str, Any] | None = None,
+    statement_findings: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Pure projection building data/private_owner_brief.json (Question 1 + Question 2)."""
     rights = load_rights() if rights is None else rights
@@ -3186,6 +3197,11 @@ def build_private_owner_brief(
         },
         "financial_evidence_as_of_period": ((brief_inner or {}).get("financial_evidence_context") or {}).get("financial_evidence_as_of_period"),
     }
+    if statement_findings:
+        held = [str(r.get("ticker") or "").strip().upper()
+                for r in confirmed_records + list(holdings_info.get("unresolved") or [])]
+        question_2_holdings["statement_findings"] = [
+            statement_findings[ticker] for ticker in dict.fromkeys(held) if ticker in statement_findings]
 
     attributions: set[str] = set()
     _collect_attributions(question_2_holdings, attributions)
@@ -3416,12 +3432,8 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
             blocks[ticker] = block + other if ticker in overdue else other + block  # overdue debt reads first
     from stocklookup_core.decision import reviewed_statement_findings as statement_findings
 
-    try:
-        findings = statement_findings.by_ticker(
-            statement_findings.load(root / "config" / statement_findings.CONFIG),
-            session if session is not None else local_valuation.get("session"))
-    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
-        findings = {}
+    findings = statement_findings.load_for_session(
+        root, session if session is not None else local_valuation.get("session"))
     for ticker, item in findings.items():
         blocks[ticker] = statement_findings.render_block(item) + blocks.get(ticker, "")
     from stocklookup_core.decision import valuation_card
@@ -4026,8 +4038,12 @@ def _materialize_private_owner_surface_into(
     watch_tickers = set(owner_focus_tickers) | set(broader_watchlist)
     from stocklookup_core.decision import filing_warnings as fw
 
-    filing_warnings = fw.collect(repo_root or Path(__file__).resolve().parents[2], session)
+    warnings_root = repo_root or Path(__file__).resolve().parents[2]
+    filing_warnings = fw.collect(warnings_root, session)
+    from stocklookup_core.decision import reviewed_statement_findings
+
     private_brief = build_private_owner_brief(
+        statement_findings=reviewed_statement_findings.load_for_session(warnings_root, session),
         filing_warnings=filing_warnings,
         session=session,
         home_summary=local_home,

@@ -52,3 +52,19 @@ def test_explore_list_shows_the_finding_and_counts_it():
     html = clean.render_table([row], {"AAA": ITEM})
     assert "1 mã có điểm cần xem thêm" in html and "Phải thu tăng 53%" in html
     assert "điểm cần xem thêm" not in clean.render_table([row])
+
+
+def test_brief_lists_findings_of_held_and_unresolved_tickers_only():
+    from stocklookup_core.decision import private_owner_surface as pos
+    found = {t: {"ticker": t, "points": [{"text": "x", "page": 1}], "source_url": "https://a.vn/x.pdf"}
+             for t in ("AAA", "BBB", "CCC")}
+    brief = pos.build_private_owner_brief(
+        session="2026-12-23", home_summary={}, cockpit={}, screener={}, brief_artifact={}, bundle_sections={},
+        holdings_info={"confirmed": [{"ticker": "AAA"}], "unresolved": [{"ticker": "BBB"}]},
+        owner_focus_tickers=(), statement_findings=found)
+    assert [f["ticker"] for f in brief["question_2_holdings"]["statement_findings"]] == ["AAA", "BBB"]
+
+
+def test_missing_file_shows_nothing(tmp_path):
+    from stocklookup_core.decision import reviewed_statement_findings as findings
+    assert findings.load_for_session(tmp_path, "2026-12-23") == {}
