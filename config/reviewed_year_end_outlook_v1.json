@@ -1,6 +1,6 @@
 {
   "contract_version": "reviewed_year_end_outlook/v1",
-  "policy": "Full-year pre-tax profit the company itself estimated, and profit plans changed late in the year. Every figure was found by one reader and then checked on the source page or signed resolution. Estimates are unaudited company statements, not forecasts by this system.",
+  "policy": "Full-year pre-tax profit the company itself estimated, profit plans changed late in the year, and the company's plan for next year. Every figure was found by one reader and then checked on the source page or signed resolution. Estimates and plans are unaudited company statements, not forecasts by this system.",
   "year": 2026,
   "show_until": "2027-02-15",
   "items": [
@@ -471,6 +471,162 @@
       "source": "RESOLUTION",
       "source_url": "https://cafef1.mediacdn.vn/download/181226/bha-nghi-quyet-ai-hoi-dong-co-dong-bat-thuong-nam-2026-1-645431.pdf",
       "source_sha256": "c20239a84ca24566f9993bf3b87223a67f7d405ca2574e6fa057f10a1bf31f2b"
+    },
+    {
+      "ticker": "GAS",
+      "kind": "NEXT_PLAN",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 12900000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-21",
+      "source": "ISSUER",
+      "source_url": "https://www.pvgas.com.vn/tin-tuc/hoi-nghi-nguoi-lao-dong-pv-gas-nam-2026-doi-moi-tu-duy-but-pha-tang-truong-dan-dat-thi-truong",
+      "source_sha256": null
+    },
+    {
+      "ticker": "GVR",
+      "kind": "NEXT_PLAN",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 11349000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-17",
+      "source": "ISSUER",
+      "source_url": "https://vrg.vn/tin-tuc/vrg-la-tap-doan-chu-luc-cua-dat-nuoc-dan-dau-the-gioi-ve-linh-vuc-cao-su/",
+      "source_sha256": null
+    },
+    {
+      "ticker": "VGC",
+      "kind": "NEXT_PLAN",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 2150000000000,
+      "other_pbt_vnd": 1820000000000,
+      "other_url": null,
+      "statement_date": "2026-12-18",
+      "source": "RESOLUTION",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2523079/20261221%20-%20VGC%20-%20Ke%20hoach%20san%20xuat%20kinh%20doanh%20tam%20thoi%202027.pdf",
+      "source_sha256": "66dde17245c537a10d3a9026ffb86dc5ae007e5de92a342babcc98fe87a06534"
+    },
+    {
+      "ticker": "TYA",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 119771966750,
+      "other_pbt_vnd": 91334997987,
+      "other_url": null,
+      "statement_date": "2026-12-08",
+      "source": "RESOLUTION",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2027/NGHI%20QUYET%20HDQT/VN/20261208___tya___nq_hdqt_ve_chi_tieu_ke_hoach_san_xuat_nam_2027.pdf",
+      "source_sha256": "d4b3d2c5428dd4a10a13a8ad703a5b25416bb7b693dd90e9ef5c43e0b17240e5"
+    },
+    {
+      "ticker": "DTK",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 709942000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-14",
+      "source": "ISSUER",
+      "source_url": "https://www.dienluctkv.vn/29701-2/",
+      "source_sha256": null
+    },
+    {
+      "ticker": "HU3",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 1100000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-14",
+      "source": "ISSUER",
+      "source_url": "https://www.hud3.vn/chi-bo-va-cong-ty-co-phan-dau-tu-va-xay-dung-hud3-to-chuc-hoi-nghi-tong-ket-cong-tac-nam-2026-trien-khai-nhiem-vu-nam-2027.xhtm",
+      "source_sha256": null
+    },
+    {
+      "ticker": "CLM",
+      "kind": "NEXT_PLAN",
+      "scope": "COMPANY",
+      "pbt_vnd": 209420000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-10",
+      "source": "ISSUER",
+      "source_url": "https://coalimex.vn/coalimex-dat-muc-tieu-nhap-khau-98-trieu-tan-than-nam-2027.html",
+      "source_sha256": null
+    },
+    {
+      "ticker": "MVB",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 134800000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-15",
+      "source": "ISSUER",
+      "source_url": "https://cmv.vn/tong-cong-ty-cong-nghiep-mo-viet-bac-tkv-ctcp-to-chuc-hoi-nghi-tong-ket-san-xuat-kinh-doanh-nam-2026-va-hoi-nghi-nguoi-lao-dong-nam-2027/",
+      "source_sha256": null
+    },
+    {
+      "ticker": "PXS",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 28930000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-14",
+      "source": "ISSUER",
+      "source_url": "https://pvc-ms.vn/tin-tuc-thu-vien/tin-cong-ty/petrocons-ms-tong-ket-hoat-dong-sxkd-nam-2026-ke-hoach-2027-va-doi-thoai-nld",
+      "source_sha256": null
+    },
+    {
+      "ticker": "PXS",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 25480000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-14",
+      "source": "ISSUER",
+      "source_url": "https://pvc-ms.vn/tin-tuc-thu-vien/tin-cong-ty/petrocons-ms-tong-ket-hoat-dong-sxkd-nam-2026-ke-hoach-2027-va-doi-thoai-nld",
+      "source_sha256": null
+    },
+    {
+      "ticker": "TMB",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 175000000000,
+      "other_pbt_vnd": 155736700547,
+      "other_url": "https://cafef1.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TMB_TMB_20261127161410.pdf",
+      "statement_date": "2026-12-09",
+      "source": "PRESS",
+      "source_url": "https://vinacomin.vn/vi/news/slug/cong-ty-cp-kinh-doanh-than-mien-bac-vinacomin-hoan-thanh-vuot-muc-nhieu-chi-tieu-san-xuat-kinh-doanh-nam-2026",
+      "source_sha256": null
+    },
+    {
+      "ticker": "TMB",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 224675000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-09",
+      "source": "PRESS",
+      "source_url": "https://vinacomin.vn/vi/news/slug/cong-ty-cp-kinh-doanh-than-mien-bac-vinacomin-hoan-thanh-vuot-muc-nhieu-chi-tieu-san-xuat-kinh-doanh-nam-2026",
+      "source_sha256": null
+    },
+    {
+      "ticker": "PSN",
+      "kind": "NEXT_PLAN",
+      "scope": "COMPANY",
+      "pbt_vnd": 90000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-14",
+      "source": "PRESS",
+      "source_url": "https://petrovietnam.petrotimes.vn/ptsc-thanh-hoa-khang-dinh-noi-luc-san-sang-but-pha-749482.html",
+      "source_sha256": null
     }
   ]
 }
