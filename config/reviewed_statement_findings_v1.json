@@ -7147,6 +7147,14 @@
         {
           "text": "Hoạt động kinh doanh 9 tháng chuyển từ lỗ 18 sang lãi 37 tỷ đồng nhờ lợi nhuận gộp tăng 49%, nhưng biên lợi nhuận gộp vẫn chỉ 3,7%.",
           "page": 5
+        },
+        {
+          "text": "Lãi vay dự án giai đoạn 2, dừng thi công từ 2013, được cộng vào giá trị dự án thay vì trừ vào lợi nhuận. Giá trị dự án tăng 173 tỷ đồng sau 9 tháng, chủ yếu do lãi vay, trong khi lãi trước thuế là 37 tỷ.",
+          "page": 27
+        },
+        {
+          "text": "Ngoài nợ gốc quá hạn 1.075 tỷ đồng tại Ngân hàng Phát triển, lãi vay quá hạn là 1.504 tỷ, đầu năm 1.406 tỷ.",
+          "page": 31
         }
       ]
     },
@@ -7568,6 +7576,10 @@
         {
           "text": "Lợi nhuận quý 3 tăng chủ yếu nhờ thoái toàn bộ vốn tại Công ty Khoáng sản và luyện kim Việt Trung. Doanh thu tài chính quý 3 là 1.165 tỷ đồng, cùng kỳ 124 tỷ.",
           "page": 7
+        },
+        {
+          "text": "Nợ quá hạn nằm ở công ty con Gang thép Thái Nguyên: gốc 1.075 tỷ và lãi 1.504 tỷ đồng, thuộc dự án giai đoạn 2 đang dừng thi công.",
+          "page": 45
         }
       ]
     },
@@ -8095,6 +8107,10 @@
         {
           "text": "Lợi nhuận trước thuế 9 tháng gấp 2,4 lần cùng kỳ dù doanh thu giảm 26%. 36% lợi nhuận sau thuế thuộc cổ đông không kiểm soát.",
           "page": 4
+        },
+        {
+          "text": "Hai công ty con Viwaseen 1 và Viwaseen 15 đã ngừng hoạt động vì lỗ nhiều năm và bị cưỡng chế hóa đơn. Tổng công ty không hợp nhất số liệu của hai công ty này.",
+          "page": 7
         }
       ]
     },
@@ -12195,7 +12211,7 @@
       "source_sha256": "a667634d0a5fc2b31e2d67df1440823c85103c75fb24775e89373399ac9c5754",
       "points": [
         {
-          "text": "Dòng tiền kinh doanh 9 tháng âm 17 tỷ đồng, cùng kỳ dương 10 tỷ.",
+          "text": "Dòng tiền kinh doanh âm 17 tỷ đồng, cùng kỳ dương 10 tỷ. Bảng này ghi lũy kế nhưng tiền đầu kỳ và lãi vay chỉ khớp quý 3.",
           "page": 7
         },
         {
