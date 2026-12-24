@@ -1,0 +1,54 @@
+"""Recent company announcements shown on the private company page and Explore list."""
+import json
+from pathlib import Path
+
+import pytest
+
+from stocklookup_core.decision import company_events as events
+
+CONFIG = Path(__file__).resolve().parents[1] / "config" / events.CONFIG
+ITEM = {"ticker": "AAA", "published_date": "2026-12-23", "text": "Tạm dừng mỏ <b>", "page": 1,
+        "source_url": "https://example.com/a.pdf", "source_sha256": "a" * 64}
+
+
+def write(tmp_path, *items):
+    path = tmp_path / events.CONFIG
+    path.write_text(json.dumps({"contract_version": "reviewed_company_events/v1", "policy": "x",
+                                "items": list(items)}), encoding="utf-8")
+    return path
+
+
+def test_shipped_config_loads_and_shows_every_ticker():
+    items = events.load(CONFIG)
+    rows = events.visible(items, max(item["published_date"] for item in items))
+    assert rows and all(events.render_block(rows, item["ticker"]) for item in rows)
+    assert all(len(item["text"]) <= 300 for item in items)
+
+
+def test_text_is_escaped_and_linked(tmp_path):
+    rows = events.visible(events.load(write(tmp_path, ITEM)), "2026-12-24")
+    html = events.render_block(rows, "AAA")
+    assert "&lt;b&gt;" in html and "a.pdf#page=1" in html and "công bố 23/12/2026" in html
+    assert events.render_block(rows, "BBB") == ""
+    assert "1 công ty" in events.render_table(rows) and events.render_table([]) == ""
+
+
+@pytest.mark.parametrize("session", ["2026-12-22", "2027-04-01"])
+def test_not_shown_before_publication_or_when_old(session):
+    assert events.visible([ITEM], session) == []
+
+
+@pytest.mark.parametrize("change", [{"text": " "}, {"page": 0}, {"page": 1.0}, {"source_url": "http://x"},
+                                    {"source_sha256": "z"}, {"extra": 1}, {"published_date": "x"}])
+def test_invalid_items_are_refused(tmp_path, change):
+    with pytest.raises((ValueError, TypeError)):
+        events.load(write(tmp_path, {**ITEM, **change}))
+
+
+def test_same_document_is_listed_once(tmp_path):
+    with pytest.raises(ValueError):
+        events.load(write(tmp_path, ITEM, ITEM))
+
+
+def test_missing_file_shows_nothing(tmp_path):
+    assert events.load_for_session(tmp_path, "2026-12-24") == []

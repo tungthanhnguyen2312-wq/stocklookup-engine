@@ -16,6 +16,32 @@
       ]
     },
     {
+      "ticker": "AAH",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/download/211026/aah-bao-cao-tai-chinh-quy-3-2026-0-638607.pdf",
+      "source_sha256": "5176550a1733b95f67059576c09dbeeb796426ea329c4231fc88f5a4f93db61a",
+      "points": [
+        {
+          "text": "9 tháng chuyển từ lãi 15 sang lỗ 8 tỷ đồng trước thuế, trong đó 5 tỷ đồng là lỗ từ hoạt động khác.",
+          "page": 8
+        }
+      ]
+    },
+    {
+      "ticker": "AAN",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/AAN_202610302020AAN2020Bao20cao20tai20chinh20hop20nhat20Q3202026_03112026102602.pdf?v=1793676363796",
+      "source_sha256": "0327b8517483380b0de9981cd04b34bb6e1e05baca28ec216aa142f562f2ad90",
+      "points": [
+        {
+          "text": "Lợi nhuận gộp 9 tháng tăng 55%, lên 191 tỷ đồng, nhưng chi phí bán hàng cũng tăng gấp đôi, lên 82 tỷ đồng.",
+          "page": 7
+        }
+      ]
+    },
+    {
       "ticker": "AAV",
       "period_end": "2026-09-30",
       "available_from": "2026-11-02",
@@ -29,6 +55,19 @@
       ]
     },
     {
+      "ticker": "ABW",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/ABW_000000016947429_Bao_cao_tai_chinh_Quy_32026_TV_22102026135513.pdf?v=1792652114772",
+      "source_sha256": "2f974e5b52e6f1390b9faa2f995215ceca36d1e6d8e0b73354a621f7027668e7",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng là 602 tỷ đồng, gấp 4,6 lần cùng kỳ, nhưng 31% là lãi chưa thực hiện từ đánh giá lại tài sản. Chi phí lãi vay tăng 79%.",
+          "page": 8
+        }
+      ]
+    },
+    {
       "ticker": "ACC",
       "period_end": "2026-09-30",
       "available_from": "2026-10-30",
@@ -38,6 +77,10 @@
         {
           "text": "Lợi nhuận sau thuế quý 3 giảm từ 24,7 xuống 1,2 tỷ đồng. Công ty cho biết doanh thu bán hàng giảm khoảng 60% vì thời tiết làm chậm thi công, trong khi giá vật liệu tăng.",
           "page": 3
+        },
+        {
+          "text": "Công ty cổ phần đầu tư và xây dựng Hà Nội nợ 274 tỷ đồng, bằng 89% phải thu khách hàng và không đổi so với đầu năm. Cũng công ty này được ứng trước 124 tỷ đồng, đầu năm chưa có.",
+          "page": 24
         }
       ]
     },
@@ -55,6 +98,32 @@
         {
           "text": "126 tỷ đồng ủy thác đầu tư trái phiếu đã đáo hạn từ cuối 2022, nay gia hạn đến cuối 2027.",
           "page": 29
+        }
+      ]
+    },
+    {
+      "ticker": "ACL",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/ACL_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "c60ad917e447f40f34a45c13c0e3d413096c93e35b5311026bd38c676f80cbbd",
+      "points": [
+        {
+          "text": "Lợi nhuận gộp 9 tháng tăng 39% nhưng chi phí bán hàng tăng từ 96 lên 140 tỷ đồng, nên lợi nhuận trước thuế chỉ đạt 39 tỷ đồng trên doanh thu 1.525 tỷ đồng.",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "ADS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/ADS_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "1a08b13f84d82e8e222fde6519a64a8359a74586b510a61299e0037daae4512b",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế quý 3 tăng 16%, chủ yếu vì chi phí tài chính giảm từ 12 xuống 3 tỷ đồng.",
+          "page": 7
         }
       ]
     },
@@ -81,6 +150,19 @@
         {
           "text": "1.065 tỷ đồng phải thu khó đòi tồn từ nhiều năm, đã trích dự phòng gần hết.",
           "page": 40
+        }
+      ]
+    },
+    {
+      "ticker": "AIC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/AIC_000000016956605_VI_BaoCaoTaiChinh_Q3_2026_22102026160246.pdf?v=1792659768150",
+      "source_sha256": "151b6fc6e99c95f5630780b3534f1ff012d17f9d7a9676683c90decbc9471948",
+      "points": [
+        {
+          "text": "Chi phí quản lý 9 tháng tăng 32%, lên 406 tỷ đồng. Thuế thu nhập chiếm 44% lợi nhuận trước thuế.",
+          "page": 6
         }
       ]
     },
@@ -124,6 +206,19 @@
       ]
     },
     {
+      "ticker": "AMS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-05",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/AMS_000000017015933_BCTC_HOP_NHAT_Q32026__KSVIE_05112026160814.pdf?v=1793869696593",
+      "source_sha256": "fe0ec770da7e7080fe5781c7c3874ebeb902e85bcb5d74f8f3d8aa83cd3fbc6a",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng gấp 3 lần cùng kỳ, đạt 145 tỷ đồng. Chi phí lãi vay cũng tăng 71%, lên 111 tỷ đồng, bằng 34% lợi nhuận gộp.",
+          "page": 5
+        }
+      ]
+    },
+    {
       "ticker": "AMV",
       "period_end": "2026-09-30",
       "available_from": "2026-11-25",
@@ -133,6 +228,19 @@
         {
           "text": "Doanh thu 9 tháng giảm 37%, còn 72 tỷ đồng và thấp hơn giá vốn. Công ty lỗ 60 tỷ đồng, cùng kỳ lỗ 51 tỷ đồng.",
           "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "ANI",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-03",
+      "source_url": "https://cafefnew.mediacdn.vn/download/031126/ani-bao-cao-tai-chinh-quy-3-2026-1-640689.pdf",
+      "source_sha256": "ee3f45b3876f93b61656f4e7846bd18c5ab5192c7f3e5eb5658eae3565f9bc3e",
+      "points": [
+        {
+          "text": "Gần như toàn bộ lợi nhuận trước thuế 9 tháng (132 tỷ đồng) rơi vào quý 3, năm trước cũng vậy. Chi phí lãi vay 166 tỷ đồng, bằng 58% lợi nhuận gộp.",
+          "page": 3
         }
       ]
     },
@@ -159,6 +267,19 @@
         {
           "text": "Doanh thu quý 3 giảm 41% và lợi nhuận gộp giảm một nửa. Lợi nhuận trước thuế vẫn tăng nhờ chi phí bán hàng giảm từ 135 xuống 46 tỷ đồng.",
           "page": 4
+        }
+      ]
+    },
+    {
+      "ticker": "APG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/APG_202610202020APG2020CBTT20BCTC20Quy20320nam20202620signed_21102026090845.pdf?v=1792548527178",
+      "source_sha256": "fc00e7e6bff34018a9b16d3c70b4cf9d5dab7045d62200f31144a0b5c208192d",
+      "points": [
+        {
+          "text": "Quý 3 lỗ 108 tỷ đồng, trong đó lỗ chưa thực hiện là 115 tỷ đồng. Chi phí lãi vay 9 tháng tăng từ 57 lên 134 tỷ đồng.",
+          "page": 11
         }
       ]
     },
@@ -262,6 +383,19 @@
       ]
     },
     {
+      "ticker": "BCA",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-10",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BCA_000000016982331_VI_BCTCHopnhat_Q3_2026_10112026153755.pdf?v=1794299877205",
+      "source_sha256": "32bb918582d9e6c40cfe6d65e149f2e0b8058e0630a50af8a6583fac628a3d32",
+      "points": [
+        {
+          "text": "Biên lợi nhuận gộp 9 tháng chỉ 3,7%. Chi phí tài chính 116 tỷ đồng, bằng 62% lợi nhuận gộp.",
+          "page": 4
+        }
+      ]
+    },
+    {
       "ticker": "BCC",
       "period_end": "2026-09-30",
       "available_from": "2026-12-04",
@@ -356,6 +490,19 @@
       ]
     },
     {
+      "ticker": "BHI",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BHI_000000016990950_VI_BaoCaoTaiChinh_Q3_2026_P1_04112026141541.pdf?v=1793776543997",
+      "source_sha256": "80e5a61ce2b6132489b1707ebf7b65e311832a0c53fb77c4670529eb45dc6c65",
+      "points": [
+        {
+          "text": "9 tháng lãi 62 tỷ đồng trước thuế, cùng kỳ lỗ 13 tỷ đồng vì riêng quý 3 năm trước lỗ 30 tỷ đồng.",
+          "page": 10
+        }
+      ]
+    },
+    {
       "ticker": "BHN",
       "period_end": "2026-09-30",
       "available_from": "2026-11-03",
@@ -395,6 +542,19 @@
         {
           "text": "Dự phòng cho vay gần như đứng yên (34.871 tỷ đồng) trong khi nợ xấu tăng. Dự phòng chỉ còn bằng 73% nợ xấu, đầu năm là 100%.",
           "page": 22
+        }
+      ]
+    },
+    {
+      "ticker": "BLI",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BLI_000000016971531_VI_BaoCaoTaiChinh_Q3_2026_28102026152458.pdf?v=1793175899836",
+      "source_sha256": "33e87a798ac25bc7ba0d4540092cb6da1c3de3968be06445a1a11b6b05f5df72",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng giảm 13%, còn 59 tỷ đồng. Chi phí hoạt động kinh doanh bảo hiểm tăng 6,6%, nhanh hơn doanh thu thuần (4,8%).",
+          "page": 9
         }
       ]
     },
@@ -464,6 +624,10 @@
         {
           "text": "Sản lượng điện quý 3 giảm 36% so với cùng kỳ. Công ty cho biết đây là lý do lợi nhuận quý 3 giảm.",
           "page": 3
+        },
+        {
+          "text": "Phải thu tiền bán điện từ Tập đoàn Điện lực Việt Nam là 288 tỷ đồng, gần như toàn bộ phải thu khách hàng.",
+          "page": 18
         }
       ]
     },
@@ -494,6 +658,32 @@
         {
           "text": "Trả trước cho người bán tăng từ 372 lên 3.009 tỷ đồng, phải thu khách hàng tăng từ 12.853 lên 22.865 tỷ.",
           "page": 4
+        }
+      ]
+    },
+    {
+      "ticker": "BTP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/BTP_Baocaotaichinh_Q3_2026.pdf",
+      "source_sha256": "575c5686838388eaffa5d44698b560ad1ac45ec5091494343cbae9efeff7b39a",
+      "points": [
+        {
+          "text": "Quý 3 lỗ 8 tỷ đồng trước thuế, cùng kỳ lãi 10 tỷ đồng. Doanh thu tài chính 9 tháng (31 tỷ đồng) lớn hơn toàn bộ lợi nhuận trước thuế (30 tỷ đồng).",
+          "page": 8
+        }
+      ]
+    },
+    {
+      "ticker": "BTS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BTS_000000016946818_VI_BCTC_Q3_sign_03122026155824.pdf?v=1796288306163",
+      "source_sha256": "b48347aac7a87f1136089314252264ff6fbd3d0ef748a6b77cceae5d04a0110f",
+      "points": [
+        {
+          "text": "Toàn bộ lợi nhuận trước thuế 9 tháng (30 tỷ đồng) đến từ 31 tỷ đồng lợi nhuận khác. Hoạt động kinh doanh vẫn lỗ 1 tỷ đồng (cùng kỳ lỗ 48 tỷ đồng).",
+          "page": 10
         }
       ]
     },
@@ -575,6 +765,19 @@
       ]
     },
     {
+      "ticker": "BWS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-05",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BWS_000000017006686_VI_BaoCaoTaiChinh_Q3_2026_1_05112026161914.pdf?v=1793870355523",
+      "source_sha256": "5e08774b6573d7c2e3bdf613fc07a13b0407c3f80b0e0562ed02f7fc6d0e7105",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng giảm 4% dù lợi nhuận gộp tăng 10%, vì doanh thu tài chính giảm từ 31 xuống 12 tỷ đồng và chi phí quản lý tăng 22%.",
+          "page": 5
+        }
+      ]
+    },
+    {
       "ticker": "C4G",
       "period_end": "2026-09-30",
       "available_from": "2026-10-29",
@@ -622,6 +825,32 @@
       ]
     },
     {
+      "ticker": "CDC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-29",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/CDC_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "916193516f4905f3c7607b77be7bb510a58dc2c2e77ffa03402835aa5a28cd9d",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế quý 3 giảm 43%, còn 6 tỷ đồng. Doanh thu tài chính 9 tháng (38 tỷ đồng) tương đương toàn bộ lợi nhuận trước thuế.",
+          "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "CKG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509962/20261030%20-%20CKG%20-%20BCTC%20hop%20nhat%20Q3.2026.pdf",
+      "source_sha256": "a20b5639801df2f8c1f9fcaa323ac11f0b40304166980d39a9f3451127c5dedf",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế quý 3 chỉ 2 tỷ đồng (cùng kỳ 34 tỷ đồng) vì doanh thu thuần giảm 65%.",
+          "page": 8
+        }
+      ]
+    },
+    {
       "ticker": "CLC",
       "period_end": "2026-09-30",
       "available_from": "2026-10-16",
@@ -644,6 +873,19 @@
         {
           "text": "Phải thu khác gấp hơn 3 lần đầu năm, từ 89 lên 291 tỷ đồng, trong khi tiền và tương đương tiền giảm từ 302 xuống 98 tỷ đồng.",
           "page": 4
+        }
+      ]
+    },
+    {
+      "ticker": "CLM",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CLM_000000016951277_VI_BaoCaoTaiChinh_Q3_03122026153912.pdf?v=1796287154845",
+      "source_sha256": "72e64f29105e849ca0ec8fbf2871cd398ffbda8484076defc0e13034c9273f2f",
+      "points": [
+        {
+          "text": "Chi phí đi vay 9 tháng tăng 56%, lên 59 tỷ đồng. Hàng tồn kho tăng thêm 854 tỷ đồng từ đầu năm.",
+          "page": 9
         }
       ]
     },
@@ -683,6 +925,10 @@
         {
           "text": "Doanh thu thuần 9 tháng tăng 28% nhưng lợi nhuận gộp giảm từ 406 xuống 333 tỷ đồng vì giá vốn tăng nhanh hơn.",
           "page": 9
+        },
+        {
+          "text": "Phải thu khách hàng là các bên liên quan tăng từ 8 lên 264 tỷ đồng so với đầu năm, bằng 66% phải thu khách hàng ngắn hạn.",
+          "page": 18
         }
       ]
     },
@@ -696,6 +942,19 @@
         {
           "text": "Chi phí bán hàng 9 tháng tăng 33%, lên 147 tỷ đồng. Lợi nhuận trước thuế vẫn tăng 18%.",
           "page": 10
+        }
+      ]
+    },
+    {
+      "ticker": "CRC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://createcapital.vn/wp-content/uploads/2026/10/20261030-CRC-BCTC-hop-nhat-Quy-III.2026.pdf",
+      "source_sha256": "3c2ce351bd270519a52d76285b869ae5349898c1a65b5a39bf0758be4aa1ba1b",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng tăng 32% nhưng lợi nhuận gộp giảm 24% và lợi nhuận trước thuế giảm 35%.",
+          "page": 4
         }
       ]
     },
@@ -760,6 +1019,19 @@
       ]
     },
     {
+      "ticker": "CST",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CST_000000016954303_VI_BaoCaoTaiChinh_Q3_2026_03122026150527.pdf?v=1796285130096",
+      "source_sha256": "de295d6f9d819c63370d4e1efa0184a564d7228ec612ef8d5c76df3ffa67ab0f",
+      "points": [
+        {
+          "text": "Quý 3 lỗ 5 tỷ đồng trước thuế, cùng kỳ cũng lỗ. Hơn một nửa lợi nhuận trước thuế 9 tháng (21 tỷ đồng) là lợi nhuận khác.",
+          "page": 5
+        }
+      ]
+    },
+    {
       "ticker": "CTD",
       "period_end": "2026-09-30",
       "available_from": "2026-10-30",
@@ -769,6 +1041,19 @@
         {
           "text": "Nợ xấu 1.840 tỷ đồng, đã dự phòng 1.299 tỷ. Còn 541 tỷ chưa dự phòng.",
           "page": 39
+        }
+      ]
+    },
+    {
+      "ticker": "CTF",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/CTF_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "7db770dcc1491dd227e21c573ab6418bf6532b843dc6410e58370d5d2a53af7d",
+      "points": [
+        {
+          "text": "Hoạt động kinh doanh 9 tháng lỗ 17 tỷ đồng. Công ty có lãi 10 tỷ đồng trước thuế nhờ 27 tỷ đồng lợi nhuận khác. Doanh thu thuần giảm 15%.",
+          "page": 5
         }
       ]
     },
@@ -816,6 +1101,23 @@
         {
           "text": "Lợi nhuận quý 3 năm trước là 216 tỷ đồng nhờ chuyển nhượng dự án. Quý 3 năm nay không có khoản này nên lợi nhuận sau thuế còn 11 tỷ đồng.",
           "page": 3
+        },
+        {
+          "text": "Dự phòng phải thu khó đòi là 164 tỷ đồng, bằng khoảng một phần ba các khoản phải thu ngắn hạn trước dự phòng.",
+          "page": 9
+        }
+      ]
+    },
+    {
+      "ticker": "CVT",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/CVT_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "b87d50c8cc59b1c4028502feb0685ba0f365d200b0829b9b513f2c117528d8fe",
+      "points": [
+        {
+          "text": "Chi phí lãi vay 9 tháng là 107 tỷ đồng, bằng 53% lợi nhuận gộp. Lợi nhuận trước thuế giảm 8%.",
+          "page": 9
         }
       ]
     },
@@ -829,6 +1131,32 @@
         {
           "text": "Lợi nhuận quý 3 giảm từ 18,3 xuống 4,1 tỷ đồng. Công ty giải thích quý này không có doanh thu chuyển quyền thuê lại đất ở khu công nghiệp Châu Đức; quý 3 năm trước khoản này là 82 tỷ đồng, bằng 80% doanh thu.",
           "page": 31
+        }
+      ]
+    },
+    {
+      "ticker": "DAH",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/DAH_Baocaotaichinh_Q3_2026.pdf",
+      "source_sha256": "a70dd1e18e869d2c8c0cbff966e66d3c9e074c45f83f85fc4c875cd4cb230767",
+      "points": [
+        {
+          "text": "Kinh doanh khách sạn lỗ gộp 5 tỷ đồng trong 9 tháng. Công ty dựa vào 24 tỷ đồng doanh thu tài chính và vẫn lỗ trước thuế 2 tỷ đồng.",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "DAT",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DAT_202610192020DAT2020Bao20Cao20Tai20Chinh2020giai20trinh20Quy2032020202620Signed_21102026094812.pdf?v=1792550894328",
+      "source_sha256": "12e23c41c202e3124e847fe27c38833ae37e6386c47c5ba89c47431fe08135e8",
+      "points": [
+        {
+          "text": "Lợi nhuận sau thuế quý 3 giảm 73%, còn 5 tỷ đồng. Công ty giải thích giá nguyên liệu tăng trong khi giá bán giảm.",
+          "page": 7
         }
       ]
     },
@@ -949,6 +1277,19 @@
       ]
     },
     {
+      "ticker": "DGT",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-05",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DGT_000000017006681_VI_BCTC_HopNhat_Q32026_05112026163117.pdf?v=1793871080000",
+      "source_sha256": "6b1e340dc5b4e79698bab2c3e5e61c29e56a162dc2d02aa87ab15233167da21e",
+      "points": [
+        {
+          "text": "Hoạt động kinh doanh 9 tháng lỗ 11 tỷ đồng, chủ yếu phát sinh ở quý 3. Công ty có 15 tỷ đồng thu nhập khác bù lại.",
+          "page": 9
+        }
+      ]
+    },
+    {
       "ticker": "DGW",
       "period_end": "2026-09-30",
       "available_from": "2026-10-28",
@@ -1005,6 +1346,19 @@
         {
           "text": "Quý 3 doanh thu thuần giảm 43%, lợi nhuận trước thuế giảm 63% so với cùng kỳ.",
           "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "DL1",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-25",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DL1_000000017004415_CBTT_BCTC_HOP_NHAT_Q32026_VIE_signed_25112026143404.pdf?v=1795592046861",
+      "source_sha256": "55b00466ea1d9b49d4c931406fef8881a922a2835506002bc136478ce3fc7052",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế quý 3 là 72 tỷ đồng (cùng kỳ 11 tỷ đồng), chiếm 60% của cả 9 tháng.",
+          "page": 10
         }
       ]
     },
@@ -1413,6 +1767,32 @@
       ]
     },
     {
+      "ticker": "ELC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509898/20261030%20-%20ELC%20-%20BCTC%20hop%20nhat%20Quy%203.2026.pdf",
+      "source_sha256": "908ff155402c26e0336ee6cd4e19c2214d9b53672b83b38fb32cb9d4edb797a3",
+      "points": [
+        {
+          "text": "Dòng tiền từ hoạt động kinh doanh 9 tháng dương 103 tỷ đồng, cùng kỳ âm 471 tỷ đồng.",
+          "page": 5
+        }
+      ]
+    },
+    {
+      "ticker": "EVE",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/EVE_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "75ca6adad1f7a4a529ae0d8cf93fa9a56bf0e37796aa19880618fa72404f7aa6",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng tăng 49%, lên 55 tỷ đồng, dù doanh thu chỉ tăng 4%. Biên lợi nhuận gộp tăng từ 37% lên 39%.",
+          "page": 10
+        }
+      ]
+    },
+    {
       "ticker": "EVF",
       "period_end": "2026-09-30",
       "available_from": "2026-10-27",
@@ -1442,6 +1822,19 @@
       "points": [
         {
           "text": "Doanh thu 9 tháng tăng 56% và lợi nhuận gộp tăng từ 36 lên 136 tỷ đồng, nhưng chi phí bán hàng cũng tăng từ 2 lên 44 tỷ đồng.",
+          "page": 5
+        }
+      ]
+    },
+    {
+      "ticker": "EVS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/EVS_000000016940172_VI_BaoCaoTaiChinh_Q3_2026_04122026152710.pdf?v=1796372832661",
+      "source_sha256": "b0a31c146d774e1184b306a576929b51b7b841afaa6e79acc04a57780260c827",
+      "points": [
+        {
+          "text": "Quý 3 lỗ trước thuế 52 tỷ đồng, khiến 9 tháng chuyển sang lỗ 3 tỷ đồng (cùng kỳ lãi 11 tỷ đồng).",
           "page": 5
         }
       ]
@@ -1520,6 +1913,19 @@
         {
           "text": "Dòng tiền kinh doanh 9 tháng âm 1.356 tỷ đồng dù lãi trước thuế 1.724 tỷ, vì hàng tồn kho hút 3.688 tỷ.",
           "page": 9
+        }
+      ]
+    },
+    {
+      "ticker": "G36",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/G36_000000016993964_VI_BaoCaoTaiChinhHopNhat_Q3_2026_02112026151317.pdf?v=1793607199435",
+      "source_sha256": "4d40283efb22a2fb8b96b62b8c3f2cc3299196872ab8ff8b612735191445984e",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng giảm 38%. Lợi nhuận trước thuế giảm 8% vì thu nhập khác giảm từ 28 xuống 2 tỷ đồng, còn lợi nhuận gộp tăng 2%.",
+          "page": 7
         }
       ]
     },
@@ -1648,6 +2054,19 @@
       ]
     },
     {
+      "ticker": "GSP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/GSP_Baocaotaichinh_Q3_2026.pdf",
+      "source_sha256": "7cee0b65fd01c715077ccd1f492b974e7fec2be293123b23ca9c76b7fb6a2ae2",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng giảm 15%, còn 62 tỷ đồng, trong đó 37% là lợi nhuận khác.",
+          "page": 6
+        }
+      ]
+    },
+    {
       "ticker": "GTS",
       "period_end": "2026-09-30",
       "available_from": "2026-11-10",
@@ -1717,6 +2136,32 @@
         {
           "text": "Doanh thu 9 tháng giảm 9%. Chi phí lãi vay là 53 tỷ đồng, bằng 42% lợi nhuận gộp, và 10 trên 31 tỷ đồng lợi nhuận trước thuế là lợi nhuận khác.",
           "page": 9
+        }
+      ]
+    },
+    {
+      "ticker": "HAP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509534/20261028%20-%20HAP%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20Quy%203%20nam%202026%20kem%20Giai%20trinh.pdf",
+      "source_sha256": "ece44c89131f13c47e707b37767106ccd39170aeb0b3d608492c4dc01b6041ee",
+      "points": [
+        {
+          "text": "9 tháng lãi 50 tỷ đồng trước thuế (cùng kỳ lỗ 8 tỷ đồng) nhờ chi phí quản lý giảm 38 tỷ đồng và doanh thu tài chính tăng 19 tỷ đồng, dù doanh thu giảm 20%.",
+          "page": 8
+        }
+      ]
+    },
+    {
+      "ticker": "HAR",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/HAR_Baocaotaichinh_Q3_2026.pdf",
+      "source_sha256": "ea02d3ff9b2f7a55dad8e07b84c8d2a875b5518665854774f94943718a272ac2",
+      "points": [
+        {
+          "text": "Lợi nhuận sau thuế 9 tháng giảm 43%, còn 9 tỷ đồng. Hơn một nửa lợi nhuận trước thuế là doanh thu tài chính.",
+          "page": 6
         }
       ]
     },
@@ -1819,6 +2264,19 @@
       ]
     },
     {
+      "ticker": "HHP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509902/20261030%20-%20HHP%20-%20Bao%20cao%20tai%20chinh%20Hop%20nhat%20Q3.2026.pdf",
+      "source_sha256": "7528eb3e98ff0a8f87c411df2c0f2f0a44c93057c47098c077a7c0ea5ba09400",
+      "points": [
+        {
+          "text": "Chi phí lãi vay 9 tháng tăng 35%, lên 98 tỷ đồng, bằng 52% lợi nhuận gộp.",
+          "page": 6
+        }
+      ]
+    },
+    {
       "ticker": "HHV",
       "period_end": "2026-09-30",
       "available_from": "2026-10-30",
@@ -1858,6 +2316,10 @@
         {
           "text": "Nợ vay ngắn hạn giảm từ 499 xuống 10 tỷ đồng so với đầu năm, nhưng có thêm 110 tỷ đồng dự phòng phải trả ngắn hạn.",
           "page": 3
+        },
+        {
+          "text": "Phải thu từ một khách hàng cùng tập đoàn (Tuyển than Hòn Gai) là 140 tỷ đồng, gấp đôi đầu năm và chiếm gần hết phải thu trong tập đoàn.",
+          "page": 19
         }
       ]
     },
@@ -1909,6 +2371,19 @@
       ]
     },
     {
+      "ticker": "HOM",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HOM_000000016956233_HOM_VI_Bao_Cao_Tai_Chinh_Quy_32026P2Ky_04122026155227.pdf?v=1796374353609",
+      "source_sha256": "e285cb918fc95b627ed73fde4d6efd84d0f140cce6ebe4f6e345e702da8313ab",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng chỉ 17 tỷ đồng trên doanh thu thuần 1.274 tỷ đồng (1,3%).",
+          "page": 5
+        }
+      ]
+    },
+    {
       "ticker": "HPA",
       "period_end": "2026-09-30",
       "available_from": "2026-10-27",
@@ -1943,6 +2418,19 @@
       ]
     },
     {
+      "ticker": "HPW",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HPW_000000016989297_VI_BaoCaoTaiChinhHopNhat_Q32026_02112026150702.pdf?v=1793606824552",
+      "source_sha256": "0a381e90c9d6a9c288f22b4fa426ef99206e4ec88c29bbe0499b9648bdd5fe9f",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng tăng 27 tỷ đồng, trong khi riêng chi phí tài chính đã giảm 30 tỷ đồng.",
+          "page": 4
+        }
+      ]
+    },
+    {
       "ticker": "HPX",
       "period_end": "2026-09-30",
       "available_from": "2026-10-28",
@@ -1956,6 +2444,19 @@
         {
           "text": "Quý 3 có 52 tỷ đồng lãi chuyển nhượng vốn góp, gấp 4 lần lợi nhuận trước thuế quý. Không có khoản này thì quý 3 lỗ.",
           "page": 34
+        }
+      ]
+    },
+    {
+      "ticker": "HQC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/66840/2026/RNS/66840_rns_2026-11-02_16e43078-25ff-406c-8c45-a5ebdb9e3774.pdf",
+      "source_sha256": "97c897946ec494449d5188382c3a53d581b49aafe9c6e760c774ae67cba75b9d",
+      "points": [
+        {
+          "text": "Lợi nhuận sau thuế 9 tháng chỉ 16 tỷ đồng trên vốn chủ sở hữu gần 6.000 tỷ đồng. Doanh thu tài chính (68 tỷ đồng) gấp hơn 3 lần lợi nhuận trước thuế.",
+          "page": 8
         }
       ]
     },
@@ -2080,6 +2581,19 @@
       ]
     },
     {
+      "ticker": "HWS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HWS_000000016937746_VI_BaoCaoTaiChinh_QIII_2026_21102026144550.pdf?v=1792568751878",
+      "source_sha256": "10a2d37d1678b895c464c8075b32933aebe8144f59b977eb402ddf11353a9004",
+      "points": [
+        {
+          "text": "Lợi nhuận gộp 9 tháng giảm 7%. Lợi nhuận trước thuế vẫn tăng nhẹ nhờ chi phí tài chính giảm từ 43 xuống 22 tỷ đồng.",
+          "page": 7
+        }
+      ]
+    },
+    {
       "ticker": "ICN",
       "period_end": "2026-09-30",
       "available_from": "2026-10-22",
@@ -2089,6 +2603,10 @@
         {
           "text": "Doanh thu 9 tháng giảm từ 402 xuống 78 tỷ đồng, lợi nhuận gộp giảm từ 189 xuống 25 tỷ đồng. Doanh thu tài chính 34 tỷ đồng hiện lớn hơn lợi nhuận gộp.",
           "page": 9
+        },
+        {
+          "text": "Công ty nắm 150 tỷ đồng trái phiếu của một bên liên quan (Phát triển Khu công nghiệp và Đô thị Thủ Thừa), được bảo đảm bằng tài sản của các bên liên quan. 50 tỷ đồng đáo hạn ngày 30/12/2026, 100 tỷ đồng đáo hạn ngày 30/09/2027.",
+          "page": 25
         }
       ]
     },
@@ -2115,6 +2633,32 @@
         {
           "text": "Doanh thu 9 tháng giảm 87%, còn 109 tỷ đồng và thấp hơn giá vốn. Công ty lỗ 45 tỷ đồng, cùng kỳ lãi 24 tỷ đồng.",
           "page": 8
+        }
+      ]
+    },
+    {
+      "ticker": "IDV",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-12",
+      "source_url": "https://cafefnew.mediacdn.vn/download/121126/idv-bao-cao-tai-chinh-hop-nhat-nam-2026-da-duoc-kiem-toan-2-641777.pdf?v=1794470388102",
+      "source_sha256": "b29e7e630e821a57f8a21cac9ab8a76248fab8516063d2fc204faf0ba80ef9e5",
+      "points": [
+        {
+          "text": "Doanh thu tài chính 54 tỷ đồng, bằng 32% lợi nhuận trước thuế của năm tài chính kết thúc 30/09/2026.",
+          "page": 9
+        }
+      ]
+    },
+    {
+      "ticker": "IFS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/ifsbaocaotaichinhquy320265638292_21102026150934.pdf?v=1792570176245",
+      "source_sha256": "633ce401e6c1c603ac861450643d518ef7fbeb0e237777018c886269557fce56",
+      "points": [
+        {
+          "text": "Chi phí bán hàng quý 3 tăng 42%, nên lợi nhuận trước thuế giảm 11% dù doanh thu thuần tăng 8%.",
+          "page": 7
         }
       ]
     },
@@ -2311,6 +2855,19 @@
       ]
     },
     {
+      "ticker": "L18",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-10",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/L18_000000016998589_VI_BaoCaoTaiChinhHopNhat_Q3_2026_10112026154140.pdf?v=1794300102761",
+      "source_sha256": "293a45955f69008d0a1ee8e8dd01ba125e9fe115bc0da86fb6d628fd5ca2001d",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng tăng 68% nhưng biên lợi nhuận gộp giảm từ 8,6% xuống 6,9%. Chi phí lãi vay tăng gấp đôi, lên 86 tỷ đồng.",
+          "page": 7
+        }
+      ]
+    },
+    {
       "ticker": "LAI",
       "period_end": "2026-09-30",
       "available_from": "2026-10-21",
@@ -2414,6 +2971,45 @@
       ]
     },
     {
+      "ticker": "LIC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LIC_000000016996673_VI_BaoCaoTaiChinh_HopNhat_Q3_2026_04112026145612.pdf?v=1793778973797",
+      "source_sha256": "8d8dad909587dfe4038a53c73cf9bc9a6b002162d46e1afe6552fa5cb4c4c8eb",
+      "points": [
+        {
+          "text": "Vay ngắn hạn 2.034 tỷ đồng, gấp 3,5 lần vốn chủ sở hữu. Lỗ lũy kế 521 tỷ đồng.",
+          "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "LIG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-27",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LIG_000000016995197_VI_LIG_BCTC_hop_nhat_Q32026_chukyso_27112026151333.pdf?v=1795767214960",
+      "source_sha256": "3b27d819afb042ba1ee552aaf20bd966140469caca7567e43abe10242b6d2f20",
+      "points": [
+        {
+          "text": "Quý 3 lãi 18 tỷ đồng trước thuế trong khi cả 9 tháng là 16 tỷ đồng, nghĩa là nửa đầu năm lỗ. 63% lợi nhuận sau thuế 9 tháng thuộc về cổ đông thiểu số.",
+          "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "LIX",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-19",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2505271/20261019%20-%20LIX%20-%20Bao%20cao%20tai%20chinh%20Quy%20III%20nam%202026.pdf",
+      "source_sha256": "c52aef3c2af45490feb005725e3c7d34f5f76923270529af811cd8ff8d6b8a04",
+      "points": [
+        {
+          "text": "Chi phí bán hàng 9 tháng gấp đôi cùng kỳ, lên 400 tỷ đồng. Doanh thu tài chính quý 3 là 64 tỷ đồng, bằng 71% lợi nhuận trước thuế của quý.",
+          "page": 8
+        }
+      ]
+    },
+    {
       "ticker": "LLM",
       "period_end": "2026-09-30",
       "available_from": "2026-11-02",
@@ -2440,6 +3036,19 @@
         {
           "text": "Nợ cần chú ý (nhóm 2) tăng 72% sau 9 tháng, lên 6.614 tỷ đồng. Tỷ lệ nợ xấu tăng từ 1,68% lên 1,87%.",
           "page": 79
+        }
+      ]
+    },
+    {
+      "ticker": "LSG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-27",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LSG_000000016948061_748__Cong_bo_thong_tin_dinh_ky_BCTCks_27102026135708.pdf?v=1793084229560",
+      "source_sha256": "ef02c07985d071428238cb82d3c55ba602ad82870157fefb3307a1f2e22ee4fc",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng (22 tỷ đồng) đến từ 42 tỷ đồng lợi nhuận khác. Hoạt động kinh doanh lỗ 20 tỷ đồng vì chi phí lãi vay 77 tỷ đồng.",
+          "page": 7
         }
       ]
     },
@@ -2483,6 +3092,19 @@
         {
           "text": "Chi phí dự phòng rủi ro quý 3 là 5.241 tỷ đồng, tăng 38% so với cùng kỳ.",
           "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "MBG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-01",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MBG_000000017001911_VI_baocaotaichinh_Q3_2026HN_01122026161516.pdf",
+      "source_sha256": "d20775e88afe2d43c2865f8604972a17cb13c2d12d44aae996b3dd1fba4f5434",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng giảm 59%, còn 5 tỷ đồng. Quý 3 doanh thu giảm 57%.",
+          "page": 7
         }
       ]
     },
@@ -2573,6 +3195,19 @@
       ]
     },
     {
+      "ticker": "MKP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MKP_000000016951947_BAO_CAO_TAI_CHINH_Q32026_sign_22102026112025.pdf?v=1792642826978",
+      "source_sha256": "3941ee5c79d4829dda7d9818721ccb26fbdbde1c82062fe82e4e305272f739a9",
+      "points": [
+        {
+          "text": "Công ty chuyển từ lỗ 39 tỷ đồng sang gần hòa vốn trong 9 tháng, chủ yếu vì chi phí tài chính giảm từ 30 xuống 1 tỷ đồng.",
+          "page": 4
+        }
+      ]
+    },
+    {
       "ticker": "MML",
       "period_end": "2026-09-30",
       "available_from": "2026-10-23",
@@ -2641,6 +3276,19 @@
         {
           "text": "Phải thu khách hàng tăng từ 1.274 lên 3.709 tỷ đồng, trong khi doanh thu 9 tháng tăng 53%.",
           "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "MST",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/MST_000000016949288_VI_BaoCaoTaiChinh_Q3_2026_MST_03122026153528.pdf?v=1796286930228",
+      "source_sha256": "ba842caaa1512c7368b2967cf018ffe0fe86303649b9719b6d6bc669fe7be5df",
+      "points": [
+        {
+          "text": "Doanh thu tài chính (201 tỷ đồng) và chi phí tài chính (188 tỷ đồng) 9 tháng đều hơn 6 lần lợi nhuận gộp, nên lợi nhuận phụ thuộc hoạt động đầu tư.",
+          "page": 7
         }
       ]
     },
@@ -2895,6 +3543,19 @@
       ]
     },
     {
+      "ticker": "NRC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-27",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/NRC_000000017000480_20261020_NRC_BCTC_hop_nhat_Q32026_tasgn_27112026151545.pdf?v=1795767347650",
+      "source_sha256": "4759613099d8cc1be043d2c599df3ae609b9a4cd103dc36dac19d97300289b3d",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng giảm 39%, còn 21 tỷ đồng. Cùng kỳ có lãi cao nhờ chi phí quản lý âm 49 tỷ đồng.",
+          "page": 4
+        }
+      ]
+    },
+    {
       "ticker": "NSC",
       "period_end": "2026-09-30",
       "available_from": "2026-10-26",
@@ -3006,6 +3667,19 @@
       ]
     },
     {
+      "ticker": "OGC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-18",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/OGC_202610292020OGC2020BCTC20hop20nhat20Quy203202620sig_18112026154836.pdf?v=1794991717941",
+      "source_sha256": "4708e20f9c472cff5d04e3fba5470a55c94472563573c3a20bfb34942121edff",
+      "points": [
+        {
+          "text": "51% lợi nhuận sau thuế 9 tháng thuộc về cổ đông không kiểm soát. Quý 3 đóng góp 97% lợi nhuận trước thuế 9 tháng.",
+          "page": 7
+        }
+      ]
+    },
+    {
       "ticker": "OIL",
       "period_end": "2026-09-30",
       "available_from": "2026-11-02",
@@ -3015,6 +3689,19 @@
         {
           "text": "Khoản đầu tư 87 tỷ đồng vào nhà máy nhiên liệu sinh học Phú Thọ được tính theo báo cáo 2024 chưa kiểm toán, trong khi dự án từng được đề nghị giải thể, phá sản.",
           "page": 37
+        }
+      ]
+    },
+    {
+      "ticker": "PAC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2506249/20261020%20-%20PAC%20-%20Bao%20cao%20tai%20chinh%20Q3-2026.pdf",
+      "source_sha256": "3f28fb6aed1966050a37bdcdcfcd55bf6be7cba4595502f7adfdb8f6cf8c5459",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng giảm 16% vì chi phí bán hàng tăng 25% và chi phí lãi vay tăng 52%. Riêng quý 3 đã tăng 51%.",
+          "page": 7
         }
       ]
     },
@@ -3053,6 +3740,19 @@
       ]
     },
     {
+      "ticker": "PBC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PBC_000000016955875_VI_Baocaotaichinhtonghop_Q3_2026_22102026161108.pdf?v=1792660270674",
+      "source_sha256": "ef05c4a1055fe9da016b5bdf4b1abe3ae92e9bc7d5f80e584ad47f24c520bb6c",
+      "points": [
+        {
+          "text": "Chi phí lãi vay 9 tháng là 57 tỷ đồng, gần gấp đôi cùng kỳ và lớn hơn lợi nhuận trước thuế (46 tỷ đồng).",
+          "page": 6
+        }
+      ]
+    },
+    {
       "ticker": "PC1",
       "period_end": "2026-09-30",
       "available_from": "2026-10-30",
@@ -3070,6 +3770,19 @@
         {
           "text": "Lợi nhuận quý 3 của cổ đông công ty mẹ giảm 14%, còn 258 tỷ đồng, dù tổng lợi nhuận tăng 6%. Phần thuộc cổ đông khác tăng từ 94 lên 159 tỷ.",
           "page": 9
+        }
+      ]
+    },
+    {
+      "ticker": "PCT",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PCT_000000016951535_VI_BaoCaoTaiChinh_Q3_2026_03122026152424.pdf?v=1796286266475",
+      "source_sha256": "6e4cbdbd1443e25104006e03e52e48bb6408f03543e6d0abd77d68b061b31ca0",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng gấp 3,5 lần cùng kỳ, đạt 128 tỷ đồng. Chi phí lãi vay 74 tỷ đồng, bằng 30% lợi nhuận gộp.",
+          "page": 6
         }
       ]
     },
@@ -3112,6 +3825,19 @@
       ]
     },
     {
+      "ticker": "PGC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/PGC_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "26016c90a99c74b10bb18140e0ea9eedbea0a577a41b2d773c8a96f8bd045feb",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng tăng 59%, lên 179 tỷ đồng. Chi phí lãi vay cũng tăng 61%, lên 68 tỷ đồng.",
+          "page": 5
+        }
+      ]
+    },
+    {
       "ticker": "PGD",
       "period_end": "2026-09-30",
       "available_from": "2026-10-20",
@@ -3134,6 +3860,19 @@
         {
           "text": "Phải thu về nhượng tái bảo hiểm tăng 70% so với đầu năm, lên 594 tỷ đồng. Phải trả về nhượng tái bảo hiểm cũng tăng lên 804 tỷ đồng.",
           "page": 25
+        }
+      ]
+    },
+    {
+      "ticker": "PGS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://cafefnew.mediacdn.vn/download/301026/pgs-bao-cao-tai-chinh-quy-3-2026-2-640176.pdf?v=1793355911493",
+      "source_sha256": "ca4a9b52df50872cb5cf94dc95480babd3be062d44a6afebb8b97373e430d384",
+      "points": [
+        {
+          "text": "Chi phí bán hàng 9 tháng là 653 tỷ đồng, bằng 71% lợi nhuận gộp. Lợi nhuận trước thuế tăng 49%.",
+          "page": 4
         }
       ]
     },
@@ -3330,6 +4069,19 @@
       ]
     },
     {
+      "ticker": "PSD",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://cafefnew.mediacdn.vn/download/201026/psd-bao-cao-tai-chinh-quy-3-2026-0-638541.pdf?v=1792490219906",
+      "source_sha256": "2940ebccb70d3808ad6423864d11d63d9c1fcbaa6525044298679d62e093ef33",
+      "points": [
+        {
+          "text": "Chi phí tài chính 9 tháng tăng gấp 2,5 lần, lên 145 tỷ đồng, bằng 31% lợi nhuận gộp.",
+          "page": 8
+        }
+      ]
+    },
+    {
       "ticker": "PTC",
       "period_end": "2026-09-30",
       "available_from": "2026-10-17",
@@ -3386,6 +4138,19 @@
         {
           "text": "Báo cáo lưu chuyển tiền tệ để trống phần đầu tư. Tính từ các số tổng, công ty đã chi khoảng 44,5 tỷ đồng cho mục này.",
           "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "PVC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-06",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PVC_000000016980126_VI_BaoCaoTaiChinh_Q3_2026_06112026141341.pdf?v=1793949223864",
+      "source_sha256": "827b73d033a58a1826d8d43c5512e96eb42347663fdf8711b67c532100eecc3b",
+      "points": [
+        {
+          "text": "Chi phí lãi vay 9 tháng tăng từ 15 lên 54 tỷ đồng. Hơn một nửa lợi nhuận sau thuế thuộc về cổ đông không kiểm soát, nên phần của cổ đông công ty mẹ giảm 3% dù doanh thu tăng 56%.",
+          "page": 4
         }
       ]
     },
@@ -3528,6 +4293,10 @@
         {
           "text": "Lợi nhuận gộp 9 tháng giảm từ 234 xuống 58 tỷ đồng, công ty chuyển sang lỗ 31 tỷ đồng sau thuế.",
           "page": 7
+        },
+        {
+          "text": "Người mua trả tiền trước tăng từ 350 lên 974 tỷ đồng so với đầu năm.",
+          "page": 6
         }
       ]
     },
@@ -3541,6 +4310,32 @@
         {
           "text": "Lợi nhuận khác 9 tháng là 156 tỷ đồng, bằng 29% lợi nhuận trước thuế. Riêng quý 3 khoản này lỗ nhẹ, nên phần lãi nằm ở nửa đầu năm.",
           "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "S55",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-25",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/S55_000000017006460_VI_BaocaotaichinhQ32026_25112026143834.pdf?v=1795592315506",
+      "source_sha256": "c50b719f58d288a154247b838c5ef6c2e3afd2d5f238e5274ae65a3e39c0d44a",
+      "points": [
+        {
+          "text": "Chi phí bán hàng quý 3 là số âm 17,5 tỷ đồng, tức công ty hoàn nhập chi phí. Khoản này bằng 26% lợi nhuận trước thuế quý 3.",
+          "page": 4
+        }
+      ]
+    },
+    {
+      "ticker": "S99",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-25",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/S99_000000016995539_VI_CB_BCTC_Q32026_25112026154137.pdf?v=1795596098458",
+      "source_sha256": "e7c028606095e56329c012358749c2d43943deee4c140c162e515965065665ee",
+      "points": [
+        {
+          "text": "Chi phí lãi vay 9 tháng là 114 tỷ đồng, bằng 50% lợi nhuận gộp. Công ty liên doanh, liên kết lỗ thêm 15 tỷ đồng.",
+          "page": 9
         }
       ]
     },
@@ -3584,6 +4379,19 @@
       ]
     },
     {
+      "ticker": "SBA",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-15",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/SBA_Baocaotaichinh_Q3_2026.pdf",
+      "source_sha256": "7f1aff91502195b8bc97e2ac59ba50b1fbaecd5e6c63d4ebcc34bdaeffcf61cb",
+      "points": [
+        {
+          "text": "Quý 3 doanh thu giảm 46% và lợi nhuận trước thuế giảm 49%, còn 27 tỷ đồng.",
+          "page": 6
+        }
+      ]
+    },
+    {
       "ticker": "SBB",
       "period_end": "2026-09-30",
       "available_from": "2026-11-05",
@@ -3593,6 +4401,19 @@
         {
           "text": "Quý 3 đã chậm lại: lợi nhuận trước thuế giảm 19%, từ 71 xuống 57 tỷ đồng, dù 9 tháng vẫn gấp 2,3 lần cùng kỳ.",
           "page": 12
+        }
+      ]
+    },
+    {
+      "ticker": "SBR",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/download/211026/sbr-bao-cao-tai-chinh-quy-3-2026-0-638656.pdf",
+      "source_sha256": "93fee2e903e002e041db6b2c99d0117d656238167ab1eb24c32a27e6cf9f91b8",
+      "points": [
+        {
+          "text": "Quý 3 lãi sau thuế 3,7 tỷ đồng, trong khi cùng kỳ lỗ 5,6 tỷ đồng. Công ty giải thích chủ yếu do giá bán mủ cao su tăng.",
+          "page": 1
         }
       ]
     },
@@ -3748,6 +4569,14 @@
         {
           "text": "90% lợi nhuận trước thuế 9 tháng (37 trên 41 tỷ đồng) là lợi nhuận khác. Lợi nhuận gộp giảm từ 117 xuống 24 tỷ đồng.",
           "page": 6
+        },
+        {
+          "text": "Công ty đã trả trước 150 tỷ đồng cho chủ sở hữu Công ty TNHH Du lịch Song Phúc, chưa thay đổi so với đầu năm.",
+          "page": 28
+        },
+        {
+          "text": "Công ty đang giữ 374 tỷ đồng tiền đặt cọc của Sài Gòn Riverside theo hợp đồng hứa chuyển nhượng dự án ký năm 2022.",
+          "page": 39
         }
       ]
     },
@@ -3761,6 +4590,10 @@
         {
           "text": "Lợi nhuận sau thuế 9 tháng giảm 89%, từ 357 xuống 40 tỷ đồng. Công ty giải thích năm trước doanh thu cho thuê đất ở dự án Đại Đồng Hoàn Sơn (Bắc Ninh) rất cao; năm nay còn trích thêm dự phòng cho các khoản đầu tư.",
           "page": 64
+        },
+        {
+          "text": "Hàng tồn kho đang thế chấp cho các khoản vay là 3.957 tỷ đồng, bằng 93% tổng hàng tồn kho.",
+          "page": 34
         }
       ]
     },
@@ -3791,6 +4624,19 @@
       ]
     },
     {
+      "ticker": "SHN",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SHN_000000016988877_VI_hop_nhat_Q32026_04122026140108.pdf?v=1796367670209",
+      "source_sha256": "409b9889117c877c213f5f91723cdae942be5581739cd63805550440702e26c0",
+      "points": [
+        {
+          "text": "Vay ngắn hạn 2.876 tỷ đồng, bằng 1,8 lần vốn chủ sở hữu. Lợi nhuận sau thuế của công ty mẹ 9 tháng chỉ 3 tỷ đồng.",
+          "page": 5
+        }
+      ]
+    },
+    {
       "ticker": "SHS",
       "period_end": "2026-09-30",
       "available_from": "2026-10-20",
@@ -3808,6 +4654,45 @@
       ]
     },
     {
+      "ticker": "SID",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SID_000000017008097_01VI_BaoCaoTaiChinh_HN_Q3_2026_signed_04112026154558.pdf?v=1793781960620",
+      "source_sha256": "fb2a5ad9d33e882ad73e1be4b39f0ce3f38f8d36e722981a09c224d54baee1d4",
+      "points": [
+        {
+          "text": "Phần lãi từ công ty liên doanh, liên kết 9 tháng (57 tỷ đồng) lớn hơn toàn bộ lợi nhuận trước thuế (52 tỷ đồng).",
+          "page": 10
+        }
+      ]
+    },
+    {
+      "ticker": "SII",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/download/221026/sii-bao-cao-tai-chinh-quy-3-2026-0-639100.pdf",
+      "source_sha256": "bb895fe67b842878ca8a5b583b024ea7cb2c89775a3e5c8ca7e91c6f92f8ab93",
+      "points": [
+        {
+          "text": "9 tháng lỗ 16 tỷ đồng trước thuế. Chi phí lãi vay 56 tỷ đồng, gấp 3 lần lợi nhuận gộp.",
+          "page": 5
+        }
+      ]
+    },
+    {
+      "ticker": "SJD",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/SJD_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "0d10027a4f5ece0cf8058a04da5a1cad863c4067409a92479c75340d7ffd0775",
+      "points": [
+        {
+          "text": "Quý 3 doanh thu giảm 18% và lợi nhuận trước thuế giảm 25%, còn 99 tỷ đồng.",
+          "page": 4
+        }
+      ]
+    },
+    {
       "ticker": "SJE",
       "period_end": "2026-09-30",
       "available_from": "2026-11-25",
@@ -3817,6 +4702,10 @@
         {
           "text": "Doanh thu 9 tháng giảm 36%, còn 796 tỷ đồng, trong khi chi phí lãi vay tăng gần gấp đôi, từ 67 lên 131 tỷ đồng.",
           "page": 4
+        },
+        {
+          "text": "Khoản ứng trước cho một công ty để mua than tăng từ 69 lên 135 tỷ đồng so với đầu năm.",
+          "page": 42
         }
       ]
     },
@@ -3855,6 +4744,19 @@
         {
           "text": "Hỗ trợ tài chính cho khách mua nhà tăng từ 106 lên 235 tỷ đồng.",
           "page": 30
+        }
+      ]
+    },
+    {
+      "ticker": "SKG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SKG_202610302020SKG2020BCTC20HOP20NHAT20Q3202620VA20GIAI20TRINH_signed_03112026101214.pdf?v=1793675535834",
+      "source_sha256": "42cfc00f844addb5a32e5fd23f3ec9e204977e901279fd35307fd37a596f2c28",
+      "points": [
+        {
+          "text": "Quý 3 lỗ nhẹ, cùng kỳ lãi 10 tỷ đồng trước thuế: doanh thu tăng 9% nhưng lợi nhuận gộp giảm 42%.",
+          "page": 6
         }
       ]
     },
@@ -4073,6 +4975,19 @@
       ]
     },
     {
+      "ticker": "TBC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-27",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/TBC_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "7475401826c5affb0610aafd3e79864de862b8b47ff68e49d219f19d2d1487d1",
+      "points": [
+        {
+          "text": "Quý 3 doanh thu tăng 13% và lợi nhuận trước thuế tăng 31%, lên 125 tỷ đồng.",
+          "page": 6
+        }
+      ]
+    },
+    {
       "ticker": "TCB",
       "period_end": "2026-09-30",
       "available_from": "2026-10-20",
@@ -4154,6 +5069,19 @@
       "points": [
         {
           "text": "Doanh thu quý 3 gấp gần 3 lần cùng kỳ (724 so với 255 tỷ đồng) và mang lại một nửa lợi nhuận trước thuế 9 tháng.",
+          "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "TET",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/download/211026/tet-bao-cao-tai-chinh-quy-3-2026-1-638613.pdf?v=1792567619874",
+      "source_sha256": "fbbc3b6fca9bb10568317583eab1fc58cddfb110b646217ceee41119661d84a7",
+      "points": [
+        {
+          "text": "Quý 3 lỗ 5 tỷ đồng, khiến 9 tháng chuyển sang lỗ 1,5 tỷ đồng trước thuế (cùng kỳ lãi 9 tỷ đồng).",
           "page": 7
         }
       ]
@@ -4261,6 +5189,19 @@
       ]
     },
     {
+      "ticker": "TLD",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/TLD_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "0ea9f51ab52c5d6f89806ff34c60815c140af43fa95b8e36e12016fc3a1bad07",
+      "points": [
+        {
+          "text": "Nợ phải trả tăng từ 438 lên 612 tỷ đồng so với đầu năm, trong đó 170 tỷ đồng là doanh thu chờ phân bổ mới phát sinh.",
+          "page": 6
+        }
+      ]
+    },
+    {
       "ticker": "TLH",
       "period_end": "2026-09-30",
       "available_from": "2026-10-30",
@@ -4287,6 +5228,19 @@
         {
           "text": "Biên lợi nhuận gộp 9 tháng chỉ khoảng 3%, nên lợi nhuận rất nhạy với giá xăng dầu.",
           "page": 8
+        }
+      ]
+    },
+    {
+      "ticker": "TMB",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-27",
+      "source_url": "https://cafef1.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TMB_TMB_20261127161410.pdf",
+      "source_sha256": "70e5a994eee94ea1c6f6e1c76a4f2b5544eaee1a9351088d18b400cb2179f093",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng tăng 45%, lên 156 tỷ đồng, dù lợi nhuận khác giảm từ 73 xuống 26 tỷ đồng.",
+          "page": 7
         }
       ]
     },
@@ -4326,6 +5280,19 @@
         {
           "text": "Phần lãi từ công ty liên doanh, liên kết bằng 47% lợi nhuận trước thuế quý 3 (66 trên 141 tỷ đồng).",
           "page": 7
+        }
+      ]
+    },
+    {
+      "ticker": "TN1",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/TN1_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "aee1312880d2faeee96bbf8d07f2ab41bcd48e7465fdb89e4b458c8f00dceec6",
+      "points": [
+        {
+          "text": "Doanh thu tài chính và lãi từ công ty liên kết 9 tháng cộng lại 150 tỷ đồng, bằng 71% lợi nhuận trước thuế.",
+          "page": 8
         }
       ]
     },
@@ -4390,6 +5357,19 @@
         {
           "text": "Dự phòng cho vay là 4.008 tỷ đồng, bằng 57% nợ xấu; đầu năm là 92%.",
           "page": 40
+        }
+      ]
+    },
+    {
+      "ticker": "TPP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TPP_000000016957731_VI_BaoCaoTaiChinhQ32026_02122026153834.pdf?v=1796200715985",
+      "source_sha256": "8d14e9e265e0a7f8e9e0011f288564a36244ee6d3137482fc31c9c14d0947bca",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng giảm 21%. Chi phí bán hàng tăng 24% và quý 3 phát sinh 11 tỷ đồng chi phí khác.",
+          "page": 4
         }
       ]
     },
@@ -4481,6 +5461,14 @@
         {
           "text": "Doanh thu 9 tháng tăng 31% nhưng lợi nhuận gộp vẫn 150 tỷ đồng. Chi phí tài chính tăng từ 48 lên 80 tỷ đồng, chi phí quản lý tăng từ 46 lên 67 tỷ đồng.",
           "page": 7
+        },
+        {
+          "text": "Trả trước ngắn hạn cho người bán tăng từ 826 lên 1.883 tỷ đồng so với đầu năm. Trong đó, trả trước cho các bên liên quan là 210 tỷ đồng (đầu năm 122 tỷ đồng).",
+          "page": 23
+        },
+        {
+          "text": "Nợ xấu 165 tỷ đồng, đều quá hạn trên 3 năm và không thay đổi so với đầu năm. Công ty không ghi giá trị có thể thu hồi.",
+          "page": 26
         }
       ]
     },
@@ -4567,6 +5555,32 @@
         {
           "text": "Lợi nhuận trước thuế quý 3 giảm 93% còn 16 tỷ đồng, gồm 56 tỷ lãi đã thực hiện và 40 tỷ lỗ chưa thực hiện.",
           "page": 12
+        }
+      ]
+    },
+    {
+      "ticker": "VAV",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VAV_000000016942823_VN_Baocaotaichinh_Q3_2026_22102026103709.pdf?v=1792640231021",
+      "source_sha256": "c98aac0b78055dfaa9305e816e929eb0dafeaf2ee5bf2df82a7a091b5d80b1aa",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng tăng 2% nhưng lợi nhuận gộp giảm 16%, nên lợi nhuận trước thuế giảm 14%, còn 132 tỷ đồng.",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "VC2",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-25",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VC2_000000016988797_VI_BaoCaoTaiChinh_Q3_2026_25112026143704.pdf?v=1795592225565",
+      "source_sha256": "aeed519b05d5b9c59d7f1997367cbabd105d5bb6e336bdd227c085a92ed26ee5",
+      "points": [
+        {
+          "text": "Chi phí lãi vay 9 tháng là 49 tỷ đồng, bằng 73% lợi nhuận gộp. Lợi nhuận trước thuế giảm 36% dù doanh thu tăng 30%.",
+          "page": 4
         }
       ]
     },
@@ -4768,6 +5782,19 @@
       ]
     },
     {
+      "ticker": "VFS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VFS_000000016955530_VI_BaoCaoTaiChinh_Q3_2026_Signed_02122026161258.pdf?v=1796202780594",
+      "source_sha256": "a2557dbb7ee9ac44d4dead19955a091858c2082f2cd92e41918c72ed660225da",
+      "points": [
+        {
+          "text": "Chi phí hoạt động 9 tháng tăng gấp 3, lên 162 tỷ đồng. Chi phí lãi vay 146 tỷ đồng, lớn hơn lợi nhuận hoạt động (101 tỷ đồng, giảm 24%).",
+          "page": 10
+        }
+      ]
+    },
+    {
       "ticker": "VGG",
       "period_end": "2026-09-30",
       "available_from": "2026-11-02",
@@ -4798,6 +5825,19 @@
         {
           "text": "Khoản đầu tư vào Mytel (Myanmar) đang ghi giá trị bằng 0 vì công ty này âm vốn chủ sở hữu do tỷ giá.",
           "page": 29
+        }
+      ]
+    },
+    {
+      "ticker": "VGR",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-10",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VGR_vgr-inh-chinh-bao-cao-tai-chinh-quy-3-2026-5-639114_20261110160438.pdf",
+      "source_sha256": "b8dedc0b708a9b20223733e44f1b498b7530a8b2be4b3c414f21320a752e1de2",
+      "points": [
+        {
+          "text": "Quý 3 doanh thu giảm 8% và lợi nhuận trước thuế giảm 14%, còn 121 tỷ đồng.",
+          "page": 1
         }
       ]
     },
@@ -4929,6 +5969,19 @@
       ]
     },
     {
+      "ticker": "VIP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/VIP_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "47e55f64f2e3af32864a118f88b1b66de8e17421df7566219479e0102954b0b3",
+      "points": [
+        {
+          "text": "Lợi nhuận trước thuế 9 tháng giảm 21% dù doanh thu tăng 14%. Riêng quý 3 đã tăng 88%, lên 40 tỷ đồng.",
+          "page": 7
+        }
+      ]
+    },
+    {
       "ticker": "VIT",
       "period_end": "2026-09-30",
       "available_from": "2026-12-03",
@@ -5006,6 +6059,19 @@
       ]
     },
     {
+      "ticker": "VNB",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VNB_000000016923071_VNB_VI_Baocaotaichinh_Q3_2026_21102026105804.pdf?v=1792555085702",
+      "source_sha256": "1a37b7b6909ec3e06ed5d5b690cc9b81e4f9dd96e4d9bfb313350fc33f823b44",
+      "points": [
+        {
+          "text": "Doanh thu tài chính quý 3 (34 tỷ đồng) lớn hơn toàn bộ lợi nhuận trước thuế (32 tỷ đồng).",
+          "page": 3
+        }
+      ]
+    },
+    {
       "ticker": "VND",
       "period_end": "2026-09-30",
       "available_from": "2026-10-22",
@@ -5023,6 +6089,32 @@
         {
           "text": "Công ty giữ 14.789 tỷ đồng trái phiếu, bằng 68% vốn chủ. Danh mục này chịu rủi ro từ bên phát hành và lãi suất.",
           "page": 41
+        }
+      ]
+    },
+    {
+      "ticker": "VNG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/VNG_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "56a043ba04be858ec0f6f081c503a9dfcdcf121b73ddddf2ff9698116db8b193",
+      "points": [
+        {
+          "text": "Chi phí lãi vay 9 tháng là 209 tỷ đồng, bằng 90% lợi nhuận gộp. Công ty lỗ 43 tỷ đồng sau thuế, cùng kỳ lỗ 35 tỷ đồng.",
+          "page": 6
+        }
+      ]
+    },
+    {
+      "ticker": "VNR",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-13",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VNR_000000016982350_VI_BaoCaoTaiChinhHN_Q3_2026_signed_13112026150611.pdf?v=1794557173532",
+      "source_sha256": "a6cc7648b23fa6c4bde97909cd28f41c332534016328bcf71d5485750d87efea",
+      "points": [
+        {
+          "text": "Hoạt động tài chính mang lại 331 tỷ đồng lợi nhuận gộp trong 9 tháng, gấp đôi hoạt động bảo hiểm (158 tỷ đồng).",
+          "page": 8
         }
       ]
     },
@@ -5091,6 +6183,19 @@
       ]
     },
     {
+      "ticker": "VPD",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-20",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/VPD_Baocaotaichinh_Q3_2026.pdf",
+      "source_sha256": "9857f2fdcc2cfd5dbee3885ae283fe876b3814c2d99e478bfc2e0d6be6559348",
+      "points": [
+        {
+          "text": "Quý 3 doanh thu giảm 12% và lợi nhuận trước thuế giảm 21%, còn 134 tỷ đồng.",
+          "page": 8
+        }
+      ]
+    },
+    {
       "ticker": "VPG",
       "period_end": "2026-09-30",
       "available_from": "2026-10-30",
@@ -5108,6 +6213,19 @@
         {
           "text": "86 tỷ đồng tiền thuế quá hạn, thuộc diện cưỡng chế nợ thuế.",
           "page": 25
+        }
+      ]
+    },
+    {
+      "ticker": "VPH",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/VPH_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "2eac6d77e99275aeded47cff8b127391023df7e7109fc3a95bbb9d4389ca134a",
+      "points": [
+        {
+          "text": "Lỗ trước thuế 9 tháng tăng từ 20 lên 35 tỷ đồng: lợi nhuận gộp chỉ 1,5 tỷ đồng, trong khi chi phí lãi vay là 34 tỷ đồng.",
+          "page": 6
         }
       ]
     },
@@ -5145,6 +6263,19 @@
         },
         {
           "text": "Doanh thu tài chính 3.724 tỷ và thu nhập khác 1.791 tỷ đồng cộng lại lớn hơn lợi nhuận trước thuế 9 tháng (3.285 tỷ).",
+          "page": 9
+        }
+      ]
+    },
+    {
+      "ticker": "VRC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/VRC_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "dd54abdefa87529a796fdc1aead16c84bb882d44cde42d8b7e5dc777c73c3263",
+      "points": [
+        {
+          "text": "Doanh thu 9 tháng chỉ 4 tỷ đồng và lợi nhuận trước thuế 2 tỷ đồng.",
           "page": 9
         }
       ]
@@ -5227,6 +6358,10 @@
         {
           "text": "Hoạt động kinh doanh chính lãi 48 tỷ đồng trong 9 tháng, cùng kỳ lỗ 2 tỷ đồng.",
           "page": 7
+        },
+        {
+          "text": "190 tỷ đồng nợ gốc vay Ngân hàng Phát triển Việt Nam đã quá hạn. Các lần gia hạn đều đã hết từ năm 2018 đến 2021.",
+          "page": 37
         }
       ]
     },
@@ -5240,6 +6375,19 @@
         {
           "text": "Gần như toàn bộ doanh thu đến từ Tập đoàn Xăng dầu Việt Nam (Petrolimex) và các công ty cùng nhóm: 891 trong 907 tỷ đồng của 9 tháng.",
           "page": 29
+        }
+      ]
+    },
+    {
+      "ticker": "VTZ",
+      "period_end": "2026-09-30",
+      "available_from": "2026-12-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VTZ_000000016983133_VI_BaoCaoTaiChinh_Q3_2026_HNsigned_02122026145040.pdf?v=1796197842427",
+      "source_sha256": "a79c97f923459daea7f25a488dd5ada677f2c9cedebd935de37a3c53b72de303",
+      "points": [
+        {
+          "text": "Chi phí lãi vay 9 tháng tăng 65%, lên 149 tỷ đồng, bằng 61% lợi nhuận gộp. Doanh thu tăng 26%.",
+          "page": 4
         }
       ]
     },
@@ -5274,6 +6422,19 @@
         {
           "text": "Hàng tồn kho tăng từ 776 lên 2.716 tỷ đồng chỉ sau 9 tháng.",
           "page": 26
+        }
+      ]
+    },
+    {
+      "ticker": "XMC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/XMC_000000016995484_VI_BaoCaoTaiChinhHopNhat_Q3_2026_04112026144146.pdf?v=1793778108382",
+      "source_sha256": "8ec95d49cca9cbc1fbc95f62c0420ca289b4e2c4582db27443631d3e4929ee58",
+      "points": [
+        {
+          "text": "Quý 3 lỗ trước thuế nhẹ, doanh thu giảm 33%. Lợi nhuận trước thuế 9 tháng (25 tỷ đồng) gần bằng doanh thu tài chính (26 tỷ đồng).",
+          "page": 6
         }
       ]
     },

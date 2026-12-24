@@ -3436,6 +3436,12 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
         root, session if session is not None else local_valuation.get("session"))
     for ticker, item in findings.items():
         blocks[ticker] = statement_findings.render_block(item) + blocks.get(ticker, "")
+    from stocklookup_core.decision import company_events
+
+    event_rows = company_events.load_for_session(
+        root, session if session is not None else local_valuation.get("session"))
+    for ticker in sorted({item["ticker"] for item in event_rows}):
+        blocks[ticker] = company_events.render_block(event_rows, ticker) + blocks.get(ticker, "")
     from stocklookup_core.decision import valuation_card
 
     valuation_session = session if session is not None else local_valuation.get("session")
@@ -3532,6 +3538,7 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
         js += "\n" + clean_value_list.script(clean_rows, findings)
     except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
         pass  # the list is an extra; every company page still works without it
+    js += "\n" + company_events.script(event_rows)  # last, so it is placed above the other lists
     _write_if_changed(destination / "assets/js/private-reviewed-one-off.js", js)
     if marker not in source:
         source = source.replace(MOUNT_ANCHOR, MOUNT_ANCHOR + marker, 1)
