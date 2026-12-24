@@ -149,6 +149,22 @@
    "actual_sha256": "0742fd8ebc6274879484dda3ea34497b1b9ce0405e3ebba150a74a05acc3e861"
   },
   {
+   "ticker": "BIC",
+   "scope": "CONSOLIDATED",
+   "profit": "PBT",
+   "plan_low_vnd": 780000000000,
+   "plan_high_vnd": 780000000000,
+   "actual_9m_vnd": 418006151235,
+   "resolution": "01/2026/NQ-ĐHĐCĐ",
+   "resolution_date": "2026-05-07",
+   "adjusted": false,
+   "plan_url": "https://cafef1.mediacdn.vn/download/080526/bic-bien-ban-hop-va-nghi-quyet-h-c-thuong-nien-nam-2026-0.pdf",
+   "plan_sha256": "874d7b805b821a5a9fc0e741361a9338fceb63aac6d75ce7c9523ea508842eec",
+   "actual_published_date": "2026-11-13",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BIC_202610272020BIC2020Bao20cao20tai20chinh20hop20nhat20Quy2032026_signed_13112026143917.pdf?v=1794555558981",
+   "actual_sha256": "8979a3468620cb5e5f75d18cb5b5bf76866d940ddb95d197620ed2213be7f7a7"
+  },
+  {
    "ticker": "BSI",
    "scope": "COMPANY",
    "profit": "PBT",
@@ -195,6 +211,22 @@
    "actual_published_date": "2026-10-27",
    "actual_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2508505/20261027%20-%20BWE%20-%20Bao%20cao%20tai%20chinh%20Hop%20nhat%20Quy%203%20nam%202026%20%28kem%20cv%20giai%20trinh%29_signed.pdf",
    "actual_sha256": "3491ad32c4cecb7cee909aade9836c08ea8359eb979640eef223f94d1a8ce7b7"
+  },
+  {
+   "ticker": "CDN",
+   "scope": "PARENT",
+   "profit": "PBT",
+   "plan_low_vnd": 518000000000,
+   "plan_high_vnd": 518000000000,
+   "actual_9m_vnd": 468586212822,
+   "resolution": "57/NQ-ĐHĐCĐ",
+   "resolution_date": "2026-04-20",
+   "adjusted": false,
+   "plan_url": "https://danangport.com/wp-content/uploads/2026/04/Tai-lieu-cbtt-sau-DHDCD-2026.pdf",
+   "plan_sha256": "3d89c3aeda4d581430916d1b99c6c36eb0738ffdcb1e9a1ae7cd31040dc1c1e3",
+   "actual_published_date": "2026-10-23",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CDN_000000016950741_DNP__FS_Q3_2026__Vie__signed_23102026100122.pdf?v=1792724484067",
+   "actual_sha256": "27ecede62f947d24e62661bbaecc712d325e2be40b8062bc6a1cd476fdf74755"
   },
   {
    "ticker": "CEO",
@@ -1013,6 +1045,22 @@
    "actual_sha256": "7ee0e6f65ddb7b051555715d04dd4aa7ecbd6ea68fd39231636ef7e8e2baa2b1"
   },
   {
+   "ticker": "HVN",
+   "scope": "CONSOLIDATED",
+   "profit": "PBT",
+   "plan_low_vnd": 510000000000,
+   "plan_high_vnd": 510000000000,
+   "actual_9m_vnd": 4652394329261,
+   "resolution": "01/BB-ĐHĐCĐ",
+   "resolution_date": "2026-06-28",
+   "adjusted": false,
+   "plan_url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI%20QUYET%20DHCD/VN/HVN_Nghiquyet_DHDCD%20thuong%20nien_2026.pdf",
+   "plan_sha256": "ff06e36cc14c55be8acbc56746fc176b44705037baa7bc792ba7192b233fb0b8",
+   "actual_published_date": "2026-10-30",
+   "actual_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510726/20261030%20-%20HVN%20-%20Bao%20cao%20tai%20chinh%20Hop%20nhat%20Q3.2026.pdf",
+   "actual_sha256": "b7ba0fbef7e79280c96026b56e8e48bf1eb58e8c6d13eb873fb6806aaedc62e6"
+  },
+  {
    "ticker": "IDC",
    "scope": "CONSOLIDATED",
    "profit": "PBT",
@@ -1139,6 +1187,22 @@
    "actual_published_date": "2026-11-03",
    "actual_url": "https://cafefnew.mediacdn.vn/download/031126/ksv-bao-cao-tai-chinh-quy-3-2026-0-640924.pdf?v=1793704146274",
    "actual_sha256": "f642c4f21756d5e77a4fcb434c6cf5cf9ffddcd24148657e26ec5904afd79565"
+  },
+  {
+   "ticker": "LGC",
+   "scope": "CONSOLIDATED",
+   "profit": "PBT",
+   "plan_low_vnd": 586997000000,
+   "plan_high_vnd": 586997000000,
+   "actual_9m_vnd": 466216791338,
+   "resolution": "01/2026/NQ-ĐHĐCĐ",
+   "resolution_date": "2026-04-24",
+   "adjusted": false,
+   "plan_url": "https://static2.vietstock.vn/data/HOSE/2026/NGHI%20QUYET%20DHCD/VN/LGC_Nghiquyet_DHDCD%20thuong%20nien_2026.pdf",
+   "plan_sha256": "02e7bfa4552a34d2db7cd04dd01dd11d86732187e3f567bb689dc2aae9d388f7",
+   "actual_published_date": "2026-11-25",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/LGC_202610292020LGC2020BCTC20Hop20nhat20Quy20320202620sign_25112026110415.pdf?v=1795579456965",
+   "actual_sha256": "cda62052a4008afbb3a1a6cac00d417bed60765c535d81db2ac2fd1e5ad97113"
   },
   {
    "ticker": "LHG",
@@ -1331,6 +1395,22 @@
    "actual_published_date": "2026-10-29",
    "actual_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509350/20261029%20-%20MWG%20-%20CBTT%20Dinh%20Chinh%20BCTC%20Hop%20Nhat%20Quy%203%20Nam%202026.pdf",
    "actual_sha256": "ed692d25431b358c6ef08d128d40eb1ae960ebd3cc3cbee723e413c16caf0acc"
+  },
+  {
+   "ticker": "NAB",
+   "scope": "CONSOLIDATED",
+   "profit": "PBT",
+   "plan_low_vnd": 6200000000000,
+   "plan_high_vnd": 6200000000000,
+   "actual_9m_vnd": 4757199000000,
+   "resolution": "Nghị quyết ĐHĐCĐ thường niên 20/03/2026",
+   "resolution_date": "2026-03-20",
+   "adjusted": false,
+   "plan_url": "https://static2.vietstock.vn/vietstock/2026/3/23/20260321___nab___bb_va_nq_va_cac_to_trinh_dai_hoi_dong_co_dong_thuong_nien_2026.pdf",
+   "plan_sha256": "8393c61d81201eb0353131e31485226cff5dd05e7b6f7cabb2274831dab54ee8",
+   "actual_published_date": "2026-11-02",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/NAB_202610302020NAB2020CBTT20Q3_BCTC20HN_02112026105818.pdf?v=1793591900229",
+   "actual_sha256": "2f9753e4550e92145e547c769776c984ce03c4910ffc95f82c97438a65fe586b"
   },
   {
    "ticker": "NCT",
@@ -1605,6 +1685,22 @@
    "actual_sha256": "e6fe97549f71a38ca631047fcb9241879ea94dec803318a6686da87d3f806e70"
   },
   {
+   "ticker": "PPH",
+   "scope": "CONSOLIDATED",
+   "profit": "PBT",
+   "plan_low_vnd": 410000000000,
+   "plan_high_vnd": 410000000000,
+   "actual_9m_vnd": 398426201948,
+   "resolution": "01/BB-ĐHĐCĐ",
+   "resolution_date": "2026-05-21",
+   "adjusted": false,
+   "plan_url": "https://cafef1.mediacdn.vn/download/250526/pph-nghi-quyet-ai-hoi-dong-co-dong-thuong-nien-nam-2026-3-616772.pdf",
+   "plan_sha256": "80131976cc7df1d2a4a9895b1fe709479111e748868124b91f48c0e85d401c27",
+   "actual_published_date": "2026-11-06",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PPH_000000016997960_VI_BaoCaoTaiChinhHopNhat_Q3_2026_06112026163033.pdf?v=1793957435037",
+   "actual_sha256": "b83644c1f6b5979cd89bc0d4515af6619efea392135f1e6eadc90476a4044c47"
+  },
+  {
    "ticker": "PTB",
    "scope": "CONSOLIDATED",
    "profit": "PBT",
@@ -1635,6 +1731,22 @@
    "actual_published_date": "2026-10-29",
    "actual_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509745/20261029%20-%20PVD%20-%20BCTC%20HN%20Q3%20-%20VND-USD_Signed.pdf",
    "actual_sha256": "87e280af41c9a4777f65f6ce7e30d1a1f59030133d9f0f90a5818914c6fa9536"
+  },
+  {
+   "ticker": "PVI",
+   "scope": "CONSOLIDATED",
+   "profit": "PBT",
+   "plan_low_vnd": 1243000000000,
+   "plan_high_vnd": 1243000000000,
+   "actual_9m_vnd": 1748842433776,
+   "resolution": "01/2026/NQ-ĐHĐCĐ",
+   "resolution_date": "2026-04-17",
+   "adjusted": false,
+   "plan_url": "https://static2.vietstock.vn/vietstock/2026/4/23/2_pvi_2026_4_23_4257c6b_en_pvi_nq_dhdcd_2026_ok.pdf",
+   "plan_sha256": "393e4306cf5eabd2eca996b913f55ac7d35bab8b2f4b5957c7bacb130765b797",
+   "actual_published_date": "2026-11-13",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PVI_000000016967930_VN_BCTCHopnhatQ32026_13112026155459.pdf?v=1794560101454",
+   "actual_sha256": "23a3a74ad6dc76ab7a4827d6ef74e3e0544e810eb9e006ff8012ab4bb0a1943d"
   },
   {
    "ticker": "PVS",
@@ -1859,6 +1971,22 @@
    "actual_published_date": "2026-11-02",
    "actual_url": "https://cafefnew.mediacdn.vn/download/021126/sje-bao-cao-tai-chinh-quy-3-2026-2-640459.pdf",
    "actual_sha256": "771014f622ea74a104214c24524ccf090179d0388f757ccb86f9a2d68f2af2ce"
+  },
+  {
+   "ticker": "SJS",
+   "scope": "CONSOLIDATED",
+   "profit": "PAT",
+   "plan_low_vnd": 1195000000000,
+   "plan_high_vnd": 1195000000000,
+   "actual_9m_vnd": 1431941250933,
+   "resolution": "01/NQ-SJG-ĐHĐCĐ2026",
+   "resolution_date": "2026-04-23",
+   "adjusted": false,
+   "plan_url": "https://sjgroups.com.vn/wp-content/uploads/2026/04/20260424-SJS-CBTT-Bien-ban-va-Nghi-quyet-DHDCD-thuong-nien-2026-Tieng-Viet-Tieng-Anh.pdf",
+   "plan_sha256": "f5351b5ff159f534f3b7e01f6c0ce0f0b8e0a161df9c9f9f75256eb47802922f",
+   "actual_published_date": "2026-10-19",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SJS_202610152020SJS2020BCTC20Hop20nhat20Quy20320nam202026_19102026151758.pdf?v=1792397879549",
+   "actual_sha256": "076f7021dc1f946bc4ed2108645707c3df9754b5156029d36c2e48c3bfd03b84"
   },
   {
    "ticker": "SMC",
@@ -2115,6 +2243,22 @@
    "actual_published_date": "2026-10-22",
    "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/TMG_000000016935439_Bao_cao_tai_chinh_tong_hop_Quy_III_nam_2026_22102026135826.pdf?v=1792652308231",
    "actual_sha256": "dff1a18717f5f207acc48cdff7435f005fa9583ffac4dca25e210486cc7f3a05"
+  },
+  {
+   "ticker": "TMS",
+   "scope": "CONSOLIDATED",
+   "profit": "PBT",
+   "plan_low_vnd": 578663000000,
+   "plan_high_vnd": 578663000000,
+   "actual_9m_vnd": 634655649056,
+   "resolution": "Nghị quyết ĐHĐCĐ thường niên 21/04/2026",
+   "resolution_date": "2026-04-21",
+   "adjusted": false,
+   "plan_url": "https://static2.vietstock.vn/vietstock/2026/4/24/20260423___tms___nghi_quyet_va_bien_ban_hop_dhdcd_2026.pdf",
+   "plan_sha256": "a86f7a736fbb3448d3255415731337c7a4865d3391e6efb053e5c81e54ea28eb",
+   "actual_published_date": "2026-10-30",
+   "actual_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/TMS_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+   "actual_sha256": "14412b860f8c806d4aa8ba6d3c4a13a69155e3b9022d229a9b22ade5c97a3fcc"
   },
   {
    "ticker": "TPB",
@@ -2467,6 +2611,22 @@
    "actual_published_date": "2026-10-19",
    "actual_url": "https://cdn.financialreports.eu/financialreports/media/filings/67066/2026/RNS/67066_rns_2026-10-26_e2614092-13ca-4615-9c54-412861d87627.pdf",
    "actual_sha256": "f5e794d1f3bbcc6d5fce1d62ae1215c882119a8f09e8984fc16d19ddd7245689"
+  },
+  {
+   "ticker": "VPI",
+   "scope": "CONSOLIDATED",
+   "profit": "PBT",
+   "plan_low_vnd": 900000000000,
+   "plan_high_vnd": 900000000000,
+   "actual_9m_vnd": 286206226147,
+   "resolution": "Nghị quyết ĐHĐCĐ thường niên 23/04/2026",
+   "resolution_date": "2026-04-23",
+   "adjusted": false,
+   "plan_url": "https://cdn.financialreports.eu/financialreports/media/filings/67070/2026/RNS/67070_rns_2026-04-24_9c36d6a8-3e56-45ff-b6fc-ebb7be1c57b4.pdf",
+   "plan_sha256": "ecda9b6ec1ded7417ffeb0ee38c7f5111b7ff67dd5001fce87c68491b2aa4257",
+   "actual_published_date": "2026-11-02",
+   "actual_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VPI_202609302020VPI2020BCTC20Hop20nhat20Quy20III20nam202026pdf_02112026151056.pdf?v=1793607058065",
+   "actual_sha256": "e55de39914e579826039a1b723053209104a2ec8468a4c07f2bb6a4273c020b5"
   },
   {
    "ticker": "VPL",
