@@ -6,7 +6,7 @@ import pytest
 from stocklookup_core.decision import filing_warnings, market_exit
 
 ROOT = Path(__file__).resolve().parents[1]
-ITEM = {"ticker": "AAA", "exchange": "HOSE", "effective_date": "2026-02-10", "notice_date": "2026-02-01",
+ITEM = {"ticker": "AAA", "exchange": "HOSE", "effective_date": "2026-02-10", "notice_date": "2026-02-01", "source": "PRESS",
         "source_url": "https://a.vn/x?a=1&b=2"}
 
 
@@ -24,7 +24,7 @@ def test_repository_rows_are_valid_and_warn():
         assert found[item["ticker"]][0] == {"severe": True, "text": market_exit.text(item)}
 
 
-@pytest.mark.parametrize("change", [{"ticker": "AA"}, {"exchange": "NYSE"}, {"source_url": "http://a.vn"},
+@pytest.mark.parametrize("change", [{"ticker": "AA"}, {"exchange": "NYSE"}, {"source": "BLOG"}, {"source_url": "http://a.vn"},
                                     {"notice_date": "2026-02-11"}, {"effective_date": "10/02/2026"}, {"extra": 1}])
 def test_bad_rows_are_refused(tmp_path, change):
     with pytest.raises(ValueError):
