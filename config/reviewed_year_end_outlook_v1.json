@@ -880,6 +880,18 @@
       "source_url": "https://cafefnew.mediacdn.vn/download/241226/snz-quyet-dinh-h-qt-ve-ke-hoach-kinh-doanh-nam-2027-0-646060.pdf?v=1798108663298",
       "source_sha256": "164e549524af1a7302846a51cda429e8ecdd0e92a13ce77e68ec6a84dec6c951",
       "basis": "PAT"
+    },
+    {
+      "ticker": "BED",
+      "kind": "NEXT_PLAN",
+      "scope": "COMPANY",
+      "pbt_vnd": 6315000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-11-23",
+      "source": "RESOLUTION",
+      "source_url": "https://cafefnew.mediacdn.vn/download/251126/bed-nghi-quyet-hoi-dong-quan-tri-0-642823.pdf?v=1795574002904",
+      "source_sha256": "9fb8b9d8b426f75cc90bf299c1e2de98c50496a657e9dbc69499ed47fe5bc164"
     }
   ]
 }
