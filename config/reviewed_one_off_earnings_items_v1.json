@@ -5587,6 +5587,20 @@
       "published_date": "2026-04-17",
       "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PTL_Baocaotaichinh_2025_Kiemtoan_Hopnhat_20042026163224.pdf",
       "source_sha256": "abc62b4afcf8566de8f6eec064b4388ad390f3af34876f3b78b6fe8161ed9237"
+    },
+    {
+      "ticker": "NHT",
+      "period_start": "2025-01-01",
+      "period_end": "2025-12-31",
+      "label_vi": "Lãi chuyển nhượng nhà máy tại Củ Chi",
+      "effect": "GAIN",
+      "amount_vnd": 40938128469,
+      "pbt_period_vnd": 50135538481,
+      "page": 28,
+      "review": "HEAD_LEADER_READ_ORIGINAL",
+      "published_date": "2026-03-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2025/BCTC/VN/NAM/NHT_Baocaotaichinh_2025_Kiemtoan_Hopnhat.pdf",
+      "source_sha256": "dbd9826f14b0be3a646cda98a4a49d4a5e7dfd0fb65a29a8bdb5c3ff34a68835"
     }
   ]
 }
