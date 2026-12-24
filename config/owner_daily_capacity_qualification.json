@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "af3baf74719a25a21963d31fc83c3c6da3ba821149cdc4be9b3cef57eb671e2e",
+    "tools/verify_retention_reader_transition.py": "84e086b8b15d6699b70b47d80bf109ccade54837202dae39fa15b041f942db46",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1400,15 +1400,15 @@
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
     "config/reviewed_ttm_profit_v1.json": "472f3ccbe82f1c85175079cfc402ca6cf330d1d48e4852fb5e6442fe7d6ee3da",
     "stocklookup_core/decision/reviewed_ttm_profit.py": "0bc189169082f9ef603bb299029dd7fc8cf50192659ee0eac66fc5f56b65bf6f",
-    "config/reviewed_year_end_outlook_v1.json": "249a94addeb26690c20b501b4371ffb4c89403327720836d6f745b06e8118ccd",
+    "config/reviewed_year_end_outlook_v1.json": "1dba0ec05cd10cf6b20f6c33636462c12d25b47e6f2c6e3292ccf0d872570dd1",
     "stocklookup_core/decision/year_end_outlook.py": "810d97d8ea54e610266118e0f22de1dcc13ecbd4865c72b3db178a051a131e48",
     "config/vsdc_cash_dividends_v1.json": "199c9f3f33544f5762f9c177f47f2d72845e0211feb1e5ae2094f52afebc976a",
     "stocklookup_core/decision/cash_dividends.py": "e64d396735ad66181c57f38176447ef4ecebf7daf1e1f8e88e1a62f7edeeee81",
-    "config/reviewed_share_counts_v1.json": "b9fd430ec65535b8cb3ef9b3a2c60ef8406a5a3cdc805bedb6d7a99149bf2805",
+    "config/reviewed_share_counts_v1.json": "64aa9c9a45da51fb936359e02367dc997797f247f4ff9b6b981e353384103275",
     "stocklookup_core/decision/reviewed_share_counts.py": "0b97125e85eb12f8977afe4a2fb452f1f6e0590652f540fc7b0b18dd23ecd042",
     "stocklookup_core/decision/valuation_card.py": "f0bd485e3e021bd5ea54f9fdd13633d3a3fc4bc07ce075475f58c2a82780eb30",
     "stocklookup_core/decision/clean_value_list.py": "9c245a74cbd7aabc939f1c3f78c5d8bb78d3b802abb22ab5f4195948bde7b97a",
-    "config/reviewed_statement_findings_v1.json": "12cb574377255645b725ffb5d5bafc0b6184452a92155ce8947cc6c9bbbd017a",
+    "config/reviewed_statement_findings_v1.json": "0082b5d36d33ce8fccc09dde5973d98ede4cfeda12017cb8376bdb67ca5a4964",
     "stocklookup_core/decision/reviewed_statement_findings.py": "1f82541512dd1cc4f3ea751b3aeb6d213f3e4a7616352ec464b9538cab4d580b",
     "config/reviewed_market_exits_v1.json": "d3501121cdbc2e7a4392830d5a2c6b79154cfc1674fe323083609a1d6cde68ad",
     "stocklookup_core/decision/market_exit.py": "06704462b077f330fa35c7689dbb5a4fd266005ddbed420635034f22e0056de4",
@@ -9556,6 +9556,30 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private display card for regulator audit-file findings plus Owner-reviewed data rows; no PIT, Daily, scoring or publication path changes.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch39": {
+    "predecessor_corrective": "reviewed_data_batch38",
+    "predecessor_receipt_sha256_lf": "456828e15e0fcfa387f28945da89810ae7821aff5be858000760033a69bf5c53",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "af3baf74719a25a21963d31fc83c3c6da3ba821149cdc4be9b3cef57eb671e2e",
+      "config/reviewed_year_end_outlook_v1.json": "249a94addeb26690c20b501b4371ffb4c89403327720836d6f745b06e8118ccd",
+      "config/reviewed_share_counts_v1.json": "b9fd430ec65535b8cb3ef9b3a2c60ef8406a5a3cdc805bedb6d7a99149bf2805",
+      "config/reviewed_statement_findings_v1.json": "12cb574377255645b725ffb5d5bafc0b6184452a92155ce8947cc6c9bbbd017a"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "84e086b8b15d6699b70b47d80bf109ccade54837202dae39fa15b041f942db46",
+      "config/reviewed_year_end_outlook_v1.json": "1dba0ec05cd10cf6b20f6c33636462c12d25b47e6f2c6e3292ccf0d872570dd1",
+      "config/reviewed_share_counts_v1.json": "64aa9c9a45da51fb936359e02367dc997797f247f4ff9b6b981e353384103275",
+      "config/reviewed_statement_findings_v1.json": "0082b5d36d33ce8fccc09dde5973d98ede4cfeda12017cb8376bdb67ca5a4964"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch39_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds two share counts read from the original notices, findings from third-quarter statements for 23 companies, and one full-year profit estimate",
     "release_authority": "NOT_GRANTED"
   }
 }
