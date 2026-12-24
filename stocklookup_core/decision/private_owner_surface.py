@@ -3466,6 +3466,14 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
     for ticker, block in audit_blocks.items():
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")  # the auditor's reservation reads first
+    from stocklookup_core.decision import market_exit
+
+    try:
+        cutoff = session if session is not None else local_valuation.get("session")
+        for ticker, item in market_exit.visible(market_exit.load(root / "config" / market_exit.CONFIG), cutoff).items():
+            blocks[ticker] = market_exit.render_block(item) + blocks.get(ticker, "")
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        pass
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
 (function () {
   const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)

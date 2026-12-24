@@ -1,0 +1,13 @@
+{
+  "contract_version": "reviewed_market_exits/v1",
+  "policy": "Private display only. Companies whose shares were cancelled from trading, each read on the exchange's own notice page. Absence from this list does not mean the shares still trade.",
+  "items": [
+    {
+      "ticker": "KSH",
+      "exchange": "UPCOM",
+      "effective_date": "2026-01-22",
+      "notice_date": "2026-01-15",
+      "source_url": "https://hnx.vn/vi-vn/m-tin-tuc-hnx/Ngay%2022012026%20ngay%20huy%20DKGD%20co%20phieu%20cua%20CTCP%20Damac%20GLS-593428-1.html"
+    }
+  ]
+}
