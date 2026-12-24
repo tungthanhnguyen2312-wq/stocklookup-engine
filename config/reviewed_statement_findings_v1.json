@@ -255,6 +255,23 @@
       ]
     },
     {
+      "ticker": "CC1",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-02",
+      "source_url": "https://cafefnew.mediacdn.vn/download/021126/cc1-bao-cao-tai-chinh-quy-3-2026-3-640534.pdf?v=1793611919405",
+      "source_sha256": "cf6b8dd2f01f81c9284626d0bbc60b841c33b992517ee7c2932efe8ef7f92a4e",
+      "points": [
+        {
+          "text": "9 tháng lãi gộp chỉ 60 tỷ đồng trên doanh thu 11.227 tỷ. Lợi nhuận đến chủ yếu từ 618 tỷ đồng doanh thu tài chính.",
+          "page": 4
+        },
+        {
+          "text": "Khách hàng trả trước 8.191 tỷ đồng, đầu năm 1.347 tỷ, nên tiền mặt nhiều không có nghĩa là tiền dư.",
+          "page": 3
+        }
+      ]
+    },
+    {
       "ticker": "CLC",
       "period_end": "2026-09-30",
       "available_from": "2026-10-16",
@@ -968,7 +985,7 @@
       "period_end": "2026-09-30",
       "available_from": "2026-10-31",
       "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/KLB_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
-      "source_sha256": "468fb5b67cf1f002f6dd9ab4329f3efcd608c1990495b0caaa438910a7890f5c",
+      "source_sha256": "9ce3026fbf586bc53b75eb46051b53b96f103800a1a1bdc69f550ce28cac3833",
       "points": [
         {
           "text": "Cho vay ngành xây dựng là 41.093 tỷ đồng, bằng 52% tổng dư nợ, đầu năm là 46%.",
@@ -1680,6 +1697,40 @@
         {
           "text": "Công ty còn giữ thêm 2.045 tỷ đồng trái phiếu chưa niêm yết ở hai danh mục khác, đầu năm chưa có.",
           "page": 25
+        }
+      ]
+    },
+    {
+      "ticker": "SJG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SJG_000000016997527_VN_BaoCaoTaiChinh_Q3_2026HNky_04112026154731.pdf?v=1793782052958",
+      "source_sha256": "13167b151188cdf82d77bb41f511fd5863c52e2d66fae10e1542c9ada38cb2db",
+      "points": [
+        {
+          "text": "Quý 3 lãi từ công ty liên doanh, liên kết là 333 tỷ đồng, bằng 42% lợi nhuận trước thuế. Cùng kỳ gần như không có.",
+          "page": 8
+        },
+        {
+          "text": "9 tháng hoàn nhập ròng 366 tỷ đồng dự phòng, bằng 25% lợi nhuận trước thuế. Cùng kỳ công ty phải trích thêm 68 tỷ.",
+          "page": 9
+        },
+        {
+          "text": "Công ty còn 2.603 tỷ đồng cho vay, trong đó 1.002 tỷ đã phải trích dự phòng.",
+          "page": 27
+        }
+      ]
+    },
+    {
+      "ticker": "SNZ",
+      "period_end": "2026-09-30",
+      "available_from": "2026-11-10",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SNZ_000000016988179_VI_BaoCaoTaiChinhHopNhat_Q3_2026signed_10112026145037.pdf?v=1794297038755",
+      "source_sha256": "02bec5acbdba549548f59d159dc82bb7f041527091c863b7d5c84e9014e8af89",
+      "points": [
+        {
+          "text": "Lợi nhuận sau thuế 9 tháng giảm 35%, chủ yếu vì doanh thu kinh doanh khu công nghiệp giảm 62%.",
+          "page": 4
         }
       ]
     },
