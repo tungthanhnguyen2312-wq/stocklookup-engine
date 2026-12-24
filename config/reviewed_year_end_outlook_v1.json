@@ -699,6 +699,30 @@
       "source": "PRESS",
       "source_url": "https://tapchikinhtetaichinh.vn/tai-chinh-doanh-nghiep-24-7-pvi-uoc-dat-loi-nhuan-ky-luc-hoa-phat-chuan-bi-khoi-cong-du-an-hon-4-000-ty-dong-176350.html",
       "source_sha256": null
+    },
+    {
+      "ticker": "PNJ",
+      "kind": "REVISION",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": -6059146000000,
+      "other_pbt_vnd": 4270967000000,
+      "other_url": null,
+      "statement_date": "2026-10-21",
+      "source": "RESOLUTION",
+      "source_url": "https://cdn.pnj.io/images/quan-he-co-dong/2026/Nghi-quyet-DHDCD-bat-thuong-nam-2026.pdf",
+      "source_sha256": "51e0ed9dfd56fa516e0d5fa3f7b932f0293b24c7f639f809c4714ba8344276e3"
+    },
+    {
+      "ticker": "SSB",
+      "kind": "REVISION",
+      "scope": "UNSTATED",
+      "pbt_vnd": 6008000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-10-22",
+      "source": "ISSUER",
+      "source_url": "https://www.seabank.com.vn/tin-tuc/tin-seabank/ve-seabank/hdqt-seabank-phe-duyet-dieu-chinh-ke-hoach-kinh-doanh-2026-va-bau-chu-tich-hdqt-moi-kien-toan-nhan-su-cap-cao",
+      "source_sha256": null
     }
   ]
 }

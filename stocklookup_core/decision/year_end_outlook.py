@@ -36,7 +36,8 @@ def load(path):
                 or not isinstance(item["ticker"], str) or not re.fullmatch(r"[A-Z0-9]{3}", item["ticker"])
                 or item["kind"] not in ("ESTIMATE", "REVISION", "NEXT_PLAN") or item["scope"] not in SCOPES
                 or (item["ticker"], item["kind"]) in seen or item["source"] not in SOURCES
-                or type(item["pbt_vnd"]) is not int or item["pbt_vnd"] <= 0
+                or type(item["pbt_vnd"]) is not int or item["pbt_vnd"] == 0
+                or (item["pbt_vnd"] < 0 and item["kind"] != "REVISION")
                 or (item["other_pbt_vnd"] is not None and type(item["other_pbt_vnd"]) is not int)
                 or (item["other_pbt_vnd"] is None and item["other_url"] is not None)
                 or (item["other_url"] is not None and not https_url(item["other_url"]))
@@ -58,6 +59,13 @@ def visible(data, session):
         return []
     return sorted((item for item in data["items"] if iso_date(item["statement_date"]) <= cutoff),
                   key=lambda item: (item["kind"], item["ticker"]))
+
+
+def _signed(value, other):
+    """Say lãi or lỗ as soon as either side of a plan change is a loss."""
+    if value >= 0 and (other is None or other >= 0):
+        return _amount(value)
+    return f"{'lỗ' if value < 0 else 'lãi'} {_amount(abs(value))}"
 
 
 def _day(item):
@@ -93,12 +101,12 @@ def _text(item, year, estimate=None):
     value, other, scope = item["pbt_vnd"], item["other_pbt_vnd"], SCOPES[item["scope"]]
     if item["kind"] == "REVISION":
         if other is None:
-            return f"Ngày {_day(item)}, kế hoạch lợi nhuận trước thuế{scope} năm {year} được điều chỉnh thành {_amount(value)}."
+            return f"Ngày {_day(item)}, kế hoạch lợi nhuận trước thuế{scope} năm {year} được điều chỉnh thành {_signed(value, None)}."
         verb, to = ("hạ", "xuống") if value < other else ("nâng", "lên")
-        change = ("" if other <= 0 else f" (gấp {_vn(value / other, 1)} lần)" if value >= 2 * other
+        change = ("" if other <= 0 or value < 0 else f" (gấp {_vn(value / other, 1)} lần)" if value >= 2 * other
                   else f" ({_vn(abs(value / other - 1) * 100, 0)}%)")
         return (f"Ngày {_day(item)}, kế hoạch lợi nhuận trước thuế{scope} năm {year} được {verb} "
-                f"từ {_amount(other)} {to} {_amount(value)}{change}.")
+                f"từ {_signed(other, value)} {to} {_signed(value, other)}{change}.")
     text = f"Công ty ước lợi nhuận trước thuế{scope} cả năm {year} khoảng {_amount(value)} (công bố {_day(item)})."
     if other is None:
         return text

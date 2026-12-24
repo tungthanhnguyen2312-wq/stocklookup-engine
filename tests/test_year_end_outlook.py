@@ -32,7 +32,7 @@ def test_repository_rows_are_valid_and_visible():
 
 
 @pytest.mark.parametrize("change", [
-    {"pbt_vnd": 0}, {"pbt_vnd": 1.5}, {"scope": "X"}, {"kind": "PLAN"}, {"source": "BLOG"}, {"extra": 1},
+    {"pbt_vnd": 0}, {"pbt_vnd": -1}, {"pbt_vnd": 1.5}, {"scope": "X"}, {"kind": "PLAN"}, {"source": "BLOG"}, {"extra": 1},
     {"source_url": "http://a.vn"}, {"other_url": None}, {"other_pbt_vnd": None}, {"statement_date": "2025-12-10"},
     {"source": "RESOLUTION"}, {"source_sha256": "a"}])
 def test_bad_rows_are_refused(tmp_path, change):
@@ -88,3 +88,14 @@ def test_next_year_plan_alone_uses_the_printed_plan(tmp_path):
     assert "gấp 2,5 lần kế hoạch" in text(tmp_path, kind="NEXT_PLAN", other_pbt_vnd=400 * B, other_url=None)
     with pytest.raises(ValueError):
         load(tmp_path, item(kind="NEXT_PLAN"))
+
+
+def test_a_plan_cut_to_a_loss_says_loss(tmp_path):
+    cut = text(tmp_path, kind="REVISION", other_url=None, pbt_vnd=-6_059 * B, other_pbt_vnd=4_271 * B)
+    assert "được hạ từ lãi 4,3 nghìn tỷ đồng xuống lỗ 6,1 nghìn tỷ đồng." in cut and "%" not in cut
+    bare = text(tmp_path, kind="REVISION", other_url=None, pbt_vnd=-20 * B, other_pbt_vnd=None)
+    assert "điều chỉnh thành lỗ 20 tỷ đồng." in bare
+    raised = text(tmp_path, kind="REVISION", other_url=None, pbt_vnd=5 * B, other_pbt_vnd=-9 * B)
+    assert "được nâng từ lỗ 9,0 tỷ đồng lên lãi 5,0 tỷ đồng." in raised
+    with pytest.raises(ValueError):
+        load(tmp_path, item(kind="NEXT_PLAN", other_url=None, pbt_vnd=-B))

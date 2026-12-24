@@ -8741,6 +8741,203 @@
           "page": 4
         }
       ]
+    },
+    {
+      "ticker": "VNM",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510169/20261030%20-%20VNM%20-%20BCTC%20da%20soat%20xet%20Q3.2026%20-%20Hop%20nhat.pdf",
+      "source_sha256": "fd144a9acb3bacbc745cde32d6375471b11b4b005e1919996631b6735d7c8378",
+      "points": [
+        {
+          "text": "Phần kết quả nhận từ công ty liên kết, liên doanh 9 tháng là lãi 140 tỷ đồng, cùng kỳ lỗ 175 tỷ. Riêng thay đổi này chiếm khoảng 13% mức tăng lợi nhuận trước thuế.",
+          "page": 11
+        }
+      ]
+    },
+    {
+      "ticker": "SAB",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-29",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509484/20261029%20-%20SAB%20-%20BAO%20CAO%20TAI%20CHINH%20HOP%20NHAT%20QUY%203%20NAM%202026.pdf",
+      "source_sha256": "7de5f40a106a0d0a78be6070c2420b0d94c6a9ebf88040805933425857b8eb1b",
+      "points": [
+        {
+          "text": "Lãi tiền gửi ngân hàng 9 tháng là 802 tỷ đồng, cùng kỳ 741 tỷ.",
+          "page": 41
+        },
+        {
+          "text": "Bốn khu đất ở TP.HCM trị giá 735 tỷ đồng trên sổ chỉ có quyền sử dụng tạm thời: không được tự ý chuyển nhượng, cho thuê lại hay thế chấp. Tập đoàn đang làm việc với thành phố để lập hợp đồng thuê.",
+          "page": 33
+        }
+      ]
+    },
+    {
+      "ticker": "MSR",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cafefnew.mediacdn.vn/download/231026/msr-bao-cao-tai-chinh-quy-3-2026-0-639174.pdf?v=1792732743657",
+      "source_sha256": "244f10f5b9276e1b3c753e7abc75f60bc4d5ee7fec3b8707cebd60d9485c9b7b",
+      "points": [
+        {
+          "text": "Vay ngắn hạn và trái phiếu đến hạn trong một năm tăng từ 2.817 lên 7.134 tỷ đồng, trong đó 789 tỷ là trái phiếu.",
+          "page": 36
+        },
+        {
+          "text": "Trong 9 tháng, công ty cho Zenith Investment, công ty mẹ cấp trung, vay 1.851 tỷ đồng và thu về 1.795 tỷ. Công ty cũng cho The Sherpa, cùng tập đoàn Masan, vay 500 tỷ.",
+          "page": 44
+        }
+      ]
+    },
+    {
+      "ticker": "GEE",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-28",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509180/20261028%20-%20GEE%20-%20Bao%20cao%20tai%20chinh%20Hop%20nhat%20Quy%203.2026.kyso.pdf",
+      "source_sha256": "5aeafc8bc719f3ae671e5f65c170e77247d4253507b5ebe6a5faf902fe52703a",
+      "points": [
+        {
+          "text": "Lợi nhuận sau thuế quý 3 giảm 985 tỷ đồng, tương ứng 55%. Cùng kỳ có khoản lãi bán khoản đầu tư 1.473 tỷ, năm nay không có.",
+          "page": 4
+        },
+        {
+          "text": "Gốc và lãi cho các bên liên quan trong nhóm GELEX vay là 3.328 tỷ đồng, đầu năm 2.593 tỷ.",
+          "page": 44
+        }
+      ]
+    },
+    {
+      "ticker": "GEL",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-27",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2508783/20261027%20-%20GEL%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20quy%20III%20nam%202026%20%28ky%20so%29.pdf",
+      "source_sha256": "05ff212012624f1b1497bb01f0fa7fdd0f3e781259fc9c3a1127722e482f6049",
+      "points": [
+        {
+          "text": "Chi phí lãi vay 9 tháng là 1.078 tỷ đồng, gấp 2,6 lần cùng kỳ (421 tỷ).",
+          "page": 47
+        },
+        {
+          "text": "Thanh lý các khoản đầu tư dài hạn lỗ 64 tỷ đồng trong 9 tháng, trong khi cùng kỳ được hoàn nhập 116 tỷ.",
+          "page": 47
+        }
+      ]
+    },
+    {
+      "ticker": "QNS",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-26",
+      "source_url": "https://cafefnew.mediacdn.vn/download/261026/qns-bao-cao-tai-chinh-quy-3-2026-2-639334.pdf?v=1792992859044",
+      "source_sha256": "38e8ba0ba745c6c922e772a619a4ba2706d7687742755c923b864e89cf6d7e24",
+      "points": [
+        {
+          "text": "Trả trước cho người bán tăng từ 679 lên 996 tỷ đồng: 486 tỷ là đầu tư cho người trồng mía, 286 tỷ trả cho công ty dịch vụ kỹ thuật Hanh Xương (đầu năm 70 tỷ).",
+          "page": 21
+        }
+      ]
+    },
+    {
+      "ticker": "HAG",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510451/20261030%20-%20HAG%20-%20BCTC%20hop%20nhat%20Quy%203%20nam%202026.pdf",
+      "source_sha256": "58250f5dfa835d3b58624936be6c0735933ff97819eb63bf953e9cb9fc4e24b2",
+      "points": [
+        {
+          "text": "Đầu tháng 10/2026, công ty con HGI bán cổ phiếu ra công chúng, thu 1.139 tỷ đồng. Cùng với phần vốn bán cho bên thứ ba, tỷ lệ sở hữu của HAG tại HGI giảm từ 83,90% xuống 74,79%.",
+          "page": 52
+        }
+      ]
+    },
+    {
+      "ticker": "VGC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2507282/20261023%20-%20VGC%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20Q3%20nam%202026.pdf",
+      "source_sha256": "30cc221d6e895d5094d1cbbde0fd5cc8dce54b8a682a1f88afc598c7cfa187ab",
+      "points": [
+        {
+          "text": "Lợi nhuận sau thuế quý 3 tăng 498 tỷ đồng, tương ứng 424%. Công ty giải thích nhờ cho thuê hạ tầng khu công nghiệp và mảng vật liệu xây dựng ở các công ty con.",
+          "page": 4
+        }
+      ]
+    },
+    {
+      "ticker": "IDP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-23",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/IDP_000000016949612_BAO_CAO_HOP_NHAT_TAI_CHINH_Q3_2026_signed_23102026111227.pdf?v=1792728748723",
+      "source_sha256": "bea3f00ff4a03122159bb8929be8956a0ffdfca4da60b8eb1b9dbf8dce38c987",
+      "points": [
+        {
+          "text": "Trong 9 tháng, công ty chi 982 tỷ đồng đầu tư góp vốn vào đơn vị khác và thu hồi 258 tỷ. Dòng tiền kinh doanh cùng thời gian là 1.109 tỷ.",
+          "page": 5
+        }
+      ]
+    },
+    {
+      "ticker": "KDC",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://www.kdc.vn/files/documents/BCTC%20Hop%20Nhat%2030.09.2026_VN.pdf",
+      "source_sha256": "40013ea1bf1e990e144a5e9e6a404197d792c810af5c13f1e5c14c4c05697352",
+      "points": [
+        {
+          "text": "Quý 3 có 331 tỷ đồng lãi thanh lý khoản đầu tư, bằng 79% lợi nhuận trước thuế 9 tháng.",
+          "page": 48
+        },
+        {
+          "text": "Khoản lãi này đi cùng việc bán 14,7% vốn NutiKD ngày 18/09/2026. KIDO còn giữ 14,7%.",
+          "page": 37
+        }
+      ]
+    },
+    {
+      "ticker": "SIP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510509/20261030%20-%20SIP%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20Q3%202026.pdf",
+      "source_sha256": "500258ff8a2e33cbc730a1e7b24827549c426d1c48588c697cb8a779de1aa5c0",
+      "points": [
+        {
+          "text": "Chứng khoán kinh doanh tăng từ 240 lên 2.081 tỷ đồng, dự phòng giảm giá 85 tỷ.",
+          "page": 5
+        },
+        {
+          "text": "Thu nhập khác 9 tháng có 68 tỷ đồng lãi thanh lý hợp đồng hợp tác kinh doanh, cùng kỳ không có.",
+          "page": 42
+        }
+      ]
+    },
+    {
+      "ticker": "PET",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510404/20261030%20-%20PET%20-%20BCTC%20HOP%20NHAT%20Q3.2026.pdf",
+      "source_sha256": "1193c4c4fa6152ef10946c23717dda1fb85da85bfcb9941539ede3c049c6a8dd",
+      "points": [
+        {
+          "text": "Dòng tiền kinh doanh 9 tháng âm 1.493 tỷ đồng dù lãi trước thuế 393 tỷ, vì phải thu tăng 826 tỷ, hàng tồn kho tăng 287 tỷ và phải trả giảm 438 tỷ.",
+          "page": 8
+        },
+        {
+          "text": "Số cổ phiếu đã bán tăng từ 107,3 lên 155,4 triệu trong 9 tháng.",
+          "page": 29
+        }
+      ]
+    },
+    {
+      "ticker": "VTP",
+      "period_end": "2026-09-30",
+      "available_from": "2026-10-29",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509553/20261029%20-%20VTP%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20quy%203%202026.pdf",
+      "source_sha256": "d61dbe66f8c76f384b41602e871b3eed5be281433a5b55e55cb6f2637a07dab8",
+      "points": [
+        {
+          "text": "Hợp đồng đã cam kết mua tài sản cố định tăng từ 320 lên 557 tỷ đồng.",
+          "page": 30
+        }
+      ]
     }
   ]
 }
