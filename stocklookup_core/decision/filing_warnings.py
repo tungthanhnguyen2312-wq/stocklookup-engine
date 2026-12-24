@@ -7,6 +7,7 @@ import json
 from html import escape
 from pathlib import Path
 
+from stocklookup_core.decision import market_exit
 from stocklookup_core.decision import reviewed_auditor_conclusion as auditor
 from stocklookup_core.decision import reviewed_company_debt as debt
 from stocklookup_core.decision.reviewed_one_off_earnings import iso_date
@@ -23,6 +24,11 @@ def collect(repo_root, session):
     def add(ticker, severe, text):
         found.setdefault(ticker, []).append({"severe": severe, "text": text})
 
+    try:
+        for ticker, item in market_exit.visible(market_exit.load(root / market_exit.CONFIG), session).items():
+            add(ticker, True, market_exit.text(item))
+    except ERRORS:
+        pass
     try:
         items = auditor.load(root / auditor.CONFIG)
         for ticker in sorted({item["ticker"] for item in items}):

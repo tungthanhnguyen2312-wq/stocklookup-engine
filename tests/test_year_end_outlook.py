@@ -68,3 +68,23 @@ def test_revision_text_and_table(tmp_path):
     table = outlook.render_table(outlook.visible(load(tmp_path, item()), "2026-12-23"), 2026)
     assert "1 công ty đã nói số ước, 0 công ty đổi kế hoạch" in table
     assert outlook.render_table([], 2026) == "" == outlook.render_block([], "AAA", 2026)
+
+
+def test_next_year_plan_is_compared_only_on_the_same_scope(tmp_path):
+    plan = dict(kind="NEXT_PLAN", pbt_vnd=600 * B, other_pbt_vnd=None, other_url=None)
+    rows = outlook.visible(load(tmp_path, item(), item(**plan)), "2026-12-23")
+    block = outlook.render_block(rows, "AAA", 2026)
+    assert "năm 2027 là 600 tỷ đồng" in block and "thấp hơn 40% so với số công ty ước cho năm 2026" in block
+    assert "Kết quả cả năm 2026 và kế hoạch 2027 theo công ty" in block and "đại hội cổ đông" in block
+    table = outlook.render_table(rows, 2026)
+    assert "1 công ty đã nói số ước, 0 công ty đổi kế hoạch" in table and "1 đặt thấp hơn số ước năm 2026" in table
+    other = outlook.visible(load(tmp_path, item(scope="UNSTATED"), item(**plan)), "2026-12-23")
+    assert "so với số công ty ước" not in outlook.render_block(other, "AAA", 2026)
+
+
+def test_next_year_plan_alone_uses_the_printed_plan(tmp_path):
+    only = text(tmp_path, kind="NEXT_PLAN", pbt_vnd=2_150 * B, other_pbt_vnd=1_820 * B, other_url=None)
+    assert "cao hơn 18% so với kế hoạch năm 2026" in only and "Kế hoạch năm 2027 của công ty" in only
+    assert "gấp 2,5 lần kế hoạch" in text(tmp_path, kind="NEXT_PLAN", other_pbt_vnd=400 * B, other_url=None)
+    with pytest.raises(ValueError):
+        load(tmp_path, item(kind="NEXT_PLAN"))
