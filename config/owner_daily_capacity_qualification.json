@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "ee60cecccfac1da68a9eeec53f50aa59a2013664b345bd87068595d3263d1537",
+    "tools/verify_retention_reader_transition.py": "e2796be15e2cb4b2517cc2e56efb3053cc1f63184fad86ea99a09fe7e1c0a3c5",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1394,7 +1394,7 @@
     "config/hnx_margin_ineligible_v1.json": "1d3a7033af96db13b6ee517659af981272b8fa7543e501fdaea6125c75d10efd",
     "config/reviewed_upcoming_rights_v1.json": "f08a62667e6c9ae4ab90d1f5f9f19c3ffbbc64647b2adc0637d150d01d319023",
     "stocklookup_core/decision/upcoming_rights.py": "818759ee4d48e48c6c936c910949c0d1741217c05265b3dce8e4a6c24f4f4c49",
-    "config/reviewed_annual_plan_v1.json": "d8a201dfaddd2e9b0d838fe42af2c77af19468c1beb9c9c3f03fe795e0d790f0",
+    "config/reviewed_annual_plan_v1.json": "77c3dbf907760e086d63d8d05e22c09a6806637c6c5e276bb9eb856fe9bbd4c3",
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
@@ -1408,11 +1408,11 @@
     "stocklookup_core/decision/reviewed_share_counts.py": "0b97125e85eb12f8977afe4a2fb452f1f6e0590652f540fc7b0b18dd23ecd042",
     "stocklookup_core/decision/valuation_card.py": "f0bd485e3e021bd5ea54f9fdd13633d3a3fc4bc07ce075475f58c2a82780eb30",
     "stocklookup_core/decision/clean_value_list.py": "b6dfb7aca6bc3b8e8582ad8ae4d599e8fa0436ee036868daa0b3c5e068e309f3",
-    "config/reviewed_statement_findings_v1.json": "4e43558f6f865b5dc20b108e5807a1c491b7ce0ab45ffbd032886fae4121d8bd",
+    "config/reviewed_statement_findings_v1.json": "dfc64ea744765eeaf5da10b957c86af62d90e13e69e77b73f26e91115143ac4e",
     "stocklookup_core/decision/reviewed_statement_findings.py": "1f82541512dd1cc4f3ea751b3aeb6d213f3e4a7616352ec464b9538cab4d580b",
     "config/reviewed_market_exits_v1.json": "db42bb2c8a8ca28bf76f7f99013a99ffd82a05843b7936101cd7afd15583073d",
     "stocklookup_core/decision/market_exit.py": "5d85a8fba6d99b731e89478787fee2b7bb6b818cdaf96301e364f08d334f7ede",
-    "config/reviewed_company_events_v1.json": "ba1ba683030cf61a19d494390a9987f24cb3ea44bced626a6e628562b733a4ca",
+    "config/reviewed_company_events_v1.json": "6916dc7993f21651678cd249081a4d2d6317a143903c37af57a40968297da93d",
     "stocklookup_core/decision/company_events.py": "1af49e79d8d3ab941efef5274efed3d64e53dc272e87b252021179f0f0ca9dc5"
   },
   "launcher_corrective": {
@@ -9286,6 +9286,30 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Adds a private card for recent company announcements, more reviewed statement notes and more 2026 profit plans; no Daily, scan or scoring input changes",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch29": {
+    "predecessor_corrective": "reviewed_data_batch28",
+    "predecessor_receipt_sha256_lf": "3a4c78b2f4fe6d3bb9d3f5130c8cfef892321e4c24795ae4cfb71eb636793d4d",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "ee60cecccfac1da68a9eeec53f50aa59a2013664b345bd87068595d3263d1537",
+      "config/reviewed_annual_plan_v1.json": "d8a201dfaddd2e9b0d838fe42af2c77af19468c1beb9c9c3f03fe795e0d790f0",
+      "config/reviewed_statement_findings_v1.json": "4e43558f6f865b5dc20b108e5807a1c491b7ce0ab45ffbd032886fae4121d8bd",
+      "config/reviewed_company_events_v1.json": "ba1ba683030cf61a19d494390a9987f24cb3ea44bced626a6e628562b733a4ca"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "e2796be15e2cb4b2517cc2e56efb3053cc1f63184fad86ea99a09fe7e1c0a3c5",
+      "config/reviewed_annual_plan_v1.json": "77c3dbf907760e086d63d8d05e22c09a6806637c6c5e276bb9eb856fe9bbd4c3",
+      "config/reviewed_statement_findings_v1.json": "dfc64ea744765eeaf5da10b957c86af62d90e13e69e77b73f26e91115143ac4e",
+      "config/reviewed_company_events_v1.json": "6916dc7993f21651678cd249081a4d2d6317a143903c37af57a40968297da93d"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch29_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Adds reviewed 2026 plans, company events and quarterly statement notes read from signed originals; no Daily or PIT path changes.",
     "release_authority": "NOT_GRANTED"
   }
 }
