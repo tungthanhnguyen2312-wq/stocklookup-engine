@@ -5419,6 +5419,34 @@
       "published_date": "2026-11-02",
       "source_url": "https://cafefnew.mediacdn.vn/download/021126/c69-bao-cao-tai-chinh-quy-3-2026-1-640446.pdf",
       "source_sha256": "59bd953431d0a7b9e1fa1e67237061d1076205f465baa26d4f355986631cb8d1"
+    },
+    {
+      "ticker": "VNZ",
+      "period_start": "2026-01-01",
+      "period_end": "2026-09-30",
+      "label_vi": "Lãi khi VNG Data Center chuyển từ công ty con thành công ty liên kết",
+      "effect": "GAIN",
+      "amount_vnd": 319479420867,
+      "pbt_period_vnd": 1135581905248,
+      "page": 37,
+      "review": "HEAD_LEADER_READ_ORIGINAL",
+      "published_date": "2026-11-02",
+      "source_url": "https://cafefnew.mediacdn.vn/download/021126/vnz-bao-cao-tai-chinh-quy-3-2026-1-640598.pdf?v=1793617281258",
+      "source_sha256": "0662d8f16a6d4ecf9759139031803c4a43c326dedab38d77cc91260a78950d33"
+    },
+    {
+      "ticker": "PNJ",
+      "period_start": "2026-01-01",
+      "period_end": "2026-09-30",
+      "label_vi": "Trích lập dự phòng, chủ yếu cho hàng tồn kho và chính sách thu đổi",
+      "effect": "LOSS",
+      "amount_vnd": 2987922452516,
+      "pbt_period_vnd": 534708294983,
+      "page": 7,
+      "review": "HEAD_LEADER_READ_ORIGINAL",
+      "published_date": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510173/20261030%20-%20PNJ%20-%20BCTC%20quy%203%20nam%202026%20%28Hop%20nhat%29_Signed.pdf",
+      "source_sha256": "a7e4de5b56f4ddf8bcc60f2e476877d5f1918d84aadd5b4f1563481b8c82143f"
     }
   ]
 }
