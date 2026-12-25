@@ -4032,6 +4032,13 @@ def _materialize_private_owner_surface_into(
         local_valuation["reviewed_ttm_profit"] = {"status": "APPLIED", **reviewed_ttm_profit.apply(local_valuation, ttm_data)}
     except Exception as exc:  # noqa: BLE001 -- reviewed bridge must never stop the private build
         local_valuation["reviewed_ttm_profit"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    from stocklookup_core.decision import reviewed_book_value
+    try:
+        book_root = Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]
+        book_data = reviewed_book_value.load(book_root / "config" / reviewed_book_value.CONFIG)
+        local_valuation["reviewed_book_value"] = {"status": "APPLIED", **reviewed_book_value.apply(local_valuation, book_data)}
+    except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
+        local_valuation["reviewed_book_value"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
     try:
         local_valuation = lvi.apply_period_age(local_valuation)
     except Exception as exc:  # noqa: BLE001 -- display-only gate must never stop the private build

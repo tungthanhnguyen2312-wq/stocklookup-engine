@@ -1,0 +1,60 @@
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from stocklookup_core.decision import private_local_valuation_index as lvi
+from stocklookup_core.decision import reviewed_book_value as book
+
+CONFIG = Path(__file__).resolve().parents[1] / "config" / book.CONFIG
+ITEM = {"ticker": "AAA", "period_end": "2026-09-30", "scope": "consolidated", "total_equity_vnd": 1_100_000,
+        "minority_interest_vnd": 100_000, "source_url": "https://example.com/a.pdf", "page": 5}
+DATA = {"contract_version": "reviewed_book_value/v1", "policy": "x", "read_date": "2026-12-25", "items": [ITEM]}
+
+
+def payload(session="2026-12-25", **row):
+    cell = {"value": 9.0, "status": "RESEARCH_USABLE", "period_end": "2026-03-31", "screen_eligible": True,
+            "provider": "VietstockOwner", "warnings": []}
+    return {"status": "AVAILABLE", "session": session, "rows": [
+        {"ticker": "AAA", "price_vnd": 20.0, "market_cap_vnd": 2_000_000.0,
+         "metrics": {"pb": dict(cell), "bvps": dict(cell)}, **row}]}
+
+
+def test_older_book_value_is_renewed_and_passes_the_age_gate():
+    data = payload()
+    assert book.apply(data, DATA) == {"pb": 1, "bvps": 1}
+    metrics = lvi.apply_period_age(data)["rows"][0]["metrics"]
+    assert metrics["pb"]["value"] == 2.0 and metrics["bvps"]["value"] == 10.0
+    assert metrics["pb"]["provider"] == "BCTC gốc" and metrics["pb"]["reporting_period"] == "2026-Q3"
+    assert metrics["pb"]["screen_eligible"] is True
+
+
+def test_newer_missing_or_early_values_are_left_alone():
+    newer = payload()
+    for cell in newer["rows"][0]["metrics"].values():
+        cell["period_end"] = "2026-09-30"
+    empty = payload(metrics={"pb": {"value": None}, "bvps": None})
+    for data in (newer, empty, payload(session="2026-12-24")):
+        before = copy.deepcopy(data)
+        assert book.apply(data, DATA) == {"pb": 0, "bvps": 0} and data == before
+
+
+def test_bvps_without_a_market_cap_uses_the_engine_share_count():
+    data = payload(market_cap_vnd=None)
+    data["rows"][0]["metrics"]["bvps"]["share_count_used"] = 50_000
+    assert book.apply(data, DATA) == {"pb": 0, "bvps": 1}
+    assert data["rows"][0]["metrics"]["bvps"]["value"] == 20.0
+
+
+@pytest.mark.parametrize("change", [{"scope": "x"}, {"total_equity_vnd": 1.0}, {"total_equity_vnd": 100_000},
+                                    {"period_end": "2026-09-29"}, {"source_url": "http://a"}, {"page": 0}])
+def test_invalid_items_are_refused(tmp_path, change):
+    path = tmp_path / "x.json"
+    path.write_text(json.dumps({**DATA, "items": [{**ITEM, **change}]}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        book.load(path)
+
+
+def test_committed_config_loads():
+    assert len(book.load(CONFIG)["items"]) >= 39
