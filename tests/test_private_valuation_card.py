@@ -63,3 +63,24 @@ def test_unusable_numbers_are_skipped_and_an_old_trade_is_flagged():
     odd["price_vnd"] = "9900"
     html = text(render_block(odd, SESSION))
     assert "nan" not in html and "Vốn hóa" not in html and "không có giao dịch từ sau ngày 04/05/2026" in html
+
+
+def test_annual_ratio_shows_its_year_and_is_flagged_old():
+    from stocklookup_core.decision import valuation_card as card
+
+    row = {"metrics": {"pe_ttm": {"value": 5.0, "period_end": "2026-09-30", "provider": "VietstockOwner"},
+                       "ev_sales": {"value": 1.5, "period_end": None, "reporting_period": "2024"}}}
+    html = card.render_block(row, "2026-12-25")
+    assert "EV/Doanh thu: số liệu đến 31/12/2024" in html
+    assert "cũ hơn hai quý" in html
+    assert card._period_end({"reporting_period": "2026-Q3"}) == "2026-09-30"
+    assert card._period_end({"reporting_period": "TTM"}) is None
+
+
+def test_roe_over_near_zero_equity_is_explained_not_printed():
+    from stocklookup_core.decision import valuation_card as card
+
+    html = card.render_block({"metrics": {"roe_ttm": {"value": -50.0, "period_end": "2026-09-30"}}}, "2026-12-25")
+    assert "Không có ý nghĩa" in html and "gần bằng 0" in html
+    assert "5.000,0%" not in html
+    assert "Đang lỗ" in html
