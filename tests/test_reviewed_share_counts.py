@@ -92,3 +92,36 @@ def test_a_later_issuer_notice_settles_two_disagreeing_official_counts():
     out = shares.market_values(record(share_status="OFFICIAL_REGISTERED_SHARES", methods={"market_cap": cap}),
                                item(), SESSION)
     assert out["share_status"] == shares.STATUS and out["market_cap_vnd"] > 0
+
+
+def _lagged_row(**change):
+    def cell(value, **extra):
+        return {"value": value, "screen_eligible": True, "screen_ineligible_reasons": [],
+                "share_basis_date": "2026-08-14", **extra}
+
+    return {"ticker": "AAA", "share_status": shares.LAGGED, "price_vnd": 10_000.0, "market_cap_vnd": 1e12,
+            "metrics": {"pe_ttm": cell(10.0), "pb": cell(1.0), "eps_ttm": cell(1000.0),
+                        "bvps": cell(10_000.0, share_count_used=100_000_000), "roe_ttm": cell(0.1),
+                        "ev_sales": cell(2.0, method="EV/Sales")}, **change}
+
+
+def test_completed_issue_replaces_a_lagged_provider_count():
+    item = {"ticker": "AAA", "common_shares_outstanding": 125_000_000, "effective_date": "2026-12-20",
+            "checked_through": "2026-12-21", "source_url": "https://example.com/a.pdf", "basis_vi": "x"}
+    row = _lagged_row()
+    assert shares.replace_lagged_count(row, item) is True
+    metrics = row["metrics"]
+    assert row["market_cap_vnd"] == 1.25e12 and row["share_status"] == shares.STATUS
+    assert (metrics["pe_ttm"]["value"], metrics["pb"]["value"]) == (12.5, 1.25)
+    assert (metrics["eps_ttm"]["value"], metrics["bvps"]["value"]) == (800.0, 8000.0)
+    assert metrics["bvps"]["share_count_used"] == 125_000_000
+    assert metrics["ev_sales"]["value"] is None and metrics["roe_ttm"]["screen_eligible"] is True
+    assert all(metrics[k]["screen_ineligible_reasons"] == [shares.ISSUED_AFTER_REPORT]
+               for k in ("pe_ttm", "pb", "eps_ttm", "bvps"))
+    unchanged = ((_lagged_row(), {**item, "common_shares_outstanding": 100_900_000}),
+                 (_lagged_row(), {**item, "effective_date": "2026-08-14"}),
+                 (_lagged_row(share_status="OFFICIAL_REGISTERED_SHARES"), item),
+                 (_lagged_row(market_cap_vnd=None), item))
+    for other, entry in unchanged:
+        before = repr(other)
+        assert shares.replace_lagged_count(other, entry) is False and repr(other) == before

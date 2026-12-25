@@ -12,6 +12,10 @@ CONFIG = "reviewed_share_counts_v1.json"
 STATUS = "REVIEWED_ISSUER_SHARES"
 STALE = ("PROVIDER_REPORTED_STALE", "OFFICIAL_REGISTERED_SHARES_STALE_EVENT")
 # Two official counts disagree, so the engine withholds the market cap; a later issuer notice settles it.
+# The provider count is older than an issue the company has already completed.
+LAGGED = "PROVIDER_REPORTED_LAGGED"
+ISSUED_AFTER_REPORT = "SHARES_ISSUED_AFTER_REPORT"
+MIN_CHANGE = 0.01
 CONFLICT = "VSDC_REGISTERED_COUNT_BELOW_LATER_EXCHANGE_CIRCULATING_COUNT"
 KEYS = {"ticker", "common_shares_outstanding", "effective_date", "checked_through", "source_url", "basis_vi"}
 
@@ -58,3 +62,34 @@ def market_values(record, item, session):
         return {}
     return {"market_cap_vnd": float(price) * item["common_shares_outstanding"], "price_vnd": float(price),
             "share_status": STATUS, "reviewed_share_count": {key: item[key] for key in sorted(KEYS - {"ticker"})}}
+
+
+def replace_lagged_count(row, item):
+    """Restate a row whose provider count misses a completed issue of more than 1%.
+
+    The last report's equity and debt do not include that issue, so every share-based ratio leaves the screens.
+    """
+    price, cap, metrics = row.get("price_vnd"), row.get("market_cap_vnd"), row["metrics"]
+    dates = [cell["share_basis_date"] for cell in metrics.values() if cell and cell.get("share_basis_date")]
+    if row.get("share_status") != LAGGED or not price or not cap or not dates \
+            or max(dates) >= item["effective_date"]:
+        return False
+    factor = item["common_shares_outstanding"] * price / cap
+    if abs(factor - 1) <= MIN_CHANGE:
+        return False
+    row.update(market_cap_vnd=float(price) * item["common_shares_outstanding"], share_status=STATUS,
+               reviewed_share_count={key: item[key] for key in sorted(KEYS - {"ticker"})})
+    for name, scale in (("pe_ttm", factor), ("pb", factor), ("eps_ttm", 1 / factor), ("bvps", 1 / factor),
+                        ("ev_sales", None)):
+        cell = metrics.get(name)
+        if not cell or cell.get("value") is None:
+            continue
+        if scale is None:  # enterprise value also needs the debt after the issue, which no report shows yet
+            metrics[name] = {"value": None, "status": "INPUT_BLOCKED", "method": cell.get("method"),
+                             "blocker_reason_codes": [ISSUED_AFTER_REPORT]}
+            continue
+        cell.update(value=cell["value"] * scale, share_basis_date=item["effective_date"], screen_eligible=False,
+                    screen_ineligible_reasons=[*(cell.get("screen_ineligible_reasons") or ()), ISSUED_AFTER_REPORT])
+        if "share_count_used" in cell:
+            cell["share_count_used"] = item["common_shares_outstanding"]
+    return True

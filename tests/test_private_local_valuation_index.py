@@ -228,7 +228,9 @@ def test_materialize_mounts_local_table_only_in_private_copy(tmp_path):
 def test_local_index_module_stays_out_of_public_publication_paths():
     """Only the LOCAL private surface imports the index; no public publisher/runtime module does."""
     allowed = {"stocklookup_core/decision/private_owner_surface.py",
-               "stocklookup_core/decision/private_local_valuation_index.py"}
+               "stocklookup_core/decision/private_local_valuation_index.py",
+               # Offline, run by hand, writes only under the git-ignored .stocklookup/scratch.
+               "tools/run_company_research_cards.py"}
     for path in ROOT.rglob("*.py"):
         rel = path.relative_to(ROOT).as_posix()
         if rel.startswith(("tests/", ".")) or "/." in rel or rel in allowed:
