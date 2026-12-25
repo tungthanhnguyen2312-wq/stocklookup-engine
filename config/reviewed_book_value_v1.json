@@ -1,0 +1,358 @@
+{
+ "contract_version": "reviewed_book_value/v1",
+ "policy": "Total equity and non-controlling interest printed in the closing column of the original filing, checked digit by digit against the page. Zero non-controlling interest means the filing prints none.",
+ "read_date": "2026-12-25",
+ "items": [
+  {
+   "ticker": "BGE",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 9254588421305,
+   "minority_interest_vnd": 2375694004303,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000017006584_CBTTBGE__BCHN__Consolidated_Q3_2026_VN_signed_signed.pdf",
+   "page": 10
+  },
+  {
+   "ticker": "BMF",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 221376221597,
+   "minority_interest_vnd": 6697241167,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000017003389_BCTC_hop_nhat_quy_3_VIE_daky.pdf",
+   "page": 4
+  },
+  {
+   "ticker": "BNA",
+   "period_end": "2026-06-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 570314999040,
+   "minority_interest_vnd": 8044369677,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/7_W5/000000016700026_VN_BCTC_HN.pdf",
+   "page": 6
+  },
+  {
+   "ticker": "BQP",
+   "period_end": "2026-09-30",
+   "scope": "company",
+   "total_equity_vnd": 252250222176,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/11_W2/000000017041692_VI_Bao_cao_tai_chinh_ban_nien_nam_2026_da_duoc_soat_xet.pdf",
+   "page": 6
+  },
+  {
+   "ticker": "CAR",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 93369851750,
+   "minority_interest_vnd": 27949948474,
+   "source_url": "https://trivietgroup.edu.vn/api/documents/file/BCTC%20Q3.2026_Hop%20nhat_VI_CKS.pdf",
+   "page": 3
+  },
+  {
+   "ticker": "CDO",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 210437727853,
+   "minority_interest_vnd": 7996716104,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W4/000000016958810_VI_toan_van_bao_cao_tai_chinh_hop_nhat_quy_3.26_ky.pdf",
+   "page": 7
+  },
+  {
+   "ticker": "CMF",
+   "period_end": "2026-09-30",
+   "scope": "company",
+   "total_equity_vnd": 1561095057493,
+   "minority_interest_vnd": 0,
+   "source_url": "https://cholimexfood.com.vn/wp-content/uploads/2026/20261016_CBTT/BANG%20CAN%20DOI%20KE%20TOAN_SIGN.pdf",
+   "page": 3
+  },
+  {
+   "ticker": "DCF",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 710904047672,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/11_W1/000000017026333_VI_BaoCaoTaiChinh_Q3_2026.pdf",
+   "page": 8
+  },
+  {
+   "ticker": "DDN",
+   "period_end": "2026-09-30",
+   "scope": "company",
+   "total_equity_vnd": 214460746624,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W3/000000016938562_VI_BaoCaoTaiChinh_Q3_2026.pdf",
+   "page": 3
+  },
+  {
+   "ticker": "DVG",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 340284007761,
+   "minority_interest_vnd": 40976111884,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016983925_VI_bao_cao_tai_chinh_hop_nhat_quy_3.pdf",
+   "page": 7
+  },
+  {
+   "ticker": "EBS",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 156712755411,
+   "minority_interest_vnd": 14452017523,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016988883_VI_BaoCaoTaiChinhHopNhat_Q3_2026.pdf",
+   "page": 4
+  },
+  {
+   "ticker": "FID",
+   "period_end": "2026-06-30",
+   "scope": "company",
+   "total_equity_vnd": 156045352261,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/7_W4/000000016620296_VI_BaoCaoTaiChinh_Q2_2026.pdf",
+   "page": 7
+  },
+  {
+   "ticker": "GHC",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 1279744943155,
+   "minority_interest_vnd": 39987350,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2508917/20261028%20-%20GHC%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20Q3.2026.pdf",
+   "page": 5
+  },
+  {
+   "ticker": "GLT",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 147877335310,
+   "minority_interest_vnd": 6531017442,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/11_W4/000000017068415_2._VI_BaoCaoTaiChinh_hopnhat_BN_2026_signed.pdf",
+   "page": 7
+  },
+  {
+   "ticker": "HID",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 935478163040,
+   "minority_interest_vnd": 170486174080,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510297/20261030%20-%20HID%20-%20CBTT%20BCTC%20hop%20nhat%20Quy%20III%20Vn%20CA.pdf",
+   "page": 8
+  },
+  {
+   "ticker": "HPD",
+   "period_end": "2026-06-30",
+   "scope": "company",
+   "total_equity_vnd": 138936592873,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/8_W2/000000016716209_II_BCTC_6ThangDauNam_2026.pdf",
+   "page": 9
+  },
+  {
+   "ticker": "ITA",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 10847193679448,
+   "minority_interest_vnd": 311363385544,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016997913_2026.10.30_ITA_VI_BaoCaoTaiChinhHopNhat_EN_ConsolidatedFinancialStatements_Q3.2026.pdf",
+   "page": 13
+  },
+  {
+   "ticker": "M10",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 785417306315,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016990421_BCTC_HOP_NHAT_30.09.26_TV_sign.pdf",
+   "page": 5
+  },
+  {
+   "ticker": "NCG",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 2199278682333,
+   "minority_interest_vnd": 142698254825,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000017006045_VN_BaoCaoTaiChinh_Q3_2026_HopNhat.pdf",
+   "page": 5
+  },
+  {
+   "ticker": "NTL",
+   "period_end": "2026-09-30",
+   "scope": "combined",
+   "total_equity_vnd": 1573250833675,
+   "minority_interest_vnd": 0,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2508062/20261026%20-%20NTL%20-%20BCTC%20tong%20hop%20quy%203%20nam%202026.pdf",
+   "page": 4
+  },
+  {
+   "ticker": "PCG",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 143673269225,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016993668_VI_BCTCHopnhatQ32026.pdf",
+   "page": 4
+  },
+  {
+   "ticker": "PGN",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 112633900893,
+   "minority_interest_vnd": 1895238093,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/11_W1/000000017016089_VI_BCTC_quy_3.2026_hop_nhat.pdf",
+   "page": 8
+  },
+  {
+   "ticker": "PLP",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 1074885725667,
+   "minority_interest_vnd": 10221019018,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2516680/20261125%20-%20PLP%20-%20CBTT%20dinh%20chinh%20so%20lieu%20BCTC%20Quy%203.2026%20sign.pdf",
+   "page": 5
+  },
+  {
+   "ticker": "PPE",
+   "period_end": "2026-09-30",
+   "scope": "company",
+   "total_equity_vnd": 34996569036,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W3/000000016932916_VI.ToanvanbaocaotaichinhQuyIII.2026.pdf",
+   "page": 4
+  },
+  {
+   "ticker": "PTD",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 205364358524,
+   "minority_interest_vnd": 40249057,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016987094_PTD_Consolidated_financial_Statement_and_Explain_3_Quarter_Signed.pdf",
+   "page": 9
+  },
+  {
+   "ticker": "PVX",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 467253540585,
+   "minority_interest_vnd": 337162754929,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/11_W1/000000017015082_VI_BaoCaoTaiChinh_QIII_2026.Hopnhat.PDF.pdf",
+   "page": 5
+  },
+  {
+   "ticker": "QNS",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 10785479418661,
+   "minority_interest_vnd": 0,
+   "source_url": "https://qns.com.vn/upload/product/2026q3-bc-hop-nhat-1792745192.pdf",
+   "page": 3
+  },
+  {
+   "ticker": "QNW",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 273053395399,
+   "minority_interest_vnd": 2602141455,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016999588_EN_FinancialStatements_Q3_2026.pdf",
+   "page": 6
+  },
+  {
+   "ticker": "SBD",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 169754918341,
+   "minority_interest_vnd": 5307760,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/11_W4/000000017052970_VI_BaoCaoTaiChinh_HopNhat_BanNienSoatXet_2026_daky.pdf",
+   "page": 10
+  },
+  {
+   "ticker": "SGD",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 60053814751,
+   "minority_interest_vnd": 12736038938,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/11_W1/000000017011999_VI_BCTC_Q3_2026_HN__Signed.pdf",
+   "page": 9
+  },
+  {
+   "ticker": "SHE",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 665381562118,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016996876_VI_BaoCaoTaiChinhhopnhat_Q3_2026.pdf",
+   "page": 5
+  },
+  {
+   "ticker": "STC",
+   "period_end": "2026-09-30",
+   "scope": "company",
+   "total_equity_vnd": 130428601840,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W4/000000016947274_VI_STC_BCTC_QUY3_2026_signed.pdf",
+   "page": 5
+  },
+  {
+   "ticker": "TCI",
+   "period_end": "2026-09-30",
+   "scope": "company",
+   "total_equity_vnd": 1338316350694,
+   "minority_interest_vnd": 0,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2506004/20261020%20-%20TCI%20-%20Bao%20cao%20tai%20chinh%20Quy%203%20nam%202026%20-%20signed.pdf",
+   "page": 5
+  },
+  {
+   "ticker": "TDC",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 1671797941431,
+   "minority_interest_vnd": 32208661543,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509617/20261029%20-%20TDC%20-%20BCTC%20Hop%20nhat%20Q3.2026.pdf",
+   "page": 8
+  },
+  {
+   "ticker": "TEG",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 1469660699204,
+   "minority_interest_vnd": 121126866444,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509618/20261029%20-%20TEG%20-%20CBTT%20BCTC%20hop%20nhat%20quy%20III%20nam%202026%20kem%20giai%20trinh%20lien%20quan.pdf",
+   "page": 11
+  },
+  {
+   "ticker": "TGG",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 166142283485,
+   "minority_interest_vnd": 49117532575,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016986644_VI_BaoCaoTaiChinhHopNhatQuy3_2026.pdf",
+   "page": 6
+  },
+  {
+   "ticker": "TNA",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 560495744446,
+   "minority_interest_vnd": -6098115423,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016985336_VI_BaoCaoTaiChinhHopNhatQuy_03_2026.pdf",
+   "page": 6
+  },
+  {
+   "ticker": "VAB",
+   "period_end": "2026-09-30",
+   "scope": "consolidated",
+   "total_equity_vnd": 11110258341390,
+   "minority_interest_vnd": 0,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2508484/20261027%20-%20VAB%20-%20BCTC%20hop%20nhat%20quy%203.2026.pdf",
+   "page": 6
+  },
+  {
+   "ticker": "VHD",
+   "period_end": "2026-09-30",
+   "scope": "company",
+   "total_equity_vnd": 10893759714,
+   "minority_interest_vnd": 0,
+   "source_url": "https://owa.hnx.vn/ftp/cims/2026/10_W3/000000016931055_VI_BaoCaoTaiChinh_Q3_2026.pdf",
+   "page": 3
+  }
+ ]
+}
