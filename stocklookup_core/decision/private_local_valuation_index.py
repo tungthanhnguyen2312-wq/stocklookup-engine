@@ -150,6 +150,8 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
         cell["consistency_reasons"] = _codes(consistency.get("reason_codes"))
     if method_id in PB_METHODS:
         cell["equity_basis"] = _equity_basis(item)
+    if method_id == "BVPS" and _finite_positive(item.get("share_count_used")):
+        cell["share_count_used"] = item["share_count_used"]
     if not usable:
         # Compact unavailable cell: why it is missing, never a value (missing != 0).
         cell = {"value": None, "status": item.get("status"), "method": method_id,

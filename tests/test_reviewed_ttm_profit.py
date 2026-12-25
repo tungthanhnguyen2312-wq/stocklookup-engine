@@ -185,3 +185,22 @@ def test_other_fiscal_year_end(tmp_path):
 def test_loader_rejects_wrong_fiscal_year(tmp_path, change):
     with pytest.raises(ValueError):
         bridge.load(config(tmp_path, {**ITEM, **change}))
+
+
+@pytest.mark.parametrize("change,expected", [({}, 24.0), ({"share_count_used": None}, 6.0), ({"period_end": "2026-09-30"}, 6.0)])
+def test_book_value_without_a_price_uses_the_newer_equity(tmp_path, change, expected):
+    data = payload(market_cap_vnd=None, price_vnd=None)
+    metrics = data["rows"][0]["metrics"]
+    metrics["pb"] = {"value": None, "status": "INPUT_BLOCKED"}
+    metrics["bvps"] = {"value": 6.0, "status": "RESEARCH_USABLE", "period_end": "2026-03-31", "share_count_used": 25,
+                       "share_basis_date": "2026-08-14", "screen_eligible": True, "screen_ineligible_reasons": [], **change}
+    _, metrics, _ = run(tmp_path, data)
+    assert metrics["bvps"]["value"] == expected
+    assert metrics["pb"]["value"] is None
+
+
+def test_negative_equity_does_not_replace_the_book_value(tmp_path):
+    data = payload(market_cap_vnd=None, price_vnd=None)
+    data["rows"][0]["metrics"]["bvps"] = {"value": 6.0, "status": "RESEARCH_USABLE", "period_end": "2026-03-31", "share_count_used": 25}
+    _, metrics, _ = run(tmp_path, data, {**ITEM, "parent_equity_vnd": -5})
+    assert metrics["bvps"]["value"] == 6.0
