@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"config/reviewed_trading_status_v1.json","from_sha256_lf":"931d14732f56004476346ef1af471092b896f3e48a139c6bd3a04495ef08175c","to_sha256_lf":"fc42af418a6e64ad6ee0fa2b1caf74843342d93d8e44432eb9a02ac9630316cc","ops":[["d",79,95],["d",189,233],["d",277,299]]}

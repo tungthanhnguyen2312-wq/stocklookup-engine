@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "959e7bc58d0b8a2ada156070ac6c762a2d2b36dad3d4956d6e763a2534b36b52",
+    "tools/verify_retention_reader_transition.py": "cf41b16bc1bb5eb1b3d74e22fe65fd48695cb19c868742a45fe95a50f9f8b34a",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1404,7 +1404,7 @@
     "stocklookup_core/decision/year_end_outlook.py": "810d97d8ea54e610266118e0f22de1dcc13ecbd4865c72b3db178a051a131e48",
     "config/vsdc_cash_dividends_v1.json": "199c9f3f33544f5762f9c177f47f2d72845e0211feb1e5ae2094f52afebc976a",
     "stocklookup_core/decision/cash_dividends.py": "e64d396735ad66181c57f38176447ef4ecebf7daf1e1f8e88e1a62f7edeeee81",
-    "config/reviewed_share_counts_v1.json": "ed8add2060e231758283f606fac822110df56a383c21c90d5a3138991093fbe7",
+    "config/reviewed_share_counts_v1.json": "ab9bdaf2e52f1eed2603104fcc71930b27dde8c048a5b1a99c9b8df5de429271",
     "stocklookup_core/decision/reviewed_share_counts.py": "0b97125e85eb12f8977afe4a2fb452f1f6e0590652f540fc7b0b18dd23ecd042",
     "stocklookup_core/decision/valuation_card.py": "f0bd485e3e021bd5ea54f9fdd13633d3a3fc4bc07ce075475f58c2a82780eb30",
     "stocklookup_core/decision/clean_value_list.py": "9c245a74cbd7aabc939f1c3f78c5d8bb78d3b802abb22ab5f4195948bde7b97a",
@@ -1416,7 +1416,7 @@
     "stocklookup_core/decision/company_events.py": "1af49e79d8d3ab941efef5274efed3d64e53dc272e87b252021179f0f0ca9dc5",
     "config/reviewed_audit_file_reviews_v1.json": "2c8079cdb84261d218a78052c9106e580a84630a159a9407e06b0e10f3f3056e",
     "stocklookup_core/decision/audit_file_review.py": "e0a39a2ab4a7b8c0364e834ac94176fe617a357b9a833d96cb1f5e44175bb11e",
-    "config/reviewed_trading_status_v1.json": "fc42af418a6e64ad6ee0fa2b1caf74843342d93d8e44432eb9a02ac9630316cc",
+    "config/reviewed_trading_status_v1.json": "931d14732f56004476346ef1af471092b896f3e48a139c6bd3a04495ef08175c",
     "stocklookup_core/decision/securities_fvtpl_warning.py": "69d8daabdd4323f760f44f56850ab1f143f2b9d2af84c748f6f4bb355e12c066",
     "stocklookup_core/decision/trading_status.py": "92912f634be43d1714f44ae18f366433f926edd17109baa2a9387b73b6fd3579"
   },
@@ -9757,6 +9757,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private display and owner data inputs: newer equity for book value, reviewed share counts, year-end figures and market exits, a securities FVTPL warning and a trading status card. No Daily path, storage or runtime change.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch47": {
+    "predecessor_corrective": "reviewed_data_batch46",
+    "predecessor_receipt_sha256_lf": "5932f497aeca8e70207e31338b106ea771a5170362e290322210afb3383fb8b4",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "959e7bc58d0b8a2ada156070ac6c762a2d2b36dad3d4956d6e763a2534b36b52",
+      "config/reviewed_share_counts_v1.json": "ed8add2060e231758283f606fac822110df56a383c21c90d5a3138991093fbe7",
+      "config/reviewed_trading_status_v1.json": "fc42af418a6e64ad6ee0fa2b1caf74843342d93d8e44432eb9a02ac9630316cc"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "cf41b16bc1bb5eb1b3d74e22fe65fd48695cb19c868742a45fe95a50f9f8b34a",
+      "config/reviewed_share_counts_v1.json": "ab9bdaf2e52f1eed2603104fcc71930b27dde8c048a5b1a99c9b8df5de429271",
+      "config/reviewed_trading_status_v1.json": "931d14732f56004476346ef1af471092b896f3e48a139c6bd3a04495ef08175c"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch47_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Owner data inputs only: four trading status notices and the SHB registered share count. No Daily path, storage or runtime change.",
     "release_authority": "NOT_GRANTED"
   }
 }
