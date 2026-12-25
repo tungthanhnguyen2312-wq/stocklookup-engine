@@ -105,6 +105,7 @@ from tools import check_owner_daily_host_preflight as preflight
     ("reviewed_data_batch46", "reviewed_data_batch45"),
     ("reviewed_data_batch47", "reviewed_data_batch46"),
     ("reviewed_data_batch48", "reviewed_data_batch47"),
+    ("reviewed_data_batch49", "reviewed_data_batch48"),
     ("reviewed_data_batch35", "reviewed_data_batch34"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),
