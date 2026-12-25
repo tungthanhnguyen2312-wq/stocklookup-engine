@@ -18,6 +18,7 @@ import hashlib
 import json
 import math
 import re
+from datetime import date
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -31,6 +32,8 @@ SOURCE_CONTRACT = "current_research_valuation_context/v1"
 SOURCE_DIR_TEMPLATE = "financial-analysis-product-v2-{nodash}"
 SOURCE_FILE = "current_research_valuation_context_artifact.json"
 USABLE = "RESEARCH_USABLE"
+PERIOD_TOO_OLD = "REPORTING_PERIOD_OLDER_THAN_TWO_QUARTERS"
+MAX_PERIOD_AGE_DAYS = 200
 
 # Display column -> engine method ids in preference order (first RESEARCH_USABLE wins).
 COLUMNS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -602,6 +605,31 @@ def apply_reviewed_one_off_earnings(payload, *, repo_root=None):
     return _identity(out)
 
 
+def apply_period_age(payload: dict[str, Any]) -> dict[str, Any]:
+    """Keep a value from an old report visible but out of the screens. Runs after every overlay that can renew it."""
+    if payload.get("status") != "AVAILABLE":
+        return payload
+    session, rows, flagged = date.fromisoformat(str(payload["session"])[:10]), payload.get("rows") or (), 0
+    for row in rows:
+        for cell in (row.get("metrics") or {}).values():
+            if not cell or cell.get("value") is None:
+                continue
+            try:
+                age = (session - date.fromisoformat(_period_key(cell)[:10])).days
+            except ValueError:
+                continue
+            if age > MAX_PERIOD_AGE_DAYS:
+                cell.update(screen_eligible=False, screen_ineligible_reasons=list(dict.fromkeys(
+                    [*(cell.get("screen_ineligible_reasons") or ()), PERIOD_TOO_OLD])))
+                flagged += 1
+    payload["period_age_gate"] = {"max_age_days": MAX_PERIOD_AGE_DAYS, "cells_flagged": flagged}
+    payload["screen_eligible_coverage"] = {
+        key: sum(1 for row in rows
+                 if _mapping(_mapping(row.get("metrics")).get(key)).get("screen_eligible") is True)
+        for key in COLUMN_KEYS}
+    return payload
+
+
 def _algolab_checks(rows, window, scope, entity, config):
     from stocklookup_core.decision import vowner_fundamental_trends as vft
     from stocklookup_core.financial.algolab_owner_snapshot import quarter_index
@@ -1018,6 +1046,10 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     "PE_TIMES_EPS_PRICE_MISMATCH": {
       viSao: "Tích P/E × EPS không khớp với giá phiên hiện tại do khác cơ sở tính.",
       canGi: "Đồng bộ cơ sở số cổ phiếu và lợi nhuận giữa P/E và EPS trên cùng phiên giá."
+    },
+    "REPORTING_PERIOD_OLDER_THAN_TWO_QUARTERS": {
+      viSao: "Số liệu lấy từ báo cáo đã cũ hơn hai quý so với phiên này, nên chỉ để quan sát.",
+      canGi: "Đọc báo cáo tài chính mới hơn của công ty."
     },
     "PRICE_BASIS_UNPROVEN_OBSERVE_ONLY": {
       viSao: "Chưa có bằng chứng độc lập xác thực mức giá phiên của mã này, nên chỉ tiêu dùng giá chỉ để quan sát.",

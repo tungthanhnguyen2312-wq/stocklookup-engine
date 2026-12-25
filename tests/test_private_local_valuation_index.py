@@ -303,3 +303,21 @@ def test_local_valuation_js_shows_vietnamese_provider_labels():
     assert '"Algolab (tài khoản Owner)"' in js and '"Vietstock (tài khoản Owner)"' in js
     assert '"Nguồn: " + (cell.provider' not in js
     assert "providerLabel(cell.provider)" in js
+
+
+def test_values_from_old_reports_stay_visible_but_leave_the_screens():
+    def cell(**extra):
+        return {"value": 1.0, "screen_eligible": True, "screen_ineligible_reasons": [], **extra}
+
+    metrics = {"pb": cell(period_end="2026-03-31"), "bvps": cell(period_end="2026-09-30"),
+               "ev_sales": cell(period_end=None, reporting_period="2024"), "roe_ttm": cell(period_end=None),
+               "roa_ttm": cell(period_end="2026-06-30"), "pe_ttm": {"value": None}, "eps_ttm": None}
+    out = lvi.apply_period_age({"status": "AVAILABLE", "session": "2026-12-25",
+                                "rows": [{"ticker": "AAA", "metrics": metrics}]})
+    for name in ("pb", "ev_sales"):
+        assert metrics[name]["value"] == 1.0 and metrics[name]["screen_eligible"] is False
+        assert metrics[name]["screen_ineligible_reasons"] == [lvi.PERIOD_TOO_OLD]
+    assert all(metrics[name]["screen_eligible"] for name in ("bvps", "roe_ttm", "roa_ttm"))
+    assert out["period_age_gate"]["cells_flagged"] == 2
+    assert out["screen_eligible_coverage"]["pb"] == 0 and out["screen_eligible_coverage"]["bvps"] == 1
+    assert lvi.apply_period_age({"status": "UNAVAILABLE"}) == {"status": "UNAVAILABLE"}
