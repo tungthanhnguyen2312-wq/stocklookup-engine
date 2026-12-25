@@ -904,6 +904,66 @@
       "source": "PRESS",
       "source_url": "https://tapchihangkhong.vn/acv-duy-tri-nen-tang-tai-chinh-on-dinh-tao-da-cho-2027-cat-canh-d16056.html",
       "source_sha256": "29eca4cb56fbb2e26a231578d2d74b8c97fbadffb4c32e083a7158e94f5219e2"
+    },
+    {
+      "ticker": "VGT",
+      "kind": "NEXT_PLAN",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 1700000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-24",
+      "source": "ISSUER",
+      "source_url": "https://vinatex.com.vn/gan-cong-tac-xay-dung-dang-voi-doi-moi-quan-tri-doanh-nghiep-thong-qua-xay-dung-van-phong-tham-muu-so/",
+      "source_sha256": null
+    },
+    {
+      "ticker": "DHB",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 1286000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-15",
+      "source": "ISSUER",
+      "source_url": "https://damhabac.com.vn/cum-thi-dua-so-1-phat-huy-tinh-than-doan-ket-doi-moi-sang-tao-trong-thuc-hien-nhiem-vu-nam-2026/",
+      "source_sha256": null
+    },
+    {
+      "ticker": "PPS",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 20290000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-01",
+      "source": "PRESS",
+      "source_url": "https://petrovietnam.petrotimes.vn/pv-power-services-hoan-thanh-vuot-muc-ke-hoach-nam-2026-748730.html",
+      "source_sha256": null
+    },
+    {
+      "ticker": "VBG",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 7000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-08",
+      "source": "PRESS",
+      "source_url": "https://vinacomin.vn/vi/news/slug/cong-ty-cp-dia-chat-viet-bac-tkv-hoan-thanh-vuot-muc-cac-chi-tieu-san-xuat-kinh-doanh-nam-2026",
+      "source_sha256": null
+    },
+    {
+      "ticker": "VBG",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 6050000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-08",
+      "source": "PRESS",
+      "source_url": "https://vinacomin.vn/vi/news/slug/cong-ty-cp-dia-chat-viet-bac-tkv-hoan-thanh-vuot-muc-cac-chi-tieu-san-xuat-kinh-doanh-nam-2026",
+      "source_sha256": null
     }
   ]
 }
