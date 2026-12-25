@@ -33,6 +33,8 @@ _NOTES = (
      "Tiền thu từ kinh doanh thấp hơn nhiều so với lợi nhuận."),
     ("PENDING_RIGHTS", "Công ty có đợt phát hành cổ phiếu chưa đăng ký xong, nên vốn hóa có thể sẽ đổi."),
     ("UNLISTED_CLASS", "Công ty có cổ phiếu chưa niêm yết, đã tính trong vốn hóa."),
+    ("SHARES_ISSUED_AFTER_REPORT",
+     "Công ty phát hành thêm cổ phiếu sau kỳ báo cáo. Vốn hóa đã tính số cổ phiếu mới, vốn chủ thì chưa."),
     ("PE_EPS_TTM_BASIS_INCONSISTENT", "P/E và lãi mỗi cổ phiếu lấy từ hai cách tính khác nhau, không nên ghép với nhau."),
     ("PRICE_BASIS_UNPROVEN", "Chưa chắc giá đã được điều chỉnh đúng sau các đợt chia cổ tức, phát hành thêm."),
 )

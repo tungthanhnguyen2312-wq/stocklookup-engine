@@ -342,9 +342,12 @@ def build_local_valuation_index(
                         record = parser.value()
                         if isinstance(record, Mapping):
                             row = index_record(str(ticker), record, rights=rights)
-                            if reviewed_shares and ticker in reviewed_shares and not row.get("market_cap_vnd"):
+                            if reviewed_shares and ticker in reviewed_shares:
                                 from stocklookup_core.decision import reviewed_share_counts
-                                row.update(reviewed_share_counts.market_values(record, reviewed_shares[ticker], session))
+                                if row.get("market_cap_vnd"):
+                                    reviewed_share_counts.replace_lagged_count(row, reviewed_shares[ticker])
+                                else:
+                                    row.update(reviewed_share_counts.market_values(record, reviewed_shares[ticker], session))
                             rows.append(row)
                 elif key in {"contract_version", "artifact_identity", "artifact_sha256", "requested_at", "vietstock_owner_snapshot", "algolab_owner_snapshot",
                              "algolab_knowledge_cutoff"}:
@@ -1046,6 +1049,10 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     "PE_TIMES_EPS_PRICE_MISMATCH": {
       viSao: "Tích P/E × EPS không khớp với giá phiên hiện tại do khác cơ sở tính.",
       canGi: "Đồng bộ cơ sở số cổ phiếu và lợi nhuận giữa P/E và EPS trên cùng phiên giá."
+    },
+    "SHARES_ISSUED_AFTER_REPORT": {
+      viSao: "Công ty phát hành thêm cổ phiếu sau kỳ báo cáo. Vốn hóa đã tính số cổ phiếu mới, vốn chủ thì chưa.",
+      canGi: "Chờ báo cáo tài chính có số vốn chủ sau đợt phát hành."
     },
     "REPORTING_PERIOD_OLDER_THAN_TWO_QUARTERS": {
       viSao: "Số liệu lấy từ báo cáo đã cũ hơn hai quý so với phiên này, nên chỉ để quan sát.",

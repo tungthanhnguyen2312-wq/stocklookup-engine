@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "5893c4fdef3be194440c18fac63b44af7556627f210b8fcf57fae791e7cccb6c",
+    "tools/verify_retention_reader_transition.py": "fc2e12efe277e44479a6f2acc103b2dcc0fbd21bfa97340bd7cf8510d2a70e71",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1167,7 +1167,7 @@
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
     "tools/golden_benchmark_engine_runner.py": "9598772448899b4fdbdec375612941ed1313140b7141f353a7a0bc17fb89beb5",
-    "stocklookup_core/decision/private_local_valuation_index.py": "93baf876499a1c6130717de56305991885d6fe7f8704b5fb53be7cda45d49670",
+    "stocklookup_core/decision/private_local_valuation_index.py": "93ca4b6dc112af7ed2e5291f9da7505d1ec7dc1647c7feef9df0c7914ded09bc",
     "stocklookup_core/financial/vietstock_owner_snapshot_store.py": "14c3d50b6bb929b13549bd91c3bf08f416af6eccc48eabc11e8a5538f4a91062",
     "tools/refresh_vietstock_owner_snapshot.py": "e2476cb95e6384182ebd9b586c5d5646dec5935a05de24121ffae7a51c136f4a",
     "config/vowner_fundamental_trends_config.json": "499c2674eb08a149c5f026f804a923ed7aa603839c58389f03eb9d210c452441",
@@ -1404,9 +1404,9 @@
     "stocklookup_core/decision/year_end_outlook.py": "810d97d8ea54e610266118e0f22de1dcc13ecbd4865c72b3db178a051a131e48",
     "config/vsdc_cash_dividends_v1.json": "199c9f3f33544f5762f9c177f47f2d72845e0211feb1e5ae2094f52afebc976a",
     "stocklookup_core/decision/cash_dividends.py": "e64d396735ad66181c57f38176447ef4ecebf7daf1e1f8e88e1a62f7edeeee81",
-    "config/reviewed_share_counts_v1.json": "ab9bdaf2e52f1eed2603104fcc71930b27dde8c048a5b1a99c9b8df5de429271",
-    "stocklookup_core/decision/reviewed_share_counts.py": "0b97125e85eb12f8977afe4a2fb452f1f6e0590652f540fc7b0b18dd23ecd042",
-    "stocklookup_core/decision/valuation_card.py": "11f5bba69f86859f2f959c9e83b59f35806f7fbc41c67eda2be29f356b9d7774",
+    "config/reviewed_share_counts_v1.json": "a8401eb1399bd2c147498a679e656dace6a7ab374848d5a9eae689e677b0af1d",
+    "stocklookup_core/decision/reviewed_share_counts.py": "4330f659baeb9c7da57ce81b871c7d8736b0735a06103d9e6d11c56df7c4debb",
+    "stocklookup_core/decision/valuation_card.py": "032037e939f91711aabb4ac066d383ac5dcb60869ba0ff693ee325737cbeceda",
     "stocklookup_core/decision/clean_value_list.py": "9c245a74cbd7aabc939f1c3f78c5d8bb78d3b802abb22ab5f4195948bde7b97a",
     "config/reviewed_statement_findings_v1.json": "65d5247584cbc8e48ea2ba51fcbc28464c0d93ca22a06cc2962a8e0e0e90da36",
     "stocklookup_core/decision/reviewed_statement_findings.py": "1f82541512dd1cc4f3ea751b3aeb6d213f3e4a7616352ec464b9538cab4d580b",
@@ -9846,6 +9846,32 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private valuation index: values from reports older than 200 days stay visible but leave the screens. No Daily path, storage or runtime change.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch51": {
+    "predecessor_corrective": "reviewed_data_batch50",
+    "predecessor_receipt_sha256_lf": "6e77d905feda281c6fd88469a3e3c51c458d21cf07801b600ee4c486dd965816",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "5893c4fdef3be194440c18fac63b44af7556627f210b8fcf57fae791e7cccb6c",
+      "stocklookup_core/decision/private_local_valuation_index.py": "93baf876499a1c6130717de56305991885d6fe7f8704b5fb53be7cda45d49670",
+      "config/reviewed_share_counts_v1.json": "ab9bdaf2e52f1eed2603104fcc71930b27dde8c048a5b1a99c9b8df5de429271",
+      "stocklookup_core/decision/reviewed_share_counts.py": "0b97125e85eb12f8977afe4a2fb452f1f6e0590652f540fc7b0b18dd23ecd042",
+      "stocklookup_core/decision/valuation_card.py": "11f5bba69f86859f2f959c9e83b59f35806f7fbc41c67eda2be29f356b9d7774"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "fc2e12efe277e44479a6f2acc103b2dcc0fbd21bfa97340bd7cf8510d2a70e71",
+      "stocklookup_core/decision/private_local_valuation_index.py": "93ca4b6dc112af7ed2e5291f9da7505d1ec7dc1647c7feef9df0c7914ded09bc",
+      "config/reviewed_share_counts_v1.json": "a8401eb1399bd2c147498a679e656dace6a7ab374848d5a9eae689e677b0af1d",
+      "stocklookup_core/decision/reviewed_share_counts.py": "4330f659baeb9c7da57ce81b871c7d8736b0735a06103d9e6d11c56df7c4debb",
+      "stocklookup_core/decision/valuation_card.py": "032037e939f91711aabb4ac066d383ac5dcb60869ba0ff693ee325737cbeceda"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch51_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Private valuation index: an issuer notice replaces a lagged provider share count that misses a completed issue. No Daily path, storage or runtime change.",
     "release_authority": "NOT_GRANTED"
   }
 }
