@@ -1,1 +1,0 @@
-{"schema":"capacity_archive_reverse_delta/v1","source_path":"technical_structure_context.py","from_sha256_lf":"968aa096a360414209e01388e60ba0b1f6d0aadbc96001599a9513e2af964cc2","to_sha256_lf":"619936c9cf1bc0d1a90c812dda486d8ae2f72c41626e55a6c55f105770acfacf","ops":[["r",30,31,"import session_bar_integrity\n"]]}
