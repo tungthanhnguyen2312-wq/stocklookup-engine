@@ -3320,9 +3320,17 @@ def render_reviewed_one_off_block(summaries):
     return "".join(parts) + "</section>"
 
 
-def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=None, session=None):
+def _mount_reviewed_one_off_block(
+    destination,
+    local_valuation,
+    *,
+    repo_root=None,
+    session=None,
+    retained_evidence_root=None,
+):
     from html import escape
     from stocklookup_core.decision.profit_mix_hint import hint_lines
+    from stocklookup_core.decision import securities_fvtpl_warning
 
     page = destination / "investment-workspace.html"
     if not page.is_file():
@@ -3333,6 +3341,7 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
     marker = '<div id="private-reviewed-one-off"></div>'
     if MOUNT_ANCHOR not in source:
         return
+    root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
     blocks = {}
     for row in local_valuation.get("rows") or ():
         summaries = (row.get("earnings_quality") or {}).get("reviewed_one_off_items")
@@ -3346,10 +3355,19 @@ def _mount_reviewed_one_off_block(destination, local_valuation, *, repo_root=Non
                       + "".join(f"<li>{escape(line)}</li>" for line in lines) + "</ul></section>")
         if block:
             blocks[row["ticker"]] = block
+    try:
+        fvtpl_warnings = securities_fvtpl_warning.collect(
+            local_valuation, retained_root=retained_evidence_root, repo_root=root
+        )
+    except securities_fvtpl_warning.ERRORS:
+        fvtpl_warnings = {}
+    for ticker, item in fvtpl_warnings.items():
+        block = securities_fvtpl_warning.render_block(item)
+        if block:
+            blocks[ticker] = blocks.get(ticker, "") + block
     from stocklookup_core.decision import reviewed_bank_asset_quality as bank_quality
 
     try:
-        root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
         items = bank_quality.load(root / "config" / bank_quality.CONFIG)
         cutoff = session if session is not None else local_valuation.get("session")
         bank_quality.iso_date(cutoff)
@@ -4261,7 +4279,13 @@ def _materialize_private_owner_surface_into(
         pass
     valuation_mounted = lvi.mount_local_valuation_view(destination)
     try:
-        _mount_reviewed_one_off_block(destination, local_valuation, repo_root=repo_root, session=session)
+        _mount_reviewed_one_off_block(
+            destination,
+            local_valuation,
+            repo_root=repo_root,
+            session=session,
+            retained_evidence_root=retained_evidence_root,
+        )
     except Exception:  # noqa: BLE001 -- display-only block must never fail the private surface build
         pass
     try:
