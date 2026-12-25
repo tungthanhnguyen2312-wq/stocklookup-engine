@@ -3460,6 +3460,20 @@ def _mount_reviewed_one_off_block(
         root, session if session is not None else local_valuation.get("session"))
     for ticker in sorted({item["ticker"] for item in event_rows}):
         blocks[ticker] = company_events.render_block(event_rows, ticker) + blocks.get(ticker, "")
+    from stocklookup_core.decision import official_adtv_card
+
+    try:
+        adtv_cards = official_adtv_card.collect(
+            session if session is not None else local_valuation.get("session"),
+            retained_root=retained_evidence_root,
+            repo_root=root,
+        )
+    except official_adtv_card.ERRORS:
+        adtv_cards = {}
+    for ticker, item in adtv_cards.items():
+        block = official_adtv_card.render_block(item)
+        if block:
+            blocks[ticker] = block + blocks.get(ticker, "")
     from stocklookup_core.decision import valuation_card
 
     valuation_session = session if session is not None else local_valuation.get("session")
