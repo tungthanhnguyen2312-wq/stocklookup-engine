@@ -3500,14 +3500,22 @@ def _mount_reviewed_one_off_block(
         reviews = {}
     for ticker, item in reviews.items():
         blocks[ticker] = audit_file_review.render_block(item) + blocks.get(ticker, "")
-    from stocklookup_core.decision import market_exit
+    from stocklookup_core.decision import market_exit, trading_status
 
+    cutoff = session if session is not None else local_valuation.get("session")
     try:
-        cutoff = session if session is not None else local_valuation.get("session")
-        for ticker, item in market_exit.visible(market_exit.load(root / "config" / market_exit.CONFIG), cutoff).items():
-            blocks[ticker] = market_exit.render_block(item) + blocks.get(ticker, "")
+        exited = market_exit.visible(market_exit.load(root / "config" / market_exit.CONFIG), cutoff)
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
-        pass
+        exited = {}
+    try:
+        statuses = trading_status.visible(trading_status.load(root / "config" / trading_status.CONFIG), cutoff)
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        statuses = {}
+    for ticker, item in statuses.items():
+        if ticker not in exited:
+            blocks[ticker] = trading_status.render_block(item) + blocks.get(ticker, "")
+    for ticker, item in exited.items():
+        blocks[ticker] = market_exit.render_block(item) + blocks.get(ticker, "")
     for transfer in venue_transfer.active_transfers():
         for ticker in transfer.tickers:
             block = venue_transfer.render_no_trading_block(

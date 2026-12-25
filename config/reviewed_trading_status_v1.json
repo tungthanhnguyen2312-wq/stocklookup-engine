@@ -1,0 +1,234 @@
+{
+  "contract_version": "reviewed_trading_status/v1",
+  "policy": "Private display only. Exchange trading statuses read on the linked exchange notice. Statuses are as of the notice date and may have changed. Absence from this list does not mean normal trading.",
+  "items": [
+    {
+      "ticker": "ABS",
+      "exchange": "HOSE",
+      "notice_number": "1342/SGDHCM-NY",
+      "notice_date": "2026-08-19",
+      "source_url": "https://cafefnew.mediacdn.vn/download/200826/abs-luu-y-cong-ty-ve-kha-nang-huy-niem-yet-bat-buoc-0.pdf?v=1787195205476",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "DELISTING_NOTICE",
+          "decision_number": "1342/SGDHCM-NY",
+          "decision_date": "2026-08-19",
+          "reason_vi": "báo cáo bán niên 2026 có kết luận soát xét ngoại trừ; Sở lưu ý khả năng hủy niêm yết bắt buộc nếu kiểm toán tiếp tục ngoại trừ báo cáo năm 2026"
+        },
+        {
+          "kind": "CONTROLLED",
+          "decision_number": "286/QĐ-SGDHCM",
+          "decision_date": "2026-04-03",
+          "reason_vi": "kiểm toán ngoại trừ báo cáo năm trong hai năm liên tiếp 2024 và 2025"
+        }
+      ]
+    },
+    {
+      "ticker": "BNA",
+      "exchange": "HNX",
+      "notice_number": "4645/TB-SGDHN",
+      "notice_date": "2026-10-21",
+      "source_url": "https://owa.hnx.vn/ftp///cims/2026/10_W4/000000016962459_BNA_TB_261022_095926.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "SUSPENDED",
+          "decision_number": "1226/QĐ-SGDHN",
+          "decision_date": "2026-10-06",
+          "reason_vi": "chậm nộp báo cáo tài chính kiểm toán năm 2025 quá 6 tháng"
+        },
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "1277/QĐ-SGDHN",
+          "decision_date": "2026-10-21",
+          "reason_vi": "chậm nộp báo cáo soát xét bán niên 2026 quá 45 ngày"
+        },
+        {
+          "kind": "WARNED",
+          "decision_number": "1224/QĐ-SGDHN",
+          "decision_date": "2026-10-06",
+          "reason_vi": "chưa họp Đại hội đồng cổ đông thường niên quá 6 tháng"
+        }
+      ]
+    },
+    {
+      "ticker": "DRH",
+      "exchange": "HOSE",
+      "notice_number": "1998/TB-SGDHCM",
+      "notice_date": "2026-10-05",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2502260/20261005%20-%20DRH%20-%20TB%201998%20ve%20tinh%20trang%20chung%20khoan%20cua%20CP.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "SUSPENDED",
+          "decision_number": "762/QĐ-SGDHCM",
+          "decision_date": "2026-10-05",
+          "reason_vi": "chậm nộp báo cáo tài chính kiểm toán năm 2025 quá 6 tháng; hiệu lực từ 12/10/2026"
+        },
+        {
+          "kind": "CONTROLLED",
+          "decision_number": "757/QĐ-SGDHCM",
+          "decision_date": "2026-10-02",
+          "reason_vi": "chậm nộp báo cáo soát xét bán niên 2026 quá 30 ngày; hai quyết định kiểm soát trước đó do kiểm toán ngoại trừ và lỗ trong hai năm 2023, 2024"
+        },
+        {
+          "kind": "WARNED",
+          "decision_number": "581/QĐ-SGDHCM",
+          "decision_date": "2026-07-06",
+          "reason_vi": "chưa họp Đại hội đồng cổ đông thường niên 2026; lợi nhuận chưa phân phối cuối năm 2024 âm"
+        }
+      ]
+    },
+    {
+      "ticker": "ECI",
+      "exchange": "HNX",
+      "notice_number": "4027/TB-SGDHN",
+      "notice_date": "2026-09-25",
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/9/28/1_eci_2026_9_28_12f1d6f_tb4027.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "SUSPENDED",
+          "decision_number": "878/QĐ-SGDHN",
+          "decision_date": "2026-07-07",
+          "reason_vi": "chậm nộp báo cáo soát xét bán niên 2025 quá 6 tháng"
+        },
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "1196/QĐ-SGDHN",
+          "decision_date": "2026-09-25",
+          "reason_vi": "tiếp tục vi phạm công bố thông tin; chậm nộp báo cáo kiểm toán năm 2025 quá 45 ngày"
+        },
+        {
+          "kind": "CONTROLLED",
+          "decision_number": "1195/QĐ-SGDHN",
+          "decision_date": "2026-09-25",
+          "reason_vi": "lợi nhuận sau thuế của cổ đông công ty mẹ năm 2023 và 2024 đều âm"
+        },
+        {
+          "kind": "WARNED",
+          "decision_number": "1194/QĐ-SGDHN",
+          "decision_date": "2026-09-25",
+          "reason_vi": "chậm nộp báo cáo bán niên 2026; vốn điều lệ đã góp dưới 30 tỷ đồng; chưa họp Đại hội đồng cổ đông"
+        }
+      ]
+    },
+    {
+      "ticker": "FID",
+      "exchange": "HNX",
+      "notice_number": "3785/TB-SGDHN",
+      "notice_date": "2026-09-10",
+      "source_url": "https://owa.hnx.vn/ftp///cims/2026/9_W2/000000016850063_3785tb.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "636/QĐ-SGDHN",
+          "decision_date": "2026-05-21",
+          "reason_vi": "chậm nộp báo cáo kiểm toán năm 2025 quá 45 ngày"
+        },
+        {
+          "kind": "WARNED",
+          "decision_number": "1144/QĐ-SGDHN",
+          "decision_date": "2026-09-10",
+          "reason_vi": "chậm nộp báo cáo bán niên 2026 quá 15 ngày; chưa họp Đại hội đồng cổ đông; lợi nhuận chưa phân phối cuối năm 2024 âm"
+        }
+      ]
+    },
+    {
+      "ticker": "GKM",
+      "exchange": "HNX",
+      "notice_number": "3784/TB-SGDHN",
+      "notice_date": "2026-09-10",
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/9/11/1_gkm_2026_9_11_1b4db7c_tb3784.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "SUSPENDED",
+          "decision_number": "1104/QĐ-SGDHN",
+          "decision_date": "2026-08-25",
+          "reason_vi": "tiếp tục vi phạm công bố thông tin sau khi bị hạn chế giao dịch"
+        },
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "1105/QĐ-SGDHN",
+          "decision_date": "2026-08-25",
+          "reason_vi": "chậm nộp báo cáo soát xét bán niên 2025 quá 45 ngày"
+        },
+        {
+          "kind": "CONTROLLED",
+          "decision_number": "659/QĐ-SGDHN",
+          "decision_date": "2026-05-25",
+          "reason_vi": "chậm nộp báo cáo kiểm toán hai năm liên tiếp; kiểm toán ngoại trừ báo cáo năm 2024 và 2025"
+        },
+        {
+          "kind": "WARNED",
+          "decision_number": "1143/QĐ-SGDHN",
+          "decision_date": "2026-09-10",
+          "reason_vi": "chậm nộp báo cáo soát xét bán niên 2026 quá 15 ngày; lợi nhuận chưa phân phối cuối năm 2025 âm"
+        }
+      ]
+    },
+    {
+      "ticker": "PLP",
+      "exchange": "HOSE",
+      "notice_number": "2070/TB-SGDHCM",
+      "notice_date": "2026-10-16",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2505069/20261016%20-%20PLP%20-%20TB%20so%202070%20tinh%20trang%20chung%20khoan%20cua%20co%20phieu.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "789/QĐ-SGDHCM",
+          "decision_date": "2026-10-16",
+          "reason_vi": "chậm nộp báo cáo soát xét bán niên 2026 quá 45 ngày; hiệu lực từ 23/10/2026"
+        }
+      ]
+    },
+    {
+      "ticker": "TTF",
+      "exchange": "HOSE",
+      "notice_number": "1756/SGDHCM-NY",
+      "notice_date": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/download/211026/ttf-hose-luu-y-ve-kha-nang-huy-niem-yet-bat-buoc-0.pdf?v=1792567990463",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "DELISTING_NOTICE",
+          "decision_number": "1756/SGDHCM-NY",
+          "decision_date": "2026-10-21",
+          "reason_vi": "kiểm toán từ chối đưa ra kết luận về báo cáo bán niên 2026; Sở lưu ý khả năng hủy niêm yết bắt buộc nếu kiểm toán từ chối cho ý kiến báo cáo năm 2026"
+        },
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "782/QĐ-SGDHCM",
+          "decision_date": "2026-10-14",
+          "reason_vi": null
+        },
+        {
+          "kind": "WARNED",
+          "decision_number": "253/QĐ-SGDHCM",
+          "decision_date": "2022-04-19",
+          "reason_vi": null
+        }
+      ]
+    },
+    {
+      "ticker": "VPG",
+      "exchange": "HOSE",
+      "notice_number": "790/QĐ-SGDHCM",
+      "notice_date": "2026-10-16",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2505072/20261016%20-%20VPG%20-%20QD%20Chuyen%20Tu%20Dien%20Kiem%20Soat%20Sang%20Han%20Che%20Giao%20Dich%20Do%20Cham%20Nop%20BCTC.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "790/QĐ-SGDHCM",
+          "decision_date": "2026-10-16",
+          "reason_vi": "chậm nộp báo cáo soát xét bán niên 2026 quá 45 ngày; hiệu lực từ 23/10/2026"
+        }
+      ]
+    }
+  ]
+}
