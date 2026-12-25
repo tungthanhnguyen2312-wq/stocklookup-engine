@@ -81,6 +81,22 @@
       ]
     },
     {
+      "ticker": "DVM",
+      "exchange": "HNX",
+      "notice_number": "4100/TB-SGDHN",
+      "notice_date": "2026-10-02",
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/10/5/1_dvm_2026_10_5_9055347_tb_4100.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "1218/QĐ-SGDHN",
+          "decision_date": "2026-10-02",
+          "reason_vi": "chậm nộp báo cáo soát xét bán niên 2026 quá 45 ngày; chỉ được giao dịch phiên thứ Sáu hàng tuần"
+        }
+      ]
+    },
+    {
       "ticker": "ECI",
       "exchange": "HNX",
       "notice_number": "4027/TB-SGDHN",
@@ -171,6 +187,50 @@
       ]
     },
     {
+      "ticker": "HAS",
+      "exchange": "HOSE",
+      "notice_number": "1855/TB-SGDHCM",
+      "notice_date": "2026-09-09",
+      "source_url": "https://cafefnew.mediacdn.vn/download/100926/has-thong-bao-ve-tinh-trang-chung-khoan-cua-co-phieu-giu-nguyen-dien-canh-bao-kiem-soat-0.pdf?v=1789038473964",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "CONTROLLED",
+          "decision_number": "299/QĐ-SGDHCM",
+          "decision_date": "2026-04-06",
+          "reason_vi": "lỗ 6 tháng đầu năm 2026 và lợi nhuận chưa phân phối đến 30/6/2026 âm 14,67 tỷ đồng nên giữ nguyên diện kiểm soát"
+        },
+        {
+          "kind": "WARNED",
+          "decision_number": "171/QĐ-SGDHCM",
+          "decision_date": "2025-04-03",
+          "reason_vi": "lợi nhuận chưa phân phối đến 30/6/2026 âm 14,67 tỷ đồng"
+        }
+      ]
+    },
+    {
+      "ticker": "HBS",
+      "exchange": "HNX",
+      "notice_number": "3694/TB-SGDHN",
+      "notice_date": "2026-08-28",
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/9/3/1_hbs_2026_9_3_33a689a_tb3694.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "SUSPENDED",
+          "decision_number": "1103/QĐ-SGDHN",
+          "decision_date": "2026-08-25",
+          "reason_vi": "tiếp tục vi phạm công bố thông tin sau khi bị hạn chế giao dịch"
+        },
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "1102/QĐ-SGDHN",
+          "decision_date": "2026-08-25",
+          "reason_vi": "chậm nộp báo cáo soát xét bán niên 2025 quá 45 ngày"
+        }
+      ]
+    },
+    {
       "ticker": "PLP",
       "exchange": "HOSE",
       "notice_number": "2070/TB-SGDHCM",
@@ -211,6 +271,28 @@
           "decision_number": "253/QĐ-SGDHCM",
           "decision_date": "2022-04-19",
           "reason_vi": null
+        }
+      ]
+    },
+    {
+      "ticker": "VMD",
+      "exchange": "HOSE",
+      "notice_number": "1856/TB-SGDHCM",
+      "notice_date": "2026-09-09",
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/9/10/20260909___vmd___tb_1856_ve_tinh_trang_chung_khoan_cua_co_phieu.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "702/QĐ-SGDHCM",
+          "decision_date": "2026-09-09",
+          "reason_vi": "tiếp tục vi phạm công bố thông tin sau khi bị kiểm soát; hiệu lực từ 16/9/2026"
+        },
+        {
+          "kind": "WARNED",
+          "decision_number": "327/QĐ-SGDHCM",
+          "decision_date": "2026-04-17",
+          "reason_vi": "kiểm toán ngoại trừ báo cáo hợp nhất năm 2025"
         }
       ]
     },
