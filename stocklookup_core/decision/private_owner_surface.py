@@ -4032,6 +4032,10 @@ def _materialize_private_owner_surface_into(
         local_valuation["reviewed_ttm_profit"] = {"status": "APPLIED", **reviewed_ttm_profit.apply(local_valuation, ttm_data)}
     except Exception as exc:  # noqa: BLE001 -- reviewed bridge must never stop the private build
         local_valuation["reviewed_ttm_profit"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    try:
+        local_valuation = lvi.apply_period_age(local_valuation)
+    except Exception as exc:  # noqa: BLE001 -- display-only gate must never stop the private build
+        local_valuation["period_age_gate"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
     local_valuation = lvi._identity(local_valuation)
     _write_if_changed(destination / "data/local_valuation_index.json", json.dumps(local_valuation, ensure_ascii=False) + "\n")
     _write_if_changed(destination / "data/local_valuation_index.js", lvi.js_fallback(local_valuation))
