@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"market_price_volume_basis_authority.py","from_sha256_lf":"0ef7f7cd6c8c4dd04a66c8ee1a4d337bb9f25a93a28ca63faf839bb182914b62","to_sha256_lf":"d93f3d297c7bc80ca267ce8e300fcab172c6b9e50c0e10465ec82452740495cc","ops":[["r",54,55,"from market_phase2_foundation import DNSE_BOARD_SEMANTICS\n"]]}

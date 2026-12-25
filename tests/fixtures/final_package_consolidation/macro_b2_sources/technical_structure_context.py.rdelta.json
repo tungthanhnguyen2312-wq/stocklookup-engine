@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"technical_structure_context.py","from_sha256_lf":"619936c9cf1bc0d1a90c812dda486d8ae2f72c41626e55a6c55f105770acfacf","to_sha256_lf":"64d085bc7c569353fdb0817a9cf3377954117a05451b37a9d096fb5608390c36","ops":[["r",31,32,"from field_temporal_contract import stable_id as _p3f9b_stable_id\n"]]}

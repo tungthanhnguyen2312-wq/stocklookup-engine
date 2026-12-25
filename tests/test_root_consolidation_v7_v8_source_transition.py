@@ -4,7 +4,14 @@ import json
 import subprocess
 from pathlib import Path
 
-from _capacity_receipt_chain import STANDARD_SUCCESSORS, peel_one, peel_standard_successors, receipt_bytes
+from _capacity_receipt_chain import (
+    STANDARD_SUCCESSORS,
+    archived_receipt_bytes,
+    archived_source_bytes,
+    peel_one,
+    peel_standard_successors,
+    receipt_bytes,
+)
 from tools import check_owner_daily_host_preflight as preflight
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,10 +33,8 @@ def test_root_consolidation_v7_v8_corrective_exact_chain_and_history():
     assert correction["new_capacity_measurement"] is correction["whole_daily_requalification"] is False
     assert correction["release_authority"] == "NOT_GRANTED"
     prior = peel_one(receipt, NAME)
-    archive = ROOT / correction["source_archive"]
     expected = subprocess.check_output(["git", "show", correction["base_commit"] + ":" + RECEIPT], cwd=ROOT)
-    assert receipt_bytes(prior) == expected == (
-        archive / "owner_daily_capacity_qualification.json.txt").read_bytes().replace(b"\r\n", b"\n")
+    assert receipt_bytes(prior) == expected == archived_receipt_bytes(ROOT, NAME)
     before, after = prior["source_sha256"], receipt["source_sha256"]
     changed = sorted(k for k in before.keys() & after.keys() if before[k] != after[k])
     added = sorted(after.keys() - before.keys())
@@ -48,6 +53,6 @@ def test_root_consolidation_v7_v8_corrective_exact_chain_and_history():
     assert moves.keys() == removed.keys()
     assert set(moves.values()) <= set(added)
     for path in [*changed, *removed]:
-        assert sha((archive / (path.replace("/", "__") + ".txt")).read_bytes()) == before[path]
+        assert sha(archived_source_bytes(ROOT, NAME, path)) == before[path]
     if list(live)[-1] == NAME:
         assert preflight.capacity_qualification(ROOT)["source_matches"] is True

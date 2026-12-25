@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/tactical/technical_relationship_view.py","from_sha256_lf":"65ea2897d46c4261cb413aeb060f0f9e72412c540fb8bf3bb2032ee20b513a62","to_sha256_lf":"cb7637643b531afa2707f28c2a8ff98ee8bf9be105768b572b19fabe886ac6a2","ops":[["r",7,8,"import prospective_market_snapshot_contract as market\n"]]}

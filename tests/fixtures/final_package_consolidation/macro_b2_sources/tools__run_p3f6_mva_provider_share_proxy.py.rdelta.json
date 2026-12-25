@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_p3f6_mva_provider_share_proxy.py","from_sha256_lf":"4ba7372861de687cac5e1c4c69b6f73f1278885ed65b2f4e73529239c02a9cba","to_sha256_lf":"a3b53efece671a4bdba9aaf08482c417b71180771a45c6b31418e507da303c80","ops":[["r",23,24,"from runtime_paths import runtime_root as resolve_runtime_root\n"]]}

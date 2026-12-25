@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_contextual_technical_acceptance.py","from_sha256_lf":"d587ccc14535c67c8372da2eec1b68821d980b52f79262c8e888704a25dcb021","to_sha256_lf":"a2438a428a9eca1723779968beb635e5c86c4b2bae561b92bc66a9dc5a22411f","ops":[["r",25,26,"import market_wide_historical_research_context as history\n"]]}

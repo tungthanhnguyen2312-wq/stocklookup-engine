@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/validate_producer_financial_home_completion.py","from_sha256_lf":"91a99888332d015d178a8d351078d19bd43ff311d2d6747ea922e167953f001c","to_sha256_lf":"6812b363a912115b43ff8b5c9a3fa0e786de89027609db01a20b20dff76eaf74","ops":[["r",127,128,"    import official_financial_ocr_table_evidence as ocr\n"]]}

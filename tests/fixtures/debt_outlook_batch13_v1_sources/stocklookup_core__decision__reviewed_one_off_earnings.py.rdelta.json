@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/reviewed_one_off_earnings.py","from_sha256_lf":"a485188f5b47ae0eec2ca220ce6e3f35eea3a793395af576fec18dda147971cb","to_sha256_lf":"1c46627cc445d565ce34eeba69feb43c4210766b61fa259984c7999bf4e7f9e9","ops":[["r",51,52,"                or item[\"review\"] != \"HEAD_LEADER_READ_ORIGINAL\"\n"]]}

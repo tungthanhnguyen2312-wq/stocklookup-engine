@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_market_only_pit_acceptance.py","from_sha256_lf":"cbc0e0077f76f79c5c3c2b3f4f98253ded711f96b30d82631d6cf51a5a2ac55d","to_sha256_lf":"adcb53f5ded0c01b5e2bc6971441ff573bf7bb195ed9bd9b213d02329f036b81","ops":[["r",12,13,"import prospective_market_snapshot_contract as market\n"]]}

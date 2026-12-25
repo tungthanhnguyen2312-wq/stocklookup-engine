@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/evidence/dnse_index_return_series_capability.py","from_sha256_lf":"95370714a8d0f51efe043a2211920d1869ff1ada373862fc328223a96087f006","to_sha256_lf":"02013eeebc6fbc81d084f8863a8d3179b8d40b329c93fc63ab842058408fe2aa","ops":[["r",72,73,"from vn_time import VN_TZ\n"]]}

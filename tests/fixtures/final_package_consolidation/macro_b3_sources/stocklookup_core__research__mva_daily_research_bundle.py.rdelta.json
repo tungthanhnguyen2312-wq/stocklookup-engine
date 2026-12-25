@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/research/mva_daily_research_bundle.py","from_sha256_lf":"209490deec589d982d4947934938bdfdbfd689bbf9ff1fa896b977df92cf396c","to_sha256_lf":"31d32d231b09fcaa69eace57d1b7c4d6940f065dd0996fcb07367e4821fbfc05","ops":[["r",22,23,"import session_bar_integrity\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/materialize_daily_market_research.py","from_sha256_lf":"ca1bdd7ac2b4669006f0a0a82086ae1f57808eaa4782d1a46f605c6214be15c7","to_sha256_lf":"26501f6cd072339a95885f19debe85bb210540e4cf318dc6ee8ac934d91dad72","ops":[["r",41,42,"from atomic_io import atomic_write_json, validate_json_file\n"]]}

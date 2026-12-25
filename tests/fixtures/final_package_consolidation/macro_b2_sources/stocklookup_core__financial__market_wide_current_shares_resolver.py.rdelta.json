@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/financial/market_wide_current_shares_resolver.py","from_sha256_lf":"0a4f5ae9d8c7759317f9a2e079e1d23f5df768075c19ce8c3fb9bd3721ee696b","to_sha256_lf":"b8afd316c063741df13886f469fdda9e60f98604d9313e3a2f27684ca088ebfd","ops":[["r",62,63,"from vn_time import vn_now_iso\n"]]}

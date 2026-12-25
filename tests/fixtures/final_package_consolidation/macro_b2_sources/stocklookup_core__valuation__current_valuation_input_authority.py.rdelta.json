@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/valuation/current_valuation_input_authority.py","from_sha256_lf":"44d35ceba8baa21e25fc30f9c75295ae74c8077ebc670cf575a86adf621ce267","to_sha256_lf":"2558bfd87b5dd31dd74525ba34521edc63a993660e2234d80c917b0542ca96d6","ops":[["r",16,17,"from freshness_history import latest_completed_market_day\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"canonical_fact_store.py","from_sha256_lf":"bcbf73814842c5bcd36437c94a96a5beaff36d67a0c1f09fa369bb07e8007834","to_sha256_lf":"0d19b5622c8fd87cc8a8024a2180db4a4e37c517f538a4c8a1251cb370b65318","ops":[["r",67,68,"from semantic_evidence_bridge import financial_identity_is_stock_metric\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/derive_current_common_shares_authority.py","from_sha256_lf":"3878418f700a7e77ec715598633f1dfa5e7110017ef07eb9f01fb862fe90ea5a","to_sha256_lf":"765bfffea7360d0f1f251129295dd7ef89b3e145c10e21fcebb2448156b72f97","ops":[["r",12,13,"from current_common_shares_authority import (\n"]]}

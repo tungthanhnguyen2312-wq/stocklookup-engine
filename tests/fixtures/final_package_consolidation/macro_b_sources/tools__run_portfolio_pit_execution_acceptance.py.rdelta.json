@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_portfolio_pit_execution_acceptance.py","from_sha256_lf":"6a4908697a53af58aa4c2ec8c2a5ebbb50bfdf231518d191945dc06cfa89aedb","to_sha256_lf":"d2ac4de7f704a0484e82dc83d7a09bf859c27145174d80bc2d1f3f160f017884","ops":[["r",19,20,"import raw_pit_authority_matrix as authority\n"]]}

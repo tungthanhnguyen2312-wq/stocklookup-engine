@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"dnse_foreign_trading_raw.py","from_sha256_lf":"490f1220a382a201d384985ff342dc2a0cebe09a44bef3303eface3eb32141ac","to_sha256_lf":"911ded64bf79a3c54192545bbcc168ffd9059358662eab4b38315cb1a2635373","ops":[["r",16,17,"from market_data_contracts import RawObservation\n"]]}

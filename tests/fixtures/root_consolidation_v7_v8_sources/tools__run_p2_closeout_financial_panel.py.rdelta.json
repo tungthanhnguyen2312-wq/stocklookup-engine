@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_p2_closeout_financial_panel.py","from_sha256_lf":"b41bd513e67807f1762ef50c66265b61eeaa548cd26e47298982752aa23597f6","to_sha256_lf":"d72a8f828f4a95a111c6bfd49ebd44669b5651256a294c966a9f33c63d191d93","ops":[["r",24,25,"from field_temporal_contract import canonical_json, stable_id\n"]]}

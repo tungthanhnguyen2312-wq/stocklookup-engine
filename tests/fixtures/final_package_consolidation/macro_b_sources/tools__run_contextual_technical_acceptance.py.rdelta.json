@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_contextual_technical_acceptance.py","from_sha256_lf":"cde2f97b6efecdd2349b4b7d2c1754c1702b8076d7577f6ee21b2e317a941fc7","to_sha256_lf":"5c66132ecfab240c7974dae03115f6d9388c4cdebe1a23702b6d969da73e2bed","ops":[["r",22,23,"import contextual_technical_features as features\n"]]}

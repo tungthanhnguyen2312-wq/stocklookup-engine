@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/vault_boundary_emit.py","from_sha256_lf":"d8bbe8704f5e38e9eeff2260bcf109e25cb81916335f79973296190b9fb205a5","to_sha256_lf":"1d4a2cecc7effa02a3f8f27ec5933f620228c7228d50f152efee3622c3df3aeb","ops":[["r",110,111,"    from pending_session_input_freeze import REQUIRED_INPUT_KEYS\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_legacy_entity_classification_recovery_v1.py","from_sha256_lf":"50b77c1ee22f30f4c347d0d4475f23c41352f466cd627a9b0bc693291604428a","to_sha256_lf":"4ac9c720861b911a0a726ffa057a18cf5e8a6d8265f9dbecd14f5f3ea1cf7c50","ops":[["r",45,46,"from entity_classification_contract import (  # noqa: E402\n"]]}

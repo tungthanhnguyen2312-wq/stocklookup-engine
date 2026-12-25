@@ -716,7 +716,10 @@ def _external_corrective(root):
 
 def _source_bytes_before_external(root, path):
     from tools import verify_retention_reader_transition as transition
-    active = transition._source_bytes_before_valuation_b_pdf_runtime(root, path)
+    live = peel_standard_source(root, path, pinned_bytes(root / path).replace(b"\r\n", b"\n"))
+    live = transition._p0_handoff_capacity_prior_bytes(root, path, live)
+    live = transition._earnings_quality_prior_bytes(root, path, live)
+    active = transition._valuation_b_pdf_runtime_prior_bytes(root, path, live)
     active = _bytes_before_hose(root, path, _before_research_bytes(root, path, _before_governed_previous_bytes(root, path, active)))
     return transition._external_research_store_prior_bytes(root, path, active)
 

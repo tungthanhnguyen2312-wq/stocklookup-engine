@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/refresh_vietstock_owner_snapshot.py","from_sha256_lf":"e2476cb95e6384182ebd9b586c5d5646dec5935a05de24121ffae7a51c136f4a","to_sha256_lf":"b2f95baa47b2e6eac54abebb877ba8d3f5d04e28dcae2fb9e62da09cac331c2d","ops":[["r",27,28,"        from runtime_paths import workspace_profile\n"]]}

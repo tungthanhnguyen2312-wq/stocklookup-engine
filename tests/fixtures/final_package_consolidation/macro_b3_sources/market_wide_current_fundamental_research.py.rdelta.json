@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"market_wide_current_fundamental_research.py","from_sha256_lf":"3c41359e204ddeccc3613199e022231383afc02517f3301ecfab499a29d8cc64","to_sha256_lf":"40274a348c469dae25031869a1c02db88efd0d7950b836feba20e7ac7f68dd03","ops":[["r",39,40,"from entity_classification_contract import EntityClass\n"]]}

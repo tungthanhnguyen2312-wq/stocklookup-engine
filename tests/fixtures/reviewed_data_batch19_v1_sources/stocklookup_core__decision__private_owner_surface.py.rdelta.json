@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/private_owner_surface.py","from_sha256_lf":"cdc99183b7a6df451af305b4a73672fc76e9a7b93d116b573a18b1e6591704ba","to_sha256_lf":"6b9e4d1a90f6af7e6fdc14925fa081974e2caa25b57644eaf616292f7b7b67e3","ops":[["r",3495,3504,"    js += \"\\n\" + fw.script(fw.collect(root, cutoff))\n"]]}

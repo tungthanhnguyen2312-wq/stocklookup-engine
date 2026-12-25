@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/capture_writer_lease.py","from_sha256_lf":"f3a232e0e5f805196747c7bb73ef4d00d2ebe525cf66946fef88144ffddd740b","to_sha256_lf":"3a90a4bd7046a97d479cc64c2c90d7ace1e086fd684a12362f3d100fcf352ea0","ops":[["r",7,8,"    from feedback_publication_lock import publication_lock\n"]]}

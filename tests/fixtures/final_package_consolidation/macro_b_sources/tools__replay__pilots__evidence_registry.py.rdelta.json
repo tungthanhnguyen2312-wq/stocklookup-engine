@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/replay/pilots/evidence_registry.py","from_sha256_lf":"9aaad38b10c6f7f21294a1e1143ab2d101483eb919d4db0b892e02cf1d3e7bea","to_sha256_lf":"bf67fe1c74ca00d78355dcd099f2573f0327463d7be17bec469a8273dc39ba4c","ops":[["r",5,6,"from financial_observations import read_observations, store_path, canonical_records\n"]]}

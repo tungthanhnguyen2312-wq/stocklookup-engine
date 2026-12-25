@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from tools.verify_retention_reader_transition import peel_standard_source
+from _capacity_receipt_chain import peel_standard_source
 
 
 ROOT = Path(__file__).resolve().parents[1]

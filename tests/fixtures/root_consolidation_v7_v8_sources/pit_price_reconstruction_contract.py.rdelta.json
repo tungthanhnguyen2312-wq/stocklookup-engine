@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"pit_price_reconstruction_contract.py","from_sha256_lf":"e7c038bf9749701b5d02151d5c7ae062785bc62799dca7d755a381d992806c40","to_sha256_lf":"37e02ba6e4562ad29d59b9f7f94819b7488ecad4a75a6056252b4abf6f3a5697","ops":[["r",157,158,"import market_data_contracts\n"]]}

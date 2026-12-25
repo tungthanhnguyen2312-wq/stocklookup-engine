@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/financial/fundamental_research_cohort_scaleout.py","from_sha256_lf":"f72343420ce945875bd7388282f98cca464e5013aff798bde2d0c1ede9ba0c98","to_sha256_lf":"3d7be9526ad993b747e222b4589ddbd0cd9e5ba14dff3dc5d6872d1b90fc4234","ops":[["r",47,48,"import financial_fact_coverage_recovery as ffcr\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_capability_first_eod_operation.py","from_sha256_lf":"500690926d1d59072d89e2c4775bffba9501dbe63d5aaa978fb6a8b363a2f554","to_sha256_lf":"e72d39af7a424f053212f89c55df73a5ef1a95c646de438c668f27c44ebd7840","ops":[["r",33,34,"from completed_market_session_gate import (\n"]]}

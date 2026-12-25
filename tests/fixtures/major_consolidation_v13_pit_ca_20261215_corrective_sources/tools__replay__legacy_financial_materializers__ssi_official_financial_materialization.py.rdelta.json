@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/replay/legacy_financial_materializers/ssi_official_financial_materialization.py","from_sha256_lf":"d40565fb4e5fccc0ecab5c1d6c718c32b0deda6bad9d2ab0a9da596f789b47f8","to_sha256_lf":"02fee1b9642844188835e61ec028d215463c9b8eb42025b1cc8ee71cc444d9a7","ops":[["r",14,15,"import evidence_promotion as promotion\n"]]}

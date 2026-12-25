@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"mva_daily_research_bundle.py","from_sha256_lf":"31d32d231b09fcaa69eace57d1b7c4d6940f065dd0996fcb07367e4821fbfc05","to_sha256_lf":"138e925fdf29be722925a95af33b2e647307e2c5c208d3fae11a3ced6276a509","ops":[["r",20,21,"from market_data_contracts import FeatureStatus\n"]]}

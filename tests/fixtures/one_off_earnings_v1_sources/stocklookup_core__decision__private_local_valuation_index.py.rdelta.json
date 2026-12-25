@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/private_local_valuation_index.py","from_sha256_lf":"0382c671e0222c89e09e9c97ac5264a6f3cb3b900b761d36231b38ca9ce1a3b5","to_sha256_lf":"034c0a44cd00542c7ad42e61a9c055ab20f2b874644dbc5f5b4c7976d1b55cb5","ops":[["d",513,573],["d",929,933]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/post_daily_candlestick_release.py","from_sha256_lf":"1efa86601f9d47afc04e3110d67c5cf26d1a2586c9ad68989b3d807ef163a54d","to_sha256_lf":"c1d779fe6f7f57bb8ccda42d0794db5dcf02212389563015b35936883e45445a","ops":[["r",512,513,"    import release_session_contract\n"]]}

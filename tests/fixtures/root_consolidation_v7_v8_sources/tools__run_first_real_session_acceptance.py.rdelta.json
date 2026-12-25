@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_first_real_session_acceptance.py","from_sha256_lf":"e87627336db36b6addb3915cc96873a732f3a0dc6bfb87e02b58557926664dd2","to_sha256_lf":"41891161562d6da526a898de1d1068ac5a11bcdeeb2e070f9d96c9da1c6f04a5","ops":[["r",8,9,"import first_real_session_acceptance as acceptance\n"]]}

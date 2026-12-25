@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/ingest_canonical_financial_facts.py","from_sha256_lf":"a3e075ce992ccd15952a07bc28159ac8844f4ecc9d328989d959759fbad34a0e","to_sha256_lf":"9fbfb2f020e5a7b807abc4ec85b5cde7d6d093e63bc4179fc7d425e7e735a483","ops":[["r",42,43,"from canonical_fact_store import ingest, store_root, verify  # noqa: E402\n"]]}

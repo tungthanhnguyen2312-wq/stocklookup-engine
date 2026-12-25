@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/ingest_dnse_global_market_raw.py","from_sha256_lf":"5c22a381dc23655b761cad68d082947defc5665b5b17dda3055f58aa3fb91102","to_sha256_lf":"5fb918a59b0fdc66fb5cfb23090487574af61741cd110bc3f4c78d19d66c4ddd","ops":[["r",22,23,"import market_raw_lake as lake  # noqa: E402\n"]]}

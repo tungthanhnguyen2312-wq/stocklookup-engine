@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/financial/canonical_financial_bundle_section.py","from_sha256_lf":"89d05db1b42445784588459a6726e1c45402c5da614d57a7f6c6c8fcfdc13256","to_sha256_lf":"da1cb5519efddf1e24b0165b62386c9a992a21d34efb01d21cd8e1579904878c","ops":[["r",242,243,"    from canonical_fact_store import _load_state, read_facts\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/vault_restore_requalify.py","from_sha256_lf":"03388201fe9936803f91f4628667b9b6b57a2057199ffca5464bfd065b42514f","to_sha256_lf":"80d94ae25d186efeade307407e792422b93099a676d3753519eba1c1c82c1301","ops":[["r",196,197,"    from prospective_t0_seal_index import verify\n"]]}

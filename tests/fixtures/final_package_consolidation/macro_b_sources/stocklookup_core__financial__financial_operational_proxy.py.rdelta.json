@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/financial/financial_operational_proxy.py","from_sha256_lf":"2c748802a2c009a208b77c576984d2644e612d79ac412988f11427f27738fec3","to_sha256_lf":"16ec4bb818e6bedd91ec17f07672ebbb1aa644931b44b95e0971b38ff6d8c25f","ops":[["r",85,86,"from financial_fact_coverage_recovery import CORPORATE_IDENTITIES\n"]]}

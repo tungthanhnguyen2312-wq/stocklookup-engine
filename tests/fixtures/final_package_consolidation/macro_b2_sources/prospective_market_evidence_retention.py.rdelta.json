@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"prospective_market_evidence_retention.py","from_sha256_lf":"015d743671e6e2fcab19ed2e420bfceac18a834edc76922843c50d4768f19a14","to_sha256_lf":"9bf33abdd28233d8c71eb45d3dc46cb49170206107413275be614934f0a2c5c1","ops":[["r",14,15,"import prospective_market_snapshot_contract as market\n"]]}

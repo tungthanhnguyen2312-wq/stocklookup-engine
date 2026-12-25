@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/derive_current_common_shares_authority_recovery_v1.py","from_sha256_lf":"f350c3069314c50d6053e25b72fa0ac1c8f5342b5ced412045dae19e9956b107","to_sha256_lf":"2bc0b29bbc62ef98f8bd41db2b3e4ca38a5514a59692798e93acbfb1cc2c0893","ops":[["r",51,52,"from runtime_paths import runtime_root as resolve_runtime_root\n"]]}

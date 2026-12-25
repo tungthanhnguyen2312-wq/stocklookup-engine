@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"canonical_current_product_projections.py","from_sha256_lf":"ea3e045001b1a49c96091ed4cbb5afa290cd23115f33b7b32864e2cff21fefcb","to_sha256_lf":"503aec97337456d58054f5503d73cfdcd6ae55b5584c0555ef96b1a8b8f52b73","ops":[["r",90,91,"import dnse_foreign_flow_store\n"],["r",98,99,"from runtime_paths import runtime_root\n"]]}

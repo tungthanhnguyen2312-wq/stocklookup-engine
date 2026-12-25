@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/evidence/corporate_action_ledger.py","from_sha256_lf":"6660b7293c55a0281da6acab34afc3674687d07ef41112ef7d0b2510e4160a74","to_sha256_lf":"b7fdf8079cd652b3246eaed29648ad7b0b4d96d8e04b11a4881def5e47f97233","ops":[["r",14,15,"from semantic_evidence_bridge import (\n"]]}

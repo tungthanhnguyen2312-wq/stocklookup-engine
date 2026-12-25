@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/open_private_dashboard.py","from_sha256_lf":"1059027b3752b3787b6b694b8f8409b6e5fe54d88a5dfd780e356d2c3f959b0e","to_sha256_lf":"755deadabb07fc77885da197cd7c0e4cc2108d8d9fa9dd529eeaf516644b42b6","ops":[["r",37,38,"        from runtime_paths import workspace_profile\n"]]}

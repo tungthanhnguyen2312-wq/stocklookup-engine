@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/register_working_dates_receipt.py","from_sha256_lf":"62f2b6bc40fa39522f260cdbb986f7faf77fa1313dd2205ffaa8dec2125bfb48","to_sha256_lf":"514da010c3df192d6a93f42d9e6fad6a7b50983f6276f38be75be6068279d3b0","ops":[["r",11,12,"import prospective_market_evidence_retention as retention\n"]]}

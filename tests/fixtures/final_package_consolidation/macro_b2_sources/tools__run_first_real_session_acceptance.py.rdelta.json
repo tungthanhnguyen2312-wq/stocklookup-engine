@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_first_real_session_acceptance.py","from_sha256_lf":"0c0118897cf09d3e691a636a72174e78a2643fb64e1c8b03c473892ed9f9425f","to_sha256_lf":"e87627336db36b6addb3915cc96873a732f3a0dc6bfb87e02b58557926664dd2","ops":[["r",23,24,"        from prospective_market_snapshot_contract import content_identity\n"]]}

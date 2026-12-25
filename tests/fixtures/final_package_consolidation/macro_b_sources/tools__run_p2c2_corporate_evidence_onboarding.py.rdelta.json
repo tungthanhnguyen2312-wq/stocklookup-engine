@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_p2c2_corporate_evidence_onboarding.py","from_sha256_lf":"81a918a7b5dab0673771674dd00d64116f5e71dfff3e26502d394aae4f316fd5","to_sha256_lf":"ddecb756b1f0db7dff6bac08553062ec25578b4431525cb5479c43b021e4c9a1","ops":[["r",44,45,"from financial_statement_template_recognizer import (\n"]]}

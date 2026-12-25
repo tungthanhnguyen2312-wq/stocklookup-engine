@@ -18,6 +18,7 @@
 *.pdf binary
 *.parquet binary
 *.db binary
+*.gz binary
 
 # Retained provider/documentation bytes are hash-bound evidence, never source text.
 operations-review/**/raw/* -text

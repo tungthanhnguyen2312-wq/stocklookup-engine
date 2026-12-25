@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_official_ssi_pow_ca_qualification.py","from_sha256_lf":"dc003fea78b7fbf2c6d2847acab3b0a88cdfe09f8fe793945cef3f744bc8bbcd","to_sha256_lf":"44e19eb69941d6a622adc22f6e7199403f3e483967b8621b6b41e5ed6eb624f9","ops":[["r",109,110,"    from annual_financial_ocr_materialization import render_and_ocr\n"]]}

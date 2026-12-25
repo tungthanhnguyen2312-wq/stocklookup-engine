@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_p3f8_mva_operational_run.py","from_sha256_lf":"365f3772b36f544da2b9d7484b64fbfe62650629b8a4da41e898234af69a4cf4","to_sha256_lf":"8b2af5478103d57c18f2e53939524a2a0730b733cbaabe18352943bb86c9d064","ops":[["r",21,22,"import mva_daily_research_bundle as mva_bundle\n"]]}

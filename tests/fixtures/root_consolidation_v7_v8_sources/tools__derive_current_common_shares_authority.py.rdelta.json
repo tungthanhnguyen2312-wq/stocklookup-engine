@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/derive_current_common_shares_authority.py","from_sha256_lf":"765bfffea7360d0f1f251129295dd7ef89b3e145c10e21fcebb2448156b72f97","to_sha256_lf":"77ba6fbe901d56b7bd21cedc9f287c15ce98da2321eacd4c2c563b8721e3389b","ops":[["r",17,18,"from field_temporal_contract import stable_id\n"]]}

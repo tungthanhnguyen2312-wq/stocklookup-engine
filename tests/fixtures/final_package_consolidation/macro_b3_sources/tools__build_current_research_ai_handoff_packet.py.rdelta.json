@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/build_current_research_ai_handoff_packet.py","from_sha256_lf":"42956e39058b3c45dd3001f95b2a578e4402293d4c6be7e6a353810e47afff27","to_sha256_lf":"bc86181cef3aca68dc754d1ec61cd05ca5cbd700bb6180ead5bc577d7dfc75a3","ops":[["r",28,29,"import daily_session_level2_package as level2  # noqa: E402\n"]]}

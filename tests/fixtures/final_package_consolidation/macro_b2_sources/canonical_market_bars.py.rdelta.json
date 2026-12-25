@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"canonical_market_bars.py","from_sha256_lf":"b2574b7e5f4d57413290f757e089f9d06d47c48b049c383254c8d5b8eb4217d2","to_sha256_lf":"a4fff2d54e70c445c20ffc43302dcfc5d3b66ac00731d863f64ed4cd18102dd2","ops":[["r",8,9,"import prospective_market_snapshot_contract as market\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_price_basis_semantics_diagnostic.py","from_sha256_lf":"4f71b6a438392e47168dae5f47973407f1c208da669fa665dbbc0b02c98a357d","to_sha256_lf":"1410b0c56f31490b2cc08e74fa38057ad8cd0b1d4180cc1a3d3037ae0d5cd73c","ops":[["r",22,23,"import price_basis_feature_fitness as basis  # noqa: E402\n"]]}

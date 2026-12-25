@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/replay/pilots/evidence_replay.py","from_sha256_lf":"8085d78e0445079e34577ed8591370e207c8490137ce34d010db3703954c8623","to_sha256_lf":"319ecc2ab74be1dafa05af11f6c006eb1d28c90f0fe467e891abdab62f2e5953","ops":[["r",5,6,"from evidence_registry import EvidenceRegistry,EVIDENCE,FILES,SUPPORTED_SHARE\n"]]}

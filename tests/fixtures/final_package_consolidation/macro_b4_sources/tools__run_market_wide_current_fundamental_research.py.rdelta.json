@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_market_wide_current_fundamental_research.py","from_sha256_lf":"830b1ce8a782a11865af5559ac63c11147816bd84f191ba89e3a6ed27d88299d","to_sha256_lf":"89fe8e67c34a3a9ab930401480d03df0b2dc06f1800f269aec0d308a55cc40af","ops":[["r",17,18,"from market_wide_current_fundamental_research import execute  # noqa: E402\n"]]}

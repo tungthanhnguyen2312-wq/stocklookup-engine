@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_market_wide_current_technical_coverage_scaleout.py","from_sha256_lf":"297d7320b049a0f623e1c1bc12ca557843d7b48e0bc015efbbb7cbe98654bc55","to_sha256_lf":"a226019fb7e84cd0f958be20f817c57d8870a2b87946c225e9ad8b9e7b1eff4f","ops":[["r",19,20,"from market_wide_current_technical_coverage_scaleout import (\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"macro_sync.py","from_sha256_lf":"7f10b3e9c23969f771655ffb2412b2a7a24b1136b337b54324fe6713dbdb11ce","to_sha256_lf":"bc7489a1bb8977de36a5e854a17157db2f36aea86305e5144bce2c5ab964f006","ops":[["r",14,15,"from runtime_paths import runtime_root\n"]]}

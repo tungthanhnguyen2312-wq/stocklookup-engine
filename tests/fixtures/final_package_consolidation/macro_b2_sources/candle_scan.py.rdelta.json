@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"candle_scan.py","from_sha256_lf":"d509b02678415f41efb5332bea96340312ea3a571f93dd85e5f18248697592d2","to_sha256_lf":"98a5dff289e1a199fb7e3279d13d2e5684089da372ae5bea7103cd3ed8eb1844","ops":[["r",10,11,"from runtime_paths import runtime_root\n"]]}

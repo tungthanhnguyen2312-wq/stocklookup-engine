@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/discover_market_universe.py","from_sha256_lf":"b5af57bb8588260c444c122bc996a70136f52097dd261a4d40a00cdd8a72a75a","to_sha256_lf":"7c53104a4dcf58d117833aa439d1bec04426dbdffb07ce4866f30b1a11f71bf6","ops":[["r",43,44,"from market_data_contracts import RawObservation  # noqa: E402\n"]]}

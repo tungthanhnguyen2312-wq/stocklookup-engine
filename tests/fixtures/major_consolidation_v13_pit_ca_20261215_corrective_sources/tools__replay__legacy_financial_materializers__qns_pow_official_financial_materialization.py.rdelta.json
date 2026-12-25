@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/replay/legacy_financial_materializers/qns_pow_official_financial_materialization.py","from_sha256_lf":"5746513fd2be852192193878e3404145f77adbdb7b2e953ab27b8eb6c709ab11","to_sha256_lf":"15f4097501c331f5b73dca8948440984a9dc81741695f162d4696028e26536f7","ops":[["r",18,19,"import evidence_promotion as promotion\n"]]}

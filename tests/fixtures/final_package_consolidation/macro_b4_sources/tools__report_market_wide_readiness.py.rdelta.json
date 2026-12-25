@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/report_market_wide_readiness.py","from_sha256_lf":"b077a7563fb45cd4a1e2c1b436b06d66d339ae24a5b3a56aefae4a2e6e576dd4","to_sha256_lf":"28626f80583a7ff10e19c3f22f363dc6e9eee9a0fdf84929c660c01f336475e3","ops":[["r",45,46,"from canonical_fact_store import (  # noqa: E402\n"]]}

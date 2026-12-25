@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"financial_statement_template_recognizer.py","from_sha256_lf":"90ffac7245e4e4ad7d47988ce0d411048986bf8a6e33959c4532c9f6866fc281","to_sha256_lf":"50cfdcaa3530a94301ec9dbc3e380e63546d93ac6751338aba31909b9efe8c37","ops":[["r",37,38,"from annual_financial_ocr_materialization import (\n"]]}

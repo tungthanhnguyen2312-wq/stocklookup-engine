@@ -460,10 +460,12 @@ def test_pending_capacity_corrective_pins_archive_and_live_sources():
     def sha(data: bytes) -> str:
         return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
 
+    from _capacity_receipt_chain import archived_source_bytes
+
     receipt = json.loads((_REPO / "config/owner_daily_capacity_qualification.json").read_bytes())
     for name in block["changed_source_paths"]:
         prior = block["prior_source_sha256_lf"][name]
-        assert sha((archive / (name.replace("/", "__") + ".txt")).read_bytes()) == prior
+        assert sha(archived_source_bytes(_REPO, "private_dashboard_independence_corrective", name, receipt=receipt)) == prior
         assert sha((_REPO / name).read_bytes()) == block["active_source_sha256_lf"][name]
         # Until the corrective is applied the receipt still pins the base sources (prior == receipt).
         if receipt["source_sha256"].get(name) != block["active_source_sha256_lf"][name]:

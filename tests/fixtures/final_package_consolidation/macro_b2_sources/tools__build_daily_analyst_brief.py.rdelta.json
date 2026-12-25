@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/build_daily_analyst_brief.py","from_sha256_lf":"65c6112f9fac880d3ca833b0ab96017460f6761520567ba481eb0a4aa2f3f8c1","to_sha256_lf":"48a17f0d14f6ef60f074ce796c6ec840cd52437a1b169050b24e212a02bef596","ops":[["r",38,39,"from atomic_io import atomic_write_file, atomic_write_json\n"]]}

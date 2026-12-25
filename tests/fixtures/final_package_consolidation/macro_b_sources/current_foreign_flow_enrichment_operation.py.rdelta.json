@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"current_foreign_flow_enrichment_operation.py","from_sha256_lf":"af0664a6a4b6f4eda532743538cfa09e0c0918d5fe1fdc4365768cfbe15eae50","to_sha256_lf":"39fa394a70c09e757ee6ea7d2c6732fa7950af7e9a5b4a6131f12efe54f6e1ac","ops":[["r",49,51,"import dnse_foreign_trading_raw as raw_contract\nimport market_raw_lake as lake\n"]]}

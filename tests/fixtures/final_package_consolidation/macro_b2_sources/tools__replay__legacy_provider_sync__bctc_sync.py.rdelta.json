@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/replay/legacy_provider_sync/bctc_sync.py","from_sha256_lf":"d1fd0de0ae8236d2da2e49a3fcea64431a3036458024e5214864ed9e3b1cddb5","to_sha256_lf":"4dffb186b0f5d97c26162f817265f10385f3f44fc032520197d051ddecc646fc","ops":[["r",19,20,"from vn_time import vn_now, vn_now_iso\n"]]}

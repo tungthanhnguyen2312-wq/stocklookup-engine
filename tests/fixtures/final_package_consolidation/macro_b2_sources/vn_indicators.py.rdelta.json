@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"vn_indicators.py","from_sha256_lf":"81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934","to_sha256_lf":"0534c23ef3fea6437b60132023feed7f52a7b8dcbf7f3a7fe25abd8fdc1575d5","ops":[["r",26,27,"from runtime_paths import runtime_root\n"]]}

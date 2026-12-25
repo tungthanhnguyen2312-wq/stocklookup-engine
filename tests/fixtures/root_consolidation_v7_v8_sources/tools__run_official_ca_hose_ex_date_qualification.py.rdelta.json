@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_official_ca_hose_ex_date_qualification.py","from_sha256_lf":"08b7cb353244ec2a1282337c359692662857d3335912a6f156d32d4442d6c15e","to_sha256_lf":"142a0cc759cb26a50bed40f74cdbad3ff104d06122848988cb9f55cce580b5bc","ops":[["r",215,216,"    from annual_financial_ocr_materialization import render_and_ocr\n"]]}
