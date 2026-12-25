@@ -5,6 +5,7 @@ computes, ranks or qualifies anything itself.
 """
 from __future__ import annotations
 
+import re
 from datetime import date
 from html import escape
 from math import isfinite
@@ -37,6 +38,7 @@ _NOTES = (
 )
 _STALE_DAYS = 200
 _STALE_TRADE_DAYS = 30
+_MAX_ROE = 10  # beyond 1,000% the equity is close to zero and the ratio says nothing
 
 
 def _vn(number, digits):
@@ -62,6 +64,14 @@ def _age(session, day):
         return 0
 
 
+def _period_end(cell):
+    """The cell's own end date, or the last day of the year or quarter it names."""
+    named = re.fullmatch(r"(\d{4})(?:-Q([1-4]))?", str(cell.get("reporting_period") or ""))
+    if cell.get("period_end") or not named:
+        return cell.get("period_end")
+    return f"{named[1]}-{('03-31', '06-30', '09-30', '12-31')[int(named[2] or 4) - 1]}"
+
+
 def render_block(row, session):
     cells = row.get("metrics") or {}
     shown = [(key, label, digits, factor, unit, _value(row, key))
@@ -69,13 +79,16 @@ def render_block(row, session):
     negative_equity = (_value(row, "bvps") or 0) < 0
     if negative_equity:  # a loss over negative equity would read as a positive return
         shown = [item for item in shown if item[0] != "roe_ttm"]
+    tiny_equity = not negative_equity and abs(_value(row, "roe_ttm") or 0) > _MAX_ROE
     losing = any((_value(row, k) or 0) < 0 for k in ("eps_ttm", "roa_ttm", *(() if negative_equity else ("roe_ttm",))))
     present = [item for item in shown if item[5] is not None]
     if not present:
         return ""
     tiles = []
     for key, label, digits, factor, unit, value in shown:
-        if value is not None:
+        if key == "roe_ttm" and tiny_equity:
+            text = "Không có ý nghĩa"
+        elif value is not None:
             text = _vn(value * factor, digits) + unit
         elif key == "pe_ttm" and losing:
             text = "Đang lỗ"
@@ -96,7 +109,7 @@ def render_block(row, session):
     groups = {}
     for key, label, *_ in present:
         cell = cells[key]
-        groups.setdefault((cell.get("period_end"), cell.get("provider")), []).append((label, cell))
+        groups.setdefault((_period_end(cell), cell.get("provider")), []).append((label, cell))
     old = False
     for (end, provider), members in groups.items():
         source = escape(_SOURCES.get(provider, provider or "số liệu tổng hợp"))
@@ -117,6 +130,8 @@ def render_block(row, session):
     notes = [text for marker, text in _NOTES if any(marker in code for code in codes)]
     if traded and _age(session, traded) > _STALE_TRADE_DAYS:
         notes.insert(0, f"Cổ phiếu không có giao dịch từ sau ngày {_day(traded)}, nên giá và định giá có thể đã cũ.")
+    if tiny_equity:
+        notes.insert(0, "Vốn chủ sở hữu gần bằng 0 so với lãi hoặc lỗ bốn quý, nên ROE không có ý nghĩa.")
     if old:
         notes.insert(0, "Có số liệu cũ hơn hai quý, cần đối chiếu báo cáo mới.")
     return ('<section data-valuation-card style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;padding:14px 16px;'
