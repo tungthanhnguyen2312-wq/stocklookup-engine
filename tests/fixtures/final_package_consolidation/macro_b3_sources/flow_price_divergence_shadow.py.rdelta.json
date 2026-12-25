@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"flow_price_divergence_shadow.py","from_sha256_lf":"60934bf97df91b06dd38b1d820c6be2c0d6bb68eca54d906ec61a6bcea219b51","to_sha256_lf":"65c8756ab0bba180cb60ce5d3acc45fd621f78d5068b1217ed5232eb9c96fb57","ops":[["r",29,30,"    from bounded_artifact_stream import record_mapping_digest\n"]]}

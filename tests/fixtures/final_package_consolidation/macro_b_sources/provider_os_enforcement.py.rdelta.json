@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"provider_os_enforcement.py","from_sha256_lf":"33d863dbb048ca02406f53e34501bd85d4dd3652e6315979a09aa79654acac23","to_sha256_lf":"e75059c1c9614406215be84d62e1e461fa2c18668e5d7c478e4e2c493cb73d1c","ops":[["r",273,274,"    import provider_windows_os_backend\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_p3f7_mva_daily_research_bundle.py","from_sha256_lf":"2655253ea6a9938605e4baa9460a87f16e367314f936c9d2d7ff410a3be89209","to_sha256_lf":"e4e3a9e995696384d4f80e73462420de76717c27b457f8e03374fd420e881341","ops":[["r",7,8,"from mva_daily_research_bundle import build_mva_daily_research_bundle\n"]]}

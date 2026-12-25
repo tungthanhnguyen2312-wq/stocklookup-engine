@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"governed_previous_operation.py","from_sha256_lf":"009d62aca8b686058e408c54a6b9125632e62c37bedb68a4242235548a448645","to_sha256_lf":"1f3b92601435aa1caea96046237a68e5c178e30e4c8ec7ede4abec831063193b","ops":[["r",13,14,"from daily_research_session_operations import frozen_input_identities\n"]]}

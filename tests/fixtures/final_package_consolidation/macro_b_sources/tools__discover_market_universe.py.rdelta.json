@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/discover_market_universe.py","from_sha256_lf":"a6c48e9d0fd903d152b4362ed7fe47da52fb87ee46fc643997ab940281365b07","to_sha256_lf":"b5af57bb8588260c444c122bc996a70136f52097dd261a4d40a00cdd8a72a75a","ops":[["r",42,43,"import market_raw_lake as lake  # noqa: E402\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/vault_boundary_emit.py","from_sha256_lf":"64957858fd1747ba0d9fcf67cd525674045db3ca80d12f6eab5886a5d3b3d676","to_sha256_lf":"cfdb57b024f604c1593224c389b954ddb0ead525b66b7ee683b9e1b106ef319a","ops":[["r",141,142,"    from daily_research_session_operations import _identity\n"]]}

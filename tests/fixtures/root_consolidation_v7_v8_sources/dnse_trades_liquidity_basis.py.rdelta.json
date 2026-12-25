@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"dnse_trades_liquidity_basis.py","from_sha256_lf":"b79ca153989ab7846b8351ceef5c98b740c0062bee0e0f559f7626ab4de46d40","to_sha256_lf":"324e8418d73b12ebe8744543b26c5dc04efde7fca2b979caeb4d1e17680b4fc4","ops":[["r",63,64,"from market_phase2_foundation import DNSE_BOARD_SEMANTICS\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/research/thesis_evidence_contract.py","from_sha256_lf":"3cb18bb6c73a24ac767a0e75a317570eb34a220e0729500163fc8182e31371a2","to_sha256_lf":"907f7f3a2d9e6afd2e7b390f952c5acb4f849d40943598d37d4e6247ed442208","ops":[["r",147,148,"        import prospective_decision_retention as retention\n"]]}

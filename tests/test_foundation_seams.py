@@ -238,9 +238,10 @@ def test_originals_match_the_successor_and_scoped_imports_share_one_owner(wave, 
     assert step["removed_source_sha256_lf"] == wave["source_sha256_lf"]
     paths = {**wave["relocations"], **wave["retired_historical_interfaces"]}
     assert paths.keys() == wave["source_sha256_lf"].keys()
+    from _capacity_receipt_chain import archived_source_bytes
     for old, new in paths.items():
         assert not (ROOT / old).exists()
-        original = (ROOT / step["source_archive"] / (old + ".txt")).read_bytes()
+        original = archived_source_bytes(ROOT, successor, old, receipt=ledger)
         assert hashlib.sha256(original.replace(b"\r\n", b"\n")).hexdigest() == wave["source_sha256_lf"][old]
         owner = importlib.import_module(new[:-3].replace("/", "."))
         assert execute_source(f"import {old[:-3]} as bound", successor).bound is owner

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_capability_first_eod_operation.py","from_sha256_lf":"95ef2fc88dbda8d92236278bcce5cb6b5e8a95c4ac35e86fa6d0acaaaf47074e","to_sha256_lf":"09f6c966d2bb39188dd026b6de6e3406794e9220d61586b6bbb1db024901a61e","ops":[["r",47,48,"from field_temporal_contract import canonical_json, stable_id\n"]]}

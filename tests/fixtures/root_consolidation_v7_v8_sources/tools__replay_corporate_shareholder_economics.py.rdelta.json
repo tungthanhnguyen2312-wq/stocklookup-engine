@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/replay_corporate_shareholder_economics.py","from_sha256_lf":"66aef6c72a48a306cab82485077cdf6fbd72af024953989ceacf246df9f30ee2","to_sha256_lf":"cbd8781d458a6c02d8b36582ed17b03c5ce7b3aaaa909f202fbc0c11ade35063","ops":[["r",41,42,"    from current_corporate_intelligence_axis import build_artifact\n"]]}

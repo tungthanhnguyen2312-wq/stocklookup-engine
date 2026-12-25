@@ -6,7 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from _capacity_receipt_chain import peel_one, peel_standard_successors, receipt_bytes
+from _capacity_receipt_chain import (
+    archived_receipt_bytes,
+    peel_one,
+    peel_standard_successors,
+    receipt_bytes,
+)
 from tools import check_owner_daily_host_preflight as preflight
 from tools import qualify_e4_infrastructure as e4
 from tools import verify_retention_reader_transition as transition
@@ -20,7 +25,7 @@ def test_capacity_predecessor_is_exact_and_existing_limits_are_unchanged():
     receipt = peel_standard_successors(receipt, keep=(NAME,))
     prior = peel_one(receipt, NAME)
     archive = ROOT / receipt[NAME]["source_archive"]
-    assert receipt_bytes(prior) == (archive / "owner_daily_capacity_qualification.json.txt").read_bytes().replace(b"\r\n", b"\n")
+    assert receipt_bytes(prior) == archived_receipt_bytes(ROOT, NAME)
     assert receipt[NAME]["predecessor_corrective"] == "phase2_b1b2_d1_workbench_corrective"
     assert receipt[NAME]["new_capacity_measurement"] is False
     assert receipt[NAME]["whole_daily_requalification"] is False

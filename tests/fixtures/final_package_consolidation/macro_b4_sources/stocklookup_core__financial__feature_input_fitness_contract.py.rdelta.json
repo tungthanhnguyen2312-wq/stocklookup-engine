@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/financial/feature_input_fitness_contract.py","from_sha256_lf":"53158d32c1c9d1d2dd0d07ae2b0ccc9c1f8436e079f9a4e7158f36d6b86bd4f6","to_sha256_lf":"e21bc72b70041b7b8bc75934b6a73617ec11c6aefac8ff2a32cf664b8eabe568","ops":[["r",50,51,"import technical_structure_context as technical_structure_context\n"]]}

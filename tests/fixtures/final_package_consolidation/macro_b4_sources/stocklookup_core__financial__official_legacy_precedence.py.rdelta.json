@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/financial/official_legacy_precedence.py","from_sha256_lf":"a2eda191716b7ced5146e88f0d8bcce1fcce2b556465b054c6d627897d79ead2","to_sha256_lf":"bf50a8197d3acdfa84d40494a1e5df9801107c1b7473c360ba1ae442e586ed6e","ops":[["r",19,20,"from financial_evidence_currency_contract import (\n"]]}

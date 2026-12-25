@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/qualify_price_basis.py","from_sha256_lf":"d00a621d2d4672fda6bb9be63a9f7e634d7cf62621e2f03f32cc574dd5c3a1ea","to_sha256_lf":"3bec3b842b52fabe8a541f68663fed59d4b67d7d07a2b9907023b208994fe27b","ops":[["r",18,19,"from corporate_action_ledger import build_corporate_action_ledger\n"]]}

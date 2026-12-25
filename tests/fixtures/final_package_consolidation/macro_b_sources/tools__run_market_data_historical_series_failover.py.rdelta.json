@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_market_data_historical_series_failover.py","from_sha256_lf":"8bbd78d6688604c4f68bdcb3964aeb6f3f7a4af1adbb475ad64975f858ed97dd","to_sha256_lf":"3d52d2c3e8ec5a6d45dab1bd75fb953ecf2ce6f05d5fc7f75b9e223f453b0cbf","ops":[["r",26,27,"from historical_series_failover import (\n"]]}

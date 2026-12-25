@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/recover_t0_seal_index.py","from_sha256_lf":"710930d25a02e49270819f75bd5915694d3e669cdbec674b6d9239175b4dec69","to_sha256_lf":"600fae35774ec12b4b89992380033de89b84d86264d2e14f97817691339b9cba","ops":[["r",5,6,"from prospective_t0_seal_index import recover\n"]]}

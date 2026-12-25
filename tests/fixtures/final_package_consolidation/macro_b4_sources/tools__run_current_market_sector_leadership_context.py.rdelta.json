@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_current_market_sector_leadership_context.py","from_sha256_lf":"939139e3fc5895110035b8e597485e2c3af7c576f33f5afcafb3bccedcaac50a","to_sha256_lf":"cb369ad97265a0cdff132eaf555a33778a0bf43b3f763949a083a235a7ca1ad8","ops":[["r",18,19,"from current_market_sector_leadership_context import build_artifact, replay\n"]]}

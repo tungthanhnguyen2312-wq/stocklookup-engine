@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/portfolio/long_term_company_economics_evidence.py","from_sha256_lf":"eb5f092e8a0046695b2034dfdaeddbba164533ab08a629cdee2c9d345dfe16d6","to_sha256_lf":"f6880bf05f5b45b91bf0f040ba8b7b14ba7a553fc6b68b7e34a68465c95f1ca6","ops":[["r",16,17,"import market_wide_current_fundamental_research as fundamental\n"]]}

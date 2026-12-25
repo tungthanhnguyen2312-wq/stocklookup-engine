@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/enrich_current_foreign_flow.py","from_sha256_lf":"413f782fd6347b265e955c2e3785bdf82daad506ee9ffc5ed6265ffd7fe408d4","to_sha256_lf":"6a0f5f01c91b416eb423a26928d893f197daab235a1b548faab6b765c9af29f1","ops":[["r",26,27,"from current_foreign_flow_retention import build_manifest_from_root  # noqa: E402\n"]]}

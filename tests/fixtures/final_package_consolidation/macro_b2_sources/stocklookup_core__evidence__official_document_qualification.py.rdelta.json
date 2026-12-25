@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/evidence/official_document_qualification.py","from_sha256_lf":"430dd014d7542534b89efd6698e9cdf26ed367bf058f704284fabe57dbb87b81","to_sha256_lf":"4773d2dc11ed129133ed80e44312b36bb7d4dafc78b1e5c3a1e0dc3f009a85b3","ops":[["r",340,341,"    from runtime_paths import workspace_profile\n"]]}

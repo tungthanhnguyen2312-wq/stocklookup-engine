@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"official_corporate_event_incremental_acquisition.py","from_sha256_lf":"f278c417699fb4e353437eaf94f87e828dac9f38841da24a4567495e3f70bdb7","to_sha256_lf":"9d511138faced70f184ae586ac70ef010891926407f752c86a8eb01f38004d9a","ops":[["r",330,331,"    import current_official_event_context as event_context_module\n"]]}

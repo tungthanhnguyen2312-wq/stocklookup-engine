@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_p3f3_operational_valuation_input_scaleout.py","from_sha256_lf":"09eaa95a2f9e1e3a92a248bdab09373a67288a0eba3f66777ec44615fe008566","to_sha256_lf":"00b2b2255ff6f032c5835f63cb8df6af33a7714ef78e9f0c37fa9e6b9a1ee0e5","ops":[["r",21,22,"import current_valuation_input_authority as authority\n"]]}

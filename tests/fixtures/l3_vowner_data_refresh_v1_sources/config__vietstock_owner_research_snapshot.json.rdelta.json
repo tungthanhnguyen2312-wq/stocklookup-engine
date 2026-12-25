@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"config/vietstock_owner_research_snapshot.json","from_sha256_lf":"a225f6ad4ddde462e1fca35b666d8cd1aac8c5f6928ad8785ea38d38f7d5ebca","to_sha256_lf":"0492f1dc41000b2a761be9a851c67c49abe89baa3da30e58d78182481831152b","ops":[["r",8,25,"  \"enabled\": true\n"]]}

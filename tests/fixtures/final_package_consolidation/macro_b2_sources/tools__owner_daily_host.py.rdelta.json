@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/owner_daily_host.py","from_sha256_lf":"567ad929e39ba3fbc1f048be59cef3f6b5fe1277d5fcfc697d15d9cb3ad28eda","to_sha256_lf":"97e3443bebfbab65cc0034f379e98256a3bf1948c836e48cc4952e01be1618f8","ops":[["r",88,89,"        code = (\"import json; from runtime_paths import workspace_profile; \"\n"]]}

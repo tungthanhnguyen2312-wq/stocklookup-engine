@@ -7,7 +7,7 @@ import pytest
 
 from stocklookup_core.decision import prospective_feedback_streaming as streaming
 from stocklookup_core.evidence.feedback_publication import open_feedback
-from tools.verify_retention_reader_transition import peel_standard_source
+from _capacity_receipt_chain import peel_standard_source
 from test_prospective_feedback_streaming import _build, _corpus, _legacy_artifact, TICKERS
 
 

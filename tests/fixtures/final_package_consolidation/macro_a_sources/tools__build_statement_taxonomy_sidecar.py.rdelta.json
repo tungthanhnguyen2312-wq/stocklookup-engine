@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/build_statement_taxonomy_sidecar.py","from_sha256_lf":"0d2aea5e39faa3795d7861a98a7e7d47d23ef1addaa81b71598f80e27b2a326d","to_sha256_lf":"f056fbec72378e495ecfc6231edef290969b12fdb03bddca2456893eb6fbf424","ops":[["r",28,29,"from statement_taxonomy_sidecar import (  # noqa: E402\n"]]}

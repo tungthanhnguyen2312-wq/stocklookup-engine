@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/evidence/official_evidence.py","from_sha256_lf":"3cd03ddf6073e3ca106fd7d52c8a653149d8b91d81aaed5679786d64917d7c23","to_sha256_lf":"67ac2a632e412d041c618ad57e67121ec8edf6f0bbd099615d5bff3baa2bb400","ops":[["r",6,7,"from semantic_evidence_bridge import load_verified_financial_identities\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_p3f6_mva_provider_share_proxy.py","from_sha256_lf":"2a128d991a2581d67f2a955ea841d6bd60b6a75babce2105a0d5aa72e8c95843","to_sha256_lf":"8b96432fc30675c5e10186505bf7d3bde620101a4dd50d8b31048df8758d170c","ops":[["r",20,21,"from field_temporal_contract import stable_id\n"]]}

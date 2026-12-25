@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/financial/financial_flow_semantics_ttm_bridge.py","from_sha256_lf":"83ac256c080ee77ca8457f630f4083ed2e896085eefc450b19c7e796b218f44c","to_sha256_lf":"e626167e00db044b4f4a43f07dc95fbfe85683aaf1d1aea8dc19d81d7e72f897","ops":[["r",17,18,"from market_wide_current_fundamental_research import (\n"]]}

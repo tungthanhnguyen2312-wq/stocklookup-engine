@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"official_financial_filing_evidence.py","from_sha256_lf":"d9e8dae316c656374a899efba8972a7f3b79a13263d07cc92299000ae4f6a9b1","to_sha256_lf":"c05629aa0bc937dcd51bfe99c8dc23a52071b1a3c453378d4cc1991c72bf0987","ops":[["r",89,90,"    from official_financial_value_evidence import parse_accounting_integer\n"]]}

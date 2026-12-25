@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/derive_dnse_trades_liquidity_basis.py","from_sha256_lf":"86eeec2aae9506a452b33a02fa9e6bce6a7430572aab452a13611b2466bb62a2","to_sha256_lf":"7dce0aeaaa97790ac3f061a0907a8ed89aac8e504243157dbb40f67e87ecb8af","ops":[["r",41,42,"import dnse_trades_liquidity_basis as basis  # noqa: E402\n"]]}

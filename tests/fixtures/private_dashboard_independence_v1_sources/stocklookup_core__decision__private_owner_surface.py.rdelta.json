@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/private_owner_surface.py","from_sha256_lf":"2145f26bdadab6b373a7df84b1e0002d0f73f483a5d95290d7c6e22ab5f864dd","to_sha256_lf":"70513e54b3d1ff38a27432a3afb073dfd51c5d9504238af9b9f7daf6ba6d4dbd","ops":[["d",1593,1713],["r",1746,1747,"def materialize_private_owner_surface(\n"]]}

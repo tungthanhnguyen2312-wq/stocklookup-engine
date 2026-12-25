@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/bulk_ingest_dnse_raw.py","from_sha256_lf":"35c0c249a7661db7bde79d066466f4577bd68c4e036b015ab7c404c0f9f76922","to_sha256_lf":"05d223b4f316ad29a9780f981749d2e83124c17bd74dc2614442f79ee46ea75b","ops":[["r",60,61,"from market_data_contracts import RawObservation  # noqa: E402\n"]]}

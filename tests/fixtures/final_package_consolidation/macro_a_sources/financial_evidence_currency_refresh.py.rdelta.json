@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"financial_evidence_currency_refresh.py","from_sha256_lf":"2296e2caf747e05d91b176e3558c0b7c69bc4c0543a4d890231d4940405d4dc4","to_sha256_lf":"76f1a2a06d9cc2c9bbad1e391c02c4260ef0555c755d7366ba89834f94ebd0fd","ops":[["r",55,56,"from official_financial_value_evidence import parse_accounting_integer\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/check_architecture.py","from_sha256_lf":"e5bfe0b7796c662cf370b8b1002bb48f7a2fc6809cf6122a66c506ecc3db5cbf","to_sha256_lf":"4f821c01a681988dec01d58ca26b60278ea6d1ce96ee92fbab15dcad2bce7aab","ops":[["d",426,433],["d",442,443],["r",446,450,"            if tuple(row) not in old:\n"]]}

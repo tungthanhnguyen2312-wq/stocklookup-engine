@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/replay_corporate_shareholder_economics.py","from_sha256_lf":"859357f5c2569f0a0bebaa7ffb92f0d722ab385dde2fa7809a0a43bda3538c6b","to_sha256_lf":"66aef6c72a48a306cab82485077cdf6fbd72af024953989ceacf246df9f30ee2","ops":[["r",42,43,"    from ai_research_session_delivery import financial_research_card\n"]]}

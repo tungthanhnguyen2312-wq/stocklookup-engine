@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/financial_mapping_holdout_benchmark.py","from_sha256_lf":"6fe7c05303306057ea58d1a0478a4b1d8f4e2b91257c12df87f8c8db2d144b0b","to_sha256_lf":"7d6777ad9a49fc6d4fa09b4e270ec467393e4edee3112ff97269b87e32499d42","ops":[["r",92,93,"    from official_financial_ocr_table_evidence import materialize_tsv_pages\n"]]}

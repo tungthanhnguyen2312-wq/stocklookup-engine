@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/replay_vsdc_valuation_impact.py","from_sha256_lf":"461522432779f428710deb845c5c0565f0a13095c438058031353cfd04983866","to_sha256_lf":"9fbe227d06b73797b16d24d3278976b846e3dce2c90568054f2b41c637d24b4b","ops":[["r",17,18,"from market_wide_current_shares_resolver import (\n"]]}

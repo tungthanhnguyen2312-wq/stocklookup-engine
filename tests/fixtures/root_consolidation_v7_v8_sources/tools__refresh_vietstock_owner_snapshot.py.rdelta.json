@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/refresh_vietstock_owner_snapshot.py","from_sha256_lf":"b2f95baa47b2e6eac54abebb877ba8d3f5d04e28dcae2fb9e62da09cac331c2d","to_sha256_lf":"f79f84089bce1f5cbaf6fe16497fdcc068382cc10d16924ee91f28fa3909c324","ops":[["r",14,15,"from feedback_publication_lock import publication_lock\n"]]}

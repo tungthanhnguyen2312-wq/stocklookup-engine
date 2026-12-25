@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/evidence/evidence_promotion.py","from_sha256_lf":"2575695806605c2c5405670fac94cf9424ffa804e1806723b0d6a184f9078cf7","to_sha256_lf":"a0e00ccbef37e28ceaa4b608ee99d99de5fc1393ba0a16cf49f329f40d0fcaf9","ops":[["r",29,30,"import semantic_evidence_bridge as bridge\n"]]}

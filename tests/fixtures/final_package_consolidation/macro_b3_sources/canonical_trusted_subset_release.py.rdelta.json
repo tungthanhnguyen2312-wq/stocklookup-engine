@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"canonical_trusted_subset_release.py","from_sha256_lf":"a91acda993b3dc8c03a843278f99a8f0522f0d7d291677b4feeb68be287bf325","to_sha256_lf":"ad853471e98b40edba7589d9b708ed771cda898e65f53cb60ae10ca970de7475","ops":[["r",29,30,"from canonical_dashboard_runtime_release import (\n"]]}

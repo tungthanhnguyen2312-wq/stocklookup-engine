@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/research/market_wide_current_descriptive_research.py","from_sha256_lf":"69abb95f31e47243a7e59595375fd61bec4cdaebe7a9d16e8e8d611c005e3aba","to_sha256_lf":"3c08286b6ef29ab0465cca91d490eb62e874524db357a645610d199bf62e209e","ops":[["r",46,47,"import session_bar_integrity\n"]]}

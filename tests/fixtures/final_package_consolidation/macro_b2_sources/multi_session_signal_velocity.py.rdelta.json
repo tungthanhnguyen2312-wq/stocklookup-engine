@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"multi_session_signal_velocity.py","from_sha256_lf":"4e2830aceace514c696d98053d9f91873bf80c6e147b56698ef1e557640df27e","to_sha256_lf":"0180a625eb6a24c0ed989b726893d94dc2e06a3097e70a52e2638ab34626ee0a","ops":[["r",342,343,"    from owner_daily_progress import safe_callback\n"]]}

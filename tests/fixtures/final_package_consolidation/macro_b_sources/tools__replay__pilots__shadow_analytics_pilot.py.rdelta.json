@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/replay/pilots/shadow_analytics_pilot.py","from_sha256_lf":"e68d24860d8a4d2bf6f23057eded805427cae184e61ac7bb3e0efd800218ceea","to_sha256_lf":"2d2f3cc1952a0e4b182b38d0aad64ad373e2ff4c69e2bcd68214edcbd5e331ff","ops":[["r",21,22,"from financial_observations import canonical_records, store_path\n"]]}

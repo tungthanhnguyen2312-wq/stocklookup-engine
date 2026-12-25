@@ -3,7 +3,13 @@ import hashlib
 import json
 from pathlib import Path
 
-from _capacity_receipt_chain import STANDARD_SUCCESSORS, peel_one, receipt_bytes
+from _capacity_receipt_chain import (
+    STANDARD_SUCCESSORS,
+    archived_receipt_bytes,
+    archived_source_bytes,
+    peel_one,
+    receipt_bytes,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "phase2b_engine_observations_corrective"
@@ -31,7 +37,7 @@ def test_corrective_conserves_predecessor_and_all_bounds():
     assert correction["changed_source_paths"] == [] and correction["prior_source_sha256_lf"] == {}
     assert tuple(correction["added_source_paths"]) == OFFLINE
     prior = peel_one(receipt, NAME)
-    assert receipt_bytes(prior) == (ARCHIVE / "owner_daily_capacity_qualification.json.txt").read_bytes().replace(b"\r\n", b"\n")
+    assert receipt_bytes(prior) == archived_receipt_bytes(ROOT, NAME)
     for name, digest in correction["added_source_sha256_lf"].items():
         assert receipt["source_sha256"][name] == digest
     assert correction["new_capacity_measurement"] is correction["whole_daily_requalification"] is False

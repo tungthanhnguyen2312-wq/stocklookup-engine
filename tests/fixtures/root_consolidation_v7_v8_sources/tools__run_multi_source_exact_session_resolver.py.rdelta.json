@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_multi_source_exact_session_resolver.py","from_sha256_lf":"91adb533d49bb199725e03f9cf579f3cc4986251eedc956088261b767f8a2dac","to_sha256_lf":"fd9e24b6e01afdc1073f120e6e39578cd4d1a5adca6dc6891d0029896b920652","ops":[["r",34,35,"import mva_exact_session_snapshot as snapshotter  # noqa: E402\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/tactical/tactical_reference_window.py","from_sha256_lf":"59627035fa735b9a79c3502af4896b77f3994c44e59ce91061b8d3d38a77ec7f","to_sha256_lf":"02260767847606751d5bc4308e1bd7176b60699bd2f215b40e89a9c2a9111744","ops":[["r",45,46,"import session_bar_integrity\n"]]}

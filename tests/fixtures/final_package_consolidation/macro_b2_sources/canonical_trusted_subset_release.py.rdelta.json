@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"canonical_trusted_subset_release.py","from_sha256_lf":"ad853471e98b40edba7589d9b708ed771cda898e65f53cb60ae10ca970de7475","to_sha256_lf":"88c4aef7da82f7e246fdef01d17e158432fa222e64b92ecc2a2707f10b918e44","ops":[["r",28,29,"from atomic_io import atomic_copy_file, atomic_write_json\n"]]}

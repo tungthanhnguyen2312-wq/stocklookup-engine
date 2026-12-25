@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/replay/legacy_financial_materializers/legacy_qualified_cohort_recovery.py","from_sha256_lf":"499aa8a6e9d3ec5d7e3d5b215e1ac56300868aaedaaa10278b2079bf2fa8c4b9","to_sha256_lf":"bbef763ee9a33ff9148cc4a21cbd7c96382da1f3e7a7ceb849d76269fb6adc2e","ops":[["r",15,16,"import evidence_promotion as promotion\n"]]}

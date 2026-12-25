@@ -24,7 +24,7 @@ MACRO_A_IMPORTS = {old[:-3]: new[:-3].replace("/", ".") for old, new in [
     *_LAYOUT["root_consolidation_macro_b2"]["retired_historical_interfaces"].items(),
     *MACRO_B.get("relocations", {}).items(), *MACRO_B.get("retired_historical_interfaces", {}).items()]}
 from tools.migrate_root_imports import migrate_source  # noqa: E402
-from tools.verify_retention_reader_transition import peel_standard_source  # noqa: E402
+from _capacity_receipt_chain import archived_source_bytes, later_archived_source_bytes, peel_standard_source  # noqa: E402
 
 
 def _prior(path):
@@ -39,19 +39,26 @@ V9_ARCHIVE = ROOT / "tests/fixtures/root_consolidation_v9"
 V9 = json.loads((V9_ARCHIVE / "relocations.json").read_bytes())
 
 
-def _live(path):
+def _sha_bytes(data: bytes) -> str:
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+
+
+def _live_bytes(path) -> bytes:
     """A later wave's archived predecessor stands in for a source that wave changed or retired."""
     if path == "tools/replay/market_data_recovery/cross_sectional_export.py":
-        return ROOT / "tests/fixtures/major_consolidation_20261215_corrective_sources" / (path.replace("/", "__") + ".txt")
+        return archived_source_bytes(ROOT, "major_consolidation_20261215_corrective", path)
     if path in V9["relocations"]:
-        return V9_ARCHIVE / (path + ".txt")
+        return (V9_ARCHIVE / (path + ".txt")).read_bytes()
     if path in V9["prior_source_sha256_lf"]:
-        return V9_ARCHIVE / (path.replace("/", "__") + ".txt")
-    v13_prior = ROOT / "tests/fixtures/major_consolidation_v13_pit_ca_20261215_corrective_sources" / (path.replace("/", "__") + ".txt")
-    if v13_prior.is_file():
-        return v13_prior
-    from _capacity_receipt_chain import later_archived_source
-    return later_archived_source(ROOT, path, "major_consolidation_v13_pit_ca_20261215_corrective") or ROOT / path
+        return (V9_ARCHIVE / (path.replace("/", "__") + ".txt")).read_bytes()
+    receipt = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())
+    v13_name = "major_consolidation_v13_pit_ca_20261215_corrective"
+    if path in receipt[v13_name].get("prior_source_sha256_lf", {}) or path in receipt[v13_name].get("removed_source_sha256_lf", {}):
+        return archived_source_bytes(ROOT, v13_name, path, receipt=receipt)
+    later = later_archived_source_bytes(ROOT, path, v13_name)
+    if later is not None:
+        return later
+    return (ROOT / path).read_bytes()
 
 
 def test_pending_capacity_corrective_pins_archive_and_live_sources():
@@ -79,7 +86,7 @@ def test_pending_capacity_corrective_pins_archive_and_live_sources():
     assert WAVE["source_sha256_lf"] == {p: prior[p] for p in set(WAVE["relocations"]) | set(WAVE["retained_historical_interfaces"])}
     assert set(ARCHIVE.glob("*.txt")) == {_prior(p) for p in prior}
     assert prior == {p: _sha(_prior(p)) for p in prior}
-    assert active == {p: _sha(_live(p)) for p in active}
+    assert active == {p: _sha_bytes(_live_bytes(p)) for p in active}
     assert all(not (ROOT / p).exists() for p in removed)
 
     receipt = json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes())

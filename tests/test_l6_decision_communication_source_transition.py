@@ -3,7 +3,13 @@ import hashlib
 import json
 from pathlib import Path
 
-from _capacity_receipt_chain import STANDARD_SUCCESSORS, peel_one, receipt_bytes
+from _capacity_receipt_chain import (
+    STANDARD_SUCCESSORS,
+    archived_receipt_bytes,
+    archived_source_bytes,
+    peel_one,
+    receipt_bytes,
+)
 from tools import check_owner_daily_host_preflight as preflight
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,10 +40,10 @@ def test_corrective_conserves_predecessor_and_all_bounds():
     assert correction["changed_source_paths"] == CHANGED
     assert correction["added_source_paths"] == ADDED
     prior = peel_one(receipt, NAME)
-    before = (ARCHIVE / "owner_daily_capacity_qualification.json.txt").read_bytes().replace(b"\r\n", b"\n")
+    before = archived_receipt_bytes(ROOT, NAME)
     assert receipt_bytes(prior) == before
     for name, digest in correction["prior_source_sha256_lf"].items():
-        assert sha((ARCHIVE / (name.replace("/", "__") + ".txt")).read_bytes()) == digest
+        assert sha(archived_source_bytes(ROOT, NAME, name)) == digest
         assert prior["source_sha256"][name] == digest
     for name, digest in {**correction["active_source_sha256_lf"], **correction["added_source_sha256_lf"]}.items():
         assert receipt["source_sha256"][name] == digest

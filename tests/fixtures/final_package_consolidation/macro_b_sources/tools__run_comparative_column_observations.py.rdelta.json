@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_comparative_column_observations.py","from_sha256_lf":"fc7bf4f4da1194724a4378b170fb9e4f4389d764301afb95549dc3ee075d092b","to_sha256_lf":"03f10866f02141b213e8aa54c3b327857ac278f11844b1bb76792e8fbb9296ae","ops":[["r",142,143,"    from official_financial_ocr_table_evidence import (\n"]]}

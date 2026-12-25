@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/tactical/technical_relationship_view.py","from_sha256_lf":"f0123f16458e67b8ad35856061027dfb79ac46e336a58d424ccd7971b0c7f112","to_sha256_lf":"7005cf68bcecb18e4c86248ecb3b4fd4418257f26cab8dc72aa8f3ff2e025bbc","ops":[["r",8,9,"import technical_structure_context as owner\n"]]}

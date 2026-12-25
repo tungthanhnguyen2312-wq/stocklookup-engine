@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"current_foreign_flow_enrichment_operation.py","from_sha256_lf":"88089ca11d4bb042e89602edb902562102dae06c75e84f8c880f50e7724c8b57","to_sha256_lf":"1d890735135edf346b1f4e76ad617d23c9a7b026b7076ea76baec09a61cd4a9e","ops":[["r",47,48,"import current_foreign_flow_retention as retention\n"]]}

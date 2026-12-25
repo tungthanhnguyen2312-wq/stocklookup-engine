@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/dnse_current_state_market_risk_shadow.py","from_sha256_lf":"90ac9f868565b60c95a44a70f8646a992a69a06536cc1a77941df895920b3de4","to_sha256_lf":"216a81f1f88bf46bf52db2db5f46698500494703f66821cbe670dd7ce388f9c9","ops":[["r",29,30,"import dnse_current_state_market_risk as market_risk  # noqa: E402\n"]]}

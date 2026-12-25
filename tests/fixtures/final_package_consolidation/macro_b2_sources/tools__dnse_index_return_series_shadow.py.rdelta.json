@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/dnse_index_return_series_shadow.py","from_sha256_lf":"3fd1e6a1ff31d4f026d24f2e967ddbc52d94dcb2431a583423ca9de72fadcdca","to_sha256_lf":"b63a7d52160cca37d294015291ec5a036dd1a0c49174c0ca100a4e5fccdd39aa","ops":[["r",28,29,"from runtime_paths import runtime_root as resolve_runtime_root  # noqa: E402\n"]]}

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/current_opportunity_prioritization.py","from_sha256_lf":"df3aba7ce7adeaa3b946898232a2fbcd2f4d44482b8c90c907c3321cea3a1089","to_sha256_lf":"d762a329978afe1ce3f5e25064f8a281fb753d1f8a8a8e1bf8cf7cf9b1bbf1ff","ops":[["r",32,33,"    from current_official_event_context import _verify\n"]]}

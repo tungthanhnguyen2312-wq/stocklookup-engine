@@ -4,7 +4,13 @@ import json
 from pathlib import Path
 import socket
 
-from _capacity_receipt_chain import peel_one, peel_standard_successors, receipt_bytes
+from _capacity_receipt_chain import (
+    archived_receipt_bytes,
+    archived_source_bytes,
+    peel_one,
+    peel_standard_successors,
+    receipt_bytes,
+)
 from tools import check_owner_daily_host_preflight as preflight
 from tools import open_private_dashboard as opener
 
@@ -32,10 +38,7 @@ def test_private_research_capacity_receipt():
     correction = receipt[name]
     assert correction["predecessor_corrective"] == "root_consolidation_v7_v8_corrective"
     prior = peel_one(receipt, name)
-    assert receipt_bytes(prior) == (
-        root / correction["source_archive"] / "owner_daily_capacity_qualification.json.txt"
-    ).read_bytes().replace(b"\r\n", b"\n")
+    assert receipt_bytes(prior) == archived_receipt_bytes(root, name)
     for path, digest in correction["prior_source_sha256_lf"].items():
-        archive = root / correction["source_archive"] / (path.replace("/", "__") + ".txt")
-        assert hashlib.sha256(archive.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == digest
+        assert hashlib.sha256(archived_source_bytes(root, name, path)).hexdigest() == digest
     assert correction["new_capacity_measurement"] is correction["whole_daily_requalification"] is False

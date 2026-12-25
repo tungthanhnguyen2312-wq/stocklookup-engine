@@ -5,7 +5,13 @@ import hashlib
 import json
 from pathlib import Path
 
-from _capacity_receipt_chain import peel_one, peel_standard_successors, receipt_bytes
+from _capacity_receipt_chain import (
+    archived_receipt_bytes,
+    archived_source_bytes,
+    peel_one,
+    peel_standard_successors,
+    receipt_bytes,
+)
 from tools import check_owner_daily_host_preflight as preflight
 
 @pytest.mark.parametrize("name,predecessor", [
@@ -113,13 +119,12 @@ def test_exact_capacity_predecessor(name, predecessor):
     correction = receipt[name]
     assert correction["predecessor_corrective"] == predecessor
     prior = peel_one(receipt, name)
-    archive = root / correction["source_archive"]
-    assert receipt_bytes(prior) == (archive / "owner_daily_capacity_qualification.json.txt").read_bytes().replace(b"\r\n", b"\n")
+    assert receipt_bytes(prior) == archived_receipt_bytes(root, name)
     for path, digest in correction["prior_source_sha256_lf"].items():
-        blob = (archive / (path.replace("/", "__") + ".txt")).read_bytes().replace(b"\r\n", b"\n")
+        blob = archived_source_bytes(root, name, path)
         assert hashlib.sha256(blob).hexdigest() == digest
     for path, digest in correction.get("removed_source_sha256_lf", {}).items():
-        blob = (archive / (path.replace("/", "__") + ".txt")).read_bytes().replace(b"\r\n", b"\n")
+        blob = archived_source_bytes(root, name, path)
         assert hashlib.sha256(blob).hexdigest() == digest
         assert path not in receipt["source_sha256"]
     for path, digest in {**correction["active_source_sha256_lf"], **correction["added_source_sha256_lf"]}.items():

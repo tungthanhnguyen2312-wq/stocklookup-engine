@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/vault_post_daily_adapter.py","from_sha256_lf":"222ccb7b2255c4eaa6dd3b15348e92f253f61bad2ee4ba258d936ac69f59df31","to_sha256_lf":"557580da7adabe42b7282b4e328bb58a004f44a4a6e8819eef92d7774cd1d103","ops":[["r",94,95,"            from prospective_t0_seal_index import load_verified\n"]]}

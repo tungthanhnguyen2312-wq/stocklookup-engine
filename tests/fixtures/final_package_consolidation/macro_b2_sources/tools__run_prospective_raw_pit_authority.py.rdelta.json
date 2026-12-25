@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"tools/run_prospective_raw_pit_authority.py","from_sha256_lf":"74498de58a25714f9b01904e6de789e35db374f7dc25482b9aba14ffdcf08600","to_sha256_lf":"047aa6c719b8a7f091107912fa992b8ca07fc77e66c1c66da58bd12d760e37f9","ops":[["r",27,28,"import prospective_market_snapshot_contract as contract  # noqa: E402\n"]]}

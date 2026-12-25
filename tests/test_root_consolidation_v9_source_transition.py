@@ -109,11 +109,11 @@ def test_v9_layout_predecessor_is_archived():
     assert _sha(archived) == prior
     before = json.loads(archived)
     # V10's source archive preserves the exact V9 layout before retiring tactical roots.
-    from _capacity_receipt_chain import peel_standard_successors
+    from _capacity_receipt_chain import archived_source_bytes, peel_standard_successors
     receipt = peel_standard_successors(json.loads((ROOT / "config/owner_daily_capacity_qualification.json").read_bytes()),
                                         keep=("major_consolidation_20261215_corrective",))
     transition = receipt["major_consolidation_20261215_corrective"]
-    archived_layout = (ROOT / transition["source_archive"] / "config__repository_layout.json.txt").read_bytes()
+    archived_layout = archived_source_bytes(ROOT, "major_consolidation_20261215_corrective", "config/repository_layout.json")
     assert _sha(archived_layout) == transition["prior_source_sha256_lf"]["config/repository_layout.json"]
     after = json.loads(archived_layout)
     assert "root_consolidation_v9" not in before

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/evidence/prospective_market_snapshot_contract.py","from_sha256_lf":"eefdbbf925bce53ea81c581afa6eaeb651ff2631953f15ff17bb9dfa49973723","to_sha256_lf":"e9ac78829f9070059aa900ca37ca1cccc729b127f6d05206f8580132c001f095","ops":[["d",23,24],["r",27,29,"from collections import Counter\n"],["d",93,154]]}
