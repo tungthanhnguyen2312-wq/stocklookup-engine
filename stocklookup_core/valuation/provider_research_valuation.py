@@ -1056,7 +1056,9 @@ def evaluate(*, ticker: str, entity: str, session: str | None, rows: Sequence[Ma
     if wa["status"] == "RESEARCH_USABLE":
         wa.update(share_basis="weighted_average_basic", share_basis_label="WEIGHTED_AVERAGE_BASIC",
                   share_basis_date=ttm[0]["period_end"], weighted_average_share_evidence=weighted[0]["weighted_average_share_evidence"])
-    emit("BVPS", [equity], "reported_equity / current_share_count_NOT_COMMON_EQUITY_ADJUSTED", lambda v: v[0] / share["value"], need_shares=True)
+    bvps = emit("BVPS", [equity], "reported_equity / current_share_count_NOT_COMMON_EQUITY_ADJUSTED", lambda v: v[0] / share["value"], need_shares=True)
+    if bvps["status"] == "RESEARCH_USABLE":
+        bvps["share_count_used"] = share["value"]
     ebitda = emit("EBITDA", [op, da], "reported_operating_profit + reported_D&A", lambda v: v[0] + v[1])
     deduct_associates = associate_treatment == "EXCLUDED"
     ev_parts = [debt, cash, ev_nci] + ([associates] if deduct_associates else [])

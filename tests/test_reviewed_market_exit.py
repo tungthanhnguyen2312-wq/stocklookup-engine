@@ -19,7 +19,9 @@ def load(tmp_path, *items):
 
 def test_repository_rows_are_valid_and_warn():
     items = market_exit.load(ROOT / "config" / market_exit.CONFIG)
-    found = filing_warnings.collect(ROOT, "2026-12-23")
+    # A confirmed exit may be recorded before its day; on the last recorded day every row warns.
+    found = filing_warnings.collect(ROOT, max(item["effective_date"] for item in items))
+    assert "KPF" not in market_exit.visible(items, "2026-12-28")
     for item in items:
         assert found[item["ticker"]][0] == {"severe": True, "text": market_exit.text(item)}
 

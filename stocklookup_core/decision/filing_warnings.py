@@ -7,7 +7,7 @@ import json
 from html import escape
 from pathlib import Path
 
-from stocklookup_core.decision import audit_file_review, market_exit
+from stocklookup_core.decision import audit_file_review, market_exit, trading_status
 from stocklookup_core.decision import reviewed_auditor_conclusion as auditor
 from stocklookup_core.decision import reviewed_company_debt as debt
 from stocklookup_core.decision import reviewed_ttm_profit as profit
@@ -26,10 +26,11 @@ def collect(repo_root, session):
         found.setdefault(ticker, []).append({"severe": severe, "text": text})
 
     try:
-        for ticker, item in market_exit.visible(market_exit.load(root / market_exit.CONFIG), session).items():
+        exited = market_exit.visible(market_exit.load(root / market_exit.CONFIG), session)
+        for ticker, item in exited.items():
             add(ticker, True, market_exit.text(item))
     except ERRORS:
-        pass
+        exited = {}
     try:
         items = auditor.load(root / auditor.CONFIG)
         for ticker in sorted({item["ticker"] for item in items}):
@@ -63,6 +64,13 @@ def collect(repo_root, session):
                             f"{exchange} không cho giao dịch ký quỹ: {auditor.MARGIN_REASONS[reason]} (danh sách {day})")
         except ERRORS:
             pass
+    try:
+        statuses = trading_status.visible(trading_status.load(root / trading_status.CONFIG), session)
+        for ticker, item in sorted(statuses.items()):
+            if ticker not in exited:
+                add(ticker, trading_status.is_severe(item), trading_status.text(item))
+    except ERRORS:
+        pass
     try:
         items = debt.load(root / debt.CONFIG)
         for ticker in sorted({item["ticker"] for item in items}):

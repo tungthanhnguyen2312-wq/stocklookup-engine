@@ -73,9 +73,10 @@ def test_all_standard_successor_archives_rebuild_exact_sha256_offline():
             if (arch_dir / (source_slug(path) + GZIP_SUFFIX)).is_file():
                 gzip_count += 1
 
-    assert receipt_count == len(STANDARD_SUCCESSORS) == 120
-    assert prior_count == 1075
-    assert removed_count == 187
+    # Floors, not exact counts: every release appends one successor and none may disappear.
+    assert receipt_count == len(STANDARD_SUCCESSORS) >= 120
+    assert prior_count >= 1075
+    assert removed_count >= 187
     assert rdelta_count > 800
     assert gzip_count > 150
 

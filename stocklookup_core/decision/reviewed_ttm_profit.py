@@ -97,6 +97,16 @@ def _without_market_cap(item, metrics, data, counts):
         metrics["roe_ttm"] = _cell(data, item, {}, profit / equity, "ROE_TTM", "TTM_parent_profit / ending_equity_PROXY",
                                    screen_eligible=False, is_actionable=False, screen_ineligible_reasons=[OBSERVE_ONLY])
         counts["roe_ttm"] += 1
+    # The engine divides its latest equity by the current share count. After a capital raise that equity can be older
+    # than the count (HU1: Q1 equity over 25 million shares), so the newer reviewed equity takes its place.
+    old = metrics.get("bvps") or {}
+    shares = old.get("share_count_used")
+    if equity > 0 and shares and old.get("value") is not None and (old.get("period_end") or "") < data["period_end"]:
+        metrics["bvps"] = _cell(data, item, old, equity / shares, "BVPS",
+                                "reported_equity / current_share_count_NOT_COMMON_EQUITY_ADJUSTED",
+                                equity_basis="PARENT_EQUITY_EXCLUDES_NCI", share_count_used=shares,
+                                **{k: old[k] for k in ("screen_eligible", "screen_ineligible_reasons",
+                                                       "is_actionable") if k in old})
     if profit <= 0 and pe.get("value") is None and pe.get("status") in (None, "INPUT_BLOCKED"):
         metrics["pe_ttm"] = {"value": None, "status": "PE_NOT_MEANINGFUL", "method": "P/E_TTM",
                              "blocker_reason_codes": ["REVIEWED_TTM_LOSS"]}
