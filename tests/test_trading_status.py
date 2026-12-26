@@ -54,7 +54,7 @@ def _mounted_blocks(tmp_path, repo_root, session):
 def test_repository_rows_are_valid_and_in_summary_list():
     items = trading_status.load(CONFIG)
     assert {item["ticker"] for item in items} >= {"ABS", "BNA", "ECI", "FID", "GKM", "TTF"}
-    assert set(trading_status.visible(items, "2026-08-19")) == {"ABS"}
+    assert set(trading_status.visible(items, "2026-08-19")) == {"ABS", "VE3"}
     shown = trading_status.visible(items, "2026-12-23")
     assert "TTF" in shown
 

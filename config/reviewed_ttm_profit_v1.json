@@ -11591,6 +11591,32 @@
    "fy_sha256": "ca0c234de60fd2c2501de26d8ec082d72b417d70ab5cf8dbf5d73317c80fee0e",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/FCS_000000016943070_CBTT_BCTC_Quy_3_VN_21102026110845.pdf?v=1792555726576",
    "ytd_sha256": "bfc257dc8a5c2c853ab778ea71d587f7e32f38e542fcfa379b67057ba92eb1e0"
+  },
+  {
+   "ticker": "ADC",
+   "scope": "company",
+   "parent_pat_fy_vnd": 11069694145,
+   "parent_pat_ytd_vnd": 5801900001,
+   "parent_pat_prior_ytd_vnd": 6170410670,
+   "parent_equity_vnd": 83113357536,
+   "published_date": "2026-10-22",
+   "fy_url": "https://static2.vietstock.vn/vietstock/2026/4/3/2_adc_2026_4_3_fb4d979_vi_baocaotaichinh_kiemtoan_2025.pdf",
+   "fy_sha256": "5711d65d52c18f88098cfe7a1cec80cb00bfcb27f89ebaea8c3ead752decdd1f",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/221026/adc-bao-cao-tai-chinh-quy-3-2026-3-638906.pdf",
+   "ytd_sha256": "0b7b987ce0ae95a103811bb127817ec048c8a87332dbb3f6af89a2f6e804d76d"
+  },
+  {
+   "ticker": "ATS",
+   "scope": "company",
+   "parent_pat_fy_vnd": 529476330,
+   "parent_pat_ytd_vnd": 343936708,
+   "parent_pat_prior_ytd_vnd": 374292618,
+   "parent_equity_vnd": 44526303583,
+   "published_date": "2026-10-19",
+   "fy_url": "https://cafef1.mediacdn.vn/download/190326/ats-bao-cao-tai-chinh-nam-2025-0-602908.pdf",
+   "fy_sha256": "636f3196e71a2a999495d949e9fbb0091f414e57a4f3ea2f97c8c67b4c253630",
+   "ytd_url": "https://cafefnew.mediacdn.vn/download/191026/ats-bao-cao-tai-chinh-quy-3-2026-3-638286.pdf",
+   "ytd_sha256": "a8ce4118c35db554e335b12d1f0e5187bfeb3240b0e5ebe3cfa8d569b53f456e"
   }
  ]
 }

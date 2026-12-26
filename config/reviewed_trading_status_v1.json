@@ -25,6 +25,22 @@
       ]
     },
     {
+      "ticker": "AME",
+      "exchange": "HNX",
+      "notice_number": "4646/TB-SGDHN",
+      "notice_date": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/download/221026/ame-quyet-dinh-ve-viec-chuyen-sang-dien-bi-han-che-giao-dich-va-thong-bao-ve-tinh-trang-chung-khoan-cua-co-phieu-me-1-638894.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "1278/QĐ-SGDHN",
+          "decision_date": "2026-10-21",
+          "reason_vi": "chậm nộp báo cáo tài chính bán niên 2026 đã soát xét quá 45 ngày"
+        }
+      ]
+    },
+    {
       "ticker": "BNA",
       "exchange": "HNX",
       "notice_number": "4645/TB-SGDHN",
@@ -49,6 +65,44 @@
           "decision_number": "1224/QĐ-SGDHN",
           "decision_date": "2026-10-06",
           "reason_vi": "chưa họp Đại hội đồng cổ đông thường niên quá 6 tháng"
+        }
+      ]
+    },
+    {
+      "ticker": "CET",
+      "exchange": "HNX",
+      "notice_number": "4609/TB-SGDHN",
+      "notice_date": "2026-10-16",
+      "source_url": "https://cafefnew.mediacdn.vn/download/201026/cet-quyet-dinh-va-thong-bao-duy-tri-dien-bi-canh-bao-0-638426.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "1219/QĐ-SGDHN",
+          "decision_date": "2026-10-02",
+          "reason_vi": "chậm nộp báo cáo tài chính bán niên 2026 và bán niên 2025 đã soát xét quá 45 ngày"
+        },
+        {
+          "kind": "WARNED",
+          "decision_number": "1266/QĐ-SGDHN",
+          "decision_date": "2026-10-16",
+          "reason_vi": "kiểm toán ngoại trừ báo cáo năm 2025"
+        }
+      ]
+    },
+    {
+      "ticker": "CX8",
+      "exchange": "HNX",
+      "notice_number": "1087/QĐ-SGDHN",
+      "notice_date": "2026-08-20",
+      "source_url": "https://cafefnew.mediacdn.vn/download/210826/cx8-quyet-dinh-chuyen-co-phieu-sang-dien-bi-kiem-soat-0-632013.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "CONTROLLED",
+          "decision_number": "1087/QĐ-SGDHN",
+          "decision_date": "2026-08-20",
+          "reason_vi": "vốn điều lệ đã góp và vốn chủ sở hữu tại 30/06/2026 giảm xuống dưới 30 tỷ đồng"
         }
       ]
     },
@@ -247,6 +301,22 @@
       ]
     },
     {
+      "ticker": "SBV",
+      "exchange": "HOSE",
+      "notice_number": "1981/TB-SGDHCM",
+      "notice_date": "2026-09-30",
+      "source_url": "https://cafefnew.mediacdn.vn/download/011026/sbv-thong-bao-ve-tinh-trang-chung-khoan-cua-co-phieu-0.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "CONTROLLED",
+          "decision_number": "754/QĐ-SGDHCM",
+          "decision_date": "2026-09-30",
+          "reason_vi": "tiếp tục vi phạm quy định công bố thông tin sau khi bị cảnh báo; đồng thời bị kiểm soát từ 10/04/2026 vì chậm nộp báo cáo kiểm toán hai năm liên tiếp 2024 và 2025"
+        }
+      ]
+    },
+    {
       "ticker": "TTF",
       "exchange": "HOSE",
       "notice_number": "1756/SGDHCM-NY",
@@ -270,6 +340,22 @@
           "kind": "WARNED",
           "decision_number": "253/QĐ-SGDHCM",
           "decision_date": "2022-04-19",
+          "reason_vi": null
+        }
+      ]
+    },
+    {
+      "ticker": "VE3",
+      "exchange": "HNX",
+      "notice_number": "3519/TB-SGDHN",
+      "notice_date": "2026-08-19",
+      "source_url": "https://cafefnew.mediacdn.vn/download/190826/ve3-thong-bao-bo-sung-ly-do-dua-co-phieu-ve3-vao-danh-sach-chung-khoan-khong-duoc-phep-giao-dich-ky-quy-0-631572.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "3519/TB-SGDHN",
+          "decision_date": "2026-08-19",
           "reason_vi": null
         }
       ]
