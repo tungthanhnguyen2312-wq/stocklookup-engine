@@ -4110,6 +4110,16 @@ def _materialize_private_owner_surface_into(
         )
     except Exception:  # noqa: BLE001 -- display-only profile must never stop the private build
         pass
+    from stocklookup_core.decision import reviewed_annual_history as annual_history
+
+    try:
+        history_root = Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]
+        annual_history.attach_summaries(
+            local_valuation,
+            annual_history.load_for_session(history_root, session),
+        )
+    except Exception:  # noqa: BLE001 -- display-only summary must never stop the private build
+        pass
     hose_first_session.keep_out_of_screens(local_valuation)
     try:
         local_valuation = lvi.apply_period_age(local_valuation)

@@ -409,3 +409,294 @@ def test_mount_directly_after_revenue_breakdown_and_public_isolation(tmp_path):
     assert result["publication_surface"] == "LOCAL"
     assert "Bốn năm gần đây" in (output / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
     assert {p.relative_to(web): p.read_bytes() for p in web.rglob("*") if p.is_file()} == before_web
+
+
+def test_summary_every_field_rounding_integer_comparisons_and_pure():
+    item_copy = copy.deepcopy(GOOD_ITEM)
+    got = history.summary(item_copy)
+    assert item_copy == GOOD_ITEM
+    assert set(got) == {
+        "first_year",
+        "last_year",
+        "years",
+        "revenue_cagr",
+        "revenue_up_years",
+        "revenue_compared_years",
+        "profit_years",
+        "profit_known_years",
+        "cash_flow_positive_years",
+        "cash_flow_known_years",
+        "debt_to_equity_first",
+        "debt_to_equity_last",
+    }
+    assert got == {
+        "first_year": 2022,
+        "last_year": 2025,
+        "years": 4,
+        "revenue_cagr": 0.1,
+        "revenue_up_years": 3,
+        "revenue_compared_years": 3,
+        "profit_years": 4,
+        "profit_known_years": 4,
+        "cash_flow_positive_years": 3,
+        "cash_flow_known_years": 4,
+        "debt_to_equity_first": 0.2,
+        "debt_to_equity_last": 0.35,
+    }
+
+    # Rounding to 6 decimals, exact integer comparisons (equal revenue, zero profit/OCF/borrowings,
+    # and +1 VND difference beyond float64 53-bit precision).
+    big = 10**18
+    precise = {
+        "ticker": "ZZP",
+        "checked_on": "2026-12-01",
+        "years": [
+            _year(2023, revenue_vnd=100, gross_profit_vnd=20, parent_profit_vnd=0,
+                  operating_cash_flow_vnd=0, equity_vnd=300, minority_vnd=0, borrowings_vnd=100),
+            _year(2024, revenue_vnd=big, gross_profit_vnd=None, parent_profit_vnd=-1,
+                  operating_cash_flow_vnd=1, equity_vnd=300, minority_vnd=0, borrowings_vnd=0),
+            _year(2025, revenue_vnd=big + 1, gross_profit_vnd=None, parent_profit_vnd=1,
+                  operating_cash_flow_vnd=-1, equity_vnd=300, minority_vnd=0, borrowings_vnd=200),
+        ],
+    }
+    assert history.summary(precise) == {
+        "first_year": 2023,
+        "last_year": 2025,
+        "years": 3,
+        "revenue_cagr": round(((big + 1) / 100) ** 0.5 - 1, 6),
+        "revenue_up_years": 2,
+        "revenue_compared_years": 2,
+        "profit_years": 1,
+        "profit_known_years": 3,
+        "cash_flow_positive_years": 1,
+        "cash_flow_known_years": 3,
+        "debt_to_equity_first": 0.333333,
+        "debt_to_equity_last": 0.666667,
+    }
+
+    # Equal revenue is NOT counted as rising; zero borrowings gives 0.0.
+    flat = {
+        "ticker": "ZZF",
+        "checked_on": "2026-12-01",
+        "years": [
+            _year(2023, revenue_vnd=500, gross_profit_vnd=None, borrowings_vnd=0, equity_vnd=100, minority_vnd=0),
+            _year(2024, revenue_vnd=500, gross_profit_vnd=None, borrowings_vnd=0, equity_vnd=100, minority_vnd=0),
+            _year(2025, revenue_vnd=500, gross_profit_vnd=None, borrowings_vnd=0, equity_vnd=100, minority_vnd=0),
+        ],
+    }
+    flat_summary = history.summary(flat)
+    assert flat_summary["revenue_cagr"] == 0.0
+    assert flat_summary["revenue_up_years"] == 0
+    assert flat_summary["revenue_compared_years"] == 2
+    assert flat_summary["debt_to_equity_first"] == 0.0
+    assert flat_summary["debt_to_equity_last"] == 0.0
+
+
+def test_summary_missing_values_zero_revenue_and_negative_equity():
+    missing_and_neg = {
+        "ticker": "ZZM",
+        "checked_on": "2026-12-01",
+        "years": [
+            _year(2022, revenue_vnd=100, gross_profit_vnd=None, parent_profit_vnd=None,
+                  operating_cash_flow_vnd=None, equity_vnd=-50, minority_vnd=-60, borrowings_vnd=80),
+            _year(2023, revenue_vnd=None, gross_profit_vnd=None, parent_profit_vnd=10,
+                  operating_cash_flow_vnd=-5, equity_vnd=100, minority_vnd=0, borrowings_vnd=20),
+            _year(2024, revenue_vnd=200, gross_profit_vnd=None, parent_profit_vnd=None,
+                  operating_cash_flow_vnd=50, equity_vnd=0, minority_vnd=0, borrowings_vnd=40),
+        ],
+    }
+    assert history.summary(missing_and_neg) == {
+        "first_year": 2022,
+        "last_year": 2024,
+        "years": 3,
+        "revenue_cagr": round((200 / 100) ** 0.5 - 1, 6),
+        "revenue_up_years": 0,
+        "revenue_compared_years": 0,
+        "profit_years": 1,
+        "profit_known_years": 1,
+        "cash_flow_positive_years": 1,
+        "cash_flow_known_years": 2,
+        "debt_to_equity_first": None,
+        "debt_to_equity_last": None,
+    }
+
+    # Missing borrowings / missing equity also yield null debt_to_equity.
+    missing_debt = copy.deepcopy(missing_and_neg)
+    missing_debt["years"][0]["equity_vnd"] = 100
+    missing_debt["years"][0]["minority_vnd"] = 0
+    missing_debt["years"][0]["borrowings_vnd"] = None
+    missing_debt["years"][2]["equity_vnd"] = None
+    missing_debt["years"][2]["borrowings_vnd"] = 40
+    md_summary = history.summary(missing_debt)
+    assert md_summary["debt_to_equity_first"] is None
+    assert md_summary["debt_to_equity_last"] is None
+
+    # First year zero revenue -> revenue_cagr is null, consecutive pairs still compared.
+    zero_first = {
+        "ticker": "ZZ0",
+        "checked_on": "2026-12-01",
+        "years": [
+            _year(2023, revenue_vnd=0, gross_profit_vnd=0),
+            _year(2024, revenue_vnd=100, gross_profit_vnd=10),
+            _year(2025, revenue_vnd=200, gross_profit_vnd=20),
+        ],
+    }
+    zf_summary = history.summary(zero_first)
+    assert zf_summary["revenue_cagr"] is None
+    assert zf_summary["revenue_up_years"] == 2
+    assert zf_summary["revenue_compared_years"] == 2
+
+    # Last year zero revenue -> revenue_cagr is null.
+    zero_last = {
+        "ticker": "ZZZ",
+        "checked_on": "2026-12-01",
+        "years": [
+            _year(2023, revenue_vnd=200, gross_profit_vnd=20),
+            _year(2024, revenue_vnd=100, gross_profit_vnd=10),
+            _year(2025, revenue_vnd=0, gross_profit_vnd=0),
+        ],
+    }
+    zl_summary = history.summary(zero_last)
+    assert zl_summary["revenue_cagr"] is None
+    assert zl_summary["revenue_up_years"] == 0
+    assert zl_summary["revenue_compared_years"] == 2
+
+
+def test_attach_summaries_session_malformed_and_preserves_other_keys(tmp_path):
+    _write_config(tmp_path, [GOOD_ITEM])
+
+    def _make_payload() -> dict:
+        return {
+            "contract_version": "private_local_valuation_index/v1",
+            "rows": [
+                {"ticker": "ZZ1", "company_name": "Mẫu Một", "metrics": {"pb": {"value": 1.2}}, "row_warnings": ["W1"]},
+                {"ticker": "ZZ2", "metrics": {"pb": {"value": 2.3}}, "row_warnings": []},
+                {"ticker": "ZZ9", "metrics": {}, "row_warnings": []},
+            ],
+        }
+
+    # Session before checked_on (2026-12-01) -> nothing attached.
+    before_payload = _make_payload()
+    before_snapshot = copy.deepcopy(before_payload)
+    assert history.attach_summaries(before_payload, history.load_for_session(tmp_path, "2026-11-30")) == 0
+    assert before_payload == before_snapshot
+
+    # Session on checked_on -> attaches only to ZZ1; no other key or row modified.
+    payload = _make_payload()
+    original_rows = copy.deepcopy(payload["rows"])
+    assert history.attach_summaries(payload, history.load_for_session(tmp_path, "2026-12-01")) == 1
+    assert payload["rows"][0]["annual_history"] == history.summary(GOOD_ITEM)
+    row0_without_history = {k: v for k, v in payload["rows"][0].items() if k != "annual_history"}
+    assert row0_without_history == original_rows[0]
+    assert payload["rows"][1] == original_rows[1]
+    assert payload["rows"][2] == original_rows[2]
+
+    # Malformed items raise in summary() and leave rows untouched in attach_summaries().
+    malformed = copy.deepcopy(GOOD_ITEM)
+    malformed["ticker"] = "ZZ2"
+    malformed["years"][1]["scope"] = "SEPARATE"
+    with pytest.raises(ValueError):
+        history.summary(malformed)
+
+    mixed_payload = _make_payload()
+    mixed_original = copy.deepcopy(mixed_payload["rows"])
+    mixed_map = {
+        "ZZ1": GOOD_ITEM,
+        "ZZ2": malformed,
+        "ZZ9": {"bad": True},
+    }
+    assert history.attach_summaries(mixed_payload, mixed_map) == 1
+    assert mixed_payload["rows"][0]["annual_history"] == history.summary(GOOD_ITEM)
+    assert mixed_payload["rows"][1] == mixed_original[1]
+    assert mixed_payload["rows"][2] == mixed_original[2]
+
+    # Malformed container inputs are harmless no-ops.
+    assert history.attach_summaries(None, {"ZZ1": GOOD_ITEM}) == 0
+    assert history.attach_summaries({"rows": "bad"}, {"ZZ1": GOOD_ITEM}) == 0
+    assert history.attach_summaries({"rows": [None, {"ticker": 123}]}, {"ZZ1": GOOD_ITEM}) == 0
+    assert history.attach_summaries(_make_payload(), None) == 0
+
+
+def test_summary_only_in_private_build_not_public_or_ai_handoff(tmp_path, monkeypatch):
+    from stocklookup_core.decision import private_local_valuation_index as lvi
+    from test_private_owner_surface import _make_runtime_fixture, _materialize
+
+    runtime, web, output, operation = _make_runtime_fixture(tmp_path, session=SESSION)
+    (web / "investment-workspace.html").write_text(
+        f"<html><body>{MOUNT_ANCHOR}</div></body></html>", encoding="utf-8"
+    )
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _write_config(repo, [GOOD_ITEM])
+
+    def _fake_lvi(*_args, **_kwargs):
+        return {
+            "contract_version": "private_local_valuation_index/v1",
+            "status": "AVAILABLE",
+            "publication_surface": "LOCAL",
+            "session": SESSION,
+            "source": {},
+            "ticker_count": 2,
+            "coverage": {},
+            "rows": [
+                {"ticker": "ZZ1", "metrics": {"pb": {"value": 1.2}}, "row_warnings": []},
+                {"ticker": "ZZ9", "metrics": {}, "row_warnings": []},
+            ],
+        }
+
+    monkeypatch.setattr(lvi, "build_local_valuation_index", _fake_lvi)
+    before_web = {p.relative_to(web): p.read_bytes() for p in web.rglob("*") if p.is_file()}
+
+    result = _materialize(
+        session=SESSION,
+        runtime_root=runtime,
+        web_dir=web,
+        output_dir=output,
+        operation_dir=operation,
+        repo_root=repo,
+        explicit_held_tickers=["ZZ1"],
+        ensure_runtime=False,
+        run_dashboard_tools=False,
+    )
+    assert result["publication_surface"] == "LOCAL"
+
+    # Private local valuation index carries the exact summary on ZZ1 only.
+    lvi_data = json.loads((output / "data/local_valuation_index.json").read_text(encoding="utf-8"))
+    by_t = {r["ticker"]: r for r in lvi_data["rows"]}
+    assert by_t["ZZ1"]["annual_history"] == history.summary(GOOD_ITEM)
+    assert "annual_history" not in by_t["ZZ9"]
+    assert '"annual_history"' in (output / "data/local_valuation_index.js").read_text(encoding="utf-8")
+
+    # Public outputs (web, runtime) and AI handoff (operation bundle + brief) do not contain "annual_history".
+    assert {p.relative_to(web): p.read_bytes() for p in web.rglob("*") if p.is_file()} == before_web
+    for folder in (web, runtime, operation):
+        for path in folder.rglob("*"):
+            if path.is_file():
+                assert "annual_history" not in path.read_text(encoding="utf-8", errors="ignore"), str(path)
+
+    for rel in (
+        "data/private_owner_brief.json",
+        "data/current_decision_cockpit.json",
+        "data/vowner_research_screen.json",
+        "data/vowner_fundamental_trends.json",
+    ):
+        target = output / rel
+        assert target.is_file(), rel
+        assert "annual_history" not in target.read_text(encoding="utf-8"), rel
+
+    for path in (output / "data/workspace_detail").rglob("*.json"):
+        assert "annual_history" not in path.read_text(encoding="utf-8"), str(path)
+
+    # Public output and AI handoff source modules do not reference "annual_history".
+    for rel in (
+        "stocklookup_core/decision/dashboard_release_publisher.py",
+        "stocklookup_core/decision/workspace_public_read_model.py",
+        "stocklookup_core/decision/investment_decision_workspace_projection.py",
+        "stocklookup_core/decision/screener_master_projection.py",
+        "stocklookup_core/decision/dashboard_home_summary.py",
+        "stocklookup_core/decision/ai_research_session_delivery.py",
+        "stocklookup_core/decision/current_research_ai_handoff_packet.py",
+        "stocklookup_core/decision/human_ai_decision_evidence_packet.py",
+        "stocklookup_core/decision/daily_research_session_operations.py",
+    ):
+        assert "annual_history" not in (REPO_ROOT / rel).read_text(encoding="utf-8"), rel

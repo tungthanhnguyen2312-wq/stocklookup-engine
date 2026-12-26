@@ -5,6 +5,7 @@ Display only: no score, screen, decision or valuation reads it.
 from __future__ import annotations
 
 import calendar
+from collections.abc import Mapping
 import re
 from html import escape
 from pathlib import Path
@@ -173,6 +174,97 @@ def load_for_session(root, session) -> dict[str, dict]:
         return by_ticker(load(Path(root) / "config" / CONFIG), session)
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         return {}
+
+
+def _debt_to_equity(year: dict) -> float | None:
+    borrowings = year["borrowings_vnd"]
+    equity = year["equity_vnd"]
+    if borrowings is None or equity is None or equity <= 0:
+        return None
+    value = round(borrowings / equity, 6)
+    return 0.0 if value == 0 else value
+
+
+def summary(item) -> dict:
+    """Compact factual summary of a validated annual history item (past facts only)."""
+    validate_item(item)
+    years = item["years"]
+    first, last = years[0], years[-1]
+
+    rev0, rev1 = first["revenue_vnd"], last["revenue_vnd"]
+    if rev0 is not None and rev1 is not None and rev0 > 0 and rev1 > 0:
+        cagr = round((rev1 / rev0) ** (1 / (len(years) - 1)) - 1, 6)
+        revenue_cagr: float | None = 0.0 if cagr == 0 else cagr
+    else:
+        revenue_cagr = None
+
+    revenue_up_years = 0
+    revenue_compared_years = 0
+    for prev, curr in zip(years, years[1:]):
+        prev_rev = prev["revenue_vnd"]
+        curr_rev = curr["revenue_vnd"]
+        if prev_rev is not None and curr_rev is not None:
+            revenue_compared_years += 1
+            if curr_rev > prev_rev:
+                revenue_up_years += 1
+
+    profit_years = 0
+    profit_known_years = 0
+    cash_flow_positive_years = 0
+    cash_flow_known_years = 0
+    for year in years:
+        profit = year["parent_profit_vnd"]
+        if profit is not None:
+            profit_known_years += 1
+            if profit > 0:
+                profit_years += 1
+        ocf = year["operating_cash_flow_vnd"]
+        if ocf is not None:
+            cash_flow_known_years += 1
+            if ocf > 0:
+                cash_flow_positive_years += 1
+
+    return {
+        "first_year": first["fiscal_year"],
+        "last_year": last["fiscal_year"],
+        "years": len(years),
+        "revenue_cagr": revenue_cagr,
+        "revenue_up_years": revenue_up_years,
+        "revenue_compared_years": revenue_compared_years,
+        "profit_years": profit_years,
+        "profit_known_years": profit_known_years,
+        "cash_flow_positive_years": cash_flow_positive_years,
+        "cash_flow_known_years": cash_flow_known_years,
+        "debt_to_equity_first": _debt_to_equity(first),
+        "debt_to_equity_last": _debt_to_equity(last),
+    }
+
+
+def attach_summaries(local_valuation, by_ticker) -> int:
+    """Attach annual_history summaries to matching private valuation rows.
+
+    Returns the number of rows updated. Malformed items leave rows untouched,
+    and no other key on any row is modified.
+    """
+    if not isinstance(local_valuation, dict) or not isinstance(by_ticker, Mapping):
+        return 0
+    rows = local_valuation.get("rows")
+    if not isinstance(rows, list):
+        return 0
+    count = 0
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        ticker = row.get("ticker")
+        if not isinstance(ticker, str) or ticker not in by_ticker:
+            continue
+        try:
+            item_summary = summary(by_ticker[ticker])
+        except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
+            continue
+        row["annual_history"] = item_summary
+        count += 1
+    return count
 
 
 def _billions(value_vnd: int | None) -> str:
