@@ -3525,6 +3525,14 @@ def _mount_reviewed_one_off_block(
         statuses = trading_status.visible(trading_status.load(root / "config" / trading_status.CONFIG), cutoff)
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         statuses = {}
+    from stocklookup_core.decision import margin_ineligible
+    try:
+        margin_blocks = margin_ineligible.blocks(margin_ineligible.load(root / "config" / margin_ineligible.CONFIG), cutoff)
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        margin_blocks = {}
+    for ticker, block in margin_blocks.items():
+        if ticker not in exited:
+            blocks[ticker] = block + blocks.get(ticker, "")
     for ticker, item in statuses.items():
         if ticker not in exited:
             blocks[ticker] = trading_status.render_block(item) + blocks.get(ticker, "")
