@@ -200,3 +200,19 @@ def test_third_batch_settled_values():
     assert "08/10/2027" in debt.render_block(debt.summary([items["SMC"]], "SMC", SESSION))
     for ticker, item in items.items():
         assert debt.render_block(debt.summary([item], ticker, "2026-12-25"))
+
+
+def test_attach_gives_the_index_net_debt_and_cash_flow():
+    base = {"entity_class": "corporate", "market_cap_vnd": 3000, "metrics": {"pb": {"value": 1.5, "period_end": "2026-09-30"}}}
+    item = {**reviewed("AAA"), "short_term_debt_vnd": 700, "long_term_debt_vnd": 100, "cash_vnd": 200,
+            "short_term_htm_vnd": 1000, "operating_cash_flow_9m_vnd": None, "pbt_9m_vnd": 50}
+    payload = {"session": SESSION, "rows": [
+        {"ticker": "AAA", **base}, {"ticker": "BBB", **base}, {"ticker": "AAA", **base, "entity_class": "bank"},
+        {"ticker": "AAA", **base, "metrics": {"pb": {"value": 1.5, "period_end": "2026-06-30"}}},
+        {"ticker": "AAA", **base, "metrics": {}}]}
+    assert debt.attach(payload, [item]) == {"companies": 3}
+    first, other, bank, older, none = payload["rows"]
+    assert first["reviewed_debt"] == {"as_of": "2026-09-30", "flow_months": 9, "total_debt_vnd": 800, "cash_vnd": 1200,
+                                      "net_debt_to_equity": -0.2, "operating_cash_flow_vnd": None, "pbt_vnd": 50}
+    assert "reviewed_debt" not in other and "reviewed_debt" not in bank
+    assert older["reviewed_debt"]["net_debt_to_equity"] is None and none["reviewed_debt"]["net_debt_to_equity"] is None

@@ -4063,6 +4063,12 @@ def _materialize_private_owner_surface_into(
             reviewed_company_debt.load(revenue_root / reviewed_company_debt.CONFIG))}
     except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
         local_valuation["reviewed_revenue"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    try:
+        debt_root = (Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]) / "config"
+        local_valuation["reviewed_debt"] = {"status": "APPLIED", **reviewed_company_debt.attach(
+            local_valuation, reviewed_company_debt.load(debt_root / reviewed_company_debt.CONFIG))}
+    except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
+        local_valuation["reviewed_debt"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
     hose_first_session.keep_out_of_screens(local_valuation)
     try:
         local_valuation = lvi.apply_period_age(local_valuation)
