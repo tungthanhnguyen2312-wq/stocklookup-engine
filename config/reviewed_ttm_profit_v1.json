@@ -8405,7 +8405,7 @@
   },
   {
    "ticker": "SKG",
-   "scope": "company",
+   "scope": "consolidated",
    "parent_pat_fy_vnd": 47918395232,
    "parent_pat_ytd_vnd": 50373236393,
    "parent_pat_prior_ytd_vnd": 56842903122,
