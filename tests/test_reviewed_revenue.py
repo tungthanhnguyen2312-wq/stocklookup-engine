@@ -8,7 +8,7 @@ from stocklookup_core.decision import reviewed_revenue as revenue
 from stocklookup_core.decision import reviewed_company_debt, reviewed_ttm_profit, valuation_card
 
 CONFIG = Path(__file__).resolve().parents[1] / "config"
-DATA = {"contract_version": "reviewed_revenue/v1", "policy": "x", "period_end": "2026-09-30", "items": {"AAA": [1000, 900, 800, 50]}}
+DATA = {"contract_version": "reviewed_revenue/v1", "policy": "x", "period_end": "2026-09-30", "items": {"AAA": [1000, 900, 800, 50, 250, 180, 200]}}
 PROFIT = {"show_until": "2027-01-31", "reporting_period": "2026-Q3", "items": [
     {"ticker": "AAA", "published_date": "2026-10-20", "scope": "consolidated", "ytd_url": "https://example.com/a.pdf"}]}
 DEBT = [{"ticker": "AAA", "as_of_date": "2026-09-30", "published_date": "2026-10-20", "short_term_debt_vnd": 300,
@@ -32,6 +32,7 @@ def test_value_uses_four_quarters_and_the_engine_definition_of_ev():
     assert count == 1 and cell["value"] == (1950 + 300 + 100 - 150 + 50) / 1100
     assert cell["screen_eligible"] is True and payload["screen_eligible_coverage"]["ev_sales"] == 1
     text = valuation_card.render_block({**payload["rows"][0], "price_vnd": 10.0}, "2026-12-25")
+    assert "Biên lãi gộp 9 tháng 20,0%, cùng kỳ 25,0%." in text
     assert "9 tháng đầu năm tăng 12%" in text and "EV/Doanh thu" in text
 
 
@@ -46,9 +47,14 @@ def test_missing_newer_or_unusable_inputs_leave_the_cell_alone(change):
 
 
 def test_unread_minority_interest_shows_revenue_but_no_ratio(monkeypatch):
-    monkeypatch.setitem(DATA["items"], "AAA", [1000, 900, 800, None])
+    monkeypatch.setitem(DATA["items"], "AAA", [1000, 900, 800, None, 250, 180, 200])
     count, payload = run()
     assert count == 0 and payload["rows"][0]["reviewed_revenue"]["ttm_vnd"] == 1100
+
+
+def test_margin_beyond_the_revenue_itself_is_not_shown(monkeypatch):
+    monkeypatch.setitem(DATA["items"], "AAA", [1000, 900, 800, 0, 250, -1000, 200])
+    assert "ytd_gross_margin" not in run()[1]["rows"][0]["reviewed_revenue"]
 
 
 def test_unqualified_price_basis_stays_out_of_the_screens():
@@ -57,7 +63,9 @@ def test_unqualified_price_basis_stays_out_of_the_screens():
     assert count == 1 and cell["screen_eligible"] is False and cell["screen_ineligible_reasons"] == [revenue.OBSERVE_ONLY]
 
 
-@pytest.mark.parametrize("item", [[1, 2, 3], [1000, 900, 0, 0], [1000.0, 900, 800, 0], [799, 900, 800, 0], [1000, 900, 800, 1.5]])
+@pytest.mark.parametrize("item", [
+    [1, 2, 3], [1000, 900, 800, 0], [1000, 900, 0, 0, 1, 1, 0], [1000.0, 900, 800, 0, 1, 1, 1],
+    [799, 900, 800, 0, 1, 1, 1], [1000, 900, 800, 1.5, 1, 1, 1], [1000, 900, 800, 0, 1, 901, 1]])
 def test_invalid_items_are_refused(tmp_path, item):
     path = tmp_path / "x.json"
     path.write_text(json.dumps({**copy.deepcopy(DATA), "items": {"AAA": item}}), encoding="utf-8")

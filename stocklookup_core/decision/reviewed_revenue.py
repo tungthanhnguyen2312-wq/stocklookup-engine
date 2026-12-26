@@ -10,7 +10,8 @@ import re
 from stocklookup_core.decision.reviewed_bank_asset_quality import _read_json
 
 CONFIG = "reviewed_revenue_v1.json"
-FIELDS = ("revenue_fy_vnd", "revenue_ytd_vnd", "revenue_prior_ytd_vnd", "minority_interest_vnd")
+FIELDS = ("revenue_fy_vnd", "revenue_ytd_vnd", "revenue_prior_ytd_vnd", "minority_interest_vnd",
+          "gross_profit_fy_vnd", "gross_profit_ytd_vnd", "gross_profit_prior_ytd_vnd")
 OBSERVE_ONLY = "REVIEWED_REVENUE_WITHOUT_QUALIFIED_PRICE_BASIS"
 
 
@@ -23,7 +24,8 @@ def load(path):
     for ticker, item in data["items"].items():
         if (not re.fullmatch(r"[A-Z0-9]{3}", ticker) or not isinstance(item, list) or len(item) != len(FIELDS)
                 or any(type(v) is not int or v <= 0 for v in item[:3]) or item[0] < item[2]
-                or item[3] is not None and type(item[3]) is not int):
+                or item[3] is not None and type(item[3]) is not int
+                or any(type(g) is not int or g > v for g, v in zip(item[4:], item[:3]))):
             raise ValueError("Invalid revenue item")
     return data
 
@@ -45,9 +47,12 @@ def apply(payload, data, profit_data, debt_items):
         if (not item or not profit or not owed or not cap or row.get("entity_class") != "corporate"
                 or "fiscal_year_end" in profit or profit["published_date"] > payload["session"]):
             continue
-        fy, ytd, prior, minority = item
+        fy, ytd, prior, minority, _, gross, gross_prior = item
         revenue = fy + ytd - prior
         row["reviewed_revenue"] = {"ttm_vnd": revenue, "ytd_growth": ytd / prior - 1}
+        margins = gross / ytd, gross_prior / prior
+        if max(map(abs, margins)) <= 1:  # beyond that the revenue is too small for a margin to mean anything
+            row["reviewed_revenue"]["ytd_gross_margin"], row["reviewed_revenue"]["prior_ytd_gross_margin"] = margins
         held = [owed[k] for k in ("short_term_debt_vnd", "long_term_debt_vnd", "cash_vnd")] + [minority]
         if None in held or (old.get("value") is not None and (old.get("period_end") or "") >= data["period_end"]):
             continue
