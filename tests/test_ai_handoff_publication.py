@@ -1,9 +1,59 @@
 from __future__ import annotations
-import hashlib, json, subprocess
+import atexit, hashlib, json, shutil, subprocess, tempfile
 from pathlib import Path
 import stocklookup_core.research.ai_handoff_publication as handoff
 import pytest
 from stocklookup_core.research.ai_handoff_publication import HandoffPublicationError, build_package, publish, verify_remote_publication
+
+_TEMPLATE_DIR: Path | None = None
+_TEMPLATE_REPO: Path | None = None
+_TEMPLATE_REMOTE_PAIR: tuple[Path, Path] | None = None
+_TEMPLATE_REMOTE_UNAVAILABLE = False
+
+
+def _ensure_template_dir() -> Path:
+    global _TEMPLATE_DIR
+    if _TEMPLATE_DIR is None:
+        _TEMPLATE_DIR = Path(tempfile.mkdtemp(prefix="sl_handoff_tpl_"))
+        atexit.register(shutil.rmtree, _TEMPLATE_DIR, True)
+    return _TEMPLATE_DIR
+
+
+def _template_repo() -> Path:
+    global _TEMPLATE_REPO
+    if _TEMPLATE_REPO is None:
+        tpl = _ensure_template_dir() / "repo"
+        tpl.mkdir()
+        git(tpl, "init", "-q")
+        git(tpl, "config", "user.email", "test@example.com")
+        git(tpl, "config", "user.name", "Test")
+        (tpl / "README.md").write_text("x\n")
+        git(tpl, "add", "README.md")
+        git(tpl, "commit", "-qm", "init")
+        _TEMPLATE_REPO = tpl
+    return _TEMPLATE_REPO
+
+
+def _template_remote_pair() -> tuple[Path, Path] | None:
+    global _TEMPLATE_REMOTE_PAIR, _TEMPLATE_REMOTE_UNAVAILABLE
+    if _TEMPLATE_REMOTE_UNAVAILABLE:
+        return None
+    if _TEMPLATE_REMOTE_PAIR is None:
+        base = _ensure_template_dir() / "remote_pair"
+        base.mkdir()
+        tpl_repo = base / "repo"
+        shutil.copytree(_template_repo(), tpl_repo)
+        tpl_remote = base / "remote.git"
+        subprocess.run(["git", "init", "--bare", "-q", str(tpl_remote)], check=True, capture_output=True)
+        git(tpl_repo, "branch", "-M", "main")
+        git(tpl_repo, "remote", "add", "origin", str(tpl_remote))
+        push = subprocess.run(["git", "-C", str(tpl_repo), "push", "-u", "origin", "main"], capture_output=True)
+        if push.returncode != 0:
+            _TEMPLATE_REMOTE_UNAVAILABLE = True
+            return None
+        _TEMPLATE_REMOTE_PAIR = (tpl_repo, tpl_remote)
+    return _TEMPLATE_REMOTE_PAIR
+
 
 def git(path,*args): subprocess.run(["git","-C",str(path),*args],check=True,capture_output=True)
 def source(path, *, version="one"):
@@ -12,7 +62,8 @@ def source(path, *, version="one"):
     (path/"daily_opportunity_decision_queue_artifact.json").write_text(json.dumps({"artifact_identity":"queue:"+version}),encoding="utf-8")
     (path/"ai_research_bundle_manifest.json").write_text(json.dumps({"artifact_identity":"manifest:"+version,"producer_head":"producer:"+version,"operation_identity":"operation:"+version,"daily_product_identity":"product:"+version}),encoding="utf-8")
 def repo(path):
-    path.mkdir(); git(path,"init","-q"); git(path,"config","user.email","test@example.com"); git(path,"config","user.name","Test"); (path/"README.md").write_text("x\n"); git(path,"add","README.md"); git(path,"commit","-qm","init")
+    # Each test gets its own isolated copy of the template repository.
+    shutil.copytree(_template_repo(), path)
 def legacy(path):
     old=path/"sessions"/"2026-08-28"; old.mkdir(parents=True)
     for name in ("ai_research_session_bundle.json","daily_opportunity_decision_queue_artifact.json","ai_research_bundle_manifest.json"):
@@ -243,9 +294,7 @@ def test_daily_integrated_decision_brief_alongside_decision_brief(tmp_path):
     assert result["package"]["lineage"]["daily_integrated_decision_brief_identity"]=="daily_integrated_decision_brief/v1:xyz"
 
 def test_remote_verification_binds_latest_pointer_session_hashes_and_lineage(tmp_path):
-    s,r=tmp_path/"source",tmp_path/"repo"; source(s); repo(r)
-    remote=tmp_path/"remote.git"; subprocess.run(["git","init","--bare","-q",str(remote)],check=True)
-    git(r,"branch","-M","main"); git(r,"remote","add","origin",str(remote)); git(r,"push","-u","origin","main")
+    s = tmp_path/"source"; source(s); r = _remote_repo(tmp_path)
     result=publish(r,s,"2026-08-28",producer_checkpoint="abc",push=True)
     verified=verify_remote_publication(r,result)
     assert verified["status"]=="READY_FOR_AI"
@@ -529,8 +578,18 @@ def test_absolute_dictionary_keys_are_rejected_without_disclosing_them(tmp_path,
 
 
 def _remote_repo(tmp_path):
-    r = tmp_path / "repo"; repo(r)
+    pair = _template_remote_pair()
+    r = tmp_path / "repo"
     remote = tmp_path / "remote.git"
+    if pair is not None:
+        tpl_repo, tpl_remote = pair
+        shutil.copytree(tpl_repo, r)
+        shutil.copytree(tpl_remote, remote)
+        git(r, "remote", "set-url", "origin", str(remote))
+        actual = subprocess.run(["git", "-C", str(r), "remote", "get-url", "origin"], check=True, capture_output=True, text=True).stdout.strip()
+        assert Path(actual) == remote
+        return r
+    repo(r)
     subprocess.run(["git", "init", "--bare", "-q", str(remote)], check=True, capture_output=True)
     git(r, "branch", "-M", "main"); git(r, "remote", "add", "origin", str(remote)); git(r, "push", "-u", "origin", "main")
     return r
@@ -827,9 +886,7 @@ def test_unqualified_structured_financial_context_fails_soft_for_an_eligible_ses
 # --- Daily 2026-11-27 GH001 corrective: oversize package files are stored as gzip ---------
 
 def _oversize_remote_repo(tmp_path):
-    s, r = tmp_path/"source", tmp_path/"repo"; source(s); repo(r)
-    remote = tmp_path/"remote.git"; subprocess.run(["git","init","--bare","-q",str(remote)],check=True)
-    git(r,"branch","-M","main"); git(r,"remote","add","origin",str(remote)); git(r,"push","-u","origin","main")
+    s = tmp_path/"source"; source(s); r = _remote_repo(tmp_path)
     return s, r
 
 

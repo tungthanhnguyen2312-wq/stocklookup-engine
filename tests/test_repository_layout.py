@@ -364,15 +364,28 @@ def test_recreated_root_copy_of_relocated_evidence_fails_placement(tmp_path, mon
         test_root_python_additions_require_a_reviewed_placement_exception()
 
 
+def _call_ends_with(func, suffixes):
+    if isinstance(func, ast.Name):
+        return func.id.endswith(suffixes)
+    if isinstance(func, ast.Attribute):
+        return func.attr.endswith(suffixes)
+    return ast.unparse(func).endswith(suffixes)
+
+
 def test_relocated_imports_and_reflection_targets_are_not_stale():
+    import re
     old_modules = {p[:-3] for p in LAYOUT["relocations"]}
+    pattern = (
+        re.compile(r"(?<![.\w])(?:" + "|".join(re.escape(name) for name in sorted(old_modules, key=len, reverse=True)) + r")\b")
+        if old_modules else None
+    )
     paths = list(ROOT.glob("*.py"))
     for folder in ("stocklookup_core", "tools", "tests"):
         paths.extend((ROOT / folder).rglob("*.py"))
     stale = []
     for path in paths:
         source = path.read_text(encoding="utf-8-sig")
-        if not any(name in source for name in old_modules):
+        if pattern is None or not pattern.search(source):
             continue
         for node in ast.walk(ast.parse(source)):
             names = []
@@ -385,7 +398,7 @@ def test_relocated_imports_and_reflection_targets_are_not_stale():
                 imports_loop_target = any(
                     isinstance(call, ast.Call)
                     and isinstance(call.func, (ast.Name, ast.Attribute))
-                    and ast.unparse(call.func).endswith(("import_module", "__import__"))
+                    and _call_ends_with(call.func, ("import_module", "__import__"))
                     and call.args and isinstance(call.args[0], ast.Name)
                     and call.args[0].id == node.target.id
                     for statement in node.body for call in ast.walk(statement)
@@ -394,8 +407,7 @@ def test_relocated_imports_and_reflection_targets_are_not_stale():
                     names = [value.value.split(".")[0] for value in node.iter.elts
                              if isinstance(value, ast.Constant) and isinstance(value.value, str)]
             elif isinstance(node, ast.Call) and isinstance(node.func, (ast.Name, ast.Attribute)):
-                call = ast.unparse(node.func)
-                if call.endswith(("import_module", "__import__", "patch")) and node.args:
+                if _call_ends_with(node.func, ("import_module", "__import__", "patch")) and node.args:
                     value = node.args[0]
                     if isinstance(value, ast.Constant) and isinstance(value.value, str):
                         names = [value.value.split(".")[0]]
@@ -574,15 +586,30 @@ def test_layout_migration_20261025_moves_leave_one_owner_and_no_root_dependency(
             assert not moved.intersection(n.split(".")[0] for n in names), (ref, relative, names)
 
 
-def test_layout_source_transition_binding_runs_in_structural_ci():
+def test_layout_source_transition_binding_runs_in_structural_ci(monkeypatch):
     """The import-retarget transition stays bound to its archived base bytes and live digests."""
-    from tools.verify_retention_reader_transition import layout_transition_identity
-    identity = layout_transition_identity(ROOT)
+    import hashlib
+    from tools import verify_retention_reader_transition as transition
+    real_peel = transition.peel_standard_source
+    peel_cache: dict[tuple[str, str, int, bytes, str | None], bytes] = {}
+
+    def cached_peel(root, relative, data: bytes, *, after: str | None = None) -> bytes:
+        key = (str(root), relative, len(data), hashlib.sha256(data).digest(), after)
+        cached = peel_cache.get(key)
+        if cached is not None:
+            return cached
+        rebuilt = real_peel(root, relative, data, after=after)
+        peel_cache[key] = rebuilt
+        return rebuilt
+
+    # Read-only check of ROOT: memoize identical peel requests so every distinct
+    # (root, relative, bytes, after) is still verified once against its archive.
+    monkeypatch.setattr(transition, "peel_standard_source", cached_peel)
+    identity = transition.layout_transition_identity(ROOT)
     assert identity["historical_receipt_adoption"] is False
     assert all(len(set(row.values())) == 3 for row in identity["sources"].values())
     # The dedicated source-transition suite checks each live/prior receipt. Here
     # also distinguish the older capacity predecessor once, outside the tamper matrix.
-    from tools import verify_retention_reader_transition as transition
     path = transition.CAPACITY_SOURCE
     assert transition.layout_source_receipt_admissible(ROOT, path, identity["sources"][path]["active_sha256_lf"])
     assert not transition.layout_source_receipt_admissible(

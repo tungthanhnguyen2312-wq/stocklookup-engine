@@ -23,12 +23,85 @@ import difflib
 import gzip
 import hashlib
 import json
+import os
 from pathlib import Path
 
 REVERSE_DELTA_SCHEMA = "capacity_archive_reverse_delta/v1"
 DELTA_SUFFIX = ".rdelta.json"
 GZIP_SUFFIX = ".txt.gz"
 TEXT_SUFFIX = ".txt"
+
+# Verified reverse-delta chain cache keyed by (resolved_root, source_path, successors).
+# Every entry records the exact stat signature (size, mtime_ns) of the anchor and every
+# candidate archive file consulted (None when absent), plus the exact receipt pins used.
+# Any file edit, creation, deletion, or in-memory receipt pin change invalidates the entry
+# and triggers a full cryptographic re-verification from scratch.
+_CHAIN_CACHE: dict[tuple[str, str, tuple[str, ...]], tuple[
+    tuple[tuple[str, tuple[int, int] | None], ...],
+    tuple[tuple, ...],
+    int,
+    dict[str, bytes],
+]] = {}
+_MAX_CHAIN_CACHE_ENTRIES = 512
+
+
+def _stat_sig(path: str) -> tuple[int, int] | None:
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return (st.st_size, st.st_mtime_ns)
+
+
+def _record_pin(receipt: dict, step_name: str, source_path: str) -> tuple:
+    step = receipt.get(step_name) or {}
+    return (
+        step_name,
+        step.get("source_archive"),
+        (step.get("active_source_sha256_lf") or {}).get(source_path),
+        (step.get("prior_source_sha256_lf") or {}).get(source_path),
+    )
+
+
+def _anchor_record(
+    root: Path,
+    source_path: str,
+    receipt: dict,
+    successors: tuple[str, ...],
+) -> tuple[bytes, int, list[tuple[str, tuple[int, int] | None]], tuple]:
+    live = root / source_path
+    live_str = str(live)
+    live_sig = _stat_sig(live_str)
+    stats: list[tuple[str, tuple[int, int] | None]] = [(live_str, live_sig)]
+    if live_sig is not None and live.is_file():
+        return normalize_lf(live.read_bytes()), len(successors), stats, ("LIVE", live_str)
+    for idx in range(len(successors) - 1, -1, -1):
+        name = successors[idx]
+        corrective = receipt.get(name) or {}
+        if source_path in corrective.get("removed_source_sha256_lf", {}):
+            expected = corrective["removed_source_sha256_lf"][source_path]
+            archive_dir = root / corrective["source_archive"]
+            slug = source_slug(source_path)
+            txt = archive_dir / (slug + TEXT_SUFFIX)
+            txt_str = str(txt)
+            txt_sig = _stat_sig(txt_str)
+            stats.append((txt_str, txt_sig))
+            if txt_sig is not None and txt.is_file():
+                data = normalize_lf(txt.read_bytes())
+                if hashlib.sha256(data).hexdigest() != expected:
+                    raise AssertionError(f"CAPACITY_RELOCATION_ARCHIVE_INVALID:{source_path}")
+                return data, idx, stats, ("REMOVED", name, corrective["source_archive"], expected)
+            gz = archive_dir / (slug + GZIP_SUFFIX)
+            gz_str = str(gz)
+            gz_sig = _stat_sig(gz_str)
+            stats.append((gz_str, gz_sig))
+            if gz_sig is not None and gz.is_file():
+                data = decompress_snapshot(gz.read_bytes())
+                if hashlib.sha256(data).hexdigest() != expected:
+                    raise AssertionError(f"CAPACITY_RELOCATION_ARCHIVE_INVALID:{source_path}")
+                return data, idx, stats, ("REMOVED", name, corrective["source_archive"], expected)
+            raise FileNotFoundError(txt)
+    raise FileNotFoundError(live)
 
 
 def normalize_lf(data: bytes) -> bytes:
@@ -256,14 +329,56 @@ def archived_source_bytes(
 
     # 4. Reverse-delta chain anchored on the live file (or final removed snapshot) walking backward.
     target_idx = successors.index(successor_name)
-    data, start_idx = _anchor_bytes_for_path(root, source_path, receipt, successors)
-    if start_idx <= target_idx:
-        raise AssertionError(f"CAPACITY_SUCCESSOR_CHAIN_ANCHOR_OLDER:{successor_name}:{source_path}")
+    cache_key = (os.path.normcase(os.path.abspath(root)), source_path, successors)
+    cached = _CHAIN_CACHE.get(cache_key)
+    data: bytes | None = None
+    loop_start = -1
+    stats: list[tuple[str, tuple[int, int] | None]] = []
+    pins: list[tuple] = []
+    steps: dict[str, bytes] = {}
+    oldest_idx = -1
 
-    for idx in range(start_idx - 1, target_idx - 1, -1):
+    if cached is not None:
+        c_stats, c_pins, c_oldest, c_steps = cached
+        anchor_pin = c_pins[0]
+        pins_ok = True
+        if anchor_pin[0] == "REMOVED":
+            corr = receipt.get(anchor_pin[1]) or {}
+            if (corr.get("source_archive") != anchor_pin[2]
+                    or (corr.get("removed_source_sha256_lf") or {}).get(source_path) != anchor_pin[3]):
+                pins_ok = False
+        if pins_ok:
+            for step_pin in c_pins[1:]:
+                if _record_pin(receipt, step_pin[0], source_path) != step_pin:
+                    pins_ok = False
+                    break
+        if pins_ok and all(_stat_sig(p) == sig for p, sig in c_stats):
+            if successor_name in c_steps:
+                return c_steps[successor_name]
+            if target_idx < c_oldest:
+                data = c_steps[successors[c_oldest]]
+                loop_start = c_oldest - 1
+                stats = list(c_stats)
+                pins = list(c_pins)
+                steps = dict(c_steps)
+                oldest_idx = c_oldest
+        else:
+            _CHAIN_CACHE.pop(cache_key, None)
+
+    if data is None:
+        data, start_idx, stats, anchor_pin = _anchor_record(root, source_path, receipt, successors)
+        if start_idx <= target_idx:
+            raise AssertionError(f"CAPACITY_SUCCESSOR_CHAIN_ANCHOR_OLDER:{successor_name}:{source_path}")
+        loop_start = start_idx - 1
+        pins = [anchor_pin]
+        steps = {}
+        oldest_idx = start_idx
+
+    for idx in range(loop_start, target_idx - 1, -1):
         step_name = successors[idx]
         step = receipt.get(step_name) or {}
         if source_path not in step.get("prior_source_sha256_lf", {}):
+            pins.append(_record_pin(receipt, step_name, source_path))
             continue
         step_active = step["active_source_sha256_lf"][source_path]
         step_prior = step["prior_source_sha256_lf"][source_path]
@@ -273,18 +388,33 @@ def archived_source_bytes(
         step_txt = step_dir / (slug + TEXT_SUFFIX)
         step_delta = step_dir / (slug + DELTA_SUFFIX)
         step_gz = step_dir / (slug + GZIP_SUFFIX)
-        if step_txt.is_file():
+        step_txt_str, step_delta_str, step_gz_str = str(step_txt), str(step_delta), str(step_gz)
+        txt_sig = _stat_sig(step_txt_str)
+        stats.append((step_txt_str, txt_sig))
+        if txt_sig is not None and step_txt.is_file():
             prior = normalize_lf(step_txt.read_bytes())
-        elif step_delta.is_file():
-            prior = apply_reverse_delta(data, step_delta.read_bytes(), expected_source_path=source_path)
-        elif step_gz.is_file():
-            prior = decompress_snapshot(step_gz.read_bytes())
         else:
-            raise FileNotFoundError(step_delta)
+            delta_sig = _stat_sig(step_delta_str)
+            stats.append((step_delta_str, delta_sig))
+            if delta_sig is not None and step_delta.is_file():
+                prior = apply_reverse_delta(data, step_delta.read_bytes(), expected_source_path=source_path)
+            else:
+                gz_sig = _stat_sig(step_gz_str)
+                stats.append((step_gz_str, gz_sig))
+                if gz_sig is not None and step_gz.is_file():
+                    prior = decompress_snapshot(step_gz.read_bytes())
+                else:
+                    raise FileNotFoundError(step_delta)
         if hashlib.sha256(prior).hexdigest() != step_prior:
             raise AssertionError(f"CAPACITY_SUCCESSOR_ARCHIVE_INVALID:{step_name}:{source_path}")
+        pins.append(_record_pin(receipt, step_name, source_path))
+        steps[step_name] = prior
+        oldest_idx = idx
         data = prior
 
     if hashlib.sha256(data).hexdigest() != expected_prior:
         raise AssertionError(f"CAPACITY_SUCCESSOR_ARCHIVE_INVALID:{successor_name}:{source_path}")
+    if len(_CHAIN_CACHE) >= _MAX_CHAIN_CACHE_ENTRIES and cache_key not in _CHAIN_CACHE:
+        _CHAIN_CACHE.clear()
+    _CHAIN_CACHE[cache_key] = (tuple(stats), tuple(pins), oldest_idx, steps)
     return data
