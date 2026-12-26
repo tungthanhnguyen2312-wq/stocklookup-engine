@@ -47,7 +47,7 @@ INT_KEYS = (
 SCOPES = ("CONSOLIDATED", "SEPARATE")
 SCOPE_LABELS = {
     "CONSOLIDATED": "Số liệu hợp nhất",
-    "SEPARATE": "Số liệu riêng",
+    "SEPARATE": "Số liệu của riêng công ty",
 }
 MIN_YEARS = 3
 MAX_YEARS = 6

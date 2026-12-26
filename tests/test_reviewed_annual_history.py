@@ -74,13 +74,13 @@ def _plain_text(html: str) -> str:
     return re.sub(r"<[^>]+>", " ", html)
 
 
-def test_shipped_config_is_empty_and_valid():
+def test_shipped_config_is_commit_ready_and_every_company_renders():
+    raw = SHIPPED_CONFIG.read_bytes()
+    assert b"\r" not in raw and raw.endswith(b"\n")
     items = history.load(SHIPPED_CONFIG)
-    assert items == []
-    raw = json.loads(SHIPPED_CONFIG.read_text(encoding="utf-8"))
-    assert raw["contract_version"] == "reviewed_annual_history/v1"
-    assert "private" in raw["policy"].lower()
-    assert raw["items"] == []
+    assert [item["ticker"] for item in items] == sorted({item["ticker"] for item in items})
+    for item in items:
+        assert "data-annual-history-card" in history.render_block(item)
 
 
 def test_render_four_years_table_sentences_restated_and_sources():
