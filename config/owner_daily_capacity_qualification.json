@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "8bccd7d264bb5998176fdd772dd138155ddc0564525d74f2a0015e95e0c7f051",
+    "tools/verify_retention_reader_transition.py": "4f27cc7d5d0fbe8277a0caf44b4da489285063987915957bd642b601811b81e3",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1412,8 +1412,8 @@
     "stocklookup_core/decision/reviewed_statement_findings.py": "1f82541512dd1cc4f3ea751b3aeb6d213f3e4a7616352ec464b9538cab4d580b",
     "config/reviewed_market_exits_v1.json": "a4d98e55e9cad7b7905be16ea3bd06b546c676bbc77f0e58e4497302154e7b39",
     "stocklookup_core/decision/market_exit.py": "06704462b077f330fa35c7689dbb5a4fd266005ddbed420635034f22e0056de4",
-    "config/reviewed_company_events_v1.json": "ac1dfedb3ea42fc367a9acdfa114780d31e7c0d6829c04d15c949fa0244d74d0",
-    "stocklookup_core/decision/company_events.py": "1af49e79d8d3ab941efef5274efed3d64e53dc272e87b252021179f0f0ca9dc5",
+    "config/reviewed_company_events_v1.json": "02875688f4137a9df49b7899a7eda03183694b4e464b101b477d6d3286ac1db0",
+    "stocklookup_core/decision/company_events.py": "2e1f7927e515b29491165f7b9b7f9d9e9acadbc35dd7f4e0b407c1d21a96613f",
     "config/reviewed_audit_file_reviews_v1.json": "2c8079cdb84261d218a78052c9106e580a84630a159a9407e06b0e10f3f3056e",
     "stocklookup_core/decision/audit_file_review.py": "e0a39a2ab4a7b8c0364e834ac94176fe617a357b9a833d96cb1f5e44175bb11e",
     "config/reviewed_trading_status_v1.json": "b326f1fd4972996db912ac03fec71529b23bbaee5a3bc5688d056ff28034eeeb",
@@ -1432,9 +1432,9 @@
     "stocklookup_core/decision/reviewed_revenue_breakdown.py": "ee05a308186e01af07ca46e1e25ff36fa569ae730625c119c755dfc98eaf654f",
     "tools/build_reviewed_revenue_breakdown.py": "3a101f9a5be007a5b2c9dc1af8bf6c2dc6972afceafca0fed452f8a1cca2200a",
     "config/reviewed_annual_history_v1.json": "6f2006a3f3e9448ca0dd4d180ca55ed1517f877e1903718a166105dfdb3a6ffb",
-    "config/reviewed_company_profile_v1.json": "fcb155a9fd6b8c001ab9b1a4f74343346b9a4c93d0a8310f2fb366a83b762d37",
-    "stocklookup_core/decision/reviewed_annual_history.py": "2054d1b4a427a0e02017e8387422680e011d259eb1b8b0e5f85a66758ad50d6e",
-    "stocklookup_core/decision/reviewed_company_profile.py": "29f1020c4c340f02f4a2a115fdbba653b9e7e88de779ba7f84299b82a12af102",
+    "config/reviewed_company_profile_v1.json": "32c6edd341a4cedb69dae00ebb5a92ccc59c3957e3e81afb697ce38cb859a8bc",
+    "stocklookup_core/decision/reviewed_annual_history.py": "3016cf5ebed15e77ae49b7fd52b0de7a7be163c803d34297687f9888297675c5",
+    "stocklookup_core/decision/reviewed_company_profile.py": "de3596a4dd7fd3d8856ccdba8019bbc91350734a16c8eabbf4d8d9bafc16fce1",
     "tools/build_reviewed_annual_history.py": "b5fe3f4445abea84847ac2adb3f1b1aa5c15b67c63d7142a450c4454b6896110",
     "tools/build_reviewed_company_profile.py": "3ba30dc34d27b181f83ca17be26fd81a625a511a74c969eae4961746df45aa1a"
   },
@@ -10199,6 +10199,34 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private display: company description and several-year history cards, more reviewed revenue, revenue mix, debt and profit records; no change to Daily selection or capacity bounds.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch62": {
+    "predecessor_corrective": "reviewed_data_batch61",
+    "predecessor_receipt_sha256_lf": "cf87f2f9d9c9140dcd2971464aa2b56e1279d7d5d499be0153c928242556964a",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "8bccd7d264bb5998176fdd772dd138155ddc0564525d74f2a0015e95e0c7f051",
+      "config/reviewed_company_events_v1.json": "ac1dfedb3ea42fc367a9acdfa114780d31e7c0d6829c04d15c949fa0244d74d0",
+      "stocklookup_core/decision/company_events.py": "1af49e79d8d3ab941efef5274efed3d64e53dc272e87b252021179f0f0ca9dc5",
+      "config/reviewed_company_profile_v1.json": "fcb155a9fd6b8c001ab9b1a4f74343346b9a4c93d0a8310f2fb366a83b762d37",
+      "stocklookup_core/decision/reviewed_annual_history.py": "2054d1b4a427a0e02017e8387422680e011d259eb1b8b0e5f85a66758ad50d6e",
+      "stocklookup_core/decision/reviewed_company_profile.py": "29f1020c4c340f02f4a2a115fdbba653b9e7e88de779ba7f84299b82a12af102"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "4f27cc7d5d0fbe8277a0caf44b4da489285063987915957bd642b601811b81e3",
+      "config/reviewed_company_events_v1.json": "02875688f4137a9df49b7899a7eda03183694b4e464b101b477d6d3286ac1db0",
+      "stocklookup_core/decision/company_events.py": "2e1f7927e515b29491165f7b9b7f9d9e9acadbc35dd7f4e0b407c1d21a96613f",
+      "config/reviewed_company_profile_v1.json": "32c6edd341a4cedb69dae00ebb5a92ccc59c3957e3e81afb697ce38cb859a8bc",
+      "stocklookup_core/decision/reviewed_annual_history.py": "3016cf5ebed15e77ae49b7fd52b0de7a7be163c803d34297687f9888297675c5",
+      "stocklookup_core/decision/reviewed_company_profile.py": "de3596a4dd7fd3d8856ccdba8019bbc91350734a16c8eabbf4d8d9bafc16fce1"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch62_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Private display: weekend readings show with the last session, web announcements without page numbers, eleven company milestones; no change to Daily selection or capacity bounds.",
     "release_authority": "NOT_GRANTED"
   }
 }

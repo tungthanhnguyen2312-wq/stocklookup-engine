@@ -85,8 +85,8 @@ def test_render_full_and_without_main_assets_or_page():
 
 
 def test_date_window_future_and_400_day_staleness():
-    assert profile.by_ticker([GOOD_ITEM], "2026-10-31") == {}
-    assert list(profile.by_ticker([GOOD_ITEM], "2026-11-01")) == ["ZZ1"]
+    assert profile.by_ticker([GOOD_ITEM], "2026-10-28") == {}
+    assert list(profile.by_ticker([GOOD_ITEM], "2026-10-29")) == ["ZZ1"]  # read over the weekend
     assert list(profile.by_ticker([GOOD_ITEM], "2027-12-06")) == ["ZZ1"]  # exactly 400 days
     assert profile.by_ticker([GOOD_ITEM], "2027-12-07") == {}  # 401 days
 

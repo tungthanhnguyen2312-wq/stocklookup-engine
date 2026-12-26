@@ -19,6 +19,8 @@ POLICY = (
     "Private display only. Short company descriptions read from original filings, "
     "company sites or exchanges; no score, screen, decision or valuation reads it."
 )
+# The source is older than the reading: a row read over the weekend may show with Friday's session.
+READ_AFTER_SESSION_DAYS = 3
 KEYS = {
     "ticker",
     "name",
@@ -106,7 +108,7 @@ def by_ticker(items, session) -> dict[str, dict]:
     return {
         item["ticker"]: item
         for item in items
-        if iso_date(item["checked_on"]) <= day
+        if (iso_date(item["checked_on"]) - day).days <= READ_AFTER_SESSION_DAYS
         and (day - iso_date(item["checked_on"])).days <= MAX_AGE_DAYS
     }
 

@@ -224,8 +224,8 @@ def test_validate_rejects_invalid_history(tmp_path, description, mutate):
 
 
 def test_future_session_hidden_and_broken_file_fail_soft(tmp_path):
-    assert history.by_ticker([GOOD_ITEM], "2026-11-30") == {}
-    assert list(history.by_ticker([GOOD_ITEM], "2026-12-01")) == ["ZZ1"]
+    assert history.by_ticker([GOOD_ITEM], "2026-11-27") == {}
+    assert list(history.by_ticker([GOOD_ITEM], "2026-11-28")) == ["ZZ1"]  # read over the weekend
     assert history.load_for_session(tmp_path / "missing", SESSION) == {}
     broken = tmp_path / "config" / history.CONFIG
     broken.parent.mkdir(parents=True, exist_ok=True)
@@ -575,10 +575,10 @@ def test_attach_summaries_session_malformed_and_preserves_other_keys(tmp_path):
             ],
         }
 
-    # Session before checked_on (2026-12-01) -> nothing attached.
+    # Session more than a weekend before checked_on (2026-12-01) -> nothing attached.
     before_payload = _make_payload()
     before_snapshot = copy.deepcopy(before_payload)
-    assert history.attach_summaries(before_payload, history.load_for_session(tmp_path, "2026-11-30")) == 0
+    assert history.attach_summaries(before_payload, history.load_for_session(tmp_path, "2026-11-27")) == 0
     assert before_payload == before_snapshot
 
     # Session on checked_on -> attaches only to ZZ1; no other key or row modified.
