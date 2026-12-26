@@ -4,6 +4,7 @@ Net revenue was accepted only where net revenue - cost of sales = gross profit h
 column as the parent profit already reviewed for that period. EV follows the engine: market cap + interest-bearing
 debt + minority interest at book value - cash and cash equivalents; term deposits are not deducted. Minority interest was
 accepted only where total equity minus it equals the parent equity already reviewed; it is null where that failed.
+For a fiscal year that does not end on 31/12 the "year to date" is that of the fiscal year; both are 0 when it has just closed.
 """
 import re
 
@@ -23,7 +24,8 @@ def load(path):
         raise ValueError("Invalid revenue contract")
     for ticker, item in data["items"].items():
         if (not re.fullmatch(r"[A-Z0-9]{3}", ticker) or not isinstance(item, list) or len(item) != len(FIELDS)
-                or any(type(v) is not int or v <= 0 for v in item[:3]) or item[0] < item[2]
+                or any(type(v) is not int or v < 0 for v in item[:3]) or not item[0] or item[0] < item[2]
+                or (item[1] == 0) != (item[2] == 0)
                 or item[3] is not None and type(item[3]) is not int
                 or any(type(g) is not int or g > v for g, v in zip(item[4:], item[:3]))):
             raise ValueError("Invalid revenue item")
@@ -45,14 +47,22 @@ def apply(payload, data, profit_data, debt_items):
         profit = profits.get(ticker) or owed and {**owed, "scope": "consolidated", "ytd_url": owed["source_url"]}
         cap, old = row.get("market_cap_vnd"), metrics.get("ev_sales") or {}
         if (not item or not profit or not owed or not cap or row.get("entity_class") != "corporate"
-                or "fiscal_year_end" in profit or profit["published_date"] > payload["session"]):
+                or profit["published_date"] > payload["session"]):
             continue
         fy, ytd, prior, minority, _, gross, gross_prior = item
+        # months of the current fiscal year up to the period end: 9 for a calendar year, 0 for a year that has just closed
+        months = (int(data["period_end"][5:7]) - int(profit.get("fiscal_year_end", "12-31")[:2])) % 12
+        if (months == 0) != (ytd == 0):
+            continue
         revenue = fy + ytd - prior
-        row["reviewed_revenue"] = {"ttm_vnd": revenue, "ytd_growth": ytd / prior - 1}
-        margins = gross / ytd, gross_prior / prior
-        if max(map(abs, margins)) <= 1:  # beyond that the revenue is too small for a margin to mean anything
-            row["reviewed_revenue"]["ytd_gross_margin"], row["reviewed_revenue"]["prior_ytd_gross_margin"] = margins
+        row["reviewed_revenue"] = {"ttm_vnd": revenue}
+        if months == 9:
+            row["reviewed_revenue"]["ytd_growth"] = ytd / prior - 1
+            margins = gross / ytd, gross_prior / prior
+            if max(map(abs, margins)) <= 1:  # beyond that the revenue is too small for a margin to mean anything
+                row["reviewed_revenue"]["ytd_gross_margin"], row["reviewed_revenue"]["prior_ytd_gross_margin"] = margins
+        elif months:  # kept apart: the screens compare the same nine months of every company
+            row["reviewed_revenue"].update(fiscal_months=months, fiscal_growth=ytd / prior - 1)
         held = [owed[k] for k in ("short_term_debt_vnd", "long_term_debt_vnd", "cash_vnd")] + [minority]
         if None in held or (old.get("value") is not None and (old.get("period_end") or "") >= data["period_end"]):
             continue

@@ -3320,6 +3320,15 @@ def render_reviewed_one_off_block(summaries):
     return "".join(parts) + "</section>"
 
 
+def attach_industry(local_valuation, screener) -> None:
+    """Name each company's industry in the private index, from the retained provider label the home page already uses."""
+    cards = screener.get("cards") or {}
+    for row in local_valuation.get("rows") or ():
+        label = ((cards.get(row.get("ticker")) or {}).get("sector") or {}).get("label")
+        if isinstance(label, str) and label.strip():
+            row["industry"] = label.strip()
+
+
 def _mount_reviewed_one_off_block(
     destination,
     local_valuation,
@@ -3472,6 +3481,13 @@ def _mount_reviewed_one_off_block(
         adtv_cards = {}
     for ticker, item in adtv_cards.items():
         block = official_adtv_card.render_block(item)
+        if block:
+            blocks[ticker] = block + blocks.get(ticker, "")
+    from stocklookup_core.decision import reviewed_revenue_breakdown as revenue_breakdown
+
+    breakdown_session = session if session is not None else local_valuation.get("session")
+    for ticker, item in revenue_breakdown.load_for_session(root, breakdown_session).items():
+        block = revenue_breakdown.render_block(item)
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")
     from stocklookup_core.decision import valuation_card
@@ -4063,6 +4079,13 @@ def _materialize_private_owner_surface_into(
             reviewed_company_debt.load(revenue_root / reviewed_company_debt.CONFIG))}
     except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
         local_valuation["reviewed_revenue"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    try:
+        debt_root = (Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]) / "config"
+        local_valuation["reviewed_debt"] = {"status": "APPLIED", **reviewed_company_debt.attach(
+            local_valuation, reviewed_company_debt.load(debt_root / reviewed_company_debt.CONFIG))}
+    except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
+        local_valuation["reviewed_debt"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    attach_industry(local_valuation, local_screener)
     hose_first_session.keep_out_of_screens(local_valuation)
     try:
         local_valuation = lvi.apply_period_age(local_valuation)

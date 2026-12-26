@@ -2210,3 +2210,11 @@ def test_foreign_flow_loader_binds_retained_calendar_evidence_and_fails_closed(t
     pos._load_foreign_flow_focus(tmp_path, SESSION, ["HPG"], **kwargs)
     pos._load_foreign_flow_focus(tmp_path, SESSION, ["HPG"])
     assert seen[1:] == [None, None]
+
+
+def test_attach_industry_names_only_known_labels():
+    from stocklookup_core.decision.private_owner_surface import attach_industry
+
+    index = {"rows": [{"ticker": "AAA"}, {"ticker": "BBB"}, {"ticker": "CCC"}]}
+    attach_industry(index, {"cards": {"AAA": {"sector": {"label": " Bán lẻ "}}, "BBB": {"sector": {"label": None}}}})
+    assert index["rows"] == [{"ticker": "AAA", "industry": "Bán lẻ"}, {"ticker": "BBB"}, {"ticker": "CCC"}]

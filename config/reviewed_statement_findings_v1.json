@@ -6887,13 +6887,17 @@
     {
       "ticker": "TCO",
       "period_end": "2026-09-30",
-      "available_from": "2026-10-30",
-      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510194/20261030%20-%20TCO%20-%20BCTC%20hop%20nhat%20Quy%204%202026%20kem%20giai%20trinh.pdf",
-      "source_sha256": "4828f2b6c355c4b28ec3b1e6590c384db91434ced437e4537d0f6192461d834e",
+      "available_from": "2026-12-25",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2524616/20261225%20-%20TCO%20-%20BCTC%20hop%20nhat%20kiem%20toan%20nam%202026%20kem%20giai%20trinh.pdf",
+      "source_sha256": "9fcab1dde01c23aacf99e9dce7f5ac16e80a49b83c27780132403e98d2ac1ca8",
       "points": [
         {
-          "text": "Quý 7-9/2026, 75% lợi nhuận sau thuế thuộc cổ đông không kiểm soát. Vốn cổ phần tăng 83% trong 12 tháng, từ 313 lên 573 tỷ đồng, nên lãi mỗi cổ phiếu giảm.",
-          "page": 11
+          "text": "Kiểm toán giảm lãi cả năm của cổ đông công ty mẹ từ 32,7 xuống 17,3 tỷ đồng; dòng tiền kinh doanh từ dương 28 thành âm 286 tỷ đồng.",
+          "page": 14
+        },
+        {
+          "text": "Vốn cổ phần tăng 83% trong 12 tháng, từ 313 lên 573 tỷ đồng, nên lãi mỗi cổ phiếu giảm.",
+          "page": 13
         }
       ]
     },

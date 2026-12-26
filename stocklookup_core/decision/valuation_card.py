@@ -114,11 +114,12 @@ def render_block(row, session):
             lines.append(f"Giá {_vn(price, 0)} đồng{when}. Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng.")
     sales = row.get("reviewed_revenue")
     if sales:
-        change = sales["ytd_growth"]
-        trend = (f"gấp {_vn(change + 1, 1)} lần" if change > 2 else f"tăng {_vn(change * 100, 0)}%" if change >= .005 else f"giảm {_vn(-change * 100, 0)}%"
+        change = sales.get("ytd_growth", sales.get("fiscal_growth"))
+        trend = "" if change is None else (f"gấp {_vn(change + 1, 1)} lần" if change > 2 else f"tăng {_vn(change * 100, 0)}%" if change >= .005 else f"giảm {_vn(-change * 100, 0)}%"
                  if change <= -.005 else "gần như không đổi")
-        lines.append(f"Doanh thu bốn quý gần nhất {_vn(sales['ttm_vnd'] / 1e9, 0)} tỷ đồng; "
-                     f"9 tháng đầu năm {trend} {'' if change > 2 else 'so với '}cùng kỳ.")
+        months = f"{sales['fiscal_months']} tháng đầu năm tài chính" if "fiscal_months" in sales else "9 tháng đầu năm"
+        lines.append(f"Doanh thu bốn quý gần nhất {_vn(sales['ttm_vnd'] / 1e9, 0)} tỷ đồng"
+                     + (f"; {months} {trend} {'' if change > 2 else 'so với '}cùng kỳ." if trend else "."))
         if "ytd_gross_margin" in sales:
             now, before = (_vn(sales[k] * 100, 1) for k in ("ytd_gross_margin", "prior_ytd_gross_margin"))
             lines.append(f"Biên lãi gộp 9 tháng {now}%, cùng kỳ {before}%. Đây là phần doanh thu còn lại sau giá vốn.")

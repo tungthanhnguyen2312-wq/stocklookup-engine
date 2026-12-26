@@ -8927,15 +8927,15 @@
   {
    "ticker": "TCO",
    "scope": "consolidated",
-   "parent_pat_fy_vnd": 32675191705,
+   "parent_pat_fy_vnd": 17271531825,
    "parent_pat_ytd_vnd": 0,
    "parent_pat_prior_ytd_vnd": 0,
-   "parent_equity_vnd": 665806680127,
-   "published_date": "2026-10-30",
-   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510194/20261030%20-%20TCO%20-%20BCTC%20hop%20nhat%20Quy%204%202026%20kem%20giai%20trinh.pdf",
-   "fy_sha256": "4828f2b6c355c4b28ec3b1e6590c384db91434ced437e4537d0f6192461d834e",
-   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510194/20261030%20-%20TCO%20-%20BCTC%20hop%20nhat%20Quy%204%202026%20kem%20giai%20trinh.pdf",
-   "ytd_sha256": "4828f2b6c355c4b28ec3b1e6590c384db91434ced437e4537d0f6192461d834e",
+   "parent_equity_vnd": 669944897269,
+   "published_date": "2026-12-25",
+   "fy_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2524616/20261225%20-%20TCO%20-%20BCTC%20hop%20nhat%20kiem%20toan%20nam%202026%20kem%20giai%20trinh.pdf",
+   "fy_sha256": "9fcab1dde01c23aacf99e9dce7f5ac16e80a49b83c27780132403e98d2ac1ca8",
+   "ytd_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2524616/20261225%20-%20TCO%20-%20BCTC%20hop%20nhat%20kiem%20toan%20nam%202026%20kem%20giai%20trinh.pdf",
+   "ytd_sha256": "9fcab1dde01c23aacf99e9dce7f5ac16e80a49b83c27780132403e98d2ac1ca8",
    "fiscal_year_end": "09-30"
   },
   {

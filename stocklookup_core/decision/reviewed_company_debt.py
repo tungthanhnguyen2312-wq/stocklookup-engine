@@ -71,6 +71,29 @@ def summary(items, ticker, session):
                 cash_cover=item["cash_vnd"] / short if short else None)
 
 
+def attach(payload, items):
+    """Give each ordinary company of the private index its debt, cash and cash flow, for reading and filtering only."""
+    owned = {}
+    for item in items:
+        owned.setdefault(item["ticker"], []).append(item)
+    count = 0
+    for row in payload["rows"]:
+        item = row.get("entity_class") == "corporate" and summary(owned.get(row["ticker"], ()), row["ticker"], payload["session"])
+        if not item:
+            continue
+        pb, cap = (row.get("metrics") or {}).get("pb") or {}, row.get("market_cap_vnd")
+        same_day = pb.get("period_end") == item["as_of_date"] and (pb.get("value") or 0) > 0 and cap
+        cash = item["cash_vnd"] + item["short_term_htm_vnd"]
+        row["reviewed_debt"] = {
+            "as_of": item["as_of_date"], "flow_months": item.get("flow_months", 9),
+            "total_debt_vnd": item["total_debt_vnd"], "cash_vnd": cash,
+            # equity of the parent's shareholders, as the P/B of the same balance sheet uses it
+            "net_debt_to_equity": (item["total_debt_vnd"] - cash) / (cap / pb["value"]) if same_day else None,
+            "operating_cash_flow_vnd": item["operating_cash_flow_9m_vnd"], "pbt_vnd": item["pbt_9m_vnd"]}
+        count += 1
+    return {"companies": count}
+
+
 def _vn(value, digits):
     return f"{value:,.{digits}f}".translate(str.maketrans(",.", ".,"))
 
