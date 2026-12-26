@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"config/reviewed_ttm_profit_v1.json","from_sha256_lf":"b73d6b4d7ea687d0912492791d46623442e5339a4c73729883fc9f83e27501ac","to_sha256_lf":"60d4fcbdc463cd886a650f6f11820a7d36e6238b724bb04cefafc32351a14a7c","ops":[["r",8407,8408,"   \"scope\": \"company\",\n"],["d",11632,11727]]}

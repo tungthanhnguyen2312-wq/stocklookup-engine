@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/vowner_research_screen.py","from_sha256_lf":"e0300decbc347ea60341d3e3b406ea93f8300e947a29a12ed16d79433e7a32f0","to_sha256_lf":"312e22d32895c304e6a7555f90f048bb1fd9633b5fa016858a24794f8f6190d2","ops":[["r",1330,1331,"    fetch(\"data/vowner_research_screen.json\", { cache: \"no-store\" })\n"]]}
