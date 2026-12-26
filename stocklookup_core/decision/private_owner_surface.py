@@ -3474,6 +3474,13 @@ def _mount_reviewed_one_off_block(
         block = official_adtv_card.render_block(item)
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")
+    from stocklookup_core.decision import reviewed_revenue_breakdown as revenue_breakdown
+
+    breakdown_session = session if session is not None else local_valuation.get("session")
+    for ticker, item in revenue_breakdown.load_for_session(root, breakdown_session).items():
+        block = revenue_breakdown.render_block(item)
+        if block:
+            blocks[ticker] = block + blocks.get(ticker, "")
     from stocklookup_core.decision import valuation_card
 
     valuation_session = session if session is not None else local_valuation.get("session")
