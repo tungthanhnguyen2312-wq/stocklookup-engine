@@ -132,6 +132,9 @@ def test_large_one_off_gain_is_the_first_reason(tmp_path, gain, start, flagged):
     reasons = cells["pe_ttm"]["screen_ineligible_reasons"]
     assert reasons == ([bridge.ONE_OFF] if flagged else []) + [bridge.OBSERVE_ONLY]
     assert bridge.ONE_OFF == lvi.EQ_REVIEWED_ONE_OFF
+    # A company without a price keeps the same warning on its ROE.
+    _, cells, _ = run(tmp_path, payload(market_cap_vnd=None, price_vnd=None, earnings_quality={"reviewed_one_off_items": [group]}))
+    assert (bridge.ONE_OFF in cells["roe_ttm"]["screen_ineligible_reasons"]) is flagged
 
 
 @pytest.mark.parametrize("year,flagged", [(131, True), (130, False)])

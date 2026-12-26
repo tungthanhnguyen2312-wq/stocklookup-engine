@@ -89,13 +89,21 @@ def _without_pb(row):
             "screen_ineligible_reasons": [OBSERVE_ONLY]}
 
 
-def _without_market_cap(item, metrics, data, counts):
+def _one_off(row, data):
+    return any(group["pbt_period_vnd"] > 0 and group["gains_total_vnd"] * 4 >= group["pbt_period_vnd"]
+               and inside_ttm(group, data["reporting_period"])
+               for group in (row.get("earnings_quality") or {}).get("reviewed_one_off_items") or ())
+
+
+def _without_market_cap(item, row, data, counts):
     """No usable price or share count this session: ROE needs neither, and a loss is a loss."""
+    metrics = row["metrics"]
     profit, equity = ttm(item), item["parent_equity_vnd"]
     roe, pe = metrics.get("roe_ttm") or {}, metrics.get("pe_ttm") or {}
     if equity > 0 and roe.get("value") is None and roe.get("status") in (None, "INPUT_BLOCKED"):
         metrics["roe_ttm"] = _cell(data, item, {}, profit / equity, "ROE_TTM", "TTM_parent_profit / ending_equity_PROXY",
-                                   screen_eligible=False, is_actionable=False, screen_ineligible_reasons=[OBSERVE_ONLY])
+                                   screen_eligible=False, is_actionable=False,
+                                   screen_ineligible_reasons=[*([ONE_OFF] if _one_off(row, data) else []), OBSERVE_ONLY])
         counts["roe_ttm"] += 1
     # The engine divides its latest equity by the current share count. After a capital raise that equity can be older
     # than the count (HU1: Q1 equity over 25 million shares), so the newer reviewed equity takes its place.
@@ -127,14 +135,12 @@ def apply(payload, data):
         if item is not None and cap and pb.get("value") is None:
             pb = _without_pb(row)
         if item is not None and not cap:
-            _without_market_cap(item, metrics, data, counts)
+            _without_market_cap(item, row, data, counts)
             continue
         if item is None or not cap or cap <= 0 or pb is None:
             continue
         equity, profit = item["parent_equity_vnd"], ttm(item)
-        one_off = any(group["pbt_period_vnd"] > 0 and group["gains_total_vnd"] * 4 >= group["pbt_period_vnd"]
-                      and inside_ttm(group, data["reporting_period"])
-                      for group in (row.get("earnings_quality") or {}).get("reviewed_one_off_items") or ())
+        one_off = _one_off(row, data)
         # The bridge does give one single quarter: last year's Q4 = full year - nine months.
         # Only a calendar year gives it: other year ends leave two or four quarters in the difference.
         q4_heavy = "fiscal_year_end" not in item and 2 * (item["parent_pat_fy_vnd"] - item["parent_pat_prior_ytd_vnd"]) > profit > 0
