@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "2fd38f0545d9d919d13a0e65baf8706ef00f93ea1372db49a175c70bd5a0e04d",
+    "tools/verify_retention_reader_transition.py": "51605f2c3b17f48bc0981f4ddf525f9a9d787a7bbdb7756eee3ad1a757a90bee",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1398,7 +1398,7 @@
     "stocklookup_core/decision/annual_plan.py": "47c8c8d12d66a6d0d93f7d590cb73e02b9953229421db283a969452fcf59223e",
     "config/reviewed_bond_watch_v1.json": "1cffadcf99294bcfed3773ee5c566aea8232bf2afe4c9e1d3c7235c9b8b69eac",
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
-    "config/reviewed_ttm_profit_v1.json": "472f3ccbe82f1c85175079cfc402ca6cf330d1d48e4852fb5e6442fe7d6ee3da",
+    "config/reviewed_ttm_profit_v1.json": "0328838b87f41a647301c57887cd1ecb0f26a220e8337ef2b6508c0a53553739",
     "stocklookup_core/decision/reviewed_ttm_profit.py": "e9955f30ebaf48b7acc790dae86bf579148715d27b7739e107b1c744f620967f",
     "config/reviewed_year_end_outlook_v1.json": "701840dbb02b94061caa5e47a7b4d53412d348303d1230ff24891aaf2ab0c557",
     "stocklookup_core/decision/year_end_outlook.py": "810d97d8ea54e610266118e0f22de1dcc13ecbd4865c72b3db178a051a131e48",
@@ -1416,7 +1416,7 @@
     "stocklookup_core/decision/company_events.py": "1af49e79d8d3ab941efef5274efed3d64e53dc272e87b252021179f0f0ca9dc5",
     "config/reviewed_audit_file_reviews_v1.json": "2c8079cdb84261d218a78052c9106e580a84630a159a9407e06b0e10f3f3056e",
     "stocklookup_core/decision/audit_file_review.py": "e0a39a2ab4a7b8c0364e834ac94176fe617a357b9a833d96cb1f5e44175bb11e",
-    "config/reviewed_trading_status_v1.json": "931d14732f56004476346ef1af471092b896f3e48a139c6bd3a04495ef08175c",
+    "config/reviewed_trading_status_v1.json": "39a2c96bdde4b5740f445ac2099d191cb5e93b87313fd42a5abb5505e1594ae7",
     "stocklookup_core/decision/securities_fvtpl_warning.py": "69d8daabdd4323f760f44f56850ab1f143f2b9d2af84c748f6f4bb355e12c066",
     "stocklookup_core/decision/trading_status.py": "92912f634be43d1714f44ae18f366433f926edd17109baa2a9387b73b6fd3579",
     "stocklookup_core/decision/official_adtv_card.py": "46c01c14c0c77a1a96c57f48d62e1d86cc8545a35084fe046799304c48b20665",
@@ -9962,6 +9962,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Batch 54: exchange list of moving codes that cannot be bought on margin (private display only)",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch55": {
+    "predecessor_corrective": "reviewed_data_batch54",
+    "predecessor_receipt_sha256_lf": "31c676c89d2369f48743b39c8954c2bb63def27e3720c45f59f5fe7cae983823",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "2fd38f0545d9d919d13a0e65baf8706ef00f93ea1372db49a175c70bd5a0e04d",
+      "config/reviewed_ttm_profit_v1.json": "472f3ccbe82f1c85175079cfc402ca6cf330d1d48e4852fb5e6442fe7d6ee3da",
+      "config/reviewed_trading_status_v1.json": "931d14732f56004476346ef1af471092b896f3e48a139c6bd3a04495ef08175c"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "51605f2c3b17f48bc0981f4ddf525f9a9d787a7bbdb7756eee3ad1a757a90bee",
+      "config/reviewed_ttm_profit_v1.json": "0328838b87f41a647301c57887cd1ecb0f26a220e8337ef2b6508c0a53553739",
+      "config/reviewed_trading_status_v1.json": "39a2c96bdde4b5740f445ac2099d191cb5e93b87313fd42a5abb5505e1594ae7"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch55_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Batch 55: five exchange status notices and two four-quarter profit rows read in the originals (private display only)",
     "release_authority": "NOT_GRANTED"
   }
 }
