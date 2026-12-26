@@ -3330,17 +3330,21 @@
     {
       "ticker": "HSG",
       "period_end": "2026-09-30",
-      "available_from": "2026-10-30",
-      "source_url": "https://hoasengroup.vn/wp-content/uploads/2026/10/20261030-hsg-bctc-hop-nhat-quy-iv-ndtc-2025-2026-1.pdf",
-      "source_sha256": "b298d53c60a7f2e2cc5d4870a96952ef61e6276cb0eff2414433e5c71226e5a3",
+      "available_from": "2026-12-24",
+      "source_url": "https://hoasengroup.vn/wp-content/uploads/2026/12/20261223-hsg-bctc-hop-nhat-ndtc-2025-2026-da-kiem-toan.pdf",
+      "source_sha256": "81452c244cb32ca7cfbbfd0490c1eef5fb293ebbc6344a52ba8ab080f4a085ee",
       "points": [
         {
-          "text": "1.250 tỷ đồng trả trước dài hạn cho một cá nhân là bên liên quan, không đổi suốt năm tài chính.",
-          "page": 16
+          "text": "Kiểm toán điều chỉnh dòng tiền kinh doanh cả năm từ dương 225 tỷ đồng (công ty tự lập) xuống âm 226 tỷ đồng.",
+          "page": 11
         },
         {
-          "text": "Tạm ứng để mua đất tăng từ 533 lên 1.262 tỷ đồng trong năm tài chính.",
-          "page": 16
+          "text": "1.250 tỷ đồng trả trước dài hạn để mua đất của một cá nhân là bên liên quan, không đổi suốt năm tài chính.",
+          "page": 57
+        },
+        {
+          "text": "Tạm ứng để mua đất tăng từ 533 lên 1.179 tỷ đồng trong năm tài chính.",
+          "page": 31
         }
       ]
     },
