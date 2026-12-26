@@ -4054,6 +4054,15 @@ def _materialize_private_owner_surface_into(
         local_valuation["reviewed_book_value"] = {"status": "APPLIED", **reviewed_book_value.apply(local_valuation, book_data)}
     except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
         local_valuation["reviewed_book_value"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    from stocklookup_core.decision import reviewed_company_debt, reviewed_revenue
+    try:
+        revenue_root = (Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]) / "config"
+        local_valuation["reviewed_revenue"] = {"status": "APPLIED", **reviewed_revenue.apply(
+            local_valuation, reviewed_revenue.load(revenue_root / reviewed_revenue.CONFIG),
+            reviewed_ttm_profit.load(revenue_root / reviewed_ttm_profit.CONFIG),
+            reviewed_company_debt.load(revenue_root / reviewed_company_debt.CONFIG))}
+    except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
+        local_valuation["reviewed_revenue"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
     hose_first_session.keep_out_of_screens(local_valuation)
     try:
         local_valuation = lvi.apply_period_age(local_valuation)

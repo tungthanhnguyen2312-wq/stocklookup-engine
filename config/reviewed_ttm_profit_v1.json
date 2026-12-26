@@ -11617,6 +11617,19 @@
    "fy_sha256": "636f3196e71a2a999495d949e9fbb0091f414e57a4f3ea2f97c8c67b4c253630",
    "ytd_url": "https://cafefnew.mediacdn.vn/download/191026/ats-bao-cao-tai-chinh-quy-3-2026-3-638286.pdf",
    "ytd_sha256": "a8ce4118c35db554e335b12d1f0e5187bfeb3240b0e5ebe3cfa8d569b53f456e"
+  },
+  {
+   "ticker": "SGD",
+   "scope": "consolidated",
+   "parent_pat_fy_vnd": -582935485,
+   "parent_pat_ytd_vnd": 1362648376,
+   "parent_pat_prior_ytd_vnd": -993758249,
+   "parent_equity_vnd": 47317775813,
+   "published_date": "2026-11-25",
+   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SGD_K_000000016037647_VN_SGD_BaoCaoTaiChinh2025HN_Signed_18062026111702.pdf",
+   "fy_sha256": "95eea68e9a454a9449e4b1d91054cd033220485a3333734df75f8d67746df491",
+   "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SGD_000000017011999_VI_BCTC_Q3_2026_HN__Signed_25112026155131.pdf?v=1795596693149",
+   "ytd_sha256": "710b54baf866ac49bfa41f4491908cb4449302d2fc35b80aa19ff1132befc053"
   }
  ]
 }
