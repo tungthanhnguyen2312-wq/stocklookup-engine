@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "d21c5c026fdcb37b1b6869c920070e21ecabb8f83f969c45d4413d58278f5fe1",
+    "tools/verify_retention_reader_transition.py": "d892332509f03ca01bfe4f4b70f27bd50d436cb5cd7dd94dbe237d7c1d774d3d",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1416,7 +1416,7 @@
     "stocklookup_core/decision/company_events.py": "1af49e79d8d3ab941efef5274efed3d64e53dc272e87b252021179f0f0ca9dc5",
     "config/reviewed_audit_file_reviews_v1.json": "2c8079cdb84261d218a78052c9106e580a84630a159a9407e06b0e10f3f3056e",
     "stocklookup_core/decision/audit_file_review.py": "e0a39a2ab4a7b8c0364e834ac94176fe617a357b9a833d96cb1f5e44175bb11e",
-    "config/reviewed_trading_status_v1.json": "39a2c96bdde4b5740f445ac2099d191cb5e93b87313fd42a5abb5505e1594ae7",
+    "config/reviewed_trading_status_v1.json": "b326f1fd4972996db912ac03fec71529b23bbaee5a3bc5688d056ff28034eeeb",
     "stocklookup_core/decision/securities_fvtpl_warning.py": "69d8daabdd4323f760f44f56850ab1f143f2b9d2af84c748f6f4bb355e12c066",
     "stocklookup_core/decision/trading_status.py": "92912f634be43d1714f44ae18f366433f926edd17109baa2a9387b73b6fd3579",
     "stocklookup_core/decision/official_adtv_card.py": "46c01c14c0c77a1a96c57f48d62e1d86cc8545a35084fe046799304c48b20665",
@@ -1426,8 +1426,8 @@
     "stocklookup_core/decision/hose_first_session.py": "37376391b9feba2c3a7dcb650efe4a1101c66259fd3994484f843a75f1495df0",
     "config/margin_ineligible_v1.json": "7b7e54c929f08822d52f754b7b22b8f60dc741070146e70e76fa6a66e718e66f",
     "stocklookup_core/decision/margin_ineligible.py": "42401d4cd5f196e560fef7235dfe0746f47eb06b3103a1d840c8c81f5ce383cb",
-    "config/reviewed_revenue_v1.json": "5cad78e0eb70fda0595e6b5ee188d90a963ad6d9966407de866833dbe509d386",
-    "stocklookup_core/decision/reviewed_revenue.py": "41defca12609ba4cb67be0933d7006c2fa098d61c2b3321252bf3ba5683e919d"
+    "config/reviewed_revenue_v1.json": "2371d386e3637c559721f7c1a00de7a5f5091a59198a6c53dd0765c32187bc53",
+    "stocklookup_core/decision/reviewed_revenue.py": "8837b17d786b98b4246654468993698c00dc08e78e47e66f5ce2e290e20c8a44"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -10018,6 +10018,30 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private display: EV/Sales and revenue trend from net revenue, debt, cash and minority interest read in the original filings; one more reviewed profit row.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch57": {
+    "predecessor_corrective": "reviewed_data_batch56",
+    "predecessor_receipt_sha256_lf": "22cbd0399efb72a6a016828c98b4031a17d641169804b26db1d262c719f777de",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "d21c5c026fdcb37b1b6869c920070e21ecabb8f83f969c45d4413d58278f5fe1",
+      "config/reviewed_trading_status_v1.json": "39a2c96bdde4b5740f445ac2099d191cb5e93b87313fd42a5abb5505e1594ae7",
+      "config/reviewed_revenue_v1.json": "5cad78e0eb70fda0595e6b5ee188d90a963ad6d9966407de866833dbe509d386",
+      "stocklookup_core/decision/reviewed_revenue.py": "41defca12609ba4cb67be0933d7006c2fa098d61c2b3321252bf3ba5683e919d"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "d892332509f03ca01bfe4f4b70f27bd50d436cb5cd7dd94dbe237d7c1d774d3d",
+      "config/reviewed_trading_status_v1.json": "b326f1fd4972996db912ac03fec71529b23bbaee5a3bc5688d056ff28034eeeb",
+      "config/reviewed_revenue_v1.json": "2371d386e3637c559721f7c1a00de7a5f5091a59198a6c53dd0765c32187bc53",
+      "stocklookup_core/decision/reviewed_revenue.py": "8837b17d786b98b4246654468993698c00dc08e78e47e66f5ce2e290e20c8a44"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch57_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Private display: reviewed revenue and EV/Sales for 83 more companies, read in the original filings; one more exchange status notice.",
     "release_authority": "NOT_GRANTED"
   }
 }
