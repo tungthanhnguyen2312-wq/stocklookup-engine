@@ -39,7 +39,7 @@ def test_value_uses_four_quarters_and_the_engine_definition_of_ev():
 @pytest.mark.parametrize("change", [
     {"old": {"value": 2.0, "period_end": "2026-09-30"}}, {"entity_class": "bank"}, {"market_cap_vnd": None},
     {"debt": {"cash_vnd": None}}, {"debt": {"cash_vnd": 9000}}, {"debt": {"as_of_date": "2026-06-30"}},
-    {"profit": {"fiscal_year_end": "2026-06-30"}}, {"profit": {"published_date": "2026-12-26"}},
+    {"profit": {"fiscal_year_end": "09-30"}}, {"profit": {"published_date": "2026-12-26"}},
     {"session": "2027-02-01"}])
 def test_missing_newer_or_unusable_inputs_leave_the_cell_alone(change):
     count, payload = run(**change)
@@ -71,7 +71,7 @@ def test_unqualified_price_basis_stays_out_of_the_screens():
 
 @pytest.mark.parametrize("item", [
     [1, 2, 3], [1000, 900, 800, 0], [1000, 900, 0, 0, 1, 1, 0], [1000.0, 900, 800, 0, 1, 1, 1],
-    [799, 900, 800, 0, 1, 1, 1], [1000, 900, 800, 1.5, 1, 1, 1], [1000, 900, 800, 0, 1, 901, 1]])
+    [799, 900, 800, 0, 1, 1, 1], [0, 0, 0, 0, 0, 0, 0], [1000, 900, 800, 1.5, 1, 1, 1], [1000, 900, 800, 0, 1, 901, 1]])
 def test_invalid_items_are_refused(tmp_path, item):
     path = tmp_path / "x.json"
     path.write_text(json.dumps({**copy.deepcopy(DATA), "items": {"AAA": item}}), encoding="utf-8")
@@ -92,4 +92,20 @@ def test_committed_rows_all_have_a_reviewed_filing():
     profits = {i["ticker"]: i for i in reviewed_ttm_profit.load(CONFIG / reviewed_ttm_profit.CONFIG)["items"]}
     debts = {i["ticker"] for i in reviewed_company_debt.load(CONFIG / reviewed_company_debt.CONFIG)}
     assert set(items) <= set(profits) | debts
-    assert not [t for t in items if "fiscal_year_end" in profits.get(t, {})]
+    assert not [t for t, i in items.items() if (i[1] == 0) != (profits.get(t, {}).get("fiscal_year_end") == "09-30")]
+
+
+@pytest.mark.parametrize("year_end, item, ttm, wording", [
+    ("06-30", [1000, 300, 200, 50, 250, 60, 40], 1100, "3 tháng đầu năm tài chính tăng 50% so với cùng kỳ."),
+    ("09-30", [1000, 0, 0, 50, 250, 0, 0], 1000, "tỷ đồng.")])
+def test_other_fiscal_years_give_a_ratio_but_no_nine_month_growth(monkeypatch, tmp_path, year_end, item, ttm, wording):
+    monkeypatch.setitem(DATA["items"], "AAA", item)
+    path = tmp_path / "x.json"
+    path.write_text(json.dumps(DATA), encoding="utf-8")
+    assert revenue.load(path)["items"]["AAA"] == item
+    count, payload = run(profit={"fiscal_year_end": year_end})
+    row = payload["rows"][0]
+    assert count == 1 and row["metrics"]["ev_sales"]["value"] == (1950 + 300 + 100 - 150 + 50) / ttm
+    assert row["reviewed_revenue"]["ttm_vnd"] == ttm and "ytd_growth" not in row["reviewed_revenue"]
+    text = valuation_card.render_block({**row, "price_vnd": 10.0}, "2026-12-25")
+    assert wording in text and "9 tháng đầu năm" not in text
