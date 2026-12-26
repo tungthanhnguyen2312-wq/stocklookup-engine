@@ -1584,8 +1584,12 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
 
   function boot() {
     if (!isLocalSurface()) return;
-    fetch("data/local_valuation_index.json", { cache: "no-store" })
-      .then(function (res) { if (!res.ok) throw new Error("HTTP_" + res.status); return res.json(); })
+    // The page itself reads the same file: share its request when the shared loader is there.
+    var shared = window.VSValueFormat && window.VSValueFormat.loadSharedJson;
+    (typeof shared === "function"
+      ? shared("data/local_valuation_index.json")
+      : fetch("data/local_valuation_index.json", { cache: "no-cache" })
+        .then(function (res) { if (!res.ok) throw new Error("HTTP_" + res.status); return res.json(); }))
       .then(render)
       .catch(function () {
         // file:// fallback: load the JS copy only when fetch is unavailable.

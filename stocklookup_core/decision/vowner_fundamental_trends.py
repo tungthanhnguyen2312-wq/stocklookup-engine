@@ -2848,7 +2848,7 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
 
   function boot() {
     if (!isLocalSurface()) return;
-    fetch("data/vowner_fundamental_trends.json", { cache: "no-store" })
+    fetch("data/vowner_fundamental_trends.json", { cache: "no-cache" })
       .then(function (res) { if (!res.ok) throw new Error("HTTP_" + res.status); return res.json(); })
       .then(render)
       .catch(function () {

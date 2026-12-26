@@ -1200,7 +1200,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
 
   function boot() {
     if (!isLocalSurface()) return;
-    fetch("data/private_owner_brief.json", { cache: "no-store" })
+    fetch("data/private_owner_brief.json", { cache: "no-cache" })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP_" + res.status);
         return res.json();
@@ -3483,6 +3483,13 @@ def _mount_reviewed_one_off_block(
         block = official_adtv_card.render_block(item)
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")
+    from stocklookup_core.decision import reviewed_annual_history as annual_history
+
+    history_session = session if session is not None else local_valuation.get("session")
+    for ticker, item in annual_history.load_for_session(root, history_session).items():
+        block = annual_history.render_block(item)
+        if block:
+            blocks[ticker] = block + blocks.get(ticker, "")
     from stocklookup_core.decision import reviewed_revenue_breakdown as revenue_breakdown
 
     breakdown_session = session if session is not None else local_valuation.get("session")
@@ -3497,6 +3504,13 @@ def _mount_reviewed_one_off_block(
         block = valuation_card.render_block(row, valuation_session)
         if block:
             blocks[row["ticker"]] = block + blocks.get(row["ticker"], "")
+    from stocklookup_core.decision import reviewed_company_profile as company_profile  # below every warning
+
+    profile_session = session if session is not None else local_valuation.get("session")
+    for ticker, item in company_profile.load_for_session(root, profile_session).items():
+        block = company_profile.render_block(item)
+        if block:
+            blocks[ticker] = block + blocks.get(ticker, "")
     from stocklookup_core.decision import reviewed_auditor_conclusion as auditor
 
     try:
@@ -4086,6 +4100,26 @@ def _materialize_private_owner_surface_into(
     except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
         local_valuation["reviewed_debt"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
     attach_industry(local_valuation, local_screener)
+    from stocklookup_core.decision import reviewed_company_profile as company_profile
+
+    try:
+        profile_root = Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]
+        company_profile.attach_company_names(
+            local_valuation,
+            company_profile.load_for_session(profile_root, session),
+        )
+    except Exception:  # noqa: BLE001 -- display-only profile must never stop the private build
+        pass
+    from stocklookup_core.decision import reviewed_annual_history as annual_history
+
+    try:
+        history_root = Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]
+        annual_history.attach_summaries(
+            local_valuation,
+            annual_history.load_for_session(history_root, session),
+        )
+    except Exception:  # noqa: BLE001 -- display-only summary must never stop the private build
+        pass
     hose_first_session.keep_out_of_screens(local_valuation)
     try:
         local_valuation = lvi.apply_period_age(local_valuation)
