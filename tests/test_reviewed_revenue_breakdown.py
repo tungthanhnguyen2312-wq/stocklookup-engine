@@ -383,6 +383,8 @@ def test_private_only_isolation_and_public_shell_untouched(tmp_path):
                         importers.add(path.relative_to(REPO_ROOT).as_posix())
     assert importers == {
         "stocklookup_core/decision/private_owner_surface.py",
+        "stocklookup_core/decision/reviewed_annual_history.py",
+        "stocklookup_core/decision/reviewed_company_profile.py",
         "tools/build_reviewed_revenue_breakdown.py",
     }
 

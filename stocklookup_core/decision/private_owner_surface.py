@@ -3483,6 +3483,13 @@ def _mount_reviewed_one_off_block(
         block = official_adtv_card.render_block(item)
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")
+    from stocklookup_core.decision import reviewed_annual_history as annual_history
+
+    history_session = session if session is not None else local_valuation.get("session")
+    for ticker, item in annual_history.load_for_session(root, history_session).items():
+        block = annual_history.render_block(item)
+        if block:
+            blocks[ticker] = block + blocks.get(ticker, "")
     from stocklookup_core.decision import reviewed_revenue_breakdown as revenue_breakdown
 
     breakdown_session = session if session is not None else local_valuation.get("session")
@@ -3560,6 +3567,13 @@ def _mount_reviewed_one_off_block(
                 ticker, session if session is not None else local_valuation.get("session"))
             if block:
                 blocks[ticker] = block + blocks.get(ticker, "")
+    from stocklookup_core.decision import reviewed_company_profile as company_profile
+
+    profile_session = session if session is not None else local_valuation.get("session")
+    for ticker, item in company_profile.load_for_session(root, profile_session).items():
+        block = company_profile.render_block(item)
+        if block:
+            blocks[ticker] = block + blocks.get(ticker, "")
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
 (function () {
   const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)
@@ -4086,6 +4100,16 @@ def _materialize_private_owner_surface_into(
     except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
         local_valuation["reviewed_debt"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
     attach_industry(local_valuation, local_screener)
+    from stocklookup_core.decision import reviewed_company_profile as company_profile
+
+    try:
+        profile_root = Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]
+        company_profile.attach_company_names(
+            local_valuation,
+            company_profile.load_for_session(profile_root, session),
+        )
+    except Exception:  # noqa: BLE001 -- display-only profile must never stop the private build
+        pass
     hose_first_session.keep_out_of_screens(local_valuation)
     try:
         local_valuation = lvi.apply_period_age(local_valuation)
