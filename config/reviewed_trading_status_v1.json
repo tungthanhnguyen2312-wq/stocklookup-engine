@@ -397,6 +397,28 @@
           "reason_vi": "chậm nộp báo cáo soát xét bán niên 2026 quá 45 ngày; hiệu lực từ 23/10/2026"
         }
       ]
+    },
+    {
+      "ticker": "SRA",
+      "exchange": "HNX",
+      "notice_number": "3757/TB-SGDHN",
+      "notice_date": "2026-09-08",
+      "source_url": "https://owa.hnx.vn/ftp/cims/2026/9_W2/000000016842107_Sra_kkq.pdf",
+      "lifted_date": null,
+      "statuses": [
+        {
+          "kind": "CONTROLLED",
+          "decision_number": "3757/TB-SGDHN",
+          "decision_date": "2026-09-08",
+          "reason_vi": "thông báo của HNX xác nhận chứng khoán thuộc diện bị kiểm soát"
+        },
+        {
+          "kind": "RESTRICTED",
+          "decision_number": "3757/TB-SGDHN",
+          "decision_date": "2026-09-08",
+          "reason_vi": "thông báo của HNX xác nhận chứng khoán thuộc diện bị hạn chế giao dịch"
+        }
+      ]
     }
   ]
 }
