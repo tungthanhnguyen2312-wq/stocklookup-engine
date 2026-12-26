@@ -33,15 +33,17 @@ def apply(payload, data, profit_data, debt_items):
     counts = {"ev_sales": 0}
     if payload.get("status") != "AVAILABLE" or not data["period_end"] < payload["session"] <= profit_data["show_until"]:
         return counts
-    profits = {i["ticker"]: i for i in profit_data["items"] if i["published_date"] <= payload["session"]}
+    profits = {i["ticker"]: i for i in profit_data["items"]}
     debts = {i["ticker"]: i for i in debt_items
              if i["as_of_date"] == data["period_end"] and i["published_date"] <= payload["session"]}
     for row in payload["rows"]:
         ticker, metrics = row["ticker"], row["metrics"]
-        item, profit, owed = data["items"].get(ticker), profits.get(ticker), debts.get(ticker)
+        item, owed = data["items"].get(ticker), debts.get(ticker)
+        # a company whose profit comes from another source has only the filing its debt was read in
+        profit = profits.get(ticker) or owed and {**owed, "scope": "consolidated", "ytd_url": owed["source_url"]}
         cap, old = row.get("market_cap_vnd"), metrics.get("ev_sales") or {}
         if (not item or not profit or not owed or not cap or row.get("entity_class") != "corporate"
-                or "fiscal_year_end" in profit):
+                or "fiscal_year_end" in profit or profit["published_date"] > payload["session"]):
             continue
         fy, ytd, prior, minority = item
         revenue = fy + ytd - prior

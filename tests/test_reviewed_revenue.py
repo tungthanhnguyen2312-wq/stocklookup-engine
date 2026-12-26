@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from stocklookup_core.decision import reviewed_revenue as revenue
-from stocklookup_core.decision import reviewed_ttm_profit, valuation_card
+from stocklookup_core.decision import reviewed_company_debt, reviewed_ttm_profit, valuation_card
 
 CONFIG = Path(__file__).resolve().parents[1] / "config"
 DATA = {"contract_version": "reviewed_revenue/v1", "policy": "x", "period_end": "2026-09-30", "items": {"AAA": [1000, 900, 800, 50]}}
@@ -65,6 +65,17 @@ def test_invalid_items_are_refused(tmp_path, item):
         revenue.load(path)
 
 
-def test_committed_rows_all_have_a_reviewed_profit():
+def test_company_without_a_reviewed_profit_uses_the_filing_of_its_debt():
+    payload = run()[1]
+    payload["rows"][0]["metrics"]["ev_sales"] = None
+    owed = [{**DEBT[0], "source_url": "https://example.com/debt.pdf"}]
+    assert revenue.apply(payload, DATA, {**PROFIT, "items": []}, owed)["ev_sales"] == 1
+    assert payload["rows"][0]["metrics"]["ev_sales"]["source_url"] == "https://example.com/debt.pdf"
+
+
+def test_committed_rows_all_have_a_reviewed_filing():
     items = revenue.load(CONFIG / revenue.CONFIG)["items"]
-    assert set(items) <= {i["ticker"] for i in reviewed_ttm_profit.load(CONFIG / reviewed_ttm_profit.CONFIG)["items"]}
+    profits = {i["ticker"]: i for i in reviewed_ttm_profit.load(CONFIG / reviewed_ttm_profit.CONFIG)["items"]}
+    debts = {i["ticker"] for i in reviewed_company_debt.load(CONFIG / reviewed_company_debt.CONFIG)}
+    assert set(items) <= set(profits) | debts
+    assert not [t for t in items if "fiscal_year_end" in profits.get(t, {})]
