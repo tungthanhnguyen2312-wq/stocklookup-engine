@@ -4782,13 +4782,13 @@
       "period_end": "2026-09-30",
       "label_vi": "Lãi thoái vốn công ty con",
       "effect": "GAIN",
-      "amount_vnd": 42915049837,
-      "pbt_period_vnd": 35576234698,
-      "page": 36,
+      "amount_vnd": 42915634219,
+      "pbt_period_vnd": 40317047917,
+      "page": 43,
       "review": "TWO_INDEPENDENT_READINGS",
-      "published_date": "2026-10-30",
-      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510194/20261030%20-%20TCO%20-%20BCTC%20hop%20nhat%20Quy%204%202026%20kem%20giai%20trinh.pdf",
-      "source_sha256": "4828f2b6c355c4b28ec3b1e6590c384db91434ced437e4537d0f6192461d834e"
+      "published_date": "2026-12-25",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2524616/20261225%20-%20TCO%20-%20BCTC%20hop%20nhat%20kiem%20toan%20nam%202026%20kem%20giai%20trinh.pdf",
+      "source_sha256": "9fcab1dde01c23aacf99e9dce7f5ac16e80a49b83c27780132403e98d2ac1ca8"
     },
     {
       "ticker": "LIG",
