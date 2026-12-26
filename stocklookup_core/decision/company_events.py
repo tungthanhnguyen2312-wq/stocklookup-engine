@@ -30,7 +30,10 @@ def load(path):
     for item in data["items"]:
         if (not isinstance(item, dict) or set(item) != KEYS
                 or not isinstance(item["ticker"], str) or not re.fullmatch(r"[A-Z0-9]{3}", item["ticker"])
-                or not _text(item["text"]) or type(item["page"]) is not int or item["page"] < 1
+                or not _text(item["text"])
+                # a web page has no page number; a document must name one
+                or (item["page"] is None and ".pdf" in str(item["source_url"]).lower())
+                or (item["page"] is not None and (type(item["page"]) is not int or item["page"] < 1))
                 or not https_url(item["source_url"])
                 or not isinstance(item["source_sha256"], str)
                 or not re.fullmatch(r"[0-9a-f]{64}", item["source_sha256"])
@@ -58,7 +61,8 @@ def load_for_session(root, session):
 
 def _line(item):
     day = iso_date(item["published_date"]).strftime("%d/%m/%Y")
-    return (f'{escape(item["text"])} (<a href="{escape(item["source_url"], quote=True)}#page={item["page"]}" '
+    anchor = f'#page={item["page"]}' if item["page"] else ""
+    return (f'{escape(item["text"])} (<a href="{escape(item["source_url"], quote=True)}{anchor}" '
             f'target="_blank" rel="noopener noreferrer">công bố {day}</a>)')
 
 
@@ -81,7 +85,7 @@ def render_table(rows):
         f'<td style="padding:6px 0;white-space:normal;overflow-wrap:anywhere">{_line(item)}</td></tr>' for item in rows)
     return ('<details class="card mb-4" data-company-events-table style="padding:14px 16px">'
             f'<summary><strong>Tin quan trọng gần đây</strong> ({len({item["ticker"] for item in rows})} công ty)</summary>'
-            '<p style="margin:10px 0">Đọc từ văn bản công bố thông tin của công ty. Danh sách này chưa đầy đủ.</p>'
+            '<p style="margin:10px 0">Đọc từ văn bản của công ty hoặc cơ quan quản lý. Danh sách này chưa đầy đủ.</p>'
             f'<table style="width:100%"><tbody>{lines}</tbody></table></details>')
 
 

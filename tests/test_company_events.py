@@ -52,3 +52,14 @@ def test_same_document_is_listed_once(tmp_path):
 
 def test_missing_file_shows_nothing(tmp_path):
     assert events.load_for_session(tmp_path, "2026-12-24") == []
+
+
+def test_a_web_page_needs_no_page_number_but_a_document_does(tmp_path):
+    path = tmp_path / "events.json"
+    web = dict(ITEM, page=None, source_url="https://example.test/tin")
+    path.write_text(json.dumps({"contract_version": "reviewed_company_events/v1", "policy": "p", "items": [web]}), encoding="utf-8")
+    assert "#page=" not in events.render_block(events.load(path), "AAA")
+    path.write_text(json.dumps({"contract_version": "reviewed_company_events/v1", "policy": "p",
+                                "items": [dict(web, source_url="https://example.test/a.pdf")]}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        events.load(path)

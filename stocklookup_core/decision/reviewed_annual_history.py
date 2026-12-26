@@ -20,6 +20,8 @@ POLICY = (
     "Private display only. Multi-year annual financial history read from original filings; "
     "no score, screen, decision or valuation reads it."
 )
+# The source is older than the reading: a row read over the weekend may show with Friday's session.
+READ_AFTER_SESSION_DAYS = 3
 KEYS = {"ticker", "checked_on", "years"}
 YEAR_KEYS = {
     "fiscal_year",
@@ -163,7 +165,7 @@ def by_ticker(items, session) -> dict[str, dict]:
     return {
         item["ticker"]: item
         for item in items
-        if iso_date(item["checked_on"]) <= day
+        if (iso_date(item["checked_on"]) - day).days <= READ_AFTER_SESSION_DAYS
     }
 
 

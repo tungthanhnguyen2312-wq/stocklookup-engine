@@ -409,6 +409,94 @@
    "page": 1,
    "source_url": "https://cafefnew.mediacdn.vn/download/261126/rgg-nghi-quyet-hoi-dong-quan-tri-0-642991.pdf?v=1795680650641",
    "source_sha256": "ebf221aaa448ba091d80eced8abf759ca2949749ef37ffd71db51bf61f3efeee"
+  },
+  {
+   "ticker": "HPG",
+   "published_date": "2026-11-12",
+   "text": "Hòa Phát dự kiến cho ra lò ray đường sắt cao tốc đầu tiên trong quý 1/2027; nhà máy ray và thép đặc biệt đã xong gần 80%.",
+   "page": null,
+   "source_url": "https://www.hoaphat.com.vn/tin-tuc/hoa-phat-gioi-thieu-he-sinh-thai-san-pham-thep-cong-nghe-cao-tai-tuan-le-cong-nghiep-duong-sat-va-ha-tang-rail--cons-2026.html",
+   "source_sha256": "be234354ff3f27da73eee782440485b6d3b7103f2aca1562dae52c334df4319b"
+  },
+  {
+   "ticker": "HPG",
+   "published_date": "2026-12-03",
+   "text": "Dự án điện mặt trời áp mái ở Dung Quất gồm 5 phân kỳ, dự kiến hoàn thành quý 2/2027, tạo ra hơn 115 triệu kWh mỗi năm.",
+   "page": null,
+   "source_url": "https://www.hoaphat.com.vn/tin-tuc/thep-hoa-phat-dung-quat-khoi-cong-du-an-dien-mat-troi-ap-mai-phan-ky-4-cong-suat-21-06-mwp.html",
+   "source_sha256": "4e831db0f1d5fd504fde963a50e2a7bcfadc5032f4ff44f24bf7092bcf901b16"
+  },
+  {
+   "ticker": "PVD",
+   "published_date": "2026-12-24",
+   "text": "PV Drilling dự kiến đưa giàn PV DRILLING X vào vận hành thương mại trong quý 2/2027.",
+   "page": null,
+   "source_url": "https://www.pvdrilling.com.vn/tin-tuc/tin-pv-drilling/pv-drilling-hoan-thanh-ke-hoach-san-xuat-kinh-doanh-nam-2026",
+   "source_sha256": "3e35cf5c343f0e6d0008633da852fbc05bd8ff2a4e0cbba550c25ff25dabf0ab"
+  },
+  {
+   "ticker": "NVL",
+   "published_date": "2026-11-06",
+   "text": "Novaland dự kiến bàn giao nhà từ quý 2/2027 tại Phoenix Island và từ quý 2/2028 tại Aqua Marina City.",
+   "page": 8,
+   "source_url": "https://www.novaland.com.vn/Data/Sites/1/media/quan-h%E1%BB%87-%C4%91%E1%BA%A7u-t%C6%B0/2026/20261106/20261106_NVLG_Earnings%20Call%203Q2026_VI_Final.pdf",
+   "source_sha256": "c5dd4c72806caa7a089199a92d63a7a424bb7becb803de87d8a560b509ad4142"
+  },
+  {
+   "ticker": "REE",
+   "published_date": "2026-12-21",
+   "text": "REE khánh thành cụm điện gió V1-3 giai đoạn 2, V1-5 và V1-6 giai đoạn 2, tổng 128 MW; đang thử nghiệm, nghiệm thu và dự kiến cấp điện trước mùa khô 2027.",
+   "page": null,
+   "source_url": "https://www.reecorp.com/ree-khanh-thanh-cum-nha-may-dien-gio-v1-3-giai-doan-2-v1-5-va-v1-6-giai-doan-2-va-khoi-dong-cum-du-an-v3-5-va-v3-7-tai-tinh-vinh-long/",
+   "source_sha256": "9e16cf29c970a1db3a39064b098b8dc996d5917e6c55aa1aac77524f18a1b401"
+  },
+  {
+   "ticker": "PHP",
+   "published_date": "2026-12-20",
+   "text": "Cảng Hải Phòng áp dụng biểu giá dịch vụ mới cho hàng nội, hàng ngoại và tàu Roro từ 01/01/2027.",
+   "page": null,
+   "source_url": "https://haiphongport.com.vn/vi/tin-tuc/gia-dich-vu-cang-bien-tai-cang-hai-phong-nam-2027.html",
+   "source_sha256": "9df48a26d2956f0f62876421e94e18ea659fea46b22dd4eb780b9aa0b3d4a75b"
+  },
+  {
+   "ticker": "BWE",
+   "published_date": "2026-11-06",
+   "text": "Nhà máy điện rác Bãi Bổn (Phú Quốc) lùi hạn hoàn thành từ trước 28/02/2027 sang trước 31/03/2027. Báo cáo của tỉnh An Giang ghi khối lượng mới đạt khoảng 3%.",
+   "page": 53,
+   "source_url": "https://angiang.gov.vn/sites/default/files/2026/11/tap-tin-dinh-kem/1050-bc-ubnd-6-11signedsigned.pdf",
+   "source_sha256": "838310df010d092da7123c8adca21feaf03a22a125aa1954040ddb0651888358"
+  },
+  {
+   "ticker": "IDC",
+   "published_date": "2026-11-03",
+   "text": "IDICO dự kiến khu công nghiệp Tân Phước 1 (470 ha, Đồng Tháp) sẵn sàng nhận dự án đầu tư từ quý 1/2027.",
+   "page": null,
+   "source_url": "https://www.idico.com.vn/vi/tin-tuc/idico-thuc-day-ket-noi-dau-tu-voi-cong-dong-doanh-nghiep-trung-quoc-tai-ninh-ba",
+   "source_sha256": "6ab628745dbd88f1c0d93e4ecc5d62108eeacd82f224d1d538bc51350f083f79"
+  },
+  {
+   "ticker": "VTP",
+   "published_date": "2026-12-05",
+   "text": "Viettel Post khởi công cửa khẩu thông minh Kim Thành (Lào Cai), dự kiến chạy thử trong quý 1/2027 và khai trương trong quý 2/2027.",
+   "page": null,
+   "source_url": "https://mst.gov.vn/viettel-post-khoi-cong-cua-khau-thong-minh-kim-thanh-lao-cai-rut-ngan-thoi-gian-thong-quan-tu-2-3-ngay-xuong-duoi24h-197261203101321769.htm",
+   "source_sha256": "db2ad2dd419cf2c78b8eca2403e87de7751255807f48473159eb9db3ce522aee"
+  },
+  {
+   "ticker": "PPC",
+   "published_date": "2026-10-20",
+   "text": "Nhiệt điện Phả Lại ký hợp đồng với Tổng công ty Đông Bắc mua 900.000 tấn than cho sản xuất điện năm 2027.",
+   "page": null,
+   "source_url": "https://www.evn.com.vn/d/vi-VN/news/Cong-ty-Co-phan-Nhiet-dien-Pha-Lai-Ky-hop-dong-cung-ung-900000-tan-than-cho-san-xuat-dien-nam-2027-60-14-510041",
+   "source_sha256": "87128d9f176ec6402e648012933b0ce89bea3f9479eff0116bdb20632d3d6bf3"
+  },
+  {
+   "ticker": "ACV",
+   "published_date": "2026-11-20",
+   "text": "Cục Hàng không: sân bay Long Thành khai thác theo ba giai đoạn; giai đoạn 2 từ tháng 4 đến tháng 10/2027, giai đoạn 3 từ tháng 10/2027.",
+   "page": null,
+   "source_url": "https://caa.gov.vn/Pages/Print.aspx?NewsId=20261120090011460",
+   "source_sha256": "ad7ec45eeacd4f2bbaaa05ad5c1e050e53077d042a4d321e7e555899e1eab927"
   }
  ]
 }
