@@ -17,6 +17,7 @@ import pytest
 
 from _capacity_receipt_chain import (
     STANDARD_SUCCESSORS,
+    _verified_peel_chain,
     archived_receipt_bytes,
     archived_source_bytes,
     peel_one,
@@ -49,13 +50,16 @@ def test_all_standard_successor_archives_rebuild_exact_sha256_offline():
     rdelta_count = 0
     gzip_count = 0
 
+    # Verify the full peel chain once for this unmodified read-only receipt.
+    peel_chain = _verified_peel_chain(receipt)
+
     for name in STANDARD_SUCCESSORS:
         corrective = receipt[name]
         arch_dir = ROOT / corrective["source_archive"]
 
         # Class D receipt snapshot must not be duplicated verbatim in standard successor archives.
         assert not (arch_dir / "owner_daily_capacity_qualification.json.txt").exists(), name
-        rebuilt_receipt = archived_receipt_bytes(ROOT, name, receipt=receipt)
+        rebuilt_receipt = archived_receipt_bytes(ROOT, name, receipt=json.loads(peel_chain[name]))
         assert hashlib.sha256(rebuilt_receipt).hexdigest() == corrective["predecessor_receipt_sha256_lf"]
         receipt_count += 1
 

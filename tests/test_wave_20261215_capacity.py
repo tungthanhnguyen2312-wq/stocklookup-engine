@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from _capacity_receipt_chain import (
+    _verified_peel_chain,
     archived_receipt_bytes,
     archived_source_bytes,
     peel_one,
@@ -13,6 +14,22 @@ from _capacity_receipt_chain import (
     receipt_bytes,
 )
 from tools import check_owner_daily_host_preflight as preflight
+
+_VERIFIED_RECEIPT_CACHE: dict[tuple[str, int, int], tuple[dict, dict[str | None, bytes]]] = {}
+
+
+def _live_receipt_and_chain(root: Path) -> tuple[dict, dict[str | None, bytes]]:
+    path = root / "config/owner_daily_capacity_qualification.json"
+    st = path.stat()
+    key = (str(path.resolve()), st.st_size, st.st_mtime_ns)
+    cached = _VERIFIED_RECEIPT_CACHE.get(key)
+    if cached is None:
+        _VERIFIED_RECEIPT_CACHE.clear()
+        live = json.loads(path.read_bytes())
+        chain = _verified_peel_chain(live)
+        cached = (live, chain)
+        _VERIFIED_RECEIPT_CACHE[key] = cached
+    return cached
 
 @pytest.mark.parametrize("name,predecessor", [
     ("research_suite_valuation_integration_corrective", "private_dashboard_research_corrective"),
@@ -129,17 +146,17 @@ from tools import check_owner_daily_host_preflight as preflight
 ])
 def test_exact_capacity_predecessor(name, predecessor):
     root = Path(__file__).resolve().parents[1]
-    receipt = json.loads((root / "config/owner_daily_capacity_qualification.json").read_bytes())
-    receipt = peel_standard_successors(receipt, keep=(name,))
+    live_receipt, peel_chain = _live_receipt_and_chain(root)
+    receipt = json.loads(peel_chain[name]) if name in peel_chain else peel_standard_successors(live_receipt, keep=(name,))
     correction = receipt[name]
     assert correction["predecessor_corrective"] == predecessor
     prior = peel_one(receipt, name)
-    assert receipt_bytes(prior) == archived_receipt_bytes(root, name)
+    assert receipt_bytes(prior) == archived_receipt_bytes(root, name, receipt=receipt)
     for path, digest in correction["prior_source_sha256_lf"].items():
-        blob = archived_source_bytes(root, name, path)
+        blob = archived_source_bytes(root, name, path, receipt=live_receipt)
         assert hashlib.sha256(blob).hexdigest() == digest
     for path, digest in correction.get("removed_source_sha256_lf", {}).items():
-        blob = archived_source_bytes(root, name, path)
+        blob = archived_source_bytes(root, name, path, receipt=live_receipt)
         assert hashlib.sha256(blob).hexdigest() == digest
         assert path not in receipt["source_sha256"]
     for path, digest in {**correction["active_source_sha256_lf"], **correction["added_source_sha256_lf"]}.items():
