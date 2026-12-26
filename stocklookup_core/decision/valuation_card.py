@@ -107,7 +107,18 @@ def render_block(row, session):
     traded = next((c["last_trade_session"] for c in cells.values() if c and c.get("last_trade_session")), None)
     if price and cap:
         when = f", giao dịch gần nhất ngày {escape(_day(traded))}" if traded else ""
-        lines.append(f"Giá {_vn(price, 0)} đồng{when}. Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng.")
+        if (row.get("price_source") or {}).get("kind") == "HOSE_REFERENCE_PRICE":
+            lines.append(f"Mã không có giao dịch gần đây, nên dùng giá tham chiếu {_vn(price, 0)} đồng do HOSE công bố. "
+                         f"Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng, tính trên số cổ phiếu niêm yết.")
+        else:
+            lines.append(f"Giá {_vn(price, 0)} đồng{when}. Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng.")
+    first = row.get("hose_first_session")
+    if first:
+        lines.append(f'Phiên đầu tại HOSE ngày {escape(_day(first["date"]))}: giá tham chiếu '
+                     f'{_vn(first["reference_price_vnd"], 0)} đồng, sàn {_vn(first["floor_vnd"], 0)}, '
+                     f'trần {_vn(first["ceiling_vnd"], 0)}. Phiên này chỉ khớp lệnh lô chẵn '
+                     f'(<a href="{escape(first["source_url"], quote=True)}" target="_blank" rel="noopener noreferrer">'
+                     "thông báo của HOSE</a>).")
     groups = {}
     for key, label, *_ in present:
         cell = cells[key]
