@@ -1054,6 +1054,10 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       viSao: "Công ty phát hành thêm cổ phiếu sau kỳ báo cáo. Vốn hóa đã tính số cổ phiếu mới, vốn chủ thì chưa.",
       canGi: "Chờ báo cáo tài chính có số vốn chủ sau đợt phát hành."
     },
+    "REVIEWED_REVENUE_WITHOUT_QUALIFIED_PRICE_BASIS": {
+      viSao: "Doanh thu đọc từ báo cáo gốc, nhưng giá hoặc số cổ phiếu của mã chưa đủ chắc nên chỉ để quan sát.",
+      canGi: "Cần P/B cùng kỳ đã đủ điều kiện."
+    },
     "PRICE_IS_HOSE_REFERENCE_NOT_A_TRADE": {
       viSao: "Mã không có giao dịch gần đây, nên chỉ tiêu dùng giá tham chiếu do HOSE công bố và chỉ để quan sát.",
       canGi: "Chờ mã có giá giao dịch tại HOSE."

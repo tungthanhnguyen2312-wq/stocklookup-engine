@@ -1,0 +1,64 @@
+import copy
+import json
+from pathlib import Path
+
+import pytest
+
+from stocklookup_core.decision import reviewed_revenue as revenue
+from stocklookup_core.decision import reviewed_ttm_profit, valuation_card
+
+CONFIG = Path(__file__).resolve().parents[1] / "config"
+DATA = {"contract_version": "reviewed_revenue/v1", "policy": "x", "period_end": "2026-09-30", "items": {"AAA": [1000, 900, 800]}}
+PROFIT = {"show_until": "2027-01-31", "reporting_period": "2026-Q3", "items": [
+    {"ticker": "AAA", "published_date": "2026-10-20", "scope": "consolidated", "ytd_url": "https://example.com/a.pdf"}]}
+DEBT = [{"ticker": "AAA", "as_of_date": "2026-09-30", "published_date": "2026-10-20", "short_term_debt_vnd": 300,
+         "long_term_debt_vnd": 100, "cash_vnd": 150}]
+
+
+def run(session="2026-12-25", debt=None, profit=None, old=None, **row):
+    payload = {"status": "AVAILABLE", "session": session, "coverage": {"ev_sales": 0},
+               "screen_eligible_coverage": {"ev_sales": 0}, "rows": [
+                   {"ticker": "AAA", "entity_class": "corporate", "market_cap_vnd": 1950.0, "metrics": {
+                       "pb": {"value": 1.0, "period_end": "2026-09-30", "screen_eligible": True,
+                              "screen_ineligible_reasons": []}, "ev_sales": old}, **row}]}
+    counts = revenue.apply(payload, DATA, {**PROFIT, "items": [{**PROFIT["items"][0], **(profit or {})}]},
+                           [{**DEBT[0], **(debt or {})}])
+    return counts["ev_sales"], payload
+
+
+def test_value_uses_four_quarters_and_the_engine_definition_of_ev():
+    count, payload = run(old={"value": 9.9, "reporting_period": "2024", "period_end": None})
+    cell = payload["rows"][0]["metrics"]["ev_sales"]
+    assert count == 1 and cell["value"] == (1950 + 300 + 100 - 150) / 1100
+    assert cell["screen_eligible"] is True and payload["screen_eligible_coverage"]["ev_sales"] == 1
+    text = valuation_card.render_block({**payload["rows"][0], "price_vnd": 10.0}, "2026-12-25")
+    assert "9 tháng đầu năm tăng 12%" in text and "EV/Doanh thu" in text
+
+
+@pytest.mark.parametrize("change", [
+    {"old": {"value": 2.0, "period_end": "2026-09-30"}}, {"entity_class": "bank"}, {"market_cap_vnd": None},
+    {"debt": {"cash_vnd": None}}, {"debt": {"cash_vnd": 9000}}, {"debt": {"as_of_date": "2026-06-30"}},
+    {"profit": {"fiscal_year_end": "2026-06-30"}}, {"profit": {"published_date": "2026-12-26"}},
+    {"session": "2027-02-01"}])
+def test_missing_newer_or_unusable_inputs_leave_the_cell_alone(change):
+    count, payload = run(**change)
+    assert count == 0 and payload["rows"][0]["metrics"]["ev_sales"] == change.get("old")
+
+
+def test_unqualified_price_basis_stays_out_of_the_screens():
+    count, payload = run(metrics={"pb": {"value": 1.0, "period_end": "2026-06-30", "screen_eligible": True}})
+    cell = payload["rows"][0]["metrics"]["ev_sales"]
+    assert count == 1 and cell["screen_eligible"] is False and cell["screen_ineligible_reasons"] == [revenue.OBSERVE_ONLY]
+
+
+@pytest.mark.parametrize("item", [[1, 2], [1000, 900, 0], [1000.0, 900, 800], [800, 900, 800]])
+def test_invalid_items_are_refused(tmp_path, item):
+    path = tmp_path / "x.json"
+    path.write_text(json.dumps({**copy.deepcopy(DATA), "items": {"AAA": item}}), encoding="utf-8")
+    with pytest.raises(ValueError):
+        revenue.load(path)
+
+
+def test_committed_rows_all_have_a_reviewed_profit():
+    items = revenue.load(CONFIG / revenue.CONFIG)["items"]
+    assert set(items) <= {i["ticker"] for i in reviewed_ttm_profit.load(CONFIG / reviewed_ttm_profit.CONFIG)["items"]}

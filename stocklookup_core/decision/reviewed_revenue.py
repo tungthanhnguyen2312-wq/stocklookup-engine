@@ -1,0 +1,72 @@
+"""Private overlay: EV/Sales from net revenue, debt and cash read in the original filings.
+
+Net revenue was accepted only where net revenue - cost of sales = gross profit holds on the printed page, in the same
+column as the parent profit already reviewed for that period. EV follows the engine: market cap + interest-bearing
+debt - cash and cash equivalents. Term deposits and minority interest are not part of it.
+"""
+import re
+
+from stocklookup_core.decision.reviewed_bank_asset_quality import _read_json
+
+CONFIG = "reviewed_revenue_v1.json"
+FIELDS = ("revenue_fy_vnd", "revenue_ytd_vnd", "revenue_prior_ytd_vnd")
+OBSERVE_ONLY = "REVIEWED_REVENUE_WITHOUT_QUALIFIED_PRICE_BASIS"
+
+
+def load(path):
+    data = _read_json(path)
+    if (not isinstance(data, dict) or set(data) != {"contract_version", "policy", "period_end", "items"}
+            or data["contract_version"] != "reviewed_revenue/v1" or data["period_end"] != "2026-09-30"
+            or not isinstance(data["policy"], str) or not isinstance(data["items"], dict)):
+        raise ValueError("Invalid revenue contract")
+    for ticker, item in data["items"].items():
+        if (not re.fullmatch(r"[A-Z0-9]{3}", ticker) or not isinstance(item, list) or len(item) != len(FIELDS)
+                or any(type(v) is not int or v <= 0 for v in item) or item[0] <= item[2]):
+            raise ValueError("Invalid revenue item")
+    return data
+
+
+def apply(payload, data, profit_data, debt_items):
+    """Fill or renew EV/Sales in place; returns the number of cells written."""
+    counts = {"ev_sales": 0}
+    if payload.get("status") != "AVAILABLE" or not data["period_end"] < payload["session"] <= profit_data["show_until"]:
+        return counts
+    profits = {i["ticker"]: i for i in profit_data["items"] if i["published_date"] <= payload["session"]}
+    debts = {i["ticker"]: i for i in debt_items
+             if i["as_of_date"] == data["period_end"] and i["published_date"] <= payload["session"]}
+    for row in payload["rows"]:
+        ticker, metrics = row["ticker"], row["metrics"]
+        item, profit, owed = data["items"].get(ticker), profits.get(ticker), debts.get(ticker)
+        cap, old = row.get("market_cap_vnd"), metrics.get("ev_sales") or {}
+        if (not item or not profit or not owed or not cap or row.get("entity_class") != "corporate"
+                or "fiscal_year_end" in profit):
+            continue
+        fy, ytd, prior = item
+        revenue = fy + ytd - prior
+        row["reviewed_revenue"] = {"ttm_vnd": revenue, "ytd_growth": ytd / prior - 1}
+        held = [owed[k] for k in ("short_term_debt_vnd", "long_term_debt_vnd", "cash_vnd")]
+        if None in held or (old.get("value") is not None and (old.get("period_end") or "") >= data["period_end"]):
+            continue
+        value = (cap + held[0] + held[1] - held[2]) / revenue
+        if not 0 < value <= 100:  # net cash above the market cap, or a company with almost no revenue
+            continue
+        pb = metrics.get("pb") or {}
+        qualified = pb.get("value") is not None and pb.get("period_end") == data["period_end"]
+        metrics["ev_sales"] = {
+            **{k: pb[k] for k in ("warnings", "price_basis", "last_trade_session", "price_age_sessions",
+                                  "price_freshness", "share_basis_date") if qualified and k in pb},
+            "value": value, "status": "RESEARCH_USABLE", "method": "EV/Sales", "tier": "REVIEWED_ORIGINAL_FILING",
+            "provider": "BCTC gốc", "label": None, "calculation_basis": "research_EV / TTM_revenue",
+            "statement_scope": profit["scope"], "earnings_attribution": None, "period_end": data["period_end"],
+            "reporting_period": profit_data["reporting_period"], "period_basis": profit_data["reporting_period"],
+            "source_url": profit["ytd_url"], "is_actionable": False,
+            "screen_eligible": bool(qualified and pb.get("screen_eligible")),
+            "screen_ineligible_reasons": list(pb.get("screen_ineligible_reasons") or ()) if qualified else [OBSERVE_ONLY]}
+        metrics["ev_sales"].setdefault("warnings", [])
+        counts["ev_sales"] += 1
+    for name, eligible in (("coverage", False), ("screen_eligible_coverage", True)):
+        if "ev_sales" in (payload.get(name) or {}):
+            payload[name]["ev_sales"] = sum(
+                1 for row in payload["rows"] if (row["metrics"].get("ev_sales") or {}).get("value") is not None
+                and (not eligible or row["metrics"]["ev_sales"].get("screen_eligible") is True))
+    return counts

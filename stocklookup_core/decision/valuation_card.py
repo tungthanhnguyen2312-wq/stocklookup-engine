@@ -112,6 +112,13 @@ def render_block(row, session):
                          f"Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng, tính trên số cổ phiếu niêm yết.")
         else:
             lines.append(f"Giá {_vn(price, 0)} đồng{when}. Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng.")
+    sales = row.get("reviewed_revenue")
+    if sales:
+        change = sales["ytd_growth"]
+        trend = (f"tăng {_vn(change * 100, 0)}%" if change >= .005 else f"giảm {_vn(-change * 100, 0)}%"
+                 if change <= -.005 else "gần như không đổi")
+        lines.append(f"Doanh thu bốn quý gần nhất {_vn(sales['ttm_vnd'] / 1e9, 0)} tỷ đồng; "
+                     f"9 tháng đầu năm {trend} so với cùng kỳ.")
     first = row.get("hose_first_session")
     if first:
         lines.append(f'Phiên đầu tại HOSE ngày {escape(_day(first["date"]))}: giá tham chiếu '
