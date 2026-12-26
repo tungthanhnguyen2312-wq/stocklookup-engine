@@ -199,4 +199,4 @@ def test_third_batch_settled_values():
     assert items["VJC"]["short_term_debt_vnd"] == 27_948_633_560_866 + 324_383_091_736
     assert "08/10/2027" in debt.render_block(debt.summary([items["SMC"]], "SMC", SESSION))
     for ticker, item in items.items():
-        assert debt.render_block(debt.summary([item], ticker, "2026-12-23"))
+        assert debt.render_block(debt.summary([item], ticker, "2026-12-25"))
