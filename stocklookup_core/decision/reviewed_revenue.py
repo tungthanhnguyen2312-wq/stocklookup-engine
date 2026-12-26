@@ -2,14 +2,15 @@
 
 Net revenue was accepted only where net revenue - cost of sales = gross profit holds on the printed page, in the same
 column as the parent profit already reviewed for that period. EV follows the engine: market cap + interest-bearing
-debt - cash and cash equivalents. Term deposits and minority interest are not part of it.
+debt + minority interest at book value - cash and cash equivalents; term deposits are not deducted. Minority interest was
+accepted only where total equity minus it equals the parent equity already reviewed; it is null where that failed.
 """
 import re
 
 from stocklookup_core.decision.reviewed_bank_asset_quality import _read_json
 
 CONFIG = "reviewed_revenue_v1.json"
-FIELDS = ("revenue_fy_vnd", "revenue_ytd_vnd", "revenue_prior_ytd_vnd")
+FIELDS = ("revenue_fy_vnd", "revenue_ytd_vnd", "revenue_prior_ytd_vnd", "minority_interest_vnd")
 OBSERVE_ONLY = "REVIEWED_REVENUE_WITHOUT_QUALIFIED_PRICE_BASIS"
 
 
@@ -21,7 +22,8 @@ def load(path):
         raise ValueError("Invalid revenue contract")
     for ticker, item in data["items"].items():
         if (not re.fullmatch(r"[A-Z0-9]{3}", ticker) or not isinstance(item, list) or len(item) != len(FIELDS)
-                or any(type(v) is not int or v <= 0 for v in item) or item[0] <= item[2]):
+                or any(type(v) is not int or v <= 0 for v in item[:3]) or item[0] < item[2]
+                or item[3] is not None and type(item[3]) is not int):
             raise ValueError("Invalid revenue item")
     return data
 
@@ -41,13 +43,13 @@ def apply(payload, data, profit_data, debt_items):
         if (not item or not profit or not owed or not cap or row.get("entity_class") != "corporate"
                 or "fiscal_year_end" in profit):
             continue
-        fy, ytd, prior = item
+        fy, ytd, prior, minority = item
         revenue = fy + ytd - prior
         row["reviewed_revenue"] = {"ttm_vnd": revenue, "ytd_growth": ytd / prior - 1}
-        held = [owed[k] for k in ("short_term_debt_vnd", "long_term_debt_vnd", "cash_vnd")]
+        held = [owed[k] for k in ("short_term_debt_vnd", "long_term_debt_vnd", "cash_vnd")] + [minority]
         if None in held or (old.get("value") is not None and (old.get("period_end") or "") >= data["period_end"]):
             continue
-        value = (cap + held[0] + held[1] - held[2]) / revenue
+        value = (cap + held[0] + held[1] - held[2] + minority) / revenue
         if not 0 < value <= 100:  # net cash above the market cap, or a company with almost no revenue
             continue
         pb = metrics.get("pb") or {}
