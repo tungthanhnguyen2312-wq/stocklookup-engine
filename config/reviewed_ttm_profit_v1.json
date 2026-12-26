@@ -4056,15 +4056,15 @@
   {
    "ticker": "HSG",
    "scope": "consolidated",
-   "parent_pat_fy_vnd": 623251908565,
+   "parent_pat_fy_vnd": 623630660580,
    "parent_pat_ytd_vnd": 0,
    "parent_pat_prior_ytd_vnd": 0,
-   "parent_equity_vnd": 11895617333532,
-   "published_date": "2026-10-30",
-   "fy_url": "https://hoasengroup.vn/wp-content/uploads/2026/10/20261030-hsg-bctc-hop-nhat-quy-iv-ndtc-2025-2026-1.pdf",
-   "fy_sha256": "b298d53c60a7f2e2cc5d4870a96952ef61e6276cb0eff2414433e5c71226e5a3",
-   "ytd_url": "https://hoasengroup.vn/wp-content/uploads/2026/10/20261030-hsg-bctc-hop-nhat-quy-iv-ndtc-2025-2026-1.pdf",
-   "ytd_sha256": "b298d53c60a7f2e2cc5d4870a96952ef61e6276cb0eff2414433e5c71226e5a3",
+   "parent_equity_vnd": 11895996085547,
+   "published_date": "2026-12-24",
+   "fy_url": "https://hoasengroup.vn/wp-content/uploads/2026/12/20261223-hsg-bctc-hop-nhat-ndtc-2025-2026-da-kiem-toan.pdf",
+   "fy_sha256": "81452c244cb32ca7cfbbfd0490c1eef5fb293ebbc6344a52ba8ab080f4a085ee",
+   "ytd_url": "https://hoasengroup.vn/wp-content/uploads/2026/12/20261223-hsg-bctc-hop-nhat-ndtc-2025-2026-da-kiem-toan.pdf",
+   "ytd_sha256": "81452c244cb32ca7cfbbfd0490c1eef5fb293ebbc6344a52ba8ab080f4a085ee",
    "fiscal_year_end": "09-30"
   },
   {

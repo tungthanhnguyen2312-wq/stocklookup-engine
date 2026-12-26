@@ -52,6 +52,12 @@ def test_unread_minority_interest_shows_revenue_but_no_ratio(monkeypatch):
     assert count == 0 and payload["rows"][0]["reviewed_revenue"]["ttm_vnd"] == 1100
 
 
+def test_very_large_growth_is_written_as_a_multiple():
+    row = {**run()[1]["rows"][0], "price_vnd": 10.0}
+    row["reviewed_revenue"] = {**row["reviewed_revenue"], "ytd_growth": 9.5}
+    assert "9 tháng đầu năm gấp 10,5 lần cùng kỳ." in valuation_card.render_block(row, "2026-12-25")
+
+
 def test_margin_beyond_the_revenue_itself_is_not_shown(monkeypatch):
     monkeypatch.setitem(DATA["items"], "AAA", [1000, 900, 800, 0, 250, -1000, 200])
     assert "ytd_gross_margin" not in run()[1]["rows"][0]["reviewed_revenue"]

@@ -115,10 +115,10 @@ def render_block(row, session):
     sales = row.get("reviewed_revenue")
     if sales:
         change = sales["ytd_growth"]
-        trend = (f"tăng {_vn(change * 100, 0)}%" if change >= .005 else f"giảm {_vn(-change * 100, 0)}%"
+        trend = (f"gấp {_vn(change + 1, 1)} lần" if change > 2 else f"tăng {_vn(change * 100, 0)}%" if change >= .005 else f"giảm {_vn(-change * 100, 0)}%"
                  if change <= -.005 else "gần như không đổi")
         lines.append(f"Doanh thu bốn quý gần nhất {_vn(sales['ttm_vnd'] / 1e9, 0)} tỷ đồng; "
-                     f"9 tháng đầu năm {trend} so với cùng kỳ.")
+                     f"9 tháng đầu năm {trend} {'' if change > 2 else 'so với '}cùng kỳ.")
         if "ytd_gross_margin" in sales:
             now, before = (_vn(sales[k] * 100, 1) for k in ("ytd_gross_margin", "prior_ytd_gross_margin"))
             lines.append(f"Biên lãi gộp 9 tháng {now}%, cùng kỳ {before}%. Đây là phần doanh thu còn lại sau giá vốn.")
