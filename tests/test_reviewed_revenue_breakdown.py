@@ -56,9 +56,12 @@ def _plain_text(html: str) -> str:
     return re.sub(r"<[^>]+>", " ", html)
 
 
-def test_shipped_config_is_commit_ready_and_empty():
+def test_shipped_config_loads_and_renders_every_company():
     items = breakdown.load(SHIPPED_CONFIG)
-    assert items == []
+    assert items
+    assert len({item["ticker"] for item in items}) == len(items)
+    for item in items:
+        assert "data-revenue-breakdown-card" in breakdown.render_block(item)
     raw = json.loads(SHIPPED_CONFIG.read_text(encoding="utf-8"))
     assert raw["contract_version"] == "reviewed_revenue_breakdown/v1"
     assert "private" in raw["policy"].lower()
