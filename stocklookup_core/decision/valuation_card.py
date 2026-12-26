@@ -119,6 +119,9 @@ def render_block(row, session):
                  if change <= -.005 else "gần như không đổi")
         lines.append(f"Doanh thu bốn quý gần nhất {_vn(sales['ttm_vnd'] / 1e9, 0)} tỷ đồng; "
                      f"9 tháng đầu năm {trend} so với cùng kỳ.")
+        if "ytd_gross_margin" in sales:
+            now, before = (_vn(sales[k] * 100, 1) for k in ("ytd_gross_margin", "prior_ytd_gross_margin"))
+            lines.append(f"Biên lãi gộp 9 tháng {now}%, cùng kỳ {before}%. Đây là phần doanh thu còn lại sau giá vốn.")
     first = row.get("hose_first_session")
     if first:
         lines.append(f'Phiên đầu tại HOSE ngày {escape(_day(first["date"]))}: giá tham chiếu '
