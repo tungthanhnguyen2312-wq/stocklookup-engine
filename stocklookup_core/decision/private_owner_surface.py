@@ -4025,6 +4025,13 @@ def _materialize_private_owner_surface_into(
                               repo_root=Path(repo_root) if repo_root else Path(__file__).resolve().parents[2])
     except Exception as exc:
         local_valuation["profit_mix_hint"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    from stocklookup_core.decision import hose_first_session
+    try:
+        reference_root = Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]
+        reference_data = hose_first_session.load(reference_root / "config" / hose_first_session.CONFIG)
+        local_valuation["hose_first_session"] = {"status": "APPLIED", **hose_first_session.apply(local_valuation, reference_data)}
+    except Exception as exc:  # noqa: BLE001 -- official reference prices must never stop the private build
+        local_valuation["hose_first_session"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
     from stocklookup_core.decision import reviewed_ttm_profit
     try:
         ttm_root = Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]
@@ -4039,6 +4046,7 @@ def _materialize_private_owner_surface_into(
         local_valuation["reviewed_book_value"] = {"status": "APPLIED", **reviewed_book_value.apply(local_valuation, book_data)}
     except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
         local_valuation["reviewed_book_value"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    hose_first_session.keep_out_of_screens(local_valuation)
     try:
         local_valuation = lvi.apply_period_age(local_valuation)
     except Exception as exc:  # noqa: BLE001 -- display-only gate must never stop the private build

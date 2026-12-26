@@ -47,6 +47,7 @@ def select(profit_data, debt_items, valuation_rows, warnings, session):
                 or row.get("review_hold") or row.get("price_basis_review") or row.get("row_warnings")
                 or cell.get("warnings") or Q4_HEAVY in (cell.get("screen_ineligible_reasons") or ())
                 or (row.get("profit_mix_hint") or {}).get("flags")
+                or row.get("price_source")  # a reference price is not a trade
                 or _one_off(row) or ticker in warnings):
             continue
         now, before = item["parent_pat_ytd_vnd"], item["parent_pat_prior_ytd_vnd"]

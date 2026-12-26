@@ -48,6 +48,7 @@ def test_passing_company_is_listed_in_plain_words():
     lambda p, d, r: r.update(entity_class="bank"),
     lambda p, d, r: r.update(review_hold="X"),
     lambda p, d, r: r.update(row_warnings=["X"]),
+    lambda p, d, r: r.update(price_source={"kind": "HOSE_REFERENCE_PRICE"}),
     lambda p, d, r: r["profit_mix_hint"].update(flags=["X"]),
     lambda p, d, r: r["earnings_quality"].update(
         reviewed_one_off_items=[{"pbt_period_vnd": 100, "gains_total_vnd": 25}]),
