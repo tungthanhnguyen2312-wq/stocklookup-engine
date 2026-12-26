@@ -1200,7 +1200,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
 
   function boot() {
     if (!isLocalSurface()) return;
-    fetch("data/private_owner_brief.json", { cache: "no-store" })
+    fetch("data/private_owner_brief.json", { cache: "no-cache" })
       .then(function (res) {
         if (!res.ok) throw new Error("HTTP_" + res.status);
         return res.json();

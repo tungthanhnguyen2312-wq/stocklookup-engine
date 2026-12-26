@@ -1328,7 +1328,7 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
 
   function boot() {
     if (!isLocalSurface()) return;
-    fetch("data/vowner_research_screen.json", { cache: "no-store" })
+    fetch("data/vowner_research_screen.json", { cache: "no-cache" })
       .then(function (res) { if (!res.ok) throw new Error("HTTP_" + res.status); return res.json(); })
       .then(render)
       .catch(function () {
