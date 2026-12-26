@@ -3320,6 +3320,15 @@ def render_reviewed_one_off_block(summaries):
     return "".join(parts) + "</section>"
 
 
+def attach_industry(local_valuation, screener) -> None:
+    """Name each company's industry in the private index, from the retained provider label the home page already uses."""
+    cards = screener.get("cards") or {}
+    for row in local_valuation.get("rows") or ():
+        label = ((cards.get(row.get("ticker")) or {}).get("sector") or {}).get("label")
+        if isinstance(label, str) and label.strip():
+            row["industry"] = label.strip()
+
+
 def _mount_reviewed_one_off_block(
     destination,
     local_valuation,
@@ -4076,6 +4085,7 @@ def _materialize_private_owner_surface_into(
             local_valuation, reviewed_company_debt.load(debt_root / reviewed_company_debt.CONFIG))}
     except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
         local_valuation["reviewed_debt"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    attach_industry(local_valuation, local_screener)
     hose_first_session.keep_out_of_screens(local_valuation)
     try:
         local_valuation = lvi.apply_period_age(local_valuation)
