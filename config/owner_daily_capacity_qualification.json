@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "7173e4460f5c4c21162de5d68c4a46d5f07f720f4c2398f63938584ee417ef00",
+    "tools/verify_retention_reader_transition.py": "2fd38f0545d9d919d13a0e65baf8706ef00f93ea1372db49a175c70bd5a0e04d",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "edda34e11c982eaac1fbed14e047939032b13779d56831002896c604bde9d1cf",
+    "stocklookup_core/decision/private_owner_surface.py": "4ae304fc78e33b1cde11ef467f7f2388e8c05bc78894a336d0b21bfa6c2a5010",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1423,7 +1423,9 @@
     "config/reviewed_book_value_v1.json": "3c2b22894fe6225266ee6fb37b1efb7dee3fac48597e1334c71a8a51d7944232",
     "stocklookup_core/decision/reviewed_book_value.py": "407d19be6a467210fdb490b6071513353c8b51f035001164a4c19b5446664ca6",
     "config/hose_first_session_reference_v1.json": "a72ec94f65042441796129c83f48a696e0d99d44913c706da83e67978c103423",
-    "stocklookup_core/decision/hose_first_session.py": "37376391b9feba2c3a7dcb650efe4a1101c66259fd3994484f843a75f1495df0"
+    "stocklookup_core/decision/hose_first_session.py": "37376391b9feba2c3a7dcb650efe4a1101c66259fd3994484f843a75f1495df0",
+    "config/margin_ineligible_v1.json": "7b7e54c929f08822d52f754b7b22b8f60dc741070146e70e76fa6a66e718e66f",
+    "stocklookup_core/decision/margin_ineligible.py": "42401d4cd5f196e560fef7235dfe0746f47eb06b3103a1d840c8c81f5ce383cb"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -9934,6 +9936,32 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Batch 53: HOSE reference prices, listed shares and first-session rules for the 299 codes moving from HNX (private display only)",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch54": {
+    "predecessor_corrective": "reviewed_data_batch53",
+    "predecessor_receipt_sha256_lf": "0b9a371ad569654f1cc34f78bd0d064069c791c02cdc8e5a1912bc7450f9cb60",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "7173e4460f5c4c21162de5d68c4a46d5f07f720f4c2398f63938584ee417ef00",
+      "stocklookup_core/decision/private_owner_surface.py": "edda34e11c982eaac1fbed14e047939032b13779d56831002896c604bde9d1cf"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "2fd38f0545d9d919d13a0e65baf8706ef00f93ea1372db49a175c70bd5a0e04d",
+      "stocklookup_core/decision/private_owner_surface.py": "4ae304fc78e33b1cde11ef467f7f2388e8c05bc78894a336d0b21bfa6c2a5010"
+    },
+    "added_source_sha256_lf": {
+      "config/margin_ineligible_v1.json": "7b7e54c929f08822d52f754b7b22b8f60dc741070146e70e76fa6a66e718e66f",
+      "stocklookup_core/decision/margin_ineligible.py": "42401d4cd5f196e560fef7235dfe0746f47eb06b3103a1d840c8c81f5ce383cb"
+    },
+    "added_source_paths": [
+      "config/margin_ineligible_v1.json",
+      "stocklookup_core/decision/margin_ineligible.py"
+    ],
+    "source_archive": "tests/fixtures/reviewed_data_batch54_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Batch 54: exchange list of moving codes that cannot be bought on margin (private display only)",
     "release_authority": "NOT_GRANTED"
   }
 }
