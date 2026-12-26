@@ -127,12 +127,15 @@ def build_config(
             if missing:
                 raise ValueError(f"{path}: missing required columns: {', '.join(missing)}")
             for row in reader:
-                if all(not (val or "").strip() for val in row.values()):
+                extra = row.pop(None, None)
+                if all(not (val or "").strip() for val in row.values()) and not extra:
                     continue
                 ticker = (row.get("ticker") or "").strip()
                 if not ticker:
                     refused.append(("<blank>", "blank ticker"))
                     continue
+                if extra:
+                    raise ValueError(f"{path}: line {reader.line_num}: more values than columns ({ticker})")
                 rows_by_ticker.setdefault(ticker, []).append(row)
                 files_by_ticker.setdefault(ticker, set()).add(str(path))
 

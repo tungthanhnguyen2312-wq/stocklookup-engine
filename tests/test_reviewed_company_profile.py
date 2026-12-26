@@ -59,7 +59,7 @@ def test_render_full_and_without_main_assets_or_page():
     assert "Công ty làm gì" in text
     assert "<strong>Công ty Cổ phần Mẫu Một</strong>" in html
     assert GOOD_ITEM["what_it_does"] in text
-    assert f"Tài sản và thương hiệu chính: {GOOD_ITEM['main_assets']}" in text
+    assert f"Sản phẩm, tài sản, dự án tiêu biểu: {GOOD_ITEM['main_assets']}" in text
     assert 'href="https://example.test/zz1-annual-2025.pdf#page=12"' in html
     assert "trang 12" in text
     assert "01/11/2026" in text
@@ -78,7 +78,7 @@ def test_render_full_and_without_main_assets_or_page():
     minimal["source_url"] = "https://example.test/about"
     html_min = profile.render_block(profile.validate_item(minimal))
     text_min = _plain_text(html_min)
-    assert "Tài sản và thương hiệu chính" not in text_min
+    assert "Sản phẩm, tài sản, dự án tiêu biểu" not in text_min
     assert 'href="https://example.test/about"' in html_min
     assert "#page=" not in html_min
     assert "trang web công ty" in text_min
@@ -201,7 +201,7 @@ def test_builder_pipe_csv_sort_lf_one_line_and_refusals(tmp_path, capsys):
     assert loaded[1]["page"] is None
 
 
-def test_mount_first_card_above_valuation_and_other_cards(tmp_path):
+def test_card_reads_below_warnings_and_above_valuation(tmp_path):
     local = tmp_path / "local"
     (local / "assets/js").mkdir(parents=True)
     (local / "investment-workspace.html").write_text(
@@ -222,7 +222,13 @@ def test_mount_first_card_above_valuation_and_other_cards(tmp_path):
         ],
     }
     _write_config(tmp_path, [GOOD_ITEM])
-    # Also seed an auditor conclusion and a revenue breakdown to verify profile is FIRST even ahead of them.
+    (tmp_path / "config/reviewed_auditor_conclusions_v1.json").write_text(json.dumps({
+        "contract_version": "reviewed_auditor_conclusion/v1", "policy": "p",
+        "items": [{"ticker": "ZZ1", "report_name": "Báo cáo soát xét 6 tháng 2026", "period_end": "2026-06-30",
+                   "conclusion": "DISCLAIMER", "going_concern_doubt": False, "auditor": "Kiểm toán Mẫu",
+                   "signed_date": "2026-08-15", "available_from": "2026-08-15", "points": ["Không đủ bằng chứng."],
+                   "page": 6, "source_url": "https://example.test/audit.pdf", "source_sha256": "b" * 64,
+                   "review": "TWO_READINGS_ON_ORIGINAL"}]}), encoding="utf-8")
     (tmp_path / "config/reviewed_revenue_breakdown_v1.json").write_text(
         json.dumps(
             {
@@ -255,12 +261,13 @@ def test_mount_first_card_above_valuation_and_other_cards(tmp_path):
     js = (local / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
     blocks = json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
     html = blocks["ZZ1"]
-    assert html.startswith("<section data-company-profile-card")
+    assert "Không đủ bằng chứng." in html
+    assert html.index("Không đủ bằng chứng.") < html.index("data-company-profile-card")
     assert html.index("data-company-profile-card") < html.index("data-valuation-card")
     assert html.index("data-valuation-card") < html.index("data-revenue-breakdown-card")
 
 
-def test_attach_company_names_and_public_isolation(tmp_path):
+def test_attach_company_names_and_public_isolation(tmp_path, monkeypatch):
     from test_private_owner_surface import _make_runtime_fixture, _materialize
 
     # 1. AST isolation: only private_owner_surface.py and its builder may import reviewed_company_profile.
@@ -299,6 +306,11 @@ def test_attach_company_names_and_public_isolation(tmp_path):
     repo = tmp_path / "repo"
     repo.mkdir()
     _write_config(repo, [GOOD_ITEM])
+    from stocklookup_core.decision import private_local_valuation_index as lvi
+    monkeypatch.setattr(lvi, "build_local_valuation_index", lambda *_a, **_k: {
+        "contract_version": "private_local_valuation_index/v1", "status": "AVAILABLE", "publication_surface": "LOCAL",
+        "session": SESSION, "source": {}, "ticker_count": 1, "coverage": {},
+        "rows": [{"ticker": "ZZ1", "metrics": {"pb": {"value": 1.2}}, "row_warnings": []}]})
     before_web = {p.relative_to(web): p.read_bytes() for p in web.rglob("*") if p.is_file()}
     result = _materialize(
         session=SESSION,
@@ -315,9 +327,12 @@ def test_attach_company_names_and_public_isolation(tmp_path):
     assert "Công ty làm gì" in (output / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
     lvi_data = json.loads((output / "data/local_valuation_index.json").read_text(encoding="utf-8"))
     assert lvi_data["contract_version"] == "private_local_valuation_index/v1"
-    matching = [r for r in lvi_data.get("rows", []) if r.get("ticker") == "ZZ1"]
-    if matching:
-        assert matching[0]["company_name"] == GOOD_ITEM["name"]
+    assert [r["company_name"] for r in lvi_data["rows"] if r["ticker"] == "ZZ1"] == [GOOD_ITEM["name"]]
+    allowed = {"local_valuation_index.json", "local_valuation_index.js", "private-reviewed-one-off.js"}
+    for folder in (output, runtime, operation):
+        for path in folder.rglob("*"):
+            if path.is_file() and path.name not in allowed:
+                assert b'"company_name"' not in path.read_bytes(), path
     assert {p.relative_to(web): p.read_bytes() for p in web.rglob("*") if p.is_file()} == before_web
 
 
@@ -325,3 +340,15 @@ def test_investment_banking_is_not_promotional_wording():
     item = copy.deepcopy(GOOD_ITEM)
     item["what_it_does"] = "Cung cấp dịch vụ ngân hàng đầu tư cho doanh nghiệp."
     assert profile.validate_item(item) is item
+
+
+def test_placeholder_address_and_extra_column_are_refused(tmp_path):
+    item = copy.deepcopy(GOOD_ITEM)
+    item["source_url"] = "https://NOT_FOUND/"
+    with pytest.raises(ValueError):
+        profile.validate_item(item)
+    path = tmp_path / "p.csv"
+    path.write_text("ticker|name|what_it_does|main_assets|source_url|source_kind|page|checked_on\n"
+                    "ZZ1|A|Bán hàng.||https://example.test/a|COMPANY_SITE||2026-12-01|thừa\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="more values than columns"):
+        builder.build_config([path])

@@ -5,6 +5,7 @@ Display only: no score, screen, decision or valuation reads it.
 from __future__ import annotations
 
 import re
+from urllib.parse import urlsplit
 from html import escape
 from pathlib import Path
 
@@ -65,7 +66,7 @@ def validate_item(item) -> dict:
     main_assets = item["main_assets"]
     if not isinstance(main_assets, str) or len(main_assets) > MAX_MAIN_ASSETS:
         raise ValueError("Invalid company profile main_assets")
-    if not https_url(item["source_url"]):
+    if not https_url(item["source_url"]) or "." not in (urlsplit(item["source_url"]).hostname or ""):
         raise ValueError("Invalid company profile source_url")
     source_kind = item["source_kind"]
     if source_kind not in SOURCE_KINDS:
@@ -161,7 +162,7 @@ def render_block(item) -> str:
         f'<p style="margin:0 0 6px">{escape(what_it_does)}</p>',
     ]
     if main_assets:
-        parts.append(f'<p style="margin:0 0 6px">Tài sản và thương hiệu chính: {escape(main_assets)}</p>')
+        parts.append(f'<p style="margin:0 0 6px">Sản phẩm, tài sản, dự án tiêu biểu: {escape(main_assets)}</p>')
     parts.append(f'<p style="margin:4px 0 0">Theo {source_html}, kiểm tra ngày {escape(_day(item["checked_on"]))}.</p>')
     parts.append("</section>")
     return "".join(parts)

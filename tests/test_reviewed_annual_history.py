@@ -197,7 +197,7 @@ def test_three_years_valid(mutator):
         ("non-consecutive", lambda d: d["years"][3].__setitem__("fiscal_year", 2026)),
         ("descending", lambda d: d.__setitem__("years", list(reversed(d["years"])))),
         ("mixed scope", lambda d: d["years"][1].__setitem__("scope", "SEPARATE")),
-        ("minority > equity", lambda d: d["years"][0].__setitem__("minority_vnd", 1_000_000_000_001)),
+        ("period of another year", lambda d: d["years"][0].__setitem__("period_end", "2019-12-31")),
         ("gross_profit > revenue", lambda d: d["years"][0].__setitem__("gross_profit_vnd", 1_000_000_000_001)),
         ("negative borrowings", lambda d: d["years"][0].__setitem__("borrowings_vnd", -1)),
         ("negative revenue", lambda d: d["years"][0].__setitem__("revenue_vnd", -1)),
@@ -700,3 +700,16 @@ def test_summary_only_in_private_build_not_public_or_ai_handoff(tmp_path, monkey
         "stocklookup_core/decision/daily_research_session_operations.py",
     ):
         assert "annual_history" not in (REPO_ROOT / rel).read_text(encoding="utf-8"), rel
+
+
+def test_small_losses_other_year_ends_and_negative_parent_equity():
+    assert history._billions(-41_000_000) == "0,0"
+    assert history._ratio_pct(-1, 10_000) == "0,0%"
+    assert history._billions(-141_000_000) == "-0,1"
+    item = copy.deepcopy(GOOD_ITEM)
+    for year in item["years"]:
+        year["period_end"] = f"{year['fiscal_year']}-06-30"
+    item["years"][0].update(equity_vnd=-300, minority_vnd=200)
+    html = history.render_block(history.validate_item(item))
+    assert "đến 30/06/" in html
+    assert "đến 31/12" not in history.render_block(GOOD_ITEM)

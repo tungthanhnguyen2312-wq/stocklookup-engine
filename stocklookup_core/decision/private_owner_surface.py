@@ -3504,6 +3504,13 @@ def _mount_reviewed_one_off_block(
         block = valuation_card.render_block(row, valuation_session)
         if block:
             blocks[row["ticker"]] = block + blocks.get(row["ticker"], "")
+    from stocklookup_core.decision import reviewed_company_profile as company_profile  # below every warning
+
+    profile_session = session if session is not None else local_valuation.get("session")
+    for ticker, item in company_profile.load_for_session(root, profile_session).items():
+        block = company_profile.render_block(item)
+        if block:
+            blocks[ticker] = block + blocks.get(ticker, "")
     from stocklookup_core.decision import reviewed_auditor_conclusion as auditor
 
     try:
@@ -3567,13 +3574,6 @@ def _mount_reviewed_one_off_block(
                 ticker, session if session is not None else local_valuation.get("session"))
             if block:
                 blocks[ticker] = block + blocks.get(ticker, "")
-    from stocklookup_core.decision import reviewed_company_profile as company_profile
-
-    profile_session = session if session is not None else local_valuation.get("session")
-    for ticker, item in company_profile.load_for_session(root, profile_session).items():
-        block = company_profile.render_block(item)
-        if block:
-            blocks[ticker] = block + blocks.get(ticker, "")
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
 (function () {
   const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)

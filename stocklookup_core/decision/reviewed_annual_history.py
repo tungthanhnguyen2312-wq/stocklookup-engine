@@ -89,6 +89,8 @@ def validate_item(item) -> dict:
         if type(fy) is not int or fy <= 0:
             raise ValueError("Invalid annual history fiscal_year")
         end = iso_date(year["period_end"])
+        if end.year not in (fy, fy + 1):
+            raise ValueError("Annual history period_end does not belong to fiscal_year")
         if end > checked_date:
             raise ValueError("Annual history period_end after checked_on")
         scope = year["scope"]
@@ -112,7 +114,6 @@ def validate_item(item) -> dict:
         revenue = year["revenue_vnd"]
         gross_profit = year["gross_profit_vnd"]
         equity = year["equity_vnd"]
-        minority = year["minority_vnd"]
         borrowings = year["borrowings_vnd"]
         if revenue is not None and revenue < 0:
             raise ValueError("Annual history revenue_vnd must be non-negative")
@@ -120,8 +121,6 @@ def validate_item(item) -> dict:
             raise ValueError("Annual history borrowings_vnd must be non-negative")
         if gross_profit is not None and revenue is not None and gross_profit > revenue:
             raise ValueError("Annual history gross_profit_vnd exceeds revenue_vnd")
-        if minority is not None and equity is not None and minority > equity:
-            raise ValueError("Annual history minority_vnd exceeds equity_vnd")
 
         if type(year["restated"]) is not bool:
             raise ValueError("Invalid annual history restated")
@@ -267,17 +266,21 @@ def attach_summaries(local_valuation, by_ticker) -> int:
     return count
 
 
+def _no_negative_zero(text: str) -> str:
+    return text[1:] if text.startswith("-") and not text.strip("-0,.") else text
+
+
 def _billions(value_vnd: int | None) -> str:
     if value_vnd is None:
         return _DASH
     digits = 1 if 0 < abs(value_vnd) < 10**10 else 0
-    return _vn(value_vnd / 1e9, digits)
+    return _no_negative_zero(_vn(value_vnd / 1e9, digits))
 
 
 def _ratio_pct(numerator: int | None, denominator: int | None) -> str:
     if numerator is None or denominator is None or denominator <= 0:
         return _DASH
-    return f"{_vn(numerator / denominator * 100, 1)}%"
+    return f"{_no_negative_zero(_vn(numerator / denominator * 100, 1))}%"
 
 
 def _summary_sentences(years: list[dict]) -> list[str]:
@@ -372,6 +375,8 @@ def render_block(item) -> str:
     header_cols = []
     for y in years:
         label = f"<div>{escape(str(y['fiscal_year']))}</div>"
+        if not y["period_end"].endswith("-12-31"):
+            label += f'<div style="font-size:.72em;font-weight:400">đến {_day(y["period_end"])}</div>'
         if y["restated"]:
             label += '<div style="font-size:.72em;font-weight:400">điều chỉnh lại</div>'
         header_cols.append(f'<th scope="col" style="{head_cell_style}">{label}</th>')
