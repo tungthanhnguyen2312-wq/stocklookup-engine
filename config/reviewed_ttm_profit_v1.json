@@ -1608,13 +1608,13 @@
   {
    "ticker": "CLI",
    "scope": "consolidated",
-   "parent_pat_fy_vnd": 159214563792,
+   "parent_pat_fy_vnd": 154247403981,
    "parent_pat_ytd_vnd": 178280233914,
    "parent_pat_prior_ytd_vnd": 110434432945,
    "parent_equity_vnd": 1813508273477,
    "published_date": "2026-11-04",
-   "fy_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CLI_Baocaotaichinh_2025_Hopnhat_08052026141217.pdf",
-   "fy_sha256": "70bcef4c145415af9ddb4df3ce1357f2c7f8b8b9ed6729ed16d53f25b148c1a9",
+   "fy_url": "https://static2.vietstock.vn/vietstock/2026/4/20/6_6__bctc_hop_nhat_kiem_toan_2025.pdf",
+   "fy_sha256": "5614e6e7ed45c0550c3a662376eb6397a6449ec7ee47828eac7c20ff425ab020",
    "ytd_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/CLI_000000016969858_CNCTech_Group_BCTC_Hop_nhat_Quy_III2026_VIE_signed_04112026145503.pdf?v=1793778905048",
    "ytd_sha256": "c60e83dba5b4b06efbdd2a6c4c8a014dd90a4467e347d59e3954603703c5edfb"
   },
