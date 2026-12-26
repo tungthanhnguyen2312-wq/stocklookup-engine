@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/reviewed_annual_history.py","from_sha256_lf":"3016cf5ebed15e77ae49b7fd52b0de7a7be163c803d34297687f9888297675c5","to_sha256_lf":"2054d1b4a427a0e02017e8387422680e011d259eb1b8b0e5f85a66758ad50d6e","ops":[["d",22,24],["r",167,168,"        if iso_date(item[\"checked_on\"]) <= day\n"]]}
