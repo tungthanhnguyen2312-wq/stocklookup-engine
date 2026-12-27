@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/private_owner_surface.py","from_sha256_lf":"070b14e82daa4509c8fa6eaf664f6c56b3d0f7ce6d60d6bbfa8506ff44b9e727","to_sha256_lf":"b7179a997cf53d67b01f6cacb4660b9c69d1070d0a2c9bbfb70bafae4b0bece0","ops":[["d",3488,3489],["r",3490,3491,"        block = annual_history.render_block(item)\n"]]}

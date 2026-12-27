@@ -3486,8 +3486,9 @@ def _mount_reviewed_one_off_block(
     from stocklookup_core.decision import reviewed_annual_history as annual_history
 
     history_session = session if session is not None else local_valuation.get("session")
+    industries = {row.get("ticker"): row.get("industry") for row in local_valuation.get("rows") or ()}
     for ticker, item in annual_history.load_for_session(root, history_session).items():
-        block = annual_history.render_block(item)
+        block = annual_history.render_block(item, industries.get(ticker))
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")
     from stocklookup_core.decision import reviewed_revenue_breakdown as revenue_breakdown

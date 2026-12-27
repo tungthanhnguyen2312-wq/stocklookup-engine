@@ -285,7 +285,20 @@ def _ratio_pct(numerator: int | None, denominator: int | None) -> str:
     return f"{_no_negative_zero(_vn(numerator / denominator * 100, 1))}%"
 
 
-def _summary_sentences(years: list[dict]) -> list[str]:
+# Why cash and profit differ from year to year, for the provider industry labels where that is normal.
+_CASH_TIMING_NOTES = {
+    "Bất động sản": (
+        "Công ty bất động sản thường chi tiền cho dự án và thu tiền của người mua trước khi ghi doanh thu, "
+        "nên dòng tiền và lợi nhuận từng năm hay lệch nhau."
+    ),
+    "Xây dựng và Vật liệu": (
+        "Với nhà thầu xây dựng, tiền thường về chậm hơn doanh thu ghi theo tiến độ, "
+        "nên dòng tiền và lợi nhuận từng năm hay lệch nhau."
+    ),
+}
+
+
+def _summary_sentences(years: list[dict], industry: str | None = None) -> list[str]:
     notes: list[str] = []
     first, last = years[0], years[-1]
 
@@ -328,6 +341,15 @@ def _summary_sentences(years: list[dict]) -> list[str]:
             notes.append(
                 f"Trong cả {len(comparable)} năm có số liệu, dòng tiền kinh doanh đều không âm và không thấp hơn lợi nhuận của cổ đông công ty mẹ."
             )
+        if all(y["operating_cash_flow_vnd"] is not None and y["parent_profit_vnd"] is not None for y in years):
+            cash = _billions(sum(y["operating_cash_flow_vnd"] for y in years))
+            profit = _billions(sum(y["parent_profit_vnd"] for y in years))
+            notes.append(
+                f"Cộng cả {len(years)} năm: dòng tiền kinh doanh {cash} tỷ đồng, "
+                f"lợi nhuận của cổ đông công ty mẹ {profit} tỷ đồng."
+            )
+        if weak_count > 0 and industry in _CASH_TIMING_NOTES:
+            notes.append(_CASH_TIMING_NOTES[industry])
 
     # 3. Borrowings / equity changed by 10 percentage points or more (exact integer check).
     b0, e0 = first["borrowings_vnd"], first["equity_vnd"]
@@ -350,7 +372,7 @@ def _summary_sentences(years: list[dict]) -> list[str]:
     return notes
 
 
-def render_block(item) -> str:
+def render_block(item, industry: str | None = None) -> str:
     if not item:
         return ""
     years = item["years"]
@@ -414,7 +436,7 @@ def render_block(item) -> str:
         f'Nguồn gốc</th>{"".join(source_cells)}</tr>'
     )
 
-    notes_html = "".join(f'<p style="margin:4px 0 0">{escape(note)}</p>' for note in _summary_sentences(years))
+    notes_html = "".join(f'<p style="margin:4px 0 0">{escape(note)}</p>' for note in _summary_sentences(years, industry))
     scope_label = SCOPE_LABELS.get(years[0]["scope"], years[0]["scope"])
     footer = f"Đơn vị: tỷ đồng (trừ dòng %). {scope_label}, kiểm tra ngày {_day(item['checked_on'])}."
 
