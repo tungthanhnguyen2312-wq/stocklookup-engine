@@ -3504,11 +3504,13 @@ def _mount_reviewed_one_off_block(
         add(ticker, "news", company_events.render_block(event_rows, ticker))
     from stocklookup_core.decision import official_adtv_card
 
+    observed_transfers = set()
     try:
         adtv_cards = official_adtv_card.collect(
             session if session is not None else local_valuation.get("session"),
             retained_root=retained_evidence_root,
             repo_root=root,
+            observed_transfers=observed_transfers,
         )
     except official_adtv_card.ERRORS:
         adtv_cards = {}
@@ -3534,7 +3536,7 @@ def _mount_reviewed_one_off_block(
         block = revenue_breakdown.render_block(item, net_revenue.get((ticker, item["period_end"])))
         if block:
             add(ticker, "mix", block, preview=revenue_breakdown.preview(item))
-    from stocklookup_core.decision import price_position_card, valuation_card
+    from stocklookup_core.decision import hose_first_session, price_position_card, valuation_card
 
     valuation_session = session if session is not None else local_valuation.get("session")
     price_cards = price_position_card.load(retained_evidence_root, valuation_session)
@@ -3615,10 +3617,20 @@ def _mount_reviewed_one_off_block(
             add(ticker, "status", trading_status.render_block(item))
     for ticker, item in exited.items():
         add(ticker, "exit", market_exit.render_block(item))
+    try:
+        reference = hose_first_session.load(root / "config" / hose_first_session.CONFIG)
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        reference = None
     for transfer in venue_transfer.active_transfers():
         for ticker in transfer.tickers:
-            block = venue_transfer.render_no_trading_block(
-                ticker, session if session is not None else local_valuation.get("session"))
+            if ticker not in observed_transfers and ticker not in adtv_cards and cutoff:
+                add(ticker, "official_adtv", official_adtv_card.pending_block(transfer, cutoff))
+            if reference and cutoff and "valuation" not in cards.get(ticker, {}):
+                note = hose_first_session.first_session_note(reference, ticker, cutoff)
+                if note:
+                    add(ticker, "valuation", valuation_card.render_block({"hose_first_session": note}, cutoff))
+            suspended = ticker in statuses and trading_status.ordered_statuses(statuses[ticker])[0]["kind"] == "SUSPENDED"
+            block = venue_transfer.render_no_trading_block(ticker, cutoff, suspended=suspended)
             if block:
                 add(ticker, "pause", block)
     blocks = {ticker: _dossier_html(slots) for ticker, slots in cards.items()}

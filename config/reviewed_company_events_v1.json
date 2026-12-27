@@ -649,6 +649,22 @@
    "page": null,
    "source_url": "https://lpbank.com.vn/cham-soc-khach-hang/bai-viet/3918-lpbank-kien-toan-nhan-su-lanh-dao-hoi-dong-quan-tri",
    "source_sha256": "af65ac559c5941486eb6ec74ff549e15206e212609e77edd57fda2a76a8159eb"
+  },
+  {
+   "ticker": "VCB",
+   "published_date": "2026-12-22",
+   "text": "Vietcombank thông qua phương án dành gần 20.540 tỷ đồng lợi nhuận năm 2024 và 2025 để chia cổ tức bằng cổ phiếu, còn chờ cơ quan nhà nước phê duyệt.",
+   "page": null,
+   "source_url": "https://m.tinnhanhchungkhoan.vn/vietcombank-vcb-thong-qua-phuong-an-danh-20500-ty-dong-de-chia-co-tuc-bang-co-phieu-post403668.amp",
+   "source_sha256": "c9f06368b4805876fd3bcfab648512f53832fd0d90df26272c1d9d3cc38168e0"
+  },
+  {
+   "ticker": "HDB",
+   "published_date": "2026-12-24",
+   "text": "Cổ đông HDBank đã thông qua phát hành gần 377 triệu cổ phiếu để chuyển đổi trái phiếu với giá 10.050 đồng, và chào bán riêng lẻ. Vốn điều lệ có thể tăng khoảng 15%.",
+   "page": null,
+   "source_url": "https://mekongasean.vn/hdbank-don-them-5-co-dong-to-chuc-nuoc-ngoai-63237.html",
+   "source_sha256": "5415026646e9229e70eb0d266ddcb74bc1d4eb5fb1c3d536dab5040bfdb4575b"
   }
  ]
 }

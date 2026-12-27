@@ -43,8 +43,9 @@ def test_traded_or_questioned_codes_are_only_marked(row):
     assert data["rows"][0].get("price_vnd") == row.get("price_vnd")
 
 
-def test_the_note_ends_on_the_first_session_and_the_price_after_the_window():
-    assert hose.apply(payload("2026-12-28"), DATA) == {"marked": 0, "priced": 1}
+def test_the_note_ends_after_the_first_session_and_the_price_after_the_window():
+    assert hose.apply(payload("2026-12-28"), DATA) == {"marked": 1, "priced": 1}
+    assert hose.apply(payload("2026-12-29"), DATA) == {"marked": 0, "priced": 1}
     for session in ("2026-12-24", "2027-01-04"):
         data = payload(session)
         before = copy.deepcopy(data)
@@ -55,6 +56,18 @@ def test_the_note_ends_on_the_first_session_and_the_price_after_the_window():
                                                 (47_000, (43_750, 50_200)), (260_000, (241_800, 278_200))])
 def test_price_range_uses_the_exchange_steps(reference, expected):
     assert hose.price_range(reference) == expected
+
+
+@pytest.mark.parametrize("price,traded,expected", [
+    (16_650.0, None, "Giá đóng cửa bằng giá trần."), (14_550.0, "2026-12-28", "Giá đóng cửa bằng giá sàn."),
+    (16_650.0, "2026-12-23", None), (16_000.0, None, None)])
+def test_first_session_close_at_a_limit_is_named(price, traded, expected):
+    data = payload("2026-12-28", price_vnd=price, market_cap_vnd=1.6e10,
+                   metrics={"pb": {"value": 1.0, "last_trade_session": traded}})
+    hose.apply(data, DATA)
+    text = valuation_card.render_block(data["rows"][0], "2026-12-28")
+    assert "sàn 14.550, trần 16.650" in text
+    assert expected in text if expected else "Giá đóng cửa bằng" not in text
 
 
 @pytest.mark.parametrize("change", [{"items": {"AAA": [1, 15_600]}}, {"items": {"AAA": [1_000_000, 1.5]}}, {"band": 0.1},

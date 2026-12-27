@@ -329,6 +329,37 @@ def test_too_old_and_future_session_acquisitions_are_ignored(tmp_path):
     assert card.collect("2026-12-21", retained_root=tmp_path, calendar=_calendar()) == {}
 
 
+@pytest.mark.parametrize("count", [1, 2])
+def test_first_hose_sessions_use_only_matched_value(tmp_path, count):
+    days = [d for d in SESSIONS if d >= "2026-12-28"][:count]
+    rows = [_hose_row("CAP", "2026-12-23", main_val=90_000_000_000)]
+    rows.extend(_hose_row("CAP", day, main_val=i * 2_000_000_000, pt_val=10_000_000_000)
+                for i, day in enumerate(days, 1))
+    _write_acquisition(tmp_path, days[-1], [("CAP", _hose_payload_bytes("CAP", rows), {})])
+    item = card.collect(days[-1], retained_root=tmp_path, calendar=_calendar())["CAP"]
+    assert item["average_vnd"] == f"{(count + 1) * 1_000_000_000}.00"
+    assert item["adtv20_vnd"] is None
+    assert f"bình quân {count} phiên" in item["text"]
+
+
+def test_transfer_dossier_without_valuation_or_liquidity(tmp_path):
+    page = tmp_path / "investment-workspace.html"
+    page.write_text(f"<html><body>{MOUNT_ANCHOR}</div></body></html>", encoding="utf-8")
+    index = {"session": "2026-12-25", "rows": []}
+    pos._mount_reviewed_one_off_block(tmp_path, index, repo_root=REPO_ROOT, retained_evidence_root=tmp_path)
+    js = (tmp_path / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
+    blocks = json.loads(js.split("const reviewedOneOffBlocks = ", 1)[1].split(";\n", 1)[0])
+    assert index["rows"] == []
+    for ticker in ("CAP", "ECI", "HBS"):
+        html = blocks[ticker]
+        assert "Phiên đầu tại HOSE ngày 28/12/2026" in html
+        assert "Vốn hóa" not in html
+        assert "HOSE bắt đầu tính từ phiên đầu tiên ngày 28/12/2026." in html
+    assert "giao dịch lại" not in blocks["ECI"] + blocks["HBS"]
+    assert "data-official-adtv-card" not in blocks.get("HPG", "")
+    assert not card.pending_block(venue_transfer.transfer_for("CAP"), "2026-12-23")
+
+
 def test_moved_hnx_to_hose_code_never_joins_history_and_unlocks_at_20_hose_sessions(tmp_path):
     # Pick a real ticker from the 2026-12-28 HNX->HOSE transfer cohort.
     transfer = venue_transfer.active_transfers()[0]
@@ -355,14 +386,12 @@ def test_moved_hnx_to_hose_code_never_joins_history_and_unlocks_at_20_hose_sessi
     cards_5 = card.collect("2027-01-05", retained_root=dir_5, calendar=_calendar())
     assert set(cards_5) == {moved_ticker}
     item_5 = cards_5[moved_ticker]
-    assert item_5["status"] == card.STATUS_MOVED_INSUFFICIENT
+    assert item_5["status"] == card.STATUS_MOVED_PARTIAL
     assert item_5["sessions_count"] == 5
     assert item_5["adtv20_vnd"] is None
     assert item_5["cutoff_session"] == "2027-01-04"
-    assert "28/12/2026" in item_5["text"]
-    assert "5/20" in item_5["text"]
-    assert "HNX" in item_5["text"] and "HOSE" in item_5["text"]
-    assert "tỷ đồng/phiên" not in item_5["text"]
+    assert "bình quân 5 phiên" in item_5["text"]
+    assert "20,0 tỷ đồng/phiên (nguồn: HOSE)" in item_5["text"]
 
     # Case 2: 19 HOSE sessions since 28/12/2026 (28/12/2026..22/01/2027) -> still 19/20, no ADTV20!
     post_move = [d for d in SESSIONS if d >= "2026-12-28"]
@@ -375,10 +404,11 @@ def test_moved_hnx_to_hose_code_never_joins_history_and_unlocks_at_20_hose_sessi
         [(moved_ticker, _hose_payload_bytes(moved_ticker, [_hose_row(moved_ticker, d, main_val=12_000_000_000) for d in post_move[:19]]), {})],
     )
     cards_19 = card.collect("2027-01-25", retained_root=dir_19, calendar=_calendar())
-    assert cards_19[moved_ticker]["status"] == card.STATUS_MOVED_INSUFFICIENT
+    assert cards_19[moved_ticker]["status"] == card.STATUS_MOVED_PARTIAL
     assert cards_19[moved_ticker]["sessions_count"] == 19
-    assert "19/20" in cards_19[moved_ticker]["text"]
-    assert "tỷ đồng/phiên" not in cards_19[moved_ticker]["text"]
+    assert "bình quân 19 phiên" in cards_19[moved_ticker]["text"]
+    assert "12,0 tỷ đồng/phiên" in cards_19[moved_ticker]["text"]
+    assert cards_19[moved_ticker]["adtv20_vnd"] is None
 
     # Case 3: 20th HOSE session (25/01/2027) -> unlocks exact ADTV20!
     dir_20 = tmp_path / "case20"

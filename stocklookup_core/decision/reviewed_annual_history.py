@@ -345,8 +345,10 @@ def _summary_sentences(years: list[dict], industry: str | None = None) -> list[s
             or (y["parent_profit_vnd"] is not None and y["operating_cash_flow_vnd"] < y["parent_profit_vnd"])
         )
         if weak_count > 0:
+            negative = sum(y["operating_cash_flow_vnd"] < 0 for y in comparable)
             notes.append(
-                f"Có {weak_count}/{len(comparable)} năm dòng tiền kinh doanh thấp hơn lợi nhuận của cổ đông công ty mẹ hoặc âm."
+                f"Có {weak_count}/{len(comparable)} năm dòng tiền kinh doanh thấp hơn lợi nhuận của cổ đông công ty mẹ hoặc âm"
+                + (f", trong đó {negative} năm âm." if negative else ".")
             )
         else:
             notes.append(
@@ -379,6 +381,14 @@ def _summary_sentences(years: list[dict], industry: str | None = None) -> list[s
                 notes.append(
                     f"Nợ vay / vốn chủ sở hữu giảm từ {start_pct}% năm {first['fiscal_year']} xuống {end_pct}% năm {last['fiscal_year']}."
                 )
+
+    # 4. A quarter or more of equity belongs to the other owners of the subsidiaries.
+    minority = last["minority_vnd"]
+    if minority is not None and e1 is not None and e1 > 0 and minority * 4 >= e1:
+        notes.append(
+            f"Cuối năm {last['fiscal_year']}, {_ratio_pct(minority, e1)} vốn chủ sở hữu thuộc về cổ đông khác ở các công ty con, "
+            "không thuộc cổ đông của mã này."
+        )
 
     return notes
 

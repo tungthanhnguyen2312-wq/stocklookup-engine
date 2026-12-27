@@ -154,7 +154,7 @@ def _format_session_span(sessions: tuple[str, ...]) -> str:
 
 
 def scheduled_no_trading_note(ticker: object, session: str, transfers: tuple[VenueTransfer, ...] | None = None,
-                              *, price_as_of: str | None = None) -> str | None:
+                              *, price_as_of: str | None = None, suspended: bool = False) -> str | None:
     """Plain Vietnamese label from the active schedule.
 
     ``price_as_of`` is the session of the price shown beside the label. Many cohort stocks had no
@@ -164,9 +164,10 @@ def scheduled_no_trading_note(ticker: object, session: str, transfers: tuple[Ven
     if not transfer or transfer.state(session) != SCHEDULED_NO_TRADING:
         return None
     sessions = tuple(sorted(transfer.scheduled_no_trading_sessions))
+    next_session = "phiên đầu trên HOSE dự kiến" if suspended else "giao dịch lại"
     note = (
         f"Tạm nghỉ giao dịch {_format_session_span(sessions)} để chuyển từ "
-        f"{transfer.from_exchange} sang {transfer.to_exchange}; giao dịch lại "
+        f"{transfer.from_exchange} sang {transfer.to_exchange}; {next_session} "
         f"{_format_day_month(transfer.first_to_exchange_session)}."
     )
     if price_as_of and price_as_of < session:
@@ -175,11 +176,11 @@ def scheduled_no_trading_note(ticker: object, session: str, transfers: tuple[Ven
 
 
 def render_no_trading_block(ticker: object, session: object,
-                            transfers: tuple[VenueTransfer, ...] | None = None) -> str:
+                            transfers: tuple[VenueTransfer, ...] | None = None, *, suspended: bool = False) -> str:
     """Company-page notice (PRIVATE surface) for an announced suspension day; empty otherwise."""
     if not isinstance(session, str):
         return ""
-    note = scheduled_no_trading_note(ticker, session, transfers)
+    note = scheduled_no_trading_note(ticker, session, transfers, suspended=suspended)
     if not note:
         return ""
     last = _format_day_month(transfer_for(ticker, transfers).last_from_exchange_session)

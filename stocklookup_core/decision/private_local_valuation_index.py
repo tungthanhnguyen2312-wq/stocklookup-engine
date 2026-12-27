@@ -1059,7 +1059,7 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       canGi: "Cần P/B cùng kỳ đã đủ điều kiện."
     },
     "PRICE_IS_HOSE_REFERENCE_NOT_A_TRADE": {
-      viSao: "Mã không có giao dịch gần đây, nên chỉ tiêu dùng giá tham chiếu do HOSE công bố và chỉ để quan sát.",
+      viSao: "Mã chưa có giá khớp lệnh trong phiên này, nên chỉ tiêu dùng giá tham chiếu do HOSE công bố và chỉ để quan sát.",
       canGi: "Chờ mã có giá giao dịch tại HOSE."
     },
     "REPORTING_PERIOD_OLDER_THAN_TWO_QUARTERS": {
