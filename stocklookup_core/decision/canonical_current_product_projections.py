@@ -174,6 +174,39 @@ def _load_json(path: Path) -> dict[str, Any]:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _write_pretty_json(path: Path, payload: Mapping[str, Any]) -> None:
+    """Write indent=2 JSON byte-identically to JSONEncoder.iterencode, encoding one record at a time."""
+    encoder = json.JSONEncoder(ensure_ascii=False, indent=2, allow_nan=False)
+    encode = encoder.encode
+
+    def _write_map(handle, mapping: dict[str, Any], level: int, stream_members: bool) -> None:
+        pad = "  " * level
+        inner = "  " * (level + 1)
+        keys = list(mapping)
+        handle.write("{\n")
+        for idx, key in enumerate(keys):
+            val = mapping[key]
+            handle.write(inner + encode(key) + ": ")
+            if not stream_members and type(val) is dict and val and all(type(k) is str for k in val):
+                if key in {"records", "cards"}:
+                    _write_map(handle, val, level + 1, True)
+                elif "records" in val or "cards" in val:
+                    _write_map(handle, val, level + 1, False)
+                else:
+                    handle.write(encode(val).replace("\n", "\n" + inner))
+            else:
+                handle.write(encode(val).replace("\n", "\n" + inner))
+            handle.write(",\n" if idx + 1 < len(keys) else "\n")
+        handle.write(pad + "}")
+
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        if type(payload) is dict and payload and all(type(k) is str for k in payload):
+            _write_map(handle, payload, 0, False)
+        else:
+            handle.writelines(encoder.iterencode(payload))
+        handle.write("\n")
+
+
 def _write_workspace_json(path: Path, workspace: Mapping[str, Any], *, validation_record_tickers=None) -> None:
     """Native JSON bytes without the full pretty Unicode string; atomic promotion.
 
@@ -183,14 +216,11 @@ def _write_workspace_json(path: Path, workspace: Mapping[str, Any], *, validatio
     checked, and the emitted bytes always contain the full original graph.
     """
     from stocklookup_core.evidence.record_artifact_loading import load_record_artifact
-    encoder = json.JSONEncoder(ensure_ascii=False, indent=2, allow_nan=False)
     with tempfile.TemporaryDirectory(dir=path.parent, prefix=".workspace-json-") as staging:
         prepared = Path(staging) / "workspace.json"
-        with prepared.open("w", encoding="utf-8", newline="\n") as handle:
-            handle.writelines(encoder.iterencode(workspace))
-            handle.write("\n")
-        validator = load_record_artifact if validation_record_tickers is None else (
-            lambda candidate: load_record_artifact(candidate, record_tickers=validation_record_tickers))
+        _write_pretty_json(prepared, workspace)
+        tickers = () if validation_record_tickers is None else validation_record_tickers
+        validator = lambda candidate: load_record_artifact(candidate, record_tickers=tickers, retain_cards=False)  # noqa: E731
         from stocklookup_core.acquisition.artifact_io import atomic_copy_file_bounded
         atomic_copy_file_bounded(prepared, path, validator=validator)
 
@@ -228,13 +258,10 @@ def _write_evaluated_valuation_copy(path: Path, evaluated_valuation: Mapping[str
     from stocklookup_core.evidence.record_artifact_loading import load_record_artifact
     from stocklookup_core.acquisition.artifact_io import atomic_copy_file_bounded
     path = Path(path)
-    encoder = json.JSONEncoder(ensure_ascii=False, indent=2, allow_nan=False)
     with tempfile.TemporaryDirectory(dir=path.parent, prefix=".workspace-json-") as staging:
         prepared = Path(staging) / "workspace.json"
-        with prepared.open("w", encoding="utf-8", newline="\n") as handle:
-            handle.writelines(encoder.iterencode(evaluated_valuation))
-            handle.write("\n")
-        validator = lambda candidate: load_record_artifact(candidate, record_tickers=())  # noqa: E731
+        _write_pretty_json(prepared, evaluated_valuation)
+        validator = lambda candidate: load_record_artifact(candidate, record_tickers=(), retain_cards=False)  # noqa: E731
         try:
             shared = _share_identical_primary(prepared, path, primary)
         except OSError:
@@ -947,10 +974,10 @@ def materialize_and_write_current_product_projections(
             runtime_root_override=runtime_root_override,
             evaluated_valuation=evaluated_valuation,
         )
-        workspace = workspace_bundle["workspace"]
+        workspace = workspace_bundle.pop("workspace")
         if current_corporate_knowledge_overlay is not None:
             from stocklookup_core.decision.corporate_currency_rollforward import current_product_projection
-            workspace = current_product_projection(workspace, current_corporate_knowledge_overlay)
+            workspace = current_product_projection(workspace, current_corporate_knowledge_overlay, copy_product=False)
         snapshot_root = Path(runtime_root_override) if runtime_root_override is not None else runtime_root(root)
         snapshot_path = snapshot_root / "screen_snapshot.csv"
         snapshot_rows = None

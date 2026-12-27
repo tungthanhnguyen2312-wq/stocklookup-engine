@@ -5,6 +5,7 @@ Rights are use-scoped; private permission never implies public distribution.
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import hashlib
@@ -1301,6 +1302,17 @@ def redact_algolab_handoff(payload):
     return payload
 
 
+_SCALAR_TYPES = (str, int, float, bool, type(None))
+_LINEAGE_KEYS = frozenset({"input_artifacts", "output_artifacts", "source_artifacts", "source_artifact_identities"})
+_LINEAGE_FIELDS = frozenset({"artifact_identity", "contract_version", "session", "freshness_state"})
+_ALLOWED_SURFACES = PRIVATE_SURFACES | {PUBLIC_SURFACE}
+
+
+def _is_mapping(value: Any) -> bool:
+    t = type(value)
+    return t is dict or (t is not list and t not in _SCALAR_TYPES and isinstance(value, Mapping))
+
+
 def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
                     _valuation: bool = False, _key: str = "") -> Any:
     """Pure public projection. Private artifacts retain numbers and provenance.
@@ -1309,16 +1321,22 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
     infer public price rights from official denominator qualification.
     """
     rights = load_rights() if rights is None else rights
-    if surface not in PRIVATE_SURFACES | {PUBLIC_SURFACE}:
+    if surface not in _ALLOWED_SURFACES:
         raise ValueError("UNKNOWN_DISTRIBUTION_SURFACE")
-    if isinstance(payload, Mapping) and payload.get("contract_version") == "pe_ttm_basis_and_earnings_quality/v1":
+    t = type(payload)
+    if t in _SCALAR_TYPES:
+        return payload if surface in PRIVATE_SURFACES else (
+            None if (_valuation or _key in METRIC_KEYS) and _key not in STATUS_FIELDS else payload
+        )
+    is_map = t is dict or (t is not list and isinstance(payload, Mapping))
+    if is_map and payload.get("contract_version") == "pe_ttm_basis_and_earnings_quality/v1":
         from stocklookup_core.valuation.current_valuation_denominator_integrity import project_pe_ttm_context
         return project_pe_ttm_context(payload, surface=surface, rights=rights)
-    if isinstance(payload, Mapping) and payload.get("tier") == "AI_WEB_RESEARCH_UNVERIFIED" and surface == PUBLIC_SURFACE:
+    if is_map and payload.get("tier") == "AI_WEB_RESEARCH_UNVERIFIED" and surface == PUBLIC_SURFACE:
         return {"tier": "AI_WEB_RESEARCH_UNVERIFIED", "PUBLIC": "DENY",
                 "status": "WITHHELD", "distribution_status": "STATUS_ONLY"}
     if surface in PRIVATE_SURFACES:
-        if isinstance(payload, Mapping):
+        if is_map:
             if surface == "PRIVATE_AI_HANDOFF" and (
                     payload.get("provider") == "AlgolabOwner"
                     or ALGOLAB_GRANT in (payload.get("rights_grant_ids") or [])):
@@ -1337,56 +1355,51 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
                     result.update(value=None, distribution_status="STATUS_ONLY", distribution_reason=RIGHTS_BLOCKED)
                 result["distribution_surface"] = surface
             return result
-        if isinstance(payload, list):
+        if t is list:
             return [project_surface(v, surface, rights=rights) for v in payload]
         return payload
-    if isinstance(payload, Mapping):
-        provider_tier = any(payload.get(k) == TIER for k in ("tier", "authority_tier", "financial_authority_tier"))
-        if (_key in METRIC_KEYS or provider_tier
-                or ("value" in payload and _valuation)):
+    if is_map:
+        provider_tier = (payload.get("tier") == TIER or payload.get("authority_tier") == TIER
+                         or payload.get("financial_authority_tier") == TIER)
+        if _key in METRIC_KEYS or provider_tier or ("value" in payload and _valuation):
             return public_method(payload, _key or str(payload.get("method_id") or ""), rights=rights)
         result = {}
+        all_values_mapping = True
         for key, value in payload.items():
-            if key in {"input_artifacts", "output_artifacts", "source_artifacts", "source_artifact_identities"} and isinstance(value, Mapping):
-                # Lineage references are identities, not valuation observations.
-                # Preserve only this exact metadata shape; a body/operand under
-                # an identity-looking key must still pass numeric redaction.
-                fields = {"artifact_identity", "contract_version", "session", "freshness_state"}
-                if all(isinstance(ref, str) or ref is None or (
-                        isinstance(ref, Mapping) and "artifact_identity" in ref
-                        and set(ref) <= fields
-                        and all(v is None or isinstance(v, str) for v in ref.values()))
+            vt = type(value)
+            v_is_map = vt is dict or (vt is not list and vt not in _SCALAR_TYPES and isinstance(value, Mapping))
+            if _valuation and all_values_mapping and not v_is_map:
+                all_values_mapping = False
+            if key in _LINEAGE_KEYS and v_is_map:
+                if all(type(ref) is str or ref is None or (
+                        _is_mapping(ref) and "artifact_identity" in ref
+                        and set(ref) <= _LINEAGE_FIELDS
+                        and all(v is None or type(v) is str for v in ref.values()))
                        for ref in value.values()):
-                    import copy
                     result[key] = copy.deepcopy(value)
                     continue
             if key == "display_metric_catalog":
-                # Static code-owned labels/families contain no ticker observations.
-                import copy
                 result[key] = copy.deepcopy(value)
                 continue
+            v_is_container = v_is_map or vt is list
             restricted = (_valuation or key in VALUATION_KEYS or key in METRIC_KEYS
-                          or ("valuation" in key.lower() and isinstance(value, (Mapping, list))))
+                          or (v_is_container and "valuation" in key.lower()))
             if _valuation and key == "display_note":
                 result[key] = "Status only: public numeric distribution rights are unverified."
                 continue
             if _valuation and _status_metadata(key, value):
-                import copy
                 result[key] = copy.deepcopy(value)
                 continue
-            if (_valuation and key not in STATUS_FIELDS and not key.endswith("_count")
-                    and not isinstance(value, (Mapping, list))):
-                # Scalar aliases (pe_value, multiple, denominator, percentile)
-                # and narrative summaries can encode numbers without a tier.
+            if _valuation and key not in STATUS_FIELDS and not key.endswith("_count") and not v_is_container:
                 result[key] = None
             else:
                 result[key] = project_surface(value, surface, rights=rights,
                                               _valuation=restricted, _key=key)
-        if _valuation and not all(isinstance(value, Mapping) for value in payload.values()):
+        if _valuation and not all_values_mapping:
             result.update(distribution_surface=surface, distribution_status="STATUS_ONLY",
                           distribution_reason="PUBLIC_VALUATION_INPUT_RIGHTS_UNVERIFIED")
         return result
-    if isinstance(payload, list):
+    if t is list:
         return [project_surface(v, surface, rights=rights, _valuation=_valuation, _key=_key)
-                for v in payload if not _valuation or isinstance(v, Mapping)]
+                for v in payload if not _valuation or _is_mapping(v)]
     return None if (_valuation or _key in METRIC_KEYS) and _key not in STATUS_FIELDS else payload

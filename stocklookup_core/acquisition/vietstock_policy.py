@@ -65,9 +65,19 @@ def contains_vietstock(value: Any) -> bool:
     The existing independent-official rights route and our reason code are
     metadata, not Vietstock provenance. Do not quarantine those by substring.
     """
-    if isinstance(value, str):
-        cleaned = value.upper().replace(_INDEPENDENT_OFFICIAL_ROUTE, "").replace(REASON, "")
+    t = type(value)
+    if t is str or isinstance(value, str):
+        upper = value.upper()
+        if "VIETSTOCK" not in upper:
+            return False
+        cleaned = upper.replace(_INDEPENDENT_OFFICIAL_ROUTE, "").replace(REASON, "")
         return "VIETSTOCK" in cleaned
+    if t is dict:
+        return any(contains_vietstock(key) or contains_vietstock(item) for key, item in value.items())
+    if t is list or t is tuple:
+        return any(contains_vietstock(item) for item in value)
+    if t in (int, float, bool, type(None)):
+        return False
     if isinstance(value, Mapping):
         return any(contains_vietstock(key) or contains_vietstock(item) for key, item in value.items())
     if isinstance(value, (list, tuple)):

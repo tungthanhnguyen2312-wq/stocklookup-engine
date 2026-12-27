@@ -129,7 +129,7 @@ def _valuation_rows_for_join(
     for ticker in tickers:
         row = records.get(ticker)
         if isinstance(row, Mapping) and isinstance(row.get("methods"), Mapping):
-            adopted[ticker] = copy.deepcopy(dict(row))
+            adopted[ticker] = row
     raw_rows = {
         ticker: evaluate_ticker_valuation(
             ticker=ticker, feature_record=features.get(ticker), valuation_record=valuation_records.get(ticker),

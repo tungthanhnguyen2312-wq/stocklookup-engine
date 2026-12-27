@@ -9,9 +9,14 @@ import os
 from typing import Any
 
 
+_CANONICAL_ENCODE = json.JSONEncoder(
+    ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False,
+).encode
+
+
 def canonical_bytes(value):
     """One-shot canonical UTF-8 bytes; byte-identical to the concatenated retention._json_bytes chunks."""
-    return json.JSONEncoder(ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode(value).encode("utf-8")
+    return _CANONICAL_ENCODE(value).encode("utf-8")
 
 
 def record_mapping_digest(value):
