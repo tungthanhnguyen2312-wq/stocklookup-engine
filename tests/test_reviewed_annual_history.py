@@ -111,7 +111,7 @@ def test_render_four_years_table_sentences_restated_and_sources():
         assert f'href="{y["source_url"]}#page={y["page"]}"' in html
     # Exact 3 sentences: CAGR 10.0%, 2/4 weak OCF years (2023 below profit, 2024 negative), D/E +15pp (20.0% -> 35.0%)
     assert "Từ năm 2022 đến 2025, doanh thu tăng bình quân 10,0%/năm." in text
-    assert "Có 2/4 năm dòng tiền kinh doanh thấp hơn lợi nhuận của cổ đông công ty mẹ hoặc âm." in text
+    assert "Có 2/4 năm dòng tiền kinh doanh thấp hơn lợi nhuận của cổ đông công ty mẹ hoặc âm, trong đó 1 năm âm." in text
     assert "Nợ vay / vốn chủ sở hữu tăng từ 20,0% năm 2022 lên 35,0% năm 2025." in text
     # No judging colors or buy/sell wording
     lower = html.lower()
@@ -147,6 +147,17 @@ def test_cash_and_profit_are_added_up_and_the_industry_note_needs_a_weak_year():
     assert note not in history.render_block(strong, "Bất động sản")
     missing = {**GOOD_ITEM, "years": [{**GOOD_ITEM["years"][0], "operating_cash_flow_vnd": None}, *GOOD_ITEM["years"][1:]]}
     assert "Cộng cả" not in history.render_block(missing)
+
+
+def test_negative_cash_years_are_counted_and_a_large_minority_share_is_named():
+    def text(**last):
+        return history.render_block({**GOOD_ITEM, "years": [*GOOD_ITEM["years"][:-1], {**GOOD_ITEM["years"][-1], **last}]})
+
+    assert "hoặc âm, trong đó" in text(operating_cash_flow_vnd=-1_000_000_000)
+    equity = GOOD_ITEM["years"][-1]["equity_vnd"]
+    assert "25,0% vốn chủ sở hữu thuộc về cổ đông khác" in text(minority_vnd=equity // 4)
+    assert "thuộc về cổ đông khác" not in text(minority_vnd=equity // 4 - 1)
+    assert "thuộc về cổ đông khác" not in text(minority_vnd=None)
 
 
 @pytest.mark.parametrize("n_years,expected_title", [(3, "Ba năm gần đây"), (5, "Năm năm gần đây"), (6, "Sáu năm gần đây")])
