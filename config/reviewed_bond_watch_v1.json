@@ -1,6 +1,6 @@
 {
  "contract_version": "reviewed_bond_watch/v1",
- "policy": "Late payments are copied from signed issuer notices and hold only on the printed date. Maturities are copied from the HNX corporate bond register on the checked date. Every row was read twice. The list is not complete.",
+ "policy": "Late payments are copied from signed issuer notices and hold only on the printed date. Maturities are copied from the HNX corporate bond register on the checked date, or from the VSDC registration page of a public bond. Every row was read twice. The list is not complete.",
  "checked_date": "2026-12-23",
  "maturity_until": "2027-06-30",
  "late": [
@@ -346,6 +346,61 @@
    "maturity_date": "2027-06-30",
    "source_url": "https://cbonds.hnx.vn/to-chuc-phat-hanh/thong-tin-chi-tiet-trai-phieu?bond_code=NVLD2126009",
    "source_sha256": "238058245f9516f756d19ceb98beb99d2b218b061707bb997e5bceaa8c6edf9a"
+  },
+  {
+   "ticker": "VCK",
+   "issuer": "",
+   "bond_code": "VCK125005",
+   "outstanding": 5000000000000,
+   "currency": "VND",
+   "issue_date": "2025-03-03",
+   "maturity_date": "2027-03-03",
+   "source_url": "https://vsdc.vn/s-detail/47140",
+   "source_sha256": "091f8b036cc74c8f38cc6e595ff6f1cd75319cf5807a1e8656e4abfa1edda8ce"
+  },
+  {
+   "ticker": "VIC",
+   "issuer": "",
+   "bond_code": "VICH2326002",
+   "outstanding": 2000000000000,
+   "currency": "VND",
+   "issue_date": "2024-01-24",
+   "maturity_date": "2027-01-24",
+   "source_url": "https://vsdc.vn/s-detail/39925",
+   "source_sha256": "692f13b9b1c81b570a98e9ca53b23cfe2efe78ee717f7a93e544c07b99db90a2"
+  },
+  {
+   "ticker": "VIC",
+   "issuer": "",
+   "bond_code": "VICH2326003",
+   "outstanding": 2000000000000,
+   "currency": "VND",
+   "issue_date": "2024-03-26",
+   "maturity_date": "2027-03-26",
+   "source_url": "https://vsdc.vn/s-detail/40285",
+   "source_sha256": "e856cee398cf098695fb5e425fb9fb7ad98bfe2ca16f99264562f91d0677f615"
+  },
+  {
+   "ticker": "VPI",
+   "issuer": "",
+   "bond_code": "VPI124001",
+   "outstanding": 650000000000,
+   "currency": "VND",
+   "issue_date": "2024-01-31",
+   "maturity_date": "2027-01-31",
+   "source_url": "https://vsdc.vn/s-detail/39453",
+   "source_sha256": "2391ff5cd2ee8616b65c64cc0ae0a06edd12a3b692ebb071492ff810e037beb0"
+  },
+  {
+   "ticker": "DSE",
+   "issuer": "",
+   "bond_code": "DSE125004",
+   "outstanding": 300000000000,
+   "currency": "VND",
+   "issue_date": "2025-01-15",
+   "maturity_date": "2027-01-15",
+   "source_url": "https://vsdc.vn/vi/ad/204190",
+   "source_sha256": "ee3cca60a947a79f6de043b6391f785bdae9f8d6d082855215224acca3d25ca3"
   }
  ]
 }

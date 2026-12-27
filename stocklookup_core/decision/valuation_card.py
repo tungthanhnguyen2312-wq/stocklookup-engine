@@ -112,7 +112,7 @@ def render_block(row, session, *, fallback_close=None):
         if (row.get("price_source") or {}).get("kind") == "HOSE_REFERENCE_PRICE":
             reference_day = escape(_day(row["price_source"]["date"]))
             lines.append("Nguồn dữ liệu chưa có giá khớp lệnh. Định giá tạm dùng giá tham chiếu "
-                         f"phiên đầu trên HOSE ngày {reference_day} là {_vn(price, 0)} đồng. "
+                         f"{_vn(price, 0)} đồng do HOSE công bố cho ngày {reference_day}. "
                          f"Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng, tính trên số cổ phiếu niêm yết.")
         else:
             lines.append(f"Giá {_vn(price, 0)} đồng{when}. Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng.")

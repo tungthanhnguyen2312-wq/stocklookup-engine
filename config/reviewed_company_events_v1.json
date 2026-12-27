@@ -825,6 +825,54 @@
    "page": null,
    "source_url": "https://vnexpress.net/nam-long-ban-giao-phan-khu-izumi-canaria-5156816.html",
    "source_sha256": "974d2c3fb17771ea5cbdadd3930d936030923159f61350c1bb2e941cdec97130"
+  },
+  {
+   "ticker": "SBT",
+   "published_date": "2026-12-20",
+   "text": "Công ty dự kiến mua lại toàn bộ 500 tỷ đồng trái phiếu SBT12401 ngày 30/12/2026, sớm một tháng so với hạn, và chuẩn bị phát hành tối đa 1.000 tỷ đồng trái phiếu để trả nợ ngân hàng.",
+   "page": null,
+   "source_url": "https://www.tinnhanhchungkhoan.vn/agris-sbt-mua-lai-truoc-han-500-ty-dong-trai-phieu-chuan-bi-huy-dong-1000-ty-trai-phieu-moi-post403483.html",
+   "source_sha256": "be77a6b409a54eb9456974f9bd58be5fe665d873590b562081dae16411dd9421"
+  },
+  {
+   "ticker": "APG",
+   "published_date": "2026-12-16",
+   "text": "Công ty mua lại trước hạn 164 tỷ đồng trái phiếu APG12501 ngày 11/12/2026. Lô này còn 136 tỷ đồng.",
+   "page": null,
+   "source_url": "https://antt.nguoiduatin.vn/chung-khoan-apg-mua-lai-mot-phan-trai-phieu-truoc-han-205261216075345863.htm",
+   "source_sha256": "31c48c3da01b2e8a8d24441864efa0b4237792c69d22a07318cd0fae40e78a43"
+  },
+  {
+   "ticker": "CII",
+   "published_date": "2026-11-18",
+   "text": "Công ty mua lại trước hạn 107 tỷ đồng trái phiếu ngày 16/11/2026, lô này còn 1 tỷ đồng. Ngày 26/10 công ty mua lại 4,5 tỷ đồng của lô CII12403.",
+   "page": null,
+   "source_url": "https://doanhnhan.baophapluat.vn/dau-tu-ha-tang-ky-thuat-tp-hcm-cii-vua-chi-107-ty-dong-mua-lai-trai-phieu-truoc-han.html",
+   "source_sha256": "aa952a1663a6dd982d92c060e81b946cff611021944de4089e1b5ae866d7550b"
+  },
+  {
+   "ticker": "NVL",
+   "published_date": "2026-12-18",
+   "text": "Novaland đổi 16 trái phiếu quốc tế, tương đương gần 94,5 tỷ đồng, thành gần 2,78 triệu cổ phiếu với giá 34.000 đồng/cổ phiếu.",
+   "page": null,
+   "source_url": "https://nguoiquansat.vn/trai-chu-gat-dau-novaland-nvl-dung-co-phieu-xoa-khoan-no-gan-4-trieu-usd-334007.html",
+   "source_sha256": "f01e2e5266026dfaea72eabb3966e34effcd67ee2b1283f5053cec6d4960e1af"
+  },
+  {
+   "ticker": "NVL",
+   "published_date": "2026-12-26",
+   "text": "Công ty con No Va Thảo Điền còn chậm trả hơn 996,5 tỷ đồng tiền gốc trái phiếu NTDCH2227001. Công ty này cho biết chưa thu xếp được nguồn tiền và đang thương lượng với trái chủ.",
+   "page": null,
+   "source_url": "https://nguoiquansat.vn/cong-ty-con-cua-novaland-cham-tra-gan-1-000-ty-dong-trai-phieu-lo-luy-ke-vuot-2-000-ty-335327.html",
+   "source_sha256": "e2dd5bb58cca1c0cdcd6e1383f4204285e6a10280e25026211505eb29e413ddd"
+  },
+  {
+   "ticker": "GKM",
+   "published_date": "2026-11-05",
+   "text": "Báo cáo quý 3/2026 của GKM vẫn ghi 44,9 tỷ đồng trái phiếu đã qua hạn trả 20/09/2026. Ủy ban Chứng khoán phạt công ty tổng cộng 330 triệu đồng với bốn vi phạm.",
+   "page": null,
+   "source_url": "https://vietnamfinance.vn/gkm-holdings-be-tac-lien-tuc-thua-lo-cham-thanh-toan-trai-phieu-tai-san-bi-thi-hanh-an-d153220.html",
+   "source_sha256": "d672204b0d07b0fa5fc8f17b0ed7993c7b1d81bc7b9c16f8e4e512372b9f3edb"
   }
  ]
 }

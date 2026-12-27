@@ -7,6 +7,7 @@ import re
 from statistics import median
 
 from stocklookup_core.decision import valuation_card as valuation
+from stocklookup_core.decision.reviewed_annual_history import load_for_session
 from stocklookup_core.decision.reviewed_bank_asset_quality import _read_json
 from stocklookup_core.decision.reviewed_one_off_earnings import https_url, iso_date
 
@@ -107,7 +108,40 @@ def _values(row, session):
     return values
 
 
-def _render(ticker, group, members, middles):
+def _growth_lines(groups, history):
+    cohorts = defaultdict(dict)
+    for ticker, item in history.items():
+        years = [y for y in item["years"] if 2022 <= y["fiscal_year"] <= 2025]
+        if ticker not in groups or len(years) != 4 or any(y["restated"] for y in years):
+            continue
+        first = years[0]
+        for key, label in (("revenue_vnd", "Doanh thu"), ("parent_profit_vnd", "Lợi nhuận thuộc cổ đông công ty mẹ")):
+            amounts = [y[key] for y in years]
+            if any(not amount or amount < 0 for amount in amounts):
+                continue
+            if key == "parent_profit_vnd" and amounts[0] < 10_000_000_000:
+                continue
+            cohort = (groups[ticker], first["scope"], first["period_end"][5:], label)
+            cohorts[cohort][ticker] = 100 * ((amounts[-1] / amounts[0]) ** (1 / 3) - 1)
+
+    lines = defaultdict(list)
+    for (*_, label), rates in cohorts.items():
+        if len(rates) < 9:
+            continue
+        for ticker, rate in rates.items():
+            peers = [value for name, value in rates.items() if name != ticker]
+            current = round(rate, 1)
+            middle = round(median(peers), 1)
+            relation = "bằng" if current == middle else "cao hơn" if current > middle else "thấp hơn"
+            lines[ticker].append(
+                f"<p>{label} thay đổi bình quân {valuation._vn(current, 1)}% mỗi năm "
+                f"tính từ hai mốc 2022 và 2025, {relation} mức giữa của nhóm là "
+                f"{valuation._vn(middle, 1)}% (tính trên {len(peers)} công ty khác).</p>"
+            )
+    return lines
+
+
+def _render(ticker, group, members, middles, growth):
     cap, own = members[ticker]
     if not own:
         return ""
@@ -131,6 +165,7 @@ def _render(ticker, group, members, middles):
         current = valuation._vn(own[key][1] * factor, digits) + unit
         relation = "bằng" if current == middle else "cao hơn" if own[key][1] > midpoint else "thấp hơn"
         lines.append(f"<p>{label} {current}, {relation} mức giữa của nhóm là {middle} (tính trên {len(numbers)} công ty có số so sánh được).</p>")
+    lines.extend(growth.get(ticker, ()))
     if lines:
         lines.append("<p>Mức giữa: một nửa số công ty kia cao hơn, một nửa thấp hơn.</p>")
     nearest = sorted(matches, key=lambda name: (abs(others[name][0] - cap), name))[:5]
@@ -221,6 +256,7 @@ def build(index, session, root, profiles, revenue, comparisons=None):
         day = date.fromisoformat(session)
         rows = index["rows"]
         groups, _ = _groups(root, rows, profiles, revenue)
+        growth = _growth_lines(groups, load_for_session(root, session))
         cohorts = defaultdict(dict)
         for row in rows:
             ticker = row["ticker"]
@@ -231,7 +267,7 @@ def build(index, session, root, profiles, revenue, comparisons=None):
         details = {ticker: (group, {}) for ticker, group in groups.items()}
         for group, members in cohorts.items():
             for ticker in members:
-                block = _render(ticker, group, members, details[ticker][1])
+                block = _render(ticker, group, members, details[ticker][1], growth)
                 if block:
                     blocks[ticker] = block
         if comparisons is not None:

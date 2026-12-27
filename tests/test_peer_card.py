@@ -44,6 +44,32 @@ def test_thresholds_links_and_ties(tmp_path):
     assert block.count("view=dossier") == 5
 
 
+def test_growth_display_only(tmp_path, monkeypatch):
+    index = _index(tmp_path, 9)
+    history = {}
+    for row in index["rows"]:
+        history[row["ticker"]] = {"years": [
+            dict(fiscal_year=year, period_end=f"{year}-12-31", scope="CONSOLIDATED",
+                 restated=False, revenue_vnd=100, parent_profit_vnd=10**10)
+            for year in range(2022, 2026)
+        ]}
+    monkeypatch.setattr(peer_card, "load_for_session", lambda root, session: history)
+    years = history["X0"]["years"]
+    years[-1].update(revenue_vnd=800, parent_profit_vnd=1250000000)
+    comparisons = {}
+    profiles = {ticker: {"what_it_does": "widgets"} for ticker in history}
+    block = peer_card.build(index, index["session"], tmp_path, profiles, {}, comparisons)["X0"]
+    assert "Doanh thu thay đổi bình quân 100,0%" in block
+    assert "Lợi nhuận thuộc cổ đông công ty mẹ thay đổi bình quân -50,0%" in block
+    assert block.count("0,0% (tính trên 8 công ty khác)") == 2
+    assert comparisons["X0"][1] == {"pb": 5.5}
+    for profit in (0, -1, 10**10 - 1):
+        years[0]["parent_profit_vnd"] = profit
+        assert "Lợi nhuận" not in _build(index, tmp_path)["X1"]
+    years[1]["restated"] = True
+    assert "Doanh thu" not in _build(index, tmp_path)["X1"]
+
+
 def test_exclusions(tmp_path):
     index = _index(tmp_path, 10)
     rows = index["rows"]

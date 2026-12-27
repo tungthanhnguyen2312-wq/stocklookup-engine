@@ -21,6 +21,7 @@ from typing import Any, Mapping, Sequence
 
 from stocklookup_core.acquisition.artifact_io import atomic_write_file
 from stocklookup_core.acquisition.vietstock_policy import OWNER_GRANT, unavailable_source
+from stocklookup_core.decision.vowner_fundamental_trends import lazy_section_js
 from stocklookup_core.valuation.provider_research_valuation import (
     check_owner_surface_rights as _check_surface_rights,
     PUBLIC_SURFACE,
@@ -1326,26 +1327,13 @@ VOWNER_SCREEN_JS = r"""/* LOCAL-only V-OWNER research screener joining L1 valuat
     window.VOWNER_SCREEN_VIEW = { rows: rows, draw: draw, visibleCount: function () { return rows.filter(visible).length; } };
   }
 
-  function boot() {
-    if (!isLocalSurface()) return;
-    fetch("data/vowner_research_screen.json", { cache: "no-cache" })
-      .then(function (res) { if (!res.ok) throw new Error("HTTP_" + res.status); return res.json(); })
-      .then(render)
-      .catch(function () {
-        var tag = document.createElement("script");
-        tag.src = "data/vowner_research_screen.js";
-        tag.onload = function () { render(window.VOWNER_RESEARCH_SCREEN || null); };
-        tag.onerror = function () { render(null); };
-        document.head.appendChild(tag);
-      });
-  }
-  if (document.readyState === "loading") {
+@BOOT@  if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
   } else {
     boot();
   }
 })();
-"""
+""".replace("@BOOT@", lazy_section_js("vowner-screen", "vowner_research_screen"))
 
 
 def mount_vowner_research_screen_view(output_dir: Path) -> bool:
