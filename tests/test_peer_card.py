@@ -87,7 +87,7 @@ def test_reviewed_sources():
 
 def test_private_slot():
     order = private_owner_surface._DOSSIER_ORDER
-    assert order[order.index("valuation") + 1] == "peers"
+    assert order[order.index("valuation") + 1:order.index("peers") + 1] == ("policy", "peers")
     assert "data-peer-card" not in private_owner_surface._dossier_html({"valuation": "value"})
 
 
@@ -100,6 +100,7 @@ def test_private_mount_only(tmp_path):
     for item in payload["items"]:
         item.update(group=peer_card.FINANCE["bank"], evidence="bank", basis="ENTITY_CLASS")
     config.write_text(json.dumps(payload), encoding="utf8")
+    _policy(tmp_path, peer_card.FINANCE["bank"])
     public = tmp_path / "public"
     private = tmp_path / "private"
     shell = f"<html><body>{MOUNT_ANCHOR}</div></body></html>"
@@ -109,7 +110,7 @@ def test_private_mount_only(tmp_path):
     private_owner_surface._mount_reviewed_one_off_block(private, index, repo_root=tmp_path)
     blocks = reviewed_blocks(private)
     block = blocks["X1"]
-    assert block.index("data-valuation-card") < block.index("data-peer-card")
+    assert block.index("data-valuation-card") < block.index("data-policy-card") < block.index("data-peer-card")
     assert "table-layout:fixed" in block and "overflow-wrap:anywhere" in block
     assert (public / "investment-workspace.html").read_text(encoding="utf8") == shell
     assert not (public / "assets").exists()
@@ -195,3 +196,34 @@ function load(tag){
 })();
 """
     subprocess.run([node, "-e", code, str(loader)], cwd=tmp_path, check=True)
+
+def _policy(root, group):
+    path = root / "config" / peer_card.POLICY_CONFIG
+    item = dict(groups=[group], text="A < B", effective_date="2027-01-01", checked_on="2026-10-01",
+                source_url="https://example.org/?a=1&b=2", source_sha256="a" * 64)
+    data = dict(contract_version="reviewed_policy_changes/v1", policy="Private display only.",
+                items=[item, dict(item, effective_date="2027-03-01", text="Later")])
+    path.write_text(json.dumps(data), encoding="utf8")
+    return path, data
+
+
+def test_policy_window_and_validation(tmp_path):
+    index = _index(tmp_path, 1)
+    path, data = _policy(tmp_path, "A < B")
+
+    def blocks(day):
+        return peer_card.policy_blocks(index, day, tmp_path, {"X0": {"what_it_does": "widgets"}}, {})
+
+    assert not blocks("2026-11-01")
+    assert "A &lt; B" in blocks("2026-11-02")["X0"]
+    assert "Later" not in blocks("2026-12-30")["X0"]
+    assert blocks("2026-12-31")["X0"].count("<p>") == 2
+    assert blocks("2027-05-01")["X0"].count("<p>") == 2
+    assert blocks("2027-05-02")["X0"].count("<p>") == 1
+    assert "Later" in blocks("2027-06-29")["X0"]
+    assert not blocks("2027-06-30")
+    for key, value in [("groups", ["Unknown"]), ("source_url", "javascript:bad"),
+                       ("source_sha256", "bad"), ("checked_on", "bad"), ("effective_date", "bad")]:
+        invalid = dict(data, items=[dict(data["items"][0], **{key: value})])
+        path.write_text(json.dumps(invalid), encoding="utf8")
+        assert not blocks("2026-12-25")

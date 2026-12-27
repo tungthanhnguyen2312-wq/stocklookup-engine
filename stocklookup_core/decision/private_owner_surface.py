@@ -3332,7 +3332,7 @@ def attach_industry(local_valuation, screener) -> None:
 # One reading order for the company page and the quick drawer: what blocks a trade, then deadlines, value and facts.
 _DOSSIER_ORDER = (
     "pause", "exit", "status", "margin", "audit_review", "auditor", "audit_margin", "overdue",
-    "valuation", "peers", "price", "official_adtv", "rights", "findings", "one_off", "unusual", "fvtpl",
+    "valuation", "policy", "peers", "price", "official_adtv", "rights", "findings", "one_off", "unusual", "fvtpl",
     "debt", "bank_quality", "bonds", "outlook", "plan", "dividends",
     "trades", "news", "mix", "history", "profile",
 )
@@ -3552,6 +3552,9 @@ def _mount_reviewed_one_off_block(
     from stocklookup_core.decision import peer_card
 
     profiles = company_profile.load_for_session(root, profile_session)
+    policies = peer_card.policy_blocks(local_valuation, profile_session, root, profiles, breakdowns)
+    for ticker, block in policies.items():
+        add(ticker, "policy", block)
     comparisons = {}
     peers = peer_card.build(local_valuation, valuation_session, root, profiles, breakdowns, comparisons)
     for ticker, block in peers.items():

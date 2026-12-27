@@ -1,0 +1,78 @@
+{
+  "contract_version": "reviewed_policy_changes/v1",
+  "policy": "Private display only.",
+  "items": [
+    {
+      "effective_date": "2027-01-01",
+      "groups": [
+        "Đồ uống"
+      ],
+      "text": "Từ 01/01/2027, nước giải khát có trên 5 g đường/100 ml theo TCVN chịu thuế tiêu thụ đặc biệt 8%, có thể làm tăng giá bán.",
+      "source_url": "https://baochinhphu.vn/8-diem-moi-cua-luat-thue-tieu-thu-dac-biet-2025-102251205165059352.htm",
+      "source_sha256": "1fa96cc2cf99ac4a94cfe946b4b31694230f027bed088c0a97e93d7ce4f62388",
+      "checked_on": "2026-12-27"
+    },
+    {
+      "effective_date": "2028-01-01",
+      "groups": [
+        "Đồ uống"
+      ],
+      "text": "Từ 01/01/2028, thuế tiêu thụ đặc biệt với nước giải khát có trên 5 g đường/100 ml theo TCVN tăng từ 8% lên 10%, có thể làm tăng giá bán.",
+      "source_url": "https://baochinhphu.vn/8-diem-moi-cua-luat-thue-tieu-thu-dac-biet-2025-102251205165059352.htm",
+      "source_sha256": "1fa96cc2cf99ac4a94cfe946b4b31694230f027bed088c0a97e93d7ce4f62388",
+      "checked_on": "2026-12-27"
+    },
+    {
+      "effective_date": "2027-01-01",
+      "groups": [
+        "Bia"
+      ],
+      "text": "Từ 01/01/2027, thuế tiêu thụ đặc biệt với bia và rượu từ 20 độ trở lên tăng từ 65% lên 70%, với rượu dưới 20 độ tăng từ 35% lên 40%. Giá bán có thể tăng.",
+      "source_url": "https://xaydungchinhsach.chinhphu.vn/bieu-thue-tieu-thu-dac-biet-theo-luat-so-66-2025-qh155-ap-dung-tu-01-01-2026-119250719071456329.htm",
+      "source_sha256": "a21ece1b4cda408d7a99c345fff9b124d6b72b9c12f0b619d3dc97eead5f9d91",
+      "checked_on": "2026-12-27"
+    },
+    {
+      "effective_date": "2027-01-01",
+      "groups": [
+        "Ô tô"
+      ],
+      "text": "Từ 01/01/2027, thuế tiêu thụ đặc biệt với xe bán tải chở hàng cabin kép và xe tải van từ hai hàng ghế có vách ngăn cố định tăng, trừ xe tại mục 4đ, 4e và 4g của biểu thuế. Thuế tăng từ 15% lên 18% (đến 2.500 cm³), từ 20% lên 23% (trên 2.500 đến 3.000 cm³) và từ 25% lên 28% (trên 3.000 cm³).",
+      "source_url": "https://xaydungchinhsach.chinhphu.vn/bieu-thue-tieu-thu-dac-biet-theo-luat-so-66-2025-qh155-ap-dung-tu-01-01-2026-119250719071456329.htm",
+      "source_sha256": "a21ece1b4cda408d7a99c345fff9b124d6b72b9c12f0b619d3dc97eead5f9d91",
+      "checked_on": "2026-12-27"
+    },
+    {
+      "effective_date": "2027-03-01",
+      "groups": [
+        "Ô tô"
+      ],
+      "text": "Từ 01/03/2027, thuế tiêu thụ đặc biệt với ô tô chở người chạy điện bằng pin đến 9 chỗ tăng từ 3% lên 11%, có thể làm tăng giá bán.",
+      "source_url": "https://xaydungchinhsach.chinhphu.vn/bieu-thue-tieu-thu-dac-biet-theo-luat-so-66-2025-qh155-ap-dung-tu-01-01-2026-119250719071456329.htm",
+      "source_sha256": "a21ece1b4cda408d7a99c345fff9b124d6b72b9c12f0b619d3dc97eead5f9d91",
+      "checked_on": "2026-12-27"
+    },
+    {
+      "effective_date": "2027-01-01",
+      "groups": [
+        "Dệt may",
+        "Thủy sản",
+        "Gỗ và nội thất"
+      ],
+      "text": "Từ 01/01/2027, lương tối thiểu vùng tăng theo Nghị định 399/2026/NĐ-CP. Chi phí nhân công có thể tăng nếu doanh nghiệp phải nâng lương để đạt mức mới.",
+      "source_url": "https://www.vietnamplus.vn/nhieu-chinh-sach-kinh-te-tai-chinh-thue-co-hieu-luc-tu-112027-post1156955.vnp",
+      "source_sha256": "37151dd52a968f3150f38aab186c24bd793d9e9844155bd52f4d34fc02ba6f75",
+      "checked_on": "2026-12-27"
+    },
+    {
+      "effective_date": "2027-01-01",
+      "groups": [
+        "Phân phối điện tử"
+      ],
+      "text": "Từ 01/01/2027, Việt Nam cấm nhập khẩu điện thoại và máy tính đã qua sử dụng thuộc danh mục của Thông tư 63/2026/TT-BKHCN.",
+      "source_url": "https://www.vietnamplus.vn/nhieu-chinh-sach-kinh-te-tai-chinh-thue-co-hieu-luc-tu-112027-post1156955.vnp",
+      "source_sha256": "37151dd52a968f3150f38aab186c24bd793d9e9844155bd52f4d34fc02ba6f75",
+      "checked_on": "2026-12-27"
+    }
+  ]
+}
