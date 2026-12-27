@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import filing_warnings, market_exit, trading_status
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
 from stocklookup_core.decision.private_owner_surface import _mount_reviewed_one_off_block
@@ -47,8 +48,7 @@ def _mounted_blocks(tmp_path, repo_root, session):
         f"<html><body>{MOUNT_ANCHOR}</div></body></html>", encoding="utf-8"
     )
     _mount_reviewed_one_off_block(site, {"session": session, "rows": []}, repo_root=repo_root)
-    js = (site / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-    return json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+    return reviewed_blocks(site)
 
 
 def test_repository_rows_are_valid_and_in_summary_list():

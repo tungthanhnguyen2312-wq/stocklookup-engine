@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import private_owner_surface as pos
 from stocklookup_core.decision import securities_fvtpl_warning as fvtpl
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
@@ -275,9 +276,7 @@ def test_private_dossier_mount_and_surface_isolation(tmp_path):
     # Valuation payload is completely untouched (never reaches valuation/screens/scores)
     assert local_valuation == before
 
-    js = (dest / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-    blocks_json = js.split("const reviewedOneOffBlocks = ", 1)[1].split(";\n", 1)[0]
-    blocks = json.loads(blocks_json)
+    blocks = reviewed_blocks(dest)
     assert "data-securities-fvtpl-warning" in blocks.get("SHS", "")
     assert "80,0%" in blocks["SHS"] and "Q4/2025–Q3/2026" in blocks["SHS"] and "Algolab" in blocks["SHS"]
     assert "data-securities-fvtpl-warning" not in blocks.get("SSI", "")

@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import company_events, registered_trades as trades
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
 from stocklookup_core.decision.private_owner_surface import _mount_reviewed_one_off_block
@@ -86,8 +87,8 @@ def test_private_dossier_only(tmp_path):
     valuation = {"session": "2026-12-23", "rows": []}
     _mount_reviewed_one_off_block(tmp_path, valuation, repo_root=tmp_path)
     js = (tmp_path / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-    first, script = js.split("\n", 1)
-    blocks = json.loads(first.removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+    script = js.split("\n", 1)[1]
+    blocks = reviewed_blocks(tmp_path)
     assert blocks["AAA"].index("data-registered-trades") < blocks["AAA"].index("data-company-events")
     assert "5.000.000" not in script and 'querySelector("[data-registered-trades]")?.remove()' in script
     assert valuation == {"session": "2026-12-23", "rows": []}

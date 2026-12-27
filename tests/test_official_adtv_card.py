@@ -13,6 +13,7 @@ import tracemalloc
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import official_adtv_card as card
 from stocklookup_core.decision import private_owner_surface as pos
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
@@ -347,8 +348,7 @@ def test_transfer_dossier_without_valuation_or_liquidity(tmp_path):
     page.write_text(f"<html><body>{MOUNT_ANCHOR}</div></body></html>", encoding="utf-8")
     index = {"session": "2026-12-25", "rows": []}
     pos._mount_reviewed_one_off_block(tmp_path, index, repo_root=REPO_ROOT, retained_evidence_root=tmp_path)
-    js = (tmp_path / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-    blocks = json.loads(js.split("const reviewedOneOffBlocks = ", 1)[1].split(";\n", 1)[0])
+    blocks = reviewed_blocks(tmp_path)
     assert index["rows"] == []
     for ticker in ("CAP", "ECI", "HBS"):
         html = blocks[ticker]
@@ -488,9 +488,7 @@ def test_private_dossier_mount_isolation_and_failsoft(tmp_path):
     # local_valuation is never mutated (never leaks into valuation, screens, scores, or briefs).
     assert local_valuation == before
 
-    js = (dest / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-    blocks_json = js.split("const reviewedOneOffBlocks = ", 1)[1].split(";\n", 1)[0]
-    blocks = json.loads(blocks_json)
+    blocks = reviewed_blocks(dest)
 
     assert "data-official-adtv-card" in blocks.get("HPG", "")
     assert "Giá trị khớp lệnh bình quân 20 phiên đến 22/12/2026: 123,4 tỷ đồng/phiên (nguồn: HOSE)." in blocks["HPG"]
@@ -552,9 +550,7 @@ def test_corrupt_ledger_never_breaks_dashboard_mount(tmp_path):
         session="2026-12-23",
         retained_evidence_root=tmp_path / "retained",
     )
-    js = (dest / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-    blocks_json = js.split("const reviewedOneOffBlocks = ", 1)[1].split(";\n", 1)[0]
-    blocks = json.loads(blocks_json)
+    blocks = reviewed_blocks(dest)
     assert "data-valuation-card" in blocks["HPG"]
     assert "data-official-adtv-card" not in blocks["HPG"]
 

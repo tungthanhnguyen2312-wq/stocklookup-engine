@@ -1,6 +1,11 @@
 import json
+import shutil
+import subprocess
+
+import pytest
 from pathlib import Path
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
 
 from stocklookup_core.decision import peer_card, private_owner_surface
@@ -102,8 +107,7 @@ def test_private_mount_only(tmp_path):
         folder.mkdir()
         (folder / "investment-workspace.html").write_text(shell, encoding="utf8")
     private_owner_surface._mount_reviewed_one_off_block(private, index, repo_root=tmp_path)
-    script = (private / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf8")
-    blocks = json.loads(script.splitlines()[0].split(" = ", 1)[1].rstrip(";"))
+    blocks = reviewed_blocks(private)
     block = blocks["X1"]
     assert block.index("data-valuation-card") < block.index("data-peer-card")
     assert "table-layout:fixed" in block and "overflow-wrap:anywhere" in block
@@ -118,3 +122,76 @@ def test_stale_loss_and_negative_equity(tmp_path):
     rows[1]["metrics"]["eps_ttm"] = {"value": -1}
     rows[2]["metrics"]["bvps"] = {"value": -1}
     assert set(_build(index, tmp_path)) == {"X3", "X4", "X5", "X6", "X7"}
+
+def test_private_parts_refresh(tmp_path):
+    index = _index(tmp_path, 5)
+    page = tmp_path / "investment-workspace.html"
+    page.write_text(f"<body>{MOUNT_ANCHOR}</div></body>", encoding="utf8")
+    private_owner_surface._mount_reviewed_one_off_block(tmp_path, index, repo_root=tmp_path)
+    directory = tmp_path / "assets/js"
+    loader = directory / "private-reviewed-one-off.js"
+    old = set(directory.glob("private-reviewed-block-*.js"))
+    assert old and "data-peer-card" not in loader.read_text(encoding="utf8")
+    private_owner_surface._mount_reviewed_one_off_block(tmp_path, {"rows": []}, repo_root=tmp_path)
+    assert not any(path.exists() for path in old)
+    assert page.read_text(encoding="utf8").count(loader.name) == 1
+
+
+def test_private_loader_switch_and_failure(tmp_path):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node required")
+    index = _index(tmp_path, 5)
+    page = tmp_path / "investment-workspace.html"
+    page.write_text(f"<body>{MOUNT_ANCHOR}</div></body>", encoding="utf8")
+    private_owner_surface._mount_reviewed_one_off_block(tmp_path, index, repo_root=tmp_path)
+    loader = tmp_path / "assets/js/private-reviewed-one-off.js"
+    code = r"""
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const target = {dataset: {}}, tags = [];
+global.location = {search: "?ticker=X1", href: "file:///workspace.html"};
+const link = {href: "?ticker=X1"};
+let holder, render, drawer;
+const body = {querySelector: q => q === ".ws-drawer-overview" ? {
+  after: el => { holder = el; el.isConnected = true; }
+} : holder};
+global.document = {
+  getElementById: id => ({"private-reviewed-one-off": target, "wb-dossier": {querySelector:()=>null},
+    "decision-drawer": {}, "decision-drawer-body": body, "drawer-dossier-link": link})[id],
+  head: {appendChild: tag => tags.push(tag)},
+  createElement: () => ({dataset:{}, style:{}, remove(){this.isConnected=false}, querySelector:()=>null})
+};
+global.MutationObserver = class {
+  constructor(fn){ this.fn = fn }
+  observe(_, options){ if(options.attributeFilter[0] === "href") drawer = this.fn; else render = this.fn }
+};
+const js = fs.readFileSync(process.argv[1], "utf8");
+eval(js.slice(0, js.indexOf("})();") + 5));
+function select(ticker){
+  location.search = link.href = "?ticker=" + ticker;
+  render(); drawer();
+}
+function load(tag){
+  document.currentScript = tag;
+  eval(fs.readFileSync(tag.src, "utf8"));
+  tag.onload();
+}
+(async () => {
+  assert.equal(tags.length, 1);
+  select("X2");
+  load(tags[1]); load(tags[0]);
+  await Promise.resolve();
+  assert.equal(target.innerHTML, tags[1].reviewedHtml);
+  assert.equal(holder.innerHTML, target.innerHTML);
+  select("NONE");
+  assert.equal(target.innerHTML, "");
+  assert.equal(tags.length, 2);
+  select("X3");
+  tags[2].onerror();
+  await Promise.resolve();
+  assert.equal(target.innerHTML, "Không tải được thông tin công ty. Hãy tải lại trang.");
+  assert.equal(holder.innerHTML, target.innerHTML);
+})();
+"""
+    subprocess.run([node, "-e", code, str(loader)], cwd=tmp_path, check=True)

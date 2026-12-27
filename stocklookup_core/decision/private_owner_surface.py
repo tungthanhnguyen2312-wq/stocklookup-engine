@@ -3634,10 +3634,46 @@ def _mount_reviewed_one_off_block(
             if block:
                 add(ticker, "pause", block)
     blocks = {ticker: _dossier_html(slots) for ticker, slots in cards.items()}
-    js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
+    directory = destination / "assets/js"
+    parts = {}
+    for ticker, html in blocks.items():
+        payload = "document.currentScript.reviewedHtml = " + json.dumps(html, ensure_ascii=False) + ";\n"
+        raw = payload.encode("utf-8")
+        parts[ticker] = f"private-reviewed-block-{hashlib.sha256(raw).hexdigest()[:32]}.js"
+        part = directory / parts[ticker]
+        # The name is the content, so a plain replace is enough; a synced write for each company takes 40 seconds.
+        if not part.is_file() or part.read_bytes() != raw:
+            directory.mkdir(parents=True, exist_ok=True)
+            pending = part.with_suffix(".tmp")
+            pending.write_bytes(raw)
+            pending.replace(part)
+
+    js = "const reviewedParts = " + json.dumps(parts, ensure_ascii=False) + ";\n" + r"""
 (function () {
-  const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)
-    ? reviewedOneOffBlocks[ticker] : "";
+  const requests = new Map();
+  function blockFor(ticker) {
+    if (!Object.hasOwn(reviewedParts, ticker)) return;
+    if (!requests.has(ticker)) {
+      const request = new Promise(resolve => {
+        const tag = document.createElement("script");
+        const failed = () => {
+          requests.delete(ticker);
+          tag.remove();
+          resolve("Không tải được thông tin công ty. Hãy tải lại trang.");
+        };
+        tag.onerror = failed;
+        tag.onload = () => {
+          if (typeof tag.reviewedHtml !== "string") return failed();
+          tag.remove();
+          resolve(tag.reviewedHtml);
+        };
+        tag.src = "assets/js/" + reviewedParts[ticker];
+        document.head.appendChild(tag);
+      });
+      requests.set(ticker, request);
+    }
+    return requests.get(ticker);
+  }
   const target = document.getElementById("private-reviewed-one-off");
   const wb = document.getElementById("wb-dossier");
   function render() {
@@ -3646,7 +3682,10 @@ def _mount_reviewed_one_off_block(
       new URLSearchParams(location.search).get("ticker") || "";
     if (target.dataset.ticker === ticker) return;  // keep the sections the reader opened
     target.dataset.ticker = ticker;
-    target.innerHTML = blockFor(ticker);
+    target.innerHTML = "";
+    blockFor(ticker)?.then(html => {
+      if (target.dataset.ticker === ticker) target.innerHTML = html;
+    });
   }
   render();
   if (wb) new MutationObserver(render).observe(wb, {childList:true, subtree:true,
@@ -3663,14 +3702,18 @@ def _mount_reviewed_one_off_block(
     const overview = body.querySelector(".ws-drawer-overview");
     if (old && old.dataset.reviewedOneOff === ticker) return;
     if (old) old.remove();
-    const html = blockFor(ticker);
-    if (!html || !overview) return;
+    if (!overview) return;
+    const request = blockFor(ticker);
+    if (!request) return;
     const holder = document.createElement("div");
     holder.dataset.reviewedOneOff = ticker;
     holder.style.marginTop = "16px";
-    holder.innerHTML = html;
-    holder.querySelector("[data-registered-trades]")?.remove();
     overview.after(holder);
+    request.then(html => {
+      if (!holder.isConnected) return;
+      holder.innerHTML = html;
+      holder.querySelector("[data-registered-trades]")?.remove();
+    });
   }
   if (drawer) {
     renderDrawer();
@@ -3696,7 +3739,11 @@ def _mount_reviewed_one_off_block(
     except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
         pass  # the list is an extra; every company page still works without it
     js += "\n" + company_events.script(event_rows)  # last, so it is placed above the other lists
-    _write_if_changed(destination / "assets/js/private-reviewed-one-off.js", js)
+    _write_if_changed(directory / "private-reviewed-one-off.js", js)
+    active = set(parts.values())
+    for stale in directory.glob("private-reviewed-block-*.js"):
+        if stale.name not in active:
+            stale.unlink()
     if marker not in source:
         source = source.replace(MOUNT_ANCHOR, MOUNT_ANCHOR + marker, 1)
         source = source.replace("</body>", '<script defer src="assets/js/private-reviewed-one-off.js"></script></body>', 1)

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import private_owner_surface as pos
 from stocklookup_core.decision import reviewed_annual_history as history
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
@@ -420,8 +421,7 @@ def test_mount_directly_after_revenue_breakdown_and_public_isolation(tmp_path):
         encoding="utf-8",
     )
     pos._mount_reviewed_one_off_block(local, valuation, repo_root=tmp_path, session=SESSION)
-    js = (local / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-    blocks = json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+    blocks = reviewed_blocks(local)
     html = blocks["ZZ1"]
     assert html.index("data-revenue-breakdown-card") < html.index("data-annual-history-card")
     years = GOOD_ITEM["years"]
@@ -452,7 +452,7 @@ def test_mount_directly_after_revenue_breakdown_and_public_isolation(tmp_path):
         run_dashboard_tools=False,
     )
     assert result["publication_surface"] == "LOCAL"
-    assert "Bốn năm gần đây" in (output / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
+    assert any("Bốn năm gần đây" in html for html in reviewed_blocks(output).values())
     assert {p.relative_to(web): p.read_bytes() for p in web.rglob("*") if p.is_file()} == before_web
 
 
