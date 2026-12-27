@@ -3504,9 +3504,12 @@ def _mount_reviewed_one_off_block(
         block = revenue_breakdown.render_block(item, net_revenue.get((ticker, item["period_end"])))
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")
-    from stocklookup_core.decision import valuation_card
+    from stocklookup_core.decision import price_liquidity_card, valuation_card
 
     valuation_session = session if session is not None else local_valuation.get("session")
+    price_cards = price_liquidity_card.load(retained_evidence_root, valuation_session)
+    for ticker, item in price_cards.items():
+        blocks[ticker] = price_liquidity_card.render_block(item) + blocks.get(ticker, "")
     for row in local_valuation.get("rows") or ():
         block = valuation_card.render_block(row, valuation_session)
         if block:
