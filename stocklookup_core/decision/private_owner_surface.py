@@ -3539,13 +3539,10 @@ def _mount_reviewed_one_off_block(
     from stocklookup_core.decision import hose_first_session, price_position_card, valuation_card
 
     valuation_session = session if session is not None else local_valuation.get("session")
-    price_cards = price_position_card.load(retained_evidence_root, valuation_session)
+    trades = {}
+    price_cards = price_position_card.load(retained_evidence_root, valuation_session, trades=trades)
     for ticker, item in price_cards.items():
         add(ticker, "price", price_position_card.render_block(item))
-    for row in local_valuation.get("rows") or ():
-        block = valuation_card.render_block(row, valuation_session)
-        if block:
-            add(row["ticker"], "valuation", block)
     from stocklookup_core.decision import reviewed_company_profile as company_profile  # below every warning
 
     profile_session = session if session is not None else local_valuation.get("session")
@@ -3615,23 +3612,49 @@ def _mount_reviewed_one_off_block(
     for ticker, block in margin_blocks.items():
         if ticker not in exited:
             add(ticker, "margin", block)
+    suspended_transfers = set()
     for ticker, item in statuses.items():
+        transfer = venue_transfer.transfer_for(ticker)
+        if (transfer and transfer.to_exchange == "HOSE" and item["exchange"] == "HNX"
+                and cutoff >= transfer.first_to_exchange_session
+                and trading_status.ordered_statuses(item)[0]["kind"] == "SUSPENDED"):
+            if any(day >= transfer.first_to_exchange_session for day in trades.get(ticker, {})):
+                continue
+            suspended_transfers.add(ticker)
         if ticker not in exited:
-            add(ticker, "status", trading_status.render_block(item))
+            add(ticker, "status", trading_status.render_block(item, suspended_transfer=ticker in suspended_transfers))
     for ticker, item in exited.items():
         add(ticker, "exit", market_exit.render_block(item))
     try:
         reference = hose_first_session.load(root / "config" / hose_first_session.CONFIG)
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         reference = None
+    indexed = set()
+    for row in local_valuation.get("rows") or ():
+        ticker = row["ticker"]
+        indexed.add(ticker)
+        if ticker in suspended_transfers:
+            row = {**row, "hose_first_session": None}
+        add(ticker, "valuation", valuation_card.render_block(row, valuation_session))
     for transfer in venue_transfer.active_transfers():
         for ticker in transfer.tickers:
+            if ticker in suspended_transfers:
+                continue
             if ticker not in observed_transfers and ticker not in adtv_cards and cutoff:
                 add(ticker, "official_adtv", official_adtv_card.pending_block(transfer, cutoff))
             if reference and cutoff and "valuation" not in cards.get(ticker, {}):
                 note = hose_first_session.first_session_note(reference, ticker, cutoff)
-                if note:
-                    add(ticker, "valuation", valuation_card.render_block({"hose_first_session": note}, cutoff))
+                close = trades.get(ticker, {}).get(cutoff)
+                if ticker not in indexed and close is not None and cutoff >= transfer.first_to_exchange_session:
+                    from stocklookup_core.evidence.price_representation_contract import to_canonical
+
+                    close = float(to_canonical(close, source="DNSE", capability_id="ohlc_1D",
+                                               instrument_class="VN_LISTED_EQUITY", field="close")["canonical_value"])
+                else:
+                    close = None
+                if note or close is not None:
+                    add(ticker, "valuation", valuation_card.render_block(
+                        {"hose_first_session": note}, cutoff, fallback_close=close))
             suspended = ticker in statuses and trading_status.ordered_statuses(statuses[ticker])[0]["kind"] == "SUSPENDED"
             block = venue_transfer.render_no_trading_block(ticker, cutoff, suspended=suspended)
             if block:

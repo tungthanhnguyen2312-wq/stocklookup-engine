@@ -51,11 +51,11 @@ def _anniversary(day, months):
     return date(year, month + 1, min(day.day, calendar.monthrange(year, month + 1)[1]))
 
 
-def price_lines(record, ticker, session, vintage):
+def price_lines(record, ticker, session, vintage, *, trades=None):
     if record["disposition"] != "EXACT_SESSION_RETAINED" or record["status"] != "OBSERVED":
         return ()
     bars = record["observations"]
-    if not 2 <= len(bars) <= 512 or bars[-1]["session"] != session:
+    if not 1 <= len(bars) <= 512 or bars[-1]["session"] != session:
         return ()
     dates = []
     for bar in bars:
@@ -71,6 +71,16 @@ def price_lines(record, ticker, session, vintage):
         dates.append(day)
     today = dates[-1]
     close = bars[-1]["close"]
+    volume = bars[-1].get("volume")
+    if trades is not None:
+        trades[ticker] = {
+            bar["session"]: bar["close"] for bar in bars
+            if type(bar.get("volume")) in (int, float) and 0 < bar["volume"] <= 1e16
+        }
+    if type(volume) in (int, float) and volume == 0:
+        return (f"Không có giao dịch ngày {today:%d/%m/%Y}.",)
+    if len(bars) < 2:
+        return ()
     changes = []
     for months in (1, 3, 12):
         anniversary = _anniversary(today, months)
@@ -140,6 +150,7 @@ def _snapshot(path, session):
     if header["artifact_type"] != "P3F9_MVA_EXACT_SESSION_SNAPSHOT":
         raise ValueError("wrong snapshot")
     prices = {}
+    trades = {}
     vintage = header["observed_at"]
     if datetime.fromisoformat(vintage).date() != _day(session):
         raise ValueError("wrong vintage")
@@ -150,7 +161,7 @@ def _snapshot(path, session):
         if ticker in prices or len(prices) >= 5000 or not re.fullmatch("[A-Z0-9]{3,8}", ticker):
             raise ValueError("invalid universe")
         try:
-            lines = price_lines(record, ticker, session, vintage)
+            lines = price_lines(record, ticker, session, vintage, trades=trades)
         except ERRORS:
             lines = ()
         prices[ticker] = lines
@@ -164,10 +175,10 @@ def _snapshot(path, session):
             or footer["source"]["provider"] != "DNSE" or footer["source"]["observed_at"] != vintage
             or sessions != sorted(set(sessions)) or sessions[-1] != session):
         raise ValueError("inconsistent snapshot")
-    return prices
+    return prices, trades
 
 
-def load(root, session):
+def load(root, session, *, trades=None):
     if root is None:
         return {}
     try:
@@ -178,7 +189,7 @@ def load(root, session):
         transfers = scheduled_venue_transfer.load_transfers()
         snapshot = (root / "operations-review" / f"p3f9b-market-wide-exact-session-scaleout-{day:%Y%m%d}"
                     / "dnse_only_exact_session_snapshot.json")
-        prices = _snapshot(snapshot, session)
+        prices, validated = _snapshot(snapshot, session)
     except ERRORS:
         return {}
     result = {}
@@ -187,6 +198,8 @@ def load(root, session):
         if transfer and session in transfer.scheduled_no_trading_sessions:
             # The scheduled-pause card already explains the day without trades.
             continue
+        if trades is not None and ticker in validated:
+            trades[ticker] = validated[ticker]
         if lines:
             result[ticker] = lines
     return result

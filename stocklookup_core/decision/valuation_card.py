@@ -74,7 +74,7 @@ def _period_end(cell):
     return f"{named[1]}-{('03-31', '06-30', '09-30', '12-31')[int(named[2] or 4) - 1]}"
 
 
-def render_block(row, session):
+def render_block(row, session, *, fallback_close=None):
     cells = row.get("metrics") or {}
     shown = [(key, label, digits, factor, unit, _value(row, key))
              for key, label, digits, factor, unit in _METRICS]
@@ -84,7 +84,7 @@ def render_block(row, session):
     tiny_equity = not negative_equity and abs(_value(row, "roe_ttm") or 0) > _MAX_ROE
     losing = any((_value(row, k) or 0) < 0 for k in ("eps_ttm", "roa_ttm", *(() if negative_equity else ("roe_ttm",))))
     present = [item for item in shown if item[5] is not None]
-    if not present and not row.get("hose_first_session"):
+    if not present and not row.get("hose_first_session") and fallback_close is None:
         return ""
     tiles = []
     for key, label, digits, factor, unit, value in shown:
@@ -103,12 +103,16 @@ def render_block(row, session):
         tiles.append('<div style="min-width:0"><small>' + escape(label) + "</small><br><strong>"
                      + escape(text) + "</strong></div>")
     lines = []
+    if fallback_close is not None:
+        lines.append(f"Giá đóng cửa ngày {escape(_day(session))}: {_vn(fallback_close, 0)} đồng.")
     price, cap = _number(row.get("price_vnd")), _number(row.get("market_cap_vnd"))
     traded = next((c["last_trade_session"] for c in cells.values() if c and c.get("last_trade_session")), None)
     if price and cap:
         when = f", giao dịch gần nhất ngày {escape(_day(traded))}" if traded else ""
         if (row.get("price_source") or {}).get("kind") == "HOSE_REFERENCE_PRICE":
-            lines.append(f"Mã chưa có giá khớp lệnh trong phiên này, nên dùng giá tham chiếu {_vn(price, 0)} đồng do HOSE công bố. "
+            reference_day = escape(_day(row["price_source"]["date"]))
+            lines.append("Nguồn dữ liệu chưa có giá khớp lệnh. Định giá tạm dùng giá tham chiếu "
+                         f"phiên đầu trên HOSE ngày {reference_day} là {_vn(price, 0)} đồng. "
                          f"Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng, tính trên số cổ phiếu niêm yết.")
         else:
             lines.append(f"Giá {_vn(price, 0)} đồng{when}. Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng.")
