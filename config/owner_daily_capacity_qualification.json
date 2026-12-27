@@ -584,7 +584,7 @@
     "stocklookup_core/evidence/corporate_actions_export.py": "1fe95a8920baa4cf11bb85e300cf40d491179133b66ad3bace1ddbb3eb14140d",
     "stocklookup_core/evidence/corporate_event_temporality.py": "2842d45a51c4a990257566fd5d121603bd39f892fdc2fe5c293a2c90f82db01f",
     "stocklookup_core/evidence/current_common_shares_official_evidence_acquisition.py": "89c2ecb133d5b53c92777165e543395c727184063b35d43a8f7b42623fcea679",
-    "stocklookup_core/evidence/current_macro_regime.py": "99004fcc425c8fe7d93e343a15a4e0491cc397228d657dba10b4906c32f06259",
+    "stocklookup_core/evidence/current_macro_regime.py": "9c6c20d4074db62f0a960306de8b13e528914dc219086a9b5b543ecc7453dd30",
     "stocklookup_core/evidence/current_official_market_universe.py": "16339c135574b1d30defb1c3facce82ded79433d82d47d4599cf69fe26aedcc4",
     "stocklookup_core/evidence/current_research_official_universe_scope.py": "b218795e6275f05c29f38be428745cdb3884cb80335804a6798627f97a29aa3d",
     "stocklookup_core/evidence/current_share_authority.py": "c69f766fed58fbbc21672d010d4a48d42f2197d5d94c78115c21bf0d086021dc",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "fc1c224aee2eeb4c4f650dec6610964b919839e9dce5a6d14b80630caf6f1d27",
+    "tools/verify_retention_reader_transition.py": "7f50a4ac79971386ba16ab9dd395e171aaaa20878e6749cbb8dbb44111e17ddd",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -10715,6 +10715,26 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Shorter Daily: the producer seal and the thesis update produce the same bytes in less time.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "lean_daily_v3": {
+    "predecessor_corrective": "lean_daily_v2",
+    "predecessor_receipt_sha256_lf": "6d4313d291b0c759c544989d53a1aa3f13e977a5b075343e75bb082a7e549ef8",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/evidence/current_macro_regime.py": "99004fcc425c8fe7d93e343a15a4e0491cc397228d657dba10b4906c32f06259",
+      "tools/verify_retention_reader_transition.py": "fc1c224aee2eeb4c4f650dec6610964b919839e9dce5a6d14b80630caf6f1d27"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/evidence/current_macro_regime.py": "9c6c20d4074db62f0a960306de8b13e528914dc219086a9b5b543ecc7453dd30",
+      "tools/verify_retention_reader_transition.py": "7f50a4ac79971386ba16ab9dd395e171aaaa20878e6749cbb8dbb44111e17ddd"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/lean_daily_v3_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "US macro series load again: the FRED request states the type it accepts.",
     "release_authority": "NOT_GRANTED"
   }
 }

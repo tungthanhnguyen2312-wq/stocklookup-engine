@@ -589,6 +589,7 @@ STANDARD_SUCCESSORS = (
     "host_check_encoded_v1",
     "lean_daily_v1",
     "lean_daily_v2",
+    "lean_daily_v3",
 )
 
 
