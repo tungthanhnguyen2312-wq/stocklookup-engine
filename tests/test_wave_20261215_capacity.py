@@ -138,6 +138,7 @@ def _live_receipt_and_chain(root: Path) -> tuple[dict, dict[str | None, bytes]]:
     ("reviewed_data_batch62", "reviewed_data_batch61"),
     ("reviewed_data_batch63", "reviewed_data_batch62"),
     ("reviewed_data_batch64", "reviewed_data_batch63"),
+    ("reviewed_data_batch65", "reviewed_data_batch64"),
     ("reviewed_data_batch35", "reviewed_data_batch34"),
     ("valuation_period_label_corrective", "public_path_hygiene_corrective"),
     ("public_path_hygiene_corrective", "venue_transfer_corrective"),

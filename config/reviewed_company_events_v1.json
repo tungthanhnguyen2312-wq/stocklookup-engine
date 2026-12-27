@@ -497,6 +497,70 @@
    "page": null,
    "source_url": "https://caa.gov.vn/Pages/Print.aspx?NewsId=20261120090011460",
    "source_sha256": "ad7ec45eeacd4f2bbaaa05ad5c1e050e53077d042a4d321e7e555899e1eab927"
+  },
+  {
+   "ticker": "VIC",
+   "published_date": "2026-12-11",
+   "text": "Vingroup điều chỉnh tổng mức đầu tư dự kiến của dự án Hạ Long Xanh lên 528.480 tỷ đồng.",
+   "page": 1,
+   "source_url": "https://ircdn.vingroup.net/storage/Uploads/0_Quan%20he%20co%20dong/0_Vingroup_2026/T12/20261211%20-%20VIC%20-%20CBTT%20dieu%20chinh%20thong%20tin%20Du%20an%20HLX.pdf",
+   "source_sha256": "d90c4527e4c2fc6e9c64a2c5a5527884594642bbc0196080783f4e983ae4fa7a"
+  },
+  {
+   "ticker": "KDH",
+   "published_date": "2026-11-12",
+   "text": "Khang Điền nâng tổng vốn dự án Khu nhà ở 11A (Bình Hưng) từ 4.770 lên 12.948 tỷ đồng và góp thêm 2.500 tỷ đồng vào công ty con Khang Phúc, chậm nhất 31/12/2026.",
+   "page": 3,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2514178/20261112%20-%20KDH%20-%20NQ%20HDQT%20so%2023%20ngay%2012.11.2026%20sign.pdf",
+   "source_sha256": "b2b6811f47636915d1a1cdb3c7181ac29dd12f9223cb41c8f894023b4749d4a5"
+  },
+  {
+   "ticker": "KBC",
+   "published_date": "2026-11-20",
+   "text": "Kinh Bắc góp vốn lập Công ty Đầu tư hạ tầng Kinh Bắc Quảng Trị, sở hữu gián tiếp 97,87%.",
+   "page": 1,
+   "source_url": "https://kinhbaccity.vn/pic/FileLibrary/20261120-kbc-tb-ve-viec-kbq-tro-thanh-cong-ty-do-kbc-nam-quyen-kiem-soat_6557.pdf",
+   "source_sha256": "9ea53a7a4333ca462aea250be6974944923d42cbffeee2bbff4fcd81eda652b3"
+  },
+  {
+   "ticker": "BSR",
+   "published_date": "2026-12-25",
+   "text": "Lọc hóa dầu Bình Sơn duyệt bán lô 2 LPG Dung Quất năm 2027 cho một chi nhánh của PV GAS (bên liên quan), giá trị tạm tính 1.556 tỷ đồng.",
+   "page": 1,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2524558/20261225%20-%20BSR%20-%20Cong%20bo%20giao%20dich%20voi%20nguoi%20co%20lien%20quan%20KDK.pdf",
+   "source_sha256": "26e6d063898534c8f8e520014ddfbe3f8a7d0d13b62ce2887d9967743e6251b4"
+  },
+  {
+   "ticker": "DPM",
+   "published_date": "2026-12-25",
+   "text": "Thanh tra Chính phủ kết luận Đạm Phú Mỹ phải điều chỉnh 101,6 tỷ đồng thuế thu nhập doanh nghiệp, trong đó 94,3 tỷ là tạm nộp bổ sung cho quý 3/2026.",
+   "page": null,
+   "source_url": "https://dpm.vn/vi/tin-tuc/pvfcco-thong-tin-ve-ket-luan-cua-thanh-tra-chinh-phu-minh-bach-trach-nhiem-va-huong-toi-tang-truong-ben-vung",
+   "source_sha256": "e4e12cff6d884429f804c7ef3c98a5586db9df93fd41be6a532165155b2f3e6d"
+  },
+  {
+   "ticker": "VGC",
+   "published_date": "2026-11-26",
+   "text": "Viglacera chấm dứt hoạt động của chi nhánh Công ty Sứ Viglacera Mỹ Xuân.",
+   "page": null,
+   "source_url": "https://www.viglacera.com.vn/document/cham-dut-hoat-dong-cua-cong-ty-su-viglacera-my-xuan-chi-nhanh-tong-cong-ty-viglacera-ctcp",
+   "source_sha256": "e12c09c3051dc33361f0dcdd7c9abfdf5279c3b32970fce4c357907c90e945eb"
+  },
+  {
+   "ticker": "NKG",
+   "published_date": "2026-11-23",
+   "text": "Thép Nam Kim khánh thành nhà máy Tôn Nam Kim Phú Mỹ ngày 21/11/2026: vốn khoảng 6.200 tỷ đồng, công suất thiết kế 1,2 triệu tấn/năm.",
+   "page": null,
+   "source_url": "https://tonnamkim.com/ton-nam-kim-chinh-thuc-khanh-thanh-nha-may-ton-nam-kim-phu-my/",
+   "source_sha256": "3a10e79adffa20e583604d0e5ef49a10cb7dc6a5c62183d1c6dfafb6e0d8c1e2"
+  },
+  {
+   "ticker": "NKG",
+   "published_date": "2026-12-14",
+   "text": "Thép Nam Kim trình cổ đông góp thêm tối đa 1.500 tỷ đồng vào Tôn Nam Kim Phú Mỹ và phương án sáp nhập công ty con này trong năm 2027 hoặc 2028.",
+   "page": null,
+   "source_url": "https://tonnamkim.com/2026/12/14/cong-ty-co-phan-thep-nam-kim-to-chuc-dai-hoi-dong-co-dong-bat-thuong-nam-2026/",
+   "source_sha256": "551481598fd8cf27ae00b2f3672fd1b7e0a5f96ee17c46d8a2da46e8212fef3d"
   }
  ]
 }
