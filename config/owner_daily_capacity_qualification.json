@@ -17,7 +17,7 @@
     "config/vietstock_collection.json": "3d2eccc54d5f74bfe84ec5290ec1b38483ec4b78eafac47a796a519afc5546a6",
     "stocklookup_core/acquisition/vietstock_policy.py": "4736c84c1b63886a369bc5bea9e36da120c8883143417108787e6e26617a42ec",
     "config/provider_research_valuation_rights.json": "60aba556c16ecc995e5177f206607b2e72f1c8e680db05b1ac9f73f889d122df",
-    "stocklookup_core/valuation/provider_research_valuation.py": "f4494cbc3b9899512c2233c6b6e5db678f8a76a596922f7c3075ca57efce9c4a",
+    "stocklookup_core/valuation/provider_research_valuation.py": "2cfd109f5aa081a88fec589a02effad66ab6534031b86b92cfa92d0bc364a376",
     "tools/replay_provider_research_valuation.py": "23355d652818d94657026f7eed5e4721dcb12dd6861c7f8e5702b51778c8fe34",
     "ai_analyzer.py": "fa6e4cc4626e60ecc5cf51a406a5b88d979737c9b69f01c499136324c07fa8af",
     "bctc_processor.py": "8a751a104bcd35abdbfa5dfda100c9bfdc940e8ec57e3b6ee3dbfa2ad4338d88",
@@ -848,7 +848,7 @@
     "stocklookup_core/research/strategy_research_eligibility.py": "a85377a92fcf15dcfebef1a26ff44dea7daf332280fba72e5b7fa7734d233c8e",
     "stocklookup_core/research/thesis_catalyst_downside_research_cases.py": "f090562fdb02f1412594b3be20e13af20afd3f3d315a07d67c42afe255eec0b9",
     "stocklookup_core/research/thesis_evidence_adapters.py": "2123428b6d50f96f1348aec52738914897ec706c6479f450c23deb563a48aa49",
-    "stocklookup_core/research/thesis_evidence_contract.py": "3cb18bb6c73a24ac767a0e75a317570eb34a220e0729500163fc8182e31371a2",
+    "stocklookup_core/research/thesis_evidence_contract.py": "6bd624b413edcb1cf3e3686dd2aa176740b6b775f94fd93442c948386eb0387a",
     "stocklookup_core/research/thesis_evidence_matrix.py": "cbaf789a228fe19a8ff7541886b38217d742acb3a81403a4a54183109ab15ee9",
     "stocklookup_core/research/thesis_evidence_production.py": "20145e3aef8fe6e3548122fac2898ef06a3b4400d4f89522ef71ffced2e1f48d",
     "stocklookup_core/research/thesis_production_runtime.py": "e74a2c60af9ff8deee5cfba7bda1697f98e9b9de09be2d148db4b6e1df74e6d2",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "a9502dcb623cd8da14e4ff063e879147806ccd273f2df51143fcd55762c52032",
+    "tools/verify_retention_reader_transition.py": "fc1c224aee2eeb4c4f650dec6610964b919839e9dce5a6d14b80630caf6f1d27",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1359,7 +1359,7 @@
     "stocklookup_core/tactical/dnse_current_state_market_risk.py": "eceeaa9af3970ac46943d1511988a9512cf80a95d1199f4e35f81de8a948d930",
     "stocklookup_core/tactical/market_wide_current_technical_coverage_scaleout.py": "dd33d7bf9d0c5b4f9980a0a826d8a0ddd71ee63741ff8c8fc706208d5e7dbc64",
     "stocklookup_core/tactical/technical_structure_context.py": "f10981be8fb9c3c7fecb7eff4b565b43e00f3fa851788c86a05c61065907db5f",
-    "stocklookup_core/decision/ai_research_session_delivery.py": "5d0e4bc2c99f74f6df085c07c1cf678f41e417aae160de1afd16f51e2ed8c27e",
+    "stocklookup_core/decision/ai_research_session_delivery.py": "4888ca86bad6044e84c86d5439690436b1f88c6014cb98b08007b588ffa8694d",
     "stocklookup_core/decision/canonical_current_product_projections.py": "6d7f89264e235cf14c3b8957783b93206c37bd73f4ecd7d24ba8eda57b919646",
     "stocklookup_core/decision/daily_research_session_operations.py": "8bb449aad5a9373d7d4ca72bd2bbd2a701a65551c8ec21f2f41f92f459de1e6b",
     "stocklookup_core/decision/next_session_decision_brief.py": "3a5851c3bb34bcf1dd04f85a361f9e7cf6fb589092f5ec222d0ea3a4f2e4674a",
@@ -10691,6 +10691,30 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Shorter Daily: past decisions are scored once a week, and the presentation and decision steps produce the same bytes in less time.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "lean_daily_v2": {
+    "predecessor_corrective": "lean_daily_v1",
+    "predecessor_receipt_sha256_lf": "345caa423c6ca3d10281760549a4e31c2ed9839ba9468b382af97cfe68c03ef7",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "f4494cbc3b9899512c2233c6b6e5db678f8a76a596922f7c3075ca57efce9c4a",
+      "stocklookup_core/research/thesis_evidence_contract.py": "3cb18bb6c73a24ac767a0e75a317570eb34a220e0729500163fc8182e31371a2",
+      "tools/verify_retention_reader_transition.py": "a9502dcb623cd8da14e4ff063e879147806ccd273f2df51143fcd55762c52032",
+      "stocklookup_core/decision/ai_research_session_delivery.py": "5d0e4bc2c99f74f6df085c07c1cf678f41e417aae160de1afd16f51e2ed8c27e"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "2cfd109f5aa081a88fec589a02effad66ab6534031b86b92cfa92d0bc364a376",
+      "stocklookup_core/research/thesis_evidence_contract.py": "6bd624b413edcb1cf3e3686dd2aa176740b6b775f94fd93442c948386eb0387a",
+      "tools/verify_retention_reader_transition.py": "fc1c224aee2eeb4c4f650dec6610964b919839e9dce5a6d14b80630caf6f1d27",
+      "stocklookup_core/decision/ai_research_session_delivery.py": "4888ca86bad6044e84c86d5439690436b1f88c6014cb98b08007b588ffa8694d"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/lean_daily_v2_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Shorter Daily: the producer seal and the thesis update produce the same bytes in less time.",
     "release_authority": "NOT_GRANTED"
   }
 }
