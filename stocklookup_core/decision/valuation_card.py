@@ -108,7 +108,7 @@ def render_block(row, session):
     if price and cap:
         when = f", giao dịch gần nhất ngày {escape(_day(traded))}" if traded else ""
         if (row.get("price_source") or {}).get("kind") == "HOSE_REFERENCE_PRICE":
-            lines.append(f"Mã không có giao dịch gần đây, nên dùng giá tham chiếu {_vn(price, 0)} đồng do HOSE công bố. "
+            lines.append(f"Mã chưa có giá khớp lệnh trong phiên này, nên dùng giá tham chiếu {_vn(price, 0)} đồng do HOSE công bố. "
                          f"Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng, tính trên số cổ phiếu niêm yết.")
         else:
             lines.append(f"Giá {_vn(price, 0)} đồng{when}. Vốn hóa {_vn(cap / 1e9, 0)} tỷ đồng.")
@@ -125,11 +125,15 @@ def render_block(row, session):
             lines.append(f"Biên lãi gộp 9 tháng {now}%, cùng kỳ {before}%. Đây là phần doanh thu còn lại sau giá vốn.")
     first = row.get("hose_first_session")
     if first:
+        limit = ""
+        if str(session)[:10] == first["date"] and traded in (None, first["date"]):
+            limit = {first["ceiling_vnd"]: " Giá đóng cửa bằng giá trần.",
+                     first["floor_vnd"]: " Giá đóng cửa bằng giá sàn."}.get(price, "")
         lines.append(f'Phiên đầu tại HOSE ngày {escape(_day(first["date"]))}: giá tham chiếu '
                      f'{_vn(first["reference_price_vnd"], 0)} đồng, sàn {_vn(first["floor_vnd"], 0)}, '
                      f'trần {_vn(first["ceiling_vnd"], 0)}. Phiên này chỉ khớp lệnh lô chẵn '
                      f'(<a href="{escape(first["source_url"], quote=True)}" target="_blank" rel="noopener noreferrer">'
-                     "thông báo của HOSE</a>).")
+                     f"thông báo của HOSE</a>).{limit}")
     groups = {}
     for key, label, *_ in present:
         cell = cells[key]

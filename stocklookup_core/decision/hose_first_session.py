@@ -51,7 +51,7 @@ def apply(payload, data):
         listed, reference = data["items"].get(row["ticker"], (None, None))
         if listed is None:
             continue
-        if session < iso_date(data["first_session"]):
+        if session <= iso_date(data["first_session"]):  # the limits still explain that day's close
             low, high = price_range(reference, data["band"])
             row["hose_first_session"] = {"date": data["first_session"], "reference_price_vnd": reference,
                                          "floor_vnd": low, "ceiling_vnd": high, "source_url": data["source_url"]}
