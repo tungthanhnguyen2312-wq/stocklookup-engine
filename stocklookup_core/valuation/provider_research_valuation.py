@@ -1284,15 +1284,38 @@ def public_method(item: Mapping[str, Any], method_id: str = "", *, rights=None) 
     return kept
 
 
+_ALGOLAB_MARKERS = frozenset({
+    "AlgolabOwner", "D3_ALGOLAB_OWNER", ALGOLAB_GRANT, "PROVIDER_RESEARCH_ALGOLAB_OWNER",
+    "algolab_cross_source_diagnostic", "ALGOLAB_NOT_SHARED",
+})
+_ALGOLAB_NON_STR_SCALARS = frozenset((int, float, bool, type(None)))
+
+
 def contains_algolab(payload):
+    t = type(payload)
+    if t is str:
+        return payload in _ALGOLAB_MARKERS
+    if t in _ALGOLAB_NON_STR_SCALARS:
+        return False
+    if t is dict:
+        for key, value in payload.items():
+            if (key in _ALGOLAB_MARKERS) if type(key) is str else contains_algolab(key):
+                return True
+            vt = type(value)
+            if (value in _ALGOLAB_MARKERS) if vt is str else (vt not in _ALGOLAB_NON_STR_SCALARS and contains_algolab(value)):
+                return True
+        return False
+    if t is list or t is tuple:
+        for value in payload:
+            vt = type(value)
+            if (value in _ALGOLAB_MARKERS) if vt is str else (vt not in _ALGOLAB_NON_STR_SCALARS and contains_algolab(value)):
+                return True
+        return False
     if isinstance(payload, Mapping):
         return any(contains_algolab(key) or contains_algolab(value) for key, value in payload.items())
     if isinstance(payload, (list, tuple)):
         return any(contains_algolab(value) for value in payload)
-    return isinstance(payload, str) and payload in {
-        "AlgolabOwner", "D3_ALGOLAB_OWNER", ALGOLAB_GRANT, "PROVIDER_RESEARCH_ALGOLAB_OWNER",
-        "algolab_cross_source_diagnostic", "ALGOLAB_NOT_SHARED",
-    }
+    return isinstance(payload, str) and payload in _ALGOLAB_MARKERS
 
 
 def redact_algolab_handoff(payload):
