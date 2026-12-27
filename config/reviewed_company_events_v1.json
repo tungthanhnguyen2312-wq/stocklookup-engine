@@ -561,6 +561,70 @@
    "page": null,
    "source_url": "https://tonnamkim.com/2026/12/14/cong-ty-co-phan-thep-nam-kim-to-chuc-dai-hoi-dong-co-dong-bat-thuong-nam-2026/",
    "source_sha256": "551481598fd8cf27ae00b2f3672fd1b7e0a5f96ee17c46d8a2da46e8212fef3d"
+  },
+  {
+   "ticker": "PDR",
+   "published_date": "2026-12-07",
+   "text": "Phát Đạt duyệt bán toàn bộ 35% vốn tại Khu đô thị mới Đồng Nai Riverside, giá không thấp hơn giá vốn.",
+   "page": 3,
+   "source_url": "https://www.phatdat.com.vn/wp-content/20261207-pdr-cbtt-thong-qua-viec-chuyen-nhuong-toan-bo-cp-tai-cong-ty-dong-nai-riverside.pdf",
+   "source_sha256": "956d797df06c567bce6318a3a5b07ca5b30b3a0404a59795af826bfbd9cdccaf"
+  },
+  {
+   "ticker": "LCG",
+   "published_date": "2026-12-05",
+   "text": "Lizen thông qua chủ trương góp 45% vốn vào doanh nghiệp dự án cao tốc TP.HCM – Mộc Bài và bán hết cổ phần tại Điện mặt trời Chư Ngọc.",
+   "page": 3,
+   "source_url": "https://lizen.vn/uploads/documents/1796445721_vi_20261205%20-%20LCG%20-%20CBTT%20NQ%20HDQT%20SO%2011.pdf",
+   "source_sha256": "a271a9b5ce7b59997e5f4a5fd5c28da21e0fbed115d017c96ab917820ee8b54c"
+  },
+  {
+   "ticker": "HAG",
+   "published_date": "2026-11-18",
+   "text": "Hoàng Anh Gia Lai đã trồng mới 10.000 ha cà phê trong năm 2026 và dự kiến trồng thêm 5.000 ha trong năm 2027, vốn đầu tư 3.050 tỷ đồng.",
+   "page": 3,
+   "source_url": "https://hagl.com.vn/storage/app/media/file-co-dong-upload/CBTT/2026-3/20261118%20-%20HAG%20-%20Nghi%20quyet%20HDQT%20ve%20ket%20qua%20ke%20hoach%20trong%20ca%20phe%20va%20thanh%20lap%20cong%20ty%20con.pdf",
+   "source_sha256": "f6246b95d4b7dcc93f26879ea7e0543093d4366f7c1fcce819c15896cfa897d8"
+  },
+  {
+   "ticker": "POW",
+   "published_date": "2026-12-04",
+   "text": "PV Power chấp thuận bổ sung khí từ mỏ Nam Du - U Minh cho hai nhà máy điện Cà Mau 1 và 2.",
+   "page": null,
+   "source_url": "https://pvpower.vn/vi/post/pv-power-ban-hanh-nghi-quyet-chap-thuan-bo-sung-khi-tu-mo-nam-du-u-minh-cho-cac-nmd-ca-mau-1-2-7237.htm",
+   "source_sha256": "c14f9458296a8ee5a15df17fc705287154b2a8df4e8d7b5da5cf894cefa6f70d"
+  },
+  {
+   "ticker": "EVF",
+   "published_date": "2026-11-09",
+   "text": "EVF ký biên bản ghi nhớ về đợt chào bán riêng lẻ dự kiến 45 triệu cổ phiếu giá 13.500 đồng. Giao dịch còn chờ thỏa thuận chính thức và chấp thuận.",
+   "page": null,
+   "source_url": "https://www.evnfc.vn/vn/tin-chi-tiet/evf-ky-ket-bien-ban-ghi-nho-voi-cac-nha-dau-tu-nhat-ban",
+   "source_sha256": "c5f782f0dcc85df098a8838bc1277388b82a20e0763d42497c2e3a7ec85f8db0"
+  },
+  {
+   "ticker": "BAF",
+   "published_date": "2026-11-25",
+   "text": "BAF khởi công nhà máy chế biến thực phẩm 1.250 tỷ đồng tại Gia Lai, dự kiến chạy giai đoạn 1 vào tháng 7/2027 và giai đoạn 2 vào tháng 8/2028.",
+   "page": null,
+   "source_url": "https://baf.vn/tin-tuc/baf-tiep-tuc-mo-rong-quy-mo-dau-tu-khoi-cong-du-an-che-bien-thuc-pham-moi-1-250-ty-dong-tai-gia-lai/",
+   "source_sha256": "fe9e75dfa722ab5724ab0099bd0084bc2de6222cd7eff2ad5661667a5164aa1e"
+  },
+  {
+   "ticker": "MSR",
+   "published_date": "2026-11-09",
+   "text": "Sojitz ký biên bản ghi nhớ mua 5% cổ phần Masan High-Tech Materials từ Masan Horizon, công ty con của Masan.",
+   "page": null,
+   "source_url": "https://masanhightechmaterials.com/vi/press/masan-va-sojitz-ky-mou-huong-toi-viec-sojitz-tro-thanh-co-dong-chien-luoc-va-cung-co-vi-the-cua-msr-tai-nhat-ban/",
+   "source_sha256": "9ffbe06420d2107d6f49c9eb7ce7ed294295c182fc68ffb304302bf625f40295"
+  },
+  {
+   "ticker": "PVC",
+   "published_date": "2026-11-30",
+   "text": "PVChem được cấp phép chào bán 78,8 triệu cổ phiếu cho cổ đông hiện hữu, tổng mệnh giá 788 tỷ đồng.",
+   "page": null,
+   "source_url": "https://pvchem.com.vn/thong-tin-co-dong/pvchem-duoc-cap-giay-chung-nhan-dang-ky-chao-ban-them-co-phieu-ra-cong-chung.html",
+   "source_sha256": "1931b4ccab673982522fbb6d81843ad4c26bc6322e4d2eccd0b95c2a7f1f14c6"
   }
  ]
 }
