@@ -1,27 +1,25 @@
 # Stock Lookup — Active State
 
-## Release chain
+## Now — 2026-12-27 (CURRENT FACT; re-verify heads)
 
-The 2026-12-15 Daily accepted the chain through V13. The Owner Daily on 2026-12-16 passed on the Macro A through B3 chain
-(a478f968). Wall time grew from 5,480 to 8,093 seconds. Retained T0 verification
-accounted for 2,559 seconds versus 39 the day before. Peak private memory rose
-from 7.35 to 7.46 GB. The December 17 Owner Daily accepted B4/B5 on 099f85e8
-(session f65d72a3, CORE_AI PASS, 5,246.844 s). Feedback timed out and the Volume
-V2 interval set the new commit peak. The [local observer correction](observer_bounds_contract.md)
-requires independent release review and subsequent live acceptance. The chain through PR #354 is `93ce5a92` (Lean Daily 2B, private
-Dashboard, root V7–V8 and FY cash quality) → `be249612` (Research Suite R2) → `373ce17c`
-(docs) → `0ea3988f` (V9, succession and dependency corrections, per-share, EV and reverse DCF).
-[Root V10](REPOSITORY_LAYOUT_MIGRATION.md#root-consolidation-v10) separates tactical replay
-and reuses verified flow and financial inputs; [Consolidation V11](REPOSITORY_LAYOUT_MIGRATION.md#consolidation-v11)
-deduplicates shared valuation helper `_num`; [Root V12](REPOSITORY_LAYOUT_MIGRATION.md#root-consolidation-v12)
-retires 4 root Python paths and 2 obsolete `.bat` wrappers (`183 → 179`);
-[Root V13](REPOSITORY_LAYOUT_MIGRATION.md#root-consolidation-v13) relocates 10 PIT, CA, evidence-promotion, and risk modules (`179 → 169`); the 2026-12-15 Daily accepted that chain live (PASS, 91 min, 7.35 GB peak).
-[Macro A](REPOSITORY_LAYOUT_MIGRATION.md#macro-a--scoped-historical-name-resolution) adds scoped historical-name resolution and retires 6 root compatibility interfaces (`169 → 163`). [Macro B](REPOSITORY_LAYOUT_MIGRATION.md#macro-b--domain-packages-and-foundations)
-moved 46 implementations and retired six interfaces in #361 (163 → 111). B2 consolidated the
-foundations and deferred modules in #362 (111 → 93). B3 moves the feedback and session
-sources and retires eleven redundant root interfaces (93 → 65). B4 (#364) moved 22 domain modules (65 → 43).
-B5 packages nine session and input projections (43 → 34). The Owner appointed Codex at native revision
-659. Verify deployed heads and current ownership directly. Earlier releases are in [history](internal/ACTIVE_STATE_HISTORY_20261215.md).
+The Owner redirected the product on 2026-12-27: [decision](DECISIONS.md#2026-12-27--owner-strategic-realignment),
+[goal](PRODUCT_NORTH_STAR.md), [phases](ROADMAP_CURRENT.md).
+
+- **In Production:** the engine chain through #493 (`7bf468f0`), with the exchange-move handling for 28 December.
+  The first real session after the move is not yet observed.
+- **Last Daily:** 25 December, PASS, 73 minutes. December: 25 runs, 6 stopped (2 low memory, 2 source not synced, 2 errors).
+- **Automatic Daily:** starter written and unit-tested in the private local `owner-desk` repository. It has not started a Daily.
+  First step is observe mode, which only reports what it would have done.
+- **Weekly scoring:** scoring once a week instead of daily would save about 11 minutes. Between 24 and 25 December none of 73,538
+  settled results changed. In development, not merged.
+- **Private research page:** HPG is the first complete company, built from real retained results, in `owner-desk`. Not yet confirmed in
+  use by the Owner. Other companies: NOT IMPLEMENTED.
+- **Host check:** a hidden `-EncodedCommand` helper of an unrelated program used to stop both the capture and Daily with
+  `WRITER_STATE_UNKNOWN`. The check now reads that text and applies the same writer rules; unreadable text still blocks.
+- **Release rule that bites:** while the October 26 input freeze is pending, Daily does not fast-forward. Production HEAD must
+  equal `origin/main` before 16:15 or Daily stops.
+
+Earlier release chain: [history](internal/ACTIVE_STATE_HISTORY_20261215.md).
 
 ## 0. Navigation
 
@@ -71,15 +69,17 @@ full-delta review, ff-only ancestry and valid preflight. No running Daily/PIT/ru
 during Production updates; record before/after heads/checks and stop on conflict.
 Owner involvement is limited to costs/purchases, licences or Owner-only information,
 expanded access/security, investment goal/risk changes, irreversible or out-of-scope actions.
-The Owner keeps Daily launch and real trading. Guard refusals are reported, never bypassed.
+Real trading stays with the Owner. Guard refusals are reported, never bypassed.
 
 `git fetch origin main` / `git ls-remote origin refs/heads/main` are live remote verification
 methods for an authorized release executor; **local** remote-tracking refs may be stale.
 
 ## 2. Daily launch conditions
 
-1. Only the Owner launches Desktop `Stock Lookup Daily.cmd`; no agent, wrapper, scheduler,
-   test harness or recovery command may simulate it. No Daily was launched by this task.
+1. Daily starts by the Owner's click on Desktop `Stock Lookup Daily.cmd`, or by the one Windows task at 16:15 on trading
+   days that calls the same launcher. **Task state: NOT ACTIVE** (authorized 2026-12-27; the Head Leader activates it after observe-mode
+   evidence). It waits for the capture, starts at most twice a day, retries only passing faults and has an off switch.
+   No agent, test harness or recovery command starts Daily otherwise.
 2. Launch only with fresh `OWNER_DAILY_HOST_PREFLIGHT_V1` = **READY**.
    **AMBER or BLOCKED must not launch.** See [host contract](owner_daily_host_preflight_contract.md).
    Never lower thresholds or change pagefile policy. Development browser/AI load is normal;
@@ -155,6 +155,6 @@ old local/unreleased labels are retained in
 
 The HL decides bounded product work and native sequencing; no automatic successor is implied.
 Evidence-dependent PIT/backtest and calibration promotion await qualified inputs and samples. Remeasure
-Current Research coverage on the next suitable Owner-launched session; preserve completed session identities.
+Current Research coverage on the next suitable real session; preserve completed session identities.
 Capacity pin updates claim no new capacity measurement; integration must preserve the exact receipt chain.
 Deferred: `pypdf` 6.21.4 upgrade (PR #314).

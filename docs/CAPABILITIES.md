@@ -4,6 +4,8 @@ Navigation; no scores. [Facts](ACTIVE_STATE.md), [authority](AUTHORITY.md), [run
 
 Dated release notes (Dec 2 EQ/#317-#319, PR167 comparison/discovery, decision-intelligence closure, Macro V1, replay relocation) are in [history](internal/ACTIVE_STATE_HISTORY_20261215.md); live release chain is in [ACTIVE_STATE](ACTIVE_STATE.md). Research Suite (#353, offline private, `NON_VOTING`): [cards](company_research_cards_contract.md), [conditions](company_research_conditions_contract.md), [desk](company_research_desk_contract.md).
 
+First-capture and "Monday" triggers below are historical: that gate was recorded on 2026-10-05 ([ACTIVE_STATE](ACTIVE_STATE.md) section 3).
+
 **Runtime:** `ACTIVE` (production, failure blocks stage) · `ACTIVE_FAILSOFT` (production, component-local `UNAVAILABLE`, never revises sealed results) · `FROZEN_HISTORICAL` (preserved, non-production) · `BLOCKED_EVIDENCE` (awaiting named evidence) · `DEFERRED` · `EXPERIMENTAL`.
 **Authority:** `AUTHORITATIVE` · `SCOPED` · `NON_VOTING` · `BLOCKED` · `DEFERRED`. **Production:** `IN_DAILY_BLOCKING` · `IN_DAILY_FAILSOFT` · `OWNER_LAUNCHER` · `OFFLINE_ONLY` · `NOT_RUN`.
 Blocks: **Contract · Runtime · Authority · Production · Input · Predecessor** (frozen) **· Blocker · Next trigger**.
@@ -189,7 +191,7 @@ HPG audited capital note: 1 dated common-outstanding observation (context only u
 - Owner Decision 1 parent-profit headline policy is released; code-60 remains supplementary.
   Measured P/E coverage 2026-11-27: 0/1,683. Production `40789bde` has Valuation B ON
   for POW/NVL/HAH research P/E TTM (D4, 2026-11-29); activation is not a fresh coverage count.
-  D3 provider valuation is being activated as of 2026-11-29: VCI/KBS private derived metrics
+  D3 provider valuation is live on private surfaces (activated after 2026-11-29): VCI/KBS private derived metrics
   allowed under HL scope; public Dashboard status-only. KBS terms remain UNVERIFIED in the
   supplied review. Vietstock [V-AUTO stop + V-OWNER private use](vietstock_automated_collection_stop_contract.md)
   keeps automation OFF and permits Owner-account structured imports/derived metrics on
@@ -232,7 +234,7 @@ HPG audited capital note: 1 dated common-outstanding observation (context only u
 - Contract: [owner_daily_feedback_resource_containment_contract.md](owner_daily_feedback_resource_containment_contract.md); `prospective_decision_outcome_feedback.py`, `prospective_feedback_streaming.py`, `acquisition/feedback_resource_guard.py`
 - Runtime: `ACTIVE_FAILSOFT` (post-handoff child only by default, `INCREMENTAL`, 2,700 s total deadline, Job-Object contained) · Authority: `NON_VOTING` (resource/defect status is never feedback evidence) · Production: `IN_DAILY_FAILSOFT`
 - Input: T0 snapshots, exact-session price snapshots, governed session chain · Predecessor: legacy whole-load builder (identity-equal; superseded)
-- Blocker: T20/T60 not yet mature; growth linear in sessions; reopen if cold run > half the deadline
+- Blocker: T60 not yet mature (T20 is maturing since December); growth linear in sessions; reopen if cold run > half the deadline
 - Next trigger: depth accumulation; row-delta publication ([Phase 0-C](internal/PHASE0C_FEEDBACK_PUBLICATION_20261205.md))
 
 ### 17. Prospective learning / calibration

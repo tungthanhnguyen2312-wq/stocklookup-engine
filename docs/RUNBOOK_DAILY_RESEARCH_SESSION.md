@@ -16,7 +16,7 @@ the Owner launcher repeats this read-only check before spawning Daily. AMBER
 requires operator action: close ordinary browsers/IDEs/unrelated Python workloads,
 rerun preflight and launch Daily alone when READY. BLOCKED prevents acquisition.
 Neither state triggers process termination or disk cleanup. Offline calendar registration
-requires HL native admission and exact receipt checks under [AI_RULES](AI_RULES.md); Daily launch remains Owner-only. First capture marker is `CAPTURE_COMPLETENESS_ONLY`; T0
+requires HL native admission and exact receipt checks under [AI_RULES](AI_RULES.md); Daily starts only by the Owner's click or the qualified 16:15 task (AGENTS.md, "Daily launch"). First capture marker is `CAPTURE_COMPLETENESS_ONLY`; T0
 availability remains independently evaluated. See the
 [host preflight contract](owner_daily_host_preflight_contract.md).
 

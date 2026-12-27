@@ -8799,3 +8799,22 @@ cannot act (for example, quota exhausted) does not create a vacancy any other ag
 coordination, analysis and local work continue, and merge, release and Production ff wait for the Owner
 or a natively bound successor.
 
+
+## 2026-12-27 — Owner strategic realignment
+
+The Owner directed the Head Leader (Claude Code) to run and finish the project under the existing standing delegation, with these changes:
+
+1. **Product.** The end product is a researched conclusion for one long-term investor, in Vietnamese, readable in minutes. Indicators and
+   valuation methods are inputs. The public Dashboard is secondary: security and compatibility fixes only. It is not deleted.
+2. **Daily.** Automatic Daily on Windows at 16:15 Vietnam time is authorized once shown safe and stable; no further approval is needed to
+   switch it on. This supersedes the Owner-only launch rule recorded in earlier documents. The manual launcher stays. PIT at 15:35 stays.
+   Host thresholds, sealed sessions, one completed Daily per session and all other guards are unchanged. The first session after the
+   28 December exchange move must not be the first uncontrolled automatic run.
+3. **Run cycles.** Work is split into every session, weekly, on an event, and on demand, each move proven on the same data first.
+4. **Order.** Production continuity; lean Daily; HPG end to end with a private page; sectors; opportunities and portfolio; simplification;
+   validation; upkeep without Claude or Codex. See [ROADMAP_CURRENT](ROADMAP_CURRENT.md). It replaces the 2026-12-05 five-phase order.
+5. **Timing rule.** The Owner chose to wait for technical confirmation while price is falling. No probing buys. Short swings are paper only.
+6. **AI use.** Claude quota is kept for decisions, integration and review. Other permitted agents take bounded tasks. No new coordination framework.
+
+Still reserved for the Owner: cost, account access, real trades, publishing private data, irreversible deletion, changes outside Stock Lookup,
+personal investment choices, and a blocker with no valid way around it.

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import ctypes
 import hashlib
 import json
@@ -180,6 +181,18 @@ catch { $pages = $null }
         return {"processes": None, "pagefiles": None}
 
 
+def _encoded_script(command: str) -> str | None:
+    """Text of a PowerShell -EncodedCommand argument; None when it cannot be read in full."""
+    found = re.findall(r'-encodedcommand\s+"?([A-Za-z0-9+/=]+)"?(?=\s|$)', command, re.I)
+    if len(found) != 1 or len(re.findall("-encodedcommand", command, re.I)) != 1:
+        return None
+    try:
+        text = base64.b64decode(found[0], validate=True).decode("utf-16-le")
+    except (ValueError, UnicodeDecodeError):
+        return None
+    return text if text.strip() and "-encodedcommand" not in text.lower() else None
+
+
 def process_summary(rows: list[dict] | None, root: Path, *, own_pid: int) -> dict:
     if rows is None:
         return {"writer_observation": "UNKNOWN", "active_writers": [], "largest_processes": []}
@@ -208,8 +221,15 @@ def process_summary(rows: list[dict] | None, root: Path, *, own_pid: int) -> dic
         if pid in ancestors:
             continue
         interpreter = any(s in executable for s in ("python", "powershell", "pwsh", "cmd.exe", "node"))
-        if interpreter and (not command or "-encodedcommand" in command.lower()):
+        if interpreter and not command:
             unknown_runtime = True
+        elif interpreter and "-encodedcommand" in command.lower():
+            # Judge what the script says by the same rules as a plain command; unreadable stays unknown.
+            script = _encoded_script(command)
+            if script is None:
+                unknown_runtime = True
+            else:
+                command += "\n" + script
         repo_bound = ("stock-core-private" in command.lower() or str(root).lower() in command.lower())
         # Standalone read-only check itself is not a runtime writer; do not exempt compound commands.
         readonly = (executable.startswith("python") and " -c " not in command and " -m " not in command

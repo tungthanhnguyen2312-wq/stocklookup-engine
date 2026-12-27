@@ -77,13 +77,14 @@ guarded `tools/sync_producer_release.py` source sync, never with `reset`, `stash
 
 ## Who starts Daily
 
-Only the Owner starts Daily, by clicking the Desktop launcher. Before clicking, the Owner closes
-applications or restarts the computer so the host preflight has the memory it needs. During
-ordinary development, Chrome and AI coding agents are running, so a host preflight below its
-thresholds at that time is expected and is not a Producer defect. Coding agents never launch
-Daily or trigger it indirectly, and they do not ask the Owner to free RAM for development work.
-The memory thresholds, pagefile policy and this single launcher stay unchanged. See the
-Owner-only Daily launch section of [AGENTS.md](../AGENTS.md).
+The Owner's click on the Desktop launcher, or one Windows task at 16:15 Vietnam time on trading days that calls the same
+launcher. The Owner authorized the task on 2026-12-27; whether it is active is stated in
+[ACTIVE_STATE](ACTIVE_STATE.md) section 2. The click always remains available, and a completed session is not run again.
+
+The task starts work only when the capture is finished and the source is in sync. A powered-off laptop cannot start it;
+it resumes when the computer is next on, within the same evening. Coding agents never launch Daily themselves and do not
+ask the Owner to free RAM for development work. The memory thresholds, pagefile policy and the launcher stay unchanged.
+See "Daily launch" in [AGENTS.md](../AGENTS.md).
 
 ## Green result
 
