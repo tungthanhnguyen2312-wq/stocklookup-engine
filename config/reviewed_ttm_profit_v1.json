@@ -11725,6 +11725,32 @@
    "fy_sha256": "9f5821b505db0d3be0ced19de4bf4487abe4a5f638b4ae7979caf53b0d17699d",
    "ytd_url": "https://owa.hnx.vn/ftp/cims/2026/10_W5/000000016993668_VI_BCTCHopnhatQ32026.pdf",
    "ytd_sha256": "fc48b5f867b85bf4f0aeee14b69b0871e2194818bc05e1e58d8d8a615e3daa46"
+  },
+  {
+   "ticker": "VCX",
+   "scope": "company",
+   "parent_pat_fy_vnd": 28141701186,
+   "parent_pat_ytd_vnd": 3769248634,
+   "parent_pat_prior_ytd_vnd": 14859554602,
+   "parent_equity_vnd": 270830877143,
+   "published_date": "2026-10-20",
+   "fy_url": "https://cafef1.mediacdn.vn/download/310326/vcx-bao-cao-tai-chinh-nam-2025-1-605315.pdf",
+   "fy_sha256": "33a4fd878fe308e80685ee092493bcc4a15a4d9d23bf0c56380c16de323cf8d1",
+   "ytd_url": "https://owa.hnx.vn/ftp///cims/2026/10_W4/000000016946991_Bao_cao_tai_chinh_quy_32026.pdf",
+   "ytd_sha256": "16928e14f6b0d3376aba511b547de35912d4b6cb8547bc8c47ca6ae5572c5f37"
+  },
+  {
+   "ticker": "L35",
+   "scope": "company",
+   "parent_pat_fy_vnd": -998206658,
+   "parent_pat_ytd_vnd": 14149999,
+   "parent_pat_prior_ytd_vnd": -1009175625,
+   "parent_equity_vnd": 5052314845,
+   "published_date": "2026-10-20",
+   "fy_url": "https://cafef1.mediacdn.vn/download/260326/l35-bao-cao-tai-chinh-nam-2025-0-604165.pdf",
+   "fy_sha256": "396860bfa5d5614bb218b39c88c29d8bad6652603a9563135fccaf99ea351efb",
+   "ytd_url": "https://lilamaemc.com.vn/images/Co-dong/Bao-cao-tai-chinh/CBTT_dinhky_BCTC32026.pdf",
+   "ytd_sha256": "2a4a0c0c608348f1d62ce130c6127d3905949ed0144a9958c51dec939955613a"
   }
  ]
 }

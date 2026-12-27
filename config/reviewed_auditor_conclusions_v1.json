@@ -2664,6 +2664,155 @@
       "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/20260701_-_TCD_-_CBTT_BCTC_Hop_nhat_kiem_toan_nam_2025_giai_trinh_1782901370.pdf",
       "source_sha256": "84c0e80b1e849a1b71b2986c543accc31530693859c805b3ea63007ca35638b4",
       "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "L35",
+      "report_name": "Báo cáo kiểm toán năm 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "Hãng Kiểm toán AASC",
+      "signed_date": "2026-03-25",
+      "available_from": "2026-03-26",
+      "points": [
+        "Kiểm toán chưa thu thập đủ biên bản đối chiếu xác nhận công nợ phải thu, trả trước khoảng 31 tỷ đồng và phải trả, người mua trả trước khoảng 17 tỷ đồng tại 31/12/2025.",
+        "Không thu thập được đánh giá khả năng thu hồi và cơ sở trích lập dự phòng 5,1 tỷ đồng cho các khoản nợ phải thu quá hạn 47 tỷ đồng.",
+        "Không thu thập đủ bằng chứng về tính hiện hữu và phù hợp của khoản mục chi phí sản xuất kinh doanh dở dang 68 tỷ đồng tại 31/12/2025.",
+        "Chưa ghi nhận lãi vay BIDV lũy kế 32 tỷ đồng (năm 2025 là 10 tỷ đồng) và lãi phạt chậm nộp BHXH 8,0 tỷ đồng (năm 2025 là 1,0 tỷ đồng), làm lợi nhuận cao hơn tương ứng."
+      ],
+      "page": 5,
+      "source_url": "https://cafef1.mediacdn.vn/download/260326/l35-bao-cao-tai-chinh-nam-2025-0-604165.pdf",
+      "source_sha256": "396860bfa5d5614bb218b39c88c29d8bad6652603a9563135fccaf99ea351efb",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "BMF",
+      "report_name": "Báo cáo kiểm toán năm 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "AFC Việt Nam",
+      "signed_date": "2026-03-24",
+      "available_from": "2026-04-07",
+      "points": [
+        "Khoản tạm ứng 38 tỷ đồng cho Công ty Viet Oil được một cá nhân cam kết trả thay bằng quyền sử dụng đất nhưng chưa làm xong thủ tục, nên công ty chưa có cơ sở xét dự phòng."
+      ],
+      "page": 7,
+      "source_url": "https://owa.hnx.vn/ftp/cims/2026/4_W1/000000016090254_ENG_BAOCAOTAICHINH_2025_da_kiem_toan_da_ky.pdf",
+      "source_sha256": "79aa0ec2e5650e8cb7d27d0c9c8d7ee95b3145cf2b5ef80be4288f36923fec9f",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "VCX",
+      "report_name": "Báo cáo kiểm toán năm 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "EMPHASIS",
+      "going_concern_doubt": true,
+      "auditor": "Hãng Kiểm toán AASC",
+      "signed_date": "2026-03-28",
+      "available_from": "2026-03-31",
+      "points": [
+        "Kiểm toán nhấn mạnh khoản phải thu các bên liên quan về mua cổ phần CTCP Đá Trắng Yên Bình năm 2016 là 10 tỷ đồng chưa thu hết, đã trích lập dự phòng 100%.",
+        "Tại 31/12/2025, nợ ngắn hạn vượt tài sản ngắn hạn 78 tỷ đồng, nợ quá hạn thanh toán 2,9 tỷ đồng, cho thấy yếu tố không chắc chắn trọng yếu dẫn đến nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 8,
+      "source_url": "https://cafef1.mediacdn.vn/download/310326/vcx-bao-cao-tai-chinh-nam-2025-1-605315.pdf",
+      "source_sha256": "33a4fd878fe308e80685ee092493bcc4a15a4d9d23bf0c56380c16de323cf8d1",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "SD6",
+      "report_name": "Báo cáo kiểm toán năm 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "Kiểm toán và Tư vấn UHY",
+      "signed_date": "2026-03-25",
+      "available_from": "2026-03-31",
+      "points": [
+        "Không đủ bằng chứng đánh giá khả năng thu hồi và dự phòng 32 tỷ đồng của phải thu ngắn hạn quá hạn 179 tỷ đồng, gồm 177 tỷ đồng liên quan Tổng Công ty Sông Đà và công ty liên kết.",
+        "Chưa có đối chiếu xác nhận tại 31/12/2025 cho khoản phải thu khách hàng 108 tỷ đồng và phải trả người bán 26 tỷ đồng nên không xác định được ảnh hưởng.",
+        "Nhấn mạnh dự án Thủy điện Xekaman – Sanxay phát điện từ cuối 2016 nhưng vẫn chờ nghiệm thu bù giá với phải thu 53 tỷ đồng và chi phí dở dang 208 tỷ đồng.",
+        "Nhấn mạnh công ty chậm trả cổ tức nhiều năm, nợ bảo hiểm 18 tỷ đồng, nợ thuế 57 tỷ đồng, lỗ tăng, chỉ ra yếu tố không chắc chắn trọng yếu về khả năng hoạt động liên tục."
+      ],
+      "page": 7,
+      "source_url": "https://cafef1.mediacdn.vn/download/310326/sd6-bao-cao-tai-chinh-nam-2025-2-605318.pdf",
+      "source_sha256": "dee7fd66a8b3a2b39ce65e4fe2b6f75b75115cca95b59013dde8508e7899729a",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PXS",
+      "report_name": "Báo cáo kiểm toán năm 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "Hãng Kiểm toán AASC",
+      "signed_date": "2026-03-30",
+      "available_from": "2026-04-02",
+      "points": [
+        "Thiếu tài liệu một số hạng mục Thái Bình 2 và Sông Hậu 1, không kết luận được doanh thu lũy kế 894 tỷ đồng, giá vốn 922 tỷ đồng (năm 2025: 1,0 tỷ đồng mỗi khoản) và dở dang 146 tỷ đồng.",
+        "Nhấn mạnh nợ ngắn hạn vượt tài sản ngắn hạn 370 tỷ đồng, gấp 9,7 lần vốn chủ sở hữu, lỗ lũy kế 614 tỷ đồng, nợ quá hạn 490 tỷ đồng, gây nghi ngờ đáng kể về khả năng hoạt động liên tục."
+      ],
+      "page": 7,
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/4/2/6_pxs_2026_4_2_c46ef1c_1__pxs_cbtt_bao_cao_tai_chinh_nam_2025_da_kiem_toan__vi.pdf",
+      "source_sha256": "e4fb80e9b916f3cdd7d6e985e5c90f76b22ad5be68036b8924b0958132b9bc3a",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PVE",
+      "report_name": "Báo cáo soát xét hợp nhất 6 tháng 2026",
+      "period_end": "2026-06-30",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": true,
+      "auditor": "Hãng Kiểm toán AASC",
+      "signed_date": "2026-08-28",
+      "available_from": "2026-09-07",
+      "points": [
+        "Không chứng kiến kiểm kê tồn kho 637 tỷ đồng, tài sản cố định 4,5 tỷ đồng và thiếu bằng chứng về tồn kho 637 tỷ đồng, chi phí phải trả ngắn hạn 8,5 tỷ đồng, giá vốn 67 tỷ đồng tại 30/06/2026.",
+        "Công nợ chưa xác nhận gồm phải thu 296 tỷ đồng, phải trả 700 tỷ đồng, phải thu tồn đọng 193 tỷ đồng (dự phòng 134 tỷ đồng); chưa có BCTC giữa niên độ của công ty con PVE Malaysia.",
+        "Chưa ghi nhận nghĩa vụ phán quyết trọng tài vụ kiện Rapid là 318 tỷ đồng và lãi vay Vietcombank 1,2 tỷ đồng; tòa hủy hai nghị quyết ĐHĐCĐ và thuyết minh 39 nêu các tranh chấp pháp lý.",
+        "Lỗ lũy kế 414 tỷ đồng, vốn chủ sở hữu âm 110 tỷ đồng, nợ ngắn hạn gấp 1,15 lần tài sản ngắn hạn và nợ quá hạn 808 tỷ đồng, tồn tại yếu tố không chắc chắn trọng yếu về hoạt động liên tục."
+      ],
+      "page": 5,
+      "source_url": "https://owa.hnx.vn/ftp/cims/2026/8_W5/000000016823349_BCTCBN_HOPNHAT2026__VI_signed.pdf",
+      "source_sha256": "3b5a622d323fd151baf4a14624595d772ece2976240395c6da7ee29766042ef7",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "HID",
+      "report_name": "Báo cáo kiểm toán hợp nhất giai đoạn 01/04/2025–31/12/2025",
+      "period_end": "2025-12-31",
+      "conclusion": "QUALIFIED",
+      "going_concern_doubt": false,
+      "auditor": "Kiểm toán và Tư vấn UHY",
+      "signed_date": "2026-03-31",
+      "available_from": "2026-03-31",
+      "points": [
+        "Chưa đủ bằng chứng về tính hợp lý, hiện hữu và khả năng thu hồi 250 tỷ đồng tạm ứng cho dự án trồng cây dược liệu Nhị Hà Solar Farm.",
+        "Kiểm toán lưu ý việc mua 51% vốn Khoáng sản Sao Phương Bắc (338 tỷ đồng); công ty này vẫn đang làm thủ tục xin quyền khai thác dự án vàng Nậm Kha Á."
+      ],
+      "page": 7,
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2448900/20260331%20-%20HID%20-%20CBTT%20BCTC%20hop%20nhat%20kiem%20toan%20Vn%20CA.pdf",
+      "source_sha256": "3b3ecfb35d1b172f39fff4d1142f7047abee18ee6c3c2d4ef129012fa1e9a973",
+      "review": "TWO_READINGS_ON_ORIGINAL"
+    },
+    {
+      "ticker": "PVX",
+      "report_name": "Báo cáo kiểm toán hợp nhất năm 2025",
+      "period_end": "2025-12-31",
+      "conclusion": "DISCLAIMER",
+      "going_concern_doubt": true,
+      "auditor": "Hãng Kiểm toán AASC",
+      "signed_date": "2026-03-31",
+      "available_from": "2026-04-04",
+      "points": [
+        "Lỗ lũy kế 4.036 tỷ đồng, nợ ngắn hạn 5.438 tỷ đồng lớn hơn tài sản ngắn hạn, nợ quá hạn 1.632 tỷ đồng, dẫn tới nghi ngờ về khả năng tiếp tục hoạt động.",
+        "Thiếu tài liệu để đánh giá khả năng thu hồi 200 tỷ đồng cho Khách sạn Lam Kinh vay; công ty đã dự phòng 124 tỷ đồng."
+      ],
+      "page": 5,
+      "source_url": "https://cafef1.mediacdn.vn/download/040426/pvx-bao-cao-tai-chinh-nam-2025-3-606658.pdf",
+      "source_sha256": "29a920154eb979129c14e4408983b48a1647924a79eef78de6552d964de3600a",
+      "review": "TWO_READINGS_ON_ORIGINAL"
     }
   ]
 }
