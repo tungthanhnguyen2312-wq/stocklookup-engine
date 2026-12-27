@@ -1171,7 +1171,7 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       trackHtml += '<div class="cockpit-note mb-3">' + enumWithCode(TRACK_RECORD_STATUS_LABEL, trStatus)
         + ' · ' + (track.reason ? reasonWithCode(TRACK_RECORD_REASON_LABEL, TRACK_RECORD_REASON_PREFIXES, track.reason) : "Chưa có dữ liệu đúng phiên") + '</div>';
     } else {
-      trackHtml += '<div class="cockpit-note">Phiên ' + esc(track.session) + ' · Cửa sổ quyết định '
+      trackHtml += '<div class="cockpit-note">Phiên công bố ' + esc(track.artifact_session) + ' · Cửa sổ quyết định '
         + esc(track.window_start) + ' – ' + esc(track.window_end) + '</div>';
       trackHtml += '<div class="table-responsive mb-3"><table class="cockpit-table table-sm">'
         + '<thead><tr><th>Kỳ hạn</th><th>Đủ điều kiện</th><th>Chờ thêm phiên</th><th>Trạng thái khác</th></tr></thead><tbody>'
@@ -2795,6 +2795,7 @@ def build_decision_track_record(sections, *, session: str, artifact_session: str
             horizons.append({"horizon": f"T+{horizon}", "mature": mature, "pending": pending,
                              "other": sum(counts.values()) - mature - pending, "status_counts": counts})
         return dict(result, status="AVAILABLE", reason=None, rows=rows, horizons=horizons,
+                    artifact_session=artifact_session,
                     window_start=min(corpus["unique_sessions"]), window_end=max(corpus["unique_sessions"]),
                     summary_authority=summary["authority_boundary"],
                     cross_policy_epoch_comparison=summary["cross_policy_epoch_comparison"])
@@ -2808,15 +2809,22 @@ def _load_decision_track_record(repo_root: Path | None, session: str, *,
     try:
         from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
         from stocklookup_core.evidence.feedback_publication import PublishedFeedback, RECIPE, open_feedback
+        from stocklookup_core.decision.post_handoff_presentation_attestation import deferred_feedback_path
 
         roots = [root for root in (retained_evidence_root, repo_root) if root is not None]
         if repo_root is not None:
             roots.extend(governed_evidence_roots(Path(repo_root)))
+        paths = []
         for root in roots:
             path = (Path(root) / "operations-review" / "prospective-decision-outcome-feedback-post-handoff-v1"
                     / session / "prospective_decision_feedback_artifact.json")
-            if not path.is_file():
-                continue
+            if path.is_file():
+                paths.append(path)
+                break
+        if not paths:
+            paths = [path for root in roots if (path := deferred_feedback_path(Path(root) / "operations-review", session))]
+            paths.sort(key=lambda path: path.parent.name, reverse=True)
+        for path in paths:
             reader = open_feedback(path)
             if not isinstance(reader, PublishedFeedback):
                 return dict(unavailable, reason="BOUNDED_PUBLICATION_REQUIRED")
@@ -2828,8 +2836,11 @@ def _load_decision_track_record(repo_root: Path | None, session: str, *,
             stored = reader.store.get(reference)
             if stored["recipe"] != RECIPE:
                 return dict(unavailable, reason="SUMMARY_RECIPE_INVALID")
-            return build_decision_track_record(stored["values"], session=session,
-                                               artifact_session=reader.manifest["session"])
+            published = reader.manifest["session"]
+            if published != path.parent.name:
+                return dict(unavailable, reason="SESSION_MISMATCH")
+            record = build_decision_track_record(stored["values"], session=published, artifact_session=published)
+            return dict(record, session=session)
         return unavailable
     except Exception as exc:  # noqa: BLE001 -- display-only panel must fail-soft
         return dict(unavailable, reason=f"TRACK_RECORD_LOAD_ERROR:{type(exc).__name__}")

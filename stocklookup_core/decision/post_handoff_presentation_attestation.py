@@ -21,6 +21,7 @@ exactly like ``owner_daily_journal.read_journal``.
 from __future__ import annotations
 
 import json
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Mapping
 
@@ -29,6 +30,78 @@ CONTRACT_VERSION = "post_handoff_presentation_attestation/v1"
 BOUND = "BOUND"
 LEGITIMATE_UNAVAILABLE = "LEGITIMATE_UNAVAILABLE"
 UNKNOWN = "UNKNOWN"
+DEFERRED = "DEFERRED_TO_WEEKLY"
+POST_FEEDBACK = Path("prospective-decision-outcome-feedback-post-handoff-v1")
+FEEDBACK_FILE = "prospective_decision_feedback_artifact.json"
+
+
+def should_run_feedback(session, last_publication, calendar, *, daily=False):
+    """Require continuous, undisputed calendar coverage through the next ISO week."""
+    if daily or not last_publication or not calendar or not calendar.get("segments"):
+        return True
+    today = date.fromisoformat(session)
+    monday = today - timedelta(days=today.weekday())
+    previous = (monday - timedelta(days=7)).isoformat()
+    following = (monday + timedelta(days=7)).isoformat()
+    start = monday.isoformat()
+    segment = next((part for part in calendar["segments"]
+                    if part["start"] <= session <= part["end"]), None)
+    if not segment or segment["end"] < following:
+        return True
+    sessions = segment["sessions"]
+    if session not in sessions or last_publication not in sessions or last_publication >= session:
+        return True
+    if any(last_publication <= day < following
+           for conflict in calendar.get("overlap_disagreements", ()) for day in conflict["sessions"]):
+        return True
+    prior_close = max((day for day in sessions if previous <= day < start), default=None)
+    return (not prior_close or last_publication < prior_close
+            or not any(session < day < following for day in sessions))
+
+
+def latest_feedback(evidence_root, session):
+    """Find the newest sealed publication at or before the requested session."""
+    from stocklookup_core.evidence.feedback_publication import PublishedFeedback, open_feedback
+
+    family = Path(evidence_root) / POST_FEEDBACK
+    for path in sorted(family.glob("*/" + FEEDBACK_FILE), reverse=True):
+        day = path.parent.name
+        if day > session or not path.with_name(path.name + ".complete.json").is_file():
+            continue
+        try:
+            valid_day = date.fromisoformat(day).isoformat() == day
+        except ValueError:
+            continue
+        if not valid_day:
+            continue
+        reader = open_feedback(path)
+        if (not isinstance(reader, PublishedFeedback) or reader.manifest["session"] != day
+                or reader.manifest["stage"] != "POST_HANDOFF"):
+            return None
+        return path
+    return None
+
+
+def feedback_summary(feedback):
+    result = {"status": feedback.get("status"), "identity": feedback.get("artifact_identity")}
+    for field in ("reason_code", "last_publication_session"):
+        if feedback.get(field):
+            result[field] = feedback[field]
+    return result
+
+
+def deferred_feedback_path(evidence_root, session):
+    """Bind a skipped session to the publication recorded at deferral time."""
+    from stocklookup_core.acquisition.feedback_resource_guard import _read_small_json
+
+    family = Path(evidence_root) / POST_FEEDBACK
+    status = _read_small_json(family / session / (FEEDBACK_FILE + ".status.json")) or {}
+    last = status.get("last_publication_session")
+    if (status.get("status") != DEFERRED or status.get("session") != session
+            or not isinstance(last, str) or last >= session or status.get("artifact_identity")):
+        return None
+    path = latest_feedback(evidence_root, last)
+    return path if path and path.parent.name == last else None
 
 
 def attestation_path(output_root: Path, session: str) -> Path:

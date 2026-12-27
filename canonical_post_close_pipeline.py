@@ -2220,10 +2220,36 @@ def run_post_handoff_prospective_outcome_feedback(
         output_root / "operations-review" / "prospective-decision-outcome-feedback-post-handoff-v1"
         / session / "prospective_decision_feedback_artifact.json"
     )
+    boundary = "RETAINED_ONLY_POST_HANDOFF_MATURITY_REFRESH_NOT_A_CURRENT_DECISION_INPUT"
+    if os.environ.get("STOCK_LOOKUP_FEEDBACK_DAILY") != "1" and not output.exists():
+        from stocklookup_core.decision.post_handoff_presentation_attestation import (
+            DEFERRED, latest_feedback, should_run_feedback,
+        )
+        from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
+        try:
+            previous = latest_feedback(output_root / "operations-review", session)
+            if previous:
+                calendar = calendar_evidence_at_cutoff(
+                    output_root, cutoff=datetime.now().astimezone().isoformat(),
+                    static_path=Path(__file__).parent / "config/governed_trading_session_calendar_v1.json",
+                )
+                last = previous.parent.name
+                if not should_run_feedback(session, last, calendar):
+                    from stocklookup_core.acquisition import feedback_resource_guard as guard
+                    from stocklookup_core.acquisition.feedback_publication_lock import publication_locks
+                    status_path = output.with_name(output.name + ".status.json")
+                    with publication_locks(output, status_path, blocking=False):
+                        prior = guard._read_small_json(status_path) or {}
+                        if not output.exists() and prior.get("status") != "COMPLETED":
+                            result = {"status": DEFERRED, "session": session, "last_publication_session": last,
+                                      "stage": FEEDBACK_STAGE_POST_HANDOFF, "authority_boundary": boundary}
+                            guard.write_child_result(status_path, result)
+                            return result
+        except Exception:  # Unreadable calendar or publication must take the normal guarded path.
+            pass
     prior_status = (output_root / "operations-review" / "prospective-decision-outcome-feedback-v1" / session
                     / "prospective_decision_feedback_artifact.json.status.json")
     bounded = run_bounded_prospective_feedback(output_root, session, output=output, stage=FEEDBACK_STAGE_POST_HANDOFF, prior_status_path=prior_status)
-    boundary = "RETAINED_ONLY_POST_HANDOFF_MATURITY_REFRESH_NOT_A_CURRENT_DECISION_INPUT"
     if bounded["status"] != "COLLECTED":
         return {"status": "UNAVAILABLE", "session": session, "reason_code": bounded.get("reason_code"), "reason": bounded.get("reason"),
                 "stage": FEEDBACK_STAGE_POST_HANDOFF, "resource": bounded.get("resource"), "authority_boundary": boundary,

@@ -2169,6 +2169,7 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
         presentation_projection = (presentation_attestation or {}).get("presentation_projection") or {}
         signal_velocity = (presentation_attestation or {}).get("signal_velocity") or {}
         flow_price = (presentation_attestation or {}).get("flow_price_divergence_shadow") or {}
+        from stocklookup_core.decision.post_handoff_presentation_attestation import feedback_summary
         post_handoff_feedback = (presentation_attestation or {}).get("post_handoff_prospective_decision_feedback") or {}
         runtime_restage = (presentation_attestation or {}).get("runtime_restage") or {}
         financial_registry_child_attestations = registry_child_attestations(root, run_id, financial_registry_inputs)
@@ -2192,8 +2193,7 @@ def run_workflow(*, root: Path = ROOT, runtime_root: Path = DEFAULT_RUNTIME,
             },
             "signal_velocity": {"status": signal_velocity.get("status"), "identity": signal_velocity.get("artifact_identity")},
             "flow_price_divergence_shadow": {"status": flow_price.get("status"), "identity": flow_price.get("artifact_identity")},
-            "post_handoff_prospective_decision_feedback": {"status": post_handoff_feedback.get("status"), "identity": post_handoff_feedback.get("artifact_identity"),
-                                                       **({"reason_code": post_handoff_feedback["reason_code"]} if post_handoff_feedback.get("reason_code") else {})},
+            "post_handoff_prospective_decision_feedback": feedback_summary(post_handoff_feedback),
             "final_runtime_presentation": {"status": runtime_restage.get("status"), "identity": runtime_restage.get("artifact_identity")},
             "dashboard": _dashboard_complete_attestation(dashboard, session),
             "ai_handoff": {"session": session, "remote_sha": (handoff.get("remote") or {}).get("remote_sha"),

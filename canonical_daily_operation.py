@@ -562,6 +562,8 @@ def print_daily_operation_handoff(record: Mapping[str, Any]) -> None:
         print(f"CURRENT_FOREIGN_FLOW_REASON={foreign_flow.get('reason')}")
     print(f"FLOW_PRICE_DIVERGENCE={flow_price.get('status')}")
     print(f"POST_HANDOFF_PROSPECTIVE_DECISION_FEEDBACK={post_handoff_feedback.get('status')}")
+    if post_handoff_feedback.get("last_publication_session"):
+        print(f"POST_HANDOFF_FEEDBACK_LAST_PUBLICATION={post_handoff_feedback['last_publication_session']}")
     if post_handoff_feedback.get("reason_code"):
         # A resource/defect reason, never a feedback or investment state (OWNER_DAILY_FEEDBACK_RESOURCE_CONTAINMENT_V1).
         print(f"POST_HANDOFF_PROSPECTIVE_DECISION_FEEDBACK_REASON={post_handoff_feedback.get('reason_code')}")
