@@ -120,6 +120,21 @@ def test_render_four_years_table_sentences_restated_and_sources():
     assert history.render_block(None) == ""
 
 
+def test_cash_and_profit_are_added_up_and_the_industry_note_needs_a_weak_year():
+    total = "Cộng cả 4 năm: dòng tiền kinh doanh"
+    note = "Công ty bất động sản thường chi tiền"
+    plain = history.render_block(GOOD_ITEM)
+    assert total in plain and note not in plain
+    assert note in history.render_block(GOOD_ITEM, "Bất động sản")
+    assert "nhà thầu xây dựng" in history.render_block(GOOD_ITEM, "Xây dựng và Vật liệu")
+    assert history.render_block(GOOD_ITEM, "Bán lẻ") == plain
+    strong = {**GOOD_ITEM, "years": [
+        {**y, "operating_cash_flow_vnd": abs(y["parent_profit_vnd"]) + 1} for y in GOOD_ITEM["years"]]}
+    assert note not in history.render_block(strong, "Bất động sản")
+    missing = {**GOOD_ITEM, "years": [{**GOOD_ITEM["years"][0], "operating_cash_flow_vnd": None}, *GOOD_ITEM["years"][1:]]}
+    assert "Cộng cả" not in history.render_block(missing)
+
+
 @pytest.mark.parametrize("n_years,expected_title", [(3, "Ba năm gần đây"), (5, "Năm năm gần đây"), (6, "Sáu năm gần đây")])
 def test_title_follows_year_count(n_years, expected_title):
     item = {
