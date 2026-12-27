@@ -120,6 +120,20 @@ def test_render_four_years_table_sentences_restated_and_sources():
     assert history.render_block(None) == ""
 
 
+@pytest.mark.parametrize("gross,sentence", [
+    (332_750_000_000, None),                              # 25,0% -> 25,0%
+    (399_299_999_999, None),                              # just under five points
+    (399_300_000_000, "Biên lãi gộp tăng từ 25,0% năm 2022 lên 30,0% năm 2025."),
+    (266_200_000_000, "Biên lãi gộp giảm từ 25,0% năm 2022 xuống 20,0% năm 2025."),
+    (-66_550_000_000, "Biên lãi gộp giảm từ 25,0% năm 2022 xuống -5,0% năm 2025."),
+    (None, None),
+])
+def test_gross_margin_change_is_said_from_five_points(gross, sentence):
+    years = [*GOOD_ITEM["years"][:-1], {**GOOD_ITEM["years"][-1], "gross_profit_vnd": gross}]
+    html = history.render_block({**GOOD_ITEM, "years": years})
+    assert (sentence in html) if sentence else ("Biên lãi gộp tăng" not in html and "Biên lãi gộp giảm" not in html)
+
+
 def test_cash_and_profit_are_added_up_and_the_industry_note_needs_a_weak_year():
     total = "Cộng cả 4 năm: dòng tiền kinh doanh"
     note = "Công ty bất động sản thường chi tiền"

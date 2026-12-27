@@ -964,6 +964,103 @@
       "source": "PRESS",
       "source_url": "https://vinacomin.vn/vi/news/slug/cong-ty-cp-dia-chat-viet-bac-tkv-hoan-thanh-vuot-muc-cac-chi-tieu-san-xuat-kinh-doanh-nam-2026",
       "source_sha256": null
+    },
+    {
+      "ticker": "DCM",
+      "kind": "ESTIMATE",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 2600000000000,
+      "other_pbt_vnd": 2562940760461,
+      "other_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509338/20261029%20-%20DCM%20-%20Bao%20cao%20tai%20chinh%20Hop%20nhat%20Quy%203%20nam%202026_.pdf",
+      "statement_date": "2026-12-25",
+      "source": "ISSUER",
+      "source_url": "https://www.pvcfc.com.vn/pvcfc-hop-luc-kien-tao-dan-dat-tang-truong-trong-nam-2027",
+      "source_sha256": null
+    },
+    {
+      "ticker": "DCM",
+      "kind": "NEXT_PLAN",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 1336000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-25",
+      "source": "ISSUER",
+      "source_url": "https://www.pvcfc.com.vn/pvcfc-hop-luc-kien-tao-dan-dat-tang-truong-trong-nam-2027",
+      "source_sha256": null
+    },
+    {
+      "ticker": "HTG",
+      "kind": "ESTIMATE",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 450000000000,
+      "other_pbt_vnd": 375439274735,
+      "other_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/HTG_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "statement_date": "2026-12-22",
+      "source": "ISSUER",
+      "source_url": "https://vinatex.com.vn/hoa-tho-ghi-dau-an-tang-truong-vuot-ke-hoach-san-sang-cho-chang-duong-phat-trien-moi/",
+      "source_sha256": null
+    },
+    {
+      "ticker": "HTG",
+      "kind": "NEXT_PLAN",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 450000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-22",
+      "source": "ISSUER",
+      "source_url": "https://vinatex.com.vn/hoa-tho-ghi-dau-an-tang-truong-vuot-ke-hoach-san-sang-cho-chang-duong-phat-trien-moi/",
+      "source_sha256": null
+    },
+    {
+      "ticker": "HU4",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 25000000000,
+      "other_pbt_vnd": 16239033409,
+      "other_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/HU4_000000016944926_VI_BaoCaoTaiChinh_Q3_2026signed_23102026134959.pdf?v=1792738201271",
+      "statement_date": "2026-12-23",
+      "source": "ISSUER",
+      "source_url": "https://hud4.com.vn/web/tin-tuc/tin-cong-ty/hud4-to-chuc-hoi-nghi-tong-ket-nam-2026-trien-khai-nhiem-vu-ke-hoach-nam-2027-gan-voi-hoi-nghi-nguoi-lao-dong-nam-2026.html",
+      "source_sha256": null
+    },
+    {
+      "ticker": "HU4",
+      "kind": "NEXT_PLAN",
+      "scope": "UNSTATED",
+      "pbt_vnd": 33000000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-23",
+      "source": "ISSUER",
+      "source_url": "https://hud4.com.vn/web/tin-tuc/tin-cong-ty/hud4-to-chuc-hoi-nghi-tong-ket-nam-2026-trien-khai-nhiem-vu-ke-hoach-nam-2027-gan-voi-hoi-nghi-nguoi-lao-dong-nam-2026.html",
+      "source_sha256": null
+    },
+    {
+      "ticker": "PVX",
+      "kind": "NEXT_PLAN",
+      "scope": "CONSOLIDATED",
+      "pbt_vnd": 7760000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-24",
+      "source": "ISSUER",
+      "source_url": "https://petrocons.vn/tong-cong-ty-co-phan-xay-lap-dau-khi-viet-nam-to-chuc-hoi-nghi-tong-ket-cong-tac-nam-2026-trien-khai-ke-hoach-nam-2027",
+      "source_sha256": null
+    },
+    {
+      "ticker": "VUG",
+      "kind": "ESTIMATE",
+      "scope": "UNSTATED",
+      "pbt_vnd": 128300000000,
+      "other_pbt_vnd": null,
+      "other_url": null,
+      "statement_date": "2026-12-25",
+      "source": "PRESS",
+      "source_url": "https://vasep.com.vn/amp/thuy-san-viet-uc-dat-muc-tieu-lai-hon-1-100-ty-dong-vao-nam-2031-40082.html",
+      "source_sha256": null,
+      "basis": "PAT"
     }
   ]
 }

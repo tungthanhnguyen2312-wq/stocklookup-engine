@@ -216,3 +216,22 @@ def test_attach_gives_the_index_net_debt_and_cash_flow():
                                       "net_debt_to_equity": -0.2, "operating_cash_flow_vnd": None, "pbt_vnd": 50}
     assert "reviewed_debt" not in other and "reviewed_debt" not in bank
     assert older["reviewed_debt"]["net_debt_to_equity"] is None and none["reviewed_debt"]["net_debt_to_equity"] is None
+
+
+@pytest.mark.parametrize("changes,shown", [
+    ({}, True),
+    ({"operating_cash_flow_9m_vnd": 1}, False),
+    ({"operating_cash_flow_9m_vnd": None}, False),
+    ({"pbt_9m_vnd": -1}, False),
+    ({"pbt_9m_vnd": None}, False),
+    ({"cash_vnd": 10**15}, False),
+])
+def test_profit_without_cash_is_said_only_with_net_debt(changes, shown):
+    html = debt.render_block(debt.summary([reviewed(**changes)], "NVL", SESSION))
+    assert ("9 tháng đầu năm có lãi trước thuế 4,2 nghìn tỷ đồng nhưng dòng tiền kinh doanh âm 5,4 nghìn tỷ đồng" in html) is shown
+
+
+@pytest.mark.parametrize("bonds,shown", [(None, False), (0, False), (10**13, False), (10**14, True)])
+def test_bonds_due_above_cash_are_said(bonds, shown):
+    html = debt.render_block(debt.summary([reviewed(bonds_due_12m_vnd=bonds)], "NVL", SESSION))
+    assert ("Trái phiếu đến hạn trong 12 tháng (100,0 nghìn tỷ đồng) lớn hơn" in html) is shown

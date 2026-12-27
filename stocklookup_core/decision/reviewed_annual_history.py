@@ -321,6 +321,16 @@ def _summary_sentences(years: list[dict], industry: str | None = None) -> list[s
                 f"Từ năm {first['fiscal_year']} đến {last['fiscal_year']}, doanh thu giảm bình quân {pct_str}%/năm."
             )
 
+    # Gross margin moved by five percentage points or more between the first and the last year.
+    g0, g1 = first["gross_profit_vnd"], last["gross_profit_vnd"]
+    if g0 is not None and g1 is not None and rev0 is not None and rev1 is not None and rev0 > 0 and rev1 > 0:
+        if abs(g1 * rev0 - g0 * rev1) * 20 >= rev0 * rev1:
+            moved = "tăng" if g1 * rev0 > g0 * rev1 else "giảm"
+            notes.append(
+                f"Biên lãi gộp {moved} từ {_ratio_pct(g0, rev0)} năm {first['fiscal_year']} "
+                f"{'lên' if moved == 'tăng' else 'xuống'} {_ratio_pct(g1, rev1)} năm {last['fiscal_year']}."
+            )
+
     # 2. Years where operating cash flow was below parent profit or negative.
     comparable = [
         y for y in years
