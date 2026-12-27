@@ -84,7 +84,7 @@ def render_block(row, session):
     tiny_equity = not negative_equity and abs(_value(row, "roe_ttm") or 0) > _MAX_ROE
     losing = any((_value(row, k) or 0) < 0 for k in ("eps_ttm", "roa_ttm", *(() if negative_equity else ("roe_ttm",))))
     present = [item for item in shown if item[5] is not None]
-    if not present:
+    if not present and not row.get("hose_first_session"):
         return ""
     tiles = []
     for key, label, digits, factor, unit, value in shown:

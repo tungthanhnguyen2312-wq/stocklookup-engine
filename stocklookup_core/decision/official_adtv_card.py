@@ -1,10 +1,11 @@
-"""Private dossier card for official HOSE 20-session average matched traded value.
+"""Private dossier card for official HOSE average matched traded value.
 
 Display only on the LOCAL private ticker dossier. Reads completed offline HOSE
 acquisitions under ``private-official-liquidity-v1/official-exchange-liquidity-acquisition-v1-<T>``
 (``T <= dashboard_session`` and at most 10 calendar days older), verifies every raw
 response file against its ledger SHA-256, and reuses the existing official parser and
-exact-20-session rule without copying or loosening them.
+exact-window rule. A shorter display window starts at the first HOSE session
+for transfers and never populates ADTV20.
 
 Never touches network, PUBLIC output, AI handoff, Git-published data, screens, scores,
 or recommendations. Fails closed per ticker and never breaks the dashboard build.
@@ -39,7 +40,7 @@ ACQUISITION_DIR_RE = re.compile(r"^official-exchange-liquidity-acquisition-v1-(\
 SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 
 STATUS_AVAILABLE = "AVAILABLE"
-STATUS_MOVED_INSUFFICIENT = "MOVED_INSUFFICIENT_SESSIONS"
+STATUS_MOVED_PARTIAL = "MOVED_PARTIAL_WINDOW"
 
 ERRORS = (
     OSError,
@@ -271,49 +272,24 @@ def _evaluate_ticker_slot(
         return None
     oldest_session = min(rows)
 
+    size = WINDOW_SESSIONS
     if is_hose_transfer:
         governed_since_move = [
             d for d in acq_cal.sessions if transfer.first_to_exchange_session <= d <= cutoff_session
         ]
         if any(transfer.first_to_exchange_session <= d <= cutoff_session for d in disputed_dates):
             return None
-        if len(governed_since_move) < WINDOW_SESSIONS:
-            valid_count = sum(
-                1
-                for d in governed_since_move
-                if (rows.get(d) or {}).get("row_integrity") == "COMPONENTS_SUM_TO_TOTAL"
-            )
-            if valid_count <= 0:
-                return None
-            moved_on = transfer.first_to_exchange_session
-            moved_from = transfer.from_exchange
-            text = (
-                f"Chưa có bình quân {WINDOW_SESSIONS} phiên trên HOSE: mã chuyển từ {moved_from} "
-                f"ngày {_day_vi(moved_on)}, HOSE mới có {valid_count}/{WINDOW_SESSIONS} phiên "
-                f"đến {_day_vi(cutoff_session)} (nguồn: HOSE)."
-            )
-            return {
-                "ticker": ticker,
-                "status": STATUS_MOVED_INSUFFICIENT,
-                "exchange": official.HOSE,
-                "cutoff_session": cutoff_session,
-                "sessions_count": valid_count,
-                "required_sessions": WINDOW_SESSIONS,
-                "adtv20_vnd": None,
-                "adtv20_billion_vnd": None,
-                "moved_from": moved_from,
-                "moved_on": moved_on,
-                "source": "HOSE",
-                "text": text,
-            }
+        if not governed_since_move or governed_since_move[0] != transfer.first_to_exchange_session:
+            return None
+        size = min(WINDOW_SESSIONS, len(governed_since_move))
 
     feature = contract.official_trailing_feature(
         ticker=ticker,
         exchange=official.HOSE,
-        feature_id="ADTV20_MATCHED_ALL_VND",
+        feature_id=f"ADTV{size}_MATCHED_ALL_VND",
         component=contract.MATCHED_ALL,
         metric="value",
-        size=WINDOW_SESSIONS,
+        size=size,
         target_session=cutoff_session,
         calendar=acq_cal,
         rows_by_session=rows,
@@ -323,7 +299,7 @@ def _evaluate_ticker_slot(
     if feature.get("status") != contract.EXACT_WINDOW or feature.get("value") is None:
         return None
     window_sessions = feature.get("window_sessions") or []
-    if len(window_sessions) != WINDOW_SESSIONS:
+    if len(window_sessions) != size:
         return None
     if any(window_sessions[0] <= d <= window_sessions[-1] for d in disputed_dates):
         return None
@@ -334,9 +310,25 @@ def _evaluate_ticker_slot(
     if not value_vnd.is_finite() or value_vnd < 0:
         return None
     text = (
-        f"Giá trị khớp lệnh bình quân {WINDOW_SESSIONS} phiên đến {_day_vi(cutoff_session)}: "
+        f"Giá trị khớp lệnh bình quân {size} phiên đến {_day_vi(cutoff_session)}: "
         f"{_amount_vi(value_vnd)} đồng/phiên (nguồn: HOSE)."
     )
+    if size < WINDOW_SESSIONS:
+        return {
+            "ticker": ticker,
+            "status": STATUS_MOVED_PARTIAL,
+            "exchange": official.HOSE,
+            "cutoff_session": cutoff_session,
+            "sessions_count": size,
+            "required_sessions": WINDOW_SESSIONS,
+            "adtv20_vnd": None,
+            "adtv20_billion_vnd": None,
+            "average_vnd": feature["value"],
+            "moved_from": transfer.from_exchange,
+            "moved_on": transfer.first_to_exchange_session,
+            "source": "HOSE",
+            "text": text,
+        }
     return {
         "ticker": ticker,
         "status": STATUS_AVAILABLE,
@@ -359,6 +351,7 @@ def collect(
     calendar: GovernedTradingSessionCalendar | None = None,
     transfers: tuple[venue_transfer.VenueTransfer, ...] | None = None,
     acquisitions_dir: Path | str | None = None,
+    observed_transfers: set[str] | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Collect per-ticker HOSE official ADTV20 card records offline; fail closed on any error."""
     dashboard_date = _parse_iso_date(session)
@@ -420,6 +413,12 @@ def collect(
         loaded_acquisitions += 1
         seen_tickers.update(acq_seen)
         for ticker, slot in slots.items():
+            if observed_transfers is not None:
+                transfer = venue_transfer.transfer_for(ticker, active_transfers)
+                if transfer and transfer.to_exchange == official.HOSE and any(
+                    day >= transfer.first_to_exchange_session for day in slot["rows"]
+                ):
+                    observed_transfers.add(ticker)
             try:
                 item = _evaluate_ticker_slot(
                     ticker,
@@ -435,6 +434,15 @@ def collect(
             if item is not None:
                 cards[ticker] = item
     return {ticker: cards[ticker] for ticker in sorted(cards)}
+
+
+def pending_block(transfer: venue_transfer.VenueTransfer, session: str) -> str:
+    if transfer.to_exchange != official.HOSE or transfer.state(session) == venue_transfer.PRE_TRANSFER:
+        return ""
+    return render_block({"text": (
+        "Chưa có giá trị khớp lệnh bình quân của HOSE cho mã này. "
+        f"HOSE bắt đầu tính từ phiên đầu tiên ngày {_day_vi(transfer.first_to_exchange_session)}."
+    )})
 
 
 def render_block(item: Mapping[str, Any] | None) -> str:

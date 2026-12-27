@@ -41,6 +41,15 @@ def price_range(reference, band=0.07):
     return -(-low // down) * down // 100, high // up * up // 100
 
 
+def first_session_note(data, ticker, session):
+    if not data["notice_date"] <= session <= data["first_session"] or ticker not in data["items"]:
+        return None
+    reference = data["items"][ticker][1]
+    low, high = price_range(reference, data["band"])
+    return {"date": data["first_session"], "reference_price_vnd": reference,
+            "floor_vnd": low, "ceiling_vnd": high, "source_url": data["source_url"]}
+
+
 def apply(payload, data):
     """Mark every moving code and price the ones without a session price; returns both counts."""
     counts = {"marked": 0, "priced": 0}
@@ -51,10 +60,9 @@ def apply(payload, data):
         listed, reference = data["items"].get(row["ticker"], (None, None))
         if listed is None:
             continue
-        if session <= iso_date(data["first_session"]):  # the limits still explain that day's close
-            low, high = price_range(reference, data["band"])
-            row["hose_first_session"] = {"date": data["first_session"], "reference_price_vnd": reference,
-                                         "floor_vnd": low, "ceiling_vnd": high, "source_url": data["source_url"]}
+        note = first_session_note(data, row["ticker"], payload["session"])
+        if note:
+            row["hose_first_session"] = note
             counts["marked"] += 1
         if row.get("market_cap_vnd") or row.get("price_vnd") or row.get("share_status") not in SHARE_STATUSES \
                 or row.get("row_warnings") or row.get("review_hold") or row.get("price_basis_review"):
