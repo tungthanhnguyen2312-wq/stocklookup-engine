@@ -587,6 +587,7 @@ STANDARD_SUCCESSORS = (
     "reviewed_data_batch73",
     "reviewed_data_batch74",
     "host_check_encoded_v1",
+    "lean_daily_v1",
 )
 
 
