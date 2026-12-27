@@ -77,8 +77,8 @@ def _sentence(row):
     ratio = row["cash_to_profit"]
     cash = (f" Tiền từ kinh doanh gấp {_vn(ratio)} lần lãi trước thuế." if ratio >= 2 else
             f" Tiền từ kinh doanh bằng {_vn(ratio * 100, 0)}% lãi trước thuế.")
-    owed = (f" Nợ vay trừ tiền: {debt._amount(row['net_debt'])}." if row["net_debt"] > 0 else
-            f" Tiền nhiều hơn nợ vay {debt._amount(-row['net_debt'])}." if row["net_debt"] < 0 else "")
+    owed = (f" Nợ vay trừ tiền và đầu tư giữ đến hạn: {debt._amount(row['net_debt'])}." if row["net_debt"] > 0 else
+            f" Tiền và đầu tư giữ đến hạn nhiều hơn nợ vay {debt._amount(-row['net_debt'])}." if row["net_debt"] < 0 else "")
     if -row["net_debt"] > row["equity"]:
         owed += " Số tiền này lớn hơn vốn chủ, nên có thể gồm tiền khách hàng ứng trước, không phải tiền dư."
     size = f" Vốn hóa {debt._amount(row['market_cap'])}." if row["market_cap"] else ""
@@ -105,7 +105,7 @@ def render_table(rows, findings=None):
             + (f", {noted} mã có điểm cần xem thêm" if noted else "") + ")</summary>"
             f'<p style="margin:10px 0">Mỗi mã đạt đủ các điều kiện: P/E từ {MAX_PE} trở xuống, '
             f"ROE từ {MIN_ROE * 100:.0f}%, lãi 9 tháng không giảm, tiền từ kinh doanh từ {MIN_CASH_TO_PROFIT * 100:.0f}% "
-            f"lãi trước thuế, nợ vay trừ tiền không quá {MAX_NET_DEBT_TO_EQUITY * 100:.0f}% vốn chủ, "
+            f"lãi trước thuế, nợ vay trừ tiền và đầu tư giữ đến hạn không quá {MAX_NET_DEBT_TO_EQUITY * 100:.0f}% vốn chủ, "
             "không có lãi một lần lớn đã biết, không có cảnh báo của kiểm toán hoặc sở giao dịch, và có giao dịch trong phiên.</p>"
             '<p style="margin:10px 0">Xếp theo P/E, không phải thứ tự nên mua. P/E thấp thường có lý do: lợi nhuận '
             "có thể đang ở đỉnh chu kỳ hoặc cổ phiếu ít người mua bán. Không gồm ngân hàng, chứng khoán, bảo hiểm.</p>"
