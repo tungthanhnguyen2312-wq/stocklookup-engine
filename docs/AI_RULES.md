@@ -45,7 +45,7 @@ read from the live coordinator, never from a dated note; past appointments (for 
 
    Ask the Owner only for cost/purchases, licences or information only the Owner holds,
    expanded computer/account/security access, investment goal/risk changes, or irreversible
-   or out-of-scope actions. The Owner keeps Daily launch and real trading. Continue independent
+   or out-of-scope actions. Real trading stays with the Owner; Daily starts as [AGENTS](../AGENTS.md) "Daily launch" says. Continue independent
    work when blocked. See [AGENTS.md](../AGENTS.md) and the dated [decision](DECISIONS.md#2026-11-29--product-completion-and-execution-autonomy-d3d4d5d6).
 
 4a. `docs/NORTH_STAR.md` is strategic product/program intent, not execution authority. Read it only

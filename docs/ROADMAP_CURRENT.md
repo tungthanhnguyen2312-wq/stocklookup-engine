@@ -1,23 +1,32 @@
 # Stock Lookup — Current Roadmap
 
-## Approved program (Owner, 2026-12-05) — sequencing for every agent
+## Owner phases (2026-12-27) — sequencing for every agent
 
-The Owner approved a five-phase program on 2026-12-05
-([program note](internal/PROGRAM_20261205_PHASES.md)). It sets the order of work; the
-capability table under NOW stays the per-capability detail. Lane execution state is native
-(`tools/stocklookup_roadmap.py`, coordinator `ops/integration-coordinator-20261013`); this view
-adds no authority. A phase is COMPLETE only when it is *usable* by the Owner, measured on real
-Owner Dailies, never by PR count. Nothing below grants auto-start authority.
+These replace the five-phase program of 2026-12-05 ([program note](internal/PROGRAM_20261205_PHASES.md), kept as history;
+its storage and private-surface work is released and still used). Lane state is native (`tools/stocklookup_roadmap.py`). A phase is DONE only
+when the Owner can use it on real sessions, never by PR count. Nothing below grants auto-start authority to a lane.
 
-| Phase | Owner-visible outcome | Exit measurement | State (2026-12-15) |
+| Phase | What the Owner gets | Done when | State (2026-12-27) |
 |---|---|---|---|
-| **0 Operational survival** | Daily keeps running without filling `T:` | 2 real Dailies at ≤ 6 GiB net growth each; `T:` ≥ 150 GiB free; preflight READY at ≥ 1,000 traded tickers or with ≥ 15 % IID margin | 0-A..D RELEASED; `LIVE_ACCEPTANCE_PENDING` until the Owner's next Daily. |
-| **1 Lean Daily & AI-independent surface** | Daily lighter; Owner reads the session without opening an AI | Daily ≤ 45 min; Job peak commit ≤ 5 GiB; ≤ 1 GiB net growth/session; private surface current after 10 consecutive Dailies; questions 1–2 answered on it | 1-A Lean Daily 2B and 1-B private Dashboard released (Wave 1, `93ce5a92`); #353 Research Suite (`be249612`) adds private cards/conditions/desk; acceptance pending the next Daily. |
-| **2 Financial data automation** | Correct financial data for the investable universe | Golden benchmark (8 issuers) passes in CI; ≥ 80 % Tier 1 with research P/E TTM, parent P/B, ROE, cash-dividend history; EPS WASO > 0 for the golden set | Golden-benchmark evidence; FY cash-quality and mapping benchmark in Wave 1. |
-| **3 Investment decision workbench** | Questions 3–5 answered without AI for Tier 1 | Reverse DCF, own-history P/E–P/B bands, earnings quality, dividend durability, real-position risk on the surface | After Phase 2. |
-| **4 Learning & calibration** | Honest track record | Starts only with ≥ 120 sessions of T+ depth incl. T+60 across regimes; until then compact append-only accumulation | Accumulating. |
+| **0 Production continuity** (P0) | The 28 December HNX to HOSE move does not break PIT, Daily or history | A real session after the move passes, with no invented candle or return | ACTIVE: in Production, not yet confirmed on real data |
+| **1 Lean and automatic Daily** (P0) | Daily runs itself at 16:15 while the laptop is in normal use | Old and new Daily agree on the same data; no double run; recovery shown; target under 45–50 minutes | ACTIVE: starter tested, task not active; weekly scoring in development |
+| **2 HPG end to end, private Dashboard** (P0) | One company answered fully, and a page that opens from saved results | The Owner reads the top of the page in a minute and understands why | ACTIVE: page works on real data; steel and raw-material prices, official volumes and peers missing |
+| **3 Sector methods** (P1) | HSG, NKG, SSI, ACB, KDH, PAN, POW, then others | Each business model has a main valuation, a cross-check, its own quality measures and red flags | NOT IMPLEMENTED |
+| **4 Opportunities and portfolio** (P1) | New names worth reading; whether adding fits the portfolio | Wide scan, few deep reads; concentration counted | ACTIVE: first filter list only |
+| **5 Simplification** (P1) | Less to maintain | Starts after HPG and about three other models; results compared before and after | DEFERRED |
+| **6 Validation** (P2) | An honest record of past judgments | Judgments kept unchanged from the first HPG one, scored later against benchmarks | ACTIVE: first judgment recorded |
+| **7 AI independence** (P2) | Gemini or Antigravity can do most upkeep | Shown on copies with real faults | NOT IMPLEMENTED |
 
-Excluded for six months: see the program note.
+**Run cycles.** *Every session:* preflight, capture, prices, technicals, valuation at the new price, new company events, conclusions,
+portfolio, retained evidence. *Weekly:* scoring of past judgments, long statistics. *On an event:* filings, dividends, policy rates, macro.
+*On demand:* Dashboard, AI package, long reports. A stage moves only after its consumers are checked.
+
+**Rules for a conclusion.** Long-term, short-swing (paper only) and already-holding views stay separate. Long-term: buy in parts, wait, avoid
+new buying, or not enough basis. While price is falling, wait for technical confirmation; no probing buys. The confirmation level follows
+the confirmed structure and is never hard-coded. Recheck value at the confirmation price. Missing data is not a bad company. No composite score.
+
+**Paused:** public Dashboard features, new AI-management frameworks or governance layers, mass data or news collection, indicators added
+for count, line-count targets, a full rewrite, real-money trading.
 
 Product table measured as of 2026-11-27/29 (dated; remeasure after the 2026-12-15 Daily). Native milestone state is queried through
 `tools/stocklookup_roadmap.py --check --json`. Nothing below grants auto-start authority;
@@ -68,7 +77,7 @@ state registry. Current Research progresses while missing audit authority blocks
 - Remeasure valuation after B/D3; never relabel 27/11's 0/1,683 as a post-activation count.
 - Grow genuine PIT depth toward the 20-session gate (originally projected ~2026-12-04; check native state); qualify
   calibration on compatible samples and retained T0 conditions, not the calendar.
-- Next suitable ordinary Owner Daily after fresh READY preflight supplies coverage/acceptance.
+- The next ordinary Daily after a fresh READY preflight supplies coverage/acceptance.
   No agent launch, rerun, synthetic T0 or historical-session rewrite.
 - `official_verification` is conditional on later exact official retained evidence, not first capture.
 
@@ -81,8 +90,8 @@ keep operational C2 engines. This is product sequencing, not native lane admissi
 
 Exact-head CI, successful post-merge CI verified immediately before native release, protected
 registry/freeze/WIP, capacity pins, frozen-identity chains and no running Daily writer remain
-release conditions. Guarded Production ff-only is delegated to the HL; Daily and real trading
-remain the Owner's decisions. Compatibility pin updates claim no new capacity measurement.
+release conditions. Guarded Production ff-only is delegated to the HL; real trading
+remains the Owner's decision. Compatibility pin updates claim no new capacity measurement.
 
 ## LATER — evidence, rights or Owner-reserved decisions
 

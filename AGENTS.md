@@ -2,7 +2,12 @@
 
 Head Leader and Integration Owner are transferable Owner-appointed roles (exactly one Integration Owner is
 bound by native state; succession uses `--transfer-integration-owner` and preserves lanes, leases and history).
-Read the live coordinator for the current Integration Owner. Daily/PIT launch is Owner-only.
+Read the live coordinator for the current Integration Owner. Daily starts by the Owner's click or the qualified schedule only (see "Daily launch").
+
+**New here? Owner direction of 2026-12-27:** a private research assistant for one investor. It must say, in plain
+Vietnamese and in minutes, what matters today, whether a company is cheap, whether to buy, wait or avoid, and what would
+change that view. Read [the goal](docs/PRODUCT_NORTH_STAR.md), then the phases and their status (item 6 below).
+Conclusions come before new indicators, data or frameworks. The public Dashboard gets fixes only.
 
 ## Reading contract — start here
 
@@ -43,8 +48,8 @@ Chat memory and an agent's own recollection are **never** project authority. Whe
 
 ## Current direction
 
-Core analytical product completion remains the priority. The native roadmap supplies
-current/queued state; completed records remain preserved. The Head Leader selects and
+The Owner's 2026-12-27 phases in [ROADMAP_CURRENT](docs/ROADMAP_CURRENT.md) set the priority: a light automatic Daily and one
+company (HPG) analysed end to end, then sector by sector. The native roadmap supplies current/queued state; completed records remain preserved. The Head Leader selects and
 natively admits work under the standing delegation below; queued work never starts itself. Historical completions and supersessions are preserved in
 [the original direction section](docs/archive/agent_bootstrap_context_20261014.md), outside ordinary bootstrap.
 
@@ -125,22 +130,25 @@ Dependencies do not justify global Python or Production-environment changes with
 
 Ask the Owner only for cost/purchases, licences or information only the Owner holds,
 expanded computer/account/security access, investment goal/risk changes, or irreversible
-or out-of-scope actions. The Owner keeps Daily launch and real trading. When blocked,
+or out-of-scope actions. Real trading stays with the Owner. When blocked,
 continue independent work; report the exact blocker. No fabricated rights or evidence.
 
-## Owner-only Daily launch
+## Daily launch
 
-- Only the Owner starts Daily, by clicking the Desktop `Stock Lookup Daily.cmd` after freeing resources
-  (closing apps or rebooting). Agents never launch Daily, simulate an Owner launch, or trigger it via a
-  wrapper, scheduler, test harness or recovery command.
-- Host-preflight conditions and the RAM-headroom rule live in [`docs/ACTIVE_STATE.md`](docs/ACTIVE_STATE.md) section 2. Never lower memory thresholds, change pagefile policy or add an alternative launcher.
+- Two starters are allowed: the Owner's click on the Desktop `Stock Lookup Daily.cmd`, and one Windows task at 16:15
+  Vietnam time on trading days, which calls that same launcher. The Owner authorized the task on 2026-12-27, to be
+  switched on by the Head Leader once its safety is shown. Its present state is in [`docs/ACTIVE_STATE.md`](docs/ACTIVE_STATE.md) section 2.
+- An agent never starts Daily by hand, from a wrapper, test or recovery command, and never reruns PIT, overwrites a sealed
+  session or repeats a completed Daily. The click stays as the fallback.
+- Host-preflight conditions and the RAM-headroom rule are unchanged. Never lower memory thresholds, change pagefile
+  policy, close the Owner's applications or delete data to pass them.
 
 ## AI context hygiene
 
 - **No recursive `operations-review/` scan** by default; read **exact evidence paths only** when required.
 - **Source placement:** implementation in `stocklookup_core/`, reusable tools in `tools/`; no root helpers. CI enforces `config/repository_layout.json`; root exceptions need a reviewed compatibility reason.
 - **Temporary helpers:** outside repo or in `.stocklookup/scratch/`.
-- **Single production entrypoint:** `stocklookup.ps1 daily` remains the only owner entrypoint.
+- **Single production workflow:** `stocklookup.ps1 daily` and the Desktop launcher call the same workflow; add no other entrypoint.
 - **No blanket scans:** use [`docs/SYSTEM_MAP.md`](docs/SYSTEM_MAP.md) rather than scanning all handoffs/decisions/tests.
 - **Edit over proliferate:** edit an existing capability module unless a distinct contract boundary exists.
 

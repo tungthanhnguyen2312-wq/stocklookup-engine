@@ -1,5 +1,16 @@
 # Stock Lookup — Product North Star
 
+## What the Owner needs — direction of 2026-12-27 (controls this file)
+
+A private system that does the reading for one long-term investor (10–20 years) and gives a conclusion. In a few minutes the Owner should know:
+what matters today; whether a company already held is still worth owning; which names are cheap, fair or expensive and why; whether to buy, add,
+hold, wait or consider reducing; what would change that view; and which new names deserve a look.
+
+Ratios, indicators and valuation methods are raw material. The product is a conclusion with its reasons, in plain Vietnamese, that can be checked later.
+It must work on ordinary days without an AI, without a new paid API, and without the Owner coordinating agents or reading logs. In time, Gemini and
+Antigravity should be able to do most of the upkeep. Phases and status: [ROADMAP_CURRENT](ROADMAP_CURRENT.md).
+Portfolio data stays private. The system never places a trade.
+
 ## Owner-first mission — permanent clarification (Owner, 2026-12-13)
 
 Stock Lookup is primarily the Owner's **personal** Vietnamese equity research and
@@ -22,7 +33,7 @@ decision-support system. Its purpose is to help the Owner invest better.
 
 
 
-## Current execution pointer — 2026-10-01
+## Execution pointer of 2026-10-01 (HISTORICAL; superseded by the 2026-12-27 phases)
 
 The product North Star is unchanged. Operational sequencing has been rebaselined after
 the successful October 1 Owner Daily live-acceptance gate. The current machine-readable
@@ -36,7 +47,7 @@ See [REPOSITORY_LAYOUT_MIGRATION.md](REPOSITORY_LAYOUT_MIGRATION.md).
 > navigation / operating-model reference. It does **not** replace any existing authority
 > document and must never be read as doing so:
 >
-> - [`docs/STATE.md`](STATE.md) — current operational truth (cached, dated, narrative).
+> - [`docs/STATE.md`](STATE.md) — preserved history. For what is true now read [`ACTIVE_STATE.md`](ACTIVE_STATE.md).
 > - [`docs/ROADMAP.md`](ROADMAP.md) — sequencing and historical milestone narrative.
 > - [`docs/ROADMAP_STATE.json`](ROADMAP_STATE.json) — machine-readable execution state
 >   (queried via `python tools/stocklookup_roadmap.py`).
@@ -55,7 +66,7 @@ See [REPOSITORY_LAYOUT_MIGRATION.md](REPOSITORY_LAYOUT_MIGRATION.md).
 > RELEASE_INTEGRATION_V1` (it previously lived only on an unmerged local checkpoint); §10's
 > "Active universe authority" row and §11's dated coverage figures are from the original
 > 2026-09-13 installation and were not rewritten to match this later milestone's numbers -- per
-> this document's own authority note above, `docs/STATE.md` is the current operational truth on
+> this document's own authority note above, `docs/ACTIVE_STATE.md` is the current view on
 > any point where the two appear to disagree.
 
 ---
@@ -180,7 +191,8 @@ No new data authority is created by AI output.
 
 ## 7. Public Dashboard boundary
 
-Public Dashboard gets sanitized product projections.
+Public Dashboard gets sanitized product projections. Since 2026-12-27 it receives fixes only; the list below is the
+limit of what may appear there, not a plan to add it.
 
 **Allowed:** build/session metadata; Workspace; Screener; tactical research;
 market/sector context; fundamental/valuation summaries; triggers/invalidation; component

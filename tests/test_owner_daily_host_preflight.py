@@ -4012,3 +4012,34 @@ def test_valuation_b_pdf_runtime_capacity_appends_compatibility_only_corrective(
         archive.write_bytes(old + b" ")
         with pytest.raises(ValueError, match="VALUATION_B_PDF_RUNTIME_SOURCE_TRANSITION_BINDING_INVALID"):
             transition._valuation_b_pdf_runtime_prior_bytes(tmp_path, path, live)
+
+
+def _encoded_row(script, pid=9, encoded=None):
+    import base64
+    value = encoded if encoded is not None else base64.b64encode(script.encode("utf-16-le")).decode()
+    return dict(ProcessId=pid, ParentProcessId=0, Name="powershell.exe", WorkingSetSize=1,
+                CommandLine="powershell.exe -NoProfile -EncodedCommand " + value)
+
+
+def test_readable_encoded_helper_unrelated_to_the_repository_is_observed(tmp_path):
+    result = preflight.process_summary([_encoded_row("$reader = New-Object System.IO.StreamReader ([Console]::OpenStandardInput())")],
+                                       tmp_path, own_pid=2)
+    assert result["writer_observation"] == "OBSERVED" and result["active_writers"] == []
+
+
+@pytest.mark.parametrize("script", ["python T:/x/stock-core-private/tools/thing.py", "& ./run_owner_daily.py", "python run_daily_producer.py"])
+def test_encoded_script_naming_a_runtime_writer_is_still_a_writer(tmp_path, script):
+    result = preflight.process_summary([_encoded_row(script)], tmp_path, own_pid=2)
+    assert [w["pid"] for w in result["active_writers"]] == [9]
+    assert script not in json.dumps(result)
+
+
+@pytest.mark.parametrize("encoded", ["", "not base64!", "AAA", "ZA==", "ZABpAHIA!", "ZABpAHIA;x"])
+def test_unreadable_encoded_script_stays_unknown(tmp_path, encoded):
+    result = preflight.process_summary([_encoded_row("", encoded=encoded)], tmp_path, own_pid=2)
+    assert result["writer_observation"] == "UNKNOWN"
+
+
+def test_script_that_hides_another_encoded_script_stays_unknown(tmp_path):
+    result = preflight.process_summary([_encoded_row("powershell -EncodedCommand ZABpAHIA")], tmp_path, own_pid=2)
+    assert result["writer_observation"] == "UNKNOWN"
