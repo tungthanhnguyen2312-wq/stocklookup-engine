@@ -108,6 +108,22 @@ def _share(value):
     return "dưới 1%" if 0 < value < 0.01 else f"{_vn(value * 100, 0)}%"
 
 
+def _cash_lines(row):
+    """What the reported figures already say when they are read together; no view on the company."""
+    lines = []
+    months = row.get("flow_months", 9)
+    period = f"{months} tháng" + (" đầu năm" if months == 9 else " từ đầu năm tài chính")
+    cash_flow, profit = row["operating_cash_flow_9m_vnd"], row["pbt_9m_vnd"]
+    net_debt = row["total_debt_vnd"] - row["cash_vnd"] - row["short_term_htm_vnd"]
+    if cash_flow is not None and profit is not None and cash_flow < 0 < profit and net_debt > 0:
+        lines.append(f"{period.capitalize()} có lãi trước thuế {_amount(profit)} nhưng dòng tiền kinh doanh âm "
+                     f"{_amount(-cash_flow)}, trong khi nợ vay vẫn lớn hơn tiền và đầu tư giữ đến hạn.")
+    bonds = row["bonds_due_12m_vnd"]
+    if bonds and bonds > row["cash_vnd"] + row["short_term_htm_vnd"]:
+        lines.append(f"Trái phiếu đến hạn trong 12 tháng ({_amount(bonds)}) lớn hơn tiền và đầu tư giữ đến hạn đang có.")
+    return lines
+
+
 def render_block(summary):
     if not summary:
         return ""
@@ -124,6 +140,7 @@ def render_block(summary):
              'border:1px solid rgba(148,163,184,.45);border-radius:12px">'
              '<h3 style="font-size:1.05rem;margin:0 0 8px">Nợ vay và tiền mặt</h3>',
              f'<p>{escape(sentence)}.</p>']
+    parts.extend(f'<p>{escape(line)}</p>' for line in _cash_lines(row))
     if row["overdue_principal_vnd"] is not None:
         warning = f"Báo cáo ghi {_amount(row['overdue_principal_vnd'])} nợ gốc đã đáo hạn"
         if row["overdue_extended_vnd"] is not None:

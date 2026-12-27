@@ -625,6 +625,30 @@
    "page": null,
    "source_url": "https://pvchem.com.vn/thong-tin-co-dong/pvchem-duoc-cap-giay-chung-nhan-dang-ky-chao-ban-them-co-phieu-ra-cong-chung.html",
    "source_sha256": "1931b4ccab673982522fbb6d81843ad4c26bc6322e4d2eccd0b95c2a7f1f14c6"
+  },
+  {
+   "ticker": "MBB",
+   "published_date": "2026-12-09",
+   "text": "MB bán xong gần 199,9 triệu cổ phiếu riêng lẻ giá 15.090 đồng, thu hơn 3.016 tỷ đồng. Vốn điều lệ dự kiến lên hơn 102.686 tỷ đồng.",
+   "page": null,
+   "source_url": "https://thoibaotaichinhvietnam.vn/mb-don-them-3-co-dong-moi-sau-dot-chao-ban-gan-200-trieu-co-phieu-von-dieu-le-ap-sat-103-000-ty-dong-208243.html",
+   "source_sha256": "d66c6fe1fb2f7821076f4a32e639844e7bc71313b68e4848914f666ea9d06f94"
+  },
+  {
+   "ticker": "HDB",
+   "published_date": "2026-12-10",
+   "text": "HDBank trình cổ đông phát hành tối đa 976,9 triệu cổ phiếu, gồm 376,9 triệu để chuyển đổi trái phiếu và 600 triệu chào bán riêng lẻ.",
+   "page": 3,
+   "source_url": "https://cdn.hdbank.com.vn/hdbank-file/investor/editor/UPQKskscF5FF399giDBb20261210185107/162026TTHQTVIEl2_1796903483521.pdf",
+   "source_sha256": "cdf956d81768beee5f963e0e599f1699466f6587bd7c23c98bdcb80c3ede1830"
+  },
+  {
+   "ticker": "LPB",
+   "published_date": "2026-12-24",
+   "text": "LPBank phân công bà Dương Hoài Liên làm Chủ tịch HĐQT và ông Hồ Nam Tiến làm Phó Chủ tịch Thường trực HĐQT.",
+   "page": null,
+   "source_url": "https://lpbank.com.vn/cham-soc-khach-hang/bai-viet/3918-lpbank-kien-toan-nhan-su-lanh-dao-hoi-dong-quan-tri",
+   "source_sha256": "af65ac559c5941486eb6ec74ff549e15206e212609e77edd57fda2a76a8159eb"
   }
  ]
 }
