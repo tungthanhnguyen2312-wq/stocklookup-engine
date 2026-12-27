@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "b52d4e58523f53113be16628d59418ad0cd7283c567d9fd75f066dc47312c879",
+    "tools/verify_retention_reader_transition.py": "6ccef52425e37580686c96adb39dc2e9f5554411a8b304d8dc66ead07aeae5e4",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "ae747c3e42fc1d5cf56c44e3b2afd6d184062b44740a6237dd719ea2a47801fe",
+    "stocklookup_core/decision/private_owner_surface.py": "890712bf4aca19dfead042630e17ec3fd4bf7417a0b241ee3c0e0885391814b5",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1412,7 +1412,7 @@
     "stocklookup_core/decision/reviewed_statement_findings.py": "1f82541512dd1cc4f3ea751b3aeb6d213f3e4a7616352ec464b9538cab4d580b",
     "config/reviewed_market_exits_v1.json": "a4d98e55e9cad7b7905be16ea3bd06b546c676bbc77f0e58e4497302154e7b39",
     "stocklookup_core/decision/market_exit.py": "06704462b077f330fa35c7689dbb5a4fd266005ddbed420635034f22e0056de4",
-    "config/reviewed_company_events_v1.json": "c4e2a5313b4b2d593dc68a2d0cd902ec86373c913b3a0ef06619afe51d4aab0d",
+    "config/reviewed_company_events_v1.json": "501ced3ec7296a0b19d379c053e247418bf1be31a65444041cb1e03ff5831c7f",
     "stocklookup_core/decision/company_events.py": "2e1f7927e515b29491165f7b9b7f9d9e9acadbc35dd7f4e0b407c1d21a96613f",
     "config/reviewed_audit_file_reviews_v1.json": "2c8079cdb84261d218a78052c9106e580a84630a159a9407e06b0e10f3f3056e",
     "stocklookup_core/decision/audit_file_review.py": "e0a39a2ab4a7b8c0364e834ac94176fe617a357b9a833d96cb1f5e44175bb11e",
@@ -1441,7 +1441,8 @@
     "stocklookup_core/decision/registered_trades.py": "0d2e218a1f1f3e2dd180b167d15d0a540555942159d6448a4ea1d2734a1ee793",
     "stocklookup_core/decision/price_position_card.py": "862edddde04c4b35f5aae6afa06ebc18c032b55212cef43d367d3593bd914a97",
     "config/reviewed_peer_groups_v1.json": "48acdc249584b8b3061a22a32e6f0c8b83dc324755098cbd658ee822ab7d88b1",
-    "stocklookup_core/decision/peer_card.py": "17f09b51d634616009e4bacf821f426d0f15f81c70d81c1334bdb18dcd34d1f1"
+    "stocklookup_core/decision/peer_card.py": "833b8f65291da58dc9caf1db3c0c3094c0208b21550b03d5293304533c43f5cc",
+    "config/reviewed_policy_changes_v1.json": "cab8f006d5b102431011e2f3028ebd76b814a43b10d6e3b126e2612048a10ab5"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -10512,6 +10513,34 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "First HOSE session limits and liquidity wording for the 299 moving codes, two facts under the five-year table, one bonus issue and two news items. Private display only; no Daily writer, budget or retention change.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch72": {
+    "predecessor_corrective": "reviewed_data_batch71",
+    "predecessor_receipt_sha256_lf": "cc55e616f8acd2676ea8cab454af103f719cb3db8b21ff7af5d6fb11e5f217d9",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "b52d4e58523f53113be16628d59418ad0cd7283c567d9fd75f066dc47312c879",
+      "stocklookup_core/decision/private_owner_surface.py": "ae747c3e42fc1d5cf56c44e3b2afd6d184062b44740a6237dd719ea2a47801fe",
+      "config/reviewed_company_events_v1.json": "c4e2a5313b4b2d593dc68a2d0cd902ec86373c913b3a0ef06619afe51d4aab0d",
+      "stocklookup_core/decision/peer_card.py": "17f09b51d634616009e4bacf821f426d0f15f81c70d81c1334bdb18dcd34d1f1"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "6ccef52425e37580686c96adb39dc2e9f5554411a8b304d8dc66ead07aeae5e4",
+      "stocklookup_core/decision/private_owner_surface.py": "890712bf4aca19dfead042630e17ec3fd4bf7417a0b241ee3c0e0885391814b5",
+      "config/reviewed_company_events_v1.json": "501ced3ec7296a0b19d379c053e247418bf1be31a65444041cb1e03ff5831c7f",
+      "stocklookup_core/decision/peer_card.py": "833b8f65291da58dc9caf1db3c0c3094c0208b21550b03d5293304533c43f5cc"
+    },
+    "added_source_sha256_lf": {
+      "config/reviewed_policy_changes_v1.json": "cab8f006d5b102431011e2f3028ebd76b814a43b10d6e3b126e2612048a10ab5"
+    },
+    "added_source_paths": [
+      "config/reviewed_policy_changes_v1.json"
+    ],
+    "source_archive": "tests/fixtures/reviewed_data_batch72_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Company blocks loaded on demand on the private page, tax and law changes by line of business, five dated company events. Private display only; no Daily writer, budget or retention change.",
     "release_authority": "NOT_GRANTED"
   }
 }
