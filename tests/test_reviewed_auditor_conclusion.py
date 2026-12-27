@@ -31,6 +31,8 @@ def test_reviewed_conclusions():
         "TTF": ("DISCLAIMER", False), "POM": ("QUALIFIED", True), "HBC": ("QUALIFIED", False),
         "LDG": ("EMPHASIS", True), "NVL": ("EMPHASIS", True), "DLG": ("EMPHASIS", False),
         "DRH": ("EMPHASIS", True), "VCG": ("EMPHASIS", False),
+        "L35": ("QUALIFIED", False), "BMF": ("QUALIFIED", False), "VCX": ("EMPHASIS", True), "SD6": ("QUALIFIED", True),
+        "PXS": ("DISCLAIMER", True), "PVE": ("QUALIFIED", True), "HID": ("QUALIFIED", False), "PVX": ("DISCLAIMER", True),
         "DGC": ("QUALIFIED", False), "KLB": ("QUALIFIED", False), "VJC": ("EMPHASIS", False),
         "PC1": ("EMPHASIS", False), "HDG": ("EMPHASIS", False), "POW": ("EMPHASIS", False),
         "AAT": ("QUALIFIED", False), "VTB": ("QUALIFIED", False), "ABS": ("QUALIFIED", False),
