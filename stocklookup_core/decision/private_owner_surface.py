@@ -3332,7 +3332,7 @@ def attach_industry(local_valuation, screener) -> None:
 # One reading order for the company page and the quick drawer: what blocks a trade, then deadlines, value and facts.
 _DOSSIER_ORDER = (
     "pause", "exit", "status", "margin", "audit_review", "auditor", "audit_margin", "overdue",
-    "valuation", "price", "official_adtv", "rights", "findings", "one_off", "unusual", "fvtpl",
+    "valuation", "peers", "price", "official_adtv", "rights", "findings", "one_off", "unusual", "fvtpl",
     "debt", "bank_quality", "bonds", "outlook", "plan", "dividends",
     "trades", "news", "mix", "history", "profile",
 )
@@ -3528,7 +3528,8 @@ def _mount_reviewed_one_off_block(
 
     breakdown_session = session if session is not None else local_valuation.get("session")
     net_revenue = revenue_breakdown.nine_month_net(root)
-    for ticker, item in revenue_breakdown.load_for_session(root, breakdown_session).items():
+    breakdowns = revenue_breakdown.load_for_session(root, breakdown_session)
+    for ticker, item in breakdowns.items():
         block = revenue_breakdown.render_block(item, net_revenue.get((ticker, item["period_end"])))
         if block:
             add(ticker, "mix", block, preview=revenue_breakdown.preview(item))
@@ -3545,7 +3546,12 @@ def _mount_reviewed_one_off_block(
     from stocklookup_core.decision import reviewed_company_profile as company_profile  # below every warning
 
     profile_session = session if session is not None else local_valuation.get("session")
-    for ticker, item in company_profile.load_for_session(root, profile_session).items():
+    from stocklookup_core.decision import peer_card
+
+    profiles = company_profile.load_for_session(root, profile_session)
+    for ticker, block in peer_card.build(local_valuation, valuation_session, root, profiles, breakdowns).items():
+        add(ticker, "peers", block)
+    for ticker, item in profiles.items():
         block = company_profile.render_block(item)
         if block:
             add(ticker, "profile", block, preview=company_profile.preview(item))
