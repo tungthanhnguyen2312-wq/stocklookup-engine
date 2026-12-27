@@ -1490,7 +1490,7 @@ def build_enrichment_components(
             divergence_financial_materialization=financial_session_artifact,
             divergence_industry_authority=fin_authority,
         )
-        del engine_artifact, semantic_rows, readiness_context
+        del engine_artifact, readiness_context
         _write_json(paths["financial_analysis_product"], financial_session_artifact)
         _write_json(paths["current_valuation_evaluated"], evaluated_valuation)
         counts = evaluated_valuation.get("summary", {}).get("current_research_valuation_counts")
@@ -1508,6 +1508,9 @@ def build_enrichment_components(
         try:
             feature_store_result = product_projections.materialize_current_fundamental_feature_store_context(
                 root=retained_evidence_root, requested_at=requested_at,
+                **({"authority": fin_authority, "semantic_rows": semantic_rows,
+                    "semantics_identity": fin_authority.expected_semantics_identity}
+                   if semantic_rows and getattr(fin_authority, "expected_semantics_identity", None) else {}),
             )
             if feature_store_result.get("status") != "MATERIALIZED":
                 raise CanonicalPostCloseError(
@@ -1537,6 +1540,7 @@ def build_enrichment_components(
             # The integration owns its required projection; the full feature
             # store is no longer an input to IID construction or serialization.
             feature_store_result = None
+            semantic_rows = None
         # Same-session descriptive liquidity research feeds only the decision input's liquidity
         # dimension. A missing or other-session artifact is simply unavailable, never substituted.
         liquidity_research = _load(paths["liquidity_research"]) or _load(retained_paths["liquidity_research"])

@@ -229,3 +229,50 @@ def test_no_ticker_hardcoded_in_materialization_module():
     for ticker in ("HPG", "VCB", "SSI", "PNJ", "FPT", "PVD", "QNS"):
         assert f'"{ticker}"' not in source
         assert f"'{ticker}'" not in source
+
+
+def test_identity_matches_canonical_iterencode_across_edge_and_rejected_inputs():
+    import hashlib, json
+    from types import MappingProxyType
+
+    def legacy_identity(payload):
+        excluded = {"artifact_sha256", "artifact_identity", "requested_at"}
+        h = hashlib.sha256()
+        enc = json.JSONEncoder(ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        for chunk in enc.iterencode({k: v for k, v in payload.items() if k not in excluded}):
+            h.update(chunk.encode("utf-8"))
+        d = h.hexdigest()
+        return {"artifact_sha256": d, "artifact_identity": f"{materialization.CONTRACT_VERSION}:{d}"}
+
+    class DictSub(dict):
+        pass
+
+    valid_cases = [
+        {},
+        {"requested_at": "2026-12-25T15:00:00+07:00", "artifact_sha256": "x", "artifact_identity": "y"},
+        {"records": {}},
+        {"records": []},
+        {"records": {"AAA": {"vn": "Tiếng Việt ₫", "neg0": -0.0, "tiny": 1e-12, "nested": [True, None, 1]}}},
+        {"records": [{"k": "日本語"}, {"n": 3.14159}]},
+        {10: "ten", 2: "two"},
+        {"records": {1: "a", 2: "b"}},
+        MappingProxyType({"records": {"AAA": [1, 2]}}),
+        DictSub({"records": DictSub({"AAA": {"x": 1}})}),
+    ]
+    for payload in valid_cases:
+        assert materialization._identity(payload) == legacy_identity(payload)
+
+    cycle = {"records": {}}
+    cycle["records"]["A"] = cycle
+    for bad_payload, exc_type in [
+        ({1: "a", "b": 2}, TypeError),
+        ({"records": {1: "a", "b": 2}}, TypeError),
+        ({"records": {"A": float("nan")}}, ValueError),
+        ({"records": {"A": float("inf")}}, ValueError),
+        ({"records": {"A": {1, 2}}}, TypeError),
+        (cycle, ValueError),
+    ]:
+        with pytest.raises(exc_type):
+            legacy_identity(bad_payload)
+        with pytest.raises(exc_type):
+            materialization._identity(bad_payload)

@@ -117,7 +117,22 @@ REQUIRED_ASSUMPTIONS = {
 }
 
 
+_SCENARIO_ENCODE = json.JSONEncoder(
+    sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False,
+).encode
+_SAFE_SCALARS = frozenset((str, int, bool, type(None)))
+
+
 def _safe(value):
+    t = type(value)
+    if t in _SAFE_SCALARS:
+        return value
+    if t is float:
+        return value if math.isfinite(value) else "NONFINITE:" + str(value)
+    if t is dict:
+        return {k if type(k) is str else str(k): _safe(v) for k, v in value.items()}
+    if t is list or t is tuple:
+        return [_safe(v) for v in value]
     if isinstance(value, float) and not math.isfinite(value):
         return "NONFINITE:" + str(value)
     if isinstance(value, Mapping):
@@ -127,9 +142,28 @@ def _safe(value):
     return value
 
 
+def _is_plain_safe(value):
+    t = type(value)
+    if t in _SAFE_SCALARS:
+        return True
+    if t is float:
+        return math.isfinite(value)
+    if t is dict:
+        for k, v in value.items():
+            if type(k) is not str:
+                return False
+            vt = type(v)
+            if vt not in _SAFE_SCALARS and not (math.isfinite(v) if vt is float else _is_plain_safe(v)):
+                return False
+        return True
+    if t is list or t is tuple:
+        return all(type(v) in _SAFE_SCALARS or (math.isfinite(v) if type(v) is float else _is_plain_safe(v)) for v in value)
+    return False
+
+
 def scenario_identity(value):
-    return hashlib.sha256(json.dumps(_safe(value), sort_keys=True, ensure_ascii=False,
-                                    separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+    target = value if _is_plain_safe(value) else _safe(value)
+    return hashlib.sha256(_SCENARIO_ENCODE(target).encode("utf-8")).hexdigest()
 
 
 def _day(value):

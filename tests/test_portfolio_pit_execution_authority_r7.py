@@ -273,3 +273,21 @@ def test_missing_governed_constraint_values_and_outside_band_block_replay():
         assert gate_row(feature, e)['fitness'] == 'BLOCKED_BY_EVIDENCE'
     i = replay_inputs(); i['raw_sessions'][0]['raw_close'] = 201
     assert 'FILL_PRICE_OUTSIDE_QUALIFIED_SESSION_BAND' in replay.run_authority_gated_replay(**i)['reason_codes']
+
+
+def test_attach_current_readiness_copy_record_false_matches_default_and_isolates_tickers():
+    r = dict(ticker='VNM', as_of_session=T0, research_action_posture='WAIT_FOR_CONFIRMATION',
+             portfolio_context={'status': 'NOT_PROVIDED'}, evidence_axes={'PORTFOLIO_FIT': {'state': 'NOT_PROVIDED'}})
+    original = copy.deepcopy(r)
+    copied = a.attach_current_readiness(r)
+    assert r == original
+    in_place_input = copy.deepcopy(r)
+    in_place = a.attach_current_readiness(in_place_input, copy_record=False)
+    assert in_place is in_place_input
+    assert in_place == copied
+
+    tac = {'contract_version': 'market_structure_breakout_product_projection/v1', 'session': T0,
+           'records': {'AAA': {'eligible': False}, 'BBB': {'eligible': False}}}
+    art = integrated.build_artifact(session=T0, requested_at=CUTOFF, technical_structure_artifact=tac)
+    assert art['records']['AAA']['portfolio_context'] is not art['records']['BBB']['portfolio_context']
+    assert art['records']['AAA']['evidence_axes']['PORTFOLIO_FIT'] is not art['records']['BBB']['evidence_axes']['PORTFOLIO_FIT']

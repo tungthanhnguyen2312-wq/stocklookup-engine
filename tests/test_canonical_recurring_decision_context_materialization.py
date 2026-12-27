@@ -94,6 +94,26 @@ def test_fundamental_feature_store_missing_authority_returns_unavailable_never_r
     assert result["reason_code"] == "FUNDAMENTAL_FEATURE_SEMANTICS_SOURCE_UNAVAILABLE"
 
 
+def test_fundamental_feature_store_reused_semantic_rows_matches_and_fails_closed_on_drift(real_feature_store_result):
+    from stocklookup_core.financial import financial_v2_current_input_authority as fin_auth
+    from stocklookup_core.research import canonical_daily_financial_v2_materialization as fin_mat
+
+    authority = fin_auth.resolve(ROOT)
+    rows, sem_artifact = fin_mat.load_semantic_rows(authority)
+    reused = ccpp.materialize_current_fundamental_feature_store_context(
+        root=ROOT, requested_at="2026-09-12T00:00:00+07:00",
+        authority=authority, semantic_rows=rows, semantics_identity=sem_artifact["artifact_identity"],
+    )
+    assert reused["status"] == "MATERIALIZED"
+    assert reused["artifact"]["artifact_identity"] == real_feature_store_result["artifact"]["artifact_identity"]
+    drifted = ccpp.materialize_current_fundamental_feature_store_context(
+        root=ROOT, requested_at="2026-09-12T00:00:00+07:00",
+        authority=authority, semantic_rows=rows, semantics_identity="wrong:identity",
+    )
+    assert drifted["status"] == "UNAVAILABLE"
+    assert drifted["reason_code"] == "FUNDAMENTAL_FEATURE_SEMANTICS_SOURCE_UNAVAILABLE"
+
+
 # ---------------------------------------------------------------------------
 # Tactical behavior: exact-session only, fail-closed, bounded optional degradation
 # ---------------------------------------------------------------------------

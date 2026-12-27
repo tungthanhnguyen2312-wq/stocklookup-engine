@@ -378,3 +378,53 @@ def test_semantic_share_conflicts_never_select_a_denominator(conflict):
         other["source_conflicts"] = ["SOURCE_CONFLICT"]
     assert adapt([row, other])["share_count"] == {}
     assert adapt([row, other]) == adapt([other, row])
+
+
+def test_safe_and_scenario_identity_preserve_non_string_keys_nonfinite_and_subclasses():
+    import hashlib
+    from collections.abc import Mapping
+
+    class DictSub(dict):
+        pass
+
+    class ListSub(list):
+        pass
+
+    class FloatSub(float):
+        pass
+
+    class CustomMap(Mapping):
+        def __init__(self, data):
+            self._data = data
+        def __getitem__(self, k):
+            return self._data[k]
+        def __iter__(self):
+            return iter(self._data)
+        def __len__(self):
+            return len(self._data)
+
+    def legacy_safe(v):
+        import math
+        if isinstance(v, float) and not math.isfinite(v):
+            return "NONFINITE:" + str(v)
+        if isinstance(v, Mapping):
+            return {str(k): legacy_safe(val) for k, val in v.items()}
+        if isinstance(v, (list, tuple)):
+            return [legacy_safe(val) for val in v]
+        return v
+
+    for sample in [
+        {},
+        {"plain": [1, 2.5, "Tiếng Việt", True, None]},
+        {10: "ten", 2: "two"},
+        {True: 1, False: 0, None: "null"},
+        {"nan": float("nan"), "inf": float("inf"), "ninf": float("-inf")},
+        DictSub({1: ListSub([FloatSub(float("nan")), (1, "₫")])}),
+        CustomMap({"a": FloatSub(float("-inf")), 2: "ok"}),
+    ]:
+        expected_safe = legacy_safe(sample)
+        assert model._safe(sample) == expected_safe
+        expected_id = hashlib.sha256(
+            json.dumps(expected_safe, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        ).hexdigest()
+        assert model.scenario_identity(sample) == expected_id

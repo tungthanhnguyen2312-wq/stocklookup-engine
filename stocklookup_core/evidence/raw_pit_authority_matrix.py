@@ -205,10 +205,10 @@ def current_readiness_context(record: Mapping[str, Any]) -> dict[str, Any]:
     return {**body, "context_identity": "portfolio_readiness:" + stable_id(body)}
 
 
-def attach_current_readiness(record: Mapping[str, Any]) -> dict[str, Any]:
-    """Copy-only integration; action and decision identity remain untouched."""
+def attach_current_readiness(record: Mapping[str, Any], *, copy_record: bool = True) -> dict[str, Any]:
+    """Copy-only integration by default; action and decision identity remain untouched."""
     import copy
-    result = copy.deepcopy(dict(record))
+    result = record if (not copy_record and isinstance(record, dict)) else copy.deepcopy(dict(record))
     context = current_readiness_context(result)
     result.setdefault("portfolio_context", {})["authority_readiness"] = context
     axis = (result.get("evidence_axes") or {}).get("PORTFOLIO_FIT")

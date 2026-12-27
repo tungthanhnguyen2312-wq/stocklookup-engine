@@ -501,7 +501,11 @@ def _project_to_daily_tickers(artifact: Mapping[str, Any] | None, daily_tickers:
     return projected
 
 
-def materialize_current_fundamental_feature_store_context(*, root: Path, requested_at: str) -> dict[str, Any]:
+def materialize_current_fundamental_feature_store_context(
+    *, root: Path, requested_at: str,
+    authority: financial_v2_current_input_authority.FinancialV2InputAuthority | None = None,
+    semantic_rows: Any | None = None, semantics_identity: str | None = None,
+) -> dict[str, Any]:
     """Build the current ``market_wide_fundamental_feature_store/v1`` research context fresh
     from ``financial_v2_current_input_authority``'s pinned, versioned structured-period-semantics
     chain -- the same evidence Financial V2 itself already reads and identity-verifies every
@@ -519,8 +523,15 @@ def materialize_current_fundamental_feature_store_context(*, root: Path, request
     Never raises: a missing/drifted authority input is an explicit ``UNAVAILABLE`` status.
     """
     try:
-        authority = financial_v2_current_input_authority.resolve(Path(root))
-        semantic_rows, semantics_artifact = canonical_daily_financial_v2_materialization.load_semantic_rows(authority)
+        authority = authority or financial_v2_current_input_authority.resolve(Path(root))
+        if semantic_rows is not None and semantics_identity is not None:
+            financial_v2_current_input_authority.verify_identity(
+                label="semantics", observed=semantics_identity,
+                expected=authority.expected_semantics_identity,
+            )
+            semantics_artifact = {"artifact_identity": semantics_identity}
+        else:
+            semantic_rows, semantics_artifact = canonical_daily_financial_v2_materialization.load_semantic_rows(authority)
     except financial_v2_current_input_authority.FinancialV2InputAuthorityError as exc:
         return {"status": "UNAVAILABLE", "reason_code": "FUNDAMENTAL_FEATURE_SEMANTICS_SOURCE_UNAVAILABLE", "detail": str(exc)}
     except Exception as exc:  # noqa: BLE001 - axis-local failure must stay non-blocking

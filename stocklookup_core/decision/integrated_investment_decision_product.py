@@ -640,6 +640,7 @@ def build_evidence_axes(
     corporate_intelligence_summary: Mapping[str, Any] | None = None,
     operational_fundamental_context: Mapping[str, Any] | None = None,
     fundamental_synthesis: Mapping[str, Any] | None = None,
+    _copy_sparse_nested: bool = True,
 ) -> dict[str, dict[str, Any]]:
     """Expose standing decision evidence as distinct, source-preserving axes.
 
@@ -717,7 +718,9 @@ def build_evidence_axes(
             method="current_research_valuation_context/v1",
             lineage={"source_artifact_identity": identities.get("current_valuation") or valuation.get("artifact_identity")},
             context={
-                **({"intrinsic_scenario_valuation": copy.deepcopy(valuation["intrinsic_scenario_valuation"])} if "intrinsic_scenario_valuation" in valuation else {}),
+                **({"intrinsic_scenario_valuation": (copy.deepcopy(valuation["intrinsic_scenario_valuation"])
+                    if _copy_sparse_nested else valuation["intrinsic_scenario_valuation"])}
+                   if "intrinsic_scenario_valuation" in valuation else {}),
                 "peer_relative_state": val_summary.get("peer_relative_state"),
                 "own_history_state": val_summary.get("own_history_state"),
                 "size_context_status": (val_summary.get("size_context") or {}).get("status"),
@@ -1849,6 +1852,7 @@ def build_ticker_integrated_decision(
     official_liquidity_record: Mapping[str, Any] | None = None,
     financial_peer_context: Mapping[str, Any] | None = None,
     valuation_balance_sheet_divergence: Mapping[str, Any] | None = None,
+    _copy_sparse_nested: bool = True,
 ) -> dict[str, Any]:
     """Assemble one complete, self-contained integrated investment decision record.
 
@@ -2065,6 +2069,7 @@ def build_ticker_integrated_decision(
         corporate_intelligence_summary=corporate_intelligence_summary,
         operational_fundamental_context=applied_operational_context,
         fundamental_synthesis=fund_synthesis,
+        _copy_sparse_nested=_copy_sparse_nested,
     )
     evidence_axis_coherence = evaluate_evidence_axis_coherence(evidence_axes)
     financial_composite_context["evidence_basis"] = fundamental_signals.research_evidence_basis(
@@ -2076,7 +2081,9 @@ def build_ticker_integrated_decision(
     if financial_peer_context is not None:
         evidence_axes["FUNDAMENTAL"].setdefault("context", {})["financial_peer_context"] = copy.deepcopy(dict(financial_peer_context))
     if valuation_balance_sheet_divergence is not None:
-        evidence_axes["VALUATION"].setdefault("context", {})["balance_sheet_divergence"] = copy.deepcopy(dict(valuation_balance_sheet_divergence))
+        evidence_axes["VALUATION"].setdefault("context", {})["balance_sheet_divergence"] = (
+            copy.deepcopy(dict(valuation_balance_sheet_divergence)) if _copy_sparse_nested else valuation_balance_sheet_divergence
+        )
 
     # Legacy stance comparison
     legacy_stance = None
@@ -2118,7 +2125,7 @@ def build_ticker_integrated_decision(
         "priority_posture_reconciliation": priority_posture,
         "fundamental_support": fund_supp,
         "technical_support": tac_supp,
-        **({"intrinsic_scenario_valuation": copy.deepcopy(valuation["intrinsic_scenario_valuation"])} if "intrinsic_scenario_valuation" in valuation else {}),
+        **({"intrinsic_scenario_valuation": valuation["intrinsic_scenario_valuation"]} if "intrinsic_scenario_valuation" in valuation else {}),
         "valuation_context_summary": val_summary,
         "financial_composite_context": financial_composite_context,
         "valuation_methods": valuation.get("methods") or {},
@@ -2171,7 +2178,10 @@ def build_ticker_integrated_decision(
         record["financial_peer_context"] = copy.deepcopy(dict(financial_peer_context))
         record["source_identities"]["financial_peer_materialization_identity"] = financial_peer_context.get("source_materialization_identity")
     if valuation_balance_sheet_divergence is not None:
-        record["valuation_balance_sheet_divergence"] = copy.deepcopy(dict(valuation_balance_sheet_divergence))
+        record["valuation_balance_sheet_divergence"] = (
+            copy.deepcopy(dict(valuation_balance_sheet_divergence)) if _copy_sparse_nested
+            else dict(valuation_balance_sheet_divergence)
+        )
     validate_posture_policy(record)
     record["decision_identity"] = decision_identity(record)
     if bridge_consulted:
@@ -2189,9 +2199,10 @@ def build_ticker_integrated_decision(
         liquidity_record=liquidity_research_record, entity_applicability_record=entity_applicability_record,
         official_liquidity_record=official_liquidity_record,
         operational_context=operational_fundamental_context_record if bridge_consulted else None,
+        _copy_sparse_nested=_copy_sparse_nested,
     )
     from stocklookup_core.evidence.raw_pit_authority_matrix import attach_current_readiness
-    return attach_current_readiness(record)
+    return attach_current_readiness(record, copy_record=False)
 
 
 # ── Full Product Artifact Builder ─────────────────────────────────────────────
@@ -2488,6 +2499,7 @@ def build_artifact(
             # Release each source after its output copies have been constructed.
             financial_peer_context=financial_peers.pop(ticker, None),
             valuation_balance_sheet_divergence=divergence_records.pop(ticker, None),
+            _copy_sparse_nested=False,
         )
         if historical_context_artifact is not None:
             dec["market_sector_context"]["multi_timeframe"] = market_bars.get(ticker, {

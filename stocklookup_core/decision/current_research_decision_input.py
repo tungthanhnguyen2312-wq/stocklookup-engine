@@ -276,7 +276,7 @@ def _fundamental(record: Mapping[str, Any], financial: Mapping[str, Any] | None,
 
 
 def _valuation(record: Mapping[str, Any], valuation_record: Mapping[str, Any] | None,
-               entity: Mapping[str, Any]) -> dict[str, Any]:
+               entity: Mapping[str, Any], *, _copy_sparse_nested: bool = True) -> dict[str, Any]:
     methods = record.get("valuation_methods") if isinstance(record.get("valuation_methods"), Mapping) else {}
     summary = record.get("valuation_context_summary") or {}
     valuation_record = valuation_record or {}
@@ -354,9 +354,11 @@ def _valuation(record: Mapping[str, Any], valuation_record: Mapping[str, Any] | 
         "not_meaningful_methods": not_meaningful,
         "non_applicable_methods": non_applicable,
         "blocked_methods": blocked,
-        **({"intrinsic_scenario_valuation": copy.deepcopy(record["intrinsic_scenario_valuation"])} if "intrinsic_scenario_valuation" in record else {}),
+        **({"intrinsic_scenario_valuation": (copy.deepcopy(record["intrinsic_scenario_valuation"])
+            if _copy_sparse_nested else record["intrinsic_scenario_valuation"])} if "intrinsic_scenario_valuation" in record else {}),
         "peer_relative_state": peer_state,
-        **({"balance_sheet_divergence": copy.deepcopy(record["valuation_balance_sheet_divergence"])}
+        **({"balance_sheet_divergence": (copy.deepcopy(record["valuation_balance_sheet_divergence"])
+            if _copy_sparse_nested else record["valuation_balance_sheet_divergence"])}
            if "valuation_balance_sheet_divergence" in record else {}),
         "share_basis": summary.get("share_basis") or valuation_record.get("share_basis"),
         "size_context": {"state": AVAILABLE if size_available else "UNAVAILABLE",
@@ -579,6 +581,7 @@ def build_ticker_decision_input(
     entity_applicability_record: Mapping[str, Any] | None = None,
     operational_context: Mapping[str, Any] | None = None,
     official_liquidity_record: Mapping[str, Any] | None = None,
+    _copy_sparse_nested: bool = True,
 ) -> dict[str, Any]:
     """Restate one Integrated Decision record's evidence as the Current Research decision input."""
     entity_record = entity_applicability_record or {}
@@ -594,7 +597,7 @@ def build_ticker_decision_input(
         "MARKET": _market(record, disposition_record, session),
         "TECHNICAL": _technical(record, disposition_record, sector_context),
         "FUNDAMENTAL": _fundamental(record, financial_record, operational_context, entity, session),
-        "VALUATION": _valuation(record, valuation_record, entity),
+        "VALUATION": _valuation(record, valuation_record, entity, _copy_sparse_nested=_copy_sparse_nested),
         "CORPORATE": _corporate(record),
         "LIQUIDITY": _liquidity(record, liquidity_record, official_liquidity_record),
     }

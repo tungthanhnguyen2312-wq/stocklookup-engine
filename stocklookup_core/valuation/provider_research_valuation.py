@@ -344,6 +344,10 @@ def numeric(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
+_TZ_UTC7 = timezone(timedelta(hours=7))
+_ANNUAL_LABEL_RE = re.compile(r"(?:FY)?\d{4}")
+
+
 def rights_grant(row: Mapping[str, Any], rights: Mapping[str, Any],
                  surface: str = "LOCAL") -> tuple[str | None, str | None]:
     lineage = row.get("source_lineage") or {}
@@ -351,17 +355,25 @@ def rights_grant(row: Mapping[str, Any], rights: Mapping[str, Any],
     owner_finance = owner_finance_provider(provider)
     if rights.get("schema") != RIGHTS_SCHEMA:
         return None, RIGHTS_BLOCKED
-    for grant in rights.get("grants") or []:
-        matches = grant.get("provider") == provider
-        if provider == "AlgolabOwner":
-            matches = grant.get("grant_id") == ALGOLAB_GRANT and grant.get("provider") == "Algolab"
-        if contains_vietstock(row):
-            # Only the specific Owner-account grant can admit retained Finance fields.
-            matches = owner_finance and grant.get("grant_id") == OWNER_GRANT
+    grants = rights.get("grants") or ()
+    if not grants:
+        return None, RIGHTS_BLOCKED
+    metric = row.get("canonical_metric")
+    source_sha = lineage.get("source_sha256")
+    has_vietstock: bool | None = None
+    for grant in grants:
+        base_match = (grant.get("grant_id") == ALGOLAB_GRANT and grant.get("provider") == "Algolab") if provider == "AlgolabOwner" else (grant.get("provider") == provider)
+        vs_match = owner_finance and grant.get("grant_id") == OWNER_GRANT
+        if base_match == vs_match:
+            matches = base_match
+        else:
+            if has_vietstock is None:
+                has_vietstock = contains_vietstock(row)
+            matches = vs_match if has_vietstock else base_match
         if (matches
-                and ((grant.get("source_sha256") and grant.get("source_sha256") == lineage.get("source_sha256"))
+                and ((grant.get("source_sha256") and grant.get("source_sha256") == source_sha)
                      or grant.get("source_scope") == "RETAINED_PROVIDER_SEMANTIC_FACTS")
-                and row.get("canonical_metric") in (grant.get("canonical_fields") or [])
+                and metric in (grant.get("canonical_fields") or ())
                 and grant.get("status") == "REVIEWED_ALLOWED"
                 and grant.get("derived_research") is True
                 and grant.get("grant_id") and grant.get("review_decision_id") and grant.get("terms_evidence_ref")
@@ -402,7 +414,8 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
     lineage = row.get("source_lineage") or {}
     if (row.get("source_status") != "provider_reported" or row.get("lineage_complete") is not True
             or row.get("source_conflicts") or not numeric(row.get("reported_value"))
-            or not all(basis.known(lineage.get(k)) for k in ("provider", "source_file", "source_sha256", "fact_id"))):
+            or not basis.known(lineage.get("provider")) or not basis.known(lineage.get("source_file"))
+            or not basis.known(lineage.get("source_sha256")) or not basis.known(lineage.get("fact_id"))):
         return None, "PROVIDER_FIELD_PROVENANCE_OR_VALUE_UNQUALIFIED"
     if row.get("blocker_reason_codes"):
         return None, "PROVIDER_FIELD_SEMANTIC_BLOCKED"
@@ -435,14 +448,14 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
                 and not (lineage.get("provider") in OWNER_PROVIDERS and row.get("source_class") in {"V-OWNER", "ALGOLAB-OWNER"}
                          and row.get("knowledge_time_basis") == "VENDOR_DATES_ONLY_NOT_PIT")):
             raise ValueError
-        observed_day = observed.astimezone(timezone(timedelta(hours=7))).date()
+        observed_day = observed.astimezone(_TZ_UTC7).date()
         if end > day or observed_day > day:
             return None, "PROVIDER_INPUT_AFTER_DECISION_SESSION"
         # Annual labels were accidentally sent to a quarter-only parser. Keep
         # quarter identity checks and support an explicitly dated annual period.
         label = str(row.get("native_period_label") or row.get("reporting_period") or "")
         end_quarter = f"{end.year}-Q{(end.month - 1) // 3 + 1}"
-        if re.fullmatch(r"(?:FY)?\d{4}", label) and (semantics == "ANNUAL" or
+        if _ANNUAL_LABEL_RE.fullmatch(label) and (semantics == "ANNUAL" or
                 (semantics == "POINT_IN_TIME_BALANCE_SHEET" and (end.month, end.day) == (12, 31))):
             if int(label.removeprefix("FY")) != end.year:
                 return None, "PROVIDER_REPORTING_PERIOD_CONFLICT"
@@ -467,6 +480,7 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
             return None, "PROVIDER_PERIOD_DURATION_UNRESOLVED"
         if semantics == "TTM" and not row.get("ttm_operand_provenance"):
             return None, "PROVIDER_TTM_OPERAND_PROVENANCE_MISSING"
+    matched_grant = next(g for g in rights["grants"] if g["grant_id"] == grant)
     return {"value": row["reported_value"] * multiplier,
             "provider": lineage["provider"], "reporting_period": row.get("native_period_label") or row.get("reporting_period"),
             "period_start": row.get("period_start"), "period_end": row["period_end"], "period_semantics": semantics,
@@ -488,8 +502,8 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
                 "knowledge_available_at": observed.isoformat(),
             }],
             "rights_grant_ids": [grant], "distribution_surface": surface,
-            **{k: next(g[k] for g in rights["grants"] if g["grant_id"] == grant)
-               for k in ("rights_verification", "attribution")}}, None
+            "rights_verification": matched_grant["rights_verification"],
+            "attribution": matched_grant["attribution"]}, None
 
 
 def derive_parent_ttm(rows: Sequence[Mapping[str, Any]], *, entity: str, session: str | None,

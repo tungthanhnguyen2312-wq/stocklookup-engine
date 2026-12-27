@@ -897,3 +897,45 @@ def test_algolab_owner_method_fallback_preserves_vietstock():
     fallback = {}
     d3.apply(fallback, **{**args, "rows": [a]})
     assert fallback["P/E_TTM"]["provider"] == "AlgolabOwner"
+
+
+def test_rights_grant_qualify_and_contains_vietstock_support_subclasses():
+    from collections.abc import Mapping
+    from stocklookup_core.acquisition import vietstock_policy as vp
+
+    class DictSub(dict):
+        pass
+
+    class ListSub(list):
+        pass
+
+    class StrSub(str):
+        pass
+
+    class ReadOnlyMap(Mapping):
+        def __init__(self, data):
+            self._data = data
+        def __getitem__(self, k):
+            return self._data[k]
+        def __iter__(self):
+            return iter(self._data)
+        def __len__(self):
+            return len(self._data)
+
+    assert vp.contains_vietstock(DictSub({"a": ListSub([StrSub("Vietstock")])})) is True
+    assert vp.contains_vietstock(ReadOnlyMap({"k": ListSub([vp.REASON, vp._INDEPENDENT_OFFICIAL_ROUTE])})) is False
+    assert vp.contains_vietstock(ReadOnlyMap({StrSub("vietstock_key"): 1})) is True
+
+    args = case()
+    row = DictSub({**args["rows"][0], "source_lineage": DictSub(args["rows"][0]["source_lineage"]),
+                   "monetary_basis": DictSub(args["rows"][0]["monetary_basis"])})
+    rights = DictSub({**args["rights"], "grants": ListSub([
+        DictSub({**g, "canonical_fields": ListSub(g["canonical_fields"])}) for g in args["rights"]["grants"]
+    ])})
+    assert d3.rights_grant(row, rights) == d3.rights_grant(args["rows"][0], args["rights"])
+    assert d3.qualify(row, session=args["session"], rights=rights) == d3.qualify(
+        args["rows"][0], session=args["session"], rights=args["rights"]
+    )
+    tainted = DictSub({**row, "nested": ListSub([DictSub({"note": StrSub("Vietstock leak")})])})
+    assert d3.rights_grant(tainted, rights) == (None, d3.RIGHTS_BLOCKED)
+    assert d3.qualify(tainted, session=args["session"], rights=rights) == (None, d3.RIGHTS_BLOCKED)

@@ -196,12 +196,10 @@ def _canonical(value: Any) -> str:
 
 
 def _identity(payload: Mapping[str, Any]) -> dict[str, str]:
+    from stocklookup_core.evidence.bounded_json import record_mapping_digest
+
     excluded = {"artifact_sha256", "artifact_identity", "requested_at"}
-    hasher = hashlib.sha256()
-    encoder = json.JSONEncoder(ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
-    for chunk in encoder.iterencode({k: v for k, v in payload.items() if k not in excluded}):
-        hasher.update(chunk.encode("utf-8"))
-    digest = hasher.hexdigest()
+    digest = record_mapping_digest({k: v for k, v in payload.items() if k not in excluded})
     return {"artifact_sha256": digest, "artifact_identity": f"{CONTRACT_VERSION}:{digest}"}
 
 
@@ -637,6 +635,7 @@ def build_evaluated_valuation_artifact(
             rows=rows, engine_artifact=engine_artifact, decision_session=decision_session,
             source_valuation_identity=_identity(payload)["artifact_identity"],
             raw_valuation_records=valuation_records)
+    identity_current = False
     if divergence_financial_materialization is not None:
         try:
             # Loaded inside the optional leg: an unusable industry snapshot fails this member closed.
@@ -645,12 +644,14 @@ def build_evaluated_valuation_artifact(
             attach_balance_sheet_divergence(payload, financial_materialization=divergence_financial_materialization,
                 industry_by_ticker=industry, decision_session=decision_session,
                 raw_valuation_artifact=raw_valuation_artifact)
+            identity_current = True
         except (ValueError, TypeError, KeyError, AttributeError, OSError) as exc:
             # A missing/mismatched optional valuation leg cannot erase otherwise
             # legitimate financial Current Research. Consumers fail this member closed.
             payload[valuation_context.DIVERGENCE_MEMBER] = {"status": "UNKNOWN",
                 "reason_codes": ["DIVERGENCE_INPUT_BINDING_UNAVAILABLE", type(exc).__name__]}
-    payload.update(_identity(payload))
+    if not identity_current:
+        payload.update(_identity(payload))
     return payload
 
 
