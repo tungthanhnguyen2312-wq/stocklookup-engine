@@ -665,6 +665,46 @@
    "page": null,
    "source_url": "https://mekongasean.vn/hdbank-don-them-5-co-dong-to-chuc-nuoc-ngoai-63237.html",
    "source_sha256": "5415026646e9229e70eb0d266ddcb74bc1d4eb5fb1c3d536dab5040bfdb4575b"
+  },
+  {
+   "ticker": "ACV",
+   "published_date": "2026-12-10",
+   "text": "ACV họp cổ đông bất thường lúc 9 giờ ngày 28/12/2026 tại Hà Nội để bầu Hội đồng quản trị và Ban Kiểm soát nhiệm kỳ mới.",
+   "page": null,
+   "source_url": "https://www.tinnhanhchungkhoan.vn/acv-bat-ngo-chuyen-dia-diem-hop-co-dong-bat-thuong-ra-ha-noi-post402987.html",
+   "source_sha256": "f00e68b79946502b2c2af28071885f5a09905e7fb0fee92265d8f627320ee678"
+  },
+  {
+   "ticker": "PVS",
+   "published_date": "2026-12-07",
+   "text": "PTSC họp cổ đông bất thường lúc 10 giờ ngày 29/12/2026, biểu quyết về nhân sự Hội đồng quản trị.",
+   "page": null,
+   "source_url": "https://www.ptsc.com.vn/co-dong/tin-co-dong/thong-bao-hop-dai-hoi-dong-co-dong-bat-thuong-nam-2026-notice-regarding-the-2026-extraordinary-general-meeting-of-shareholders",
+   "source_sha256": "b6955e6a67c9e7b1fd0fe14b4f676b3aee2395ba40f8c475c7c7af4e7fd57e2b"
+  },
+  {
+   "ticker": "VNM",
+   "published_date": "2026-11-29",
+   "text": "Vinamilk dự kiến họp cổ đông bất thường ngày 21/01/2027. Danh sách dự họp đã chốt ngày 18/12/2026.",
+   "page": null,
+   "source_url": "https://vneconomy.vn/vinamilk-tam-ung-co-tuc-3135-ty-dong-to-chuc-dai-hoi-co-dong-bat-thuong.htm",
+   "source_sha256": "6e8d0e52fa487f84f8cd5427d74b7a04ba43f2a1a682bd2711431db40044ac0e"
+  },
+  {
+   "ticker": "SHB",
+   "published_date": "2026-12-22",
+   "text": "434,3 triệu cổ phiếu mới chào bán cho cổ đông hiện hữu bắt đầu được giao dịch từ ngày 30/12/2026, bằng khoảng 8,2% tổng số cổ phiếu niêm yết sau đợt này.",
+   "page": 1,
+   "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2523902/20261222%20-%20SHB%20-%20TB%20GD%20CK%20thay%20doi%20DK%20NY.pdf",
+   "source_sha256": "0bfade5815e7bcf6f4f5223a3598f78da5db82620ab14dc978f3519630cc1f81"
+  },
+  {
+   "ticker": "NBC",
+   "published_date": "2026-12-09",
+   "text": "Công ty dự kiến họp cổ đông bất thường ngày 29/01/2027 để biểu quyết phát hành cổ phiếu tăng vốn từ nguồn vốn chủ sở hữu.",
+   "page": null,
+   "source_url": "https://hnx.vn/m-niem-yet/tin-tuc/Ngay%20dang%20ky%20cuoi%20cung%20Dai%20hoi%20dong%20co%20dong%20bat%20thuong%20nam%202027-644377-0.html",
+   "source_sha256": "2709b9f20533ef025b4542be295419c4c83a09dc3d8b071cd4e334ba1704fad8"
   }
  ]
 }
