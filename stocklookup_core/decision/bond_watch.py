@@ -115,7 +115,7 @@ def render_table(late, due, checked):
                '<p style="margin:0 0 6px">Số theo thông báo của công ty tại ngày ghi bên cạnh, có thể đã trả thêm sau đó. '
                'Danh sách chưa đầy đủ.</p>' + _table(late_rows) if late else "")
             + ('<h3 style="font-size:1rem;margin:16px 0 4px">Sắp đến hạn</h3>'
-               f'<p style="margin:0 0 6px">Dư nợ gốc theo danh mục trái phiếu của HNX, xem ngày {_day(checked)}. '
+               f'<p style="margin:0 0 6px">Dư nợ gốc theo danh mục trái phiếu của HNX (xem ngày {_day(checked)}) hoặc số đăng ký tại VSDC. '
                'Chưa gồm ngân hàng và công ty chứng khoán.</p>' + _table(due_rows) if due else "")
             + "</details>")
 
