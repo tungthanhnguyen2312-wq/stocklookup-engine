@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "18998653707446af94b8b2ade7ee979da904a0abf6d5f5b9a8c1e9936661e027",
+    "tools/verify_retention_reader_transition.py": "444faee738c2670b83f68119ae837e58651b98fe2df645a833af86026fd710fb",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "cbcd27937691bc71e1072fb374b2688d52f3e56c730ceada7116f5df55b03bff",
+    "stocklookup_core/decision/private_owner_surface.py": "60d5ae1b414ef516717d46f261fc1229a8cb5912bb39a821aa7bdaa05547ba0c",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1407,7 +1407,7 @@
     "config/reviewed_share_counts_v1.json": "a8401eb1399bd2c147498a679e656dace6a7ab374848d5a9eae689e677b0af1d",
     "stocklookup_core/decision/reviewed_share_counts.py": "4330f659baeb9c7da57ce81b871c7d8736b0735a06103d9e6d11c56df7c4debb",
     "stocklookup_core/decision/valuation_card.py": "c386c25332fbdd8605e9e284f610563b7b952047d854a86c65c0a0823309de5c",
-    "stocklookup_core/decision/clean_value_list.py": "b5cea03c309aa322aa727813ff9022fb8a1e0962f13a5fb49c9e79f043fbff04",
+    "stocklookup_core/decision/clean_value_list.py": "d16a7ac224a4fab12b56b0996a1ef251d9a0e315c3ba4709eb565b74638327a6",
     "config/reviewed_statement_findings_v1.json": "d11c079ea5ae633af55445c48810c0ef468fe77d2502f6dfd3872c6caacfffef",
     "stocklookup_core/decision/reviewed_statement_findings.py": "1f82541512dd1cc4f3ea751b3aeb6d213f3e4a7616352ec464b9538cab4d580b",
     "config/reviewed_market_exits_v1.json": "a4d98e55e9cad7b7905be16ea3bd06b546c676bbc77f0e58e4497302154e7b39",
@@ -1431,7 +1431,7 @@
     "config/reviewed_revenue_breakdown_v1.json": "8d213d07c91444a2d964adb1761126b3073aab4c74b5299d66b92b8cda5c6afa",
     "stocklookup_core/decision/reviewed_revenue_breakdown.py": "254dec537aff82b8bff871137e496da5081b80b04570be5bf02f24ce47e9bfac",
     "tools/build_reviewed_revenue_breakdown.py": "3a101f9a5be007a5b2c9dc1af8bf6c2dc6972afceafca0fed452f8a1cca2200a",
-    "config/reviewed_annual_history_v1.json": "4d83f86792153a6be909abef44219adcee8e583891ed5fe3718fa15472a288e8",
+    "config/reviewed_annual_history_v1.json": "4c93c3f492896164007390f89dd9c8c4f787dbcb25a32d3a9fc3417e3cec5a31",
     "config/reviewed_company_profile_v1.json": "2d24e1f0b5695bd1f9c69c63668dba414dcc52066e7e31a6bc271b10f7f99dc2",
     "stocklookup_core/decision/reviewed_annual_history.py": "34df448e5f15cf75ca1465ae44703f0db6f5fc3b5c7cb1886b1f686cf8c49699",
     "stocklookup_core/decision/reviewed_company_profile.py": "f9d753d12b4ad653de1845ec00bbcca2ff14baf82630f2a1734dc818f6deb0b1",
@@ -1439,7 +1439,9 @@
     "tools/build_reviewed_company_profile.py": "3ba30dc34d27b181f83ca17be26fd81a625a511a74c969eae4961746df45aa1a",
     "config/reviewed_registered_trades_v1.json": "4a2d5f58b49df372bf340174a62082b1adbd7f926cbcd1afd3b751e167c44b43",
     "stocklookup_core/decision/registered_trades.py": "0d2e218a1f1f3e2dd180b167d15d0a540555942159d6448a4ea1d2734a1ee793",
-    "stocklookup_core/decision/price_position_card.py": "862edddde04c4b35f5aae6afa06ebc18c032b55212cef43d367d3593bd914a97"
+    "stocklookup_core/decision/price_position_card.py": "862edddde04c4b35f5aae6afa06ebc18c032b55212cef43d367d3593bd914a97",
+    "config/reviewed_peer_groups_v1.json": "e53dbae4278a8b20d2b197efbae19e325a529324301a4ca63ed7854f177bbf30",
+    "stocklookup_core/decision/peer_card.py": "17f09b51d634616009e4bacf821f426d0f15f81c70d81c1334bdb18dcd34d1f1"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -10442,6 +10444,36 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private company page: one reading order, folded long cards, price position card, 28 revenue mixes and 36 company descriptions. No Daily writer, budget or retention change.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch70": {
+    "predecessor_corrective": "reviewed_data_batch69",
+    "predecessor_receipt_sha256_lf": "bd01e534362fbb6dd26d7e4395d67e715abd7f6db1a1ed236ee8750c01c41580",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "18998653707446af94b8b2ade7ee979da904a0abf6d5f5b9a8c1e9936661e027",
+      "stocklookup_core/decision/private_owner_surface.py": "cbcd27937691bc71e1072fb374b2688d52f3e56c730ceada7116f5df55b03bff",
+      "stocklookup_core/decision/clean_value_list.py": "b5cea03c309aa322aa727813ff9022fb8a1e0962f13a5fb49c9e79f043fbff04",
+      "config/reviewed_annual_history_v1.json": "4d83f86792153a6be909abef44219adcee8e583891ed5fe3718fa15472a288e8"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "444faee738c2670b83f68119ae837e58651b98fe2df645a833af86026fd710fb",
+      "stocklookup_core/decision/private_owner_surface.py": "60d5ae1b414ef516717d46f261fc1229a8cb5912bb39a821aa7bdaa05547ba0c",
+      "stocklookup_core/decision/clean_value_list.py": "d16a7ac224a4fab12b56b0996a1ef251d9a0e315c3ba4709eb565b74638327a6",
+      "config/reviewed_annual_history_v1.json": "4c93c3f492896164007390f89dd9c8c4f787dbcb25a32d3a9fc3417e3cec5a31"
+    },
+    "added_source_sha256_lf": {
+      "config/reviewed_peer_groups_v1.json": "e53dbae4278a8b20d2b197efbae19e325a529324301a4ca63ed7854f177bbf30",
+      "stocklookup_core/decision/peer_card.py": "17f09b51d634616009e4bacf821f426d0f15f81c70d81c1334bdb18dcd34d1f1"
+    },
+    "added_source_paths": [
+      "config/reviewed_peer_groups_v1.json",
+      "stocklookup_core/decision/peer_card.py"
+    ],
+    "source_archive": "tests/fixtures/reviewed_data_batch70_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Private comparison with companies in the same line of business, group and five-year record in the value list, 56 more five-year histories. No Daily writer, budget or retention change.",
     "release_authority": "NOT_GRANTED"
   }
 }
