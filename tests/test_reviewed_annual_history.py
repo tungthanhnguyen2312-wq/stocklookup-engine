@@ -367,6 +367,7 @@ def test_mount_directly_after_revenue_breakdown_and_public_isolation(tmp_path):
                     if "reviewed_annual_history" in mod or "reviewed_annual_history" in names:
                         importers.add(path.relative_to(REPO_ROOT).as_posix())
     assert importers == {
+        "stocklookup_core/decision/peer_card.py",  # private growth comparison
         "stocklookup_core/decision/private_owner_surface.py",
         "tools/build_reviewed_annual_history.py",
     }
