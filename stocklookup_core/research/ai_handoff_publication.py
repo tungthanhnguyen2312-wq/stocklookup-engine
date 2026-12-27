@@ -546,7 +546,6 @@ def _presentation_observer_payload(session: str, attestation: Mapping[str, Any])
     velocity = attestation.get("signal_velocity") or {}
     foreign_flow = attestation.get("current_foreign_flow_enrichment") or {}
     flow_price = attestation.get("flow_price_divergence_shadow") or {}
-    from stocklookup_core.decision.post_handoff_presentation_attestation import feedback_summary
     feedback = attestation.get("post_handoff_prospective_decision_feedback") or {}
     return {
         "schema_version": "post_handoff_presentation_state/v1",
@@ -565,7 +564,8 @@ def _presentation_observer_payload(session: str, attestation: Mapping[str, Any])
             "reason": foreign_flow.get("reason"),
         },
         "flow_price_divergence_shadow": {"status": flow_price.get("status"), "identity": flow_price.get("artifact_identity")},
-        "post_handoff_prospective_decision_feedback": feedback_summary(feedback),
+        "post_handoff_prospective_decision_feedback": {"status": feedback.get("status"), "identity": feedback.get("artifact_identity"),
+                                                     **{field: feedback[field] for field in ("reason_code", "last_publication_session") if feedback.get(field)}},
         **({"thesis_evidence":attestation["thesis_evidence"]} if "thesis_evidence" in attestation else {}),
     }
 def _required_usability_errors(parsed: Mapping[str, Any], hashes: Mapping[str, str], session: str,
