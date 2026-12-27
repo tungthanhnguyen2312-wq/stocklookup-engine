@@ -705,6 +705,126 @@
    "page": null,
    "source_url": "https://hnx.vn/m-niem-yet/tin-tuc/Ngay%20dang%20ky%20cuoi%20cung%20Dai%20hoi%20dong%20co%20dong%20bat%20thuong%20nam%202027-644377-0.html",
    "source_sha256": "2709b9f20533ef025b4542be295419c4c83a09dc3d8b071cd4e334ba1704fad8"
+  },
+  {
+   "ticker": "QNS",
+   "published_date": "2026-11-29",
+   "text": "Nhà máy Đường An Khê vào vụ ép 2026-2027 với công suất nâng từ 18.000 lên 25.000 tấn mía/ngày. Giá mua mía tăng hơn 100.000 đồng/tấn so với vụ trước.",
+   "page": null,
+   "source_url": "https://baogialai.com.vn/nha-may-duong-an-khe-chinh-thuc-buoc-vao-vu-ep-2026-2027-post606375.html",
+   "source_sha256": "23e2f51aeaec4095c1013ca27e36a53e3064c7b00a1b75e69f760de7d7d1eea6"
+  },
+  {
+   "ticker": "DCM",
+   "published_date": "2026-10-07",
+   "text": "Nhà máy Đạm Cà Mau xong đợt bảo dưỡng tổng thể và có sản phẩm trở lại từ ngày 07/10/2026. Sản lượng đầu quý 4/2026 vì vậy không trọn vẹn.",
+   "page": null,
+   "source_url": "https://vneconomy.vn/nha-may-dam-ca-mau-hoan-thanh-bao-duong-tong-the-tro-lai-san-xuat.htm",
+   "source_sha256": "af8b1ddae7986dc45bb802644318e8df2726eaf79442c9b2c72bd0b0f5decd66"
+  },
+  {
+   "ticker": "DTK",
+   "published_date": "2026-12-26",
+   "text": "Nhà máy Nhiệt điện Na Dương II (110 MW, vốn gần 4.100 tỷ đồng) hòa lưới ngày 26/12/2026. Sản lượng dự kiến khoảng 750 triệu kWh/năm khi đi vào vận hành.",
+   "page": null,
+   "source_url": "https://baophapluat.vn/nha-may-nhiet-dien-na-duong-ii-chinh-thuc-hoa-luoi-dien-quoc-gia-san-sang-phat-dien-thuong-mai.html",
+   "source_sha256": "a9880bad9ddcf18ea7eb138ed8fa1fc01f75510377bbbc5b55c6599e854249ad"
+  },
+  {
+   "ticker": "PDR",
+   "published_date": "2026-12-09",
+   "text": "Phát Đạt đã bán xong 35% vốn tại Đồng Nai Riverside. Khoản này có giá trị ghi sổ 297,5 tỷ đồng, đã trích dự phòng 8 tỷ đồng.",
+   "page": null,
+   "source_url": "https://vneconomy.vn/pdr-hoan-tat-chuyen-nhuong-35-von-tai-dong-nai-riverside.htm",
+   "source_sha256": "abe9e72360b16ee31a4a9a0f8ca9d3d090e8fbc4803d5a9a1c4261fa50086f0b"
+  },
+  {
+   "ticker": "DCL",
+   "published_date": "2026-12-09",
+   "text": "Công ty duyệt bán 75% vốn Thiết bị y tế Benovas, thu tối thiểu 36,6 tỷ đồng. Giao dịch dự kiến trong tháng 12/2026 và quý 1/2027.",
+   "page": null,
+   "source_url": "https://vietnamfinance.vn/duoc-pham-cuu-long-muon-ban-gan-het-von-tai-mot-cong-ty-con-d154976.html",
+   "source_sha256": "f0b5474c23ffc0729a2acc764e42a87c1678d979cdf269c0fde4e900ee2d3d2b"
+  },
+  {
+   "ticker": "PLP",
+   "published_date": "2026-12-25",
+   "text": "Công ty dự kiến bán tối đa toàn bộ 70% vốn tại công ty con Neo Global trong tháng 12/2026.",
+   "page": null,
+   "source_url": "https://www.tinnhanhchungkhoan.vn/nhua-pha-le-plp-muon-thoai-toan-bo-von-cong-ty-con-trong-linh-vuc-san-xuat-san-pham-tu-plastic-post403796.html",
+   "source_sha256": "f0c22d16f683dfd8d492dfc3a04611eb028e4ad0bb046ddbb6fdcccf2cd669cb"
+  },
+  {
+   "ticker": "DXS",
+   "published_date": "2026-12-22",
+   "text": "Công ty dự kiến chuyển 16,61% vốn Đất Xanh Miền Bắc cho Tiptek với giá gần 240 tỷ đồng, để sắp xếp lại sở hữu trong nhóm.",
+   "page": null,
+   "source_url": "https://www.nguoiduatin.vn/dat-xanh-services-mot-to-chuc-roi-ghe-co-dong-lon-chi-sau-3-ngay-204261226132237556.htm",
+   "source_sha256": "21866ddf77fe69c2f193a8f176aaf4f66fa091c33ac8bf306ffce67e61c01ee7"
+  },
+  {
+   "ticker": "HT1",
+   "published_date": "2026-12-01",
+   "text": "Xi măng Hà Tiên tăng giá xi măng bao 50.000 đồng/tấn (đã gồm VAT) trên cả nước từ ngày 01/12/2026.",
+   "page": null,
+   "source_url": "https://thoibaotaichinhvietnam.vn/don-song-xay-dung-cuoi-nam-gia-cat-thep-xi-mang-bien-dong-ra-sao-208921-208921.html",
+   "source_sha256": "4789d8ae1c2122eb72b5756c3054b977280a8fc7e40cafcbfd608f6af400e0b3"
+  },
+  {
+   "ticker": "DPG",
+   "published_date": "2026-10-12",
+   "text": "Đạt Phương ký hợp đồng thi công gói XL-02 tuyến đường nối sân bay Gia Bình, phần việc của công ty hơn 1.217 tỷ đồng.",
+   "page": null,
+   "source_url": "https://nguoiquansat.vn/dat-phuong-dam-nhan-goi-thau-hon-1-200-ty-tai-du-an-tuyen-duong-ket-noi-ha-noi-voi-san-bay-gia-binh-321473.html",
+   "source_sha256": "4ffb195abab9847a61730648a5f9d964f24a88cb6cae81a6cc604e12665db0ac"
+  },
+  {
+   "ticker": "HDB",
+   "published_date": "2026-12-01",
+   "text": "HDBank duyệt bán một phần cổ phần tại Chứng khoán HD, cùng lúc công ty chứng khoán này chào bán gần 121,8 triệu cổ phiếu giá 38.900 đồng.",
+   "page": null,
+   "source_url": "https://thitruongtaichinhtiente.vn/hdbank-thong-qua-phuong-an-chuyen-nhuong-mot-phan-co-phan-tai-chung-khoan-hd-87494.html",
+   "source_sha256": "543b3e477b0dad696069833f4b75fe1c7928d1ddcb55951a50ab527b73407108"
+  },
+  {
+   "ticker": "PLX",
+   "published_date": "2026-11-29",
+   "text": "Petrolimex lỗ chênh lệch tỷ giá gần 807 tỷ đồng trong chín tháng đầu năm 2026, tăng khoảng 95% so với cùng kỳ.",
+   "page": null,
+   "source_url": "https://thoibaotaichinhvietnam.vn/doanh-nghiep-chu-dong-truoc-bien-dong-ty-gia-207626-207626.html",
+   "source_sha256": "6e68608aad40b4572ed4552393cb6cddc37cd0d7f2a268937dceda055d9f5ebd"
+  },
+  {
+   "ticker": "BWE",
+   "published_date": "2026-11-29",
+   "text": "Biwase không lỗ tỷ giá trong chín tháng đầu năm 2026, trong khi cùng kỳ năm trước lỗ 62 tỷ đồng.",
+   "page": null,
+   "source_url": "https://thoibaotaichinhvietnam.vn/doanh-nghiep-chu-dong-truoc-bien-dong-ty-gia-207626-207626.html",
+   "source_sha256": "6e68608aad40b4572ed4552393cb6cddc37cd0d7f2a268937dceda055d9f5ebd"
+  },
+  {
+   "ticker": "VHC",
+   "published_date": "2026-11-29",
+   "text": "Theo Vietcap, Vĩnh Hoàn lỗ tỷ giá ròng khoảng 47 tỷ đồng trong quý 3/2026, trong khi cùng kỳ năm trước có lợi từ tỷ giá.",
+   "page": null,
+   "source_url": "https://thoibaotaichinhvietnam.vn/doanh-nghiep-chu-dong-truoc-bien-dong-ty-gia-207626-207626.html",
+   "source_sha256": "6e68608aad40b4572ed4552393cb6cddc37cd0d7f2a268937dceda055d9f5ebd"
+  },
+  {
+   "ticker": "HSG",
+   "published_date": "2026-12-24",
+   "text": "Hoa Sen giảm giá tôn mạ 500 đến 600 đồng/kg, rồi tăng lại 100 đồng/kg cho đơn hàng từ ngày 26/12/2026.",
+   "page": null,
+   "source_url": "https://www.satthep.net/hoa-sen-trien-khai-dong-thoi-chinh-sach-ho-tro-gia-va-tang-gia-cuoi-nam.html",
+   "source_sha256": "f79ca05c12588cf74f6fc72f889711fecc0d9265a1766a666441e403e1f3e33b"
+  },
+  {
+   "ticker": "NLG",
+   "published_date": "2026-12-16",
+   "text": "Phân khu Izumi Canaria (Izumi City, Đồng Nai) bắt đầu bàn giao nhà từ đầu tháng 12/2026.",
+   "page": null,
+   "source_url": "https://vnexpress.net/nam-long-ban-giao-phan-khu-izumi-canaria-5156816.html",
+   "source_sha256": "974d2c3fb17771ea5cbdadd3930d936030923159f61350c1bb2e941cdec97130"
   }
  ]
 }
