@@ -105,7 +105,7 @@ def _values(row, session):
     return values
 
 
-def _render(ticker, group, members):
+def _render(ticker, group, members, middles):
     cap, own = members[ticker]
     if not own:
         return ""
@@ -124,6 +124,7 @@ def _render(ticker, group, members):
         if len(numbers) < 8:
             continue
         midpoint = median(numbers)
+        middles[key] = midpoint
         middle = valuation._vn(midpoint * factor, digits) + unit
         current = valuation._vn(own[key][1] * factor, digits) + unit
         relation = "bằng" if current == middle else "cao hơn" if own[key][1] > midpoint else "thấp hơn"
@@ -152,7 +153,7 @@ def _render(ticker, group, members):
     )
 
 
-def build(index, session, root, profiles, revenue):
+def build(index, session, root, profiles, revenue, comparisons=None):
     try:
         if index.get("session") != session or index.get("status") != "AVAILABLE":
             return {}
@@ -171,7 +172,15 @@ def build(index, session, root, profiles, revenue):
             cap = valuation._number(row.get("market_cap_vnd"))
             if ticker in groups and (row.get("industry") or "").strip() and cap and cap > 0:
                 cohorts[groups[ticker]][ticker] = (cap, _values(row, day))
-        return {ticker: block for group, members in cohorts.items() for ticker in members
-                if (block := _render(ticker, group, members))}
+        blocks = {}
+        details = {ticker: (group, {}) for ticker, group in groups.items()}
+        for group, members in cohorts.items():
+            for ticker in members:
+                block = _render(ticker, group, members, details[ticker][1])
+                if block:
+                    blocks[ticker] = block
+        if comparisons is not None:
+            comparisons.update(details)
+        return blocks
     except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError, RecursionError):
         return {}

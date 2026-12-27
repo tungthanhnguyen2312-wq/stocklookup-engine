@@ -89,3 +89,25 @@ def test_held_to_maturity_investments_are_named_when_they_outweigh_the_debt():
                     short_term_htm_vnd=150 * 10**9)
         profit["parent_equity_vnd"] = 10**12
     assert "Tiền và đầu tư giữ đến hạn nhiều hơn nợ vay 50 tỷ đồng." in clean.render_table(run(change))
+
+
+def test_group_filter_and_independent_year_counts():
+    rows = run() + [dict(run()[0], ticker="BBB")]
+    group = 'A < B & "C"'
+    comparisons = {"AAA": (group, {"pe_ttm": 8.1, "pb": 1.25}), "BBB": ("Khác", {})}
+    history = {"AAA": {"years": [
+        {"parent_profit_vnd": 1, "operating_cash_flow_vnd": None},
+        {"parent_profit_vnd": 0, "operating_cash_flow_vnd": 1},
+        {"parent_profit_vnd": None, "operating_cash_flow_vnd": -1},
+        {"parent_profit_vnd": None, "operating_cash_flow_vnd": 2}]}}
+    html = clean.render_table(rows, None, comparisons, history)
+    assert 'data-group="A &lt; B &amp; &quot;C&quot;"' in html
+    assert "<option>A &lt; B &amp; &quot;C&quot;</option>" in html
+    assert "Mức giữa nhóm P/E 8,1 · P/B 1,25" in html
+    assert "Lãi của cổ đông công ty mẹ dương 1/2 năm" in html
+    assert "Dòng tiền kinh doanh dương 2/3 năm" in html
+    assert "dương" not in html.split("ticker=BBB")[1]
+    assert html.count("Mức giữa nhóm") == 1
+    assert "row.dataset.group !== filter.value" in clean.script(rows, None, comparisons, history)
+    assert clean.render_table(rows, None, {}, history) == clean.render_table(rows)
+    assert clean.render_table(rows, None, comparisons, {}) == clean.render_table(rows)

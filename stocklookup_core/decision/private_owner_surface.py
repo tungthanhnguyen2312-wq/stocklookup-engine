@@ -3520,7 +3520,8 @@ def _mount_reviewed_one_off_block(
 
     history_session = session if session is not None else local_valuation.get("session")
     industries = {row.get("ticker"): row.get("industry") for row in local_valuation.get("rows") or ()}
-    for ticker, item in annual_history.load_for_session(root, history_session).items():
+    history = annual_history.load_for_session(root, history_session)
+    for ticker, item in history.items():
         block = annual_history.render_block(item, industries.get(ticker))
         if block:
             add(ticker, "history", block, preview=annual_history.preview(item))
@@ -3549,7 +3550,9 @@ def _mount_reviewed_one_off_block(
     from stocklookup_core.decision import peer_card
 
     profiles = company_profile.load_for_session(root, profile_session)
-    for ticker, block in peer_card.build(local_valuation, valuation_session, root, profiles, breakdowns).items():
+    comparisons = {}
+    peers = peer_card.build(local_valuation, valuation_session, root, profiles, breakdowns, comparisons)
+    for ticker, block in peers.items():
         add(ticker, "peers", block)
     for ticker, item in profiles.items():
         block = company_profile.render_block(item)
@@ -3677,7 +3680,7 @@ def _mount_reviewed_one_off_block(
 
     try:
         clean_rows = clean_value_list.build(root, cutoff, local_valuation.get("rows") or (), warnings)
-        js += "\n" + clean_value_list.script(clean_rows, findings)
+        js += "\n" + clean_value_list.script(clean_rows, findings, comparisons, history)
     except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
         pass  # the list is an extra; every company page still works without it
     js += "\n" + company_events.script(event_rows)  # last, so it is placed above the other lists

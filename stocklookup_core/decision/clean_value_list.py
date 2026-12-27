@@ -6,6 +6,7 @@ operating cash flow and debt do not mean the same thing there.
 """
 import json
 from html import escape
+from urllib.parse import quote
 
 from stocklookup_core.decision import reviewed_company_debt as debt
 from stocklookup_core.decision import reviewed_statement_findings as findings_card
@@ -85,22 +86,47 @@ def _sentence(row):
     return growth + cash + owed + size
 
 
-def render_table(rows, findings=None):
+def _context(group, middles, history):
+    lines = []
+    if group:
+        values = [f"{label} {_vn(middles[key], digits)}"
+                  for key, label, digits in (("pe_ttm", "P/E", 1), ("pb", "P/B", 2)) if key in middles]
+        lines.append(escape(group) + (" · Mức giữa nhóm " + " · ".join(values) if values else ""))
+    facts = []
+    for key, label in (("parent_profit_vnd", "Lãi của cổ đông công ty mẹ"),
+                       ("operating_cash_flow_vnd", "Dòng tiền kinh doanh")):
+        reported = [year[key] for year in history.get("years", ()) if year.get(key) is not None]
+        if reported:
+            facts.append(f"{label} dương {sum(value > 0 for value in reported)}/{len(reported)} năm")
+    if facts:
+        lines.append(" · ".join(facts))
+    return "".join("<br>" + line for line in lines)
+
+
+def render_table(rows, findings=None, comparisons=None, history=None):
     if not rows:
         return ""
     findings = findings or {}
     noted = sum(row["ticker"] in findings for row in rows)
+    comparisons = comparisons if comparisons and history else {}
+    groups = sorted({comparisons[row["ticker"]][0] for row in rows if row["ticker"] in comparisons})
+    control = ""
+    if groups:
+        options = "".join(f"<option>{escape(group)}</option>" for group in groups)
+        control = ('<label>Nhóm kinh doanh <select data-clean-group style="max-width:100%">'
+                   '<option value="">Tất cả</option>' + options + '</select></label>')
     body = "".join(
-        '<tr><td style="vertical-align:top;padding:6px 12px 6px 0;white-space:nowrap">'
-        f'<a href="investment-workspace.html?ticker={row["ticker"]}&amp;view=dossier">{row["ticker"]}</a></td>'
+        f'<tr data-group="{escape(group)}"><td style="vertical-align:top;padding:6px 12px 6px 0;white-space:nowrap">'
+        f'<a href="investment-workspace.html?ticker={quote(row["ticker"], safe="")}&amp;view=dossier">{escape(row["ticker"])}</a></td>'
         '<td style="padding:6px 0;white-space:normal;overflow-wrap:anywhere">'
         f'<strong>P/E {_vn(row["pe"])}</strong> · '
         + (f'P/B {_vn(row["pb"], 2)} · ' if row["pb"] is not None else "")
-        + f'ROE {_vn(row["roe"] * 100, 0)}%<br>{escape(_sentence(row))}'
+        + f'ROE {_vn(row["roe"] * 100, 0)}%{_context(group, middles, history.get(row["ticker"], {})) if comparisons else ""}<br>{escape(_sentence(row))}'
         + (f'<ul style="margin:4px 0 0;padding-left:18px">{findings_card.render_points(findings[row["ticker"]])}</ul>'
            if row["ticker"] in findings else "")
-        + "</td></tr>" for row in rows)
-    return ('<details class="card mb-4" data-clean-value-list style="padding:14px 16px">'
+        + "</td></tr>" for row in rows
+        for group, middles in [comparisons.get(row["ticker"], ("", {}))])
+    return ('<details class="card mb-4" data-clean-value-list style="padding:14px 16px;min-width:0;overflow-wrap:anywhere">'
             f"<summary><strong>P/E thấp, đạt các điều kiện về lãi, tiền và nợ</strong> ({len(rows)} mã"
             + (f", {noted} mã có điểm cần xem thêm" if noted else "") + ")</summary>"
             f'<p style="margin:10px 0">Mỗi mã đạt đủ các điều kiện: P/E từ {MAX_PE} trở xuống, '
@@ -109,7 +135,7 @@ def render_table(rows, findings=None):
             "không có lãi một lần lớn đã biết, không có cảnh báo của kiểm toán hoặc sở giao dịch, và có giao dịch trong phiên.</p>"
             '<p style="margin:10px 0">Xếp theo P/E, không phải thứ tự nên mua. P/E thấp thường có lý do: lợi nhuận '
             "có thể đang ở đỉnh chu kỳ hoặc cổ phiếu ít người mua bán. Không gồm ngân hàng, chứng khoán, bảo hiểm.</p>"
-            f'<table style="width:100%"><tbody>{body}</tbody></table></details>')
+            + control + f'<table style="width:100%;table-layout:fixed"><col style="width:5em"><tbody>{body}</tbody></table></details>')
 
 
 def build(repo_root, session, valuation_rows, warnings):
@@ -117,13 +143,19 @@ def build(repo_root, session, valuation_rows, warnings):
     return select(profit.load(config / profit.CONFIG), debt.load(config / debt.CONFIG), valuation_rows, warnings, session)
 
 
-def script(rows, findings=None):
-    return ("const cleanValueTable = " + json.dumps(render_table(rows, findings), ensure_ascii=False) + r""";
+def script(rows, findings=None, comparisons=None, history=None):
+    return ("const cleanValueTable = " + json.dumps(render_table(rows, findings, comparisons, history), ensure_ascii=False).replace("<", "\\u003c") + r""";
 (function () {
   const explore = document.getElementById("ws-view-explore");
   if (!explore || !cleanValueTable) return;
   const warned = explore.querySelector("[data-filing-warnings]");
   if (warned) warned.insertAdjacentHTML("afterend", cleanValueTable);
   else explore.insertAdjacentHTML("afterbegin", cleanValueTable);
+  const filter = explore.querySelector("[data-clean-group]");
+  if (filter) filter.addEventListener("change", function () {
+    for (const row of filter.closest("details").querySelectorAll("tr[data-group]")) {
+      row.hidden = !!filter.value && row.dataset.group !== filter.value;
+    }
+  });
 })();
 """)
