@@ -132,6 +132,17 @@ def attach_company_names(payload, items_by_ticker) -> dict[str, int]:
     return {"companies": count}
 
 
+_TITLE = "Công ty làm gì"
+
+
+def preview(item):
+    activity = item["what_it_does"].strip()
+    sentence = re.split(r"(?<=[.!?])\s+", activity, maxsplit=1)[0]
+    if len(sentence) > 120:
+        sentence = sentence[:121].rsplit(maxsplit=1)[0] + "…"
+    return f"{_TITLE} · {sentence}"
+
+
 def render_block(item) -> str:
     if not item:
         return ""
@@ -159,7 +170,7 @@ def render_block(item) -> str:
     parts = [
         '<section data-company-profile-card style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;'
         'padding:14px 16px;border:1px solid rgba(148,163,184,.45);border-radius:12px">',
-        '<h3 style="font-size:1.05rem;margin:0 0 8px">Công ty làm gì</h3>',
+        f'<h3 style="font-size:1.05rem;margin:0 0 8px">{_TITLE}</h3>',
         f'<p style="margin:0 0 6px"><strong>{escape(name)}</strong></p>',
         f'<p style="margin:0 0 6px">{escape(what_it_does)}</p>',
     ]

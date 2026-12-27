@@ -88,8 +88,7 @@ def test_private_dossier_only(tmp_path):
     js = (tmp_path / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
     first, script = js.split("\n", 1)
     blocks = json.loads(first.removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
-    assert "</section><section data-registered-trades" in blocks["AAA"]
-    assert blocks["AAA"].index("data-company-events") < blocks["AAA"].index("data-registered-trades")
+    assert blocks["AAA"].index("data-registered-trades") < blocks["AAA"].index("data-company-events")
     assert "5.000.000" not in script and 'querySelector("[data-registered-trades]")?.remove()' in script
     assert valuation == {"session": "2026-12-23", "rows": []}
     core = Path(__file__).resolve().parents[1] / "stocklookup_core"

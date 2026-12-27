@@ -383,11 +383,24 @@ def _summary_sentences(years: list[dict], industry: str | None = None) -> list[s
     return notes
 
 
+def _title(years):
+    return f"{_YEAR_WORDS[len(years)]} năm gần đây"
+
+
+def preview(item):
+    years = item["years"]
+    first, last = years[0], years[-1]
+    profit = _billions(last["parent_profit_vnd"])
+    value = profit if last["parent_profit_vnd"] is None else f"{profit} tỷ đồng"
+    return (f"{_title(years)} · {first['fiscal_year']}–{last['fiscal_year']} · "
+            f"Lợi nhuận của cổ đông công ty mẹ {last['fiscal_year']} {value}")
+
+
 def render_block(item, industry: str | None = None) -> str:
     if not item:
         return ""
     years = item["years"]
-    title = f"{_YEAR_WORDS[len(years)]} năm gần đây"
+    title = _title(years)
     sticky_style = (
         "position:sticky;left:0;z-index:1;background:var(--surface,Canvas);"
         "text-align:left;padding:6px 10px 6px 0;min-width:112px;max-width:140px;"

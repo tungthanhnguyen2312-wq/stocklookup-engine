@@ -314,7 +314,7 @@ def test_html_escaping_and_unsafe_url():
     assert "javascript:" not in html_unsafe and "<a " not in html_unsafe
 
 
-def test_mount_order_right_after_valuation_and_fail_soft(tmp_path):
+def test_mount_order_folded_below_valuation_and_fail_soft(tmp_path):
     local = tmp_path / "local"
     (local / "assets/js").mkdir(parents=True)
     (local / "investment-workspace.html").write_text(
@@ -352,13 +352,14 @@ def test_mount_order_right_after_valuation_and_fail_soft(tmp_path):
     broken.write_text("{broken", encoding="utf-8")
     assert mounted_blocks() == missing_blocks
 
-    # Valid config: revenue breakdown card appears RIGHT AFTER valuation card.
+    # Valid config: the revenue mix is folded, below the valuation card.
     _write_breakdown(tmp_path, [GOOD_ITEM])
     blocks = mounted_blocks()
     html = blocks["ZZ1"]
     assert "data-valuation-card" in html and "data-revenue-breakdown-card" in html
     val_end = html.index("</section>", html.index("data-valuation-card")) + len("</section>")
-    assert html[val_end:].startswith("<section data-revenue-breakdown-card")
+    assert html[val_end:].startswith("<details ")
+    assert "</summary><section data-revenue-breakdown-card" in html[val_end:]
     # local_valuation is never mutated.
     assert valuation == before_valuation
 

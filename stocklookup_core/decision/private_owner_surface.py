@@ -3329,6 +3329,32 @@ def attach_industry(local_valuation, screener) -> None:
             row["industry"] = label.strip()
 
 
+# One reading order for the company page and the quick drawer: what blocks a trade, then deadlines, value and facts.
+_DOSSIER_ORDER = (
+    "pause", "exit", "status", "margin", "audit_review", "auditor", "audit_margin", "overdue",
+    "valuation", "price", "official_adtv", "rights", "findings", "one_off", "unusual", "fvtpl",
+    "debt", "bank_quality", "bonds", "outlook", "plan", "dividends",
+    "trades", "news", "mix", "history", "profile",
+)
+
+
+def _dossier_html(cards):
+    unknown = cards.keys() - set(_DOSSIER_ORDER)
+    if unknown:
+        raise ValueError(f"Missing dossier order for {unknown}")
+    return "".join(cards.get(name, "") for name in _DOSSIER_ORDER)
+
+
+def _dossier_details(block, preview):
+    from html import escape
+
+    return (
+        '<details style="min-width:0;overflow-wrap:anywhere;margin-bottom:16px">'
+        '<summary style="cursor:pointer;padding:10px 0;white-space:normal">'
+        f'<strong>{escape(preview)}</strong></summary>{block}</details>'
+    )
+
+
 def _mount_reviewed_one_off_block(
     destination,
     local_valuation,
@@ -3351,19 +3377,24 @@ def _mount_reviewed_one_off_block(
     if MOUNT_ANCHOR not in source:
         return
     root = Path(repo_root) if repo_root is not None else Path(__file__).resolve().parents[2]
-    blocks = {}
+    cards = {}
+
+    def add(ticker, name, block, *, preview=None):
+        if block:
+            cards.setdefault(ticker, {})[name] = _dossier_details(block, preview) if preview else block
+
     for row in local_valuation.get("rows") or ():
         summaries = (row.get("earnings_quality") or {}).get("reviewed_one_off_items")
         hint = row.get("profit_mix_hint") or {}
         lines = hint_lines(hint)
         block = render_reviewed_one_off_block(summaries)
+        add(row["ticker"], "one_off", block)
         if lines:
-            block += ('<section style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;padding:14px 16px;'
+            unusual = ('<section style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;padding:14px 16px;'
                       'border:1px solid rgba(148,163,184,.45);border-radius:12px">'
                       '<h3 style="font-size:1.05rem;margin:0 0 8px">Quý có lợi nhuận bất thường (máy tự phát hiện)</h3><ul>'
                       + "".join(f"<li>{escape(line)}</li>" for line in lines) + "</ul></section>")
-        if block:
-            blocks[row["ticker"]] = block
+            add(row["ticker"], "unusual", unusual)
     try:
         fvtpl_warnings = securities_fvtpl_warning.collect(
             local_valuation, retained_root=retained_evidence_root, repo_root=root
@@ -3373,7 +3404,7 @@ def _mount_reviewed_one_off_block(
     for ticker, item in fvtpl_warnings.items():
         block = securities_fvtpl_warning.render_block(item)
         if block:
-            blocks[ticker] = blocks.get(ticker, "") + block
+            add(ticker, "fvtpl", block)
     from stocklookup_core.decision import reviewed_bank_asset_quality as bank_quality
 
     try:
@@ -3389,7 +3420,7 @@ def _mount_reviewed_one_off_block(
     for ticker in sorted({item["ticker"] for item in items}):
         block = bank_quality.render_block(bank_quality.summary(items, ticker, cutoff, credit_items))
         if block:
-            blocks[ticker] = blocks.get(ticker, "") + block
+            add(ticker, "bank_quality", block)
     from stocklookup_core.decision import reviewed_company_debt as company_debt
 
     try:
@@ -3426,7 +3457,7 @@ def _mount_reviewed_one_off_block(
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         outlook_rows, outlook_year = [], None
     for ticker in sorted({item["ticker"] for item in outlook_rows}):
-        blocks[ticker] = year_end_outlook.render_block(outlook_rows, ticker, outlook_year) + blocks.get(ticker, "")
+        add(ticker, "outlook", year_end_outlook.render_block(outlook_rows, ticker, outlook_year))
     from stocklookup_core.decision import cash_dividends
 
     try:
@@ -3436,10 +3467,9 @@ def _mount_reviewed_one_off_block(
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         dividends = {}
     for ticker in sorted(dividends):
-        blocks[ticker] = blocks.get(ticker, "") + cash_dividends.render_block(dividends[ticker])
+        add(ticker, "dividends", cash_dividends.render_block(dividends[ticker]))
     for _, item in plan_rows:
-        blocks[item["ticker"]] = (annual_plan.render_block(plan_rows, item["ticker"], plan_year)
-                                  + blocks.get(item["ticker"], ""))
+        add(item["ticker"], "plan", annual_plan.render_block(plan_rows, item["ticker"], plan_year))
     from stocklookup_core.decision import bond_watch
 
     try:
@@ -3450,30 +3480,28 @@ def _mount_reviewed_one_off_block(
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         bond_late, bond_due, bond_checked = [], [], None
     for ticker in sorted({item["ticker"] for item in bond_late + bond_due}):
-        blocks[ticker] = bond_watch.render_block(bond_late, bond_due, ticker) + blocks.get(ticker, "")
+        add(ticker, "bonds", bond_watch.render_block(bond_late, bond_due, ticker))
     for ticker in sorted({row[2]["ticker"] for row in right_rows}):
-        blocks[ticker] = rights.render_block(right_rows, ticker) + blocks.get(ticker, "")
+        add(ticker, "rights", rights.render_block(right_rows, ticker))
     for ticker, block in debt_blocks.items():
-        if block:
-            other = blocks.get(ticker, "")
-            blocks[ticker] = block + other if ticker in overdue else other + block  # overdue debt reads first
+        add(ticker, "overdue" if ticker in overdue else "debt", block)
     from stocklookup_core.decision import reviewed_statement_findings as statement_findings
 
     findings = statement_findings.load_for_session(
         root, session if session is not None else local_valuation.get("session"))
     for ticker, item in findings.items():
-        blocks[ticker] = statement_findings.render_block(item) + blocks.get(ticker, "")
+        add(ticker, "findings", statement_findings.render_block(item))
     from stocklookup_core.decision import company_events, registered_trades
 
     trade_rows = registered_trades.load_for_session(
         root, session if session is not None else local_valuation.get("session"))
     for ticker in sorted({item["ticker"] for item in trade_rows}):
-        blocks[ticker] = registered_trades.render_block(trade_rows, ticker) + blocks.get(ticker, "")
+        add(ticker, "trades", registered_trades.render_block(trade_rows, ticker))
 
     event_rows = company_events.load_for_session(
         root, session if session is not None else local_valuation.get("session"))
     for ticker in sorted({item["ticker"] for item in event_rows}):
-        blocks[ticker] = company_events.render_block(event_rows, ticker) + blocks.get(ticker, "")
+        add(ticker, "news", company_events.render_block(event_rows, ticker))
     from stocklookup_core.decision import official_adtv_card
 
     try:
@@ -3487,7 +3515,7 @@ def _mount_reviewed_one_off_block(
     for ticker, item in adtv_cards.items():
         block = official_adtv_card.render_block(item)
         if block:
-            blocks[ticker] = block + blocks.get(ticker, "")
+            add(ticker, "official_adtv", block)
     from stocklookup_core.decision import reviewed_annual_history as annual_history
 
     history_session = session if session is not None else local_valuation.get("session")
@@ -3495,7 +3523,7 @@ def _mount_reviewed_one_off_block(
     for ticker, item in annual_history.load_for_session(root, history_session).items():
         block = annual_history.render_block(item, industries.get(ticker))
         if block:
-            blocks[ticker] = block + blocks.get(ticker, "")
+            add(ticker, "history", block, preview=annual_history.preview(item))
     from stocklookup_core.decision import reviewed_revenue_breakdown as revenue_breakdown
 
     breakdown_session = session if session is not None else local_valuation.get("session")
@@ -3503,24 +3531,24 @@ def _mount_reviewed_one_off_block(
     for ticker, item in revenue_breakdown.load_for_session(root, breakdown_session).items():
         block = revenue_breakdown.render_block(item, net_revenue.get((ticker, item["period_end"])))
         if block:
-            blocks[ticker] = block + blocks.get(ticker, "")
-    from stocklookup_core.decision import price_liquidity_card, valuation_card
+            add(ticker, "mix", block, preview=revenue_breakdown.preview(item))
+    from stocklookup_core.decision import price_position_card, valuation_card
 
     valuation_session = session if session is not None else local_valuation.get("session")
-    price_cards = price_liquidity_card.load(retained_evidence_root, valuation_session)
+    price_cards = price_position_card.load(retained_evidence_root, valuation_session)
     for ticker, item in price_cards.items():
-        blocks[ticker] = price_liquidity_card.render_block(item) + blocks.get(ticker, "")
+        add(ticker, "price", price_position_card.render_block(item))
     for row in local_valuation.get("rows") or ():
         block = valuation_card.render_block(row, valuation_session)
         if block:
-            blocks[row["ticker"]] = block + blocks.get(row["ticker"], "")
+            add(row["ticker"], "valuation", block)
     from stocklookup_core.decision import reviewed_company_profile as company_profile  # below every warning
 
     profile_session = session if session is not None else local_valuation.get("session")
     for ticker, item in company_profile.load_for_session(root, profile_session).items():
         block = company_profile.render_block(item)
         if block:
-            blocks[ticker] = block + blocks.get(ticker, "")
+            add(ticker, "profile", block, preview=company_profile.preview(item))
     from stocklookup_core.decision import reviewed_auditor_conclusion as auditor
 
     try:
@@ -3540,10 +3568,10 @@ def _mount_reviewed_one_off_block(
             continue
         for ticker, block in margin_blocks.items():
             if block:
-                blocks[ticker] = block + blocks.get(ticker, "")
+                add(ticker, "audit_margin", block)
     for ticker, block in audit_blocks.items():
         if block:
-            blocks[ticker] = block + blocks.get(ticker, "")  # the auditor's reservation reads first
+            add(ticker, "auditor", block)
     from stocklookup_core.decision import audit_file_review
 
     try:
@@ -3553,7 +3581,7 @@ def _mount_reviewed_one_off_block(
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         reviews = {}
     for ticker, item in reviews.items():
-        blocks[ticker] = audit_file_review.render_block(item) + blocks.get(ticker, "")
+        add(ticker, "audit_review", audit_file_review.render_block(item))
     from stocklookup_core.decision import market_exit, trading_status
 
     cutoff = session if session is not None else local_valuation.get("session")
@@ -3572,18 +3600,19 @@ def _mount_reviewed_one_off_block(
         margin_blocks = {}
     for ticker, block in margin_blocks.items():
         if ticker not in exited:
-            blocks[ticker] = block + blocks.get(ticker, "")
+            add(ticker, "margin", block)
     for ticker, item in statuses.items():
         if ticker not in exited:
-            blocks[ticker] = trading_status.render_block(item) + blocks.get(ticker, "")
+            add(ticker, "status", trading_status.render_block(item))
     for ticker, item in exited.items():
-        blocks[ticker] = market_exit.render_block(item) + blocks.get(ticker, "")
+        add(ticker, "exit", market_exit.render_block(item))
     for transfer in venue_transfer.active_transfers():
         for ticker in transfer.tickers:
             block = venue_transfer.render_no_trading_block(
                 ticker, session if session is not None else local_valuation.get("session"))
             if block:
-                blocks[ticker] = block + blocks.get(ticker, "")
+                add(ticker, "pause", block)
+    blocks = {ticker: _dossier_html(slots) for ticker, slots in cards.items()}
     js = "const reviewedOneOffBlocks = " + json.dumps(blocks, ensure_ascii=False) + ";\n" + r"""
 (function () {
   const blockFor = (ticker) => Object.prototype.hasOwnProperty.call(reviewedOneOffBlocks, ticker)
@@ -3594,6 +3623,8 @@ def _mount_reviewed_one_off_block(
     if (!target) return;
     const ticker = wb?.querySelector("[data-dossier-ticker]")?.dataset.dossierTicker ||
       new URLSearchParams(location.search).get("ticker") || "";
+    if (target.dataset.ticker === ticker) return;  // keep the sections the reader opened
+    target.dataset.ticker = ticker;
     target.innerHTML = blockFor(ticker);
   }
   render();

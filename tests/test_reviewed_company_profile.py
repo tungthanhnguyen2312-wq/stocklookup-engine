@@ -201,7 +201,7 @@ def test_builder_pipe_csv_sort_lf_one_line_and_refusals(tmp_path, capsys):
     assert loaded[1]["page"] is None
 
 
-def test_card_reads_below_warnings_and_above_valuation(tmp_path):
+def test_dossier_order_and_card_preservation(tmp_path):
     local = tmp_path / "local"
     (local / "assets/js").mkdir(parents=True)
     (local / "investment-workspace.html").write_text(
@@ -263,8 +263,37 @@ def test_card_reads_below_warnings_and_above_valuation(tmp_path):
     html = blocks["ZZ1"]
     assert "Không đủ bằng chứng." in html
     assert html.index("Không đủ bằng chứng.") < html.index("data-company-profile-card")
-    assert html.index("data-company-profile-card") < html.index("data-valuation-card")
     assert html.index("data-valuation-card") < html.index("data-revenue-breakdown-card")
+    assert html.index("data-revenue-breakdown-card") < html.index("data-company-profile-card")
+    assert html.count("<details ") == 2
+    assert "Doanh thu đến từ đâu · A 60,0%" in html
+    assert "Công ty làm gì · " in html
+    # folding wraps the whole card and changes nothing inside it
+    assert profile.render_block(profile.load_for_session(tmp_path, SESSION)["ZZ1"]) + "</details>" in html
+
+
+def test_activity_preview_stops_at_sentence_and_word_boundaries():
+    assert profile.preview({"what_it_does": "Bán hàng. Dịch vụ khác."}) == "Công ty làm gì · Bán hàng."
+    activity = "Bán hàng " * 20
+    assert profile.preview({"what_it_does": activity}) == "Công ty làm gì · " + activity[:117].strip() + "…"
+
+
+def test_every_mounted_card_has_one_order_slot():
+    import ast
+    import inspect
+    from stocklookup_core.decision import private_owner_surface as pos
+
+    tree = ast.parse(inspect.getsource(pos._mount_reviewed_one_off_block))
+    names = [text.value for node in ast.walk(tree)
+             if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "add"
+             for text in ([node.args[1].body, node.args[1].orelse] if isinstance(node.args[1], ast.IfExp)
+                          else [node.args[1]])]
+    assert sorted(names) == sorted(pos._DOSSIER_ORDER)
+    order = pos._DOSSIER_ORDER.index
+    assert order("auditor") < order("overdue") < order("valuation") < order("rights") < order("findings")
+    with pytest.raises(ValueError, match="future"):
+        pos._dossier_html({"future": "<section></section>"})
+
 
 
 def test_attach_company_names_and_public_isolation(tmp_path, monkeypatch):

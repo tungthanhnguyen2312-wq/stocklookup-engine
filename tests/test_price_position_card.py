@@ -1,10 +1,9 @@
-import hashlib
 import json
 from datetime import date, timedelta
 
 import pytest
 
-from stocklookup_core.decision import price_liquidity_card as card
+from stocklookup_core.decision import price_position_card as card
 from stocklookup_core.decision import private_owner_surface as surface
 
 SESSION = "2026-12-25"
@@ -59,42 +58,8 @@ def test_range_and_bad_basis():
         assert not card.price_lines(data, "ZZZ", SESSION, VINTAGE)
 
 
-def test_window():
-    values = [0] + [1000000] * 19
-    assert "thấp hơn mức bình quân 100,0%" in card.turnover_lines((DAYS[-25:-5][::-1], values), DAYS)[-1]
-    assert not card.turnover_lines((DAYS[-26:-6][::-1], values), DAYS)
-    assert not card.turnover_lines((DAYS[-21:-2] + [SESSION], values), DAYS)
-    assert not card.turnover_lines((DAYS[-20:][::-1], [0] * 20), DAYS)
+def test_thousands_separator():
     assert card._vn(1234.5) == "1.234,5"
-
-
-@pytest.mark.parametrize("unit", ["VND", "USD"])
-def test_retained_page(tmp_path, unit):
-    snapshot(tmp_path, {"ZZZ": record(DAYS)})
-    probe = tmp_path / "private-official-liquidity-v1" / (card.PREFIX + "20261225") / "probe"
-    (probe / "raw").mkdir(parents=True)
-    rows = []
-    for day in DAYS[-20:]:
-        dt = date.fromisoformat(day)
-        row = dict(symbol="ZZZ", month=dt.month, year=dt.year, unit=unit,
-                   reportDate=(dt - date(1970, 1, 1)).days * 86400)
-        for fields in card.official.HOSE_COMPONENT_FIELDS.values():
-            for field in fields:
-                row[field] = 0
-        row.update(mainValue=1000000, totalValue=1000000, mainVolume=100, totalShare=100)
-        rows.append(row)
-    raw = json.dumps(dict(success=True, data=dict(list=rows))).encode()
-    digest = hashlib.sha256(raw).hexdigest()
-    path = probe / "raw" / (digest + ".bin")
-    path.write_bytes(raw)
-    receipt = dict(request=dict(symbol="ZZZ", exchange="HOSE", source=card.SOURCE,
-                                page=1, rows_requested=20), outcome="OK", http_status=200,
-                   retrieved_at=VINTAGE, sha256=digest, bytes=len(raw))
-    (probe / "request_ledger.jsonl").write_text(json.dumps(receipt), encoding="utf8")
-    lines = card.load(tmp_path, SESSION)["ZZZ"]
-    assert any("1,0 triệu" in line for line in lines) == (unit == "VND")
-    path.write_bytes(raw + b" ")
-    assert len(card.load(tmp_path, SESSION)["ZZZ"]) == 2
 
 
 def test_transfer_cohort(tmp_path, monkeypatch):
@@ -129,6 +94,6 @@ def test_escape_and_private_shell(tmp_path, monkeypatch):
     monkeypatch.setattr(card, "load", lambda *args: pytest.fail("shell must not load private cards"))
     surface._copy_dashboard_app_shell(web, target)
     assert (target / "dashboard.html").read_text(encoding="utf8") == "public"
-    assert "data-price-liquidity" not in (web / "dashboard.html").read_text(encoding="utf8")
+    assert "data-price-position" not in (web / "dashboard.html").read_text(encoding="utf8")
     assert "&lt;script&gt;" in card.render_block(("<script>",))
     assert not card.render_block(None)
