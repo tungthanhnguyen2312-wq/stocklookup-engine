@@ -2603,6 +2603,67 @@ SCRIPTS_HTML = (
     '<script src="assets/js/private-vowner-fundamental-trends.js" defer></script>\n'
 )
 
+# Loads a table's data once, when its section comes near the screen. Shared by the two V-OWNER tables.
+LAZY_SECTION_JS = r"""  function boot() {
+    if (!isLocalSurface()) return;
+    var section = document.getElementById("@ID@-section");
+    if (!section) return;
+    var badge = document.getElementById("@ID@-badge");
+    var body = section.querySelector(".card-body");
+    section.hidden = false;
+    body.hidden = true;
+
+    function ready(payload) {
+      if (!payload) return failed();
+      var rect = section.getBoundingClientRect();
+      body.hidden = false;
+      render(payload);
+      // Keep the next section in place if the reader has scrolled past this one.
+      if (rect.height && rect.bottom <= 0) window.scrollBy(0, section.getBoundingClientRect().bottom - rect.bottom);
+    }
+
+    function failed() {
+      badge.textContent = "Không tải được dữ liệu. ";
+      var retry = document.createElement("button");
+      retry.type = "button";
+      retry.textContent = "Thử lại";
+      retry.addEventListener("click", load);
+      badge.appendChild(retry);
+    }
+
+    function load() {
+      badge.textContent = "Đang tải…";
+      fetch("data/@FILE@.json", { cache: "no-cache" })
+        .then(function (res) { if (!res.ok) throw new Error("HTTP_" + res.status); return res.json(); })
+        .catch(function () {
+          return new Promise(function (resolve, reject) {
+            var tag = document.createElement("script");
+            tag.src = "data/@FILE@.js";
+            tag.onload = function () { resolve(window.@GLOBAL@); };
+            tag.onerror = reject;
+            document.head.appendChild(tag);
+          });
+        })
+        .then(ready, failed);
+    }
+
+    badge.textContent = "Đang tải…";
+    if (!window.IntersectionObserver) return load();
+    var observer = new IntersectionObserver(function (entries) {
+      if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+      observer.disconnect();
+      load();
+    }, { rootMargin: "240px 0px" });
+    observer.observe(section);
+  }
+"""
+
+
+def lazy_section_js(element_id, file_name):
+    return (LAZY_SECTION_JS.replace("@ID@", element_id).replace("@FILE@", file_name)
+            .replace("@GLOBAL@", file_name.upper()))
+
+
 VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & value-trap warnings (L4).
  * Renders ONLY when build_info.publication_surface === "LOCAL". Display/filter/sort only:
  * no score, no rank, no trade instruction. Missing values are never 0 and always sort last.
@@ -2846,26 +2907,13 @@ VOWNER_TRENDS_JS = r"""/* LOCAL-only V-OWNER multi-period fundamental trends & v
     window.VOWNER_TRENDS_VIEW = { rows: rows, draw: draw, visibleCount: function () { return rows.filter(visible).length; } };
   }
 
-  function boot() {
-    if (!isLocalSurface()) return;
-    fetch("data/vowner_fundamental_trends.json", { cache: "no-cache" })
-      .then(function (res) { if (!res.ok) throw new Error("HTTP_" + res.status); return res.json(); })
-      .then(render)
-      .catch(function () {
-        var tag = document.createElement("script");
-        tag.src = "data/vowner_fundamental_trends.js";
-        tag.onload = function () { render(window.VOWNER_FUNDAMENTAL_TRENDS || null); };
-        tag.onerror = function () { render(null); };
-        document.head.appendChild(tag);
-      });
-  }
-  if (document.readyState === "loading") {
+@BOOT@  if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
   } else {
     boot();
   }
 })();
-"""
+""".replace("@BOOT@", lazy_section_js("vowner-trends", "vowner_fundamental_trends"))
 
 
 def mount_vowner_fundamental_trends_view(output_dir: Path) -> bool:

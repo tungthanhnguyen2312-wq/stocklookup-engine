@@ -592,6 +592,8 @@ def test_trends_module_stays_out_of_public_publication_paths():
         "stocklookup_core/decision/vowner_fundamental_trends.py",
         # Private LOCAL L7 reuses L4 pure earnings-quality checks.
         "stocklookup_core/decision/private_local_valuation_index.py",
+        # Private LOCAL L5 table shares the on-demand loader.
+        "stocklookup_core/decision/vowner_research_screen.py",
         # Private on-demand FY report (P2) reuses the L4 private observation stream; never published.
         "stocklookup_core/decision/vowner_fy_cash_quality.py",
     }
