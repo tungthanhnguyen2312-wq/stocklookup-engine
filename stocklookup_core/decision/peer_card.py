@@ -8,7 +8,9 @@ from statistics import median
 
 from stocklookup_core.decision import valuation_card as valuation
 from stocklookup_core.decision.reviewed_bank_asset_quality import _read_json
+from stocklookup_core.decision.reviewed_one_off_earnings import https_url, iso_date
 
+POLICY_CONFIG = "reviewed_policy_changes_v1.json"
 CONFIG = "reviewed_peer_groups_v1.json"
 FINANCE = {"bank": "Ngân hàng", "securities": "Chứng khoán", "insurance": "Bảo hiểm"}
 METRICS = tuple(item for item in valuation._METRICS if item[0] in ("pe_ttm", "pb", "roe_ttm"))
@@ -153,19 +155,72 @@ def _render(ticker, group, members, middles):
     )
 
 
+def _groups(root, rows, profiles, revenue):
+    payload = _read_json(Path(root) / "config" / CONFIG)
+    if payload["contract_version"] != "reviewed_peer_groups/v1":
+        raise ValueError("Invalid peer contract")
+    entities = {row["ticker"]: row["entity_class"] for row in rows}
+    if len(entities) != len(rows):
+        raise ValueError("Duplicate company")
+    items = payload["items"]
+    return reviewed_groups(items, profiles, revenue, entities), {item["group"] for item in items}
+
+
+def _policy_lines(path, names, day):
+    data = _read_json(path)
+    if (set(data) != {"contract_version", "policy", "items"}
+            or data["contract_version"] != "reviewed_policy_changes/v1"
+            or data["policy"] != "Private display only." or not isinstance(data["items"], list)):
+        raise ValueError("Invalid policy contract")
+    lines = defaultdict(list)
+    seen = set()
+    for item in data["items"]:
+        if set(item) != {"effective_date", "groups", "text", "source_url", "source_sha256", "checked_on"}:
+            raise ValueError("Invalid policy fields")
+        start = iso_date(item["effective_date"])
+        iso_date(item["checked_on"])
+        groups = item["groups"]
+        text = item["text"]
+        url = item["source_url"]
+        if (not isinstance(groups, list) or not groups or not set(groups) <= names
+                or not isinstance(text, str) or not text.strip() or "?" in text or "�" in text
+                or not https_url(url) or not re.fullmatch(r"[0-9a-f]{64}", item["source_sha256"])):
+            raise ValueError("Invalid policy change")
+        for group in groups:
+            key = (group, start, text)
+            if key in seen:
+                raise ValueError("Duplicate policy change")
+            seen.add(key)
+            if -60 <= (day - start).days <= 120:
+                lines[group].append((start, f'<p>{escape(text)} <a href="{escape(url)}" '
+                                            'target="_blank" rel="noopener noreferrer">Nguồn</a></p>'))
+    return lines
+
+
+def policy_blocks(index, session, root, profiles, revenue):
+    """Private display by reviewed business, independent of peer comparison eligibility."""
+    try:
+        day = iso_date(session)
+        groups, names = _groups(root, index["rows"], profiles, revenue)
+        lines = _policy_lines(Path(root) / "config" / POLICY_CONFIG, names, day)
+        return {
+            ticker: ('<section data-policy-card style="overflow-wrap:anywhere;margin:0 0 16px;'
+                     'padding:14px 16px;border:1px solid rgba(148,163,184,.45);border-radius:12px">'
+                     f'<h3 style="font-size:1.05rem;margin:0 0 8px">Thuế và quy định mới · {escape(group)}</h3>'
+                     + "".join(line for _, line in sorted(lines[group])) + "</section>")
+            for ticker, group in groups.items() if group in lines
+        }
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+        return {}
+
+
 def build(index, session, root, profiles, revenue, comparisons=None):
     try:
         if index.get("session") != session or index.get("status") != "AVAILABLE":
             return {}
         day = date.fromisoformat(session)
-        payload = _read_json(Path(root) / "config" / CONFIG)
-        if payload["contract_version"] != "reviewed_peer_groups/v1":
-            return {}
         rows = index["rows"]
-        entities = {row["ticker"]: row["entity_class"] for row in rows}
-        if len(entities) != len(rows):
-            return {}
-        groups = reviewed_groups(payload["items"], profiles, revenue, entities)
+        groups, _ = _groups(root, rows, profiles, revenue)
         cohorts = defaultdict(dict)
         for row in rows:
             ticker = row["ticker"]

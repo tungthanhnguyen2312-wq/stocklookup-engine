@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import reviewed_bank_asset_quality as bank
 from stocklookup_core.decision import reviewed_one_off_earnings as one_off
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
@@ -127,8 +128,7 @@ def test_mount_adds_bank_without_one_off_and_preserves_public(tmp_path):
         "reviewed_one_off_items": groups}}, {"ticker": "OTHER"}]}
 
     def blocks():
-        js = (local / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-        return json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+        return reviewed_blocks(local)
 
     write_config(tmp_path, bank.load(CONFIG))
     _mount_reviewed_one_off_block(local, valuation, repo_root=tmp_path)
@@ -141,7 +141,7 @@ def test_mount_adds_bank_without_one_off_and_preserves_public(tmp_path):
     for symbol in ("VCB", "STB"):
         assert "Chất lượng nợ vay" in after[symbol]
     assert (public / "investment-workspace.html").read_text(encoding="utf-8") == source
-    assert not (public / "assets/js/private-reviewed-one-off.js").exists()
+    assert not list((public / "assets/js").glob("private-reviewed-*.js"))
 
 
 def test_private_materialization_keeps_public_shell_unchanged(tmp_path):
@@ -159,7 +159,7 @@ def test_private_materialization_keeps_public_shell_unchanged(tmp_path):
                           explicit_held_tickers=["HPG"], ensure_runtime=False,
                           run_dashboard_tools=False)
     assert result["publication_surface"] == "LOCAL"
-    assert "Chất lượng nợ vay" in (output / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
+    assert any("Chất lượng nợ vay" in html for html in reviewed_blocks(output).values())
     assert {p.relative_to(web): p.read_bytes() for p in web.rglob("*") if p.is_file()} == before
 
 
@@ -283,7 +283,7 @@ def test_credit_mount_missing_invalid_and_reviewed(tmp_path):
 
     def mounted():
         _mount_reviewed_one_off_block(local, valuation, repo_root=tmp_path)
-        return (local / "assets/js/private-reviewed-one-off.js").read_bytes()
+        return json.dumps(reviewed_blocks(local), ensure_ascii=False).encode("utf-8")
 
     before = mounted()
     path = write_credit_config(tmp_path, [dict(credit_items()[0], review="OTHER")])

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import private_owner_surface as pos
 from stocklookup_core.decision import reviewed_company_profile as profile
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
@@ -258,8 +259,7 @@ def test_dossier_order_and_card_preservation(tmp_path):
         encoding="utf-8",
     )
     pos._mount_reviewed_one_off_block(local, valuation, repo_root=tmp_path, session=SESSION)
-    js = (local / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-    blocks = json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+    blocks = reviewed_blocks(local)
     html = blocks["ZZ1"]
     assert "Không đủ bằng chứng." in html
     assert html.index("Không đủ bằng chứng.") < html.index("data-company-profile-card")
@@ -353,11 +353,12 @@ def test_attach_company_names_and_public_isolation(tmp_path, monkeypatch):
         run_dashboard_tools=False,
     )
     assert result["publication_surface"] == "LOCAL"
-    assert "Công ty làm gì" in (output / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
+    assert any("Công ty làm gì" in html for html in reviewed_blocks(output).values())
     lvi_data = json.loads((output / "data/local_valuation_index.json").read_text(encoding="utf-8"))
     assert lvi_data["contract_version"] == "private_local_valuation_index/v1"
     assert [r["company_name"] for r in lvi_data["rows"] if r["ticker"] == "ZZ1"] == [GOOD_ITEM["name"]]
     allowed = {"local_valuation_index.json", "local_valuation_index.js", "private-reviewed-one-off.js"}
+    allowed.update(path.name for path in (output / "assets/js").glob("private-reviewed-block-*.js"))
     for folder in (output, runtime, operation):
         for path in folder.rglob("*"):
             if path.is_file() and path.name not in allowed:

@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import reviewed_bank_asset_quality as bank
 from stocklookup_core.decision import reviewed_company_debt as debt
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
@@ -156,8 +157,7 @@ def test_mount_isolation(tmp_path):
 
     def mounted():
         _mount_reviewed_one_off_block(local, {"session": SESSION, "rows": []}, repo_root=tmp_path)
-        js = (local / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-        return json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+        return reviewed_blocks(local)
 
     before = mounted()
     assert before and "Chất lượng nợ vay" in before["VCB"]

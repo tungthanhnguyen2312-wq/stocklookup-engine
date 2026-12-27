@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import audit_file_review as review
 from stocklookup_core.decision import filing_warnings
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
@@ -47,8 +48,7 @@ def test_block_is_mounted_and_listed_as_a_severe_warning(tmp_path):
     (tmp_path / "investment-workspace.html").write_text(
         f"<html><body>{MOUNT_ANCHOR}</div></body></html>", encoding="utf-8")
     _mount_reviewed_one_off_block(tmp_path, {"session": "2026-12-24", "rows": []}, repo_root=ROOT)
-    js = (tmp_path / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-    blocks = json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+    blocks = reviewed_blocks(tmp_path)
     assert blocks["TLP"].index("Chất lượng kiểm toán") < blocks["TLP"].index("Ý kiến kiểm toán")
     rows = filing_warnings.collect(ROOT, "2026-12-24")["TLP"]
     assert any(row["severe"] and "hồ sơ kiểm toán năm 2025" in row["text"] for row in rows)

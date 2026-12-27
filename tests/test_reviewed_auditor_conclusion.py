@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import reviewed_auditor_conclusion as auditor
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
 from stocklookup_core.decision.private_owner_surface import _mount_reviewed_one_off_block
@@ -121,8 +122,7 @@ def test_mount_puts_auditor_first_and_fails_safe(tmp_path):
 
     def mounted():
         _mount_reviewed_one_off_block(local, {"session": SESSION, "rows": []}, repo_root=tmp_path)
-        js = (local / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-        return json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+        return reviewed_blocks(local)
 
     before = mounted()
     path = write_config(tmp_path, list(rows().values()))
@@ -175,7 +175,6 @@ def test_margin_block_sits_under_auditor(tmp_path):
     (local / "investment-workspace.html").write_text(
         f"<html><body>{MOUNT_ANCHOR}</div></body></html>", encoding="utf-8")
     _mount_reviewed_one_off_block(local, {"session": SESSION, "rows": []}, repo_root=ROOT)
-    js = (local / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-    blocks = json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+    blocks = reviewed_blocks(local)
     assert blocks["LDG"].index("Ý kiến kiểm toán") < blocks["LDG"].index("Không được giao dịch ký quỹ")
     assert "Không được giao dịch ký quỹ" in blocks["STK"]

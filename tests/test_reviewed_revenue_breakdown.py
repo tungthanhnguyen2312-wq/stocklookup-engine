@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 
+from _reviewed_blocks import reviewed_blocks
 from stocklookup_core.decision import private_owner_surface as pos
 from stocklookup_core.decision import reviewed_revenue_breakdown as breakdown
 from stocklookup_core.decision.private_company_research_view import MOUNT_ANCHOR
@@ -338,8 +339,7 @@ def test_mount_order_folded_below_valuation_and_fail_soft(tmp_path):
 
     def mounted_blocks() -> dict[str, str]:
         pos._mount_reviewed_one_off_block(local, valuation, repo_root=tmp_path, session=SESSION)
-        js = (local / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
-        return json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
+        return reviewed_blocks(local)
 
     # Missing config: valuation card renders, revenue breakdown absent.
     missing_blocks = mounted_blocks()
@@ -410,7 +410,7 @@ def test_private_only_isolation_and_public_shell_untouched(tmp_path):
         run_dashboard_tools=False,
     )
     assert result["publication_surface"] == "LOCAL"
-    assert "Doanh thu đến từ đâu" in (output / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
+    assert any("Doanh thu đến từ đâu" in html for html in reviewed_blocks(output).values())
     assert {p.relative_to(web): p.read_bytes() for p in web.rglob("*") if p.is_file()} == before_web
 
 
