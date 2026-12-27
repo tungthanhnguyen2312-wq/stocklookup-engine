@@ -275,7 +275,8 @@ def _no_negative_zero(text: str) -> str:
 def _billions(value_vnd: int | None) -> str:
     if value_vnd is None:
         return _DASH
-    digits = 1 if 0 < abs(value_vnd) < 10**10 else 0
+    # two digits below 100 million, so that a small loss keeps its sign
+    digits = 0 if not value_vnd or abs(value_vnd) >= 10**10 else 1 if abs(value_vnd) >= 10**8 else 2
     return _no_negative_zero(_vn(value_vnd / 1e9, digits))
 
 

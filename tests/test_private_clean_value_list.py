@@ -81,3 +81,11 @@ def test_empty_list_adds_nothing():
 
 def test_only_nine_month_figures_enter_a_nine_month_list():
     assert run() and not run(lambda p, d, r: d.update(flow_months=6))
+
+
+def test_held_to_maturity_investments_are_named_when_they_outweigh_the_debt():
+    def change(profit, owed, row):
+        owed.update(short_term_debt_vnd=300 * 10**9, long_term_debt_vnd=0, cash_vnd=200 * 10**9,
+                    short_term_htm_vnd=150 * 10**9)
+        profit["parent_equity_vnd"] = 10**12
+    assert "Tiền và đầu tư giữ đến hạn nhiều hơn nợ vay 50 tỷ đồng." in clean.render_table(run(change))

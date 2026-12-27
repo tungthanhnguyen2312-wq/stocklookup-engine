@@ -101,10 +101,14 @@ def _vn(value, digits):
 def _amount(value):
     if abs(value) >= 10**12:
         return f"{_vn(value / 10**12, 1)} nghìn tỷ đồng"
-    return f"{_vn(value / 10**9, 1 if 0 < abs(value) < 10**10 else 0)} tỷ đồng"
+    # two digits below 100 million, so that a small amount never reads as 0,0
+    digits = 0 if not value or abs(value) >= 10**10 else 1 if abs(value) >= 10**8 else 2
+    return f"{_vn(value / 10**9, digits)} tỷ đồng"
 
 
 def _share(value):
+    if 0.99 < value < 1:
+        return "hơn 99%"  # rounding would say 100%, that is, all of it
     return "dưới 1%" if 0 < value < 0.01 else f"{_vn(value * 100, 0)}%"
 
 

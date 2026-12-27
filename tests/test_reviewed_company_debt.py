@@ -235,3 +235,9 @@ def test_profit_without_cash_is_said_only_with_net_debt(changes, shown):
 def test_bonds_due_above_cash_are_said(bonds, shown):
     html = debt.render_block(debt.summary([reviewed(bonds_due_12m_vnd=bonds)], "NVL", SESSION))
     assert ("Trái phiếu đến hạn trong 12 tháng (100,0 nghìn tỷ đồng) lớn hơn" in html) is shown
+
+
+def test_rounding_never_says_all_of_it_or_nothing():
+    assert debt._share(0.9983) == "hơn 99%" and debt._share(1) == "100%" and debt._share(0.985) in ("98%", "99%")
+    assert debt._amount(41_000_000) == "0,04 tỷ đồng" and debt._amount(0) == "0 tỷ đồng"
+    assert debt._amount(141_000_000) == "0,1 tỷ đồng"

@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/reviewed_annual_history.py","from_sha256_lf":"7e275289bcd54e52d4aec077f67554c35eaa83240c74019e8cbbf725a7a542cc","to_sha256_lf":"90133312db1fb7473e1b691fb55652e19f54a785d61d17b4425745badb4bb166","ops":[["r",277,279,"    digits = 1 if 0 < abs(value_vnd) < 10**10 else 0\n"]]}

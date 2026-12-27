@@ -3463,7 +3463,12 @@ def _mount_reviewed_one_off_block(
         root, session if session is not None else local_valuation.get("session"))
     for ticker, item in findings.items():
         blocks[ticker] = statement_findings.render_block(item) + blocks.get(ticker, "")
-    from stocklookup_core.decision import company_events
+    from stocklookup_core.decision import company_events, registered_trades
+
+    trade_rows = registered_trades.load_for_session(
+        root, session if session is not None else local_valuation.get("session"))
+    for ticker in sorted({item["ticker"] for item in trade_rows}):
+        blocks[ticker] = registered_trades.render_block(trade_rows, ticker) + blocks.get(ticker, "")
 
     event_rows = company_events.load_for_session(
         root, session if session is not None else local_valuation.get("session"))
@@ -3494,8 +3499,9 @@ def _mount_reviewed_one_off_block(
     from stocklookup_core.decision import reviewed_revenue_breakdown as revenue_breakdown
 
     breakdown_session = session if session is not None else local_valuation.get("session")
+    net_revenue = revenue_breakdown.nine_month_net(root)
     for ticker, item in revenue_breakdown.load_for_session(root, breakdown_session).items():
-        block = revenue_breakdown.render_block(item)
+        block = revenue_breakdown.render_block(item, net_revenue.get((ticker, item["period_end"])))
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")
     from stocklookup_core.decision import valuation_card
@@ -3608,6 +3614,7 @@ def _mount_reviewed_one_off_block(
     holder.dataset.reviewedOneOff = ticker;
     holder.style.marginTop = "16px";
     holder.innerHTML = html;
+    holder.querySelector("[data-registered-trades]")?.remove();
     overview.after(holder);
   }
   if (drawer) {

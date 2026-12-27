@@ -732,7 +732,8 @@ def test_summary_only_in_private_build_not_public_or_ai_handoff(tmp_path, monkey
 
 
 def test_small_losses_other_year_ends_and_negative_parent_equity():
-    assert history._billions(-41_000_000) == "0,0"
+    assert history._billions(-41_000_000) == "-0,04"
+    assert history._billions(-1_000_000) == "0,00"
     assert history._ratio_pct(-1, 10_000) == "0,0%"
     assert history._billions(-141_000_000) == "-0,1"
     item = copy.deepcopy(GOOD_ITEM)
