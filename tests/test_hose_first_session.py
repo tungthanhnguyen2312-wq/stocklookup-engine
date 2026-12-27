@@ -32,7 +32,7 @@ def test_unpriced_code_gets_the_reference_price_outside_the_screens():
     assert row["metrics"]["pb"]["screen_eligible"] is False
     text = valuation_card.render_block(row, "2026-12-25")
     assert ("Nguồn dữ liệu chưa có giá khớp lệnh. Định giá tạm dùng giá tham chiếu "
-            "phiên đầu trên HOSE ngày 28/12/2026 là 15.600 đồng.") in text
+            "15.600 đồng do HOSE công bố cho ngày 28/12/2026.") in text
     assert "sàn 14.550, trần 16.650" in text
     assert "price_vnd" not in data["rows"][1]
 
@@ -50,7 +50,7 @@ def test_the_note_ends_after_the_first_session_and_the_price_after_the_window():
     later = payload("2026-12-29")
     assert hose.apply(later, DATA) == {"marked": 0, "priced": 1}
     later["rows"][0]["metrics"]["pb"] = {"value": 1.0}
-    assert "ngày 28/12/2026 là 15.600 đồng." in valuation_card.render_block(later["rows"][0], later["session"])
+    assert "15.600 đồng do HOSE công bố cho ngày 28/12/2026." in valuation_card.render_block(later["rows"][0], later["session"])
     for session in ("2026-12-24", "2027-01-04"):
         data = payload(session)
         before = copy.deepcopy(data)
