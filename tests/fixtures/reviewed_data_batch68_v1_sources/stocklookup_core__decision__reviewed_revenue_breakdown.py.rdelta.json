@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/reviewed_revenue_breakdown.py","from_sha256_lf":"1dde2fad4259f372f4131b6a52cdbcd50f20096cc3869d16fe8fe1c98a0aa49f","to_sha256_lf":"ee05a308186e01af07ca46e1e25ff36fa569ae730625c119c755dfc98eaf654f","ops":[["r",253,273,"def render_block(item) -> str:\n"],["r",301,302,"    notes = []\n"]]}

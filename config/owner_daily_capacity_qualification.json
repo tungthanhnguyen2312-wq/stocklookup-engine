@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "5ffd55ef65279f971ba7b6bc4112f9a9e0cc21c74bd7db4c1bc73ba3afe7a0f6",
+    "tools/verify_retention_reader_transition.py": "005bc2f9e2405a28d93a4c15bdf7abf5c1d46f441b0a64eade0aea6894fb7d1e",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "070b14e82daa4509c8fa6eaf664f6c56b3d0f7ce6d60d6bbfa8506ff44b9e727",
+    "stocklookup_core/decision/private_owner_surface.py": "dda756284751a4a548be692e1e9921bb0960876b670369c5b4795e62400c9228",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -1386,7 +1386,7 @@
     "stocklookup_core/decision/reviewed_bank_asset_quality.py": "12e21cb213dd9e22f1936589efce15a54df0be2f9d536ea09c50d8d4a39cedff",
     "config/reviewed_bank_credit_cost_v1.json": "48db050a5433bcbf3325625bff35ee21efcef1c1d2ec9ff6c9facf6cd314fc70",
     "config/reviewed_company_debt_v1.json": "0628f7eecb1f842d18f3c19d72be79316b1b6c36fb22ba7ce3a66dad42d0900f",
-    "stocklookup_core/decision/reviewed_company_debt.py": "b359fa9e877b63ef8ba4a5fa59ae2e7080aaa8a6e3e47dd6cd81bb078b4cbdbf",
+    "stocklookup_core/decision/reviewed_company_debt.py": "f6ee021632f9f713becc986b661af361743569958cbeddd52c9a50a77bc2b3ff",
     "config/hose_margin_ineligible_v1.json": "cbed2cf8a3c5df55bcdb27b1d7bcb65345da3096e7b13166b4d53af3594ddf70",
     "config/reviewed_auditor_conclusions_v1.json": "6afa602d09949c788d260055fdf3c085e578e47006c77aa8b895cda6a0f2dbe8",
     "stocklookup_core/decision/reviewed_auditor_conclusion.py": "9a19f8a60b04cf69f02efd13a49b4cb4a1eb2729955f051e3090b91177491987",
@@ -1400,14 +1400,14 @@
     "stocklookup_core/decision/bond_watch.py": "2dd375c7dc611bb4cef3985314fdb734f1b2d44ada5eadc407bd40bd7e6aad8f",
     "config/reviewed_ttm_profit_v1.json": "69c08c9db3c2b43eb2379a9a1730ad639f6fcb8f9cfa8e9d73696c6058158e2a",
     "stocklookup_core/decision/reviewed_ttm_profit.py": "09fdea362ddede6dfaf17dd7fd9bbe873326920beb65164d0baf9823f8b98f34",
-    "config/reviewed_year_end_outlook_v1.json": "fbf16c185de1baa63075af01643ed89b2c7f01f2fa4fc9349b9c068f52ae96f2",
+    "config/reviewed_year_end_outlook_v1.json": "ebd52f37273b6efaca11a2fd5fea6d2d81329546a9a35c8ebf4b3028187cd9fd",
     "stocklookup_core/decision/year_end_outlook.py": "810d97d8ea54e610266118e0f22de1dcc13ecbd4865c72b3db178a051a131e48",
     "config/vsdc_cash_dividends_v1.json": "199c9f3f33544f5762f9c177f47f2d72845e0211feb1e5ae2094f52afebc976a",
     "stocklookup_core/decision/cash_dividends.py": "e64d396735ad66181c57f38176447ef4ecebf7daf1e1f8e88e1a62f7edeeee81",
     "config/reviewed_share_counts_v1.json": "a8401eb1399bd2c147498a679e656dace6a7ab374848d5a9eae689e677b0af1d",
     "stocklookup_core/decision/reviewed_share_counts.py": "4330f659baeb9c7da57ce81b871c7d8736b0735a06103d9e6d11c56df7c4debb",
     "stocklookup_core/decision/valuation_card.py": "c386c25332fbdd8605e9e284f610563b7b952047d854a86c65c0a0823309de5c",
-    "stocklookup_core/decision/clean_value_list.py": "cd21cf234f2401e09da8e1c5a7cb2d4440424c4b28fecb615737b939f6bf5429",
+    "stocklookup_core/decision/clean_value_list.py": "b5cea03c309aa322aa727813ff9022fb8a1e0962f13a5fb49c9e79f043fbff04",
     "config/reviewed_statement_findings_v1.json": "d11c079ea5ae633af55445c48810c0ef468fe77d2502f6dfd3872c6caacfffef",
     "stocklookup_core/decision/reviewed_statement_findings.py": "1f82541512dd1cc4f3ea751b3aeb6d213f3e4a7616352ec464b9538cab4d580b",
     "config/reviewed_market_exits_v1.json": "a4d98e55e9cad7b7905be16ea3bd06b546c676bbc77f0e58e4497302154e7b39",
@@ -1429,14 +1429,16 @@
     "config/reviewed_revenue_v1.json": "7eca1062ea39c12dace7cdccaada3f1b2404b419792100ac21daa07e72f82261",
     "stocklookup_core/decision/reviewed_revenue.py": "6d0bde14172a0473a8c600fa3357b623573e8d751cde6d36ffdc107eb6c33fb4",
     "config/reviewed_revenue_breakdown_v1.json": "5cfa221574aec36f7ae7849abb23d65a4d93a631d5c36beca3013240c8a46e79",
-    "stocklookup_core/decision/reviewed_revenue_breakdown.py": "ee05a308186e01af07ca46e1e25ff36fa569ae730625c119c755dfc98eaf654f",
+    "stocklookup_core/decision/reviewed_revenue_breakdown.py": "1dde2fad4259f372f4131b6a52cdbcd50f20096cc3869d16fe8fe1c98a0aa49f",
     "tools/build_reviewed_revenue_breakdown.py": "3a101f9a5be007a5b2c9dc1af8bf6c2dc6972afceafca0fed452f8a1cca2200a",
-    "config/reviewed_annual_history_v1.json": "a5e9a29d379e6d7e7f54374e7887c2c522238bd77cc083da58ae1d051d6deeb0",
+    "config/reviewed_annual_history_v1.json": "4d83f86792153a6be909abef44219adcee8e583891ed5fe3718fa15472a288e8",
     "config/reviewed_company_profile_v1.json": "efca2ac3557199fe2421d91b2d6d7a5d9a2e2d72fa7ffaa7e3bd6b70952e944a",
-    "stocklookup_core/decision/reviewed_annual_history.py": "90133312db1fb7473e1b691fb55652e19f54a785d61d17b4425745badb4bb166",
+    "stocklookup_core/decision/reviewed_annual_history.py": "7e275289bcd54e52d4aec077f67554c35eaa83240c74019e8cbbf725a7a542cc",
     "stocklookup_core/decision/reviewed_company_profile.py": "de3596a4dd7fd3d8856ccdba8019bbc91350734a16c8eabbf4d8d9bafc16fce1",
     "tools/build_reviewed_annual_history.py": "b5fe3f4445abea84847ac2adb3f1b1aa5c15b67c63d7142a450c4454b6896110",
-    "tools/build_reviewed_company_profile.py": "3ba30dc34d27b181f83ca17be26fd81a625a511a74c969eae4961746df45aa1a"
+    "tools/build_reviewed_company_profile.py": "3ba30dc34d27b181f83ca17be26fd81a625a511a74c969eae4961746df45aa1a",
+    "config/reviewed_registered_trades_v1.json": "4a2d5f58b49df372bf340174a62082b1adbd7f926cbcd1afd3b751e167c44b43",
+    "stocklookup_core/decision/registered_trades.py": "0d2e218a1f1f3e2dd180b167d15d0a540555942159d6448a4ea1d2734a1ee793"
   },
   "launcher_corrective": {
     "base_commit": "bff837a9f11fd127eb9326f5411fb6dee8c116f5",
@@ -10367,6 +10369,44 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Company year-end estimates and next-year plans, five-year history for 11 more companies, revenue mix for 42, descriptions for 43, 3 news items, one corrected subscription deadline, and plain statements on cash and gross margin; private display only.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch68": {
+    "predecessor_corrective": "reviewed_data_batch67",
+    "predecessor_receipt_sha256_lf": "7e5793842a0b0ddd8f2dc228f94ef8dad10244a687c37abba0ae262579ed4df5",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "5ffd55ef65279f971ba7b6bc4112f9a9e0cc21c74bd7db4c1bc73ba3afe7a0f6",
+      "stocklookup_core/decision/private_owner_surface.py": "070b14e82daa4509c8fa6eaf664f6c56b3d0f7ce6d60d6bbfa8506ff44b9e727",
+      "stocklookup_core/decision/reviewed_company_debt.py": "b359fa9e877b63ef8ba4a5fa59ae2e7080aaa8a6e3e47dd6cd81bb078b4cbdbf",
+      "config/reviewed_year_end_outlook_v1.json": "fbf16c185de1baa63075af01643ed89b2c7f01f2fa4fc9349b9c068f52ae96f2",
+      "stocklookup_core/decision/clean_value_list.py": "cd21cf234f2401e09da8e1c5a7cb2d4440424c4b28fecb615737b939f6bf5429",
+      "stocklookup_core/decision/reviewed_revenue_breakdown.py": "ee05a308186e01af07ca46e1e25ff36fa569ae730625c119c755dfc98eaf654f",
+      "config/reviewed_annual_history_v1.json": "a5e9a29d379e6d7e7f54374e7887c2c522238bd77cc083da58ae1d051d6deeb0",
+      "stocklookup_core/decision/reviewed_annual_history.py": "90133312db1fb7473e1b691fb55652e19f54a785d61d17b4425745badb4bb166"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "005bc2f9e2405a28d93a4c15bdf7abf5c1d46f441b0a64eade0aea6894fb7d1e",
+      "stocklookup_core/decision/private_owner_surface.py": "dda756284751a4a548be692e1e9921bb0960876b670369c5b4795e62400c9228",
+      "stocklookup_core/decision/reviewed_company_debt.py": "f6ee021632f9f713becc986b661af361743569958cbeddd52c9a50a77bc2b3ff",
+      "config/reviewed_year_end_outlook_v1.json": "ebd52f37273b6efaca11a2fd5fea6d2d81329546a9a35c8ebf4b3028187cd9fd",
+      "stocklookup_core/decision/clean_value_list.py": "b5cea03c309aa322aa727813ff9022fb8a1e0962f13a5fb49c9e79f043fbff04",
+      "stocklookup_core/decision/reviewed_revenue_breakdown.py": "1dde2fad4259f372f4131b6a52cdbcd50f20096cc3869d16fe8fe1c98a0aa49f",
+      "config/reviewed_annual_history_v1.json": "4d83f86792153a6be909abef44219adcee8e583891ed5fe3718fa15472a288e8",
+      "stocklookup_core/decision/reviewed_annual_history.py": "7e275289bcd54e52d4aec077f67554c35eaa83240c74019e8cbbf725a7a542cc"
+    },
+    "added_source_sha256_lf": {
+      "config/reviewed_registered_trades_v1.json": "4a2d5f58b49df372bf340174a62082b1adbd7f926cbcd1afd3b751e167c44b43",
+      "stocklookup_core/decision/registered_trades.py": "0d2e218a1f1f3e2dd180b167d15d0a540555942159d6448a4ea1d2734a1ee793"
+    },
+    "added_source_paths": [
+      "config/reviewed_registered_trades_v1.json",
+      "stocklookup_core/decision/registered_trades.py"
+    ],
+    "source_archive": "tests/fixtures/reviewed_data_batch68_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Reviewed private data batch 68: 31 five-year histories, 18 year-end estimates, registered trades card and clearer wording on private cards",
     "release_authority": "NOT_GRANTED"
   }
 }
