@@ -258,6 +258,31 @@
       ]
     },
     {
+      "ticker": "ALC",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/ALC_000000016939792_CONG_BO_THONG_TIN_BAO_CAO_QUY_32026_Vie_En_sign_21102026142746.pdf?v=1792567668598",
+      "source_sha256": "79afdb20b4c2c532fa2b0bd6bce480181507b368e0438560b7fb9c1c4f7a17e6",
+      "page": 23,
+      "basis": "PRODUCT",
+      "total_vnd": 1044850911169,
+      "prior_total_vnd": 956989148090,
+      "lines": [
+        {
+          "name": "Dịch vụ vận tải biển",
+          "vnd": 1031036802169,
+          "prior_vnd": 956989148090
+        },
+        {
+          "name": "Dịch vụ khác",
+          "vnd": 13814109000,
+          "prior_vnd": 0
+        }
+      ]
+    },
+    {
       "ticker": "ANI",
       "period_end": "2026-09-30",
       "months": 9,
@@ -639,6 +664,41 @@
           "name": "Cung cấp dịch vụ",
           "vnd": 0,
           "prior_vnd": 4266000
+        }
+      ]
+    },
+    {
+      "ticker": "BNW",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-10-27",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/BNW_000000016948466_VI_BaoCaoTaiChinh_Q3_2026_27102026145725.pdf?v=1793087847013",
+      "source_sha256": "5804fae2c7f8ae292589b194afeeebece5143ceeea3bae6a3e266b4610d654f7",
+      "page": 29,
+      "basis": "PRODUCT",
+      "total_vnd": 98669717418,
+      "prior_total_vnd": 81396953556,
+      "lines": [
+        {
+          "name": "Doanh thu nước sạch",
+          "vnd": 93964641364,
+          "prior_vnd": 75440925082
+        },
+        {
+          "name": "Doanh thu cho thuê tài sản",
+          "vnd": 196754760,
+          "prior_vnd": 196754760
+        },
+        {
+          "name": "Doanh thu xây lắp",
+          "vnd": 784461050,
+          "prior_vnd": 940370132
+        },
+        {
+          "name": "Doanh thu khác",
+          "vnd": 3723860244,
+          "prior_vnd": 4818903582
         }
       ]
     },
@@ -1078,6 +1138,51 @@
       ]
     },
     {
+      "ticker": "CKG",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509962/20261030%20-%20CKG%20-%20BCTC%20hop%20nhat%20Q3.2026.pdf",
+      "source_sha256": "a20b5639801df2f8c1f9fcaa323ac11f0b40304166980d39a9f3451127c5dedf",
+      "page": 27,
+      "basis": "PRODUCT",
+      "total_vnd": 382455933453,
+      "prior_total_vnd": 435680567082,
+      "lines": [
+        {
+          "name": "Doanh thu địa ốc",
+          "vnd": 309578152464,
+          "prior_vnd": 337718975036
+        },
+        {
+          "name": "Doanh thu thi công",
+          "vnd": 8321778130,
+          "prior_vnd": 32712070785
+        },
+        {
+          "name": "Tư vấn thiết kế, giám sát",
+          "vnd": 19566147693,
+          "prior_vnd": 14457108769
+        },
+        {
+          "name": "Doanh thu thương mại",
+          "vnd": 20379396744,
+          "prior_vnd": 16839965647
+        },
+        {
+          "name": "Kinh doanh nhà hàng",
+          "vnd": 16792591071,
+          "prior_vnd": 22176439678
+        },
+        {
+          "name": "Doanh thu khác",
+          "vnd": 7817867351,
+          "prior_vnd": 11776007167
+        }
+      ]
+    },
+    {
       "ticker": "CLC",
       "period_end": "2026-09-30",
       "months": 9,
@@ -1144,6 +1249,41 @@
           "name": "Khác",
           "vnd": 21148565742,
           "prior_vnd": 11676200063
+        }
+      ]
+    },
+    {
+      "ticker": "CLL",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-29",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/CLL_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "5fff3bba624f453decc4e56c0942ac33f3fe750791c3430c62b8716f4d576a75",
+      "page": 26,
+      "basis": "PRODUCT",
+      "total_vnd": 308980856696,
+      "prior_total_vnd": 306405466171,
+      "lines": [
+        {
+          "name": "Cho thuê cảng biển",
+          "vnd": 114375000000,
+          "prior_vnd": 114750000000
+        },
+        {
+          "name": "Cho thuê thiết bị xếp dỡ",
+          "vnd": 28393165549,
+          "prior_vnd": 20910006496
+        },
+        {
+          "name": "Dịch vụ vận tải, vận chuyển",
+          "vnd": 166122691147,
+          "prior_vnd": 170655459675
+        },
+        {
+          "name": "Dịch vụ khác",
+          "vnd": 90000000,
+          "prior_vnd": 90000000
         }
       ]
     },
@@ -1304,6 +1444,46 @@
           "name": "Cung cấp dịch vụ",
           "vnd": 2533833690,
           "prior_vnd": 2002064580
+        }
+      ]
+    },
+    {
+      "ticker": "CNG",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-10-20",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/CNG_Baocaotaichinh_Q3_2026.pdf",
+      "source_sha256": "4d15cefff2acf1ee5b1c85320bba4aa7c4d1b42e2c2747d2a7dc38faf4f34c4b",
+      "page": 14,
+      "basis": "PRODUCT",
+      "total_vnd": 1572364320096,
+      "prior_total_vnd": 1166042541874,
+      "lines": [
+        {
+          "name": "Doanh thu bán khí CNG",
+          "vnd": 1142635894002,
+          "prior_vnd": 930377284838
+        },
+        {
+          "name": "Doanh thu bán khí LNG",
+          "vnd": 246025341790,
+          "prior_vnd": 132670541911
+        },
+        {
+          "name": "Doanh thu bán khí LPG",
+          "vnd": 175307778000,
+          "prior_vnd": 101313647764
+        },
+        {
+          "name": "Cho thuê bất động sản",
+          "vnd": 854772750,
+          "prior_vnd": 791456250
+        },
+        {
+          "name": "Doanh thu khác",
+          "vnd": 7540533554,
+          "prior_vnd": 889611111
         }
       ]
     },
@@ -1509,6 +1689,51 @@
           "name": "Doanh thu khác",
           "vnd": 14064292881,
           "prior_vnd": 8787974370
+        }
+      ]
+    },
+    {
+      "ticker": "CTI",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509786/20261030%20-%20CTI%20-%20CBTT%20Bao%20cao%20tai%20chinh%20Hop%20nhat%20quy%20III.2026.dk.pdf",
+      "source_sha256": "bb9e475aeb3992db8eb3771868a279f1427912a315bac15ad6076854d9faf35b",
+      "page": 31,
+      "basis": "PRODUCT",
+      "total_vnd": 1108664490617,
+      "prior_total_vnd": 993936038584,
+      "lines": [
+        {
+          "name": "Thi công lắp đặt xây dựng",
+          "vnd": 541445251096,
+          "prior_vnd": 426673099134
+        },
+        {
+          "name": "Thu phí trạm Quốc lộ 1",
+          "vnd": 231550124074,
+          "prior_vnd": 204454591668
+        },
+        {
+          "name": "Thu phí giao thông BOT319",
+          "vnd": 103388596297,
+          "prior_vnd": 116495537964
+        },
+        {
+          "name": "Thu phí trên Quốc lộ 91",
+          "vnd": 90152001852,
+          "prior_vnd": 86076521294
+        },
+        {
+          "name": "Bán đá và gia công đá",
+          "vnd": 65268734035,
+          "prior_vnd": 77829930109
+        },
+        {
+          "name": "Khác",
+          "vnd": 76859783263,
+          "prior_vnd": 82406358415
         }
       ]
     },
@@ -1893,6 +2118,41 @@
       ]
     },
     {
+      "ticker": "DLG",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-10-29",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2509217/20261029%20-%20DLG%20-%20Bao%20cao%20tai%20chinh%20hop%20nhat%20quy%203%20nam%202026%20-%20sign.pdf",
+      "source_sha256": "b7cd9b98e48ff901d37e4b990931a0f4c0e3769c3dd138083ff3919e623c7ad3",
+      "page": 38,
+      "basis": "PRODUCT",
+      "total_vnd": 130118597958,
+      "prior_total_vnd": 172549122607,
+      "lines": [
+        {
+          "name": "Bán điện thương phẩm",
+          "vnd": 20386802316,
+          "prior_vnd": 22152418637
+        },
+        {
+          "name": "Doanh thu bán hàng hóa",
+          "vnd": 47354512500,
+          "prior_vnd": 2110980000
+        },
+        {
+          "name": "Dịch vụ trạm thu phí BOT",
+          "vnd": 61958192233,
+          "prior_vnd": 147511723970
+        },
+        {
+          "name": "Doanh thu cho thuê tài sản",
+          "vnd": 419090909,
+          "prior_vnd": 774000000
+        }
+      ]
+    },
+    {
       "ticker": "DMC",
       "period_end": "2026-09-30",
       "months": 9,
@@ -2093,6 +2353,41 @@
       ]
     },
     {
+      "ticker": "DTD",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-10-29",
+      "source_url": "https://cafefnew.mediacdn.vn/download/291026/dtd-bao-cao-tai-chinh-quy-3-2026-0-640007.pdf?v=1793271017399",
+      "source_sha256": "72ffd400099ad1f7ec67830eab68c756ff68a204b2d6143bedaa6e00cc63bdec",
+      "page": 30,
+      "basis": "PRODUCT",
+      "total_vnd": 92729361447,
+      "prior_total_vnd": 149677443215,
+      "lines": [
+        {
+          "name": "Doanh thu bốc xúc cảng",
+          "vnd": 22035253565,
+          "prior_vnd": 6687696542
+        },
+        {
+          "name": "Cho thuê, quản lý hạ tầng",
+          "vnd": 35933660902,
+          "prior_vnd": 115626625879
+        },
+        {
+          "name": "Doanh thu bán xăng dầu",
+          "vnd": 25732903060,
+          "prior_vnd": 20452128132
+        },
+        {
+          "name": "Doanh thu khác",
+          "vnd": 9027543920,
+          "prior_vnd": 6910992662
+        }
+      ]
+    },
+    {
       "ticker": "DTK",
       "period_end": "2026-09-30",
       "months": 9,
@@ -2213,6 +2508,31 @@
       ]
     },
     {
+      "ticker": "DXP",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-11-25",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/DXP_000000017005990_VI__BaoCaoTaiChinhHopNhat_Q3_2026_25112026142701.pdf?v=1795591623436",
+      "source_sha256": "dfd6327f97a6e9108e62760125e7e7502fc83c8e43cd81d40228f2706a001871",
+      "page": 21,
+      "basis": "PRODUCT",
+      "total_vnd": 970315372966,
+      "prior_total_vnd": 422180828003,
+      "lines": [
+        {
+          "name": "Bán hàng hoá",
+          "vnd": 646514917735,
+          "prior_vnd": 279784662700
+        },
+        {
+          "name": "Cung cấp dịch vụ",
+          "vnd": 323800455231,
+          "prior_vnd": 142396165303
+        }
+      ]
+    },
+    {
       "ticker": "ELC",
       "period_end": "2026-09-30",
       "months": 9,
@@ -2298,6 +2618,36 @@
       ]
     },
     {
+      "ticker": "FIT",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/FIT_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "fb24ffd0c8a85253371a4f9cc8f53d6d350ec7b84e07db1f978b13c5fd524819",
+      "page": 52,
+      "basis": "PRODUCT",
+      "total_vnd": 1566970518423,
+      "prior_total_vnd": 1570765975216,
+      "lines": [
+        {
+          "name": "Doanh thu bán hàng hóa",
+          "vnd": 629957844515,
+          "prior_vnd": 506743866786
+        },
+        {
+          "name": "Doanh thu thành phẩm, dịch vụ",
+          "vnd": 935117516417,
+          "prior_vnd": 1061519164181
+        },
+        {
+          "name": "Cho thuê bất động sản",
+          "vnd": 1895157491,
+          "prior_vnd": 2502944249
+        }
+      ]
+    },
+    {
       "ticker": "FMC",
       "period_end": "2026-09-30",
       "months": 9,
@@ -2344,6 +2694,41 @@
           "name": "Doanh thu bán hàng hóa",
           "vnd": 4000260567638,
           "prior_vnd": 3336923725403
+        }
+      ]
+    },
+    {
+      "ticker": "G36",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-11-02",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/G36_000000016993964_VI_BaoCaoTaiChinhHopNhat_Q3_2026_02112026151317.pdf?v=1793607199435",
+      "source_sha256": "4d40283efb22a2fb8b96b62b8c3f2cc3299196872ab8ff8b612735191445984e",
+      "page": 24,
+      "basis": "PRODUCT",
+      "total_vnd": 300034845063,
+      "prior_total_vnd": 382348777492,
+      "lines": [
+        {
+          "name": "Hoạt động xây lắp",
+          "vnd": 203260956774,
+          "prior_vnd": 203475464744
+        },
+        {
+          "name": "Bán hàng và dịch vụ",
+          "vnd": 57937090811,
+          "prior_vnd": 49919792614
+        },
+        {
+          "name": "Kinh doanh bất động sản",
+          "vnd": 31276861228,
+          "prior_vnd": 128953520134
+        },
+        {
+          "name": "Bán thành phẩm",
+          "vnd": 7559936250,
+          "prior_vnd": 0
         }
       ]
     },
@@ -2539,6 +2924,36 @@
           "name": "Doanh thu khác",
           "vnd": 50508849044,
           "prior_vnd": 86284239197
+        }
+      ]
+    },
+    {
+      "ticker": "GIL",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-10-30",
+      "source_url": "https://cdn.financialreports.eu/financialreports/media/filings/66814/2026/RNS/66814_rns_2026-11-03_c0e2b191-b454-465b-b765-f6d96791c9bf.pdf",
+      "source_sha256": "bb80ded263a92cf17b2101d2e19fe23acc24ff32ee84f1b736a8cc1679e98fcc",
+      "page": 51,
+      "basis": "PRODUCT",
+      "total_vnd": 329432832167,
+      "prior_total_vnd": 198146057575,
+      "lines": [
+        {
+          "name": "Bán hàng hóa, thành phẩm",
+          "vnd": 229113840925,
+          "prior_vnd": 182754299248
+        },
+        {
+          "name": "Cung cấp dịch vụ",
+          "vnd": 1525595171,
+          "prior_vnd": 333260673
+        },
+        {
+          "name": "Hoạt động Khu công nghiệp",
+          "vnd": 98793396071,
+          "prior_vnd": 15058497654
         }
       ]
     },
@@ -3088,6 +3503,66 @@
       ]
     },
     {
+      "ticker": "HQC",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-10-30",
+      "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2510584/20261030%20-%20HQC%20-%20Bao%20cao%20tai%20chinh%20Hop%20nhat%20Quy%20III%20nam%202026%20va%20cong%20van%20giai%20trinh_final.pdf",
+      "source_sha256": "6cc04cb4bfcb6798d251a0e8695d91abecc0ae4acb3ed170b92d087b91e4e4ed",
+      "page": 48,
+      "basis": "PRODUCT",
+      "total_vnd": 41359978208,
+      "prior_total_vnd": 33591893644,
+      "lines": [
+        {
+          "name": "Bán bất động sản",
+          "vnd": 39580772140,
+          "prior_vnd": 30591515462
+        },
+        {
+          "name": "Cung cấp dịch vụ",
+          "vnd": 1779206068,
+          "prior_vnd": 81818182
+        },
+        {
+          "name": "Bán thép",
+          "vnd": 0,
+          "prior_vnd": 2918560000
+        }
+      ]
+    },
+    {
+      "ticker": "HRC",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-10-19",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/HRC_Baocaotaichinh_Q3_2026.pdf",
+      "source_sha256": "ae7a4e8aaa38a940fc450b3e821a9f4158573a951a7251e71e4e7cfd75e58b66",
+      "page": 25,
+      "basis": "PRODUCT",
+      "total_vnd": 81947361639,
+      "prior_total_vnd": 67228884707,
+      "lines": [
+        {
+          "name": "Thành phẩm cao su",
+          "vnd": 49931831755,
+          "prior_vnd": 27448341800
+        },
+        {
+          "name": "Hàng hóa mủ cao su",
+          "vnd": 30302576784,
+          "prior_vnd": 37895666457
+        },
+        {
+          "name": "Dịch vụ gia công cao su",
+          "vnd": 1712953100,
+          "prior_vnd": 1884876450
+        }
+      ]
+    },
+    {
       "ticker": "HT1",
       "period_end": "2026-09-30",
       "months": 9,
@@ -3253,6 +3728,36 @@
       ]
     },
     {
+      "ticker": "HVH",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/HVH_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "a64afb858137b9265d210b3b4efea3046e269d4f2153fbd2f45dbc34b1e07e6f",
+      "page": 32,
+      "basis": "PRODUCT",
+      "total_vnd": 859899040326,
+      "prior_total_vnd": 339573386898,
+      "lines": [
+        {
+          "name": "Bán hàng hóa",
+          "vnd": 30126485140,
+          "prior_vnd": 40663509583
+        },
+        {
+          "name": "Bán thành phẩm",
+          "vnd": 16622231562,
+          "prior_vnd": 14290728424
+        },
+        {
+          "name": "Thi công lắp đặt công trình",
+          "vnd": 813150323624,
+          "prior_vnd": 284619148891
+        }
+      ]
+    },
+    {
       "ticker": "HVN",
       "period_end": "2026-09-30",
       "months": 9,
@@ -3294,6 +3799,36 @@
           "name": "Doanh thu khác",
           "vnd": 26941567706888,
           "prior_vnd": 14558586647509
+        }
+      ]
+    },
+    {
+      "ticker": "ICN",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/download/221026/icn-bao-cao-tai-chinh-quy-3-2026-0-639046.pdf",
+      "source_sha256": "f489688f8aba11b2fbf31e2ff23532f3829c46780acd9456fb37ab3af81446ee",
+      "page": 37,
+      "basis": "PRODUCT",
+      "total_vnd": 19742683917,
+      "prior_total_vnd": 34137127184,
+      "lines": [
+        {
+          "name": "Cho thuê đất hạ tầng",
+          "vnd": 13748364145,
+          "prior_vnd": 11855440414
+        },
+        {
+          "name": "Hợp đồng xây dựng",
+          "vnd": 4218209313,
+          "prior_vnd": 21315709866
+        },
+        {
+          "name": "Bán hàng, cung cấp dịch vụ",
+          "vnd": 1776110459,
+          "prior_vnd": 965976904
         }
       ]
     },
@@ -3578,6 +4113,51 @@
       ]
     },
     {
+      "ticker": "ITC",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-10-29",
+      "source_url": "https://static2.vietstock.vn/vietstock/2026/10/29/20261029___itc___bctc_hop_nhat___q3_2026_signed.pdf",
+      "source_sha256": "da2c1343881cad225bc84c7391acdf692864b6ee401134753a80e650e4332f93",
+      "page": 26,
+      "basis": "PRODUCT",
+      "total_vnd": 170527408688,
+      "prior_total_vnd": 191853946945,
+      "lines": [
+        {
+          "name": "Bất động sản",
+          "vnd": 24472390086,
+          "prior_vnd": 17142496377
+        },
+        {
+          "name": "Xây lắp",
+          "vnd": 21624055741,
+          "prior_vnd": 57906035691
+        },
+        {
+          "name": "Khách sạn",
+          "vnd": 103444581048,
+          "prior_vnd": 93668173777
+        },
+        {
+          "name": "Trò chơi có thưởng",
+          "vnd": 5357570830,
+          "prior_vnd": 3738648332
+        },
+        {
+          "name": "Dịch vụ cho thuê",
+          "vnd": 14905769715,
+          "prior_vnd": 16409495920
+        },
+        {
+          "name": "Dịch vụ khác",
+          "vnd": 723041268,
+          "prior_vnd": 2989096848
+        }
+      ]
+    },
+    {
       "ticker": "KBC",
       "period_end": "2026-09-30",
       "months": 9,
@@ -3708,6 +4288,41 @@
       ]
     },
     {
+      "ticker": "KHW",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": true,
+      "available_from": "2026-10-22",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/KHW_000000016931557_CBTTQUY_3VIET_Signed_22102026152047.pdf?v=1792657249375",
+      "source_sha256": "bc1732cb33831e6afc68deb8266558e858687fe64e5096b11206bacf768dad7e",
+      "page": 34,
+      "basis": "PRODUCT",
+      "total_vnd": 127586562825,
+      "prior_total_vnd": 128527261014,
+      "lines": [
+        {
+          "name": "Sản xuất nước sạch",
+          "vnd": 125988429119,
+          "prior_vnd": 126311441339
+        },
+        {
+          "name": "Xây lắp, khảo sát thiết kế",
+          "vnd": 1210047715,
+          "prior_vnd": 1352927791
+        },
+        {
+          "name": "Phí bảo vệ môi trường",
+          "vnd": 388085991,
+          "prior_vnd": 29558551
+        },
+        {
+          "name": "Khác (bán vật tư)",
+          "vnd": 0,
+          "prior_vnd": 833333333
+        }
+      ]
+    },
+    {
       "ticker": "KSB",
       "period_end": "2026-09-30",
       "months": 9,
@@ -3799,6 +4414,36 @@
           "name": "Hoạt động khác",
           "vnd": 31685873709,
           "prior_vnd": null
+        }
+      ]
+    },
+    {
+      "ticker": "L18",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-11-10",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/L18_000000016998589_VI_BaoCaoTaiChinhHopNhat_Q3_2026_10112026154140.pdf?v=1794300102761",
+      "source_sha256": "293a45955f69008d0a1ee8e8dd01ba125e9fe115bc0da86fb6d628fd5ca2001d",
+      "page": 30,
+      "basis": "PRODUCT",
+      "total_vnd": 4068992275646,
+      "prior_total_vnd": 2417548833388,
+      "lines": [
+        {
+          "name": "Doanh thu hoạt động xây dựng",
+          "vnd": 3838336448797,
+          "prior_vnd": 2171821364246
+        },
+        {
+          "name": "Doanh thu bất động sản",
+          "vnd": 143992811381,
+          "prior_vnd": 144795004569
+        },
+        {
+          "name": "Thành phẩm, hàng hóa, dịch vụ",
+          "vnd": 86663015468,
+          "prior_vnd": 100932464573
         }
       ]
     },
@@ -5058,6 +5703,41 @@
       ]
     },
     {
+      "ticker": "PCT",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-12-03",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PCT_000000016951535_VI_BaoCaoTaiChinh_Q3_2026_03122026152424.pdf?v=1796286266475",
+      "source_sha256": "6e4cbdbd1443e25104006e03e52e48bb6408f03543e6d0abd77d68b061b31ca0",
+      "page": 17,
+      "basis": "PRODUCT",
+      "total_vnd": 719827277175,
+      "prior_total_vnd": 535341412765,
+      "lines": [
+        {
+          "name": "Bán hàng thương mại",
+          "vnd": 0,
+          "prior_vnd": 17715011035
+        },
+        {
+          "name": "Dịch vụ vận tải biển",
+          "vnd": 711839551369,
+          "prior_vnd": 502633664403
+        },
+        {
+          "name": "Quản lý, tư vấn tàu",
+          "vnd": 7383225806,
+          "prior_vnd": 14470737327
+        },
+        {
+          "name": "Dịch vụ khác",
+          "vnd": 604500000,
+          "prior_vnd": 522000000
+        }
+      ]
+    },
+    {
       "ticker": "PDR",
       "period_end": "2026-09-30",
       "months": 9,
@@ -5089,6 +5769,36 @@
           "name": "Khác",
           "vnd": 0,
           "prior_vnd": 984459055
+        }
+      ]
+    },
+    {
+      "ticker": "PEG",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-11-10",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/PEG_000000016957997_VI_BaoCaoTaiChinh_Q3_2026_HN_ky_10112026154829.pdf?v=1794300511302",
+      "source_sha256": "ece835886ee37bf59165436aba7da20502c640b5dba803b87c2cf5ee58c501ed",
+      "page": 29,
+      "basis": "PRODUCT",
+      "total_vnd": 8349008653092,
+      "prior_total_vnd": 3803771900961,
+      "lines": [
+        {
+          "name": "Dịch vụ thương mại xăng dầu",
+          "vnd": 8212526804507,
+          "prior_vnd": 3670845713490
+        },
+        {
+          "name": "Hoạt động khác",
+          "vnd": 134395344033,
+          "prior_vnd": 131599061307
+        },
+        {
+          "name": "Dịch vụ thương mại khác",
+          "vnd": 2086504552,
+          "prior_vnd": 1327126164
         }
       ]
     },
@@ -6173,6 +6883,41 @@
       ]
     },
     {
+      "ticker": "SBG",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/SBG_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "8be52bff28af1737e3904c571f025d72af4c9bc390b3f91afac954123f1dd525",
+      "page": 40,
+      "basis": "PRODUCT",
+      "total_vnd": 678501715475,
+      "prior_total_vnd": 1324868317970,
+      "lines": [
+        {
+          "name": "Cơ khí xây lắp",
+          "vnd": 655901976789,
+          "prior_vnd": 494005434964
+        },
+        {
+          "name": "Bán điện",
+          "vnd": 15621192075,
+          "prior_vnd": 4399997458
+        },
+        {
+          "name": "Bán hàng hóa",
+          "vnd": 4782816852,
+          "prior_vnd": 814673410100
+        },
+        {
+          "name": "Thương mại cung cấp dịch vụ",
+          "vnd": 2195729759,
+          "prior_vnd": 11789475448
+        }
+      ]
+    },
+    {
       "ticker": "SBM",
       "period_end": "2026-09-30",
       "months": 9,
@@ -6194,6 +6939,36 @@
           "name": "Khác",
           "vnd": 124467650,
           "prior_vnd": 182628334
+        }
+      ]
+    },
+    {
+      "ticker": "SBR",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-21",
+      "source_url": "https://cafefnew.mediacdn.vn/download/211026/sbr-bao-cao-tai-chinh-quy-3-2026-0-638656.pdf",
+      "source_sha256": "93fee2e903e002e041db6b2c99d0117d656238167ab1eb24c32a27e6cf9f91b8",
+      "page": 20,
+      "basis": "PRODUCT",
+      "total_vnd": 229998520007,
+      "prior_total_vnd": 220145952134,
+      "lines": [
+        {
+          "name": "Mủ cao su đại điền SVR3L",
+          "vnd": 172233222700,
+          "prior_vnd": 186218736500
+        },
+        {
+          "name": "Mủ cao su tiểu điền SVR3L",
+          "vnd": 41972577300,
+          "prior_vnd": 21429563500
+        },
+        {
+          "name": "Mủ cao su tạp và nước",
+          "vnd": 15792720007,
+          "prior_vnd": 12497652134
         }
       ]
     },
@@ -6603,6 +7378,36 @@
       ]
     },
     {
+      "ticker": "SHN",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-12-04",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/SHN_000000016988877_VI_hop_nhat_Q32026_04122026140108.pdf?v=1796367670209",
+      "source_sha256": "409b9889117c877c213f5f91723cdae942be5581739cd63805550440702e26c0",
+      "page": 32,
+      "basis": "SEGMENT",
+      "total_vnd": 4248509769967,
+      "prior_total_vnd": null,
+      "lines": [
+        {
+          "name": "Kinh doanh than (thương mại)",
+          "vnd": 4100220389484,
+          "prior_vnd": null
+        },
+        {
+          "name": "Cung cấp dịch vụ",
+          "vnd": 66342358268,
+          "prior_vnd": null
+        },
+        {
+          "name": "Hoạt động khác",
+          "vnd": 81947022215,
+          "prior_vnd": null
+        }
+      ]
+    },
+    {
       "ticker": "SID",
       "period_end": "2026-09-30",
       "months": 9,
@@ -6684,6 +7489,31 @@
           "name": "Khác",
           "vnd": 119824053099,
           "prior_vnd": 151562200661
+        }
+      ]
+    },
+    {
+      "ticker": "SJD",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-23",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/SJD_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "0d10027a4f5ece0cf8058a04da5a1cad863c4067409a92479c75340d7ffd0775",
+      "page": 15,
+      "basis": "PRODUCT",
+      "total_vnd": 304596272269,
+      "prior_total_vnd": 339981870296,
+      "lines": [
+        {
+          "name": "Sản xuất điện",
+          "vnd": 303349662093,
+          "prior_vnd": 338942446997
+        },
+        {
+          "name": "Doanh thu khác",
+          "vnd": 1246610176,
+          "prior_vnd": 1039423299
         }
       ]
     },
@@ -7218,6 +8048,51 @@
       ]
     },
     {
+      "ticker": "TCL",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-30",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/TCL_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "4603e072b97041a9e1e4adfe0872e76069413684f8132fc9c85313d78f04f106",
+      "page": 32,
+      "basis": "PRODUCT",
+      "total_vnd": 1682840837483,
+      "prior_total_vnd": 1319575320673,
+      "lines": [
+        {
+          "name": "Xếp dỡ container",
+          "vnd": 154982640096,
+          "prior_vnd": 148520898009
+        },
+        {
+          "name": "Dịch vụ bến Nhơn Trạch",
+          "vnd": 131586769672,
+          "prior_vnd": 83972592578
+        },
+        {
+          "name": "Dịch vụ hàng chuyển cảng",
+          "vnd": 7129063955,
+          "prior_vnd": 3009114257
+        },
+        {
+          "name": "Dịch vụ depot",
+          "vnd": 1285356343082,
+          "prior_vnd": 975197109742
+        },
+        {
+          "name": "Dịch vụ đóng rút hàng",
+          "vnd": 61343098548,
+          "prior_vnd": 61080919502
+        },
+        {
+          "name": "Dịch vụ khác",
+          "vnd": 42442922130,
+          "prior_vnd": 47794686585
+        }
+      ]
+    },
+    {
       "ticker": "TCM",
       "period_end": "2026-09-30",
       "months": 9,
@@ -7334,6 +8209,51 @@
           "name": "Kinh doanh bất động sản",
           "vnd": 11088117083,
           "prior_vnd": 17081901744
+        }
+      ]
+    },
+    {
+      "ticker": "TIP",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-23",
+      "source_url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY%203/TIP_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
+      "source_sha256": "1bb3a7fb9bb93ed852b0e2cb911c4a95ba2f3260e72afdaa32f8b51b903b58d2",
+      "page": 27,
+      "basis": "PRODUCT",
+      "total_vnd": 111394573517,
+      "prior_total_vnd": 108066319746,
+      "lines": [
+        {
+          "name": "Phí cơ sở hạ tầng",
+          "vnd": 44317156801,
+          "prior_vnd": 43566626415
+        },
+        {
+          "name": "Phí nước thải",
+          "vnd": 23626038935,
+          "prior_vnd": 19234158647
+        },
+        {
+          "name": "Cung cấp nước",
+          "vnd": 18194660314,
+          "prior_vnd": 16569730000
+        },
+        {
+          "name": "Cho thuê Kios và khác",
+          "vnd": 13382568918,
+          "prior_vnd": 11401219252
+        },
+        {
+          "name": "Cung cấp điện",
+          "vnd": 4372478513,
+          "prior_vnd": 1996071381
+        },
+        {
+          "name": "Khác",
+          "vnd": 7501670036,
+          "prior_vnd": 15298514051
         }
       ]
     },
@@ -8349,6 +9269,41 @@
           "name": "Sản phẩm và dịch vụ khác",
           "vnd": 14016151562,
           "prior_vnd": 978162251
+        }
+      ]
+    },
+    {
+      "ticker": "VIW",
+      "period_end": "2026-09-30",
+      "months": 9,
+      "quarter_only": false,
+      "available_from": "2026-10-28",
+      "source_url": "https://cafefnew.mediacdn.vn/Images/Uploaded/DuLieuDownload/BCTC/VIW_000000016978865_VI_BCTC_HN_Quy_III2026compressedsigned_28102026151000.pdf?v=1793175002173",
+      "source_sha256": "70a563a5d04443dd831b5b15b9069bff9edb28241bc565420a3b5381314ef6cc",
+      "page": 33,
+      "basis": "PRODUCT",
+      "total_vnd": 494217355306,
+      "prior_total_vnd": 666396168505,
+      "lines": [
+        {
+          "name": "Bán hàng hóa",
+          "vnd": 24205994234,
+          "prior_vnd": 34604128065
+        },
+        {
+          "name": "Cung cấp dịch vụ",
+          "vnd": 93086066933,
+          "prior_vnd": 83667256790
+        },
+        {
+          "name": "Hợp đồng xây dựng",
+          "vnd": 314486032616,
+          "prior_vnd": 495870260746
+        },
+        {
+          "name": "Sản xuất công nghiệp",
+          "vnd": 62439261523,
+          "prior_vnd": 52254522904
         }
       ]
     },

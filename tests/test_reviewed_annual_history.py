@@ -412,8 +412,13 @@ def test_mount_directly_after_revenue_breakdown_and_public_isolation(tmp_path):
     js = (local / "assets/js/private-reviewed-one-off.js").read_text(encoding="utf-8")
     blocks = json.loads(js.split("\n", 1)[0].removeprefix("const reviewedOneOffBlocks = ").removesuffix(";"))
     html = blocks["ZZ1"]
-    rev_end = html.index("</section>", html.index("data-revenue-breakdown-card")) + len("</section>")
-    assert html[rev_end:].startswith("<section data-annual-history-card")
+    assert html.index("data-revenue-breakdown-card") < html.index("data-annual-history-card")
+    years = GOOD_ITEM["years"]
+    span = f"{years[0]['fiscal_year']}–{years[-1]['fiscal_year']}"
+    summary = html.split("<summary")[-1].split("</summary>")[0]
+    assert span in summary
+    assert "Lợi nhuận của cổ đông công ty mẹ" in summary
+    assert "tỷ đồng" in summary
 
     # 3. Full private materialization writes card only locally; public web_dir untouched.
     runtime, web, output, operation = _make_runtime_fixture(tmp_path, session=SESSION)

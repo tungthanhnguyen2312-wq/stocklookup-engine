@@ -270,6 +270,19 @@ def _before_deductions_sentence(item, net_vnd) -> str:
             f"Doanh thu thuần trên báo cáo kết quả là {_amount(net_vnd)}.")
 
 
+_TITLE = "Doanh thu đến từ đâu"
+
+
+def _share_text(line, total_vnd):
+    return f'{_vn(line["vnd"] / total_vnd * 100, 1)}%'
+
+
+def preview(item):
+    largest = max(item["lines"], key=lambda line: line["vnd"])
+    share = _share_text(largest, item["total_vnd"])
+    return f"{_TITLE} · {largest['name']} {share}"
+
+
 def render_block(item, net_vnd=None) -> str:
     if not item:
         return ""
@@ -282,7 +295,7 @@ def render_block(item, net_vnd=None) -> str:
     for line in lines:
         share = line["vnd"] / total_vnd * 100
         width = max(0.0, min(100.0, share))
-        share_text = f"{_vn(share, 1)}%"
+        share_text = _share_text(line, total_vnd)
         amount_text = _amount(line["vnd"])
         change = _change_text(line["vnd"], line["prior_vnd"])
         meta = f"<strong>{escape(share_text)}</strong> · {escape(amount_text)}"
@@ -342,7 +355,7 @@ def render_block(item, net_vnd=None) -> str:
     return (
         '<section data-revenue-breakdown-card style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;'
         'padding:14px 16px;border:1px solid rgba(148,163,184,.45);border-radius:12px">'
-        '<h3 style="font-size:1.05rem;margin:0 0 8px">Doanh thu đến từ đâu</h3>'
+        f'<h3 style="font-size:1.05rem;margin:0 0 8px">{_TITLE}</h3>'
         + "".join(rows_html)
         + f'<p style="margin:6px 0 4px">{total_line}</p>'
         + notes_html

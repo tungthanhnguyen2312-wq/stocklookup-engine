@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/reviewed_annual_history.py","from_sha256_lf":"34df448e5f15cf75ca1465ae44703f0db6f5fc3b5c7cb1886b1f686cf8c49699","to_sha256_lf":"7e275289bcd54e52d4aec077f67554c35eaa83240c74019e8cbbf725a7a542cc","ops":[["d",385,398],["r",402,403,"    title = f\"{_YEAR_WORDS[len(years)]} năm gần đây\"\n"]]}
