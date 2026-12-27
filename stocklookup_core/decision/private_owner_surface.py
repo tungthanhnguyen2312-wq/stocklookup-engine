@@ -3499,8 +3499,9 @@ def _mount_reviewed_one_off_block(
     from stocklookup_core.decision import reviewed_revenue_breakdown as revenue_breakdown
 
     breakdown_session = session if session is not None else local_valuation.get("session")
+    net_revenue = revenue_breakdown.nine_month_net(root)
     for ticker, item in revenue_breakdown.load_for_session(root, breakdown_session).items():
-        block = revenue_breakdown.render_block(item)
+        block = revenue_breakdown.render_block(item, net_revenue.get((ticker, item["period_end"])))
         if block:
             blocks[ticker] = block + blocks.get(ticker, "")
     from stocklookup_core.decision import valuation_card

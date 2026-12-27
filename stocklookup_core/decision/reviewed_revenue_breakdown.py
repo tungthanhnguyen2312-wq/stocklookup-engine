@@ -251,7 +251,26 @@ def _largest_share_shift_sentence(
     return f"Tỷ trọng của {line['name']} giảm từ {prior_pct}% xuống {cur_pct}% so với {comparison}."
 
 
-def render_block(item) -> str:
+def nine_month_net(root) -> dict[tuple[str, str], int]:
+    """{(ticker, period end): net revenue of the nine months} of the income statement; empty when unavailable."""
+    from stocklookup_core.decision import reviewed_revenue
+
+    try:
+        data = reviewed_revenue.load(Path(root) / "config" / reviewed_revenue.CONFIG)
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+        return {}
+    return {(ticker, data["period_end"]): row[1] for ticker, row in data["items"].items()}
+
+
+def _before_deductions_sentence(item, net_vnd) -> str:
+    """Notes often list revenue before returns, discounts and eliminations; the other cards use net revenue."""
+    if not net_vnd or item["quarter_only"] or item["months"] != 9 or item["total_vnd"] * 100 <= net_vnd * 101:
+        return ""
+    return ("Tổng này chưa trừ hàng trả lại, chiết khấu hoặc phần loại trừ. "
+            f"Doanh thu thuần trên báo cáo kết quả là {_amount(net_vnd)}.")
+
+
+def render_block(item, net_vnd=None) -> str:
     if not item:
         return ""
     total_vnd = item["total_vnd"]
@@ -280,7 +299,7 @@ def render_block(item) -> str:
             "</div></div>"
         )
 
-    notes = []
+    notes = [note] if (note := _before_deductions_sentence(item, net_vnd)) else []
     dominant = max(
         (line for line in lines if line["vnd"] * 100 >= total_vnd * 80),
         key=lambda line: line["vnd"],

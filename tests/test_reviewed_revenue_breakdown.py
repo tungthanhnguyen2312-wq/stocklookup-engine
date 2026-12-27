@@ -651,3 +651,21 @@ def test_build_tool_accepts_and_refuses_deterministically(tmp_path, capsys):
     out_path_2 = tmp_path / "out2" / breakdown.CONFIG
     assert builder.main([str(csv2), str(csv1), "--config-dir", str(cfg_dir), "--output", str(out_path_2)]) == 0
     assert out_path.read_bytes() == out_path_2.read_bytes()
+
+
+@pytest.mark.parametrize("net_share,shown", [(0.98, True), (0.995, False), (1.0, False), (None, False)])
+def test_total_before_deductions_names_the_net_revenue(net_share, shown):
+    item = copy.deepcopy(GOOD_ITEM)
+    net = None if net_share is None else round(item["total_vnd"] * net_share)
+    assert ("Tổng này chưa trừ" in breakdown.render_block(item, net)) is shown
+    assert "Tổng này chưa trừ" not in breakdown.render_block({**item, "quarter_only": True}, net)
+
+
+def test_shipped_net_revenue_matches_the_period_of_the_mix():
+    root = Path(__file__).resolve().parents[1]
+    net = breakdown.nine_month_net(root)
+    items = breakdown.load_for_session(root, "2026-12-25")
+    noted = [t for t, i in items.items()
+             if "Tổng này chưa trừ" in breakdown.render_block(i, net.get((t, i["period_end"])))]
+    assert {"KDH", "DHG"} <= set(noted) and len(noted) < len(items) / 4
+    assert breakdown.nine_month_net(root / "nothing") == {}
