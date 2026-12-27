@@ -48,6 +48,21 @@
    "source_sha256": "957e65c819e06f3199e5d72f3f7bf590d8d733ca790f141843b8d96ffe55c94b"
   },
   {
+   "ticker": "DVN",
+   "published_date": "2026-12-22",
+   "holder_type": "RELATED_PERSON",
+   "holder_name": "CTCP SAM Holdings",
+   "side": "SELL",
+   "new_shares": false,
+   "shares": 11385100,
+   "percent_outstanding": 4.8,
+   "from_date": "2026-12-25",
+   "to_date": "2027-01-22",
+   "page": 1,
+   "source_url": "https://vinapharm.com.vn/media/N%C4%83m%202026/261222/20261222%20-%20SAM%20-%20Thong%20bao%20giao%20dich%20DVN%20-%20Che%20thong%20tin.pdf",
+   "source_sha256": "9243b693f22d27aef572da02208933c9a2a19388539e83d0997b3e0ef6db4267"
+  },
+  {
    "ticker": "HNM",
    "published_date": "2026-12-11",
    "holder_type": "INSIDER",
@@ -76,6 +91,21 @@
    "page": null,
    "source_url": "https://hnx.vn/vi-vn/m-tin-tuc-hnx/tintuc-644812-0.html",
    "source_sha256": "bf07a5d2902396ac7cbeee00d3be997a67fdb179c0d3c3eb2d719c0a65f2dbd2"
+  },
+  {
+   "ticker": "MSB",
+   "published_date": "2026-12-18",
+   "holder_type": "RELATED_PERSON",
+   "holder_name": "cháu ruột của Thành viên HĐQT",
+   "side": "SELL",
+   "new_shares": false,
+   "shares": 1255680,
+   "percent_outstanding": 0.03,
+   "from_date": "2026-12-23",
+   "to_date": "2027-01-11",
+   "page": 2,
+   "source_url": "https://www.msb.com.vn/msb-website/20261218-MSB-TB-giao-dich-co-phieu-NCLQ-NNB-Le-Cam-Thuy-hide.pdf",
+   "source_sha256": "66b1dec1fb750d65afa456117d71de29d354ebc9f27a73d5edc919cd76d60628"
   },
   {
    "ticker": "NLG",

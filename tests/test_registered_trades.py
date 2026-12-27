@@ -24,7 +24,7 @@ def write(root, *items):
 
 def test_shipped_config_shows_every_item_and_names_private_placements():
     rows = trades.load_for_session(Path(__file__).resolve().parents[1], "2026-12-25")
-    assert len(rows) == 19
+    assert len(rows) == 21
     html = trades.render_block(rows, "NVB")
     assert html.count("<li>") == html.count("không mua trên sàn") == 6
     assert "không mua trên sàn" not in trades.render_block(rows, "NLG")
