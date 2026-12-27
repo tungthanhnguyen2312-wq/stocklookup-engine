@@ -51,6 +51,26 @@ def _mounted_blocks(tmp_path, repo_root, session):
     return reviewed_blocks(site)
 
 
+def test_moved_suspensions_and_validated_closes(tmp_path, monkeypatch):
+    from stocklookup_core.decision import price_position_card
+
+    def load(root, session, *, trades):
+        trades.update({"CAP": {session: 32.7}, "ECI": {session: 10}, "HBS": {"2026-12-28": 12}})
+        return {}
+
+    monkeypatch.setattr(price_position_card, "load", load)
+    blocks = _mounted_blocks(tmp_path, ROOT, "2026-12-29")
+    for ticker in ("BNA", "GKM"):
+        html = blocks[ticker]
+        assert html.count("Cổ phiếu đang bị đình chỉ giao dịch theo thông báo của HNX") == 1
+        assert "HOSE bắt đầu tính" not in html and "Phiên đầu tại HOSE" not in html
+    for ticker in ("ECI", "HBS"):
+        assert "data-trading-status" not in blocks[ticker]
+    assert "Giá đóng cửa ngày 29/12/2026: 10.000 đồng." in blocks["ECI"]
+    assert "Giá đóng cửa ngày" not in blocks["HBS"]
+    assert "Giá đóng cửa ngày 29/12/2026: 32.700 đồng." in blocks["CAP"]
+
+
 def test_repository_rows_are_valid_and_in_summary_list():
     items = trading_status.load(CONFIG)
     assert {item["ticker"] for item in items} >= {"ABS", "BNA", "ECI", "FID", "GKM", "TTF"}

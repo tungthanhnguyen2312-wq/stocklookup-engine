@@ -31,7 +31,9 @@ def test_unpriced_code_gets_the_reference_price_outside_the_screens():
     hose.keep_out_of_screens(data)
     assert row["metrics"]["pb"]["screen_eligible"] is False
     text = valuation_card.render_block(row, "2026-12-25")
-    assert "giá tham chiếu 15.600 đồng do HOSE" in text and "sàn 14.550, trần 16.650" in text
+    assert ("Nguồn dữ liệu chưa có giá khớp lệnh. Định giá tạm dùng giá tham chiếu "
+            "phiên đầu trên HOSE ngày 28/12/2026 là 15.600 đồng.") in text
+    assert "sàn 14.550, trần 16.650" in text
     assert "price_vnd" not in data["rows"][1]
 
 
@@ -45,11 +47,20 @@ def test_traded_or_questioned_codes_are_only_marked(row):
 
 def test_the_note_ends_after_the_first_session_and_the_price_after_the_window():
     assert hose.apply(payload("2026-12-28"), DATA) == {"marked": 1, "priced": 1}
-    assert hose.apply(payload("2026-12-29"), DATA) == {"marked": 0, "priced": 1}
+    later = payload("2026-12-29")
+    assert hose.apply(later, DATA) == {"marked": 0, "priced": 1}
+    later["rows"][0]["metrics"]["pb"] = {"value": 1.0}
+    assert "ngày 28/12/2026 là 15.600 đồng." in valuation_card.render_block(later["rows"][0], later["session"])
     for session in ("2026-12-24", "2027-01-04"):
         data = payload(session)
         before = copy.deepcopy(data)
         assert hose.apply(data, DATA) == {"marked": 0, "priced": 0} and data == before
+
+
+def test_unindexed_close_keeps_ratios_missing_after_first_session():
+    text = valuation_card.render_block({}, "2026-12-29", fallback_close=32700)
+    assert "Giá đóng cửa ngày 29/12/2026: 32.700 đồng." in text
+    assert text.count("Chưa có") == 2
 
 
 @pytest.mark.parametrize("reference,expected", [(1_100, (1_030, 1_170)), (9_400, (8_750, 10_050)), (10_000, (9_300, 10_700)),

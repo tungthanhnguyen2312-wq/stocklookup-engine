@@ -36,6 +36,19 @@ def snapshot(root, records):
     return path
 
 
+def test_zero_volume_is_distinct_from_missing_and_stale_bars():
+    data = record(DAYS)
+    trades = {}
+    assert card.price_lines(data, "ZZZ", SESSION, VINTAGE, trades=trades)
+    assert not trades["ZZZ"]
+    data["observations"][-1]["volume"] = 0
+    assert card.price_lines(data, "ZZZ", SESSION, VINTAGE) == ("Không có giao dịch ngày 25/12/2026.",)
+    data["observations"][-1]["volume"] = 100
+    assert card.price_lines(data, "ZZZ", SESSION, VINTAGE, trades=trades)
+    assert trades["ZZZ"] == {SESSION: 11}
+    assert not card.price_lines(data, "ZZZ", "2026-12-28", VINTAGE)
+
+
 def test_anniversaries_and_short_history():
     data = record(["2025-12-15", "2026-09-14", "2026-11-15", "2026-11-26", SESSION])
     lines = card.price_lines(data, "ZZZ", SESSION, VINTAGE)

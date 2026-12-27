@@ -97,11 +97,15 @@ def text(item):
     return f"{lead} trên {EXCHANGES[item['exchange']]}{extra}. Theo thông báo ngày {day}"
 
 
-def render_block(item):
+def render_block(item, *, suspended_transfer=False):
     if not item:
         return ""
     statuses = ordered_statuses(item)
     exchange = EXCHANGES[item["exchange"]]
+    lead = f'{LEAD[statuses[0]["kind"]]} trên {exchange}.'
+    if suspended_transfer:
+        lead = ("Cổ phiếu đang bị đình chỉ giao dịch theo thông báo của HNX, "
+                "nên chưa có phiên giao dịch đầu tiên trên HOSE.")
     day = f"{iso_date(item['notice_date']):%d/%m/%Y}"
     border = "rgba(248,113,113,.7)" if is_severe(item) else "rgba(251,191,36,.7)"
     rows = []
@@ -115,7 +119,7 @@ def render_block(item):
     return (f'<section data-trading-status style="overflow-wrap:anywhere;min-width:0;margin:0 0 16px;'
             f'padding:14px 16px;border:1px solid {border};border-radius:12px">'
             '<h3 style="font-size:1.05rem;margin:0 0 8px">Tình trạng giao dịch trên sàn</h3>'
-            f'<p><strong>{escape(LEAD[statuses[0]["kind"]])} trên {escape(exchange)}.</strong> '
+            f'<p><strong>{escape(lead)}</strong> '
             f'Theo thông báo ngày {day}:</p>'
             f'<ul>{"".join(rows)}</ul>'
             f'<p><a href="{escape(item["source_url"], quote=True)}" target="_blank" rel="noopener noreferrer">'
