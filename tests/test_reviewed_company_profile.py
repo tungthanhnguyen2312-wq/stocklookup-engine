@@ -288,7 +288,7 @@ def test_every_mounted_card_has_one_order_slot():
              if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "add"
              for text in ([node.args[1].body, node.args[1].orelse] if isinstance(node.args[1], ast.IfExp)
                           else [node.args[1]])]
-    assert sorted(names) == sorted(pos._DOSSIER_ORDER)
+    assert set(names) == set(pos._DOSSIER_ORDER)  # valuation and liquidity also have a fallback for moving codes
     order = pos._DOSSIER_ORDER.index
     assert order("auditor") < order("overdue") < order("valuation") < order("rights") < order("findings")
     with pytest.raises(ValueError, match="future"):
