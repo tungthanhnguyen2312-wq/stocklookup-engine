@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "db6f829693505dc1f754c8972676a876c67a504aa208da5284c5e7aa5ce98089",
+    "tools/verify_retention_reader_transition.py": "c242c862ab4249ab77ebfe18188f9ee32516be6ecd270e7a41c2aac9af4a06fe",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1431,7 +1431,7 @@
     "config/reviewed_revenue_breakdown_v1.json": "4dda4400bce754c25546d9fc215f46d47d2655c76307ff90ddda533251a7968d",
     "stocklookup_core/decision/reviewed_revenue_breakdown.py": "ee05a308186e01af07ca46e1e25ff36fa569ae730625c119c755dfc98eaf654f",
     "tools/build_reviewed_revenue_breakdown.py": "3a101f9a5be007a5b2c9dc1af8bf6c2dc6972afceafca0fed452f8a1cca2200a",
-    "config/reviewed_annual_history_v1.json": "a3375d1fb9f95fa9707a6d07756c070814d3ed7f638d9d1ddf306585368df683",
+    "config/reviewed_annual_history_v1.json": "7c2fc018d33d7fb8b0f01b97d2686e09ba27848b81664fcaf9517004aae0ff40",
     "config/reviewed_company_profile_v1.json": "1a625f91cebc9142db1b7f62886bd52b40f4f419027edede6019811d053e9cc8",
     "stocklookup_core/decision/reviewed_annual_history.py": "3016cf5ebed15e77ae49b7fd52b0de7a7be163c803d34297687f9888297675c5",
     "stocklookup_core/decision/reviewed_company_profile.py": "de3596a4dd7fd3d8856ccdba8019bbc91350734a16c8eabbf4d8d9bafc16fce1",
@@ -10259,6 +10259,26 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private display data: auditor opinions, five-year histories read twice, revenue mix, descriptions, debt and TTM profit rows; no change to Daily selection or capacity bounds.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "reviewed_data_batch64": {
+    "predecessor_corrective": "reviewed_data_batch63",
+    "predecessor_receipt_sha256_lf": "faeaff75bc7c78147f826f311623b9cdbcf6c9b3c037bc96f59aa4e18f8916b3",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "db6f829693505dc1f754c8972676a876c67a504aa208da5284c5e7aa5ce98089",
+      "config/reviewed_annual_history_v1.json": "a3375d1fb9f95fa9707a6d07756c070814d3ed7f638d9d1ddf306585368df683"
+    },
+    "active_source_sha256_lf": {
+      "tools/verify_retention_reader_transition.py": "c242c862ab4249ab77ebfe18188f9ee32516be6ecd270e7a41c2aac9af4a06fe",
+      "config/reviewed_annual_history_v1.json": "7c2fc018d33d7fb8b0f01b97d2686e09ba27848b81664fcaf9517004aae0ff40"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/reviewed_data_batch64_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Private display data: corrected and added five-year histories; no change to Daily selection or capacity bounds.",
     "release_authority": "NOT_GRANTED"
   }
 }
