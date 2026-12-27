@@ -916,7 +916,7 @@
     "tools/check_architecture.py": "e5bfe0b7796c662cf370b8b1002bb48f7a2fc6809cf6122a66c506ecc3db5cbf",
     "tools/check_daily_launchers.py": "4623a3a79e1d9c094876c85524c7408376fa57e19fc3214626f92fd694a412d5",
     "tools/check_eodhd_access.py": "c96114cfc713a909e3567da84643ae5bb74d6ccaaa20c14daaf24a711c2d14c2",
-    "tools/check_owner_daily_host_preflight.py": "6513cf73f4b33908d2f7155ce171a4c2bf7b7c9c65b81c58c43e62a5857cf7a3",
+    "tools/check_owner_daily_host_preflight.py": "9bad0e740bdbb0309329df454746d0667b77c4081a01b168b37fb1143a1f1ada",
     "tools/collect_dnse_prospective_pit_shadow.py": "4599a59ffe86928b9a1e9c55680c6c84aacd899cd1db5f31177e2f6472fa7dd4",
     "tools/collect_market_evidence.py": "39e87fe9d3a66c05ff91105967a463188da378d9b6f519ca61d1be3f3babea6c",
     "tools/compare_zero_active_retained_session.py": "2b87f212ea9e5fc5e6e59ce47105dc2471f18a9d794c834ccf8f0a41f5c9fcec",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "ca3c668f1725b726de1246874c77198629b259a12666efba7ab05e4e00d793ca",
+    "tools/verify_retention_reader_transition.py": "05e0069482f84fbf8b2fd15250ec6a320f841c49e3578f5fe8b68ee9dee6fd54",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -10609,6 +10609,26 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "Private display and reviewed data only: descriptions, peer groups, growth against peers, bond notices, on-demand owner tables, reference price wording.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "host_check_encoded_v1": {
+    "predecessor_corrective": "reviewed_data_batch74",
+    "predecessor_receipt_sha256_lf": "d08c6c5cc7be07b2f3e7d88d7ce73e028c61cb53a07138252c5e79a3eb552c93",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "tools/check_owner_daily_host_preflight.py": "6513cf73f4b33908d2f7155ce171a4c2bf7b7c9c65b81c58c43e62a5857cf7a3",
+      "tools/verify_retention_reader_transition.py": "ca3c668f1725b726de1246874c77198629b259a12666efba7ab05e4e00d793ca"
+    },
+    "active_source_sha256_lf": {
+      "tools/check_owner_daily_host_preflight.py": "9bad0e740bdbb0309329df454746d0667b77c4081a01b168b37fb1143a1f1ada",
+      "tools/verify_retention_reader_transition.py": "05e0069482f84fbf8b2fd15250ec6a320f841c49e3578f5fe8b68ee9dee6fd54"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/host_check_encoded_v1_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Host check reads encoded PowerShell command text and applies the same writer rules; thresholds and capacity unchanged.",
     "release_authority": "NOT_GRANTED"
   }
 }
