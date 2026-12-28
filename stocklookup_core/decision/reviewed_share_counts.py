@@ -71,11 +71,14 @@ def replace_lagged_count(row, item):
     """
     price, cap, metrics = row.get("price_vnd"), row.get("market_cap_vnd"), row["metrics"]
     dates = [cell["share_basis_date"] for cell in metrics.values() if cell and cell.get("share_basis_date")]
-    if row.get("share_status") != LAGGED or not price or not cap or not dates \
-            or max(dates) >= item["effective_date"]:
+    if row.get("share_status") != LAGGED or not price or not cap or not dates:
         return False
     factor = item["common_shares_outstanding"] * price / cap
-    if abs(factor - 1) <= MIN_CHANGE:
+    # A post-report issue must follow the report date; a lower count (treasury or subsidiary-held
+    # shares) still applies to a later provider observation of issued shares up to checked_through.
+    if (factor > 1 and max(dates) >= item["effective_date"]) \
+            or (factor < 1 and max(dates) > item["checked_through"]) \
+            or abs(factor - 1) <= MIN_CHANGE:
         return False
     row.update(market_cap_vnd=float(price) * item["common_shares_outstanding"], share_status=STATUS,
                reviewed_share_count={key: item[key] for key in sorted(KEYS - {"ticker"})})

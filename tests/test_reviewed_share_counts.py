@@ -125,3 +125,24 @@ def test_completed_issue_replaces_a_lagged_provider_count():
     for other, entry in unchanged:
         before = repr(other)
         assert shares.replace_lagged_count(other, entry) is False and repr(other) == before
+
+
+def test_subsidiary_held_shares_replace_higher_provider_count():
+    item = shares.by_ticker(shares.load(CONFIG), SESSION)["QNS"]
+    price, issued = 50_000.0, 367_648_153
+    cell = lambda value, **more: {"value": value, "screen_eligible": True, "screen_ineligible_reasons": [],
+                                  "share_basis_date": "2026-11-13", **more}
+    row = _lagged_row(ticker="QNS", price_vnd=price, market_cap_vnd=price * issued,
+                      metrics={"pe_ttm": cell(10.0), "pb": cell(1.5), "eps_ttm": cell(5_000.0),
+                               "bvps": cell(33_333.33, share_count_used=issued)})
+    assert shares.replace_lagged_count(row, item) is True
+    factor, metrics = 312_113_548 / issued, row["metrics"]
+    assert row["market_cap_vnd"] == price * 312_113_548
+    assert metrics["pe_ttm"]["value"] == pytest.approx(10.0 * factor)
+    assert metrics["pb"]["value"] == pytest.approx(1.5 * factor)
+    assert metrics["eps_ttm"]["value"] == pytest.approx(5_000.0 / factor)
+    assert metrics["bvps"]["value"] == pytest.approx(33_333.33 / factor)
+    assert metrics["bvps"]["share_count_used"] == 312_113_548
+    newer = _lagged_row(ticker="QNS", price_vnd=price, market_cap_vnd=price * issued,
+                        metrics={"pe_ttm": {**cell(10.0), "share_basis_date": "2026-12-29"}})
+    assert shares.replace_lagged_count(newer, item) is False
