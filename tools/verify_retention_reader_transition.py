@@ -590,6 +590,7 @@ STANDARD_SUCCESSORS = (
     "lean_daily_v1",
     "lean_daily_v2",
     "lean_daily_v3",
+    "lean_daily_v4",
 )
 
 

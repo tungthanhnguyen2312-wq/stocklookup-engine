@@ -17,20 +17,20 @@
     "config/vietstock_collection.json": "3d2eccc54d5f74bfe84ec5290ec1b38483ec4b78eafac47a796a519afc5546a6",
     "stocklookup_core/acquisition/vietstock_policy.py": "4736c84c1b63886a369bc5bea9e36da120c8883143417108787e6e26617a42ec",
     "config/provider_research_valuation_rights.json": "60aba556c16ecc995e5177f206607b2e72f1c8e680db05b1ac9f73f889d122df",
-    "stocklookup_core/valuation/provider_research_valuation.py": "2cfd109f5aa081a88fec589a02effad66ab6534031b86b92cfa92d0bc364a376",
+    "stocklookup_core/valuation/provider_research_valuation.py": "e02ff7c21cda01da7e03b7409e16dce779794f310af658cd2f879098c63ceb34",
     "tools/replay_provider_research_valuation.py": "23355d652818d94657026f7eed5e4721dcb12dd6861c7f8e5702b51778c8fe34",
     "ai_analyzer.py": "fa6e4cc4626e60ecc5cf51a406a5b88d979737c9b69f01c499136324c07fa8af",
     "bctc_processor.py": "8a751a104bcd35abdbfa5dfda100c9bfdc940e8ec57e3b6ee3dbfa2ad4338d88",
     "bounded_orchestration_pilot.py": "c2fddbc5ba290d154a9b5d0905b611fcf068911a4be7da1cc2f1dda26a90b0c9",
     "candle_scan.py": "d509b02678415f41efb5332bea96340312ea3a571f93dd85e5f18248697592d2",
     "canonical_daily_operation.py": "b112222087a2e83c461a4a30d311f88bf0944f72ffe634df9f0921be0e24a870",
-    "canonical_post_close_pipeline.py": "908e0acb0056d5b26b294dee5d1f3e9db534e6076041acf58fd4cf96e9ed6ad8",
+    "canonical_post_close_pipeline.py": "799e24b7f71f0c646e792a1dd0d4706be6f28a662e412a8640c6dfea7fadafea",
     "canonical_trusted_subset_release.py": "a91acda993b3dc8c03a843278f99a8f0522f0d7d291677b4feeb68be287bf325",
     "config/architecture_dependency_baseline.json": "2295c370cb6bc84a789913e5938d140eb8cfa3619116f7d188ee48f6d97704fe",
     "config/architecture_dependency_policy.json": "990f2ae6d9fe431f27fc8c6eae724cf084e7a5a8d40309a5ec703263e8b3989c",
     "config/capability_first_eod_operation.json": "a2a6806a3bf31f730acdafdea216cfb3960d71158c63576a99d3169bc02121c9",
     "config/current_research_valuation_assumptions.json": "db25b5fe333bbd08fd6b304b1f97ea42c5c2f6f801cfaaec485d623e84471ad8",
-    "config/daily_path_launchers.json": "e4eca4138ea3c1223f28f67e2ab2e317b1b5b8189bcca2f6bdcae81ac7d9a443",
+    "config/daily_path_launchers.json": "6a1a3338ee3a597801b6a3a9d4572bd161fead3161c770a96259c3dec7c40db5",
     "config/daily_static_inputs.json": "81fab394f88cb6e705a16e8bf2f09da821b9dd837426510786cbc1af5c293895",
     "config/daily_storage_reuse.json": "4e6da55fc9cb55b6c0d5c8ee86dd72e134bc59b06ebb617d309dfef545c8cd68",
     "config/demonstration_portfolio_risk_input.json": "d0e262b237fb0a7f7ca298d72926a9212d6d0498b763f097259cb2339a79dc7f",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "7f50a4ac79971386ba16ab9dd395e171aaaa20878e6749cbb8dbb44111e17ddd",
+    "tools/verify_retention_reader_transition.py": "522afc8a146dcf7dbad26c8d94814864956fa78b7dcb5789aab22772ffc32f8a",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -10735,6 +10735,30 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "US macro series load again: the FRED request states the type it accepts.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "lean_daily_v4": {
+    "predecessor_corrective": "lean_daily_v3",
+    "predecessor_receipt_sha256_lf": "298832000c411dabb63b81649f7f95a0f69bc9a22690392b32bc01d4cd73de7c",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "2cfd109f5aa081a88fec589a02effad66ab6534031b86b92cfa92d0bc364a376",
+      "canonical_post_close_pipeline.py": "908e0acb0056d5b26b294dee5d1f3e9db534e6076041acf58fd4cf96e9ed6ad8",
+      "config/daily_path_launchers.json": "e4eca4138ea3c1223f28f67e2ab2e317b1b5b8189bcca2f6bdcae81ac7d9a443",
+      "tools/verify_retention_reader_transition.py": "7f50a4ac79971386ba16ab9dd395e171aaaa20878e6749cbb8dbb44111e17ddd"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/valuation/provider_research_valuation.py": "e02ff7c21cda01da7e03b7409e16dce779794f310af658cd2f879098c63ceb34",
+      "canonical_post_close_pipeline.py": "799e24b7f71f0c646e792a1dd0d4706be6f28a662e412a8640c6dfea7fadafea",
+      "config/daily_path_launchers.json": "6a1a3338ee3a597801b6a3a9d4572bd161fead3161c770a96259c3dec7c40db5",
+      "tools/verify_retention_reader_transition.py": "522afc8a146dcf7dbad26c8d94814864956fa78b7dcb5789aab22772ffc32f8a"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/lean_daily_v4_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "Two defects from the independent review: public redaction of list subclasses, and a deferral that lost its publication record. No capacity effect.",
     "release_authority": "NOT_GRANTED"
   }
 }
