@@ -8,10 +8,10 @@ when the Owner can use it on real sessions, never by PR count. Nothing below gra
 
 | Phase | What the Owner gets | Done when | State (2026-12-28) |
 |---|---|---|---|
-| **0 Production continuity** (P0) | The 28 December HNX to HOSE move does not break PIT, Daily or history | A real session after the move passes, with no invented candle or return | ACTIVE: in Production, not yet confirmed on real data |
-| **1 Lean and automatic Daily** (P0) | Daily runs itself at 16:15 while the laptop is in normal use | Old and new Daily agree on the same data; no double run; recovery shown; target under 45–50 minutes | ACTIVE: starter tested, task not active; weekly scoring in development |
+| **0 Production continuity** (P0) | The 28 December HNX to HOSE move does not break PIT, Daily or history | A real session after the move passes, with no invented candle or return | DONE for the move: 28 December Daily PASS, 299 of 299 codes on HOSE; later sessions still watched |
+| **1 Lean and automatic Daily** (P0) | Daily runs itself at 16:15 while the laptop is in normal use | Old and new Daily agree on the same data; no double run; recovery shown; target under 45–50 minutes | ACTIVE: task live since 28 December, first automatic run 29 December; weekly scoring in Production |
 | **2 HPG end to end, private Dashboard** (P0) | One company answered fully, and a page that opens from saved results | The Owner reads the top of the page in a minute and understands why | ACTIVE: page works on real data; official volumes, rebar and ore prices added; coil and coal prices after mid-2025 and like-for-like peers missing |
-| **3 Sector methods** (P1) | HSG, NKG, SSI, ACB, KDH, PAN, POW, then others | Each business model has a main valuation, a cross-check, its own quality measures and red flags | NOT IMPLEMENTED |
+| **3 Sector methods** (P1) | HSG, NKG, SSI, ACB, KDH, PAN, POW, then others | Each business model has a main valuation, a cross-check, its own quality measures and red flags | ACTIVE: 15 companies on the private page (steel, group, broker, bank, finance company, developer, power, consumer and retail); port and drilling next |
 | **4 Opportunities and portfolio** (P1) | New names worth reading; whether adding fits the portfolio | Wide scan, few deep reads; concentration counted | ACTIVE: first filter list only |
 | **5 Simplification** (P1) | Less to maintain | Starts after HPG and about three other models; results compared before and after | DEFERRED |
 | **6 Validation** (P2) | An honest record of past judgments | Judgments kept unchanged from the first HPG one, scored later against benchmarks | ACTIVE: first judgment recorded |

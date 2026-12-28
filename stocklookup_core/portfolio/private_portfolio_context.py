@@ -1534,8 +1534,12 @@ def import_workbook(*, workbook_path: Path | None = None, portfolio_root: Path |
     }
 
 
-def portfolio_status(*, portfolio_root: Path | None = None) -> dict[str, Any]:
-    """Read the private latest pointer without opening the source workbook."""
+def portfolio_status(*, portfolio_root: Path | None = None, session: str | None = None) -> dict[str, Any]:
+    """Read the private latest pointer without opening the source workbook.
+
+    A dated Owner statement (``owner_statements/YYYY-MM-DD.json``) replaces the workbook import from its date on.
+    The import is then history: it is reported as superseded, never as current holdings.
+    """
     root = (portfolio_root or default_portfolio_root()).expanduser().resolve()
     pointer_path = root / "latest_import.json"
     if not pointer_path.is_file():
@@ -1547,6 +1551,12 @@ def portfolio_status(*, portfolio_root: Path | None = None) -> dict[str, Any]:
         snapshot = json.loads((directory / "portfolio_snapshot_v1.json").read_text(encoding="utf-8"))
     except (OSError, KeyError, json.JSONDecodeError) as exc:
         raise PortfolioImportError("PRIVATE_PORTFOLIO_LATEST_POINTER_INVALID") from exc
+    stated = [p.stem for p in (root / "owner_statements").glob("????-??-??.json") if session is None or p.stem <= session]
+    if stated:
+        return {
+            "status": "SUPERSEDED_BY_OWNER_STATEMENT", "reason": "WORKBOOK_IMPORT_IS_OLDER_THAN_OWNER_STATEMENT",
+            "statement_date": max(stated), "pointer": pointer, "manifest": manifest, "snapshot": snapshot, "portfolio_root": root,
+        }
     warning_counts = snapshot["reconciliation"]["warning_counts"]
     if "ZERO_EVENTS_DESPITE_RECOGNIZED_SOURCES" in warning_counts:
         # A syntactically successful import whose recognized source sheets

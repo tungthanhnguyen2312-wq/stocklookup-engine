@@ -1745,7 +1745,7 @@ def _resolve_holdings(
                 (portfolio_root or ppc.default_portfolio_root()) / "owner_statements", session)
             if stated is not None:
                 return stated
-        status = ppc.portfolio_status(portfolio_root=portfolio_root)
+        status = ppc.portfolio_status(portfolio_root=portfolio_root, session=session)
     except Exception as exc:
         return {
             "status": "PRIVATE_PORTFOLIO_NOT_SUPPLIED",

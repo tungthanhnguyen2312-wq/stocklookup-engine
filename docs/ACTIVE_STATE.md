@@ -5,17 +5,19 @@
 The Owner redirected the product on 2026-12-27: [decision](DECISIONS.md#2026-12-27--owner-strategic-realignment),
 [goal](PRODUCT_NORTH_STAR.md), [phases](ROADMAP_CURRENT.md).
 
-- **In Production:** the engine chain through #494 (`e7f41cb6`), with the exchange-move handling for 28 December.
-  #495 (weekly scoring, faster stages, US macro fix) is released only after the 28 December Daily has passed and the moved codes are
-  checked; if this text is on `main`, that has happened.
-- **Last Daily:** 25 December, PASS, 73 minutes. December: 25 runs, 6 stopped (2 low memory, 2 source not synced, 2 errors).
-- **Automatic Daily:** starter written and unit-tested in the private local `owner-desk` repository. Registered in Windows in observe mode:
-  it reports what it would have done and starts nothing. It has not started a Daily.
+- **In Production:** the engine chain through #495 (`d7bd6324`, 28 December 17:54): exchange-move handling, weekly scoring, faster stages, US macro fix.
+- **Last manual Daily:** 28 December, PASS, 75 min 42 s, highest single process 4.8 GB, on the code before #495. All 299 moved codes are on HOSE;
+  189 traded that day. December: 25 runs, 6 stopped (2 low memory, 2 source not synced, 2 errors).
+- **Automatic Daily:** **LIVE** since 28 December 17:55. The starter lives in the private local `owner-desk` repository; the Windows task runs it at 16:15
+  whether or not an AI application is open. It observed 28 December correctly. First automatic run: 29 December; read its record in
+  `owner-desk/state/daily_autorun_<date>.json` before calling it proven.
 - **Weekly scoring (#495):** old judgments are scored on the last session of a week; about 11 minutes less on other days. Between 24 and
-  25 December none of 73,538 settled results changed. Tested, not yet measured in a real Daily. `STOCK_LOOKUP_FEEDBACK_DAILY=1` restores daily.
-- **Private research page:** HPG is the first complete company, built from real retained results, in `owner-desk`. It also shows dated
+  25 December none of 73,538 settled results changed. In Production, first measured by the 29 December Daily. `STOCK_LOOKUP_FEEDBACK_DAILY=1` restores daily.
+- **Holdings:** the newest file in `~/.stocklookup/portfolio/owner_statements/` is the record. The September workbook import is reported as
+  superseded and no longer read as current holdings. A damaged statement stops the holdings section; it never falls back to old quantities.
+- **Private research page:** 15 companies in `owner-desk`, each with a main valuation, a cross-check and its own warnings. HPG was the first, built from real retained results, in `owner-desk`. It also shows dated
   interest-rate, exchange-rate and oil figures as context; no verdict uses them. An independent first reader tested it on 28 December.
-  Not yet confirmed in use by the Owner. Other companies: NOT IMPLEMENTED.
+  Not yet confirmed in use by the Owner.
 - **Host check:** a hidden `-EncodedCommand` helper of an unrelated program used to stop both the capture and Daily with
   `WRITER_STATE_UNKNOWN`. The check now reads that text and applies the same writer rules; unreadable text still blocks.
 - **Release rule that bites:** while the October 26 input freeze is pending, Daily does not fast-forward. Production HEAD must
@@ -79,8 +81,7 @@ methods for an authorized release executor; **local** remote-tracking refs may b
 ## 2. Daily launch conditions
 
 1. Daily starts by the Owner's click on Desktop `Stock Lookup Daily.cmd`, or by the one Windows task at 16:15 on trading
-   days that calls the same launcher. **Task state: NOT ACTIVE** (authorized 2026-12-27; the Head Leader activates it after observe-mode
-   evidence). It waits for the capture, starts at most twice a day, retries only passing faults and has an off switch.
+   days that calls the same launcher. **Task state: LIVE** since 2026-12-28 17:55 (authorized 2026-12-27). It waits for the capture, starts at most twice a day, retries only passing faults and has an off switch.
    No agent, test harness or recovery command starts Daily otherwise.
 2. Launch only with fresh `OWNER_DAILY_HOST_PREFLIGHT_V1` = **READY**.
    **AMBER or BLOCKED must not launch.** See [host contract](owner_daily_host_preflight_contract.md).
