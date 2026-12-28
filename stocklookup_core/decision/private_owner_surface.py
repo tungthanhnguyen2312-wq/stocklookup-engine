@@ -727,7 +727,20 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         + " · Chờ: " + esc(ce.planned_or_pending_count == null ? "—" : ce.planned_or_pending_count)
         + (Array.isArray(ce.event_identities) && ce.event_identities.length ? " · Sự kiện HOSE: " + ce.event_identities.length : "")
         + (Array.isArray(ce.what_changed) && ce.what_changed.length ? '<div class="cockpit-note mt-1">' + esc(ce.what_changed.join("; ")) + "</div>" : "");
-      var eventsEmpty = ["NO_RETAINED_INTELLIGENCE", "NO_QUALIFIED_CORPORATE_EVENT", "NOT_PROVIDED", "UNAVAILABLE"].indexOf(ce.status || "UNAVAILABLE") >= 0
+      var eventTypes = {DIVIDEND: "Cổ tức", CASH_DIVIDEND: "Cổ tức tiền mặt", STOCK_DIVIDEND: "Cổ tức cổ phiếu",
+        BONUS: "Cổ phiếu thưởng", RIGHTS: "Quyền mua", AGM: "Đại hội cổ đông",
+        CORPORATE_ACTION: "Sự kiện doanh nghiệp", BONUS_OR_STOCK_DIVIDEND: "Thưởng hoặc cổ tức cổ phiếu"};
+      var dateLabels = {ex_date: "Ngày GDKHQ", effective_date: "Hiệu lực", record_date: "Chốt quyền",
+        payment_date: "Thanh toán", announcement_date: "Công bố"};
+      (ce.event_details || []).forEach(function(event) {
+        var label = eventTypes[event.event_type] || "Sự kiện doanh nghiệp";
+        if (event.event_date) label += " · " + dateLabels[event.date_kind] + " " + event.event_date;
+        label += " · " + event.status;
+        if (event.age_in_sessions != null) label += " · " + event.age_in_sessions + " phiên";
+        else if (event.event_date && event.status !== "Sắp tới") label += " · Chưa rõ số phiên";
+        eventsHtml += '<div class="cockpit-note mt-1">' + esc(label) + "</div>";
+      });
+      var eventsEmpty = !(ce.event_details || []).length && ["NO_RETAINED_INTELLIGENCE", "NO_QUALIFIED_CORPORATE_EVENT", "NOT_PROVIDED", "UNAVAILABLE"].indexOf(ce.status || "UNAVAILABLE") >= 0
         && !ce.confirmed_count && !ce.planned_or_pending_count
         && !(Array.isArray(ce.event_identities) && ce.event_identities.length) && !(Array.isArray(ce.what_changed) && ce.what_changed.length);
       if (eventsEmpty) noEvents.push(rec.ticker);
@@ -1910,6 +1923,7 @@ def _build_ticker_delta_record(
     if not ci_iid and isinstance(bw.get("corporate_intelligence_context"), Mapping):
         ci_iid = bw["corporate_intelligence_context"]
     corporate_events = {
+        "event_details": list(ctx.get("event_details") or []),
         "status": ci_ctx.get("status") or ci_iid.get("fitness") or "UNAVAILABLE",
         "fitness": ci_iid.get("fitness"),
         "evidence_session": ci_iid.get("evidence_session"),
@@ -3546,8 +3560,10 @@ def _mount_reviewed_one_off_block(
     for ticker in sorted({item["ticker"] for item in trade_rows}):
         add(ticker, "trades", registered_trades.render_block(trade_rows, ticker))
 
-    event_rows = company_events.load_for_session(
-        root, session if session is not None else local_valuation.get("session"))
+    event_session = session if session is not None else local_valuation.get("session")
+    calendar = company_events.calendar_for_session(
+        retained_evidence_root or root, event_session, static_path=root / "config/governed_trading_session_calendar_v1.json")
+    event_rows = company_events.load_for_session(root, event_session, calendar=calendar)
     for ticker in sorted({item["ticker"] for item in event_rows}):
         add(ticker, "news", company_events.render_block(event_rows, ticker))
     from stocklookup_core.decision import official_adtv_card

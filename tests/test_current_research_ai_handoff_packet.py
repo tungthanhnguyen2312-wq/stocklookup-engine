@@ -212,6 +212,21 @@ def test_build_packet_rejects_empty_denominator():
 # Zero silent drops / union semantics
 # ---------------------------------------------------------------------------
 
+def test_catalyst_dates_in_both_handoff_lists():
+    card = _workspace_card("AAA")
+    catalyst = card["catalyst"]
+    catalyst["qualified_current_catalysts"] = [{"event_date": SESSION, "eligible": True}]
+    catalyst["pending_watch_items"] = [{"event_date": None, "eligible": False, "status": "PENDING"}]
+    packet = build_packet(session=SESSION, requested_at="now", producer_commit="abc",
+                          daily_operation_identity="op:abc", workspace_artifact=_workspace_artifact({"AAA": card}),
+                          screener_artifact=_screener_artifact({"AAA": _screener_card("AAA")}))
+    result = packet["cards"]["AAA"]["catalyst"]
+    assert result["qualified_current_catalysts"][0]["age_in_sessions"] == 0
+    assert result["pending_watch_items"][0]["timing_status"] == "Chưa xác minh ngày"
+    assert result["pending_watch_items"][0]["status"] == "PENDING"
+    assert catalyst["qualified_current_catalysts"] == [{"event_date": SESSION, "eligible": True}]
+
+
 def test_build_packet_unions_workspace_and_screener_never_intersects():
     workspace = _workspace_artifact({"AAA": _workspace_card("AAA"), "BBB": _workspace_card("BBB")})
     screener = _screener_artifact({"AAA": _screener_card("AAA"), "CCC": _screener_card("CCC")})

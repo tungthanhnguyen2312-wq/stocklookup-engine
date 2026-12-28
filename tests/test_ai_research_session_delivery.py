@@ -67,6 +67,40 @@ def _operation():
     return {"product": product, "manifest": manifest, "peer": {"records": {"AAA": {"status": "AVAILABLE"}}}, "scenario": {"records": {"AAA": {"probability_status": "UNKNOWN_UNCALIBRATED"}}}, "strategy": {"records": {"AAA": {"strategies": []}}}, "portfolio_risk": None}
 
 
+def test_suspended_share_events_are_display_only():
+    from stocklookup_core.decision.private_owner_surface import _build_ticker_delta_record
+
+    operation = _operation()
+    inputs = {
+        "descriptive": {"records": {"AAA": {"status": "SUSPENDED"}}},
+        "corporate_intelligence": {"session": "2026-08-21", "records": {"AAA": {"events": [
+            {"event_id": "a", "event_type": "AGM", "ex_date": "2026-08-14"},
+            {"event_id": "b", "event_type": "RIGHTS", "ex_date": "2026-08-24"},
+            {"event_id": "c", "event_type": "OTHER"},
+        ]}}},
+        "event_calendar_evidence": {"segments": [{
+            "start": "2026-08-14", "end": "2026-08-21",
+            "sessions": ["2026-08-14", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21"],
+        }]},
+    }
+    before = deepcopy((operation, inputs))
+    baseline = build_delivery(operation, {"descriptive": inputs["descriptive"]})
+    result = build_delivery(operation, inputs)
+    card = json.loads(result["primary"])["ticker_research_contexts"]["AAA"]
+    details = card["event_details"]
+    assert [item["age_in_sessions"] for item in details] == [5, None, None]
+    assert [item["status"] for item in details] == ["Gần đây", "Sắp tới", "Chưa xác minh ngày"]
+    assert json.loads(result["full_universe"])["event_details"] == details
+    private = _build_ticker_delta_record(
+        "AAA", session="2026-08-21", bundle_ctx=card, screener_card=None,
+        brief_watchlist_row=None, transition_row=None, pe_eq_record=None, position_info=None, rights={})
+    assert private["corporate_events"]["event_details"] == details
+    assert result["projection"] == baseline["projection"]
+    assert (operation, inputs) == before
+    assert {key: value for key, value in card.items() if key != "event_details"} == (
+        json.loads(baseline["primary"])["ticker_research_contexts"]["AAA"])
+
+
 def test_public_cockpit_preserves_daily_input_identity_parity():
     operation = _operation()
     operation["manifest"]["input_artifacts"]["valuation"] = {

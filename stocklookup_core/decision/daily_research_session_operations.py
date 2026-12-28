@@ -487,7 +487,8 @@ def write_immutable(path: Path, value: Mapping[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True); path.write_text(payload, encoding="utf-8")
 
 
-def materialize(output_dir: Path, operation: Mapping[str, Any], *, protect_delivery: bool = False) -> None:
+def materialize(output_dir: Path, operation: Mapping[str, Any], *, protect_delivery: bool = False,
+                evidence_root: Path | None = None) -> None:
     for key, filename in (("macro_artifact", "current_macro_regime_artifact.json"), ("macro_market_regime_context", "macro_market_regime_context.json"), ("canonical_decision_packet", "current_research_decision_packet_artifact.json")):
         if operation.get(key) is not None: write_immutable(output_dir / filename, operation[key])
     write_immutable(output_dir / "peer_relative_research_artifact.json", operation["peer"])
@@ -511,6 +512,11 @@ def materialize(output_dir: Path, operation: Mapping[str, Any], *, protect_deliv
         write_immutable(output_dir / "daily_opportunity_decision_queue_artifact.json", operation["decision_queue"])
         write_immutable(output_dir / "opportunity_decision_prospective_context.json", operation["opportunity_snapshot"])
     delivery_inputs = dict(operation["inputs"])
+    if evidence_root is not None:
+        from stocklookup_core.decision.company_events import calendar_for_session
+
+        delivery_inputs["event_calendar_evidence"] = calendar_for_session(
+            evidence_root, operation["manifest"]["market_session"])
     integrated_delivery = operation.get("integrated_delivery")
     if isinstance(integrated_delivery, Mapping):
         delivery_inputs["integrated_investment_decision_product"] = integrated_delivery["integrated_investment_decision_product"]
@@ -648,5 +654,5 @@ def run_session_operation(
     operation["manifest"]["operation_identity"] = _identity(operation["manifest"])
     refuse_competing_sealed_operation(output_root, session, operation["manifest"]["operation_identity"])
     output_dir = output_root / session / operation["manifest"]["operation_identity"].split(":", 1)[1]
-    materialize(output_dir, operation, protect_delivery=protect_delivery)
+    materialize(output_dir, operation, protect_delivery=protect_delivery, evidence_root=root)
     return operation, output_dir

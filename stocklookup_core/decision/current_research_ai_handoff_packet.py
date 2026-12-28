@@ -437,6 +437,17 @@ def _unknown_scope_view(reason: str) -> dict[str, Any]:
     }
 
 
+def _catalyst_events(events, session, calendar):
+    from stocklookup_core.decision.company_events import event_timing
+
+    rows = []
+    for event in events or []:
+        timing = event_timing(event.get("event_date"), session, calendar or {})
+        rows.append({**event, "event_date": timing["event_date"],
+                     "age_in_sessions": timing["age_in_sessions"], "timing_status": timing["status"]})
+    return rows
+
+
 def build_card(
     *,
     ticker: str,
@@ -455,6 +466,7 @@ def build_card(
     confirmation_record: Mapping[str, Any] | None = None,
     confirmation_identity: str | None = None,
     confirmation_supplied: bool = False,
+    event_calendar: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Compose one AI-consumer card from already-built Workspace/Screener cards for ``ticker``,
     plus (when supplied) the real per-ticker technical-producer records.
@@ -551,8 +563,10 @@ def build_card(
         },
         "catalyst": {
             "status": catalyst.get("status"),
-            "qualified_current_catalysts": list(catalyst.get("qualified_current_catalysts") or []),
-            "pending_watch_items": list(catalyst.get("pending_watch_items") or []),
+            "qualified_current_catalysts": _catalyst_events(
+                catalyst.get("qualified_current_catalysts"), session, event_calendar),
+            "pending_watch_items": _catalyst_events(
+                catalyst.get("pending_watch_items"), session, event_calendar),
             "event_count": catalyst.get("event_count"),
             "freshness_status": catalyst.get("freshness_status"),
             "source_session": catalyst.get("source_session"),
@@ -613,6 +627,7 @@ def build_packet(
     momentum_context_artifact: Mapping[str, Any] | None = None,
     structure_context_artifact: Mapping[str, Any] | None = None,
     confirmation_context_artifact: Mapping[str, Any] | None = None,
+    event_calendar: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build ``current_research_ai_handoff_packet/v1`` over the union of Workspace and Screener
     ticker sets -- never their intersection, so a ticker present in only one product is still
@@ -690,6 +705,7 @@ def build_packet(
     cards: dict[str, Any] = {}
     for ticker in tickers:
         cards[ticker] = build_card(
+            event_calendar=event_calendar,
             ticker=ticker,
             session=session,
             workspace_card=workspace_cards.get(ticker),

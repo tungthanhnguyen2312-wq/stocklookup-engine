@@ -18,6 +18,33 @@ def write(tmp_path, *items):
     return path
 
 
+@pytest.mark.parametrize("day, age, status", [
+    ("2026-08-28", 1, "Gần đây"),
+    ("2026-08-29", 1, "Gần đây"),
+    ("2026-09-02", 1, "Gần đây"),
+    ("2026-09-03", 0, "Gần đây"),
+    ("2026-09-04", None, "Sắp tới"),
+    ("2026-06-05", 61, "Gần đây"),
+    ("2026-06-04", 62, "Đã lâu"),
+    (None, None, "Chưa xác minh ngày"),
+    ("2026-02-30", None, "Chưa xác minh ngày"),
+])
+def test_event_timing(day, age, status):
+    session = "2026-09-03"
+    calendar = events.calendar_for_session(CONFIG.parents[1], session)
+    timing = events.event_timing(day, session, calendar)
+    assert (timing["age_in_sessions"], timing["status"]) == (age, status)
+    assert timing["event_date"] == (None if status == "Chưa xác minh ngày" else day)
+
+
+def test_reviewed_news_uses_market_sessions_without_share_prices():
+    session = "2026-09-03"
+    calendar = events.calendar_for_session(CONFIG.parents[1], session)
+    rows = events.visible([{**ITEM, "published_date": "2026-08-28"}], session, calendar=calendar)
+    assert "Gần đây · 1 phiên" in events.render_block(rows, "AAA")
+    assert events.event_timing("2026-08-28", session, {})["age_in_sessions"] is None
+
+
 def test_shipped_config_loads_and_shows_every_ticker():
     items = events.load(CONFIG)
     rows = events.visible(items, max(item["published_date"] for item in items))

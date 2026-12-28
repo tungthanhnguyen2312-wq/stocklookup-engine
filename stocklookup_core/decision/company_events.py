@@ -44,26 +44,63 @@ def load(path):
     return data["items"]
 
 
-def visible(items, session):
+def calendar_for_session(root, session, *, static_path=None):
+    from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
+
+    try:
+        return calendar_evidence_at_cutoff(root, cutoff=session + "T23:59:59+07:00", static_path=static_path)
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+def event_timing(day, session, calendar):
+    """Count market sessions after the event, including the analysis session."""
+    from stocklookup_core.research.market_wide_current_corporate_intelligence import _freshness
+
+    try:
+        iso_date(day)
+    except (ValueError, TypeError):
+        return {"event_date": None, "age_in_sessions": None, "status": "Chưa xác minh ngày"}
+    age = None
+    if day > session:
+        status = "Sắp tới"
+    else:
+        status = "Gần đây" if _freshness(day, session) == "CURRENT_90_DAYS" else "Đã lâu"
+        if day == session:
+            age = 0
+        else:
+            segment = next((part for part in calendar.get("segments", [])
+                            if part["start"] <= day and session <= part["end"]), None)
+            disputed = any(day <= d <= session for conflict in calendar.get("overlap_disagreements", [])
+                           for d in conflict["sessions"])
+            if segment and session in segment["sessions"] and not disputed:
+                age = sum(day < d <= session for d in segment["sessions"])
+    return {"event_date": day, "age_in_sessions": age, "status": status}
+
+
+def visible(items, session, *, calendar=None):
     """Announcements already public on the session date and at most MAX_AGE_DAYS old, newest first."""
     day = iso_date(session)
     rows = [item for item in items if 0 <= (day - iso_date(item["published_date"])).days <= MAX_AGE_DAYS]
+    rows = [{**item, **event_timing(item["published_date"], session, calendar or {})} for item in rows]
     return sorted(sorted(rows, key=lambda item: item["ticker"]), key=lambda item: item["published_date"], reverse=True)
 
 
-def load_for_session(root, session):
+def load_for_session(root, session, *, calendar=None):
     """A missing or invalid file shows nothing."""
     try:
-        return visible(load(Path(root) / "config" / CONFIG), session)
+        return visible(load(Path(root) / "config" / CONFIG), session, calendar=calendar)
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         return []
 
 
 def _line(item):
     day = iso_date(item["published_date"]).strftime("%d/%m/%Y")
+    age = item.get("age_in_sessions")
+    age_text = f"{age} phiên" if age is not None else "Chưa rõ số phiên"
     anchor = f'#page={item["page"]}' if item["page"] else ""
     return (f'{escape(item["text"])} (<a href="{escape(item["source_url"], quote=True)}{anchor}" '
-            f'target="_blank" rel="noopener noreferrer">công bố {day}</a>)')
+            f'target="_blank" rel="noopener noreferrer">công bố {day}</a> · {escape(item.get("status", "Gần đây"))} · {age_text})')
 
 
 def render_block(rows, ticker):

@@ -589,6 +589,26 @@ def project_current_scenario_for_ai_delivery(record: Any, *, source_identity: st
     return result
 
 
+def _event_details(ticker, inputs, session):
+    """Display only. Count exchange sessions in (event date, analysis session]."""
+    from stocklookup_core.decision.company_events import event_timing
+
+    intelligence = inputs.get("corporate_intelligence") or {}
+    if intelligence.get("session") != session:
+        return []
+    calendar = inputs.get("event_calendar_evidence") or {}
+    events = (_records(intelligence).get(ticker) or {}).get("events") or []
+    details = []
+    for event in events:
+        kind = next((key for key in ("ex_date", "effective_date", "record_date",
+                                    "payment_date", "announcement_date") if event.get(key)), None)
+        day = event.get(kind)
+        timing = event_timing(day, session, calendar)
+        details.append({"event_id": event.get("event_id"), "event_type": event.get("event_type"),
+                        "date_kind": kind if timing["event_date"] else None, **timing})
+    return details
+
+
 def _compact_context(ticker: str, operation: Mapping[str, Any], inputs: Mapping[str, Any],
                      financial_analysis_product_context: Mapping[str, Any] | None = None,
                      integrated_overlay: Mapping[str, Any] | None = None, *, _copy: bool = True) -> dict[str, Any]:
@@ -635,6 +655,9 @@ def _compact_context(ticker: str, operation: Mapping[str, Any], inputs: Mapping[
         result["fundamental_context"]["source_artifact_identity"] = inputs["fundamental"].get("artifact_identity")
         result["fundamental_context"]["research_session"] = inputs["fundamental"].get("research_session")
     intelligence = inputs.get("corporate_intelligence") or {}
+    details = _event_details(ticker, inputs, operation["manifest"]["market_session"])
+    if details:
+        result["event_details"] = details
     identities = intelligence.get("source_artifact_identities") or {}
     if "official_event_context" in identities:
         identity = identities["official_event_context"]
@@ -1063,6 +1086,8 @@ def _primary_reuse_key(
     fundamental = inputs.get("fundamental")
     return (
         session,
+        (inputs.get("corporate_intelligence") or {}).get("artifact_identity"),
+        (inputs.get("event_calendar_evidence") or {}).get("artifact_identity"),
         id(product),
         product.get("artifact_identity"),
         universe_count,
@@ -1253,6 +1278,10 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
             "lineage": {"input_artifacts": copy.deepcopy(manifest["input_artifacts"]), "output_artifacts": copy.deepcopy(manifest["outputs"]), "session_coherence": copy.deepcopy(manifest["session_coherence"])},
             "what_to_verify_next": copy.deepcopy(product["what_to_verify_next"]),
         }
+        for ticker, card in primary["ticker_research_contexts"].items():
+            details = _event_details(ticker, inputs, session)
+            if details:
+                card["event_details"] = details
         if integrated_overlay is not None:
             primary["integrated_decision_overlay_v1"] = {
                 key: copy.deepcopy(value)

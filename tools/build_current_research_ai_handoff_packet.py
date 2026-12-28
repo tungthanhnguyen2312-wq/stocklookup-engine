@@ -116,7 +116,10 @@ def build(*, root: Path, session: str, requested_at: str, operation_dir: str | N
         path = technical_paths.get(path_key)
         technical_axes[kwarg_name] = _load_json(path) if isinstance(path, Path) and path.is_file() else None
 
+    from stocklookup_core.decision.company_events import calendar_for_session
+
     packet = packet_module.build_packet(
+        event_calendar=calendar_for_session(root, session),
         session=session,
         requested_at=requested_at,
         producer_commit=_producer_commit(root),
