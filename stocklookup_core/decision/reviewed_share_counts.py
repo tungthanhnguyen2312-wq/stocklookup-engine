@@ -1,6 +1,6 @@
 """Private overlay: common shares outstanding read from an issuer notice when the retained count is stale.
 
-Used only for a company that traded in the session but has no qualified market cap. A company whose price already
+Fills a missing market cap, and restates one built on a lagged provider count. A company whose price already
 went ex-rights or ex-bonus while the new shares are not issued yet does not belong in the config.
 """
 import re
@@ -15,6 +15,9 @@ STALE = ("PROVIDER_REPORTED_STALE", "OFFICIAL_REGISTERED_SHARES_STALE_EVENT")
 # The provider count is older than an issue the company has already completed.
 LAGGED = "PROVIDER_REPORTED_LAGGED"
 ISSUED_AFTER_REPORT = "SHARES_ISSUED_AFTER_REPORT"
+# The provider counts every issued share, including the parent's own shares held inside the group.
+HELD_INSIDE_GROUP = "SHARES_HELD_INSIDE_GROUP"
+QUARTER_ENDS = ("03-31", "06-30", "09-30", "12-31")
 MIN_CHANGE = 0.01
 CONFLICT = "VSDC_REGISTERED_COUNT_BELOW_LATER_EXCHANGE_CIRCULATING_COUNT"
 KEYS = {"ticker", "common_shares_outstanding", "effective_date", "checked_through", "source_url", "basis_vi"}
@@ -68,17 +71,17 @@ def replace_lagged_count(row, item):
     """Restate a row whose provider count misses a completed issue of more than 1%.
 
     The last report's equity and debt do not include that issue, so every share-based ratio leaves the screens.
+    A lower count read from the report itself is different: its equity already leaves those shares out, so the
+    restated ratios stay in the screens, and a later provider date does not make the issued count right.
     """
     price, cap, metrics = row.get("price_vnd"), row.get("market_cap_vnd"), row["metrics"]
     dates = [cell["share_basis_date"] for cell in metrics.values() if cell and cell.get("share_basis_date")]
     if row.get("share_status") != LAGGED or not price or not cap or not dates:
         return False
     factor = item["common_shares_outstanding"] * price / cap
-    # A post-report issue must follow the report date; a lower count (treasury or subsidiary-held
-    # shares) still applies to a later provider observation of issued shares up to checked_through.
-    if (factor > 1 and max(dates) >= item["effective_date"]) \
-            or (factor < 1 and max(dates) > item["checked_through"]) \
-            or abs(factor - 1) <= MIN_CHANGE:
+    held = factor < 1 and item["effective_date"][5:] in QUARTER_ENDS
+    known = max(dates) <= item["checked_through"] if held else max(dates) < item["effective_date"]
+    if not known or abs(factor - 1) <= MIN_CHANGE:
         return False
     row.update(market_cap_vnd=float(price) * item["common_shares_outstanding"], share_status=STATUS,
                reviewed_share_count={key: item[key] for key in sorted(KEYS - {"ticker"})})
@@ -87,12 +90,14 @@ def replace_lagged_count(row, item):
         cell = metrics.get(name)
         if not cell or cell.get("value") is None:
             continue
-        if scale is None:  # enterprise value also needs the debt after the issue, which no report shows yet
+        if scale is None:  # enterprise value cannot be restated from the ratio alone
             metrics[name] = {"value": None, "status": "INPUT_BLOCKED", "method": cell.get("method"),
-                             "blocker_reason_codes": [ISSUED_AFTER_REPORT]}
+                             "blocker_reason_codes": [HELD_INSIDE_GROUP if held else ISSUED_AFTER_REPORT]}
             continue
-        cell.update(value=cell["value"] * scale, share_basis_date=item["effective_date"], screen_eligible=False,
-                    screen_ineligible_reasons=[*(cell.get("screen_ineligible_reasons") or ()), ISSUED_AFTER_REPORT])
+        cell.update(value=cell["value"] * scale, share_basis_date=item["effective_date"])
+        if not held:
+            cell.update(screen_eligible=False, screen_ineligible_reasons=[
+                *(cell.get("screen_ineligible_reasons") or ()), ISSUED_AFTER_REPORT])
         if "share_count_used" in cell:
             cell["share_count_used"] = item["common_shares_outstanding"]
     return True

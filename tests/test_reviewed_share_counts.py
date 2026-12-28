@@ -134,7 +134,7 @@ def test_subsidiary_held_shares_replace_higher_provider_count():
                                   "share_basis_date": "2026-11-13", **more}
     row = _lagged_row(ticker="QNS", price_vnd=price, market_cap_vnd=price * issued,
                       metrics={"pe_ttm": cell(10.0), "pb": cell(1.5), "eps_ttm": cell(5_000.0),
-                               "bvps": cell(33_333.33, share_count_used=issued)})
+                               "bvps": cell(33_333.33, share_count_used=issued), "ev_sales": cell(2.0)})
     assert shares.replace_lagged_count(row, item) is True
     factor, metrics = 312_113_548 / issued, row["metrics"]
     assert row["market_cap_vnd"] == price * 312_113_548
@@ -143,6 +143,13 @@ def test_subsidiary_held_shares_replace_higher_provider_count():
     assert metrics["eps_ttm"]["value"] == pytest.approx(5_000.0 / factor)
     assert metrics["bvps"]["value"] == pytest.approx(33_333.33 / factor)
     assert metrics["bvps"]["share_count_used"] == 312_113_548
+    assert all(metrics[k]["screen_eligible"] and not metrics[k]["screen_ineligible_reasons"]
+               for k in ("pe_ttm", "pb", "eps_ttm", "bvps"))
+    assert metrics["ev_sales"]["blocker_reason_codes"] == [shares.HELD_INSIDE_GROUP]
+    # A cancellation after the report is not in its equity: the earlier rule still applies.
+    later = _lagged_row(ticker="QNS", price_vnd=price, market_cap_vnd=price * issued, metrics={"pb": cell(1.5)})
+    assert shares.replace_lagged_count(later, {**item, "effective_date": "2026-12-21"}) is True
+    assert later["metrics"]["pb"]["screen_ineligible_reasons"] == [shares.ISSUED_AFTER_REPORT]
     newer = _lagged_row(ticker="QNS", price_vnd=price, market_cap_vnd=price * issued,
                         metrics={"pe_ttm": {**cell(10.0), "share_basis_date": "2026-12-29"}})
     assert shares.replace_lagged_count(newer, item) is False
