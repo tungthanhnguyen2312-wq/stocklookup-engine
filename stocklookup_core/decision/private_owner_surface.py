@@ -1686,9 +1686,41 @@ def _resolve_owner_focus(repo_root: Path | None) -> tuple[list[str], list[str]]:
     return [], []
 
 
+def _owner_statement_holdings(folder: Path, session: str) -> dict[str, Any] | None:
+    """The Owner's newest dated statement known on this session, or None when there is none.
+
+    One private file per statement date, so an older session keeps the statement it had. A damaged file
+    raises: showing the older workbook import instead would present stale quantities as current.
+    """
+    dated = sorted(p for p in folder.glob("????-??-??.json") if p.stem <= session) if folder.is_dir() else []
+    if not dated:
+        return None
+    raw = dated[-1].read_bytes()
+    statement = json.loads(raw.decode("utf-8-sig"))
+    rows, seen = [], set()
+    for row in statement["rows"]:
+        ticker, quantity = str(row["ticker"]).strip().upper(), row["quantity"]
+        if not ticker or ticker in seen or isinstance(quantity, bool) or not isinstance(quantity, int) or quantity <= 0:
+            raise ValueError("OWNER_STATEMENT_ROW_INVALID")
+        seen.add(ticker)
+        rows.append({"ticker": ticker, "position_state": "OWNER_STATED", "quantity": quantity,
+                     "average_cost_basis": row.get("cost"), "as_of_date": statement["as_of"]})
+    if statement["as_of"] != dated[-1].stem:
+        raise ValueError("OWNER_STATEMENT_DATE_INVALID")
+    return {
+        "status": "READY",
+        "is_portfolio_holdings": True,
+        "portfolio_snapshot_identity": "owner_statement:" + hashlib.sha256(raw).hexdigest(),
+        "confirmed": sorted(rows, key=lambda r: r["ticker"]),
+        "unresolved": [],
+        "reason": None,
+    }
+
+
 def _resolve_holdings(
     *,
     portfolio_root: Path | None = None,
+    session: str | None = None,
     explicit_held_tickers: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     """Resolve Owner's confirmed & unresolved holdings without fabricating holdings."""
@@ -1708,6 +1740,11 @@ def _resolve_holdings(
         }
     try:
         from stocklookup_core.portfolio import private_portfolio_context as ppc
+        if session:
+            stated = _owner_statement_holdings(
+                (portfolio_root or ppc.default_portfolio_root()) / "owner_statements", session)
+            if stated is not None:
+                return stated
         status = ppc.portfolio_status(portfolio_root=portfolio_root)
     except Exception as exc:
         return {
@@ -4318,6 +4355,7 @@ def _materialize_private_owner_surface_into(
     holdings_info = _resolve_holdings(
         portfolio_root=portfolio_root,
         explicit_held_tickers=explicit_held_tickers,
+        session=session,
     )
     owner_focus_tickers, broader_watchlist = _resolve_owner_focus(repo_root)
     target_tickers = (
