@@ -183,6 +183,7 @@ def apply(payload, data):
                 if price and price > 0 and (old.get("period_end") or "") < data["period_end"]:
                     metrics["bvps"] = _cell(data, item, pb, equity * price / cap, "BVPS",
                                             "reported_equity / current_share_count_NOT_COMMON_EQUITY_ADJUSTED",
+                                            share_count_used=round(cap / price),
                                             equity_basis="PARENT_EQUITY_EXCLUDES_NCI",
                                             **{k: pb[k] for k in ("screen_eligible", "screen_ineligible_reasons",
                                                                   "is_actionable") if k in pb})

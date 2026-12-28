@@ -40,6 +40,17 @@ def test_newer_missing_or_early_values_are_left_alone():
         assert book.apply(data, DATA) == {"pb": 0, "bvps": 0} and data == before
 
 
+def test_book_refresh_uses_one_count_for_both_ratios():
+    data = payload()
+    metrics = data["rows"][0]["metrics"]
+    metrics["pb"]["share_basis_date"] = "2026-09-30"
+    metrics["bvps"].update(share_count_used=50_000, share_basis_date="2026-06-30")
+    book.apply(data, DATA)
+    assert metrics["bvps"]["share_count_used"] == 100_000
+    assert metrics["bvps"]["share_basis_date"] == metrics["pb"]["share_basis_date"]
+    assert metrics["pb"]["value"] * metrics["bvps"]["value"] == 20.0
+
+
 def test_bvps_without_a_market_cap_uses_the_engine_share_count():
     data = payload(market_cap_vnd=None)
     data["rows"][0]["metrics"]["bvps"]["share_count_used"] = 50_000

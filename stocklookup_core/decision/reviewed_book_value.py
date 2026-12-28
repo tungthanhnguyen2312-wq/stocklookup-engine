@@ -45,7 +45,8 @@ def apply(payload, data):
             continue
         equity = item["total_equity_vnd"] - item["minority_interest_vnd"]
         price, cap, metrics = row.get("price_vnd"), row.get("market_cap_vnd"), row["metrics"]
-        shares = (metrics.get("bvps") or {}).get("share_count_used") or (cap / price if cap and price else None)
+        # P/B and BVPS must use the same count when both are renewed from this filing.
+        shares = round(cap / price) if cap and price else (metrics.get("bvps") or {}).get("share_count_used")
         for name, value, basis in (
                 ("pb", cap / equity if cap else None, "current_market_cap / reported_equity"),
                 ("bvps", equity / shares if shares else None,
@@ -61,5 +62,10 @@ def apply(payload, data):
                              "earnings_attribution": None, "equity_basis": "PARENT_EQUITY_EXCLUDES_NCI",
                              "period_end": item["period_end"], "reporting_period": period, "period_basis": period,
                              "source_url": item["source_url"]}
+            if name == "bvps":
+                metrics[name]["share_count_used"] = shares
+                pb = metrics.get("pb") or {}
+                if cap and price and pb.get("share_basis_date"):
+                    metrics[name]["share_basis_date"] = pb["share_basis_date"]
             counts[name] += 1
     return counts

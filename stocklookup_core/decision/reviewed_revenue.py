@@ -66,6 +66,9 @@ def apply(payload, data, profit_data, debt_items):
         held = [owed[k] for k in ("short_term_debt_vnd", "long_term_debt_vnd", "cash_vnd")] + [minority]
         if None in held or (old.get("value") is not None and (old.get("period_end") or "") >= data["period_end"]):
             continue
+        reviewed = row.get("reviewed_share_count")
+        if reviewed and (not row.get("price_vnd") or cap != row["price_vnd"] * reviewed["common_shares_outstanding"]):
+            continue
         value = (cap + held[0] + held[1] - held[2] + minority) / revenue
         if not 0 < value <= 100:  # net cash above the market cap, or a company with almost no revenue
             continue
@@ -82,6 +85,8 @@ def apply(payload, data, profit_data, debt_items):
             "screen_eligible": bool(qualified and pb.get("screen_eligible")),
             "screen_ineligible_reasons": list(pb.get("screen_ineligible_reasons") or ()) if qualified else [OBSERVE_ONLY]}
         metrics["ev_sales"].setdefault("warnings", [])
+        if reviewed:
+            metrics["ev_sales"]["share_basis_date"] = reviewed["effective_date"]
         counts["ev_sales"] += 1
     for name, eligible in (("coverage", False), ("screen_eligible_coverage", True)):
         if "ev_sales" in (payload.get(name) or {}):

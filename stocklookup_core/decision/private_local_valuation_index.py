@@ -1054,6 +1054,14 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       viSao: "Công ty phát hành thêm cổ phiếu sau kỳ báo cáo. Vốn hóa đã tính số cổ phiếu mới, vốn chủ thì chưa.",
       canGi: "Chờ báo cáo tài chính có số vốn chủ sau đợt phát hành."
     },
+    "SHARES_REDUCED_AFTER_REPORT": {
+      viSao: "Số cổ phiếu lưu hành đã giảm sau kỳ báo cáo. Vốn hóa dùng số cổ phiếu mới.",
+      canGi: "Chờ báo cáo tài chính phản ánh thay đổi này."
+    },
+    "TREASURY_SHARES_EXCLUDED": {
+      viSao: "Vốn hóa đã trừ cổ phiếu quỹ. Chưa đủ dữ liệu để tính lại EV/Doanh thu.",
+      canGi: "Cần số liệu nợ, tiền và doanh thu cùng kỳ."
+    },
     "SHARES_HELD_INSIDE_GROUP": {
       viSao: "Công ty con đang giữ cổ phiếu của công ty mẹ. Vốn hóa đã bỏ phần này ra, còn chỉ tiêu này chưa tính lại.",
       canGi: "Tính lại giá trị doanh nghiệp theo số cổ phiếu do bên ngoài nắm giữ."

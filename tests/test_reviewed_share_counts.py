@@ -48,7 +48,9 @@ def test_sessions_outside_the_reviewed_window_are_left_alone():
 
 
 @pytest.mark.parametrize("change", [{"common_shares_outstanding": 0}, {"common_shares_outstanding": True},
-                                    {"source_url": "http://x"}, {"effective_date": "2027-01-01"}, {"extra": 1}])
+                                    {"source_url": "http://x"}, {"effective_date": "2027-01-01"}, {"extra": 1},
+                                    {"treasury_shares": True}, {"group_held_shares": 0},
+                                    {"treasury_shares": 10, "group_held_shares": 20}])
 def test_invalid_items_are_refused(tmp_path, change):
     data = json.loads(CONFIG.read_text(encoding="utf-8"))
     data["items"][0].update(change)
@@ -148,8 +150,60 @@ def test_subsidiary_held_shares_replace_higher_provider_count():
     assert metrics["ev_sales"]["blocker_reason_codes"] == [shares.HELD_INSIDE_GROUP]
     # A cancellation after the report is not in its equity: the earlier rule still applies.
     later = _lagged_row(ticker="QNS", price_vnd=price, market_cap_vnd=price * issued, metrics={"pb": cell(1.5)})
-    assert shares.replace_lagged_count(later, {**item, "effective_date": "2026-12-21"}) is True
-    assert later["metrics"]["pb"]["screen_ineligible_reasons"] == [shares.ISSUED_AFTER_REPORT]
+    cancellation = {k: v for k, v in item.items() if k != "group_held_shares"}
+    assert shares.replace_lagged_count(later, {**cancellation, "effective_date": "2026-12-21"}) is True
+    assert later["metrics"]["pb"]["screen_ineligible_reasons"] == [shares.REDUCED_AFTER_REPORT]
     newer = _lagged_row(ticker="QNS", price_vnd=price, market_cap_vnd=price * issued,
                         metrics={"pe_ttm": {**cell(10.0), "share_basis_date": "2026-12-29"}})
     assert shares.replace_lagged_count(newer, item) is False
+
+
+def test_treasury_exclusion_needs_an_exact_match_and_keeps_screen_eligibility():
+    sed = shares.by_ticker(shares.load(CONFIG), SESSION)["SED"]
+    row = _lagged_row(ticker="SED", market_cap_vnd=100_000_000_000)
+    row["metrics"]["bvps"]["share_count_used"] = 10_000_000
+    other = copy.deepcopy(row)
+    other["market_cap_vnd"] += other["price_vnd"]
+    assert not shares.replace_lagged_count(other, sed)
+    assert shares.replace_lagged_count(row, sed)
+    assert row["market_cap_vnd"] == 9_271_800 * row["price_vnd"]
+    assert row["metrics"]["ev_sales"]["blocker_reason_codes"] == [shares.TREASURY]
+    assert all(row["metrics"][k]["screen_eligible"] for k in ("eps_ttm", "pe_ttm", "pb", "bvps"))
+    assert not shares.replace_lagged_count(row, sed)
+
+
+def test_bvps_already_on_outstanding_shares_is_not_adjusted_twice():
+    sed = shares.by_ticker(shares.load(CONFIG), SESSION)["SED"]
+    row = _lagged_row(ticker="SED", market_cap_vnd=100_000_000_000)
+    row["metrics"]["bvps"].update(share_count_used=9_271_800, value=4321.0)
+    row["metrics"]["pb"].update(screen_eligible=False, screen_ineligible_reasons=["PRICE_BASIS_UNPROVEN"])
+    assert shares.replace_lagged_count(row, sed)
+    assert row["metrics"]["bvps"]["value"] == 4321.0
+    assert row["metrics"]["pb"]["screen_ineligible_reasons"] == ["PRICE_BASIS_UNPROVEN"]
+
+
+def test_qns_rebuilds_ev_from_filed_inputs_after_share_correction():
+    from stocklookup_core.decision import reviewed_book_value as book, reviewed_company_debt as debt
+    from stocklookup_core.decision import reviewed_revenue as revenue
+
+    session = "2026-12-28"
+    item = shares.by_ticker(shares.load(CONFIG), session)["QNS"]
+    row = _lagged_row(ticker="QNS", entity_class="corporate", market_cap_vnd=367_648_153 * 10_000)
+    row["metrics"]["bvps"]["share_count_used"] = 367_648_153
+    for name in ("pb", "bvps"):
+        row["metrics"][name]["period_end"] = "2026-06-30"
+    out = {**payload(row), "session": session}
+    assert shares.replace_lagged_count(row, item)
+    assert row["metrics"]["ev_sales"]["value"] is None
+    book.apply(out, book.load(CONFIG.with_name(book.CONFIG)))
+    inputs = (revenue.load(CONFIG.with_name(revenue.CONFIG)), profit.load(CONFIG.with_name(profit.CONFIG)),
+              debt.load(CONFIG.with_name(debt.CONFIG)))
+    bad = copy.deepcopy(out)
+    bad["rows"][0]["market_cap_vnd"] += 10_000
+    assert revenue.apply(bad, *inputs)["ev_sales"] == 0
+    assert revenue.apply(out, *inputs)["ev_sales"] == 1
+    ev = 312_113_548 * 10_000 + 3_182_851_673_510 - 192_131_168_220
+    cell = row["metrics"]["ev_sales"]
+    assert cell["value"] == pytest.approx(ev / 11_827_971_539_410)
+    assert cell["share_basis_date"] == "2026-09-30" and cell["screen_eligible"]
+    assert row["metrics"]["pb"]["value"] * row["metrics"]["bvps"]["value"] == pytest.approx(10_000)

@@ -3,6 +3,7 @@
 Fills a missing market cap, and restates one built on a lagged provider count. A company whose price already
 went ex-rights or ex-bonus while the new shares are not issued yet does not belong in the config.
 """
+import math
 import re
 
 from stocklookup_core.decision.reviewed_bank_asset_quality import _read_json
@@ -17,7 +18,9 @@ LAGGED = "PROVIDER_REPORTED_LAGGED"
 ISSUED_AFTER_REPORT = "SHARES_ISSUED_AFTER_REPORT"
 # The provider counts every issued share, including the parent's own shares held inside the group.
 HELD_INSIDE_GROUP = "SHARES_HELD_INSIDE_GROUP"
-QUARTER_ENDS = ("03-31", "06-30", "09-30", "12-31")
+TREASURY = "TREASURY_SHARES_EXCLUDED"
+REDUCED_AFTER_REPORT = "SHARES_REDUCED_AFTER_REPORT"
+EXCLUSIONS = {"group_held_shares": HELD_INSIDE_GROUP, "treasury_shares": TREASURY}
 MIN_CHANGE = 0.01
 CONFLICT = "VSDC_REGISTERED_COUNT_BELOW_LATER_EXCHANGE_CIRCULATING_COUNT"
 KEYS = {"ticker", "common_shares_outstanding", "effective_date", "checked_through", "source_url", "basis_vi"}
@@ -31,7 +34,9 @@ def load(path):
         raise ValueError("Invalid share count contract")
     until, seen = iso_date(data["show_until"]), set()
     for item in data["items"]:
-        if (not isinstance(item, dict) or set(item) != KEYS
+        if (not isinstance(item, dict) or set(item) - EXCLUSIONS.keys() != KEYS
+                or len(set(item) & EXCLUSIONS.keys()) > 1
+                or any(type(item[k]) is not int or item[k] <= 0 for k in EXCLUSIONS if k in item)
                 or not isinstance(item["ticker"], str) or not re.fullmatch(r"[A-Z0-9]{3}", item["ticker"])
                 or item["ticker"] in seen or type(item["common_shares_outstanding"]) is not int
                 or item["common_shares_outstanding"] <= 0 or not https_url(item["source_url"])
@@ -64,27 +69,35 @@ def market_values(record, item, session):
             or isinstance(price, bool) or not isinstance(price, (int, float)) or not 0 < price < 10_000_000:
         return {}
     return {"market_cap_vnd": float(price) * item["common_shares_outstanding"], "price_vnd": float(price),
-            "share_status": STATUS, "reviewed_share_count": {key: item[key] for key in sorted(KEYS - {"ticker"})}}
+            "share_status": STATUS, "reviewed_share_count": {key: item[key] for key in sorted(item) if key != "ticker"}}
 
 
 def replace_lagged_count(row, item):
-    """Restate a row whose provider count misses a completed issue of more than 1%.
+    """Restate a lagged count for a completed change or a documented exclusion.
 
-    The last report's equity and debt do not include that issue, so every share-based ratio leaves the screens.
-    A lower count read from the report itself is different: its equity already leaves those shares out, so the
-    restated ratios stay in the screens, and a later provider date does not make the issued count right.
+    A later capital change can leave the last report's equity and debt out of date. An exclusion already
+    reflected in the report preserves the existing eligibility of each ratio.
     """
     price, cap, metrics = row.get("price_vnd"), row.get("market_cap_vnd"), row["metrics"]
-    dates = [cell["share_basis_date"] for cell in metrics.values() if cell and cell.get("share_basis_date")]
+    dates = [metrics[name]["share_basis_date"] for name in ("pe_ttm", "pb", "eps_ttm", "bvps", "ev_sales")
+             if metrics.get(name) and metrics[name].get("share_basis_date")]
     if row.get("share_status") != LAGGED or not price or not cap or not dates:
         return False
-    factor = item["common_shares_outstanding"] * price / cap
-    held = factor < 1 and item["effective_date"][5:] in QUARTER_ENDS
-    known = max(dates) <= item["checked_through"] if held else max(dates) < item["effective_date"]
-    if not known or abs(factor - 1) <= MIN_CHANGE:
-        return False
+    count = item["common_shares_outstanding"]
+    factor = count * price / cap
+    exclusion = next((key for key in EXCLUSIONS if key in item), None)
+    if exclusion:
+        # A filing date alone cannot distinguish a buyback from a count that includes own shares.
+        issued = count + item[exclusion]
+        if max(dates) > item["checked_through"] or not math.isclose(cap / price, issued, rel_tol=0, abs_tol=0.01):
+            return False
+        reason = EXCLUSIONS[exclusion]
+    else:
+        if max(dates) >= item["effective_date"] or abs(factor - 1) <= MIN_CHANGE:
+            return False
+        reason = ISSUED_AFTER_REPORT if factor > 1 else REDUCED_AFTER_REPORT
     row.update(market_cap_vnd=float(price) * item["common_shares_outstanding"], share_status=STATUS,
-               reviewed_share_count={key: item[key] for key in sorted(KEYS - {"ticker"})})
+               reviewed_share_count={key: item[key] for key in sorted(item) if key != "ticker"})
     for name, scale in (("pe_ttm", factor), ("pb", factor), ("eps_ttm", 1 / factor), ("bvps", 1 / factor),
                         ("ev_sales", None)):
         cell = metrics.get(name)
@@ -92,12 +105,15 @@ def replace_lagged_count(row, item):
             continue
         if scale is None:  # enterprise value cannot be restated from the ratio alone
             metrics[name] = {"value": None, "status": "INPUT_BLOCKED", "method": cell.get("method"),
-                             "blocker_reason_codes": [HELD_INSIDE_GROUP if held else ISSUED_AFTER_REPORT]}
+                             "blocker_reason_codes": [reason]}
             continue
+        if name == "bvps" and cell.get("share_count_used"):
+            # BVPS can already be on the outstanding count when the cap still uses issued shares.
+            scale = cell["share_count_used"] / count
         cell.update(value=cell["value"] * scale, share_basis_date=item["effective_date"])
-        if not held:
+        if not exclusion:
             cell.update(screen_eligible=False, screen_ineligible_reasons=[
-                *(cell.get("screen_ineligible_reasons") or ()), ISSUED_AFTER_REPORT])
+                *(cell.get("screen_ineligible_reasons") or ()), reason])
         if "share_count_used" in cell:
             cell["share_count_used"] = item["common_shares_outstanding"]
     return True
