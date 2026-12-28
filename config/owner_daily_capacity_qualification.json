@@ -790,7 +790,7 @@
     "stocklookup_core/portfolio/portfolio_opportunity_cost_research.py": "ae0caffe56cde46ff79f68c399bdd05bf5f8b098506e634893656240f9759b8d",
     "stocklookup_core/portfolio/portfolio_research_decision_workbench.py": "13f9b0a822ea68ee7ee7502088b22d38f9157e434830b41ad978faca16623cc8",
     "stocklookup_core/portfolio/portfolio_risk_analysis.py": "bc63eafcaa9e5046538c2585242adf5f3d249aefcd3aff99be8f98c0e460ba0c",
-    "stocklookup_core/portfolio/private_portfolio_context.py": "7ba89d1055054331e3c3ec6ca0dfa5c036018e0754a01c5953544e3645c2c445",
+    "stocklookup_core/portfolio/private_portfolio_context.py": "8f06e8703c0a74f8e62414f268e84cacedaf7950c4c5b6ec33c371fb6abff4ad",
     "stocklookup_core/portfolio/private_portfolio_decision_packet.py": "d20d3b4d766e1b5b01967507418d5024e77f9678e0d8e94976a87e41440f5332",
     "stocklookup_core/portfolio/private_portfolio_research_handoff.py": "c334fa1dca2841b5c291a788b57366f0a932ea49d2bdd8e42606b9ae49ee8ce1",
     "stocklookup_core/portfolio/research_liquidity_portfolio.py": "bde7ea4389b7db4163914e51445010cac92517bfabc5d5689dd21def5fc69cef",
@@ -1149,7 +1149,7 @@
     "tools/vault_snapshot.py": "06e037937d13964c7c039ca891b1791f62d77803190ee3002eaaee40969b0a0a",
     "tools/vault_t0_archive_location.py": "f18bb7c706504c6d08cfb70e430fec12a347b95eb4f7e903e1b9252bed31828d",
     "tools/verify_dependency_tiers.py": "2ae36748540d7b5fc12865509918b29f6f31dad4e33ed5702e5385705c047942",
-    "tools/verify_retention_reader_transition.py": "184d6dbec6348c26cb8e62ab0f0cb6b1e8467ca5fd71b5286a9f07735f56867e",
+    "tools/verify_retention_reader_transition.py": "9f894aaa60aa3a2141997fbfe8862c9c1c872bfbcde665b1eb7c5f60c8cba6fe",
     "vn_indicators.py": "81e8b8b5425a891375c6e4c36d57ff341d200c1e65e29544ebfa429ddc9d2934",
     "stocklookup_core/evidence/dual_reader_form_contract.py": "38cf1a670eb3cb22eb38faec159c8610f1d389359fea356bf3f405a7bc6fd615",
     "stocklookup_core/evidence/dual_reader_transcription.py": "1a98152d96f2617c68026fc0364aea89f5a61a0545ec1df7c6963e137ebff613",
@@ -1162,7 +1162,7 @@
     "config/dual_reader_ttm_research_config.json": "b28a9b190fe99ffd75e47d66a5d0ec44807bbe593ff7ba557aec4b71feb4725b",
     "stocklookup_core/evidence/feedback_publication.py": "658a04644eb4d074616a46cbeae256b338dbed57a645f0a316e48b94e2d60f7f",
     "stocklookup_core/evidence/document_parse_cache.py": "4cd757556509dff854a4f6bf7c7555c71d1bd16fc96e2d528e79466920b93055",
-    "stocklookup_core/decision/private_owner_surface.py": "5547cfd060af8c8c101ae785ed76ea8ae2a2e377eaf1f6914b156317800029d6",
+    "stocklookup_core/decision/private_owner_surface.py": "c57cac87ba348daa2bbe8818920a60dbf66b5951abcb67e3f9e0d95125d040f2",
     "tools/open_private_dashboard.py": "f73f22e9505d23abb06f40c87b2023acff733bb50da6bf8d31ca38d1bacb5feb",
     "stocklookup_core/financial/statement_line_observations.py": "e3e408c6dec56544db5420f2d3bb6751f6d5dc26a443f19f13b7d2ac035e93ba",
     "stocklookup_core/financial/statement_note_observations.py": "89bbeae00d0eed2a906c3b66a395635623fa69b091d249a115b700174d9f2aab",
@@ -10779,6 +10779,28 @@
     "new_capacity_measurement": false,
     "whole_daily_requalification": false,
     "capacity_rationale": "The private surface reads the Owner's newest dated statement instead of the older workbook import. One small file read; no capacity effect.",
+    "release_authority": "NOT_GRANTED"
+  },
+  "owner_statement_v2": {
+    "predecessor_corrective": "owner_statement_v1",
+    "predecessor_receipt_sha256_lf": "359b39b84ae2fe9f2181de2abcd6cbc4ccd33e051b18c42a39f4eed3222339e6",
+    "scope": "PRIVATE_DISPLAY_AND_OWNER_DATA_INPUTS",
+    "prior_source_sha256_lf": {
+      "stocklookup_core/portfolio/private_portfolio_context.py": "7ba89d1055054331e3c3ec6ca0dfa5c036018e0754a01c5953544e3645c2c445",
+      "tools/verify_retention_reader_transition.py": "184d6dbec6348c26cb8e62ab0f0cb6b1e8467ca5fd71b5286a9f07735f56867e",
+      "stocklookup_core/decision/private_owner_surface.py": "5547cfd060af8c8c101ae785ed76ea8ae2a2e377eaf1f6914b156317800029d6"
+    },
+    "active_source_sha256_lf": {
+      "stocklookup_core/portfolio/private_portfolio_context.py": "8f06e8703c0a74f8e62414f268e84cacedaf7950c4c5b6ec33c371fb6abff4ad",
+      "tools/verify_retention_reader_transition.py": "9f894aaa60aa3a2141997fbfe8862c9c1c872bfbcde665b1eb7c5f60c8cba6fe",
+      "stocklookup_core/decision/private_owner_surface.py": "c57cac87ba348daa2bbe8818920a60dbf66b5951abcb67e3f9e0d95125d040f2"
+    },
+    "added_source_sha256_lf": {},
+    "added_source_paths": [],
+    "source_archive": "tests/fixtures/owner_statement_v2_sources",
+    "new_capacity_measurement": false,
+    "whole_daily_requalification": false,
+    "capacity_rationale": "The older workbook import is reported as superseded once a dated Owner statement exists. One directory listing; no capacity effect.",
     "release_authority": "NOT_GRANTED"
   }
 }

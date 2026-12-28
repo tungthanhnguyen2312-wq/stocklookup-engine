@@ -15,7 +15,7 @@ The Owner redirected the product on 2026-12-27: [decision](DECISIONS.md#2026-12-
   25 December none of 73,538 settled results changed. In Production, first measured by the 29 December Daily. `STOCK_LOOKUP_FEEDBACK_DAILY=1` restores daily.
 - **Holdings:** the newest file in `~/.stocklookup/portfolio/owner_statements/` is the record. The September workbook import is reported as
   superseded and no longer read as current holdings. A damaged statement stops the holdings section; it never falls back to old quantities.
-- **Private research page:** 15 companies in `owner-desk`, each with a main valuation, a cross-check and its own warnings. HPG was the first, built from real retained results, in `owner-desk`. It also shows dated
+- **Private research page:** 15 companies in `owner-desk`, each with a main valuation, a cross-check and its own warnings. HPG was the first. It also shows dated
   interest-rate, exchange-rate and oil figures as context; no verdict uses them. An independent first reader tested it on 28 December.
   Not yet confirmed in use by the Owner.
 - **Host check:** a hidden `-EncodedCommand` helper of an unrelated program used to stop both the capture and Daily with
