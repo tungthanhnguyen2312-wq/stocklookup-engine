@@ -987,3 +987,12 @@ def test_contains_algolab_matches_reference_on_random_inputs_and_subclasses():
     for _ in range(250):
         sample = gen(0)
         assert d3.contains_algolab(sample) == reference(sample)
+
+
+def test_public_projection_withholds_values_inside_list_subclasses():
+    class History(list):
+        pass
+    rows = [{"pe": 12.5}]
+    for key in ("valuation_history", "pe", "other"):
+        assert d3.project_surface({key: History(rows)}, rights={}) == d3.project_surface({key: rows}, rights={})
+    assert "12.5" not in repr(d3.project_surface({"valuation_history": History(rows)}, rights={}))

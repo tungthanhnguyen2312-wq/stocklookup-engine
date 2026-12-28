@@ -2248,7 +2248,9 @@ def run_post_handoff_prospective_outcome_feedback(
                             result = {"status": DEFERRED, "session": session, "last_publication_session": last,
                                       "stage": FEEDBACK_STAGE_POST_HANDOFF, "authority_boundary": boundary}
                             guard.write_child_result(status_path, result)
-                            return result
+                            # The writer hides disk errors. Without this record readers lose the last publication, so score now.
+                            if guard._read_small_json(status_path) == result:
+                                return result
         except Exception:  # Unreadable calendar or publication must take the normal guarded path.
             pass
     prior_status = (output_root / "operations-review" / "prospective-decision-outcome-feedback-v1" / session

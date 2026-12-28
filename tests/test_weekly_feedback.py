@@ -71,6 +71,21 @@ class WeeklyFeedback(unittest.TestCase):
                                      "COLLECTED")
                 child.assert_called_once()
 
+    def test_lost_deferral_record_takes_the_normal_path(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            previous = root / "operations-review" / observer.POST_FEEDBACK / FRIDAY / observer.FEEDBACK_FILE
+            with patch.dict("os.environ", {"STOCK_LOOKUP_FEEDBACK_DAILY": "0"}), \
+                    patch.object(observer, "latest_feedback", return_value=previous), \
+                    patch("stocklookup_core.evidence.prospective_pit_capture_retention.calendar_evidence_at_cutoff",
+                          return_value=CALENDAR), \
+                    patch("stocklookup_core.acquisition.feedback_resource_guard.os.replace", side_effect=PermissionError), \
+                    patch.object(pipeline, "run_bounded_prospective_feedback",
+                                 return_value={"status": "FAILED", "reason_code": "TEST"}) as bounded:
+                result = pipeline.run_post_handoff_prospective_outcome_feedback(root, MONDAY)
+            bounded.assert_called_once()
+            self.assertEqual(result["status"], "UNAVAILABLE")
+
     def test_summary_handoff_and_verification(self):
         feedback = {"status": observer.DEFERRED, "session": MONDAY, "last_publication_session": FRIDAY}
         expected = {"status": observer.DEFERRED, "identity": None, "last_publication_session": FRIDAY}

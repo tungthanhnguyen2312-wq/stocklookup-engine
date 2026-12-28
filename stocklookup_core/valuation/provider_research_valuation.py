@@ -1392,7 +1392,7 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
                     result.update(value=None, distribution_status="STATUS_ONLY", distribution_reason=RIGHTS_BLOCKED)
                 result["distribution_surface"] = surface
             return result
-        if t is list:
+        if isinstance(payload, list):
             return [project_surface(v, surface, rights=rights) for v in payload]
         return payload
     if is_map:
@@ -1418,7 +1418,7 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
             if key == "display_metric_catalog":
                 result[key] = copy.deepcopy(value)
                 continue
-            v_is_container = v_is_map or vt is list
+            v_is_container = v_is_map or vt is list or (vt not in _SCALAR_TYPES and isinstance(value, list))
             restricted = (_valuation or key in VALUATION_KEYS or key in METRIC_KEYS
                           or (v_is_container and "valuation" in key.lower()))
             if _valuation and key == "display_note":
@@ -1436,7 +1436,7 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
             result.update(distribution_surface=surface, distribution_status="STATUS_ONLY",
                           distribution_reason="PUBLIC_VALUATION_INPUT_RIGHTS_UNVERIFIED")
         return result
-    if t is list:
+    if isinstance(payload, list):
         return [project_surface(v, surface, rights=rights, _valuation=_valuation, _key=_key)
                 for v in payload if not _valuation or _is_mapping(v)]
     return None if (_valuation or _key in METRIC_KEYS) and _key not in STATUS_FIELDS else payload
