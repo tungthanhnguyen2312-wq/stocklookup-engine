@@ -38,8 +38,11 @@ DECISION_CARD_CONTRACT = "decision_card_v1"
 ACCOUNTING_QUALIFIER_FIRST_SESSION = "2026-10-14"
 
 
+_CANON_ENCODE = json.JSONEncoder(ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode
+
+
 def _canon(value: Any) -> str:
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return _CANON_ENCODE(value)
 
 
 def _hash_bytes(value: bytes) -> str:
@@ -98,9 +101,11 @@ def _integrated_delivery_inputs(session: str, inputs: Mapping[str, Any]) -> tupl
     return integrated, daily_brief
 
 
-def _selected_fields(value: Any, fields: tuple[str, ...]) -> dict[str, Any] | None:
+def _selected_fields(value: Any, fields: tuple[str, ...], *, _copy: bool = True) -> dict[str, Any] | None:
     if not isinstance(value, Mapping):
         return None
+    if not _copy:
+        return {field: value.get(field) for field in fields if field in value}
     return {field: copy.deepcopy(value.get(field)) for field in fields if field in value}
 
 
@@ -127,16 +132,18 @@ def _consistency_labels_enabled(source_session):
         return False
 
 
-def _valuation_methods_for_delivery(record: Mapping[str, Any], *, source_session: str | None = None) -> dict[str, Any]:
+def _valuation_methods_for_delivery(record: Mapping[str, Any], *, source_session: str | None = None,
+                                    _copy: bool = True, _algolab_checked: bool | None = None) -> dict[str, Any]:
     """Pass through qualified valuation values and blocked states without a calculation."""
     from stocklookup_core.valuation.provider_research_valuation import contains_algolab
 
     result: dict[str, Any] = {}
     include_qualifiers = _accounting_qualifiers_enabled(source_session)
+    include_consistency = _consistency_labels_enabled(source_session)
     for name, method in sorted((record.get("valuation_methods") or {}).items()):
         if not isinstance(method, Mapping):
             continue
-        if contains_algolab(method):
+        if _algolab_checked is not False and contains_algolab(method):
             result[name] = {"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
             continue
         research = (method.get("ttm_compatibility_class") == dual.RESEARCH_ONLY_COMPATIBILITY_CLASS
@@ -149,17 +156,17 @@ def _valuation_methods_for_delivery(record: Mapping[str, Any], *, source_session
         row = _selected_fields(method, (
             "method_id", "status", "applicability", "blocker_reason_codes",
             "period_basis", "value", "source_status", "p3f_method_status",
-        )) or {}
-        if _consistency_labels_enabled(source_session):
+        ), _copy=_copy) or {}
+        if include_consistency:
             row.update(_selected_fields(method, ("period_start", "period_end", "earnings_window", "display_label",
-                "basis_alternatives", "valuation_consistency", "precedence_note", "tier", "provider", "warnings", "normalized_pe")) or {})
+                "basis_alternatives", "valuation_consistency", "precedence_note", "tier", "provider", "warnings", "normalized_pe"), _copy=_copy) or {})
         if include_qualifiers:
             row.update(_selected_fields(method, (
                 "earnings_definition", "equity_definition", "statement_scope", "share_basis",
                 "denominator_metric", "denominator_period_semantics", "limitations",
-            )) or {})
+            ), _copy=_copy) or {})
             if research or "research_caveats" in method:
-                row.update(_selected_fields(method, dual.RESEARCH_METHOD_FIELDS) or {})
+                row.update(_selected_fields(method, dual.RESEARCH_METHOD_FIELDS, _copy=_copy) or {})
         # Targets, fair values, and probabilities are deliberately not a delivery
         # field, even when an upstream blocked row represents them as null.
         result[str(name)] = row
@@ -204,7 +211,7 @@ def _dual_reader_export_complete(method: Mapping[str, Any], *, source_session: s
 
 
 def project_integrated_decision_for_ai_delivery(record: Any, *, integrated_identity: str | None = None,
-                                              source_session: str | None = None) -> dict[str, Any] | None:
+                                              source_session: str | None = None, _copy: bool = True) -> dict[str, Any] | None:
     """Project one Integrated Decision record for AI delivery.
 
     M1_LIVE_ACCEPTANCE_CORRECTIVE_V1: the decision-surface fields (ticker binding,
@@ -219,18 +226,19 @@ def project_integrated_decision_for_ai_delivery(record: Any, *, integrated_ident
     from stocklookup_core.evidence.iid_record_references import resolve_iid_record
     record = resolve_iid_record(record)
     from stocklookup_core.valuation.provider_research_valuation import contains_algolab
+    dup = copy.deepcopy if _copy else (lambda value: value)
     algolab_restricted = contains_algolab(record.get("valuation_methods") or {})
     trigger = _selected_fields(record.get("trigger"), (
         "horizon", "price_basis", "warning",
         "trigger_type", "trigger_level", "trigger_state", "distance_to_trigger_pct",
         "condition", "watchlist_condition",
-    ))
+    ), _copy=_copy)
     invalidation = _selected_fields(record.get("invalidation"), (
         "horizon", "price_basis", "warning",
         "invalidation_level", "invalidation_method", "distance_to_invalidation_pct",
         "thesis_scope", "shared_level_status", "limitations",
         "condition", "watchlist_condition",
-    ))
+    ), _copy=_copy)
     return {
         "ticker": record.get("ticker"),
         "decision_identity": record.get("decision_identity"),
@@ -240,34 +248,34 @@ def project_integrated_decision_for_ai_delivery(record: Any, *, integrated_ident
         "posture_condition_class": record.get("posture_condition_class"),
         "research_action_policy_version": record.get("research_action_policy_version", "v1"),
         "evidence_currency": record.get("evidence_currency"),
-        "evidence_currency_gate": copy.deepcopy(record.get("evidence_currency_gate")),
-        "evidence_currency_lineage": copy.deepcopy(record.get("evidence_currency_lineage")),
-        "position_context": copy.deepcopy(record.get("position_context")),
-        "opportunity_priority": copy.deepcopy(record.get("opportunity_priority")),
+        "evidence_currency_gate": dup(record.get("evidence_currency_gate")),
+        "evidence_currency_lineage": dup(record.get("evidence_currency_lineage")),
+        "position_context": dup(record.get("position_context")),
+        "opportunity_priority": dup(record.get("opportunity_priority")),
         "tactical_phase": record.get("tactical_phase"),
         "trigger": trigger,
         "invalidation": invalidation,
-        "evidence_axis_coherence": copy.deepcopy(record.get("evidence_axis_coherence")),
-        "evidence_axes": copy.deepcopy(record.get("evidence_axes")),
-        **({"financial_peer_context": copy.deepcopy(record["financial_peer_context"])} if "financial_peer_context" in record else {}),
-        **({"valuation_balance_sheet_divergence": copy.deepcopy(record["valuation_balance_sheet_divergence"])}
+        "evidence_axis_coherence": dup(record.get("evidence_axis_coherence")),
+        "evidence_axes": dup(record.get("evidence_axes")),
+        **({"financial_peer_context": dup(record["financial_peer_context"])} if "financial_peer_context" in record else {}),
+        **({"valuation_balance_sheet_divergence": dup(record["valuation_balance_sheet_divergence"])}
            if "valuation_balance_sheet_divergence" in record else {}),
-        "financial_composite_context": financial_research_composite(record, truthfulness_labels=_consistency_labels_enabled(source_session)),
-        "corporate_intelligence_context": copy.deepcopy(record.get("corporate_intelligence_context")),
-        "material_uncertainties": copy.deepcopy(record.get("material_uncertainties")),
-        "counter_thesis": copy.deepcopy(record.get("counter_thesis")),
-        "missing_evidence_decision_effect": copy.deepcopy(record.get("missing_evidence_decision_effect")),
-        "why_now": copy.deepcopy(record.get("why_now")),
-        "participation": copy.deepcopy(record.get("participation")),
+        "financial_composite_context": financial_research_composite(record, truthfulness_labels=_consistency_labels_enabled(source_session), _copy=_copy),
+        "corporate_intelligence_context": dup(record.get("corporate_intelligence_context")),
+        "material_uncertainties": dup(record.get("material_uncertainties")),
+        "counter_thesis": dup(record.get("counter_thesis")),
+        "missing_evidence_decision_effect": dup(record.get("missing_evidence_decision_effect")),
+        "why_now": dup(record.get("why_now")),
+        "participation": dup(record.get("participation")),
         "valuation_context_summary": ({"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
-                                      if algolab_restricted else copy.deepcopy(record.get("valuation_context_summary"))),
-        "valuation_methods": _valuation_methods_for_delivery(record, source_session=source_session),
-        "valuation_method_reconciliation": copy.deepcopy(record.get("valuation_method_reconciliation")),
-        "source_identities": copy.deepcopy(record.get("source_identities")),
+                                      if algolab_restricted else dup(record.get("valuation_context_summary"))),
+        "valuation_methods": _valuation_methods_for_delivery(record, source_session=source_session, _copy=_copy, _algolab_checked=algolab_restricted),
+        "valuation_method_reconciliation": dup(record.get("valuation_method_reconciliation")),
+        "source_identities": dup(record.get("source_identities")),
         # CURRENT_RESEARCH_DECISION_CONVERGENCE_V1: the Producer's per-dimension explanation of
         # what is available, proxy, qualified, blocked or non-applicable and why -- passed
         # through so AI never reverse-engineers a disappeared metric.
-        "current_research_decision_input": copy.deepcopy(record.get("current_research_decision_input")),
+        "current_research_decision_input": dup(record.get("current_research_decision_input")),
         "is_actionable": False,
         "research_support_not_execution_instruction": True,
         "no_target_price": True,
@@ -276,11 +284,15 @@ def project_integrated_decision_for_ai_delivery(record: Any, *, integrated_ident
     }
 
 
-def financial_research_composite(record: Mapping[str, Any], *, truthfulness_labels: bool = False) -> Any:
+_PROJECT_INTEGRATED_NATIVE = project_integrated_decision_for_ai_delivery
+
+
+def financial_research_composite(record: Mapping[str, Any], *, truthfulness_labels: bool = False, _copy: bool = True) -> Any:
     """Scope the existing verdict without changing state, votes or identity."""
     from stocklookup_core.financial.fundamental_signal_consumption_contract import (
         headline_evidence_scope, research_evidence_basis)
-    composite = copy.deepcopy(record.get("financial_composite_context"))
+    raw_composite = record.get("financial_composite_context")
+    composite = copy.deepcopy(raw_composite) if _copy else (dict(raw_composite) if isinstance(raw_composite, dict) else raw_composite)
     if isinstance(composite, dict):
         context = ((record.get("evidence_axes") or {}).get("FUNDAMENTAL") or {}).get("context")
         if isinstance(context, Mapping) and context.get("synthesis_contract"):
@@ -294,22 +306,23 @@ def financial_research_composite(record: Mapping[str, Any], *, truthfulness_labe
         observations = basis.get("observations") or []
         composite["completed_quarter_lags"] = sorted({o["completed_quarter_lag"] for o in observations
             if type(o.get("completed_quarter_lag")) is int})
-        composite["missing_income_components"] = copy.deepcopy(basis.get("missing_income_components") or [])
+        missing = basis.get("missing_income_components") or []
+        composite["missing_income_components"] = copy.deepcopy(missing) if _copy else missing
     return composite
 
 
 def financial_research_card(card: Mapping[str, Any], fundamental: Mapping[str, Any] | None,
-                            integrated: Mapping[str, Any] | None, *, cutoff: str | None) -> dict[str, Any]:
+                            integrated: Mapping[str, Any] | None, *, cutoff: str | None, _copy: bool = True) -> dict[str, Any]:
     from stocklookup_core.financial.fundamental_signal_consumption_contract import official_income_research_context
     from stocklookup_core.financial.interim_earnings_cash_research import interim_earnings_cash_research_context
-    result = copy.deepcopy(dict(card))
+    result = copy.deepcopy(dict(card)) if _copy else dict(card)
     from stocklookup_core.research.shareholder_economics import project_context
     inherited = (((integrated or {}).get("corporate_intelligence_context") or {}).get("forward_driver_context") or {}).get("shareholder_economics_context")
     result["shareholder_economics_context"] = project_context(
         ticker=card.get("ticker"), cutoff=cutoff or f"{(integrated or {}).get('as_of_session')}T15:00:00+07:00",
         financial_record=fundamental, inherited_context=inherited)
     result["fundamental_research_context"] = {
-        "composite": financial_research_composite(integrated or {}, truthfulness_labels=_consistency_labels_enabled((integrated or {}).get("as_of_session"))),
+        "composite": financial_research_composite(integrated or {}, truthfulness_labels=_consistency_labels_enabled((integrated or {}).get("as_of_session")), _copy=_copy),
         "official_income": official_income_research_context(fundamental, cutoff=cutoff, ticker=card.get("ticker")),
         "earnings_cash": interim_earnings_cash_research_context(fundamental, cutoff=cutoff, ticker=card.get("ticker")),
         "use": "NON_VOTING_RESEARCH_ONLY", "is_actionable": False}
@@ -322,7 +335,7 @@ def financial_research_card(card: Mapping[str, Any], fundamental: Mapping[str, A
     if (isinstance(reviewed, Mapping) and reviewed.get("ticker") == card.get("ticker")
             and reviewed.get("cutoff") == cutoff and reviewed.get("is_actionable") is False
             and all(reviewed.get(key) == "NONE" for key in ("vote_effect", "strict_valuation_effect", "ttm_effect"))):
-        income["reviewed_comparative"] = copy.deepcopy(reviewed)
+        income["reviewed_comparative"] = copy.deepcopy(reviewed) if _copy else reviewed
     return result
 
 
@@ -559,16 +572,17 @@ def _delivery_financial_context(context: Mapping[str, Any] | None, ticker: str) 
     return compact
 
 
-def project_current_scenario_for_ai_delivery(record: Any, *, source_identity: str | None = None) -> Any:
+def project_current_scenario_for_ai_delivery(record: Any, *, source_identity: str | None = None, _copy: bool = True) -> Any:
     """Retain declared case roles; generic nested compaction must not erase conditions."""
     if not isinstance(record, Mapping):
         return None
+    dup = copy.deepcopy if _copy else (lambda value: value)
     result = _selected_fields(record, ("ticker", "scenario_disposition", "probability_status", "time_horizon",
-        "confirmation_trigger", "invalidation", "key_driver_conflicts", "authority_limitations"))
+        "confirmation_trigger", "invalidation", "key_driver_conflicts", "authority_limitations"), _copy=_copy)
     for case in ("bear_case", "base_case", "bull_case"):
-        result[case] = copy.deepcopy(record.get(case))
+        result[case] = dup(record.get(case))
     result["scenario_driver_states"] = {
-        name: {"status": driver.get("status"), "limitations": copy.deepcopy(driver.get("limitations") or [])}
+        name: {"status": driver.get("status"), "limitations": dup(driver.get("limitations") or [])}
         for name, driver in (record.get("scenario_drivers") or {}).items() if isinstance(driver, Mapping)}
     result["source_artifact_identity"] = source_identity
     result["is_actionable"] = False
@@ -577,9 +591,10 @@ def project_current_scenario_for_ai_delivery(record: Any, *, source_identity: st
 
 def _compact_context(ticker: str, operation: Mapping[str, Any], inputs: Mapping[str, Any],
                      financial_analysis_product_context: Mapping[str, Any] | None = None,
-                     integrated_overlay: Mapping[str, Any] | None = None) -> dict[str, Any]:
+                     integrated_overlay: Mapping[str, Any] | None = None, *, _copy: bool = True) -> dict[str, Any]:
     """One source-preserving compact context for an arbitrary universe ticker."""
-    boundary = copy.deepcopy((operation.get("product") or {}).get("authority_boundary") or {})
+    raw_boundary = (operation.get("product") or {}).get("authority_boundary") or {}
+    boundary = copy.deepcopy(raw_boundary) if _copy else dict(raw_boundary)
     boundary["is_actionable"] = False
     boundary["entry_action_is_research_label_not_execution_instruction"] = True
     result = {
@@ -592,7 +607,7 @@ def _compact_context(ticker: str, operation: Mapping[str, Any], inputs: Mapping[
         "current_decision_state": _slim(_records(inputs.get("tactical")).get(ticker)),
         "strategy_fit": _slim(_records(operation.get("strategy")).get(ticker)),
         "scenario": project_current_scenario_for_ai_delivery(_records(operation.get("scenario")).get(ticker),
-            source_identity=(operation.get("scenario") or {}).get("artifact_identity")),
+            source_identity=(operation.get("scenario") or {}).get("artifact_identity"), _copy=_copy),
         "peer_context": _slim(_records(operation.get("peer")).get(ticker)),
         "fundamental_context": _slim(_records(inputs.get("fundamental")).get(ticker)),
         "valuation_context": _valuation_handoff(_records(inputs.get("valuation")).get(ticker)),
@@ -601,16 +616,22 @@ def _compact_context(ticker: str, operation: Mapping[str, Any], inputs: Mapping[
         "authority_boundary": boundary,
     }
     fundamental = _records(inputs.get("fundamental")).get(ticker) or {}
-    result = financial_research_card(result, fundamental,
-        ((integrated_overlay or {}).get("records") or {}).get(ticker),
-        cutoff=(inputs.get("fundamental") or {}).get("session_cutoff"))
+    overlay_records = (integrated_overlay or {}).get("records")
+    project_fn = getattr(overlay_records, "_project_for_delivery", None)
+    if project_fn is not None:
+        integrated_record = project_fn(ticker, copy_fields=_copy)
+    else:
+        integrated_record = overlay_records.get(ticker) if overlay_records is not None else None
+    result = financial_research_card(result, fundamental, integrated_record,
+        cutoff=(inputs.get("fundamental") or {}).get("session_cutoff"), _copy=_copy)
     if "official_field_context" in fundamental:
         # These bounded canonical facts must survive the generic nested-context
         # compactor, including their exact period/use limits and citation identity.
         preserved = ["official_field_context", "baseline_metric_temporal_context", "earnings_quality_context"]
         if "historical_earnings_quality_context" in fundamental:
             preserved.append("historical_earnings_quality_context")
-        result["fundamental_context"].update({key: copy.deepcopy(fundamental.get(key)) for key in preserved})
+        dup = copy.deepcopy if _copy else (lambda value: value)
+        result["fundamental_context"].update({key: dup(fundamental.get(key)) for key in preserved})
         result["fundamental_context"]["source_artifact_identity"] = inputs["fundamental"].get("artifact_identity")
         result["fundamental_context"]["research_session"] = inputs["fundamental"].get("research_session")
     intelligence = inputs.get("corporate_intelligence") or {}
@@ -635,7 +656,7 @@ def _compact_context(ticker: str, operation: Mapping[str, Any], inputs: Mapping[
     if financial is not None:
         result["financial_analysis"] = financial
     if integrated_overlay is not None:
-        result["integrated_decision_v1"] = copy.deepcopy((integrated_overlay.get("records") or {}).get(ticker))
+        result["integrated_decision_v1"] = integrated_record if (not _copy or project_fn is not None) else copy.deepcopy(integrated_record)
     return result
 
 
@@ -935,6 +956,14 @@ class _DeliveryRecordProjections(Mapping):
 
     def __iter__(self):
         return iter(self.records)
+
+    def _project_for_delivery(self, ticker, *, copy_fields: bool = True):
+        record = self.records.get(ticker)
+        if record is None:
+            return None
+        if not copy_fields and project_integrated_decision_for_ai_delivery is _PROJECT_INTEGRATED_NATIVE:
+            return _PROJECT_INTEGRATED_NATIVE(record, integrated_identity=self.identity, source_session=self.session, _copy=False)
+        return project_integrated_decision_for_ai_delivery(record, integrated_identity=self.identity, source_session=self.session)
 
     def __getitem__(self, ticker):
         return project_integrated_decision_for_ai_delivery(
@@ -1296,14 +1325,19 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
     def write_companion(companion):
         nonlocal full_size
         for ticker in universe:
-            context = _compact_context(ticker, operation, inputs, financial_context, integrated_overlay)
-            if contains_algolab(context):
-                context = redact_algolab_handoff(context)
-            # Storage candidate, default off: lossless per-record subtree references
-            # (record_subtree_refs/v1). Readers expand with decode_record.
+            context = _compact_context(ticker, operation, inputs, financial_context, integrated_overlay, _copy=False)
             if full_universe_subtree_codec:
+                if contains_algolab(context):
+                    context = redact_algolab_handoff(context)
+                # Storage candidate, default off: lossless per-record subtree references
+                # (record_subtree_refs/v1). Readers expand with decode_record.
                 context = encode_record(context)
-            row = (_canon(context) + "\n").encode("utf-8")
+                encoded = _canon(context)
+            else:
+                encoded = _canon(context)
+                if ("Algolab" in encoded or "ALGOLAB" in encoded or "algolab" in encoded) and contains_algolab(context):
+                    encoded = _canon(redact_algolab_handoff(context))
+            row = (encoded + "\n").encode("utf-8")
             if companion.write(row) != len(row):
                 raise OSError("DELIVERY_COMPANION_SHORT_WRITE")
             full_hash.update(row)

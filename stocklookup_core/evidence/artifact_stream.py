@@ -43,8 +43,10 @@ class ObjectStream:
         # Refill is sized from the previous large member and doubles on failure, so a record is
         # re-scanned O(1) times instead of once per 64 KiB chunk.
         want = min(max(64 * 1024, int(self.hint * 1.25)), self.limit // 2)  # prefill never pushes a legal member over the limit
-        if len(self.buffer) - self.position < want and not self.eof:
-            self.fill(want - (len(self.buffer) - self.position))
+        target = min(max(256 * 1024, want), self.limit // 2)
+        remaining = len(self.buffer) - self.position
+        if remaining < want and not self.eof:
+            self.fill(target - remaining)
         while True:
             try:
                 value, end = self.decoder.raw_decode(self.buffer, self.position)
@@ -61,7 +63,8 @@ class ObjectStream:
             except json.JSONDecodeError:
                 if self.eof:
                     raise
-                self.fill(want)
+                room = self.limit - (len(self.buffer) - self.position)
+                self.fill(min(want, room) if room > 0 else 1)
                 want = min(want * 2, self.limit)
 
     def members(self):

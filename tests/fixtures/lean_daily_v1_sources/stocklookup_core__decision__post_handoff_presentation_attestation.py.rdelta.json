@@ -1,0 +1,1 @@
+{"schema":"capacity_archive_reverse_delta/v1","source_path":"stocklookup_core/decision/post_handoff_presentation_attestation.py","from_sha256_lf":"6e32e2385a516e4b2cd53f6fdc5a9791958f36f8a63ee75f357fb0c0a2517654","to_sha256_lf":"870fd3e2a88aa4ea79ecd6568d4884352686d3654c182006ccd419ac4175d2a9","ops":[["d",23,24],["d",32,104]]}

@@ -59,15 +59,41 @@ def automated_collection_enabled() -> bool:
         return False
 
 
+_NON_STR_SCALARS = frozenset((int, float, bool, type(None)))
+
+
+def _has_vietstock_text(text: str) -> bool:
+    u = text.upper()
+    return "VIETSTOCK" in u and "VIETSTOCK" in u.replace(_INDEPENDENT_OFFICIAL_ROUTE, "").replace(REASON, "")
+
+
 def contains_vietstock(value: Any) -> bool:
     """Recognize source names, finance identifiers, locators and nested lineage.
 
     The existing independent-official rights route and our reason code are
     metadata, not Vietstock provenance. Do not quarantine those by substring.
     """
+    t = type(value)
+    if t is str:
+        return _has_vietstock_text(value)
+    if t in _NON_STR_SCALARS:
+        return False
+    if t is dict:
+        for key, item in value.items():
+            if _has_vietstock_text(key) if type(key) is str else contains_vietstock(key):
+                return True
+            it = type(item)
+            if _has_vietstock_text(item) if it is str else (it not in _NON_STR_SCALARS and contains_vietstock(item)):
+                return True
+        return False
+    if t is list or t is tuple:
+        for item in value:
+            it = type(item)
+            if _has_vietstock_text(item) if it is str else (it not in _NON_STR_SCALARS and contains_vietstock(item)):
+                return True
+        return False
     if isinstance(value, str):
-        cleaned = value.upper().replace(_INDEPENDENT_OFFICIAL_ROUTE, "").replace(REASON, "")
-        return "VIETSTOCK" in cleaned
+        return _has_vietstock_text(value)
     if isinstance(value, Mapping):
         return any(contains_vietstock(key) or contains_vietstock(item) for key, item in value.items())
     if isinstance(value, (list, tuple)):

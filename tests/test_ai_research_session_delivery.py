@@ -911,3 +911,41 @@ def test_algolab_comparison_outside_primary_cards_is_withheld(monkeypatch):
         opportunity_comparison_request={"tickers": ["AAA", "BBB"], "research_session": integrated["session"]})["primary"])
     assert primary["selected_opportunity_comparison"] == {"status": "UNAVAILABLE", "reason": "ALGOLAB_NOT_SHARED"}
     assert str(value) not in json.dumps(primary)
+
+
+def test_companion_readonly_projection_is_byte_identical_and_preserves_inputs():
+    import random
+    from stocklookup_core.decision import ai_research_session_delivery as delivery
+    from stocklookup_core.valuation import provider_research_valuation as prv
+
+    rng = random.Random(20261228)
+    markers = list(prv._ALGOLAB_MARKERS)
+    for idx in range(30):
+        operation = _operation()
+        session = rng.choice(["2026-10-12", "2026-10-15", "2026-12-25"])
+        operation["manifest"]["market_session"] = session
+        integrated = _integrated_delivery_fixture(session=session)
+        rec = integrated["records"]["AAA"]
+        if idx % 3 == 0:
+            rec["valuation_methods"]["P/E"]["provider"] = rng.choice(markers)
+        if idx % 5 == 0:
+            rec["financial_composite_context"]["evidence_basis"] = {
+                "scope": "BALANCE_SHEET_ONLY", "observations": [{"completed_quarter_lag": rng.randint(0, 4)}],
+                "missing_income_components": ["REV"],
+            }
+        inputs = {"descriptive": {"records": {"AAA": {}}}, "tactical": {"records": {"AAA": {"entry_state": "WAIT"}}},
+                  "fundamental": {"records": {"AAA": {"official_field_context": [{"canonical_metric": "other", "idx": idx}]}}},
+                  "valuation": {"records": {"AAA": {"status": "UNAVAILABLE"}}},
+                  "integrated_investment_decision_product": integrated,
+                  "daily_integrated_decision_brief": _daily_brief_fixture(integrated, session=session)}
+        snapshot = deepcopy((operation, inputs))
+        overlay = {"records": delivery._DeliveryRecordProjections(integrated, session)}
+        copied = delivery._compact_context("AAA", operation, inputs, None, overlay, _copy=True)
+        readonly = delivery._compact_context("AAA", operation, inputs, None, overlay, _copy=False)
+        assert delivery._canon(readonly) == delivery._canon(copied)
+        assert (operation, inputs) == snapshot
+        plain = delivery.build_delivery(operation, inputs, full_universe_subtree_codec=False)
+        assert (operation, inputs) == snapshot
+        row_obj = json.loads(plain["full_universe"])
+        expected = prv.redact_algolab_handoff(copied) if prv.contains_algolab(copied) else copied
+        assert delivery._canon(row_obj) == delivery._canon(expected)

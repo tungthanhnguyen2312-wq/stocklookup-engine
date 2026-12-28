@@ -301,3 +301,68 @@ def test_qualified_owned_price_flow_annotation_can_conflict_without_directional_
     assert all(not i["fitness"]["direction_eligible"] for i in records)
     assert next(i for i in records if i["sub_axis"]=="FOREIGN_VALUE:FOREIGN" and i["horizon"]=="1D/1")["state"]=="UNKNOWN"
     assert "PRICE_FLOW_DIVERGENCE" in {e["kind"] for e in matrix(records)["views"]["CURRENT_RESEARCH_VIEW"]["lenses"][SHORT]["conflicts"]}
+
+
+def test_scan_forbidden_and_canonical_match_reference_on_random_inputs():
+    import json, math, random, re
+
+    def ref_scan(value, path=""):
+        if isinstance(value, dict):
+            for key, child in value.items():
+                words = re.sub(r"([a-z])([A-Z])", r"\1_\2", str(key)).lower()
+                tokens = set(re.findall(r"[a-z]+", words))
+                normalized = "".join(re.findall(r"[a-z]+", words))
+                if normalized in c.FORBIDDEN or tokens & c.JUDGMENT_TOKENS:
+                    raise ValueError("THESIS_FORBIDDEN_JUDGMENT_FIELD:" + path + "/" + str(key))
+                ref_scan(child, path + "/" + str(key))
+        elif isinstance(value, list):
+            for n, child in enumerate(value): ref_scan(child, path + "/" + str(n))
+        elif isinstance(value, float) and not math.isfinite(value):
+            raise ValueError("THESIS_NON_FINITE_FACT:" + path)
+
+    class DictSub(dict): pass
+    class ListSub(list): pass
+    class FloatSub(float): pass
+
+    keys = ["ticker", "session", "state", "axis_states", "lens_cap", "non_voting", "myScore", "alpha_estimate",
+            "buy-sell", "overallRating", "weights_v1", "nestedTarget", "safe_key_1", "plainText", 123]
+    rng = random.Random(20261228)
+
+    def gen(depth, allow_bad):
+        kind = rng.randint(0, 5 if depth < 3 else 2)
+        if kind == 0:
+            if allow_bad and rng.random() < 0.15:
+                f = rng.choice([float("nan"), float("inf"), float("-inf")])
+                return FloatSub(f) if rng.random() < 0.3 else f
+            return rng.choice([None, True, False, 0, 7, -1.25, "ok", "tiếng Việt"])
+        if kind == 1:
+            return rng.choice(["SUPPORTS", "UNKNOWN", "", "1D/1"])
+        if kind == 2:
+            return rng.randint(-50, 50)
+        if kind == 3:
+            cls = ListSub if rng.random() < 0.2 else list
+            return cls(gen(depth + 1, allow_bad) for _ in range(rng.randint(0, 4)))
+        cls = DictSub if rng.random() < 0.2 else dict
+        kpool = keys if allow_bad else keys[:6]
+        return cls((rng.choice(kpool), gen(depth + 1, allow_bad)) for _ in range(rng.randint(0, 4)))
+
+    for i in range(250):
+        sample = gen(0, allow_bad=(i % 2 == 0))
+        ref_err = new_err = None
+        try:
+            ref_scan(sample)
+        except ValueError as exc:
+            ref_err = str(exc)
+        try:
+            c.scan_forbidden(sample)
+        except ValueError as exc:
+            new_err = str(exc)
+        assert new_err == ref_err
+        if ref_err is None and not isinstance(sample, (DictSub,)) and all(
+            not isinstance(k, int) for k in (sample if isinstance(sample, dict) else ())
+        ):
+            try:
+                expected = json.dumps(sample, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+            except (TypeError, ValueError):
+                continue
+            assert c.canonical(sample) == expected

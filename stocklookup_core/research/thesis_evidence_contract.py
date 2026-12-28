@@ -28,8 +28,15 @@ JUDGMENT_TOKENS = {"score", "scores", "weight", "weights", "weighted", "confiden
     "probabilities", "rank", "ranking", "rating", "conviction", "target", "certainty", "likelihood"}
 
 
+_CANONICAL_ENCODE = json.JSONEncoder(ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False).encode
+_CAMEL_RE = re.compile(r"([a-z])([A-Z])")
+_ALPHA_RE = re.compile(r"[a-z]+")
+_SCAN_SCALARS = frozenset((str, int, bool, type(None)))
+_SAFE_KEYS: set[str] = set()
+
+
 def canonical(value):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return _CANONICAL_ENCODE(value)
 
 
 def seal(value, kind):
@@ -44,17 +51,32 @@ def verify_identity(value, kind):
         raise ValueError("THESIS_CONTENT_IDENTITY_INVALID:" + kind)
 
 
+def _key_is_forbidden(key_str: str) -> bool:
+    words = _CAMEL_RE.sub(r"\1_\2", key_str).lower()
+    alpha = _ALPHA_RE.findall(words)
+    return "".join(alpha) in FORBIDDEN or bool(JUDGMENT_TOKENS.intersection(alpha))
+
+
 def scan_forbidden(value, path=""):
-    if isinstance(value, dict):
+    t = type(value)
+    if t in _SCAN_SCALARS: return
+    if t is float:
+        if not math.isfinite(value): raise ValueError("THESIS_NON_FINITE_FACT:" + path)
+        return
+    if t is dict or isinstance(value, dict):
         for key, child in value.items():
-            words = re.sub(r"([a-z])([A-Z])", r"\1_\2", str(key)).lower()
-            tokens = set(re.findall(r"[a-z]+", words))
-            normalized = "".join(re.findall(r"[a-z]+", words))
-            if normalized in FORBIDDEN or tokens & JUDGMENT_TOKENS:
-                raise ValueError("THESIS_FORBIDDEN_JUDGMENT_FIELD:" + path + "/" + str(key))
-            scan_forbidden(child, path + "/" + str(key))
-    elif isinstance(value, list):
-        for n, child in enumerate(value): scan_forbidden(child, path + "/" + str(n))
+            if type(key) is str:
+                if key not in _SAFE_KEYS:
+                    if _key_is_forbidden(key): raise ValueError("THESIS_FORBIDDEN_JUDGMENT_FIELD:" + path + "/" + key)
+                    if len(_SAFE_KEYS) < 4096: _SAFE_KEYS.add(key)
+                if type(child) not in _SCAN_SCALARS: scan_forbidden(child, path + "/" + key)
+            else:
+                ks = str(key)
+                if _key_is_forbidden(ks): raise ValueError("THESIS_FORBIDDEN_JUDGMENT_FIELD:" + path + "/" + ks)
+                scan_forbidden(child, path + "/" + ks)
+    elif t is list or isinstance(value, list):
+        for n, child in enumerate(value):
+            if type(child) not in _SCAN_SCALARS: scan_forbidden(child, path + "/" + str(n))
     elif isinstance(value, float) and not math.isfinite(value):
         raise ValueError("THESIS_NON_FINITE_FACT:" + path)
 

@@ -26,7 +26,7 @@ def _bytes(value):
 from stocklookup_core.evidence.corporate_event_temporality import context_known_by
 
 
-def current_product_projection(frozen_product: dict, overlay: dict) -> dict:
+def current_product_projection(frozen_product: dict, overlay: dict, *, copy_product: bool = True) -> dict:
     """Add explanatory knowledge to a separate current product, never its T0.
 
     The frozen product is copied intact, including action posture and source
@@ -40,7 +40,7 @@ def current_product_projection(frozen_product: dict, overlay: dict) -> dict:
     product_session = frozen_product.get("as_of_session") or frozen_product.get("session")
     if product_session != target:
         raise ValueError("CURRENT_OVERLAY_MARKET_SESSION_MISMATCH")
-    product = copy.deepcopy(frozen_product)
+    product = copy.deepcopy(frozen_product) if copy_product else frozen_product
     product["frozen_market_session_product_identity"] = frozen_product.get("artifact_identity")
     product["temporal_lane"] = "FROZEN_MARKET_SESSION_DECISION_PLUS_CURRENT_KNOWLEDGE_CORPORATE_OVERLAY"
     product["current_corporate_knowledge_overlay"] = copy.deepcopy(overlay)

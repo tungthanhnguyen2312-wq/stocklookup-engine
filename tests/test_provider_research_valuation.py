@@ -897,3 +897,102 @@ def test_algolab_owner_method_fallback_preserves_vietstock():
     fallback = {}
     d3.apply(fallback, **{**args, "rows": [a]})
     assert fallback["P/E_TTM"]["provider"] == "AlgolabOwner"
+
+
+def test_rights_grant_qualify_and_contains_vietstock_support_subclasses():
+    from collections.abc import Mapping
+    from stocklookup_core.acquisition import vietstock_policy as vp
+
+    class DictSub(dict):
+        pass
+
+    class ListSub(list):
+        pass
+
+    class StrSub(str):
+        pass
+
+    class ReadOnlyMap(Mapping):
+        def __init__(self, data):
+            self._data = data
+        def __getitem__(self, k):
+            return self._data[k]
+        def __iter__(self):
+            return iter(self._data)
+        def __len__(self):
+            return len(self._data)
+
+    assert vp.contains_vietstock(DictSub({"a": ListSub([StrSub("Vietstock")])})) is True
+    assert vp.contains_vietstock(ReadOnlyMap({"k": ListSub([vp.REASON, vp._INDEPENDENT_OFFICIAL_ROUTE])})) is False
+    assert vp.contains_vietstock(ReadOnlyMap({StrSub("vietstock_key"): 1})) is True
+
+    args = case()
+    row = DictSub({**args["rows"][0], "source_lineage": DictSub(args["rows"][0]["source_lineage"]),
+                   "monetary_basis": DictSub(args["rows"][0]["monetary_basis"])})
+    rights = DictSub({**args["rights"], "grants": ListSub([
+        DictSub({**g, "canonical_fields": ListSub(g["canonical_fields"])}) for g in args["rights"]["grants"]
+    ])})
+    assert d3.rights_grant(row, rights) == d3.rights_grant(args["rows"][0], args["rights"])
+    assert d3.qualify(row, session=args["session"], rights=rights) == d3.qualify(
+        args["rows"][0], session=args["session"], rights=args["rights"]
+    )
+    tainted = DictSub({**row, "nested": ListSub([DictSub({"note": StrSub("Vietstock leak")})])})
+    assert d3.rights_grant(tainted, rights) == (None, d3.RIGHTS_BLOCKED)
+    assert d3.qualify(tainted, session=args["session"], rights=rights) == (None, d3.RIGHTS_BLOCKED)
+
+
+def test_contains_algolab_matches_reference_on_random_inputs_and_subclasses():
+    import random
+    from collections.abc import Mapping
+
+    class DictSub(dict): pass
+    class ListSub(list): pass
+    class StrSub(str): pass
+    class ReadOnlyMap(Mapping):
+        def __init__(self, data): self._data = data
+        def __getitem__(self, k): return self._data[k]
+        def __iter__(self): return iter(self._data)
+        def __len__(self): return len(self._data)
+
+    markers = ("AlgolabOwner", "D3_ALGOLAB_OWNER", d3.ALGOLAB_GRANT,
+               "PROVIDER_RESEARCH_ALGOLAB_OWNER", "algolab_cross_source_diagnostic", "ALGOLAB_NOT_SHARED")
+    assert all(any(stem in m for stem in ("Algolab", "ALGOLAB", "algolab")) for m in markers)
+
+    def reference(payload):
+        if isinstance(payload, Mapping):
+            return any(reference(k) or reference(v) for k, v in payload.items())
+        if isinstance(payload, (list, tuple)):
+            return any(reference(v) for v in payload)
+        return isinstance(payload, str) and payload in set(markers)
+
+    rng = random.Random(20261228)
+    pool = ["clean", "algolab", "Algolab", "AlgolabOwner_extra", "VietstockOwner", "", *markers]
+
+    def gen(depth):
+        kind = rng.randint(0, 6 if depth < 3 else 3)
+        if kind == 0: return rng.choice([None, True, False, 0, 1, -7, 3.14])
+        if kind == 1:
+            s = rng.choice(pool)
+            return StrSub(s) if rng.random() < 0.25 else s
+        if kind == 2: return rng.randint(-100, 100)
+        if kind == 3: return rng.random()
+        if kind == 4:
+            items = [gen(depth + 1) for _ in range(rng.randint(0, 4))]
+            return rng.choice((list, tuple, ListSub))(items)
+        d = {rng.choice(pool): gen(depth + 1) for _ in range(rng.randint(0, 4))}
+        if rng.random() < 0.2:
+            d[StrSub(rng.choice(pool))] = gen(depth + 1)
+        return rng.choice((dict, DictSub, ReadOnlyMap))(d)
+
+    for _ in range(250):
+        sample = gen(0)
+        assert d3.contains_algolab(sample) == reference(sample)
+
+
+def test_public_projection_withholds_values_inside_list_subclasses():
+    class History(list):
+        pass
+    rows = [{"pe": 12.5}]
+    for key in ("valuation_history", "pe", "other"):
+        assert d3.project_surface({key: History(rows)}, rights={}) == d3.project_surface({key: rows}, rights={})
+    assert "12.5" not in repr(d3.project_surface({"valuation_history": History(rows)}, rights={}))

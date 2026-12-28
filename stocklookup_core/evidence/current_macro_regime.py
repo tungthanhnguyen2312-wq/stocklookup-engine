@@ -37,7 +37,8 @@ def _now() -> str:
 
 
 def _fetch(url: str) -> tuple[bytes, str]:
-    request = Request(url, headers={"User-Agent": "StockLookup-current-macro-regime/1.0"})
+    # Without an Accept header FRED leaves the request unanswered until the timeout (since 2026-12-18).
+    request = Request(url, headers={"User-Agent": "StockLookup-current-macro-regime/1.0", "Accept": "text/csv,*/*"})
     with urlopen(request, timeout=30) as response:
         raw = response.read()
     return raw, hashlib.sha256(raw).hexdigest()

@@ -4,8 +4,6 @@ Keep this allocation adapter outside E4's frozen source identities. Callers reta
 their existing artifact/session/content qualification and their required graph.
 """
 import json
-import sys
-from collections import OrderedDict
 
 from stocklookup_core.evidence.artifact_stream import ObjectStream
 
@@ -34,41 +32,46 @@ def shared_string_decoder():
     # every retained row. Repeated labels/lineage strings also need no separate
     # allocation. Share only immutable strings; containers stay independently
     # owned. Bound both memos and release them with this loader, never globally.
-    keys = {}
-    strings = OrderedDict()
-    string_bytes = 0
-    def shared_value(value):
-        nonlocal string_bytes
-        if isinstance(value, str) and len(value) <= 2048:
-            existing = strings.get(value)
-            if existing is not None:
-                strings.move_to_end(value)
-                return existing
-            size = sys.getsizeof(value) + 128
-            while strings and (len(strings) >= 8192 or string_bytes + size > 8 * 1024**2):
-                old, _ = strings.popitem(last=False)
-                string_bytes -= sys.getsizeof(old) + 128
-            strings[value] = value
-            string_bytes += size
-        elif isinstance(value, list):
-            for index, item in enumerate(value):
-                value[index] = shared_value(item)
-        return value
-    def shared_keys(pairs):
+    keys, strings = {}, {}
+    def intern_list(values):
+        for index, item in enumerate(values):
+            t = type(item)
+            if t is str and len(item) <= 2048:
+                existing = strings.get(item)
+                if existing is not None:
+                    values[index] = existing
+                else:
+                    if len(strings) >= 8192:
+                        strings.clear()
+                    strings[item] = item
+            elif t is list:
+                intern_list(item)
+    def shared_object(obj):
         result = {}
-        for key, value in pairs:
+        for key, value in obj.items():
             if len(key) <= 256:
                 shared = keys.get(key)
                 if shared is not None:
                     key = shared
                 elif len(keys) < 4096:
                     keys[key] = key
-            result[key] = shared_value(value)
+            t = type(value)
+            if t is str and len(value) <= 2048:
+                existing = strings.get(value)
+                if existing is not None:
+                    value = existing
+                else:
+                    if len(strings) >= 8192:
+                        strings.clear()
+                    strings[value] = value
+            elif t is list:
+                intern_list(value)
+            result[key] = value
         return result
-    return json.JSONDecoder(object_pairs_hook=shared_keys)
+    return json.JSONDecoder(object_hook=shared_object)
 
 
-def load_record_artifact(path, *, record_tickers=None, record_sink=None):
+def load_record_artifact(path, *, record_tickers=None, record_sink=None, retain_cards=True):
     """Decode without whole-file text, optionally retaining selected keyed records.
 
     Selection is a read projection, never identity verification. Every record is
@@ -78,16 +81,19 @@ def load_record_artifact(path, *, record_tickers=None, record_sink=None):
     same single pass before selection discards it (a compact read projection only).
     """
     selected = None if record_tickers is None else frozenset(record_tickers)
+    validate_only = selected is not None and not selected and record_sink is None and not retain_cards
     def object_value(parser):
         result = {}
         for key in parser.members():
             if key in {"records", "cards"} and parser.peek() == "{":
                 records = {}
+                keep_all = (key == "cards" and retain_cards) or (key == "records" and selected is None)
+                keep_some = key == "records" and selected
                 for ticker in parser.members():
                     row = parser.value()
                     if record_sink is not None and key == "records":
                         record_sink(ticker, row)
-                    if selected is None or key != "records" or ticker in selected:
+                    if keep_all or (keep_some and ticker in selected):
                         records[ticker] = row
                     del row
                 result[key] = records
@@ -109,7 +115,8 @@ def load_record_artifact(path, *, record_tickers=None, record_sink=None):
     try:
         with path.open(encoding="utf-8") as source:
             parser = ObjectStream(source, sorted_required=False)
-            parser.decoder = shared_string_decoder()
+            if not validate_only:
+                parser.decoder = shared_string_decoder()
             result = object_value(parser)
             if parser.peek():
                 raise ValueError("ACCEPTANCE_TRAILING_JSON")

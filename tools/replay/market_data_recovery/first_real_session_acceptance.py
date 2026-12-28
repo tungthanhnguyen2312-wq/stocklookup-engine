@@ -52,6 +52,14 @@ def feedback_rows(feedback):
         rows.append(row)
     for stage, label in (("pre", "pre_handoff"), ("post", "post_handoff")):
         value = feedback.get(stage)
+        if stage == "post" and (value or {}).get("status") == "DEFERRED_TO_WEEKLY":
+            last = value.get("last_publication_session")
+            current = value.get("session")
+            add("feedback_" + label, {"prior_publication": (isinstance(last, str) and isinstance(current, str)
+                                                              and bool(last) and last < current),
+                                      "no_current_identity": not value.get("artifact_identity")},
+                value, {"status": value["status"], "last_publication_session": last})
+            continue
         resource = (value or {}).get("resource") or {}
         policy = (value or {}).get("policy") or {}
         within = (resource.get("wall_seconds") is not None and policy.get("deadline_seconds") is not None

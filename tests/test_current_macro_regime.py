@@ -15,3 +15,13 @@ def test_release_semantics_fail_closed_for_earlier_equity_session():
  assert session_context(a,'2026-08-21',cutoff='2026-08-21T10:00:00Z')['status']=='UNAVAILABLE'
 def test_missing_is_never_zero():
  a=artifact(); assert a['observations']['vn_policy_rate']['value'] is None; assert a['state_axes']['DOMESTIC_RATES']['state']=='UNKNOWN'
+
+
+def test_fetch_names_the_client_and_the_accepted_type(monkeypatch):
+    import io
+    from stocklookup_core.evidence import current_macro_regime as macro
+    seen = []
+    monkeypatch.setattr(macro, "urlopen", lambda request, timeout: seen.append(request) or io.BytesIO(b"x"))
+    assert macro._fetch("https://example.test/a.csv")[0] == b"x"
+    assert seen[0].get_header("User-agent").startswith("StockLookup")
+    assert "text/csv" in seen[0].get_header("Accept")

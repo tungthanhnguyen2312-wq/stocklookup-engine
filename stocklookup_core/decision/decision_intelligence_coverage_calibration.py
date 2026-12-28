@@ -628,11 +628,14 @@ def retained_closure(evidence_root: Path, *, session: str = "2026-10-06") -> dic
         # Since PHASE0_STORAGE_SURVIVAL_20261205 only the post-handoff run (a superset) is retained.
         feedback_path = (Path(evidence_root) / "prospective-decision-outcome-feedback-post-handoff-v1" / session
                          / "prospective_decision_feedback_artifact.json")
+        if not feedback_path.is_file():
+            from stocklookup_core.decision.post_handoff_presentation_attestation import deferred_feedback_path
+            feedback_path = deferred_feedback_path(evidence_root, session)
     review_rows = []
     earliest = None
     warning_rows = 0
     supportive_rows = 0
-    if feedback_path.is_file():
+    if feedback_path is not None:
         for record in calibration.iter_feedback_records(feedback_path):
             compact_rows = calibration.compact_horizons(record)
             review_rows.extend(compact_rows)
@@ -675,6 +678,7 @@ def retained_closure(evidence_root: Path, *, session: str = "2026-10-06") -> dic
             "census_bytes": enriched_bytes,
         },
         "calibration": {
+            "feedback_session": feedback_path.parent.name if feedback_path else None,
             "mature_counts": review.get("mature_counts"),
             "cohorts": len(review.get("cohorts") or []),
             "cohorts_with_setup_warnings": sum(1 for item in review.get("cohorts") or [] if (item.get("false_positive_review") or {}).get("status") == "PRESENT"),

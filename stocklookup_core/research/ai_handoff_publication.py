@@ -565,7 +565,7 @@ def _presentation_observer_payload(session: str, attestation: Mapping[str, Any])
         },
         "flow_price_divergence_shadow": {"status": flow_price.get("status"), "identity": flow_price.get("artifact_identity")},
         "post_handoff_prospective_decision_feedback": {"status": feedback.get("status"), "identity": feedback.get("artifact_identity"),
-                                                     **({"reason_code": feedback["reason_code"]} if feedback.get("reason_code") else {})},
+                                                     **{field: feedback[field] for field in ("reason_code", "last_publication_session") if feedback.get(field)}},
         **({"thesis_evidence":attestation["thesis_evidence"]} if "thesis_evidence" in attestation else {}),
     }
 def _required_usability_errors(parsed: Mapping[str, Any], hashes: Mapping[str, str], session: str,

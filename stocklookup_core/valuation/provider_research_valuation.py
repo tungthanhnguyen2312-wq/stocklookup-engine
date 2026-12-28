@@ -5,6 +5,7 @@ Rights are use-scoped; private permission never implies public distribution.
 """
 from __future__ import annotations
 
+import copy
 import json
 import math
 import hashlib
@@ -343,6 +344,10 @@ def numeric(value: Any) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
+_TZ_UTC7 = timezone(timedelta(hours=7))
+_ANNUAL_LABEL_RE = re.compile(r"(?:FY)?\d{4}")
+
+
 def rights_grant(row: Mapping[str, Any], rights: Mapping[str, Any],
                  surface: str = "LOCAL") -> tuple[str | None, str | None]:
     lineage = row.get("source_lineage") or {}
@@ -350,17 +355,25 @@ def rights_grant(row: Mapping[str, Any], rights: Mapping[str, Any],
     owner_finance = owner_finance_provider(provider)
     if rights.get("schema") != RIGHTS_SCHEMA:
         return None, RIGHTS_BLOCKED
-    for grant in rights.get("grants") or []:
-        matches = grant.get("provider") == provider
-        if provider == "AlgolabOwner":
-            matches = grant.get("grant_id") == ALGOLAB_GRANT and grant.get("provider") == "Algolab"
-        if contains_vietstock(row):
-            # Only the specific Owner-account grant can admit retained Finance fields.
-            matches = owner_finance and grant.get("grant_id") == OWNER_GRANT
+    grants = rights.get("grants") or ()
+    if not grants:
+        return None, RIGHTS_BLOCKED
+    metric = row.get("canonical_metric")
+    source_sha = lineage.get("source_sha256")
+    has_vietstock: bool | None = None
+    for grant in grants:
+        base_match = (grant.get("grant_id") == ALGOLAB_GRANT and grant.get("provider") == "Algolab") if provider == "AlgolabOwner" else (grant.get("provider") == provider)
+        vs_match = owner_finance and grant.get("grant_id") == OWNER_GRANT
+        if base_match == vs_match:
+            matches = base_match
+        else:
+            if has_vietstock is None:
+                has_vietstock = contains_vietstock(row)
+            matches = vs_match if has_vietstock else base_match
         if (matches
-                and ((grant.get("source_sha256") and grant.get("source_sha256") == lineage.get("source_sha256"))
+                and ((grant.get("source_sha256") and grant.get("source_sha256") == source_sha)
                      or grant.get("source_scope") == "RETAINED_PROVIDER_SEMANTIC_FACTS")
-                and row.get("canonical_metric") in (grant.get("canonical_fields") or [])
+                and metric in (grant.get("canonical_fields") or ())
                 and grant.get("status") == "REVIEWED_ALLOWED"
                 and grant.get("derived_research") is True
                 and grant.get("grant_id") and grant.get("review_decision_id") and grant.get("terms_evidence_ref")
@@ -401,7 +414,8 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
     lineage = row.get("source_lineage") or {}
     if (row.get("source_status") != "provider_reported" or row.get("lineage_complete") is not True
             or row.get("source_conflicts") or not numeric(row.get("reported_value"))
-            or not all(basis.known(lineage.get(k)) for k in ("provider", "source_file", "source_sha256", "fact_id"))):
+            or not basis.known(lineage.get("provider")) or not basis.known(lineage.get("source_file"))
+            or not basis.known(lineage.get("source_sha256")) or not basis.known(lineage.get("fact_id"))):
         return None, "PROVIDER_FIELD_PROVENANCE_OR_VALUE_UNQUALIFIED"
     if row.get("blocker_reason_codes"):
         return None, "PROVIDER_FIELD_SEMANTIC_BLOCKED"
@@ -434,14 +448,14 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
                 and not (lineage.get("provider") in OWNER_PROVIDERS and row.get("source_class") in {"V-OWNER", "ALGOLAB-OWNER"}
                          and row.get("knowledge_time_basis") == "VENDOR_DATES_ONLY_NOT_PIT")):
             raise ValueError
-        observed_day = observed.astimezone(timezone(timedelta(hours=7))).date()
+        observed_day = observed.astimezone(_TZ_UTC7).date()
         if end > day or observed_day > day:
             return None, "PROVIDER_INPUT_AFTER_DECISION_SESSION"
         # Annual labels were accidentally sent to a quarter-only parser. Keep
         # quarter identity checks and support an explicitly dated annual period.
         label = str(row.get("native_period_label") or row.get("reporting_period") or "")
         end_quarter = f"{end.year}-Q{(end.month - 1) // 3 + 1}"
-        if re.fullmatch(r"(?:FY)?\d{4}", label) and (semantics == "ANNUAL" or
+        if _ANNUAL_LABEL_RE.fullmatch(label) and (semantics == "ANNUAL" or
                 (semantics == "POINT_IN_TIME_BALANCE_SHEET" and (end.month, end.day) == (12, 31))):
             if int(label.removeprefix("FY")) != end.year:
                 return None, "PROVIDER_REPORTING_PERIOD_CONFLICT"
@@ -466,6 +480,7 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
             return None, "PROVIDER_PERIOD_DURATION_UNRESOLVED"
         if semantics == "TTM" and not row.get("ttm_operand_provenance"):
             return None, "PROVIDER_TTM_OPERAND_PROVENANCE_MISSING"
+    matched_grant = next(g for g in rights["grants"] if g["grant_id"] == grant)
     return {"value": row["reported_value"] * multiplier,
             "provider": lineage["provider"], "reporting_period": row.get("native_period_label") or row.get("reporting_period"),
             "period_start": row.get("period_start"), "period_end": row["period_end"], "period_semantics": semantics,
@@ -487,8 +502,8 @@ def qualify(row: Mapping[str, Any], *, session: str | None, rights: Mapping[str,
                 "knowledge_available_at": observed.isoformat(),
             }],
             "rights_grant_ids": [grant], "distribution_surface": surface,
-            **{k: next(g[k] for g in rights["grants"] if g["grant_id"] == grant)
-               for k in ("rights_verification", "attribution")}}, None
+            "rights_verification": matched_grant["rights_verification"],
+            "attribution": matched_grant["attribution"]}, None
 
 
 def derive_parent_ttm(rows: Sequence[Mapping[str, Any]], *, entity: str, session: str | None,
@@ -1269,15 +1284,38 @@ def public_method(item: Mapping[str, Any], method_id: str = "", *, rights=None) 
     return kept
 
 
+_ALGOLAB_MARKERS = frozenset({
+    "AlgolabOwner", "D3_ALGOLAB_OWNER", ALGOLAB_GRANT, "PROVIDER_RESEARCH_ALGOLAB_OWNER",
+    "algolab_cross_source_diagnostic", "ALGOLAB_NOT_SHARED",
+})
+_ALGOLAB_NON_STR_SCALARS = frozenset((int, float, bool, type(None)))
+
+
 def contains_algolab(payload):
+    t = type(payload)
+    if t is str:
+        return payload in _ALGOLAB_MARKERS
+    if t in _ALGOLAB_NON_STR_SCALARS:
+        return False
+    if t is dict:
+        for key, value in payload.items():
+            if (key in _ALGOLAB_MARKERS) if type(key) is str else contains_algolab(key):
+                return True
+            vt = type(value)
+            if (value in _ALGOLAB_MARKERS) if vt is str else (vt not in _ALGOLAB_NON_STR_SCALARS and contains_algolab(value)):
+                return True
+        return False
+    if t is list or t is tuple:
+        for value in payload:
+            vt = type(value)
+            if (value in _ALGOLAB_MARKERS) if vt is str else (vt not in _ALGOLAB_NON_STR_SCALARS and contains_algolab(value)):
+                return True
+        return False
     if isinstance(payload, Mapping):
         return any(contains_algolab(key) or contains_algolab(value) for key, value in payload.items())
     if isinstance(payload, (list, tuple)):
         return any(contains_algolab(value) for value in payload)
-    return isinstance(payload, str) and payload in {
-        "AlgolabOwner", "D3_ALGOLAB_OWNER", ALGOLAB_GRANT, "PROVIDER_RESEARCH_ALGOLAB_OWNER",
-        "algolab_cross_source_diagnostic", "ALGOLAB_NOT_SHARED",
-    }
+    return isinstance(payload, str) and payload in _ALGOLAB_MARKERS
 
 
 def redact_algolab_handoff(payload):
@@ -1301,6 +1339,17 @@ def redact_algolab_handoff(payload):
     return payload
 
 
+_SCALAR_TYPES = (str, int, float, bool, type(None))
+_LINEAGE_KEYS = frozenset({"input_artifacts", "output_artifacts", "source_artifacts", "source_artifact_identities"})
+_LINEAGE_FIELDS = frozenset({"artifact_identity", "contract_version", "session", "freshness_state"})
+_ALLOWED_SURFACES = PRIVATE_SURFACES | {PUBLIC_SURFACE}
+
+
+def _is_mapping(value: Any) -> bool:
+    t = type(value)
+    return t is dict or (t is not list and t not in _SCALAR_TYPES and isinstance(value, Mapping))
+
+
 def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
                     _valuation: bool = False, _key: str = "") -> Any:
     """Pure public projection. Private artifacts retain numbers and provenance.
@@ -1309,16 +1358,22 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
     infer public price rights from official denominator qualification.
     """
     rights = load_rights() if rights is None else rights
-    if surface not in PRIVATE_SURFACES | {PUBLIC_SURFACE}:
+    if surface not in _ALLOWED_SURFACES:
         raise ValueError("UNKNOWN_DISTRIBUTION_SURFACE")
-    if isinstance(payload, Mapping) and payload.get("contract_version") == "pe_ttm_basis_and_earnings_quality/v1":
+    t = type(payload)
+    if t in _SCALAR_TYPES:
+        return payload if surface in PRIVATE_SURFACES else (
+            None if (_valuation or _key in METRIC_KEYS) and _key not in STATUS_FIELDS else payload
+        )
+    is_map = t is dict or (t is not list and isinstance(payload, Mapping))
+    if is_map and payload.get("contract_version") == "pe_ttm_basis_and_earnings_quality/v1":
         from stocklookup_core.valuation.current_valuation_denominator_integrity import project_pe_ttm_context
         return project_pe_ttm_context(payload, surface=surface, rights=rights)
-    if isinstance(payload, Mapping) and payload.get("tier") == "AI_WEB_RESEARCH_UNVERIFIED" and surface == PUBLIC_SURFACE:
+    if is_map and payload.get("tier") == "AI_WEB_RESEARCH_UNVERIFIED" and surface == PUBLIC_SURFACE:
         return {"tier": "AI_WEB_RESEARCH_UNVERIFIED", "PUBLIC": "DENY",
                 "status": "WITHHELD", "distribution_status": "STATUS_ONLY"}
     if surface in PRIVATE_SURFACES:
-        if isinstance(payload, Mapping):
+        if is_map:
             if surface == "PRIVATE_AI_HANDOFF" and (
                     payload.get("provider") == "AlgolabOwner"
                     or ALGOLAB_GRANT in (payload.get("rights_grant_ids") or [])):
@@ -1340,53 +1395,48 @@ def project_surface(payload: Any, surface: str = PUBLIC_SURFACE, *, rights=None,
         if isinstance(payload, list):
             return [project_surface(v, surface, rights=rights) for v in payload]
         return payload
-    if isinstance(payload, Mapping):
-        provider_tier = any(payload.get(k) == TIER for k in ("tier", "authority_tier", "financial_authority_tier"))
-        if (_key in METRIC_KEYS or provider_tier
-                or ("value" in payload and _valuation)):
+    if is_map:
+        provider_tier = (payload.get("tier") == TIER or payload.get("authority_tier") == TIER
+                         or payload.get("financial_authority_tier") == TIER)
+        if _key in METRIC_KEYS or provider_tier or ("value" in payload and _valuation):
             return public_method(payload, _key or str(payload.get("method_id") or ""), rights=rights)
         result = {}
+        all_values_mapping = True
         for key, value in payload.items():
-            if key in {"input_artifacts", "output_artifacts", "source_artifacts", "source_artifact_identities"} and isinstance(value, Mapping):
-                # Lineage references are identities, not valuation observations.
-                # Preserve only this exact metadata shape; a body/operand under
-                # an identity-looking key must still pass numeric redaction.
-                fields = {"artifact_identity", "contract_version", "session", "freshness_state"}
-                if all(isinstance(ref, str) or ref is None or (
-                        isinstance(ref, Mapping) and "artifact_identity" in ref
-                        and set(ref) <= fields
-                        and all(v is None or isinstance(v, str) for v in ref.values()))
+            vt = type(value)
+            v_is_map = vt is dict or (vt is not list and vt not in _SCALAR_TYPES and isinstance(value, Mapping))
+            if _valuation and all_values_mapping and not v_is_map:
+                all_values_mapping = False
+            if key in _LINEAGE_KEYS and v_is_map:
+                if all(type(ref) is str or ref is None or (
+                        _is_mapping(ref) and "artifact_identity" in ref
+                        and set(ref) <= _LINEAGE_FIELDS
+                        and all(v is None or type(v) is str for v in ref.values()))
                        for ref in value.values()):
-                    import copy
                     result[key] = copy.deepcopy(value)
                     continue
             if key == "display_metric_catalog":
-                # Static code-owned labels/families contain no ticker observations.
-                import copy
                 result[key] = copy.deepcopy(value)
                 continue
+            v_is_container = v_is_map or vt is list or (vt not in _SCALAR_TYPES and isinstance(value, list))
             restricted = (_valuation or key in VALUATION_KEYS or key in METRIC_KEYS
-                          or ("valuation" in key.lower() and isinstance(value, (Mapping, list))))
+                          or (v_is_container and "valuation" in key.lower()))
             if _valuation and key == "display_note":
                 result[key] = "Status only: public numeric distribution rights are unverified."
                 continue
             if _valuation and _status_metadata(key, value):
-                import copy
                 result[key] = copy.deepcopy(value)
                 continue
-            if (_valuation and key not in STATUS_FIELDS and not key.endswith("_count")
-                    and not isinstance(value, (Mapping, list))):
-                # Scalar aliases (pe_value, multiple, denominator, percentile)
-                # and narrative summaries can encode numbers without a tier.
+            if _valuation and key not in STATUS_FIELDS and not key.endswith("_count") and not v_is_container:
                 result[key] = None
             else:
                 result[key] = project_surface(value, surface, rights=rights,
                                               _valuation=restricted, _key=key)
-        if _valuation and not all(isinstance(value, Mapping) for value in payload.values()):
+        if _valuation and not all_values_mapping:
             result.update(distribution_surface=surface, distribution_status="STATUS_ONLY",
                           distribution_reason="PUBLIC_VALUATION_INPUT_RIGHTS_UNVERIFIED")
         return result
     if isinstance(payload, list):
         return [project_surface(v, surface, rights=rights, _valuation=_valuation, _key=_key)
-                for v in payload if not _valuation or isinstance(v, Mapping)]
+                for v in payload if not _valuation or _is_mapping(v)]
     return None if (_valuation or _key in METRIC_KEYS) and _key not in STATUS_FIELDS else payload
