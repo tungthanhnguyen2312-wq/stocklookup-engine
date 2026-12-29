@@ -129,5 +129,9 @@ def replace_lagged_count(row, item):
             cell["share_count_used"] = item["common_shares_outstanding"]
     pb, bvps = metrics.get("pb") or {}, metrics.get("bvps") or {}
     if bvps.get("value") is not None and not pb.get("screen_eligible"):
-        bvps.update(screen_eligible=False, screen_ineligible_reasons=list(pb.get("screen_ineligible_reasons") or ()))
+        reasons = list(dict.fromkeys([
+            *(bvps.get("screen_ineligible_reasons") or ()),
+            *(pb.get("screen_ineligible_reasons") or ()),
+        ]))
+        bvps.update(screen_eligible=False, screen_ineligible_reasons=reasons)
     return True

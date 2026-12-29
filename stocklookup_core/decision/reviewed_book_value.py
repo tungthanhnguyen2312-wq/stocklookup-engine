@@ -41,7 +41,11 @@ def check_pair(row):
     if bvps.get("value") is None or not pb:
         return
     if not pb.get("screen_eligible"):
-        bvps.update(screen_eligible=False, screen_ineligible_reasons=list(pb.get("screen_ineligible_reasons") or ()))
+        reasons = list(dict.fromkeys([
+            *(bvps.get("screen_ineligible_reasons") or ()),
+            *(pb.get("screen_ineligible_reasons") or ()),
+        ]))
+        bvps.update(screen_eligible=False, screen_ineligible_reasons=reasons)
     if pb.get("value") is None:
         return
     if not row.get("market_cap_vnd"):
@@ -87,8 +91,8 @@ def apply(payload, data):
             if name == "bvps":
                 metrics[name]["share_count_used"] = shares
                 pb = metrics.get("pb") or {}
-                if cap and price and pb.get("share_basis_date"):
-                    metrics[name]["share_basis_date"] = pb["share_basis_date"]
+                if cap and price:
+                    metrics[name]["share_basis_date"] = pb.get("share_basis_date")
             counts[name] += 1
             renewed = True
         if renewed:

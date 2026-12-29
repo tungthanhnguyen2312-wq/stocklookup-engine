@@ -626,6 +626,21 @@ def apply_period_age(payload: dict[str, Any]) -> dict[str, Any]:
                     [*(cell.get("screen_ineligible_reasons") or ()), PERIOD_TOO_OLD])))
                 flagged += 1
     payload["period_age_gate"] = {"max_age_days": MAX_PERIOD_AGE_DAYS, "cells_flagged": flagged}
+    if "coverage" in payload:
+        payload["coverage"] = {
+            key: sum(1 for row in rows
+                     if _mapping(_mapping(row.get("metrics")).get(key)).get("value") is not None)
+            for key in COLUMN_KEYS}
+    if "coverage_by_method" in payload:
+        by_method: dict[str, int] = {}
+        for row in rows:
+            metrics = _mapping(row.get("metrics"))
+            for key in COLUMN_KEYS:
+                cell = _mapping(metrics.get(key))
+                if cell.get("value") is not None:
+                    label = f"{key}:{cell.get('method')}"
+                    by_method[label] = by_method.get(label, 0) + 1
+        payload["coverage_by_method"] = dict(sorted(by_method.items()))
     payload["screen_eligible_coverage"] = {
         key: sum(1 for row in rows
                  if _mapping(_mapping(row.get("metrics")).get(key)).get("screen_eligible") is True)

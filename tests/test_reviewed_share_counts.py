@@ -218,3 +218,14 @@ def test_qns_publication_cutoff():
     assert "QNS" in shares.by_ticker(data, "2026-10-26")
     assert "RIC" not in shares.by_ticker(data, "2026-10-20")
     assert "HDC" in shares.by_ticker(data, "2026-12-25")
+
+
+def test_replace_lagged_count_merges_bvps_and_pb_reasons_without_duplicates():
+    item = {"ticker": "AAA", "common_shares_outstanding": 125_000_000, "effective_date": "2026-12-20",
+            "checked_through": "2026-12-21", "source_url": "https://example.com/a.pdf", "basis_vi": "x"}
+    row = _lagged_row()
+    row["metrics"]["pb"] = {"value": None, "status": "INPUT_BLOCKED", "blocker_reason_codes": ["NO_EQUITY"]}
+    row["metrics"]["bvps"]["screen_ineligible_reasons"] = ["BVPS_OWN"]
+    assert shares.replace_lagged_count(row, item) is True
+    assert row["metrics"]["bvps"]["screen_eligible"] is False
+    assert row["metrics"]["bvps"]["screen_ineligible_reasons"] == ["BVPS_OWN", shares.ISSUED_AFTER_REPORT]

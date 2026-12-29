@@ -4253,6 +4253,10 @@ def _materialize_private_owner_surface_into(
         local_valuation["reviewed_book_value"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
     for row in local_valuation.get("rows", []):
         reviewed_book_value.check_pair(row)
+    if "bvps" in (local_valuation.get("coverage") or {}):
+        local_valuation["coverage"]["bvps"] = sum(
+            1 for row in local_valuation.get("rows", [])
+            if ((row.get("metrics") or {}).get("bvps") or {}).get("value") is not None)
     from stocklookup_core.decision import reviewed_company_debt, reviewed_revenue
     try:
         revenue_root = (Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]) / "config"

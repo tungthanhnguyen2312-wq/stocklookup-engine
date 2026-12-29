@@ -77,3 +77,38 @@ def test_mixed_periods_are_not_paired():
     metrics["pb"].update(period_end="2026-09-30", value=3.0)
     book.apply(data, DATA)
     assert not metrics["bvps"]["screen_eligible"] and metrics["bvps"]["value"] is None
+
+
+def test_check_pair_recomputes_coverage_merges_reasons_and_syncs_none_share_date():
+    # (4a) coverage and coverage_by_method reflect blocked bvps after check_pair + apply_period_age
+    data = {
+        **payload(),
+        "coverage": {k: (1 if k in ("pb", "bvps") else 0) for k in lvi.COLUMN_KEYS},
+        "screen_eligible_coverage": {k: (1 if k in ("pb", "bvps") else 0) for k in lvi.COLUMN_KEYS},
+        "coverage_by_method": {"pb:P/B": 1, "bvps:BVPS": 1},
+    }
+    data["rows"][0]["metrics"]["pb"].update(period_end="2026-09-30", value=2.0, method="P/B")
+    data["rows"][0]["metrics"]["bvps"].update(period_end="2026-06-30", value=10.0, method="BVPS")
+    book.check_pair(data["rows"][0])
+    out = lvi.apply_period_age(data)
+    assert out["rows"][0]["metrics"]["bvps"]["value"] is None
+    assert out["coverage"]["bvps"] == 0
+    assert out["screen_eligible_coverage"]["bvps"] == 0
+    assert "bvps:BVPS" not in out["coverage_by_method"]
+
+    # (4b) check_pair merges bvps's own reasons with pb's reasons without duplicates
+    row_b = payload()["rows"][0]
+    row_b["metrics"]["pb"].update(value=None, screen_eligible=False, screen_ineligible_reasons=["PB_ONLY", "SHARED"])
+    row_b["metrics"]["bvps"].update(screen_eligible=False, screen_ineligible_reasons=["BVPS_ONLY", "SHARED"])
+    book.check_pair(row_b)
+    assert row_b["metrics"]["bvps"]["screen_ineligible_reasons"] == ["BVPS_ONLY", "SHARED", "PB_ONLY"]
+
+    # (4c) book.apply syncs share_basis_date=None from pb so check_pair does not wipe freshly renewed bvps
+    data_c = payload()
+    metrics_c = data_c["rows"][0]["metrics"]
+    metrics_c["pb"]["share_basis_date"] = None
+    metrics_c["bvps"].update(share_count_used=50_000, share_basis_date="2026-06-30")
+    counts = book.apply(data_c, DATA)
+    assert counts == {"pb": 1, "bvps": 1}
+    assert metrics_c["bvps"]["value"] == 10.0
+    assert metrics_c["bvps"]["share_basis_date"] is None
