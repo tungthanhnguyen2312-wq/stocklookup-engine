@@ -7,6 +7,7 @@ from that coherent selection rather than reusing a same-date but mismatched outp
 from __future__ import annotations
 
 import copy
+import hashlib
 import json
 import os
 import sys
@@ -33,6 +34,7 @@ from stocklookup_core.research.ai_handoff_source_freshness_matrix import build_s
 
 CONTRACT_VERSION = "daily_research_session_operation/v1"
 EVENT_CALENDAR_COMPANION = "event_calendar_evidence.json"
+_EVENT_CALENDAR_SHA256 = "event_calendar_evidence_sha256"
 REQUIRED = ("descriptive", "screening", "tactical", "triage", "fundamental", "valuation", "catalyst", "corporate_intelligence")
 OPTIONAL = ("market_flow_positioning", "official_universe", "event_context")
 QUEUE_OPTIONAL = ("official_universe", "event_context")
@@ -45,6 +47,8 @@ def _canon(value: Any) -> str:
 
 def _identity(value: Mapping[str, Any]) -> str:
     payload = copy.deepcopy(dict(value)); payload.pop("operation_identity", None)
+    # The companion binds to this operation identity, which is fixed before delivery.
+    payload.pop("sealed_outputs", None)
     return "daily_research_session_operation:" + stable_id(payload)
 
 
@@ -62,34 +66,90 @@ def _verify_event_calendar_companion(value: Any) -> Mapping[str, Any] | None:
     return value
 
 
-def _sealed_event_calendar_in_dir(
+def _event_calendar_cutoff(session: str) -> str:
+    return session + "T23:59:59+07:00"
+
+
+def _read_event_calendar_companion(
+    operation_dir: Path, session: str, expected_identity: str,
+    *, draft_identity: str | None = None, expected_digest: str | None = None,
+) -> Mapping[str, Any] | None:
+    try:
+        raw = (operation_dir / EVENT_CALENDAR_COMPANION).read_bytes()
+        if expected_digest is not None and hashlib.sha256(raw).hexdigest() != expected_digest:
+            return None
+        value = json.loads(raw)
+        if (not isinstance(value, dict) or value.get("operation_identity") != expected_identity
+                or value.get("market_session") != session
+                or value.get("knowledge_cutoff") != _event_calendar_cutoff(session)
+                or (draft_identity is not None and value.get("draft_operation_identity") != draft_identity)):
+            return None
+        calendar = _verify_event_calendar_companion(value.get("calendar"))
+        if calendar is None or (calendar.get("artifact_identity") != "EVENT_CALENDAR_INVALID"
+                                and calendar.get("knowledge_cutoff") != value["knowledge_cutoff"]):
+            return None
+        return calendar
+    except (OSError, UnicodeError, ValueError, TypeError, RecursionError):
+        return None
+
+
+def read_sealed_event_calendar(
     operation_dir: Path, session: str, *, expected_identity: str | None = None,
 ) -> Mapping[str, Any] | None:
+    """Read the sealed presentation evidence, or return None for a legacy operation."""
     manifest_path = operation_dir / "run_manifest.json"
     calendar_path = operation_dir / EVENT_CALENDAR_COMPANION
-    if not manifest_path.is_file() or not calendar_path.is_file():
+    if not _event_details_enabled(session) or not manifest_path.is_file():
         return None
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        expected = "daily_research_session_operation:" + operation_dir.name
-        if (not isinstance(manifest, dict) or manifest.get("market_session") != session
-                or manifest.get("operation_identity") != expected
-                or (expected_identity is not None and expected != expected_identity)):
-            return None
-        return _verify_event_calendar_companion(json.loads(calendar_path.read_text(encoding="utf-8")))
-    except (OSError, UnicodeError, ValueError, TypeError):
+    except (OSError, UnicodeError, ValueError, RecursionError) as exc:
+        raise ValueError("SEALED_EVENT_CALENDAR_COMPANION_INVALID") from exc
+    outputs = manifest.get("sealed_outputs", {}) if isinstance(manifest, dict) else {}
+    if isinstance(outputs, dict) and _EVENT_CALENDAR_SHA256 not in outputs and not calendar_path.exists():
         return None
+    digest = outputs.get(_EVENT_CALENDAR_SHA256) if isinstance(outputs, dict) else None
+    expected = expected_identity or "daily_research_session_operation:" + operation_dir.name
+    if (not isinstance(digest, str) or not isinstance(manifest, dict)
+            or manifest.get("market_session") != session or manifest.get("operation_identity") != expected
+            or _identity(manifest) != expected):
+        raise ValueError("SEALED_EVENT_CALENDAR_COMPANION_INVALID")
+    calendar = _read_event_calendar_companion(operation_dir, session, expected, expected_digest=digest)
+    if calendar is None:
+        raise ValueError("SEALED_EVENT_CALENDAR_COMPANION_INVALID")
+    return calendar
 
 
-def _sealed_event_calendar_for_session(output_root: Path, session: str) -> Mapping[str, Any] | None:
-    """Reuse the exact calendar companion from the one already-sealed operation for this session."""
+def _event_calendar_for_draft(output_root: Path, session: str, draft_identity: str) -> Mapping[str, Any] | None:
     session_dir = output_root / session
-    if not session_dir.is_dir():
-        return None
     manifests = sorted(path for path in session_dir.glob("*/run_manifest.json") if path.is_file())
-    if len(manifests) != 1:
-        return None
-    return _sealed_event_calendar_in_dir(manifests[0].parent, session)
+    if manifests:
+        return read_sealed_event_calendar(manifests[0].parent, session) if len(manifests) == 1 else None
+    # The Brief changes the final identity. Recover a pending calendar only for the same draft.
+    calendars = []
+    for path in session_dir.glob("*/" + EVENT_CALENDAR_COMPANION):
+        calendar = _read_event_calendar_companion(
+            path.parent, session, "daily_research_session_operation:" + path.parent.name,
+            draft_identity=draft_identity,
+        )
+        if calendar is not None:
+            calendars.append(calendar)
+    return calendars[0] if len(calendars) == 1 else None
+
+
+def _write_pending_event_calendar(path: Path, value: Mapping[str, Any]) -> None:
+    fd, name = tempfile.mkstemp(dir=path.parent, prefix=".event-calendar-", suffix=".tmp")
+    temporary = Path(name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write((_canon(value) + "\n").encode("utf-8"))
+            handle.flush()
+            os.fsync(handle.fileno())
+        if (path.parent / "run_manifest.json").exists():
+            raise ValueError("SEALED_EVENT_CALENDAR_COMPANION_IMMUTABLE")
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def refuse_competing_sealed_operation(output_root: Path, session: str, operation_identity: str) -> None:
@@ -529,56 +589,94 @@ def build_operation(inputs: Mapping[str, Any], session: str, *, producer_head: s
 
 def write_immutable(path: Path, value: Mapping[str, Any]) -> None:
     payload = _canon(value) + "\n"
-    if path.exists() and path.read_text(encoding="utf-8") != payload:
-        raise ValueError("IMMUTABLE_SESSION_OPERATION_CONTENT_CONFLICT")
-    path.parent.mkdir(parents=True, exist_ok=True); path.write_text(payload, encoding="utf-8")
+    if path.exists():
+        if path.read_text(encoding="utf-8") != payload:
+            raise ValueError("IMMUTABLE_SESSION_OPERATION_CONTENT_CONFLICT")
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    # A half-written file, above all the run manifest that seals the operation, would block every retry.
+    fd, name = tempfile.mkstemp(dir=path.parent, prefix=".immutable-", suffix=".tmp")
+    temporary = Path(name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
 
 
 def materialize(output_dir: Path, operation: Mapping[str, Any], *, protect_delivery: bool = False,
-                evidence_root: Path | None = None) -> None:
-    for key, filename in (("macro_artifact", "current_macro_regime_artifact.json"), ("macro_market_regime_context", "macro_market_regime_context.json"), ("canonical_decision_packet", "current_research_decision_packet_artifact.json")):
-        if operation.get(key) is not None: write_immutable(output_dir / filename, operation[key])
-    write_immutable(output_dir / "peer_relative_research_artifact.json", operation["peer"])
-    write_immutable(output_dir / "scenario_artifact.json", operation["scenario"])
-    write_immutable(output_dir / "strategy_classification_artifact.json", operation["strategy"])
-    if operation.get("portfolio_risk"): write_immutable(output_dir / "portfolio_risk_envelope.json", operation["portfolio_risk"])
-    write_immutable(output_dir / "current_daily_decision_research_product_artifact.json", operation["product"])
-    binding = operation.get("integrated_delivery") if isinstance(operation.get("integrated_delivery"), Mapping) else {}
-    integrated_product = binding.get("integrated_investment_decision_product") if isinstance(binding, Mapping) else None
-    text = markdown(operation["product"],
-                    integrated_records=(integrated_product or {}).get("records") if isinstance(integrated_product, Mapping) else None)
-    markdown_path = output_dir / "current_daily_decision_research_brief.md"
-    if markdown_path.exists() and markdown_path.read_text(encoding="utf-8") != text: raise ValueError("IMMUTABLE_SESSION_OPERATION_MARKDOWN_CONFLICT")
-    markdown_path.write_text(text, encoding="utf-8")
-    write_immutable(output_dir / "prospective_snapshot.json", operation["snapshot"])
-    write_immutable(output_dir / "corporate_intelligence_prospective_context.json", operation["corporate_snapshot"])
-    write_immutable(output_dir / "strategy_prospective_context.json", operation["strategy_snapshot"])
-    if operation.get("flow_snapshot"): write_immutable(output_dir / "market_flow_positioning_prospective_context.json", operation["flow_snapshot"])
-    if operation.get("decision_queue"):
-        write_immutable(output_dir / "opportunity_prioritization_artifact.json", operation["opportunity"])
-        write_immutable(output_dir / "daily_opportunity_decision_queue_artifact.json", operation["decision_queue"])
-        write_immutable(output_dir / "opportunity_decision_prospective_context.json", operation["opportunity_snapshot"])
+                evidence_root: Path | None = None, draft_identity: str | None = None) -> None:
+    manifest = operation["manifest"]
+    session = manifest["market_session"]
+    identity = manifest["operation_identity"]
+    sealed = (output_dir / "run_manifest.json").exists()
     delivery_inputs = dict(operation["inputs"])
-    session = operation["manifest"]["market_session"]
+    calendar_digest = None
     if _event_details_enabled(session):
-        if "event_calendar_evidence" not in delivery_inputs:
-            sealed_calendar = _sealed_event_calendar_in_dir(
-                output_dir, session, expected_identity=operation["manifest"]["operation_identity"])
-            if sealed_calendar is not None:
-                delivery_inputs["event_calendar_evidence"] = sealed_calendar
-            elif evidence_root is not None:
+        calendar = (read_sealed_event_calendar(output_dir, session, expected_identity=identity) if sealed
+                    else _read_event_calendar_companion(output_dir, session, identity, draft_identity=draft_identity))
+        if calendar is None:
+            calendar = delivery_inputs.get("event_calendar_evidence")
+            if calendar is None and evidence_root is not None:
                 from stocklookup_core.decision.company_events import calendar_for_session, calendar_receipt_root
 
                 static_calendar = Path(evidence_root) / "config" / "governed_trading_session_calendar_v1.json"
                 if not static_calendar.is_file():
                     static_calendar = MODULE_ROOT / "config" / "governed_trading_session_calendar_v1.json"
-                delivery_inputs["event_calendar_evidence"] = calendar_for_session(
-                    calendar_receipt_root(evidence_root, output_dir),
-                    session,
-                    static_path=static_calendar,
-                )
-        if isinstance(delivery_inputs.get("event_calendar_evidence"), Mapping):
-            write_immutable(output_dir / EVENT_CALENDAR_COMPANION, delivery_inputs["event_calendar_evidence"])
+                calendar = calendar_for_session(
+                    calendar_receipt_root(evidence_root, output_dir), session, static_path=static_calendar)
+            if not sealed and isinstance(calendar, Mapping):
+                output_dir.mkdir(parents=True, exist_ok=True)
+                _write_pending_event_calendar(output_dir / EVENT_CALENDAR_COMPANION, {
+                    "operation_identity": identity,
+                    "draft_operation_identity": draft_identity,
+                    "market_session": session,
+                    "knowledge_cutoff": _event_calendar_cutoff(session),
+                    "calendar": calendar,
+                })
+        if calendar is not None:
+            delivery_inputs["event_calendar_evidence"] = calendar
+        calendar_path = output_dir / EVENT_CALENDAR_COMPANION
+        if calendar_path.is_file():
+            if not isinstance(calendar, Mapping):
+                raise ValueError("PENDING_EVENT_CALENDAR_REBUILD_INPUT_MISSING")
+            calendar_digest = hashlib.sha256(calendar_path.read_bytes()).hexdigest()
+
+    def write_output(filename: str, value: Mapping[str, Any]) -> None:
+        path = output_dir / filename
+        if sealed and not path.is_file():
+            raise ValueError("IMMUTABLE_SESSION_OPERATION_CONTENT_CONFLICT:" + filename)
+        write_immutable(path, value)
+
+    for key, filename in (("macro_artifact", "current_macro_regime_artifact.json"), ("macro_market_regime_context", "macro_market_regime_context.json"), ("canonical_decision_packet", "current_research_decision_packet_artifact.json")):
+        if operation.get(key) is not None: write_output(filename, operation[key])
+    write_output("peer_relative_research_artifact.json", operation["peer"])
+    write_output("scenario_artifact.json", operation["scenario"])
+    write_output("strategy_classification_artifact.json", operation["strategy"])
+    if operation.get("portfolio_risk"): write_output("portfolio_risk_envelope.json", operation["portfolio_risk"])
+    write_output("current_daily_decision_research_product_artifact.json", operation["product"])
+    binding = operation.get("integrated_delivery") if isinstance(operation.get("integrated_delivery"), Mapping) else {}
+    integrated_product = binding.get("integrated_investment_decision_product") if isinstance(binding, Mapping) else None
+    text = markdown(operation["product"],
+                    integrated_records=(integrated_product or {}).get("records") if isinstance(integrated_product, Mapping) else None)
+    markdown_path = output_dir / "current_daily_decision_research_brief.md"
+    if markdown_path.exists():
+        if markdown_path.read_text(encoding="utf-8") != text: raise ValueError("IMMUTABLE_SESSION_OPERATION_MARKDOWN_CONFLICT")
+    elif sealed:
+        raise ValueError("IMMUTABLE_SESSION_OPERATION_MARKDOWN_CONFLICT")
+    else:
+        markdown_path.write_text(text, encoding="utf-8")
+    write_output("prospective_snapshot.json", operation["snapshot"])
+    write_output("corporate_intelligence_prospective_context.json", operation["corporate_snapshot"])
+    write_output("strategy_prospective_context.json", operation["strategy_snapshot"])
+    if operation.get("flow_snapshot"): write_output("market_flow_positioning_prospective_context.json", operation["flow_snapshot"])
+    if operation.get("decision_queue"):
+        write_output("opportunity_prioritization_artifact.json", operation["opportunity"])
+        write_output("daily_opportunity_decision_queue_artifact.json", operation["decision_queue"])
+        write_output("opportunity_decision_prospective_context.json", operation["opportunity_snapshot"])
     integrated_delivery = operation.get("integrated_delivery")
     if isinstance(integrated_delivery, Mapping):
         delivery_inputs["integrated_investment_decision_product"] = integrated_delivery["integrated_investment_decision_product"]
@@ -594,6 +692,8 @@ def materialize(output_dir: Path, operation: Mapping[str, Any], *, protect_deliv
         proof = json.loads(delivery["manifest"])["files"]["ai_research_full_universe.ndjson"]
         for filename, value in (("ai_research_session_bundle.json", delivery["primary"]), ("ai_research_full_universe.ndjson", None), ("ai_research_bundle_manifest.json", delivery["manifest"]), ("ai_research_session_brief.md", delivery["brief"]), ("current_decision_cockpit_projection.json", delivery["projection"])):
             path = output_dir / filename
+            if sealed and not path.is_file():
+                raise ValueError("IMMUTABLE_SESSION_OPERATION_DELIVERY_CONFLICT:" + filename)
             protect = protect_delivery and filename in DELIVERIES
             if filename == "ai_research_full_universe.ndjson":
                 if path.exists() and (path.stat().st_size != proof["bytes"] or sha(path) != proof["sha256"]):
@@ -604,8 +704,10 @@ def materialize(output_dir: Path, operation: Mapping[str, Any], *, protect_deliv
                 publish_bytes(path, value, protect=protect)
     retained_brief = _integrated_brief_retention_artifact(operation)
     if retained_brief is not None:
-        write_immutable(output_dir / "daily_integrated_decision_brief_artifact.json", retained_brief)
-    write_immutable(output_dir / "run_manifest.json", operation["manifest"])
+        write_output("daily_integrated_decision_brief_artifact.json", retained_brief)
+    if calendar_digest is not None:
+        manifest.setdefault("sealed_outputs", {})[_EVENT_CALENDAR_SHA256] = calendar_digest
+    write_output("run_manifest.json", manifest)
 
 
 def run_session_operation(
@@ -673,13 +775,14 @@ def run_session_operation(
                 "session": session, "freshness_state": "CURRENT_SESSION_COHERENT",
             }
             manifest["operation_identity"] = _identity(manifest)
+    draft_identity = operation["manifest"]["operation_identity"]
     if _event_details_enabled(session):
         # Display only, so it stays out of manifest.input_artifacts: the next session and the preview
         # accept only registered inputs there. Reusing a sealed companion keeps reruns byte-identical
         # even if more calendar evidence arrives later in the same session.
-        sealed_calendar = _sealed_event_calendar_for_session(output_root, session)
-        if sealed_calendar is not None:
-            operation["inputs"]["event_calendar_evidence"] = sealed_calendar
+        retained_calendar = _event_calendar_for_draft(output_root, session, draft_identity)
+        if retained_calendar is not None:
+            operation["inputs"]["event_calendar_evidence"] = retained_calendar
         else:
             from stocklookup_core.decision.company_events import calendar_for_session, calendar_receipt_root
 
@@ -731,5 +834,6 @@ def run_session_operation(
     operation["manifest"]["operation_identity"] = _identity(operation["manifest"])
     refuse_competing_sealed_operation(output_root, session, operation["manifest"]["operation_identity"])
     output_dir = output_root / session / operation["manifest"]["operation_identity"].split(":", 1)[1]
-    materialize(output_dir, operation, protect_delivery=protect_delivery, evidence_root=root)
+    materialize(output_dir, operation, protect_delivery=protect_delivery, evidence_root=root,
+                draft_identity=draft_identity)
     return operation, output_dir

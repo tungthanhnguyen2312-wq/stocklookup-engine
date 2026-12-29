@@ -102,6 +102,7 @@ def _lagged_row(**change):
                 "share_basis_date": "2026-08-14", **extra}
 
     return {"ticker": "AAA", "share_status": shares.LAGGED, "price_vnd": 10_000.0, "market_cap_vnd": 1e12,
+            "market_cap_share_basis_date": "2026-08-14",
             "metrics": {"pe_ttm": cell(10.0), "pb": cell(1.0), "eps_ttm": cell(1000.0),
                         "bvps": cell(10_000.0, share_count_used=100_000_000), "roe_ttm": cell(0.1),
                         "ev_sales": cell(2.0, method="EV/Sales")}, **change}
@@ -156,6 +157,7 @@ def test_subsidiary_held_shares_replace_higher_provider_count():
     assert shares.replace_lagged_count(later, {**cancellation, "effective_date": "2026-12-21"}) is True
     assert later["metrics"]["pb"]["screen_ineligible_reasons"] == [shares.REDUCED_AFTER_REPORT]
     newer = _lagged_row(ticker="QNS", price_vnd=price, market_cap_vnd=price * issued,
+                        market_cap_share_basis_date="2026-12-29",
                         metrics={"pe_ttm": {**cell(10.0), "share_basis_date": "2026-12-29"}})
     assert shares.replace_lagged_count(newer, item) is False
 
@@ -240,7 +242,7 @@ def test_outdated_reviewed_share_count_leaves_newer_row_untouched_and_codes_expl
         "effective_date": "2026-09-30", "checked_through": "2026-12-28",
         "source_url": "https://example.com/a.pdf", "basis_vi": "x",
     }
-    row_ex = _lagged_row(market_cap_vnd=1_200_000_000_000.0)
+    row_ex = _lagged_row(market_cap_vnd=1_200_000_000_000.0, market_cap_share_basis_date="2027-01-08")
     for cell in row_ex["metrics"].values():
         cell["share_basis_date"] = "2027-01-08"
     before_ex = copy.deepcopy(row_ex)
@@ -253,7 +255,7 @@ def test_outdated_reviewed_share_count_leaves_newer_row_untouched_and_codes_expl
         "effective_date": "2026-12-25", "checked_through": "2026-12-25",
         "source_url": "https://example.com/a.pdf", "basis_vi": "x",
     }
-    row_chg = _lagged_row(market_cap_vnd=1_400_000_000_000.0)
+    row_chg = _lagged_row(market_cap_vnd=1_400_000_000_000.0, market_cap_share_basis_date="2027-01-08")
     for cell in row_chg["metrics"].values():
         cell["share_basis_date"] = "2027-01-08"
     before_chg = copy.deepcopy(row_chg)

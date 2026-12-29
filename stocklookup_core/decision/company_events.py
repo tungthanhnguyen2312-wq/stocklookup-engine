@@ -48,19 +48,24 @@ def load(path):
 def calendar_receipt_root(producer_root, anchor=None):
     """Resolve the governed root holding working-date receipts when code and evidence roots are split."""
     from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
+    from stocklookup_core.evidence.retained_evidence_catalog import historical_paths
 
     producer = Path(producer_root).resolve()
     roots = governed_evidence_roots(producer)
+    containing = []
     if anchor is not None:
         target = Path(anchor).resolve()
-        containing = [base for base in roots if target.is_relative_to(base)]
-        if containing:
-            return max(containing, key=lambda base: (len(base.parts), len(str(base))))
-    return next(
-        (base for base in reversed(roots)
-         if (base / "operations-review/prospective-calendar-evidence-v1/receipts").is_dir()),
-        producer,
-    )
+        containing = sorted((base for base in roots if target.is_relative_to(base)),
+                            key=lambda base: len(base.parts), reverse=True)
+    namespace = "operations-review/prospective-calendar-evidence-v1/receipts"
+    for base in dict.fromkeys([*containing, *reversed(roots)]):
+        try:
+            if any(path.is_file() for path in historical_paths(base, namespace, "*.json")):
+                return base
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+            # Let the calendar reader report this store's error instead of hiding it with a fallback.
+            return base
+    return containing[0] if containing else producer
 
 
 def calendar_for_session(root, session, *, static_path=None):

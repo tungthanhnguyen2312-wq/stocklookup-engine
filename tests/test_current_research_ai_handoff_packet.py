@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 import pytest
+from test_ai_research_session_delivery import calendar_session_operation  # noqa: F401
 
 from stocklookup_core.evidence import current_research_official_universe_scope as scope_module
 from stocklookup_core.decision.current_research_ai_handoff_packet import (
@@ -263,11 +264,47 @@ def test_handoff_packet_tool_reads_split_root_calendar_receipts(monkeypatch, tmp
     monkeypatch.setenv(RETAINED_EVIDENCE_ROOT_ENV, str(retained))
     monkeypatch.setenv(OPERATION_OUTPUT_ROOT_ENV, str(retained))
     monkeypatch.setattr(tool.dso, "resolve_inputs", lambda *args: ({"descriptive": None}, None))
-    monkeypatch.setattr(tool.gpo, "resolve_governed_previous_operation", lambda *args: {"status": "NO_PRIOR_GOVERNED_SESSION"})
+    monkeypatch.setattr(tool.gpo, "resolve_governed_previous_operation", lambda *args, **kwargs: {"status": "NO_PRIOR_GOVERNED_SESSION"})
     monkeypatch.setattr(tool.ccpp, "resolve_current_research_official_universe_scope", lambda *args: None)
 
     built, _ = tool.build(root=producer, session="2026-12-30", requested_at="2026-12-30T18:00:00", operation_dir=str(op_dir))
     assert built["cards"]["AAA"]["catalyst"]["qualified_current_catalysts"][0]["age_in_sessions"] == 1
+
+
+def test_handoff_uses_sealed_calendar_and_governed_retained_root(calendar_session_operation, tmp_path, monkeypatch):
+    from stocklookup_core.evidence.evidence_roots import RETAINED_EVIDENCE_ROOT_ENV
+    from tools import build_current_research_ai_handoff_packet as tool
+
+    run, add_receipt, session_dir = calendar_session_operation
+    session = session_dir.name
+    _, op_dir = run()
+    checkout = tmp_path / "checkout"
+    (checkout / "config").mkdir(parents=True)
+    (checkout / "config" / "daily_research_session_input_registry.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv(RETAINED_EVIDENCE_ROOT_ENV, str(tmp_path))
+    monkeypatch.setattr(tool.ccpp, "resolve_current_research_official_universe_scope", lambda *args: None)
+    monkeypatch.setattr(tool.level2, "session_artifact_paths", lambda *args: {})
+    card = _workspace_card("AAA")
+    card["catalyst"]["qualified_current_catalysts"] = [{"event_date": "2026-12-29", "eligible": True}]
+    (op_dir / "investment_decision_workspace_projection.json").write_text(
+        json.dumps(_workspace_artifact({"AAA": card}, session=session)), encoding="utf-8")
+    (op_dir / "screener_master_projection.json").write_text(
+        json.dumps(_screener_artifact({"AAA": _screener_card("AAA")}, session=session)), encoding="utf-8")
+    prior_roots = []
+
+    def prior(_session, _registry, retained_root, *, producer_root=None):
+        prior_roots.append((retained_root, producer_root))
+        return {"status": tool.gpo.NO_PRIOR_GOVERNED_SESSION}
+
+    monkeypatch.setattr(tool.gpo, "resolve_governed_previous_operation", prior)
+    kwargs = dict(root=checkout, session=session, requested_at=session + "T19:00:00+07:00")
+    before, _ = tool.build(**kwargs, operation_dir=str(op_dir))
+    assert before["cards"]["AAA"]["catalyst"]["qualified_current_catalysts"][0]["age_in_sessions"] == 1
+    add_receipt(["2026-12-28", "2026-12-30"], "2026-12-28T17:00:00+07:00")
+    after, _ = tool.build(**kwargs, operation_dir=str(op_dir))
+    assert after == before
+    assert tool.build(**kwargs) == (before, op_dir)
+    assert prior_roots == [(tmp_path, checkout)] * 3
 
 
 def test_catalyst_events_keep_calendar_invalid_reason_and_preserve_unverified_timestamp():

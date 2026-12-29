@@ -48,14 +48,17 @@ def check_pair(row):
         bvps.update(screen_eligible=False, screen_ineligible_reasons=reasons)
     if pb.get("value") is None:
         return
-    if not row.get("market_cap_vnd"):
-        bvps.update(screen_eligible=False, screen_ineligible_reasons=["PB_BVPS_BASIS_MISMATCH"])
+    cap, price = row.get("market_cap_vnd"), row.get("price_vnd")
+    if (cap and all(pb.get(key) == bvps.get(key) for key in ("period_end", "equity_basis", "share_basis_date"))
+            and (not price or math.isclose(pb["value"] * bvps["value"], price, rel_tol=0.001))):
         return
-    price = row.get("price_vnd")
-    if (any(pb.get(key) != bvps.get(key) for key in ("period_end", "equity_basis", "share_basis_date"))
-            or (price and not math.isclose(pb["value"] * bvps["value"], price, rel_tol=0.001))):
-        bvps.update(value=None, status="INPUT_BLOCKED", screen_eligible=False, is_actionable=False,
-                    blocker_reason_codes=["PB_BVPS_BASIS_MISMATCH"], screen_ineligible_reasons=["PB_BVPS_BASIS_MISMATCH"])
+    mismatch = "PB_BVPS_BASIS_MISMATCH"
+    bvps.update(screen_eligible=False, screen_ineligible_reasons=list(dict.fromkeys([
+        *(bvps.get("screen_ineligible_reasons") or ()), *(pb.get("screen_ineligible_reasons") or ()), mismatch,
+    ])))
+    if cap:
+        bvps.update(value=None, status="INPUT_BLOCKED", is_actionable=False,
+                    blocker_reason_codes=list(dict.fromkeys([*(bvps.get("blocker_reason_codes") or ()), mismatch])))
 
 
 def apply(payload, data):

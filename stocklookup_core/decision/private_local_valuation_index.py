@@ -268,14 +268,16 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
     }
 
 
-def _market_values(methods: Mapping[str, Any]) -> dict[str, float]:
+def _market_values(methods: Mapping[str, Any]) -> dict[str, float | str]:
     """Qualified market cap and close in VND, for overlays that bring their own denominator."""
     item = methods.get("market_cap")
     if not isinstance(item, Mapping) or item.get("status") != USABLE or not _finite_positive(item.get("value")):
         return {}
     if _mapping(item.get("monetary_basis")).get("normalized_unit") != "VND":
         return {}
-    out = {"market_cap_vnd": float(item["value"])}
+    out: dict[str, float | str] = {"market_cap_vnd": float(item["value"])}
+    if isinstance(item.get("share_basis_date"), str):
+        out["market_cap_share_basis_date"] = item["share_basis_date"]
     price = _mapping(item.get("price_representation"))
     try:
         close = float(price.get("canonical_value"))

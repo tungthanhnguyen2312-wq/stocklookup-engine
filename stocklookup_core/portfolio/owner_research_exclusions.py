@@ -37,18 +37,19 @@ def default_exclusions_path(portfolio_root: Path | None = None) -> Path:
 
 
 def load_research_exclusions(portfolio_root: Path | None = None) -> dict[str, Any]:
-    """Read-only. A missing or empty file returns ``status: "NOT_PROVIDED"`` with an empty list --
-    never raises, so every caller downstream can unconditionally merge this in."""
+    """Read-only. An absent file or empty list returns ``NOT_PROVIDED``."""
     path = default_exclusions_path(portfolio_root)
-    if not path.is_file():
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
         return {
             "schema_version": "owner_research_exclusion_v1", "contract_version": CONTRACT_VERSION,
             "status": "NOT_PROVIDED", "path": str(path), "excluded_tickers": [],
         }
-    try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, RecursionError) as exc:
         raise OwnerResearchExclusionError("OWNER_RESEARCH_EXCLUSIONS_FILE_UNREADABLE") from exc
+    if not isinstance(raw, dict) or (raw and not isinstance(raw.get("excluded_tickers"), list)):
+        raise OwnerResearchExclusionError("OWNER_RESEARCH_EXCLUSIONS_FILE_UNREADABLE")
     entries: list[dict[str, Any]] = []
     seen: set[str] = set()
     for item in raw.get("excluded_tickers") or []:
@@ -57,9 +58,11 @@ def load_research_exclusions(portfolio_root: Path | None = None) -> dict[str, An
         elif isinstance(item, Mapping):
             ticker, reason, excluded_since = item.get("ticker"), item.get("reason"), item.get("excluded_since")
         else:
-            continue
-        ticker = _ticker(ticker)
-        if ticker is None or ticker in seen:
+            raise OwnerResearchExclusionError("OWNER_RESEARCH_EXCLUSIONS_FILE_UNREADABLE")
+        ticker = _ticker(ticker) if isinstance(ticker, str) else None
+        if ticker is None:
+            raise OwnerResearchExclusionError("OWNER_RESEARCH_EXCLUSIONS_FILE_UNREADABLE")
+        if ticker in seen:
             continue
         seen.add(ticker)
         entries.append({"ticker": ticker, "reason": reason, "excluded_since": excluded_since})

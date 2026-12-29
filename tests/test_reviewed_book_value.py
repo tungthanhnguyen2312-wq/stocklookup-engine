@@ -79,6 +79,23 @@ def test_mixed_periods_are_not_paired():
     assert not metrics["bvps"]["screen_eligible"] and metrics["bvps"]["value"] is None
 
 
+def test_pb_bvps_mismatch_keeps_existing_reasons():
+    for cap in (None, 2_000_000):
+        row = payload(market_cap_vnd=cap)["rows"][0]
+        pb, bvps = row["metrics"]["pb"], row["metrics"]["bvps"]
+        pb.update(period_end="2026-09-30", screen_eligible=False,
+                  screen_ineligible_reasons=["PRICE_BASIS_UNPROVEN", "SHARED"])
+        bvps.update(period_end="2026-06-30", screen_eligible=False,
+                    screen_ineligible_reasons=["BVPS_ONLY", "SHARED"], blocker_reason_codes=["EARLIER_BLOCKER"])
+        book.check_pair(row)
+        assert bvps["screen_ineligible_reasons"] == [
+            "BVPS_ONLY", "SHARED", "PRICE_BASIS_UNPROVEN", "PB_BVPS_BASIS_MISMATCH"]
+        assert not bvps["screen_eligible"]
+        if cap is not None:
+            assert bvps["value"] is None
+            assert bvps["blocker_reason_codes"] == ["EARLIER_BLOCKER", "PB_BVPS_BASIS_MISMATCH"]
+
+
 def test_check_pair_recomputes_coverage_merges_reasons_and_syncs_none_share_date():
     # (4a) coverage and coverage_by_method reflect blocked bvps after check_pair + apply_period_age
     data = {

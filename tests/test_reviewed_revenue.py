@@ -116,6 +116,7 @@ def test_refused_count_cannot_feed_ev_sales():
 
     item = shares.by_ticker(shares.load(CONFIG / shares.CONFIG), "2026-12-25")["HDC"]
     row = {"share_status": shares.LAGGED, "price_vnd": 10000, "market_cap_vnd": 2297124430000,
+           "market_cap_share_basis_date": "2026-12-25",
            "metrics": {"pb": {"value": 1, "screen_eligible": True, "period_end": DATA["period_end"]},
                        "ev_sales": {"share_basis_date": "2026-12-25"}}}
     assert not shares.replace_lagged_count(row, item)
@@ -123,3 +124,38 @@ def test_refused_count_cannot_feed_ev_sales():
     row["market_cap_vnd"] = row["price_vnd"] * 229712443
     count, payload = run(**row)
     assert payload["screen_eligible_coverage"]["ev_sales"] == 0
+
+
+def test_reviewed_ev_sales_uses_market_cap_share_date_only():
+    from stocklookup_core.decision import private_local_valuation_index as index
+    from stocklookup_core.decision import reviewed_share_counts as shares
+    from stocklookup_core.valuation.current_research_valuation_context import evaluate_ticker_valuation
+    from stocklookup_core.valuation.market_wide_current_valuation_input_scaleout import _build_metrics
+
+    item = {"ticker": "AAA", "common_shares_outstanding": 250, "effective_date": "2026-12-25",
+            "checked_through": "2026-12-25"}
+    session = "2026-12-30"
+    price = {"status": "PRICE_READY", "session": session, "value": 10, "price_unit": "vnd_per_share",
+             "price_representation": {"contract_id": "DNSE:ohlc_1D:VN_LISTED_EQUITY:kvnd_to_vnd/v1",
+                                      "canonical_value": 10, "canonical_unit": "vnd_per_share"}}
+    for basis, expected in (("2026-12-25", 0), (None, 0), ("2026-12-26", 1)):
+        share = {"authority": "provider_reported_lagged", "status": shares.LAGGED, "research_proxy_eligible": True,
+                 "value": 195, "observation_date": basis, "retained_evidence": {"unit": "shares"}}
+        retained = {"entity_class": "corporate", "share_basis_input": share, "price_input": price,
+                    "metrics": _build_metrics(entity="corporate", price=price, share=share, financial={}, issuer=None)}
+        evaluated = evaluate_ticker_valuation(
+            ticker="AAA", feature_record=None, valuation_record=retained, decision_session=session)
+        row = {**index.index_record("AAA", evaluated, rights={}), "metrics": {
+            "pb": {"value": 1.0, "period_end": DATA["period_end"], "screen_eligible": True,
+                   "share_basis_date": "2026-08-14"},
+            "ev_sales": {"value": 2.0, "share_basis_date": "2026-12-26", "screen_eligible": True},
+        }}
+        assert not shares.replace_lagged_count(row, item)
+        count, payload = run(session=session, **row)
+        assert count == expected
+        assert payload["screen_eligible_coverage"]["ev_sales"] == expected
+        cell = payload["rows"][0]["metrics"]["ev_sales"]
+        if basis is None:
+            assert cell["value"] is None and not cell["screen_eligible"]
+        elif expected:
+            assert cell["share_basis_date"] == basis

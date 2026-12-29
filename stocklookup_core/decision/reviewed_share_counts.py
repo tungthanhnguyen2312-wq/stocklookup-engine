@@ -23,6 +23,7 @@ REDUCED_AFTER_REPORT = "SHARES_REDUCED_AFTER_REPORT"
 EXCLUSIONS = {"group_held_shares": HELD_INSIDE_GROUP, "treasury_shares": TREASURY}
 MIN_CHANGE = 0.01
 CONFLICT = "VSDC_REGISTERED_COUNT_BELOW_LATER_EXCHANGE_CIRCULATING_COUNT"
+CAP_SHARE_BASIS_UNAVAILABLE = "PROVIDER_SHARE_BASIS_UNAVAILABLE"
 KEYS = {"ticker", "common_shares_outstanding", "effective_date", "checked_through", "source_url", "basis_vi"}
 
 
@@ -81,12 +82,22 @@ def replace_lagged_count(row, item):
     reflected in the report preserves the existing eligibility of each ratio.
     """
     price, cap, metrics = row.get("price_vnd"), row.get("market_cap_vnd"), row["metrics"]
-    dates = [metrics[name]["share_basis_date"] for name in ("pe_ttm", "pb", "eps_ttm", "bvps", "ev_sales")
-             if metrics.get(name) and metrics[name].get("share_basis_date")]
-    if row.get("share_status") != LAGGED or not price or not cap:
+    if row.get("share_status") != LAGGED or not cap:
+        return False
+    try:
+        cap_date = iso_date(row.get("market_cap_share_basis_date"))
+    except ValueError:
+        cap_date = None
+    if cap_date is None or not price:
+        row["market_cap_basis_conflict"] = CAP_SHARE_BASIS_UNAVAILABLE
+        ev = metrics.get("ev_sales")
+        if ev and ev.get("value") is not None:
+            ev.update(value=None, status="INPUT_BLOCKED", screen_eligible=False, is_actionable=False,
+                      blocker_reason_codes=[*(ev.get("blocker_reason_codes") or ()), CAP_SHARE_BASIS_UNAVAILABLE],
+                      screen_ineligible_reasons=[*(ev.get("screen_ineligible_reasons") or ()), CAP_SHARE_BASIS_UNAVAILABLE])
         return False
     # An entry only checked through an earlier date cannot judge a newer provider count.
-    if dates and max(dates) > item["checked_through"]:
+    if cap_date > iso_date(item["checked_through"]):
         return False
     count = item["common_shares_outstanding"]
     factor = count * price / cap
@@ -97,7 +108,10 @@ def replace_lagged_count(row, item):
         if ev and ev.get("value") is not None:
             ev.update(screen_eligible=False, screen_ineligible_reasons=[
                 *(ev.get("screen_ineligible_reasons") or ()), row["market_cap_basis_conflict"]])
-    if not dates:
+    # Restating the paired ratios also requires their own dates to fit the reviewed evidence.
+    paired_date = max((metrics.get(name) or {}).get("share_basis_date") or ""
+                      for name in ("pe_ttm", "pb", "eps_ttm", "bvps"))
+    if paired_date > item["checked_through"]:
         return False
     if exclusion:
         # A filing date alone cannot distinguish a buyback from a count that includes own shares.
@@ -106,11 +120,13 @@ def replace_lagged_count(row, item):
             return False
         reason = EXCLUSIONS[exclusion]
     else:
-        if max(dates) >= item["effective_date"] or abs(factor - 1) <= MIN_CHANGE:
+        if (cap_date >= iso_date(item["effective_date"]) or paired_date >= item["effective_date"]
+                or abs(factor - 1) <= MIN_CHANGE):
             return False
         reason = ISSUED_AFTER_REPORT if factor > 1 else REDUCED_AFTER_REPORT
     row.pop("market_cap_basis_conflict", None)
     row.update(market_cap_vnd=float(price) * item["common_shares_outstanding"], share_status=STATUS,
+               market_cap_share_basis_date=item["effective_date"],
                reviewed_share_count={key: item[key] for key in sorted(item) if key != "ticker"})
     for name, scale in (("pe_ttm", factor), ("pb", factor), ("eps_ttm", 1 / factor), ("bvps", 1 / factor),
                         ("ev_sales", None)):

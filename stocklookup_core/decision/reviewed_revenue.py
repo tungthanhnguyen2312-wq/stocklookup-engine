@@ -78,7 +78,7 @@ def apply(payload, data, profit_data, debt_items):
         qualified = pb.get("value") is not None and pb.get("period_end") == data["period_end"]
         metrics["ev_sales"] = {
             **{k: pb[k] for k in ("warnings", "price_basis", "last_trade_session", "price_age_sessions",
-                                  "price_freshness", "share_basis_date") if qualified and k in pb},
+                                  "price_freshness") if qualified and k in pb},
             "value": value, "status": "RESEARCH_USABLE", "method": "EV/Sales", "tier": "REVIEWED_ORIGINAL_FILING",
             "provider": "BCTC gốc", "label": None, "calculation_basis": "research_EV / TTM_revenue",
             "statement_scope": profit["scope"], "earnings_attribution": None, "period_end": data["period_end"],
@@ -89,6 +89,8 @@ def apply(payload, data, profit_data, debt_items):
         metrics["ev_sales"].setdefault("warnings", [])
         if reviewed:
             metrics["ev_sales"]["share_basis_date"] = reviewed["effective_date"]
+        elif row.get("market_cap_share_basis_date"):
+            metrics["ev_sales"]["share_basis_date"] = row["market_cap_share_basis_date"]
         counts["ev_sales"] += 1
     for name, eligible in (("coverage", False), ("screen_eligible_coverage", True)):
         if "ev_sales" in (payload.get(name) or {}):
