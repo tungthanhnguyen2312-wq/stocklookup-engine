@@ -485,7 +485,7 @@ def _rr_write_iid(root, session=SESSION):
 def _rr_isolate(monkeypatch, profile):
     monkeypatch.delenv(ac.RETAINED_EVIDENCE_ROOT_ENV, raising=False)
     monkeypatch.setattr(_runtime_paths, "workspace_profile", lambda **_: profile)
-    monkeypatch.setattr(ac._private_portfolio_context, "portfolio_status", lambda portfolio_root=None: {"status": "NOT_IMPORTED"})
+    monkeypatch.setattr(ac._private_portfolio_context, "portfolio_status", lambda portfolio_root=None, session=None: {"status": "NOT_IMPORTED"})
     monkeypatch.setattr(ac._owner_focus, "load_owner_research_focus", lambda: {"owner_focus_tickers": (), "broader_watchlist": ("AAA",)})
 
 
