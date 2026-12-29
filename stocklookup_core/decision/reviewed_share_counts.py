@@ -85,6 +85,9 @@ def replace_lagged_count(row, item):
              if metrics.get(name) and metrics[name].get("share_basis_date")]
     if row.get("share_status") != LAGGED or not price or not cap:
         return False
+    # An entry only checked through an earlier date cannot judge a newer provider count.
+    if dates and max(dates) > item["checked_through"]:
+        return False
     count = item["common_shares_outstanding"]
     factor = count * price / cap
     exclusion = next((key for key in EXCLUSIONS if key in item), None)
@@ -99,7 +102,7 @@ def replace_lagged_count(row, item):
     if exclusion:
         # A filing date alone cannot distinguish a buyback from a count that includes own shares.
         issued = count + item[exclusion]
-        if max(dates) > item["checked_through"] or not math.isclose(cap / price, issued, rel_tol=0, abs_tol=0.01):
+        if not math.isclose(cap / price, issued, rel_tol=0, abs_tol=0.01):
             return False
         reason = EXCLUSIONS[exclusion]
     else:

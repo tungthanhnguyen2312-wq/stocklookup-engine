@@ -37,6 +37,10 @@ _NOTES = (
      "Số cổ phiếu lưu hành đã giảm sau kỳ báo cáo. Vốn hóa dùng số cổ phiếu mới."),
     ("SHARES_ISSUED_AFTER_REPORT",
      "Công ty phát hành thêm cổ phiếu sau kỳ báo cáo. Vốn hóa đã tính số cổ phiếu mới, vốn chủ thì chưa."),
+    ("REVIEWED_SHARE_COUNT_MISMATCH",
+     "Số cổ phiếu từ nguồn dữ liệu không khớp với số đã đối chiếu từ công bố của công ty."),
+    ("PB_BVPS_BASIS_MISMATCH",
+     "Giá trị sổ sách mỗi cổ phiếu không khớp cơ sở với P/B nên tạm ẩn."),
     ("PE_EPS_TTM_BASIS_INCONSISTENT", "P/E và lãi mỗi cổ phiếu lấy từ hai cách tính khác nhau, không nên ghép với nhau."),
     ("PRICE_BASIS_UNPROVEN", "Chưa chắc giá đã được điều chỉnh đúng sau các đợt chia cổ tức, phát hành thêm."),
 )

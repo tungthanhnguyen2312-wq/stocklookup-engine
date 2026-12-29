@@ -229,3 +229,39 @@ def test_replace_lagged_count_merges_bvps_and_pb_reasons_without_duplicates():
     assert shares.replace_lagged_count(row, item) is True
     assert row["metrics"]["bvps"]["screen_eligible"] is False
     assert row["metrics"]["bvps"]["screen_ineligible_reasons"] == ["BVPS_OWN", shares.ISSUED_AFTER_REPORT]
+
+
+def test_outdated_reviewed_share_count_leaves_newer_row_untouched_and_codes_explained():
+    from stocklookup_core.decision import private_local_valuation_index as lvi, valuation_card
+
+    # 1. Exclusion item older than provider share_basis_date (> checked_through)
+    exclusion_item = {
+        "ticker": "AAA", "common_shares_outstanding": 90_000_000, "group_held_shares": 10_000_000,
+        "effective_date": "2026-09-30", "checked_through": "2026-12-28",
+        "source_url": "https://example.com/a.pdf", "basis_vi": "x",
+    }
+    row_ex = _lagged_row(market_cap_vnd=1_200_000_000_000.0)
+    for cell in row_ex["metrics"].values():
+        cell["share_basis_date"] = "2027-01-08"
+    before_ex = copy.deepcopy(row_ex)
+    assert shares.replace_lagged_count(row_ex, exclusion_item) is False
+    assert row_ex == before_ex
+
+    # 2. Non-exclusion item older than provider share_basis_date (> checked_through)
+    change_item = {
+        "ticker": "AAA", "common_shares_outstanding": 125_000_000,
+        "effective_date": "2026-12-25", "checked_through": "2026-12-25",
+        "source_url": "https://example.com/a.pdf", "basis_vi": "x",
+    }
+    row_chg = _lagged_row(market_cap_vnd=1_400_000_000_000.0)
+    for cell in row_chg["metrics"].values():
+        cell["share_basis_date"] = "2027-01-08"
+    before_chg = copy.deepcopy(row_chg)
+    assert shares.replace_lagged_count(row_chg, change_item) is False
+    assert row_chg == before_chg
+
+    # 3. Plain Vietnamese explanations exist for both codes
+    note_codes = {code for code, _ in valuation_card._NOTES}
+    for code in ("REVIEWED_SHARE_COUNT_MISMATCH", "PB_BVPS_BASIS_MISMATCH"):
+        assert code in lvi.LOCAL_VALUATION_JS
+        assert code in note_codes

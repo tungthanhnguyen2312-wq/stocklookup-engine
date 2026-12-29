@@ -1081,6 +1081,14 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
       viSao: "Công ty con đang giữ cổ phiếu của công ty mẹ. Vốn hóa đã bỏ phần này ra, còn chỉ tiêu này chưa tính lại.",
       canGi: "Tính lại giá trị doanh nghiệp theo số cổ phiếu do bên ngoài nắm giữ."
     },
+    "REVIEWED_SHARE_COUNT_MISMATCH": {
+      viSao: "Số cổ phiếu từ nguồn dữ liệu không khớp với số đã đối chiếu từ công bố của công ty, nên chỉ tiêu này tạm chỉ để quan sát.",
+      canGi: "Kiểm tra lại số cổ phiếu lưu hành mới nhất và cập nhật bản đối chiếu."
+    },
+    "PB_BVPS_BASIS_MISMATCH": {
+      viSao: "Giá trị sổ sách trên cổ phiếu (BVPS) không cùng kỳ, cơ sở vốn chủ hoặc số cổ phiếu với P/B, nên tạm ẩn để tránh ghép sai.",
+      canGi: "Đồng bộ kỳ báo cáo, vốn chủ sở hữu công ty mẹ và số cổ phiếu giữa P/B và BVPS."
+    },
     "REVIEWED_REVENUE_WITHOUT_QUALIFIED_PRICE_BASIS": {
       viSao: "Doanh thu đọc từ báo cáo gốc, nhưng giá hoặc số cổ phiếu của mã chưa đủ chắc nên chỉ để quan sát.",
       canGi: "Cần P/B cùng kỳ đã đủ điều kiện."
