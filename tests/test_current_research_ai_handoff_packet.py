@@ -227,6 +227,49 @@ def test_catalyst_dates_in_both_handoff_lists():
     assert catalyst["qualified_current_catalysts"] == [{"event_date": SESSION, "eligible": True}]
 
 
+def test_handoff_packet_tool_reads_split_root_calendar_receipts(monkeypatch, tmp_path):
+    import hashlib
+    from pathlib import Path
+    from stocklookup_core.evidence import prospective_market_snapshot_contract as market
+    from stocklookup_core.evidence.evidence_roots import OPERATION_OUTPUT_ROOT_ENV, RETAINED_EVIDENCE_ROOT_ENV
+    from tools import build_current_research_ai_handoff_packet as tool
+    from tools.register_working_dates_receipt import register
+
+    static_src = Path(__file__).resolve().parents[1] / "config" / "governed_trading_session_calendar_v1.json"
+    producer = tmp_path / "producer"
+    retained = tmp_path / "retained"
+    (producer / "config").mkdir(parents=True)
+    (producer / "config" / static_src.name).write_bytes(static_src.read_bytes())
+    (producer / "config" / "daily_research_session_input_registry.json").write_text("{}", encoding="utf-8")
+    op_dir = retained / "operations-review" / "daily-research-session-operations-v1" / "2026-12-30" / "op1"
+    op_dir.mkdir(parents=True)
+    card = _workspace_card("AAA")
+    card["catalyst"]["qualified_current_catalysts"] = [{"event_date": "2026-12-29", "eligible": True}]
+    (op_dir / "investment_decision_workspace_projection.json").write_text(
+        json.dumps(_workspace_artifact({"AAA": card}, session="2026-12-30")), encoding="utf-8")
+    (op_dir / "screener_master_projection.json").write_text(
+        json.dumps(_screener_artifact({"AAA": _screener_card("AAA")}, session="2026-12-30")), encoding="utf-8")
+    (op_dir / "run_manifest.json").write_text(json.dumps({"operation_identity": "op:1"}), encoding="utf-8")
+
+    raw = market.canonical({"workingDates": ["2026-12-29", "2026-12-30"]})
+    src = tmp_path / "working-dates.json"
+    src.write_bytes(raw)
+    register(
+        src, source_sha256=hashlib.sha256(raw).hexdigest(),
+        retrieved_at="2026-12-29T09:00:00+07:00",
+        documentation_sha256="a" * 64, documentation_known_at="2026-10-02T03:40:02+00:00",
+        destination_root=retained,
+    )
+    monkeypatch.setenv(RETAINED_EVIDENCE_ROOT_ENV, str(retained))
+    monkeypatch.setenv(OPERATION_OUTPUT_ROOT_ENV, str(retained))
+    monkeypatch.setattr(tool.dso, "resolve_inputs", lambda *args: ({"descriptive": None}, None))
+    monkeypatch.setattr(tool.gpo, "resolve_governed_previous_operation", lambda *args: {"status": "NO_PRIOR_GOVERNED_SESSION"})
+    monkeypatch.setattr(tool.ccpp, "resolve_current_research_official_universe_scope", lambda *args: None)
+
+    built, _ = tool.build(root=producer, session="2026-12-30", requested_at="2026-12-30T18:00:00", operation_dir=str(op_dir))
+    assert built["cards"]["AAA"]["catalyst"]["qualified_current_catalysts"][0]["age_in_sessions"] == 1
+
+
 def test_build_packet_unions_workspace_and_screener_never_intersects():
     workspace = _workspace_artifact({"AAA": _workspace_card("AAA"), "BBB": _workspace_card("BBB")})
     screener = _screener_artifact({"AAA": _screener_card("AAA"), "CCC": _screener_card("CCC")})

@@ -1017,7 +1017,7 @@ def test_preseal_and_final_share_one_calendar(monkeypatch, tmp_path):
     monkeypatch.setattr(ops, "resolve_inputs", lambda *args: ({}, None))
     monkeypatch.setattr(ops, "build_operation", lambda *args, **kwargs: operation)
     calls = []
-    def calendar(root, session):
+    def calendar(root, session, static_path=None):
         calls.append(session)
         return {"artifact_identity": "calendar:1", "segments": []}
 
@@ -1031,3 +1031,72 @@ def test_preseal_and_final_share_one_calendar(monkeypatch, tmp_path):
     with pytest.raises(StopIteration):
         ops.run_session_operation(tmp_path, session="2026-08-21", producer_head="p", consumer_head="c",
                                   output_root=tmp_path, daily_integrated_decision_brief_builder=draft)
+
+
+def test_split_root_session_operation_and_materialize_read_retained_calendar_and_checkout_static(monkeypatch, tmp_path):
+    import hashlib
+    from pathlib import Path
+    from stocklookup_core.decision import daily_research_session_operations as ops
+    from stocklookup_core.evidence import prospective_market_snapshot_contract as market
+    from stocklookup_core.evidence.evidence_roots import OPERATION_OUTPUT_ROOT_ENV, RETAINED_EVIDENCE_ROOT_ENV
+    from tools.register_working_dates_receipt import register
+
+    static_src = Path(__file__).resolve().parents[1] / "config" / "governed_trading_session_calendar_v1.json"
+    producer = tmp_path / "producer"
+    retained = tmp_path / "retained"
+    (producer / "config").mkdir(parents=True)
+    (producer / "config" / static_src.name).write_bytes(static_src.read_bytes())
+    retained.mkdir()
+    raw = market.canonical({"workingDates": ["2026-12-29", "2026-12-30"]})
+    src = tmp_path / "working-dates.json"
+    src.write_bytes(raw)
+    register(
+        src, source_sha256=hashlib.sha256(raw).hexdigest(),
+        retrieved_at="2026-12-29T09:00:00+07:00",
+        documentation_sha256="a" * 64, documentation_known_at="2026-10-02T03:40:02+00:00",
+        destination_root=retained,
+    )
+    monkeypatch.setenv(RETAINED_EVIDENCE_ROOT_ENV, str(retained))
+    monkeypatch.setenv(OPERATION_OUTPUT_ROOT_ENV, str(retained))
+
+    # 1. run_session_operation called with checkout `producer` and split `output_root` under `retained`
+    op = _operation()
+    op["manifest"]["market_session"] = "2026-12-30"
+    op["inputs"] = {"descriptive": {"records": {"AAA": {"status": "ACTIVE"}}}}
+    monkeypatch.setattr(ops, "load_registry", lambda *args: {})
+    monkeypatch.setattr(ops, "resolve_inputs", lambda *args: ({}, None))
+    monkeypatch.setattr(ops, "build_operation", lambda *args, **kwargs: op)
+    captured = {}
+
+    def capture_draft(built):
+        captured["calendar"] = built["inputs"]["event_calendar_evidence"]
+        raise StopIteration
+
+    with pytest.raises(StopIteration):
+        ops.run_session_operation(
+            producer, session="2026-12-30", producer_head="p", consumer_head="c",
+            output_root=retained / "operations-review" / "daily-research-session-operations-v1",
+            daily_integrated_decision_brief_builder=capture_draft,
+        )
+    assert "2026-12-30" in captured["calendar"]["sessions"]
+    assert "2026-09-03" in captured["calendar"]["sessions"]
+
+    # 2. materialize called with split `evidence_root=retained` still gets checkout's static calendar
+    seen_materialize = {}
+    def fake_build_delivery(operation, delivery_inputs, **kwargs):
+        seen_materialize["calendar"] = delivery_inputs["event_calendar_evidence"]
+        raise StopIteration
+
+    monkeypatch.setattr(ops, "build_delivery", fake_build_delivery)
+    monkeypatch.setattr(ops, "markdown", lambda *args, **kwargs: "# brief\n")
+    op2 = {
+        **op,
+        "manifest": {**op["manifest"], "market_session": "2026-09-03"},
+        "inputs": {"descriptive": {"records": {"AAA": {"status": "ACTIVE"}}}},
+        "snapshot": {"session": "2026-09-03"},
+        "corporate_snapshot": {"session": "2026-09-03"},
+        "strategy_snapshot": {"session": "2026-09-03"},
+    }
+    with pytest.raises(StopIteration):
+        ops.materialize(tmp_path / "out", op2, evidence_root=retained)
+    assert "2026-09-03" in seen_materialize["calendar"]["sessions"]

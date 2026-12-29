@@ -45,6 +45,24 @@ def load(path):
     return data["items"]
 
 
+def calendar_receipt_root(producer_root, anchor=None):
+    """Resolve the governed root holding working-date receipts when code and evidence roots are split."""
+    from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
+
+    producer = Path(producer_root).resolve()
+    roots = governed_evidence_roots(producer)
+    if anchor is not None:
+        target = Path(anchor).resolve()
+        containing = [base for base in roots if target.is_relative_to(base)]
+        if containing:
+            return max(containing, key=lambda base: (len(base.parts), len(str(base))))
+    return next(
+        (base for base in reversed(roots)
+         if (base / "operations-review/prospective-calendar-evidence-v1/receipts").is_dir()),
+        producer,
+    )
+
+
 def calendar_for_session(root, session, *, static_path=None):
     from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
 
