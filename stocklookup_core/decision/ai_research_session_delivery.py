@@ -36,6 +36,7 @@ PRIMARY_HUMAN_REVIEW_ROLE = "PRIMARY_NORMAL_HUMAN_REVIEW_INPUT"
 INTEGRATED_DELIVERY_CONTRACT = "integrated_decision_delivery_overlay/v1"
 DECISION_CARD_CONTRACT = "decision_card_v1"
 ACCOUNTING_QUALIFIER_FIRST_SESSION = "2026-10-14"
+EVENT_DETAILS_FIRST_SESSION = "2026-12-30"
 
 
 _CANON_ENCODE = json.JSONEncoder(ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode
@@ -128,6 +129,16 @@ def _consistency_labels_enabled(source_session):
     from datetime import date
     try:
         return isinstance(source_session, str) and date.fromisoformat(source_session).isoformat() == source_session and source_session >= "2026-12-02"
+    except ValueError:
+        return False
+
+
+def _event_details_enabled(source_session: Any) -> bool:
+    """Start event_details from 2026-12-30 so older sealed deliveries keep exact prior bytes."""
+    if not isinstance(source_session, str):
+        return False
+    try:
+        return date.fromisoformat(source_session).isoformat() == source_session and source_session >= EVENT_DETAILS_FIRST_SESSION
     except ValueError:
         return False
 
@@ -591,6 +602,8 @@ def project_current_scenario_for_ai_delivery(record: Any, *, source_identity: st
 
 def _event_details(ticker, inputs, session):
     """Display only. Count exchange sessions in (event date, analysis session]."""
+    if not _event_details_enabled(session):
+        return []
     from stocklookup_core.decision.company_events import event_date, event_timing
 
     intelligence = inputs.get("corporate_intelligence") or {}

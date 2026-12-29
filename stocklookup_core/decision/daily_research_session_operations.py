@@ -26,10 +26,13 @@ from stocklookup_core.decision.current_opportunity_prioritization import build a
 from stocklookup_core.decision.daily_opportunity_decision_queue import build as build_decision_queue, content_identity as decision_queue_identity, prospective_context as decision_queue_prospective_context
 from stocklookup_core.research.prospective_research_learning import freeze_current_decision_surface
 from stocklookup_core.research.sector_aware_relative_research import build as build_peer, content_identity as peer_identity
-from stocklookup_core.decision.ai_research_session_delivery import build_delivery, _integrated_delivery_inputs
+from stocklookup_core.decision.ai_research_session_delivery import (
+    build_delivery, _integrated_delivery_inputs, _event_details_enabled,
+)
 from stocklookup_core.research.ai_handoff_source_freshness_matrix import build_source_freshness_matrix
 
 CONTRACT_VERSION = "daily_research_session_operation/v1"
+EVENT_CALENDAR_COMPANION = "event_calendar_evidence.json"
 REQUIRED = ("descriptive", "screening", "tactical", "triage", "fundamental", "valuation", "catalyst", "corporate_intelligence")
 OPTIONAL = ("market_flow_positioning", "official_universe", "event_context")
 QUEUE_OPTIONAL = ("official_universe", "event_context")
@@ -43,6 +46,50 @@ def _canon(value: Any) -> str:
 def _identity(value: Mapping[str, Any]) -> str:
     payload = copy.deepcopy(dict(value)); payload.pop("operation_identity", None)
     return "daily_research_session_operation:" + stable_id(payload)
+
+
+def _verify_event_calendar_companion(value: Any) -> Mapping[str, Any] | None:
+    if not isinstance(value, Mapping):
+        return None
+    if value == {"timing_unavailable_reason": "EVENT_CALENDAR_INVALID", "artifact_identity": "EVENT_CALENDAR_INVALID"}:
+        return value
+    if value.get("contract_version") != "governed_calendar_evidence_at_cutoff/v1":
+        return None
+    from stocklookup_core.evidence import prospective_market_snapshot_contract as market
+    expected = market.content_identity(value, kind="governed_calendar_evidence_at_cutoff")
+    if any(value.get(k) != v for k, v in expected.items()):
+        return None
+    return value
+
+
+def _sealed_event_calendar_in_dir(
+    operation_dir: Path, session: str, *, expected_identity: str | None = None,
+) -> Mapping[str, Any] | None:
+    manifest_path = operation_dir / "run_manifest.json"
+    calendar_path = operation_dir / EVENT_CALENDAR_COMPANION
+    if not manifest_path.is_file() or not calendar_path.is_file():
+        return None
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        expected = "daily_research_session_operation:" + operation_dir.name
+        if (not isinstance(manifest, dict) or manifest.get("market_session") != session
+                or manifest.get("operation_identity") != expected
+                or (expected_identity is not None and expected != expected_identity)):
+            return None
+        return _verify_event_calendar_companion(json.loads(calendar_path.read_text(encoding="utf-8")))
+    except (OSError, UnicodeError, ValueError, TypeError):
+        return None
+
+
+def _sealed_event_calendar_for_session(output_root: Path, session: str) -> Mapping[str, Any] | None:
+    """Reuse the exact calendar companion from the one already-sealed operation for this session."""
+    session_dir = output_root / session
+    if not session_dir.is_dir():
+        return None
+    manifests = sorted(path for path in session_dir.glob("*/run_manifest.json") if path.is_file())
+    if len(manifests) != 1:
+        return None
+    return _sealed_event_calendar_in_dir(manifests[0].parent, session)
 
 
 def refuse_competing_sealed_operation(output_root: Path, session: str, operation_identity: str) -> None:
@@ -512,17 +559,26 @@ def materialize(output_dir: Path, operation: Mapping[str, Any], *, protect_deliv
         write_immutable(output_dir / "daily_opportunity_decision_queue_artifact.json", operation["decision_queue"])
         write_immutable(output_dir / "opportunity_decision_prospective_context.json", operation["opportunity_snapshot"])
     delivery_inputs = dict(operation["inputs"])
-    if evidence_root is not None and "event_calendar_evidence" not in delivery_inputs:
-        from stocklookup_core.decision.company_events import calendar_for_session, calendar_receipt_root
+    session = operation["manifest"]["market_session"]
+    if _event_details_enabled(session):
+        if "event_calendar_evidence" not in delivery_inputs:
+            sealed_calendar = _sealed_event_calendar_in_dir(
+                output_dir, session, expected_identity=operation["manifest"]["operation_identity"])
+            if sealed_calendar is not None:
+                delivery_inputs["event_calendar_evidence"] = sealed_calendar
+            elif evidence_root is not None:
+                from stocklookup_core.decision.company_events import calendar_for_session, calendar_receipt_root
 
-        static_calendar = Path(evidence_root) / "config" / "governed_trading_session_calendar_v1.json"
-        if not static_calendar.is_file():
-            static_calendar = MODULE_ROOT / "config" / "governed_trading_session_calendar_v1.json"
-        delivery_inputs["event_calendar_evidence"] = calendar_for_session(
-            calendar_receipt_root(evidence_root, output_dir),
-            operation["manifest"]["market_session"],
-            static_path=static_calendar,
-        )
+                static_calendar = Path(evidence_root) / "config" / "governed_trading_session_calendar_v1.json"
+                if not static_calendar.is_file():
+                    static_calendar = MODULE_ROOT / "config" / "governed_trading_session_calendar_v1.json"
+                delivery_inputs["event_calendar_evidence"] = calendar_for_session(
+                    calendar_receipt_root(evidence_root, output_dir),
+                    session,
+                    static_path=static_calendar,
+                )
+        if isinstance(delivery_inputs.get("event_calendar_evidence"), Mapping):
+            write_immutable(output_dir / EVENT_CALENDAR_COMPANION, delivery_inputs["event_calendar_evidence"])
     integrated_delivery = operation.get("integrated_delivery")
     if isinstance(integrated_delivery, Mapping):
         delivery_inputs["integrated_investment_decision_product"] = integrated_delivery["integrated_investment_decision_product"]
@@ -617,15 +673,21 @@ def run_session_operation(
                 "session": session, "freshness_state": "CURRENT_SESSION_COHERENT",
             }
             manifest["operation_identity"] = _identity(manifest)
-    from stocklookup_core.decision.company_events import calendar_for_session, calendar_receipt_root
+    if _event_details_enabled(session):
+        # Display only, so it stays out of manifest.input_artifacts: the next session and the preview
+        # accept only registered inputs there. Reusing a sealed companion keeps reruns byte-identical
+        # even if more calendar evidence arrives later in the same session.
+        sealed_calendar = _sealed_event_calendar_for_session(output_root, session)
+        if sealed_calendar is not None:
+            operation["inputs"]["event_calendar_evidence"] = sealed_calendar
+        else:
+            from stocklookup_core.decision.company_events import calendar_for_session, calendar_receipt_root
 
-    static_calendar = Path(root) / "config" / "governed_trading_session_calendar_v1.json"
-    if not static_calendar.is_file():
-        static_calendar = MODULE_ROOT / "config" / "governed_trading_session_calendar_v1.json"
-    # Display only, so it stays out of the manifest: the next session and the portfolio preview accept
-    # exactly the registered inputs there.
-    operation["inputs"]["event_calendar_evidence"] = calendar_for_session(
-        calendar_receipt_root(root, output_root), session, static_path=static_calendar)
+            static_calendar = Path(root) / "config" / "governed_trading_session_calendar_v1.json"
+            if not static_calendar.is_file():
+                static_calendar = MODULE_ROOT / "config" / "governed_trading_session_calendar_v1.json"
+            operation["inputs"]["event_calendar_evidence"] = calendar_for_session(
+                calendar_receipt_root(root, output_root), session, static_path=static_calendar)
     if daily_integrated_decision_brief is None and daily_integrated_decision_brief_builder is not None:
         generated_brief = daily_integrated_decision_brief_builder(operation)
         if not isinstance(generated_brief, Mapping):

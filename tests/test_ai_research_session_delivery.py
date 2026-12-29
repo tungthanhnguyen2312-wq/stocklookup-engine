@@ -70,17 +70,19 @@ def _operation():
 def test_suspended_share_events_are_display_only():
     from stocklookup_core.decision.private_owner_surface import _build_ticker_delta_record
 
+    session = "2026-12-30"
     operation = _operation()
+    operation["manifest"]["market_session"] = session
     inputs = {
         "descriptive": {"records": {"AAA": {"status": "SUSPENDED"}}},
-        "corporate_intelligence": {"session": "2026-08-21", "records": {"AAA": {"events": [
-            {"event_id": "a", "event_type": "AGM", "ex_date": "2026-08-14"},
-            {"event_id": "b", "event_type": "RIGHTS", "ex_date": "2026-08-24"},
+        "corporate_intelligence": {"session": session, "records": {"AAA": {"events": [
+            {"event_id": "a", "event_type": "AGM", "ex_date": "2026-12-23"},
+            {"event_id": "b", "event_type": "RIGHTS", "ex_date": "2027-01-04"},
             {"event_id": "c", "event_type": "OTHER"},
         ]}}},
         "event_calendar_evidence": {"segments": [{
-            "start": "2026-08-14", "end": "2026-08-21",
-            "sessions": ["2026-08-14", "2026-08-17", "2026-08-18", "2026-08-19", "2026-08-20", "2026-08-21"],
+            "start": "2026-12-23", "end": "2026-12-30",
+            "sessions": ["2026-12-23", "2026-12-24", "2026-12-25", "2026-12-28", "2026-12-29", "2026-12-30"],
         }]},
     }
     before = deepcopy((operation, inputs))
@@ -92,7 +94,7 @@ def test_suspended_share_events_are_display_only():
     assert [item["status"] for item in details] == ["Gần đây", "Sắp tới", "Chưa xác minh ngày"]
     assert json.loads(result["full_universe"])["event_details"] == details
     private = _build_ticker_delta_record(
-        "AAA", session="2026-08-21", bundle_ctx=card, screener_card=None,
+        "AAA", session=session, bundle_ctx=card, screener_card=None,
         brief_watchlist_row=None, transition_row=None, pe_eq_record=None, position_info=None, rights={})
     assert private["corporate_events"]["event_details"] == details
     assert result["projection"] == baseline["projection"]
@@ -989,13 +991,15 @@ def test_focus_milestones_and_reuse(monkeypatch):
     from stocklookup_core.decision import ai_research_session_delivery as delivery
 
     monkeypatch.setattr(delivery, "owner_focus_tickers", lambda: ["AAA", "BBB"])
+    session = "2026-12-30"
     operation = _operation()
+    operation["manifest"]["market_session"] = session
     records = {ticker: {"events": [
-        {"ex_date": "2026-02-30", "record_date": "2026-08-20"},
-        {"record_date": "2026-08-12", "payment_date": "2026-08-28"},
+        {"ex_date": "2026-02-30", "record_date": "2026-12-29"},
+        {"record_date": "2026-12-21", "payment_date": "2027-01-06"},
     ]} for ticker in ("AAA", "BBB")}
     inputs = {"descriptive": {"records": {"AAA": {"status": "SUSPENDED"}}},
-              "corporate_intelligence": {"session": "2026-08-21", "records": records},
+              "corporate_intelligence": {"session": session, "records": records},
               "event_calendar_evidence": {"artifact_identity": "calendar:1", "segments": []}}
     with delivery.delivery_reuse_scope() as scope:
         build_delivery(operation, inputs, retain_delivery_companions=False)
@@ -1011,7 +1015,9 @@ def test_focus_milestones_and_reuse(monkeypatch):
 def test_preseal_and_final_share_one_calendar(monkeypatch, tmp_path):
     from stocklookup_core.decision import company_events, daily_research_session_operations as ops
 
+    session = "2026-12-30"
     operation = _operation()
+    operation["manifest"]["market_session"] = session
     operation["inputs"] = {"descriptive": {"records": {"AAA": {"status": "SUSPENDED"}}}}
     monkeypatch.setattr(ops, "load_registry", lambda *args: {})
     monkeypatch.setattr(ops, "resolve_inputs", lambda *args: ({}, None))
@@ -1025,11 +1031,11 @@ def test_preseal_and_final_share_one_calendar(monkeypatch, tmp_path):
     def draft(op):
         assert op["inputs"]["event_calendar_evidence"]["artifact_identity"] == "calendar:1"
         assert "event_calendar_evidence" not in op["manifest"]["input_artifacts"]     # would break the next session's lineage check
-        assert calls == ["2026-08-21"]
+        assert calls == [session]
         raise StopIteration
 
     with pytest.raises(StopIteration):
-        ops.run_session_operation(tmp_path, session="2026-08-21", producer_head="p", consumer_head="c",
+        ops.run_session_operation(tmp_path, session=session, producer_head="p", consumer_head="c",
                                   output_root=tmp_path, daily_integrated_decision_brief_builder=draft)
 
 
@@ -1091,12 +1097,155 @@ def test_split_root_session_operation_and_materialize_read_retained_calendar_and
     monkeypatch.setattr(ops, "markdown", lambda *args, **kwargs: "# brief\n")
     op2 = {
         **op,
-        "manifest": {**op["manifest"], "market_session": "2026-09-03"},
+        "manifest": {**op["manifest"], "market_session": "2026-12-30"},
         "inputs": {"descriptive": {"records": {"AAA": {"status": "ACTIVE"}}}},
-        "snapshot": {"session": "2026-09-03"},
-        "corporate_snapshot": {"session": "2026-09-03"},
-        "strategy_snapshot": {"session": "2026-09-03"},
+        "snapshot": {"session": "2026-12-30"},
+        "corporate_snapshot": {"session": "2026-12-30"},
+        "strategy_snapshot": {"session": "2026-12-30"},
     }
     with pytest.raises(StopIteration):
         ops.materialize(tmp_path / "out", op2, evidence_root=retained)
     assert "2026-09-03" in seen_materialize["calendar"]["sessions"]
+    assert "2026-12-30" in seen_materialize["calendar"]["sessions"]
+
+
+def test_event_details_cutoff_rerun_after_new_calendar_and_next_session_acceptance(monkeypatch, tmp_path):
+    import hashlib
+    from pathlib import Path
+    import governed_previous_operation as gpo
+    from stocklookup_core.decision import daily_research_session_operations as ops
+    from stocklookup_core.evidence import prospective_market_snapshot_contract as market
+    from tools.register_working_dates_receipt import register
+
+    # 1. Pre-cutoff session 2026-12-29 keeps exact pre-release bytes (no event_details)
+    op_old = _operation()
+    op_old["manifest"]["market_session"] = "2026-12-29"
+    inputs_old = {
+        "descriptive": {"records": {"AAA": {"status": "ACTIVE"}}},
+        "corporate_intelligence": {
+            "session": "2026-12-29",
+            "records": {"AAA": {"events": [{"event_id": "e1", "event_type": "AGM", "ex_date": "2026-12-28"}]}},
+        },
+        "event_calendar_evidence": {"segments": [{
+            "start": "2026-12-28", "end": "2026-12-29", "sessions": ["2026-12-28", "2026-12-29"],
+        }]},
+    }
+    base_old = build_delivery(op_old, {"descriptive": inputs_old["descriptive"],
+                                       "corporate_intelligence": inputs_old["corporate_intelligence"]})
+    with_events_old = build_delivery(op_old, inputs_old)
+    assert with_events_old["primary"] == base_old["primary"]
+    assert with_events_old["full_universe"] == base_old["full_universe"]
+    assert "event_details" not in json.loads(with_events_old["primary"])["ticker_research_contexts"]["AAA"]
+    assert "event_details" not in json.loads(with_events_old["full_universe"])
+
+    # 2. First session 2026-12-30 seals with receipt 1, then reruns after a second conflicting receipt arrives
+    session = "2026-12-30"
+    static_src = Path(__file__).resolve().parents[1] / "config" / "governed_trading_session_calendar_v1.json"
+    (tmp_path / "config").mkdir(parents=True)
+    (tmp_path / "config" / static_src.name).write_bytes(static_src.read_bytes())
+
+    def add_receipt(days, retrieved_at):
+        raw = market.canonical({"workingDates": days})
+        src = tmp_path / f"wd-{hashlib.sha256(raw).hexdigest()[:8]}.json"
+        src.write_bytes(raw)
+        register(
+            src, source_sha256=hashlib.sha256(raw).hexdigest(),
+            retrieved_at=retrieved_at,
+            documentation_sha256="a" * 64, documentation_known_at="2026-10-02T03:40:02+00:00",
+            destination_root=tmp_path,
+        )
+
+    add_receipt(["2026-12-29", "2026-12-30"], "2026-12-29T09:00:00+07:00")
+
+    def make_operation():
+        op = _operation()
+        op["product"].update({
+            "session": session,
+            "market_brief": {
+                "breadth_state": "NEUTRAL",
+                "momentum_state": "NEUTRAL",
+                "coverage": {"same_session_technical_feature_available_count": 1, "current_active_equity_denominator": 1},
+                "data_quality_limitations": ["none"],
+            },
+            "high_priority_full_universe_review_set": {"count": 0, "tickers": [], "outside_watchlist": []},
+            "watchlist": {"cards_available": 0, "tickers": []},
+            "risk_data_gap_panel": {"technical_unavailable": 0, "peer_context_unavailable": 0},
+        })
+        op["manifest"].update({
+            "market_session": session,
+            "input_artifacts": {"descriptive": {"artifact_identity": "descriptive:1", "session": session}},
+            "outputs": {"daily_product": op["product"]["artifact_identity"]},
+            "session_coherence": {"session": session},
+        })
+        op["inputs"] = {
+            "descriptive": {"records": {"AAA": {"status": "ACTIVE"}}},
+            "corporate_intelligence": {
+                "session": session,
+                "records": {"AAA": {"events": [{"event_id": "e1", "event_type": "AGM", "ex_date": "2026-12-29"}]}},
+            },
+        }
+        op["snapshot"] = {"session": session}
+        op["corporate_snapshot"] = {"session": session}
+        op["strategy_snapshot"] = {"session": session}
+        return op
+
+    monkeypatch.setattr(ops, "load_registry", lambda *args: {})
+    monkeypatch.setattr(ops, "resolve_inputs", lambda *args: ({}, None))
+    monkeypatch.setattr(ops, "build_operation", lambda *args, **kwargs: make_operation())
+    import types
+    fake_builders = types.ModuleType("builders.build_ticker_context")
+    fake_builders.current_daily_decision_research_contract = lambda payload, ticker: {"status": "ok"}
+    fake_pkg = types.ModuleType("builders")
+    fake_pkg.build_ticker_context = fake_builders
+    monkeypatch.setitem(__import__("sys").modules, "builders", fake_pkg)
+    monkeypatch.setitem(__import__("sys").modules, "builders.build_ticker_context", fake_builders)
+
+    op_root = tmp_path / "operations-review" / "daily-research-session-operations-v1"
+    first_op, first_dir = ops.run_session_operation(
+        tmp_path, session=session, producer_head="p", consumer_head="c", output_root=op_root)
+    first_bundle = (first_dir / "ai_research_session_bundle.json").read_bytes()
+    assert json.loads(first_bundle)["ticker_research_contexts"]["AAA"]["event_details"][0]["age_in_sessions"] == 1
+    assert "event_calendar_evidence" not in first_op["manifest"]["input_artifacts"]
+
+    # New calendar receipt arrives later (creating a revision disagreement on 2026-12-29)
+    add_receipt(["2026-12-28", "2026-12-30"], "2026-12-28T17:00:00+07:00")
+    second_op, second_dir = ops.run_session_operation(
+        tmp_path, session=session, producer_head="p", consumer_head="c", output_root=op_root)
+    assert second_dir == first_dir
+    assert second_op["manifest"]["operation_identity"] == first_op["manifest"]["operation_identity"]
+    assert (second_dir / "ai_research_session_bundle.json").read_bytes() == first_bundle
+
+    # 3. Next session (2026-12-31) still accepts this sealed 2026-12-30 operation via governed_previous_operation
+    run_dir = tmp_path / "operations-review" / "daily-producer-runs-v1" / session / "run1"
+    run_dir.mkdir(parents=True)
+    (run_dir / "run_manifest.json").write_text(json.dumps({
+        "target_market_session": session,
+        "run_identity": "daily_producer_run:run1",
+        "daily_session_operation": {
+            "identity": first_op["manifest"]["operation_identity"],
+            "directory": str(first_dir.relative_to(tmp_path)).replace("\\", "/"),
+        },
+        "upstream_artifact_identities": first_op["manifest"]["input_artifacts"],
+        "self_verification": {"status": "PASS"},
+    }), encoding="utf-8")
+    registry = {
+        "completed_sessions": {
+            session: {
+                "status": "COMPLETED_RETAINED_EVIDENCE",
+                "frozen_input_identities": {"descriptive": "descriptive:1"},
+            },
+            "2026-12-31": {
+                "status": "COMPLETED_RETAINED_EVIDENCE",
+                "frozen_input_identities": {"descriptive": "descriptive:2"},
+            },
+        },
+    }
+    prev = gpo.resolve_governed_previous_operation("2026-12-31", registry, tmp_path)
+    assert prev["status"] == gpo.AVAILABLE
+    assert Path(prev["operation_directory"]).resolve() == first_dir.resolve()
+
+    # 4. Immutability check is NOT loosened: tampering with the sealed bundle still fails closed
+    (first_dir / "ai_research_session_bundle.json").write_bytes(first_bundle + b" ")
+    with pytest.raises(ValueError, match="IMMUTABLE_SESSION_OPERATION_DELIVERY_CONFLICT"):
+        ops.run_session_operation(
+            tmp_path, session=session, producer_head="p", consumer_head="c", output_root=op_root)
