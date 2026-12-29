@@ -138,7 +138,7 @@ def evaluate_selected_research_preview(*, repo_root: Path, session: str, tickers
             raise ActionCenterError("PREVIEW_COMPLETED_INPUT_LOCK_MISMATCH")
         manifest = bounded.small_json(Path(operation) / "run_manifest.json")
         expected_operation = "daily_research_session_operation:" + stable_id(
-            {k: v for k, v in manifest.items() if k != "operation_identity"})
+            {k: v for k, v in manifest.items() if k not in ("operation_identity", "sealed_outputs")})
         if (manifest.get("contract_version") != "daily_research_session_operation/v1"
                 or manifest.get("schema_version") != "1.0.0"
                 or manifest.get("generation_context") != "DAILY_PRODUCER_RETAINED_COMPLETED_SESSION"

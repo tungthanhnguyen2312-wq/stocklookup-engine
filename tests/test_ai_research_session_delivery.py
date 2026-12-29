@@ -1405,3 +1405,52 @@ def test_interrupted_immutable_write_leaves_nothing_behind(tmp_path, monkeypatch
     assert list(target.parent.iterdir()) == []
     operations.write_immutable(target, {"a": 1})
     assert json.loads(target.read_text(encoding="utf-8")) == {"a": 1}
+
+
+def test_every_identity_verifier_accepts_the_sealed_calendar_binding(calendar_session_operation):
+    from stocklookup_core.decision import daily_research_session_operations as ops
+    from stocklookup_core.evidence.prospective_decision_retention import _verified_origination_operation
+
+    run, _, session_dir = calendar_session_operation
+    _, directory = run()
+    session = session_dir.name
+    manifest = json.loads((directory / "run_manifest.json").read_text(encoding="utf-8"))
+    assert manifest["sealed_outputs"]
+    decision = "integrated_investment_decision_product/v1:" + "a" * 64
+    manifest["contract_version"] = ops.CONTRACT_VERSION
+    manifest["generation_context"] = "DAILY_PRODUCER_RETAINED_COMPLETED_SESSION"
+    manifest["outputs"]["integrated_investment_decision_product"] = decision
+    identity = manifest["operation_identity"] = ops._identity(manifest)
+    path = ("operations-review/daily-research-session-operations-v1/" + session + "/"
+            + identity.split(":")[-1] + "/run_manifest.json")
+
+    def verified(value):
+        return _verified_origination_operation(session_dir, {"manifest": value, "path": path},
+                                               identity=identity, session=session, decision=decision)
+
+    assert verified(manifest)
+    assert not verified({**manifest, "market_session": "2026-12-29"})
+    assert not verified({**manifest, "unbound_field": True})
+
+
+def test_seal_removes_staging_files_left_by_a_killed_attempt(calendar_session_operation, monkeypatch):
+    from stocklookup_core.decision import daily_research_session_operations as ops
+
+    run, _, session_dir = calendar_session_operation
+    write = ops.write_immutable
+
+    def interrupt(path, value):
+        if path.name == "run_manifest.json":
+            raise InterruptedError("before seal")
+        write(path, value)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ops, "write_immutable", interrupt)
+        with pytest.raises(InterruptedError):
+            run()
+    [directory] = session_dir.iterdir()
+    for name in (".immutable-dead.tmp", ".event-calendar-dead.tmp"):
+        (directory / name).write_text("{", encoding="utf-8")
+    _, sealed = run()
+    assert sealed == directory and (sealed / "run_manifest.json").is_file()
+    assert not list(sealed.glob(".*.tmp"))

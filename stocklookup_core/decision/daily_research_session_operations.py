@@ -707,6 +707,11 @@ def materialize(output_dir: Path, operation: Mapping[str, Any], *, protect_deliv
         write_output("daily_integrated_decision_brief_artifact.json", retained_brief)
     if calendar_digest is not None:
         manifest.setdefault("sealed_outputs", {})[_EVENT_CALENDAR_SHA256] = calendar_digest
+    if not sealed:
+        # A killed earlier attempt may leave staging files, which the Vault refuses inside a sealed operation.
+        for pattern in (".immutable-*.tmp", ".event-calendar-*.tmp"):
+            for orphan in output_dir.glob(pattern):
+                orphan.unlink(missing_ok=True)
     write_output("run_manifest.json", manifest)
 
 
