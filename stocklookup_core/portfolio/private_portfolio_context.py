@@ -1558,7 +1558,7 @@ def _statement_positions(path: Path) -> dict[str, Any]:
         quantity = row["quantity"]
         if not ticker or ticker in seen:
             raise ValueError("OWNER_STATEMENT_INVALID")
-        for number in [quantity] + ([row["cost"]] if "cost" in row else []):
+        for number in [quantity] + ([row["cost"]] if row.get("cost") is not None else []):
             if type(number) not in (int, float) or not math.isfinite(number) or number < 0:
                 raise ValueError("OWNER_STATEMENT_INVALID")
         seen.add(ticker)

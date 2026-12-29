@@ -586,3 +586,31 @@ def test_ready_portfolio_reuses_the_already_resolved_iid_graph(tmp_path, monkeyp
         'same_graph': kwargs['integrated_decision_artifact'] is loaded[0]})
     assert ac.evaluate_from_retained_artifacts(repo_root=tmp_path, session=SESSION, requested_at='x') == {'same_graph': True}
     assert len(loaded) == 1
+
+
+def test_action_center_keeps_research_exclusions_when_owner_statement_supersedes_workbook(tmp_path, monkeypatch):
+    import json
+    from stocklookup_core.portfolio import owner_research_exclusions as ore
+
+    _rr_isolate(monkeypatch, None)
+    _rr_write_iid(tmp_path)
+    portfolio_root = tmp_path / "portfolio"
+    stmt_dir = portfolio_root / "owner_statements"
+    stmt_dir.mkdir(parents=True)
+    (stmt_dir / f"{SESSION}.json").write_text(
+        json.dumps({"as_of": SESSION, "rows": [{"ticker": "BBB", "quantity": 100}]}), encoding="utf-8"
+    )
+    ore.add_research_exclusion("AAA", reason="EXCLUDED_TEST", excluded_since="2026-09-16", portfolio_root=portfolio_root)
+    monkeypatch.setattr(ac._private_portfolio_context, "portfolio_status",
+                        lambda portfolio_root=None, session=None: {
+                            "status": "SUPERSEDED_BY_OWNER_STATEMENT",
+                            "reason": "OWNER_STATEMENT_LEDGER_UNAVAILABLE",
+                        })
+    monkeypatch.setattr(ac._owner_focus, "load_owner_research_focus",
+                        lambda: {"owner_focus_tickers": ("AAA", "BBB"), "broader_watchlist": ("AAA", "BBB")})
+    artifact = ac.evaluate_from_retained_artifacts(
+        repo_root=tmp_path, session=SESSION, portfolio_root=portfolio_root, requested_at="x"
+    )
+    tickers = [entry["ticker"] for entry in artifact["watchlist"]["entries"]]
+    assert "AAA" not in tickers and "BBB" in tickers
+    assert artifact["portfolio"]["unavailable_reason"] == "OWNER_STATEMENT_LEDGER_UNAVAILABLE"

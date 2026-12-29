@@ -101,3 +101,13 @@ def test_invalid_date_or_duplicate_key(tmp_path, day):
         (tmp_path / "owner_statements" / (day + ".json")).write_text(
             '{"as_of":"2026-01-05","rows":[{"ticker":"AAA","quantity":1,"quantity":2}]}')
     assert _resolve_holdings(portfolio_root=tmp_path, session="2026-03-01")["reason"] == "OWNER_STATEMENT_INVALID"
+
+
+def test_explicit_null_cost_is_accepted_as_missing_cost_basis(tmp_path):
+    _write(tmp_path, "2026-01-05", [{"ticker": "AAA", "quantity": 100, "cost": None}])
+    result = _resolve_holdings(portfolio_root=tmp_path, session="2026-01-05")
+    assert result["status"] == "READY"
+    assert result["confirmed"] == [{
+        "ticker": "AAA", "position_state": "OWNER_STATED", "quantity": 100,
+        "average_cost_basis": None, "as_of_date": "2026-01-05",
+    }]
