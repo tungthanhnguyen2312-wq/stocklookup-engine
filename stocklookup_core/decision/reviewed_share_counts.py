@@ -34,14 +34,15 @@ def load(path):
         raise ValueError("Invalid share count contract")
     until, seen = iso_date(data["show_until"]), set()
     for item in data["items"]:
-        if (not isinstance(item, dict) or set(item) - EXCLUSIONS.keys() != KEYS
+        if (not isinstance(item, dict) or set(item) - EXCLUSIONS.keys() - {"published_date"} != KEYS
                 or len(set(item) & EXCLUSIONS.keys()) > 1
                 or any(type(item[k]) is not int or item[k] <= 0 for k in EXCLUSIONS if k in item)
                 or not isinstance(item["ticker"], str) or not re.fullmatch(r"[A-Z0-9]{3}", item["ticker"])
                 or item["ticker"] in seen or type(item["common_shares_outstanding"]) is not int
                 or item["common_shares_outstanding"] <= 0 or not https_url(item["source_url"])
                 or not isinstance(item["basis_vi"], str) or not item["basis_vi"].strip()
-                or not iso_date(item["effective_date"]) <= iso_date(item["checked_through"]) < until):
+                or not iso_date(item["effective_date"]) <= iso_date(item["checked_through"]) < until
+                or not iso_date(item.get("published_date", item["effective_date"])) <= iso_date(item["checked_through"])):
             raise ValueError("Invalid share count item")
         seen.add(item["ticker"])
     return data
@@ -52,7 +53,8 @@ def by_ticker(data, session):
     day = iso_date(session)
     if day > iso_date(data["show_until"]):
         return {}
-    return {item["ticker"]: item for item in data["items"] if iso_date(item["effective_date"]) <= day}
+    return {item["ticker"]: item for item in data["items"]
+            if iso_date(item["effective_date"]) <= day and iso_date(item.get("published_date", item["effective_date"])) <= day}
 
 
 def market_values(record, item, session):
@@ -81,11 +83,19 @@ def replace_lagged_count(row, item):
     price, cap, metrics = row.get("price_vnd"), row.get("market_cap_vnd"), row["metrics"]
     dates = [metrics[name]["share_basis_date"] for name in ("pe_ttm", "pb", "eps_ttm", "bvps", "ev_sales")
              if metrics.get(name) and metrics[name].get("share_basis_date")]
-    if row.get("share_status") != LAGGED or not price or not cap or not dates:
+    if row.get("share_status") != LAGGED or not price or not cap:
         return False
     count = item["common_shares_outstanding"]
     factor = count * price / cap
     exclusion = next((key for key in EXCLUSIONS if key in item), None)
+    if not math.isclose(cap / price, count, rel_tol=0, abs_tol=0.01) and (exclusion or abs(factor - 1) > MIN_CHANGE):
+        row["market_cap_basis_conflict"] = "REVIEWED_SHARE_COUNT_MISMATCH"
+        ev = metrics.get("ev_sales")
+        if ev and ev.get("value") is not None:
+            ev.update(screen_eligible=False, screen_ineligible_reasons=[
+                *(ev.get("screen_ineligible_reasons") or ()), row["market_cap_basis_conflict"]])
+    if not dates:
+        return False
     if exclusion:
         # A filing date alone cannot distinguish a buyback from a count that includes own shares.
         issued = count + item[exclusion]
@@ -96,6 +106,7 @@ def replace_lagged_count(row, item):
         if max(dates) >= item["effective_date"] or abs(factor - 1) <= MIN_CHANGE:
             return False
         reason = ISSUED_AFTER_REPORT if factor > 1 else REDUCED_AFTER_REPORT
+    row.pop("market_cap_basis_conflict", None)
     row.update(market_cap_vnd=float(price) * item["common_shares_outstanding"], share_status=STATUS,
                reviewed_share_count={key: item[key] for key in sorted(item) if key != "ticker"})
     for name, scale in (("pe_ttm", factor), ("pb", factor), ("eps_ttm", 1 / factor), ("bvps", 1 / factor),
@@ -116,4 +127,7 @@ def replace_lagged_count(row, item):
                 *(cell.get("screen_ineligible_reasons") or ()), reason])
         if "share_count_used" in cell:
             cell["share_count_used"] = item["common_shares_outstanding"]
+    pb, bvps = metrics.get("pb") or {}, metrics.get("bvps") or {}
+    if bvps.get("value") is not None and not pb.get("screen_eligible"):
+        bvps.update(screen_eligible=False, screen_ineligible_reasons=list(pb.get("screen_ineligible_reasons") or ()))
     return True

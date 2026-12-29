@@ -1088,6 +1088,7 @@ def build_artifact(
     owner_focus: Mapping[str, Any] | None = None, portfolio_aware_decision_artifact: Mapping[str, Any] | None = None,
     sector_by_ticker: Mapping[str, str] | None = None, excluded_tickers: frozenset[str] = frozenset(),
     portfolio_snapshot: Mapping[str, Any] | None = None, quant_risk_artifact: Mapping[str, Any] | None = None,
+    portfolio_unavailable_reason: str | None = None,
     opportunity_cost_input: Mapping[str, Any] | None = None,
     opportunity_comparison_request: Mapping[str, Any] | None = None,
     include_thesis_discovery: bool = False,
@@ -1148,6 +1149,9 @@ def build_artifact(
     )
     investment_accounts = _build_investment_accounts_section(portfolio_snapshot)
     portfolio_quant_risk = _build_portfolio_quant_risk_section(quant_risk_artifact)
+    if portfolio_unavailable_reason:
+        portfolio_section["unavailable_reason"] = portfolio_unavailable_reason
+        portfolio_quant_risk["unavailable_reason"] = portfolio_unavailable_reason
     decision_surface = _build_decision_surface_index(
         integrated_decision_artifact, portfolio_aware_decision_artifact=portfolio_aware_decision_artifact,
     )
@@ -1371,7 +1375,7 @@ def evaluate_from_retained_artifacts(
     governed_sector_snapshot = _pad.load_governed_sector_snapshot(evidence_root)
     sector_by_ticker, _sector_sources, _snapshot_identity = _pad.resolve_sector_by_ticker(governed_sector_snapshot=governed_sector_snapshot)
 
-    status = _private_portfolio_context.portfolio_status(portfolio_root=portfolio_root)
+    status = _private_portfolio_context.portfolio_status(portfolio_root=portfolio_root, session=resolved_session)
     portfolio_aware_decision_artifact = None
     portfolio_snapshot = None
     quant_risk_artifact = None
@@ -1400,6 +1404,9 @@ def evaluate_from_retained_artifacts(
         owner_focus=owner_focus, portfolio_aware_decision_artifact=portfolio_aware_decision_artifact,
         sector_by_ticker=sector_by_ticker, excluded_tickers=excluded_tickers, portfolio_snapshot=portfolio_snapshot,
         quant_risk_artifact=quant_risk_artifact,
+        portfolio_unavailable_reason=(status.get("reason", status["status"])
+                                      if status["status"] in ("SUPERSEDED_BY_OWNER_STATEMENT", "OWNER_STATEMENT_INVALID")
+                                      else None),
         include_conditional_research=include_conditional_research,
         opportunity_comparison_request=({"research_session": resolved_session, "tickers": list(opportunity_comparison_tickers)}
                                         if opportunity_comparison_tickers else None),

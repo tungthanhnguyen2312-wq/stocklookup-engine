@@ -3,6 +3,7 @@
 Only an existing P/B or BVPS from an earlier period is renewed, on the price and share basis the engine already
 qualified for that cell. Nothing is filled in for a company the engine could not value.
 """
+import math
 import re
 
 from stocklookup_core.decision.reviewed_bank_asset_quality import _read_json
@@ -33,6 +34,26 @@ def load(path):
     return data
 
 
+def check_pair(row):
+    """Withhold an incompatible per-share figure and keep the headline P/B."""
+    metrics = row["metrics"]
+    pb, bvps = metrics.get("pb") or {}, metrics.get("bvps") or {}
+    if bvps.get("value") is None or not pb:
+        return
+    if not pb.get("screen_eligible"):
+        bvps.update(screen_eligible=False, screen_ineligible_reasons=list(pb.get("screen_ineligible_reasons") or ()))
+    if pb.get("value") is None:
+        return
+    if not row.get("market_cap_vnd"):
+        bvps.update(screen_eligible=False, screen_ineligible_reasons=["PB_BVPS_BASIS_MISMATCH"])
+        return
+    price = row.get("price_vnd")
+    if (any(pb.get(key) != bvps.get(key) for key in ("period_end", "equity_basis", "share_basis_date"))
+            or (price and not math.isclose(pb["value"] * bvps["value"], price, rel_tol=0.001))):
+        bvps.update(value=None, status="INPUT_BLOCKED", screen_eligible=False, is_actionable=False,
+                    blocker_reason_codes=["PB_BVPS_BASIS_MISMATCH"], screen_ineligible_reasons=["PB_BVPS_BASIS_MISMATCH"])
+
+
 def apply(payload, data):
     """Renew older P/B and BVPS cells in place; returns the number of cells changed per column."""
     counts = {"pb": 0, "bvps": 0}
@@ -47,6 +68,7 @@ def apply(payload, data):
         price, cap, metrics = row.get("price_vnd"), row.get("market_cap_vnd"), row["metrics"]
         # P/B and BVPS must use the same count when both are renewed from this filing.
         shares = round(cap / price) if cap and price else (metrics.get("bvps") or {}).get("share_count_used")
+        renewed = False
         for name, value, basis in (
                 ("pb", cap / equity if cap else None, "current_market_cap / reported_equity"),
                 ("bvps", equity / shares if shares else None,
@@ -68,4 +90,7 @@ def apply(payload, data):
                 if cap and price and pb.get("share_basis_date"):
                     metrics[name]["share_basis_date"] = pb["share_basis_date"]
             counts[name] += 1
+            renewed = True
+        if renewed:
+            check_pair(row)
     return counts

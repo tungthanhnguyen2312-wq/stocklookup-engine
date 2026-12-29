@@ -63,6 +63,7 @@
    "ticker": "SED",
    "common_shares_outstanding": 9271800,
    "treasury_shares": 728200,
+   "published_date": "2026-10-23",
    "effective_date": "2026-10-23",
    "checked_through": "2026-12-23",
    "source_url": "https://cafefnew.mediacdn.vn/download/231026/sed-bao-cao-tai-chinh-quy-3-2026-4-639134.pdf?v=1792724044701",
@@ -71,6 +72,7 @@
   {
    "ticker": "TCR",
    "common_shares_outstanding": 45425142,
+   "published_date": "2026-10-14",
    "effective_date": "2026-10-12",
    "checked_through": "2026-12-23",
    "source_url": "https://staticfile.hsx.vn/Uploads/UploadDocuments/2503795/20261012%20-%20TCR%20-%20Bao%20cao%20tai%20chinh%20Q3.2026_Hop%20nhat.pdf",
@@ -135,6 +137,7 @@
   {
    "ticker": "RIC",
    "common_shares_outstanding": 70368754,
+   "published_date": "2026-10-21",
    "effective_date": "2026-09-30",
    "checked_through": "2026-12-23",
    "source_url": "https://cafefnew.mediacdn.vn/download/211026/ric-bao-cao-tai-chinh-quy-3-2026-0-638817.pdf?v=1792580513414",
@@ -247,6 +250,7 @@
   {
    "ticker": "SHB",
    "common_shares_outstanding": 5322802640,
+   "published_date": "2026-12-21",
    "effective_date": "2026-12-18",
    "checked_through": "2026-12-25",
    "source_url": "https://vsdc.vn/vi/ad/204209",
@@ -264,6 +268,7 @@
    "ticker": "QNS",
    "common_shares_outstanding": 312113548,
    "group_held_shares": 55534605,
+   "published_date": "2026-10-26",
    "effective_date": "2026-09-30",
    "checked_through": "2026-12-28",
    "source_url": "https://qns.com.vn/upload/product/2026q3-bc-hop-nhat-1792745192.pdf",

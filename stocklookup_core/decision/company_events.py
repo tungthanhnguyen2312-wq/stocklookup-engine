@@ -3,6 +3,7 @@
 Each sentence is written by a reviewer after reading the signed announcement. Display only: no score,
 screen, decision or valuation reads it.
 """
+from datetime import datetime, timedelta, timezone
 import json
 import re
 from html import escape
@@ -48,18 +49,36 @@ def calendar_for_session(root, session, *, static_path=None):
     from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
 
     try:
-        return calendar_evidence_at_cutoff(root, cutoff=session + "T23:59:59+07:00", static_path=static_path)
-    except (OSError, ValueError, KeyError, TypeError):
-        return {}
+        calendar = calendar_evidence_at_cutoff(root, cutoff=session + "T23:59:59+07:00", static_path=static_path)
+        if not isinstance(calendar, dict):
+            raise ValueError("EVENT_CALENDAR_INVALID")
+        return calendar
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+        return {"timing_unavailable_reason": "EVENT_CALENDAR_INVALID", "artifact_identity": "EVENT_CALENDAR_INVALID"}
+
+
+def event_date(value):
+    """Only a date or a timestamp with a known UTC offset can establish a Vietnam day."""
+    try:
+        return iso_date(value).isoformat()
+    except ValueError:
+        if not isinstance(value, str) or not re.match(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}", value):
+            return None
+        try:
+            stamp = datetime.fromisoformat(value)
+            if stamp.tzinfo is not None:
+                return stamp.astimezone(timezone(timedelta(hours=7))).date().isoformat()
+        except (ValueError, OverflowError):
+            pass
+        return None
 
 
 def event_timing(day, session, calendar):
     """Count market sessions after the event, including the analysis session."""
     from stocklookup_core.research.market_wide_current_corporate_intelligence import _freshness
 
-    try:
-        iso_date(day)
-    except (ValueError, TypeError):
+    day = event_date(day)
+    if day is None:
         return {"event_date": None, "age_in_sessions": None, "status": "Chưa xác minh ngày"}
     age = None
     if day > session:
@@ -75,7 +94,10 @@ def event_timing(day, session, calendar):
                            for d in conflict["sessions"])
             if segment and session in segment["sessions"] and not disputed:
                 age = sum(day < d <= session for d in segment["sessions"])
-    return {"event_date": day, "age_in_sessions": age, "status": status}
+    timing = {"event_date": day, "age_in_sessions": age, "status": status}
+    if age is None and day < session and calendar.get("timing_unavailable_reason"):
+        timing["timing_unavailable_reason"] = calendar["timing_unavailable_reason"]
+    return timing
 
 
 def visible(items, session, *, calendar=None):

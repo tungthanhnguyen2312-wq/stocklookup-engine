@@ -591,7 +591,7 @@ def project_current_scenario_for_ai_delivery(record: Any, *, source_identity: st
 
 def _event_details(ticker, inputs, session):
     """Display only. Count exchange sessions in (event date, analysis session]."""
-    from stocklookup_core.decision.company_events import event_timing
+    from stocklookup_core.decision.company_events import event_date, event_timing
 
     intelligence = inputs.get("corporate_intelligence") or {}
     if intelligence.get("session") != session:
@@ -600,9 +600,11 @@ def _event_details(ticker, inputs, session):
     events = (_records(intelligence).get(ticker) or {}).get("events") or []
     details = []
     for event in events:
-        kind = next((key for key in ("ex_date", "effective_date", "record_date",
-                                    "payment_date", "announcement_date") if event.get(key)), None)
-        day = event.get(kind)
+        dates = [(key, event_date(event.get(key))) for key in (
+            "ex_date", "effective_date", "execution_date", "record_date", "payment_date", "announcement_date")]
+        valid = [(key, day) for key, day in dates if day]
+        upcoming = [(key, day) for key, day in valid if day > session]
+        kind, day = min(upcoming, key=lambda pair: pair[1]) if upcoming else next(iter(valid), (None, None))
         timing = event_timing(day, session, calendar)
         details.append({"event_id": event.get("event_id"), "event_type": event.get("event_type"),
                         "date_kind": kind if timing["event_date"] else None, **timing})
@@ -1280,6 +1282,13 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
         }
         for ticker, card in primary["ticker_research_contexts"].items():
             details = _event_details(ticker, inputs, session)
+            if details:
+                card["event_details"] = details
+        for card in primary["owner_focus_research_contexts"]:
+            ticker = card["ticker"]
+            details = (primary["ticker_research_contexts"].get(ticker) or {}).get("event_details")
+            if details is None:
+                details = _event_details(ticker, inputs, session)
             if details:
                 card["event_details"] = details
         if integrated_overlay is not None:

@@ -2218,3 +2218,23 @@ def test_attach_industry_names_only_known_labels():
     index = {"rows": [{"ticker": "AAA"}, {"ticker": "BBB"}, {"ticker": "CCC"}]}
     attach_industry(index, {"cards": {"AAA": {"sector": {"label": " Bán lẻ "}}, "BBB": {"sector": {"label": None}}}})
     assert index["rows"] == [{"ticker": "AAA", "industry": "Bán lẻ"}, {"ticker": "BBB"}, {"ticker": "CCC"}]
+
+
+def test_nested_public_checkout_is_rejected(tmp_path):
+    runtime, web, output, op_dir = _make_runtime_fixture(tmp_path)
+    (web / ".git").mkdir(exist_ok=True)
+    with pytest.raises(pos.PrivateOwnerSurfaceError, match="PRIVATE_SURFACE_TARGET_MUST_NOT_BE_GIT_CHECKOUT"):
+        _materialize(session=SESSION, runtime_root=runtime, web_dir=web, output_dir=web / "nested" / "private",
+                     operation_dir=op_dir, ensure_runtime=False, run_dashboard_tools=False)
+
+
+def test_invalid_cost_withholds_holdings_only(tmp_path):
+    runtime, web, output, op_dir = _make_runtime_fixture(tmp_path)
+    folder = tmp_path / "portfolio" / "owner_statements"
+    folder.mkdir(parents=True)
+    (folder / f"{SESSION}.json").write_text(json.dumps({
+        "as_of": SESSION, "rows": [{"ticker": "AAA", "quantity": 1, "cost": float("nan")}]}))
+    result = _materialize(session=SESSION, runtime_root=runtime, web_dir=web, output_dir=output,
+                          portfolio_root=folder.parent, operation_dir=op_dir, ensure_runtime=False,
+                          run_dashboard_tools=False)
+    assert result["status"] == "READY" and result["confirmed_holdings_count"] == 0

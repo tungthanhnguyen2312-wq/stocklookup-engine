@@ -90,3 +90,29 @@ def test_a_web_page_needs_no_page_number_but_a_document_does(tmp_path):
                                 "items": [dict(web, source_url="https://example.test/a.pdf")]}), encoding="utf-8")
     with pytest.raises(ValueError):
         events.load(path)
+
+
+@pytest.mark.parametrize("raw", ["[[]]", "{", "[" * 1200 + "]" * 1200], ids=["array", "broken", "deep"])
+def test_bad_optional_calendar(tmp_path, raw):
+    path = tmp_path / "calendar.json"
+    path.write_text(raw)
+    calendar = events.calendar_for_session(tmp_path, "2026-09-03", static_path=path)
+    timing = events.event_timing("2026-09-02", "2026-09-03", calendar)
+    assert timing["age_in_sessions"] is None and timing["timing_unavailable_reason"] == "EVENT_CALENDAR_INVALID"
+
+
+def test_vietnam_midnight():
+    timing = events.event_timing("2026-09-02T17:10:00Z", "2026-09-03", {})
+    assert timing["event_date"] == "2026-09-03" and timing["age_in_sessions"] == 0
+
+
+def test_bad_receipt_with_valid_static_calendar(tmp_path, monkeypatch):
+    receipts = tmp_path / "operations-review/prospective-calendar-evidence-v1/receipts"
+    receipts.mkdir(parents=True)
+    (receipts / "bad.json").write_text("{")
+    from stocklookup_core.evidence import prospective_pit_capture_retention as retention
+
+    monkeypatch.setattr(retention, "historical_paths", lambda *args: [receipts / "bad.json"])
+    static = CONFIG.parent / "governed_trading_session_calendar_v1.json"
+    calendar = events.calendar_for_session(tmp_path, "2026-09-03", static_path=static)
+    assert calendar["timing_unavailable_reason"] == "EVENT_CALENDAR_INVALID"

@@ -983,3 +983,51 @@ def test_companion_readonly_projection_is_byte_identical_and_preserves_inputs():
         row_obj = json.loads(plain["full_universe"])
         expected = prv.redact_algolab_handoff(copied) if prv.contains_algolab(copied) else copied
         assert delivery._canon(row_obj) == delivery._canon(expected)
+
+
+def test_focus_milestones_and_reuse(monkeypatch):
+    from stocklookup_core.decision import ai_research_session_delivery as delivery
+
+    monkeypatch.setattr(delivery, "owner_focus_tickers", lambda: ["AAA", "BBB"])
+    operation = _operation()
+    records = {ticker: {"events": [
+        {"ex_date": "2026-02-30", "record_date": "2026-08-20"},
+        {"record_date": "2026-08-12", "payment_date": "2026-08-28"},
+    ]} for ticker in ("AAA", "BBB")}
+    inputs = {"descriptive": {"records": {"AAA": {"status": "SUSPENDED"}}},
+              "corporate_intelligence": {"session": "2026-08-21", "records": records},
+              "event_calendar_evidence": {"artifact_identity": "calendar:1", "segments": []}}
+    with delivery.delivery_reuse_scope() as scope:
+        build_delivery(operation, inputs, retain_delivery_companions=False)
+        final = build_delivery(operation, inputs)
+        assert (scope.stores, scope.hits) == (1, 1)
+    assert final["primary"] == build_delivery(operation, inputs)["primary"]
+    bundle = json.loads(final["primary"])
+    details = bundle["ticker_research_contexts"]["AAA"]["event_details"]
+    assert all(card["event_details"] == details for card in bundle["owner_focus_research_contexts"])
+    assert [event["date_kind"] for event in details] == ["record_date", "payment_date"]
+
+
+def test_preseal_and_final_share_one_calendar(monkeypatch, tmp_path):
+    from stocklookup_core.decision import company_events, daily_research_session_operations as ops
+
+    operation = _operation()
+    operation["inputs"] = {"descriptive": {"records": {"AAA": {"status": "SUSPENDED"}}}}
+    monkeypatch.setattr(ops, "load_registry", lambda *args: {})
+    monkeypatch.setattr(ops, "resolve_inputs", lambda *args: ({}, None))
+    monkeypatch.setattr(ops, "build_operation", lambda *args, **kwargs: operation)
+    calls = []
+    def calendar(root, session):
+        calls.append(session)
+        return {"artifact_identity": "calendar:1", "segments": []}
+
+    monkeypatch.setattr(company_events, "calendar_for_session", calendar)
+    def draft(op):
+        assert op["inputs"]["event_calendar_evidence"]["artifact_identity"] == "calendar:1"
+        assert "event_calendar_evidence" not in op["manifest"]["input_artifacts"]     # would break the next session's lineage check
+        assert calls == ["2026-08-21"]
+        raise StopIteration
+
+    with pytest.raises(StopIteration):
+        ops.run_session_operation(tmp_path, session="2026-08-21", producer_head="p", consumer_head="c",
+                                  output_root=tmp_path, daily_integrated_decision_brief_builder=draft)

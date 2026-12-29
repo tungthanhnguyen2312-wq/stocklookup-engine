@@ -512,7 +512,7 @@ def materialize(output_dir: Path, operation: Mapping[str, Any], *, protect_deliv
         write_immutable(output_dir / "daily_opportunity_decision_queue_artifact.json", operation["decision_queue"])
         write_immutable(output_dir / "opportunity_decision_prospective_context.json", operation["opportunity_snapshot"])
     delivery_inputs = dict(operation["inputs"])
-    if evidence_root is not None:
+    if evidence_root is not None and "event_calendar_evidence" not in delivery_inputs:
         from stocklookup_core.decision.company_events import calendar_for_session
 
         delivery_inputs["event_calendar_evidence"] = calendar_for_session(
@@ -611,6 +611,11 @@ def run_session_operation(
                 "session": session, "freshness_state": "CURRENT_SESSION_COHERENT",
             }
             manifest["operation_identity"] = _identity(manifest)
+    from stocklookup_core.decision.company_events import calendar_for_session
+
+    # Display only, so it stays out of the manifest: the next session and the portfolio preview accept
+    # exactly the registered inputs there.
+    operation["inputs"]["event_calendar_evidence"] = calendar_for_session(root, session)
     if daily_integrated_decision_brief is None and daily_integrated_decision_brief_builder is not None:
         generated_brief = daily_integrated_decision_brief_builder(operation)
         if not isinstance(generated_brief, Mapping):

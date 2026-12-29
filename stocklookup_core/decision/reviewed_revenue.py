@@ -67,6 +67,8 @@ def apply(payload, data, profit_data, debt_items):
         if None in held or (old.get("value") is not None and (old.get("period_end") or "") >= data["period_end"]):
             continue
         reviewed = row.get("reviewed_share_count")
+        if row.get("market_cap_basis_conflict"):
+            continue
         if reviewed and (not row.get("price_vnd") or cap != row["price_vnd"] * reviewed["common_shares_outstanding"]):
             continue
         value = (cap + held[0] + held[1] - held[2] + minority) / revenue

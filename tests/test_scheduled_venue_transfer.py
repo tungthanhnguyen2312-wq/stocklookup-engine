@@ -242,10 +242,6 @@ def test_shared_calendar_keeps_fixed_targets_and_isolates_unaffected_ticker(monk
     assert target["series_fitness"] == vt.SCHEDULED_VENUE_TRANSFER_NO_TRADING
     assert target["end_price"] is None and target["return"] is None
 
-    before = snapshots["2026-12-23"]["records"]["XAA"]["observations"][0]
-    resumed = snapshots["2026-12-28"]["records"]["XAA"]["observations"][0]
-    assert (before["exchange"], before["exchange_limit_pct"]) == ("HNX", 0.10)
-    assert (resumed["exchange"], resumed["exchange_limit_pct"]) == ("HOSE", 0.07)
     horizon = mixed["XAA"]["horizons"]["forward_close_return_5"]
     assert horizon["status"] == feedback.MATURE
     assert horizon["end_session"] == "2026-12-28"
@@ -606,3 +602,20 @@ def test_company_page_notice_only_on_suspension_days():
     for session in ("2026-12-23", "2026-12-28", None):
         assert module.render_no_trading_block(ticker, session) == ""
     assert module.render_no_trading_block("HPG", "2026-12-25") == ""
+
+
+@pytest.mark.parametrize("days, exchange, band", [
+    (["2026-12-22", "2026-12-23"], "HNX", 10),
+    (["2026-12-28", "2026-12-29"], "HOSE", 7),
+])
+def test_produced_price_gap_uses_session_venue_and_band(days, exchange, band):
+    from stocklookup_core.financial.market_wide_current_shares_resolver import _price_gap_witness
+
+    bars = {day: {"close": close, "volume": 100, "retrieved_at": day + "T16:00:00+07:00"}
+            for day, close in zip(days, (100, 130))}
+    witness = _price_gap_witness(
+        COHORT, bars, anchor_date=datetime.fromisoformat(days[0]).date(),
+        session_on=datetime.fromisoformat(days[1]).date(), known_by=datetime.fromisoformat(days[1] + "T18:00:00+07:00"),
+        raw_exchange="HOSE", cash_ex_dates=set(), share_ex_dates=set(), suspended_dates=set(),
+        cal_idx={day: i for i, day in enumerate(days)})
+    assert (witness["venue"], witness["venue_band_pct"]) == (exchange, band)

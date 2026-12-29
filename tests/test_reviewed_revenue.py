@@ -109,3 +109,17 @@ def test_other_fiscal_years_give_a_ratio_but_no_nine_month_growth(monkeypatch, t
     assert row["reviewed_revenue"]["ttm_vnd"] == ttm and "ytd_growth" not in row["reviewed_revenue"]
     text = valuation_card.render_block({**row, "price_vnd": 10.0}, "2026-12-25")
     assert wording in text and "9 tháng đầu năm" not in text
+
+
+def test_refused_count_cannot_feed_ev_sales():
+    from stocklookup_core.decision import reviewed_share_counts as shares
+
+    item = shares.by_ticker(shares.load(CONFIG / shares.CONFIG), "2026-12-25")["HDC"]
+    row = {"share_status": shares.LAGGED, "price_vnd": 10000, "market_cap_vnd": 2297124430000,
+           "metrics": {"pb": {"value": 1, "screen_eligible": True, "period_end": DATA["period_end"]},
+                       "ev_sales": {"share_basis_date": "2026-12-25"}}}
+    assert not shares.replace_lagged_count(row, item)
+    row["price_vnd"] = 1e-6
+    row["market_cap_vnd"] = row["price_vnd"] * 229712443
+    count, payload = run(**row)
+    assert payload["screen_eligible_coverage"]["ev_sales"] == 0

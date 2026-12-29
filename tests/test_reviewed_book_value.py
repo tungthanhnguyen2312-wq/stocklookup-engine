@@ -69,3 +69,11 @@ def test_invalid_items_are_refused(tmp_path, change):
 
 def test_committed_config_loads():
     assert len(book.load(CONFIG)["items"]) >= 39
+
+
+def test_mixed_periods_are_not_paired():
+    data = payload()
+    metrics = data["rows"][0]["metrics"]
+    metrics["pb"].update(period_end="2026-09-30", value=3.0)
+    book.apply(data, DATA)
+    assert not metrics["bvps"]["screen_eligible"] and metrics["bvps"]["value"] is None

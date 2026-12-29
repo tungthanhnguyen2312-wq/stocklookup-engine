@@ -151,7 +151,7 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
     if consistency.get("status"):
         cell["consistency_status"] = consistency.get("status")
         cell["consistency_reasons"] = _codes(consistency.get("reason_codes"))
-    if method_id in PB_METHODS:
+    if method_id in PB_METHODS or method_id == "BVPS":
         cell["equity_basis"] = _equity_basis(item)
     if method_id == "BVPS" and _finite_positive(item.get("share_count_used")):
         cell["share_count_used"] = item["share_count_used"]

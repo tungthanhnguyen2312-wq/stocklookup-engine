@@ -120,8 +120,10 @@ def test_completed_issue_replaces_a_lagged_provider_count():
     assert metrics["ev_sales"]["value"] is None and metrics["roe_ttm"]["screen_eligible"] is True
     assert all(metrics[k]["screen_ineligible_reasons"] == [shares.ISSUED_AFTER_REPORT]
                for k in ("pe_ttm", "pb", "eps_ttm", "bvps"))
+    refused = _lagged_row()
+    assert not shares.replace_lagged_count(refused, {**item, "effective_date": "2026-08-14"})
+    assert refused["market_cap_vnd"] == 1e12 and not refused["metrics"]["ev_sales"]["screen_eligible"]
     unchanged = ((_lagged_row(), {**item, "common_shares_outstanding": 100_900_000}),
-                 (_lagged_row(), {**item, "effective_date": "2026-08-14"}),
                  (_lagged_row(share_status="OFFICIAL_REGISTERED_SHARES"), item),
                  (_lagged_row(market_cap_vnd=None), item))
     for other, entry in unchanged:
@@ -179,6 +181,7 @@ def test_bvps_already_on_outstanding_shares_is_not_adjusted_twice():
     row["metrics"]["pb"].update(screen_eligible=False, screen_ineligible_reasons=["PRICE_BASIS_UNPROVEN"])
     assert shares.replace_lagged_count(row, sed)
     assert row["metrics"]["bvps"]["value"] == 4321.0
+    assert not row["metrics"]["bvps"]["screen_eligible"]
     assert row["metrics"]["pb"]["screen_ineligible_reasons"] == ["PRICE_BASIS_UNPROVEN"]
 
 
@@ -207,3 +210,11 @@ def test_qns_rebuilds_ev_from_filed_inputs_after_share_correction():
     assert cell["value"] == pytest.approx(ev / 11_827_971_539_410)
     assert cell["share_basis_date"] == "2026-09-30" and cell["screen_eligible"]
     assert row["metrics"]["pb"]["value"] * row["metrics"]["bvps"]["value"] == pytest.approx(10_000)
+
+
+def test_qns_publication_cutoff():
+    data = shares.load(CONFIG)
+    assert "QNS" not in shares.by_ticker(data, "2026-10-25")
+    assert "QNS" in shares.by_ticker(data, "2026-10-26")
+    assert "RIC" not in shares.by_ticker(data, "2026-10-20")
+    assert "HDC" in shares.by_ticker(data, "2026-12-25")
