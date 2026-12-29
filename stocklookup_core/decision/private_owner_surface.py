@@ -393,7 +393,8 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
   var PORTFOLIO_STATUS_LABEL = {
     READY: "Đã nạp sổ danh mục",
     EXPLICIT_TICKER_OVERRIDE: "Danh sách mã chỉ định trực tiếp",
-    PRIVATE_PORTFOLIO_NOT_SUPPLIED: "Chưa nạp sổ danh mục riêng"
+    PRIVATE_PORTFOLIO_NOT_SUPPLIED: "Chưa nạp sổ danh mục riêng",
+    OWNER_STATEMENT_INVALID: "Bản kê danh mục bị lỗi, không đọc được — tạm dừng hiển thị vị thế để tránh dùng số cũ"
   };
 
   var HOLDINGS_ALERT_KIND_LABEL = {
@@ -727,7 +728,20 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         + " · Chờ: " + esc(ce.planned_or_pending_count == null ? "—" : ce.planned_or_pending_count)
         + (Array.isArray(ce.event_identities) && ce.event_identities.length ? " · Sự kiện HOSE: " + ce.event_identities.length : "")
         + (Array.isArray(ce.what_changed) && ce.what_changed.length ? '<div class="cockpit-note mt-1">' + esc(ce.what_changed.join("; ")) + "</div>" : "");
-      var eventsEmpty = ["NO_RETAINED_INTELLIGENCE", "NO_QUALIFIED_CORPORATE_EVENT", "NOT_PROVIDED", "UNAVAILABLE"].indexOf(ce.status || "UNAVAILABLE") >= 0
+      var eventTypes = {DIVIDEND: "Cổ tức", CASH_DIVIDEND: "Cổ tức tiền mặt", STOCK_DIVIDEND: "Cổ tức cổ phiếu",
+        BONUS: "Cổ phiếu thưởng", RIGHTS: "Quyền mua", AGM: "Đại hội cổ đông",
+        CORPORATE_ACTION: "Sự kiện doanh nghiệp", BONUS_OR_STOCK_DIVIDEND: "Thưởng hoặc cổ tức cổ phiếu"};
+      var dateLabels = {ex_date: "Ngày GDKHQ", effective_date: "Hiệu lực", execution_date: "Thực hiện",
+        record_date: "Chốt quyền", payment_date: "Thanh toán", announcement_date: "Công bố"};
+      (ce.event_details || []).forEach(function(event) {
+        var label = eventTypes[event.event_type] || "Sự kiện doanh nghiệp";
+        if (event.event_date) label += " · " + (dateLabels[event.date_kind] || "Ngày") + " " + event.event_date;
+        label += " · " + event.status;
+        if (event.age_in_sessions != null) label += " · " + event.age_in_sessions + " phiên";
+        else if (event.event_date && event.status !== "Sắp tới") label += " · Chưa rõ số phiên";
+        eventsHtml += '<div class="cockpit-note mt-1">' + esc(label) + "</div>";
+      });
+      var eventsEmpty = !(ce.event_details || []).length && ["NO_RETAINED_INTELLIGENCE", "NO_QUALIFIED_CORPORATE_EVENT", "NOT_PROVIDED", "UNAVAILABLE"].indexOf(ce.status || "UNAVAILABLE") >= 0
         && !ce.confirmed_count && !ce.planned_or_pending_count
         && !(Array.isArray(ce.event_identities) && ce.event_identities.length) && !(Array.isArray(ce.what_changed) && ce.what_changed.length);
       if (eventsEmpty) noEvents.push(rec.ticker);
@@ -917,7 +931,9 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         + holdingsAlertsHtml
         + renderTickerRows(q2.confirmed_holdings);
     } else {
-      var psMissing = q2.portfolio_status || "PRIVATE_PORTFOLIO_NOT_SUPPLIED";
+      var psMissing = (q2.portfolio_reason && Object.prototype.hasOwnProperty.call(PORTFOLIO_STATUS_LABEL, q2.portfolio_reason))
+        ? q2.portfolio_reason
+        : (q2.portfolio_status || "PRIVATE_PORTFOLIO_NOT_SUPPLIED");
       holdingsBlock += '<div class="vs-alert vs-alert-warning mb-3"><b>' + enumWithCode(PORTFOLIO_STATUS_LABEL, psMissing) + '</b> — Không suy diễn danh sách theo dõi thành vị thế nắm giữ.</div>';
     }
 
@@ -1689,6 +1705,7 @@ def _resolve_owner_focus(repo_root: Path | None) -> tuple[list[str], list[str]]:
 def _resolve_holdings(
     *,
     portfolio_root: Path | None = None,
+    session: str | None = None,
     explicit_held_tickers: Sequence[str] | None = None,
 ) -> dict[str, Any]:
     """Resolve Owner's confirmed & unresolved holdings without fabricating holdings."""
@@ -1708,7 +1725,9 @@ def _resolve_holdings(
         }
     try:
         from stocklookup_core.portfolio import private_portfolio_context as ppc
-        status = ppc.portfolio_status(portfolio_root=portfolio_root)
+        status = ppc.portfolio_status(portfolio_root=portfolio_root, session=session)
+        if status.get("status") == "SUPERSEDED_BY_OWNER_STATEMENT":
+            return status["holdings"]
     except Exception as exc:
         return {
             "status": "PRIVATE_PORTFOLIO_NOT_SUPPLIED",
@@ -1873,6 +1892,7 @@ def _build_ticker_delta_record(
     if not ci_iid and isinstance(bw.get("corporate_intelligence_context"), Mapping):
         ci_iid = bw["corporate_intelligence_context"]
     corporate_events = {
+        "event_details": list(ctx.get("event_details") or []),
         "status": ci_ctx.get("status") or ci_iid.get("fitness") or "UNAVAILABLE",
         "fitness": ci_iid.get("fitness"),
         "evidence_session": ci_iid.get("evidence_session"),
@@ -3509,8 +3529,10 @@ def _mount_reviewed_one_off_block(
     for ticker in sorted({item["ticker"] for item in trade_rows}):
         add(ticker, "trades", registered_trades.render_block(trade_rows, ticker))
 
-    event_rows = company_events.load_for_session(
-        root, session if session is not None else local_valuation.get("session"))
+    event_session = session if session is not None else local_valuation.get("session")
+    calendar = company_events.calendar_for_session(
+        retained_evidence_root or root, event_session, static_path=root / "config/governed_trading_session_calendar_v1.json")
+    event_rows = company_events.load_for_session(root, event_session, calendar=calendar)
     for ticker in sorted({item["ticker"] for item in event_rows}):
         add(ticker, "news", company_events.render_block(event_rows, ticker))
     from stocklookup_core.decision import official_adtv_card
@@ -3964,7 +3986,8 @@ def materialize_private_owner_surface(
     web_dir_resolved = Path(web_dir).resolve()
     destination = (Path(output_dir).resolve() if output_dir is not None
                    else default_private_surface_root(runtime_root=Path(runtime_root).resolve(), profile=workspace_profile))
-    if destination == web_dir_resolved or (destination / ".git").exists():
+    if (destination.is_relative_to(web_dir_resolved)
+            or any((parent / ".git").exists() for parent in (destination, *destination.parents))):
         raise PrivateOwnerSurfaceError(f"PRIVATE_SURFACE_TARGET_MUST_NOT_BE_GIT_CHECKOUT:{destination}")
     recovery = recover_interrupted_surface_swap(destination)
     staging, _ = _surface_siblings(destination)
@@ -4231,6 +4254,12 @@ def _materialize_private_owner_surface_into(
         local_valuation["reviewed_book_value"] = {"status": "APPLIED", **reviewed_book_value.apply(local_valuation, book_data)}
     except Exception as exc:  # noqa: BLE001 -- reviewed figures must never stop the private build
         local_valuation["reviewed_book_value"] = {"status": "NOT_APPLIED", "reason": type(exc).__name__}
+    for row in local_valuation.get("rows", []):
+        reviewed_book_value.check_pair(row)
+    if "bvps" in (local_valuation.get("coverage") or {}):
+        local_valuation["coverage"]["bvps"] = sum(
+            1 for row in local_valuation.get("rows", [])
+            if ((row.get("metrics") or {}).get("bvps") or {}).get("value") is not None)
     from stocklookup_core.decision import reviewed_company_debt, reviewed_revenue
     try:
         revenue_root = (Path(repo_root) if repo_root else Path(__file__).resolve().parents[2]) / "config"
@@ -4318,6 +4347,7 @@ def _materialize_private_owner_surface_into(
     holdings_info = _resolve_holdings(
         portfolio_root=portfolio_root,
         explicit_held_tickers=explicit_held_tickers,
+        session=session,
     )
     owner_focus_tickers, broader_watchlist = _resolve_owner_focus(repo_root)
     target_tickers = (

@@ -138,7 +138,7 @@ def evaluate_selected_research_preview(*, repo_root: Path, session: str, tickers
             raise ActionCenterError("PREVIEW_COMPLETED_INPUT_LOCK_MISMATCH")
         manifest = bounded.small_json(Path(operation) / "run_manifest.json")
         expected_operation = "daily_research_session_operation:" + stable_id(
-            {k: v for k, v in manifest.items() if k != "operation_identity"})
+            {k: v for k, v in manifest.items() if k not in ("operation_identity", "sealed_outputs")})
         if (manifest.get("contract_version") != "daily_research_session_operation/v1"
                 or manifest.get("schema_version") != "1.0.0"
                 or manifest.get("generation_context") != "DAILY_PRODUCER_RETAINED_COMPLETED_SESSION"
@@ -1088,6 +1088,8 @@ def build_artifact(
     owner_focus: Mapping[str, Any] | None = None, portfolio_aware_decision_artifact: Mapping[str, Any] | None = None,
     sector_by_ticker: Mapping[str, str] | None = None, excluded_tickers: frozenset[str] = frozenset(),
     portfolio_snapshot: Mapping[str, Any] | None = None, quant_risk_artifact: Mapping[str, Any] | None = None,
+    portfolio_unavailable_reason: str | None = None,
+    research_exclusions_error: str | None = None,
     opportunity_cost_input: Mapping[str, Any] | None = None,
     opportunity_comparison_request: Mapping[str, Any] | None = None,
     include_thesis_discovery: bool = False,
@@ -1126,16 +1128,27 @@ def build_artifact(
         session=session, integrated_records=integrated_records, portfolio_artifact=portfolio_aware_decision_artifact,
         coverage_records=coverage_records,
     )
-    held_tickers = frozenset(row["ticker"] for row in portfolio_section.get("holdings") or [])
-    watchlist = _build_watchlist_section(
-        session=session, integrated_records=integrated_records, owner_focus=owner_focus,
-        excluded_tickers=excluded_tickers, coverage_records=coverage_records,
-    )
-    discovery = _build_discovery_section(
-        session=session, integrated_records=integrated_records, asymmetric_records=asymmetric_records,
-        excluded_tickers=excluded_tickers, held_tickers=held_tickers, coverage_records=coverage_records,
-    )
-    if portfolio_aware_decision_artifact is not None:
+    if research_exclusions_error:
+        unavailable = {"status": "NOT_AVAILABLE", "reason": research_exclusions_error}
+        watchlist = {**unavailable, "entries": []}
+        discovery = {**unavailable, "lanes": {}, "lane_counts": {}}
+        decision_surface = {**unavailable, "rows": []}
+    else:
+        held_tickers = frozenset(row["ticker"] for row in portfolio_section.get("holdings") or [])
+        watchlist = _build_watchlist_section(
+            session=session, integrated_records=integrated_records, owner_focus=owner_focus,
+            excluded_tickers=excluded_tickers, coverage_records=coverage_records,
+        )
+        discovery = _build_discovery_section(
+            session=session, integrated_records=integrated_records, asymmetric_records=asymmetric_records,
+            excluded_tickers=excluded_tickers, held_tickers=held_tickers, coverage_records=coverage_records,
+        )
+        decision_surface = _build_decision_surface_index(
+            integrated_decision_artifact, portfolio_aware_decision_artifact=portfolio_aware_decision_artifact,
+        )
+    if research_exclusions_error:
+        rotation = {**unavailable, "pairs": []}
+    elif portfolio_aware_decision_artifact is not None:
         rotation = _build_rotation_section(
             holdings=portfolio_section.get("holdings") or [], discovery_lanes=discovery["lanes"],
             sector_by_ticker=sector_by_ticker or {},
@@ -1148,9 +1161,9 @@ def build_artifact(
     )
     investment_accounts = _build_investment_accounts_section(portfolio_snapshot)
     portfolio_quant_risk = _build_portfolio_quant_risk_section(quant_risk_artifact)
-    decision_surface = _build_decision_surface_index(
-        integrated_decision_artifact, portfolio_aware_decision_artifact=portfolio_aware_decision_artifact,
-    )
+    if portfolio_unavailable_reason:
+        portfolio_section["unavailable_reason"] = portfolio_unavailable_reason
+        portfolio_quant_risk["unavailable_reason"] = portfolio_unavailable_reason
 
     body: dict[str, Any] = {
         "schema_version": "1.0.0",
@@ -1194,6 +1207,8 @@ def build_artifact(
             "investment_account_values_never_alter_security_or_portfolio_action_computation": True,
         },
     }
+    if research_exclusions_error:
+        body["research_exclusions"] = unavailable
     if include_conditional_research:
         # Enrich only rows selected by the existing consumer. No new discovery lane,
         # entry action, attention bucket, portfolio inference or rank is introduced.
@@ -1246,7 +1261,7 @@ def build_artifact(
             if not expected_snapshot or expected_snapshot != snapshot_identity:
                 raise ActionCenterError("OPPORTUNITY_COST_PORTFOLIO_DECISION_SOURCE_MISMATCH")
         body["opportunity_cost_research"] = view
-    if opportunity_comparison_request is not None:
+    if opportunity_comparison_request is not None and not research_exclusions_error:
         from stocklookup_core.decision.current_evidence_bound_scenario import bind_integrated_scenarios
         from stocklookup_core.research.evidence_aware_candidate_comparison import build_integrated_comparison
         if set(opportunity_comparison_request.get("tickers") or []) & set(excluded_tickers):
@@ -1254,7 +1269,7 @@ def build_artifact(
         body["selected_opportunity_comparison"] = build_integrated_comparison(
             opportunity_comparison_request, integrated_decision=integrated_decision_artifact,
             bind_scenarios=bind_integrated_scenarios)
-    if include_thesis_discovery:
+    if include_thesis_discovery and not research_exclusions_error:
         from stocklookup_core.decision.current_evidence_bound_scenario import bind_integrated_scenarios
         from stocklookup_core.research.evidence_aware_candidate_comparison import build_thesis_discovery
         body["thesis_opportunity_discovery"] = build_thesis_discovery(
@@ -1371,26 +1386,32 @@ def evaluate_from_retained_artifacts(
     governed_sector_snapshot = _pad.load_governed_sector_snapshot(evidence_root)
     sector_by_ticker, _sector_sources, _snapshot_identity = _pad.resolve_sector_by_ticker(governed_sector_snapshot=governed_sector_snapshot)
 
-    status = _private_portfolio_context.portfolio_status(portfolio_root=portfolio_root)
+    status = _private_portfolio_context.portfolio_status(portfolio_root=portfolio_root, session=resolved_session)
+    portfolio_ready = status.get("status") == "READY"
+    portfolio_snapshot = status.get("snapshot") if portfolio_ready else None
     portfolio_aware_decision_artifact = None
-    portfolio_snapshot = None
     quant_risk_artifact = None
-    excluded_tickers: frozenset[str] = frozenset()
-    if status.get("status") == "READY":
-        portfolio_aware_decision_artifact = _pad.evaluate_from_retained_artifacts(
-            repo_root=evidence_root, session=resolved_session, portfolio_root=portfolio_root, requested_at=requested_at,
-            integrated_decision_artifact=integrated_decision_artifact,
+    research_exclusions_error = None
+    try:
+        excluded_tickers = _owner_research_exclusions.excluded_ticker_set(
+            _owner_research_exclusions.load_research_exclusions(portfolio_root)
         )
-        portfolio_snapshot = status.get("snapshot")
-        excluded_tickers = _owner_research_exclusions.excluded_ticker_set(_owner_research_exclusions.load_research_exclusions(portfolio_root))
-        try:
-            quant_risk_artifact = _quant.evaluate_from_retained_artifacts(
-                repo_root=evidence_root, portfolio_root=portfolio_root, session=resolved_session, requested_at=requested_at,
+        if portfolio_ready:
+            portfolio_aware_decision_artifact = _pad.evaluate_from_retained_artifacts(
+                repo_root=evidence_root, session=resolved_session, portfolio_root=portfolio_root, requested_at=requested_at,
+                integrated_decision_artifact=integrated_decision_artifact,
             )
-        except FileNotFoundError:
-            # No retained price-history snapshot for this session (or no private portfolio) --
-            # degrade this one section, never the rest of the Action Center.
-            quant_risk_artifact = None
+            try:
+                quant_risk_artifact = _quant.evaluate_from_retained_artifacts(
+                    repo_root=evidence_root, portfolio_root=portfolio_root, session=resolved_session, requested_at=requested_at,
+                )
+            except FileNotFoundError:
+                # A missing retained price history degrades quant risk only.
+                pass
+    except _owner_research_exclusions.OwnerResearchExclusionError as exc:
+        excluded_tickers = frozenset()
+        research_exclusions_error = str(exc)
+        portfolio_aware_decision_artifact = None
 
     return build_artifact(
         session=resolved_session, requested_at=requested_at, integrated_decision_artifact=integrated_decision_artifact,
@@ -1400,6 +1421,10 @@ def evaluate_from_retained_artifacts(
         owner_focus=owner_focus, portfolio_aware_decision_artifact=portfolio_aware_decision_artifact,
         sector_by_ticker=sector_by_ticker, excluded_tickers=excluded_tickers, portfolio_snapshot=portfolio_snapshot,
         quant_risk_artifact=quant_risk_artifact,
+        research_exclusions_error=research_exclusions_error,
+        portfolio_unavailable_reason=(status.get("reason", status["status"])
+                                      if status["status"] in ("SUPERSEDED_BY_OWNER_STATEMENT", "OWNER_STATEMENT_INVALID")
+                                      else research_exclusions_error),
         include_conditional_research=include_conditional_research,
         opportunity_comparison_request=({"research_session": resolved_session, "tickers": list(opportunity_comparison_tickers)}
                                         if opportunity_comparison_tickers else None),
@@ -1457,6 +1482,7 @@ def public_console_summary(artifact: Mapping[str, Any], *, destination: Path | N
         "investment_accounts_status": (artifact.get("investment_accounts") or {}).get("status"),
         "portfolio_quant_risk_status": (artifact.get("portfolio_quant_risk") or {}).get("status"),
         "watchlist_status": (artifact.get("watchlist") or {}).get("status"),
+        **({"research_exclusions": artifact["research_exclusions"]} if "research_exclusions" in artifact else {}),
         "discovery_lane_counts": (artifact.get("discovery") or {}).get("lane_counts"),
         "attention_bucket_counts": (artifact.get("attention_queue") or {}).get("bucket_counts"),
         "coverage": coverage,
@@ -1561,6 +1587,11 @@ def markdown(artifact: Mapping[str, Any]) -> str:
     lines.append("")
     lines.append(f"_Not a recommendation engine: every action below is a bounded remap of already-governed research, never a new computation._")
     lines.append("")
+
+    if artifact.get("research_exclusions"):
+        reason = artifact["research_exclusions"]["reason"]
+        lines.append(f"- Không đọc được tùy chọn loại trừ mã. Các mục dùng tùy chọn này đang tạm ẩn ({reason}).")
+        lines.append("")
 
     lines.append("## TODAY")
     market = artifact.get("market") or {}
@@ -1672,7 +1703,9 @@ def markdown(artifact: Mapping[str, Any]) -> str:
 
     lines.append("## CAPITAL ROTATION")
     rotation = artifact.get("capital_rotation") or {}
-    if rotation.get("status") == "PRIVATE_PORTFOLIO_NOT_SUPPLIED":
+    if rotation.get("status") == "NOT_AVAILABLE":
+        lines.append(f"- {rotation.get('reason')}")
+    elif rotation.get("status") == "PRIVATE_PORTFOLIO_NOT_SUPPLIED":
         lines.append("- PRIVATE_PORTFOLIO_NOT_SUPPLIED")
     elif not rotation.get("pairs"):
         lines.append("- No qualifying rotation candidates today (a deteriorating holding needs a same-sector candidate with meaningfully stronger evidence).")

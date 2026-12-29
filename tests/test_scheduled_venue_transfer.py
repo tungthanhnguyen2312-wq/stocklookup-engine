@@ -193,6 +193,65 @@ def test_close_path_counts_but_never_fills_scheduled_days():
     assert other["horizons"]["forward_close_return_3"]["series_fitness"] == "EXACT_CLOSE_MISSING"
 
 
+def test_shared_calendar_keeps_fixed_targets_and_isolates_unaffected_ticker(monkeypatch):
+    transfer = vt.VenueTransfer(
+        transfer_id="synthetic", from_exchange="HNX", to_exchange="HOSE",
+        scope_listing_codes=frozenset({"HNX_LISTED"}), last_from_exchange_session="2026-12-23",
+        scheduled_no_trading_sessions=frozenset(NO_TRADING), first_to_exchange_session="2026-12-28",
+        tickers=frozenset({"XAA", "XBB"}), membership_status="synthetic",
+    )
+    monkeypatch.setattr(vt, "active_transfers", lambda: (transfer,))
+    start = "2026-12-21"
+    chain = CHAIN[CHAIN.index(start):][:21]
+    bands = {"HNX": 0.10, "HOSE": 0.07, "UPCOM": 0.15}
+
+    def evaluate(venues):
+        snapshots = {}
+        for day in chain:
+            records = {}
+            for ticker, origin in venues.items():
+                if vt.scheduled_no_trading(ticker, day):
+                    continue
+                exchange = vt.effective_exchange(ticker, day, origin)
+                close = 107.0 if ticker == "XAA" and day >= "2026-12-28" else 100.0
+                records[ticker] = {"observations": [{
+                    "session": day, "close": close, "price_basis": "RAW_AS_TRADED",
+                    "exchange": exchange, "exchange_limit_pct": bands[exchange],
+                }]}
+            snapshots[day] = {"resolved_completed_session": day, "snapshot_identity": f"s:{day}",
+                              "records": records}
+        outcomes = {
+            ticker: feedback.evaluate_decision_forward_outcome(
+                decision_record={"ticker": ticker, "as_of_session": start}, p3f9b_snapshot=None,
+                governed_chain=chain, retained_session_snapshots=snapshots,
+            )
+            for ticker in venues
+        }
+        return snapshots, outcomes
+
+    snapshots, mixed = evaluate({"XAA": "HNX", "XBB": "HNX", "XCC": "UPCOM"})
+    _, alone = evaluate({"XCC": "UPCOM"})
+    assert mixed["XCC"] == alone["XCC"]
+    assert mixed["XCC"]["close_path"]["sessions_observed"] == 20
+    for day in NO_TRADING:
+        assert set(snapshots[day]["records"]) == {"XCC"}
+
+    target = mixed["XBB"]["horizons"]["forward_close_return_3"]
+    assert target["end_session"] == "2026-12-24"
+    assert target["status"] == feedback.PRICE_NOT_RETAINED
+    assert target["series_fitness"] == vt.SCHEDULED_VENUE_TRANSFER_NO_TRADING
+    assert target["end_price"] is None and target["return"] is None
+
+    horizon = mixed["XAA"]["horizons"]["forward_close_return_5"]
+    assert horizon["status"] == feedback.MATURE
+    assert horizon["end_session"] == "2026-12-28"
+    assert horizon["end_price"] == 107.0
+    assert horizon["return"] == pytest.approx(0.07)
+    path = mixed["XAA"]["close_path"]
+    assert path["sessions_observed"] == 18
+    assert path["scheduled_no_trading_sessions"] == 2
+
+
 def test_horizon_without_ticker_keeps_prior_behavior():
     result = feedback._forward_horizon(as_of_session="2026-12-23", horizon_sessions=1, chain=CHAIN,
                                        observations=_observations(skip=NO_TRADING))
@@ -543,3 +602,20 @@ def test_company_page_notice_only_on_suspension_days():
     for session in ("2026-12-23", "2026-12-28", None):
         assert module.render_no_trading_block(ticker, session) == ""
     assert module.render_no_trading_block("HPG", "2026-12-25") == ""
+
+
+@pytest.mark.parametrize("days, exchange, band", [
+    (["2026-12-22", "2026-12-23"], "HNX", 10),
+    (["2026-12-28", "2026-12-29"], "HOSE", 7),
+])
+def test_produced_price_gap_uses_session_venue_and_band(days, exchange, band):
+    from stocklookup_core.financial.market_wide_current_shares_resolver import _price_gap_witness
+
+    bars = {day: {"close": close, "volume": 100, "retrieved_at": day + "T16:00:00+07:00"}
+            for day, close in zip(days, (100, 130))}
+    witness = _price_gap_witness(
+        COHORT, bars, anchor_date=datetime.fromisoformat(days[0]).date(),
+        session_on=datetime.fromisoformat(days[1]).date(), known_by=datetime.fromisoformat(days[1] + "T18:00:00+07:00"),
+        raw_exchange="HOSE", cash_ex_dates=set(), share_ex_dates=set(), suspended_dates=set(),
+        cal_idx={day: i for i, day in enumerate(days)})
+    assert (witness["venue"], witness["venue_band_pct"]) == (exchange, band)

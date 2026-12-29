@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 import pytest
+from test_ai_research_session_delivery import calendar_session_operation  # noqa: F401
 
 from stocklookup_core.evidence import current_research_official_universe_scope as scope_module
 from stocklookup_core.decision.current_research_ai_handoff_packet import (
@@ -211,6 +212,119 @@ def test_build_packet_rejects_empty_denominator():
 # ---------------------------------------------------------------------------
 # Zero silent drops / union semantics
 # ---------------------------------------------------------------------------
+
+def test_catalyst_dates_in_both_handoff_lists():
+    card = _workspace_card("AAA")
+    catalyst = card["catalyst"]
+    catalyst["qualified_current_catalysts"] = [{"event_date": SESSION, "eligible": True}]
+    catalyst["pending_watch_items"] = [{"event_date": None, "eligible": False, "status": "PENDING"}]
+    packet = build_packet(session=SESSION, requested_at="now", producer_commit="abc",
+                          daily_operation_identity="op:abc", workspace_artifact=_workspace_artifact({"AAA": card}),
+                          screener_artifact=_screener_artifact({"AAA": _screener_card("AAA")}))
+    result = packet["cards"]["AAA"]["catalyst"]
+    assert result["qualified_current_catalysts"][0]["age_in_sessions"] == 0
+    assert result["pending_watch_items"][0]["timing_status"] == "Chưa xác minh ngày"
+    assert result["pending_watch_items"][0]["status"] == "PENDING"
+    assert catalyst["qualified_current_catalysts"] == [{"event_date": SESSION, "eligible": True}]
+
+
+def test_handoff_packet_tool_reads_split_root_calendar_receipts(monkeypatch, tmp_path):
+    import hashlib
+    from pathlib import Path
+    from stocklookup_core.evidence import prospective_market_snapshot_contract as market
+    from stocklookup_core.evidence.evidence_roots import OPERATION_OUTPUT_ROOT_ENV, RETAINED_EVIDENCE_ROOT_ENV
+    from tools import build_current_research_ai_handoff_packet as tool
+    from tools.register_working_dates_receipt import register
+
+    static_src = Path(__file__).resolve().parents[1] / "config" / "governed_trading_session_calendar_v1.json"
+    producer = tmp_path / "producer"
+    retained = tmp_path / "retained"
+    (producer / "config").mkdir(parents=True)
+    (producer / "config" / static_src.name).write_bytes(static_src.read_bytes())
+    (producer / "config" / "daily_research_session_input_registry.json").write_text("{}", encoding="utf-8")
+    op_dir = retained / "operations-review" / "daily-research-session-operations-v1" / "2026-12-30" / "op1"
+    op_dir.mkdir(parents=True)
+    card = _workspace_card("AAA")
+    card["catalyst"]["qualified_current_catalysts"] = [{"event_date": "2026-12-29", "eligible": True}]
+    (op_dir / "investment_decision_workspace_projection.json").write_text(
+        json.dumps(_workspace_artifact({"AAA": card}, session="2026-12-30")), encoding="utf-8")
+    (op_dir / "screener_master_projection.json").write_text(
+        json.dumps(_screener_artifact({"AAA": _screener_card("AAA")}, session="2026-12-30")), encoding="utf-8")
+    (op_dir / "run_manifest.json").write_text(json.dumps({"operation_identity": "op:1"}), encoding="utf-8")
+
+    raw = market.canonical({"workingDates": ["2026-12-29", "2026-12-30"]})
+    src = tmp_path / "working-dates.json"
+    src.write_bytes(raw)
+    register(
+        src, source_sha256=hashlib.sha256(raw).hexdigest(),
+        retrieved_at="2026-12-29T09:00:00+07:00",
+        documentation_sha256="a" * 64, documentation_known_at="2026-10-02T03:40:02+00:00",
+        destination_root=retained,
+    )
+    monkeypatch.setenv(RETAINED_EVIDENCE_ROOT_ENV, str(retained))
+    monkeypatch.setenv(OPERATION_OUTPUT_ROOT_ENV, str(retained))
+    monkeypatch.setattr(tool.dso, "resolve_inputs", lambda *args: ({"descriptive": None}, None))
+    monkeypatch.setattr(tool.gpo, "resolve_governed_previous_operation", lambda *args, **kwargs: {"status": "NO_PRIOR_GOVERNED_SESSION"})
+    monkeypatch.setattr(tool.ccpp, "resolve_current_research_official_universe_scope", lambda *args: None)
+
+    built, _ = tool.build(root=producer, session="2026-12-30", requested_at="2026-12-30T18:00:00", operation_dir=str(op_dir))
+    assert built["cards"]["AAA"]["catalyst"]["qualified_current_catalysts"][0]["age_in_sessions"] == 1
+
+
+def test_handoff_uses_sealed_calendar_and_governed_retained_root(calendar_session_operation, tmp_path, monkeypatch):
+    from stocklookup_core.evidence.evidence_roots import RETAINED_EVIDENCE_ROOT_ENV
+    from tools import build_current_research_ai_handoff_packet as tool
+
+    run, add_receipt, session_dir = calendar_session_operation
+    session = session_dir.name
+    _, op_dir = run()
+    checkout = tmp_path / "checkout"
+    (checkout / "config").mkdir(parents=True)
+    (checkout / "config" / "daily_research_session_input_registry.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setenv(RETAINED_EVIDENCE_ROOT_ENV, str(tmp_path))
+    monkeypatch.setattr(tool.ccpp, "resolve_current_research_official_universe_scope", lambda *args: None)
+    monkeypatch.setattr(tool.level2, "session_artifact_paths", lambda *args: {})
+    card = _workspace_card("AAA")
+    card["catalyst"]["qualified_current_catalysts"] = [{"event_date": "2026-12-29", "eligible": True}]
+    (op_dir / "investment_decision_workspace_projection.json").write_text(
+        json.dumps(_workspace_artifact({"AAA": card}, session=session)), encoding="utf-8")
+    (op_dir / "screener_master_projection.json").write_text(
+        json.dumps(_screener_artifact({"AAA": _screener_card("AAA")}, session=session)), encoding="utf-8")
+    prior_roots = []
+
+    def prior(_session, _registry, retained_root, *, producer_root=None):
+        prior_roots.append((retained_root, producer_root))
+        return {"status": tool.gpo.NO_PRIOR_GOVERNED_SESSION}
+
+    monkeypatch.setattr(tool.gpo, "resolve_governed_previous_operation", prior)
+    kwargs = dict(root=checkout, session=session, requested_at=session + "T19:00:00+07:00")
+    before, _ = tool.build(**kwargs, operation_dir=str(op_dir))
+    assert before["cards"]["AAA"]["catalyst"]["qualified_current_catalysts"][0]["age_in_sessions"] == 1
+    add_receipt(["2026-12-28", "2026-12-30"], "2026-12-28T17:00:00+07:00")
+    after, _ = tool.build(**kwargs, operation_dir=str(op_dir))
+    assert after == before
+    assert tool.build(**kwargs) == (before, op_dir)
+    assert prior_roots == [(tmp_path, checkout)] * 3
+
+
+def test_catalyst_events_keep_calendar_invalid_reason_and_preserve_unverified_timestamp():
+    card = _workspace_card("AAA")
+    card["catalyst"]["qualified_current_catalysts"] = [
+        {"event_date": "2026-09-02", "eligible": True},
+        {"event_date": "2026-09-02T09:00:00", "eligible": True},
+    ]
+    packet = build_packet(
+        session="2026-09-03", requested_at="now", producer_commit="abc",
+        daily_operation_identity="op:abc",
+        workspace_artifact=_workspace_artifact({"AAA": card}, session="2026-09-03"),
+        screener_artifact=_screener_artifact({"AAA": _screener_card("AAA")}, session="2026-09-03"),
+        event_calendar={"timing_unavailable_reason": "EVENT_CALENDAR_INVALID", "artifact_identity": "EVENT_CALENDAR_INVALID"},
+    )
+    rows = packet["cards"]["AAA"]["catalyst"]["qualified_current_catalysts"]
+    assert rows[0]["timing_unavailable_reason"] == "EVENT_CALENDAR_INVALID"
+    assert rows[1]["event_date"] == "2026-09-02T09:00:00"
+    assert rows[1]["age_in_sessions"] is None and rows[1]["timing_status"] == "Chưa xác minh ngày"
+
 
 def test_build_packet_unions_workspace_and_screener_never_intersects():
     workspace = _workspace_artifact({"AAA": _workspace_card("AAA"), "BBB": _workspace_card("BBB")})

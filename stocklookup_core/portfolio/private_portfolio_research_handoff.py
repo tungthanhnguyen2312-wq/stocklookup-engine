@@ -111,6 +111,20 @@ def build_artifact(*, portfolio_root: Path | None = None) -> dict[str, Any]:
     excluded = _exclusions.excluded_ticker_set(exclusions)
     generated_at = dt.datetime.now().isoformat(timespec="seconds")
 
+    if status.get("status") == "SUPERSEDED_BY_OWNER_STATEMENT":
+        stated = status["holdings"]
+        body = _not_available_body(generated_at=generated_at, reason=status["reason"], exclusions=exclusions)
+        body.update(status="AVAILABLE", holdings=[
+            {"ticker": row["ticker"], "current_position_status": "OWNER_STATED",
+             "current_quantity": row["quantity"], "current_position_cost_basis_per_share": row["average_cost_basis"],
+             "current_position_cost_basis_method": None, "position_episode_holding_days": None,
+             "realized_pnl_status": "UNAVAILABLE"}
+            for row in stated["confirmed"] if row["ticker"] not in excluded
+        ], freshness={"snapshot_as_of_date": status["statement_date"], "snapshot_as_of_basis": "OWNER_STATED",
+                      "portfolio_status": status["status"]},
+            source_artifact_identities={"portfolio_snapshot_identity": stated["portfolio_snapshot_identity"]})
+        return {**body, **_identity(body)}
+
     if status.get("status") not in ("READY", "RECONCILIATION_INCOMPLETE"):
         body = _not_available_body(generated_at=generated_at, reason=status.get("status", "NOT_IMPORTED"), exclusions=exclusions)
         return {**body, **_identity(body)}

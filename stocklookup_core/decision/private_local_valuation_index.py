@@ -151,7 +151,7 @@ def _cell(method_id: str, item: Mapping[str, Any]) -> dict[str, Any]:
     if consistency.get("status"):
         cell["consistency_status"] = consistency.get("status")
         cell["consistency_reasons"] = _codes(consistency.get("reason_codes"))
-    if method_id in PB_METHODS:
+    if method_id in PB_METHODS or method_id == "BVPS":
         cell["equity_basis"] = _equity_basis(item)
     if method_id == "BVPS" and _finite_positive(item.get("share_count_used")):
         cell["share_count_used"] = item["share_count_used"]
@@ -268,14 +268,16 @@ def index_record(ticker: str, record: Mapping[str, Any], *, rights: Mapping[str,
     }
 
 
-def _market_values(methods: Mapping[str, Any]) -> dict[str, float]:
+def _market_values(methods: Mapping[str, Any]) -> dict[str, float | str]:
     """Qualified market cap and close in VND, for overlays that bring their own denominator."""
     item = methods.get("market_cap")
     if not isinstance(item, Mapping) or item.get("status") != USABLE or not _finite_positive(item.get("value")):
         return {}
     if _mapping(item.get("monetary_basis")).get("normalized_unit") != "VND":
         return {}
-    out = {"market_cap_vnd": float(item["value"])}
+    out: dict[str, float | str] = {"market_cap_vnd": float(item["value"])}
+    if isinstance(item.get("share_basis_date"), str):
+        out["market_cap_share_basis_date"] = item["share_basis_date"]
     price = _mapping(item.get("price_representation"))
     try:
         close = float(price.get("canonical_value"))
@@ -626,6 +628,21 @@ def apply_period_age(payload: dict[str, Any]) -> dict[str, Any]:
                     [*(cell.get("screen_ineligible_reasons") or ()), PERIOD_TOO_OLD])))
                 flagged += 1
     payload["period_age_gate"] = {"max_age_days": MAX_PERIOD_AGE_DAYS, "cells_flagged": flagged}
+    if "coverage" in payload:
+        payload["coverage"] = {
+            key: sum(1 for row in rows
+                     if _mapping(_mapping(row.get("metrics")).get(key)).get("value") is not None)
+            for key in COLUMN_KEYS}
+    if "coverage_by_method" in payload:
+        by_method: dict[str, int] = {}
+        for row in rows:
+            metrics = _mapping(row.get("metrics"))
+            for key in COLUMN_KEYS:
+                cell = _mapping(metrics.get(key))
+                if cell.get("value") is not None:
+                    label = f"{key}:{cell.get('method')}"
+                    by_method[label] = by_method.get(label, 0) + 1
+        payload["coverage_by_method"] = dict(sorted(by_method.items()))
     payload["screen_eligible_coverage"] = {
         key: sum(1 for row in rows
                  if _mapping(_mapping(row.get("metrics")).get(key)).get("screen_eligible") is True)
@@ -1053,6 +1070,26 @@ LOCAL_VALUATION_JS = r"""/* LOCAL-only per-metric valuation table (L1_PRIVATE_LO
     "SHARES_ISSUED_AFTER_REPORT": {
       viSao: "Công ty phát hành thêm cổ phiếu sau kỳ báo cáo. Vốn hóa đã tính số cổ phiếu mới, vốn chủ thì chưa.",
       canGi: "Chờ báo cáo tài chính có số vốn chủ sau đợt phát hành."
+    },
+    "SHARES_REDUCED_AFTER_REPORT": {
+      viSao: "Số cổ phiếu lưu hành đã giảm sau kỳ báo cáo. Vốn hóa dùng số cổ phiếu mới.",
+      canGi: "Chờ báo cáo tài chính phản ánh thay đổi này."
+    },
+    "TREASURY_SHARES_EXCLUDED": {
+      viSao: "Vốn hóa đã trừ cổ phiếu quỹ. Chưa đủ dữ liệu để tính lại EV/Doanh thu.",
+      canGi: "Cần số liệu nợ, tiền và doanh thu cùng kỳ."
+    },
+    "SHARES_HELD_INSIDE_GROUP": {
+      viSao: "Công ty con đang giữ cổ phiếu của công ty mẹ. Vốn hóa đã bỏ phần này ra, còn chỉ tiêu này chưa tính lại.",
+      canGi: "Tính lại giá trị doanh nghiệp theo số cổ phiếu do bên ngoài nắm giữ."
+    },
+    "REVIEWED_SHARE_COUNT_MISMATCH": {
+      viSao: "Số cổ phiếu từ nguồn dữ liệu không khớp với số đã đối chiếu từ công bố của công ty, nên chỉ tiêu này tạm chỉ để quan sát.",
+      canGi: "Kiểm tra lại số cổ phiếu lưu hành mới nhất và cập nhật bản đối chiếu."
+    },
+    "PB_BVPS_BASIS_MISMATCH": {
+      viSao: "Giá trị sổ sách trên cổ phiếu (BVPS) không cùng kỳ, cơ sở vốn chủ hoặc số cổ phiếu với P/B, nên tạm ẩn để tránh ghép sai.",
+      canGi: "Đồng bộ kỳ báo cáo, vốn chủ sở hữu công ty mẹ và số cổ phiếu giữa P/B và BVPS."
     },
     "REVIEWED_REVENUE_WITHOUT_QUALIFIED_PRICE_BASIS": {
       viSao: "Doanh thu đọc từ báo cáo gốc, nhưng giá hoặc số cổ phiếu của mã chưa đủ chắc nên chỉ để quan sát.",

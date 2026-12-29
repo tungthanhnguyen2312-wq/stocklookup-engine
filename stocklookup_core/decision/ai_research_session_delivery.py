@@ -36,6 +36,7 @@ PRIMARY_HUMAN_REVIEW_ROLE = "PRIMARY_NORMAL_HUMAN_REVIEW_INPUT"
 INTEGRATED_DELIVERY_CONTRACT = "integrated_decision_delivery_overlay/v1"
 DECISION_CARD_CONTRACT = "decision_card_v1"
 ACCOUNTING_QUALIFIER_FIRST_SESSION = "2026-10-14"
+EVENT_DETAILS_FIRST_SESSION = "2026-12-30"
 
 
 _CANON_ENCODE = json.JSONEncoder(ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode
@@ -128,6 +129,16 @@ def _consistency_labels_enabled(source_session):
     from datetime import date
     try:
         return isinstance(source_session, str) and date.fromisoformat(source_session).isoformat() == source_session and source_session >= "2026-12-02"
+    except ValueError:
+        return False
+
+
+def _event_details_enabled(source_session: Any) -> bool:
+    """Start event_details from 2026-12-30 so older sealed deliveries keep exact prior bytes."""
+    if not isinstance(source_session, str):
+        return False
+    try:
+        return date.fromisoformat(source_session).isoformat() == source_session and source_session >= EVENT_DETAILS_FIRST_SESSION
     except ValueError:
         return False
 
@@ -589,6 +600,30 @@ def project_current_scenario_for_ai_delivery(record: Any, *, source_identity: st
     return result
 
 
+def _event_details(ticker, inputs, session):
+    """Display only. Count exchange sessions in (event date, analysis session]."""
+    if not _event_details_enabled(session):
+        return []
+    from stocklookup_core.decision.company_events import event_date, event_timing
+
+    intelligence = inputs.get("corporate_intelligence") or {}
+    if intelligence.get("session") != session:
+        return []
+    calendar = inputs.get("event_calendar_evidence") or {}
+    events = (_records(intelligence).get(ticker) or {}).get("events") or []
+    details = []
+    for event in events:
+        dates = [(key, event_date(event.get(key))) for key in (
+            "ex_date", "effective_date", "execution_date", "record_date", "payment_date", "announcement_date")]
+        valid = [(key, day) for key, day in dates if day]
+        upcoming = [(key, day) for key, day in valid if day > session]
+        kind, day = min(upcoming, key=lambda pair: pair[1]) if upcoming else next(iter(valid), (None, None))
+        timing = event_timing(day, session, calendar)
+        details.append({"event_id": event.get("event_id"), "event_type": event.get("event_type"),
+                        "date_kind": kind if timing["event_date"] else None, **timing})
+    return details
+
+
 def _compact_context(ticker: str, operation: Mapping[str, Any], inputs: Mapping[str, Any],
                      financial_analysis_product_context: Mapping[str, Any] | None = None,
                      integrated_overlay: Mapping[str, Any] | None = None, *, _copy: bool = True) -> dict[str, Any]:
@@ -635,6 +670,9 @@ def _compact_context(ticker: str, operation: Mapping[str, Any], inputs: Mapping[
         result["fundamental_context"]["source_artifact_identity"] = inputs["fundamental"].get("artifact_identity")
         result["fundamental_context"]["research_session"] = inputs["fundamental"].get("research_session")
     intelligence = inputs.get("corporate_intelligence") or {}
+    details = _event_details(ticker, inputs, (operation.get("manifest") or {}).get("market_session"))
+    if details:
+        result["event_details"] = details
     identities = intelligence.get("source_artifact_identities") or {}
     if "official_event_context" in identities:
         identity = identities["official_event_context"]
@@ -1061,8 +1099,12 @@ def _primary_reuse_key(
     from stocklookup_core.valuation.current_valuation_denominator_integrity import PE_TTM_CONTEXT_MEMBER
 
     fundamental = inputs.get("fundamental")
+    corporate_intelligence = inputs.get("corporate_intelligence")
+    event_calendar = inputs.get("event_calendar_evidence")
     return (
         session,
+        None if not isinstance(corporate_intelligence, Mapping) else (id(corporate_intelligence), corporate_intelligence.get("artifact_identity")),
+        None if not isinstance(event_calendar, Mapping) else (id(event_calendar), event_calendar.get("artifact_identity")),
         id(product),
         product.get("artifact_identity"),
         universe_count,
@@ -1253,6 +1295,17 @@ def build_delivery(operation: Mapping[str, Any], inputs: Mapping[str, Any], *, o
             "lineage": {"input_artifacts": copy.deepcopy(manifest["input_artifacts"]), "output_artifacts": copy.deepcopy(manifest["outputs"]), "session_coherence": copy.deepcopy(manifest["session_coherence"])},
             "what_to_verify_next": copy.deepcopy(product["what_to_verify_next"]),
         }
+        for ticker, card in primary["ticker_research_contexts"].items():
+            details = _event_details(ticker, inputs, session)
+            if details:
+                card["event_details"] = details
+        for card in primary["owner_focus_research_contexts"]:
+            ticker = card["ticker"]
+            details = (primary["ticker_research_contexts"].get(ticker) or {}).get("event_details")
+            if details is None:
+                details = _event_details(ticker, inputs, session)
+            if details:
+                card["event_details"] = details
         if integrated_overlay is not None:
             primary["integrated_decision_overlay_v1"] = {
                 key: copy.deepcopy(value)

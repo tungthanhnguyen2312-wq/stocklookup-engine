@@ -485,7 +485,7 @@ def _rr_write_iid(root, session=SESSION):
 def _rr_isolate(monkeypatch, profile):
     monkeypatch.delenv(ac.RETAINED_EVIDENCE_ROOT_ENV, raising=False)
     monkeypatch.setattr(_runtime_paths, "workspace_profile", lambda **_: profile)
-    monkeypatch.setattr(ac._private_portfolio_context, "portfolio_status", lambda portfolio_root=None: {"status": "NOT_IMPORTED"})
+    monkeypatch.setattr(ac._private_portfolio_context, "portfolio_status", lambda portfolio_root=None, session=None: {"status": "NOT_IMPORTED"})
     monkeypatch.setattr(ac._owner_focus, "load_owner_research_focus", lambda: {"owner_focus_tickers": (), "broader_watchlist": ("AAA",)})
 
 
@@ -586,3 +586,77 @@ def test_ready_portfolio_reuses_the_already_resolved_iid_graph(tmp_path, monkeyp
         'same_graph': kwargs['integrated_decision_artifact'] is loaded[0]})
     assert ac.evaluate_from_retained_artifacts(repo_root=tmp_path, session=SESSION, requested_at='x') == {'same_graph': True}
     assert len(loaded) == 1
+
+
+def test_action_center_keeps_research_exclusions_when_owner_statement_supersedes_workbook(tmp_path, monkeypatch):
+    import json
+    from stocklookup_core.portfolio import owner_research_exclusions as ore
+
+    _rr_isolate(monkeypatch, None)
+    _rr_write_iid(tmp_path)
+    portfolio_root = tmp_path / "portfolio"
+    stmt_dir = portfolio_root / "owner_statements"
+    stmt_dir.mkdir(parents=True)
+    (stmt_dir / f"{SESSION}.json").write_text(
+        json.dumps({"as_of": SESSION, "rows": [{"ticker": "BBB", "quantity": 100}]}), encoding="utf-8"
+    )
+    ore.add_research_exclusion("AAA", reason="EXCLUDED_TEST", excluded_since="2026-09-16", portfolio_root=portfolio_root)
+    monkeypatch.setattr(ac._private_portfolio_context, "portfolio_status",
+                        lambda portfolio_root=None, session=None: {
+                            "status": "SUPERSEDED_BY_OWNER_STATEMENT",
+                            "reason": "OWNER_STATEMENT_LEDGER_UNAVAILABLE",
+                        })
+    monkeypatch.setattr(ac._owner_focus, "load_owner_research_focus",
+                        lambda: {"owner_focus_tickers": ("AAA", "BBB"), "broader_watchlist": ("AAA", "BBB")})
+    artifact = ac.evaluate_from_retained_artifacts(
+        repo_root=tmp_path, session=SESSION, portfolio_root=portfolio_root, requested_at="x"
+    )
+    tickers = [entry["ticker"] for entry in artifact["watchlist"]["entries"]]
+    assert "AAA" not in tickers and "BBB" in tickers
+    assert artifact["portfolio"]["unavailable_reason"] == "OWNER_STATEMENT_LEDGER_UNAVAILABLE"
+
+
+def test_corrupt_research_exclusions_withhold_filtered_sections_only(tmp_path, monkeypatch):
+    import json
+
+    portfolio_status = ac._private_portfolio_context.portfolio_status
+    _rr_isolate(monkeypatch, None)
+    monkeypatch.setattr(ac._private_portfolio_context, "portfolio_status", portfolio_status)
+    monkeypatch.setattr(ac._owner_focus, "load_owner_research_focus",
+                        lambda: {"owner_focus_tickers": ("AAA",), "broader_watchlist": ("AAA",)})
+    _rr_write_iid(tmp_path)
+    portfolio_root = tmp_path / "portfolio"
+    statements = portfolio_root / "owner_statements"
+    statements.mkdir(parents=True)
+    (statements / f"{SESSION}.json").write_text(
+        json.dumps({"as_of": SESSION, "rows": [{"ticker": "BBB", "quantity": 3}]}), encoding="utf-8")
+    kwargs = dict(repo_root=tmp_path, portfolio_root=portfolio_root, session=SESSION, requested_at="now")
+    before = ac.evaluate_from_retained_artifacts(**kwargs)
+    assert [entry["ticker"] for entry in before["watchlist"]["entries"]] == ["AAA"]
+
+    path = portfolio_root / "research_exclusions.json"
+    for malformed in (b"{", b"\xff", b"[]", b'{"excluded_tickers":"AAA"}', b'{"excluded_tickers":[null]}'):
+        path.write_bytes(malformed)
+        artifact = ac.evaluate_from_retained_artifacts(
+            **kwargs, opportunity_comparison_tickers=["AAA"], include_thesis_discovery=True)
+        reason = "OWNER_RESEARCH_EXCLUSIONS_FILE_UNREADABLE"
+        assert artifact["research_exclusions"] == {"status": "NOT_AVAILABLE", "reason": reason}
+        assert artifact["market"] == before["market"]
+        assert artifact["portfolio"]["unavailable_reason"] == "OWNER_STATEMENT_LEDGER_UNAVAILABLE"
+        assert artifact["watchlist"]["entries"] == []
+        assert artifact["discovery"]["lanes"] == {}
+        assert artifact["decision_surface_index"]["rows"] == []
+        assert "selected_opportunity_comparison" not in artifact
+        assert "thesis_opportunity_discovery" not in artifact
+        rendered = ac.markdown(artifact)
+        assert reason in rendered and "## TODAY" in rendered and "**AAA**" not in rendered
+
+    monkeypatch.setattr(ac._private_portfolio_context, "portfolio_status", lambda **kwargs: {
+        "status": "READY", "snapshot": {"investment_accounts_portfolio_context": {
+            "status": "AVAILABLE", "account_count": 1, "totals": {"total_broker_cash": 10}}},
+    })
+    monkeypatch.setattr(ac._pad, "evaluate_from_retained_artifacts",
+                        lambda **kwargs: _pytest_rr.fail("portfolio decisions need verified exclusions"))
+    artifact = ac.evaluate_from_retained_artifacts(**kwargs)
+    assert artifact["investment_accounts"]["broker_cash"] == 10
+    assert artifact["portfolio"]["unavailable_reason"] == reason

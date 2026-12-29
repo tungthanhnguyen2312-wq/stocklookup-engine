@@ -976,6 +976,16 @@ def evaluate_ticker_valuation(*, ticker: str, feature_record: Mapping[str, Any] 
             decision_session=decision_session),
         MARKET_CAP: _existing_method(MARKET_CAP, market_cap, entity=entity, share_class=share_class),
     }
+    # Attach the date to the cap operand prospectively, preserving earlier retained output.
+    if decision_session and decision_session >= "2026-12-30":
+        price = (valuation_record or {}).get("price_input") or {}
+        observation = share.get("observation_date")
+        if (methods[MARKET_CAP]["status"] in READY_STATUSES
+                and isinstance(observation, str) and observation <= decision_session
+                and price.get("session") == market_cap.get("price_session")
+                and _numeric(price.get("value")) and _numeric(share.get("value"))
+                and market_cap["value"] == price["value"] * share["value"]):
+            methods[MARKET_CAP]["share_basis_date"] = observation
     methods[PE_TTM].update(earnings_attribution="STANDALONE_TOTAL_EQUALS_PARENT" if standalone_ttm else "PARENT_ATTRIBUTABLE",
         display_label="P/E (LN riêng lẻ = LN cổ đông công ty mẹ, TTM)" if standalone_ttm else "P/E (LN cổ đông công ty mẹ, TTM)",
         headline_pe_policy="OWNER_DECISION_1_20261124")

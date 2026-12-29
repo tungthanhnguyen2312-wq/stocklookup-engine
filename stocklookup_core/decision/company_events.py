@@ -3,6 +3,7 @@
 Each sentence is written by a reviewer after reading the signed announcement. Display only: no score,
 screen, decision or valuation reads it.
 """
+from datetime import datetime, timedelta, timezone
 import json
 import re
 from html import escape
@@ -44,26 +45,107 @@ def load(path):
     return data["items"]
 
 
-def visible(items, session):
+def calendar_receipt_root(producer_root, anchor=None):
+    """Resolve the governed root holding working-date receipts when code and evidence roots are split."""
+    from stocklookup_core.evidence.evidence_roots import governed_evidence_roots
+    from stocklookup_core.evidence.retained_evidence_catalog import historical_paths
+
+    producer = Path(producer_root).resolve()
+    roots = governed_evidence_roots(producer)
+    containing = []
+    if anchor is not None:
+        target = Path(anchor).resolve()
+        containing = sorted((base for base in roots if target.is_relative_to(base)),
+                            key=lambda base: len(base.parts), reverse=True)
+    namespace = "operations-review/prospective-calendar-evidence-v1/receipts"
+    for base in dict.fromkeys([*containing, *reversed(roots)]):
+        try:
+            if any(path.is_file() for path in historical_paths(base, namespace, "*.json")):
+                return base
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+            # Let the calendar reader report this store's error instead of hiding it with a fallback.
+            return base
+    return containing[0] if containing else producer
+
+
+def calendar_for_session(root, session, *, static_path=None):
+    from stocklookup_core.evidence.prospective_pit_capture_retention import calendar_evidence_at_cutoff
+
+    try:
+        calendar = calendar_evidence_at_cutoff(root, cutoff=session + "T23:59:59+07:00", static_path=static_path)
+        if not isinstance(calendar, dict):
+            raise ValueError("EVENT_CALENDAR_INVALID")
+        return calendar
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):
+        return {"timing_unavailable_reason": "EVENT_CALENDAR_INVALID", "artifact_identity": "EVENT_CALENDAR_INVALID"}
+
+
+def event_date(value):
+    """Only a date or a timestamp with a known UTC offset can establish a Vietnam day."""
+    try:
+        return iso_date(value).isoformat()
+    except ValueError:
+        if not isinstance(value, str) or not re.match(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}", value):
+            return None
+        try:
+            stamp = datetime.fromisoformat(value)
+            if stamp.tzinfo is not None:
+                return stamp.astimezone(timezone(timedelta(hours=7))).date().isoformat()
+        except (ValueError, OverflowError):
+            pass
+        return None
+
+
+def event_timing(day, session, calendar):
+    """Count market sessions after the event, including the analysis session."""
+    from stocklookup_core.research.market_wide_current_corporate_intelligence import _freshness
+
+    day = event_date(day)
+    if day is None:
+        return {"event_date": None, "age_in_sessions": None, "status": "Chưa xác minh ngày"}
+    age = None
+    if day > session:
+        status = "Sắp tới"
+    else:
+        status = "Gần đây" if _freshness(day, session) == "CURRENT_90_DAYS" else "Đã lâu"
+        if day == session:
+            age = 0
+        else:
+            segment = next((part for part in calendar.get("segments", [])
+                            if part["start"] <= day and session <= part["end"]), None)
+            disputed = any(day <= d <= session for conflict in calendar.get("overlap_disagreements", [])
+                           for d in conflict["sessions"])
+            if segment and session in segment["sessions"] and not disputed:
+                age = sum(day < d <= session for d in segment["sessions"])
+    timing = {"event_date": day, "age_in_sessions": age, "status": status}
+    if age is None and day < session and calendar.get("timing_unavailable_reason"):
+        timing["timing_unavailable_reason"] = calendar["timing_unavailable_reason"]
+    return timing
+
+
+def visible(items, session, *, calendar=None):
     """Announcements already public on the session date and at most MAX_AGE_DAYS old, newest first."""
     day = iso_date(session)
     rows = [item for item in items if 0 <= (day - iso_date(item["published_date"])).days <= MAX_AGE_DAYS]
+    rows = [{**item, **event_timing(item["published_date"], session, calendar or {})} for item in rows]
     return sorted(sorted(rows, key=lambda item: item["ticker"]), key=lambda item: item["published_date"], reverse=True)
 
 
-def load_for_session(root, session):
+def load_for_session(root, session, *, calendar=None):
     """A missing or invalid file shows nothing."""
     try:
-        return visible(load(Path(root) / "config" / CONFIG), session)
+        return visible(load(Path(root) / "config" / CONFIG), session, calendar=calendar)
     except (OSError, ValueError, TypeError, OverflowError, RecursionError):
         return []
 
 
 def _line(item):
     day = iso_date(item["published_date"]).strftime("%d/%m/%Y")
+    age = item.get("age_in_sessions")
+    age_text = f"{age} phiên" if age is not None else "Chưa rõ số phiên"
     anchor = f'#page={item["page"]}' if item["page"] else ""
     return (f'{escape(item["text"])} (<a href="{escape(item["source_url"], quote=True)}{anchor}" '
-            f'target="_blank" rel="noopener noreferrer">công bố {day}</a>)')
+            f'target="_blank" rel="noopener noreferrer">công bố {day}</a> · {escape(item.get("status", "Gần đây"))} · {age_text})')
 
 
 def render_block(rows, ticker):

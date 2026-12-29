@@ -11,6 +11,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import re
 import unicodedata
@@ -1534,9 +1535,60 @@ def import_workbook(*, workbook_path: Path | None = None, portfolio_root: Path |
     }
 
 
-def portfolio_status(*, portfolio_root: Path | None = None) -> dict[str, Any]:
-    """Read the private latest pointer without opening the source workbook."""
+def _unique_statement_keys(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("OWNER_STATEMENT_INVALID")
+    return result
+
+
+def _statement_positions(path: Path) -> dict[str, Any]:
+    raw = path.read_bytes()
+    statement = json.loads(raw.decode("utf-8-sig"), object_pairs_hook=_unique_statement_keys)
+    day = path.stem
+    if (dt.date.fromisoformat(day).isoformat() != day or statement["as_of"] != day
+            or not isinstance(statement["rows"], list)):
+        raise ValueError("OWNER_STATEMENT_INVALID")
+    rows, seen = [], set()
+    for row in statement["rows"]:
+        if not isinstance(row, dict) or not isinstance(row.get("ticker"), str):
+            raise ValueError("OWNER_STATEMENT_INVALID")
+        ticker = row["ticker"].strip().upper()
+        ticker.encode("utf-8")
+        quantity = row["quantity"]
+        if not ticker or ticker in seen:
+            raise ValueError("OWNER_STATEMENT_INVALID")
+        for number in [quantity] + ([row["cost"]] if row.get("cost") is not None else []):
+            if type(number) not in (int, float) or not math.isfinite(number) or number < 0:
+                raise ValueError("OWNER_STATEMENT_INVALID")
+        seen.add(ticker)
+        if quantity:
+            rows.append({"ticker": ticker, "position_state": "OWNER_STATED", "quantity": quantity,
+                         "average_cost_basis": row.get("cost"), "as_of_date": day})
+    return {
+        "status": "READY", "is_portfolio_holdings": True,
+        "portfolio_snapshot_identity": "owner_statement:" + hashlib.sha256(raw).hexdigest(),
+        "confirmed": sorted(rows, key=lambda row: row["ticker"]), "unresolved": [], "reason": None,
+    }
+
+
+def portfolio_status(*, portfolio_root: Path | None = None, session: str | None = None) -> dict[str, Any]:
+    """Read the private latest pointer without opening the source workbook.
+
+    A dated Owner statement (``owner_statements/YYYY-MM-DD.json``) replaces the workbook import from its date on.
+    The import is then history: it is reported as superseded, never as current holdings.
+    """
     root = (portfolio_root or default_portfolio_root()).expanduser().resolve()
+    cutoff = session or dt.datetime.now(dt.timezone(dt.timedelta(hours=7))).date().isoformat()
+    folder = root / "owner_statements"
+    newest = max((path for path in folder.glob("????-??-??.json") if path.stem <= cutoff), default=None)
+    if newest is not None:
+        try:
+            holdings = _statement_positions(newest)
+        except (OSError, ValueError, TypeError, KeyError, OverflowError, RecursionError):
+            return {"status": "OWNER_STATEMENT_INVALID", "portfolio_root": root}
+        return {"status": "SUPERSEDED_BY_OWNER_STATEMENT", "statement_date": newest.stem,
+                "reason": "OWNER_STATEMENT_LEDGER_UNAVAILABLE", "holdings": holdings, "portfolio_root": root}
     pointer_path = root / "latest_import.json"
     if not pointer_path.is_file():
         return {"status": "NOT_IMPORTED", "portfolio_root": root}
@@ -1599,6 +1651,10 @@ def public_import_summary(result: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def public_status_summary(result: Mapping[str, Any]) -> dict[str, Any]:
+    if result["status"] == "SUPERSEDED_BY_OWNER_STATEMENT":
+        return {"status": result["status"], "statement_date": result["statement_date"]}
+    if result["status"] == "OWNER_STATEMENT_INVALID":
+        return {"status": result["status"]}
     if result["status"] == "NOT_IMPORTED":
         return {"status": "NOT_IMPORTED"}
     snapshot = result["snapshot"]

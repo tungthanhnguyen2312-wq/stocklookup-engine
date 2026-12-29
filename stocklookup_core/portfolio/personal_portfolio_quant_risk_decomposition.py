@@ -701,14 +701,16 @@ def evaluate_from_retained_artifacts(*, repo_root, portfolio_root=None, session:
     import stocklookup_core.portfolio.private_portfolio_context as _ppc
 
     repo_root = Path(repo_root)
-    status = _ppc.portfolio_status(portfolio_root=portfolio_root)
+    resolved_session = session or _pad.default_latest_completed_session(repo_root)
+    if not resolved_session:
+        raise FileNotFoundError("NO_RETAINED_COMPLETED_INTEGRATED_DECISION_SESSION_AVAILABLE")
+    status = _ppc.portfolio_status(portfolio_root=portfolio_root, session=resolved_session)
+    if status.get("status") in ("SUPERSEDED_BY_OWNER_STATEMENT", "OWNER_STATEMENT_INVALID"):
+        raise FileNotFoundError(status.get("reason", status["status"]))
     if status.get("status") not in ("READY", "RECONCILIATION_INCOMPLETE"):
         raise FileNotFoundError("PRIVATE_PORTFOLIO_NOT_IMPORTED")
     portfolio_snapshot = status["snapshot"]
 
-    resolved_session = session or _pad.default_latest_completed_session(repo_root)
-    if not resolved_session:
-        raise FileNotFoundError("NO_RETAINED_COMPLETED_INTEGRATED_DECISION_SESSION_AVAILABLE")
     price_history_snapshot = load_price_history_snapshot(repo_root, resolved_session)
     if price_history_snapshot is None:
         raise FileNotFoundError(f"NO_RETAINED_PRICE_HISTORY_SNAPSHOT_FOR_SESSION:{resolved_session}")

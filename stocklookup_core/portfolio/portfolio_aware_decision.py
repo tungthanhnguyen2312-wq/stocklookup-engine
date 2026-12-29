@@ -2225,7 +2225,7 @@ def evaluate_from_retained_artifacts(
         integrated_decision_artifact = load_integrated_decision_artifact(repo_root, resolved_session)
     elif integrated_decision_artifact.get("session") != resolved_session:
         raise ValueError("SUPPLIED_INTEGRATED_DECISION_SESSION_MISMATCH")
-    status = _private_portfolio_context.portfolio_status(portfolio_root=portfolio_root)
+    status = _private_portfolio_context.portfolio_status(portfolio_root=portfolio_root, session=resolved_session)
     portfolio_snapshot = status.get("snapshot") if status.get("status") == "READY" else None
     price_marks, price_identity = load_descriptive_price_marks(repo_root, resolved_session)
     prices = {ticker: mark["value"] for ticker, mark in price_marks.items()}
@@ -2246,6 +2246,8 @@ def evaluate_from_retained_artifacts(
         portfolio_snapshot=portfolio_snapshot, price_marks=price_marks, governed_sector_snapshot=governed_sector_snapshot,
         position_lanes=None, excluded_tickers=effective_excluded_tickers,
     )
+    if status.get("status") in ("SUPERSEDED_BY_OWNER_STATEMENT", "OWNER_STATEMENT_INVALID"):
+        portfolio_state["status"] = status.get("reason", status["status"])
     return build_artifact(
         session=resolved_session, requested_at=requested_at, portfolio_state=portfolio_state,
         integrated_decision_artifact=integrated_decision_artifact, position_lanes_by_ticker=position_lanes_by_ticker,

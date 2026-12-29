@@ -455,7 +455,8 @@ def _verified_origination_operation(root, operation, *, identity, session, decis
     if not isinstance(operation, Mapping):
         return False
     manifest = operation["manifest"]
-    body = {k: v for k, v in manifest.items() if k != "operation_identity"}
+    # sealed_outputs binds companions to the identity, so it is outside the identity's own hash domain.
+    body = {k: v for k, v in manifest.items() if k not in ("operation_identity", "sealed_outputs")}
     try:
         expected = "daily_research_session_operation:" + stable_id(body)
         path = root / "operations-review/daily-research-session-operations-v1" / session / expected.split(":")[1] / "run_manifest.json"

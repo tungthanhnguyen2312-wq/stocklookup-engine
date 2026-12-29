@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -27,6 +28,7 @@ import stocklookup_core.decision.canonical_current_product_projections as ccpp  
 import stocklookup_core.decision.current_research_ai_handoff_packet as packet_module  # noqa: E402
 import stocklookup_core.decision.daily_research_session_operations as dso  # noqa: E402
 import stocklookup_core.decision.daily_session_level2_package as level2  # noqa: E402
+from stocklookup_core.evidence.evidence_roots import RETAINED_EVIDENCE_ROOT_ENV  # noqa: E402
 import governed_previous_operation as gpo  # noqa: E402
 
 _TECHNICAL_AXES = {
@@ -42,13 +44,18 @@ class BuildAiHandoffPacketError(ValueError):
     pass
 
 
+def _retained_root(root: Path) -> Path:
+    configured = os.environ.get(RETAINED_EVIDENCE_ROOT_ENV, "").strip()
+    return Path(configured).expanduser().resolve() if configured else root
+
+
 def _resolve_operation_dir(root: Path, session: str, explicit: str | None) -> Path:
     if explicit:
         path = Path(explicit)
         if not path.is_dir():
             raise BuildAiHandoffPacketError(f"OPERATION_DIR_NOT_FOUND:{path}")
         return path
-    session_dir = root / _OPERATIONS / session
+    session_dir = _retained_root(root) / _OPERATIONS / session
     if not session_dir.is_dir():
         raise BuildAiHandoffPacketError(f"NO_OPERATION_DIRECTORY_FOR_SESSION:{session}")
     candidates = [
@@ -93,7 +100,7 @@ def build(*, root: Path, session: str, requested_at: str, operation_dir: str | N
     values, _ = dso.resolve_inputs(root, session, registry)
     descriptive_current = values.get("descriptive")
 
-    previous = gpo.resolve_governed_previous_operation(session, registry, root)
+    previous = gpo.resolve_governed_previous_operation(session, registry, _retained_root(root), producer_root=root)
     descriptive_previous = None
     previous_session = previous.get("previous_session")
     if previous.get("status") == gpo.AVAILABLE and previous_session:
@@ -116,7 +123,17 @@ def build(*, root: Path, session: str, requested_at: str, operation_dir: str | N
         path = technical_paths.get(path_key)
         technical_axes[kwarg_name] = _load_json(path) if isinstance(path, Path) and path.is_file() else None
 
+    from stocklookup_core.decision.company_events import calendar_for_session, calendar_receipt_root
+
+    event_calendar = dso.read_sealed_event_calendar(op_dir, session)
+    if event_calendar is None:
+        static_calendar = root / "config" / "governed_trading_session_calendar_v1.json"
+        if not static_calendar.is_file():
+            static_calendar = REPO_ROOT / "config" / "governed_trading_session_calendar_v1.json"
+        event_calendar = calendar_for_session(
+            calendar_receipt_root(root, op_dir), session, static_path=static_calendar)
     packet = packet_module.build_packet(
+        event_calendar=event_calendar,
         session=session,
         requested_at=requested_at,
         producer_commit=_producer_commit(root),
