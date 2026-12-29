@@ -670,7 +670,7 @@ def _compact_context(ticker: str, operation: Mapping[str, Any], inputs: Mapping[
         result["fundamental_context"]["source_artifact_identity"] = inputs["fundamental"].get("artifact_identity")
         result["fundamental_context"]["research_session"] = inputs["fundamental"].get("research_session")
     intelligence = inputs.get("corporate_intelligence") or {}
-    details = _event_details(ticker, inputs, operation["manifest"]["market_session"])
+    details = _event_details(ticker, inputs, (operation.get("manifest") or {}).get("market_session"))
     if details:
         result["event_details"] = details
     identities = intelligence.get("source_artifact_identities") or {}
