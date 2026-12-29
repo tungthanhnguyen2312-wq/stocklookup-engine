@@ -109,8 +109,8 @@ def replace_lagged_count(row, item):
             ev.update(screen_eligible=False, screen_ineligible_reasons=[
                 *(ev.get("screen_ineligible_reasons") or ()), row["market_cap_basis_conflict"]])
     # Restating the paired ratios also requires their own dates to fit the reviewed evidence.
-    paired_date = max((metrics.get(name) or {}).get("share_basis_date") or ""
-                      for name in ("pe_ttm", "pb", "eps_ttm", "bvps"))
+    paired = [metrics.get(name) or {} for name in ("pe_ttm", "pb", "eps_ttm", "bvps")]
+    paired_date = max(cell.get("share_basis_date") or "" for cell in paired)
     if paired_date > item["checked_through"]:
         return False
     if exclusion:
@@ -122,6 +122,9 @@ def replace_lagged_count(row, item):
     else:
         if (cap_date >= iso_date(item["effective_date"]) or paired_date >= item["effective_date"]
                 or abs(factor - 1) <= MIN_CHANGE):
+            return False
+        # A ratio without a date may already use the new count; scaling it again would inflate it.
+        if any(cell.get("value") is not None and not cell.get("share_basis_date") for cell in paired):
             return False
         reason = ISSUED_AFTER_REPORT if factor > 1 else REDUCED_AFTER_REPORT
     row.pop("market_cap_basis_conflict", None)

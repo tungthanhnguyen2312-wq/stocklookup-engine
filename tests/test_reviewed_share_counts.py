@@ -176,6 +176,20 @@ def test_treasury_exclusion_needs_an_exact_match_and_keeps_screen_eligibility():
     assert not shares.replace_lagged_count(row, sed)
 
 
+@pytest.mark.parametrize("undated", [("pb", "bvps"), ("pb",), ("pe_ttm", "pb", "eps_ttm", "bvps")])
+def test_undated_ratio_is_not_scaled_for_a_completed_issue(undated):
+    item = {"ticker": "AAA", "common_shares_outstanding": 125_000_000, "effective_date": "2026-12-20",
+            "checked_through": "2026-12-21", "source_url": "https://example.com/a.pdf", "basis_vi": "x"}
+    row = _lagged_row()
+    for name in undated:
+        row["metrics"][name]["share_basis_date"] = None
+    before = {name: row["metrics"][name]["value"] for name in ("pe_ttm", "pb", "eps_ttm", "bvps")}
+    assert not shares.replace_lagged_count(row, item)
+    assert before == {name: row["metrics"][name]["value"] for name in before}
+    assert row["market_cap_basis_conflict"] == "REVIEWED_SHARE_COUNT_MISMATCH"
+    assert not row["metrics"]["ev_sales"]["screen_eligible"]
+
+
 def test_bvps_already_on_outstanding_shares_is_not_adjusted_twice():
     sed = shares.by_ticker(shares.load(CONFIG), SESSION)["SED"]
     row = _lagged_row(ticker="SED", market_cap_vnd=100_000_000_000)
