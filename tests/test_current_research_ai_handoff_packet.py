@@ -270,6 +270,25 @@ def test_handoff_packet_tool_reads_split_root_calendar_receipts(monkeypatch, tmp
     assert built["cards"]["AAA"]["catalyst"]["qualified_current_catalysts"][0]["age_in_sessions"] == 1
 
 
+def test_catalyst_events_keep_calendar_invalid_reason_and_preserve_unverified_timestamp():
+    card = _workspace_card("AAA")
+    card["catalyst"]["qualified_current_catalysts"] = [
+        {"event_date": "2026-09-02", "eligible": True},
+        {"event_date": "2026-09-02T09:00:00", "eligible": True},
+    ]
+    packet = build_packet(
+        session="2026-09-03", requested_at="now", producer_commit="abc",
+        daily_operation_identity="op:abc",
+        workspace_artifact=_workspace_artifact({"AAA": card}, session="2026-09-03"),
+        screener_artifact=_screener_artifact({"AAA": _screener_card("AAA")}, session="2026-09-03"),
+        event_calendar={"timing_unavailable_reason": "EVENT_CALENDAR_INVALID", "artifact_identity": "EVENT_CALENDAR_INVALID"},
+    )
+    rows = packet["cards"]["AAA"]["catalyst"]["qualified_current_catalysts"]
+    assert rows[0]["timing_unavailable_reason"] == "EVENT_CALENDAR_INVALID"
+    assert rows[1]["event_date"] == "2026-09-02T09:00:00"
+    assert rows[1]["age_in_sessions"] is None and rows[1]["timing_status"] == "Chưa xác minh ngày"
+
+
 def test_build_packet_unions_workspace_and_screener_never_intersects():
     workspace = _workspace_artifact({"AAA": _workspace_card("AAA"), "BBB": _workspace_card("BBB")})
     screener = _screener_artifact({"AAA": _screener_card("AAA"), "CCC": _screener_card("CCC")})

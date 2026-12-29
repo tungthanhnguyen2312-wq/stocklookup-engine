@@ -92,7 +92,8 @@ def test_a_web_page_needs_no_page_number_but_a_document_does(tmp_path):
         events.load(path)
 
 
-@pytest.mark.parametrize("raw", ["[[]]", "{", "[" * 1200 + "]" * 1200], ids=["array", "broken", "deep"])
+@pytest.mark.parametrize("raw", ["[[]]", "{", "[" * 1200 + "]" * 1200, "{}", "[]", "null"],
+                         ids=["array", "broken", "deep", "empty_obj", "empty_arr", "null"])
 def test_bad_optional_calendar(tmp_path, raw):
     path = tmp_path / "calendar.json"
     path.write_text(raw)

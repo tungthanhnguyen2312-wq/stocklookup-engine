@@ -1249,3 +1249,27 @@ def test_event_details_cutoff_rerun_after_new_calendar_and_next_session_acceptan
     with pytest.raises(ValueError, match="IMMUTABLE_SESSION_OPERATION_DELIVERY_CONFLICT"):
         ops.run_session_operation(
             tmp_path, session=session, producer_head="p", consumer_head="c", output_root=op_root)
+
+
+def test_delivery_reuse_key_does_not_collide_on_unidentified_calendar():
+    from stocklookup_core.decision import ai_research_session_delivery as delivery
+
+    session = "2026-12-30"
+    op = _operation()
+    op["manifest"]["market_session"] = session
+    base = {
+        "descriptive": {"records": {"AAA": {"status": "ACTIVE"}}},
+        "corporate_intelligence": {
+            "session": session,
+            "records": {"AAA": {"events": [{"event_id": "e1", "event_type": "AGM", "ex_date": "2026-12-29"}]}},
+        },
+    }
+    first_inputs = {**base, "event_calendar_evidence": {"segments": []}}
+    second_inputs = {**base, "event_calendar_evidence": {"segments": [{
+        "start": "2026-12-29", "end": "2026-12-30", "sessions": ["2026-12-29", "2026-12-30"],
+    }]}}
+    with delivery.delivery_reuse_scope() as scope:
+        delivery.build_delivery(op, first_inputs, retain_delivery_companions=False)
+        second = delivery.build_delivery(op, second_inputs)
+    assert scope.hits == 0
+    assert json.loads(second["primary"])["ticker_research_contexts"]["AAA"]["event_details"][0]["age_in_sessions"] == 1

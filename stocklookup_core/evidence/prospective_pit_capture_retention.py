@@ -87,7 +87,11 @@ def load_calendars(root):
 def calendar_evidence_at_cutoff(root, *, cutoff, static_path=None):
     from stocklookup_core.evidence.governed_session_chain import governed_calendar_evidence_at_cutoff
     static_path = Path(static_path) if static_path else Path(root) / "config/governed_trading_session_calendar_v1.json"
-    static = _read(static_path) if static_path.exists() else None
+    static = None
+    if static_path.exists():
+        static = _read(static_path)
+        if not isinstance(static, dict) or not static:
+            raise ValueError("GOVERNED_STATIC_CALENDAR_INVALID")
     return governed_calendar_evidence_at_cutoff(static, load_calendars(root), cutoff=cutoff)
 
 

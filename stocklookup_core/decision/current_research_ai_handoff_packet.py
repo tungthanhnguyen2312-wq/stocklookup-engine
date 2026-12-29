@@ -443,8 +443,15 @@ def _catalyst_events(events, session, calendar):
     rows = []
     for event in events or []:
         timing = event_timing(event.get("event_date"), session, calendar or {})
-        rows.append({**event, "event_date": timing["event_date"],
-                     "age_in_sessions": timing["age_in_sessions"], "timing_status": timing["status"]})
+        row = {
+            **event,
+            "event_date": timing["event_date"] if timing["event_date"] is not None else event.get("event_date"),
+            "age_in_sessions": timing["age_in_sessions"],
+            "timing_status": timing["status"],
+        }
+        if timing.get("timing_unavailable_reason"):
+            row["timing_unavailable_reason"] = timing["timing_unavailable_reason"]
+        rows.append(row)
     return rows
 
 

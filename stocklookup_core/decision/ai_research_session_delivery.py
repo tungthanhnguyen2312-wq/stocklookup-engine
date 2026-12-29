@@ -1099,10 +1099,12 @@ def _primary_reuse_key(
     from stocklookup_core.valuation.current_valuation_denominator_integrity import PE_TTM_CONTEXT_MEMBER
 
     fundamental = inputs.get("fundamental")
+    corporate_intelligence = inputs.get("corporate_intelligence")
+    event_calendar = inputs.get("event_calendar_evidence")
     return (
         session,
-        (inputs.get("corporate_intelligence") or {}).get("artifact_identity"),
-        (inputs.get("event_calendar_evidence") or {}).get("artifact_identity"),
+        None if not isinstance(corporate_intelligence, Mapping) else (id(corporate_intelligence), corporate_intelligence.get("artifact_identity")),
+        None if not isinstance(event_calendar, Mapping) else (id(event_calendar), event_calendar.get("artifact_identity")),
         id(product),
         product.get("artifact_identity"),
         universe_count,

@@ -20,7 +20,7 @@ def governed_calendar_evidence_at_cutoff(static_calendar=None, receipts=(), *, c
                                          scope="DNSE_SECURITIES_MARKET_EXCHANGES_UNSPECIFIED"):
     """One pure lookup projection; disjoint segments never assert gap coverage."""
     base = ()
-    if static_calendar:
+    if static_calendar is not None:
         from stocklookup_core.evidence.canonical_market_bars import governed_calendar_projection
         static = governed_calendar_projection(static_calendar)
         known = static.get("knowledge_available_at")
