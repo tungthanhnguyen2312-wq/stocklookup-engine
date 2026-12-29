@@ -593,6 +593,7 @@ STANDARD_SUCCESSORS = (
     "lean_daily_v4",
     "owner_statement_v1",
     "owner_statement_v2",
+    "release_stack_20261229_v1",
 )
 
 
