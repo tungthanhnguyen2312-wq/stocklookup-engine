@@ -393,7 +393,8 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
   var PORTFOLIO_STATUS_LABEL = {
     READY: "Đã nạp sổ danh mục",
     EXPLICIT_TICKER_OVERRIDE: "Danh sách mã chỉ định trực tiếp",
-    PRIVATE_PORTFOLIO_NOT_SUPPLIED: "Chưa nạp sổ danh mục riêng"
+    PRIVATE_PORTFOLIO_NOT_SUPPLIED: "Chưa nạp sổ danh mục riêng",
+    OWNER_STATEMENT_INVALID: "Bản kê danh mục bị lỗi, không đọc được — tạm dừng hiển thị vị thế để tránh dùng số cũ"
   };
 
   var HOLDINGS_ALERT_KIND_LABEL = {
@@ -730,11 +731,11 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
       var eventTypes = {DIVIDEND: "Cổ tức", CASH_DIVIDEND: "Cổ tức tiền mặt", STOCK_DIVIDEND: "Cổ tức cổ phiếu",
         BONUS: "Cổ phiếu thưởng", RIGHTS: "Quyền mua", AGM: "Đại hội cổ đông",
         CORPORATE_ACTION: "Sự kiện doanh nghiệp", BONUS_OR_STOCK_DIVIDEND: "Thưởng hoặc cổ tức cổ phiếu"};
-      var dateLabels = {ex_date: "Ngày GDKHQ", effective_date: "Hiệu lực", record_date: "Chốt quyền",
-        payment_date: "Thanh toán", announcement_date: "Công bố"};
+      var dateLabels = {ex_date: "Ngày GDKHQ", effective_date: "Hiệu lực", execution_date: "Thực hiện",
+        record_date: "Chốt quyền", payment_date: "Thanh toán", announcement_date: "Công bố"};
       (ce.event_details || []).forEach(function(event) {
         var label = eventTypes[event.event_type] || "Sự kiện doanh nghiệp";
-        if (event.event_date) label += " · " + dateLabels[event.date_kind] + " " + event.event_date;
+        if (event.event_date) label += " · " + (dateLabels[event.date_kind] || "Ngày") + " " + event.event_date;
         label += " · " + event.status;
         if (event.age_in_sessions != null) label += " · " + event.age_in_sessions + " phiên";
         else if (event.event_date && event.status !== "Sắp tới") label += " · Chưa rõ số phiên";
@@ -930,7 +931,9 @@ _PRIVATE_OWNER_HOLDINGS_JS = r"""/* Local/private Owner surface panel (PHASE1B_P
         + holdingsAlertsHtml
         + renderTickerRows(q2.confirmed_holdings);
     } else {
-      var psMissing = q2.portfolio_status || "PRIVATE_PORTFOLIO_NOT_SUPPLIED";
+      var psMissing = (q2.portfolio_reason && Object.prototype.hasOwnProperty.call(PORTFOLIO_STATUS_LABEL, q2.portfolio_reason))
+        ? q2.portfolio_reason
+        : (q2.portfolio_status || "PRIVATE_PORTFOLIO_NOT_SUPPLIED");
       holdingsBlock += '<div class="vs-alert vs-alert-warning mb-3"><b>' + enumWithCode(PORTFOLIO_STATUS_LABEL, psMissing) + '</b> — Không suy diễn danh sách theo dõi thành vị thế nắm giữ.</div>';
     }
 

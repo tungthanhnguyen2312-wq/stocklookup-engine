@@ -2238,3 +2238,12 @@ def test_invalid_cost_withholds_holdings_only(tmp_path):
                           portfolio_root=folder.parent, operation_dir=op_dir, ensure_runtime=False,
                           run_dashboard_tools=False)
     assert result["status"] == "READY" and result["confirmed_holdings_count"] == 0
+
+
+def test_private_owner_holdings_js_labels_execution_date_and_invalid_statement():
+    import re
+    js = pos._PRIVATE_OWNER_HOLDINGS_JS
+    match = re.search(r"var dateLabels = \{([^}]+)\};", js)
+    assert match is not None and "execution_date" in match.group(1)
+    assert "OWNER_STATEMENT_INVALID" in js
+    assert "q2.portfolio_reason" in js
